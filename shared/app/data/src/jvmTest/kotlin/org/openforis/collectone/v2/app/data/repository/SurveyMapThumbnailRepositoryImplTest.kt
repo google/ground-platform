@@ -26,6 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
+import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
@@ -126,7 +127,7 @@ class SurveyMapThumbnailRepositoryImplTest {
         mapLayers = listOf(layer),
         entities = listOf(entity1),
       )
-    val url1 = thumb1.staticImageUrl("pk.test")
+    val url1 = MapboxStaticImages.url(thumb1, "pk.test")
 
     // First fetch hits the network; second fetch is served from the LRU byte cache.
     val firstBytes = repo.fetchTile(url1)
@@ -135,7 +136,7 @@ class SurveyMapThumbnailRepositoryImplTest {
     assertEquals(1, requestCount)
     assertEquals(1, repo.cachedTileCount())
 
-    // Adding a map feature produces a new staticImageUrl, invalidating the previous cache key.
+    // Adding a map feature produces a new image URL, invalidating the previous cache key.
     val thumb2 =
       SurveyThumbnailGenerator.fromRuntime(
         surveyId = "s1",
@@ -143,7 +144,7 @@ class SurveyMapThumbnailRepositoryImplTest {
         mapLayers = listOf(layer),
         entities = listOf(entity1, entity2),
       )
-    val url2 = thumb2.staticImageUrl("pk.test")
+    val url2 = MapboxStaticImages.url(thumb2, "pk.test")
     assertNotEquals(url1, url2)
 
     val updatedBytes = repo.fetchTile(url2)

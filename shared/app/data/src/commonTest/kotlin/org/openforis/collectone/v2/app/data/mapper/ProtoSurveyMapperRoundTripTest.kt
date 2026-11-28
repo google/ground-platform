@@ -20,6 +20,7 @@ import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.ImportProvenance
 import openforis.collectone.v1.survey.SamplingDesign
 import openforis.collectone.v1.survey.SurveyDef
+import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
@@ -343,8 +344,8 @@ class ProtoSurveyMapperRoundTripTest {
     assertEquals(downloadedPreview.thumbnail.features, catalogPreview.thumbnail.features)
     assertEquals(downloadedPreview.thumbnail.bounds, catalogPreview.thumbnail.bounds)
     assertTrue(
-      catalogPreview.thumbnail.staticImageUrl("pk.test").contains("/geojson("),
-      "Expected catalog preview staticImageUrl to render map features",
+      MapboxStaticImages.url(catalogPreview.thumbnail, "pk.test").contains("/geojson("),
+      "Expected catalog preview image URL to render map features",
     )
   }
 }

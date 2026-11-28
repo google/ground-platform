@@ -23,8 +23,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.client.places.createThumbnailHttpClient
 import org.openforis.collectone.v2.app.client.places.resolveMapboxPublicToken
+import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 /**
@@ -45,7 +47,20 @@ class SurveyMapThumbnailRepositoryImpl(
   private val byteCache = LinkedHashMap<String, ByteArray>()
   private val inFlight = HashMap<String, CompletableDeferred<ByteArray?>>()
 
-  override val mapboxPublicToken: String? by lazy(tokenProvider)
+  /** The public Mapbox access token (`pk.*`) that Mapbox Static Images URLs need, if configured. */
+  val mapboxPublicToken: String? by lazy(tokenProvider)
+
+  override fun imageUrl(thumbnail: SurveyThumbnail, widthPx: Int, heightPx: Int): String? =
+    mapboxPublicToken
+      ?.takeIf { it.isNotBlank() }
+      ?.let { token ->
+        MapboxStaticImages.url(
+          thumbnail,
+          accessToken = token,
+          widthPx = widthPx,
+          heightPx = heightPx,
+        )
+      }
 
   override suspend fun fetchTile(url: String): ByteArray? {
     val client = httpClient ?: return null

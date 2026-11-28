@@ -175,8 +175,6 @@ fun SurveyMapThumbnail(
 ) {
   val repository = LocalSurveyMapThumbnailRepository.current
   val tileCache = LocalSurveyThumbnailTileCache.current
-  val mapboxToken =
-    remember(repository) { repository?.mapboxPublicToken?.takeIf { it.isNotBlank() } }
 
   BoxWithConstraints(
     modifier =
@@ -189,10 +187,8 @@ fun SurveyMapThumbnail(
     val (widthPx, heightPx) =
       remember(maxWidth, maxHeight) { staticImageDimensions(maxWidth, maxHeight) }
     val staticUrl =
-      remember(thumbnail, mapboxToken, widthPx, heightPx) {
-        mapboxToken?.let { token ->
-          thumbnail.staticImageUrl(accessToken = token, widthPx = widthPx, heightPx = heightPx)
-        }
+      remember(thumbnail, repository, widthPx, heightPx) {
+        repository?.imageUrl(thumbnail, widthPx = widthPx, heightPx = heightPx)
       }
     var loadedBitmap by
       remember(staticUrl, tileCache) {

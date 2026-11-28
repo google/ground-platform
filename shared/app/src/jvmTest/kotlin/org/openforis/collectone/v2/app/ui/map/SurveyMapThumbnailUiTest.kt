@@ -31,7 +31,9 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
+import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 @OptIn(ExperimentalTestApi::class, ExperimentalEncodingApi::class)
@@ -50,7 +52,13 @@ class SurveyMapThumbnailUiTest {
     val fetchedUrls = mutableListOf<String>()
     val repo =
       object : SurveyMapThumbnailRepository {
-        override val mapboxPublicToken: String = "pk.test_ui_token"
+        override fun imageUrl(thumbnail: SurveyThumbnail, widthPx: Int, heightPx: Int): String =
+          MapboxStaticImages.url(
+            thumbnail,
+            accessToken = "pk.test_ui_token",
+            widthPx = widthPx,
+            heightPx = heightPx,
+          )
 
         override suspend fun fetchTile(url: String): ByteArray {
           fetchedUrls += url
@@ -78,7 +86,8 @@ class SurveyMapThumbnailUiTest {
     onNodeWithTag("hero-thumb").assertWidthIsEqualTo(320.dp).assertHeightIsEqualTo(140.dp)
     assertTrue(fetchedUrls.isNotEmpty(), "Expected Mapbox Static Images fetch")
     val expectedUrl =
-      kenya.thumbnail.staticImageUrl(
+      MapboxStaticImages.url(
+        kenya.thumbnail,
         accessToken = "pk.test_ui_token",
         widthPx = 640,
         heightPx = 288,
@@ -96,7 +105,13 @@ class SurveyMapThumbnailUiTest {
     val fetchedUrls = mutableListOf<String>()
     val repo =
       object : SurveyMapThumbnailRepository {
-        override val mapboxPublicToken: String = "pk.test_mobile_token"
+        override fun imageUrl(thumbnail: SurveyThumbnail, widthPx: Int, heightPx: Int): String =
+          MapboxStaticImages.url(
+            thumbnail,
+            accessToken = "pk.test_mobile_token",
+            widthPx = widthPx,
+            heightPx = heightPx,
+          )
 
         override suspend fun fetchTile(url: String): ByteArray {
           fetchedUrls += url
@@ -122,7 +137,8 @@ class SurveyMapThumbnailUiTest {
     waitForIdle()
     onNodeWithTag("mobile-hero-thumb").assertWidthIsEqualTo(382.dp).assertHeightIsEqualTo(136.dp)
     val expectedUrl =
-      kenya.thumbnail.staticImageUrl(
+      MapboxStaticImages.url(
+        kenya.thumbnail,
         accessToken = "pk.test_mobile_token",
         widthPx = 640,
         heightPx = 224,
@@ -161,7 +177,13 @@ class SurveyMapThumbnailUiTest {
     val fetchedUrls = mutableListOf<String>()
     val repo =
       object : SurveyMapThumbnailRepository {
-        override val mapboxPublicToken: String = "pk.test_aoi_only"
+        override fun imageUrl(thumbnail: SurveyThumbnail, widthPx: Int, heightPx: Int): String =
+          MapboxStaticImages.url(
+            thumbnail,
+            accessToken = "pk.test_aoi_only",
+            widthPx = widthPx,
+            heightPx = heightPx,
+          )
 
         override suspend fun fetchTile(url: String): ByteArray {
           fetchedUrls += url

@@ -14,10 +14,19 @@
  */
 package org.openforis.collectone.v2.app.domain.repository
 
+import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
+
 /** Loads satellite map thumbnail imagery for survey cards. */
 interface SurveyMapThumbnailRepository {
-  /** The public Mapbox access token (`pk.*`) that Mapbox Static Images URLs need, if configured. */
-  val mapboxPublicToken: String?
+  /**
+   * The URL of the satellite image of [thumbnail] at [widthPx] by [heightPx] pixels, to pass to
+   * [fetchTile], or `null` when no imagery provider is configured.
+   */
+  fun imageUrl(
+    thumbnail: SurveyThumbnail,
+    widthPx: Int = SurveyThumbnail.DEFAULT_STATIC_WIDTH_PX,
+    heightPx: Int = SurveyThumbnail.DEFAULT_STATIC_HEIGHT_PX,
+  ): String?
 
   /**
    * The encoded image bytes (`image/jpeg` or `image/png`) of the static map or tile at [url], or

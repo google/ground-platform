@@ -21,6 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlinx.coroutines.test.runTest
+import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 @OptIn(ExperimentalEncodingApi::class)
@@ -35,7 +36,8 @@ class SurveyThumbnailTileCacheTest {
     val fetched = mutableListOf<String>()
     val repository =
       object : SurveyMapThumbnailRepository {
-        override val mapboxPublicToken: String? = null
+        override fun imageUrl(thumbnail: SurveyThumbnail, widthPx: Int, heightPx: Int): String? =
+          null
 
         override suspend fun fetchTile(url: String): ByteArray? {
           fetched += url

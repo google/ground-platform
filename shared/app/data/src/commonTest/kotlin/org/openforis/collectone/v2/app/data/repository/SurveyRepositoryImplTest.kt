@@ -19,6 +19,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
+import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
@@ -303,7 +304,7 @@ class SurveyRepositoryImplTest {
     val afterAdd = runDirect { repository.getSurveys() }.first { it.id == "active" }
     assertEquals(1, afterAdd.entityCount)
     assertEquals(listOf("e1"), afterAdd.thumbnail.features.map { it.id })
-    val urlWithFeature = afterAdd.thumbnail.staticImageUrl("pk.test")
+    val urlWithFeature = MapboxStaticImages.url(afterAdd.thumbnail, "pk.test")
 
     val secondPoint =
       entity("e2").copy(layerId = "b", geometry = Geometry.Point(LatLng(-3.395, 36.692)))
@@ -312,13 +313,13 @@ class SurveyRepositoryImplTest {
     val afterUpsert = runDirect { repository.getSurveys() }.first { it.id == "active" }
     assertEquals(2, afterUpsert.entityCount)
     assertEquals(listOf("e1", "e2"), afterUpsert.thumbnail.features.map { it.id })
-    val urlWithTwoFeatures = afterUpsert.thumbnail.staticImageUrl("pk.test")
+    val urlWithTwoFeatures = MapboxStaticImages.url(afterUpsert.thumbnail, "pk.test")
     assertNotEquals(urlWithFeature, urlWithTwoFeatures)
 
     // Hiding layer "b" refreshes the survey thumbnail to show only visible layer "a".
     runNow { repository.toggleLayerVisibility("b") }
     val afterHide = runDirect { repository.getSurveys() }.first { it.id == "active" }
     assertEquals(listOf("e1"), afterHide.thumbnail.features.map { it.id })
-    assertTrue(afterHide.thumbnail.staticImageUrl("pk.test") != urlWithTwoFeatures)
+    assertTrue(MapboxStaticImages.url(afterHide.thumbnail, "pk.test") != urlWithTwoFeatures)
   }
 }
