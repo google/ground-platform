@@ -523,12 +523,3 @@ private fun IssueList(issues: List<EditorIssue>) {
     }
   }
 }
-
-@Composable
-internal fun HelperText(text: String) {
-  Text(
-    text = text,
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-  )
-}

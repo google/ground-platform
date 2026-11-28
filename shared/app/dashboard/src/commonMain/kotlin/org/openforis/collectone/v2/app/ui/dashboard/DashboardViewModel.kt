@@ -31,12 +31,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.model.AuthProfile
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.MutationLogItem
-import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.matchesUploadsFilters
@@ -49,7 +44,6 @@ import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.MutationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
@@ -740,21 +734,4 @@ class DashboardViewModel(
       _events.tryEmit(DashboardEvent.Notice(notice))
     }
   }
-}
-
-/** Everything the dashboard reads from the local data store, as one snapshot. */
-internal data class DashboardData(
-  val surveys: List<SurveyPreviewItem> = emptyList(),
-  val activeSurveyId: String = "",
-  val content: SurveyContent = SurveyContent(),
-  val organizations: List<Organization> = emptyList(),
-  val profile: AuthProfile = AuthProfile("", "", ""),
-  val mutations: List<MutationLogItem> = emptyList(),
-  val libraries: Map<String, OrganizationLibrary> = emptyMap(),
-  val pendingActivityRecordCount: Int = 0,
-  /** The active survey's editor draft; exports need it, so without one none are offered. */
-  val draft: SurveyEditorDraft? = null,
-) {
-  fun datasetEntities(datasetId: String): List<GeospatialEntityItem> =
-    content.entities.filter { it.datasetId == datasetId }
 }

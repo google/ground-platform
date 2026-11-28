@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
@@ -376,10 +375,6 @@ private fun FieldMappingRow(
 
 internal fun datasetIcon(dataset: EditorDataset) =
   if (dataset.isMapLayer) Icons.Outlined.Layers else Icons.Outlined.TableChart
-
-internal fun propertyText(property: EditorDatasetProperty): String =
-  if (property.label.isBlank() || property.label == property.name) property.name
-  else "${property.label} (${property.name})"
 
 private fun mappingText(property: String, target: EditorDataset, geometryLabel: String): String =
   if (property == SaveToRules.GEOMETRY_PROPERTY) geometryLabel

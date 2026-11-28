@@ -280,21 +280,6 @@ internal fun areaSummaryText(area: SurveyArea): String {
 // Search
 // ---------------------------------------------------------------------------------------------
 
-/**
- * Looks up places matching [query] near [center] for [surveyId]; [regionSubtitle] labels results
- * without a region of their own. Results are delivered to [onResults], which may be called after
- * this returns.
- */
-fun interface PlaceSearch {
-  fun search(
-    surveyId: String,
-    query: String,
-    regionSubtitle: String,
-    center: LatLng,
-    onResults: (List<SurveyPlaceItem>) -> Unit,
-  )
-}
-
 /** Remote places search (or raw coordinates) plus the local gazetteer, as before. */
 @Composable
 private fun SearchTab(

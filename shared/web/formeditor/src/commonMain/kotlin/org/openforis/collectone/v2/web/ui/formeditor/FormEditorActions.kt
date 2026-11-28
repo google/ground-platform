@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
-import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -438,18 +437,6 @@ interface FormEditorActions :
   PreviewActions,
   ConceptLinkActions,
   TemplateActions
-
-/**
- * A user-facing Form editor message: a [StringResource] the UI resolves, or [Text] that is already
- * display-ready (e.g. an error passed through from another component).
- */
-sealed interface FormEditorMessage {
-  /** [resource] formatted with [args]. */
-  data class Resource(val resource: StringResource, val args: List<String> = emptyList()) :
-    FormEditorMessage
-
-  data class Text(val text: String) : FormEditorMessage
-}
 
 /** Outcome of [ChoiceActions.importChoicesFromFile]. */
 sealed interface ChoiceFileImport {

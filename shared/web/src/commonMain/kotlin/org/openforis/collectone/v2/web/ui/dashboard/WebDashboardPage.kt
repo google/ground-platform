@@ -123,10 +123,13 @@ import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesUiState
 
 /** Size of the collapse / expand tab on the side panel's right border. */
 private val DashboardSidePanelTabWidth = 20.dp
+
 private val DashboardSidePanelTabHeight = 48.dp
-internal val DashboardTableTabsHeight = 48.dp
+
 private val DashboardDetailsCardWidth = 320.dp
+
 internal val DashboardOverlayMargin = 14.dp
+
 private val DashboardBasemapPreviewSize = 64.dp
 
 /** Wide enough for the consent dialog's two buttons to share a row, within Material 3's limit. */

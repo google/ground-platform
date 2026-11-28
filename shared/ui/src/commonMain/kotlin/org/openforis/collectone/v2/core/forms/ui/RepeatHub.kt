@@ -205,125 +205,9 @@ private fun RepeatHubEntry(
   }
 }
 
-/**
- * The web runner's frame around a repeat group ([CompactFormBlock.RepeatSection]): a header with
- * the section label and entry count, then each entry as a tinted panel headed by its status, title
- * and Delete action and holding the entry's own question cards ([entryContent]), an empty state,
- * and an Add button. With [readOnly] (the Form designer's preview), entries can't be added or
- * deleted.
- */
-@Composable
-internal fun CompactRepeatSection(
-  section: CompactFormBlock.RepeatSection,
-  onAddEntry: () -> Unit,
-  onRemoveEntry: (repeatIndex: Int) -> Unit,
-  readOnly: Boolean,
-  entryContent: @Composable (CompactRepeatEntry) -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  val group = section.hub?.repeatGroup
-  Surface(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    color = colors.surface,
-    contentColor = colors.onSurface,
-    border = BorderStroke(1.dp, colors.outlineVariant),
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(10.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      RepeatSectionHeader(
-        label = section.label,
-        entryCount = section.entries.size,
-        targetCount = section.targetCount,
-        compact = true,
-      )
-      if (section.entries.isEmpty()) {
-        RepeatEmptyState(label = section.label, compact = true)
-      }
-      section.entries.forEach { entry ->
-        CompactRepeatEntryPanel(
-          entry = entry,
-          canRemove = group?.canRemoveInstance == true && !readOnly,
-          onRemove = { onRemoveEntry(entry.repeatIndex) },
-          content = { entryContent(entry) },
-        )
-      }
-      if (group?.canAddInstance == true) {
-        RepeatAddButton(
-          label = section.label,
-          hasEntries = section.entries.isNotEmpty(),
-          compact = true,
-          enabled = !readOnly,
-          onClick = onAddEntry,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun CompactRepeatEntryPanel(
-  entry: CompactRepeatEntry,
-  canRemove: Boolean,
-  onRemove: () -> Unit,
-  content: @Composable () -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  val status = entry.status
-  Surface(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.small,
-    color = colors.surfaceContainerLow,
-    border =
-      if (status == RepeatEntryStatus.NEEDS_ATTENTION) BorderStroke(1.dp, colors.error) else null,
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(8.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        RepeatEntryStatusIcon(status = status, size = 18.dp)
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = entry.title,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-            color = colors.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
-          )
-          Text(
-            text = repeatEntryStatusText(status),
-            style = MaterialTheme.typography.labelSmall,
-            color =
-              if (status == RepeatEntryStatus.NEEDS_ATTENTION) colors.error
-              else colors.onSurfaceVariant,
-          )
-        }
-        if (canRemove) {
-          RepeatEntryDeleteButton(
-            entryTitle = entry.title,
-            answeredCount = entry.summary?.answeredCount ?: 0,
-            onDelete = onRemove,
-            buttonSize = 32.dp,
-            iconSize = 18.dp,
-          )
-        }
-      }
-      content()
-    }
-  }
-}
-
 /** Section label, entry count (with the required count when the form fixes it). */
 @Composable
-private fun RepeatSectionHeader(
+internal fun RepeatSectionHeader(
   label: String,
   entryCount: Int,
   targetCount: Int?,
@@ -364,7 +248,7 @@ private fun RepeatSectionHeader(
 }
 
 @Composable
-private fun RepeatEmptyState(label: String, compact: Boolean) {
+internal fun RepeatEmptyState(label: String, compact: Boolean) {
   val colors = MaterialTheme.colorScheme
   Surface(
     modifier = Modifier.fillMaxWidth(),
@@ -398,7 +282,7 @@ private fun RepeatEmptyState(label: String, compact: Boolean) {
  * tonal "Add another … entry" once it has entries (so it doesn't outshine Next / Submit).
  */
 @Composable
-private fun RepeatAddButton(
+internal fun RepeatAddButton(
   label: String,
   hasEntries: Boolean,
   compact: Boolean,
@@ -546,7 +430,7 @@ internal fun RepeatEntryStatusIcon(status: RepeatEntryStatus, size: Dp) {
 }
 
 @Composable
-private fun repeatEntryStatusText(status: RepeatEntryStatus): String =
+internal fun repeatEntryStatusText(status: RepeatEntryStatus): String =
   stringResource(
     when (status) {
       RepeatEntryStatus.NOT_STARTED -> Res.string.forms_repeat_status_not_started

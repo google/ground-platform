@@ -23,9 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -61,7 +59,6 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionViewer
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
 import org.openforis.collectone.v2.app.resources.Res
-import org.openforis.collectone.v2.app.resources.app_back_to_searchable_list
 import org.openforis.collectone.v2.app.resources.app_collected_at
 import org.openforis.collectone.v2.app.resources.app_data_collector
 import org.openforis.collectone.v2.app.resources.app_form_action_subtitle
@@ -94,64 +91,6 @@ import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
-
-/**
- * Persistent bottom sheet content for the mobile map screen (`SurveyMapView`):
- * - [SurveyBottomSheetUiState.EntityDetails]: renders [EntityBottomSheetCard] with an `"All map
- *   features"` back pill, `simplestyle-spec` marker, baseline attributes, form launchers, and `1:N`
- *   submissions.
- * - [SurveyBottomSheetUiState.SubmissionDetails]: renders [SubmissionFullDetailsCard] for a
- *   standalone [SubmissionPreviewItem] with a back button calling [onReturnToList].
- * - [SurveyBottomSheetUiState.SearchableList]: renders [BottomSheetSearchableListContent], peeking
- *   at the bottom of the map with the survey title and area name (on mobile) or a search bar (in
- *   the web side panel), and expanding into the full grouped list.
- *
- * The sheet shows what [uiState] holds; the list and the details send their intents to
- * [listActions] and [detailsActions], and a standalone submission's back button calls
- * [onReturnToList]. The web dashboard shows the list in its left-hand panel
- * ([BottomSheetSearchableListContent]) and details in a floating card instead.
- */
-@Composable
-fun SurveyPersistentBottomSheetContent(
-  uiState: SurveyBottomSheetUiState,
-  listActions: SearchableListActions,
-  detailsActions: EntityDetailsActions,
-  onReturnToList: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  when (uiState) {
-    is SurveyBottomSheetUiState.EntityDetails ->
-      EntityBottomSheetCard(
-        uiState = uiState.details,
-        actions = detailsActions,
-        onReturnToList = onReturnToList,
-        modifier = modifier,
-      )
-    is SurveyBottomSheetUiState.SubmissionDetails -> {
-      val submissionId = uiState.details.submission.id
-      Column(
-        modifier =
-          modifier
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 6.dp)
-      ) {
-        SubmissionFullDetailsCard(
-          uiState = uiState.details,
-          backLabel = stringResource(Res.string.app_back_to_searchable_list),
-          onBack = onReturnToList,
-          onSharePdf = { detailsActions.shareSubmissionPdf(submissionId) },
-          onCycleSyncStatus = { detailsActions.cycleSubmissionSyncStatus(submissionId) },
-        )
-      }
-    }
-    is SurveyBottomSheetUiState.SearchableList ->
-      BottomSheetSearchableListContent(
-        uiState = uiState.list,
-        actions = listActions,
-        modifier = modifier,
-      )
-  }
-}
 
 /**
  * Shared component that renders chronological submissions grouped by form (`FormSubmissionGroup`),

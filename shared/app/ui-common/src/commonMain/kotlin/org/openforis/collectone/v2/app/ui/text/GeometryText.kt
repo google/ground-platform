@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.app.ui.text
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.domain_geometry_line
 import org.openforis.collectone.v2.app.resources.domain_geometry_point
@@ -29,10 +28,3 @@ val GeometryType.labelRes: StringResource
       GeometryType.LINE_STRING -> Res.string.domain_geometry_line
       GeometryType.POLYGON -> Res.string.domain_geometry_polygon
     }
-
-/**
- * [entity]'s localized coordinates, e.g. `0.4182°S, 36.9491°E` (see [coordinatesText]), or `null`
- * for a record without geometry.
- */
-fun entityCoordinatesText(entity: GeospatialEntityItem): UiText? =
-  entity.geometry?.representativePoint?.let(::coordinatesText)

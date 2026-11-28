@@ -220,13 +220,3 @@ enum class GeoFileFormat(val label: String, val extensions: List<String>) {
     }
   }
 }
-
-/** Reads a GeoJSON or KML file, choosing the reader with [GeoFileFormat.detect]. */
-object GeoFileReader {
-  fun read(fileName: String, text: String): GeoReadResult =
-    when (GeoFileFormat.detect(fileName, text)) {
-      GeoFileFormat.GEOJSON -> GeoJsonReader.read(text)
-      GeoFileFormat.KML -> KmlReader.read(text)
-      null -> GeoReadResult.failure(GeoIssue.UnsupportedFileType)
-    }
-}

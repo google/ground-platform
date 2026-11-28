@@ -26,8 +26,6 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.core.impact.ImpactAggregateRow
 import org.openforis.collectone.v2.core.impact.ImpactAggregator
@@ -61,14 +59,6 @@ import org.openforis.collectone.v2.web.domain.model.ImpactSuggestedGroup
 import org.openforis.collectone.v2.web.domain.model.ImpactSummary
 import org.openforis.collectone.v2.web.domain.model.ImpactSummaryScope
 import org.openforis.collectone.v2.web.domain.model.ImpactText
-
-/** One survey's data as the impact numbers read it. */
-data class ImpactSurveySource(
-  val survey: SurveyPreviewItem,
-  val content: SurveyContent,
-  /** The survey's editor draft (dataset columns, form questions, and their concept links). */
-  val draft: SurveyEditorDraft?,
-)
 
 /** One aggregation run with what's needed to describe its rows in plain language. */
 data class ImpactSnapshot(

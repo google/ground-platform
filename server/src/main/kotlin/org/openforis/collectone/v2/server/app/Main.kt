@@ -388,28 +388,6 @@ fun loadSeed(path: String?): UserDataSeed {
 }
 
 /**
- * Whether to serve `POST /debug/reset`, which anyone who can reach the service may call to replace
- * all data with the seed: `DEBUG_RESET_ENABLED` from [env] when it's `true` or `false`, otherwise
- * `true` only for a local `dev` run.
- *
- * Cloud Run sets `K_SERVICE` on every service, so a deployed service never gets the endpoint by
- * default, even in `dev` mode: a demo deployment has to opt in, and a forgotten setting fails safe.
- * Local servers, tests, and end-to-end scripts that reset between runs keep it without setup.
- */
-internal fun debugResetEnabled(env: (String) -> String?, authMode: String): Boolean =
-  env("DEBUG_RESET_ENABLED")?.trim()?.lowercase()?.toBooleanStrictOrNull()
-    ?: (authMode == "dev" && env("K_SERVICE").isNullOrBlank())
-
-/**
- * How many RPC handlers may run at once in this instance: `RPC_PARALLELISM` from [env] when it's a
- * whole number from 1 to [MAX_RPC_PARALLELISM], otherwise [DEFAULT_RPC_PARALLELISM], so a bad value
- * falls back to the safe default rather than failing startup.
- */
-internal fun rpcParallelism(env: (String) -> String?): Int =
-  env("RPC_PARALLELISM")?.trim()?.toIntOrNull()?.takeIf { it in 1..MAX_RPC_PARALLELISM }
-    ?: DEFAULT_RPC_PARALLELISM
-
-/**
  * Extracts `--passlist=<list>` or `--passlist <list>` CLI arguments combined with `PASSLIST` from
  * the environment.
  */
@@ -433,9 +411,3 @@ internal fun parsePasslistArg(
   }
   return EmailPasslist.parse(rawValues.joinToString(","))
 }
-
-/**
- * Whether the startup survey-area backfill runs: on unless `SEED_AREA_BACKFILL_ENABLED` is `false`.
- */
-internal fun isSeedAreaBackfillEnabled(env: (String) -> String?): Boolean =
-  env("SEED_AREA_BACKFILL_ENABLED")?.trim()?.lowercase()?.toBooleanStrictOrNull() ?: true

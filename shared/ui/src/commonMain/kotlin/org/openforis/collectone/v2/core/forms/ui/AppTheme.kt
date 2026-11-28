@@ -1039,14 +1039,6 @@ val LocalAppBrandFontFamily = compositionLocalOf<FontFamily> { FontFamily.Defaul
  */
 val LocalAppMonospaceFontFamily = compositionLocalOf<FontFamily> { FontFamily.Monospace }
 
-/**
- * CompositionLocal providing the hover [PointerIcon] applied to enabled interactive controls
- * (buttons, clickable cards and surfaces, chips, toggles, menu items, tabs, sliders, and clickable
- * modifiers) within [AppTheme]. Defaults to [PointerIcon.Hand] so mouse users see a pointing hand
- * across click targets without repeating `.pointerHoverIcon(...)` at every call site.
- */
-val LocalInteractivePointerIcon = staticCompositionLocalOf { PointerIcon.Hand }
-
 private const val DEFAULT_RESOURCE_FONT_IDENTITY = "org.jetbrains.compose.resources.defaultFont"
 
 private fun UiFont.isPlaceholderResourceFont(): Boolean =

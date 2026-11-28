@@ -322,15 +322,6 @@ fun compactQuestionNumbers(blocks: List<CompactFormBlock>): Map<String, Int> = b
   visit(blocks)
 }
 
-/**
- * The repeat instance paths along [path], outermost first: every prefix that ends with an `[n]`
- * index, e.g. `/data/plot[1]/tree[2]/dbh` → `/data/plot[1]`, `/data/plot[1]/tree[2]`.
- */
-internal fun repeatInstancePrefixes(path: String): List<String> =
-  path.indices
-    .filter { i -> path[i] == ']' && (i == path.lastIndex || path[i + 1] == '/') }
-    .map { path.substring(0, it + 1) }
-
 private sealed interface Built {
   class Item(val item: CompactFormItem) : Built
 

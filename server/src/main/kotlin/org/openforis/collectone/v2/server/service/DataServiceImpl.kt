@@ -477,9 +477,3 @@ private data class AppliedDataMutations(
   val enrichmentCandidates: List<EntityEnrichmentCandidate>,
   val geoIdCandidates: List<GeoIdRegistrationCandidate>,
 )
-
-/** Fails with `PERMISSION_DENIED` unless the caller has at least [role] on [surveyId]. */
-internal suspend fun UserDataStore.requireSurveyRole(surveyId: String, role: SurveyRole) {
-  val caller = currentCaller()
-  read { r -> Access(r, caller).requireSurvey(surveyId, role) }
-}

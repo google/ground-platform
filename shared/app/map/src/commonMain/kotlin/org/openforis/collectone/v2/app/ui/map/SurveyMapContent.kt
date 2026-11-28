@@ -120,20 +120,6 @@ data class SurveyMapScene(
     get() = userLatLng ?: at(userGps.first, userGps.second)
 }
 
-/**
- * The layers of saved map areas a map shows. Each area in [satellite] and [terrain] is outlined
- * (dashed for satellite, solid for terrain). The basemap already uses the saved tiles of its own
- * kind, so each type is drawn only over the other basemap: satellite imagery inside its areas over
- * Terrain when [drawSatellite], and contour lines inside terrain areas over Satellite when
- * [drawTerrain].
- */
-data class SavedImageryOnMap(
-  val satellite: List<SavedImageryArea> = emptyList(),
-  val terrain: List<SavedImageryArea> = emptyList(),
-  val drawSatellite: Boolean = false,
-  val drawTerrain: Boolean = false,
-)
-
 /** Compose-drawn map annotations; see `SurveyMapMarkers.kt` for their UI. */
 sealed interface SurveyMarker {
   /**

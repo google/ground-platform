@@ -108,10 +108,6 @@ val LocalGeoPointMapViewport:
 fun geoPointPrimaryTriggerLabel(isPanned: Boolean): StringResource =
   if (isPanned) Res.string.forms_add_point else Res.string.forms_capture_location
 
-/** Rounds a geographic coordinate to 6 decimal places (~0.11 m precision). */
-internal fun roundGeoCoord6(value: Double): Double =
-  (value * 1_000_000.0).roundToInt() / 1_000_000.0
-
 /** Formats a decimal degree value to 6 decimal places. */
 private fun formatDecimal6(value: Double): String {
   val rounded = roundGeoCoord6(abs(value))
@@ -128,13 +124,6 @@ fun formatGeoPointCoordinates(latitude: Double, longitude: Double): String {
   val latHemisphere = if (latitude < 0.0) "S" else "N"
   val lonHemisphere = if (longitude < 0.0) "W" else "E"
   return "${formatDecimal6(latitude)}° $latHemisphere, ${formatDecimal6(longitude)}° $lonHemisphere"
-}
-
-/** Formats horizontal GPS accuracy in meters (e.g. `"±3.2 m"`). */
-fun formatGeoPointAccuracy(accuracyMeters: Double?): String {
-  if (accuracyMeters == null) return "±? m"
-  val tenths = (accuracyMeters * 10.0).roundToInt() / 10.0
-  return "±$tenths m"
 }
 
 /** Tells the collector that location capture is waiting for a fix from [LocalGeoLocationSource]. */
