@@ -15,7 +15,6 @@ package org.openforis.collectone.v2.app.domain.model
 
 import openforis.collectone.v1.data.Geometry as GeometryProto
 import openforis.collectone.v1.data.Position
-import org.openforis.collectone.v2.app.domain.model.editor.StatusRulesImport
 import org.openforis.collectone.v2.core.geo.GeometryProtos
 import org.openforis.collectone.v2.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.v2.map.Geometry
@@ -287,25 +286,6 @@ fun List<GeospatialEntityItem>.statusFilterOptions(
       symbol = canonicalSymbolForStatus(selected),
       count = 0,
     )
-}
-
-/**
- * Configured workflow status options declared on [forms] targeting [datasetId] in [config], or an
- * empty list when no form targeting [datasetId] defines status marker rules.
- */
-fun configuredDatasetStatusOptions(
-  datasetId: String,
-  forms: List<FormPreviewItem>,
-  config: SurveyConfig?,
-): List<EntityStatusFilterOption> {
-  if (datasetId.isBlank() || config == null) return emptyList()
-  return forms
-    .asSequence()
-    .filter { it.targetDatasetId == datasetId }
-    .mapNotNull { config.formsById[it.id] }
-    .flatMap { StatusRulesImport.statusOptionsOf(it).asSequence() }
-    .distinctBy { it.status.lowercase() }
-    .toList()
 }
 
 /**

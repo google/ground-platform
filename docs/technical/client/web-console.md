@@ -589,7 +589,7 @@ Selecting a Form opens the visual Form editor in `ui/formeditor/`
 `QuestionPropertiesPanel.kt`, `SectionPropertiesPanel.kt`, `ChoicesEditor.kt` and
 `FormPreviewOverlay.kt`, plus `FormSaveToEditor.kt` and `FormWebPreview.kt`); its models,
 validation rules, and XForms generator are pure Kotlin in `domain/model/editor/`
-(`FormEditorModels.kt`, `FormValidationRules.kt`, `FormIds.kt`). The screens
+(`FormEditorModels.kt`, `ValidationRules.kt`, `FormIds.kt`). The screens
 take `(uiState: FormEditorUiState, actions: FormEditorActions)`, provided by a
 `FormEditorViewModel` per Form that `SurveyEditorViewModel.formEditor(key)`
 creates over the survey draft (and caches until the survey changes). Edits to a

@@ -14,12 +14,9 @@
 package org.openforis.collectone.v2.app.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.InvitationStatus
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
-import org.openforis.collectone.v2.app.domain.model.message
-import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 
 /**
@@ -208,19 +205,6 @@ enum class PropertyType(val dataType: String) {
   }
 }
 
-/** Schema definition for one property (mirrors `EntityPropertyDefinition`). */
-data class EntityProperty(
-  val name: String,
-  val label: String,
-  val type: PropertyType = PropertyType.TEXT,
-  val required: Boolean = false,
-  /**
-   * Dictionary concept of this property (`EntityPropertyDefinition.concept_ref`), copied from the
-   * linked question that saves to it (see [SaveToRules.inheritConcepts]).
-   */
-  val conceptLink: ConceptLink? = null,
-)
-
 /** A single entity (row / map feature), mirroring `EntityRecord`. */
 data class EntityRow(
   /** Stable editor-only identity. */
@@ -243,170 +227,12 @@ data class LayerStyle(
   val iconName: String? = null,
 )
 
-/**
- * An entity dataset (`EntityDatasetDef`) plus its entities, editable as a Map layer or Data table.
- */
-data class EntityDataset(
-  val key: String,
-  val kind: DatasetKind,
-  val id: String,
-  val displayName: String,
-  val description: String = "",
-  val geometryType: GeometryType = GeometryType.POINT,
-  val keyProperty: String,
-  val labelProperty: String,
-  val fieldCreationEnabled: Boolean = false,
-  val linkedFormKey: String? = null,
-  val properties: List<EntityProperty>,
-  val rows: List<EntityRow> = emptyList(),
-  val style: LayerStyle = LayerStyle(),
-  /**
-   * How this Map layer's features were generated (`EntityDatasetDef.generator`), or `null` for
-   * hand-made and imported layers. Generated layers have their geometry locked.
-   */
-  val generator: SampleDesignConfig? = null,
-) {
-  val isLinkedToForm: Boolean
-    get() = linkedFormKey != null
-
-  /** Whether features are generated sample plots, whose geometry can't be edited by hand. */
-  val isGenerated: Boolean
-    get() = generator != null
-
-  fun property(name: String): EntityProperty? = properties.firstOrNull { it.name == name }
-
-  fun labelOf(row: EntityRow): String =
-    row.values[labelProperty]?.takeIf { it.isNotBlank() }
-      ?: row.values[keyProperty]?.takeIf { it.isNotBlank() }
-      ?: "(unnamed)"
-}
-
 /** Problem detected in a dataset, optionally tied to a row. */
 data class DatasetIssue(
   /** What is wrong, localized by the presentation layer (`ui/text/DomainMessageText.kt`). */
   val message: DomainMessage,
   val rowKey: String? = null,
 )
-
-object EntityDatasetValidator {
-  fun validate(
-    dataset: EntityDataset,
-    allDatasetIds: List<String> = listOf(dataset.id),
-    lazyLoadedProperties: Boolean = false,
-  ): List<DatasetIssue> = buildList {
-    validateSchema(dataset, allDatasetIds, this)
-    validateRows(dataset, lazyLoadedProperties, this)
-  }
-
-  private fun validateSchema(
-    dataset: EntityDataset,
-    allDatasetIds: List<String>,
-    issues: MutableList<DatasetIssue>,
-  ) {
-    if (!FormEditorValidator.isValidName(dataset.id)) {
-      issues += DatasetIssue(message = EditorIssueMessage.DATASET_ID_INVALID.message())
-    } else if (allDatasetIds.count { it == dataset.id } > 1) {
-      issues += DatasetIssue(message = EditorIssueMessage.DATASET_ID_DUPLICATE.message(dataset.id))
-    }
-    if (dataset.displayName.isBlank()) {
-      issues += DatasetIssue(message = EditorIssueMessage.NAME_REQUIRED.message())
-    }
-    val names = dataset.properties.map { it.name }
-    dataset.properties.forEach { p ->
-      if (!FormEditorValidator.isValidName(p.name) || p.name == "geometry") {
-        issues +=
-          DatasetIssue(message = EditorIssueMessage.DATASET_PROPERTY_NAME_INVALID.message(p.name))
-      }
-    }
-    if (names.toSet().size != names.size) {
-      issues += DatasetIssue(message = EditorIssueMessage.DATASET_PROPERTY_NAME_DUPLICATE.message())
-    }
-    if (dataset.property(dataset.keyProperty) == null) {
-      issues += DatasetIssue(message = EditorIssueMessage.DATASET_KEY_PROPERTY_MISSING.message())
-    }
-    if (dataset.property(dataset.labelProperty) == null) {
-      issues += DatasetIssue(message = EditorIssueMessage.DATASET_LABEL_PROPERTY_MISSING.message())
-    }
-  }
-
-  private fun validateRows(
-    dataset: EntityDataset,
-    lazyLoadedProperties: Boolean,
-    issues: MutableList<DatasetIssue>,
-  ) {
-    val keys = mutableSetOf<String>()
-    dataset.rows.forEach { row ->
-      val keyValue = row.values[dataset.keyProperty].orEmpty().trim()
-      val rowName = dataset.labelOf(row)
-      when {
-        keyValue.isEmpty() ->
-          issues +=
-            DatasetIssue(
-              EditorIssueMessage.DATASET_ROW_KEY_MISSING.message(rowName),
-              row.key,
-            )
-        !keys.add(keyValue) ->
-          issues +=
-            DatasetIssue(
-              EditorIssueMessage.DATASET_ROW_KEY_DUPLICATE.message(keyValue),
-              row.key,
-            )
-      }
-      validateRowValues(dataset, row, rowName, lazyLoadedProperties, issues)
-      if (
-        dataset.kind == DatasetKind.MAP_LAYER &&
-          row.geometry.size < dataset.geometryType.minVertices
-      ) {
-        issues +=
-          DatasetIssue(
-            EditorIssueCountedMessage.DATASET_ROW_GEOMETRY_TOO_SHORT.message(
-              dataset.geometryType.minVertices,
-              rowName,
-              dataset.geometryType.minVertices,
-            ),
-            row.key,
-          )
-      }
-    }
-  }
-
-  private fun validateRowValues(
-    dataset: EntityDataset,
-    row: EntityRow,
-    rowName: String,
-    lazyLoadedProperties: Boolean,
-    issues: MutableList<DatasetIssue>,
-  ) {
-    val isLazyServerRow =
-      lazyLoadedProperties &&
-        dataset.kind == DatasetKind.MAP_LAYER &&
-        org.openforis.collectone.v2.core.ids.RecordIds.isUuid(row.key)
-    dataset.properties.forEach { p ->
-      val rawValue = row.values[p.name]
-      if (rawValue == null && isLazyServerRow && p.name != dataset.keyProperty) {
-        return@forEach
-      }
-      val v = rawValue.orEmpty()
-      if (p.required && v.isBlank() && p.name != dataset.keyProperty) {
-        issues +=
-          DatasetIssue(
-            EditorIssueMessage.DATASET_ROW_VALUE_MISSING.message(rowName, p.label),
-            row.key,
-          )
-      } else if (!p.type.accepts(v)) {
-        issues +=
-          DatasetIssue(
-            EditorIssueMessage.DATASET_ROW_VALUE_WRONG_TYPE.message(
-              rowName,
-              p.label,
-              DomainMessage.Lowercase(DomainMessage.Label(p.type)),
-            ),
-            row.key,
-          )
-      }
-    }
-  }
-}
 
 /** Formats / parses geometry as `lat, lng; lat, lng; …` for inline editing. */
 object GeometryText {

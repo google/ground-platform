@@ -38,7 +38,7 @@ Domain models represent the canonical Collect One vocabulary (Surveys, Forms, Ma
   - `FormEditorValidator.kt`, `EditorXFormsGenerator.kt`, `XFormsEntityPlan.kt`, `XFormsDatasetInstances.kt` & `EditorFormTemplates.kt`: Structural validation of an `EditorForm` (`EditorIssue`), ODK-compatible XForms generation (including ODK Entities and dataset secondary instances), and the templates for new Forms.
   - `SurveyEditorDerivation.kt`, `FormImport.kt`, `ConstraintImport.kt` & `RelevanceImport.kt`: Pure derivation of `SurveyEditorDraft` and `EditorForm` (including constraints and display logic) from runtime survey data and XForms XML.
   - `SurveyEditorProjection.kt` & `FormPublishing.kt`: Write-time projection from edited drafts back into runtime `FormPreviewItem`, `MapLayerItem`, `GeospatialEntityItem`, and XForms XML.
-  - `FormValidationRules.kt` & `FormDatasetLinks.kt`: Pure validation rules and entity-to-form pre-population mapping logic.
+  - `ValidationRules.kt` & `FormDatasetLinks.kt`: Pure validation rules and entity-to-form pre-population mapping logic.
   - `FormConceptLinks.kt`: Links between questions and dictionary concepts: `collectone:concept` bind attributes (`ConceptLinkAttributes`), survey-level links keyed by field path (`FormConceptLinkSync`), linking with default-state autofill and choice codes (`ConceptLinking`), and non-blocking link warnings (`ConceptLinkValidator`).
   - `SurveyFormTemplates.kt`: Copying a library Form template into a survey (new Form ID, unique title, linked dataset) and saving a survey Form as a template.
 

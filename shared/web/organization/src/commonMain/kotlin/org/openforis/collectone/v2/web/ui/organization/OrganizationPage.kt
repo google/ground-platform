@@ -680,8 +680,6 @@ private fun OrganizationTab.isShownFor(organization: Organization, isManager: Bo
     OrganizationTab.TEMPLATES -> true
   }
 
-internal val OrganizationPaneMaxWidth = 760.dp
-
 @Composable
 private fun MissingOrganization(onBack: () -> Unit) {
   Column(
@@ -1530,18 +1528,6 @@ private fun DangerZoneCard(
       colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
     ) {
       Text(stringResource(Res.string.org_delete_organization), fontWeight = FontWeight.SemiBold)
-    }
-  }
-}
-
-@Composable
-internal fun DetailsCard(title: String, content: @Composable () -> Unit) {
-  ElevatedCard(
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-  ) {
-    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-      SectionLabel(title)
-      content()
     }
   }
 }

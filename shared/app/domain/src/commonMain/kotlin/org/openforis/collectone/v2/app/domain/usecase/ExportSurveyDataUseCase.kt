@@ -31,40 +31,6 @@ import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 
-/** A downloadable export. */
-data class ExportFile(val fileName: String, val mimeType: String, val content: String)
-
-/**
- * Where one output field of an export profile gets its values: the property of the exported dataset
- * that carries [conceptId], or the feature geometry for geometry concepts.
- */
-data class ProfileFieldMapping(
-  val outputField: String,
-  val conceptId: String,
-  /** The concept's label, for warnings. */
-  val label: String,
-  /** Dataset property holding the values, or `null` when nothing in the survey is linked. */
-  val propertyName: String? = null,
-  /** Whether the field is the feature geometry. */
-  val isGeometry: Boolean = false,
-  /** Choice value → code-list code, from the linked question's `collectone_code`s. */
-  val choiceCodes: Map<String, String> = emptyMap(),
-) {
-  val isMapped: Boolean
-    get() = isGeometry || propertyName != null
-}
-
-/** An export of one dataset through [profile]: how each output field maps, and any warnings. */
-data class ProfileExportPlan(
-  val profile: ExportProfile,
-  val datasetId: String,
-  val fields: List<ProfileFieldMapping>,
-  val warnings: List<String>,
-) {
-  val unmappedFields: List<ProfileFieldMapping>
-    get() = fields.filterNot { it.isMapped }
-}
-
 /**
  * Exports a survey's map layers and data tables as GeoJSON or through an export profile (see
  * `docs/technical/model/data/04-impact-events.md`, "Export Profiles"), and records each export as
