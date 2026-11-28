@@ -5,8 +5,7 @@
     <ID>ComplexCondition:InteractiveLayerMap.kt$viewportReady &amp;&amp; (!fitted || (dataset.isGenerated &amp;&amp; hasRows))</ID>
     <ID>ComplexCondition:SamplingDesignPanel.kt$!uiState.isReadOnly &amp;&amp; (config.method == SampleMethod.STRATIFIED_RANDOM || strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer)</ID>
     <ID>ComplexCondition:SamplingDesignPanel.kt$enabled &amp;&amp; !config.gridSpacingAuto &amp;&amp; suggested != null &amp;&amp; suggested != config.gridSpacingM</ID>
-    <ID>ComplexCondition:SurveyEditorViewModel.kt$SurveyEditorViewModel$current.isSaving || current.draft != null || data.value.surveyId != surveyId || workingCopy.copy(nextKeyId = 0) == saved.copy(nextKeyId = 0)</ID>
-    <ID>ComplexCondition:SurveyEditorViewModel.kt$SurveyEditorViewModel$surveyId != null &amp;&amp; draft != null &amp;&amp; !isSaving &amp;&amp; !uiState.value.isReadOnly</ID>
+    <ID>ComplexCondition:SurveyEditorLifecycleHandler.kt$SurveyEditorLifecycleHandler$current.isSaving || current.draft != null || data.value.surveyId != surveyId || workingCopy.copy(nextKeyId = 0) == saved.copy(nextKeyId = 0)</ID>
     <ID>ComplexCondition:SurveyShareLinkCard.kt$dr == -1 || dr == 7 || dc == -1 || dc == 7</ID>
     <ID>ComplexCondition:SurveyShareLinkCard.kt$dr == 0 || dr == 6 || dc == 0 || dc == 6</ID>
     <ID>CyclomaticComplexMethod:EntityDatasetEditor.kt$@Composable private fun DatasetSettingsPanel( uiState: SurveyEditorUiState, actions: SurveyEditorActions, dataset: EntityDataset, modifier: Modifier = Modifier, )</ID>
@@ -25,7 +24,6 @@
     <ID>CyclomaticComplexMethod:SurveyShareLinkCard.kt$@Composable private fun SurveyQrCodeCanvas(data: String, modifier: Modifier = Modifier)</ID>
     <ID>CyclomaticComplexMethod:SurveySharingPane.kt$@Composable fun SharingContent( uiState: SurveyEditorUiState, actions: SharingActions, modifier: Modifier = Modifier, )</ID>
     <ID>LargeClass:SurveyEditorTest.kt$SurveyEditorTest</ID>
-    <ID>LargeClass:SurveyEditorViewModel.kt$SurveyEditorViewModel : ViewModelSurveyEditorActions</ID>
     <ID>LongMethod:AddFormDialog.kt$@Composable fun AddFormDialog( actions: FormCatalogActions, onDismiss: () -&gt; Unit, library: FormLibraryContext = FormLibraryContext(), pickTextFile: TextFilePicker = ::openPlatformTextFilePicker, )</ID>
     <ID>LongMethod:AddFormDialog.kt$@Composable private fun PurposeFormsDialog( library: FormLibraryContext, onAdd: (packId: String, starterTemplateId: String, programIds: List&lt;String&gt;) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>LongMethod:AddFormDialog.kt$@Composable private fun TemplatePickerDialog( library: FormLibraryContext, onPick: (templateId: String) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
@@ -60,7 +58,6 @@
     <ID>ReturnCount:InteractiveLayerMap.kt$fun pickDrag(p: ScreenPoint): MapDrag?</ID>
     <ID>ReturnCount:SurveySamplePlotHandler.kt$SurveySamplePlotHandler$suspend fun generateSample(datasetKey: String): SampleGenerationOutcome</ID>
     <ID>ReturnCount:SurveyShareLinkCard.kt$fun isFinderModule(r: Int, c: Int, topR: Int, topC: Int): Boolean?</ID>
-    <ID>TooManyFunctions:SurveyEditorViewModel.kt$SurveyEditorViewModel : ViewModelSurveyEditorActions</ID>
     <ID>UnusedParameter:SurveySharingPane.kt$uiState: SurveyEditorUiState</ID>
     <ID>UnusedPrivateMember:SurveySharingPane.kt$@Composable private fun CheckboxOption( title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
   </CurrentIssues>
