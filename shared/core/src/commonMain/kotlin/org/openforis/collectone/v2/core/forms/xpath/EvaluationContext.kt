@@ -14,8 +14,6 @@
 package org.openforis.collectone.v2.core.forms.xpath
 
 import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.forms.RecordInstance
-import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TranslationCatalog
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
@@ -82,66 +80,5 @@ data class EvaluationContext(
   companion object {
     // Default epoch millis: 2026-09-17T00:00:00Z (can be overridden by platform clock)
     const val DEFAULT_EPOCH_MILLIS: Long = 1789603200000L
-
-    /**
-     * Creates an [EvaluationContext] directly from a [RecordInstance] and optional [FormDef].
-     *
-     * @param recordInstance The populated form submission record.
-     * @param formDef Optional form definition supplying schema, translations, choices, and inline
-     *   datasets.
-     * @param contextPath Optional slash-separated path to set as the initial context node (`.`).
-     * @param secondaryInstanceProvider Optional custom secondary instance provider.
-     */
-    fun fromRecordInstance(
-      recordInstance: RecordInstance,
-      formDef: FormDef? = null,
-      schema: RecordSchema? = formDef?.model?.primary_instance?.record_schema,
-      contextPath: String? = null,
-      secondaryInstanceProvider: SecondaryInstanceProvider? = null,
-      activeLanguage: String? = formDef?.default_language,
-      variables: Map<String, XPathValue> = emptyMap(),
-      clockEpochMillis: () -> Long = { DEFAULT_EPOCH_MILLIS },
-      utcOffsetMillis: (epochMillis: Long) -> Long = { 0L },
-      randomSeed: Long? = null,
-    ): EvaluationContext {
-      val docRoot = XPathNode.fromRecordInstance(recordInstance, schema)
-      val provider =
-        secondaryInstanceProvider
-          ?: (if (formDef != null) InMemorySecondaryInstanceProvider.fromFormDef(formDef)
-          else SecondaryInstanceProvider.EMPTY)
-
-      val baseContext =
-        EvaluationContext(
-          rootNode = docRoot,
-          contextNode = docRoot.instanceElementNode,
-          currentQuestionNode = docRoot.instanceElementNode,
-          secondaryInstanceProvider = provider,
-          formDef = formDef,
-          activeLanguage = activeLanguage,
-          variables = variables,
-          clockEpochMillis = clockEpochMillis,
-          utcOffsetMillis = utcOffsetMillis,
-          randomSeed = randomSeed,
-        )
-
-      if (contextPath.isNullOrBlank()) {
-        return baseContext
-      }
-
-      // Resolve initial context node from path
-      val resolved = XPathEngine.evaluate(contextPath, baseContext)
-      val targetNode =
-        if (resolved is XPathValue.NodeSet && resolved.nodes.isNotEmpty()) {
-          resolved.nodes.first()
-        } else {
-          docRoot.instanceElementNode
-        }
-      return baseContext.copy(
-        contextNode = targetNode,
-        currentQuestionNode = targetNode,
-        contextPosition = targetNode.repeatIndex,
-        contextSize = targetNode.siblingRepeatCount,
-      )
-    }
   }
 }

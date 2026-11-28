@@ -19,6 +19,7 @@ import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.core.forms.model.PlatformEffectRequest
 import org.openforis.collectone.v2.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.v2.core.forms.xpath.SecondaryInstanceProvider
+import org.openforis.collectone.v2.core.forms.xpath.fromRecordInstance
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathNode
 
 /**

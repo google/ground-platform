@@ -20,6 +20,7 @@ import org.openforis.collectone.v2.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.v2.core.forms.xpath.XPathEngine
 import org.openforis.collectone.v2.core.forms.xpath.buildRecordInstance
 import org.openforis.collectone.v2.core.forms.xpath.buildTestFormDef
+import org.openforis.collectone.v2.core.forms.xpath.fromRecordInstance
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
 
 class RegexFunctionTest {

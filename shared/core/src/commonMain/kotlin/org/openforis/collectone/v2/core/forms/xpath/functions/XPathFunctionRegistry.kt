@@ -18,7 +18,6 @@ package org.openforis.collectone.v2.core.forms.xpath.functions
 import org.openforis.collectone.v2.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.v2.core.forms.xpath.XPathEvaluationException
 import org.openforis.collectone.v2.core.forms.xpath.ast.XPathExpr
-import org.openforis.collectone.v2.core.forms.xpath.eval.XPathEvaluator
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
 
@@ -44,7 +43,7 @@ internal object XPathFunctionRegistry {
     name: String,
     args: List<XPathExpr>,
     context: EvaluationContext,
-    evaluator: XPathEvaluator,
+    evaluator: ExpressionEvaluator,
   ): XPathValue {
     // 1. Handle lazy / special control-flow functions first
     when (name) {
@@ -99,7 +98,7 @@ internal object XPathFunctionRegistry {
   private fun evaluateIndexedRepeat(
     args: List<XPathExpr>,
     context: EvaluationContext,
-    evaluator: XPathEvaluator,
+    evaluator: ExpressionEvaluator,
   ): XPathValue {
     if (args.size < 3 || args.size % 2 == 0) {
       throw XPathEvaluationException(

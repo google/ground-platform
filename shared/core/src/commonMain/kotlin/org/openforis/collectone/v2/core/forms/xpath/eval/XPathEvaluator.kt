@@ -20,14 +20,15 @@ import org.openforis.collectone.v2.core.forms.xpath.ast.BinaryOp
 import org.openforis.collectone.v2.core.forms.xpath.ast.LocationStep
 import org.openforis.collectone.v2.core.forms.xpath.ast.NodeTest
 import org.openforis.collectone.v2.core.forms.xpath.ast.XPathExpr
+import org.openforis.collectone.v2.core.forms.xpath.functions.ExpressionEvaluator
 import org.openforis.collectone.v2.core.forms.xpath.functions.XPathFunctionRegistry
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
 
 /** Runtime AST evaluator for compiled XPath expressions. */
-internal class XPathEvaluator {
+internal class XPathEvaluator : ExpressionEvaluator {
 
-  fun evaluate(expr: XPathExpr, context: EvaluationContext): XPathValue =
+  override fun evaluate(expr: XPathExpr, context: EvaluationContext): XPathValue =
     when (expr) {
       is XPathExpr.LiteralNumber -> XPathValue.Number(expr.value)
       is XPathExpr.LiteralString -> XPathValue.Str(expr.value)

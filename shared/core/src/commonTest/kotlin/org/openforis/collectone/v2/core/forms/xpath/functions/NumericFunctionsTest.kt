@@ -22,6 +22,7 @@ import org.openforis.collectone.v2.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.v2.core.forms.xpath.XPathEngine
 import org.openforis.collectone.v2.core.forms.xpath.buildRecordInstance
 import org.openforis.collectone.v2.core.forms.xpath.buildTestFormDef
+import org.openforis.collectone.v2.core.forms.xpath.fromRecordInstance
 
 /** XPath 1.0 section 4.4 number functions and the ODK math extensions. */
 class NumericFunctionsTest {

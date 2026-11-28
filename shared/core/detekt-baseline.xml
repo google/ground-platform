@@ -140,7 +140,7 @@
     <ID>ReturnCount:XPathEvaluator.kt$XPathEvaluator$private fun compareScalars(a: XPathValue, b: XPathValue, op: BinaryOp): Boolean</ID>
     <ID>ReturnCount:XPathEvaluator.kt$XPathEvaluator$private fun evaluateBinary(expr: XPathExpr.BinaryExpr, context: EvaluationContext): XPathValue</ID>
     <ID>ReturnCount:XPathEvaluator.kt$XPathEvaluator$private fun evaluateComparison(left: XPathValue, right: XPathValue, op: BinaryOp): Boolean</ID>
-    <ID>ReturnCount:XPathFunctionRegistry.kt$XPathFunctionRegistry$fun invoke( name: String, args: List&lt;XPathExpr&gt;, context: EvaluationContext, evaluator: XPathEvaluator, ): XPathValue</ID>
+    <ID>ReturnCount:XPathFunctionRegistry.kt$XPathFunctionRegistry$fun invoke( name: String, args: List&lt;XPathExpr&gt;, context: EvaluationContext, evaluator: ExpressionEvaluator, ): XPathValue</ID>
     <ID>ReturnCount:XPathNode.kt$XPathNode.Companion$internal fun createChildNodes( parent: XPathNode, name: String, fieldValue: FieldValue?, fieldDef: FieldDefinition?, ): List&lt;XPathNode&gt;</ID>
     <ID>ReturnCount:XPathValue.kt$XPathValue.Companion$fun parseGeoPointString(str: String): GeoPoint?</ID>
     <ID>ReturnCount:XPathValue.kt$XPathValue.Str$override fun toNumber(): Double</ID>
