@@ -41,10 +41,8 @@ interface FormMapInteraction {
   fun requestWebMapFraming(bounds: LngLatBounds, maxZoom: Double)
 }
 
-/** User intents of data collection. Implemented by [DataCollectionViewModel]. */
-interface DataCollectionActions : FormMapInteraction, RecordShareActions {
-  // --- Selected record ---
-
+/** The selected map feature and submission. */
+interface DataCollectionRecordActions {
   /**
    * Opens full details for [submissionId] (from a `1:N` entity bottom sheet, the list, or
    * `Uploads`), or closes the open submission when `null`. Opening a submission of another map
@@ -66,9 +64,10 @@ interface DataCollectionActions : FormMapInteraction, RecordShareActions {
 
   /** Clears the selected map feature and submission (switching to the list, selecting a layer). */
   fun clearSelection()
+}
 
-  // --- Opening forms ---
-
+/** Opening, filling in, and completing forms. */
+interface DataCollectionFormActions {
   /** Opens the Available Forms sheet triggered by the mobile FAB. */
   fun openAvailableFormsSheet()
 
@@ -132,9 +131,10 @@ interface DataCollectionActions : FormMapInteraction, RecordShareActions {
    * `entityref` questions aren't replaced by the picker step.
    */
   fun updateCustomFormDef(formDef: FormDef?, isPreset: Boolean, relaunchOpenForm: Boolean = true)
+}
 
-  // --- `entityref` step ---
-
+/** A form's `entityref` step: choosing the map feature it refers to. */
+interface DataCollectionEntityRefActions {
   fun updateEntityRefSelectorViewMode(mode: MainSurveyViewMode)
 
   fun updateEntityRefSearchQuery(query: String)
@@ -147,6 +147,14 @@ interface DataCollectionActions : FormMapInteraction, RecordShareActions {
    */
   fun selectEntityRefForActiveForm(entityId: String)
 }
+
+/** User intents of data collection. Implemented by [DataCollectionViewModel]. */
+interface DataCollectionActions :
+  FormMapInteraction,
+  RecordShareActions,
+  DataCollectionRecordActions,
+  DataCollectionFormActions,
+  DataCollectionEntityRefActions
 
 /**
  * The GeoID QR code and record PDF export intents of data collection: the subset of

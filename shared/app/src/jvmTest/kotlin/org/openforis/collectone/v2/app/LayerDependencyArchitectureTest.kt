@@ -104,7 +104,9 @@ class LayerDependencyArchitectureTest {
   fun viewsDoNotImportDataSourcesOrClients() {
     presentationFiles
       .filterNot { file ->
-        listOf("client", "di").any { file.isIn(it) } || file.name.endsWith("ViewModel")
+        listOf("client", "di").any { file.isIn(it) } ||
+          file.name.endsWith("ViewModel") ||
+          file.name in VIEW_MODEL_STATE_HOLDERS
       }
       .assertFalse(
         additionalMessage = "Views reach past the ViewModel into data or client packages"
@@ -130,6 +132,13 @@ class LayerDependencyArchitectureTest {
   }
 
   private companion object {
+    /**
+     * State holders that a ViewModel is assembled from and that take its client dependencies: part
+     * of the ViewModel, not views. `DataCollectionState` holds the PDF export client of
+     * `DataCollectionViewModel`.
+     */
+    val VIEW_MODEL_STATE_HOLDERS = setOf("DataCollectionState")
+
     /** The presentation modules: `:shared:app` and the modules split out of it. */
     val PRESENTATION_MODULES =
       listOf(
