@@ -46,7 +46,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.isDefaultEditorLanguage
 import org.openforis.collectone.v2.app.domain.model.editor.xpathStringLiteral
-import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 import org.openforis.collectone.v2.core.forms.media.ChoiceImageMedia
 import org.openforis.collectone.v2.core.forms.media.ChoiceImages

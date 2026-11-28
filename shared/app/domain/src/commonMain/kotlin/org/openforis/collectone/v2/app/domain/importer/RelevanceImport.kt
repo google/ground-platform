@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.v2.app.domain.importer
 
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.importer.ImportXPath.COMPARISON
 import org.openforis.collectone.v2.app.domain.importer.ImportXPath.flipOperator
 import org.openforis.collectone.v2.app.domain.importer.ImportXPath.unquote
