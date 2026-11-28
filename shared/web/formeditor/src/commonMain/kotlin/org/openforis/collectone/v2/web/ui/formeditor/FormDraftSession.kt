@@ -20,8 +20,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 
 /**
  * The Form editor's session as its action handlers see it: the Form, the datasets its save-to logic
- * targets, the UI state, and the one way to change the Form. [FormEditorViewModel] owns the session
- * (selection and undo history) and hands this view of it to each handler.
+ * targets, the UI state, and the one way to change the Form. [FormEditorSession] is the session
+ * (selection and undo history); each handler gets this view of it.
  */
 internal interface FormDraftSession {
   /** The latest UI state, for languages, selection, and derived values. */

@@ -423,7 +423,7 @@ interface TemplateActions {
 
 /**
  * User intents of the Form editor page, grouped into focused interfaces so each panel can depend on
- * just the ones it uses. Implemented by [FormEditorViewModel].
+ * just the ones it uses. [FormEditorViewModel] implements them by delegating each to its handler.
  */
 interface FormEditorActions :
   FormUndoRedoActions,

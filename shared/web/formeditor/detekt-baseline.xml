@@ -50,7 +50,6 @@
     <ID>MatchingDeclarationName:DragReorder.kt$DragReorderState</ID>
     <ID>MatchingDeclarationName:FormPropertiesPane.kt$AdvancedDisclosure</ID>
     <ID>ReturnCount:FormConceptLinkHandler.kt$FormConceptLinkHandler$override fun addLabelToDictionary(key: String): FormEditorMessage?</ID>
-    <ID>TooManyFunctions:FormEditorViewModel.kt$FormEditorViewModel : ViewModelFormEditorActions</ID>
     <ID>VariableNaming:FlowLayout.kt$FlowLayout$val BranchGap: Dp = 48.dp</ID>
   </CurrentIssues>
 </SmellBaseline>
