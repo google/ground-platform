@@ -14,6 +14,7 @@
 package org.openforis.collectone.v2.app.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.message
+import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 
 /** Family of structured validation rules that applies to a question type. */
 enum class ValidationKind {

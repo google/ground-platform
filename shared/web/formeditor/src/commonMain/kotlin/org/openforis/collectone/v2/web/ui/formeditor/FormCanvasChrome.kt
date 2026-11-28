@@ -67,8 +67,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssue
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_duration_estimate

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,6 +19,18 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.importer.FormImport
+import org.openforis.collectone.v2.app.domain.model.editor.ComparisonOperator
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldComparison
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.core.forms.engine.FormSession
 import org.openforis.collectone.v2.core.forms.model.ValidationErrorKind

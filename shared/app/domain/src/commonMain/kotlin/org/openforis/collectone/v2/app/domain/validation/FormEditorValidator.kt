@@ -11,9 +11,17 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
+import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.message
 
 /** A problem that prevents the Form from generating valid, unambiguous XForms. */

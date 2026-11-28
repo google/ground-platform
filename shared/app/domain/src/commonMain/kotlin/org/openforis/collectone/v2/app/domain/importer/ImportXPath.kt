@@ -11,8 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
-
+package org.openforis.collectone.v2.app.domain.importer
 /**
  * Text-level helpers [FormImport] uses to recognize the XPath expressions the editor writes
  * (constraints, `relevant`, itemset filters) without a full XPath parser. They work on the

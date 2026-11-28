@@ -22,6 +22,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
 import org.openforis.collectone.v2.app.data.sync.WorkingCopyRecorder
+import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
@@ -33,7 +34,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivatio
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
-import org.openforis.collectone.v2.app.domain.model.editor.publishedForm
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveFormDefForLaunchUseCase
 

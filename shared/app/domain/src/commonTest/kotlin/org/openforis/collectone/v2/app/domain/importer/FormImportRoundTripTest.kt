@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +22,22 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.FormEditorSamples
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.publishedFormXml
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
+import org.openforis.collectone.v2.app.domain.model.editor.DateRule
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.core.forms.media.ChoiceImages
 import org.openforis.collectone.v2.core.forms.ui.WorkbenchExampleForm
 

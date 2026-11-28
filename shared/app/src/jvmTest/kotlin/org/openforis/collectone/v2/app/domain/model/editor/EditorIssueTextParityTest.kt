@@ -17,6 +17,8 @@ package org.openforis.collectone.v2.app.domain.model.editor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.map.GeometryType
 

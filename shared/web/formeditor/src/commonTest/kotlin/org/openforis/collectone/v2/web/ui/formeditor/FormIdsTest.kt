@@ -17,11 +17,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EditorXFormsGenerator
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 

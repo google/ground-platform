@@ -11,9 +11,15 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetIssue
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueCountedMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
 import org.openforis.collectone.v2.app.domain.model.message
 
 object EntityDatasetValidator {

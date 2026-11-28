@@ -27,13 +27,13 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EntityDatasetValidator
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.v2.app.domain.model.message
+import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.app.testing.testScope
 import org.openforis.collectone.v2.map.GeometryType

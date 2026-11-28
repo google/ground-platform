@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.app.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.CountedMessageKey
 import org.openforis.collectone.v2.app.domain.model.MessageKey
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 
 /**
  * A problem or advice the Form and Survey editors report (an [EditorIssue] or a [DatasetIssue]).

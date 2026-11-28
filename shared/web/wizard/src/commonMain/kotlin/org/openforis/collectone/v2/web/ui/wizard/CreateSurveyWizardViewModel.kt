@@ -32,15 +32,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.importer.CollectEarthIdmParser
+import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
+import org.openforis.collectone.v2.app.domain.importer.FormImport
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.v2.app.domain.model.editor.CollectEarthIdmParser
-import org.openforis.collectone.v2.app.domain.model.editor.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssue
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
-import org.openforis.collectone.v2.app.domain.model.editor.FormImport
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
@@ -58,6 +57,7 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher

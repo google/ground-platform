@@ -28,7 +28,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
-import org.openforis.collectone.v2.app.domain.model.editor.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 
 // The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
 // and sections) as functions of the Form, so FormEditorViewModel only decides what to select and

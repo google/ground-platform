@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,6 +19,15 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.messageKey
 
 class FormEditorValidatorTest {

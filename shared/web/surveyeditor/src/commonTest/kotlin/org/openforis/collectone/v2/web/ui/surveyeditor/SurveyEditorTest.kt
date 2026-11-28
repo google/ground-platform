@@ -22,6 +22,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
+import org.openforis.collectone.v2.app.domain.exporter.publishedFormXml
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
@@ -34,7 +35,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueCountedMessage
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EntityDatasetValidator
 import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryText
@@ -43,9 +43,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.publishedFormXml
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.model.messageKey
+import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.resources.Res

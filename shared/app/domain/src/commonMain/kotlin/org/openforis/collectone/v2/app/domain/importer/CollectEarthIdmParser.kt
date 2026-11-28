@@ -11,11 +11,27 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
 import kotlin.math.PI
 import kotlin.math.cos
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
+import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
+import org.openforis.collectone.v2.app.domain.model.editor.FormIds
+import org.openforis.collectone.v2.app.domain.model.editor.LayerStyle
+import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaSource
+import org.openforis.collectone.v2.app.domain.model.editor.slugify
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 

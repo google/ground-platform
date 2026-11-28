@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinkValidator
@@ -20,23 +21,22 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssue
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.v2.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToValidator
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.estimatedMinutes
 import org.openforis.collectone.v2.app.domain.model.editor.longestPathQuestionCount
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation

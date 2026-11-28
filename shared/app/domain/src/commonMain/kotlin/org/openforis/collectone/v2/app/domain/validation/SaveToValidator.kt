@@ -11,9 +11,20 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorPropertyKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
+import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.v2.app.domain.model.message
 
 /** Form-level validation of [EditorSaveTo] against the survey's Map layers and Data tables. */

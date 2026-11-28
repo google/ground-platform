@@ -22,6 +22,7 @@ import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.message
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
 import org.openforis.collectone.v2.core.forms.serialization.COLLECT_ONE_XFORMS_PREFIX
 import org.openforis.collectone.v2.core.forms.serialization.LEGACY_GROUND_XFORMS_NAMESPACE

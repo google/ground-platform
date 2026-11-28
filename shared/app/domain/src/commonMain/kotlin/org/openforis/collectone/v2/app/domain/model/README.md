@@ -34,11 +34,12 @@ Domain models represent the canonical Collect One vocabulary (Surveys, Forms, Ma
   - `Countries.kt`: `Country` and the static ISO 3166-1 alpha-2 list (`Countries.all`, 249 codes with English names) used for an organization's optional country, with code lookup/validation and accent-insensitive name-or-code search for the country picker.
   - `AuthModels.kt`, `SettingsModels.kt`, `LocationModels.kt`, `PlaceModels.kt`, `NavigationModels.kt`, `MapClusterModels.kt`: User profiles, app preferences, GNSS fixes, geocoded places, wayfinding metrics, and map cluster structures.
 - **Survey & Form Editor Domain (`editor/`)**:
-  - `SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `FormEditorModels.kt`, `FormSaveToModels.kt`, `SaveToRules.kt` & `SaveToValidator.kt`: Authoring models for survey details, forms, questions, save-to bindings and status rules, datasets, sampling designs, and sharing rules.
-  - `FormEditorValidator.kt`, `EditorXFormsGenerator.kt`, `XFormsEntityPlan.kt`, `XFormsDatasetInstances.kt` & `EditorFormTemplates.kt`: Structural validation of an `EditorForm` (`EditorIssue`), ODK-compatible XForms generation (including ODK Entities and dataset secondary instances), and the templates for new Forms.
-  - `SurveyEditorDerivation.kt`, `FormImport.kt`, `ConstraintImport.kt` & `RelevanceImport.kt`: Pure derivation of `SurveyEditorDraft` and `EditorForm` (including constraints and display logic) from runtime survey data and XForms XML.
-  - `SurveyEditorProjection.kt` & `FormPublishing.kt`: Write-time projection from edited drafts back into runtime `FormPreviewItem`, `MapLayerItem`, `GeospatialEntityItem`, and XForms XML.
-  - `ValidationRules.kt` & `FormDatasetLinks.kt`: Pure validation rules and entity-to-form pre-population mapping logic.
+  - `SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `FormEditorModels.kt`, `FormSaveToModels.kt` & `SaveToRules.kt`: Authoring models for survey details, forms, questions, save-to bindings and status rules, datasets, sampling designs, and sharing rules.
+  - `EditorFormTemplates.kt`: The templates for new Forms.
+  - `SurveyEditorDerivation.kt`: Pure derivation of `SurveyEditorDraft` and `EditorForm` from runtime survey data.
+  - `SurveyEditorProjection.kt`: Write-time projection from edited drafts back into runtime `FormPreviewItem`, `MapLayerItem`, and `GeospatialEntityItem`.
+  - `FormDatasetLinks.kt`: Entity-to-form pre-population mapping logic.
+  - XForms import (`FormImport.kt`, `CollectEarthIdmParser.kt`), XForms generation and publishing (`EditorXFormsGenerator.kt`, `FormPublishing.kt`), and validation (`FormEditorValidator.kt`, `ValidationRules.kt`, `SaveToValidator.kt`) are in the sibling packages `importer/`, `exporter/`, and `validation/`.
   - `FormConceptLinks.kt`: Links between questions and dictionary concepts: `collectone:concept` bind attributes (`ConceptLinkAttributes`), survey-level links keyed by field path (`FormConceptLinkSync`), linking with default-state autofill and choice codes (`ConceptLinking`), and non-blocking link warnings (`ConceptLinkValidator`).
   - `SurveyFormTemplates.kt`: Copying a library Form template into a survey (new Form ID, unique title, linked dataset) and saving a survey Form as a template.
 

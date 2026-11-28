@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.deviceFormEnvironment
@@ -50,7 +51,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.toEditorDataset
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController

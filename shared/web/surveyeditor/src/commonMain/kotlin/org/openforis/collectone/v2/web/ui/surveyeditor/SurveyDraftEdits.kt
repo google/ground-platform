@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -26,7 +27,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.withRenamedTargetDataset
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SaveToModeSwitch

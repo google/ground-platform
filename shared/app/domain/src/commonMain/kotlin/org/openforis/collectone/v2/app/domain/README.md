@@ -20,9 +20,12 @@
 
 ## Scope & Purpose
 
-The Domain layer defines *what* the application does independently of *how* data is stored or rendered. It is divided into three sub-packages:
+The Domain layer defines *what* the application does independently of *how* data is stored or rendered. It is divided into six sub-packages:
 
-- `model/`: Immutable domain entities, value objects, geometry/measurement types, and pure domain transformation rules (including `model/editor/` for Survey and Form authoring models, XForms import/export, derivation, projection, and validation).
+- `model/`: Immutable domain entities, value objects, geometry/measurement types, and pure domain transformation rules (including `model/editor/` for Survey and Form authoring models, derivation, and projection).
+- `importer/`: Builds editor models from XForms XML and Collect Earth projects (`FormImport`, `CollectEarthIdmParser`, and the constraint, display-logic, and status-rule importers).
+- `exporter/`: Generates ODK-compatible XForms XML from editor models (`EditorXFormsGenerator`, `XFormsEntityPlan`, `XFormsDatasetInstances`) and publishes drafts (`FormPublishing`).
+- `validation/`: Validates editor models (`FormEditorValidator`, `EntityDatasetValidator`, `SaveToValidator`) and holds the validation rules of questions (`ValidationRules`).
 - `repository/`: Abstract repository interfaces (`SurveyRepository`, `SurveyEditorRepository`, `MutationRepository`, `OrganizationRepository`, `AuthRepository`, `SettingsRepository`, `LocationRepository`, `PlaceRepository`, `SampleDataRepository`, `TransactionRunner`) that define reactive `Flow` queries and `suspend` mutation contracts.
 - `usecase/`: Reusable business logic, multi-repository transactional workflows, and domain algorithms (`CompleteFormSubmissionUseCase`, `LaunchFormUseCase`, `GenerateSamplePlotsUseCase`, `ClusterMapFeaturesUseCase`, `ComputeWayfindingNavigationUseCase`, `CreateSurveyUseCase`, etc.).
 

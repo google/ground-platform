@@ -17,6 +17,7 @@ import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.message
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 
 /** One screen (question) in the editor. */
 data class EditorQuestion(

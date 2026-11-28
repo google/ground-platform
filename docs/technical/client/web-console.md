@@ -528,7 +528,7 @@ impact events (what happened, date, map features, area, and export profile).
 The editor edits the same survey the rest of the app runs on. The Forms, Map
 layers, and map features it shows are **derived** from the survey's runtime data
 (`domain/model/editor/SurveyEditorDerivation.kt`): each `FormPreviewItem` is
-imported back from its published XForms XML (`FormImport.kt`), each
+imported back from its published XForms XML (`domain/importer/FormImport.kt`), each
 `MapLayerItem` becomes a Map layer dataset whose rows are the layer's map
 features (row key = map feature ID, with `id` and `label` properties plus the
 feature's other properties). Surveys never edited before therefore open with
@@ -542,8 +542,8 @@ rows are refreshed from the current map features so field edits show up too.
 
 The editor's models are pure Kotlin in `domain/model/editor/`
 (`SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `SampleDesignModels.kt`,
-`SurveyAreaGeometry.kt`, `FormPublishing.kt`, `FormImport.kt`,
-`SurveyEditorDerivation.kt`, `SurveyEditorProjection.kt`, `SurveyAccess.kt`,
+`SurveyAreaGeometry.kt`, `SurveyEditorDerivation.kt`,
+`SurveyEditorProjection.kt`, `SurveyAccess.kt`,
 `SampleGeneration.kt`, `MapLayerImporter.kt`, `FormDatasetLinks.kt`), so
 repositories and the local data store depend only on the domain. The page is
 driven by `SurveyEditorViewModel` (`ui/surveyeditor/`), which exposes a `StateFlow`
@@ -587,9 +587,10 @@ containment and lines and points by a 12 dp tolerance. Without a Mapbox renderer
 Selecting a Form opens the visual Form editor in `ui/formeditor/`
 (`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, `FormFlowCanvas.kt`,
 `QuestionPropertiesPanel.kt`, `SectionPropertiesPanel.kt`, `ChoicesEditor.kt` and
-`FormPreviewOverlay.kt`, plus `FormSaveToEditor.kt` and `FormWebPreview.kt`); its models,
-validation rules, and XForms generator are pure Kotlin in `domain/model/editor/`
-(`FormEditorModels.kt`, `ValidationRules.kt`, `FormIds.kt`). The screens
+`FormPreviewOverlay.kt`, plus `FormSaveToEditor.kt` and `FormWebPreview.kt`); its models
+are pure Kotlin in `domain/model/editor/` (`FormEditorModels.kt`, `FormIds.kt`), its validation
+rules in `domain/validation/` (`ValidationRules.kt`), and its XForms generator in
+`domain/exporter/` (`EditorXFormsGenerator.kt`). The screens
 take `(uiState: FormEditorUiState, actions: FormEditorActions)`, provided by a
 `FormEditorViewModel` per Form that `SurveyEditorViewModel.formEditor(key)`
 creates over the survey draft (and caches until the survey changes). Edits to a

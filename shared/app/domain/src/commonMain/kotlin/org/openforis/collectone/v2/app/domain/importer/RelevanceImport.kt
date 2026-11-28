@@ -11,11 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.COMPARISON
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.flipOperator
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.unquote
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.COMPARISON
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.flipOperator
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.unquote
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 
 /**
  * Reads an XForms `relevant` expression back into the editor's single-condition display logic

@@ -117,7 +117,9 @@ class LayerDependencyArchitectureTest {
   fun xmlSerializationIsRestrictedToImportExportAndGenerationBoundaries() {
     val boundaries = setOf("EditorXFormsGenerator", "FormPublishing", "FormImport")
     allFiles
-      .filterNot { it.isIn("domain.model.editor") && it.name in boundaries }
+      .filterNot {
+        (it.isIn("domain.importer") || it.isIn("domain.exporter")) && it.name in boundaries
+      }
       .assertFalse(
         additionalMessage =
           "XML serialization must only be used at the XForms import, export, and generation " +

@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
+import org.openforis.collectone.v2.app.domain.exporter.XFormsEntityPlan
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng

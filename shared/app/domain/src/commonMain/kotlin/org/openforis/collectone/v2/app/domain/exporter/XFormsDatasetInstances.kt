@@ -11,9 +11,11 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.exporter
 
 import openforis.collectone.v1.forms.SecondaryInstance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.core.forms.model.secondaryInstanceRow
 
 /**

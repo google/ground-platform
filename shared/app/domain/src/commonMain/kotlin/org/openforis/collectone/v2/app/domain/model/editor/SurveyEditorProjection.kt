@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.EntityShape
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem

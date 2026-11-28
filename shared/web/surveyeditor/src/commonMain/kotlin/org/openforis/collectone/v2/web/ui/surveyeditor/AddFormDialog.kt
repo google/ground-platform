@@ -45,11 +45,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.app.domain.importer.FormImport
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.FormImport
-import org.openforis.collectone.v2.app.domain.model.editor.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.pluralRes

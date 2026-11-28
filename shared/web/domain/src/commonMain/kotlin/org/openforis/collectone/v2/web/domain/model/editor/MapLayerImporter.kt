@@ -14,8 +14,8 @@
 package org.openforis.collectone.v2.web.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.toLatLng
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.core.geo.io.GeoFeature
 import org.openforis.collectone.v2.core.geo.io.GeoGeometry
 import org.openforis.collectone.v2.core.geo.io.GeoReadResult

@@ -11,12 +11,42 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.publishedForm
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetRow
+import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldMapping
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorPropertyKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
+import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
+import org.openforis.collectone.v2.app.domain.model.editor.PlotShapeOption
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
+import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
+import org.openforis.collectone.v2.app.domain.model.editor.StatusMarkerSymbol
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 

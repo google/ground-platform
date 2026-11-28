@@ -18,6 +18,7 @@ import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.LibraryIds
 import org.openforis.collectone.v2.app.domain.model.LibraryText
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 
 /**
  * Linking a question to a concept: matching question types, the question's "default state" (which

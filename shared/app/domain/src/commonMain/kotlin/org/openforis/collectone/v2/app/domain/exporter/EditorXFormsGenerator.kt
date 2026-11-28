@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.exporter
 
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
@@ -34,6 +34,20 @@ import openforis.collectone.v1.forms.SecondaryInstance
 import openforis.collectone.v1.forms.TranslationCatalog
 import openforis.collectone.v1.forms.ViewComponent
 import openforis.collectone.v1.forms.ViewDef
+import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinkAttributes
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.isDefaultEditorLanguage
+import org.openforis.collectone.v2.app.domain.model.editor.xpathStringLiteral
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 import org.openforis.collectone.v2.core.forms.media.ChoiceImageMedia
 import org.openforis.collectone.v2.core.forms.media.ChoiceImages
 import org.openforis.collectone.v2.core.forms.model.FormDefinition

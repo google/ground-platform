@@ -17,7 +17,7 @@ package org.openforis.collectone.v2.app.ui.common
 import androidx.compose.runtime.Composable
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIssue
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssue
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.text.toUiText
 
 /** The issue in the UI language. */

@@ -14,6 +14,7 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import org.jetbrains.compose.resources.StringResource
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.Organization
@@ -22,18 +23,17 @@ import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIssue
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssue
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EntityDatasetValidator
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToValidator
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.toEditorDataset
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
+import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack

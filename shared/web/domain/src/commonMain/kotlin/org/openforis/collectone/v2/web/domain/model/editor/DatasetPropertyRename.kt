@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.v2.web.domain.model.editor
 
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.domain.model.editor.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.withRenamedTargetProperty
 
 /** Replacing a property of a Map layer or Data table, and following a rename everywhere. */

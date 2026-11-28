@@ -11,8 +11,19 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.exporter
 
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetRow
+import org.openforis.collectone.v2.app.domain.model.editor.EditorPropertyKind
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.ids.RecordIds

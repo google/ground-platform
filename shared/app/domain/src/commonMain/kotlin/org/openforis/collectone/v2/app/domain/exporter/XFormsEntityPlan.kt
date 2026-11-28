@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.exporter
 
 import openforis.collectone.v1.forms.ActionDef
 import openforis.collectone.v1.forms.ActionType
@@ -25,6 +25,13 @@ import openforis.collectone.v1.forms.EventType
 import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.ItemsetDef
 import openforis.collectone.v1.forms.LabelDef
+import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.xpathStringLiteral
 
 /**
  * Entity declaration derived from a Form's save-to logic and its target dataset, following the ODK

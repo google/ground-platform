@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.model
 
-import org.openforis.collectone.v2.app.domain.model.editor.StatusRulesImport
+import org.openforis.collectone.v2.app.domain.importer.StatusRulesImport
 
 /**
  * Configured workflow status options declared on [forms] targeting [datasetId] in [config], or an

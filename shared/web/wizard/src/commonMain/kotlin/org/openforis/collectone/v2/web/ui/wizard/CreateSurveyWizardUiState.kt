@@ -14,12 +14,12 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 import org.jetbrains.compose.resources.StringResource
+import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.editor.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewSetup
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm

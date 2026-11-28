@@ -75,15 +75,15 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldComparison
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
 import org.openforis.collectone.v2.app.domain.model.editor.ValidationKind
-import org.openforis.collectone.v2.app.domain.model.editor.ValidationRules
 import org.openforis.collectone.v2.app.domain.model.editor.isoDateToUtcMillis
 import org.openforis.collectone.v2.app.domain.model.editor.utcMillisToIsoDate
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.app.ui.text.descriptionRes
 import org.openforis.collectone.v2.app.ui.text.isoDateText

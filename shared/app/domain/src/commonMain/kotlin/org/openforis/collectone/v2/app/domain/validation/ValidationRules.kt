@@ -11,9 +11,23 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.validation
 
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
+import org.openforis.collectone.v2.app.domain.model.editor.ComparisonOperator
+import org.openforis.collectone.v2.app.domain.model.editor.DateRule
+import org.openforis.collectone.v2.app.domain.model.editor.DefaultConstraintMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
+import org.openforis.collectone.v2.app.domain.model.editor.ValidationCondition
+import org.openforis.collectone.v2.app.domain.model.editor.ValidationKind
+import org.openforis.collectone.v2.app.domain.model.editor.isoDateToUtcMillis
+import org.openforis.collectone.v2.app.domain.model.editor.xpathStringLiteral
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.core.forms.xpath.XPathEngine
 

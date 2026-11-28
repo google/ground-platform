@@ -14,20 +14,20 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import kotlinx.coroutines.flow.StateFlow
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.v2.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
-import org.openforis.collectone.v2.app.domain.model.editor.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.formeditor.moved
 

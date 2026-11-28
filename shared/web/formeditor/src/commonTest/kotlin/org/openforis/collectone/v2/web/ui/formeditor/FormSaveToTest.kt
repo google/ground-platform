@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetRow
@@ -32,16 +33,15 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
-import org.openforis.collectone.v2.app.domain.model.editor.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToValidator
 import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.app.domain.model.messageKey
+import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController

@@ -11,9 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
 import org.openforis.collectone.v2.app.domain.model.EntityStatusFilterOption
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
+import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
+import org.openforis.collectone.v2.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 
 /**

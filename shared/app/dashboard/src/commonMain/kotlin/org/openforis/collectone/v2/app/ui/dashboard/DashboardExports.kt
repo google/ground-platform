@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.v2.app.ui.dashboard
 
+import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.publishedForm
 import org.openforis.collectone.v2.app.domain.usecase.ExportFile
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.KmlBalloonSession

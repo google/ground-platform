@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.model.editor
+package org.openforis.collectone.v2.app.domain.importer
 
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
@@ -23,15 +23,36 @@ import openforis.collectone.v1.forms.LabelDef
 import openforis.collectone.v1.forms.MediaRef
 import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.COMPARISON
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.JR_ITEXT
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.OR_OPERATOR
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.REF
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.SELECTED_CALL
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.isTrue
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.stripOuterParens
+import org.openforis.collectone.v2.app.domain.importer.ImportXPath.unquote
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.COMPARISON
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.JR_ITEXT
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.OR_OPERATOR
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.REF
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.SELECTED_CALL
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.isTrue
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.stripOuterParens
-import org.openforis.collectone.v2.app.domain.model.editor.ImportXPath.unquote
+import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinkAttributes
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
+import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldMapping
+import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
+import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
+import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
+import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.v2.app.domain.model.editor.FormIds
+import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
+import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.slugify
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.core.forms.media.ChoiceImages
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer

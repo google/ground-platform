@@ -14,6 +14,9 @@
 package org.openforis.collectone.v2.app.domain.model.editor
 
 import openforis.collectone.v1.survey.FormConceptLinks
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
+import org.openforis.collectone.v2.app.domain.importer.FormImport
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
 import org.openforis.collectone.v2.app.domain.model.EntityShape
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
@@ -23,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.formatHexColorCss
 import org.openforis.collectone.v2.app.domain.model.outline
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.ids.RecordIds
 import org.openforis.collectone.v2.map.Geometry

@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.DESK_CONFIDENCE
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.DESK_LAND_COVER
@@ -28,6 +29,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.FI
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.FLAG_REASON
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.NEEDS_FIELD_CHECK
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.PLOT_REACHED
+import org.openforis.collectone.v2.app.domain.validation.EditorIssue
+import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.map.GeometryType
 
 /** Setting up the desk and field Forms that review generated sample plots. */

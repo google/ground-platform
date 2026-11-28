@@ -21,8 +21,8 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.v2.app.data.seed.SampleSurveyEditorData
+import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.publishedForm
 import org.openforis.collectone.v2.app.ui.session.availableSubmissionGroupsOf
 import org.openforis.collectone.v2.web.ui.surveyeditor.surveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
