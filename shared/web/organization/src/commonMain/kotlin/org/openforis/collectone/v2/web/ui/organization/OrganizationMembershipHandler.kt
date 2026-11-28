@@ -1,0 +1,127 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.v2.web.ui.organization
+
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.update
+import org.openforis.collectone.v2.app.domain.model.Organization
+import org.openforis.collectone.v2.app.domain.model.OrganizationRole
+import org.openforis.collectone.v2.web.resources.Res
+import org.openforis.collectone.v2.web.resources.org_notice_last_manager_leave
+import org.openforis.collectone.v2.web.resources.org_notice_last_manager_role
+import org.openforis.collectone.v2.web.resources.org_notice_left
+import org.openforis.collectone.v2.web.resources.org_notice_role_all_users
+import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
+import org.openforis.collectone.v2.web.ui.text.organizationMessage
+import org.openforis.collectone.v2.web.ui.text.toOrganizationMessage
+
+/** An organization's members: invitations, requests to join, and roles. */
+internal class OrganizationMembershipHandler(private val core: OrganizationState) :
+  OrganizationMembershipActions {
+  private val inviteMemberUseCase
+    get() = core.inviteMemberUseCase
+
+  private fun launchSaving(block: suspend () -> Unit): Job = core.launchSaving(block)
+
+  private fun organization(organizationId: String): Organization? =
+    core.organization(organizationId)
+
+  private val organizationRepository
+    get() = core.organizationRepository
+
+  private fun returnToOrganizations(notice: OrganizationMessage?) =
+    core.returnToOrganizations(notice)
+
+  private val session
+    get() = core.session
+
+  private val signedInEmail
+    get() = core.signedInEmail
+
+  private val signedInProfile
+    get() = core.signedInProfile
+
+  // --- Membership ---
+
+  override fun inviteMember(
+    organizationId: String,
+    email: String,
+    role: OrganizationRole,
+  ): OrganizationMessage? {
+    inviteMemberUseCase.inviteError(organization(organizationId), email, role)?.let {
+      return it.toOrganizationMessage()
+    }
+    launchSaving { inviteMemberUseCase(organizationId, email, role) }
+    return null
+  }
+
+  override fun resetInviteLink(organizationId: String, email: String) {
+    launchSaving { inviteMemberUseCase.resetInviteLink(organizationId, email) }
+  }
+
+  override fun acceptInvite(
+    organizationId: String,
+    email: String,
+    displayName: String,
+    photoUrl: String?,
+  ): OrganizationMessage? {
+    inviteMemberUseCase.acceptError(displayName)?.let {
+      return it.toOrganizationMessage()
+    }
+    launchSaving { inviteMemberUseCase.acceptInvite(organizationId, email, displayName, photoUrl) }
+    return null
+  }
+
+  override fun requestToJoin(organizationId: String) {
+    launchSaving {
+      organizationRepository.requestToJoin(organizationId, signedInEmail, signedInProfile)
+    }
+  }
+
+  override fun approveRequest(organizationId: String, email: String) {
+    launchSaving { organizationRepository.approveRequest(organizationId, email) }
+  }
+
+  override fun setMemberRole(organizationId: String, email: String, role: OrganizationRole) {
+    launchSaving {
+      val updated = organizationRepository.setMemberRole(organizationId, email, role)
+      if (updated == null) {
+        val organization = organization(organizationId)
+        val notice =
+          if (organization?.isSynthetic == true && role != OrganizationRole.MANAGER) {
+            organizationMessage(Res.string.org_notice_role_all_users, organization.name)
+          } else {
+            organizationMessage(Res.string.org_notice_last_manager_role)
+          }
+        session.update { it.copy(notice = notice) }
+      }
+    }
+  }
+
+  override fun removeMember(organizationId: String, email: String) {
+    val isSelf = email.equals(signedInEmail, ignoreCase = true)
+    launchSaving {
+      val updated = organizationRepository.removeMember(organizationId, email)
+      if (updated == null) {
+        session.update {
+          it.copy(notice = organizationMessage(Res.string.org_notice_last_manager_leave))
+        }
+      } else if (isSelf) {
+        returnToOrganizations(
+          notice = organizationMessage(Res.string.org_notice_left, updated.name)
+        )
+      }
+    }
+  }
+}
