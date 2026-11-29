@@ -36,10 +36,10 @@ class MobileDataCollectionTest {
     get() = state.viewModels.dataCollection.uiState.value
 
   private val controller
-    get() = assertNotNull(uiState.activeFormWizardController)
+    get() = assertNotNull(uiState.openForm.activeFormWizardController)
 
   private fun entity(id: String) =
-    state.viewModels.dataCollection.uiState.value.entities.first { it.id == id }
+    state.viewModels.dataCollection.uiState.value.survey.entities.first { it.id == id }
 
   /** Launches the EUDR baseline form from the FAB, which starts on its `entityref` step. */
   private fun launchEudrFormFromFab() =
@@ -51,15 +51,18 @@ class MobileDataCollectionTest {
   fun openAvailableFormsSheet_opensTheSheet() {
     dataCollection.openAvailableFormsSheet()
 
-    assertTrue(uiState.isAvailableFormsSheetOpen)
+    assertTrue(uiState.openForm.isAvailableFormsSheetOpen)
   }
 
   @Test
   fun sampleSurvey_offersFiveEntityFormsAndOneStandaloneForm() {
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.forms.count { it.requiresEntity })
+    assertEquals(
+      5,
+      state.viewModels.dataCollection.uiState.value.survey.forms.count { it.requiresEntity },
+    )
     assertEquals(
       1,
-      state.viewModels.dataCollection.uiState.value.forms.count { !it.requiresEntity },
+      state.viewModels.dataCollection.uiState.value.survey.forms.count { !it.requiresEntity },
     )
   }
 
@@ -71,17 +74,17 @@ class MobileDataCollectionTest {
 
     launchEudrFormFromFab()
 
-    assertFalse(uiState.isAvailableFormsSheetOpen)
+    assertFalse(uiState.openForm.isAvailableFormsSheetOpen)
     assertTrue(uiState.isDataCollectionFormOpen)
-    assertEquals("form-eudr-baseline", uiState.activeDataCollectionFormId)
+    assertEquals("form-eudr-baseline", uiState.openForm.activeDataCollectionFormId)
   }
 
   @Test
   fun launchFormFromFab_startsWithoutAMapFeature() {
     launchEudrFormFromFab()
 
-    assertTrue(uiState.wasFormLaunchedWithoutEntity)
-    assertNull(uiState.activeDataCollectionEntityId)
+    assertTrue(uiState.openForm.wasFormLaunchedWithoutEntity)
+    assertNull(uiState.openForm.activeDataCollectionEntityId)
   }
 
   @Test
@@ -104,7 +107,7 @@ class MobileDataCollectionTest {
   fun entityRefPicker_opensOnTheMap() {
     launchEudrFormFromFab()
 
-    assertEquals(MainSurveyViewMode.MAP, uiState.entityRefSelectorViewMode)
+    assertEquals(MainSurveyViewMode.MAP, uiState.openForm.entityRefSelectorViewMode)
   }
 
   @Test
@@ -113,7 +116,7 @@ class MobileDataCollectionTest {
 
     dataCollection.updateEntityRefSelectorViewMode(MainSurveyViewMode.LIST)
 
-    assertEquals(MainSurveyViewMode.LIST, uiState.entityRefSelectorViewMode)
+    assertEquals(MainSurveyViewMode.LIST, uiState.openForm.entityRefSelectorViewMode)
     assertEquals(
       listOf(NYR_104, NYR_108, NYR_112),
       uiState.eligibleEntitiesForActiveForm.map { it.id },
@@ -148,8 +151,8 @@ class MobileDataCollectionTest {
 
     dataCollection.selectEntityRefForActiveForm(NYR_108)
 
-    assertEquals(NYR_108, uiState.activeDataCollectionEntityId)
-    assertEquals(NYR_108, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(NYR_108, uiState.openForm.activeDataCollectionEntityId)
+    assertEquals(NYR_108, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test
@@ -166,13 +169,13 @@ class MobileDataCollectionTest {
   @Test
   fun selectEntityRefForActiveForm_framesThePickedFeature() {
     launchEudrFormFromFab()
-    val epochBefore = uiState.entityRefFramingEpoch
+    val epochBefore = uiState.openForm.entityRefFramingEpoch
 
     dataCollection.selectEntityRefForActiveForm(NYR_108)
 
     val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity(NYR_108))
     val camera = state.viewModels.surveyMap.desiredMapCamera()
-    assertEquals(epochBefore + 1, uiState.entityRefFramingEpoch)
+    assertEquals(epochBefore + 1, uiState.openForm.entityRefFramingEpoch)
     assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
     assertEquals(lat, camera.center.latitude, 1e-4)
     assertEquals(lng, camera.center.longitude, 1e-4)
@@ -182,11 +185,11 @@ class MobileDataCollectionTest {
   fun pickingTheSameFeatureAgain_framesItAgain() {
     launchEudrFormFromFab()
     dataCollection.selectEntityRefForActiveForm(NYR_108)
-    val epochBefore = uiState.entityRefFramingEpoch
+    val epochBefore = uiState.openForm.entityRefFramingEpoch
 
     dataCollection.selectEntityRefForActiveForm(NYR_108)
 
-    assertEquals(epochBefore + 1, uiState.entityRefFramingEpoch)
+    assertEquals(epochBefore + 1, uiState.openForm.entityRefFramingEpoch)
   }
 
   @Test
@@ -194,17 +197,17 @@ class MobileDataCollectionTest {
     launchEudrFormFromFab()
     val form = assertNotNull(uiState.activeDataCollectionForm)
     dataCollection.selectEntityRefForActiveForm(NYR_108)
-    val epochBefore = uiState.entityRefFramingEpoch
+    val epochBefore = uiState.openForm.entityRefFramingEpoch
     val cameraBefore = state.viewModels.surveyMap.desiredMapCamera().center
     val other =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.datasetId != form.targetDatasetId
       }
 
     dataCollection.selectEntityRefForActiveForm(other.id)
 
-    assertEquals(epochBefore, uiState.entityRefFramingEpoch)
-    assertEquals(NYR_108, uiState.activeDataCollectionEntityId)
+    assertEquals(epochBefore, uiState.openForm.entityRefFramingEpoch)
+    assertEquals(NYR_108, uiState.openForm.activeDataCollectionEntityId)
     assertEquals(cameraBefore, state.viewModels.surveyMap.desiredMapCamera().center)
   }
 
@@ -219,7 +222,7 @@ class MobileDataCollectionTest {
     dataCollection.completeActiveFormSubmission(controller.formState.recordInstance)
 
     assertFalse(uiState.isDataCollectionFormOpen)
-    assertFalse(uiState.wasFormLaunchedWithoutEntity)
+    assertFalse(uiState.openForm.wasFormLaunchedWithoutEntity)
     assertEquals(2, entity(NYR_108).submissions.size)
     assertEquals(NYR_108, entity(NYR_108).submissions.first().entityId)
   }
@@ -265,8 +268,8 @@ class MobileDataCollectionTest {
   fun saveTo_createsAMapFeatureFromTheSubmission() {
     submitLandUseObservation()
 
-    val createdEntity = state.viewModels.dataCollection.uiState.value.entities.first()
-    assertEquals(4, state.viewModels.dataCollection.uiState.value.entities.size)
+    val createdEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
+    assertEquals(4, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals("land_use_observations", createdEntity.datasetId)
     assertEquals("layer-land-use-observations", createdEntity.layerId)
     assertEquals("primary_forest", createdEntity.properties["land_use"])
@@ -277,23 +280,28 @@ class MobileDataCollectionTest {
   fun saveTo_withoutAWorkflowStatus_defaultsNone() {
     submitLandUseObservation()
 
-    assertFalse(state.viewModels.dataCollection.uiState.value.entities.first().hasWorkflowStatus)
+    assertFalse(
+      state.viewModels.dataCollection.uiState.value.survey.entities.first().hasWorkflowStatus
+    )
   }
 
   @Test
   fun saveTo_attachesTheSubmissionToTheCreatedFeatureAndSelectsIt() {
     submitLandUseObservation()
 
-    val createdEntity = state.viewModels.dataCollection.uiState.value.entities.first()
+    val createdEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     assertEquals(createdEntity.id, createdEntity.submissions.single().entityId)
-    assertEquals(createdEntity.id, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      createdEntity.id,
+      state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
   }
 
   @Test
   fun saveTo_recordsACreateEntityMutation() {
     submitLandUseObservation()
 
-    val createdEntity = state.viewModels.dataCollection.uiState.value.entities.first()
+    val createdEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     assertTrue(
       state.viewModels.dashboard.uiState.value.outboxMutations.any {
         it.operationKind == MutationOperationKind.CREATE_ENTITY && it.entityId == createdEntity.id

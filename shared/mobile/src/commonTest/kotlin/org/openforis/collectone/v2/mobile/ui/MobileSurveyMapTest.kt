@@ -58,12 +58,12 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     assertEquals(5, state.viewModels.surveyMap.uiState.value.visibleMapEntities.size)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(null, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
 
     state.viewModels.surveyMap.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
     assertEquals(
       "00000007-640e-5ed7-9874-4d6b6717f21d",
-      state.viewModels.dataCollection.uiState.value.selectedEntityId,
+      state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
     )
 
     // Hide the "Smallholder Coffee Parcels" layer (`layer-coffee-parcels`)
@@ -166,7 +166,7 @@ class MobileSurveyMapTest {
   @Test
   fun recenterMapOnEntity_adjustsPanOffset_centeringEntityAtTargetScreenY() {
     val state = MobileAppState(dataHolder = sampleDataHolder())
-    val entity = state.viewModels.dataCollection.uiState.value.entities.first()
+    val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity)
     val (entityX, entityY) =
       state.viewModels.surveyMap.uiState.value.anchor.toNormalized(LatLng(lat, lng)).let {
@@ -176,7 +176,10 @@ class MobileSurveyMapTest {
     assertEquals(0L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
     state.viewModels.surveyMap.selectEntity(entity.id)
     assertEquals(1L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
-    assertEquals(entity.id, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entity.id,
+      state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
 
     // Recenter at standard 0.50f center
     state.viewModels.surveyMap.recenterMapOnEntity(entity, targetScreenY = 0.50f)
@@ -428,7 +431,7 @@ class MobileSurveyMapTest {
     // 4. Verify an entity without a "marker-symbol" property groups into the no-marker-symbol
     // ("") group
     val rawUnmarkedEntity =
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first()
         .copy(
           id = "entity-unmarked-999",
@@ -496,7 +499,8 @@ class MobileSurveyMapTest {
   fun resolveEntityLngLatBounds_coversLinesAndPolygonsAndCollapsesForPoints() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    val kinds = state.viewModels.dataCollection.uiState.value.entities.groupBy { it.geometryType }
+    val kinds =
+      state.viewModels.dataCollection.uiState.value.survey.entities.groupBy { it.geometryType }
 
     for (kind in listOf(GeometryType.POLYGON, GeometryType.LINE_STRING)) {
       val entity = kinds.getValue(kind).first()

@@ -64,7 +64,7 @@ class WebEntityDetailsCardUiTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val polygon =
-        state.viewModels.dataCollection.uiState.value.entities.first {
+        state.viewModels.dataCollection.uiState.value.survey.entities.first {
           it.geometryType == GeometryType.POLYGON
         }
       state.viewModels.surveyMap.selectEntity(polygon.id)
@@ -106,7 +106,7 @@ class WebEntityDetailsCardUiTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val point =
-        state.viewModels.dataCollection.uiState.value.entities.first {
+        state.viewModels.dataCollection.uiState.value.survey.entities.first {
           it.geometryType == GeometryType.POINT
         }
       state.viewModels.surveyMap.selectEntity(point.id)
@@ -134,7 +134,7 @@ class WebEntityDetailsCardUiTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val line =
-        state.viewModels.dataCollection.uiState.value.entities.first {
+        state.viewModels.dataCollection.uiState.value.survey.entities.first {
           it.geometryType == GeometryType.LINE_STRING
         }
       state.viewModels.surveyMap.selectEntity(line.id)

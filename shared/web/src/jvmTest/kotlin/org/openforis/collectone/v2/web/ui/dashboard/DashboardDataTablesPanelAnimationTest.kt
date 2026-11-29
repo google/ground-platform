@@ -40,7 +40,8 @@ class DashboardDataTablesPanelAnimationTest {
     runDesktopComposeUiTest(width = 1200, height = 600) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       state.viewModels.dashboard.updateDashboardTableExpanded(true)
-      val firstRowLabel = state.viewModels.dataCollection.uiState.value.entities.first().label
+      val firstRowLabel =
+        state.viewModels.dataCollection.uiState.value.survey.entities.first().label
 
       setContent {
         val uiState by state.viewModels.dashboard.uiState.collectAsState()

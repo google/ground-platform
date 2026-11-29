@@ -168,7 +168,7 @@ class MobileBackStackTest {
 
     pressBack()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals(0, systemBackCount)
   }
 
@@ -187,11 +187,14 @@ class MobileBackStackTest {
         EntityDetailsPane.PROPERTIES,
         state.viewModels.dashboard.uiState.value.entityDetailsPane,
       )
-      assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+      assertEquals(
+        NYR_104,
+        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+      )
 
       pressBack()
 
-      assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+      assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
       assertEquals(0, systemBackCount)
     }
 
@@ -199,12 +202,12 @@ class MobileBackStackTest {
   fun withASubmissionOpen_backClosesTheSubmissionBeforeItsMapFeature() = runMobileNavigationTest {
     val state = show()
     it.runOnIdle { state.viewModels.dataCollection.selectSubmissionDetail(SAPLING_SUBMISSION) }
-    val entityId = state.viewModels.dataCollection.uiState.value.selectedEntityId
+    val entityId = state.viewModels.dataCollection.uiState.value.selection.selectedEntityId
 
     pressBack()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedSubmissionId)
-    assertEquals(entityId, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
+    assertEquals(entityId, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test

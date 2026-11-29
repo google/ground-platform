@@ -25,7 +25,14 @@ import org.openforis.collectone.v2.app.ui.session.TestAppSession
 class GeoIdTextTest {
 
   private val entity =
-    TestAppSession(sampleDataHolder()).viewModels.dataCollection.uiState.value.entities.first()
+    TestAppSession(sampleDataHolder())
+      .viewModels
+      .dataCollection
+      .uiState
+      .value
+      .survey
+      .entities
+      .first()
 
   @Test
   fun syncedEntity_isNotPendingAndShowsGeoIdOnly() {

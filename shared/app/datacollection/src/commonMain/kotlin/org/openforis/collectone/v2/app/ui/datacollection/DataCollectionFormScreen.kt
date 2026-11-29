@@ -202,8 +202,8 @@ fun DataCollectionFormScreen(
   geoPointMap: @Composable (viewportState: GeoPointMapViewportState, modifier: Modifier) -> Unit,
   entityRefMap: @Composable (form: FormPreviewItem, modifier: Modifier) -> Unit,
 ) {
-  val controller = uiState.activeFormWizardController ?: return
-  if (uiState.isSubmissionConfirmationShown) {
+  val controller = uiState.openForm.activeFormWizardController ?: return
+  if (uiState.openForm.isSubmissionConfirmationShown) {
     SubmissionSuccessScreen(onContinue = { actions.dismissSubmissionConfirmation() })
     return
   }
@@ -231,7 +231,7 @@ fun DataCollectionFormScreen(
         onClose = { actions.closeActiveFormRunner() },
         subtitle = formTargetContext,
       )
-      if (uiState.isActiveSurveyPublicData) {
+      if (uiState.survey.isActiveSurveyPublicData) {
         PublicDataInFormBanner()
       }
       EntityRefStepMapOrListSelector(
@@ -268,7 +268,7 @@ fun DataCollectionFormScreen(
             headerContext = formTargetContext,
             // The public data reminder goes under the banner and its progress line.
             belowHeader =
-              if (uiState.isActiveSurveyPublicData) {
+              if (uiState.survey.isActiveSurveyPublicData) {
                 { PublicDataInFormBanner() }
               } else {
                 null
@@ -407,7 +407,7 @@ private fun EntityRefStepMapOrListSelector(
           // Segmented Toggle: Map vs List selector
           SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
             MainSurveyViewMode.entries.forEachIndexed { idx, mode ->
-              val isSelected = uiState.entityRefSelectorViewMode == mode
+              val isSelected = uiState.openForm.entityRefSelectorViewMode == mode
               SegmentedButton(
                 selected = isSelected,
                 onClick = { actions.updateEntityRefSelectorViewMode(mode) },
@@ -502,7 +502,7 @@ private fun EntityRefStepMapOrListSelector(
       }
 
       // MAP MODE vs LIST MODE
-      if (uiState.entityRefSelectorViewMode == MainSurveyViewMode.MAP) {
+      if (uiState.openForm.entityRefSelectorViewMode == MainSurveyViewMode.MAP) {
         // Interactive Map Picker Canvas + Tappable Feature Chips for the Target Dataset
         OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
           Column(modifier = Modifier.fillMaxWidth()) {
@@ -561,7 +561,7 @@ private fun EntityRefStepMapOrListSelector(
       } else {
         // LIST MODE: Searchable list of candidate entities for the target dataset
         OutlinedTextField(
-          value = uiState.entityRefSearchQuery,
+          value = uiState.openForm.entityRefSearchQuery,
           onValueChange = { actions.updateEntityRefSearchQuery(it) },
           modifier = Modifier.fillMaxWidth(),
           singleLine = true,
@@ -573,7 +573,7 @@ private fun EntityRefStepMapOrListSelector(
             )
           },
           trailingIcon = {
-            if (uiState.entityRefSearchQuery.isNotEmpty()) {
+            if (uiState.openForm.entityRefSearchQuery.isNotEmpty()) {
               IconButton(onClick = { actions.clearEntityRefSearchQuery() }) {
                 Icon(
                   imageVector = Icons.Outlined.Close,
@@ -600,7 +600,7 @@ private fun EntityRefStepMapOrListSelector(
             Text(
               text =
                 stringResource(
-                  if (uiState.entityRefSearchQuery.isBlank()) {
+                  if (uiState.openForm.entityRefSearchQuery.isBlank()) {
                     Res.string.app_no_dataset_items_yet
                   } else {
                     Res.string.app_no_matching_dataset
@@ -870,7 +870,7 @@ fun CollectorConsentModalDialog(
   actions: DataCollectionActions,
   maxWidth: Dp = AlertDialogOverlayDefaultMaxWidth,
 ) {
-  val prompt = uiState.pendingCollectorConsent ?: return
+  val prompt = uiState.survey.pendingCollectorConsent ?: return
 
   AlertDialogOverlay(
     onDismissRequest = { actions.dismissCollectorConsent() },

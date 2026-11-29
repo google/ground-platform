@@ -79,14 +79,167 @@ sealed interface DataCollectionEvent {
  * target feature, and `entityref` picker), the web dashboard's draw-on-map session, and the QR code
  * and PDF export dialogs.
  *
- * [activeFormWizardController] and [webMapDrawing] are UI infrastructure from `shared/ui`, the only
- * non-domain values in the state: the controller drives the shared form runner and holds the form's
- * answers as Compose snapshot state, and the drawing host writes map clicks into it. Properties
- * that read them ([isCurrentFormStepEntityRef], [webFormGeometries], ...) are computed on access so
- * composables see the latest answers.
+ * [OpenFormState.activeFormWizardController] and [WebFormMapState.webMapDrawing] are UI
+ * infrastructure from `shared/ui`, the only non-domain values in the state: the controller drives
+ * the shared form runner and holds the form's answers as Compose snapshot state, and the drawing
+ * host writes map clicks into it. Properties that read them ([isCurrentFormStepEntityRef],
+ * [webFormGeometries], ...) are computed on access so composables see the latest answers.
  */
 data class DataCollectionUiState(
-  // --- Data (from the local data store) ---
+  /**
+   * The active survey's records and Forms, from the local data store, and what the user may do with
+   * them.
+   */
+  val survey: DataCollectionSurveyState = DataCollectionSurveyState(),
+  /** The map feature and the submission that are selected. */
+  val selection: RecordSelectionState = RecordSelectionState(),
+  /** The Form being filled in, and how it was opened. */
+  val openForm: OpenFormState = OpenFormState(),
+  /**
+   * The web dashboard's main map and form panel while a Form is open: drawing, framing, and focus.
+   */
+  val webMap: WebFormMapState = WebFormMapState(),
+  /** The GeoID QR code and PDF export dialogs of records. */
+  val sharing: RecordSharingState = RecordSharingState(),
+) {
+  /** Forms collectors can start from the mobile app's entry points. */
+  val mobileForms: List<FormPreviewItem>
+    get() = survey.forms.filter { it.availability.includesMobile }
+
+  /** Forms collectors can start from the web dashboard's entry points. */
+  val webForms: List<FormPreviewItem>
+    get() = survey.forms.filter { it.availability.includesWeb }
+
+  /** All submissions (both entity-attached and standalone) in the active survey. */
+  val allSubmissions: List<SubmissionPreviewItem>
+    get() = survey.entities.flatMap { it.submissions } + survey.standaloneSubmissions
+
+  val selectedEntity: GeospatialEntityItem?
+    get() = selection.selectedEntityId?.let { id -> survey.entities.firstOrNull { it.id == id } }
+
+  val selectedSubmission: SubmissionPreviewItem?
+    get() = selection.selectedSubmissionId?.let { id -> allSubmissions.firstOrNull { it.id == id } }
+
+  /** Whether a map feature or submission is selected. */
+  val hasSelectedRecord: Boolean
+    get() = selection.selectedEntityId != null || selection.selectedSubmissionId != null
+
+  /** True when a form is open (the embedded runner or the web form panel). */
+  val isDataCollectionFormOpen: Boolean
+    get() = openForm.activeFormWizardController != null
+
+  val activeDataCollectionEntity: GeospatialEntityItem?
+    get() =
+      openForm.activeDataCollectionEntityId?.let { id ->
+        survey.entities.firstOrNull { it.id == id }
+      }
+
+  val activeDataCollectionForm: FormPreviewItem?
+    get() =
+      openForm.activeDataCollectionFormId?.let { id -> survey.forms.firstOrNull { it.id == id } }
+
+  val activeQrCodeEntity: GeospatialEntityItem?
+    get() = sharing.activeQrCodeEntityId?.let { id -> survey.entities.firstOrNull { it.id == id } }
+
+  /**
+   * The forms that request entities of [entity]'s dataset type and are available on the asking
+   * platform: the web dashboard when [onWeb], otherwise the mobile app.
+   */
+  fun formsForEntity(entity: GeospatialEntityItem, onWeb: Boolean = false): List<FormPreviewItem> =
+    if (onWeb) {
+      webForms.filter {
+        it.requiresEntity && it.targetDatasetId == entity.datasetId && it.hasEntitySelectQuestion
+      }
+    } else {
+      mobileForms.filter { it.requiresEntity && it.targetDatasetId == entity.datasetId }
+    }
+
+  /**
+   * Whether the organizer-defined action button for [form] is enabled on [entity]. Because all
+   * forms are `1:N` with entities, any form targeting [entity]'s dataset is enabled.
+   */
+  fun isFormButtonEnabled(entity: GeospatialEntityItem, form: FormPreviewItem): Boolean =
+    survey.canCollectData && (!form.requiresEntity || entity.datasetId == form.targetDatasetId)
+
+  /** All map features in [form]'s target dataset (`form.targetDatasetId`). */
+  fun allDatasetEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
+    if (form.requiresEntity) survey.entities.filter { it.datasetId == form.targetDatasetId }
+    else emptyList()
+
+  /** The map features in [form]'s target dataset that can accept a new submission for [form]. */
+  fun eligibleEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
+    allDatasetEntitiesForForm(form).filter { isFormButtonEnabled(it, form) }
+
+  /**
+   * The selected map feature, when the open form is still waiting for its target (`entityref`) and
+   * that feature can answer it: it is in the form's target dataset and accepts a new submission.
+   * The web dashboard links the form to it, whether it was selected before or after the form
+   * opened, instead of asking the collector to pick the feature already selected on the map.
+   */
+  val entityRefTargetFromSelection: GeospatialEntityItem?
+    get() {
+      val form = activeDataCollectionForm ?: return null
+      if (!form.requiresEntity || activeDataCollectionEntity != null) return null
+      return selectedEntity?.takeIf {
+        it.datasetId == form.targetDatasetId && isFormButtonEnabled(it, form)
+      }
+    }
+
+  /** Eligible map features for the open form. */
+  val eligibleEntitiesForActiveForm: List<GeospatialEntityItem>
+    get() = activeDataCollectionForm?.let { eligibleEntitiesForForm(it) } ?: emptyList()
+
+  /**
+   * Candidate features of the open form's target dataset filtered by
+   * [OpenFormState.entityRefSearchQuery] (the `entityref` step's `List` picker).
+   */
+  val filteredEntityRefCandidates: List<GeospatialEntityItem>
+    get() {
+      val form = activeDataCollectionForm ?: return emptyList()
+      val base = allDatasetEntitiesForForm(form)
+      val q = openForm.entityRefSearchQuery.trim()
+      if (q.isEmpty()) return base
+      return base.filter { entity ->
+        entity.label.contains(q, ignoreCase = true) ||
+          entity.geoId.contains(q, ignoreCase = true) ||
+          entity.datasetName.contains(q, ignoreCase = true) ||
+          entity.properties.values.any { it.contains(q, ignoreCase = true) }
+      }
+    }
+
+  /** True when the open form's current step is an `entityref` step (pick the target feature). */
+  val isCurrentFormStepEntityRef: Boolean
+    get() = isEntityRefStep(openForm.activeFormWizardController?.currentStep)
+
+  /** True when the open form's current step holds a geometry question. */
+  val isCurrentFormStepGeoPoint: Boolean
+    get() = isGeometryStep(openForm.activeFormWizardController?.currentStep)
+
+  /** True while the dashboard's main map is turning clicks into a geometry answer. */
+  val isWebMapDrawing: Boolean
+    get() = webMap.webMapDrawing?.isDrawing == true
+
+  /** The geometry being drawn on the main map, for its overlay, or `null` when not drawing. */
+  val webMapDraftGeometry: DraftGeometry?
+    get() = webMap.webMapDrawing?.draftGeometry
+
+  /**
+   * Every geometry answer held by the open form (web dashboard), for the main map's in-flow
+   * overlay: each `geopoint` / `geotrace` / `geoshape` field with a value, except the one being
+   * drawn right now (the draft overlay shows that one). Empty when no form is open.
+   */
+  val webFormGeometries: List<FormGeometryOverlay>
+    get() {
+      val controller = openForm.activeFormWizardController ?: return emptyList()
+      return formGeometryOverlays(controller, excludePath = webMap.webMapDrawing?.activeDrawingPath)
+    }
+}
+
+/**
+ * The active survey's records and Forms, from the local data store, and what the user may do with
+ * them.
+ */
+data class DataCollectionSurveyState(
   val activeSurveyId: String = "",
   val activeSurveyTitle: String = "",
   val forms: List<FormPreviewItem> = emptyList(),
@@ -107,14 +260,18 @@ data class DataCollectionUiState(
    * Informed consent notice waiting for participant acceptance before opening a form, or `null`.
    */
   val pendingCollectorConsent: CollectorConsentPrompt? = null,
+)
 
-  // --- Selected record ---
+/** The map feature and the submission that are selected. */
+data class RecordSelectionState(
   /** ID of the selected map feature (the entity bottom sheet / details card), or `null`. */
   val selectedEntityId: String? = null,
   /** ID of the submission open for inspection, or `null`. */
   val selectedSubmissionId: String? = null,
+)
 
-  // --- Open form ---
+/** The Form being filled in, and how it was opened. */
+data class OpenFormState(
   /**
    * Active [FormWizardController] driving the embedded form runner (mobile) or the compact form
    * panel (web), or `null` when no form is open.
@@ -150,16 +307,22 @@ data class DataCollectionUiState(
    * form opens (`null` runs the built-in one).
    */
   val customFormDef: FormDef? = null,
+)
 
-  // --- Web dashboard: draw on map, framing, focus ---
+/**
+ * The web dashboard's main map and form panel while a Form is open: drawing, framing, and focus.
+ */
+data class WebFormMapState(
   /** Draw-on-map host for the open form's geometry questions (web dashboard). */
   val webMapDrawing: WebMapDrawingHost? = null,
   /** Bounds the dashboard's main map should frame next (**Zoom to fit**), or `null`. */
   val webMapFramingRequest: MapFramingRequest? = null,
   /** The question the web form panel should scroll to and highlight, or `null`. */
   val webFormFocusRequest: FormFocusRequest? = null,
+)
 
-  // --- QR code & PDF export ---
+/** The GeoID QR code and PDF export dialogs of records. */
+data class RecordSharingState(
   /** Map feature whose GeoID QR code dialog is open, or `null`. */
   val activeQrCodeEntityId: String? = null,
   /** The open Share PDF sheet, or `null`. */
@@ -168,135 +331,7 @@ data class DataCollectionUiState(
   val pdfExportMessage: UiText? = null,
   /** True when the platform can hand files to other apps via the system share sheet. */
   val canSharePdfFiles: Boolean = false,
-) {
-  /** Forms collectors can start from the mobile app's entry points. */
-  val mobileForms: List<FormPreviewItem>
-    get() = forms.filter { it.availability.includesMobile }
-
-  /** Forms collectors can start from the web dashboard's entry points. */
-  val webForms: List<FormPreviewItem>
-    get() = forms.filter { it.availability.includesWeb }
-
-  /** All submissions (both entity-attached and standalone) in the active survey. */
-  val allSubmissions: List<SubmissionPreviewItem>
-    get() = entities.flatMap { it.submissions } + standaloneSubmissions
-
-  val selectedEntity: GeospatialEntityItem?
-    get() = selectedEntityId?.let { id -> entities.firstOrNull { it.id == id } }
-
-  val selectedSubmission: SubmissionPreviewItem?
-    get() = selectedSubmissionId?.let { id -> allSubmissions.firstOrNull { it.id == id } }
-
-  /** Whether a map feature or submission is selected. */
-  val hasSelectedRecord: Boolean
-    get() = selectedEntityId != null || selectedSubmissionId != null
-
-  /** True when a form is open (the embedded runner or the web form panel). */
-  val isDataCollectionFormOpen: Boolean
-    get() = activeFormWizardController != null
-
-  val activeDataCollectionEntity: GeospatialEntityItem?
-    get() = activeDataCollectionEntityId?.let { id -> entities.firstOrNull { it.id == id } }
-
-  val activeDataCollectionForm: FormPreviewItem?
-    get() = activeDataCollectionFormId?.let { id -> forms.firstOrNull { it.id == id } }
-
-  val activeQrCodeEntity: GeospatialEntityItem?
-    get() = activeQrCodeEntityId?.let { id -> entities.firstOrNull { it.id == id } }
-
-  /**
-   * The forms that request entities of [entity]'s dataset type and are available on the asking
-   * platform: the web dashboard when [onWeb], otherwise the mobile app.
-   */
-  fun formsForEntity(entity: GeospatialEntityItem, onWeb: Boolean = false): List<FormPreviewItem> =
-    if (onWeb) {
-      webForms.filter {
-        it.requiresEntity && it.targetDatasetId == entity.datasetId && it.hasEntitySelectQuestion
-      }
-    } else {
-      mobileForms.filter { it.requiresEntity && it.targetDatasetId == entity.datasetId }
-    }
-
-  /**
-   * Whether the organizer-defined action button for [form] is enabled on [entity]. Because all
-   * forms are `1:N` with entities, any form targeting [entity]'s dataset is enabled.
-   */
-  fun isFormButtonEnabled(entity: GeospatialEntityItem, form: FormPreviewItem): Boolean =
-    canCollectData && (!form.requiresEntity || entity.datasetId == form.targetDatasetId)
-
-  /** All map features in [form]'s target dataset (`form.targetDatasetId`). */
-  fun allDatasetEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
-    if (form.requiresEntity) entities.filter { it.datasetId == form.targetDatasetId }
-    else emptyList()
-
-  /** The map features in [form]'s target dataset that can accept a new submission for [form]. */
-  fun eligibleEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
-    allDatasetEntitiesForForm(form).filter { isFormButtonEnabled(it, form) }
-
-  /**
-   * The selected map feature, when the open form is still waiting for its target (`entityref`) and
-   * that feature can answer it: it is in the form's target dataset and accepts a new submission.
-   * The web dashboard links the form to it, whether it was selected before or after the form
-   * opened, instead of asking the collector to pick the feature already selected on the map.
-   */
-  val entityRefTargetFromSelection: GeospatialEntityItem?
-    get() {
-      val form = activeDataCollectionForm ?: return null
-      if (!form.requiresEntity || activeDataCollectionEntity != null) return null
-      return selectedEntity?.takeIf {
-        it.datasetId == form.targetDatasetId && isFormButtonEnabled(it, form)
-      }
-    }
-
-  /** Eligible map features for the open form. */
-  val eligibleEntitiesForActiveForm: List<GeospatialEntityItem>
-    get() = activeDataCollectionForm?.let { eligibleEntitiesForForm(it) } ?: emptyList()
-
-  /**
-   * Candidate features of the open form's target dataset filtered by [entityRefSearchQuery] (the
-   * `entityref` step's `List` picker).
-   */
-  val filteredEntityRefCandidates: List<GeospatialEntityItem>
-    get() {
-      val form = activeDataCollectionForm ?: return emptyList()
-      val base = allDatasetEntitiesForForm(form)
-      val q = entityRefSearchQuery.trim()
-      if (q.isEmpty()) return base
-      return base.filter { entity ->
-        entity.label.contains(q, ignoreCase = true) ||
-          entity.geoId.contains(q, ignoreCase = true) ||
-          entity.datasetName.contains(q, ignoreCase = true) ||
-          entity.properties.values.any { it.contains(q, ignoreCase = true) }
-      }
-    }
-
-  /** True when the open form's current step is an `entityref` step (pick the target feature). */
-  val isCurrentFormStepEntityRef: Boolean
-    get() = isEntityRefStep(activeFormWizardController?.currentStep)
-
-  /** True when the open form's current step holds a geometry question. */
-  val isCurrentFormStepGeoPoint: Boolean
-    get() = isGeometryStep(activeFormWizardController?.currentStep)
-
-  /** True while the dashboard's main map is turning clicks into a geometry answer. */
-  val isWebMapDrawing: Boolean
-    get() = webMapDrawing?.isDrawing == true
-
-  /** The geometry being drawn on the main map, for its overlay, or `null` when not drawing. */
-  val webMapDraftGeometry: DraftGeometry?
-    get() = webMapDrawing?.draftGeometry
-
-  /**
-   * Every geometry answer held by the open form (web dashboard), for the main map's in-flow
-   * overlay: each `geopoint` / `geotrace` / `geoshape` field with a value, except the one being
-   * drawn right now (the draft overlay shows that one). Empty when no form is open.
-   */
-  val webFormGeometries: List<FormGeometryOverlay>
-    get() {
-      val controller = activeFormWizardController ?: return emptyList()
-      return formGeometryOverlays(controller, excludePath = webMapDrawing?.activeDrawingPath)
-    }
-}
+)
 
 /**
  * Just-in-time informed consent prompt shown once per survey before a participant starts collecting

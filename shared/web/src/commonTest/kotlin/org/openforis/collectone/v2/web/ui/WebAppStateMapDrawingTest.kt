@@ -63,7 +63,9 @@ class WebAppStateMapDrawingTest {
       formId = "form-shade-canopy-audit",
     )
     val controller =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
     val path = "/data/plot_center_gps"
     assertTrue(controller.formState.fieldStates.containsKey(path))
 
@@ -102,7 +104,9 @@ class WebAppStateMapDrawingTest {
       formId = "form-shade-canopy-audit",
     )
     val controller =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
     val path = "/data/plot_boundary"
     val host = state.viewModels.dataCollection.webMapDrawing
     val before =
@@ -190,7 +194,9 @@ class WebAppStateMapDrawingTest {
       formId = "form-shade-canopy-audit",
     )
     val controller =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
     assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
 
     // Populate a point, a line, and a polygon.
@@ -288,18 +294,20 @@ class WebAppStateMapDrawingTest {
     val state = webAppWithWorkbenchForms()
     val host = state.viewModels.dataCollection.webMapDrawing
     assertTrue(host.canFrameGeometry)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
 
     // No form open: nothing to frame.
     host.frameGeometry("/data/plot_boundary", MapDrawingKind.POLYGON)
-    assertNull(state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
 
     state.viewModels.dataCollection.launchFormForEntity(
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
     val controller =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
     controller.setMapDrawingVertices(
       "/data/plot_center_gps",
       MapDrawingKind.POINT,
@@ -323,7 +331,7 @@ class WebAppStateMapDrawingTest {
 
     host.frameGeometry("/data/plot_boundary", MapDrawingKind.POLYGON)
     val polygonRequest =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
     polygonVertices.forEach { vertex ->
       assertTrue(LatLng(vertex.latitude, vertex.longitude) in polygonRequest.bounds, "$vertex")
     }
@@ -333,20 +341,21 @@ class WebAppStateMapDrawingTest {
     // A point frames as zero-size bounds at the point, zoomed in less far.
     host.frameGeometry("/data/plot_center_gps", MapDrawingKind.POINT)
     val pointRequest =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
     assertTrue(pointRequest.token > polygonRequest.token)
     assertEquals(LatLng(-1.292066, 36.821946), pointRequest.bounds.center)
     assertEquals(16.0, pointRequest.maxZoom)
 
     // Framing the same geometry again re-fires with a new token.
     host.frameGeometry("/data/plot_center_gps", MapDrawingKind.POINT)
-    val again = assertNotNull(state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+    val again =
+      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
     assertTrue(again.token > pointRequest.token)
     assertEquals(pointRequest.bounds, again.bounds)
 
     // An empty answer has nothing to frame and leaves the last request alone.
     controller.setMapDrawingVertices("/data/riparian_transect", MapDrawingKind.LINE, emptyList())
     host.frameGeometry("/data/riparian_transect", MapDrawingKind.LINE)
-    assertEquals(again, state.viewModels.dataCollection.uiState.value.webMapFramingRequest)
+    assertEquals(again, state.viewModels.dataCollection.uiState.value.webMap.webMapFramingRequest)
   }
 }

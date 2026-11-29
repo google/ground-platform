@@ -121,7 +121,7 @@ internal fun currentSystemBarBackdrops(
     openForm =
       if (isFormShowing) {
         FormEdges(
-          isSubmissionConfirmationShown = dataCollection.isSubmissionConfirmationShown,
+          isSubmissionConfirmationShown = dataCollection.openForm.isSubmissionConfirmationShown,
           isFeaturePickerStep = dataCollection.isCurrentFormStepEntityRef,
         )
       } else {

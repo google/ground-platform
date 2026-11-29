@@ -83,19 +83,19 @@ class WorkbenchMobileStateTest {
     )
     assertEquals(
       "Coffee Parcel",
-      state.viewModels.dataCollection.uiState.value.entities.typeNounOf(
+      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
         "00000007-640e-5ed7-9874-4d6b6717f21d"
       ),
     )
     assertEquals(
       "Shade Tree Monitoring Plot",
-      state.viewModels.dataCollection.uiState.value.entities.typeNounOf(
+      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
         "0000000a-56d7-5c1d-9457-7457267120a3"
       ),
     )
     assertEquals(
       "Cooperative Washing Station",
-      state.viewModels.dataCollection.uiState.value.entities.typeNounOf(
+      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
         "0000000b-7633-5116-9d6d-50581002d8cf"
       ),
     )
@@ -259,13 +259,16 @@ class WorkbenchMobileStateTest {
         )
         .mobile
     val initialShadeSubs =
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }
         .submissions
         .size
     assertEquals(3, initialShadeSubs)
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+    assertEquals(
+      null,
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController,
+    )
 
     // Launch form on 1:N entity `0000000a-56d7-5c1d-9457-7457267120a3`
     state.viewModels.dataCollection.launchFormForEntity(
@@ -276,13 +279,14 @@ class WorkbenchMobileStateTest {
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     assertEquals(
       "0000000a-56d7-5c1d-9457-7457267120a3",
-      state.viewModels.dataCollection.uiState.value.activeDataCollectionEntityId,
+      state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionEntityId,
     )
     assertEquals(
       "form-shade-canopy-audit",
-      state.viewModels.dataCollection.uiState.value.activeDataCollectionFormId,
+      state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionFormId,
     )
-    val controller = state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+    val controller =
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
     assertEquals("EUDR & Shade-Tree Field Survey", controller.formState.formDef.title)
 
     // Modify an answer via FormWizardController before finalizing
@@ -296,9 +300,12 @@ class WorkbenchMobileStateTest {
 
     // Form runner closes and the entity's submissions list grows by 1 with the answered fields
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+    assertEquals(
+      null,
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController,
+    )
     val updatedEntity =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "0000000a-56d7-5c1d-9457-7457267120a3"
       }
     assertEquals(4, updatedEntity.submissions.size)
@@ -329,23 +336,23 @@ class WorkbenchMobileStateTest {
 
     // 1. Default entities cover Uploading, Synced, and Failed states
     val nyr104 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "00000007-640e-5ed7-9874-4d6b6717f21d"
       }
     val shade201 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "0000000a-56d7-5c1d-9457-7457267120a3"
       }
     val nyr108 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "00000008-15d0-51f2-84eb-a72dfea5a747"
       }
     val nyr112 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d"
       }
     val station01 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "0000000b-7633-5116-9d6d-50581002d8cf"
       }
 
@@ -358,9 +365,18 @@ class WorkbenchMobileStateTest {
     assertTrue(nyr112.isFailed)
     assertEquals(SyncStatus.FAILED, station01.syncStatus)
 
-    assertEquals(2, state.viewModels.dataCollection.uiState.value.entities.count { it.isUploading })
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.entities.count { it.isSynced })
-    assertEquals(2, state.viewModels.dataCollection.uiState.value.entities.count { it.isFailed })
+    assertEquals(
+      2,
+      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isUploading },
+    )
+    assertEquals(
+      1,
+      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isSynced },
+    )
+    assertEquals(
+      2,
+      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isFailed },
+    )
 
     // 2. Default submissions cover Uploading, Synced, and Failed states
     val subNyr104 =
@@ -435,7 +451,7 @@ class WorkbenchMobileStateTest {
     )
     assertEquals(
       SyncStatus.SYNCED,
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }
         .syncStatus,
     )
@@ -443,7 +459,7 @@ class WorkbenchMobileStateTest {
     // 5. Syncing all Outbox mutations transitions remaining Uploading/Failed items to Synced
     state.viewModels.dashboard.syncAllOutboxMutations()
     assertTrue(
-      state.viewModels.dataCollection.uiState.value.entities.all {
+      state.viewModels.dataCollection.uiState.value.survey.entities.all {
         it.syncStatus == SyncStatus.SYNCED
       }
     )
@@ -462,7 +478,7 @@ class WorkbenchMobileStateTest {
       )
     val state = workbench.mobile
     val entity =
-      state.viewModels.dataCollection.uiState.value.entities.first { e ->
+      state.viewModels.dataCollection.uiState.value.survey.entities.first { e ->
         e.submissions.any {
           state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
         } &&
@@ -487,7 +503,7 @@ class WorkbenchMobileStateTest {
     // Other collectors' submissions (e.g. Samuel Kariuki on 00000008-15d0-51f2-84eb-a72dfea5a747)
     // require connectivity
     val nyr108 =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "00000008-15d0-51f2-84eb-a72dfea5a747"
       }
     assertTrue(state.surveyRecords.availableSubmissionGroupsOf(nyr108).isEmpty())
@@ -536,7 +552,9 @@ class WorkbenchMobileStateTest {
       formId = "form-shade-canopy-audit",
     )
     val controller =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
 
     // Edit Repeat #1 answers and add Repeat #2
     controller.updateString("/data/sampled_trees[1]/tree_tag", "TREE-101")
@@ -549,7 +567,7 @@ class WorkbenchMobileStateTest {
     state.viewModels.dataCollection.completeActiveFormSubmission()
 
     val updatedPlot =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == "0000000a-56d7-5c1d-9457-7457267120a3"
       }
     val latestSubmission = updatedPlot.submissions.first()
@@ -590,9 +608,11 @@ class WorkbenchMobileStateTest {
     val state =
       WorkbenchState(MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = dataHolder))
         .mobile
-    val failedEntity = state.viewModels.dataCollection.uiState.value.entities.first()
+    val failedEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     val syncedEntity =
-      state.viewModels.dataCollection.uiState.value.entities.first { it.id != failedEntity.id }
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.id != failedEntity.id
+      }
     dataHolder.launch {
       dataHolder.surveyRepository.updateEntitySyncStatus(failedEntity.id, SyncStatus.FAILED)
       dataHolder.surveyRepository.updateEntitySyncStatus(syncedEntity.id, SyncStatus.SYNCED)
@@ -602,13 +622,13 @@ class WorkbenchMobileStateTest {
 
     assertEquals(
       SyncStatus.UPLOADING,
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == failedEntity.id }
         .syncStatus,
     )
     assertEquals(
       SyncStatus.SYNCED,
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == syncedEntity.id }
         .syncStatus,
     )
@@ -635,11 +655,11 @@ class WorkbenchMobileStateTest {
     try {
       state.retryFailedUploads()
       state.entityDetailsActions.cycleEntitySyncStatus(
-        state.viewModels.dataCollection.uiState.value.entities.first().id
+        state.viewModels.dataCollection.uiState.value.survey.entities.first().id
       )
 
       assertTrue(
-        state.viewModels.dataCollection.uiState.value.entities.all {
+        state.viewModels.dataCollection.uiState.value.survey.entities.all {
           it.syncStatus == SyncStatus.SYNCED
         }
       )

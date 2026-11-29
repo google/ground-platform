@@ -49,7 +49,8 @@ class SurveyBottomSheetUiStateTest {
 
   @Test
   fun aSelectedStandaloneSubmission_showsTheSubmission() {
-    val submission = session.viewModels.dataCollection.uiState.value.standaloneSubmissions.first()
+    val submission =
+      session.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.first()
 
     session.viewModels.dataCollection.selectSubmissionDetail(submission.id)
 
@@ -66,7 +67,7 @@ class SurveyBottomSheetUiStateTest {
     session.viewModels.surveyMap.selectEntity(NYR_104)
 
     session.searchableListActions.selectLayer(
-      session.viewModels.dataCollection.uiState.value.entities.first().datasetId
+      session.viewModels.dataCollection.uiState.value.survey.entities.first().datasetId
     )
 
     assertIs<SurveyBottomSheetUiState.SearchableList>(

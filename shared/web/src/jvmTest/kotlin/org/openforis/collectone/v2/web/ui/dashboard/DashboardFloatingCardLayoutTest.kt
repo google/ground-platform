@@ -123,7 +123,7 @@ class DashboardFloatingCardLayoutTest {
   fun openingTable_docksDetailsCard_andExpandingDetailsDocksTable() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val entity = state.viewModels.dataCollection.uiState.value.entities.first()
+      val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
       state.viewModels.surveyMap.selectEntity(entity.id)
       state.viewModels.dashboard.showDatasetInTable(
         checkNotNull(state.viewModels.dataCollection.uiState.value.selectedEntity).datasetId
@@ -246,7 +246,7 @@ class DashboardFloatingCardLayoutTest {
   fun dataCollectionMode_warnsWhenNavigatingAwayViaToolbarOrFeatureSelection() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val entities = state.viewModels.dataCollection.uiState.value.entities
+      val entities = state.viewModels.dataCollection.uiState.value.survey.entities
       val parcel = entities.first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }
       val otherEntity = entities.first { it.id != parcel.id }
       val navigation = RecordingPageNavigation()
@@ -272,7 +272,10 @@ class DashboardFloatingCardLayoutTest {
       onNodeWithText("Keep editing").performClick()
       waitForIdle()
       assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertEquals(parcel.id, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+      assertEquals(
+        parcel.id,
+        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+      )
 
       // Confirming discards the form and selects the other feature.
       onNodeWithText(otherEntity.label).performClick()
@@ -280,7 +283,10 @@ class DashboardFloatingCardLayoutTest {
       onNodeWithText("Discard").performClick()
       waitForIdle()
       assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertEquals(otherEntity.id, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+      assertEquals(
+        otherEntity.id,
+        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+      )
     }
 
   @Test
@@ -289,7 +295,7 @@ class DashboardFloatingCardLayoutTest {
     runDesktopComposeUiTest(width = 1366, height = 700) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val parcel =
-        state.viewModels.dataCollection.uiState.value.entities.first {
+        state.viewModels.dataCollection.uiState.value.survey.entities.first {
           it.geometryType == GeometryType.POLYGON
         }
       state.viewModels.surveyMap.selectEntity(parcel.id)

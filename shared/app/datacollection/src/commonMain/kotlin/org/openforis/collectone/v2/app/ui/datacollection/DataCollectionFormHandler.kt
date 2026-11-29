@@ -74,7 +74,7 @@ internal class DataCollectionFormHandler(
   // --- Opening forms ---
 
   override fun openAvailableFormsSheet() {
-    if (!ui.canCollectData) return
+    if (!ui.survey.canCollectData) return
     core.update { it.copy(isAvailableFormsSheetOpen = true) }
     emit(DataCollectionEvent.LayersSheetClosed)
     emit(DataCollectionEvent.FormsSheetOpened)
@@ -85,7 +85,8 @@ internal class DataCollectionFormHandler(
   }
 
   override fun toggleAvailableFormsSheet() {
-    if (ui.isAvailableFormsSheetOpen) closeAvailableFormsSheet() else openAvailableFormsSheet()
+    if (ui.openForm.isAvailableFormsSheetOpen) closeAvailableFormsSheet()
+    else openAvailableFormsSheet()
   }
 
   private fun requiresConsentBeforeLaunch(): Boolean {
@@ -115,8 +116,8 @@ internal class DataCollectionFormHandler(
 
   override fun launchFormFromFab(formId: String, pickerMode: MainSurveyViewMode) {
     val current = ui
-    if (!current.canCollectData) return
-    val form = current.forms.firstOrNull { it.id == formId } ?: return
+    if (!current.survey.canCollectData) return
+    val form = current.survey.forms.firstOrNull { it.id == formId } ?: return
     if (requiresConsentBeforeLaunch()) {
       core.update {
         it.copy(
@@ -129,7 +130,7 @@ internal class DataCollectionFormHandler(
     val controller =
       formWizardFor(
         launchForm(
-          customFormDef = current.customFormDef,
+          customFormDef = current.openForm.customFormDef,
           form = form,
           entity = null,
           candidateEntities = current.eligibleEntitiesForForm(form),
@@ -155,9 +156,9 @@ internal class DataCollectionFormHandler(
 
   override fun launchFormForEntity(entityId: String, formId: String) {
     val current = ui
-    if (!current.canCollectData) return
-    val entity = current.entities.firstOrNull { it.id == entityId } ?: return
-    val form = current.forms.firstOrNull { it.id == formId } ?: return
+    if (!current.survey.canCollectData) return
+    val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
+    val form = current.survey.forms.firstOrNull { it.id == formId } ?: return
     if (!current.isFormButtonEnabled(entity, form)) return
     if (requiresConsentBeforeLaunch()) {
       core.update {
@@ -171,7 +172,7 @@ internal class DataCollectionFormHandler(
     val controller =
       formWizardFor(
         launchForm(
-          customFormDef = current.customFormDef,
+          customFormDef = current.openForm.customFormDef,
           form = form,
           entity = entity,
           surveyConfig = data.value.content.config,
@@ -223,16 +224,16 @@ internal class DataCollectionFormHandler(
   ) {
     val current = ui
     // The submission is recorded once: its confirmation is already showing.
-    if (!current.canCollectData || current.isSubmissionConfirmationShown) return
-    val controller = current.activeFormWizardController
+    if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
+    val controller = current.openForm.activeFormWizardController
     val location = locationRepository.getLocationSnapshot()
     val profile = data.value.profile
     val unitSystem = data.value.unitSystem
     val check =
       checkSubmissionQuota(
         data = data.value,
-        activeEntityId = current.activeDataCollectionEntityId,
-        wasFormLaunchedWithoutEntity = current.wasFormLaunchedWithoutEntity,
+        activeEntityId = current.openForm.activeDataCollectionEntityId,
+        wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
       )
     if (check is QuotaCheckResult.Exceeded) {
       viewModelScope.launch { emit(DataCollectionEvent.Notice(check.message.toUiText())) }
@@ -246,11 +247,11 @@ internal class DataCollectionFormHandler(
             recordInstance ?: controller?.formState?.recordInstance ?: RecordInstance(),
           entityStates = entityStates ?: controller?.formState?.entityStates ?: emptyList(),
           formRunner = controller?.let(::WizardFormRunner),
-          activeDataCollectionFormId = current.activeDataCollectionFormId,
-          activeDataCollectionEntityId = current.activeDataCollectionEntityId,
-          wasFormLaunchedWithoutEntity = current.wasFormLaunchedWithoutEntity,
-          selectedEntityId = current.selectedEntityId,
-          customFormDef = current.customFormDef,
+          activeDataCollectionFormId = current.openForm.activeDataCollectionFormId,
+          activeDataCollectionEntityId = current.openForm.activeDataCollectionEntityId,
+          wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+          selectedEntityId = current.selection.selectedEntityId,
+          customFormDef = current.openForm.customFormDef,
           gnssAccuracy = location.gnssAccuracyMeters?.let(unitSystem::gnssAccuracy),
           signedInUserName = profile.displayName,
           signedInUserEmail = profile.email,
@@ -281,9 +282,9 @@ internal class DataCollectionFormHandler(
 
   override fun dismissSubmissionConfirmation() {
     val current = ui
-    if (!current.isSubmissionConfirmationShown) return
+    if (!current.openForm.isSubmissionConfirmationShown) return
     closeActiveFormRunner()
-    val entityId = current.selectedEntityId ?: return
+    val entityId = current.selection.selectedEntityId ?: return
     emit(DataCollectionEvent.DetailsReturnedToProperties)
     emit(DataCollectionEvent.EntityHighlighted(entityId, frameAgain = true))
   }
@@ -295,10 +296,12 @@ internal class DataCollectionFormHandler(
   ) {
     core.update { it.copy(customFormDef = formDef) }
     val current = ui
-    if (!relaunchOpenForm || current.activeFormWizardController == null) return
-    val form = current.activeDataCollectionForm ?: current.forms.firstOrNull() ?: return
+    if (!relaunchOpenForm || current.openForm.activeFormWizardController == null) return
+    val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
     val includeEntityRefStep =
-      current.wasFormLaunchedWithoutEntity && form.requiresEntity && (formDef == null || !isPreset)
+      current.openForm.wasFormLaunchedWithoutEntity &&
+        form.requiresEntity &&
+        (formDef == null || !isPreset)
     setController(
       formWizardFor(
         launchForm(
@@ -308,7 +311,7 @@ internal class DataCollectionFormHandler(
           candidateEntities = current.eligibleEntitiesForForm(form),
           includeEntityRefStep = includeEntityRefStep,
           // The refreshed form keeps pointing at the feature already picked, if any.
-          defaultSelectedEntityId = current.activeDataCollectionEntityId.orEmpty(),
+          defaultSelectedEntityId = current.openForm.activeDataCollectionEntityId.orEmpty(),
           surveyConfig = data.value.content.config,
         ),
         deviceFormEnvironment(clock),

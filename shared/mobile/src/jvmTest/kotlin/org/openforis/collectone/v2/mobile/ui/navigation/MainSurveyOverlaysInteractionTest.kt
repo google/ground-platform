@@ -42,12 +42,12 @@ class MainSurveyOverlaysInteractionTest {
 
     test.onNodeWithContentDescription("Collect data").performClick()
     test.waitForIdle()
-    assertTrue(state.viewModels.dataCollection.uiState.value.isAvailableFormsSheetOpen)
+    assertTrue(state.viewModels.dataCollection.uiState.value.openForm.isAvailableFormsSheetOpen)
     test.onNodeWithText("Available data collection forms").assertExists()
 
     test.onNodeWithContentDescription("Close Available Forms").performClick()
     test.waitForIdle()
-    assertFalse(state.viewModels.dataCollection.uiState.value.isAvailableFormsSheetOpen)
+    assertFalse(state.viewModels.dataCollection.uiState.value.openForm.isAvailableFormsSheetOpen)
     test.onNodeWithText("Available data collection forms").assertDoesNotExist()
   }
 
@@ -69,9 +69,9 @@ class MainSurveyOverlaysInteractionTest {
     test.waitForIdle()
 
     val after = state.viewModels.dataCollection.uiState.value
-    assertFalse(after.isAvailableFormsSheetOpen)
+    assertFalse(after.openForm.isAvailableFormsSheetOpen)
     // The form opens at once, or after the collector's consent when the survey asks for it.
-    assertTrue(after.isDataCollectionFormOpen || after.pendingCollectorConsent != null)
+    assertTrue(after.isDataCollectionFormOpen || after.survey.pendingCollectorConsent != null)
   }
 
   @Test
@@ -130,7 +130,7 @@ class MainSurveyOverlaysInteractionTest {
     val state = show()
     test.runOnIdle {
       state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
-      val entity = state.viewModels.dataCollection.uiState.value.entities.first()
+      val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
       state.viewModels.surveyMap.startNavigationToEntity(entity.id)
     }
     test.waitForIdle()

@@ -147,8 +147,10 @@ suspend fun DataCollectionViewModel.awaitUiState(
 
 /** The Share PDF sheet, once the PDF asked for with `share…Pdf` is generated. */
 suspend fun DataCollectionViewModel.awaitSharedPdfSheet(): SharedPdfSheetState =
-  checkNotNull(awaitUiState { it.activeSharedPdfSheet != null }.activeSharedPdfSheet)
+  checkNotNull(
+    awaitUiState { it.sharing.activeSharedPdfSheet != null }.sharing.activeSharedPdfSheet
+  )
 
 /** The PDF export message, once a PDF asked for with `download…Pdf` is saved. */
 suspend fun DataCollectionViewModel.awaitPdfExportMessage(): UiText =
-  checkNotNull(awaitUiState { it.pdfExportMessage != null }.pdfExportMessage)
+  checkNotNull(awaitUiState { it.sharing.pdfExportMessage != null }.sharing.pdfExportMessage)

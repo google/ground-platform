@@ -68,7 +68,7 @@ class SavedUiStateTest {
     val savedState = SavedStateHandle(mapOf("selectedEntityId" to "entity-1"))
     val viewModel = dataCollection(savedState)
 
-    assertEquals("entity-1", viewModel.uiState.value.selectedEntityId)
+    assertEquals("entity-1", viewModel.uiState.value.selection.selectedEntityId)
 
     viewModel.onEntitySelected(null)
 
@@ -79,7 +79,7 @@ class SavedUiStateTest {
   fun withoutSavedState_startsEmpty() {
     assertEquals("", onboarding(SavedStateHandle()).uiState.value.searchQuery)
     assertEquals("", listSearch(SavedStateHandle()).uiState.value.query)
-    assertNull(dataCollection(SavedStateHandle()).uiState.value.selectedEntityId)
+    assertNull(dataCollection(SavedStateHandle()).uiState.value.selection.selectedEntityId)
   }
 
   private fun onboarding(savedState: SavedStateHandle) =

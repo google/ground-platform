@@ -81,7 +81,7 @@ class ThemeScreenshotTest {
         initialRoute = MobileRoute.MainSurvey,
         setUp = {
           viewModels.surveyMap.selectEntity(
-            viewModels.dataCollection.uiState.value.entities.first().id
+            viewModels.dataCollection.uiState.value.survey.entities.first().id
           )
         },
       ),

@@ -32,7 +32,9 @@ class WebAppStateTest {
   fun webEntityDetailsTabs_openingSubmissionSelectsHistoryAndSwitchingTabsKeepsIt() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     val entity =
-      state.viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.submissions.isNotEmpty()
+      }
     val submission = entity.submissions.first()
     state.viewModels.surveyMap.selectEntity(entity.id)
 
@@ -56,9 +58,15 @@ class WebAppStateTest {
       EntityDetailsPane.PROPERTIES,
       state.viewModels.dashboard.uiState.value.entityDetailsPane,
     )
-    assertEquals(submission.id, state.viewModels.dataCollection.uiState.value.selectedSubmissionId)
+    assertEquals(
+      submission.id,
+      state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
+    )
     state.viewModels.dashboard.selectEntityDetailsTab(EntityDetailsPane.SUBMISSIONS)
-    assertEquals(submission.id, state.viewModels.dataCollection.uiState.value.selectedSubmissionId)
+    assertEquals(
+      submission.id,
+      state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
+    )
   }
 
   @Test
@@ -68,24 +76,26 @@ class WebAppStateTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    assertNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
 
     state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_boundary")
-    val first = assertNotNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    val first =
+      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
     assertEquals("/data/plot_boundary", first.path)
 
     // Clicking the same geometry again re-fires with a new token.
     state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_boundary")
-    val second = assertNotNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    val second =
+      assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
     assertEquals(first.path, second.path)
     assertTrue(second.token > first.token)
 
     state.viewModels.dataCollection.consumeWebFormFocusRequest()
-    assertNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
 
     state.viewModels.dataCollection.focusWebFormQuestion("/data/plot_center_gps")
-    assertNotNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    assertNotNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
     state.viewModels.dataCollection.closeActiveFormRunner()
-    assertNull(state.viewModels.dataCollection.uiState.value.webFormFocusRequest)
+    assertNull(state.viewModels.dataCollection.uiState.value.webMap.webFormFocusRequest)
   }
 }

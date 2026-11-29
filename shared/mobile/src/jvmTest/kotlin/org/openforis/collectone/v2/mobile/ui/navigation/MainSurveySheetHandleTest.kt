@@ -91,7 +91,7 @@ class MainSurveySheetHandleTest {
       it.onNodeWithContentDescription(BACK_TO_FEATURES).performClick()
       it.waitForIdle()
 
-      assertTrue(state.viewModels.dataCollection.uiState.value.selectedEntityId == null)
+      assertTrue(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId == null)
     }
 
   private companion object {

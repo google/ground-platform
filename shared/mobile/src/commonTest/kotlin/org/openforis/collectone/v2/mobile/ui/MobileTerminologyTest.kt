@@ -55,7 +55,7 @@ class MobileTerminologyTest {
 
   @Test
   fun formTexts_showNoCardinality() {
-    state.viewModels.dataCollection.uiState.value.forms.forEach { form ->
+    state.viewModels.dataCollection.uiState.value.survey.forms.forEach { form ->
       assertNoCardinality(form.title)
       assertNoCardinality(form.description)
       assertNoCardinality(form.targetDatasetName)
@@ -64,7 +64,7 @@ class MobileTerminologyTest {
 
   @Test
   fun mapFeatureLabels_showNoCardinality() {
-    state.viewModels.dataCollection.uiState.value.entities.forEach { entity ->
+    state.viewModels.dataCollection.uiState.value.survey.entities.forEach { entity ->
       assertNoCardinality(entity.label)
       assertNoCardinality(entity.datasetName)
     }
@@ -92,7 +92,7 @@ class MobileTerminologyTest {
 
   @Test
   fun mapFeatureTypeLabels_doNotSayEntity() {
-    state.viewModels.dataCollection.uiState.value.entities.forEach { entity ->
+    state.viewModels.dataCollection.uiState.value.survey.entities.forEach { entity ->
       assertNoEntityWord(entity.typeNoun)
       assertNoEntityWord(entity.datasetName)
     }
@@ -100,12 +100,13 @@ class MobileTerminologyTest {
 
   @Test
   fun mapFeaturePdfSheets_doNotSayEntity() = runTest {
-    state.viewModels.dataCollection.uiState.value.entities.forEach { entity ->
+    state.viewModels.dataCollection.uiState.value.survey.entities.forEach { entity ->
       state.viewModels.dataCollection.shareEntityPdf(entity.id)
       val sheet =
         checkNotNull(
           state.viewModels.dataCollection
-            .awaitUiState { it.activeSharedPdfSheet?.targetId == entity.id }
+            .awaitUiState { it.sharing.activeSharedPdfSheet?.targetId == entity.id }
+            .sharing
             .activeSharedPdfSheet
         )
 

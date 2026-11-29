@@ -190,11 +190,11 @@ private fun MainSurveyDestination(state: MobileAppState) {
   val mapUiState by surveyMap.uiState.collectAsState()
   val dataCollectionUiState by dataCollection.uiState.collectAsState()
   val offlineAreaUiState by state.offlineAreaSelection.uiState.collectAsState()
-  val selectedSubmissionId = dataCollectionUiState.selectedSubmissionId
+  val selectedSubmissionId = dataCollectionUiState.selection.selectedSubmissionId
   val dashboardUiState by koinSessionViewModel<DashboardViewModel>().uiState.collectAsState()
   val selectedRecordBack =
     selectedRecordBack(
-      hasSelectedEntity = dataCollectionUiState.selectedEntityId != null,
+      hasSelectedEntity = dataCollectionUiState.selection.selectedEntityId != null,
       hasSelectedSubmission = selectedSubmissionId != null,
       entityDetailsPane = dashboardUiState.entityDetailsPane,
     )
@@ -203,7 +203,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
       offlineAreaUiState.isActive ||
         state.isDrawerOpen ||
         selectedSubmissionId != null ||
-        dataCollectionUiState.selectedEntityId != null
+        dataCollectionUiState.selection.selectedEntityId != null
   ) {
     when {
       offlineAreaUiState.isActive -> state.closeOfflineAreaSelection()
@@ -236,7 +236,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
   val uiState by dataCollection.uiState.collectAsState()
-  if (!uiState.isDataCollectionFormOpen || uiState.activeFormWizardController == null) {
+  if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormWizardController == null) {
     LaunchedEffect(Unit) { state.navigator.back() }
     return
   }

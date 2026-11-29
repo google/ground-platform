@@ -57,13 +57,13 @@ class DataCollectionReceiptEventsTest {
   @Test
   fun shareEntityPdf_recordsOneReceiptGenerated_forTheActiveSurveyAndFeature() = runTest {
     val f = DataCollectionFixture()
-    val surveyId = f.uiState.activeSurveyId
-    val entity = f.uiState.entities.first { it.id == "00000007-640e-5ed7-9874-4d6b6717f21d" }
+    val surveyId = f.uiState.survey.activeSurveyId
+    val entity = f.uiState.survey.entities.first { it.id == "00000007-640e-5ed7-9874-4d6b6717f21d" }
 
     f.viewModel.shareEntityPdf(entity.id)
     f.viewModel.awaitSharedPdfSheet()
     // Reading state and previewing the open sheet record nothing more.
-    f.uiState.activeSharedPdfSheet
+    f.uiState.sharing.activeSharedPdfSheet
     f.viewModel.previewActivePdf()
 
     val event = f.recorded.single()
@@ -117,7 +117,7 @@ class DataCollectionReceiptEventsTest {
     val f = DataCollectionFixture()
     val submission =
       f.uiState.allSubmissions.first { it.id == "00000026-cca2-5594-b83f-02266f40048e" }
-    val entity = f.uiState.entities.first { it.id == submission.entityId }
+    val entity = f.uiState.survey.entities.first { it.id == submission.entityId }
 
     f.viewModel.shareSubmissionPdf(submission.id)
     f.viewModel.awaitSharedPdfSheet()
@@ -161,7 +161,7 @@ class DataCollectionReceiptEventsTest {
   @Test
   fun offlineReceipts_queue_andUploadWithTheNextSync() = runTest {
     val f = DataCollectionFixture()
-    val surveyId = f.uiState.activeSurveyId
+    val surveyId = f.uiState.survey.activeSurveyId
     f.connectivity.setOnline(false)
 
     f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")

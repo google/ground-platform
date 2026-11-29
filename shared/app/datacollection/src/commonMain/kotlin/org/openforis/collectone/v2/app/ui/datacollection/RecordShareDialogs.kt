@@ -228,7 +228,7 @@ fun SharePdfToAppModalDialog(
   actions: DataCollectionActions,
   sheet: SharedPdfSheetState,
 ) {
-  val canShare = uiState.canSharePdfFiles
+  val canShare = uiState.sharing.canSharePdfFiles
   ModalBottomSheetOverlay(onDismissRequest = { actions.closeSharePdfSheet() }) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp),
@@ -375,7 +375,7 @@ fun PdfExportMessageSnackbar(
   actions: DataCollectionActions,
   modifier: Modifier = Modifier,
 ) {
-  val message = uiState.pdfExportMessage ?: return
+  val message = uiState.sharing.pdfExportMessage ?: return
   LaunchedEffect(message) {
     delay(4_000)
     actions.dismissPdfExportMessage()

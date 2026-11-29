@@ -31,15 +31,17 @@ class WebDashboardPageTest {
 
   private val state = WebAppState(dataHolder = sampleDataHolder())
   private val entity =
-    state.viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+    state.viewModels.dataCollection.uiState.value.survey.entities.first {
+      it.submissions.isNotEmpty()
+    }
   private val datasetEntities =
-    state.viewModels.dataCollection.uiState.value.entities.filter {
+    state.viewModels.dataCollection.uiState.value.survey.entities.filter {
       it.datasetId == entity.datasetId
     }
 
   private fun buildTables(selectedEntityId: String? = entity.id) =
     buildDashboardDataTables(
-      entities = state.viewModels.dataCollection.uiState.value.entities,
+      entities = state.viewModels.dataCollection.uiState.value.survey.entities,
       selectedEntityId = selectedEntityId,
       relatedLabel = { e, value ->
         state.viewModels.dashboard.uiState.value.relatedEntityForPropertyValue(e, value)?.label
@@ -74,12 +76,12 @@ class WebDashboardPageTest {
     val tables = buildTables()
 
     assertEquals(
-      state.viewModels.dataCollection.uiState.value.entities.map { it.datasetId }.distinct(),
+      state.viewModels.dataCollection.uiState.value.survey.entities.map { it.datasetId }.distinct(),
       tables.map { it.datasetId },
     )
     assertTrue(tables.all { it.kind == DashboardDataTableKind.MAP_LAYER })
     assertEquals(
-      state.viewModels.dataCollection.uiState.value.entities.size,
+      state.viewModels.dataCollection.uiState.value.survey.entities.size,
       tables.sumOf { it.rows.size },
     )
     tables.forEach { table -> assertTrue(table.rows.all { it.cells.size == table.columns.size }) }
@@ -103,11 +105,11 @@ class WebDashboardPageTest {
   @Test
   fun dataTables_showRelatedRecordLabelsInsteadOfIds() {
     val parcel =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.properties["Washing Station"] != null
       }
     val station =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.id == parcel.properties["Washing Station"]
       }
     val table = buildTables().first { it.datasetId == parcel.datasetId }
@@ -140,7 +142,7 @@ class WebDashboardPageTest {
     // Selecting another entity opens its details card, docks the table, and switches the table's
     // active dataset to match.
     val other =
-      testState.viewModels.dataCollection.uiState.value.entities.first {
+      testState.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.datasetId != entity.datasetId
       }
     testState.viewModels.surveyMap.selectEntity(other.id)
@@ -162,7 +164,10 @@ class WebDashboardPageTest {
   fun recenterMapOnEntity_adjustsTargetScreenYForReducedViewport() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     testState.viewModels.surveyMap.selectEntity(entity.id)
-    assertEquals(entity.id, testState.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entity.id,
+      testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
 
     val expandedTableHeightDp = 336f
     val tabsHeightDp = 48f
@@ -350,7 +355,10 @@ class WebDashboardPageTest {
     assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
 
     testState.viewModels.surveyMap.selectEntity(entity.id)
-    assertEquals(entity.id, testState.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entity.id,
+      testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
     assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
     assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
   }
@@ -428,7 +436,7 @@ class WebDashboardPageTest {
   fun buildDashboardLayerSummary_countsFeaturesPerStatus() {
     val summary =
       buildDashboardLayerSummary(
-        state.viewModels.dataCollection.uiState.value.entities,
+        state.viewModels.dataCollection.uiState.value.survey.entities,
         entity.datasetId,
       )!!
 
@@ -446,7 +454,7 @@ class WebDashboardPageTest {
     assertEquals(
       null,
       buildDashboardLayerSummary(
-        state.viewModels.dataCollection.uiState.value.entities,
+        state.viewModels.dataCollection.uiState.value.survey.entities,
         "missing-dataset",
       ),
     )
@@ -462,7 +470,7 @@ class WebDashboardPageTest {
       entity.datasetId,
       testState.viewModels.dashboard.uiState.value.selectedLayerDatasetId,
     )
-    assertEquals(null, testState.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(null, testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals(
       entity.datasetId,
       testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
@@ -471,7 +479,10 @@ class WebDashboardPageTest {
 
     testState.viewModels.surveyMap.selectEntity(entity.id)
     assertEquals(null, testState.viewModels.dashboard.uiState.value.selectedLayerDatasetId)
-    assertEquals(entity.id, testState.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entity.id,
+      testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
   }
 
   @Test
@@ -500,7 +511,7 @@ class WebDashboardPageTest {
       testState.viewModels.onboarding.openSurvey(survey.id)
       val tables =
         buildDashboardDataTables(
-          entities = testState.viewModels.dataCollection.uiState.value.entities,
+          entities = testState.viewModels.dataCollection.uiState.value.survey.entities,
           selectedEntityId = null,
           relatedLabel = { e, value ->
             testState.viewModels.dashboard.uiState.value
@@ -514,13 +525,13 @@ class WebDashboardPageTest {
           "Data table title '${table.title}' for survey '${survey.id}' should not include internal dataset ID '${table.datasetId}'",
         )
       }
-      testState.viewModels.dataCollection.uiState.value.entities.forEach { surveyEntity ->
+      testState.viewModels.dataCollection.uiState.value.survey.entities.forEach { surveyEntity ->
         assertFalse(
           "(${surveyEntity.datasetId})" in surveyEntity.datasetName,
           "Entity datasetName '${surveyEntity.datasetName}' should not include internal datasetId '${surveyEntity.datasetId}'",
         )
       }
-      testState.viewModels.dataCollection.uiState.value.forms.forEach { form ->
+      testState.viewModels.dataCollection.uiState.value.survey.forms.forEach { form ->
         if (form.targetDatasetId.isNotEmpty()) {
           assertFalse(
             "(${form.targetDatasetId})" in form.targetDatasetName,
@@ -534,7 +545,7 @@ class WebDashboardPageTest {
   @Test
   fun webFormsForEntity_onlyReturnsFormsWithEntitySelectQuestion() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    val ent = testState.viewModels.dataCollection.uiState.value.entities.first()
+    val ent = testState.viewModels.dataCollection.uiState.value.survey.entities.first()
     val webForms =
       testState.viewModels.dataCollection.uiState.value.formsForEntity(ent, onWeb = true)
     assertTrue(

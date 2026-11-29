@@ -63,13 +63,13 @@ class FeatureHistoryScreenTest {
     it.onAllNodesWithContentDescription("Submission details").onFirst().performClick()
     it.waitForIdle()
 
-    assertTrue(state.viewModels.dataCollection.uiState.value.selectedSubmissionId != null)
+    assertTrue(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId != null)
     it.onNodeWithText("History").assertExists()
 
     it.onNodeWithContentDescription("Back to submissions").performClick()
     it.waitForIdle()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedSubmissionId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
       state.viewModels.dashboard.uiState.value.entityDetailsPane,
@@ -82,7 +82,7 @@ class FeatureHistoryScreenTest {
       EntityDetailsPane.PROPERTIES,
       state.viewModels.dashboard.uiState.value.entityDetailsPane,
     )
-    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     it.onAllNodesWithContentDescription("Back to details").assertCountEquals(0)
   }
 

@@ -39,52 +39,67 @@ internal fun buildDataCollectionUiState(
 ): DataCollectionUiState {
   val activeSurvey = data.activeSurvey
   return DataCollectionUiState(
-    activeSurveyId = data.activeSurveyId,
-    activeSurveyTitle = activeSurvey?.title.orEmpty(),
-    forms = data.content.forms,
-    formDefs =
-      buildList {
-        data.content.config?.primaryForm?.proto?.let(::add)
-        data.content.config?.formsById?.values?.forEach { add(it.proto) }
-        session.customFormDef?.let(::add)
-      },
-    entities = data.content.entities,
-    standaloneSubmissions = data.content.standaloneSubmissions,
-    submissionGeometries = data.content.submissionGeometries,
-    collectorName = data.profile.displayName,
-    isActiveSurveyPublicData = activeSurvey?.isPublicData == true,
-    isActiveSurveyPrivateSubmissions = activeSurvey?.isPrivateSubmissions == true,
-    canCollectData = canCollectData(activeSurvey, data.profile.email, data.organizations),
-    pendingCollectorConsent =
-      if (session.pendingConsentLaunch != null && activeSurvey != null) {
-        CollectorConsentPrompt(
-          surveyId = activeSurvey.id,
-          surveyTitle = activeSurvey.title,
-          isPublicData = activeSurvey.isPublicData,
-          customConsentText = activeSurvey.collectorConsentText,
-        )
-      } else {
-        null
-      },
-    selectedEntityId = session.selectedEntityId,
-    selectedSubmissionId = session.selectedSubmissionId,
-    activeFormWizardController = session.controller,
-    activeDataCollectionEntityId = session.activeEntityId,
-    activeDataCollectionFormId = session.activeFormId,
-    wasFormLaunchedWithoutEntity = session.wasFormLaunchedWithoutEntity,
-    isSubmissionConfirmationShown = session.isSubmissionConfirmationShown,
-    isAvailableFormsSheetOpen = session.isAvailableFormsSheetOpen,
-    entityRefSelectorViewMode = session.entityRefSelectorViewMode,
-    entityRefSearchQuery = session.entityRefSearchQuery,
-    entityRefFramingEpoch = session.entityRefFramingEpoch,
-    customFormDef = session.customFormDef,
-    webMapDrawing = webMapDrawing,
-    webMapFramingRequest = session.webMapFramingRequest,
-    webFormFocusRequest = session.webFormFocusRequest,
-    activeQrCodeEntityId = session.activeQrCodeEntityId,
-    activeSharedPdfSheet = pdf.activeSharedPdfSheet,
-    pdfExportMessage = pdf.pdfExportMessage,
-    canSharePdfFiles = canSharePdfFiles,
+    survey =
+      DataCollectionSurveyState(
+        activeSurveyId = data.activeSurveyId,
+        activeSurveyTitle = activeSurvey?.title.orEmpty(),
+        forms = data.content.forms,
+        formDefs =
+          buildList {
+            data.content.config?.primaryForm?.proto?.let(::add)
+            data.content.config?.formsById?.values?.forEach { add(it.proto) }
+            session.customFormDef?.let(::add)
+          },
+        entities = data.content.entities,
+        standaloneSubmissions = data.content.standaloneSubmissions,
+        submissionGeometries = data.content.submissionGeometries,
+        collectorName = data.profile.displayName,
+        isActiveSurveyPublicData = activeSurvey?.isPublicData == true,
+        isActiveSurveyPrivateSubmissions = activeSurvey?.isPrivateSubmissions == true,
+        canCollectData = canCollectData(activeSurvey, data.profile.email, data.organizations),
+        pendingCollectorConsent =
+          if (session.pendingConsentLaunch != null && activeSurvey != null) {
+            CollectorConsentPrompt(
+              surveyId = activeSurvey.id,
+              surveyTitle = activeSurvey.title,
+              isPublicData = activeSurvey.isPublicData,
+              customConsentText = activeSurvey.collectorConsentText,
+            )
+          } else {
+            null
+          },
+      ),
+    selection =
+      RecordSelectionState(
+        selectedEntityId = session.selectedEntityId,
+        selectedSubmissionId = session.selectedSubmissionId,
+      ),
+    openForm =
+      OpenFormState(
+        activeFormWizardController = session.controller,
+        activeDataCollectionEntityId = session.activeEntityId,
+        activeDataCollectionFormId = session.activeFormId,
+        wasFormLaunchedWithoutEntity = session.wasFormLaunchedWithoutEntity,
+        isSubmissionConfirmationShown = session.isSubmissionConfirmationShown,
+        isAvailableFormsSheetOpen = session.isAvailableFormsSheetOpen,
+        entityRefSelectorViewMode = session.entityRefSelectorViewMode,
+        entityRefSearchQuery = session.entityRefSearchQuery,
+        entityRefFramingEpoch = session.entityRefFramingEpoch,
+        customFormDef = session.customFormDef,
+      ),
+    webMap =
+      WebFormMapState(
+        webMapDrawing = webMapDrawing,
+        webMapFramingRequest = session.webMapFramingRequest,
+        webFormFocusRequest = session.webFormFocusRequest,
+      ),
+    sharing =
+      RecordSharingState(
+        activeQrCodeEntityId = session.activeQrCodeEntityId,
+        activeSharedPdfSheet = pdf.activeSharedPdfSheet,
+        pdfExportMessage = pdf.pdfExportMessage,
+        canSharePdfFiles = canSharePdfFiles,
+      ),
   )
 }
 
@@ -187,8 +202,8 @@ internal const val WORKBENCH_DEFAULT_ENTITY_ID = "0000000a-56d7-5c1d-9457-745726
  * features opens its first form that needs no target, or else its first form.
  */
 internal fun chooseTestingFormLaunch(ui: DataCollectionUiState): TestingFormLaunch? {
-  val entities = ui.entities
-  val forms = ui.forms
+  val entities = ui.survey.entities
+  val forms = ui.survey.forms
   if (entities.isEmpty()) {
     val standaloneForm = forms.firstOrNull { !it.requiresEntity } ?: forms.firstOrNull()
     return standaloneForm?.let { TestingFormLaunch.FromFab(it.id) }

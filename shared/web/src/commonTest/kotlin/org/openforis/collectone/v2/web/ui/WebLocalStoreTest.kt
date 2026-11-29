@@ -39,7 +39,7 @@ class WebLocalStoreTest {
     assertEquals(state.activeSurveyAccess.activeSurvey.title, editor.ui.details.title)
     // Forms and Map layers are derived from the survey data; Data tables come from the seed.
     assertEquals(
-      state.viewModels.dataCollection.uiState.value.forms.map { it.id },
+      state.viewModels.dataCollection.uiState.value.survey.forms.map { it.id },
       editor.ui.draft.forms.map { it.form.formId },
     )
     assertEquals(
@@ -58,7 +58,7 @@ class WebLocalStoreTest {
     val derived = surveyEditorViewModel(other.dataHolder.appData.value.editorDraft)
     assertEquals(other.activeSurveyAccess.activeSurvey.title, derived.ui.details.title)
     assertEquals(
-      other.viewModels.dataCollection.uiState.value.forms.map { it.id },
+      other.viewModels.dataCollection.uiState.value.survey.forms.map { it.id },
       derived.ui.draft.forms.map { it.form.formId },
     )
     assertEquals(other.viewModels.dashboard.uiState.value.mapLayers.size, derived.ui.mapLayers.size)
@@ -104,7 +104,7 @@ class WebLocalStoreTest {
   fun webApp_staysOnlineWhenTheDeviceIsOffline() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     val entity =
-      state.viewModels.dataCollection.uiState.value.entities.first { e ->
+      state.viewModels.dataCollection.uiState.value.survey.entities.first { e ->
         e.submissions.any {
           state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
         } &&

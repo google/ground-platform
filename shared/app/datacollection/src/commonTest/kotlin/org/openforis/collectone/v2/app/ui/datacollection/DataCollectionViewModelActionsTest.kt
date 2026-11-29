@@ -70,8 +70,8 @@ class DataCollectionViewModelActionsTest {
         savedState = savedState,
       )
 
-    assertEquals("entity-a", vm.uiState.value.selectedEntityId)
-    assertEquals("sub-initial", vm.uiState.value.selectedSubmissionId)
+    assertEquals("entity-a", vm.uiState.value.selection.selectedEntityId)
+    assertEquals("sub-initial", vm.uiState.value.selection.selectedSubmissionId)
     assertTrue(vm.uiState.value.hasSelectedRecord)
 
     vm.onNavigationStarted("entity-b", "sub-next")
@@ -87,18 +87,18 @@ class DataCollectionViewModelActionsTest {
   @Test
   fun recordSelection_emitsExpectedShellEventsForSubmissionsGeometriesAndList() = runTest {
     val f = DataCollectionFixture()
-    val firstEntity = f.uiState.entities.first { it.submissions.isNotEmpty() }
+    val firstEntity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val secondEntity =
-      f.uiState.entities.first { it.id != firstEntity.id && it.submissions.isNotEmpty() }
-    val geom = f.uiState.submissionGeometries.first { it.entityId.isNotBlank() }
+      f.uiState.survey.entities.first { it.id != firstEntity.id && it.submissions.isNotEmpty() }
+    val geom = f.uiState.survey.submissionGeometries.first { it.entityId.isNotBlank() }
 
     f.viewModel.onEntitySelected(firstEntity.id)
     f.viewModel.events.test {
       // Selecting a submission on another entity frames that entity and switches the table.
       val otherSub = secondEntity.submissions.first()
       f.viewModel.selectSubmissionDetail(otherSub.id)
-      assertEquals(secondEntity.id, f.uiState.selectedEntityId)
-      assertEquals(otherSub.id, f.uiState.selectedSubmissionId)
+      assertEquals(secondEntity.id, f.uiState.selection.selectedEntityId)
+      assertEquals(otherSub.id, f.uiState.selection.selectedSubmissionId)
       assertEquals(secondEntity, f.uiState.selectedEntity)
       assertEquals(otherSub, f.uiState.selectedSubmission)
       assertEquals(
@@ -123,14 +123,14 @@ class DataCollectionViewModelActionsTest {
 
       // Returning to properties closes only the submission, keeping the feature selected.
       f.viewModel.showEntityProperties()
-      assertEquals(secondEntity.id, f.uiState.selectedEntityId)
-      assertNull(f.uiState.selectedSubmissionId)
+      assertEquals(secondEntity.id, f.uiState.selection.selectedEntityId)
+      assertNull(f.uiState.selection.selectedSubmissionId)
       assertEquals(listOf(DataCollectionEvent.DetailsReturnedToProperties), takeReceivedItems())
 
       // Selecting a submission geometry highlights its feature and closes place/layer overlays.
       f.viewModel.selectSubmissionGeometry(geom.id)
-      assertEquals(geom.entityId, f.uiState.selectedEntityId)
-      assertEquals(geom.submissionId, f.uiState.selectedSubmissionId)
+      assertEquals(geom.entityId, f.uiState.selection.selectedEntityId)
+      assertEquals(geom.submissionId, f.uiState.selection.selectedSubmissionId)
       assertEquals(
         listOf(
           DataCollectionEvent.PlaceSelectionCleared,
@@ -144,7 +144,7 @@ class DataCollectionViewModelActionsTest {
       // Unknown geometry IDs and null submission details emit nothing.
       f.viewModel.selectSubmissionGeometry("missing-geometry")
       f.viewModel.selectSubmissionDetail(null)
-      assertNull(f.uiState.selectedSubmissionId)
+      assertNull(f.uiState.selection.selectedSubmissionId)
       expectNoEvents()
 
       // Returning to the bottom-sheet list clears selection and emits the full list sequence.
@@ -170,7 +170,7 @@ class DataCollectionViewModelActionsTest {
     f.viewModel.acceptCollectorConsent()
     assertFalse(f.uiState.isDataCollectionFormOpen)
 
-    val surveyId = f.uiState.activeSurveyId
+    val surveyId = f.uiState.survey.activeSurveyId
     runNow {
       f.surveyRepository.updateSurvey(surveyId) {
         it.copy(
@@ -182,33 +182,36 @@ class DataCollectionViewModelActionsTest {
       }
     }
 
-    val form = f.uiState.forms.first { it.requiresEntity }
-    val entity = f.uiState.entities.first { it.datasetId == form.targetDatasetId }
+    val form = f.uiState.survey.forms.first { it.requiresEntity }
+    val entity = f.uiState.survey.entities.first { it.datasetId == form.targetDatasetId }
 
     // FAB launch pauses on consent; dismissing cancels without opening.
     f.viewModel.openAvailableFormsSheet()
     f.viewModel.launchFormFromFab(form.id, pickerMode = MainSurveyViewMode.LIST)
-    assertFalse(f.uiState.isAvailableFormsSheetOpen)
+    assertFalse(f.uiState.openForm.isAvailableFormsSheetOpen)
     assertFalse(f.uiState.isDataCollectionFormOpen)
-    assertEquals("Community data agreement.", f.uiState.pendingCollectorConsent?.customConsentText)
+    assertEquals(
+      "Community data agreement.",
+      f.uiState.survey.pendingCollectorConsent?.customConsentText,
+    )
 
     f.viewModel.dismissCollectorConsent()
-    assertNull(f.uiState.pendingCollectorConsent)
+    assertNull(f.uiState.survey.pendingCollectorConsent)
     assertFalse(f.uiState.isDataCollectionFormOpen)
 
     // Entity launch pauses on consent; accepting opens for that entity and remembers the survey.
     f.viewModel.launchFormForEntity(entity.id, form.id)
-    assertNotNull(f.uiState.pendingCollectorConsent)
+    assertNotNull(f.uiState.survey.pendingCollectorConsent)
     f.viewModel.acceptCollectorConsent()
-    assertNull(f.uiState.pendingCollectorConsent)
+    assertNull(f.uiState.survey.pendingCollectorConsent)
     assertTrue(f.uiState.isDataCollectionFormOpen)
-    assertEquals(entity.id, f.uiState.activeDataCollectionEntityId)
+    assertEquals(entity.id, f.uiState.openForm.activeDataCollectionEntityId)
     assertEquals(entity, f.uiState.activeDataCollectionEntity)
 
     // Subsequent FAB launch in the same survey skips consent.
     f.viewModel.closeActiveFormRunner()
     f.viewModel.launchFormFromFab(form.id)
-    assertNull(f.uiState.pendingCollectorConsent)
+    assertNull(f.uiState.survey.pendingCollectorConsent)
     assertTrue(f.uiState.isDataCollectionFormOpen)
   }
 
@@ -216,7 +219,7 @@ class DataCollectionViewModelActionsTest {
   fun viewerAccess_blocksSheetFormLaunchesAndSubmission() {
     val f = DataCollectionFixture()
     f.authClient.signInAs(displayName = "Read Only", email = "viewer@example.org")
-    val surveyId = f.uiState.activeSurveyId
+    val surveyId = f.uiState.survey.activeSurveyId
     runNow {
       f.surveyRepository.updateSurvey(surveyId) {
         it.copy(
@@ -228,17 +231,17 @@ class DataCollectionViewModelActionsTest {
     }
     f.viewModel.onSurveyActivated()
 
-    val form = f.uiState.forms.first()
-    val entity = f.uiState.entities.first()
+    val form = f.uiState.survey.forms.first()
+    val entity = f.uiState.survey.entities.first()
     val beforeSubmissions = f.uiState.allSubmissions.size
-    assertFalse(f.uiState.canCollectData)
+    assertFalse(f.uiState.survey.canCollectData)
 
     f.viewModel.openAvailableFormsSheet()
     f.viewModel.launchFormFromFab(form.id)
     f.viewModel.launchFormForEntity(entity.id, form.id)
     f.viewModel.completeActiveFormSubmission()
 
-    assertFalse(f.uiState.isAvailableFormsSheetOpen)
+    assertFalse(f.uiState.openForm.isAvailableFormsSheetOpen)
     assertFalse(f.uiState.isDataCollectionFormOpen)
     assertEquals(beforeSubmissions, f.uiState.allSubmissions.size)
   }
@@ -246,24 +249,24 @@ class DataCollectionViewModelActionsTest {
   @Test
   fun submissionsAndQuota_recordEntityAndStandaloneFormsAndEnforcePerEntityCap() = runTest {
     val f = DataCollectionFixture()
-    val activeId = f.uiState.activeSurveyId
+    val activeId = f.uiState.survey.activeSurveyId
     runNow {
       f.surveyRepository.updateSurvey(activeId) { survey ->
         survey.copy(quotaLimits = survey.quotaLimits.copy(maxSubmissionsPerEntityPerUser = 1))
       }
     }
 
-    val entityForm = f.uiState.forms.first { it.requiresEntity }
+    val entityForm = f.uiState.survey.forms.first { it.requiresEntity }
     val target =
-      f.uiState.entities.first {
+      f.uiState.survey.entities.first {
         it.datasetId == entityForm.targetDatasetId && it.submissions.isEmpty()
       }
     f.viewModel.launchFormFromFab(entityForm.id)
     f.viewModel.selectEntityRefForActiveForm(target.id)
-    val ctrl = assertNotNull(f.uiState.activeFormWizardController)
+    val ctrl = assertNotNull(f.uiState.openForm.activeFormWizardController)
     f.viewModel.completeActiveFormSubmission(ctrl.formState.recordInstance)
     assertFalse(f.uiState.isDataCollectionFormOpen)
-    assertEquals(1, f.uiState.entities.first { it.id == target.id }.submissions.size)
+    assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
 
     // Second submission for the same entity hits the per-entity cap and emits a quota notice.
     f.viewModel.launchFormForEntity(target.id, entityForm.id)
@@ -275,26 +278,29 @@ class DataCollectionViewModelActionsTest {
         assertIs<UiText.Plural>(notice.message).resource,
       )
     }
-    assertEquals(1, f.uiState.entities.first { it.id == target.id }.submissions.size)
+    assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
     f.viewModel.closeActiveFormRunner()
 
     // Standalone submission selects the newly created standalone record.
-    val standaloneBefore = f.uiState.standaloneSubmissions.size
-    val standaloneForm = f.uiState.forms.first { !it.requiresEntity }
+    val standaloneBefore = f.uiState.survey.standaloneSubmissions.size
+    val standaloneForm = f.uiState.survey.forms.first { !it.requiresEntity }
     f.viewModel.launchFormFromFab(standaloneForm.id)
     f.viewModel.completeActiveFormSubmission()
-    assertEquals(standaloneBefore + 1, f.uiState.standaloneSubmissions.size)
-    assertNull(f.uiState.selectedEntityId)
-    assertEquals(f.uiState.standaloneSubmissions.first().id, f.uiState.selectedSubmissionId)
+    assertEquals(standaloneBefore + 1, f.uiState.survey.standaloneSubmissions.size)
+    assertNull(f.uiState.selection.selectedEntityId)
+    assertEquals(
+      f.uiState.survey.standaloneSubmissions.first().id,
+      f.uiState.selection.selectedSubmissionId,
+    )
   }
 
   @Test
   fun submissionWithConfirmation_keepsTheFormOpenUntilDismissed_thenShowsTheSavedFeature() =
     runTest {
       val f = DataCollectionFixture()
-      val form = f.uiState.forms.first { it.requiresEntity }
+      val form = f.uiState.survey.forms.first { it.requiresEntity }
       val target =
-        f.uiState.entities.first {
+        f.uiState.survey.entities.first {
           it.datasetId == form.targetDatasetId && it.submissions.isEmpty()
         }
       f.viewModel.launchFormFromFab(form.id)
@@ -304,9 +310,9 @@ class DataCollectionViewModelActionsTest {
         f.viewModel.completeActiveFormSubmission(showConfirmation = true)
 
         // Recorded, with the form still open on its confirmation and no notice about the change.
-        assertTrue(f.uiState.isSubmissionConfirmationShown)
+        assertTrue(f.uiState.openForm.isSubmissionConfirmationShown)
         assertTrue(f.uiState.isDataCollectionFormOpen)
-        assertEquals(1, f.uiState.entities.first { it.id == target.id }.submissions.size)
+        assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
         assertEquals(
           listOf<DataCollectionEvent>(DataCollectionEvent.EntityHighlighted(target.id)),
           takeReceivedItems(),
@@ -314,16 +320,16 @@ class DataCollectionViewModelActionsTest {
 
         // Submitting again from the confirmation records nothing more.
         f.viewModel.completeActiveFormSubmission(showConfirmation = true)
-        assertEquals(1, f.uiState.entities.first { it.id == target.id }.submissions.size)
+        assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
         assertEquals(emptyList(), takeReceivedItems())
 
         f.viewModel.dismissSubmissionConfirmation()
 
         // Continue lands on the updated feature: its properties, framed on the map.
-        assertFalse(f.uiState.isSubmissionConfirmationShown)
+        assertFalse(f.uiState.openForm.isSubmissionConfirmationShown)
         assertFalse(f.uiState.isDataCollectionFormOpen)
-        assertEquals(target.id, f.uiState.selectedEntityId)
-        assertNull(f.uiState.selectedSubmissionId)
+        assertEquals(target.id, f.uiState.selection.selectedEntityId)
+        assertNull(f.uiState.selection.selectedSubmissionId)
         assertEquals(
           listOf(
             DataCollectionEvent.FormClosed,
@@ -338,28 +344,31 @@ class DataCollectionViewModelActionsTest {
   @Test
   fun submissionConfirmation_ofAStandaloneForm_leadsToTheSubmission() = runTest {
     val f = DataCollectionFixture()
-    val standaloneForm = f.uiState.forms.first { !it.requiresEntity }
+    val standaloneForm = f.uiState.survey.forms.first { !it.requiresEntity }
     f.viewModel.launchFormFromFab(standaloneForm.id)
 
     f.viewModel.completeActiveFormSubmission(showConfirmation = true)
-    assertTrue(f.uiState.isSubmissionConfirmationShown)
+    assertTrue(f.uiState.openForm.isSubmissionConfirmationShown)
     f.viewModel.dismissSubmissionConfirmation()
 
     assertFalse(f.uiState.isDataCollectionFormOpen)
-    assertNull(f.uiState.selectedEntityId)
-    assertEquals(f.uiState.standaloneSubmissions.first().id, f.uiState.selectedSubmissionId)
+    assertNull(f.uiState.selection.selectedEntityId)
+    assertEquals(
+      f.uiState.survey.standaloneSubmissions.first().id,
+      f.uiState.selection.selectedSubmissionId,
+    )
   }
 
   @Test
   fun closingTheFormFromItsConfirmation_clearsTheConfirmation() = runTest {
     val f = DataCollectionFixture()
-    val standaloneForm = f.uiState.forms.first { !it.requiresEntity }
+    val standaloneForm = f.uiState.survey.forms.first { !it.requiresEntity }
     f.viewModel.launchFormFromFab(standaloneForm.id)
     f.viewModel.completeActiveFormSubmission(showConfirmation = true)
 
     f.viewModel.closeActiveFormRunner()
 
-    assertFalse(f.uiState.isSubmissionConfirmationShown)
+    assertFalse(f.uiState.openForm.isSubmissionConfirmationShown)
     assertFalse(f.uiState.isDataCollectionFormOpen)
     // Nothing left to dismiss.
     f.viewModel.events.test {
@@ -371,8 +380,8 @@ class DataCollectionViewModelActionsTest {
   @Test
   fun entityRefStepCustomFormDefWebDrawingAndQrCode_updateSessionAndComputedUiState() {
     val f = DataCollectionFixture()
-    val entityForm = f.uiState.forms.first { it.requiresEntity }
-    val target = f.uiState.entities.first { it.datasetId == entityForm.targetDatasetId }
+    val entityForm = f.uiState.survey.forms.first { it.requiresEntity }
+    val target = f.uiState.survey.entities.first { it.datasetId == entityForm.targetDatasetId }
 
     // Pre-selecting a compatible entity exposes entityRefTargetFromSelection on FAB launch.
     f.viewModel.onEntitySelected(target.id)
@@ -380,7 +389,7 @@ class DataCollectionViewModelActionsTest {
     assertEquals(target.id, f.uiState.entityRefTargetFromSelection?.id)
 
     f.viewModel.updateEntityRefSelectorViewMode(MainSurveyViewMode.LIST)
-    assertEquals(MainSurveyViewMode.LIST, f.uiState.entityRefSelectorViewMode)
+    assertEquals(MainSurveyViewMode.LIST, f.uiState.openForm.entityRefSelectorViewMode)
 
     // Search matches label, GeoID, dataset name, and property values.
     f.viewModel.updateEntityRefSearchQuery(target.geoId)
@@ -398,16 +407,16 @@ class DataCollectionViewModelActionsTest {
 
     f.viewModel.selectEntityRefForActiveForm(target.id)
     assertNull(f.uiState.entityRefTargetFromSelection)
-    assertEquals(1L, f.uiState.entityRefFramingEpoch)
+    assertEquals(1L, f.uiState.openForm.entityRefFramingEpoch)
 
     // Custom FormDef relaunch keeps the picked feature; reset preserves customFormDef.
     val customDef =
       XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
     f.viewModel.updateCustomFormDef(customDef, isPreset = true)
-    assertEquals(customDef, f.uiState.customFormDef)
-    assertEquals(target.id, f.uiState.activeDataCollectionEntityId)
+    assertEquals(customDef, f.uiState.openForm.customFormDef)
+    assertEquals(target.id, f.uiState.openForm.activeDataCollectionEntityId)
 
-    val ctrl = assertNotNull(f.uiState.activeFormWizardController)
+    val ctrl = assertNotNull(f.uiState.openForm.activeFormWizardController)
     val geoPath =
       ctrl.formState.fieldStates.values
         .first { it.dataType == DataType.TYPE_GEOPOINT }
@@ -419,13 +428,13 @@ class DataCollectionViewModelActionsTest {
     assertTrue(f.uiState.webFormGeometries.any { it.path == geoPath })
 
     f.viewModel.focusWebFormQuestion(geoPath)
-    assertEquals(geoPath, f.uiState.webFormFocusRequest?.path)
+    assertEquals(geoPath, f.uiState.webMap.webFormFocusRequest?.path)
     f.viewModel.consumeWebFormFocusRequest()
-    assertNull(f.uiState.webFormFocusRequest)
+    assertNull(f.uiState.webMap.webFormFocusRequest)
 
     val bounds = LngLatBounds(36.0, -1.0, 37.0, 0.0)
     f.viewModel.requestWebMapFraming(bounds, 15.0)
-    assertEquals(bounds, f.uiState.webMapFramingRequest?.bounds)
+    assertEquals(bounds, f.uiState.webMap.webMapFramingRequest?.bounds)
 
     f.viewModel.openEntityQrCode(target.id)
     assertEquals(target.id, f.uiState.activeQrCodeEntity?.id)
@@ -446,7 +455,10 @@ class DataCollectionViewModelActionsTest {
         availability = FormAvailability.WEB,
         hasEntitySelectQuestion = false,
       )
-    val customState = f.uiState.copy(forms = listOf(entityForm, webOnlyNoSelect))
+    val customState =
+      f.uiState.let {
+        it.copy(survey = it.survey.copy(forms = listOf(entityForm, webOnlyNoSelect)))
+      }
     assertTrue(customState.mobileForms.none { it.id == "web-no-select" })
     assertTrue(customState.webForms.any { it.id == "web-no-select" })
     assertTrue(customState.formsForEntity(target, onWeb = true).none { it.id == "web-no-select" })
@@ -454,6 +466,6 @@ class DataCollectionViewModelActionsTest {
     f.viewModel.onSurveyActivated()
     assertFalse(f.uiState.isDataCollectionFormOpen)
     f.viewModel.reset()
-    assertEquals(customDef, f.uiState.customFormDef)
+    assertEquals(customDef, f.uiState.openForm.customFormDef)
   }
 }

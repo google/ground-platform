@@ -28,6 +28,7 @@ import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
+import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionSurveyState
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
@@ -139,7 +140,10 @@ class WebCollectDataMenuTest {
       setContent {
         AppTheme {
           WebCollectDataMenuButton(
-            uiState = DataCollectionUiState(forms = listOf(webForm, mobileOnlyForm)),
+            uiState =
+              DataCollectionUiState(
+                survey = DataCollectionSurveyState(forms = listOf(webForm, mobileOnlyForm))
+              ),
             actions = actions,
           )
         }

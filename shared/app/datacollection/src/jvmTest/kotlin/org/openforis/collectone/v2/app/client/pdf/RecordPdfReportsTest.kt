@@ -48,7 +48,9 @@ class RecordPdfReportsTest {
   fun entityReport_containsTheEntitysDetailsPropertiesAndSubmissions() = runTest {
     val state = TestAppSession(sampleDataHolder())
     val entity =
-      state.viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.submissions.isNotEmpty()
+      }
 
     val pdf = assertNotNull(state.viewModels.dataCollection.generateEntityPdf(entity.id))
     val text = pdf.bytes.decodeToString()
@@ -126,7 +128,7 @@ class RecordPdfReportsTest {
   @Test
   fun shareEntityPdf_opensSheetWithTheGeneratedFile() = runTest {
     val state = TestAppSession(sampleDataHolder())
-    val entity = state.viewModels.dataCollection.uiState.value.entities.first()
+    val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
 
     state.viewModels.dataCollection.shareEntityPdf(entity.id)
 
@@ -136,7 +138,7 @@ class RecordPdfReportsTest {
     assertTrue(sheet.fileSizeLabel.endsWith("B"))
 
     state.viewModels.dataCollection.closeSharePdfSheet()
-    assertNull(state.viewModels.dataCollection.uiState.value.activeSharedPdfSheet)
+    assertNull(state.viewModels.dataCollection.uiState.value.sharing.activeSharedPdfSheet)
   }
 
   @Test
@@ -151,6 +153,6 @@ class RecordPdfReportsTest {
     assertEquals(RecordPdfReports.submissionFileName(submission), message.args.first())
     assertEquals(Res.plurals.domain_pdf_summary, assertIs<UiText.Plural>(message.args[1]).resource)
     state.viewModels.dataCollection.dismissPdfExportMessage()
-    assertNull(state.viewModels.dataCollection.uiState.value.pdfExportMessage)
+    assertNull(state.viewModels.dataCollection.uiState.value.sharing.pdfExportMessage)
   }
 }

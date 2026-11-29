@@ -261,12 +261,14 @@ class FormWizardAndMapsTest {
     val mapUi = SurveyMapUiState(entities = listOf(p1, t1), visibleMapEntities = listOf(p1, t1))
     val dcUi =
       DataCollectionUiState(
-        forms = listOf(form),
-        entities = listOf(p1, t1),
-        activeFormWizardController = controller,
-        activeDataCollectionEntityId = "p1",
-        activeDataCollectionFormId = form.id,
-        webMapDrawing = drawing,
+        survey = DataCollectionSurveyState(forms = listOf(form), entities = listOf(p1, t1)),
+        openForm =
+          OpenFormState(
+            activeFormWizardController = controller,
+            activeDataCollectionEntityId = "p1",
+            activeDataCollectionFormId = form.id,
+          ),
+        webMap = WebFormMapState(webMapDrawing = drawing),
       )
 
     val mainMap =

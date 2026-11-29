@@ -29,7 +29,7 @@ import org.openforis.collectone.v2.mobile.ui.navigation.MobileRoute
 class MobileLocalStoreTest {
   /** Appends [count] map features (copies of the first, without submissions) through the store. */
   private fun MobileAppState.addEntities(count: Int) {
-    val existing = viewModels.dataCollection.uiState.value.entities
+    val existing = viewModels.dataCollection.uiState.value.survey.entities
     val added =
       List(count) { i -> existing.first().copy(id = "entity-extra-$i", submissions = emptyList()) }
     dataHolder.launch { dataHolder.surveyRepository.setEntities(existing + added) }
@@ -44,7 +44,7 @@ class MobileLocalStoreTest {
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
     val before =
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d" }
         .submissions
         .size
@@ -56,7 +56,7 @@ class MobileLocalStoreTest {
     state.viewModels.dataCollection.completeActiveFormSubmission()
     assertEquals(
       before + 1,
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d" }
         .submissions
         .size,
@@ -68,7 +68,7 @@ class MobileLocalStoreTest {
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
     assertTrue(
-      state.viewModels.dataCollection.uiState.value.entities.none {
+      state.viewModels.dataCollection.uiState.value.survey.entities.none {
         it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d"
       }
     )
@@ -76,7 +76,7 @@ class MobileLocalStoreTest {
     state.viewModels.onboarding.openSurvey("00000033-6b50-51cd-ac94-baea2ea06d65")
     assertEquals(
       before + 1,
-      state.viewModels.dataCollection.uiState.value.entities
+      state.viewModels.dataCollection.uiState.value.survey.entities
         .first { it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d" }
         .submissions
         .size,
@@ -89,7 +89,10 @@ class MobileLocalStoreTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     state.addEntities(count = 25)
     val appData = state.dataHolder.appData.value
-    assertEquals(state.viewModels.dataCollection.uiState.value.entities, appData.content.entities)
+    assertEquals(
+      state.viewModels.dataCollection.uiState.value.survey.entities,
+      appData.content.entities,
+    )
     assertEquals(state.viewModels.dashboard.uiState.value.mutations, appData.mutations)
     assertEquals(state.viewModels.dashboard.uiState.value.activeSurveyId, appData.activeSurveyId)
   }
@@ -115,8 +118,8 @@ class MobileLocalStoreTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     first.addEntities(count = 10)
     assertEquals(
-      first.viewModels.dataCollection.uiState.value.entities.size - 10,
-      second.viewModels.dataCollection.uiState.value.entities.size,
+      first.viewModels.dataCollection.uiState.value.survey.entities.size - 10,
+      second.viewModels.dataCollection.uiState.value.survey.entities.size,
     )
   }
 }

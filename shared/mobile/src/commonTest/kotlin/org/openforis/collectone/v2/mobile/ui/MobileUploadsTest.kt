@@ -166,7 +166,7 @@ class MobileUploadsTest {
     dataHolder.launch {
       dataHolder.mutationRepository.setMutations(emptyList())
       val staleEntities =
-        state.viewModels.dataCollection.uiState.value.entities.map {
+        state.viewModels.dataCollection.uiState.value.survey.entities.map {
           it.copy(
             syncStatus = SyncStatus.UPLOADING,
             submissions = it.submissions.map { sub -> sub.copy(syncStatus = SyncStatus.UPLOADING) },
@@ -204,7 +204,7 @@ class MobileUploadsTest {
         ui.uploadStatusCounts.synced,
       )
       assertTrue(
-        syncedState.viewModels.dataCollection.uiState.value.entities.all {
+        syncedState.viewModels.dataCollection.uiState.value.survey.entities.all {
           it.syncStatus == SyncStatus.SYNCED
         }
       )

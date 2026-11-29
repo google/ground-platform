@@ -68,9 +68,10 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionStore
       core.update { it.copy(selectedSubmissionId = null) }
       return
     }
-    val parentEntity = ui.entities.firstOrNull { e -> e.submissions.any { it.id == submissionId } }
+    val parentEntity =
+      ui.survey.entities.firstOrNull { e -> e.submissions.any { it.id == submissionId } }
     // Opening a submission of another map feature (e.g. from `Uploads`) frames that feature.
-    val framesOtherEntity = parentEntity != null && parentEntity.id != ui.selectedEntityId
+    val framesOtherEntity = parentEntity != null && parentEntity.id != ui.selection.selectedEntityId
     core.update {
       it.copy(selectedSubmissionId = submissionId, selectedEntityId = parentEntity?.id)
     }
@@ -84,7 +85,7 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionStore
   }
 
   override fun selectSubmissionGeometry(geometryId: String) {
-    val geom = ui.submissionGeometries.firstOrNull { it.id == geometryId } ?: return
+    val geom = ui.survey.submissionGeometries.firstOrNull { it.id == geometryId } ?: return
     val entityId = geom.entityId.takeIf { it.isNotBlank() }
     core.update {
       it.copy(selectedEntityId = entityId, selectedSubmissionId = geom.submissionId)

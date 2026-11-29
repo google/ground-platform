@@ -109,7 +109,7 @@ class WorkbenchStateTest {
       )
     val state = workbench.mobile
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertTrue(state.viewModels.dataCollection.uiState.value.customFormDef != null)
+    assertTrue(state.viewModels.dataCollection.uiState.value.openForm.customFormDef != null)
 
     // Launch form runner first
     state.viewModels.dataCollection.launchFormForEntity(
@@ -123,11 +123,11 @@ class WorkbenchStateTest {
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertEquals(
       "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.uiState.value.customFormDef?.title,
+      state.viewModels.dataCollection.uiState.value.openForm.customFormDef?.title,
     )
     assertEquals(
       "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
         ?.formState
         ?.formDef
         ?.title,
@@ -136,23 +136,23 @@ class WorkbenchStateTest {
     // 2. Update with invalid XML -> populates xformsXmlError and clears customFormDef
     workbench.updateCustomXFormsXml("<h:html><unclosed_tag></h:html>")
     assertTrue(workbench.viewModel.uiState.value.xformsXmlError != null)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.customFormDef)
+    assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
 
     // 3. Reset to default sample XForms XML -> clears error and restores default FormDef
     workbench.resetDefaultXFormsXml()
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertEquals(
       "EUDR & Shade-Tree Field Survey",
-      state.viewModels.dataCollection.uiState.value.customFormDef?.title,
+      state.viewModels.dataCollection.uiState.value.openForm.customFormDef?.title,
     )
 
     // 4. Clearing customXFormsXml uses built-in fallback FormDef per form ID
     workbench.updateCustomXFormsXml("")
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.customFormDef)
+    assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
     assertEquals(
       "Seasonal Shade Tree & Canopy Audit",
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
         ?.formState
         ?.formDef
         ?.title,
@@ -183,18 +183,18 @@ class WorkbenchStateTest {
       "00000036-1a1c-5c51-997f-28b67d813aa3",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.entities.size)
-    assertEquals(0, state.viewModels.dataCollection.uiState.value.standaloneSubmissions.size)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
+    assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
-    assertFalse(state.viewModels.dataCollection.uiState.value.forms.first().requiresEntity)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
+    assertFalse(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    val singlePointFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val singlePointFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Simple Point & Land Use Observation", singlePointFormDef.title)
     val samplePointCtrl =
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -212,17 +212,17 @@ class WorkbenchStateTest {
       "00000034-c088-5ab9-8b98-e6bccb3dca71",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.entities.size)
+    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
       "00000016-cc1f-5125-8841-166ab5b5f68f",
-      state.viewModels.dataCollection.uiState.value.entities.first().id,
+      state.viewModels.dataCollection.uiState.value.survey.entities.first().id,
     )
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.forms.first().requiresEntity)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
+    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val samplePlotsFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val samplePlotsFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Sample Plot Entity & Forest Stand Assessment", samplePlotsFormDef.title)
     assertTrue(
       samplePlotsFormDef.model?.secondary_instances?.any { sec ->
@@ -233,7 +233,7 @@ class WorkbenchStateTest {
       } == true
     )
     val plotSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -251,17 +251,17 @@ class WorkbenchStateTest {
       "00000031-ffc6-5c8e-934c-d14ec07533ad",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.entities.size)
-    assertEquals(0, state.viewModels.dataCollection.uiState.value.standaloneSubmissions.size)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
+    assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
-    assertFalse(state.viewModels.dataCollection.uiState.value.forms.first().requiresEntity)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
+    assertFalse(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val commodityFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val commodityFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Forest-Risk Commodity Plot Perimeter & Center Mapping", commodityFormDef.title)
     val commodityQuestionControls =
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -285,20 +285,20 @@ class WorkbenchStateTest {
       "00000032-8d62-5717-8074-f4917e0cd76d",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(6, state.viewModels.dataCollection.uiState.value.entities.size)
+    assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
       "0000000c-a9ae-59f6-ac51-7f5a8777598f",
-      state.viewModels.dataCollection.uiState.value.entities.first().id,
+      state.viewModels.dataCollection.uiState.value.survey.entities.first().id,
     )
     assertEquals(4, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(2, state.viewModels.dataCollection.uiState.value.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.forms.first().requiresEntity)
+    assertEquals(2, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
+    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val householdFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val householdFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Household Panel Survey (Preloaded Past Individuals)", householdFormDef.title)
     val respondentSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -315,10 +315,10 @@ class WorkbenchStateTest {
       "00000033-6b50-51cd-ac94-baea2ea06d65",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.entities.size)
-    assertEquals(6, state.viewModels.dataCollection.uiState.value.forms.size)
+    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
+    assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.forms.size)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val allTypesFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val allTypesFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("EUDR & Shade-Tree Field Survey", allTypesFormDef.title)
     assertTrue((allTypesFormDef.model?.bindings?.size ?: 0) >= 18)
 
@@ -332,13 +332,13 @@ class WorkbenchStateTest {
       "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.entities.size)
+    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.forms.first().openInGoogleEarth)
-    assertTrue(state.viewModels.dataCollection.uiState.value.forms.first().requiresEntity)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
+    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().openInGoogleEarth)
+    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val earthFormDef = state.viewModels.dataCollection.uiState.value.customFormDef!!
+    val earthFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Peatland & Canopy Change Interpretation (Google Earth)", earthFormDef.title)
   }
 
@@ -356,7 +356,9 @@ class WorkbenchStateTest {
 
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     val ctrl =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+      assertNotNull(
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      )
     assertEquals(0, ctrl.currentStepIndex)
     assertTrue(state.viewModels.dataCollection.uiState.value.isCurrentFormStepGeoPoint)
 
@@ -376,7 +378,7 @@ class WorkbenchStateTest {
       launchImmediately = true,
     )
     val kinds =
-      state.viewModels.dataCollection.uiState.value.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
         .steps
         .filterIsInstance<FormWizardStep.QuestionStep>()
         .mapNotNull { it.control.mediaCapture?.kind }
@@ -410,7 +412,7 @@ class WorkbenchStateTest {
         MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
       )
     val state = workbench.mobile
-    val initialEntities = state.viewModels.dataCollection.uiState.value.entities
+    val initialEntities = state.viewModels.dataCollection.uiState.value.survey.entities
     val added =
       List(10) { i ->
         initialEntities.first().copy(id = "entity-extra-$i", submissions = emptyList())
@@ -421,7 +423,7 @@ class WorkbenchStateTest {
     state.viewModels.dashboard.syncAllOutboxMutations()
     assertEquals(
       initialEntities.size + 10,
-      state.viewModels.dataCollection.uiState.value.entities.size,
+      state.viewModels.dataCollection.uiState.value.survey.entities.size,
     )
 
     workbench.resetSampleData()
@@ -429,7 +431,7 @@ class WorkbenchStateTest {
       "00000033-6b50-51cd-ac94-baea2ea06d65",
       state.viewModels.dashboard.uiState.value.activeSurveyId,
     )
-    assertEquals(initialEntities, state.viewModels.dataCollection.uiState.value.entities)
+    assertEquals(initialEntities, state.viewModels.dataCollection.uiState.value.survey.entities)
     assertTrue(state.viewModels.dashboard.uiState.value.mutations.any { it.isOutbox })
   }
 

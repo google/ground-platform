@@ -242,7 +242,7 @@ internal fun WebDashboardPage(
 private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: WebDashboardActions) {
   val dataCollection = uiState.dataCollection
   val activeQrEntity = dataCollection.activeQrCodeEntity
-  val activePdfSheet = dataCollection.activeSharedPdfSheet
+  val activePdfSheet = dataCollection.sharing.activeSharedPdfSheet
   if (uiState.map.isLayersSheetOpen) {
     LayersControlDialog(uiState = uiState.map, actions = actions.map)
   }
@@ -260,7 +260,7 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
       sheet = activePdfSheet,
     )
   }
-  if (dataCollection.pendingCollectorConsent != null) {
+  if (dataCollection.survey.pendingCollectorConsent != null) {
     CollectorConsentModalDialog(
       uiState = dataCollection,
       actions = actions.dataCollection,
@@ -531,7 +531,7 @@ private fun DashboardMapArea(
 
     // Zoom to fit from a geometry question card: centre the geometry in the part of the map not
     // covered by the form panel or the bottom sheet, the way a selected feature is framed.
-    val framingRequest = dataCollectionUiState.webMapFramingRequest
+    val framingRequest = dataCollectionUiState.webMap.webMapFramingRequest
     LaunchedEffect(framingRequest) {
       val request = framingRequest ?: return@LaunchedEffect
       val rightPanel =

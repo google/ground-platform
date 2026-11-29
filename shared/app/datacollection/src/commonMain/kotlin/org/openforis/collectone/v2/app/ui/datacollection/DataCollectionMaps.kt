@@ -186,7 +186,7 @@ internal fun EntityRefFormMap(
 ) {
   val camera = rememberSurveyMapCamera(uiState = mapUiState, actions = mapActions)
   val selected = uiState.activeDataCollectionEntity
-  LaunchedEffect(selected?.id, uiState.entityRefFramingEpoch) {
+  LaunchedEffect(selected?.id, uiState.openForm.entityRefFramingEpoch) {
     val entity = selected ?: return@LaunchedEffect
     if (!entity.hasGeometry) return@LaunchedEffect
     val bounds = EntityGeometry.bounds(entity) ?: return@LaunchedEffect

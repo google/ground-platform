@@ -29,7 +29,8 @@ class SurveyRecordsUiStatesTest {
     surveyRecordsUiStatesOf(viewModels, holder.appData.value, notice = null, isAlwaysOnline)
 
   private val entityWithSubmissions
-    get() = viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+    get() =
+      viewModels.dataCollection.uiState.value.survey.entities.first { it.submissions.isNotEmpty() }
 
   @Test
   fun theWebConsole_isAlwaysOnline() {
@@ -67,7 +68,11 @@ class SurveyRecordsUiStatesTest {
   fun aSurveyThatCantCollectData_offersNoForms() {
     val entity = entityWithSubmissions
     val states = states()
-    val readOnly = states.copy(dataCollection = states.dataCollection.copy(canCollectData = false))
+    val readOnly =
+      states.copy(
+        dataCollection =
+          states.dataCollection.let { it.copy(survey = it.survey.copy(canCollectData = false)) }
+      )
 
     val details = readOnly.entityDetailsUiState(entity, onWeb = true, badges = viewModels.surveyMap)
 

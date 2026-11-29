@@ -153,9 +153,10 @@ class DataCollectionUiStateBuilderTest {
     fun build(session: DataCollectionSession) =
       buildDataCollectionUiState(data, session, PdfExportState(), drawing, canSharePdfFiles = false)
 
-    assertNull(build(DataCollectionSession()).pendingCollectorConsent)
+    assertNull(build(DataCollectionSession()).survey.pendingCollectorConsent)
     val prompt =
       build(DataCollectionSession(pendingConsentLaunch = PendingFormLaunch.ForEntity("e", "f")))
+        .survey
         .pendingCollectorConsent
     assertEquals("survey-1", prompt?.surveyId)
     assertEquals("Survey survey-1", prompt?.surveyTitle)
@@ -175,9 +176,9 @@ class DataCollectionUiStateBuilderTest {
         canSharePdfFiles = true,
       )
 
-    assertEquals("x", ui.activeSurveyId)
-    assertEquals("Survey a", ui.activeSurveyTitle)
-    assertTrue(ui.canSharePdfFiles)
+    assertEquals("x", ui.survey.activeSurveyId)
+    assertEquals("Survey a", ui.survey.activeSurveyTitle)
+    assertTrue(ui.sharing.canSharePdfFiles)
   }
 
   // --- checkSubmissionQuota ---
@@ -256,7 +257,11 @@ class DataCollectionUiStateBuilderTest {
     entities: List<GeospatialEntityItem>,
     forms: List<FormPreviewItem>,
     selectedEntityId: String? = null,
-  ) = DataCollectionUiState(entities = entities, forms = forms, selectedEntityId = selectedEntityId)
+  ) =
+    DataCollectionUiState(
+      survey = DataCollectionSurveyState(entities = entities, forms = forms),
+      selection = RecordSelectionState(selectedEntityId = selectedEntityId),
+    )
 
   @Test
   fun testingLaunch_withoutForms_opensNothing() {

@@ -66,15 +66,17 @@ class SurveyBottomSheetContentUiTest {
   /** A map feature whose title no other feature shares, so its list row is unambiguous. */
   private val uniquelyTitledEntity: GeospatialEntityItem
     get() =
-      session.viewModels.dataCollection.uiState.value.entities.first { entity ->
-        session.viewModels.dataCollection.uiState.value.entities.count {
+      session.viewModels.dataCollection.uiState.value.survey.entities.first { entity ->
+        session.viewModels.dataCollection.uiState.value.survey.entities.count {
           it.displayTitle == entity.displayTitle
         } == 1
       }
 
   private val entityWithSubmissions: GeospatialEntityItem
     get() =
-      session.viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+      session.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.submissions.isNotEmpty()
+      }
 
   private fun ComposeUiTest.showSheet(isSidePanel: Boolean = false) {
     setContent {
@@ -115,7 +117,10 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText(entity.displayTitle).performClick()
     waitForIdle()
 
-    assertEquals(entity.id, session.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entity.id,
+      session.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
   }
 
   @Test
@@ -364,7 +369,8 @@ class SurveyBottomSheetContentUiTest {
 
   @Test
   fun standaloneSubmission_backReturnsToTheList() = runComposeUiTest {
-    val submission = session.viewModels.dataCollection.uiState.value.standaloneSubmissions.first()
+    val submission =
+      session.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.first()
     session.viewModels.dataCollection.selectSubmissionDetail(submission.id)
     showSheet()
 
@@ -372,7 +378,10 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithContentDescription("Back to Searchable List").performClick()
     waitForIdle()
 
-    assertEquals(null, session.viewModels.dataCollection.uiState.value.selectedSubmissionId)
+    assertEquals(
+      null,
+      session.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
+    )
     onNodeWithText("MAP LAYERS").assertExists()
   }
 
@@ -478,7 +487,7 @@ class SurveyBottomSheetContentUiTest {
 
   @Test
   fun dataTableDataset_showsStatusFilterChipsBelowDataTableHeader() = runComposeUiTest {
-    val baseEntity = session.viewModels.dataCollection.uiState.value.entities.first()
+    val baseEntity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
     val pendingFarmer =
       baseEntity.copy(
         id = "farmer-1",

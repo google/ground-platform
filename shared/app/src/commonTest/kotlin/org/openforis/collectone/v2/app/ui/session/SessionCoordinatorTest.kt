@@ -160,7 +160,7 @@ class SessionCoordinatorTest {
 
     viewModels.dashboard.openSurveyOnWeb(other.id)
 
-    assertNull(viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals("survey activated ${other.id}", shell.calls.last())
   }
 

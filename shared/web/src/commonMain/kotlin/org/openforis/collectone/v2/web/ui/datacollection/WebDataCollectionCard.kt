@@ -128,7 +128,7 @@ import org.openforis.collectone.v2.web.ui.common.WebHeaderButton
  */
 @Composable
 internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String =
-  uiState.activeFormWizardController?.formState?.formDef?.title?.takeIf { it.isNotBlank() }
+  uiState.openForm.activeFormWizardController?.formState?.formDef?.title?.takeIf { it.isNotBlank() }
     ?: uiState.activeDataCollectionForm?.title
     ?: stringResource(Res.string.web_collect_data)
 
@@ -141,7 +141,7 @@ internal fun WebDataCollectionCard(
   onCollapse: (() -> Unit)? = null,
   onRequestClose: () -> Unit = { actions.closeActiveFormRunner() },
 ) {
-  val controller = uiState.activeFormWizardController ?: return
+  val controller = uiState.openForm.activeFormWizardController ?: return
   val form = uiState.activeDataCollectionForm
   val entity = uiState.activeDataCollectionEntity
   val needsEntity = form != null && form.requiresEntity && entity == null
@@ -189,7 +189,7 @@ internal fun WebDataCollectionCard(
       },
     modifier = modifier,
   ) {
-    if (uiState.isActiveSurveyPublicData) {
+    if (uiState.survey.isActiveSurveyPublicData) {
       PublicDataInFormBanner()
     }
     Column(
@@ -213,11 +213,11 @@ internal fun WebDataCollectionCard(
             // The target feature is picked on the map or in the lists, not in a card.
             questionFilter = { step -> !isWizardStepEntityRef(step) },
             // No field GPS in a browser: every geometry question is drawn on the main map.
-            geometryInput = CompactGeometryInput.MapDrawing(host = uiState.webMapDrawing),
+            geometryInput = CompactGeometryInput.MapDrawing(host = uiState.webMap.webMapDrawing),
             // Clicking one of the form's geometries on the map jumps to its question. The request
             // keeps its token, so the runner handles each click once without it being consumed.
             focusRequest =
-              uiState.webFormFocusRequest?.let { CompactFocusRequest(it.path, it.token) },
+              uiState.webMap.webFormFocusRequest?.let { CompactFocusRequest(it.path, it.token) },
           )
         }
       }
@@ -265,7 +265,7 @@ private fun WebEntityRefPicker(
       }
     }
     OutlinedTextField(
-      value = uiState.entityRefSearchQuery,
+      value = uiState.openForm.entityRefSearchQuery,
       onValueChange = { actions.updateEntityRefSearchQuery(it) },
       modifier = Modifier.fillMaxWidth(),
       singleLine = true,
@@ -277,7 +277,7 @@ private fun WebEntityRefPicker(
         )
       },
       trailingIcon = {
-        if (uiState.entityRefSearchQuery.isNotEmpty()) {
+        if (uiState.openForm.entityRefSearchQuery.isNotEmpty()) {
           IconButton(onClick = { actions.clearEntityRefSearchQuery() }) {
             Icon(
               imageVector = Icons.Outlined.Close,
@@ -303,7 +303,7 @@ private fun WebEntityRefPicker(
       Text(
         text =
           stringResource(
-            if (uiState.entityRefSearchQuery.isBlank()) {
+            if (uiState.openForm.entityRefSearchQuery.isBlank()) {
               Res.string.web_entity_ref_empty
             } else {
               Res.string.web_entity_ref_no_matches
@@ -410,7 +410,7 @@ internal fun WebCollectDataMenuButton(
       }
       if (uiState.webForms.isEmpty()) {
         CollectDataEmptyFormsSection(
-          hasAnyForms = uiState.forms.isNotEmpty(),
+          hasAnyForms = uiState.survey.forms.isNotEmpty(),
           onManageForms = onManageForms,
           onDismiss = { expanded = false },
         )

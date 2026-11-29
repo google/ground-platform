@@ -112,7 +112,7 @@ class ThemeScreenshotTest {
         id = "03_web_dashboard_map_entity",
         prepare = { dark ->
           val state = makeState(dark, signedIn = true)
-          val entity = state.viewModels.dataCollection.uiState.value.entities.first()
+          val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
           state.viewModels.surveyMap.selectEntity(entity.id)
           state.viewModels.dashboard.showDatasetInTable(
             checkNotNull(state.viewModels.dataCollection.uiState.value.selectedEntity).datasetId

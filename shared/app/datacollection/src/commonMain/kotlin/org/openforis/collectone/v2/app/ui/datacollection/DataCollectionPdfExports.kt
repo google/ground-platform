@@ -172,7 +172,7 @@ internal class DataCollectionPdfExports(
   }
 
   fun shareEntityPdf(entityId: String) {
-    val entity = ui().entities.firstOrNull { it.id == entityId } ?: return
+    val entity = ui().survey.entities.firstOrNull { it.id == entityId } ?: return
     exportPdf {
       val pdf = generateEntityReport(entityId, ignoreOffline = false) ?: return@exportPdf
       val receipt = recordReceiptGenerated(entity)
@@ -199,7 +199,8 @@ internal class DataCollectionPdfExports(
     val sub = ui().allSubmissions.firstOrNull { it.id == submissionId } ?: return
     exportPdf {
       val pdf = generateSubmissionReport(submissionId) ?: return@exportPdf
-      val receipt = recordReceiptGenerated(ui().entities.firstOrNull { it.id == sub.entityId })
+      val receipt =
+        recordReceiptGenerated(ui().survey.entities.firstOrNull { it.id == sub.entityId })
       openPdfSheet(
         pdf,
         receipt,
@@ -217,14 +218,14 @@ internal class DataCollectionPdfExports(
   }
 
   fun downloadEntityPdf(entityId: String, ignoreOffline: Boolean) {
-    if (ui().entities.none { it.id == entityId }) return
+    if (ui().survey.entities.none { it.id == entityId }) return
     exportPdf {
       val pdf = generateEntityReport(entityId, ignoreOffline = ignoreOffline) ?: return@exportPdf
       savePdf(
         pdf = pdf,
         receipt =
           recordReceiptGenerated(
-            entity = ui().entities.firstOrNull { it.id == entityId },
+            entity = ui().survey.entities.firstOrNull { it.id == entityId },
             ignoreOffline = ignoreOffline,
           ),
         ignoreOffline = ignoreOffline,
@@ -240,7 +241,7 @@ internal class DataCollectionPdfExports(
         pdf = pdf,
         receipt =
           recordReceiptGenerated(
-            entity = ui().entities.firstOrNull { it.id == entityId },
+            entity = ui().survey.entities.firstOrNull { it.id == entityId },
             ignoreOffline = ignoreOffline,
           ),
         ignoreOffline = ignoreOffline,

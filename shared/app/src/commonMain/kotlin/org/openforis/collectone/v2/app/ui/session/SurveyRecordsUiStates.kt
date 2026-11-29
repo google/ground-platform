@@ -148,7 +148,7 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
     isOnline = isOnline,
     unitSystem = map.unitSystem,
     formLaunchers =
-      if (dataCollection.canCollectData) {
+      if (dataCollection.survey.canCollectData) {
         dataCollection.formsForEntity(entity, onWeb).map { form ->
           FormLauncher(form = form, isEnabled = dataCollection.isFormButtonEnabled(entity, form))
         }
@@ -165,7 +165,7 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
           dashboard.relatedEntityForPropertyValue(entity, value)?.let { value to it }
         }
         .toMap(),
-    formDefs = dataCollection.formDefs,
+    formDefs = dataCollection.survey.formDefs,
   )
 
 /** The details state of [submission], with the distance and bearing badges of its geometries. */
@@ -182,7 +182,7 @@ fun SurveyRecordsUiStates.submissionDetailsUiState(
           badges.distanceAndBearingToSubmissionField(submission.id, field)?.let { field to it }
         }
         .toMap(),
-    formDefs = dataCollection.formDefs,
+    formDefs = dataCollection.survey.formDefs,
   )
 
 /** What the mobile survey's bottom sheet shows: the selected record, or the searchable list. */
@@ -207,7 +207,7 @@ fun SurveyRecordsUiStates.surveyBottomSheetUiState(
  */
 fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): SearchableListUiState =
   SearchableListUiState(
-    surveyTitle = dataCollection.activeSurveyTitle,
+    surveyTitle = dataCollection.survey.activeSurveyTitle,
     surveyLocation = map.surveyLocationLabel,
     query = listSearch.query,
     isOnline = isOnline,
@@ -222,7 +222,7 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
       } else {
         dashboard.collapsedListDatasetIds - listSearch.selectedStatuses.keys
       },
-    selectedEntityId = dataCollection.selectedEntityId,
+    selectedEntityId = dataCollection.selection.selectedEntityId,
     selectedLayerDatasetId = dashboard.selectedLayerDatasetId,
     places =
       listSearch.places.map { place ->
@@ -247,7 +247,7 @@ fun SurveyRecordsUiStates.submissionGroupsOf(
     .map { (formId, submissions) ->
       val first = submissions.first()
       val form =
-        dataCollection.forms.firstOrNull { it.id == formId }
+        dataCollection.survey.forms.firstOrNull { it.id == formId }
           ?: FormPreviewItem(
             id = formId,
             title = first.formTitle,

@@ -88,7 +88,7 @@ class MainSurveyScreenInteractionTest {
     val state = show()
     test.runOnIdle {
       state.viewModels.surveyMap.selectEntity(
-        state.viewModels.dataCollection.uiState.value.entities.first().id
+        state.viewModels.dataCollection.uiState.value.survey.entities.first().id
       )
     }
     test.waitForIdle()
@@ -96,7 +96,7 @@ class MainSurveyScreenInteractionTest {
     test.onNode(hasSetTextAction()).performTextInput("Parcel")
     test.waitForIdle()
 
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(null, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test
@@ -129,10 +129,10 @@ class MainSurveyScreenInteractionTest {
           }
         }
       val failed =
-        state.viewModels.dataCollection.uiState.value.entities
+        state.viewModels.dataCollection.uiState.value.survey.entities
           .first()
           .copy(syncStatus = SyncStatus.FAILED)
-      val others = state.viewModels.dataCollection.uiState.value.entities.drop(1)
+      val others = state.viewModels.dataCollection.uiState.value.survey.entities.drop(1)
       state.dataHolder.launch {
         state.dataHolder.surveyRepository.setEntities(listOf(failed) + others)
       }

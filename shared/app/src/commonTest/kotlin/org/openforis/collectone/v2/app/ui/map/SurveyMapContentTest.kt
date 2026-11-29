@@ -390,7 +390,7 @@ class SurveyMapContentTest {
 
   @Test
   fun entityGeometry_boundsMatchTheStoredGeometry() {
-    for (entity in state.viewModels.dataCollection.uiState.value.entities) {
+    for (entity in state.viewModels.dataCollection.uiState.value.survey.entities) {
       val geometry = entity.geometry ?: continue
       val bounds = assertNotNull(EntityGeometry.bounds(entity))
       geometry.coordinates.forEach { assertTrue(it in bounds, "${entity.id}: $it outside $bounds") }

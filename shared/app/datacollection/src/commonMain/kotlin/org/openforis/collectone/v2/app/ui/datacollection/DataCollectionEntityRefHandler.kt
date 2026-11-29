@@ -42,7 +42,7 @@ internal class DataCollectionEntityRefHandler(private val core: DataCollectionSt
 
   override fun selectEntityRefForActiveForm(entityId: String) {
     val current = ui
-    val entity = current.entities.firstOrNull { it.id == entityId } ?: return
+    val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
     val form = current.activeDataCollectionForm
     if (form != null && form.requiresEntity) {
       if (entity.datasetId != form.targetDatasetId || !current.isFormButtonEnabled(entity, form)) {
@@ -59,7 +59,7 @@ internal class DataCollectionEntityRefHandler(private val core: DataCollectionSt
     }
     emit(DataCollectionEvent.EntityHighlighted(entity.id))
     if (entity.hasGeometry) emit(DataCollectionEvent.MapRecenteredOnEntity(entity))
-    current.activeFormWizardController?.let { ctrl ->
+    current.openForm.activeFormWizardController?.let { ctrl ->
       ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)
       prepopulateEntityReference(ctrl, entity.id)
     }

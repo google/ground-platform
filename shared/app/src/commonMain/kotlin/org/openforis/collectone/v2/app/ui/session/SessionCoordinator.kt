@@ -85,7 +85,7 @@ class SessionCoordinator(
     scope.launch { dashboard.events.collect(::onDashboardEvent) }
     scope.launch { dataCollection.events.collect(::onDataCollectionEvent) }
     // A selection data collection restored after Android process death is highlighted on the map.
-    val restoredEntityId = dataCollection.uiState.value.selectedEntityId
+    val restoredEntityId = dataCollection.uiState.value.selection.selectedEntityId
     if (restoredEntityId != null && restoredEntityId != surveyMap.uiState.value.selectedEntityId) {
       surveyMap.setSelectedEntity(restoredEntityId)
     }

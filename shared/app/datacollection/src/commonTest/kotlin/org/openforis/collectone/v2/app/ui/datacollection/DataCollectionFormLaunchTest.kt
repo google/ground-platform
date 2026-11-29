@@ -32,9 +32,9 @@ class DataCollectionFormLaunchTest {
     val f = DataCollectionFixture()
 
     f.viewModel.toggleAvailableFormsSheet()
-    assertTrue(f.uiState.isAvailableFormsSheetOpen)
+    assertTrue(f.uiState.openForm.isAvailableFormsSheetOpen)
     f.viewModel.toggleAvailableFormsSheet()
-    assertFalse(f.uiState.isAvailableFormsSheetOpen)
+    assertFalse(f.uiState.openForm.isAvailableFormsSheetOpen)
   }
 
   @Test
@@ -47,12 +47,12 @@ class DataCollectionFormLaunchTest {
     assertTrue(f.uiState.isDataCollectionFormOpen)
     when (expected) {
       is TestingFormLaunch.ForEntity -> {
-        assertEquals(expected.formId, f.uiState.activeDataCollectionFormId)
-        assertEquals(expected.entityId, f.uiState.activeDataCollectionEntityId)
+        assertEquals(expected.formId, f.uiState.openForm.activeDataCollectionFormId)
+        assertEquals(expected.entityId, f.uiState.openForm.activeDataCollectionEntityId)
       }
       is TestingFormLaunch.FromFab -> {
-        assertEquals(expected.formId, f.uiState.activeDataCollectionFormId)
-        assertNull(f.uiState.activeDataCollectionEntityId)
+        assertEquals(expected.formId, f.uiState.openForm.activeDataCollectionFormId)
+        assertNull(f.uiState.openForm.activeDataCollectionEntityId)
       }
     }
   }
@@ -63,16 +63,16 @@ class DataCollectionFormLaunchTest {
     // The fixture's ViewModel clock: 2023-11-14T22:13:20Z, not the engine's fixed 2026-09-17.
     val clockTime = ofEpochSecond(1_700_000_000L, 0L)
 
-    f.viewModel.launchFormFromFab(f.uiState.forms.first { !it.requiresEntity }.id)
+    f.viewModel.launchFormFromFab(f.uiState.survey.forms.first { !it.requiresEntity }.id)
     assertEquals(clockTime, startTimeOfActiveForm(f))
 
     f.viewModel.closeActiveFormRunner()
-    f.viewModel.launchFormFromFab(f.uiState.forms.first { it.requiresEntity }.id)
+    f.viewModel.launchFormFromFab(f.uiState.survey.forms.first { it.requiresEntity }.id)
     assertEquals(clockTime, startTimeOfActiveForm(f))
   }
 
   private fun startTimeOfActiveForm(f: DataCollectionFixture) =
-    assertNotNull(f.uiState.activeFormWizardController)
+    assertNotNull(f.uiState.openForm.activeFormWizardController)
       .formState
       .recordInstance
       .metadata
@@ -81,15 +81,15 @@ class DataCollectionFormLaunchTest {
   @Test
   fun selectEntityRefForActiveForm_ignoresFeaturesOfOtherDataTables() {
     val f = DataCollectionFixture()
-    val form = f.uiState.forms.first { it.requiresEntity }
+    val form = f.uiState.survey.forms.first { it.requiresEntity }
     val outsider =
-      assertNotNull(f.uiState.entities.firstOrNull { it.datasetId != form.targetDatasetId })
+      assertNotNull(f.uiState.survey.entities.firstOrNull { it.datasetId != form.targetDatasetId })
     f.viewModel.launchFormFromFab(form.id)
 
     f.viewModel.selectEntityRefForActiveForm(outsider.id)
     f.viewModel.selectEntityRefForActiveForm("missing")
 
-    assertNull(f.uiState.activeDataCollectionEntityId)
-    assertTrue(f.uiState.wasFormLaunchedWithoutEntity)
+    assertNull(f.uiState.openForm.activeDataCollectionEntityId)
+    assertTrue(f.uiState.openForm.wasFormLaunchedWithoutEntity)
   }
 }

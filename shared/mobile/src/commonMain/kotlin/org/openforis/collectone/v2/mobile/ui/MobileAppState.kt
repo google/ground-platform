@@ -153,7 +153,7 @@ class MobileAppState(
     dataHolder.setSurveyListOpen(initialRoute == MobileRoute.DownloadSurvey)
     scope.launch {
       viewModels.dataCollection.uiState
-        .map { it.isDataCollectionFormOpen && it.activeFormWizardController != null }
+        .map { it.isDataCollectionFormOpen && it.openForm.activeFormWizardController != null }
         .distinctUntilChanged()
         .collect(::onFormShownChanged)
     }
@@ -540,7 +540,7 @@ class MobileAppState(
     val isEntityRefMapShowing =
       dataCollection.isDataCollectionFormOpen &&
         dataCollection.isCurrentFormStepEntityRef &&
-        dataCollection.entityRefSelectorViewMode == MainSurveyViewMode.MAP
+        dataCollection.openForm.entityRefSelectorViewMode == MainSurveyViewMode.MAP
     val isSurveyRoute =
       currentRoute == MobileRoute.MainSurvey || currentRoute == MobileRoute.DataCollection
     return isSurveyRoute &&

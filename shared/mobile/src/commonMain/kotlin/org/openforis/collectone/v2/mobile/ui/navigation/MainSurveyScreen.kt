@@ -68,7 +68,7 @@ fun MainSurveyScreen(
   val surfaceColor =
     if (uiState.isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surface
   val activeQrEntity = dataCollectionUiState.activeQrCodeEntity
-  val activePdfSheet = dataCollectionUiState.activeSharedPdfSheet
+  val activePdfSheet = dataCollectionUiState.sharing.activeSharedPdfSheet
   var signOutStep by remember { mutableStateOf(SignOutConfirmationStep.NONE) }
 
   Box(modifier = Modifier.fillMaxSize().background(surfaceColor)) {
@@ -95,7 +95,7 @@ fun MainSurveyScreen(
     }
 
     // Available Forms Modal Bottom Sheet (triggered by the bottom-centered FAB)
-    if (dataCollectionUiState.isAvailableFormsSheetOpen) {
+    if (dataCollectionUiState.openForm.isAvailableFormsSheetOpen) {
       AvailableFormsModalSheet(uiState = dataCollectionUiState, actions = dataCollectionActions)
     }
 
@@ -140,7 +140,7 @@ fun MainSurveyScreen(
     }
 
     // Just-in-time Informed Consent Modal Overlay
-    if (dataCollectionUiState.pendingCollectorConsent != null) {
+    if (dataCollectionUiState.survey.pendingCollectorConsent != null) {
       CollectorConsentModalDialog(
         uiState = dataCollectionUiState,
         actions = dataCollectionActions,

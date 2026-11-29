@@ -59,7 +59,7 @@ class SessionNoticesTest {
 
   @Test
   fun navigatingToAMapFeature_noticesTheNavigationTarget() = runTest {
-    val entity = session.viewModels.dataCollection.uiState.value.entities.first()
+    val entity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
 
     session.viewModels.surveyMap.startNavigationToEntity(entity.id)
 
@@ -70,7 +70,9 @@ class SessionNoticesTest {
   @Test
   fun navigatingToASubmission_noticesItsFormAndMapFeature() = runTest {
     val entity =
-      session.viewModels.dataCollection.uiState.value.entities.first { it.submissions.isNotEmpty() }
+      session.viewModels.dataCollection.uiState.value.survey.entities.first {
+        it.submissions.isNotEmpty()
+      }
     val submission = entity.submissions.first()
 
     session.viewModels.surveyMap.startNavigationToSubmission(submission.id)

@@ -48,7 +48,7 @@ class MobileEntitiesTest {
     MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
   private fun entity(id: String) =
-    state.viewModels.dataCollection.uiState.value.entities.first { it.id == id }
+    state.viewModels.dataCollection.uiState.value.survey.entities.first { it.id == id }
 
   private fun submittedTwice(entityId: String) {
     state.viewModels.dataCollection.launchFormForEntity(
@@ -160,7 +160,7 @@ class MobileEntitiesTest {
   fun selectEntity_opensItsSheetCollapsed() {
     state.viewModels.surveyMap.selectEntity(NYR_104)
 
-    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
   }
 
@@ -181,7 +181,7 @@ class MobileEntitiesTest {
     state.viewModels.surveyMap.updateEntityBottomSheetExpanded(false)
 
     assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
-    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test
@@ -191,7 +191,10 @@ class MobileEntitiesTest {
 
     state.viewModels.surveyMap.selectEntity(SHADE_201)
 
-    assertEquals(SHADE_201, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      SHADE_201,
+      state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
     assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
   }
 
@@ -202,7 +205,7 @@ class MobileEntitiesTest {
 
     state.viewModels.surveyMap.selectEntity(null)
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
   }
 
@@ -212,7 +215,7 @@ class MobileEntitiesTest {
 
     assertEquals(MainSurveyViewMode.LIST, state.mainViewMode)
     assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test
@@ -221,7 +224,7 @@ class MobileEntitiesTest {
 
     state.searchableListActions.selectEntityFromList(NYR_104)
 
-    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
     assertEquals(
       EntityDetailsPane.PROPERTIES,
@@ -236,8 +239,8 @@ class MobileEntitiesTest {
 
     state.viewModels.dataCollection.returnToBottomSheetList()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedSubmissionId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
     assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
     assertEquals(MainSurveyViewMode.LIST, state.mainViewMode)
   }
@@ -319,13 +322,18 @@ class MobileEntitiesTest {
   @Test
   fun openingSubmissionOfAnotherEntity_framesThatEntity() {
     val entities =
-      state.viewModels.dataCollection.uiState.value.entities.filter { it.submissions.isNotEmpty() }
+      state.viewModels.dataCollection.uiState.value.survey.entities.filter {
+        it.submissions.isNotEmpty()
+      }
     state.viewModels.surveyMap.selectEntity(entities[0].id)
     val epoch = state.viewModels.surveyMap.uiState.value.entitySelectionEpoch
 
     state.viewModels.dataCollection.selectSubmissionDetail(entities[1].submissions.first().id)
 
-    assertEquals(entities[1].id, state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertEquals(
+      entities[1].id,
+      state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+    )
     assertEquals(epoch + 1, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
   }
 
@@ -343,7 +351,7 @@ class MobileEntitiesTest {
   @Test
   fun relatedEntityForPropertyValue_resolvesAReferenceById() {
     val parcel =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.properties["Washing Station"] != null
       }
     val station = entity(parcel.properties.getValue("Washing Station"))
@@ -357,7 +365,7 @@ class MobileEntitiesTest {
   @Test
   fun relatedEntityForPropertyValue_resolvesAReferenceByGeoId() {
     val parcel =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.properties["Washing Station"] != null
       }
     val station = entity(parcel.properties.getValue("Washing Station"))
@@ -371,7 +379,7 @@ class MobileEntitiesTest {
   @Test
   fun relatedEntityForPropertyValue_ignoresPlainValues() {
     val parcel =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.properties["Washing Station"] != null
       }
 
@@ -386,7 +394,7 @@ class MobileEntitiesTest {
   @Test
   fun relatedEntityForPropertyValue_neverLinksARecordToItself() {
     val parcel =
-      state.viewModels.dataCollection.uiState.value.entities.first {
+      state.viewModels.dataCollection.uiState.value.survey.entities.first {
         it.properties["Washing Station"] != null
       }
 
@@ -417,7 +425,7 @@ class MobileEntitiesTest {
         dataHolder.launch { dataHolder.surveyRepository.setEntities(emptyList()) }
       }
 
-    assertTrue(noEntityState.viewModels.dataCollection.uiState.value.entities.isEmpty())
+    assertTrue(noEntityState.viewModels.dataCollection.uiState.value.survey.entities.isEmpty())
     assertTrue(noEntityState.viewModels.dashboard.uiState.value.entityDatasetLayers.isEmpty())
   }
 
@@ -521,7 +529,7 @@ class MobileEntitiesTest {
 
     state.viewModels.dataCollection.closeSharePdfSheet()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.activeSharedPdfSheet)
+    assertNull(state.viewModels.dataCollection.uiState.value.sharing.activeSharedPdfSheet)
   }
 
   // --- Standalone submissions ---
@@ -529,11 +537,11 @@ class MobileEntitiesTest {
   @Test
   fun standaloneSubmissions_haveNoAttachedEntity() {
     val pestSub =
-      state.viewModels.dataCollection.uiState.value.standaloneSubmissions.first {
+      state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.first {
         it.id == PEST_SUBMISSION
       }
 
-    assertEquals(2, state.viewModels.dataCollection.uiState.value.standaloneSubmissions.size)
+    assertEquals(2, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
     assertFalse(pestSub.hasAttachedEntity)
     assertEquals("", pestSub.entityLabel)
     assertEquals("", pestSub.targetTypeNoun)
@@ -568,7 +576,7 @@ class MobileEntitiesTest {
 
     state.viewModels.dataCollection.selectSubmissionGeometry("geom-sub-standalone-pest-01")
 
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals(
       PEST_SUBMISSION,
       state.viewModels.dataCollection.uiState.value.selectedSubmission?.id,
@@ -585,9 +593,9 @@ class MobileEntitiesTest {
     assertEquals(EROSION_SUBMISSION, nav.targetId)
     assertEquals(
       EROSION_SUBMISSION,
-      state.viewModels.dataCollection.uiState.value.selectedSubmissionId,
+      state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
     )
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   @Test
@@ -595,7 +603,7 @@ class MobileEntitiesTest {
     state.viewModels.dataCollection.launchFormFromFab("form-pest-disease-sighting")
 
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    assertNull(state.viewModels.dataCollection.uiState.value.activeDataCollectionEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionEntityId)
     assertFalse(state.viewModels.dataCollection.uiState.value.isCurrentFormStepEntityRef)
   }
 
@@ -605,15 +613,16 @@ class MobileEntitiesTest {
 
     state.viewModels.dataCollection.completeActiveFormSubmission()
 
-    val newlyCreated = state.viewModels.dataCollection.uiState.value.standaloneSubmissions.first()
+    val newlyCreated =
+      state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.first()
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.standaloneSubmissions.size)
+    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
     assertFalse(newlyCreated.hasAttachedEntity)
     assertEquals(
       newlyCreated.id,
-      state.viewModels.dataCollection.uiState.value.selectedSubmissionId,
+      state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
     )
-    assertNull(state.viewModels.dataCollection.uiState.value.selectedEntityId)
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
   // --- Contributor privacy ---

@@ -63,7 +63,7 @@ internal class DataCollectionExitGuard(
     get() = currentState().isActivelyFillingForm
 
   private val activeEntityId: String?
-    get() = currentState().activeDataCollectionEntityId
+    get() = currentState().openForm.activeDataCollectionEntityId
 
   /** Closes the form immediately when only picking a target, or asks to confirm when filling it. */
   fun requestCloseForm() {

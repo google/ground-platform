@@ -59,7 +59,7 @@ fun SurveyMapContent.entityRefForm(
   entityRefForm(
     uiState = uiState,
     entities = dataCollection.allDatasetEntitiesForForm(form),
-    selectedEntityId = dataCollection.activeDataCollectionEntityId,
+    selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
     pendingIds = pendingIds,
   )
 
@@ -77,7 +77,7 @@ fun SurveyMapContent.geoPointForm(
 ): SurveyMap =
   geoPointForm(
     uiState = uiState,
-    selectedEntityId = dataCollection.activeDataCollectionEntityId,
+    selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
     pendingIds = pendingIds,
     isFollowingUser = isFollowingUser,
   )

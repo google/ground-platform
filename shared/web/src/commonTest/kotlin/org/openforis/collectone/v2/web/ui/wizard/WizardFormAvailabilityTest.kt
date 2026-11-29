@@ -70,7 +70,7 @@ class WizardFormAvailabilityTest {
     assertEquals(FormAvailability.BOTH, webForm.availability)
 
     state.viewModels.dataCollection.launchFormFromFab(webForm.id)
-    assertNotNull(state.viewModels.dataCollection.uiState.value.activeFormWizardController)
+    assertNotNull(state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController)
   }
 
   @Test
@@ -168,6 +168,6 @@ class WizardFormAvailabilityTest {
       assertNotNull(state.surveyEditor.uiState.value.forms.singleOrNull()).form.availability,
     )
     assertTrue(state.viewModels.dataCollection.uiState.value.webForms.isEmpty())
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.forms.size)
+    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
   }
 }

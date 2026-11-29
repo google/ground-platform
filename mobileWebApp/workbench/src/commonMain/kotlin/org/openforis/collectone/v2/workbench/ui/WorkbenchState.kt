@@ -71,7 +71,7 @@ private constructor(
           return
         }
         val records = dataCollection.uiState.value
-        records.entities
+        records.survey.entities
           .filter { it.syncStatus == SyncStatus.FAILED }
           .forEach { viewModel.cycleEntitySyncStatus(it.id) }
         records.allSubmissions
