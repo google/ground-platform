@@ -19,10 +19,10 @@ import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.v2.app.client.pdf.GeneratedPdf
 import org.openforis.collectone.v2.app.client.pdf.PdfExportClient
-import org.openforis.collectone.v2.app.client.pdf.PdfExportResult
 import org.openforis.collectone.v2.app.client.pdf.PlatformPdfExportClient
+import org.openforis.collectone.v2.app.client.pdf.RecordPdfReportExporter
+import org.openforis.collectone.v2.app.domain.exporter.RecordReport
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
@@ -82,7 +82,7 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
         locationRepository = locationRepository,
         completeFormSubmission = completeFormSubmission,
         launchForm = launchForm,
-        pdfExportClient = pdfExportClient,
+        reportExporter = RecordPdfReportExporter(pdfExportClient, clock),
         clock = clock,
         connectivityRepository = connectivityRepository,
         recordImpactEvent = recordImpactEvent,
@@ -148,11 +148,11 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
   suspend fun generateEntityPdf(
     entityId: String,
     ignoreOffline: Boolean = false,
-  ): GeneratedPdf? = parts.core.generateEntityPdf(entityId, ignoreOffline)
+  ): RecordReport? = parts.core.pdfExports.generateEntityReport(entityId, ignoreOffline)
 
   /** Generates the submission [submissionId]'s PDF report, or `null` for unknown IDs. */
-  suspend fun generateSubmissionPdf(submissionId: String): GeneratedPdf? =
-    parts.core.generateSubmissionPdf(submissionId)
+  suspend fun generateSubmissionPdf(submissionId: String): RecordReport? =
+    parts.core.pdfExports.generateSubmissionReport(submissionId)
 
   /**
    * Like [downloadEntityPdf], but with [ignoreOffline] (the web console) the report lists every
@@ -165,23 +165,6 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
   fun downloadSubmissionPdf(submissionId: String, ignoreOffline: Boolean) =
     parts.share.downloadSubmissionPdf(submissionId, ignoreOffline)
 }
-
-internal fun GeneratedPdf.toExportedPdf(): ExportedPdf =
-  ExportedPdf(
-    fileName = fileName,
-    bytes = bytes,
-    pageCount = pageCount,
-    sizeLabel = sizeLabel,
-    summaryText = summaryText,
-  )
-
-internal fun PdfExportResult.toShareOutcome(): PdfShareOutcome =
-  when (this) {
-    PdfExportResult.SHARED -> PdfShareOutcome.SHARED
-    PdfExportResult.SAVED -> PdfShareOutcome.SAVED
-    PdfExportResult.CANCELLED -> PdfShareOutcome.CANCELLED
-    PdfExportResult.FAILED -> PdfShareOutcome.FAILED
-  }
 
 /** [SavedStateHandle] key of the selected map feature. */
 internal const val SELECTED_ENTITY_KEY = "selectedEntityId"

@@ -414,7 +414,8 @@ sync state behind it is kept on the device
     infrastructure are allowed in its state and dependencies by exception:
     the shared `FormWizardController` (Compose snapshot state), the
     `WebMapDrawingHost` (`ui/datacollection/`) that edits it while drawing, and
-    `PdfExportClient` (`client/pdf/`), the platform file delivery.
+    `PdfExportClient` (`client/pdf/`), the platform file delivery, which the
+    ViewModel wraps in the `RecordReportExporter` its parts work through.
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and

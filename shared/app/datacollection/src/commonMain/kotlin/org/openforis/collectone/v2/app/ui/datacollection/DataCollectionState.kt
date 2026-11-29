@@ -31,11 +31,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.client.pdf.GeneratedPdf
-import org.openforis.collectone.v2.app.client.pdf.PdfExportClient
-import org.openforis.collectone.v2.app.client.pdf.PlatformPdfExportClient
-import org.openforis.collectone.v2.app.client.pdf.RecordPdfReports
-import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
+import org.openforis.collectone.v2.app.domain.exporter.RecordReportExporter
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
@@ -62,7 +58,8 @@ internal class DataCollectionState(
   val locationRepository: LocationRepository,
   val completeFormSubmission: CompleteFormSubmissionUseCase,
   val launchForm: LaunchFormUseCase,
-  val pdfExportClient: PdfExportClient = PlatformPdfExportClient(),
+  /** Builds and delivers the reports of records. */
+  val reportExporter: RecordReportExporter,
   val clock: Clock = Clock.System,
   val connectivityRepository: ConnectivityRepository,
   /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
@@ -123,33 +120,11 @@ internal class DataCollectionState(
       onFrame = { bounds, maxZoom -> frameWebMap(bounds, maxZoom) },
     )
 
-  private val pdfReportPort =
-    object : PdfReportPort {
-      override suspend fun generateEntityReport(
-        entityId: String,
-        ignoreOffline: Boolean,
-      ): ExportedPdf? = generateEntityPdf(entityId, ignoreOffline)?.toExportedPdf()
-
-      override suspend fun generateSubmissionReport(submissionId: String): ExportedPdf? =
-        generateSubmissionPdf(submissionId)?.toExportedPdf()
-
-      override fun save(fileName: String, bytes: ByteArray) = pdfExportClient.save(fileName, bytes)
-
-      override fun preview(fileName: String, bytes: ByteArray) =
-        pdfExportClient.preview(fileName, bytes)
-
-      override fun share(
-        fileName: String,
-        title: String,
-        bytes: ByteArray,
-        onOutcome: (PdfShareOutcome) -> Unit,
-      ) = pdfExportClient.share(fileName, title, bytes) { onOutcome(it.toShareOutcome()) }
-    }
-
   val pdfExports =
     DataCollectionPdfExports(
       scope = viewModelScope,
-      port = pdfReportPort,
+      exporter = reportExporter,
+      connectivity = connectivityRepository,
       recordImpactEvent = recordImpactEvent,
       data = { data.value },
       ui = { uiState.value },
@@ -178,7 +153,7 @@ internal class DataCollectionState(
       session = session,
       pdf = pdf,
       webMapDrawing = webMapDrawing,
-      canSharePdfFiles = pdfExportClient.canShareFiles,
+      canSharePdfFiles = reportExporter.canShareFiles,
     )
 
   val ui: DataCollectionUiState
@@ -205,47 +180,5 @@ internal class DataCollectionState(
     session.update {
       it.copy(webMapFramingRequest = MapFramingRequest(bounds, maxZoom, framingToken))
     }
-  }
-
-  /**
-   * Generates a PDF report for the map feature [entityId] in the language selected when called, or
-   * returns `null` for unknown IDs. Offline, unless [ignoreOffline], only the signed-in collector's
-   * own submissions are included; see [effectiveEntityForPdf].
-   */
-  internal suspend fun generateEntityPdf(
-    entityId: String,
-    ignoreOffline: Boolean = false,
-  ): GeneratedPdf? {
-    val current = data.value
-    val entities = current.content.entities
-    val effectiveEntity =
-      effectiveEntityForPdf(
-        entities = entities,
-        entityId = entityId,
-        collectorEmail = current.profile.email,
-        includeOthersSubmissions = ignoreOffline || connectivityRepository.isOnline(),
-      ) ?: return null
-    return RecordPdfReports.entityReport(
-      entity = effectiveEntity,
-      surveyTitle = current.activeSurvey?.title.orEmpty(),
-      geometry = effectiveEntity.geometry,
-      unitSystem = current.unitSystem,
-      generatedAt = clock.now(),
-      relatedLabelFor = { value ->
-        entities.relatedEntityForPropertyValue(effectiveEntity, value)?.label
-      },
-    )
-  }
-
-  /** Generates the submission [submissionId]'s PDF report, or `null` for unknown IDs. */
-  internal suspend fun generateSubmissionPdf(submissionId: String): GeneratedPdf? {
-    val current = data.value
-    val submission = ui.allSubmissions.firstOrNull { it.id == submissionId } ?: return null
-    return RecordPdfReports.submissionReport(
-      submission = submission,
-      surveyTitle = current.activeSurvey?.title.orEmpty(),
-      entity = current.content.entities.firstOrNull { it.id == submission.entityId },
-      generatedAt = clock.now(),
-    )
   }
 }

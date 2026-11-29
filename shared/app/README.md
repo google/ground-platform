@@ -123,7 +123,9 @@ and look the same on web and mobile.
     dependencies. It uses the standard Helvetica and Courier fonts, which don't
     need embedding. `PdfReportLayout` handles text wrapping, page breaks, and
     `Page n of N` footers. `RecordPdfReports` builds the two reports.
-    `DataCollectionViewModel` generates them and hands them to
+    Data collection asks for them through the domain's
+    `RecordReportExporter` port (`domain/exporter/`). Its implementation,
+    `RecordPdfReportExporter` (`client/pdf/`), builds them and hands them to
     `PdfExportClient` (`client/pdf/`), the only platform-specific code:
     `pdf-export-bridge.js` on web and the temp directory on the JVM.
 -   **Receipt activity**: Each generated report records a **Receipt created**

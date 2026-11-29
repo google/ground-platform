@@ -21,10 +21,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.openforis.collectone.v2.app.domain.exporter.RecordReport
+import org.openforis.collectone.v2.app.domain.exporter.RecordReportExporter
+import org.openforis.collectone.v2.app.domain.exporter.ReportShareOutcome
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImpactCoverage
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
+import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
+import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_pdf_saved
@@ -32,44 +37,26 @@ import org.openforis.collectone.v2.app.resources.app_pdf_saved_with_summary
 import org.openforis.collectone.v2.app.resources.app_pdf_share_failed
 import org.openforis.collectone.v2.app.resources.app_pdf_share_title_map_feature
 import org.openforis.collectone.v2.app.resources.app_pdf_share_title_submission
+import org.openforis.collectone.v2.app.resources.domain_pdf_summary
 import org.openforis.collectone.v2.app.ui.text.UiText
+import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.text.typeText
 
 /**
- * UI-layer metadata and bytes of a generated PDF report, decoupled from `app.client.pdf` so only
- * [DataCollectionViewModel] touches the client PDF boundary (`LayerDependencyArchitectureTest`).
+ * File size of the report for display, e.g. `"14 KB"`, written like the PDF layout's own
+ * `GeneratedPdf.sizeLabel`.
  */
-internal class ExportedPdf(
-  val fileName: String,
-  val bytes: ByteArray,
-  val pageCount: Int,
-  val sizeLabel: String,
-  val summaryText: UiText,
-)
+internal val RecordReport.sizeLabel: String
+  get() =
+    when {
+      bytes.size < 1024 -> "${bytes.size} B"
+      bytes.size < 1024 * 1024 -> "${(bytes.size + 512) / 1024} KB"
+      else -> "${((bytes.size * 10L) / (1024 * 1024)) / 10.0} MB"
+    }
 
-/** Outcome of handing an [ExportedPdf] to the platform share sheet. */
-internal enum class PdfShareOutcome {
-  SHARED,
-  SAVED,
-  CANCELLED,
-  FAILED,
-}
-
-/**
- * Callback boundary through which [DataCollectionPdfExports] asks [DataCollectionViewModel] to
- * render and deliver PDFs via `app.client.pdf` without importing client packages directly.
- */
-internal interface PdfReportPort {
-  suspend fun generateEntityReport(entityId: String, ignoreOffline: Boolean): ExportedPdf?
-
-  suspend fun generateSubmissionReport(submissionId: String): ExportedPdf?
-
-  fun save(fileName: String, bytes: ByteArray)
-
-  fun preview(fileName: String, bytes: ByteArray)
-
-  fun share(fileName: String, title: String, bytes: ByteArray, onOutcome: (PdfShareOutcome) -> Unit)
-}
+/** Short summary of the report for display, e.g. `"2 pages • 14 KB"`. */
+internal val RecordReport.summaryText: UiText
+  get() = Res.plurals.domain_pdf_summary.toUiText(pageCount, pageCount, sizeLabel)
 
 /**
  * Resolves [entityId] among [entities] for a PDF report, filtering out other collectors'
@@ -99,16 +86,17 @@ internal data class PdfReceipt(val surveyId: String, val coverage: ImpactCoverag
 internal data class PdfExportState(
   val activeSharedPdfSheet: SharedPdfSheetState? = null,
   /** The PDF generated for [activeSharedPdfSheet] (`null` when the sheet is closed). */
-  val activePdf: ExportedPdf? = null,
+  val activePdf: RecordReport? = null,
   /** What [activePdf] is a receipt for, to record when it's shared or saved. */
   val activeReceipt: PdfReceipt? = null,
   val pdfExportMessage: UiText? = null,
 )
 
 /**
- * The record PDF export coordinator of [DataCollectionViewModel]: serializes report generation,
- * hands generated files to [port] to share, save, or preview, holds the Share PDF sheet and export
- * message ([state]), and records each report as a receipt through [recordImpactEvent].
+ * The record PDF export coordinator of [DataCollectionViewModel]: picks the record to report on,
+ * serializes report generation, hands generated files to [exporter] to share, save, or preview,
+ * holds the Share PDF sheet and export message ([state]), and records each report as a receipt
+ * through [recordImpactEvent].
  *
  * It reads the ViewModel's current data and screen state through [data] and [ui] at the moment an
  * export is asked for, and runs in the ViewModel's [scope], so exports stop with the ViewModel.
@@ -116,7 +104,9 @@ internal data class PdfExportState(
  */
 internal class DataCollectionPdfExports(
   private val scope: CoroutineScope,
-  private val port: PdfReportPort,
+  private val exporter: RecordReportExporter,
+  /** Whether the device is online, which decides whose submissions a report lists. */
+  private val connectivity: ConnectivityRepository,
   /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
   private val recordImpactEvent: RecordImpactEventUseCase?,
   private val data: () -> DataCollectionData,
@@ -142,10 +132,49 @@ internal class DataCollectionPdfExports(
     scope.launch { pdfExports.withLock { export() } }
   }
 
+  /**
+   * Generates a PDF report for the map feature [entityId] in the language selected when called, or
+   * returns `null` for unknown IDs. Offline, unless [ignoreOffline], only the signed-in collector's
+   * own submissions are included; see [effectiveEntityForPdf].
+   */
+  suspend fun generateEntityReport(
+    entityId: String,
+    ignoreOffline: Boolean = false,
+  ): RecordReport? {
+    val current = data()
+    val entities = current.content.entities
+    val effectiveEntity =
+      effectiveEntityForPdf(
+        entities = entities,
+        entityId = entityId,
+        collectorEmail = current.profile.email,
+        includeOthersSubmissions = ignoreOffline || connectivity.isOnline(),
+      ) ?: return null
+    return exporter.entityReport(
+      entity = effectiveEntity,
+      surveyTitle = current.activeSurvey?.title.orEmpty(),
+      unitSystem = current.unitSystem,
+      relatedLabelFor = { value ->
+        entities.relatedEntityForPropertyValue(effectiveEntity, value)?.label
+      },
+    )
+  }
+
+  /** Generates the submission [submissionId]'s PDF report, or `null` for unknown IDs. */
+  suspend fun generateSubmissionReport(submissionId: String): RecordReport? {
+    val current = data()
+    val submission = ui().allSubmissions.firstOrNull { it.id == submissionId } ?: return null
+    return exporter.submissionReport(
+      submission = submission,
+      surveyTitle = current.activeSurvey?.title.orEmpty(),
+      entity = current.content.entities.firstOrNull { it.id == submission.entityId },
+    )
+  }
+
   fun shareEntityPdf(entityId: String) {
     val entity = ui().entities.firstOrNull { it.id == entityId } ?: return
     exportPdf {
-      val pdf = port.generateEntityReport(entityId, ignoreOffline = false) ?: return@exportPdf
+      val pdf = generateEntityReport(entityId, ignoreOffline = false) ?: return@exportPdf
       val receipt = recordReceiptGenerated(entity)
       openPdfSheet(
         pdf,
@@ -169,7 +198,7 @@ internal class DataCollectionPdfExports(
   fun shareSubmissionPdf(submissionId: String) {
     val sub = ui().allSubmissions.firstOrNull { it.id == submissionId } ?: return
     exportPdf {
-      val pdf = port.generateSubmissionReport(submissionId) ?: return@exportPdf
+      val pdf = generateSubmissionReport(submissionId) ?: return@exportPdf
       val receipt = recordReceiptGenerated(ui().entities.firstOrNull { it.id == sub.entityId })
       openPdfSheet(
         pdf,
@@ -190,8 +219,7 @@ internal class DataCollectionPdfExports(
   fun downloadEntityPdf(entityId: String, ignoreOffline: Boolean) {
     if (ui().entities.none { it.id == entityId }) return
     exportPdf {
-      val pdf =
-        port.generateEntityReport(entityId, ignoreOffline = ignoreOffline) ?: return@exportPdf
+      val pdf = generateEntityReport(entityId, ignoreOffline = ignoreOffline) ?: return@exportPdf
       savePdf(
         pdf = pdf,
         receipt =
@@ -207,7 +235,7 @@ internal class DataCollectionPdfExports(
   fun downloadSubmissionPdf(submissionId: String, ignoreOffline: Boolean) {
     val entityId = (ui().allSubmissions.firstOrNull { it.id == submissionId } ?: return).entityId
     exportPdf {
-      val pdf = port.generateSubmissionReport(submissionId) ?: return@exportPdf
+      val pdf = generateSubmissionReport(submissionId) ?: return@exportPdf
       savePdf(
         pdf = pdf,
         receipt =
@@ -222,19 +250,19 @@ internal class DataCollectionPdfExports(
 
   /**
    * Shares the PDF in the Share PDF sheet. Platforms without a share target may save the file
-   * instead ([PdfShareOutcome.SAVED]); both count as the receipt being shared and close the sheet.
-   * A cancelled share keeps the sheet open so the collector can pick another target.
+   * instead ([ReportShareOutcome.SAVED]); both count as the receipt being shared and close the
+   * sheet. A cancelled share keeps the sheet open so the collector can pick another target.
    */
   fun shareActivePdf(title: String) {
     val pdf = _state.value.activePdf ?: return
     val receipt = _state.value.activeReceipt
-    port.share(pdf.fileName, title, pdf.bytes) { outcome ->
+    exporter.share(pdf, title) { outcome ->
       when (outcome) {
-        PdfShareOutcome.SHARED -> {
+        ReportShareOutcome.SHARED -> {
           recordReceiptShared(receipt)
           closeSharePdfSheet()
         }
-        PdfShareOutcome.SAVED -> {
+        ReportShareOutcome.SAVED -> {
           recordReceiptShared(receipt)
           closeSharePdfSheet()
           _state.update {
@@ -243,8 +271,8 @@ internal class DataCollectionPdfExports(
             )
           }
         }
-        PdfShareOutcome.CANCELLED -> Unit
-        PdfShareOutcome.FAILED ->
+        ReportShareOutcome.CANCELLED -> Unit
+        ReportShareOutcome.FAILED ->
           _state.update {
             it.copy(
               pdfExportMessage =
@@ -263,7 +291,7 @@ internal class DataCollectionPdfExports(
 
   fun previewActivePdf() {
     val pdf = _state.value.activePdf ?: return
-    port.preview(pdf.fileName, pdf.bytes)
+    exporter.preview(pdf)
   }
 
   fun closeSharePdfSheet() {
@@ -274,15 +302,15 @@ internal class DataCollectionPdfExports(
     _state.update { it.copy(pdfExportMessage = null) }
   }
 
-  private fun openPdfSheet(pdf: ExportedPdf, receipt: PdfReceipt, sheet: SharedPdfSheetState) {
+  private fun openPdfSheet(pdf: RecordReport, receipt: PdfReceipt, sheet: SharedPdfSheetState) {
     _state.update {
       it.copy(activePdf = pdf, activeReceipt = receipt, activeSharedPdfSheet = sheet)
     }
   }
 
   /** Saves [pdf] to the device, recording it as a shared [receipt]. */
-  private fun savePdf(pdf: ExportedPdf, receipt: PdfReceipt?, ignoreOffline: Boolean = false) {
-    port.save(pdf.fileName, pdf.bytes)
+  private fun savePdf(pdf: RecordReport, receipt: PdfReceipt?, ignoreOffline: Boolean = false) {
+    exporter.save(pdf)
     recordReceiptShared(receipt, ignoreOffline = ignoreOffline)
     _state.update {
       it.copy(
