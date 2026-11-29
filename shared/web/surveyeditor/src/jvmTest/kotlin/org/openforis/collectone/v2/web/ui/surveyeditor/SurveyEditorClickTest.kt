@@ -45,8 +45,8 @@ import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImp
 import org.openforis.collectone.v2.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
-import org.openforis.collectone.v2.app.di.BackendOperationError
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.ui.session.BACKEND_ERROR_BANNER_TAG

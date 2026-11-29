@@ -25,9 +25,9 @@ import org.openforis.collectone.v2.app.domain.error.getOrNull
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.repository.InviteRedemption
 import org.openforis.collectone.v2.app.domain.repository.Invitee
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.session.ActiveSurveyAccess
-import org.openforis.collectone.v2.app.ui.session.NoticeController
 import org.openforis.collectone.v2.app.ui.session.SessionCoordinator
 import org.openforis.collectone.v2.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.v2.app.ui.session.SessionSearchableListActions
@@ -59,7 +59,7 @@ class WebAppState(
   val sessionViewModels: ViewModelStoreOwner = standaloneSessionViewModels(dataHolder),
 ) : AutoCloseable {
   /** The session's notice, which the outcomes of every feature replace or clear. */
-  val notices = NoticeController()
+  val notices = dataHolder.koin.get<NoticeRepository>()
 
   // The console's pages follow the ViewModels' state themselves, so its shell has no reactions.
   private val coordinator =

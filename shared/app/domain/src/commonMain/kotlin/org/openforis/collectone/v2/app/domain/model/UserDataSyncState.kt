@@ -11,11 +11,11 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.domain.model
 
 import org.openforis.collectone.v2.app.domain.error.DomainError
 
-/** Progress of [AppDataHolder]'s initial sync from the user data service. */
+/** Progress of the client's initial sync from the user data service. */
 sealed interface UserDataSyncState {
   /** No service is configured; the store is used as is (tests and fixtures). */
   data object NotConfigured : UserDataSyncState

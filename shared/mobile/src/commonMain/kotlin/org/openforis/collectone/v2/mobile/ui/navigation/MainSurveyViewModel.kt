@@ -14,11 +14,11 @@
  */
 package org.openforis.collectone.v2.mobile.ui.navigation
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 
 /**
@@ -30,16 +30,17 @@ import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 class MainSurveyViewModel(private val savedState: SavedStateHandle = SavedStateHandle()) :
   ViewModel() {
 
-  private var viewModeState by
-    mutableStateOf(savedState.restoreViewMode() ?: MainSurveyViewMode.MAP)
+  private val mutableViewMode =
+    MutableStateFlow(savedState.restoreViewMode() ?: MainSurveyViewMode.MAP)
 
   /** Whether the Main Survey shows the map or the list. */
-  var viewMode: MainSurveyViewMode
-    get() = viewModeState
-    set(value) {
-      viewModeState = value
-      savedState[VIEW_MODE_KEY] = value.name
-    }
+  val viewMode: StateFlow<MainSurveyViewMode> = mutableViewMode.asStateFlow()
+
+  /** Shows the map or the list, and remembers it across process death. */
+  fun setViewMode(mode: MainSurveyViewMode) {
+    mutableViewMode.value = mode
+    savedState[VIEW_MODE_KEY] = mode.name
+  }
 
   private companion object {
     const val VIEW_MODE_KEY = "mainViewMode"

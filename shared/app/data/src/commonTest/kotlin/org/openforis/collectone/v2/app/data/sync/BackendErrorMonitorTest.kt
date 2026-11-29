@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +31,8 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.v2.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 
 /** [BackendErrorMonitor] picks which backend error the UI shows. */

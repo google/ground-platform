@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.v2.app.di.AppDataHolder
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.map.pluralText
@@ -33,7 +34,6 @@ import org.openforis.collectone.v2.app.ui.navigation.AppScreen
 import org.openforis.collectone.v2.app.ui.navigation.DownloadSurveyEntryOrigin
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.session.ActiveSurveyAccess
-import org.openforis.collectone.v2.app.ui.session.NoticeController
 import org.openforis.collectone.v2.app.ui.session.SessionCoordinator
 import org.openforis.collectone.v2.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.v2.app.ui.session.SessionSearchableListActions
@@ -115,7 +115,7 @@ class MobileAppState(
   private var offlineAreaSelectionOrigin: MobileRoute? = null
 
   /** The session's notice, which the outcomes of every feature replace or clear. */
-  val notices = NoticeController()
+  val notices = dataHolder.koin.get<NoticeRepository>()
 
   /** Whether the navigation drawer is open; never at the same time as the profile panel. */
   var isDrawerOpen by mutableStateOf(false)
@@ -220,9 +220,9 @@ class MobileAppState(
    * process death; only this shell changes it, in reaction to navigation and cross-feature events.
    */
   var mainViewMode: MainSurveyViewMode
-    get() = mainSurvey.viewMode
+    get() = mainSurvey.viewMode.value
     private set(value) {
-      mainSurvey.viewMode = value
+      mainSurvey.setViewMode(value)
     }
 
   // --- Uploads ---

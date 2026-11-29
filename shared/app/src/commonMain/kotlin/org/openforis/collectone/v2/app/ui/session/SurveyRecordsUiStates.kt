@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionViewer
 import org.openforis.collectone.v2.app.domain.model.displayProperties
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
@@ -82,7 +83,7 @@ fun surveyRecordsUiStatesOf(
 fun collectSurveyRecordsUiStates(
   viewModels: AppViewModels,
   data: StateFlow<AppData>,
-  notices: NoticeController,
+  notices: NoticeRepository,
   isAlwaysOnline: Boolean,
 ): SurveyRecordsUiStates {
   val dashboard by viewModels.dashboard.uiState.collectAsState()

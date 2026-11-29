@@ -67,7 +67,7 @@ workbench sets on any session (`SampleDataRepository`, `SyncStatusSimulator`).
     presentation, in `:shared:app:datacollection`.
 -   **`di/`**: The composition root. `:shared:app:data` holds `AppConfig`,
     `platformModule(...)`, `dataModule(config)`, and the classes they build
-    (`UserDataSyncController`, `BackendErrorMonitor`); the feature modules hold
+    (`UserDataSynchronizer`, `BackendErrorMonitor`); the feature modules hold
     the Koin modules of their ViewModels (`mapModule`, `dataCollectionModule`,
     `dashboardModule`, `onboardingModule`, `settingsModule`,
     `listSearchModule`); `:shared:app` holds `domainModule`, `appModules(...)`,
@@ -75,7 +75,7 @@ workbench sets on any session (`SampleDataRepository`, `SyncStatusSimulator`).
     `shared/web`).
 -   **`ui/session/`**: What wires one client session together without holding UI
     state: `SessionCoordinator` (routes the feature ViewModels' events and tells
-    the client's `SessionShell`), `NoticeController`, `ActiveSurveyAccess`,
+    the client's `SessionShell`), `NoticeRepository`, `ActiveSurveyAccess`,
     `SurveyRecordsUiStates` (the record surfaces built from several features'
     states), the list and details intents over the ViewModels, and the session's
     banners and developer sign-in dialog.

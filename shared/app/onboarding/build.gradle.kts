@@ -33,7 +33,7 @@ kotlin {
     val commonMain by getting {
       dependencies {
         api(projects.shared.app.uiCommon)
-        // The initial sync state (UserDataSyncController) its Koin module hands the ViewModel.
+        // The initial sync state (UserDataSyncRepository) its Koin module hands the ViewModel.
         implementation(projects.shared.app.data)
         // The feature's Koin module (its ViewModel definition).
         implementation(libs.koin.core.viewmodel)

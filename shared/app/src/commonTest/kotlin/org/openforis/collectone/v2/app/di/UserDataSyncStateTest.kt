@@ -46,6 +46,7 @@ import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataServic
 import org.openforis.collectone.v2.app.data.sync.OutboxRecorder
 import org.openforis.collectone.v2.app.data.sync.Rebaser
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 
 /** [AppDataHolder] reports a failed sync from the user data service and recovers on retry. */
 class UserDataSyncStateTest {

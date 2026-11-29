@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,9 +28,9 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.v2.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.v2.app.data.datasource.local.store.PendingMutation
-import org.openforis.collectone.v2.app.data.sync.SyncActivity
-import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 
 /**

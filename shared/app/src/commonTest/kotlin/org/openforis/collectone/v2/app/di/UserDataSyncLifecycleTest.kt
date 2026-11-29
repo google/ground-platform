@@ -28,6 +28,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocal
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.app.domain.model.SaveStatus
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 
 /**
  * How [AppDataHolder] reports the initial sync and the sync engine through the account lifecycle.

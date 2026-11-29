@@ -68,7 +68,7 @@ outbox.
     (signing out, switching users) also clears the database.
 -   **Account**: the database records whose state it holds: the signed-in
     account's email with real accounts, or blank for sample and development
-    accounts. `UserDataSyncController` restores only the signed-in account's
+    accounts. `UserDataSynchronizer` restores only the signed-in account's
     state; starting for another account replaces it, so one account never sees
     another's offline edits, even if the app closed before signing out.
 -   **`SqlDelightSyncStateStore`** reads and writes the database
@@ -121,7 +121,7 @@ the app instead of asking to sign in and accept the Terms of Service again.
     sign-in when nobody is signed in.
 -   **Back online**: the next call that needs an ID token loads Firebase again.
     Its session replaces the restored one: the same account stays signed in
-    (its data is kept: `UserDataSyncController` only starts over when the
+    (its data is kept: `UserDataSynchronizer` only starts over when the
     account or simulated role changes), and the app signs out only when
     Firebase has no session for the device any more.
 -   **Terms per account**: the acceptance applies only to the account that
@@ -149,12 +149,12 @@ survey instead of another one.
     Defaults the app picks itself, such as the survey the initial download
     makes active, aren't stored.
 -   **Restoring**: once the initial sync has put the local data in place
-    (restored from the device or downloaded), `UserDataSyncController` calls
+    (restored from the device or downloaded), `UserDataSynchronizer` calls
     `SurveyRepository.restoreActiveSurvey`, which makes the stored survey
     active again if it is still stored locally, and
     `SurveyRepository.observeOpenSurveyId` then reports it. When the data was
     restored from the device, this happens before
-    `UserDataSyncController.hasLoadedLocalData` turns true, which is before
+    `UserDataSynchronizer.hasLoadedLocalData` turns true, which is before
     anything is downloaded.
 -   **Launch rules**: past onboarding, the mobile app chooses where to start
     from the data on the device alone, as soon as `hasLoadedLocalData` is

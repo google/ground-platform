@@ -23,9 +23,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
-import org.openforis.collectone.v2.app.di.BackendOperationError
-import org.openforis.collectone.v2.app.di.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 
 /** The sync error banners show why something failed in the user's words, never transport text. */
 @OptIn(ExperimentalTestApi::class)

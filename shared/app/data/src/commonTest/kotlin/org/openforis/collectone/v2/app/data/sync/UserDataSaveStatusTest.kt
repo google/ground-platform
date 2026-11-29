@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.AfterTest
@@ -50,18 +50,13 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.v2.app.data.sync.OutboxDrainer
-import org.openforis.collectone.v2.app.data.sync.OutboxRecorder
-import org.openforis.collectone.v2.app.data.sync.Rebaser
-import org.openforis.collectone.v2.app.data.sync.SyncActivity
-import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
 import org.openforis.collectone.v2.app.domain.error.DomainError
 import org.openforis.collectone.v2.app.domain.model.SaveStatus
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
 
 /**
- * [UserDataSyncController.saveStatus], behind the web console header's "Saving…" indicator: it
+ * [UserDataSynchronizer.saveStatus], behind the web console header's "Saving…" indicator: it
  * reports saving only while edits are sent, never during polls and pulls that send nothing (the
  * stuck "Saving" spinner), and failed while edits wait to retry. The syncs run on an unconfined
  * dispatcher against the in-memory seed service, with sends and pulls held open where a test needs
@@ -140,7 +135,7 @@ class UserDataSaveStatusTest {
       clock = clock,
     )
   private val controller =
-    UserDataSyncController(
+    UserDataSynchronizer(
       serviceUrl = "http://service.test",
       syncDataSource = GrpcSyncDataSource(client),
       authClient = FakeAuthClient(),
@@ -153,7 +148,7 @@ class UserDataSaveStatusTest {
         },
       surveyRepository = SurveyRepositoryImpl(store),
       syncEngine =
-        UserDataSyncController.SyncEngine(
+        UserDataSynchronizer.SyncEngine(
           coordinator = coordinator,
           topicSubscriptionManager = null,
           statePersistence = { null },
@@ -161,7 +156,7 @@ class UserDataSaveStatusTest {
       scope = scope,
     )
 
-  /** Every status [UserDataSyncController.saveStatus] reported, starting with the current one. */
+  /** Every status [UserDataSynchronizer.saveStatus] reported, starting with the current one. */
   private val seen = mutableListOf<SaveStatus>()
 
   init {

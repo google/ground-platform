@@ -35,6 +35,8 @@ Following the Dependency Inversion Principle, repository contracts are owned by 
 - `SampleDataRepository`: Seed the local data store with sample data, or reset it to them.
 - `OfflineMapRepository`: The map areas saved on the device for offline use: estimate, name, save, cancel, resume, and remove them, and observe their layers' download progress.
 - `DeviceStorageRepository`: The device's measured free and total storage.
+- `UserDataSyncRepository`: Progress of the initial sync with the user data service, whether the user's changes are saved, and when the device last synced.
+- `NoticeRepository`: The session's notice, one short message at a time, that whichever screen is visible shows. In memory, one per client session.
 - `TransactionRunner`: Execute multi-repository writes atomically within a single transaction.
 
 ## Role in the Overall Architecture

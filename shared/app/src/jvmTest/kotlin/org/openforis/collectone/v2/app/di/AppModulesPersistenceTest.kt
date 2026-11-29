@@ -34,6 +34,7 @@ import org.openforis.collectone.v2.app.client.storage.SqlDriverFactory
 import org.openforis.collectone.v2.app.data.datasource.local.persistence.PersistentLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.testing.assertEveryDefinitionResolves
 import org.openforis.collectone.v2.app.ui.session.TestAppSession
 

@@ -43,8 +43,11 @@ import org.openforis.collectone.v2.app.data.datasource.local.session.SignedInSes
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
+import org.openforis.collectone.v2.app.data.sync.BackendErrorMonitor
 import org.openforis.collectone.v2.app.data.sync.SurveyTopicSubscriptionManager
 import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
+import org.openforis.collectone.v2.app.data.sync.UserDataSynchronizer
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
 import org.openforis.collectone.v2.app.domain.model.MutationLogItem
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.SaveStatus
@@ -52,6 +55,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SurveyStats
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.model.UserSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
@@ -197,21 +201,21 @@ class AppDataHolder(
    * Runs the initial sync from the user data service, retries it, and starts the sync engine. Its
    * state is also exposed below for existing callers.
    */
-  val userDataSync: UserDataSyncController = koin.get()
+  val userDataSync: UserDataSynchronizer = koin.get()
 
-  /** See [UserDataSyncController.state]. */
+  /** See [UserDataSynchronizer.state]. */
   val userDataSyncState: StateFlow<UserDataSyncState>
     get() = userDataSync.state
 
-  /** See [UserDataSyncController.hasCompletedInitialSync]. */
+  /** See [UserDataSynchronizer.hasCompletedInitialSync]. */
   val hasCompletedInitialSync: StateFlow<Boolean>
     get() = userDataSync.hasCompletedInitialSync
 
-  /** See [UserDataSyncController.saveStatus]. */
+  /** See [UserDataSynchronizer.saveStatus]. */
   val saveStatus: StateFlow<SaveStatus>
     get() = userDataSync.saveStatus
 
-  /** See [UserDataSyncController.lastSyncedAt]. */
+  /** See [UserDataSynchronizer.lastSyncedAt]. */
   val lastSyncedAt: StateFlow<Instant?>
     get() = userDataSync.lastSyncedAt
 
@@ -239,11 +243,11 @@ class AppDataHolder(
   /** See [BackendErrorMonitor.retry]. */
   fun retryBackendSync() = backendErrors.retry()
 
-  /** See [UserDataSyncController.setCollaborativeView]. */
+  /** See [UserDataSynchronizer.setCollaborativeView]. */
   fun setCollaborativeView(isCollaborative: Boolean) =
     userDataSync.setCollaborativeView(isCollaborative)
 
-  /** See [UserDataSyncController.setSurveyListOpen]. */
+  /** See [UserDataSynchronizer.setSurveyListOpen]. */
   fun setSurveyListOpen(isOpen: Boolean) = userDataSync.setSurveyListOpen(isOpen)
 
   /**

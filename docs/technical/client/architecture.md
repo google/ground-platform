@@ -173,7 +173,7 @@ flowchart LR
     VM["Feature ViewModels<br/>(uiState + actions)"]
     Coord["SessionCoordinator"]
     Shell["Client shell<br/>(MobileAppState / WebAppState)"]
-    Notice["NoticeController"]
+    Notice["NoticeRepository"]
 
     Dest -->|"collectAsState(uiState)"| VM
     Dest -->|"intents"| VM
@@ -187,7 +187,7 @@ flowchart LR
 1. **Destinations read ViewModels.** A destination gets its ViewModels from Koin (`koinSessionViewModel()` on mobile, `sessionViewModel()` or `koinViewModel()` on the web), collects their `uiState`, and passes the screen its state and the ViewModels' focused action interfaces (`SurveyMapActions`, `DataCollectionActions`, `ListSearchActions`, ...). Screens never take a session object.
 2. **Derived screen state is a pure function.** State that combines several ViewModels (the bottom sheet, the searchable list, the details cards: `SurveyRecordsUiStates`; the Main Survey's `MainSurveyUiState`; what the user may do in the active survey: `ActiveSurveyAccess`) is built by plain functions of the ViewModels' states. Composables call them with the states they collected (`collectSurveyRecordsUiStates(...)`); tests call them with `.value`s.
 3. **Intents that span ViewModels get a small adapter.** `SessionSearchableListActions` and `SessionEntityDetailsActions` implement the list's and the details' action interfaces over the ViewModels (selecting a layer clears the selected map feature and place, toggling navigation finds the place first).
-4. **`SessionCoordinator` routes events, and holds no state.** It applies each ViewModel's events to the others they concern (a map feature selected on the map selects its record in data collection and its row in the dashboard), shows their notices through the session's `NoticeController`, and tells the client's shell what to show through the `SessionShell` interface. Hosts close it when the session leaves composition, so a session rebuilt around the same ViewModels never handles an event twice.
+4. **`SessionCoordinator` routes events, and holds no state.** It applies each ViewModel's events to the others they concern (a map feature selected on the map selects its record in data collection and its row in the dashboard), shows their notices through the session's `NoticeRepository`, and tells the client's shell what to show through the `SessionShell` interface. Hosts close it when the session leaves composition, so a session rebuilt around the same ViewModels never handles an event twice.
 5. **The shell holds only shell state.** `MobileAppState` keeps where the user is (its `MobileNavigator`), the Main Survey's map or list mode, the drawer and profile panel, the workbench's hooks, and the reactions to device connectivity, and implements `SessionShell` to navigate after cross-feature outcomes. `WebAppState` keeps the recently opened surveys, invitation links, and the store of the ViewModels several pages share. Neither mirrors ViewModel state or forwards their intents.
 6. **Connectivity policy is a ViewModel parameter.** The web console ignores the device's connectivity: it builds its ViewModels with `isAlwaysOnline = true` (`koinAppViewModels(isAlwaysOnline = true)`), and passes `ignoreOffline = true` to the actions that take it.
 
@@ -218,7 +218,7 @@ Both clients build their object graph with [Koin](https://insert-koin.io/). The 
 | Module | Where | Contents | Scope |
 | --- | --- | --- | --- |
 | `platformModule(...)` | `shared/app/data` `di/` | Platform services: `AuthClient`, `PushSubscriptionClient`, `PdfExportClient`, `OfflineRegionClient` (saving map areas for offline use; simulated in the browser), `DeviceStorageClient`, the wall `Clock`, and optionally the device's local database (`SqlDriverFactory`). Each host passes its own (for example the auth client it restored the session with; the Android app and the mobile app in the browser pass their database) | App singletons |
-| `dataModule(config)` | `shared/app/data` `di/` | App scope, `LocalStore` (a `PersistentLocalStore` when the platform module provides a database, else an `InMemoryLocalStore`), user data service client, sync engine, Repository implementations, `UserDataSyncController`, `BackendErrorMonitor` | App singletons |
+| `dataModule(config)` | `shared/app/data` `di/` | App scope, `LocalStore` (a `PersistentLocalStore` when the platform module provides a database, else an `InMemoryLocalStore`), user data service client, sync engine, Repository implementations, `UserDataSynchronizer`, `BackendErrorMonitor` | App singletons |
 | `domainModule` | `shared/app` `di/` | Use cases both clients use | Factories (use cases hold no state) |
 | `mapModule`, `dataCollectionModule`, `dashboardModule`, `onboardingModule`, `settingsModule`, `listSearchModule` | Each feature module's `di/` (`shared/app/map`, `shared/app/datacollection`, `shared/app/dashboard`, ...) | The feature's ViewModel (`SurveyMapViewModel`, `DataCollectionViewModel`, `DashboardViewModel`, ...) | `viewModel { }` |
 | `webDomainModule`, `webViewModelModule` | `shared/web` `di/` (each feature's ViewModel module in its own module's `di/`) | Web-only use cases and ViewModels | Factories, `viewModel { }` |
@@ -265,7 +265,7 @@ flowchart LR
 
 Rules:
 
-1. **The data on the device picks the start route.** `MobileLaunchViewModel` waits for the session restored from the device's local database (offline too) and, past onboarding, for the user's stored data to be in the local store (`UserDataSyncController.hasLoadedLocalData`), never for the network; `MobileAppSession` then starts the navigator at `launchRoute`:
+1. **The data on the device picks the start route.** `MobileLaunchViewModel` waits for the session restored from the device's local database (offline too) and, past onboarding, for the user's stored data to be in the local store (`UserDataSynchronizer.hasLoadedLocalData`), never for the network; `MobileAppSession` then starts the navigator at `launchRoute`:
    1. Sign in while signed out, then the Terms of Service until the user accepts them.
    2. The Main Survey when the survey the user last opened is still on the device (see [Active Survey](local-data-store.md#active-survey)).
    3. Otherwise the surveys on the device (`DownloadedSurveys`, the drawer's Surveys page, which then has no Main Survey under it: no Back button, and Back is left to the system), when any survey is downloaded.
@@ -506,7 +506,7 @@ rule: the survey author's own nouns stay data (`MapLayerItem.singularNoun`/`plur
 noun in the user's language (`ui/text/FeatureTypeText.kt`); what the app itself decides is a typed
 value, such as `OfflineImageryType`, `SurveyAreaSource`, or a submission without an entity (a standalone
 field log). ViewModels build notices as `UiText`
-(for example `SurveyMapEvent.NavigationStarted`), and `NoticeController.show(UiText)` resolves them
+(for example `SurveyMapEvent.NavigationStarted`), and `NoticeRepository.show(UiText)` resolves them
 in the user's language; a later notice or clear wins over one still being resolved. Form content is
 not editor text: the default `jr:constraintMsg` exported with a form (`ValidationRules.message`)
 stays in English, the forms' default language.

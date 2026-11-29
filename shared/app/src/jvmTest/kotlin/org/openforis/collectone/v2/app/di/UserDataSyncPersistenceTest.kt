@@ -36,6 +36,7 @@ import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
 import org.openforis.collectone.v2.app.client.storage.JdbcSqlDriverFactory
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 
 /**
  * The app opens offline with the last synced data of the account that synced it, after a restart

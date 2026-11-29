@@ -18,10 +18,10 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.v2.app.di.AppConfig
-import org.openforis.collectone.v2.app.di.UserDataSyncController
 import org.openforis.collectone.v2.app.di.appModules
 import org.openforis.collectone.v2.app.di.platformModule
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
+import org.openforis.collectone.v2.app.domain.repository.UserDataSyncRepository
 import org.openforis.collectone.v2.core.version.ClientVersionHeaders
 import org.openforis.collectone.v2.mobile.MobileLaunchViewModel
 import org.openforis.collectone.v2.mobile.ui.navigation.MainSurveyViewModel
@@ -63,7 +63,7 @@ val mobileViewModelModule: Module = module {
   viewModel {
     MobileLaunchViewModel(
       restoredSession = get<AuthRepository>().observeRestoredSession(),
-      hasLoadedLocalData = get<UserDataSyncController>().hasLoadedLocalData,
+      hasLoadedLocalData = get<UserDataSyncRepository>().hasLoadedLocalData,
       surveyRepository = get(),
     )
   }

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import co.touchlab.kermit.Logger
 import kotlin.coroutines.cancellation.CancellationException
@@ -42,13 +42,11 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.v2.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.v2.app.data.error.toDomainError
-import org.openforis.collectone.v2.app.data.sync.SurveyTopicSubscriptionManager
-import org.openforis.collectone.v2.app.data.sync.SyncActivity
-import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
-import org.openforis.collectone.v2.app.data.sync.SyncStatePersistence
 import org.openforis.collectone.v2.app.domain.model.SaveStatus
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
+import org.openforis.collectone.v2.app.domain.repository.UserDataSyncRepository
 
 private val log = Logger.withTag("UserDataSync")
 
@@ -72,7 +70,7 @@ private val log = Logger.withTag("UserDataSync")
  * [UserDataSyncState.NotConfigured].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class UserDataSyncController(
+class UserDataSynchronizer(
   /** Base URL of the user data service, reported in [UserDataSyncState.Failed]. */
   private val serviceUrl: String?,
   private val syncDataSource: GrpcSyncDataSource?,
@@ -85,7 +83,7 @@ class UserDataSyncController(
   private val scope: CoroutineScope,
   /** Waits between initial sync retries; tests replace it to skip the wait. */
   private val retryDelay: suspend (millis: Long) -> Unit = { delay(it) },
-) {
+) : UserDataSyncRepository {
   /**
    * The sync engine's parts: its scheduler, the push topic subscriptions of downloaded surveys
    * (mobile), and the store of the sync state on the device (created on first use; null where there
@@ -118,7 +116,7 @@ class UserDataSyncController(
     )
 
   /** Progress of the initial sync from the user data service, for reporting failures. */
-  val state: StateFlow<UserDataSyncState> = mutableState.asStateFlow()
+  override val state: StateFlow<UserDataSyncState> = mutableState.asStateFlow()
 
   private val mutableHasCompletedInitialSync = MutableStateFlow(syncDataSource == null)
 
@@ -127,7 +125,8 @@ class UserDataSyncController(
    * spinners only appear on the first load when data is empty, not during periodic background
    * refreshes.
    */
-  val hasCompletedInitialSync: StateFlow<Boolean> = mutableHasCompletedInitialSync.asStateFlow()
+  override val hasCompletedInitialSync: StateFlow<Boolean> =
+    mutableHasCompletedInitialSync.asStateFlow()
 
   private val mutableHasLoadedLocalData = MutableStateFlow(false)
 
@@ -137,7 +136,7 @@ class UserDataSyncController(
    * initial sync downloads anything, so hosts can choose where to start without waiting for the
    * network, and stays false while another user's stored data loads. True while signed out.
    */
-  val hasLoadedLocalData: StateFlow<Boolean> = mutableHasLoadedLocalData.asStateFlow()
+  override val hasLoadedLocalData: StateFlow<Boolean> = mutableHasLoadedLocalData.asStateFlow()
 
   /**
    * Whether the user's edits are being saved to the user data service, for save indicators:
@@ -146,7 +145,7 @@ class UserDataSyncController(
    * turn (debounced, offline, or queued behind a send that is backing off), and [SaveStatus.FAILED]
    * while edits wait to retry a failed send. Always [SaveStatus.IDLE] without the sync engine.
    */
-  val saveStatus: StateFlow<SaveStatus> =
+  override val saveStatus: StateFlow<SaveStatus> =
     if (syncCoordinator == null) {
       MutableStateFlow(SaveStatus.IDLE)
     } else {
@@ -159,7 +158,7 @@ class UserDataSyncController(
    * When the sync engine last finished a sync without an error, or null when it hasn't yet or there
    * is no sync engine.
    */
-  val lastSyncedAt: StateFlow<Instant?> =
+  override val lastSyncedAt: StateFlow<Instant?> =
     syncCoordinator?.activity?.map { it.lastSyncedAt }?.stateIn(scope, SharingStarted.Eagerly, null)
       ?: MutableStateFlow(null)
 
@@ -215,7 +214,7 @@ class UserDataSyncController(
   }
 
   /** Retries the initial sync after a [UserDataSyncState.Failed]. */
-  fun retry() {
+  override fun retry() {
     initialSyncJob?.cancel()
     initialSyncJob = scope.launch { syncFromUserDataService() }
   }
@@ -224,7 +223,7 @@ class UserDataSyncController(
    * Whether a collaborative view (survey editor, live data table) is on screen; the sync engine
    * polls more often while one is.
    */
-  fun setCollaborativeView(isCollaborative: Boolean) {
+  override fun setCollaborativeView(isCollaborative: Boolean) {
     syncCoordinator?.setCollaborativeView(isCollaborative)
   }
 
@@ -232,7 +231,7 @@ class UserDataSyncController(
    * Whether the mobile survey list is on screen. When only downloaded surveys are synced, the list
    * of surveys the user can download is only kept current while it is.
    */
-  fun setSurveyListOpen(isOpen: Boolean) {
+  override fun setSurveyListOpen(isOpen: Boolean) {
     syncCoordinator?.setSurveyListOpen(isOpen)
   }
 

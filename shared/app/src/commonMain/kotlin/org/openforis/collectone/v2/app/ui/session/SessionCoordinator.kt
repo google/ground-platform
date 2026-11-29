@@ -20,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.di.AppDataHolder
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_map_centered_on_place
 import org.openforis.collectone.v2.app.ui.AppViewModels
@@ -45,7 +46,7 @@ import org.openforis.collectone.v2.app.ui.text.toUiText
 class SessionCoordinator(
   private val dataHolder: AppDataHolder,
   private val viewModels: AppViewModels,
-  private val notices: NoticeController,
+  private val notices: NoticeRepository,
   private val shell: SessionShell,
 ) : AutoCloseable {
   /**

@@ -166,11 +166,7 @@ class StateOwnershipArchitectureTest {
   private val exposedMutableFlowAllowlist: Set<String> = emptySet()
 
   /** ViewModels that still hold Compose mutable state. */
-  private val composeStateViewModelAllowlist: Set<String> =
-    setOf(
-      // The Main Survey's view mode, restored from saved state.
-      "MainSurveyViewModel.kt"
-    )
+  private val composeStateViewModelAllowlist: Set<String> = emptySet()
 
   /** `ui` files that still import generated proto types. */
   private val protoImportAllowlist: Set<String> =

@@ -15,6 +15,7 @@
 package org.openforis.collectone.v2.app.ui.session
 
 import org.openforis.collectone.v2.app.di.AppDataHolder
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 
 /**
@@ -26,7 +27,7 @@ class TestAppSession(
   val dataHolder: AppDataHolder,
   val viewModels: AppViewModels = AppViewModels.create(dataHolder),
 ) : AutoCloseable {
-  val notices = NoticeController()
+  val notices = dataHolder.koin.get<NoticeRepository>()
 
   private val coordinator =
     SessionCoordinator(dataHolder, viewModels, notices, shell = object : SessionShell {})

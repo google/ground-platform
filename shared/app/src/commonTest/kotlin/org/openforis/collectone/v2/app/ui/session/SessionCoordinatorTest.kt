@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.navigation.AppScreen
 import org.openforis.collectone.v2.app.ui.navigation.DownloadSurveyEntryOrigin
@@ -34,7 +35,7 @@ class SessionCoordinatorTest {
 
   @Test
   fun closedCoordinator_stopsRoutingTheViewModelsEvents() {
-    val notices = NoticeController()
+    val notices = holder.koin.get<NoticeRepository>()
     SessionCoordinator(holder, viewModels, notices, shell = object : SessionShell {}).close()
 
     viewModels.surveyMap.selectPlace(checkNotNull(viewModels.surveyMap.findPlaceById(KARIMA)))
@@ -51,8 +52,8 @@ class SessionCoordinatorTest {
           shellCalls += "map shown"
         }
       }
-    SessionCoordinator(holder, viewModels, NoticeController(), shell).close()
-    SessionCoordinator(holder, viewModels, NoticeController(), shell)
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell).close()
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
 
     viewModels.surveyMap.selectEntity(NYR_104)
 
@@ -63,7 +64,12 @@ class SessionCoordinatorTest {
   fun aRestoredSelection_isHighlightedOnTheMap() {
     viewModels.dataCollection.onEntitySelected(NYR_104)
 
-    SessionCoordinator(holder, viewModels, NoticeController(), shell = object : SessionShell {})
+    SessionCoordinator(
+      holder,
+      viewModels,
+      holder.koin.get<NoticeRepository>(),
+      shell = object : SessionShell {},
+    )
 
     assertEquals(NYR_104, viewModels.surveyMap.uiState.value.selectedEntityId)
   }
@@ -71,7 +77,7 @@ class SessionCoordinatorTest {
   @Test
   fun openingASurvey_activatesItAndTellsTheShell() {
     val shell = RecordingShell()
-    SessionCoordinator(holder, viewModels, NoticeController(), shell)
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
     val other = holder.appData.value.surveys.first { it.id != holder.appData.value.activeSurveyId }
 
     viewModels.onboarding.openSurvey(other.id)
@@ -82,7 +88,7 @@ class SessionCoordinatorTest {
 
   @Test
   fun openingASurvey_noticesWhatWasLoaded() {
-    val notices = NoticeController()
+    val notices = holder.koin.get<NoticeRepository>()
     SessionCoordinator(holder, viewModels, notices, RecordingShell())
     val survey = holder.appData.value.surveys.first()
 
@@ -94,7 +100,7 @@ class SessionCoordinatorTest {
 
   @Test
   fun signingOut_clearsTheNoticeAndAsksForSignIn() {
-    val notices = NoticeController()
+    val notices = holder.koin.get<NoticeRepository>()
     val shell = RecordingShell()
     SessionCoordinator(holder, viewModels, notices, shell)
     notices.show("Stale notice")
@@ -108,7 +114,7 @@ class SessionCoordinatorTest {
   @Test
   fun signingOutInAnotherSession_tellsThisSessionsShell() {
     val shell = RecordingShell()
-    SessionCoordinator(holder, viewModels, NoticeController(), shell)
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
     val otherSession = AppViewModels.create(holder)
     otherSession.onboarding.signInWithGoogle()
     check(viewModels.onboarding.uiState.value.isSignedIn) {
@@ -123,7 +129,7 @@ class SessionCoordinatorTest {
 
   @Test
   fun backFromDownloadSurveyOpenedFromTheSurveyList_returnsToItWithoutANotice() {
-    val notices = NoticeController()
+    val notices = holder.koin.get<NoticeRepository>()
     val shell = RecordingShell()
     SessionCoordinator(holder, viewModels, notices, shell)
     notices.show("Stale notice")
@@ -138,7 +144,7 @@ class SessionCoordinatorTest {
   @Test
   fun openingUploadsFromTheDashboard_tellsTheShell() {
     val shell = RecordingShell()
-    SessionCoordinator(holder, viewModels, NoticeController(), shell)
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
 
     viewModels.dashboard.showUploads(filter = null)
 
@@ -148,7 +154,7 @@ class SessionCoordinatorTest {
   @Test
   fun aSurveyOpenedOnTheWeb_clearsTheSelectionsOfThePreviousSurvey() {
     val shell = RecordingShell()
-    SessionCoordinator(holder, viewModels, NoticeController(), shell)
+    SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
     viewModels.surveyMap.selectEntity(NYR_104)
     val other = holder.appData.value.surveys.first { it.id != holder.appData.value.activeSurveyId }
 
@@ -160,7 +166,7 @@ class SessionCoordinatorTest {
 
   @Test
   fun reset_clearsTheNotice() {
-    val notices = NoticeController()
+    val notices = holder.koin.get<NoticeRepository>()
     val coordinator = SessionCoordinator(holder, viewModels, notices, RecordingShell())
     notices.show("Stale notice")
 

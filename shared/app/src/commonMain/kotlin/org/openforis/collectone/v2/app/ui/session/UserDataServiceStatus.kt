@@ -35,10 +35,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import co.touchlab.kermit.Logger
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.di.BackendOperationError
-import org.openforis.collectone.v2.app.di.UserDataSyncState
 import org.openforis.collectone.v2.app.di.missingUserDataServiceMessage
 import org.openforis.collectone.v2.app.di.platformUserDataServiceUrl
+import org.openforis.collectone.v2.app.domain.model.BackendOperationError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_backend_error_title
 import org.openforis.collectone.v2.app.resources.app_close

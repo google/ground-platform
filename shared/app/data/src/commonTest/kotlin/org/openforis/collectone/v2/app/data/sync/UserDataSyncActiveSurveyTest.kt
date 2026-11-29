@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,7 +36,7 @@ import org.openforis.collectone.v2.app.data.seed.writeSampleData
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
 
 /**
- * [UserDataSyncController] reopens the survey the user had open once the initial sync has put the
+ * [UserDataSynchronizer] reopens the survey the user had open once the initial sync has put the
  * local data in place, and forgets it when the user signs out.
  */
 class UserDataSyncActiveSurveyTest {
@@ -66,7 +66,7 @@ class UserDataSyncActiveSurveyTest {
   }
 
   private fun startController() =
-    UserDataSyncController(
+    UserDataSynchronizer(
         serviceUrl = "http://service.test",
         syncDataSource = sampleSyncDataSource(),
         authClient = authClient,

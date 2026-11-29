@@ -51,6 +51,7 @@ import org.openforis.collectone.v2.app.data.repository.DeviceStorageRepositoryIm
 import org.openforis.collectone.v2.app.data.repository.GrpcEntityTableRepository
 import org.openforis.collectone.v2.app.data.repository.GrpcOverlayTileUrlRepository
 import org.openforis.collectone.v2.app.data.repository.ImpactEventRepositoryImpl
+import org.openforis.collectone.v2.app.data.repository.InMemoryNoticeRepository
 import org.openforis.collectone.v2.app.data.repository.InviteRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
@@ -67,12 +68,14 @@ import org.openforis.collectone.v2.app.data.repository.SurveyDirectoryRepository
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyMapThumbnailRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
+import org.openforis.collectone.v2.app.data.sync.BackendErrorMonitor
 import org.openforis.collectone.v2.app.data.sync.OutboxDrainer
 import org.openforis.collectone.v2.app.data.sync.OutboxRecorder
 import org.openforis.collectone.v2.app.data.sync.RecordingLocalStore
 import org.openforis.collectone.v2.app.data.sync.SurveyTopicSubscriptionManager
 import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
 import org.openforis.collectone.v2.app.data.sync.SyncStatePersistence
+import org.openforis.collectone.v2.app.data.sync.UserDataSynchronizer
 import org.openforis.collectone.v2.app.data.sync.WorkingCopyRecorder
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ClientVersionRepository
@@ -84,6 +87,7 @@ import org.openforis.collectone.v2.app.domain.repository.InviteRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.MutationRepository
+import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OutboxSyncRepository
@@ -97,6 +101,7 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.repository.TransactionRunner
+import org.openforis.collectone.v2.app.domain.repository.UserDataSyncRepository
 
 /**
  * The app-wide coroutine scope background work (sync, store observers, repository writes) runs in.
@@ -154,6 +159,8 @@ private fun Module.storeDefinitions(config: AppConfig) {
       ?: InMemoryActiveSurveyStore()
   }
   single<ConnectivityRepository> { ConnectivityRepositoryImpl() }
+  // One per client session: sessions sharing this graph (the workbench) keep their own notices.
+  factory<NoticeRepository> { InMemoryNoticeRepository() }
   single<LocationRepository> { LocationRepositoryImpl() }
   single<ProfileImageLoader> { ProfileImageLoaderImpl() }
   single<LocalStore>(EditStore) {
@@ -284,10 +291,11 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
 /** The initial sync, the backend error monitor, and the [AppDataHolder] that starts them. */
 private fun Module.syncControllerDefinitions(config: AppConfig) {
   // Runs the initial sync and then the sync engine once AppDataHolder starts it.
+  single<UserDataSyncRepository> { get<UserDataSynchronizer>() }
   single {
     val localStore = get<LocalStore>()
     val scope = get<CoroutineScope>(AppScope)
-    UserDataSyncController(
+    UserDataSynchronizer(
       serviceUrl = config.userDataServiceUrl,
       syncDataSource = getOrNull(),
       authClient = get(),
@@ -296,7 +304,7 @@ private fun Module.syncControllerDefinitions(config: AppConfig) {
       surveyRepository = get(),
       syncEngine =
         getOrNull<SyncCoordinator>()?.let { coordinator ->
-          UserDataSyncController.SyncEngine(
+          UserDataSynchronizer.SyncEngine(
             coordinator = coordinator,
             topicSubscriptionManager = getOrNull(),
             // Keeps the sync state on the device between launches, when it has a local database.
@@ -315,7 +323,7 @@ private fun Module.syncControllerDefinitions(config: AppConfig) {
       localStore = get(),
       syncCoordinator = getOrNull(),
       connectivityRepository = get(),
-      initialSyncState = get<UserDataSyncController>().state,
+      initialSyncState = get<UserDataSynchronizer>().state,
       authClient = get(),
       scope = get(AppScope),
     )

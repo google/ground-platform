@@ -17,6 +17,7 @@ package org.openforis.collectone.v2.app.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.v2.app.domain.repository.UserDataSyncRepository
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingViewModel
 
 /**
@@ -30,7 +31,7 @@ val onboardingModule: Module = module {
       surveyRepository = get(),
       organizationRepository = get(),
       connectivityRepository = get(),
-      hasCompletedInitialSync = get<UserDataSyncController>().hasCompletedInitialSync,
+      hasCompletedInitialSync = get<UserDataSyncRepository>().hasCompletedInitialSync,
       surveyDirectoryRepository = getOrNull(),
       savedState = get(),
     )

@@ -26,17 +26,17 @@ class MainSurveyViewModelTest {
   fun withoutSavedState_showsTheMap() {
     val mainSurvey = MainSurveyViewModel()
 
-    assertEquals(MainSurveyViewMode.MAP, mainSurvey.viewMode)
+    assertEquals(MainSurveyViewMode.MAP, mainSurvey.viewMode.value)
   }
 
   @Test
   fun savedViewMode_isRestoredByTheNextViewModel() {
     val savedState = SavedStateHandle()
-    MainSurveyViewModel(savedState).viewMode = MainSurveyViewMode.LIST
+    MainSurveyViewModel(savedState).setViewMode(MainSurveyViewMode.LIST)
 
     val restored = MainSurveyViewModel(savedState)
 
-    assertEquals(MainSurveyViewMode.LIST, restored.viewMode)
+    assertEquals(MainSurveyViewMode.LIST, restored.viewMode.value)
   }
 
   @Test
@@ -45,6 +45,6 @@ class MainSurveyViewModelTest {
 
     val mainSurvey = MainSurveyViewModel(savedState)
 
-    assertEquals(MainSurveyViewMode.MAP, mainSurvey.viewMode)
+    assertEquals(MainSurveyViewMode.MAP, mainSurvey.viewMode.value)
   }
 }

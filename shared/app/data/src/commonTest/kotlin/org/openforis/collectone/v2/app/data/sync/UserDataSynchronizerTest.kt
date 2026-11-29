@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,10 +31,11 @@ import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.domain.error.DomainError
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
 
-/** [UserDataSyncController] runs and retries the initial sync. */
-class UserDataSyncControllerTest {
+/** [UserDataSynchronizer] runs and retries the initial sync. */
+class UserDataSynchronizerTest {
   /** Fails the first [failures] downloads, as if the service were unreachable. */
   private class FlakySampleData(private val failures: Int) : SampleDataRepository {
     var attempts = 0
@@ -66,7 +67,7 @@ class UserDataSyncControllerTest {
     syncDataSource: GrpcSyncDataSource? = this.syncDataSource,
     authClient: AuthClient = FakeAuthClient(),
   ) =
-    UserDataSyncController(
+    UserDataSynchronizer(
       serviceUrl = SERVICE_URL,
       syncDataSource = syncDataSource,
       authClient = authClient,
@@ -126,7 +127,7 @@ class UserDataSyncControllerTest {
 
     val controller = controller(sampleData).apply { start() }
 
-    assertEquals(1 + UserDataSyncController.MAX_SEED_RETRY_ATTEMPTS, sampleData.attempts)
+    assertEquals(1 + UserDataSynchronizer.MAX_SEED_RETRY_ATTEMPTS, sampleData.attempts)
     assertIs<UserDataSyncState.Failed>(controller.state.value)
   }
 
@@ -140,7 +141,7 @@ class UserDataSyncControllerTest {
 
   @Test
   fun manualRetry_afterTheAutomaticRetriesGaveUp_syncs() {
-    val sampleData = FlakySampleData(failures = 1 + UserDataSyncController.MAX_SEED_RETRY_ATTEMPTS)
+    val sampleData = FlakySampleData(failures = 1 + UserDataSynchronizer.MAX_SEED_RETRY_ATTEMPTS)
     val controller = controller(sampleData).apply { start() }
 
     controller.retry()

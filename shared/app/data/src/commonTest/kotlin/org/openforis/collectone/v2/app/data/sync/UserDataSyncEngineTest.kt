@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.di
+package org.openforis.collectone.v2.app.data.sync
 
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -30,14 +30,13 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocal
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
-import org.openforis.collectone.v2.app.data.sync.OutboxDrainer
-import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
 import org.openforis.collectone.v2.app.domain.model.SaveStatus
+import org.openforis.collectone.v2.app.domain.model.UserDataSyncState
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
 
 /**
- * [UserDataSyncController] with the sync engine: it starts the engine after the initial sync and
+ * [UserDataSynchronizer] with the sync engine: it starts the engine after the initial sync and
  * relays which views are on screen to it. Runs on an unconfined dispatcher against the in-memory
  * seed service, so each sync completes before the call that triggered it returns.
  */
@@ -71,7 +70,7 @@ class UserDataSyncEngineTest {
   @AfterTest fun tearDown() = scope.cancel()
 
   private fun controller(authClient: AuthClient = FakeAuthClient()) =
-    UserDataSyncController(
+    UserDataSynchronizer(
       serviceUrl = "http://service.test",
       syncDataSource = syncDataSource,
       authClient = authClient,
@@ -79,7 +78,7 @@ class UserDataSyncEngineTest {
       sampleDataRepository = sampleData,
       surveyRepository = SurveyRepositoryImpl(store),
       syncEngine =
-        UserDataSyncController.SyncEngine(
+        UserDataSynchronizer.SyncEngine(
           coordinator = coordinator,
           topicSubscriptionManager = null,
           statePersistence = { null },
