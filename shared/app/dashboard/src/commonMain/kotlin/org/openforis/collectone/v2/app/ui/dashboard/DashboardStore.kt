@@ -23,53 +23,49 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.matchesUploadsFilters
 import org.openforis.collectone.v2.app.domain.model.newestFirst
 import org.openforis.collectone.v2.app.domain.model.outboxNewestFirst
 import org.openforis.collectone.v2.app.domain.model.uploadedNewestFirst
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.MutationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 
 /**
- * What the dashboard's parts share: what it reads from the local data store, its own session (which
- * panels are open, what is selected), the screen state derived from both, the events it publishes,
- * and the repositories and use cases it works through.
+ * The state of the dashboard, for its ViewModel's parts: what it reads from the local data store,
+ * its own session (which panels are open, what is selected), the screen state derived from both,
+ * and the events it publishes. The session is immutable; parts read it and replace it through
+ * [update].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardState(
+internal class DashboardStore(
   val scope: CoroutineScope,
-  val surveyRepository: SurveyRepository,
-  val organizationRepository: OrganizationRepository,
-  val authRepository: AuthRepository,
-  val mutationRepository: MutationRepository,
-  val createSurveyUseCase: CreateSurveyUseCase,
-  val syncMutationsUseCase: SyncMutationsUseCase,
+  private val surveyRepository: SurveyRepository,
+  private val organizationRepository: OrganizationRepository,
+  private val authRepository: AuthRepository,
+  private val mutationRepository: MutationRepository,
   /** Organization libraries, whose Purpose Packs the Create survey dialog offers. */
-  val libraryRepository: LibraryRepository? = null,
-  val resolveLibraryUseCase: ResolveLibraryUseCase,
+  private val libraryRepository: LibraryRepository? = null,
+  private val resolveLibraryUseCase: ResolveLibraryUseCase,
   /** Activity records (e.g. receipts) waiting to upload, shown on the `Uploads` screen. */
-  val impactEventRepository: ImpactEventRepository? = null,
+  private val impactEventRepository: ImpactEventRepository? = null,
   /** The active survey's editor draft: dataset schemas and concept links for export profiles. */
-  val surveyEditorRepository: SurveyEditorRepository? = null,
-  val exportSurveyData: ExportSurveyDataUseCase,
-  /** Lazy-loads remote entity table tiles, details, and full export rows on the web console. */
-  val entityTableRepository: EntityTableRepository? = null,
+  private val surveyEditorRepository: SurveyEditorRepository? = null,
+  private val exportSurveyData: ExportSurveyDataUseCase,
 ) {
   private val viewModelScope
     get() = scope
@@ -113,9 +109,15 @@ internal class DashboardState(
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardData())
 
-  val session = MutableStateFlow(DashboardSession())
+  private val mutableSession = MutableStateFlow(DashboardSession())
 
-  val mutableEvents =
+  /** The session state, which only [update] replaces. */
+  val session: StateFlow<DashboardSession> = mutableSession.asStateFlow()
+
+  /** Replaces the session state with [transform] of it. */
+  fun update(transform: (DashboardSession) -> DashboardSession) = mutableSession.update(transform)
+
+  private val mutableEvents =
     MutableSharedFlow<DashboardEvent>(
       extraBufferCapacity = 64,
       onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -123,6 +125,11 @@ internal class DashboardState(
 
   /** Outcomes of dashboard actions that the app shell applies outside this slice. */
   val events: Flow<DashboardEvent> = mutableEvents.asSharedFlow()
+
+  /** Publishes [event]. */
+  fun emit(event: DashboardEvent) {
+    mutableEvents.tryEmit(event)
+  }
 
   val uiState: StateFlow<DashboardUiState> =
     combine(data, session, ::buildUiState)
@@ -182,6 +189,6 @@ internal class DashboardState(
 
   /** Returns session state to its defaults (used by the workbench's Reset). */
   fun reset() {
-    session.value = DashboardSession()
+    mutableSession.value = DashboardSession()
   }
 }

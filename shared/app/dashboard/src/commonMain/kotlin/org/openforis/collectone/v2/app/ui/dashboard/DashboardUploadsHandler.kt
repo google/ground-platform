@@ -18,21 +18,16 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
+import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 
 /** The Uploads screen: pending changes and sending them. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardUploadsHandler(private val core: DashboardState) : DashboardUploadsActions {
+internal class DashboardUploadsHandler(
+  private val core: DashboardStore,
+  private val syncMutationsUseCase: SyncMutationsUseCase,
+) : DashboardUploadsActions {
   private val data
     get() = core.data
-
-  private val mutableEvents
-    get() = core.mutableEvents
-
-  private val session
-    get() = core.session
-
-  private val syncMutationsUseCase
-    get() = core.syncMutationsUseCase
 
   private val viewModelScope
     get() = core.scope
@@ -40,32 +35,32 @@ internal class DashboardUploadsHandler(private val core: DashboardState) : Dashb
   // --- Uploads ---
 
   override fun showUploads(filter: UploadStatusFilter?) {
-    session.update { it.copy(selectedUploadStatusFilter = filter, uploadsEntityFilterId = null) }
-    mutableEvents.tryEmit(DashboardEvent.UploadsOpened)
+    core.update { it.copy(selectedUploadStatusFilter = filter, uploadsEntityFilterId = null) }
+    core.emit(DashboardEvent.UploadsOpened)
   }
 
   override fun openUploadsForEntity(entityId: String) {
-    session.update { it.copy(selectedUploadStatusFilter = null, uploadsEntityFilterId = entityId) }
-    mutableEvents.tryEmit(DashboardEvent.UploadsOpened)
+    core.update { it.copy(selectedUploadStatusFilter = null, uploadsEntityFilterId = entityId) }
+    core.emit(DashboardEvent.UploadsOpened)
   }
 
   override fun selectUploadStatusFilter(filter: UploadStatusFilter?) {
-    session.update { it.copy(selectedUploadStatusFilter = filter) }
+    core.update { it.copy(selectedUploadStatusFilter = filter) }
   }
 
   override fun toggleUploadStatusFilter(filter: UploadStatusFilter) {
-    session.update { it.withUploadStatusFilterToggled(filter) }
+    core.update { it.withUploadStatusFilterToggled(filter) }
   }
 
   override fun clearUploadsEntityFilter() {
-    session.update { it.copy(uploadsEntityFilterId = null) }
+    core.update { it.copy(uploadsEntityFilterId = null) }
   }
 
   /** The use case answers with a notice only when there is something to tell the user. */
   override fun syncMutationNow(mutationId: String) {
     viewModelScope.launch {
       val notice = syncMutationsUseCase.syncSingleMutation(mutationId) ?: return@launch
-      mutableEvents.tryEmit(DashboardEvent.Notice(notice))
+      core.emit(DashboardEvent.Notice(notice))
     }
   }
 
@@ -73,7 +68,7 @@ internal class DashboardUploadsHandler(private val core: DashboardState) : Dashb
     val surveyId = data.value.activeSurveyId
     viewModelScope.launch {
       val notice = syncMutationsUseCase.syncAllOutboxMutations(surveyId) ?: return@launch
-      mutableEvents.tryEmit(DashboardEvent.Notice(notice))
+      core.emit(DashboardEvent.Notice(notice))
     }
   }
 }

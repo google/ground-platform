@@ -14,17 +14,14 @@
 package org.openforis.collectone.v2.app.ui.map
 
 /**
- * The parts of [SurveyMapViewModel], wired together: its state ([core]) and one class per group of
- * user intents.
+ * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
+ * intents.
  */
-internal class SurveyMapParts(val core: SurveyMapState) {
-  val camera = SurveyMapCameraHandler(core)
-
-  val layers = SurveyMapLayerHandler(core)
-
-  val gps = SurveyMapGpsHandler(core)
-
-  val selection = SurveyMapSelectionHandler(core)
-
-  val navigation = SurveyMapNavigationHandler(core, this)
-}
+internal class SurveyMapParts(
+  val core: SurveyMapStore,
+  val camera: SurveyMapCameraHandler,
+  val layers: SurveyMapLayerHandler,
+  val gps: SurveyMapGpsHandler,
+  val selection: SurveyMapSelectionHandler,
+  val navigation: SurveyMapNavigationHandler,
+)

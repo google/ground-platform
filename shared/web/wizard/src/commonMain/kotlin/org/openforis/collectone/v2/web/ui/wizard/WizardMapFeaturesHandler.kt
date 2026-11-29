@@ -26,32 +26,31 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /** Step 4 (Map features): where map features come from and the primary Map layer. */
 internal class WizardMapFeaturesHandler(
-  private val core: CreateSurveyWizardState,
-  private val parts: CreateSurveyWizardParts,
+  private val core: CreateSurveyWizardStore,
+  private val seederHandler: WizardDraftSeeder,
+  private val surveyEditor: SurveyEditorViewModel,
 ) : WizardMapFeaturesActions {
   private val session
     get() = core.session
 
-  private val surveyEditor
-    get() = core.surveyEditor
+  private fun applyPlotReview(options: PlotReviewOptions) = seederHandler.applyPlotReview(options)
 
-  private fun applyPlotReview(options: PlotReviewOptions) = parts.seeder.applyPlotReview(options)
-
-  private fun ensurePrimaryLayerAndForm() = parts.seeder.ensurePrimaryLayerAndForm()
+  private fun ensurePrimaryLayerAndForm() = seederHandler.ensurePrimaryLayerAndForm()
 
   private fun removePlotReview(
     draft: SurveyEditorDraft,
     layerKey: String,
     effectiveMode: SurveyCollectionMode,
-  ): SurveyEditorDraft = parts.seeder.removePlotReview(draft, layerKey, effectiveMode)
+  ): SurveyEditorDraft = seederHandler.removePlotReview(draft, layerKey, effectiveMode)
 
   private fun starterTemplateIds(
     purposeIds: List<String>,
     starterTemplateId: String,
-  ): Map<String, String> = parts.seeder.starterTemplateIds(purposeIds, starterTemplateId)
+  ): Map<String, String> = seederHandler.starterTemplateIds(purposeIds, starterTemplateId)
 
   override fun setPlotFieldValidation(enabled: Boolean) {
     val draft = surveyEditor.uiState.value.draft
@@ -87,7 +86,7 @@ internal class WizardMapFeaturesHandler(
   override fun selectMapFeatureSource(source: WizardMapFeatureSource) {
     val purposeIds = surveyEditor.uiState.value.draft.details.purposeIds
     val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds, source)
-    session.update {
+    core.update {
       it.copy(
         mapFeatureSource = source,
         collectionMode = nextMode,
@@ -145,7 +144,7 @@ internal class WizardMapFeaturesHandler(
   }
 
   override fun updatePrimaryLayerGeometryType(kind: GeometryType) {
-    session.update { it.copy(isGeometryTypeOverridden = true) }
+    core.update { it.copy(isGeometryTypeOverridden = true) }
     val draft = surveyEditor.uiState.value.draft
     val primary = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
     surveyEditor.updateDataset(primary.key) { it.copy(geometryType = kind) }
@@ -163,7 +162,7 @@ internal class WizardMapFeaturesHandler(
   }
 
   override fun confirmEudrPlotsUnderFourHa(confirmed: Boolean) {
-    session.update { it.copy(isEudrPlotsUnderFourHaConfirmed = confirmed) }
+    core.update { it.copy(isEudrPlotsUnderFourHaConfirmed = confirmed) }
     if (
       !confirmed &&
         SurveyWizardRules.requiresEudrPolygonGuardrail(
@@ -186,7 +185,7 @@ internal class WizardMapFeaturesHandler(
     if (existingEmpty != null && existingEmpty.key != importedKey) {
       surveyEditor.deleteDataset(existingEmpty.key)
     }
-    session.update { it.copy(mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE) }
+    core.update { it.copy(mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE) }
   }
 
   override fun createDatasetForChoiceQuestion(questionIndex: Int, kind: DatasetKind) {

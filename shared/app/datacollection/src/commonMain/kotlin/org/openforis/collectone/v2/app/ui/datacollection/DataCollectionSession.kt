@@ -71,6 +71,12 @@ internal data class DataCollectionSession(
   val customFormDef: FormDef? = null,
   val webMapFramingRequest: MapFramingRequest? = null,
   val webFormFocusRequest: FormFocusRequest? = null,
+  /**
+   * The tokens of the last framing and focus requests. Each request takes the next one, so asking
+   * for the same target twice makes two distinct requests; they keep counting across resets.
+   */
+  val webMapFramingToken: Long = 0L,
+  val webFormFocusToken: Long = 0L,
   val activeQrCodeEntityId: String? = null,
   /** Survey IDs for which the user has accepted informed consent in this session. */
   val consentedSurveyIds: Set<String> = emptySet(),

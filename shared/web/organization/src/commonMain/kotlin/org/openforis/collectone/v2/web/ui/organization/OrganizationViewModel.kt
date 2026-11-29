@@ -183,7 +183,7 @@ interface OrganizationActions :
  * ViewModel of the web organizations directory and organization page.
  *
  * This class only assembles the pages' logic and exposes it. The screen state is
- * [OrganizationState]'s; each group of user intents in [OrganizationActions] is implemented by its
+ * [OrganizationStore]'s; each group of user intents in [OrganizationActions] is implemented by its
  * own handler: [OrganizationNavigationHandler], [OrganizationLifecycleHandler] (through
  * [CreateOrganizationUseCase]), [OrganizationMembershipHandler] (invitations through
  * [InviteOrganizationMemberUseCase]), [OrganizationImageryHandler] (through
@@ -213,21 +213,39 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
     searchConceptsUseCase: SearchConceptsUseCase,
     dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   ) : this(
-    OrganizationParts(
-      OrganizationState(
+    OrganizationStore(
         scope = viewModelScopeOn(dispatcher),
         organizationRepository = organizationRepository,
         surveyRepository = surveyRepository,
         authRepository = authRepository,
-        createOrganizationUseCase = createOrganizationUseCase,
-        inviteMemberUseCase = inviteMemberUseCase,
-        manageImagerySourcesUseCase = manageImagerySourcesUseCase,
         libraryRepository = libraryRepository,
         manageLibraryUseCase = manageLibraryUseCase,
         resolveLibraryUseCase = resolveLibraryUseCase,
         searchConceptsUseCase = searchConceptsUseCase,
       )
-    )
+      .let { core ->
+        val navigation = OrganizationNavigationHandler(core)
+        val lifecycle =
+          OrganizationLifecycleHandler(
+            core,
+            navigationHandler = navigation,
+            organizationRepository = organizationRepository,
+            createOrganizationUseCase = createOrganizationUseCase,
+          )
+        val membership =
+          OrganizationMembershipHandler(
+            core,
+            organizationRepository = organizationRepository,
+            inviteMemberUseCase = inviteMemberUseCase,
+          )
+        val imagery =
+          OrganizationImageryHandler(
+            core,
+            manageImagerySourcesUseCase = manageImagerySourcesUseCase,
+          )
+        val library = OrganizationLibraryHandler(core)
+        OrganizationParts(core, navigation, lifecycle, membership, imagery, library)
+      }
   )
 
   /** Outcomes of organization actions that the app shell applies outside this slice. */

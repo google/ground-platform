@@ -24,7 +24,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
  * The organization's library tabs (dictionary, templates, purposes), through
  * [OrganizationLibraryEditor].
  */
-internal class OrganizationLibraryHandler(private val core: OrganizationState) :
+internal class OrganizationLibraryHandler(private val core: OrganizationStore) :
   OrganizationLibraryActions {
   private val libraryEditor
     get() = core.libraryEditor

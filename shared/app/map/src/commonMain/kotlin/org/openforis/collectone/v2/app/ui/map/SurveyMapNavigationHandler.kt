@@ -24,7 +24,7 @@ import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_map_navigation_standalone_field_log
 import org.openforis.collectone.v2.app.resources.app_map_navigation_started
 import org.openforis.collectone.v2.app.resources.app_map_navigation_started_submission
-import org.openforis.collectone.v2.app.ui.map.SurveyMapState.Companion.ARRIVAL_METERS
+import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.ARRIVAL_METERS
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.coordinatesText
 import org.openforis.collectone.v2.app.ui.text.nameText
@@ -35,14 +35,12 @@ import org.openforis.collectone.v2.app.ui.text.toUiText
  * for them.
  */
 internal class SurveyMapNavigationHandler(
-  private val core: SurveyMapState,
-  private val parts: SurveyMapParts,
+  private val core: SurveyMapStore,
+  private val gpsHandler: SurveyMapGpsHandler,
+  private val layersHandler: SurveyMapLayerHandler,
 ) : SurveyMapNavigationActions, WayfindingBadges {
   private val data
     get() = core.data
-
-  private val mutableEvents
-    get() = core.mutableEvents
 
   private val session
     get() = core.session
@@ -53,13 +51,13 @@ internal class SurveyMapNavigationHandler(
   private val wayfinding
     get() = core.wayfinding
 
-  private fun showLayerOf(entity: GeospatialEntityItem?) = parts.layers.showLayerOf(entity)
+  private fun showLayerOf(entity: GeospatialEntityItem?) = layersHandler.showLayerOf(entity)
 
   private fun updateUserGpsLocation(
     newNormalizedX: Float,
     newNormalizedY: Float,
     coordinatesLabel: String? = null,
-  ) = parts.gps.updateUserGpsLocation(newNormalizedX, newNormalizedY, coordinatesLabel)
+  ) = gpsHandler.updateUserGpsLocation(newNormalizedX, newNormalizedY, coordinatesLabel)
 
   // --- Straight-line wayfinding ---
 
@@ -95,11 +93,11 @@ internal class SurveyMapNavigationHandler(
   override fun startNavigationToEntity(entityId: String) {
     val entity = data.value.entities.firstOrNull { it.id == entityId } ?: return
     showLayerOf(entity)
-    session.update {
+    core.update {
       it.navigatingTo(NavigationTargetKind.ENTITY, entity.id, selectedEntityId = entity.id)
     }
     val badge = wayfindingNoticeBadge(distanceAndBearingToEntity(entity.id))
-    mutableEvents.tryEmit(
+    core.emit(
       SurveyMapEvent.NavigationStarted(
         submissionId = null,
         notice = Res.string.app_map_navigation_started.toUiText(entity.label, badge),
@@ -117,7 +115,7 @@ internal class SurveyMapNavigationHandler(
     val sub = current.allSubmissions.firstOrNull { it.id == submissionId } ?: return
     val parentEntity = current.entities.firstOrNull { it.id == sub.entityId }
     showLayerOf(parentEntity)
-    session.update {
+    core.update {
       it.navigatingTo(NavigationTargetKind.SUBMISSION, sub.id, selectedEntityId = parentEntity?.id)
     }
     val badge = wayfindingNoticeBadge(distanceAndBearingToSubmission(sub.id))
@@ -126,7 +124,7 @@ internal class SurveyMapNavigationHandler(
       parentEntity?.label?.substringBefore(" •")?.let(UiText::Plain)
         ?: sub.location?.let(::coordinatesText)
         ?: Res.string.app_map_navigation_standalone_field_log.toUiText()
-    mutableEvents.tryEmit(
+    core.emit(
       SurveyMapEvent.NavigationStarted(
         submissionId = sub.id,
         notice =
@@ -136,11 +134,11 @@ internal class SurveyMapNavigationHandler(
   }
 
   override fun startNavigationToPlace(place: SurveyPlaceItem) {
-    session.update {
+    core.update {
       it.navigatingTo(NavigationTargetKind.PLACE, place.id, selectedEntityId = null, place = place)
     }
     val badge = wayfindingNoticeBadge(distanceAndBearingToPlace(place))
-    mutableEvents.tryEmit(
+    core.emit(
       SurveyMapEvent.NavigationStarted(
         submissionId = null,
         notice = Res.string.app_map_navigation_started.toUiText(place.nameText(), badge),
@@ -162,10 +160,10 @@ internal class SurveyMapNavigationHandler(
   }
 
   override fun stopNavigation() {
-    session.update {
+    core.update {
       it.copy(navigationTargetKind = null, navigationTargetId = null, navigationTargetPlace = null)
     }
-    mutableEvents.tryEmit(SurveyMapEvent.NavigationStopped)
+    core.emit(SurveyMapEvent.NavigationStopped)
   }
 
   /**

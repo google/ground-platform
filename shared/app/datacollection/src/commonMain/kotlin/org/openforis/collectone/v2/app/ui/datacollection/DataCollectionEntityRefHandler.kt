@@ -21,12 +21,9 @@ import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 
 /** A form's `entityref` step: choosing the map feature it refers to. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionEntityRefHandler(private val core: DataCollectionState) :
+internal class DataCollectionEntityRefHandler(private val core: DataCollectionStore) :
   DataCollectionEntityRefActions {
   private fun emit(event: DataCollectionEvent) = core.emit(event)
-
-  private val session
-    get() = core.session
 
   private val ui
     get() = core.ui
@@ -34,11 +31,11 @@ internal class DataCollectionEntityRefHandler(private val core: DataCollectionSt
   // --- `entityref` step ---
 
   override fun updateEntityRefSelectorViewMode(mode: MainSurveyViewMode) {
-    session.update { it.copy(entityRefSelectorViewMode = mode) }
+    core.update { it.copy(entityRefSelectorViewMode = mode) }
   }
 
   override fun updateEntityRefSearchQuery(query: String) {
-    session.update { it.copy(entityRefSearchQuery = query) }
+    core.update { it.copy(entityRefSearchQuery = query) }
   }
 
   override fun clearEntityRefSearchQuery() = updateEntityRefSearchQuery("")
@@ -52,7 +49,7 @@ internal class DataCollectionEntityRefHandler(private val core: DataCollectionSt
         return
       }
     }
-    session.update {
+    core.update {
       it.copy(
         activeEntityId = entity.id,
         selectedEntityId = entity.id,

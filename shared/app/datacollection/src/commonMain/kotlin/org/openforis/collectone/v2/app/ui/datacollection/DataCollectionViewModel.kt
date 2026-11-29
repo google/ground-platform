@@ -41,7 +41,7 @@ import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
  * forms, and sharing records as QR codes and PDF reports.
  *
  * This class only assembles data collection and exposes it. The screen state is
- * [DataCollectionState]'s; each group of user intents in [DataCollectionActions] is implemented by
+ * [DataCollectionStore]'s; each group of user intents in [DataCollectionActions] is implemented by
  * its own handler: [DataCollectionRecordHandler], [DataCollectionFormHandler],
  * [DataCollectionEntityRefHandler], [DataCollectionFormMapHandler] ([FormMapInteraction]), and
  * [DataCollectionShareHandler] ([RecordShareActions]). Side effects outside this slice are
@@ -73,23 +73,32 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
     /** Keeps the selected map feature and submission across Android process death. */
     savedState: SavedStateHandle = SavedStateHandle(),
   ) : this(
-    DataCollectionParts(
-      DataCollectionState(
+    DataCollectionStore(
         scope = viewModelScopeOn(dispatcher),
         surveyRepository = surveyRepository,
         settingsRepository = settingsRepository,
         authRepository = authRepository,
-        locationRepository = locationRepository,
-        completeFormSubmission = completeFormSubmission,
-        launchForm = launchForm,
         reportExporter = RecordPdfReportExporter(pdfExportClient, clock),
-        clock = clock,
         connectivityRepository = connectivityRepository,
         recordImpactEvent = recordImpactEvent,
         organizationRepository = organizationRepository,
         savedState = savedState,
       )
-    )
+      .let { core ->
+        val formMap = DataCollectionFormMapHandler(core)
+        val record = DataCollectionRecordHandler(core)
+        val forms =
+          DataCollectionFormHandler(
+            core,
+            locationRepository = locationRepository,
+            completeFormSubmission = completeFormSubmission,
+            launchForm = launchForm,
+            clock = clock,
+          )
+        val entityRef = DataCollectionEntityRefHandler(core)
+        val share = DataCollectionShareHandler(core)
+        DataCollectionParts(core, formMap, record, forms, entityRef, share)
+      }
   )
 
   private val core

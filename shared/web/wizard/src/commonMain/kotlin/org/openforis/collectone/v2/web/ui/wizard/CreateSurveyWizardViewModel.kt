@@ -40,7 +40,7 @@ import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
  * Sampling design, Form editor, and Sharing components operate on the live draft.
  *
  * This class only assembles the wizard and exposes it. The session and screen state are
- * [CreateSurveyWizardState]'s; starting, stepping, and finishing are [WizardSessionHandler]'s; each
+ * [CreateSurveyWizardStore]'s; starting, stepping, and finishing are [WizardSessionHandler]'s; each
  * step's intents are implemented by its handler ([WizardOverviewHandler], [WizardPurposeHandler],
  * [WizardMapFeaturesHandler], [WizardSharingStepHandler]); and [WizardDraftSeeder] applies to the
  * draft what the steps' choices call for.
@@ -78,25 +78,57 @@ class CreateSurveyWizardViewModel private constructor(private val parts: CreateS
      */
     outboxSyncRepository: OutboxSyncRepository? = null,
   ) : this(
-    CreateSurveyWizardParts(
-      CreateSurveyWizardState(
+    CreateSurveyWizardStore(
         scope = viewModelScopeOn(dispatcher),
         surveyRepository = surveyRepository,
-        surveyEditorRepository = surveyEditorRepository,
         organizationRepository = organizationRepository,
-        authRepository = authRepository,
         libraryRepository = libraryRepository,
-        createSurveyUseCase = createSurveyUseCase,
         surveyEditor = surveyEditor,
         resolveLibraryUseCase = resolveLibraryUseCase,
-        exportSurveyDataUseCase = exportSurveyDataUseCase,
         evaluateImpactReadiness = evaluateImpactReadiness,
-        configureWizardSurveyDraft = configureWizardSurveyDraft,
-        findUnfinishedWizardSurvey = findUnfinishedWizardSurvey,
-        checkWizardSurveyQuota = checkWizardSurveyQuota,
-        outboxSyncRepository = outboxSyncRepository,
       )
-    )
+      .let { core ->
+        val seeder =
+          WizardDraftSeeder(
+            core,
+            surveyEditorRepository = surveyEditorRepository,
+            surveyEditor = surveyEditor,
+            configureWizardSurveyDraft = configureWizardSurveyDraft,
+          )
+        val overview = WizardOverviewHandler(core, surveyEditor = surveyEditor)
+        val sharing =
+          WizardSharingStepHandler(
+            core,
+            surveyEditor = surveyEditor,
+            evaluateImpactReadiness = evaluateImpactReadiness,
+          )
+        val session =
+          WizardSessionHandler(
+            core,
+            overviewHandler = overview,
+            seederHandler = seeder,
+            sharingHandler = sharing,
+            surveyRepository = surveyRepository,
+            surveyEditorRepository = surveyEditorRepository,
+            organizationRepository = organizationRepository,
+            authRepository = authRepository,
+            createSurveyUseCase = createSurveyUseCase,
+            surveyEditor = surveyEditor,
+            findUnfinishedWizardSurvey = findUnfinishedWizardSurvey,
+            checkWizardSurveyQuota = checkWizardSurveyQuota,
+            outboxSyncRepository = outboxSyncRepository,
+          )
+        val mapFeatures =
+          WizardMapFeaturesHandler(core, seederHandler = seeder, surveyEditor = surveyEditor)
+        val purpose =
+          WizardPurposeHandler(
+            core,
+            mapFeaturesHandler = mapFeatures,
+            seederHandler = seeder,
+            surveyEditor = surveyEditor,
+          )
+        CreateSurveyWizardParts(core, seeder, session, overview, purpose, mapFeatures, sharing)
+      }
   )
 
   val events: Flow<CreateSurveyWizardEvent>

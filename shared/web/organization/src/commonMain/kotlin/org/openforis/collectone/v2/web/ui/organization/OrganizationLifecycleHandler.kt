@@ -19,6 +19,7 @@ import org.openforis.collectone.v2.app.domain.model.Countries
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
+import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed
@@ -31,12 +32,11 @@ import org.openforis.collectone.v2.web.ui.text.organizationMessage
 
 /** Creating, updating, and deleting organizations. */
 internal class OrganizationLifecycleHandler(
-  private val core: OrganizationState,
-  private val parts: OrganizationParts,
+  private val core: OrganizationStore,
+  private val navigationHandler: OrganizationNavigationHandler,
+  private val organizationRepository: OrganizationRepository,
+  private val createOrganizationUseCase: CreateOrganizationUseCase,
 ) : OrganizationLifecycleActions {
-  private val createOrganizationUseCase
-    get() = core.createOrganizationUseCase
-
   private val data
     get() = core.data
 
@@ -45,14 +45,8 @@ internal class OrganizationLifecycleHandler(
   private fun organization(organizationId: String): Organization? =
     core.organization(organizationId)
 
-  private val organizationRepository
-    get() = core.organizationRepository
-
   private fun returnToOrganizations(notice: OrganizationMessage?) =
     core.returnToOrganizations(notice)
-
-  private val session
-    get() = core.session
 
   private val signedInEmail
     get() = core.signedInEmail
@@ -61,7 +55,7 @@ internal class OrganizationLifecycleHandler(
     get() = core.signedInProfile
 
   private fun openOrganization(organizationId: String) =
-    parts.navigation.openOrganization(organizationId)
+    navigationHandler.openOrganization(organizationId)
 
   // --- Organization lifecycle ---
 
@@ -89,12 +83,12 @@ internal class OrganizationLifecycleHandler(
           } else {
             organizationMessage(Res.string.org_notice_create_failed, organization.name)
           }
-        session.update { it.copy(notice = notice) }
+        core.update { it.copy(notice = notice) }
         return@launchSaving
       }
       // Open it only once it's in the store, so the organization page never sees it missing.
       openOrganization(organization.id)
-      session.update {
+      core.update {
         it.copy(notice = organizationMessage(Res.string.org_notice_created, organization.name))
       }
     }
@@ -117,7 +111,7 @@ internal class OrganizationLifecycleHandler(
     logoUrl: String?,
   ) {
     if (CreateOrganizationUseCase.countryCodeError(countryCode) != null) {
-      session.update {
+      core.update {
         it.copy(notice = organizationMessage(Res.string.org_notice_save_failed_country))
       }
       return

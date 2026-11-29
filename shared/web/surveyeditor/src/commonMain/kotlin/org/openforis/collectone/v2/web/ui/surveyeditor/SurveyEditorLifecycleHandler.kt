@@ -84,7 +84,7 @@ internal class SurveyEditorLifecycleHandler(
    * sample design fingerprints. Called when the app's session is reset.
    */
   fun reset() {
-    session.value = SurveyEditorSession(surveyId = data.value.surveyId)
+    store.update { SurveyEditorSession(surveyId = data.value.surveyId) }
     outcomeCard.dismiss()
     formEditors.clear()
     samplePlotHandler.resetInputHashes()
@@ -101,12 +101,13 @@ internal class SurveyEditorLifecycleHandler(
     opened: SurveyEditorDraft = initialDraft,
   ) {
     val withSuggestedSpacing = SuggestedGridSpacing.applyTo(initialDraft, initialDraft)
-    session.value =
+    store.update {
       SurveyEditorSession(
         surveyId = surveyId,
         opened = if (opened === initialDraft) withSuggestedSpacing else opened,
         draft = withSuggestedSpacing,
       )
+    }
     outcomeCard.dismiss()
     formEditors.clear()
     samplePlotHandler.resetInputHashes()
@@ -116,7 +117,7 @@ internal class SurveyEditorLifecycleHandler(
   suspend fun saveWorkingDraftNow(): SurveyEditorDraft? {
     val surveyId = activeSessionSurveyId
     if (surveyId.isBlank()) return null
-    session.update { it.copy(isSaving = true) }
+    store.update { it.copy(isSaving = true) }
     return saveSession(surveyId, previous = opened, snapshot = draft)
   }
 
@@ -138,7 +139,7 @@ internal class SurveyEditorLifecycleHandler(
       surveyEditorRepository.saveDraft(surveyId, toSave, previous = previous)
       return toSave
     } finally {
-      session.update {
+      store.update {
         if (it.surveyId != surveyId) {
           it.copy(isSaving = false)
         } else {
@@ -160,12 +161,12 @@ internal class SurveyEditorLifecycleHandler(
   // --- Navigation, layout & lifecycle ---
 
   override fun select(section: SurveyEditorSection) {
-    session.update { it.copy(section = section) }
+    store.update { it.copy(section = section) }
   }
 
   override fun updateSidePanelWidth(widthDp: Float) {
     if (!widthDp.isFinite()) return
-    session.update {
+    store.update {
       it.copy(
         sidePanelWidthDp =
           widthDp.coerceIn(
@@ -201,7 +202,7 @@ internal class SurveyEditorLifecycleHandler(
         globalLimits = globalLimits,
       )
     if (check is QuotaCheckResult.Exceeded) {
-      session.update {
+      store.update {
         it.copy(
           organizationNotice = EditorText.Localized(check.message.toUiText()),
           isSaving = false,
@@ -212,7 +213,7 @@ internal class SurveyEditorLifecycleHandler(
 
     val surveyId = activeSessionSurveyId
     val previous = opened
-    session.update { it.copy(isSaving = true) }
+    store.update { it.copy(isSaving = true) }
     scope.launch {
       saveSession(surveyId, previous = previous, snapshot = currentDraft)
       _events.tryEmit(SurveyEditorEvent.Published)
@@ -238,7 +239,7 @@ internal class SurveyEditorLifecycleHandler(
       } ?: data.value.surveyId.takeIf { it.isNotBlank() && data.value.workingCopyDraft != null }
     val live = data.value.liveDraft
     formEditors.clearUndoRedo()
-    session.update { s ->
+    store.update { s ->
       val current = s.section
       val stillExists =
         when (current) {
@@ -284,7 +285,7 @@ internal class SurveyEditorLifecycleHandler(
     if (uiState.value.isReadOnly || session.value.isSaving) return
     if (session.value.draft != null) {
       if (uiState.value.hasUnpublishedChanges) {
-        session.update { it.copy(isPromptingWorkingCopy = true) }
+        store.update { it.copy(isPromptingWorkingCopy = true) }
       }
       return
     }
@@ -302,7 +303,7 @@ internal class SurveyEditorLifecycleHandler(
       ) {
         return@launch
       }
-      session.update {
+      store.update {
         it.copy(
           surveyId = surveyId,
           opened = saved,
@@ -314,7 +315,7 @@ internal class SurveyEditorLifecycleHandler(
   }
 
   override fun continueWorkingCopy() {
-    session.update { it.copy(isPromptingWorkingCopy = false) }
+    store.update { it.copy(isPromptingWorkingCopy = false) }
   }
 
   override fun setLifecycleState(state: SurveyLifecycleState) {

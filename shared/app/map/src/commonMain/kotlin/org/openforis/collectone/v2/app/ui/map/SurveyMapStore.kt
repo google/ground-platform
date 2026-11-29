@@ -22,8 +22,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
@@ -38,22 +40,22 @@ import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
 
 /**
- * What the survey map's parts share: what the map reads from the local data store, its own session
- * (camera, selection, navigation), the screen state derived from both, the events it publishes, and
- * the repositories and use cases it works through.
+ * The state of the survey map, for its ViewModel's parts: what the map reads from the local data
+ * store, its own session (camera, selection, navigation), the screen state derived from both, and
+ * the events it publishes. The session is immutable; parts read it and replace it through [update].
  */
-internal class SurveyMapState(
+internal class SurveyMapStore(
   val scope: CoroutineScope,
-  val surveyRepository: SurveyRepository,
-  val organizationRepository: OrganizationRepository,
-  val settingsRepository: SettingsRepository,
-  val locationRepository: LocationRepository,
-  val placeRepository: PlaceRepository,
-  val connectivityRepository: ConnectivityRepository,
-  val clusterMapFeatures: ClusterMapFeaturesUseCase,
-  val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase,
-  val overlayTileUrls: OverlayTileUrlRepository? = null,
-  val offlineMapRepository: OfflineMapRepository? = null,
+  private val surveyRepository: SurveyRepository,
+  private val organizationRepository: OrganizationRepository,
+  private val settingsRepository: SettingsRepository,
+  private val locationRepository: LocationRepository,
+  private val placeRepository: PlaceRepository,
+  private val connectivityRepository: ConnectivityRepository,
+  private val clusterMapFeatures: ClusterMapFeaturesUseCase,
+  private val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase,
+  private val overlayTileUrls: OverlayTileUrlRepository? = null,
+  private val offlineMapRepository: OfflineMapRepository? = null,
 ) {
   private val viewModelScope
     get() = scope
@@ -80,12 +82,18 @@ internal class SurveyMapState(
       )
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapData())
 
-  val session =
+  private val mutableSession =
     MutableStateFlow(SurveyMapSession(location = locationRepository.getLocationSnapshot()))
+
+  /** The session state, which only [update] replaces. */
+  val session: StateFlow<SurveyMapSession> = mutableSession.asStateFlow()
+
+  /** Replaces the session state with [transform] of it. */
+  fun update(transform: (SurveyMapSession) -> SurveyMapSession) = mutableSession.update(transform)
 
   // Events are fire-and-forget notices for the shell; when nobody collects (e.g. between sessions)
   // the oldest are dropped rather than suspending an action.
-  val mutableEvents =
+  private val mutableEvents =
     MutableSharedFlow<SurveyMapEvent>(
       extraBufferCapacity = 64,
       onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -94,13 +102,18 @@ internal class SurveyMapState(
   /** Outcomes of map actions that the app shell applies outside the map slice. */
   val events: Flow<SurveyMapEvent> = mutableEvents.asSharedFlow()
 
+  /** Publishes [event]. */
+  fun emit(event: SurveyMapEvent) {
+    mutableEvents.tryEmit(event)
+  }
+
   val uiState: StateFlow<SurveyMapUiState> =
     combine(data, session, uiStateBuilder::build)
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapUiState())
 
   init {
     if (overlayTileUrls != null) {
-      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, session).start(data)
+      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, mutableSession).start(data)
     }
   }
 
@@ -114,7 +127,7 @@ internal class SurveyMapState(
   /** Returns session state to its defaults and the device location to its default reading. */
   fun reset() {
     connectivityRepository.reset()
-    session.value = SurveyMapSession(location = locationRepository.resetToDefaults())
+    mutableSession.value = SurveyMapSession(location = locationRepository.resetToDefaults())
   }
 
   companion object {

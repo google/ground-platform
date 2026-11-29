@@ -18,6 +18,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -150,7 +151,14 @@ internal class SurveyEditorDraftStore(
     val activity: List<ImpactEvent>,
   )
 
-  val session = MutableStateFlow(SurveyEditorSession())
+  private val mutableSession = MutableStateFlow(SurveyEditorSession())
+
+  /** The session state, which only [update] replaces. */
+  val session: StateFlow<SurveyEditorSession> = mutableSession.asStateFlow()
+
+  /** Replaces the session state with [transform] of it. */
+  fun update(transform: (SurveyEditorSession) -> SurveyEditorSession) =
+    mutableSession.update(transform)
 
   /** The library and dictionary writes the Form editors request; see [SurveyLibraryHandler]. */
   val libraryHandler =
@@ -262,7 +270,7 @@ internal class SurveyEditorDraftStore(
     ) {
       return
     }
-    session.update {
+    mutableSession.update {
       it.copy(
         surveyId = activeSessionSurveyId,
         opened = openedBefore,
@@ -298,7 +306,7 @@ internal class SurveyEditorDraftStore(
     val after = draft
     val mutation = SurveyEditorMutation.between(before, after) ?: return
     if (after.datasets.none { it.key == datasetKey }) return
-    session.update { s ->
+    mutableSession.update { s ->
       val stack = s.datasetUndoRedo[datasetKey] ?: SurveyUndoRedoStack()
       s.copy(datasetUndoRedo = s.datasetUndoRedo + (datasetKey to stack.record(mutation)))
     }
@@ -310,7 +318,7 @@ internal class SurveyEditorDraftStore(
     val stack = session.value.datasetUndoRedo[key] ?: return
     val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
     val openedBefore = opened
-    session.update { s ->
+    mutableSession.update { s ->
       s.copy(
         surveyId = activeSessionSurveyId,
         opened = openedBefore,
@@ -329,7 +337,7 @@ internal class SurveyEditorDraftStore(
   fun applyFormUndoRedoDraft(after: SurveyEditorDraft) {
     if (uiState.value.isReadOnly) return
     val openedBefore = opened
-    session.update {
+    mutableSession.update {
       it.copy(
         surveyId = activeSessionSurveyId,
         opened = openedBefore,
@@ -348,7 +356,7 @@ internal class SurveyEditorDraftStore(
     val before = draft
     val openedBefore = opened
     val after = SuggestedGridSpacing.applyTo(before, transform(before))
-    session.update {
+    mutableSession.update {
       it.copy(
         surveyId = activeSessionSurveyId,
         opened = openedBefore,

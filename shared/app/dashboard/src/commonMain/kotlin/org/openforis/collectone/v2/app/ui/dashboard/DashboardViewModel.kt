@@ -257,7 +257,7 @@ interface DashboardActions :
  * ViewModel of the survey dashboard: the panels around the map, the data tables, exports, and the
  * Uploads screen.
  *
- * This class only assembles the dashboard and exposes it. The screen state is [DashboardState]'s;
+ * This class only assembles the dashboard and exposes it. The screen state is [DashboardStore]'s;
  * each group of user intents in [DashboardActions] is implemented by its own handler:
  * [DashboardExportHandler], [DashboardSurveyHandler], [DashboardLayoutHandler] (panels, tables, and
  * selection), and [DashboardUploadsHandler]. Navigation is published as [DashboardEvent]s for the
@@ -298,23 +298,30 @@ class DashboardViewModel private constructor(private val parts: DashboardParts) 
     /** Lazy-loads remote entity table tiles, details, and full export rows on the web console. */
     entityTableRepository: EntityTableRepository? = null,
   ) : this(
-    DashboardParts(
-      DashboardState(
+    DashboardStore(
         scope = viewModelScopeOn(dispatcher),
         surveyRepository = surveyRepository,
         organizationRepository = organizationRepository,
         authRepository = authRepository,
         mutationRepository = mutationRepository,
-        createSurveyUseCase = createSurveyUseCase,
-        syncMutationsUseCase = syncMutationsUseCase,
         libraryRepository = libraryRepository,
         resolveLibraryUseCase = resolveLibraryUseCase,
         impactEventRepository = impactEventRepository,
         surveyEditorRepository = surveyEditorRepository,
         exportSurveyData = exportSurveyData,
-        entityTableRepository = entityTableRepository,
       )
-    )
+      .let { core ->
+        val exports = DashboardExportHandler(core, entityTableRepository = entityTableRepository)
+        val surveys =
+          DashboardSurveyHandler(
+            core,
+            surveyRepository = surveyRepository,
+            createSurveyUseCase = createSurveyUseCase,
+          )
+        val layout = DashboardLayoutHandler(core)
+        val uploads = DashboardUploadsHandler(core, syncMutationsUseCase = syncMutationsUseCase)
+        DashboardParts(core, exports, surveys, layout, uploads)
+      }
   )
 
   /** Outcomes of dashboard actions that the app shell applies outside this slice. */

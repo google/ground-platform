@@ -23,18 +23,9 @@ import org.openforis.collectone.v2.map.LngLatBounds
  * questions.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionFormMapHandler(private val core: DataCollectionState) :
+internal class DataCollectionFormMapHandler(private val core: DataCollectionStore) :
   FormMapInteraction {
-  private var focusToken
-    get() = core.focusToken
-    set(value) {
-      core.focusToken = value
-    }
-
   private fun frameWebMap(bounds: LngLatBounds, maxZoom: Double) = core.frameWebMap(bounds, maxZoom)
-
-  private val session
-    get() = core.session
 
   private val webMapDrawing
     get() = core.webMapDrawing
@@ -44,12 +35,14 @@ internal class DataCollectionFormMapHandler(private val core: DataCollectionStat
   override fun addWebMapDrawingVertex(latLng: MapLatLng) = webMapDrawing.addVertex(latLng)
 
   override fun focusWebFormQuestion(path: String) {
-    focusToken += 1
-    session.update { it.copy(webFormFocusRequest = FormFocusRequest(path, focusToken)) }
+    core.update {
+      val token = it.webFormFocusToken + 1
+      it.copy(webFormFocusToken = token, webFormFocusRequest = FormFocusRequest(path, token))
+    }
   }
 
   override fun consumeWebFormFocusRequest() {
-    session.update { it.copy(webFormFocusRequest = null) }
+    core.update { it.copy(webFormFocusRequest = null) }
   }
 
   override fun requestWebMapFraming(bounds: LngLatBounds, maxZoom: Double) =

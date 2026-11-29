@@ -17,6 +17,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
+import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_notice_last_manager_leave
 import org.openforis.collectone.v2.web.resources.org_notice_last_manager_role
@@ -27,24 +29,18 @@ import org.openforis.collectone.v2.web.ui.text.organizationMessage
 import org.openforis.collectone.v2.web.ui.text.toOrganizationMessage
 
 /** An organization's members: invitations, requests to join, and roles. */
-internal class OrganizationMembershipHandler(private val core: OrganizationState) :
-  OrganizationMembershipActions {
-  private val inviteMemberUseCase
-    get() = core.inviteMemberUseCase
-
+internal class OrganizationMembershipHandler(
+  private val core: OrganizationStore,
+  private val organizationRepository: OrganizationRepository,
+  private val inviteMemberUseCase: InviteOrganizationMemberUseCase,
+) : OrganizationMembershipActions {
   private fun launchSaving(block: suspend () -> Unit): Job = core.launchSaving(block)
 
   private fun organization(organizationId: String): Organization? =
     core.organization(organizationId)
 
-  private val organizationRepository
-    get() = core.organizationRepository
-
   private fun returnToOrganizations(notice: OrganizationMessage?) =
     core.returnToOrganizations(notice)
-
-  private val session
-    get() = core.session
 
   private val signedInEmail
     get() = core.signedInEmail
@@ -104,7 +100,7 @@ internal class OrganizationMembershipHandler(private val core: OrganizationState
           } else {
             organizationMessage(Res.string.org_notice_last_manager_role)
           }
-        session.update { it.copy(notice = notice) }
+        core.update { it.copy(notice = notice) }
       }
     }
   }
@@ -114,7 +110,7 @@ internal class OrganizationMembershipHandler(private val core: OrganizationState
     launchSaving {
       val updated = organizationRepository.removeMember(organizationId, email)
       if (updated == null) {
-        session.update {
+        core.update {
           it.copy(notice = organizationMessage(Res.string.org_notice_last_manager_leave))
         }
       } else if (isSelf) {

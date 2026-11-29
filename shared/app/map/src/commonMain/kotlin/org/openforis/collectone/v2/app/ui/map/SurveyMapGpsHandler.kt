@@ -14,17 +14,18 @@
 package org.openforis.collectone.v2.app.ui.map
 
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.ui.map.SurveyMapState.Companion.GPS_MAX
-import org.openforis.collectone.v2.app.ui.map.SurveyMapState.Companion.GPS_MIN
+import org.openforis.collectone.v2.app.domain.repository.LocationRepository
+import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.GPS_MAX
+import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.GPS_MIN
 import org.openforis.collectone.v2.map.LatLng as MapLatLng
 
 /** The device's location on the map. */
-internal class SurveyMapGpsHandler(private val core: SurveyMapState) : SurveyMapGpsActions {
+internal class SurveyMapGpsHandler(
+  private val core: SurveyMapStore,
+  private val locationRepository: LocationRepository,
+) : SurveyMapGpsActions {
   private val data
     get() = core.data
-
-  private val locationRepository
-    get() = core.locationRepository
 
   private val session
     get() = core.session
@@ -46,7 +47,7 @@ internal class SurveyMapGpsHandler(private val core: SurveyMapState) : SurveyMap
           formatDeviceCoordinatesLabel(latLng.latitude, latLng.longitude, accuracyMeters = null)
         }
     locationRepository.updateGpsLocation(clampedX, clampedY, label)
-    session.update { it.movedTo(clampedX, clampedY, label) }
+    core.update { it.movedTo(clampedX, clampedY, label) }
   }
 
   override fun updateDeviceLocation(latitude: Double, longitude: Double, accuracyMeters: Double?) {
@@ -55,7 +56,7 @@ internal class SurveyMapGpsHandler(private val core: SurveyMapState) : SurveyMap
     val nyF = ny.toFloat()
     val label = formatDeviceCoordinatesLabel(latitude, longitude, accuracyMeters)
     locationRepository.updateDeviceLocation(nxF, nyF, latitude, longitude, accuracyMeters, label)
-    session.update { it.movedTo(nxF, nyF, label, accuracyMeters, latitude, longitude) }
+    core.update { it.movedTo(nxF, nyF, label, accuracyMeters, latitude, longitude) }
   }
 
   private fun formatDeviceCoordinatesLabel(

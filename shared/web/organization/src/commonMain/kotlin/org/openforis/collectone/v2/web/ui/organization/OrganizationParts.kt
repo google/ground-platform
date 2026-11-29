@@ -14,17 +14,14 @@
 package org.openforis.collectone.v2.web.ui.organization
 
 /**
- * The parts of [OrganizationViewModel], wired together: its state ([core]) and one class per group
- * of user intents.
+ * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
+ * intents.
  */
-internal class OrganizationParts(val core: OrganizationState) {
-  val navigation = OrganizationNavigationHandler(core)
-
-  val lifecycle = OrganizationLifecycleHandler(core, this)
-
-  val membership = OrganizationMembershipHandler(core)
-
-  val imagery = OrganizationImageryHandler(core)
-
-  val library = OrganizationLibraryHandler(core)
-}
+internal class OrganizationParts(
+  val core: OrganizationStore,
+  val navigation: OrganizationNavigationHandler,
+  val lifecycle: OrganizationLifecycleHandler,
+  val membership: OrganizationMembershipHandler,
+  val imagery: OrganizationImageryHandler,
+  val library: OrganizationLibraryHandler,
+)

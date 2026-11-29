@@ -18,33 +18,33 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /** Step 2 (Mode and purpose): collection mode, purposes, programs, and starter template. */
 internal class WizardPurposeHandler(
-  private val core: CreateSurveyWizardState,
-  private val parts: CreateSurveyWizardParts,
+  private val core: CreateSurveyWizardStore,
+  private val mapFeaturesHandler: WizardMapFeaturesHandler,
+  private val seederHandler: WizardDraftSeeder,
+  private val surveyEditor: SurveyEditorViewModel,
 ) : WizardPurposeActions {
   private val session
     get() = core.session
 
-  private val surveyEditor
-    get() = core.surveyEditor
-
   private val uiState
     get() = core.uiState
 
-  private fun ensurePrimaryLayerAndForm() = parts.seeder.ensurePrimaryLayerAndForm()
+  private fun ensurePrimaryLayerAndForm() = seederHandler.ensurePrimaryLayerAndForm()
 
   private fun starterTemplateIds(
     purposeIds: List<String>,
     starterTemplateId: String,
-  ): Map<String, String> = parts.seeder.starterTemplateIds(purposeIds, starterTemplateId)
+  ): Map<String, String> = seederHandler.starterTemplateIds(purposeIds, starterTemplateId)
 
   private fun updatePrimaryLayerGeometryType(kind: GeometryType) =
-    parts.mapFeatures.updatePrimaryLayerGeometryType(kind)
+    mapFeaturesHandler.updatePrimaryLayerGeometryType(kind)
 
   override fun selectCollectionMode(mode: SurveyCollectionMode) {
-    session.update {
+    core.update {
       it.copy(
         collectionMode = mode,
         mapFeatureSource = mode.defaultFeatureSource,
@@ -72,10 +72,10 @@ internal class WizardPurposeHandler(
         programIds = starter?.programIds.orEmpty(),
       )
     }
-    session.update {
+    core.update {
       it.copy(pendingStarterTemplateId = null, starterTemplateId = starter?.id.orEmpty())
     }
-    session.update { current ->
+    core.update { current ->
       val nextSource =
         if (current.isMapFeatureSourceOverridden) {
           current.mapFeatureSource
@@ -117,7 +117,7 @@ internal class WizardPurposeHandler(
   override fun selectStarterTemplate(starterTemplateId: String) {
     if (starterTemplateId == session.value.starterTemplateId) return
     if (haveSeededFormsBeenEdited()) {
-      session.update { it.copy(pendingStarterTemplateId = starterTemplateId) }
+      core.update { it.copy(pendingStarterTemplateId = starterTemplateId) }
     } else {
       applyStarterTemplate(starterTemplateId, replaceForms = true)
     }
@@ -125,7 +125,7 @@ internal class WizardPurposeHandler(
 
   override fun resolveStarterTemplateChange(replaceForms: Boolean?) {
     val pending = session.value.pendingStarterTemplateId ?: return
-    session.update { it.copy(pendingStarterTemplateId = null) }
+    core.update { it.copy(pendingStarterTemplateId = null) }
     if (replaceForms != null) applyStarterTemplate(pending, replaceForms)
   }
 
@@ -138,10 +138,10 @@ internal class WizardPurposeHandler(
     val pack = details.purposeIds.firstNotNullOfOrNull(uiState.value.library::purposePack) ?: return
     val starter = pack.starterTemplate(starterTemplateId)
     surveyEditor.updateDetails { d -> d.copy(programIds = starter.programIds) }
-    session.update { it.copy(starterTemplateId = starterTemplateId) }
+    core.update { it.copy(starterTemplateId = starterTemplateId) }
     if (!replaceForms) {
       // Treat the kept Forms as seeded for the new template, so they aren't replaced later.
-      session.update { it.copy(seededStarterTemplateId = starterTemplateId) }
+      core.update { it.copy(seededStarterTemplateId = starterTemplateId) }
       return
     }
     if (

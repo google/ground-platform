@@ -14,19 +14,15 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 /**
- * The parts of [CreateSurveyWizardViewModel], wired together: its state ([core]) and one class per
- * group of user intents.
+ * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
+ * intents.
  */
-internal class CreateSurveyWizardParts(val core: CreateSurveyWizardState) {
-  val seeder = WizardDraftSeeder(core)
-
-  val session = WizardSessionHandler(core, this)
-
-  val overview = WizardOverviewHandler(core)
-
-  val purpose = WizardPurposeHandler(core, this)
-
-  val mapFeatures = WizardMapFeaturesHandler(core, this)
-
-  val sharing = WizardSharingStepHandler(core)
-}
+internal class CreateSurveyWizardParts(
+  val core: CreateSurveyWizardStore,
+  val seeder: WizardDraftSeeder,
+  val session: WizardSessionHandler,
+  val overview: WizardOverviewHandler,
+  val purpose: WizardPurposeHandler,
+  val mapFeatures: WizardMapFeaturesHandler,
+  val sharing: WizardSharingStepHandler,
+)

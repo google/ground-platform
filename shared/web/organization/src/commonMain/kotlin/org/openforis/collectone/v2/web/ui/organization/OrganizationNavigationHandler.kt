@@ -17,19 +17,13 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.Organization
 
 /** Moving between the organizations directory and an organization's page, and its notices. */
-internal class OrganizationNavigationHandler(private val core: OrganizationState) :
+internal class OrganizationNavigationHandler(private val core: OrganizationStore) :
   OrganizationNavigationActions {
-  private val mutableEvents
-    get() = core.mutableEvents
-
-  private val session
-    get() = core.session
-
   // --- Navigation & notices ---
 
   override fun openAdminPanel() {
-    session.update { it.copy(openOrganizationId = Organization.ALL_USERS_ID, notice = null) }
-    mutableEvents.tryEmit(OrganizationEvent.AdminPanelOpened)
+    core.update { it.copy(openOrganizationId = Organization.ALL_USERS_ID, notice = null) }
+    core.emit(OrganizationEvent.AdminPanelOpened)
   }
 
   override fun openOrganization(organizationId: String) {
@@ -37,16 +31,16 @@ internal class OrganizationNavigationHandler(private val core: OrganizationState
       openAdminPanel()
       return
     }
-    session.update { it.copy(openOrganizationId = organizationId, notice = null) }
-    mutableEvents.tryEmit(OrganizationEvent.OrganizationOpened(organizationId))
+    core.update { it.copy(openOrganizationId = organizationId, notice = null) }
+    core.emit(OrganizationEvent.OrganizationOpened(organizationId))
   }
 
   override fun openOrganizations() {
-    session.update { it.copy(notice = null) }
-    mutableEvents.tryEmit(OrganizationEvent.OrganizationsOpened)
+    core.update { it.copy(notice = null) }
+    core.emit(OrganizationEvent.OrganizationsOpened)
   }
 
   override fun dismissNotice() {
-    session.update { it.copy(notice = null) }
+    core.update { it.copy(notice = null) }
   }
 }

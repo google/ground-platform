@@ -24,12 +24,12 @@ import org.openforis.collectone.v2.app.domain.usecase.ExportFile
  * Exporting the survey's data (GeoJSON, KML, export profiles) and recording that it was exported.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardExportHandler(private val core: DashboardState) : DashboardExportActions {
+internal class DashboardExportHandler(
+  private val core: DashboardStore,
+  private val entityTableRepository: EntityTableRepository?,
+) : DashboardExportActions {
   private val data
     get() = core.data
-
-  private val entityTableRepository
-    get() = core.entityTableRepository
 
   private val exports
     get() = core.exports

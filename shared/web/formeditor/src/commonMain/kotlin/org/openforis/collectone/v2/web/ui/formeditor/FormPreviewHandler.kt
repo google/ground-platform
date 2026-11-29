@@ -59,7 +59,7 @@ internal class FormPreviewHandler(
         }
     }
     _previewController.value = controller.getOrNull()
-    session.state.update {
+    session.update {
       it.copy(
         isPreviewOpen = true,
         previewSubmitted = false,
@@ -77,12 +77,12 @@ internal class FormPreviewHandler(
   override fun restartPreview() = startPreview()
 
   override fun markPreviewSubmitted() {
-    session.state.update { it.copy(previewSubmitted = true) }
+    session.update { it.copy(previewSubmitted = true) }
   }
 
   override fun closePreview() {
     _previewController.value = null
-    session.state.update {
+    session.update {
       it.copy(isPreviewOpen = false, previewError = null, previewSubmitted = false)
     }
   }

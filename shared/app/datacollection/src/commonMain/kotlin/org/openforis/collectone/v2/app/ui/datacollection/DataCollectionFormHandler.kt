@@ -14,6 +14,7 @@
 package org.openforis.collectone.v2.app.ui.datacollection
 
 import androidx.lifecycle.viewModelScope
+import kotlin.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,6 +22,9 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.deviceFormEnvironment
+import org.openforis.collectone.v2.app.domain.repository.LocationRepository
+import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
+import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.core.forms.model.EntityState
@@ -28,24 +32,17 @@ import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 
 /** Opening, filling in, and completing forms, including the collector's consent. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionFormHandler(private val core: DataCollectionState) :
-  DataCollectionFormActions {
-  private val clock
-    get() = core.clock
-
-  private val completeFormSubmission
-    get() = core.completeFormSubmission
-
+internal class DataCollectionFormHandler(
+  private val core: DataCollectionStore,
+  private val locationRepository: LocationRepository,
+  private val completeFormSubmission: CompleteFormSubmissionUseCase,
+  private val launchForm: LaunchFormUseCase,
+  private val clock: Clock,
+) : DataCollectionFormActions {
   private val data
     get() = core.data
 
   private fun emit(event: DataCollectionEvent) = core.emit(event)
-
-  private val launchForm
-    get() = core.launchForm
-
-  private val locationRepository
-    get() = core.locationRepository
 
   private val pdfExports
     get() = core.pdfExports
@@ -64,7 +61,13 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
   /** Returns session state to its defaults (used by the workbench's Reset). */
   fun reset() {
     setController(null)
-    session.value = DataCollectionSession(customFormDef = session.value.customFormDef)
+    core.update {
+      DataCollectionSession(
+        customFormDef = it.customFormDef,
+        webMapFramingToken = it.webMapFramingToken,
+        webFormFocusToken = it.webFormFocusToken,
+      )
+    }
     pdfExports.reset()
   }
 
@@ -72,13 +75,13 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
 
   override fun openAvailableFormsSheet() {
     if (!ui.canCollectData) return
-    session.update { it.copy(isAvailableFormsSheetOpen = true) }
+    core.update { it.copy(isAvailableFormsSheetOpen = true) }
     emit(DataCollectionEvent.LayersSheetClosed)
     emit(DataCollectionEvent.FormsSheetOpened)
   }
 
   override fun closeAvailableFormsSheet() {
-    session.update { it.copy(isAvailableFormsSheetOpen = false) }
+    core.update { it.copy(isAvailableFormsSheetOpen = false) }
   }
 
   override fun toggleAvailableFormsSheet() {
@@ -93,7 +96,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
   override fun acceptCollectorConsent() {
     val pending = session.value.pendingConsentLaunch ?: return
     val surveyId = data.value.activeSurvey?.id ?: data.value.activeSurveyId
-    session.update {
+    core.update {
       it.copy(
         consentedSurveyIds =
           if (surveyId.isNotBlank()) it.consentedSurveyIds + surveyId else it.consentedSurveyIds,
@@ -107,7 +110,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
   }
 
   override fun dismissCollectorConsent() {
-    session.update { it.copy(pendingConsentLaunch = null) }
+    core.update { it.copy(pendingConsentLaunch = null) }
   }
 
   override fun launchFormFromFab(formId: String, pickerMode: MainSurveyViewMode) {
@@ -115,7 +118,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
     if (!current.canCollectData) return
     val form = current.forms.firstOrNull { it.id == formId } ?: return
     if (requiresConsentBeforeLaunch()) {
-      session.update {
+      core.update {
         it.copy(
           isAvailableFormsSheetOpen = false,
           pendingConsentLaunch = PendingFormLaunch.FromFab(formId, pickerMode),
@@ -136,7 +139,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
         deviceFormEnvironment(clock),
       )
     setController(controller)
-    session.update {
+    core.update {
       it.copy(
         isAvailableFormsSheetOpen = false,
         wasFormLaunchedWithoutEntity = true,
@@ -157,7 +160,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
     val form = current.forms.firstOrNull { it.id == formId } ?: return
     if (!current.isFormButtonEnabled(entity, form)) return
     if (requiresConsentBeforeLaunch()) {
-      session.update {
+      core.update {
         it.copy(
           isAvailableFormsSheetOpen = false,
           pendingConsentLaunch = PendingFormLaunch.ForEntity(entityId, formId),
@@ -176,7 +179,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
         deviceFormEnvironment(clock),
       )
     setController(controller)
-    session.update {
+    core.update {
       it.copy(
         isAvailableFormsSheetOpen = false,
         wasFormLaunchedWithoutEntity = false,
@@ -201,7 +204,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
   override fun closeActiveFormRunner() {
     val wasOpen = ui.isDataCollectionFormOpen
     setController(null)
-    session.update {
+    core.update {
       it.copy(
         activeEntityId = null,
         activeFormId = null,
@@ -256,7 +259,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
           userGpsNormalizedY = location.normalizedY,
           userLatLng = location.latLngOrNull(),
         ) ?: return@launch
-      session.update {
+      core.update {
         it.copy(
           selectedEntityId = result.selectedEntityId,
           selectedSubmissionId =
@@ -290,7 +293,7 @@ internal class DataCollectionFormHandler(private val core: DataCollectionState) 
     isPreset: Boolean,
     relaunchOpenForm: Boolean,
   ) {
-    session.update { it.copy(customFormDef = formDef) }
+    core.update { it.copy(customFormDef = formDef) }
     val current = ui
     if (!relaunchOpenForm || current.activeFormWizardController == null) return
     val form = current.activeDataCollectionForm ?: current.forms.firstOrNull() ?: return

@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -85,7 +86,14 @@ internal class FormEditorSession(
     val importMatches: List<ImportMatch> = emptyList(),
   )
 
-  val state = MutableStateFlow(State(selectedKey = formFlow.value.questions.firstOrNull()?.key))
+  private val mutableState =
+    MutableStateFlow(State(selectedKey = formFlow.value.questions.firstOrNull()?.key))
+
+  /** The editor's own state, which only [update] replaces. */
+  val state: StateFlow<State> = mutableState.asStateFlow()
+
+  /** Replaces the editor's own state with [transform] of it. */
+  fun update(transform: (State) -> State) = mutableState.update(transform)
 
   /** Guards against double-recording when [mutateForm], [undo], or [redo] invokes [updateForm]. */
   private var isRecordingSuppressed = false
@@ -166,15 +174,15 @@ internal class FormEditorSession(
     object : ConceptLinkState {
       override var conceptSuggestions: ConceptSuggestionsState?
         get() = state.value.conceptSuggestions
-        set(value) = state.update { it.copy(conceptSuggestions = value) }
+        set(value) = mutableState.update { it.copy(conceptSuggestions = value) }
 
       override var importMatches: List<ImportMatch>
         get() = state.value.importMatches
-        set(value) = state.update { it.copy(importMatches = value) }
+        set(value) = mutableState.update { it.copy(importMatches = value) }
     }
 
   override fun selectSection(sectionId: String?) {
-    state.update { it.copy(selectedSectionId = sectionId, selectedKey = null) }
+    mutableState.update { it.copy(selectedSectionId = sectionId, selectedKey = null) }
   }
 
   private fun standaloneSurveyDraft(currentForm: EditorForm = formFlow.value): SurveyEditorDraft =
@@ -219,7 +227,7 @@ internal class FormEditorSession(
         selectedQuestionKeyBefore = selectedBefore,
         selectedQuestionKeyAfter = resolvedSelectedAfter,
       )
-    state.update { s ->
+    mutableState.update { s ->
       s.copy(
         selectedKey = resolvedSelectedAfter,
         undoRedo = if (mutation != null) s.undoRedo.record(mutation) else s.undoRedo,
@@ -247,12 +255,14 @@ internal class FormEditorSession(
         selectedQuestionKeyBefore = selectedBefore,
         selectedQuestionKeyAfter = selectedAfter,
       ) ?: return
-    state.update { it.copy(selectedKey = selectedAfter, undoRedo = it.undoRedo.record(mutation)) }
+    mutableState.update {
+      it.copy(selectedKey = selectedAfter, undoRedo = it.undoRedo.record(mutation))
+    }
   }
 
   /** Clears the undo and redo stacks (used when draft changes are published or discarded). */
   fun clearUndoRedo() {
-    state.update { it.copy(undoRedo = it.undoRedo.clear()) }
+    mutableState.update { it.copy(undoRedo = it.undoRedo.clear()) }
   }
 
   override fun undo() = rewind(toUndo = true)
@@ -285,7 +295,7 @@ internal class FormEditorSession(
     val selection =
       if (toUndo) transition.mutation.selectedQuestionKeyBefore
       else transition.mutation.selectedQuestionKeyAfter
-    state.update {
+    mutableState.update {
       it.copy(
         selectedKey = selection?.takeIf { key -> formAfter.indexOf(key) >= 0 },
         undoRedo = transition.stack,

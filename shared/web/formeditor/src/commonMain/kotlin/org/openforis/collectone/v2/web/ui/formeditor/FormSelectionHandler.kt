@@ -22,7 +22,7 @@ internal class FormSelectionHandler(
   private val preview: FormPreviewHandler,
 ) : FormSelectionActions {
   override fun select(key: String?) {
-    session.state.update {
+    session.update {
       it.copy(
         selectedKey = key?.takeIf { k -> session.form.indexOf(k) >= 0 },
         selectedSectionId = null,
@@ -31,7 +31,7 @@ internal class FormSelectionHandler(
   }
 
   override fun selectForm() {
-    session.state.update { it.copy(selectedKey = null, selectedSectionId = null) }
+    session.update { it.copy(selectedKey = null, selectedSectionId = null) }
   }
 
   override fun selectSection(sectionId: String?) = session.selectSection(sectionId)
@@ -39,12 +39,12 @@ internal class FormSelectionHandler(
   override fun selectFormSettings() = selectForm()
 
   override fun selectPreviewTarget(target: FormPreviewTarget) {
-    session.state.update { it.copy(previewTarget = target) }
+    session.update { it.copy(previewTarget = target) }
   }
 
   override fun selectLanguage(language: String) {
     val trimmed = language.trim()
-    session.state.update { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
+    session.update { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
     val active = session.uiState.activeLanguage
     if (active.isNotBlank()) {
       preview.setLanguage(active)
@@ -52,16 +52,16 @@ internal class FormSelectionHandler(
   }
 
   override fun setXmlViewerOpen(open: Boolean) {
-    session.state.update { it.copy(isXmlViewerOpen = open) }
+    session.update { it.copy(isXmlViewerOpen = open) }
   }
 
   override fun setAdvancedExpanded(expanded: Boolean) {
-    session.state.update { it.copy(isAdvancedExpanded = expanded) }
+    session.update { it.copy(isAdvancedExpanded = expanded) }
   }
 
   override fun updateSidePanelWidth(widthDp: Float) {
     if (!widthDp.isFinite()) return
-    session.state.update {
+    session.update {
       it.copy(
         sidePanelWidthDp =
           widthDp.coerceIn(

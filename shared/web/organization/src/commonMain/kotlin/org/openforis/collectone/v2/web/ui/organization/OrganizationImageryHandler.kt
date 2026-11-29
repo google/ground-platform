@@ -17,24 +17,21 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.Organization
+import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_not_found
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 import org.openforis.collectone.v2.web.ui.text.organizationMessage
 
 /** The imagery sources an organization offers its surveys. */
-internal class OrganizationImageryHandler(private val core: OrganizationState) :
-  OrganizationImageryActions {
+internal class OrganizationImageryHandler(
+  private val core: OrganizationStore,
+  private val manageImagerySourcesUseCase: ManageImagerySourcesUseCase,
+) : OrganizationImageryActions {
   private val data
     get() = core.data
 
   private fun launchSaving(block: suspend () -> Unit): Job = core.launchSaving(block)
-
-  private val manageImagerySourcesUseCase
-    get() = core.manageImagerySourcesUseCase
-
-  private val mutableEvents
-    get() = core.mutableEvents
 
   private fun organization(organizationId: String): Organization? =
     core.organization(organizationId)
@@ -105,7 +102,7 @@ internal class OrganizationImageryHandler(private val core: OrganizationState) :
   }
 
   override fun removeImagerySource(organizationId: String, sourceId: String) {
-    mutableEvents.tryEmit(OrganizationEvent.ImagerySourceRemoved(sourceId))
+    core.emit(OrganizationEvent.ImagerySourceRemoved(sourceId))
     launchSaving { manageImagerySourcesUseCase.remove(organizationId, sourceId) }
   }
 }

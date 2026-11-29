@@ -89,7 +89,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
     SurveyDetailsHandler(
       draftSession,
       placeRepository,
-      dismissNotice = { session.update { it.copy(organizationNotice = null) } },
+      dismissNotice = { store.update { it.copy(organizationNotice = null) } },
     )
 
   val purposeHandler = SurveyPurposeHandler(draftSession)
@@ -106,11 +106,11 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
           override val progress: SampleGenerationProgress?
             get() = session.value.generation
 
-          override fun setProgress(progress: SampleGenerationProgress?) = session.update {
+          override fun setProgress(progress: SampleGenerationProgress?) = store.update {
             it.copy(generation = progress)
           }
 
-          override fun setError(datasetKey: String, message: EditorText?) = session.update {
+          override fun setError(datasetKey: String, message: EditorText?) = store.update {
             it.copy(
               generationErrors =
                 if (message == null) it.generationErrors - datasetKey
@@ -193,7 +193,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
             val hasStoredWorkingCopy =
               workingCopyDraft != null &&
                 workingCopyDraft.copy(nextKeyId = 0) != liveDraft.copy(nextKeyId = 0)
-            session.value =
+            store.update {
               if (hasStoredWorkingCopy) {
                 SurveyEditorSession(
                   surveyId = surveyId,
@@ -204,6 +204,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
               } else {
                 SurveyEditorSession(surveyId = surveyId)
               }
+            }
             outcomeCard.dismiss()
             formEditors.clear()
           }

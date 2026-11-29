@@ -18,22 +18,19 @@ import kotlinx.coroutines.flow.update
 
 /** Sharing records: QR codes and PDF reports. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionShareHandler(private val core: DataCollectionState) :
+internal class DataCollectionShareHandler(private val core: DataCollectionStore) :
   RecordShareActions {
   private val pdfExports
     get() = core.pdfExports
 
-  private val session
-    get() = core.session
-
   // --- QR code & PDF export ---
 
   override fun openEntityQrCode(entityId: String) {
-    session.update { it.copy(activeQrCodeEntityId = entityId) }
+    core.update { it.copy(activeQrCodeEntityId = entityId) }
   }
 
   override fun closeEntityQrCode() {
-    session.update { it.copy(activeQrCodeEntityId = null) }
+    core.update { it.copy(activeQrCodeEntityId = null) }
   }
 
   override fun shareEntityPdf(entityId: String) = pdfExports.shareEntityPdf(entityId)

@@ -22,21 +22,19 @@ import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
+import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /** The basemap, imagery sources, framed areas, and which Map layers show. */
-internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyMapLayerActions {
+internal class SurveyMapLayerHandler(
+  private val core: SurveyMapStore,
+  private val surveyRepository: SurveyRepository,
+) : SurveyMapLayerActions {
   private val data
     get() = core.data
 
-  private val mutableEvents
-    get() = core.mutableEvents
-
   private val session
     get() = core.session
-
-  private val surveyRepository
-    get() = core.surveyRepository
 
   private val viewModelScope
     get() = core.scope
@@ -44,11 +42,11 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
   // --- Basemap, imagery & layers ---
 
   override fun updateLayersSheetOpen(open: Boolean) {
-    session.update { it.copy(isLayersSheetOpen = open) }
+    core.update { it.copy(isLayersSheetOpen = open) }
   }
 
   override fun selectBasemapType(type: BasemapType) {
-    session.update { it.copy(selectedBasemapType = type) }
+    core.update { it.copy(selectedBasemapType = type) }
   }
 
   override fun toggleBasemapType() {
@@ -59,7 +57,7 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
   }
 
   override fun toggleDownloadedImagery(type: OfflineImageryType) {
-    session.update {
+    core.update {
       val hidden = it.hiddenDownloadedImagery
       it.copy(hiddenDownloadedImagery = if (type in hidden) hidden - type else hidden + type)
     }
@@ -70,7 +68,7 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
    * layers sheet closes.
    */
   fun setOfflineAreaSelectionActive(active: Boolean) {
-    session.update {
+    core.update {
       it.copy(
         isSelectingOfflineArea = active,
         isLayersSheetOpen = if (active) false else it.isLayersSheetOpen,
@@ -80,7 +78,7 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
 
   /** Asks the map to frame [bounds] (e.g. a saved area shown from Offline maps). */
   fun frameBounds(bounds: LngLatBounds) {
-    session.update {
+    core.update {
       it.copy(
         framedBounds = bounds,
         framingEpoch = it.framingEpoch + 1,
@@ -91,7 +89,7 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
   }
 
   override fun clearFramedBounds() {
-    session.update { it.copy(framedBounds = null) }
+    core.update { it.copy(framedBounds = null) }
   }
 
   /**
@@ -99,11 +97,11 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
    * series) above every other imagery layer, replacing the previous one; `null` removes it.
    */
   fun showPinnedScene(overlay: ImagerySource?) {
-    session.update { it.copy(pinnedSceneOverlay = overlay) }
+    core.update { it.copy(pinnedSceneOverlay = overlay) }
   }
 
   override fun toggleImagerySource(sourceId: String) {
-    session.update {
+    core.update {
       val ids = it.enabledImagerySourceIds
       it.copy(enabledImagerySourceIds = if (sourceId in ids) ids - sourceId else ids + sourceId)
     }
@@ -119,8 +117,8 @@ internal class SurveyMapLayerHandler(private val core: SurveyMapState) : SurveyM
         current.entities.firstOrNull { it.id == id && it.layerId in current.visibleLayerIds }
       }
     if (!nextVisible && selectedEntity?.layerId == layerId) {
-      session.update { it.copy(selectedEntityId = null, isEntityBottomSheetExpanded = false) }
-      mutableEvents.tryEmit(SurveyMapEvent.SelectionCleared)
+      core.update { it.copy(selectedEntityId = null, isEntityBottomSheetExpanded = false) }
+      core.emit(SurveyMapEvent.SelectionCleared)
     }
     storeMapLayers(layers.map { if (it.id == layerId) it.copy(isVisible = nextVisible) else it })
   }

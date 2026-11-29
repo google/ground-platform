@@ -16,19 +16,16 @@ package org.openforis.collectone.v2.app.ui.map
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.ui.map.SurveyMapState.Companion.ZOOM_STEP
+import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
+import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.ZOOM_STEP
 
 /** Selecting map features, clusters, and places. */
-internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
-  SurveyMapSelectionActions {
-  private val clusterMapFeatures
-    get() = core.clusterMapFeatures
-
+internal class SurveyMapSelectionHandler(
+  private val core: SurveyMapStore,
+  private val clusterMapFeatures: ClusterMapFeaturesUseCase,
+) : SurveyMapSelectionActions {
   private val data
     get() = core.data
-
-  private val mutableEvents
-    get() = core.mutableEvents
 
   private val session
     get() = core.session
@@ -39,7 +36,7 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
   // --- Selection ---
 
   override fun selectEntity(entityId: String?) {
-    session.update {
+    core.update {
       it
         .withoutPlace()
         .copy(
@@ -50,7 +47,7 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
             if (entityId != null) it.entitySelectionEpoch + 1 else it.entitySelectionEpoch,
         )
     }
-    mutableEvents.tryEmit(SurveyMapEvent.EntitySelected(entityId))
+    core.emit(SurveyMapEvent.EntitySelected(entityId))
   }
 
   /**
@@ -59,7 +56,7 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
    * frame the feature again.
    */
   fun setSelectedEntity(entityId: String?, bumpSelectionEpoch: Boolean = false) {
-    session.update {
+    core.update {
       it.copy(
         selectedEntityId = entityId,
         entitySelectionEpoch =
@@ -69,25 +66,25 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
   }
 
   override fun updateEntityBottomSheetExpanded(expanded: Boolean) {
-    session.update { it.copy(isEntityBottomSheetExpanded = expanded) }
+    core.update { it.copy(isEntityBottomSheetExpanded = expanded) }
   }
 
   override fun toggleEntityBottomSheetExpanded() {
-    session.update { it.copy(isEntityBottomSheetExpanded = !it.isEntityBottomSheetExpanded) }
+    core.update { it.copy(isEntityBottomSheetExpanded = !it.isEntityBottomSheetExpanded) }
   }
 
   override fun selectCluster(clusterId: String?) {
     if (clusterId == null) {
-      session.update { it.copy(selectedClusterId = null) }
+      core.update { it.copy(selectedClusterId = null) }
       return
     }
     val target =
       uiStateBuilder.clustersFor(data.value, session.value).firstOrNull { it.id == clusterId }
     if (target != null) {
-      mutableEvents.tryEmit(SurveyMapEvent.ClusterSelected(target))
+      core.emit(SurveyMapEvent.ClusterSelected(target))
       zoomIntoCluster(clusterId)
     } else {
-      session.update { it.copy(selectedClusterId = null) }
+      core.update { it.copy(selectedClusterId = null) }
     }
   }
 
@@ -97,10 +94,11 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
     val clusters = uiStateBuilder.clustersFor(current, before)
     val target = clusters.firstOrNull { it.id == clusterId }
     if (target == null) {
-      session.value =
+      core.update {
         before
           .zoomedTo(before.mapZoomDelta + ZOOM_STEP, SurveyMapSession.STEP_ZOOM_RANGE)
           .copy(selectedClusterId = null)
+      }
       return
     }
     val visibleCount = clusters.sumOf { it.totalCount }
@@ -118,14 +116,14 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
       uiStateBuilder.clustersFor(current, next).firstOrNull {
         it.id == target.id && it.totalCount == target.totalCount
       }
-    session.value = next.copy(selectedClusterId = refreshed?.id, selectedEntityId = null)
+    core.update { next.copy(selectedClusterId = refreshed?.id, selectedEntityId = null) }
   }
 
   override fun selectPlace(place: SurveyPlaceItem) {
     val resolved = place.resolvedForSelection()
     val anchor = data.value.anchor
     val (placeNx, placeNy) = anchor.toNormalized(resolved.position)
-    session.update {
+    core.update {
       it.copy(
         lastSelectedPlace = resolved,
         selectedPlaceId = resolved.id,
@@ -140,10 +138,10 @@ internal class SurveyMapSelectionHandler(private val core: SurveyMapState) :
         isLayersSheetOpen = false,
       )
     }
-    mutableEvents.tryEmit(SurveyMapEvent.PlaceSelected(resolved))
+    core.emit(SurveyMapEvent.PlaceSelected(resolved))
   }
 
   override fun clearSelectedPlace() {
-    session.update { it.withoutPlace() }
+    core.update { it.withoutPlace() }
   }
 }

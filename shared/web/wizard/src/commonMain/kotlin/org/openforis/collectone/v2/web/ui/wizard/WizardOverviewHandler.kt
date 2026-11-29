@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.web.ui.wizard
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.importer.CollectEarthIdmParser
@@ -26,24 +27,21 @@ import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSourc
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_import_parse_failed
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /** Step 1 (Overview): title, description, organization, and how the survey starts. */
-internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) :
-  WizardOverviewActions {
-  private var defaultOrganizationJob
-    get() = core.defaultOrganizationJob
-    set(value) {
-      core.defaultOrganizationJob = value
-    }
+internal class WizardOverviewHandler(
+  private val core: CreateSurveyWizardStore,
+  private val surveyEditor: SurveyEditorViewModel,
+) : WizardOverviewActions {
+  /** Applies the default organization once organizations load; cancelled when one is chosen. */
+  var defaultOrganizationJob: Job? = null
 
   private val session
     get() = core.session
 
-  private val surveyEditor
-    get() = core.surveyEditor
-
   override fun updateTitle(title: String) {
-    session.update { it.copy(title = title, showOverviewValidationErrors = true) }
+    core.update { it.copy(title = title, showOverviewValidationErrors = true) }
     surveyEditor.updateDetails { it.copy(title = title) }
   }
 
@@ -53,7 +51,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
 
   override fun selectOrganization(organizationId: String?) {
     defaultOrganizationJob?.cancel()
-    session.update { it.copy(isOrganizationChosen = true) }
+    core.update { it.copy(isOrganizationChosen = true) }
     applyOrganization(organizationId)
   }
 
@@ -84,11 +82,11 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
   }
 
   override fun selectStartMethod(method: WizardStartMethod) {
-    session.update { it.copy(startMethod = method, importErrorMessage = null) }
+    core.update { it.copy(startMethod = method, importErrorMessage = null) }
   }
 
   override fun selectCopySourceSurvey(surveyId: String?) {
-    session.update { it.copy(copySourceSurveyId = surveyId) }
+    core.update { it.copy(copySourceSurveyId = surveyId) }
   }
 
   override fun importXFormsXml(fileName: String, xmlText: String) {
@@ -101,7 +99,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
       )
     if (cepProjects.isNotEmpty()) {
       val firstProject = cepProjects.first()
-      session.update {
+      core.update {
         it.copy(
           importedCepProjects = cepProjects,
           selectedCepProject = firstProject,
@@ -119,7 +117,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
         availability = availability,
       )
     if (imported == null || imported.form.questions.isEmpty()) {
-      session.update {
+      core.update {
         it.copy(
           importedXFormsFileName = fileName,
           importedXForms = null,
@@ -130,7 +128,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
       }
     } else {
       val shouldUpdateTitle = surveyEditor.uiState.value.draft.details.title.isBlank()
-      session.update {
+      core.update {
         it.copy(
           title = if (shouldUpdateTitle) imported.form.title else it.title,
           importedXFormsFileName = fileName,
@@ -159,7 +157,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
    */
   private fun applySelectedCepProject(project: CollectEarthProjectImport) {
     val hasPlotGrid = project.plotDataset != null
-    session.update {
+    core.update {
       it.copy(
         title = project.projectTitle,
         importedXFormsFileName = project.fileName,
@@ -187,7 +185,7 @@ internal class WizardOverviewHandler(private val core: CreateSurveyWizardState) 
   }
 
   override fun clearImportedXForms() {
-    session.update {
+    core.update {
       it.copy(
         importedXFormsFileName = null,
         importedXForms = null,

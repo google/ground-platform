@@ -22,7 +22,7 @@ import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
  * and the selection.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardLayoutHandler(private val core: DashboardState) :
+internal class DashboardLayoutHandler(private val core: DashboardStore) :
   DashboardSidePanelActions,
   DashboardDetailsPanelActions,
   DashboardTableActions,
@@ -43,7 +43,7 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
     val datasetId = entityId?.let { id ->
       data.value.content.entities.firstOrNull { it.id == id }?.datasetId
     }
-    session.update { it.withEntitySelected(entityId, datasetId) }
+    core.update { it.withEntitySelected(entityId, datasetId) }
   }
 
   /**
@@ -53,7 +53,7 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
    * bottom data table.
    */
   fun onSubmissionOpened(tableDatasetId: String? = null) {
-    session.update { it.withSubmissionOpened(tableDatasetId) }
+    core.update { it.withSubmissionOpened(tableDatasetId) }
   }
 
   /**
@@ -61,7 +61,7 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
    * left-hand panel, and replaces the bottom data table with a collapsed Analyze imagery sheet.
    */
   fun onFormOpened() {
-    session.update { it.withFormOpened() }
+    core.update { it.withFormOpened() }
   }
 
   /**
@@ -69,18 +69,18 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
    * table and restores the left-hand panel if it was open before starting data collection.
    */
   fun onFormClosed() {
-    session.update { it.withFormClosed() }
+    core.update { it.withFormClosed() }
   }
 
   /** Clears the layer selection when the active survey changes outside this slice. */
   fun clearLayerSelection() {
-    session.update { it.withLayerSelected(null) }
+    core.update { it.withLayerSelected(null) }
   }
 
   // --- Left-hand side panel ---
 
   override fun toggleSidePanel() {
-    session.update { it.withSidePanelExpanded(!it.isSidePanelExpanded) }
+    core.update { it.withSidePanelExpanded(!it.isSidePanelExpanded) }
   }
 
   override fun expandSidePanel() = updateSidePanelExpanded(true)
@@ -88,17 +88,17 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
   override fun collapseSidePanel() = updateSidePanelExpanded(false)
 
   override fun updateSidePanelExpanded(expanded: Boolean) {
-    session.update { it.withSidePanelExpanded(expanded) }
+    core.update { it.withSidePanelExpanded(expanded) }
   }
 
   override fun updateSidePanelWidth(widthDp: Float) {
-    session.update { it.withSidePanelWidth(widthDp) }
+    core.update { it.withSidePanelWidth(widthDp) }
   }
 
   // --- Right-hand details panel ---
 
   override fun toggleDetailsPanel() {
-    session.update { it.withDetailsPanelExpanded(!it.isDetailsPanelExpanded) }
+    core.update { it.withDetailsPanelExpanded(!it.isDetailsPanelExpanded) }
   }
 
   override fun expandDetailsPanel() = updateDetailsPanelExpanded(true)
@@ -106,36 +106,36 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
   override fun collapseDetailsPanel() = updateDetailsPanelExpanded(false)
 
   override fun updateDetailsPanelExpanded(expanded: Boolean) {
-    session.update { it.withDetailsPanelExpanded(expanded) }
+    core.update { it.withDetailsPanelExpanded(expanded) }
   }
 
   // --- Bottom data table & time series sheet ---
 
   override fun updateDashboardTableExpanded(expanded: Boolean) {
-    session.update { it.withTableExpanded(expanded) }
+    core.update { it.withTableExpanded(expanded) }
   }
 
   override fun toggleDashboardTableExpanded() =
     updateDashboardTableExpanded(!session.value.isDashboardTableExpanded)
 
   override fun selectDashboardTable(datasetId: String) {
-    session.update { it.copy(dashboardTableDatasetId = datasetId) }
+    core.update { it.copy(dashboardTableDatasetId = datasetId) }
   }
 
   override fun showTimeSeries() {
-    session.update { it.withTimeSeriesOpen(true) }
+    core.update { it.withTimeSeriesOpen(true) }
   }
 
   override fun closeTimeSeries() {
-    session.update { it.withTimeSeriesOpen(false) }
+    core.update { it.withTimeSeriesOpen(false) }
   }
 
   override fun updateTimeSeriesExpanded(expanded: Boolean) {
-    session.update { it.withTimeSeriesExpanded(expanded) }
+    core.update { it.withTimeSeriesExpanded(expanded) }
   }
 
   override fun toggleTimeSeriesExpanded() {
-    session.update { it.withTimeSeriesExpanded(!it.isTimeSeriesExpanded) }
+    core.update { it.withTimeSeriesExpanded(!it.isTimeSeriesExpanded) }
   }
 
   override fun showSelectedLayerInTable() {
@@ -151,7 +151,7 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
   // --- Layer selection & entity details pane ---
 
   override fun selectLayer(datasetId: String?) {
-    session.update { it.withLayerSelected(datasetId) }
+    core.update { it.withLayerSelected(datasetId) }
   }
 
   override fun showEntitySubmissions() = selectEntityDetailsTab(EntityDetailsPane.SUBMISSIONS)
@@ -159,12 +159,12 @@ internal class DashboardLayoutHandler(private val core: DashboardState) :
   override fun showEntityProperties() = selectEntityDetailsTab(EntityDetailsPane.PROPERTIES)
 
   override fun selectEntityDetailsTab(pane: EntityDetailsPane) {
-    session.update { it.copy(entityDetailsPane = pane) }
+    core.update { it.copy(entityDetailsPane = pane) }
   }
 
   // --- Searchable list ---
 
   override fun toggleListDatasetCollapsed(datasetId: String) {
-    session.update { it.withListDatasetCollapsedToggled(datasetId) }
+    core.update { it.withListDatasetCollapsedToggled(datasetId) }
   }
 }

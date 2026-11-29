@@ -15,7 +15,6 @@ package org.openforis.collectone.v2.app.ui.datacollection
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -25,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -34,37 +34,31 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.exporter.RecordReportExporter
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
-import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
- * What data collection's parts share: what it reads from the local data store, its own session (the
- * selection and the form being filled in), the screen state derived from both, the events it
- * publishes, the PDF exports, and the repositories and use cases it works through.
+ * The state of data collection, for its ViewModel's parts: what it reads from the local data store,
+ * its own session (the selection and the form being filled in), the screen state derived from both,
+ * the events it publishes, and the PDF exports. The session is immutable; parts read it and replace
+ * it through [update].
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionState(
+internal class DataCollectionStore(
   val scope: CoroutineScope,
-  val surveyRepository: SurveyRepository,
-  val settingsRepository: SettingsRepository,
-  val authRepository: AuthRepository,
-  val locationRepository: LocationRepository,
-  val completeFormSubmission: CompleteFormSubmissionUseCase,
-  val launchForm: LaunchFormUseCase,
+  private val surveyRepository: SurveyRepository,
+  private val settingsRepository: SettingsRepository,
+  private val authRepository: AuthRepository,
   /** Builds and delivers the reports of records. */
-  val reportExporter: RecordReportExporter,
-  val clock: Clock = Clock.System,
-  val connectivityRepository: ConnectivityRepository,
+  private val reportExporter: RecordReportExporter,
+  private val connectivityRepository: ConnectivityRepository,
   /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
-  val recordImpactEvent: RecordImpactEventUseCase? = null,
-  val organizationRepository: OrganizationRepository? = null,
+  private val recordImpactEvent: RecordImpactEventUseCase? = null,
+  private val organizationRepository: OrganizationRepository? = null,
   /** Keeps the selected map feature and submission across Android process death. */
   val savedState: SavedStateHandle = SavedStateHandle(),
 ) {
@@ -92,13 +86,20 @@ internal class DataCollectionState(
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DataCollectionData())
 
-  val session =
+  private val mutableSession =
     MutableStateFlow(
       DataCollectionSession(
         selectedEntityId = savedState[SELECTED_ENTITY_KEY],
         selectedSubmissionId = savedState[SELECTED_SUBMISSION_KEY],
       )
     )
+
+  /** The session state, which only [update] replaces. */
+  val session: StateFlow<DataCollectionSession> = mutableSession.asStateFlow()
+
+  /** Replaces the session state with [transform] of it. */
+  fun update(transform: (DataCollectionSession) -> DataCollectionSession) =
+    mutableSession.update(transform)
 
   private val mutableEvents =
     MutableSharedFlow<DataCollectionEvent>(
@@ -138,11 +139,6 @@ internal class DataCollectionState(
         buildUiState(DataCollectionData(), DataCollectionSession(), PdfExportState()),
       )
 
-  /** Increasing tokens that make repeated framing / focus requests for the same target distinct. */
-  private var framingToken = 0L
-
-  var focusToken = 0L
-
   private fun buildUiState(
     data: DataCollectionData,
     session: DataCollectionSession,
@@ -170,15 +166,18 @@ internal class DataCollectionState(
   fun setController(controller: FormWizardController?) {
     if (controller !== session.value.controller) {
       webMapDrawing.stopDrawing()
-      session.update { it.copy(controller = controller, webFormFocusRequest = null) }
+      mutableSession.update { it.copy(controller = controller, webFormFocusRequest = null) }
     }
   }
 
   /** Frames the map on [bounds], zooming in to at most [maxZoom]. */
   fun frameWebMap(bounds: LngLatBounds, maxZoom: Double) {
-    framingToken += 1
-    session.update {
-      it.copy(webMapFramingRequest = MapFramingRequest(bounds, maxZoom, framingToken))
+    mutableSession.update {
+      val token = it.webMapFramingToken + 1
+      it.copy(
+        webMapFramingToken = token,
+        webMapFramingRequest = MapFramingRequest(bounds, maxZoom, token),
+      )
     }
   }
 }

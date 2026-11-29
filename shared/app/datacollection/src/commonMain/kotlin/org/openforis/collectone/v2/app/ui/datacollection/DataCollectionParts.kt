@@ -14,17 +14,14 @@
 package org.openforis.collectone.v2.app.ui.datacollection
 
 /**
- * The parts of [DataCollectionViewModel], wired together: its state ([core]) and one class per
- * group of user intents.
+ * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
+ * intents.
  */
-internal class DataCollectionParts(val core: DataCollectionState) {
-  val formMap = DataCollectionFormMapHandler(core)
-
-  val record = DataCollectionRecordHandler(core)
-
-  val forms = DataCollectionFormHandler(core)
-
-  val entityRef = DataCollectionEntityRefHandler(core)
-
-  val share = DataCollectionShareHandler(core)
-}
+internal class DataCollectionParts(
+  val core: DataCollectionStore,
+  val formMap: DataCollectionFormMapHandler,
+  val record: DataCollectionRecordHandler,
+  val forms: DataCollectionFormHandler,
+  val entityRef: DataCollectionEntityRefHandler,
+  val share: DataCollectionShareHandler,
+)

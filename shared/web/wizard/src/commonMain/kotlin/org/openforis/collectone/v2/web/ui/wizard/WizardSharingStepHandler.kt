@@ -17,18 +17,17 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
+import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /** Step 6 (Sharing): collector consent and CARE data sovereignty defaults. */
-internal class WizardSharingStepHandler(private val core: CreateSurveyWizardState) :
-  WizardSharingActions {
-  private val evaluateImpactReadiness
-    get() = core.evaluateImpactReadiness
-
+internal class WizardSharingStepHandler(
+  private val core: CreateSurveyWizardStore,
+  private val surveyEditor: SurveyEditorViewModel,
+  private val evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
+) : WizardSharingActions {
   private val session
     get() = core.session
-
-  private val surveyEditor
-    get() = core.surveyEditor
 
   private val uiState
     get() = core.uiState
@@ -45,7 +44,7 @@ internal class WizardSharingStepHandler(private val core: CreateSurveyWizardStat
     val conceptIds = evaluateImpactReadiness.extractLinkedConceptIds(draft)
     val reason = SurveyWizardRules.careDefaultsReason(org?.organizationType, conceptIds) ?: return
     applyCareSovereigntyDefaults()
-    session.update { it.copy(careDefaultsAutoReason = reason, isCareCardExpanded = true) }
+    core.update { it.copy(careDefaultsAutoReason = reason, isCareCardExpanded = true) }
   }
 
   override fun updateCollectorConsentRequired(required: Boolean) {
@@ -55,7 +54,7 @@ internal class WizardSharingStepHandler(private val core: CreateSurveyWizardStat
       } else {
         session.value.collectorConsentText
       }
-    session.update {
+    core.update {
       it.copy(isCollectorConsentRequired = required, collectorConsentText = defaultText)
     }
     surveyEditor.updateSharing {
@@ -64,7 +63,7 @@ internal class WizardSharingStepHandler(private val core: CreateSurveyWizardStat
   }
 
   override fun updateCollectorConsentText(text: String) {
-    session.update { it.copy(collectorConsentText = text) }
+    core.update { it.copy(collectorConsentText = text) }
     surveyEditor.updateSharing { it.copy(collectorConsentText = text) }
   }
 
@@ -79,7 +78,7 @@ internal class WizardSharingStepHandler(private val core: CreateSurveyWizardStat
         collectorConsentText = nextConsentText,
       )
     }
-    session.update {
+    core.update {
       it.copy(
         isCareSovereigntyApplied = true,
         isCollectorConsentRequired = true,
@@ -90,6 +89,6 @@ internal class WizardSharingStepHandler(private val core: CreateSurveyWizardStat
   }
 
   override fun setCareCardExpanded(expanded: Boolean) {
-    session.update { it.copy(isCareCardExpanded = expanded) }
+    core.update { it.copy(isCareCardExpanded = expanded) }
   }
 }

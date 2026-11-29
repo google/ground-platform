@@ -30,6 +30,11 @@ import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
+import org.openforis.collectone.v2.app.domain.repository.AuthRepository
+import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.v2.app.domain.repository.OutboxSyncRepository
+import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
+import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
@@ -37,53 +42,40 @@ import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
+import org.openforis.collectone.v2.web.domain.usecase.CheckWizardSurveyQuotaUseCase
+import org.openforis.collectone.v2.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_save_failed
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
  * The wizard as a whole: starting it (on a fresh survey or an unfinished one), moving between
  * steps, and finishing or cancelling it.
  */
 internal class WizardSessionHandler(
-  private val core: CreateSurveyWizardState,
-  private val parts: CreateSurveyWizardParts,
+  private val core: CreateSurveyWizardStore,
+  private val overviewHandler: WizardOverviewHandler,
+  private val seederHandler: WizardDraftSeeder,
+  private val sharingHandler: WizardSharingStepHandler,
+  private val surveyRepository: SurveyRepository,
+  private val surveyEditorRepository: SurveyEditorRepository,
+  private val organizationRepository: OrganizationRepository,
+  private val authRepository: AuthRepository,
+  private val createSurveyUseCase: CreateSurveyUseCase,
+  private val surveyEditor: SurveyEditorViewModel,
+  private val findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase,
+  private val checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase,
+  private val outboxSyncRepository: OutboxSyncRepository?,
 ) : WizardSessionActions {
-  private val authRepository
-    get() = core.authRepository
-
-  private val checkWizardSurveyQuota
-    get() = core.checkWizardSurveyQuota
-
-  private val createSurveyUseCase
-    get() = core.createSurveyUseCase
-
   private var defaultOrganizationJob
-    get() = core.defaultOrganizationJob
+    get() = overviewHandler.defaultOrganizationJob
     set(value) {
-      core.defaultOrganizationJob = value
+      overviewHandler.defaultOrganizationJob = value
     }
-
-  private val findUnfinishedWizardSurvey
-    get() = core.findUnfinishedWizardSurvey
-
-  private val organizationRepository
-    get() = core.organizationRepository
-
-  private val outboxSyncRepository
-    get() = core.outboxSyncRepository
 
   private val session
     get() = core.session
-
-  private val surveyEditor
-    get() = core.surveyEditor
-
-  private val surveyEditorRepository
-    get() = core.surveyEditorRepository
-
-  private val surveyRepository
-    get() = core.surveyRepository
 
   private val uiState
     get() = core.uiState
@@ -92,14 +84,14 @@ internal class WizardSessionHandler(
     get() = core.scope
 
   private fun applyOrganization(organizationId: String?, known: Organization? = null) =
-    parts.overview.applyOrganization(organizationId, known)
+    overviewHandler.applyOrganization(organizationId, known)
 
-  private fun applyOverviewStartMethodIfNeeded() = parts.seeder.applyOverviewStartMethodIfNeeded()
+  private fun applyOverviewStartMethodIfNeeded() = seederHandler.applyOverviewStartMethodIfNeeded()
 
-  private fun ensurePrimaryLayerAndForm() = parts.seeder.ensurePrimaryLayerAndForm()
+  private fun ensurePrimaryLayerAndForm() = seederHandler.ensurePrimaryLayerAndForm()
 
   private fun maybeApplyCareDefaultsOnSharingStep() =
-    parts.sharing.maybeApplyCareDefaultsOnSharingStep()
+    sharingHandler.maybeApplyCareDefaultsOnSharingStep()
 
   private val _events =
     MutableSharedFlow<CreateSurveyWizardEvent>(
@@ -139,7 +131,7 @@ internal class WizardSessionHandler(
             surveyRepository.setActiveSurveyId(currentWorkingId)
           }
           surveyEditor.continueWorkingCopy()
-          session.update {
+          core.update {
             it.copy(
               isPromptingUnsavedDraft = true,
               pendingOrganizationId = defaultOrganizationId,
@@ -170,7 +162,7 @@ internal class WizardSessionHandler(
               unfinished.workingCopy,
               opened = unfinished.saved,
             )
-            session.value =
+            core.update {
               resumedWizardSession(
                 workingSurveyId = unfinishedId,
                 workingCopy = unfinished.workingCopy,
@@ -178,6 +170,7 @@ internal class WizardSessionHandler(
                 copySourceSurveyId = existingSurveys.firstOrNull { it.id != unfinishedId }?.id,
                 pendingOrganizationId = defaultOrganizationId,
               )
+            }
             return@launch
           }
         }
@@ -192,7 +185,7 @@ internal class WizardSessionHandler(
 
   override fun continueUnsavedDraft() {
     surveyEditor.continueWorkingCopy()
-    session.update { it.copy(isPromptingUnsavedDraft = false, pendingOrganizationId = null) }
+    core.update { it.copy(isPromptingUnsavedDraft = false, pendingOrganizationId = null) }
   }
 
   override fun discardUnsavedDraft() {
@@ -248,13 +241,14 @@ internal class WizardSessionHandler(
       }
     // Open the draft right away so later data emissions can't race with the wizard's first edits.
     surveyEditor.openSurveyDraft(newSurvey.id, initialDraft)
-    session.value =
+    core.update {
       CreateSurveyWizardSession(
         step = CreateSurveyWizardStep.OVERVIEW,
         workingSurveyId = newSurvey.id,
         previousActiveSurveyId = previousActiveId,
         copySourceSurveyId = existingSurveys.firstOrNull()?.id,
       )
+    }
     if (org == null) applyDefaultOrganizationWhenLoaded(newSurvey.id, defaultOrganizationId)
   }
 
@@ -331,21 +325,21 @@ internal class WizardSessionHandler(
   private fun flagCurrentStepValidationErrors(current: CreateSurveyWizardStep) {
     when (current) {
       CreateSurveyWizardStep.OVERVIEW ->
-        session.update {
+        core.update {
           it.copy(
             showOverviewValidationErrors = true,
             validationAttemptCount = it.validationAttemptCount + 1,
           )
         }
       CreateSurveyWizardStep.MODE_AND_PURPOSE ->
-        session.update {
+        core.update {
           it.copy(
             showPurposeValidationErrors = true,
             validationAttemptCount = it.validationAttemptCount + 1,
           )
         }
       CreateSurveyWizardStep.SURVEY_AREA ->
-        session.update {
+        core.update {
           it.copy(
             showSurveyAreaValidationErrors = true,
             validationAttemptCount = it.validationAttemptCount + 1,
@@ -353,7 +347,7 @@ internal class WizardSessionHandler(
         }
       CreateSurveyWizardStep.FORM_QUESTIONS -> {
         selectFirstFormVariantIssueQuestion()
-        session.update {
+        core.update {
           it.copy(
             showFormQuestionsValidationErrors = true,
             validationAttemptCount = it.validationAttemptCount + 1,
@@ -396,7 +390,7 @@ internal class WizardSessionHandler(
     val current = session.value.step
     val prevIndex = current.ordinal - 1
     val prev = CreateSurveyWizardStep.entries.getOrNull(prevIndex) ?: return
-    session.update { it.copy(step = prev) }
+    core.update { it.copy(step = prev) }
   }
 
   override fun skipStep() {
@@ -436,7 +430,7 @@ internal class WizardSessionHandler(
     if (target == CreateSurveyWizardStep.SHARING) {
       maybeApplyCareDefaultsOnSharingStep()
     }
-    session.update { it.copy(step = target) }
+    core.update { it.copy(step = target) }
   }
 
   override fun openInSurveyEditor() {
@@ -460,12 +454,12 @@ internal class WizardSessionHandler(
    */
   private fun commitAndOpenEditor(openDashboard: Boolean) {
     if (session.value.isFinishing) return
-    session.update { it.copy(isFinishing = true, importErrorMessage = null) }
+    core.update { it.copy(isFinishing = true, importErrorMessage = null) }
     viewModelScope.launch {
       try {
         commitAndOpenEditorNow(openDashboard)
       } finally {
-        session.update { it.copy(isFinishing = false) }
+        core.update { it.copy(isFinishing = false) }
       }
     }
   }
@@ -481,7 +475,7 @@ internal class WizardSessionHandler(
       }
     if (firstVariantIssue != null) {
       selectFirstFormVariantIssueQuestion()
-      session.update {
+      core.update {
         it.copy(
           showFormQuestionsValidationErrors = true,
           validationAttemptCount = it.validationAttemptCount + 1,
@@ -499,7 +493,7 @@ internal class WizardSessionHandler(
         workingSurveyId = session.value.workingSurveyId,
       )
     if (quotaCheck is QuotaCheckResult.Exceeded) {
-      session.update { it.copy(importErrorMessage = quotaCheck.message.toUiText()) }
+      core.update { it.copy(importErrorMessage = quotaCheck.message.toUiText()) }
       return
     }
 
@@ -535,7 +529,7 @@ internal class WizardSessionHandler(
         },
       )
     if (saveError != null) {
-      session.update {
+      core.update {
         it.copy(
           importErrorMessage =
             Res.string.wizard_save_failed.toUiText(ErrorMessages.reason(saveError))
@@ -544,7 +538,7 @@ internal class WizardSessionHandler(
       return
     }
     surveyRepository.setActiveSurveyId(surveyId)
-    session.value = CreateSurveyWizardSession()
+    core.update { CreateSurveyWizardSession() }
     _events.tryEmit(CreateSurveyWizardEvent.OpenSurveyEditor(surveyId))
     if (openDashboard) {
       surveyEditor.close()
@@ -555,7 +549,7 @@ internal class WizardSessionHandler(
     viewModelScope.launch {
       val workingId = session.value.workingSurveyId
       val previousId = session.value.previousActiveSurveyId
-      session.value = CreateSurveyWizardSession()
+      core.update { CreateSurveyWizardSession() }
       surveyEditor.discardChanges()
       if (workingId.isNotBlank()) {
         surveyEditorRepository.discardWorkingCopy(workingId)

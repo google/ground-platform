@@ -17,24 +17,18 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
+import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 
 /** Opening and creating surveys from the web console. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardSurveyHandler(private val core: DashboardState) : DashboardSurveyActions {
-  private val createSurveyUseCase
-    get() = core.createSurveyUseCase
-
+internal class DashboardSurveyHandler(
+  private val core: DashboardStore,
+  private val surveyRepository: SurveyRepository,
+  private val createSurveyUseCase: CreateSurveyUseCase,
+) : DashboardSurveyActions {
   private val data
     get() = core.data
-
-  private val mutableEvents
-    get() = core.mutableEvents
-
-  private val session
-    get() = core.session
-
-  private val surveyRepository
-    get() = core.surveyRepository
 
   private val viewModelScope
     get() = core.scope
@@ -45,8 +39,8 @@ internal class DashboardSurveyHandler(private val core: DashboardState) : Dashbo
   override fun openSurveyOnWeb(surveyId: String) {
     if (data.value.surveys.none { it.id == surveyId }) return
     viewModelScope.launch { surveyRepository.setActiveSurveyId(surveyId) }
-    session.update { it.withSurveyOpened() }
-    mutableEvents.tryEmit(DashboardEvent.SurveyActivated(surveyId))
+    core.update { it.withSurveyOpened() }
+    core.emit(DashboardEvent.SurveyActivated(surveyId))
   }
 
   override fun createSurvey(
@@ -73,9 +67,9 @@ internal class DashboardSurveyHandler(private val core: DashboardState) : Dashbo
         programIds = programIds,
       )
     }
-    session.update { it.copy(selectedLayerDatasetId = null) }
-    mutableEvents.tryEmit(DashboardEvent.SurveyActivated(survey.id))
-    mutableEvents.tryEmit(DashboardEvent.Notice("Created survey \"${survey.title}\"."))
+    core.update { it.copy(selectedLayerDatasetId = null) }
+    core.emit(DashboardEvent.SurveyActivated(survey.id))
+    core.emit(DashboardEvent.Notice("Created survey \"${survey.title}\"."))
     return survey.id
   }
 }

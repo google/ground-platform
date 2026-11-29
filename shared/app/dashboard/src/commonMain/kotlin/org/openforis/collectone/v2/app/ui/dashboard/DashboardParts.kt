@@ -14,15 +14,13 @@
 package org.openforis.collectone.v2.app.ui.dashboard
 
 /**
- * The parts of [DashboardViewModel], wired together: its state ([core]) and one class per group of
- * user intents.
+ * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
+ * intents.
  */
-internal class DashboardParts(val core: DashboardState) {
-  val exports = DashboardExportHandler(core)
-
-  val surveys = DashboardSurveyHandler(core)
-
-  val layout = DashboardLayoutHandler(core)
-
-  val uploads = DashboardUploadsHandler(core)
-}
+internal class DashboardParts(
+  val core: DashboardStore,
+  val exports: DashboardExportHandler,
+  val surveys: DashboardSurveyHandler,
+  val layout: DashboardLayoutHandler,
+  val uploads: DashboardUploadsHandler,
+)

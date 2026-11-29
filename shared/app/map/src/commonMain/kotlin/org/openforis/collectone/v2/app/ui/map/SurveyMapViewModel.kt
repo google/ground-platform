@@ -167,7 +167,7 @@ interface SurveyMapActions :
  * ViewModel of the survey map: camera, basemap and layers, the device's location, selection, and
  * straight-line navigation.
  *
- * This class only assembles the map's logic and exposes it. The screen state is [SurveyMapState]'s;
+ * This class only assembles the map's logic and exposes it. The screen state is [SurveyMapStore]'s;
  * each group of user intents in [SurveyMapActions] is implemented by its own handler:
  * [SurveyMapCameraHandler], [SurveyMapLayerHandler], [SurveyMapGpsHandler],
  * [SurveyMapSelectionHandler], and [SurveyMapNavigationHandler] (which also answers
@@ -197,8 +197,7 @@ class SurveyMapViewModel private constructor(private val parts: SurveyMapParts) 
     overlayTileUrls: OverlayTileUrlRepository? = null,
     offlineMapRepository: OfflineMapRepository? = null,
   ) : this(
-    SurveyMapParts(
-      SurveyMapState(
+    SurveyMapStore(
         scope = viewModelScopeOn(dispatcher),
         surveyRepository = surveyRepository,
         organizationRepository = organizationRepository,
@@ -211,7 +210,14 @@ class SurveyMapViewModel private constructor(private val parts: SurveyMapParts) 
         overlayTileUrls = overlayTileUrls,
         offlineMapRepository = offlineMapRepository,
       )
-    )
+      .let { core ->
+        val camera = SurveyMapCameraHandler(core)
+        val layers = SurveyMapLayerHandler(core, surveyRepository = surveyRepository)
+        val gps = SurveyMapGpsHandler(core, locationRepository = locationRepository)
+        val selection = SurveyMapSelectionHandler(core, clusterMapFeatures = clusterMapFeatures)
+        val navigation = SurveyMapNavigationHandler(core, gpsHandler = gps, layersHandler = layers)
+        SurveyMapParts(core, camera, layers, gps, selection, navigation)
+      }
   )
 
   /** Outcomes of map actions that the app shell applies outside the map slice. */

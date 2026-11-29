@@ -21,29 +21,28 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
+import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
  * Applies to the working draft what the wizard's choices call for: the Step 1 start method (copy or
  * import), the primary Map layer and the Forms of the selected purposes, and field validation of
  * sample plots.
  */
-internal class WizardDraftSeeder(private val core: CreateSurveyWizardState) {
-  private val configureWizardSurveyDraft
-    get() = core.configureWizardSurveyDraft
-
+internal class WizardDraftSeeder(
+  private val core: CreateSurveyWizardStore,
+  private val surveyEditorRepository: SurveyEditorRepository,
+  private val surveyEditor: SurveyEditorViewModel,
+  private val configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase,
+) {
   private val session
     get() = core.session
-
-  private val surveyEditor
-    get() = core.surveyEditor
-
-  private val surveyEditorRepository
-    get() = core.surveyEditorRepository
 
   private val uiState
     get() = core.uiState
@@ -61,7 +60,7 @@ internal class WizardDraftSeeder(private val core: CreateSurveyWizardState) {
     val s = session.value
     when (s.startMethod) {
       WizardStartMethod.FROM_SCRATCH -> {
-        session.update { it.copy(appliedStartMethod = WizardStartMethod.FROM_SCRATCH) }
+        core.update { it.copy(appliedStartMethod = WizardStartMethod.FROM_SCRATCH) }
       }
       WizardStartMethod.COPY_EXISTING -> {
         val sourceId = s.copySourceSurveyId ?: uiState.value.existingSurveys.firstOrNull()?.id
@@ -75,7 +74,7 @@ internal class WizardDraftSeeder(private val core: CreateSurveyWizardState) {
             surveyEditor.replaceWorkingDraft({ current ->
               configureWizardSurveyDraft.copyStructureFromSource(current, sourceDraft)
             })
-            session.update {
+            core.update {
               it.copy(
                 appliedStartMethod = WizardStartMethod.COPY_EXISTING,
                 appliedCopySourceId = sourceId,
@@ -104,7 +103,7 @@ internal class WizardDraftSeeder(private val core: CreateSurveyWizardState) {
             })
           }
           surveyEditor.select(SurveyEditorSection.Form(formKey))
-          session.update {
+          core.update {
             it.copy(
               appliedStartMethod = WizardStartMethod.IMPORT_XFORMS,
               appliedImportedXFormsFileName = s.importedXFormsFileName,
@@ -159,7 +158,7 @@ internal class WizardDraftSeeder(private val core: CreateSurveyWizardState) {
     })
 
     if (hasPurposeSelectionChanged) {
-      session.update {
+      core.update {
         it.copy(
           seededPurposeIds = currentPurposeIds.toSet(),
           seededStarterTemplateId = s.starterTemplateId,

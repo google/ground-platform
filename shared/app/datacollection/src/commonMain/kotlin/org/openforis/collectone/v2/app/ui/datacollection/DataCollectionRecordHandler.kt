@@ -19,12 +19,9 @@ import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 
 /** The selected map feature and submission. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DataCollectionRecordHandler(private val core: DataCollectionState) :
+internal class DataCollectionRecordHandler(private val core: DataCollectionStore) :
   DataCollectionRecordActions {
   private fun emit(event: DataCollectionEvent) = core.emit(event)
-
-  private val session
-    get() = core.session
 
   private fun setController(controller: FormWizardController?) = core.setController(controller)
 
@@ -37,7 +34,7 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionState
    */
   fun onSurveyActivated() {
     setController(null)
-    session.update {
+    core.update {
       it.copy(
         selectedEntityId = null,
         selectedSubmissionId = null,
@@ -56,25 +53,25 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionState
    * layer change: it becomes the selected record and any open submission closes.
    */
   fun onEntitySelected(entityId: String?) {
-    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = null) }
+    core.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = null) }
   }
 
   /** Follows straight-line navigation starting toward [entityId] and / or [submissionId]. */
   fun onNavigationStarted(entityId: String?, submissionId: String?) {
-    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = submissionId) }
+    core.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = submissionId) }
   }
 
   // --- Selected record ---
 
   override fun selectSubmissionDetail(submissionId: String?) {
     if (submissionId == null) {
-      session.update { it.copy(selectedSubmissionId = null) }
+      core.update { it.copy(selectedSubmissionId = null) }
       return
     }
     val parentEntity = ui.entities.firstOrNull { e -> e.submissions.any { it.id == submissionId } }
     // Opening a submission of another map feature (e.g. from `Uploads`) frames that feature.
     val framesOtherEntity = parentEntity != null && parentEntity.id != ui.selectedEntityId
-    session.update {
+    core.update {
       it.copy(selectedSubmissionId = submissionId, selectedEntityId = parentEntity?.id)
     }
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
@@ -89,7 +86,7 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionState
   override fun selectSubmissionGeometry(geometryId: String) {
     val geom = ui.submissionGeometries.firstOrNull { it.id == geometryId } ?: return
     val entityId = geom.entityId.takeIf { it.isNotBlank() }
-    session.update {
+    core.update {
       it.copy(selectedEntityId = entityId, selectedSubmissionId = geom.submissionId)
     }
     emit(DataCollectionEvent.PlaceSelectionCleared)
@@ -99,7 +96,7 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionState
   }
 
   override fun returnToBottomSheetList() {
-    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
+    core.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
     emit(DataCollectionEvent.EntityHighlighted(null))
     emit(DataCollectionEvent.DetailsReturnedToProperties)
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
@@ -108,12 +105,12 @@ internal class DataCollectionRecordHandler(private val core: DataCollectionState
   }
 
   override fun showEntityProperties() {
-    session.update { it.copy(selectedSubmissionId = null) }
+    core.update { it.copy(selectedSubmissionId = null) }
     emit(DataCollectionEvent.DetailsReturnedToProperties)
   }
 
   override fun clearSelection() {
-    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
+    core.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
     emit(DataCollectionEvent.EntityHighlighted(null))
   }
 }
