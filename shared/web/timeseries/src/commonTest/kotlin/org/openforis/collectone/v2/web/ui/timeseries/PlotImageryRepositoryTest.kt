@@ -21,12 +21,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.client.timeseries.PlotImageryRepository
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 
 class PlotImageryRepositoryTest {
   private val polygon =

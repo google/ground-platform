@@ -32,8 +32,9 @@ import kotlin.test.assertTrue
  * - **Views don't see wire types.** Nothing in a `ui` package imports a generated proto type: the
  *   data layer maps them to domain models, and what is left stops at the ViewModel.
  *
- * Each rule has an allowlist of the exceptions that exist today. The lists may only shrink: a test
- * also fails on entries that no longer match, so a fixed exception can't come back unnoticed.
+ * Each rule has an allowlist for the exceptions that exist today; only the last one has any. The
+ * lists may only shrink: a test also fails on entries that no longer match, so a fixed exception
+ * can't come back unnoticed.
  */
 class StateOwnershipArchitectureTest {
   private fun stateTypeViolations(): Set<String> =
@@ -181,11 +182,6 @@ class StateOwnershipArchitectureTest {
       "RecordDetailsState.kt",
       "WebMapDrawingHost.kt",
       "WizardFormRunner.kt",
-      // Time series sources and scene stretches, as the survey stores them.
-      "TimeSeriesPanel.kt",
-      "TimeSeriesStyles.kt",
-      "TimeSeriesUiState.kt",
-      "TimeSeriesViewModel.kt",
     )
 
   private companion object {

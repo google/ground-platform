@@ -18,13 +18,15 @@ import openforis.collectone.v1.survey.GetPlotStatisticsRequest
 import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
 import openforis.collectone.v1.survey.GetSceneTileUrlRequest
 import openforis.collectone.v1.survey.PlotRef
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
+import openforis.collectone.v1.survey.SceneStretch as WireSceneStretch
+import openforis.collectone.v1.survey.TimeSeriesSource as WireTimeSeriesSource
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.v2.core.geo.GeometryProtos
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 import org.openforis.collectone.v2.web.ui.timeseries.Loadable
 import org.openforis.collectone.v2.web.ui.timeseries.PlotStatistics
 import org.openforis.collectone.v2.web.ui.timeseries.PlotTimeSeries
@@ -84,7 +86,11 @@ class PlotImageryRepository(private val client: CollectOneGrpcClient) {
     }
     val response =
       client.getPlotTimeSeries(
-        GetPlotTimeSeriesRequest(survey_id = plot.surveyId, plot = plotRef(plot), source = source)
+        GetPlotTimeSeriesRequest(
+          survey_id = plot.surveyId,
+          plot = plotRef(plot),
+          source = source.toWire(),
+        )
       )
     return PlotTimeSeries(
         source = source,
@@ -105,11 +111,11 @@ class PlotImageryRepository(private val client: CollectOneGrpcClient) {
   suspend fun sceneTiles(surveyId: String, sceneId: String, stretch: SceneStretch): SceneTiles {
     val response =
       client.getSceneTileUrl(
-        GetSceneTileUrlRequest(survey_id = surveyId, scene_id = sceneId, stretch = stretch)
+        GetSceneTileUrlRequest(survey_id = surveyId, scene_id = sceneId, stretch = stretch.toWire())
       )
     return SceneTiles(
       urlTemplate = response.url_template,
-      stretch = response.stretch,
+      stretch = response.stretch.toDomain(),
       attribution = response.attribution,
     )
   }
@@ -174,3 +180,27 @@ class PlotImageryRepository(private val client: CollectOneGrpcClient) {
 
 /** A scene's XYZ tiles as the server signed them, and the stretch they're drawn with. */
 data class SceneTiles(val urlTemplate: String, val stretch: SceneStretch, val attribution: String)
+
+private fun TimeSeriesSource.toWire(): WireTimeSeriesSource =
+  when (this) {
+    TimeSeriesSource.LANDSAT -> WireTimeSeriesSource.LANDSAT
+    TimeSeriesSource.SENTINEL_2 -> WireTimeSeriesSource.SENTINEL_2
+    TimeSeriesSource.SENTINEL_1 -> WireTimeSeriesSource.SENTINEL_1
+  }
+
+private fun SceneStretch.toWire(): WireSceneStretch =
+  when (this) {
+    SceneStretch.TRUE_COLOR -> WireSceneStretch.TRUE_COLOR
+    SceneStretch.SWIR_NIR_RED -> WireSceneStretch.SWIR_NIR_RED
+    SceneStretch.NIR_SWIR_RED -> WireSceneStretch.NIR_SWIR_RED
+    SceneStretch.SAR_VV_VH_RATIO -> WireSceneStretch.SAR_VV_VH_RATIO
+  }
+
+/** The stretch the server drew a scene with; an unspecified one is shown as true color. */
+private fun WireSceneStretch.toDomain(): SceneStretch =
+  when (this) {
+    WireSceneStretch.SWIR_NIR_RED -> SceneStretch.SWIR_NIR_RED
+    WireSceneStretch.NIR_SWIR_RED -> SceneStretch.NIR_SWIR_RED
+    WireSceneStretch.SAR_VV_VH_RATIO -> SceneStretch.SAR_VV_VH_RATIO
+    else -> SceneStretch.TRUE_COLOR
+  }

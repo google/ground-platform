@@ -24,8 +24,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
@@ -34,6 +32,8 @@ import org.openforis.collectone.v2.app.domain.model.outline
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.client.timeseries.PlotImageryRepository
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 
 /** User intents of the dashboard's "Time series & imagery" panel. */
 interface TimeSeriesActions {

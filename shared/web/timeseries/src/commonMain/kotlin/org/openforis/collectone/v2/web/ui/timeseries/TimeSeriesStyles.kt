@@ -35,9 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_time_series_band_blue
 import org.openforis.collectone.v2.web.resources.web_time_series_band_blue_detail

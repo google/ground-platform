@@ -27,8 +27,6 @@ import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
 import openforis.collectone.v1.survey.GetPlotTimeSeriesResponse
 import openforis.collectone.v1.survey.GetSceneTileUrlRequest
 import openforis.collectone.v1.survey.GetSceneTileUrlResponse
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
@@ -38,6 +36,8 @@ import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.client.timeseries.PlotImageryRepository
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 
 class TimeSeriesViewModelTest {
   private val shownScenes = mutableListOf<ImagerySource?>()

@@ -42,7 +42,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
@@ -52,6 +51,7 @@ import org.openforis.collectone.v2.core.forms.ui.AppTheme
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.client.timeseries.PlotImageryRepository
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 
 /**
  * Renders the "Time series & imagery" panel from the seed data. With `TIME_SERIES_PANEL_PNG` set to

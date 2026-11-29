@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.v2.web.ui.timeseries
 
-import openforis.collectone.v1.survey.SceneStretch
-import openforis.collectone.v1.survey.TimeSeriesSource
 import org.openforis.collectone.v2.app.domain.model.editor.utcMillisToIsoDate
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
+import org.openforis.collectone.v2.web.domain.model.TimeSeriesSource
 
 /** A value loaded from the server. */
 sealed interface Loadable<out T> {

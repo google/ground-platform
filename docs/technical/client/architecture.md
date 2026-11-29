@@ -481,9 +481,8 @@ Who owns and changes UI state is checked too. `StateOwnershipArchitectureTest`
 a `MutableStateFlow` or `MutableSharedFlow` is reachable from outside the class
 that owns it, when a ViewModel holds Compose mutable state instead of
 publishing a `StateFlow`, and when a `ui` file imports a generated proto type.
-The last two rules have shrink-only allowlists of today's exceptions: the Main
-Survey's view mode, the form runner's proto model in data collection, and the
-time series sources.
+The last rule has a shrink-only allowlist of today's exception: the form
+runner's proto model (`FormDef`, records, and field values) in data collection.
 
 The domain holds no display text: it describes what to show as semantic enums and
 `DomainMessage` keys (with format arguments), and the presentation mappers in

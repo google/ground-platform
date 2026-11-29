@@ -56,7 +56,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import openforis.collectone.v1.survey.SceneStretch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaGeometry
@@ -68,6 +67,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.SceneStretch
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_time_series_area
 import org.openforis.collectone.v2.web.resources.web_time_series_band_picker
@@ -590,7 +590,7 @@ private fun stretchLabel(stretch: SceneStretch): StringResource =
     SceneStretch.SWIR_NIR_RED -> Res.string.web_time_series_stretch_swir_nir_red
     SceneStretch.NIR_SWIR_RED -> Res.string.web_time_series_stretch_nir_swir_red
     SceneStretch.SAR_VV_VH_RATIO -> Res.string.web_time_series_stretch_sar
-    else -> Res.string.web_time_series_stretch_true_color
+    SceneStretch.TRUE_COLOR -> Res.string.web_time_series_stretch_true_color
   }
 
 private fun errorMessage(reason: TimeSeriesError): StringResource =
