@@ -63,7 +63,7 @@ class NavigationRecorder(state: WebAppState, start: WebRoute) : AutoCloseable {
           organizationEvents = state.organization.events,
           surveyEditorEvents = state.surveyEditor.events,
           createSurveyWizardEvents = state.createSurveyWizard.events,
-          activeSurveyId = { state.viewModels.dashboard.uiState.value.activeSurveyId },
+          activeSurveyId = { state.viewModels.dashboard.uiState.value.survey.activeSurveyId },
           currentRoute = { currentRoute },
         )
         .collect { request ->

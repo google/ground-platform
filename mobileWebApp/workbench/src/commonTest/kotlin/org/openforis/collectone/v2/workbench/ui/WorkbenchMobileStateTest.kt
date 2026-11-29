@@ -53,18 +53,24 @@ class WorkbenchMobileStateTest {
     val state = workbench.mobile
     val targetId = "00000035-caf4-571e-b907-f506f92666ab"
     assertFalse(
-      state.viewModels.dashboard.uiState.value.surveys.first { it.id == targetId }.isDownloaded
+      state.viewModels.dashboard.uiState.value.survey.surveys
+        .first { it.id == targetId }
+        .isDownloaded
     )
 
     state.viewModels.onboarding.downloadSurvey(targetId)
     assertTrue(
-      state.viewModels.dashboard.uiState.value.surveys.first { it.id == targetId }.isDownloaded
+      state.viewModels.dashboard.uiState.value.survey.surveys
+        .first { it.id == targetId }
+        .isDownloaded
     )
 
     // Toggle downloaded indicator off and back on
     workbench.toggleSurveyDownloaded(targetId)
     assertFalse(
-      state.viewModels.dashboard.uiState.value.surveys.first { it.id == targetId }.isDownloaded
+      state.viewModels.dashboard.uiState.value.survey.surveys
+        .first { it.id == targetId }
+        .isDownloaded
     )
   }
 
@@ -535,10 +541,10 @@ class WorkbenchMobileStateTest {
     // 2. Downloading an undownloaded survey is prevented while offline, whereas opening an already
     // downloaded survey succeeds
     val undownloadedSurvey =
-      state.viewModels.dashboard.uiState.value.surveys.first { !it.isDownloaded }
+      state.viewModels.dashboard.uiState.value.survey.surveys.first { !it.isDownloaded }
     state.viewModels.onboarding.downloadSurvey(undownloadedSurvey.id)
     assertFalse(
-      state.viewModels.dashboard.uiState.value.surveys
+      state.viewModels.dashboard.uiState.value.survey.surveys
         .first { it.id == undownloadedSurvey.id }
         .isDownloaded
     )
@@ -638,7 +644,7 @@ class WorkbenchMobileStateTest {
         .syncStatus,
     )
     assertTrue(
-      state.viewModels.dashboard.uiState.value.mutations.none {
+      state.viewModels.dashboard.uiState.value.survey.mutations.none {
         it.state == MutationSyncState.FAILED
       }
     )

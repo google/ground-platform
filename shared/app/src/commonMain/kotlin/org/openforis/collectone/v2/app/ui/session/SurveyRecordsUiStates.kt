@@ -135,8 +135,8 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
   EntityDetailsUiState(
     entity = entity,
     viewer = viewer,
-    layer = dashboard.mapLayers.firstOrNull { it.id == entity.layerId },
-    pane = dashboard.entityDetailsPane,
+    layer = dashboard.survey.mapLayers.firstOrNull { it.id == entity.layerId },
+    pane = dashboard.layout.entityDetailsPane,
     openSubmission =
       dataCollection.selectedSubmission
         ?.takeIf { it.entityId == entity.id }
@@ -213,17 +213,18 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
     isOnline = isOnline,
     isSheetExpanded = map.selection.isEntityBottomSheetExpanded,
     entitiesCountNoun = map.survey.activeEntitiesCountNoun,
-    hasMapLayers = dashboard.mapLayers.any { it.sourceType == LayerSourceType.ENTITY_DATASET },
+    hasMapLayers =
+      dashboard.survey.mapLayers.any { it.sourceType == LayerSourceType.ENTITY_DATASET },
     entityGroups = listSearch.entityGroups,
     activeStatusFilters = listSearch.selectedStatuses,
     collapsedDatasetIds =
       if (listSearch.query.isNotBlank()) {
         emptySet()
       } else {
-        dashboard.collapsedListDatasetIds - listSearch.selectedStatuses.keys
+        dashboard.layout.collapsedListDatasetIds - listSearch.selectedStatuses.keys
       },
     selectedEntityId = dataCollection.selection.selectedEntityId,
-    selectedLayerDatasetId = dashboard.selectedLayerDatasetId,
+    selectedLayerDatasetId = dashboard.layout.selectedLayerDatasetId,
     places =
       listSearch.places.map { place ->
         PlaceListItem(

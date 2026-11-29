@@ -38,7 +38,7 @@ class WebSurveysPageTest {
   @Test
   fun chips_areAllMineAndOnePerMembership() {
     val chips =
-      SurveyListFilter.chipsFor(state.viewModels.dashboard.uiState.value.organizations, user)
+      SurveyListFilter.chipsFor(state.viewModels.dashboard.uiState.value.survey.organizations, user)
     assertEquals(
       listOf(
         SurveyListFilter.All,
@@ -58,8 +58,8 @@ class WebSurveysPageTest {
 
   @Test
   fun accessLabel_prefersOwnershipThenOrganizationRole() {
-    val surveys = state.viewModels.dashboard.uiState.value.surveys
-    val organizations = state.viewModels.dashboard.uiState.value.organizations
+    val surveys = state.viewModels.dashboard.uiState.value.survey.surveys
+    val organizations = state.viewModels.dashboard.uiState.value.survey.organizations
     fun label(id: String) =
       WebSurveysList.accessLabel(surveys.first { it.id == id }, organizations, user)
     // Maya owns this personal survey.
@@ -89,8 +89,8 @@ class WebSurveysPageTest {
 
   @Test
   fun filter_byOwnershipOrganizationAndQuery() {
-    val surveys = state.viewModels.dashboard.uiState.value.surveys
-    val organizations = state.viewModels.dashboard.uiState.value.organizations
+    val surveys = state.viewModels.dashboard.uiState.value.survey.surveys
+    val organizations = state.viewModels.dashboard.uiState.value.survey.organizations
     val mine = WebSurveysList.filter(surveys, organizations, user, SurveyListFilter.Mine)
     assertTrue(mine.isNotEmpty())
     assertTrue(mine.all { it.ownerEmail == user })
@@ -126,12 +126,12 @@ class WebSurveysPageTest {
   fun sections_groupByOrganizationWithPersonalLast() {
     val sections =
       WebSurveysList.sections(
-        state.viewModels.dashboard.uiState.value.surveys,
-        state.viewModels.dashboard.uiState.value.organizations,
+        state.viewModels.dashboard.uiState.value.survey.surveys,
+        state.viewModels.dashboard.uiState.value.survey.organizations,
       )
     assertEquals(listOf(kfs, mekong, null), sections.map { it.organization })
     assertEquals(
-      state.viewModels.dashboard.uiState.value.surveys.size,
+      state.viewModels.dashboard.uiState.value.survey.surveys.size,
       sections.sumOf { it.surveys.size },
     )
     assertNull(sections.last().organization)
@@ -144,15 +144,15 @@ class WebSurveysPageTest {
   @Test
   fun createSurvey_addsAnOwnedSurveyInTheChosenOrganizationAndOpensIt() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    val before = testState.viewModels.dashboard.uiState.value.surveys.size
+    val before = testState.viewModels.dashboard.uiState.value.survey.surveys.size
     val id = testState.createSurvey(title = "Mangrove Nursery Audit", organizationId = kfs.id)
-    assertEquals(before + 1, testState.viewModels.dashboard.uiState.value.surveys.size)
-    val created = testState.viewModels.dashboard.uiState.value.surveys.last()
+    assertEquals(before + 1, testState.viewModels.dashboard.uiState.value.survey.surveys.size)
+    val created = testState.viewModels.dashboard.uiState.value.survey.surveys.last()
     assertEquals(id, created.id)
     assertEquals("Mangrove Nursery Audit", created.title)
     assertEquals(user, created.ownerEmail)
     assertEquals(kfs.id, created.organizationId)
-    assertEquals(id, testState.viewModels.dashboard.uiState.value.activeSurveyId)
+    assertEquals(id, testState.viewModels.dashboard.uiState.value.survey.activeSurveyId)
     assertEquals(kfs.id, testState.dataHolder.appData.value.editorDraft.details.organizationId)
     assertEquals(user, testState.dataHolder.appData.value.editorDraft.sharing.ownerEmail)
     // A second survey with the same title gets its own random ID; a blank title gets a default.
@@ -160,10 +160,10 @@ class WebSurveysPageTest {
     val personal = testState.createSurvey("   ")
     assertEquals(
       "Untitled survey",
-      testState.viewModels.dashboard.uiState.value.surveys.first { it.id == personal }.title,
+      testState.viewModels.dashboard.uiState.value.survey.surveys.first { it.id == personal }.title,
     )
     assertNull(
-      testState.viewModels.dashboard.uiState.value.surveys
+      testState.viewModels.dashboard.uiState.value.survey.surveys
         .first { it.id == personal }
         .organizationId
     )
@@ -173,21 +173,21 @@ class WebSurveysPageTest {
   fun openSurveyOnWeb_switchesActiveSurveyWithoutDownloadingIt() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     val target =
-      testState.viewModels.dashboard.uiState.value.surveys.first {
-        it.id != testState.viewModels.dashboard.uiState.value.activeSurveyId
+      testState.viewModels.dashboard.uiState.value.survey.surveys.first {
+        it.id != testState.viewModels.dashboard.uiState.value.survey.activeSurveyId
       }
     val wasDownloaded = target.isDownloaded
     testState.openSurveyOnWeb(target.id)
-    assertEquals(target.id, testState.viewModels.dashboard.uiState.value.activeSurveyId)
+    assertEquals(target.id, testState.viewModels.dashboard.uiState.value.survey.activeSurveyId)
     assertEquals(
       wasDownloaded,
-      testState.viewModels.dashboard.uiState.value.surveys
+      testState.viewModels.dashboard.uiState.value.survey.surveys
         .first { it.id == target.id }
         .isDownloaded,
     )
     assertTrue(testState.viewModels.dashboard.uiState.value.hasOpenableActiveSurvey)
     // Unknown IDs are ignored.
     testState.openSurveyOnWeb("survey-missing")
-    assertEquals(target.id, testState.viewModels.dashboard.uiState.value.activeSurveyId)
+    assertEquals(target.id, testState.viewModels.dashboard.uiState.value.survey.activeSurveyId)
   }
 }

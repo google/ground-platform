@@ -228,7 +228,7 @@ class MobileEntitiesTest {
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 
@@ -263,7 +263,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 
@@ -275,7 +275,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 
@@ -289,7 +289,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 
@@ -302,7 +302,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 
@@ -315,7 +315,7 @@ class MobileEntitiesTest {
 
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
   }
 

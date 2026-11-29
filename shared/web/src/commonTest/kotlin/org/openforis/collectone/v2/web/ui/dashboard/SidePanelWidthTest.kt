@@ -39,6 +39,7 @@ class SidePanelWidthTest {
         .dashboard
         .uiState
         .value
+        .layout
         .sidePanelWidthDp,
     )
   }
@@ -49,7 +50,7 @@ class SidePanelWidthTest {
 
     state.viewModels.dashboard.updateSidePanelWidth(420f)
 
-    assertEquals(420f, state.viewModels.dashboard.uiState.value.sidePanelWidthDp)
+    assertEquals(420f, state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp)
   }
 
   @Test
@@ -57,10 +58,16 @@ class SidePanelWidthTest {
     val state = WebAppState(dataHolder = sampleDataHolder())
 
     state.viewModels.dashboard.updateSidePanelWidth(MIN_SIDE_PANEL_WIDTH_DP - 100f)
-    assertEquals(MIN_SIDE_PANEL_WIDTH_DP, state.viewModels.dashboard.uiState.value.sidePanelWidthDp)
+    assertEquals(
+      MIN_SIDE_PANEL_WIDTH_DP,
+      state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp,
+    )
 
     state.viewModels.dashboard.updateSidePanelWidth(MAX_SIDE_PANEL_WIDTH_DP + 100f)
-    assertEquals(MAX_SIDE_PANEL_WIDTH_DP, state.viewModels.dashboard.uiState.value.sidePanelWidthDp)
+    assertEquals(
+      MAX_SIDE_PANEL_WIDTH_DP,
+      state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp,
+    )
   }
 
   @Test
@@ -71,7 +78,7 @@ class SidePanelWidthTest {
     state.viewModels.dashboard.updateSidePanelWidth(Float.NaN)
     state.viewModels.dashboard.updateSidePanelWidth(Float.POSITIVE_INFINITY)
 
-    assertEquals(400f, state.viewModels.dashboard.uiState.value.sidePanelWidthDp)
+    assertEquals(400f, state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp)
   }
 
   @Test
@@ -80,10 +87,10 @@ class SidePanelWidthTest {
     state.viewModels.dashboard.updateSidePanelWidth(480f)
 
     state.viewModels.dashboard.collapseSidePanel()
-    assertFalse(state.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertFalse(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
     state.viewModels.dashboard.expandSidePanel()
 
-    assertEquals(480f, state.viewModels.dashboard.uiState.value.sidePanelWidthDp)
+    assertEquals(480f, state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp)
   }
 
   @Test
@@ -95,7 +102,7 @@ class SidePanelWidthTest {
 
     assertEquals(
       DEFAULT_SIDE_PANEL_WIDTH_DP,
-      state.viewModels.dashboard.uiState.value.sidePanelWidthDp,
+      state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp,
     )
   }
 

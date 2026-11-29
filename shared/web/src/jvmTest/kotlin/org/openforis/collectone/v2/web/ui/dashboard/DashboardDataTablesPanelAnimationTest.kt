@@ -60,7 +60,7 @@ class DashboardDataTablesPanelAnimationTest {
 
       mainClock.autoAdvance = false
       onNodeWithContentDescription("Collapse table").performClick()
-      assertFalse(state.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
 
       // Advance partway through the collapse animation: rows must still be composed as the panel
       // slides down.

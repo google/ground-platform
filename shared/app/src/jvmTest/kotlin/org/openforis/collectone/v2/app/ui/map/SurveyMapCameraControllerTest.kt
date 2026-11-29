@@ -56,7 +56,7 @@ class SurveyMapCameraControllerTest {
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,
-          pendingIds = state.viewModels.dashboard.uiState.value.pendingUploadEntityIds,
+          pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
           camera = remembered,
           modifier = Modifier.size(400.dp, 800.dp),
         )
@@ -111,7 +111,7 @@ class SurveyMapCameraControllerTest {
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,
-          pendingIds = state.viewModels.dashboard.uiState.value.pendingUploadEntityIds,
+          pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
           camera = remembered,
           modifier = Modifier.size(400.dp, 800.dp),
         )
@@ -168,7 +168,7 @@ class SurveyMapCameraControllerTest {
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,
-          pendingIds = state.viewModels.dashboard.uiState.value.pendingUploadEntityIds,
+          pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
           camera = remembered,
           modifier = Modifier.size(400.dp, 800.dp),
         )

@@ -72,7 +72,7 @@ class WebNavigationRequestsTest {
 
   @Test
   fun closingTheSurveyEditor_leavesItForTheSurveysDashboard() {
-    val surveyId = state.viewModels.dashboard.uiState.value.activeSurveyId
+    val surveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
     NavigationRecorder(state, start = SurveyEditorRoute(surveyId)).use { navigation ->
       state.surveyEditor.close()
 
@@ -85,7 +85,7 @@ class WebNavigationRequestsTest {
 
   @Test
   fun deletingTheSurvey_leavesTheEditorForTheSurveysList() {
-    val surveyId = state.viewModels.dashboard.uiState.value.activeSurveyId
+    val surveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
     NavigationRecorder(state, start = SurveyEditorRoute(surveyId)).use { navigation ->
       state.surveyEditor.deleteSurvey()
 
@@ -93,7 +93,7 @@ class WebNavigationRequestsTest {
         listOf(NavigationRequest.LeaveTo(SurveysRoute)),
         navigation.requests,
       )
-      assertTrue(state.viewModels.dashboard.uiState.value.surveys.none { it.id == surveyId })
+      assertTrue(state.viewModels.dashboard.uiState.value.survey.surveys.none { it.id == surveyId })
     }
   }
 }

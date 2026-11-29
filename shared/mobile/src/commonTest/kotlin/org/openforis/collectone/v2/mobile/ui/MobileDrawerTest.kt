@@ -90,10 +90,10 @@ class MobileDrawerTest {
 
     assertEquals(
       6,
-      state.viewModels.dashboard.uiState.value.surveys.filter { it.isDownloaded }.size,
+      state.viewModels.dashboard.uiState.value.survey.surveys.filter { it.isDownloaded }.size,
     )
     assertTrue(
-      state.viewModels.dashboard.uiState.value.surveys
+      state.viewModels.dashboard.uiState.value.survey.surveys
         .filter { it.isDownloaded }
         .all { it.isDownloaded }
     )

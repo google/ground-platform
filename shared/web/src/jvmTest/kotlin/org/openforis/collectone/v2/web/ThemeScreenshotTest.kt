@@ -117,13 +117,13 @@ class ThemeScreenshotTest {
           state.viewModels.dashboard.showDatasetInTable(
             checkNotNull(state.viewModels.dataCollection.uiState.value.selectedEntity).datasetId
           )
-          if (!state.viewModels.dashboard.uiState.value.isSidePanelExpanded) {
+          if (!state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded) {
             state.viewModels.dashboard.toggleSidePanel()
           }
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/dashboard"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/dashboard"
             )
         },
       ),
@@ -140,7 +140,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/dashboard"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/dashboard"
             )
         },
       ),
@@ -151,7 +151,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor"
             )
         },
       ),
@@ -166,7 +166,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor/forms/${firstForm.key}"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor/forms/${firstForm.key}"
             )
         },
       ),
@@ -181,7 +181,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor/forms/${firstForm.key}"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor/forms/${firstForm.key}"
             )
         },
       ),
@@ -193,7 +193,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor/datasets/${firstDataset.key}"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor/datasets/${firstDataset.key}"
             )
         },
       ),
@@ -204,7 +204,7 @@ class ThemeScreenshotTest {
           state to
             MemoryBrowserHistory(
               initialPath =
-                "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor/sharing"
+                "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor/sharing"
             )
         },
       ),

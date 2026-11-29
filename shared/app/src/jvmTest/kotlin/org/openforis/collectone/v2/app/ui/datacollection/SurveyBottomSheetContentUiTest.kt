@@ -307,7 +307,7 @@ class SurveyBottomSheetContentUiTest {
   fun sidePanel_clickingADatasetHeaderSelectsItsLayer() = runComposeUiTest {
     val entity = uniquelyTitledEntity
     val datasetLabel =
-      session.viewModels.dashboard.uiState.value.mapLayers
+      session.viewModels.dashboard.uiState.value.survey.mapLayers
         .firstOrNull { it.id == entity.layerId }
         ?.label ?: entity.datasetName
     showSheet(isSidePanel = true)
@@ -317,7 +317,7 @@ class SurveyBottomSheetContentUiTest {
 
     assertEquals(
       entity.datasetId,
-      session.viewModels.dashboard.uiState.value.selectedLayerDatasetId,
+      session.viewModels.dashboard.uiState.value.layout.selectedLayerDatasetId,
     )
   }
 
@@ -325,7 +325,7 @@ class SurveyBottomSheetContentUiTest {
   fun sidePanel_datasetChevronHidesAndShowsItsMapFeatures() = runComposeUiTest {
     val entity = uniquelyTitledEntity
     val datasetLabel =
-      session.viewModels.dashboard.uiState.value.mapLayers
+      session.viewModels.dashboard.uiState.value.survey.mapLayers
         .firstOrNull { it.id == entity.layerId }
         ?.label ?: entity.datasetName
     showSheet(isSidePanel = true)
@@ -362,8 +362,8 @@ class SurveyBottomSheetContentUiTest {
     // The feature's submissions, not the Uploads screen. The mobile app shows them as a screen of
     // their own (see its feature history tests); the sheet keeps the feature's properties.
     val dashboard = session.viewModels.dashboard.uiState.value
-    assertEquals(EntityDetailsPane.SUBMISSIONS, dashboard.entityDetailsPane)
-    assertEquals(null, dashboard.uploadsEntityFilterId)
+    assertEquals(EntityDetailsPane.SUBMISSIONS, dashboard.layout.entityDetailsPane)
+    assertEquals(null, dashboard.uploads.uploadsEntityFilterId)
     onNodeWithText("Details").assertExists()
   }
 
@@ -406,10 +406,10 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText("Show in table").performScrollTo().performClick()
     waitForIdle()
 
-    assertTrue(session.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(session.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     assertEquals(
       entity.datasetId,
-      session.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      session.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
   }
 

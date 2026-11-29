@@ -81,20 +81,20 @@ class DashboardViewModelTest {
   @Test
   fun initialState_hasDefaultLayout_andSeededData() {
     val f = Fixture()
-    assertTrue(f.uiState.isSidePanelExpanded)
-    assertEquals(DashboardUiState.DEFAULT_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
-    assertNull(f.uiState.dashboardTableDatasetId)
-    assertNull(f.uiState.selectedLayerDatasetId)
-    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.entityDetailsPane)
-    assertTrue(f.uiState.surveys.isNotEmpty())
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
+    assertEquals(DashboardUiState.DEFAULT_SIDE_PANEL_WIDTH_DP, f.uiState.layout.sidePanelWidthDp)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
+    assertNull(f.uiState.layout.dashboardTableDatasetId)
+    assertNull(f.uiState.layout.selectedLayerDatasetId)
+    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.layout.entityDetailsPane)
+    assertTrue(f.uiState.survey.surveys.isNotEmpty())
     assertTrue(f.uiState.hasOpenableActiveSurvey)
-    assertTrue(f.uiState.entities.isNotEmpty())
+    assertTrue(f.uiState.survey.entities.isNotEmpty())
     assertTrue(f.uiState.entityDatasetLayers.isNotEmpty())
-    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.uiState.signedInUserEmail)
+    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.uiState.survey.signedInUserEmail)
     assertTrue(f.uiState.signedInUserOrganizations.isNotEmpty())
-    assertEquals(9, f.uiState.allMutationsSorted.size)
+    assertEquals(9, f.uiState.uploads.allMutationsSorted.size)
     assertEquals(4, f.uiState.outboxMutationCount)
     assertEquals(5, f.uiState.uploadedMutationCount)
   }
@@ -103,20 +103,20 @@ class DashboardViewModelTest {
   fun sidePanelWidth_isClamped_ignoresNonFinite_andKeptWhileCollapsed() {
     val f = Fixture()
     f.viewModel.updateSidePanelWidth(420f)
-    assertEquals(420f, f.uiState.sidePanelWidthDp)
+    assertEquals(420f, f.uiState.layout.sidePanelWidthDp)
     f.viewModel.updateSidePanelWidth(DashboardUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
-    assertEquals(DashboardUiState.MIN_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(DashboardUiState.MIN_SIDE_PANEL_WIDTH_DP, f.uiState.layout.sidePanelWidthDp)
     f.viewModel.updateSidePanelWidth(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP + 100f)
-    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.layout.sidePanelWidthDp)
     f.viewModel.updateSidePanelWidth(Float.NaN)
     f.viewModel.updateSidePanelWidth(Float.POSITIVE_INFINITY)
-    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.layout.sidePanelWidthDp)
 
     f.viewModel.collapseSidePanel()
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
     f.viewModel.toggleSidePanel()
-    assertTrue(f.uiState.isSidePanelExpanded)
-    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.sidePanelWidthDp)
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
+    assertEquals(DashboardUiState.MAX_SIDE_PANEL_WIDTH_DP, f.uiState.layout.sidePanelWidthDp)
   }
 
   @Test
@@ -124,115 +124,118 @@ class DashboardViewModelTest {
     val f = Fixture()
     // Opening the bottom data table docks the right-hand details panel.
     f.viewModel.updateDashboardTableExpanded(true)
-    assertTrue(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
 
     // Expanding the details panel docks the bottom data table.
     f.viewModel.expandDetailsPanel()
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
 
     // Toggling the table back open docks the details panel again; closing the table leaves details
     // docked so the map stays unobstructed.
     f.viewModel.toggleDashboardTableExpanded()
-    assertTrue(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
     f.viewModel.toggleDashboardTableExpanded()
-    assertFalse(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
   }
 
   @Test
   fun selections_expandDetailsPanelAndDockTheTable() {
     val f = Fixture()
-    val entity = f.uiState.entities.first()
+    val entity = f.uiState.survey.entities.first()
 
     f.viewModel.updateDashboardTableExpanded(true)
     f.viewModel.onEntitySelected(entity.id)
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
 
     f.viewModel.updateDashboardTableExpanded(true)
     f.viewModel.onSubmissionOpened()
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
 
     f.viewModel.updateDashboardTableExpanded(true)
     f.viewModel.selectLayer(entity.datasetId)
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
 
     f.viewModel.updateDashboardTableExpanded(true)
     f.viewModel.onFormOpened()
-    assertTrue(f.uiState.isDetailsPanelExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
 
     // Clearing the selection leaves the table open and details docked.
     f.viewModel.updateDashboardTableExpanded(true)
     f.viewModel.onEntitySelected(null)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
-    assertTrue(f.uiState.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
   }
 
   @Test
   fun selectLayer_opensDetailsAndFollowsTable_showInTableExpandsTableAndDocksDetails() {
     val f = Fixture()
-    val datasetId = f.uiState.entities.first().datasetId
+    val datasetId = f.uiState.survey.entities.first().datasetId
     f.viewModel.collapseDetailsPanel()
     f.viewModel.selectEntityDetailsTab(EntityDetailsPane.SUBMISSIONS)
 
     f.viewModel.selectLayer(datasetId)
-    assertEquals(datasetId, f.uiState.selectedLayerDatasetId)
-    assertEquals(datasetId, f.uiState.dashboardTableDatasetId)
-    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.entityDetailsPane)
-    assertTrue(f.uiState.isDetailsPanelExpanded)
+    assertEquals(datasetId, f.uiState.layout.selectedLayerDatasetId)
+    assertEquals(datasetId, f.uiState.layout.dashboardTableDatasetId)
+    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.layout.entityDetailsPane)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
 
     f.viewModel.showSelectedLayerInTable()
-    assertTrue(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded, "opening the table docks the layer details card")
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(
+      f.uiState.layout.isDetailsPanelExpanded,
+      "opening the table docks the layer details card",
+    )
 
     f.viewModel.selectLayer(null)
-    assertNull(f.uiState.selectedLayerDatasetId)
-    assertEquals(datasetId, f.uiState.dashboardTableDatasetId)
+    assertNull(f.uiState.layout.selectedLayerDatasetId)
+    assertEquals(datasetId, f.uiState.layout.dashboardTableDatasetId)
   }
 
   @Test
   fun entityAndSubmissionSelections_clearLayer_andSwitchTableToTheirDataset() {
     val f = Fixture()
-    val entity = f.uiState.entities.first()
-    val other = f.uiState.entities.first { it.datasetId != entity.datasetId }
+    val entity = f.uiState.survey.entities.first()
+    val other = f.uiState.survey.entities.first { it.datasetId != entity.datasetId }
     f.viewModel.selectLayer(other.datasetId)
     f.viewModel.collapseDetailsPanel()
     f.viewModel.selectEntityDetailsTab(EntityDetailsPane.SUBMISSIONS)
 
     f.viewModel.onEntitySelected(entity.id)
-    assertNull(f.uiState.selectedLayerDatasetId)
-    assertEquals(entity.datasetId, f.uiState.dashboardTableDatasetId)
-    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.entityDetailsPane)
-    assertTrue(f.uiState.isDetailsPanelExpanded)
+    assertNull(f.uiState.layout.selectedLayerDatasetId)
+    assertEquals(entity.datasetId, f.uiState.layout.dashboardTableDatasetId)
+    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.layout.entityDetailsPane)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
 
     f.viewModel.onSubmissionOpened(tableDatasetId = other.datasetId)
-    assertEquals(EntityDetailsPane.SUBMISSIONS, f.uiState.entityDetailsPane)
-    assertEquals(other.datasetId, f.uiState.dashboardTableDatasetId)
+    assertEquals(EntityDetailsPane.SUBMISSIONS, f.uiState.layout.entityDetailsPane)
+    assertEquals(other.datasetId, f.uiState.layout.dashboardTableDatasetId)
 
     // Clearing the selection keeps the table where it was.
     f.viewModel.onEntitySelected(null)
-    assertEquals(other.datasetId, f.uiState.dashboardTableDatasetId)
+    assertEquals(other.datasetId, f.uiState.layout.dashboardTableDatasetId)
     f.viewModel.showEntitySubmissions()
-    assertEquals(EntityDetailsPane.SUBMISSIONS, f.uiState.entityDetailsPane)
+    assertEquals(EntityDetailsPane.SUBMISSIONS, f.uiState.layout.entityDetailsPane)
     f.viewModel.showEntityProperties()
-    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.entityDetailsPane)
+    assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.layout.entityDetailsPane)
   }
 
   @Test
   fun listDatasets_collapseIndividually() {
     val f = Fixture()
-    assertEquals(emptySet(), f.uiState.collapsedListDatasetIds)
+    assertEquals(emptySet(), f.uiState.layout.collapsedListDatasetIds)
     f.viewModel.toggleListDatasetCollapsed("plots")
     f.viewModel.toggleListDatasetCollapsed("trees")
-    assertEquals(setOf("plots", "trees"), f.uiState.collapsedListDatasetIds)
+    assertEquals(setOf("plots", "trees"), f.uiState.layout.collapsedListDatasetIds)
     f.viewModel.toggleListDatasetCollapsed("plots")
-    assertEquals(setOf("trees"), f.uiState.collapsedListDatasetIds)
+    assertEquals(setOf("trees"), f.uiState.layout.collapsedListDatasetIds)
   }
 
   @Test
@@ -241,39 +244,44 @@ class DashboardViewModelTest {
     f.viewModel.events.test {
       f.viewModel.showUploads()
       assertEquals(DashboardEvent.UploadsOpened, expectMostRecentItem())
-      assertNull(f.uiState.selectedUploadStatusFilter)
-      assertEquals(9, f.uiState.filteredUploadMutations.size)
+      assertNull(f.uiState.uploads.selectedUploadStatusFilter)
+      assertEquals(9, f.uiState.uploads.filteredUploadMutations.size)
       assertEquals(1, f.uiState.uploadCountForFilter(UploadStatusFilter.PENDING))
       assertEquals(2, f.uiState.uploadCountForFilter(UploadStatusFilter.IN_PROGRESS))
       assertEquals(5, f.uiState.uploadCountForFilter(UploadStatusFilter.UPLOADED))
       assertEquals(1, f.uiState.uploadCountForFilter(UploadStatusFilter.FAILED))
 
       f.viewModel.toggleUploadStatusFilter(UploadStatusFilter.PENDING)
-      assertEquals(listOf("mut-outbox-02"), f.uiState.filteredUploadMutations.map { it.id })
+      assertEquals(listOf("mut-outbox-02"), f.uiState.uploads.filteredUploadMutations.map { it.id })
       f.viewModel.toggleUploadStatusFilter(UploadStatusFilter.PENDING)
-      assertNull(f.uiState.selectedUploadStatusFilter)
+      assertNull(f.uiState.uploads.selectedUploadStatusFilter)
       assertEquals(
         listOf("mut-outbox-04", "mut-outbox-03", "mut-outbox-02", "mut-outbox-01"),
-        f.uiState.outboxMutations.map { it.id },
+        f.uiState.uploads.outboxMutations.map { it.id },
       )
 
-      val entityId = f.uiState.mutations.first().entityId
-      val expected = f.uiState.mutations.count { it.entityId == entityId }
+      val entityId = f.uiState.survey.mutations.first().entityId
+      val expected = f.uiState.survey.mutations.count { it.entityId == entityId }
       f.viewModel.selectUploadStatusFilter(UploadStatusFilter.UPLOADED)
       f.viewModel.openUploadsForEntity(entityId)
       assertEquals(DashboardEvent.UploadsOpened, expectMostRecentItem())
-      assertNull(f.uiState.selectedUploadStatusFilter, "entity filter clears the status chip")
+      assertNull(
+        f.uiState.uploads.selectedUploadStatusFilter,
+        "entity filter clears the status chip",
+      )
       assertEquals(entityId, f.uiState.uploadsEntityFilter?.id)
-      assertEquals(expected, f.uiState.filteredUploadMutations.size)
+      assertEquals(expected, f.uiState.uploads.filteredUploadMutations.size)
       assertEquals(expected, f.uiState.uploadCountForEntity(entityId))
-      assertTrue(f.uiState.pendingUploadEntityIds.contains("00000008-15d0-51f2-84eb-a72dfea5a747"))
+      assertTrue(
+        f.uiState.uploads.pendingUploadEntityIds.contains("00000008-15d0-51f2-84eb-a72dfea5a747")
+      )
       assertEquals(2, f.uiState.pendingUploadCountForEntity("00000008-15d0-51f2-84eb-a72dfea5a747"))
 
       f.viewModel.clearUploadsEntityFilter()
-      assertEquals(9, f.uiState.filteredUploadMutations.size)
+      assertEquals(9, f.uiState.uploads.filteredUploadMutations.size)
       f.viewModel.showUploads(UploadStatusFilter.FAILED)
-      assertEquals(UploadStatusFilter.FAILED, f.uiState.selectedUploadStatusFilter)
-      assertEquals("mut-outbox-01", f.uiState.filteredUploadMutations.single().id)
+      assertEquals(UploadStatusFilter.FAILED, f.uiState.uploads.selectedUploadStatusFilter)
+      assertEquals("mut-outbox-01", f.uiState.uploads.filteredUploadMutations.single().id)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -285,15 +293,15 @@ class DashboardViewModelTest {
       f.viewModel.syncMutationNow("mut-outbox-04")
       assertEquals(3, f.uiState.outboxMutationCount)
       assertEquals(6, f.uiState.uploadedMutationCount)
-      assertEquals("mut-outbox-04", f.uiState.uploadedMutations.first().id)
-      assertEquals(MutationSyncState.UPLOADED, f.uiState.uploadedMutations.first().state)
+      assertEquals("mut-outbox-04", f.uiState.uploads.uploadedMutations.first().id)
+      assertEquals(MutationSyncState.UPLOADED, f.uiState.uploads.uploadedMutations.first().state)
       val notice = assertIs<DashboardEvent.Notice>(expectMostRecentItem())
       assertTrue(notice.message.startsWith("Uploaded mutation "))
 
       f.viewModel.syncAllOutboxMutations()
       assertEquals(0, f.uiState.outboxMutationCount)
       assertEquals(9, f.uiState.uploadedMutationCount)
-      assertTrue(f.uiState.pendingUploadEntityIds.isEmpty())
+      assertTrue(f.uiState.uploads.pendingUploadEntityIds.isEmpty())
       assertTrue(
         assertIs<DashboardEvent.Notice>(expectMostRecentItem()).message.startsWith("Uploaded all ")
       )
@@ -308,21 +316,21 @@ class DashboardViewModelTest {
   fun openSurveyOnWeb_switchesActiveSurvey_resetsTable_andIgnoresUnknownIds() = runTest {
     val f = Fixture()
     f.viewModel.events.test {
-      val target = f.uiState.surveys.first { it.id != f.uiState.activeSurveyId }
-      val datasetId = f.uiState.entities.first().datasetId
+      val target = f.uiState.survey.surveys.first { it.id != f.uiState.survey.activeSurveyId }
+      val datasetId = f.uiState.survey.entities.first().datasetId
       f.viewModel.selectLayer(datasetId)
       f.viewModel.updateDashboardTableExpanded(true)
 
       f.viewModel.openSurveyOnWeb(target.id)
-      assertEquals(target.id, f.uiState.activeSurveyId)
+      assertEquals(target.id, f.uiState.survey.activeSurveyId)
       assertEquals(target.id, runNow { f.surveyRepository.getActiveSurveyId() })
-      assertNull(f.uiState.selectedLayerDatasetId)
-      assertNull(f.uiState.dashboardTableDatasetId)
-      assertFalse(f.uiState.isDashboardTableExpanded)
+      assertNull(f.uiState.layout.selectedLayerDatasetId)
+      assertNull(f.uiState.layout.dashboardTableDatasetId)
+      assertFalse(f.uiState.layout.isDashboardTableExpanded)
       assertEquals(DashboardEvent.SurveyActivated(target.id), expectMostRecentItem())
 
       f.viewModel.openSurveyOnWeb("survey-missing")
-      assertEquals(target.id, f.uiState.activeSurveyId)
+      assertEquals(target.id, f.uiState.survey.activeSurveyId)
       expectNoEvents()
     }
   }
@@ -331,17 +339,17 @@ class DashboardViewModelTest {
   fun createSurvey_addsAnOwnedSurveyInTheOrganization_opensIt_andNotifies() = runTest {
     val f = Fixture()
     f.viewModel.events.test {
-      val before = f.uiState.surveys.size
+      val before = f.uiState.survey.surveys.size
       val kfs = assertNotNull(f.uiState.organization(SampleOrganizationsData.KENYA_FOREST_SERVICE))
 
       val id = f.viewModel.createSurvey("Mangrove Nursery Audit", kfs.id)
-      assertEquals(before + 1, f.uiState.surveys.size)
-      val created = f.uiState.surveys.last()
+      assertEquals(before + 1, f.uiState.survey.surveys.size)
+      val created = f.uiState.survey.surveys.last()
       assertEquals(id, created.id)
       assertEquals("Mangrove Nursery Audit", created.title)
       assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, created.ownerEmail)
       assertEquals(kfs.id, created.organizationId)
-      assertEquals(id, f.uiState.activeSurveyId)
+      assertEquals(id, f.uiState.survey.activeSurveyId)
       val draft = runNow { f.surveyEditorRepository.getDraft(id) }
       assertEquals(kfs.id, draft.details.organizationId)
       assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, draft.sharing.ownerEmail)
@@ -353,9 +361,9 @@ class DashboardViewModelTest {
       val personal = f.viewModel.createSurvey("   ")
       assertEquals(
         CreateSurveyUseCase.DEFAULT_TITLE,
-        f.uiState.surveys.first { it.id == personal }.title,
+        f.uiState.survey.surveys.first { it.id == personal }.title,
       )
-      assertNull(f.uiState.surveys.first { it.id == personal }.organizationId)
+      assertNull(f.uiState.survey.surveys.first { it.id == personal }.organizationId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -366,7 +374,7 @@ class DashboardViewModelTest {
     f.viewModel.updateSidePanelWidth(480f)
     f.viewModel.collapseSidePanel()
     f.viewModel.updateDashboardTableExpanded(true)
-    f.viewModel.selectLayer(f.uiState.entities.first().datasetId)
+    f.viewModel.selectLayer(f.uiState.survey.entities.first().datasetId)
     f.viewModel.toggleUploadStatusFilter(UploadStatusFilter.FAILED)
     f.viewModel.toggleListDatasetCollapsed("plots")
 
@@ -374,55 +382,52 @@ class DashboardViewModelTest {
 
     assertEquals(
       DashboardUiState(),
-      f.uiState.copy(
-        hasGoogleEarthForms = false,
-        surveys = emptyList(),
-        activeSurveyId = "",
-        organizations = emptyList(),
-        signedInUserEmail = "",
-        surveyLibraries = emptyMap(),
-        entities = emptyList(),
-        mapLayers = emptyList(),
-        mutations = emptyList(),
-        allMutationsSorted = emptyList(),
-        filteredUploadMutations = emptyList(),
-        outboxMutations = emptyList(),
-        uploadedMutations = emptyList(),
-        pendingUploadEntityIds = emptySet(),
-      ),
+      f.uiState.let {
+        it.copy(
+          survey = DashboardDataState(exportOptions = it.survey.exportOptions),
+          uploads =
+            it.uploads.copy(
+              allMutationsSorted = emptyList(),
+              filteredUploadMutations = emptyList(),
+              outboxMutations = emptyList(),
+              uploadedMutations = emptyList(),
+              pendingUploadEntityIds = emptySet(),
+            ),
+        )
+      },
     )
   }
 
   @Test
   fun dashboardTable_autoCollapsesSidePanelWhenExpanded_andRestoresItOnClose() {
     val f = Fixture()
-    assertTrue(f.uiState.isSidePanelExpanded)
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
 
     f.viewModel.updateDashboardTableExpanded(true)
-    assertTrue(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
 
     f.viewModel.updateDashboardTableExpanded(false)
-    assertFalse(f.uiState.isDashboardTableExpanded)
-    assertTrue(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
 
     // When the side panel was already collapsed before opening the table, closing keeps it
     // collapsed.
     f.viewModel.collapseSidePanel()
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
     f.viewModel.updateDashboardTableExpanded(true)
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
     f.viewModel.updateDashboardTableExpanded(false)
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
 
     // Manual side-panel toggles while the table is open are preserved when the table closes.
     f.viewModel.expandSidePanel()
     f.viewModel.updateDashboardTableExpanded(true)
-    assertFalse(f.uiState.isSidePanelExpanded)
+    assertFalse(f.uiState.layout.isSidePanelExpanded)
     f.viewModel.updateSidePanelExpanded(true)
-    assertTrue(f.uiState.isSidePanelExpanded)
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
     f.viewModel.updateDashboardTableExpanded(false)
-    assertTrue(f.uiState.isSidePanelExpanded)
+    assertTrue(f.uiState.layout.isSidePanelExpanded)
   }
 
   @Test
@@ -448,7 +453,7 @@ class DashboardViewModelTest {
         exportSurveyData = ExportSurveyDataUseCase(),
         surveyEditorRepository = f.surveyEditorRepository,
       )
-    val exportOptions = viewModel.uiState.value.exportOptions
+    val exportOptions = viewModel.uiState.value.survey.exportOptions
 
     // Coffee parcels link properties to EUDR concepts, so they receive the EUDR GeoJSON profile.
     val parcels = assertNotNull(exportOptions["coffee_parcels"])
@@ -471,44 +476,44 @@ class DashboardViewModelTest {
   @Test
   fun timeSeriesSheet_collapsesDetails_followsFeatureSelection_andYieldsToTablesOrClose() {
     val f = Fixture()
-    val entity = f.uiState.entities.first()
+    val entity = f.uiState.survey.entities.first()
     f.viewModel.onEntitySelected(entity.id)
     f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.isTimeSeriesOpen)
-    assertTrue(f.uiState.isTimeSeriesExpanded)
-    assertFalse(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertTrue(f.uiState.layout.isTimeSeriesOpen)
+    assertTrue(f.uiState.layout.isTimeSeriesExpanded)
+    assertFalse(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
 
     // Selecting another map feature keeps the dedicated time series sheet open.
-    val other = f.uiState.entities.first { it.id != entity.id }
+    val other = f.uiState.survey.entities.first { it.id != entity.id }
     f.viewModel.onEntitySelected(other.id)
-    assertTrue(f.uiState.isTimeSeriesOpen)
+    assertTrue(f.uiState.layout.isTimeSeriesOpen)
 
     // "Show in table" closes the time series sheet, opens the data table, and docks details.
     f.viewModel.showDatasetInTable(entity.datasetId)
-    assertFalse(f.uiState.isTimeSeriesOpen)
-    assertTrue(f.uiState.isDashboardTableExpanded)
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isTimeSeriesOpen)
+    assertTrue(f.uiState.layout.isDashboardTableExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
 
     // Closing the time series sheet explicitly hides it.
     f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.isTimeSeriesOpen)
+    assertTrue(f.uiState.layout.isTimeSeriesOpen)
     f.viewModel.closeTimeSeries()
-    assertFalse(f.uiState.isTimeSeriesOpen)
+    assertFalse(f.uiState.layout.isTimeSeriesOpen)
 
     // Clearing entity selection also closes the time series sheet.
     f.viewModel.showTimeSeries()
-    assertTrue(f.uiState.isTimeSeriesOpen)
+    assertTrue(f.uiState.layout.isTimeSeriesOpen)
     f.viewModel.onEntitySelected(null)
-    assertFalse(f.uiState.isTimeSeriesOpen)
+    assertFalse(f.uiState.layout.isTimeSeriesOpen)
   }
 
   @Test
   fun withoutAnEditorDraft_noExportsAreOffered_orMade() {
     // The fixture has no SurveyEditorRepository, so the active survey has no draft.
     val f = Fixture()
-    val datasetId = f.uiState.entities.first().datasetId
-    assertTrue(f.uiState.exportOptions.isEmpty())
+    val datasetId = f.uiState.survey.entities.first().datasetId
+    assertTrue(f.uiState.survey.exportOptions.isEmpty())
     assertNull(f.viewModel.exportGeoJson(datasetId))
     assertNull(f.viewModel.exportWithProfile(datasetId, "eudr_geojson"))
   }
@@ -517,7 +522,7 @@ class DashboardViewModelTest {
   fun surveyLibraries_coverPersonalSurveysAndMemberOrganizations_andFallBackForOthers() {
     val f = Fixture()
     val memberIds = f.uiState.signedInUserOrganizations.map { it.id }
-    assertEquals(setOf("") + memberIds, f.uiState.surveyLibraries.keys)
+    assertEquals(setOf("") + memberIds, f.uiState.survey.surveyLibraries.keys)
     assertEquals(null, f.uiState.surveyLibrary(null).organizationId)
 
     val unknown = f.uiState.surveyLibrary("org-not-a-member")
@@ -528,21 +533,21 @@ class DashboardViewModelTest {
   fun detailsPanel_togglesAndFollowsExplicitChanges() {
     val f = Fixture()
     f.viewModel.toggleDetailsPanel()
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
     f.viewModel.expandDetailsPanel()
-    assertTrue(f.uiState.isDetailsPanelExpanded)
+    assertTrue(f.uiState.layout.isDetailsPanelExpanded)
     f.viewModel.collapseDetailsPanel()
-    assertFalse(f.uiState.isDetailsPanelExpanded)
+    assertFalse(f.uiState.layout.isDetailsPanelExpanded)
   }
 
   @Test
   fun clearLayerSelection_keepsTheTableOnTheLayersDataset() {
     val f = Fixture()
-    val datasetId = f.uiState.entities.first().datasetId
+    val datasetId = f.uiState.survey.entities.first().datasetId
     f.viewModel.selectLayer(datasetId)
     f.viewModel.clearLayerSelection()
-    assertNull(f.uiState.selectedLayerDatasetId)
-    assertEquals(datasetId, f.uiState.dashboardTableDatasetId)
+    assertNull(f.uiState.layout.selectedLayerDatasetId)
+    assertEquals(datasetId, f.uiState.layout.dashboardTableDatasetId)
   }
 
   @Test
@@ -556,12 +561,17 @@ class DashboardViewModelTest {
     val firstLayer = state.entityDatasetLayers.first()
     val withHidden =
       state.copy(
-        mapLayers =
-          state.mapLayers.map { if (it.id == firstLayer.id) it.copy(isVisible = false) else it }
+        survey =
+          state.survey.copy(
+            mapLayers =
+              state.survey.mapLayers.map {
+                if (it.id == firstLayer.id) it.copy(isVisible = false) else it
+              }
+          )
       )
     assertTrue(withHidden.visibleEntityDatasetLayers.none { it.id == firstLayer.id })
 
-    val localSubmissionId = state.mutations.firstNotNullOf { it.submissionId }
+    val localSubmissionId = state.survey.mutations.firstNotNullOf { it.submissionId }
     val localSubmission =
       SubmissionPreviewItem(
         id = localSubmissionId,
@@ -575,24 +585,24 @@ class DashboardViewModelTest {
     assertTrue(state.isSubmissionStoredOnDevice(localSubmission))
     assertFalse(state.isSubmissionStoredOnDevice(localSubmission.copy(id = "sub-remote-only")))
 
-    val entity = state.entities.first()
+    val entity = state.survey.entities.first()
     assertNull(state.relatedEntityForPropertyValue(entity, "unreferenced-value-xyz"))
   }
 
   @Test
   fun uploads_areScopedToTheActiveSurvey() {
     val f = Fixture()
-    assertEquals(9, f.uiState.allMutationsSorted.size)
+    assertEquals(9, f.uiState.uploads.allMutationsSorted.size)
     assertEquals(4, f.uiState.outboxMutationCount)
 
-    val otherSurvey = f.uiState.surveys.first { it.id != f.uiState.activeSurveyId }
+    val otherSurvey = f.uiState.survey.surveys.first { it.id != f.uiState.survey.activeSurveyId }
     f.viewModel.openSurveyOnWeb(otherSurvey.id)
 
-    assertEquals(otherSurvey.id, f.uiState.activeSurveyId)
-    assertTrue(f.uiState.mutations.isEmpty())
-    assertTrue(f.uiState.filteredUploadMutations.isEmpty())
+    assertEquals(otherSurvey.id, f.uiState.survey.activeSurveyId)
+    assertTrue(f.uiState.survey.mutations.isEmpty())
+    assertTrue(f.uiState.uploads.filteredUploadMutations.isEmpty())
     assertEquals(0, f.uiState.outboxMutationCount)
     assertEquals(0, f.uiState.uploadedMutationCount)
-    assertTrue(f.uiState.pendingUploadEntityIds.isEmpty())
+    assertTrue(f.uiState.uploads.pendingUploadEntityIds.isEmpty())
   }
 }

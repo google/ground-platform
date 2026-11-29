@@ -132,8 +132,8 @@ class DashboardFloatingCardLayoutTest {
 
       // Opening the bottom data table docks the right-hand details card into a compact pill, gives
       // the table the full map width, and never shows a "Time series" tab inside the table.
-      assertTrue(state.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
-      assertFalse(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
       onNodeWithText("Time series", substring = true).assertDoesNotExist()
@@ -159,8 +159,8 @@ class DashboardFloatingCardLayoutTest {
       // Expanding the docked details pill opens the right-hand card and docks the bottom table.
       onNodeWithContentDescription("Expand details").performClick()
       waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
-      assertFalse(state.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertExists()
       onNodeWithContentDescription("Expand table").assertExists()
       val card = bounds(DASHBOARD_RIGHT_CARD_TAG)
@@ -179,7 +179,7 @@ class DashboardFloatingCardLayoutTest {
   fun dataCollectionMode_collapsesSidePanel_replacesTableWithCollapsedAnalyzeImagery_andRestoresOnExit() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      assertTrue(state.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
       state.viewModels.dataCollection.launchFormForEntity(
         entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
         formId = "form-shade-canopy-audit",
@@ -188,9 +188,9 @@ class DashboardFloatingCardLayoutTest {
 
       // Entering data collection mode auto-collapses the left-hand side panel and replaces the
       // normal data table with a collapsed Analyze imagery bottom sheet.
-      assertFalse(state.viewModels.dashboard.uiState.value.isSidePanelExpanded)
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
       onNodeWithContentDescription("Close form").assertExists()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertExists()
@@ -201,15 +201,15 @@ class DashboardFloatingCardLayoutTest {
       // Expanding the Analyze imagery bottom sheet keeps the open form panel beside it.
       onNodeWithContentDescription("Expand imagery analysis").performClick()
       waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesExpanded)
-      assertTrue(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertExists()
       onNodeWithContentDescription("Collapse imagery analysis").assertExists()
 
       // Collapsing the form card docks it into a compact pill without discarding answers.
       onNodeWithContentDescription("Collapse form").performClick()
       waitForIdle()
-      assertFalse(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
       onNodeWithContentDescription("Expand form").assertExists()
@@ -217,7 +217,7 @@ class DashboardFloatingCardLayoutTest {
       // Clicking the docked form pill re-expands the form.
       onNodeWithContentDescription("Expand form").performClick()
       waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertExists()
 
       // Attempting to close the form warns and asks for confirmation; "Keep editing" keeps it open.
@@ -236,8 +236,8 @@ class DashboardFloatingCardLayoutTest {
       onNodeWithText("Discard").performClick()
       waitForIdle()
       assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertTrue(state.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
     }
@@ -309,9 +309,9 @@ class DashboardFloatingCardLayoutTest {
       // and auto-collapses the right-hand details panel.
       onNodeWithText("Analyze imagery").performScrollTo().performClick()
       waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesExpanded)
-      assertFalse(state.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertExists()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_RIGHT_CARD_TAG).assertDoesNotExist()
@@ -333,7 +333,7 @@ class DashboardFloatingCardLayoutTest {
       // the pinned imagery scene from the map.
       onNodeWithContentDescription("Close time series").performClick()
       waitForIdle()
-      assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
       assertNull(state.timeSeries.uiState.value.pinnedScene)
       assertNull(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay)
       onNodeWithContentDescription("Remove scene from map").assertDoesNotExist()
@@ -376,8 +376,8 @@ class DashboardFloatingCardLayoutTest {
       // map and reveals the map's Earth Engine badge while the panel's own badge is hidden.
       onNodeWithContentDescription("Collapse imagery analysis").performClick()
       waitForIdle()
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
       assertTrue(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null)
       onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertDoesNotExist()
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertExists()

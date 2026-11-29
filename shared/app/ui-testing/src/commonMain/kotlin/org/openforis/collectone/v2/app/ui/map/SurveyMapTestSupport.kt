@@ -25,6 +25,6 @@ fun AppViewModels.mainSurveyMap(showNavigation: Boolean): SurveyMap =
   SurveyMapContent.main(
     uiState = surveyMap.uiState.value,
     dataCollection = dataCollection.uiState.value,
-    pendingIds = dashboard.uiState.value.pendingUploadEntityIds,
+    pendingIds = dashboard.uiState.value.uploads.pendingUploadEntityIds,
     showNavigation = showNavigation,
   )

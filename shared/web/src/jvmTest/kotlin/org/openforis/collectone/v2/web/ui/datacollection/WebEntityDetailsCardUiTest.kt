@@ -97,8 +97,8 @@ class WebEntityDetailsCardUiTest {
       analyzeImagery.performClick()
       waitForIdle()
 
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     }
 
   @Test
@@ -125,8 +125,8 @@ class WebEntityDetailsCardUiTest {
       onNodeWithText("Analyze imagery").performClick()
       waitForIdle()
 
-      assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
-      assertFalse(state.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
+      assertFalse(state.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     }
 
   @Test

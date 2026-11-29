@@ -303,7 +303,7 @@ class MobileDataCollectionTest {
 
     val createdEntity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     assertTrue(
-      state.viewModels.dashboard.uiState.value.outboxMutations.any {
+      state.viewModels.dashboard.uiState.value.uploads.outboxMutations.any {
         it.operationKind == MutationOperationKind.CREATE_ENTITY && it.entityId == createdEntity.id
       }
     )

@@ -116,7 +116,7 @@ internal fun currentSystemBarBackdrops(
     isSelectingOfflineArea = offlineAreaSelection.isActive,
     isFeatureHistoryShowing =
       dataCollection.selectedEntity != null &&
-        (dashboard.entityDetailsPane == EntityDetailsPane.SUBMISSIONS ||
+        (dashboard.layout.entityDetailsPane == EntityDetailsPane.SUBMISSIONS ||
           dataCollection.selectedSubmission != null),
     openForm =
       if (isFormShowing) {

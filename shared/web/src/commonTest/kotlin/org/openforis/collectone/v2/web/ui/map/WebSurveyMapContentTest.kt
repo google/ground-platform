@@ -46,13 +46,13 @@ class WebSurveyMapContentTest {
     }
     state.dataHolder.launch {
       state.dataHolder.surveyEditorRepository.saveDraft(
-        state.viewModels.dashboard.uiState.value.activeSurveyId,
+        state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
         editor.ui.draft,
       )
     }
 
     val layer =
-      state.viewModels.dashboard.uiState.value.mapLayers.first {
+      state.viewModels.dashboard.uiState.value.survey.mapLayers.first {
         it.datasetId == "shade_monitoring_plots"
       }
     assertEquals(0xFFAD1457, layer.colorHex)

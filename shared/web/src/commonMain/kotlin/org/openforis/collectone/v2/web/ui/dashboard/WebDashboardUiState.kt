@@ -39,7 +39,7 @@ internal data class WebDashboardUiState(
 ) {
   /** Whether the survey's map features are still loading, so tables show a spinner. */
   val isLoading: Boolean
-    get() = !hasCompletedInitialSync && dashboard.entities.isEmpty()
+    get() = !hasCompletedInitialSync && dashboard.survey.entities.isEmpty()
 }
 
 /**

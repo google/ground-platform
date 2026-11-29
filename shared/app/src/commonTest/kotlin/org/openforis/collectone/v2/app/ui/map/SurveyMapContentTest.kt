@@ -179,13 +179,13 @@ class SurveyMapContentTest {
       points
         .map { ent ->
           val layer =
-            state.viewModels.dashboard.uiState.value.mapLayers.firstOrNull {
+            state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
               it.id == (ent).layerId
             }
           AppPin.iconId(
             formatHexColorCss(ent.mapColorHex(layer)),
             layer?.iconName,
-            ent.id in state.viewModels.dashboard.uiState.value.pendingUploadEntityIds,
+            ent.id in state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
           )
         }
         .toSet()
@@ -213,7 +213,7 @@ class SurveyMapContentTest {
         val entity = entitiesById.getValue(SurveyMapIds.entityIdOf(feature.id)!!)
         entity.markerColorHex !=
           entity.mapColorHex(
-            state.viewModels.dashboard.uiState.value.mapLayers.firstOrNull {
+            state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
               it.id == (entity).layerId
             }
           )
@@ -223,7 +223,7 @@ class SurveyMapContentTest {
       val entity = entitiesById.getValue(SurveyMapIds.entityIdOf(feature.id)!!)
       val layer =
         assertNotNull(
-          state.viewModels.dashboard.uiState.value.mapLayers.firstOrNull {
+          state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
             it.id == (entity).layerId
           },
           "no layer for ${entity.id}",
@@ -239,7 +239,7 @@ class SurveyMapContentTest {
   @Test
   fun main_pinsShowTheirLayerIcon() {
     val layer =
-      state.viewModels.dashboard.uiState.value.mapLayers.first {
+      state.viewModels.dashboard.uiState.value.survey.mapLayers.first {
         it.geometryType == GeometryType.POINT && it.iconName != null
       }
     val layerEntityIds =
@@ -267,7 +267,7 @@ class SurveyMapContentTest {
       val expected =
         Color(
           entity.mapColorHex(
-            state.viewModels.dashboard.uiState.value.mapLayers.firstOrNull {
+            state.viewModels.dashboard.uiState.value.survey.mapLayers.firstOrNull {
               it.id == (entity).layerId
             }
           )
@@ -467,7 +467,7 @@ class SurveyMapContentTest {
         SurveyMapContent.geoPointForm(
           uiState = state.viewModels.surveyMap.uiState.value,
           dataCollection = state.viewModels.dataCollection.uiState.value,
-          pendingIds = state.viewModels.dashboard.uiState.value.pendingUploadEntityIds,
+          pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
           isFollowingUser = true,
         ),
       )

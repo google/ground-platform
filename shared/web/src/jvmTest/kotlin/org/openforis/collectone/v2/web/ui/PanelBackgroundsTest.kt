@@ -90,7 +90,7 @@ class PanelBackgroundsTest {
         checkNotNull(state.viewModels.dataCollection.uiState.value.selectedEntity).datasetId
       )
       // Expand the left side panel if collapsed so all three panels are visible together.
-      if (!state.viewModels.dashboard.uiState.value.isSidePanelExpanded) {
+      if (!state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded) {
         state.viewModels.dashboard.toggleSidePanel()
       }
 
@@ -119,7 +119,7 @@ class PanelBackgroundsTest {
       )
 
       // Left panel draggable separator matches the left panel's surface with no resting line.
-      val sidePanelWidth = state.viewModels.dashboard.uiState.value.sidePanelWidthDp
+      val sidePanelWidth = state.viewModels.dashboard.uiState.value.layout.sidePanelWidthDp
       for (offsetDp in listOf(1f, 4f, 7f)) {
         assertEquals(
           surfaceArgb,

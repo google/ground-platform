@@ -112,8 +112,8 @@ internal fun UploadsMutationsSubScreen(
   onOpenSubmission: (submissionId: String) -> Unit,
   onOpenEntity: (entityId: String) -> Unit,
 ) {
-  val filteredMutations = uiState.filteredUploadMutations
-  val activeFilter = uiState.selectedUploadStatusFilter
+  val filteredMutations = uiState.uploads.filteredUploadMutations
+  val activeFilter = uiState.uploads.selectedUploadStatusFilter
 
   Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -147,7 +147,7 @@ internal fun UploadsMutationsSubScreen(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        if (uiState.outboxMutationCount > 0 || uiState.pendingActivityRecordCount > 0) {
+        if (uiState.outboxMutationCount > 0 || uiState.uploads.pendingActivityRecordCount > 0) {
           FilledTonalButton(
             onClick = { actions.syncAllOutboxMutations() },
             shape = MaterialTheme.shapes.small,
@@ -191,7 +191,7 @@ internal fun UploadsMutationsSubScreen(
     }
 
     // Activity records (e.g. PDF receipts) saved offline upload with the next sync.
-    val pendingActivityRecords = uiState.pendingActivityRecordCount
+    val pendingActivityRecords = uiState.uploads.pendingActivityRecordCount
     if (pendingActivityRecords > 0) {
       Text(
         text =

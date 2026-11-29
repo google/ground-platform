@@ -222,16 +222,16 @@ class DataCollectionReceiptEventsTest {
         impactEventRepository = f.impactEventRepository,
         exportSurveyData = ExportSurveyDataUseCase(),
       )
-    assertEquals(0, dashboard.uiState.value.pendingActivityRecordCount)
+    assertEquals(0, dashboard.uiState.value.uploads.pendingActivityRecordCount)
 
     f.connectivity.setOnline(false)
     f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
     f.viewModel.awaitPdfExportMessage()
-    assertEquals(2, dashboard.uiState.value.pendingActivityRecordCount)
+    assertEquals(2, dashboard.uiState.value.uploads.pendingActivityRecordCount)
 
     f.connectivity.setOnline(true)
     dashboard.syncAllOutboxMutations()
-    assertEquals(0, dashboard.uiState.value.pendingActivityRecordCount)
+    assertEquals(0, dashboard.uiState.value.uploads.pendingActivityRecordCount)
     assertFalse(f.recorded.any { !it.isUploaded })
   }
 }

@@ -47,8 +47,8 @@ class MobileUploadsScreenTest {
 
     state.drawerOpenUploads()
 
-    assertNull(state.viewModels.dashboard.uiState.value.selectedUploadStatusFilter)
-    assertEquals(9, state.viewModels.dashboard.uiState.value.filteredUploadMutations.size)
+    assertNull(state.viewModels.dashboard.uiState.value.uploads.selectedUploadStatusFilter)
+    assertEquals(9, state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size)
   }
 
   @Test
@@ -60,7 +60,7 @@ class MobileUploadsScreenTest {
 
     assertEquals(
       UploadStatusFilter.UPLOADED,
-      state.viewModels.dashboard.uiState.value.selectedUploadStatusFilter,
+      state.viewModels.dashboard.uiState.value.uploads.selectedUploadStatusFilter,
     )
   }
 
@@ -69,7 +69,7 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
-    val outbox = state.viewModels.dashboard.uiState.value.outboxMutations
+    val outbox = state.viewModels.dashboard.uiState.value.uploads.outboxMutations
 
     assertEquals(
       listOf("mut-outbox-04", "mut-outbox-03", "mut-outbox-02", "mut-outbox-01"),
@@ -84,7 +84,7 @@ class MobileUploadsScreenTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
     assertEquals(4, state.viewModels.dashboard.uiState.value.outboxMutationCount)
-    state.viewModels.dashboard.uiState.value.outboxMutations.forEach { item ->
+    state.viewModels.dashboard.uiState.value.uploads.outboxMutations.forEach { item ->
       assertTrue(item.isOutbox)
       assertFalse(item.isUploaded)
       assertTrue(item.operationTimestamp.isNotBlank())
@@ -98,7 +98,7 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
-    val uploaded = state.viewModels.dashboard.uiState.value.uploadedMutations
+    val uploaded = state.viewModels.dashboard.uiState.value.uploads.uploadedMutations
 
     assertEquals(
       listOf(
@@ -119,7 +119,7 @@ class MobileUploadsScreenTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
     assertEquals(5, state.viewModels.dashboard.uiState.value.uploadedMutationCount)
-    state.viewModels.dashboard.uiState.value.uploadedMutations.forEach { item ->
+    state.viewModels.dashboard.uiState.value.uploads.uploadedMutations.forEach { item ->
       assertTrue(item.isUploaded)
       assertFalse(item.isOutbox)
       assertEquals(MutationSyncState.UPLOADED, item.state)
@@ -138,7 +138,7 @@ class MobileUploadsScreenTest {
 
     assertEquals(3, state.viewModels.dashboard.uiState.value.outboxMutationCount)
     assertEquals(6, state.viewModels.dashboard.uiState.value.uploadedMutationCount)
-    val synced = state.viewModels.dashboard.uiState.value.uploadedMutations.first()
+    val synced = state.viewModels.dashboard.uiState.value.uploads.uploadedMutations.first()
     assertEquals("mut-outbox-04", synced.id)
     assertEquals(MutationSyncState.UPLOADED, synced.state)
     assertNotNull(synced.completedTimestamp)
@@ -201,11 +201,11 @@ class MobileUploadsScreenTest {
 
     assertEquals(
       UploadStatusFilter.PENDING,
-      state.viewModels.dashboard.uiState.value.selectedUploadStatusFilter,
+      state.viewModels.dashboard.uiState.value.uploads.selectedUploadStatusFilter,
     )
     assertEquals(
       listOf("mut-outbox-02"),
-      state.viewModels.dashboard.uiState.value.filteredUploadMutations.map { it.id },
+      state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.map { it.id },
     )
   }
 
@@ -216,10 +216,12 @@ class MobileUploadsScreenTest {
 
     state.viewModels.dashboard.toggleUploadStatusFilter(UploadStatusFilter.FAILED)
 
-    assertEquals(1, state.viewModels.dashboard.uiState.value.filteredUploadMutations.size)
+    assertEquals(1, state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size)
     assertEquals(
       MutationOperationKind.DELETE_SUBMISSION,
-      state.viewModels.dashboard.uiState.value.filteredUploadMutations.first().operationKind,
+      state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations
+        .first()
+        .operationKind,
     )
   }
 
@@ -233,9 +235,9 @@ class MobileUploadsScreenTest {
 
     assertEquals(
       UploadStatusFilter.IN_PROGRESS,
-      state.viewModels.dashboard.uiState.value.selectedUploadStatusFilter,
+      state.viewModels.dashboard.uiState.value.uploads.selectedUploadStatusFilter,
     )
-    assertEquals(2, state.viewModels.dashboard.uiState.value.filteredUploadMutations.size)
+    assertEquals(2, state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size)
   }
 
   @Test
@@ -246,26 +248,29 @@ class MobileUploadsScreenTest {
 
     state.viewModels.dashboard.toggleUploadStatusFilter(UploadStatusFilter.UPLOADED)
 
-    assertNull(state.viewModels.dashboard.uiState.value.selectedUploadStatusFilter)
-    assertEquals(9, state.viewModels.dashboard.uiState.value.filteredUploadMutations.size)
+    assertNull(state.viewModels.dashboard.uiState.value.uploads.selectedUploadStatusFilter)
+    assertEquals(9, state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size)
   }
 
   @Test
   fun openUploadsForEntity_listsOnlyThatEntitysMutations() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    val entityId = state.viewModels.dashboard.uiState.value.mutations.first().entityId
+    val entityId = state.viewModels.dashboard.uiState.value.survey.mutations.first().entityId
     val expected =
-      state.viewModels.dashboard.uiState.value.mutations.count { it.entityId == entityId }
+      state.viewModels.dashboard.uiState.value.survey.mutations.count { it.entityId == entityId }
 
     state.viewModels.dashboard.openUploadsForEntity(entityId)
 
     assertEquals(MobileRoute.Uploads, state.currentRoute)
     assertEquals(entityId, state.viewModels.dashboard.uiState.value.uploadsEntityFilter?.id)
-    assertEquals(expected, state.viewModels.dashboard.uiState.value.filteredUploadMutations.size)
+    assertEquals(
+      expected,
+      state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size,
+    )
     assertEquals(expected, state.viewModels.dashboard.uiState.value.uploadCountForEntity(entityId))
     assertTrue(
-      state.viewModels.dashboard.uiState.value.filteredUploadMutations.all {
+      state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.all {
         it.entityId == entityId
       }
     )
@@ -276,14 +281,14 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     state.viewModels.dashboard.openUploadsForEntity(
-      state.viewModels.dashboard.uiState.value.mutations.first().entityId
+      state.viewModels.dashboard.uiState.value.survey.mutations.first().entityId
     )
 
     state.viewModels.dashboard.clearUploadsEntityFilter()
 
     assertEquals(
-      state.viewModels.dashboard.uiState.value.mutations.size,
-      state.viewModels.dashboard.uiState.value.filteredUploadMutations.size,
+      state.viewModels.dashboard.uiState.value.survey.mutations.size,
+      state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.size,
     )
   }
 
@@ -292,12 +297,12 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     state.viewModels.dashboard.openUploadsForEntity(
-      state.viewModels.dashboard.uiState.value.mutations.first().entityId
+      state.viewModels.dashboard.uiState.value.survey.mutations.first().entityId
     )
 
     state.closeDrawerSubView()
 
-    assertNull(state.viewModels.dashboard.uiState.value.uploadsEntityFilterId)
+    assertNull(state.viewModels.dashboard.uiState.value.uploads.uploadsEntityFilterId)
   }
 
   @Test
@@ -305,11 +310,11 @@ class MobileUploadsScreenTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     state.viewModels.dashboard.openUploadsForEntity(
-      state.viewModels.dashboard.uiState.value.mutations.first().entityId
+      state.viewModels.dashboard.uiState.value.survey.mutations.first().entityId
     )
 
     state.drawerOpenUploads()
 
-    assertNull(state.viewModels.dashboard.uiState.value.uploadsEntityFilterId)
+    assertNull(state.viewModels.dashboard.uiState.value.uploads.uploadsEntityFilterId)
   }
 }

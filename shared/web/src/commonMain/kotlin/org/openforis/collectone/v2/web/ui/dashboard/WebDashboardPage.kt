@@ -177,7 +177,7 @@ internal fun WebDashboardPage(
   onOpenInGoogleEarth: (() -> Unit)? = null,
 ) {
   val dashboard = uiState.dashboard
-  val isSidePanelExpanded = dashboard.isSidePanelExpanded
+  val isSidePanelExpanded = dashboard.layout.isSidePanelExpanded
   // One animated fraction scales the user-chosen width, so collapsing, expanding, and dragging all
   // drive the same layout and the panel's contents keep their full width while sliding.
   val expandedFraction by
@@ -185,7 +185,7 @@ internal fun WebDashboardPage(
       targetValue = if (isSidePanelExpanded) 1f else 0f,
       label = "sidePanelExpandedFraction",
     )
-  val fullPanelWidth = dashboard.sidePanelWidthDp.dp
+  val fullPanelWidth = dashboard.layout.sidePanelWidthDp.dp
   val panelWidth = fullPanelWidth * expandedFraction
   val isPanelShown = expandedFraction > 0f
   val borderEnd = if (isPanelShown) panelWidth + SidePanelSeparatorWidth else 0.dp
@@ -208,7 +208,7 @@ internal fun WebDashboardPage(
               )
             }
             SidePanelSeparator(
-              widthDp = dashboard.sidePanelWidthDp,
+              widthDp = dashboard.layout.sidePanelWidthDp,
               onWidthChange = actions.dashboard::updateSidePanelWidth,
               enabled = isSidePanelExpanded,
               modifier = Modifier.width(SidePanelSeparatorWidth).fillMaxHeight(),
@@ -423,41 +423,46 @@ private fun DashboardMapArea(
   val selectedEntity = dataCollectionUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
   val isFormOpen = dataCollectionUiState.isDataCollectionFormOpen
-  val isTableExpanded = dashboard.isDashboardTableExpanded
-  val isTimeSeriesOpen = dashboard.isTimeSeriesOpen
-  val isTimeSeriesExpanded = dashboard.isTimeSeriesExpanded
-  val hasTables = dashboard.entities.isNotEmpty()
+  val isTableExpanded = dashboard.layout.isDashboardTableExpanded
+  val isTimeSeriesOpen = dashboard.layout.isTimeSeriesOpen
+  val isTimeSeriesExpanded = dashboard.layout.isTimeSeriesExpanded
+  val hasTables = dashboard.survey.entities.isNotEmpty()
   var lastFramedSelectionEpoch by remember { mutableStateOf(-1L) }
   val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = actions.map)
   val timeSeriesState = uiState.timeSeries
   // The time series sheet follows the selected map feature, loading only while it's expanded.
   // Closing the sheet clears any pinned scene from the map, while collapsing it during data
   // collection keeps the pinned scene visible as the collector fills out the form.
-  LaunchedEffect(dashboard.activeSurveyId, selectedEntity, isTimeSeriesOpen, isTimeSeriesExpanded) {
+  LaunchedEffect(
+    dashboard.survey.activeSurveyId,
+    selectedEntity,
+    isTimeSeriesOpen,
+    isTimeSeriesExpanded,
+  ) {
     if (!isTimeSeriesOpen && timeSeriesState.pinnedScene != null) {
       actions.timeSeries.clearPinnedScene()
     }
     actions.timeSeries.follow(
-      dashboard.activeSurveyId,
+      dashboard.survey.activeSurveyId,
       selectedEntity,
       isTimeSeriesOpen && isTimeSeriesExpanded,
     )
   }
 
   // Details for the floating card: the selected map feature, submission, or layer.
-  val allEntities = dashboard.entities
-  val selectedLayerDatasetId = dashboard.selectedLayerDatasetId
+  val allEntities = dashboard.survey.entities
+  val selectedLayerDatasetId = dashboard.layout.selectedLayerDatasetId
   val layerSummary =
     remember(allEntities, selectedLayerDatasetId) {
       selectedLayerDatasetId?.let { buildDashboardLayerSummary(allEntities, it) }
     }
   val summaryLayer = layerSummary?.let { summary ->
     val layerId = allEntities.firstOrNull { it.datasetId == summary.datasetId }?.layerId
-    dashboard.mapLayers.firstOrNull { it.id == layerId }
+    dashboard.survey.mapLayers.firstOrNull { it.id == layerId }
   }
   val hasDetails = selectedEntity != null || selectedSubmission != null || layerSummary != null
   val hasRightPanel = isFormOpen || hasDetails
-  val isDetailsExpanded = dashboard.isDetailsPanelExpanded
+  val isDetailsExpanded = dashboard.layout.isDetailsPanelExpanded
   val isRightPanelExpanded = isDetailsExpanded && hasRightPanel
   // Width of the floating card: the open form's, else the details', or none when docked/empty.
   val rightCardWidth =
@@ -548,7 +553,7 @@ private fun DashboardMapArea(
       actions = actions.map,
       dataCollection = dataCollectionUiState,
       formMap = actions.dataCollection,
-      pendingIds = dashboard.pendingUploadEntityIds,
+      pendingIds = dashboard.uploads.pendingUploadEntityIds,
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),
       collapseSheetOnBackgroundTap = false,

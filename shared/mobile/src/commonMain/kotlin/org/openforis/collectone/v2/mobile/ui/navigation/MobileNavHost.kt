@@ -196,7 +196,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
     selectedRecordBack(
       hasSelectedEntity = dataCollectionUiState.selection.selectedEntityId != null,
       hasSelectedSubmission = selectedSubmissionId != null,
-      entityDetailsPane = dashboardUiState.entityDetailsPane,
+      entityDetailsPane = dashboardUiState.layout.entityDetailsPane,
     )
   MobileBackHandler(
     enabled =
@@ -248,7 +248,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
     actions = dataCollection,
     mapUiState = mapUiState,
     mapActions = surveyMap,
-    pendingIds = dashboardUiState.pendingUploadEntityIds,
+    pendingIds = dashboardUiState.uploads.pendingUploadEntityIds,
     distanceAndBearingToEntity = surveyMap::distanceAndBearingToEntity,
   )
 }

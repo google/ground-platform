@@ -83,7 +83,10 @@ class MobileBackStackTest {
 
       it.runOnIdle {
         state.viewModels.onboarding.openSurvey(
-          state.viewModels.dashboard.uiState.value.surveys.filter { it.isDownloaded }.first().id
+          state.viewModels.dashboard.uiState.value.survey.surveys
+            .filter { it.isDownloaded }
+            .first()
+            .id
         )
       }
       it.waitForIdle()
@@ -185,7 +188,7 @@ class MobileBackStackTest {
 
       assertEquals(
         EntityDetailsPane.PROPERTIES,
-        state.viewModels.dashboard.uiState.value.entityDetailsPane,
+        state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
       )
       assertEquals(
         NYR_104,

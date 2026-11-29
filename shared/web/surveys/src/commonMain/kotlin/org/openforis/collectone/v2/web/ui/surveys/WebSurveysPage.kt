@@ -149,10 +149,11 @@ fun WebSurveysPage(
   var query by remember { mutableStateOf("") }
   var isCreating by remember { mutableStateOf(false) }
 
-  val userEmail = uiState.signedInUserEmail
-  val organizations = uiState.organizations
+  val userEmail = uiState.survey.signedInUserEmail
+  val organizations = uiState.survey.organizations
   val chips = SurveyListFilter.chipsFor(organizations, userEmail)
-  val visible = WebSurveysList.filter(uiState.surveys, organizations, userEmail, filter, query)
+  val visible =
+    WebSurveysList.filter(uiState.survey.surveys, organizations, userEmail, filter, query)
   val sections = WebSurveysList.sections(visible, organizations)
   val openCreateSurvey: () -> Unit = {
     if (onOpenCreateSurveyWizard != null) {
@@ -209,7 +210,7 @@ fun WebSurveysPage(
               section = section,
               userEmail = userEmail,
               organizations = organizations,
-              activeSurveyId = uiState.activeSurveyId,
+              activeSurveyId = uiState.survey.activeSurveyId,
               onOpenSurvey = onOpenSurvey,
               outcomePromptSurveyIds =
                 if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),

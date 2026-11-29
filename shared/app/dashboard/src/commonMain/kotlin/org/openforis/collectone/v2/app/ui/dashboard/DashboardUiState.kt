@@ -32,11 +32,109 @@ import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
  * drawer sub-screen (mutation log and sync), observed as an immutable snapshot.
  */
 data class DashboardUiState(
+  /** The surveys, organizations, and the active survey's records, from the local data store. */
+  val survey: DashboardDataState = DashboardDataState(),
+  /**
+   * Which panels of the web dashboard are open and how large, and which groups of the list are
+   * collapsed.
+   */
+  val layout: DashboardLayoutState = DashboardLayoutState(),
+  /** The Uploads page: its filters and the changes waiting to be sent or already sent. */
+  val uploads: DashboardUploadsState = DashboardUploadsState(),
+) {
+  // --- Surveys ---
+
+  /** Whether the active survey exists in the store, so survey pages can open it. */
+  val hasOpenableActiveSurvey: Boolean
+    get() = survey.surveys.any { it.id == survey.activeSurveyId }
+
+  /**
+   * Resolved library of a new survey in [organizationId] (or a personal survey when `null`): its
+   * pickable Purpose Packs are the organization's, then the global ones not hidden.
+   */
+  fun surveyLibrary(organizationId: String?): ResolvedLibrary =
+    survey.surveyLibraries[organizationId.orEmpty()]
+      ?: ResolvedLibrary(organizationId = organizationId)
+
+  /** Organizations the signed-in user is an active member of. */
+  val signedInUserOrganizations: List<Organization>
+    get() = survey.organizations.filter { it.isMember(survey.signedInUserEmail) }
+
+  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
+    survey.organizations.firstOrNull { it.id == id }
+  }
+
+  // --- Datasets & list ---
+
+  /** Layers backed by an entity dataset that own map features in the active survey. */
+  val entityDatasetLayers: List<MapLayerItem>
+    get() = survey.entities.entityDatasetLayersIn(survey.mapLayers)
+
+  val visibleEntityDatasetLayers: List<MapLayerItem>
+    get() = entityDatasetLayers.filter { it.isVisible }
+
+  /** Resolves a property [value] of [entity] that references another record, if any. */
+  fun relatedEntityForPropertyValue(
+    entity: GeospatialEntityItem,
+    value: String,
+  ): GeospatialEntityItem? = survey.entities.relatedEntityForPropertyValue(entity, value)
+
+  // --- Uploads ---
+
+  /** Entity the `Uploads` screen is currently filtered to, if any. */
+  val uploadsEntityFilter: GeospatialEntityItem?
+    get() = uploads.uploadsEntityFilterId?.let { id -> survey.entities.firstOrNull { it.id == id } }
+
+  val outboxMutationCount: Int
+    get() = uploads.outboxMutations.size
+
+  val uploadedMutationCount: Int
+    get() = uploads.uploadedMutations.size
+
+  /** Count of mutations matching [filter] (and the entity filter) on the `Uploads` screen. */
+  fun uploadCountForFilter(filter: UploadStatusFilter): Int =
+    survey.mutations.count {
+      it.uploadStatusFilter == filter &&
+        (uploads.uploadsEntityFilterId == null || it.entityId == uploads.uploadsEntityFilterId)
+    }
+
+  /** Number of local mutations (any upload state) recorded for the entity with [entityId]. */
+  fun uploadCountForEntity(entityId: String): Int =
+    survey.mutations.count { it.entityId == entityId }
+
+  /** Number of not-yet-uploaded mutations recorded for the entity with [entityId]. */
+  fun pendingUploadCountForEntity(entityId: String): Int =
+    survey.mutations.count {
+      it.entityId == entityId && it.isOutbox
+    }
+
+  /**
+   * True when [submission] is stored on this device, i.e. it was recorded locally and appears in
+   * the local mutation log. Other collectors' submissions are only fetched when online.
+   */
+  fun isSubmissionStoredOnDevice(submission: SubmissionPreviewItem): Boolean =
+    survey.mutations.any {
+      it.submissionId == submission.id
+    }
+
+  companion object {
+    /** Default width of the web dashboard's left-hand panel, in dp. */
+    const val DEFAULT_SIDE_PANEL_WIDTH_DP = 300f
+
+    /** Narrowest the web dashboard's left-hand panel can be dragged, in dp. */
+    const val MIN_SIDE_PANEL_WIDTH_DP = 240f
+
+    /** Widest the web dashboard's left-hand panel can be dragged, in dp. */
+    const val MAX_SIDE_PANEL_WIDTH_DP = 560f
+  }
+}
+
+/** The surveys, organizations, and the active survey's records, from the local data store. */
+data class DashboardDataState(
   /** Export choices for each dataset of the active survey, by dataset ID. */
   val exportOptions: Map<String, DatasetExportOptions> = emptyMap(),
   /** Whether the active survey has at least one map layer with an Open in Google Earth form. */
   val hasGoogleEarthForms: Boolean = false,
-  // --- Data (from the local data store) ---
   val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val organizations: List<Organization> = emptyList(),
@@ -52,14 +150,19 @@ data class DashboardUiState(
   val mapLayers: List<MapLayerItem> = emptyList(),
   /** Local mutation log of the active survey, in store order. */
   val mutations: List<MutationLogItem> = emptyList(),
+)
 
-  // --- Web dashboard layout ---
+/**
+ * Which panels of the web dashboard are open and how large, and which groups of the list are
+ * collapsed.
+ */
+data class DashboardLayoutState(
   /**
    * Whether the left-hand panel (searchable list) is expanded; collapsing gives a full-width map.
    */
   val isSidePanelExpanded: Boolean = true,
   /** Width of the left-hand panel when expanded, in dp (kept while collapsed). */
-  val sidePanelWidthDp: Float = DEFAULT_SIDE_PANEL_WIDTH_DP,
+  val sidePanelWidthDp: Float = DashboardUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
   /**
    * Whether the right-hand floating panel (details card or open form) is expanded (vs. a compact
    * pill).
@@ -87,11 +190,12 @@ data class DashboardUiState(
   /** Which pane of the selected entity's details surface is showing: properties or submissions. */
   val entityDetailsPane: EntityDetailsPane = EntityDetailsPane.PROPERTIES,
 
-  // --- Searchable list ---
   /** Entity dataset IDs whose map features are collapsed under their header row in the list. */
   val collapsedListDatasetIds: Set<String> = emptySet(),
+)
 
-  // --- Uploads ---
+/** The Uploads page: its filters and the changes waiting to be sent or already sent. */
+data class DashboardUploadsState(
   /** Active status filter chip on the `Uploads` screen, or `null` when all uploads are shown. */
   val selectedUploadStatusFilter: UploadStatusFilter? = null,
   /**
@@ -108,88 +212,7 @@ data class DashboardUiState(
   val pendingUploadEntityIds: Set<String> = emptySet(),
   /** Activity records (e.g. PDF receipts) recorded offline and waiting to upload on sync. */
   val pendingActivityRecordCount: Int = 0,
-) {
-  // --- Surveys ---
-
-  /** Whether the active survey exists in the store, so survey pages can open it. */
-  val hasOpenableActiveSurvey: Boolean
-    get() = surveys.any { it.id == activeSurveyId }
-
-  /**
-   * Resolved library of a new survey in [organizationId] (or a personal survey when `null`): its
-   * pickable Purpose Packs are the organization's, then the global ones not hidden.
-   */
-  fun surveyLibrary(organizationId: String?): ResolvedLibrary =
-    surveyLibraries[organizationId.orEmpty()] ?: ResolvedLibrary(organizationId = organizationId)
-
-  /** Organizations the signed-in user is an active member of. */
-  val signedInUserOrganizations: List<Organization>
-    get() = organizations.filter { it.isMember(signedInUserEmail) }
-
-  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    organizations.firstOrNull { it.id == id }
-  }
-
-  // --- Datasets & list ---
-
-  /** Layers backed by an entity dataset that own map features in the active survey. */
-  val entityDatasetLayers: List<MapLayerItem>
-    get() = entities.entityDatasetLayersIn(mapLayers)
-
-  val visibleEntityDatasetLayers: List<MapLayerItem>
-    get() = entityDatasetLayers.filter { it.isVisible }
-
-  /** Resolves a property [value] of [entity] that references another record, if any. */
-  fun relatedEntityForPropertyValue(
-    entity: GeospatialEntityItem,
-    value: String,
-  ): GeospatialEntityItem? = entities.relatedEntityForPropertyValue(entity, value)
-
-  // --- Uploads ---
-
-  /** Entity the `Uploads` screen is currently filtered to, if any. */
-  val uploadsEntityFilter: GeospatialEntityItem?
-    get() = uploadsEntityFilterId?.let { id -> entities.firstOrNull { it.id == id } }
-
-  val outboxMutationCount: Int
-    get() = outboxMutations.size
-
-  val uploadedMutationCount: Int
-    get() = uploadedMutations.size
-
-  /** Count of mutations matching [filter] (and the entity filter) on the `Uploads` screen. */
-  fun uploadCountForFilter(filter: UploadStatusFilter): Int = mutations.count {
-    it.uploadStatusFilter == filter &&
-      (uploadsEntityFilterId == null || it.entityId == uploadsEntityFilterId)
-  }
-
-  /** Number of local mutations (any upload state) recorded for the entity with [entityId]. */
-  fun uploadCountForEntity(entityId: String): Int = mutations.count { it.entityId == entityId }
-
-  /** Number of not-yet-uploaded mutations recorded for the entity with [entityId]. */
-  fun pendingUploadCountForEntity(entityId: String): Int = mutations.count {
-    it.entityId == entityId && it.isOutbox
-  }
-
-  /**
-   * True when [submission] is stored on this device, i.e. it was recorded locally and appears in
-   * the local mutation log. Other collectors' submissions are only fetched when online.
-   */
-  fun isSubmissionStoredOnDevice(submission: SubmissionPreviewItem): Boolean = mutations.any {
-    it.submissionId == submission.id
-  }
-
-  companion object {
-    /** Default width of the web dashboard's left-hand panel, in dp. */
-    const val DEFAULT_SIDE_PANEL_WIDTH_DP = 300f
-
-    /** Narrowest the web dashboard's left-hand panel can be dragged, in dp. */
-    const val MIN_SIDE_PANEL_WIDTH_DP = 240f
-
-    /** Widest the web dashboard's left-hand panel can be dragged, in dp. */
-    const val MAX_SIDE_PANEL_WIDTH_DP = 560f
-  }
-}
+)
 
 /** One-off outcomes of dashboard actions that the app shell applies outside this slice. */
 sealed interface DashboardEvent {

@@ -29,7 +29,7 @@ class ListDatasetCollapseTest {
   fun datasets_startExpanded() {
     val state = WebAppState(dataHolder = sampleDataHolder())
 
-    assertTrue(state.viewModels.dashboard.uiState.value.collapsedListDatasetIds.isEmpty())
+    assertTrue(state.viewModels.dashboard.uiState.value.layout.collapsedListDatasetIds.isEmpty())
     assertFalse("plots" in state.searchableList.collapsedDatasetIds)
   }
 
@@ -40,18 +40,24 @@ class ListDatasetCollapseTest {
     state.searchableListActions.toggleListDatasetCollapsed("plots")
     assertTrue("plots" in state.searchableList.collapsedDatasetIds)
     assertFalse("trees" in state.searchableList.collapsedDatasetIds)
-    assertEquals(setOf("plots"), state.viewModels.dashboard.uiState.value.collapsedListDatasetIds)
+    assertEquals(
+      setOf("plots"),
+      state.viewModels.dashboard.uiState.value.layout.collapsedListDatasetIds,
+    )
 
     state.searchableListActions.toggleListDatasetCollapsed("trees")
     assertEquals(
       setOf("plots", "trees"),
-      state.viewModels.dashboard.uiState.value.collapsedListDatasetIds,
+      state.viewModels.dashboard.uiState.value.layout.collapsedListDatasetIds,
     )
 
     state.searchableListActions.toggleListDatasetCollapsed("plots")
     assertFalse("plots" in state.searchableList.collapsedDatasetIds)
     assertTrue("trees" in state.searchableList.collapsedDatasetIds)
-    assertEquals(setOf("trees"), state.viewModels.dashboard.uiState.value.collapsedListDatasetIds)
+    assertEquals(
+      setOf("trees"),
+      state.viewModels.dashboard.uiState.value.layout.collapsedListDatasetIds,
+    )
   }
 
   @Test
@@ -61,7 +67,10 @@ class ListDatasetCollapseTest {
 
     state.searchableListActions.updateListSearchQuery("oak")
     assertFalse("plots" in state.searchableList.collapsedDatasetIds)
-    assertEquals(setOf("plots"), state.viewModels.dashboard.uiState.value.collapsedListDatasetIds)
+    assertEquals(
+      setOf("plots"),
+      state.viewModels.dashboard.uiState.value.layout.collapsedListDatasetIds,
+    )
 
     state.searchableListActions.clearListSearchQuery()
     assertTrue("plots" in state.searchableList.collapsedDatasetIds)

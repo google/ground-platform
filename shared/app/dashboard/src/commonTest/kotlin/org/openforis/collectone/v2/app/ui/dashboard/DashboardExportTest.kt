@@ -84,7 +84,7 @@ class DashboardExportTest {
 
   @Test
   fun eudrPurpose_offersTheEudrProfile_forMapLayersOnly() {
-    val parcels = assertNotNull(ui.exportOptions["coffee_parcels"])
+    val parcels = assertNotNull(ui.survey.exportOptions["coffee_parcels"])
     assertTrue(parcels.hasGeometry)
     val plan = parcels.profilePlans.single()
     assertEquals("eudr_geojson", plan.profile.id)
@@ -98,7 +98,7 @@ class DashboardExportTest {
       plan.warnings.any { "Country" in it && "Commodity" !in it },
       plan.warnings.toString(),
     )
-    val farmers = assertNotNull(ui.exportOptions["farmers"])
+    val farmers = assertNotNull(ui.survey.exportOptions["farmers"])
     assertFalse(farmers.hasGeometry)
     assertTrue(farmers.profilePlans.isEmpty())
   }
@@ -173,13 +173,13 @@ class DashboardExportTest {
 
   @Test
   fun exportKml_includesOnlyFormsWithOpenInGoogleEarthEnabled() {
-    val activeId = ui.activeSurveyId
+    val activeId = ui.survey.activeSurveyId
     val content = runNow { surveys.observeSurveyContent(activeId).first() }
     val draft = assertNotNull(runNow { editor.observeDraft(activeId).first() })
     val exports = DashboardExports(ExportSurveyDataUseCase(recorder), ResolveLibraryUseCase())
     val baseData =
       DashboardData(
-        surveys = ui.surveys,
+        surveys = ui.survey.surveys,
         activeSurveyId = activeId,
         content = content,
         draft = draft,
@@ -228,8 +228,8 @@ class DashboardExportTest {
   @Test
   fun googleEarthOpenActionIsGatedOnEarthEnabledForms_andKmlFallsBackToReadOnlyProperties() {
     // Kenya Coffee has Google Earth-enabled forms on its map layers.
-    assertTrue(ui.hasGoogleEarthForms)
-    assertTrue(assertNotNull(ui.exportOptions["coffee_parcels"]).hasGoogleEarthForms)
+    assertTrue(ui.survey.hasGoogleEarthForms)
+    assertTrue(assertNotNull(ui.survey.exportOptions["coffee_parcels"]).hasGoogleEarthForms)
     assertNotNull(
       viewModel.googleEarthOpenUrl(
         balloonAppUrl = "https://example.org/balloon/balloon-form.html",
@@ -239,8 +239,8 @@ class DashboardExportTest {
 
     // Simple Point & Land Use Survey has no Google Earth-enabled forms (CREATE + geopoint).
     viewModel.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
-    assertFalse(ui.hasGoogleEarthForms)
-    val landUseOptions = assertNotNull(ui.exportOptions["land_use_observations"])
+    assertFalse(ui.survey.hasGoogleEarthForms)
+    val landUseOptions = assertNotNull(ui.survey.exportOptions["land_use_observations"])
     assertTrue(landUseOptions.hasGeometry)
     assertFalse(landUseOptions.hasGoogleEarthForms)
     assertNull(

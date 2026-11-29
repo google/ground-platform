@@ -41,7 +41,7 @@ class WebAppStateTest {
     state.viewModels.dashboard.selectEntityDetailsTab(EntityDetailsPane.SUBMISSIONS)
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
 
     // Opening a submission (e.g. from `Uploads`) lands on the `History` tab.
@@ -49,14 +49,14 @@ class WebAppStateTest {
     state.viewModels.dataCollection.selectSubmissionDetail(submission.id)
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
 
     // Switching to `Data` and back keeps the opened submission.
     state.viewModels.dashboard.selectEntityDetailsTab(EntityDetailsPane.PROPERTIES)
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
     assertEquals(
       submission.id,

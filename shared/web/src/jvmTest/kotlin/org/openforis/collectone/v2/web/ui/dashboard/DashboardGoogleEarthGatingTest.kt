@@ -55,7 +55,7 @@ class DashboardGoogleEarthGatingTest {
       waitForIdle()
 
       // Default Kenya Coffee survey has Google Earth-enabled forms -> side panel shows the button.
-      assertTrue(state.viewModels.dashboard.uiState.value.hasGoogleEarthForms)
+      assertTrue(state.viewModels.dashboard.uiState.value.survey.hasGoogleEarthForms)
       onNodeWithText("Open in Google Earth").assertExists()
 
       // Expanding the data table auto-collapses the side panel; its Download menu also offers it.
@@ -73,8 +73,8 @@ class DashboardGoogleEarthGatingTest {
       waitForIdle()
 
       // Left side panel is expanded again, and "Open in Google Earth" is hidden.
-      assertTrue(state.viewModels.dashboard.uiState.value.isSidePanelExpanded)
-      assertFalse(state.viewModels.dashboard.uiState.value.hasGoogleEarthForms)
+      assertTrue(state.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
+      assertFalse(state.viewModels.dashboard.uiState.value.survey.hasGoogleEarthForms)
       onNodeWithText("Open in Google Earth").assertDoesNotExist()
 
       // Data table Download menu hides "Open in Google Earth" while keeping KML / GeoJSON exports.

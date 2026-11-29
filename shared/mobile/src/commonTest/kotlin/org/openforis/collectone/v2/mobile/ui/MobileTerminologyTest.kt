@@ -50,7 +50,9 @@ class MobileTerminologyTest {
 
   @Test
   fun mapLayerLabels_showNoCardinality() {
-    state.viewModels.dashboard.uiState.value.mapLayers.forEach { assertNoCardinality(it.label) }
+    state.viewModels.dashboard.uiState.value.survey.mapLayers.forEach {
+      assertNoCardinality(it.label)
+    }
   }
 
   @Test
@@ -83,7 +85,7 @@ class MobileTerminologyTest {
 
   @Test
   fun mapLayerTexts_doNotSayEntity() {
-    state.viewModels.dashboard.uiState.value.mapLayers.forEach { layer ->
+    state.viewModels.dashboard.uiState.value.survey.mapLayers.forEach { layer ->
       assertNoEntityWord(layer.label)
       assertNoEntityWord(layer.singularNoun)
       assertNoEntityWord(layer.pluralNoun)

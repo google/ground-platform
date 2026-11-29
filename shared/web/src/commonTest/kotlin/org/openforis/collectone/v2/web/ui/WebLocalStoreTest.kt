@@ -43,7 +43,7 @@ class WebLocalStoreTest {
       editor.ui.draft.forms.map { it.form.formId },
     )
     assertEquals(
-      state.viewModels.dashboard.uiState.value.mapLayers.map { it.datasetId ?: it.id },
+      state.viewModels.dashboard.uiState.value.survey.mapLayers.map { it.datasetId ?: it.id },
       editor.ui.mapLayers.map { it.id },
     )
     assertEquals(
@@ -61,7 +61,10 @@ class WebLocalStoreTest {
       other.viewModels.dataCollection.uiState.value.survey.forms.map { it.id },
       derived.ui.draft.forms.map { it.form.formId },
     )
-    assertEquals(other.viewModels.dashboard.uiState.value.mapLayers.size, derived.ui.mapLayers.size)
+    assertEquals(
+      other.viewModels.dashboard.uiState.value.survey.mapLayers.size,
+      derived.ui.mapLayers.size,
+    )
     assertTrue(derived.ui.dataTables.isEmpty())
   }
 

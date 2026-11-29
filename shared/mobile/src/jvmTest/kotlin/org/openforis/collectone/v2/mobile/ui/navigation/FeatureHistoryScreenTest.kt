@@ -72,7 +72,7 @@ class FeatureHistoryScreenTest {
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
     assertEquals(
       EntityDetailsPane.SUBMISSIONS,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
 
     it.onNodeWithContentDescription("Back to details").performClick()
@@ -80,7 +80,7 @@ class FeatureHistoryScreenTest {
 
     assertEquals(
       EntityDetailsPane.PROPERTIES,
-      state.viewModels.dashboard.uiState.value.entityDetailsPane,
+      state.viewModels.dashboard.uiState.value.layout.entityDetailsPane,
     )
     assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     it.onAllNodesWithContentDescription("Back to details").assertCountEquals(0)

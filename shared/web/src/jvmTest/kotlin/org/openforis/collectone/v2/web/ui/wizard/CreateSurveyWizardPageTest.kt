@@ -152,14 +152,14 @@ class CreateSurveyWizardPageTest {
       onNodeWithText("If you leave now, this survey and any changes you've made will be lost.")
         .assertIsDisplayed()
       assertTrue(navigation.requests.isEmpty())
-      assertTrue(state.viewModels.dashboard.uiState.value.surveys.any { it.id == workingId })
+      assertTrue(state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == workingId })
 
       // Clicking "Keep editing" dismisses the dialog and keeps the survey in the wizard.
       onNodeWithText("Keep editing").performClick()
       waitForIdle()
 
       assertTrue(navigation.requests.isEmpty())
-      assertTrue(state.viewModels.dashboard.uiState.value.surveys.any { it.id == workingId })
+      assertTrue(state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == workingId })
 
       // Clicking X again and confirming "Discard" discards the survey and leaves the wizard.
       onNodeWithContentDescription("Cancel survey creation").performClick()
@@ -171,7 +171,9 @@ class CreateSurveyWizardPageTest {
         listOf(NavigationRequest.Back(fallback = SurveysRoute)),
         navigation.requests,
       )
-      assertFalse(state.viewModels.dashboard.uiState.value.surveys.any { it.id == workingId })
+      assertFalse(
+        state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == workingId }
+      )
       navigation.close()
     }
 
@@ -374,7 +376,9 @@ class CreateSurveyWizardPageTest {
       waitForIdle()
 
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
-      assertFalse(state.viewModels.dashboard.uiState.value.surveys.any { it.id == firstWorkingId })
+      assertFalse(
+        state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == firstWorkingId }
+      )
       assertEquals("", state.createSurveyWizard.uiState.value.title)
     }
 

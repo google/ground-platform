@@ -49,14 +49,14 @@ class WebCollectDataMenuTest {
     WebAppState(dataHolder = sampleDataHolder()).apply {
       viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
       viewModels.onboarding.acceptTermsOfService()
-      viewModels.dashboard.uiState.value.surveys.firstOrNull { survey ->
+      viewModels.dashboard.uiState.value.survey.surveys.firstOrNull { survey ->
         openSurveyOnWeb(survey.id)
         canManageActiveSurvey
       }
     }
 
   private fun ComposeUiTest.showDashboard(state: WebAppState): MemoryBrowserHistory {
-    val surveyId = state.viewModels.dashboard.uiState.value.activeSurveyId
+    val surveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
     val history = MemoryBrowserHistory(initialPath = "/surveys/$surveyId/dashboard")
     setContent { WebConsoleApp(state = state, browserHistory = history) }
     waitForIdle()
@@ -66,7 +66,7 @@ class WebCollectDataMenuTest {
   @Test
   fun collectDataMenu_whenFormsAreMobileOnly_offersManageSurveyShortcutToWebFormPreview() {
     val state = signedInDashboardState()
-    val surveyId = state.viewModels.dashboard.uiState.value.activeSurveyId
+    val surveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
     val firstFormKey = runDirect {
       val draft = state.dataHolder.surveyEditorRepository.getDraft(surveyId)
       val mobileOnlyForms =

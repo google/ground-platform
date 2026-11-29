@@ -46,7 +46,7 @@ class MobileSurveyCardLayoutTest {
   fun downloadSurveyScreen_cardsHaveConsistentHeightButtonSemanticsAndCatalogFeatures() =
     runMobileNavigationTest {
       val state = show(MobileRoute.DownloadSurvey)
-      val surveys = state.viewModels.dashboard.uiState.value.surveys
+      val surveys = state.viewModels.dashboard.uiState.value.survey.surveys
 
       // Non-downloaded catalog survey (Mekong Delta) renders map features from SurveyOverview
       // before full entity datasets are downloaded.
@@ -118,11 +118,11 @@ class MobileSurveyCardLayoutTest {
     runMobileNavigationTest {
       val state = show(MobileRoute.DownloadSurvey)
       val kenya =
-        state.viewModels.dashboard.uiState.value.surveys.first {
+        state.viewModels.dashboard.uiState.value.survey.surveys.first {
           it.id == "00000033-6b50-51cd-ac94-baea2ea06d65"
         }
       fun isKenyaDownloaded() =
-        state.viewModels.dashboard.uiState.value.surveys
+        state.viewModels.dashboard.uiState.value.survey.surveys
           .first { survey -> survey.id == kenya.id }
           .isDownloaded
       it.onNodeWithContentDescription("Search surveys").performTextReplacement("Kenya Coffee")

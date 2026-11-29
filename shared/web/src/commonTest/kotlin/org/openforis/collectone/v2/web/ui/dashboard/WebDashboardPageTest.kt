@@ -121,22 +121,22 @@ class WebDashboardPageTest {
   @Test
   fun dashboardTable_staysCollapsedOnSelectionAndExpandsOnShowInTable() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
 
     testState.viewModels.surveyMap.selectEntity(entity.id)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     assertEquals(
       entity.datasetId,
-      testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
 
     testState.viewModels.dashboard.showDatasetInTable(
       checkNotNull(testState.viewModels.dataCollection.uiState.value.selectedEntity).datasetId
     )
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     assertEquals(
       entity.datasetId,
-      testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
 
     // Selecting another entity opens its details card, docks the table, and switches the table's
@@ -146,18 +146,18 @@ class WebDashboardPageTest {
         it.datasetId != entity.datasetId
       }
     testState.viewModels.surveyMap.selectEntity(other.id)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
     assertEquals(
       other.datasetId,
-      testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
 
     testState.viewModels.dashboard.toggleDashboardTableExpanded()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
     testState.viewModels.dashboard.toggleDashboardTableExpanded()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
   }
 
   @Test
@@ -195,19 +195,19 @@ class WebDashboardPageTest {
   @Test
   fun sidePanel_startsExpandedByDefault() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
   }
 
   @Test
   fun toggleSidePanel_togglesBetweenExpandedAndCollapsed() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.viewModels.dashboard.toggleSidePanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.viewModels.dashboard.toggleSidePanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
   }
 
   @Test
@@ -215,26 +215,26 @@ class WebDashboardPageTest {
     val testState = WebAppState(dataHolder = sampleDataHolder())
 
     testState.viewModels.dashboard.collapseSidePanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.viewModels.dashboard.expandSidePanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.viewModels.dashboard.updateSidePanelExpanded(false)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.viewModels.dashboard.updateSidePanelExpanded(true)
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
   }
 
   @Test
   fun reset_resetsSidePanelToExpanded() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     testState.viewModels.dashboard.collapseSidePanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
 
     testState.reset()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isSidePanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
   }
 
   @Test
@@ -294,83 +294,83 @@ class WebDashboardPageTest {
   @Test
   fun detailsPanel_startsExpandedByDefault() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
   }
 
   @Test
   fun toggleDetailsPanel_togglesBetweenExpandedAndCollapsed() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.toggleDetailsPanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.toggleDetailsPanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.collapseDetailsPanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.expandDetailsPanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.updateDetailsPanelExpanded(false)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.updateDetailsPanelExpanded(true)
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
   }
 
   @Test
   fun openingTable_docksDetailsPanel_andExpandingDetailsDocksTable() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     testState.viewModels.surveyMap.selectEntity(entity.id)
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
 
     // Opening the bottom data table docks the right-hand details panel.
     testState.viewModels.dashboard.showDatasetInTable(
       checkNotNull(testState.viewModels.dataCollection.uiState.value.selectedEntity).datasetId
     )
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     // Expanding the details panel docks the bottom data table.
     testState.viewModels.dashboard.expandDetailsPanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
 
     // Closing the table leaves the details panel docked.
     testState.viewModels.dashboard.updateDashboardTableExpanded(true)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
     testState.viewModels.dashboard.updateDashboardTableExpanded(false)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
   }
 
   @Test
   fun selectingEntityWhileTableIsOpen_showsItsDetailsAndDocksTable() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     testState.viewModels.dashboard.updateDashboardTableExpanded(true)
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.surveyMap.selectEntity(entity.id)
     assertEquals(
       entity.id,
       testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
     )
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
   }
 
   @Test
   fun reset_resetsDetailsPanelToExpanded() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
     testState.viewModels.dashboard.collapseDetailsPanel()
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.reset()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
   }
 
   @Test
@@ -468,17 +468,17 @@ class WebDashboardPageTest {
     testState.searchableListActions.selectLayer(entity.datasetId)
     assertEquals(
       entity.datasetId,
-      testState.viewModels.dashboard.uiState.value.selectedLayerDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.selectedLayerDatasetId,
     )
     assertEquals(null, testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals(
       entity.datasetId,
-      testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.surveyMap.selectEntity(entity.id)
-    assertEquals(null, testState.viewModels.dashboard.uiState.value.selectedLayerDatasetId)
+    assertEquals(null, testState.viewModels.dashboard.uiState.value.layout.selectedLayerDatasetId)
     assertEquals(
       entity.id,
       testState.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
@@ -492,22 +492,22 @@ class WebDashboardPageTest {
 
     // Opening the table docks the layer's details card; expanding details docks the table.
     testState.viewModels.dashboard.showSelectedLayerInTable()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
     assertEquals(
       entity.datasetId,
-      testState.viewModels.dashboard.uiState.value.dashboardTableDatasetId,
+      testState.viewModels.dashboard.uiState.value.layout.dashboardTableDatasetId,
     )
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
 
     testState.viewModels.dashboard.expandDetailsPanel()
-    assertTrue(testState.viewModels.dashboard.uiState.value.isDetailsPanelExpanded)
-    assertFalse(testState.viewModels.dashboard.uiState.value.isDashboardTableExpanded)
+    assertTrue(testState.viewModels.dashboard.uiState.value.layout.isDetailsPanelExpanded)
+    assertFalse(testState.viewModels.dashboard.uiState.value.layout.isDashboardTableExpanded)
   }
 
   @Test
   fun dataTables_titlesNeverIncludeInternalDatasetIdsAcrossAllSurveys() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    for (survey in testState.viewModels.dashboard.uiState.value.surveys) {
+    for (survey in testState.viewModels.dashboard.uiState.value.survey.surveys) {
       testState.viewModels.onboarding.openSurvey(survey.id)
       val tables =
         buildDashboardDataTables(

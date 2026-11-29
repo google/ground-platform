@@ -181,7 +181,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000036-1a1c-5c51-997f-28b67d813aa3",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
@@ -210,7 +210,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000034-c088-5ab9-8b98-e6bccb3dca71",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
@@ -249,7 +249,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000031-ffc6-5c8e-934c-d14ec07533ad",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
@@ -283,7 +283,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000032-8d62-5717-8074-f4917e0cd76d",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
@@ -313,7 +313,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.forms.size)
@@ -330,7 +330,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
@@ -429,10 +429,10 @@ class WorkbenchStateTest {
     workbench.resetSampleData()
     assertEquals(
       "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboard.uiState.value.activeSurveyId,
+      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(initialEntities, state.viewModels.dataCollection.uiState.value.survey.entities)
-    assertTrue(state.viewModels.dashboard.uiState.value.mutations.any { it.isOutbox })
+    assertTrue(state.viewModels.dashboard.uiState.value.survey.mutations.any { it.isOutbox })
   }
 
   @Test

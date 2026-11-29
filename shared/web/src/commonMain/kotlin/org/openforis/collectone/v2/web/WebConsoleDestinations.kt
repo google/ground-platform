@@ -255,7 +255,7 @@ internal fun WebSurveysDestination(
     onOpenCreateSurveyWizard = { navigation.open(CreateSurveyRoute()) },
     outcomePrompt = outcomePrompt,
     outcomeActions = outcomePromptViewModel,
-    isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),
+    isLoading = !hasCompletedInitialSync && uiState.survey.surveys.isEmpty(),
     header = { onCreateSurveyClick ->
       WebConsoleHeader(
         web = web,
@@ -264,7 +264,7 @@ internal fun WebSurveysDestination(
         showSaveStatus = false,
         context = {
           WebHeaderContext(title = stringResource(Res.string.web_surveys)) {
-            val surveyCount = uiState.surveys.size
+            val surveyCount = uiState.survey.surveys.size
             val organizationCount = uiState.signedInUserOrganizations.size
             WebHeaderSupportingText(
               stringResource(
@@ -315,7 +315,7 @@ internal fun ImpactDashboardDestination(
     ImpactDashboardPage(
       uiState = uiState,
       actions = impact,
-      sidePanelWidthDp = dashboardState.sidePanelWidthDp,
+      sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,
       onSidePanelWidthChange = web.viewModels.dashboard::updateSidePanelWidth,
       onFocus = { focus ->
         impact.focusDashboard(focus)
@@ -513,7 +513,7 @@ internal fun OrganizationDestination(
         uiState = uiState,
         actions = organizationViewModel,
         onOpenImpact = { organizationId -> navigation.open(ImpactRoute(organizationId)) },
-        sidePanelWidthDp = dashboardState.sidePanelWidthDp,
+        sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,
         onSidePanelWidthChange = web.viewModels.dashboard::updateSidePanelWidth,
         onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
         onCreateSurvey = { request ->
@@ -646,8 +646,8 @@ internal fun WebDashboardDestination(
         records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
-  val hasMapLayers = records.dashboard.mapLayers.isNotEmpty()
-  val hasGoogleEarthForms = records.dashboard.hasGoogleEarthForms
+  val hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty()
+  val hasGoogleEarthForms = records.dashboard.survey.hasGoogleEarthForms
   WebDashboardPage(
     uiState =
       WebDashboardUiState(
@@ -685,7 +685,7 @@ internal fun WebDashboardDestination(
         actions = web.entityDetailsActions,
         dashboard = viewModels.dashboard,
         dataCollection = viewModels.dataCollection,
-        surveyId = records.dashboard.activeSurveyId,
+        surveyId = records.dashboard.survey.activeSurveyId,
         onCollapse = onCollapse,
         modifier = modifier,
       )

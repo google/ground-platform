@@ -282,12 +282,13 @@ internal fun DashboardDataTablesPanel(
   isLoading: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
-  val tabs = remember(uiState.entities) { buildDashboardDatasetTabs(uiState.entities) }
+  val tabs =
+    remember(uiState.survey.entities) { buildDashboardDatasetTabs(uiState.survey.entities) }
   if (tabs.isEmpty()) return
 
-  val isExpanded = uiState.isDashboardTableExpanded
+  val isExpanded = uiState.layout.isDashboardTableExpanded
   val selectedIndex =
-    tabs.indexOfFirst { it.datasetId == uiState.dashboardTableDatasetId }.coerceAtLeast(0)
+    tabs.indexOfFirst { it.datasetId == uiState.layout.dashboardTableDatasetId }.coerceAtLeast(0)
   val activeTab = tabs[selectedIndex]
   val expandedFraction by
     animateFloatAsState(
@@ -298,7 +299,7 @@ internal fun DashboardDataTablesPanel(
   val tableCache =
     if (isTableShown) {
       rememberDashboardTableCache(
-        uiState.activeSurveyId,
+        uiState.survey.activeSurveyId,
         activeTab.datasetId,
         actions.tableRepository(),
       )
@@ -330,7 +331,7 @@ internal fun DashboardDataTablesPanel(
         columnGroups = groupState.groupedProperties.groups,
         expandedGroupIds = groupState.expandedGroupIds,
         onToggleGroup = { group -> groupState.toggle(group.id, true) },
-        exportOptions = uiState.exportOptions[activeTab.datasetId],
+        exportOptions = uiState.survey.exportOptions[activeTab.datasetId],
         actions = actions,
       )
       if (isTableShown) {

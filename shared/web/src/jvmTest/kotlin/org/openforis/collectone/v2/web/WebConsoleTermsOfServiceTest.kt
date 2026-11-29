@@ -134,7 +134,7 @@ class WebConsoleTermsOfServiceTest {
   fun aSurveyDashboardLink_showsTheTermsBeforeTheDashboard() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val surveyId = state.viewModels.dashboard.uiState.value.surveys.first().id
+      val surveyId = state.viewModels.dashboard.uiState.value.survey.surveys.first().id
       val history = MemoryBrowserHistory("/surveys/$surveyId/dashboard")
       showConsole(state, history)
 
@@ -147,7 +147,7 @@ class WebConsoleTermsOfServiceTest {
       scrollTermsAndContinue()
 
       onNodeWithText(continueButton).assertDoesNotExist()
-      assertEquals(surveyId, state.viewModels.dashboard.uiState.value.activeSurveyId)
+      assertEquals(surveyId, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
     }
 
   @Test

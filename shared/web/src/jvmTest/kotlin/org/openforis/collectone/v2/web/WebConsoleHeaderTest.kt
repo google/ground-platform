@@ -58,7 +58,7 @@ class WebConsoleHeaderTest {
   private fun dashboardState(): WebAppState =
     signedInState().apply {
       // Opens surveys in turn until one the user can manage is active.
-      viewModels.dashboard.uiState.value.surveys.firstOrNull { survey ->
+      viewModels.dashboard.uiState.value.survey.surveys.firstOrNull { survey ->
         openSurveyOnWeb(survey.id)
         canManageActiveSurvey
       }
@@ -94,20 +94,20 @@ class WebConsoleHeaderTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = dashboardState()
       val otherSurvey =
-        state.viewModels.dashboard.uiState.value.surveys.first {
-          it.id != state.viewModels.dashboard.uiState.value.activeSurveyId
+        state.viewModels.dashboard.uiState.value.survey.surveys.first {
+          it.id != state.viewModels.dashboard.uiState.value.survey.activeSurveyId
         }
       val history =
         showConsole(
           state,
-          "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/dashboard",
+          "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/dashboard",
         )
 
       onNodeWithContentDescription("Switch survey").performClick()
       onNodeWithText(otherSurvey.title).performClick()
       waitForIdle()
 
-      assertEquals(otherSurvey.id, state.viewModels.dashboard.uiState.value.activeSurveyId)
+      assertEquals(otherSurvey.id, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
       assertEquals("/surveys/${otherSurvey.id}/dashboard", history.path)
     }
 
@@ -118,7 +118,7 @@ class WebConsoleHeaderTest {
       val history =
         showConsole(
           state,
-          "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/dashboard",
+          "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/dashboard",
         )
 
       onNodeWithContentDescription("Switch survey").performClick()
@@ -136,14 +136,14 @@ class WebConsoleHeaderTest {
       val history =
         showConsole(
           state,
-          "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/dashboard",
+          "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/dashboard",
         )
 
       onNodeWithText("Manage survey").performClick()
       waitForIdle()
 
       assertEquals(
-        "/surveys/${state.viewModels.dashboard.uiState.value.activeSurveyId}/editor",
+        "/surveys/${state.viewModels.dashboard.uiState.value.survey.activeSurveyId}/editor",
         history.path,
       )
     }

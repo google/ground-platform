@@ -90,14 +90,14 @@ class WebConsoleNavigationTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
       val survey =
-        state.viewModels.dashboard.uiState.value.surveys.first {
-          it.id != state.viewModels.dashboard.uiState.value.activeSurveyId
+        state.viewModels.dashboard.uiState.value.survey.surveys.first {
+          it.id != state.viewModels.dashboard.uiState.value.survey.activeSurveyId
         }
       val history = MemoryBrowserHistory("/surveys/${survey.id}/dashboard")
 
       showConsole(state, history)
 
-      assertEquals(survey.id, state.viewModels.dashboard.uiState.value.activeSurveyId)
+      assertEquals(survey.id, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
       assertEquals("/surveys/${survey.id}/dashboard", history.path)
     }
 
@@ -219,8 +219,8 @@ class WebConsoleNavigationTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val invited =
-        state.viewModels.dashboard.uiState.value.surveys.last {
-          it.id != state.viewModels.dashboard.uiState.value.activeSurveyId
+        state.viewModels.dashboard.uiState.value.survey.surveys.last {
+          it.id != state.viewModels.dashboard.uiState.value.survey.activeSurveyId
         }
       val history = MemoryBrowserHistory("/", initialHash = "#join/${invited.id}/token")
 
@@ -232,7 +232,7 @@ class WebConsoleNavigationTest {
       state.viewModels.onboarding.acceptTermsOfService()
       waitForIdle()
 
-      assertEquals(invited.id, state.viewModels.dashboard.uiState.value.activeSurveyId)
+      assertEquals(invited.id, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
       assertEquals("/surveys/${invited.id}/dashboard", history.path)
       assertTrue(history.hash.isEmpty())
     }
@@ -298,7 +298,7 @@ class WebConsoleNavigationTest {
   fun switchingSurveyEditorSectionsWithUnpublishedEdits_updatesUrlInPlace_withoutPromptingDraft() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
-      val surveyId = state.viewModels.dashboard.uiState.value.activeSurveyId
+      val surveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
       val history = MemoryBrowserHistory("/surveys/$surveyId/editor")
       showConsole(state, history)
 

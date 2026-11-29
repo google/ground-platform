@@ -145,45 +145,56 @@ internal class DashboardStore(
     val memberOrganizationIds =
       data.organizations.filter { it.isMember(data.profile.email) }.map { it.id }
     return DashboardUiState(
-      exportOptions = exports.options(data),
-      hasGoogleEarthForms = exports.hasGoogleEarthForms(data),
-      surveys = data.surveys,
-      activeSurveyId = data.activeSurveyId,
-      organizations = data.organizations,
-      signedInUserEmail = data.profile.email,
-      // A personal survey (key "") and one in each organization the user may create surveys in.
-      surveyLibraries =
-        (listOf<String?>(null) + memberOrganizationIds).associate { id ->
-          id.orEmpty() to resolveLibraryUseCase.forOrganization(data.libraries, id)
-        },
-      entities = data.content.entities,
-      mapLayers = data.content.mapLayers,
-      mutations = mutations,
-      isSidePanelExpanded = session.isSidePanelExpanded,
-      sidePanelWidthDp = session.sidePanelWidthDp,
-      isDetailsPanelExpanded = session.isDetailsPanelExpanded,
-      isDashboardTableExpanded = session.isDashboardTableExpanded,
-      dashboardTableDatasetId = session.dashboardTableDatasetId,
-      isTimeSeriesOpen = session.isTimeSeriesOpen,
-      isTimeSeriesExpanded = session.isTimeSeriesExpanded,
-      selectedLayerDatasetId = session.selectedLayerDatasetId,
-      entityDetailsPane = session.entityDetailsPane,
-      collapsedListDatasetIds = session.collapsedListDatasetIds,
-      selectedUploadStatusFilter = session.selectedUploadStatusFilter,
-      uploadsEntityFilterId = session.uploadsEntityFilterId,
-      allMutationsSorted = mutations.newestFirst(),
-      filteredUploadMutations =
-        mutations.newestFirst().filter {
-          it.matchesUploadsFilters(
-            session.selectedUploadStatusFilter,
-            session.uploadsEntityFilterId,
-          )
-        },
-      outboxMutations = mutations.outboxNewestFirst(),
-      uploadedMutations = mutations.uploadedNewestFirst(),
-      pendingUploadEntityIds =
-        mutations.filter { it.isOutbox }.mapTo(mutableSetOf()) { it.entityId },
-      pendingActivityRecordCount = data.pendingActivityRecordCount,
+      survey =
+        DashboardDataState(
+          exportOptions = exports.options(data),
+          hasGoogleEarthForms = exports.hasGoogleEarthForms(data),
+          surveys = data.surveys,
+          activeSurveyId = data.activeSurveyId,
+          organizations = data.organizations,
+          signedInUserEmail =
+            data.profile
+              .email, // A personal survey (key "") and one in each organization the user may create
+          // surveys in.
+          surveyLibraries =
+            (listOf<String?>(null) + memberOrganizationIds).associate { id ->
+              id.orEmpty() to resolveLibraryUseCase.forOrganization(data.libraries, id)
+            },
+          entities = data.content.entities,
+          mapLayers = data.content.mapLayers,
+          mutations = mutations,
+        ),
+      layout =
+        DashboardLayoutState(
+          isSidePanelExpanded = session.isSidePanelExpanded,
+          sidePanelWidthDp = session.sidePanelWidthDp,
+          isDetailsPanelExpanded = session.isDetailsPanelExpanded,
+          isDashboardTableExpanded = session.isDashboardTableExpanded,
+          dashboardTableDatasetId = session.dashboardTableDatasetId,
+          isTimeSeriesOpen = session.isTimeSeriesOpen,
+          isTimeSeriesExpanded = session.isTimeSeriesExpanded,
+          selectedLayerDatasetId = session.selectedLayerDatasetId,
+          entityDetailsPane = session.entityDetailsPane,
+          collapsedListDatasetIds = session.collapsedListDatasetIds,
+        ),
+      uploads =
+        DashboardUploadsState(
+          selectedUploadStatusFilter = session.selectedUploadStatusFilter,
+          uploadsEntityFilterId = session.uploadsEntityFilterId,
+          allMutationsSorted = mutations.newestFirst(),
+          filteredUploadMutations =
+            mutations.newestFirst().filter {
+              it.matchesUploadsFilters(
+                session.selectedUploadStatusFilter,
+                session.uploadsEntityFilterId,
+              )
+            },
+          outboxMutations = mutations.outboxNewestFirst(),
+          uploadedMutations = mutations.uploadedNewestFirst(),
+          pendingUploadEntityIds =
+            mutations.filter { it.isOutbox }.mapTo(mutableSetOf()) { it.entityId },
+          pendingActivityRecordCount = data.pendingActivityRecordCount,
+        ),
     )
   }
 

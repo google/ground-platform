@@ -549,7 +549,7 @@ class MobileSurveyMapTest {
   fun surveyMap_marksOnlyEntitiesWithOutboxMutationsAsPending() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    val pendingIds = state.viewModels.dashboard.uiState.value.pendingUploadEntityIds
+    val pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds
     val features =
       state.viewModels.mainSurveyMap(showNavigation = true).entityFeatures().associateBy { it.id }
 
