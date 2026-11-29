@@ -444,7 +444,7 @@ class WorkbenchStateTest {
     val mobile = workbench.mobile
 
     workbench.updateAirplaneMode(true)
-    assertFalse(mobile.viewModels.surveyMap.uiState.value.isOnline)
+    assertFalse(mobile.viewModels.surveyMap.uiState.value.selection.isOnline)
     assertFalse(mobile.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     assertTrue(mobile.viewModels.listSearch.uiState.value.places.isEmpty())
   }

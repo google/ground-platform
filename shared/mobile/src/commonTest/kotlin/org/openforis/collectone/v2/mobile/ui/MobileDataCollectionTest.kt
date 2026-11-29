@@ -176,7 +176,7 @@ class MobileDataCollectionTest {
     val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity(NYR_108))
     val camera = state.viewModels.surveyMap.desiredMapCamera()
     assertEquals(epochBefore + 1, uiState.openForm.entityRefFramingEpoch)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(lat, camera.center.latitude, 1e-4)
     assertEquals(lng, camera.center.longitude, 1e-4)
   }

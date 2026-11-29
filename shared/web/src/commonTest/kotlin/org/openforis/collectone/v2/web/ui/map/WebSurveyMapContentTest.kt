@@ -58,7 +58,7 @@ class WebSurveyMapContentTest {
     assertEquals(0xFFAD1457, layer.colorHex)
     assertEquals("flag", layer.iconName)
     val layerEntityIds =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
         .filter { it.layerId == layer.id }
         .map { it.id }
         .toSet()
@@ -77,11 +77,12 @@ class WebSurveyMapContentTest {
   fun imagerySources_fromAllUsersAndSurveyOrgCanBeToggledAndRenderedOnBasemap() {
     // "All users" also has the preloaded Earth Engine layers; this test covers the XYZ one.
     val allUsersSource =
-      state.viewModels.surveyMap.uiState.value.allUsersImagerySources.single {
+      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources.single {
         it.type == ImagerySourceType.XYZ_TILES
       }
     val surveyOrgSource =
-      state.viewModels.surveyMap.uiState.value.activeSurveyOrganizationImagerySources.single()
+      state.viewModels.surveyMap.uiState.value.basemap.activeSurveyOrganizationImagerySources
+        .single()
     assertTrue(allUsersSource.isValidXyzUrl)
     assertTrue(surveyOrgSource.isValidXyzUrl)
 
@@ -118,7 +119,7 @@ class WebSurveyMapContentTest {
       )
     assertEquals(null, err)
     val added =
-      state.viewModels.surveyMap.uiState.value.allUsersImagerySources.first {
+      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources.first {
         it.name == "USGS Topo"
       }
     assertFalse(added.allowOfflineDownload)
@@ -128,7 +129,7 @@ class WebSurveyMapContentTest {
       allowOfflineDownload = true,
     )
     assertTrue(
-      state.viewModels.surveyMap.uiState.value.allUsersImagerySources
+      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources
         .first { it.id == added.id }
         .allowOfflineDownload
     )

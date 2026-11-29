@@ -71,7 +71,7 @@ class SessionCoordinatorTest {
       shell = object : SessionShell {},
     )
 
-    assertEquals(NYR_104, viewModels.surveyMap.uiState.value.selectedEntityId)
+    assertEquals(NYR_104, viewModels.surveyMap.uiState.value.selection.selectedEntityId)
   }
 
   @Test

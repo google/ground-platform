@@ -92,35 +92,35 @@ class SurveyMapViewModelTest {
         .value
     }
     // Saving layers aren't drawn yet.
-    assertTrue(f.uiState.savedSatelliteAreas.isEmpty())
+    assertTrue(f.uiState.offline.savedSatelliteAreas.isEmpty())
 
     f.offlineMaps.complete(id)
     assertEquals(
       listOf(SavedImageryArea(id, areaBounds, DataSize.ofMegabytes(38))),
-      f.uiState.savedSatelliteAreas,
+      f.uiState.offline.savedSatelliteAreas,
     )
-    assertEquals(listOf(id), f.uiState.savedTerrainAreas.map { it.id })
+    assertEquals(listOf(id), f.uiState.offline.savedTerrainAreas.map { it.id })
     assertEquals(DataSize.ofMegabytes(10), f.uiState.savedSize(OfflineImageryType.TERRAIN))
-    assertTrue(f.uiState.canSaveMapAreas)
+    assertTrue(f.uiState.offline.canSaveMapAreas)
   }
 
   @Test
   fun downloadedImagerySwitches_startOn_andToggleIndependently() {
     val f = Fixture()
-    assertTrue(f.uiState.isDownloadedSatelliteVisible)
-    assertTrue(f.uiState.isDownloadedTerrainVisible)
+    assertTrue(f.uiState.offline.isDownloadedSatelliteVisible)
+    assertTrue(f.uiState.offline.isDownloadedTerrainVisible)
 
     f.viewModel.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
-    assertFalse(f.uiState.isDownloadedSatelliteVisible)
-    assertTrue(f.uiState.isDownloadedTerrainVisible)
+    assertFalse(f.uiState.offline.isDownloadedSatelliteVisible)
+    assertTrue(f.uiState.offline.isDownloadedTerrainVisible)
 
     f.viewModel.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
-    assertTrue(f.uiState.isDownloadedSatelliteVisible)
+    assertTrue(f.uiState.offline.isDownloadedSatelliteVisible)
   }
 
   @Test
   fun aDeviceThatCantSaveAreas_hidesSaveAnArea() {
-    assertFalse(Fixture(OfflineRegionMode.UNAVAILABLE).uiState.canSaveMapAreas)
+    assertFalse(Fixture(OfflineRegionMode.UNAVAILABLE).uiState.offline.canSaveMapAreas)
   }
 
   @Test
@@ -128,30 +128,30 @@ class SurveyMapViewModelTest {
     val f = Fixture()
     f.viewModel.updateLayersSheetOpen(true)
     f.viewModel.setOfflineAreaSelectionActive(true)
-    assertTrue(f.uiState.isSelectingOfflineArea)
-    assertFalse(f.uiState.isLayersSheetOpen)
+    assertTrue(f.uiState.offline.isSelectingOfflineArea)
+    assertFalse(f.uiState.basemap.isLayersSheetOpen)
 
     f.viewModel.frameBounds(areaBounds)
-    assertEquals(areaBounds, f.uiState.framedBounds)
-    val epoch = f.uiState.framingEpoch
+    assertEquals(areaBounds, f.uiState.offline.framedBounds)
+    val epoch = f.uiState.offline.framingEpoch
     f.viewModel.clearFramedBounds()
-    assertEquals(null, f.uiState.framedBounds)
-    assertEquals(epoch, f.uiState.framingEpoch)
+    assertEquals(null, f.uiState.offline.framedBounds)
+    assertEquals(epoch, f.uiState.offline.framingEpoch)
   }
 
   @Test
   fun initialState_followsUserAtDefaultZoom_withSeededMapContent() {
     val f = Fixture()
-    assertTrue(f.uiState.isCameraFollowingUser)
-    assertEquals(LocationLockState.LOCKED, f.uiState.locationLockState)
-    assertEquals(0f, f.uiState.mapZoomDelta)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(LocationLockState.LOCKED, f.uiState.camera.locationLockState)
+    assertEquals(0f, f.uiState.camera.mapZoomDelta)
     assertFalse(f.uiState.isMapClusteringActive)
-    assertTrue(f.uiState.mapLayers.isNotEmpty())
-    assertTrue(f.uiState.visibleMapEntities.isNotEmpty())
-    assertEquals(BasemapType.NORMAL, f.uiState.selectedBasemapType)
+    assertTrue(f.uiState.survey.mapLayers.isNotEmpty())
+    assertTrue(f.uiState.survey.visibleMapEntities.isNotEmpty())
+    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
     assertEquals(
       f.locationRepository.getLocationSnapshot().normalizedX,
-      f.uiState.userGpsNormalizedX,
+      f.uiState.camera.userGpsNormalizedX,
     )
   }
 
@@ -159,63 +159,63 @@ class SurveyMapViewModelTest {
   fun gpsUpdates_moveTheCameraWhileFollowing_andKeepTheViewportAfterPanning() {
     val f = Fixture()
     f.viewModel.updateUserGpsLocation(0.40f, 0.60f, "label")
-    assertEquals(0.40f, f.uiState.userGpsNormalizedX)
-    assertEquals(0.60f, f.uiState.userGpsNormalizedY)
-    assertEquals("label", f.uiState.userGpsCoordinatesLabel)
-    assertEquals(0f, f.uiState.mapPanOffsetX)
+    assertEquals(0.40f, f.uiState.camera.userGpsNormalizedX)
+    assertEquals(0.60f, f.uiState.camera.userGpsNormalizedY)
+    assertEquals("label", f.uiState.camera.userGpsCoordinatesLabel)
+    assertEquals(0f, f.uiState.camera.mapPanOffsetX)
     assertEquals(0.40f, f.locationRepository.getLocationSnapshot().normalizedX)
 
     f.viewModel.panMap(0.10f, -0.05f)
-    assertFalse(f.uiState.isCameraFollowingUser)
-    assertEquals(LocationLockState.PANNED, f.uiState.locationLockState)
-    assertEquals(0.10f, f.uiState.mapPanOffsetX)
+    assertFalse(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(LocationLockState.PANNED, f.uiState.camera.locationLockState)
+    assertEquals(0.10f, f.uiState.camera.mapPanOffsetX)
 
     // While panned, moving the GPS keeps the viewport where it is (offset absorbs the move).
     f.viewModel.updateUserGpsLocation(0.50f, 0.60f)
-    assertEquals(0.20f, f.uiState.mapPanOffsetX, 1e-5f)
-    assertEquals("label", f.uiState.userGpsCoordinatesLabel)
+    assertEquals(0.20f, f.uiState.camera.mapPanOffsetX, 1e-5f)
+    assertEquals("label", f.uiState.camera.userGpsCoordinatesLabel)
 
     f.viewModel.recenterMapOnUser()
-    assertTrue(f.uiState.isCameraFollowingUser)
-    assertEquals(0f, f.uiState.mapPanOffsetX)
-    assertEquals(0f, f.uiState.mapPanOffsetY)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(0f, f.uiState.camera.mapPanOffsetX)
+    assertEquals(0f, f.uiState.camera.mapPanOffsetY)
   }
 
   @Test
   fun zoomSteps_areClampedAndActivateClustering() {
     val f = Fixture()
     repeat(4) { f.viewModel.zoomOutMap() }
-    assertEquals(-3.0f, f.uiState.mapZoomDelta)
+    assertEquals(-3.0f, f.uiState.camera.mapZoomDelta)
     assertTrue(f.uiState.isMapClusteringActive)
-    val clustersAt300 = f.uiState.mapFeatureClusters
+    val clustersAt300 = f.uiState.survey.mapFeatureClusters
     assertTrue(clustersAt300.size > 1)
     assertEquals(
-      f.uiState.visibleMapEntities.size,
+      f.uiState.survey.visibleMapEntities.size,
       clustersAt300.sumOf { it.totalCount },
     )
 
     f.viewModel.zoomOutMap()
-    assertEquals(-3.75f, f.uiState.mapZoomDelta)
-    val clustersAt375 = f.uiState.mapFeatureClusters
+    assertEquals(-3.75f, f.uiState.camera.mapZoomDelta)
+    val clustersAt375 = f.uiState.survey.mapFeatureClusters
     assertTrue(clustersAt375.size < clustersAt300.size)
 
     f.viewModel.zoomOutMap()
-    assertEquals(-4.5f, f.uiState.mapZoomDelta)
-    val clustersAt450 = f.uiState.mapFeatureClusters
+    assertEquals(-4.5f, f.uiState.camera.mapZoomDelta)
+    val clustersAt450 = f.uiState.survey.mapFeatureClusters
     assertEquals(1, clustersAt450.size)
     assertEquals(
-      f.uiState.visibleMapEntities.size,
+      f.uiState.survey.visibleMapEntities.size,
       clustersAt450.sumOf { it.totalCount },
     )
 
     repeat(9) { f.viewModel.zoomOutMap() }
-    assertEquals(-8.0f, f.uiState.mapZoomDelta)
+    assertEquals(-8.0f, f.uiState.camera.mapZoomDelta)
     repeat(20) { f.viewModel.zoomInMap() }
-    assertEquals(3.7f, f.uiState.mapZoomDelta)
+    assertEquals(3.7f, f.uiState.camera.mapZoomDelta)
     assertFalse(f.uiState.isMapClusteringActive)
 
     f.viewModel.resetMapZoom()
-    assertEquals(0f, f.uiState.mapZoomDelta)
+    assertEquals(0f, f.uiState.camera.mapZoomDelta)
   }
 
   @Test
@@ -223,18 +223,18 @@ class SurveyMapViewModelTest {
     val f = Fixture()
     f.viewModel.events.test {
       repeat(5) { f.viewModel.zoomOutMap() }
-      val initialZoom = f.uiState.mapZoomDelta
+      val initialZoom = f.uiState.camera.mapZoomDelta
       assertEquals(-3.75f, initialZoom)
-      val cluster = f.uiState.mapFeatureClusters.first()
+      val cluster = f.uiState.survey.mapFeatureClusters.first()
 
       f.viewModel.selectCluster(cluster.id)
       assertEquals(SurveyMapEvent.ClusterSelected(cluster), expectMostRecentItem())
-      assertTrue(f.uiState.mapZoomDelta >= initialZoom + 1.25f)
-      assertEquals(LocationLockState.PANNED, f.uiState.locationLockState)
-      assertFalse(f.uiState.isCameraFollowingUser)
+      assertTrue(f.uiState.camera.mapZoomDelta >= initialZoom + 1.25f)
+      assertEquals(LocationLockState.PANNED, f.uiState.camera.locationLockState)
+      assertFalse(f.uiState.camera.isCameraFollowingUser)
 
       f.viewModel.selectCluster(null)
-      assertNull(f.uiState.selectedClusterId)
+      assertNull(f.uiState.selection.selectedClusterId)
     }
   }
 
@@ -242,9 +242,9 @@ class SurveyMapViewModelTest {
   fun toggleBasemapType_switchesBetweenSatelliteAndTerrain() {
     val f = Fixture()
     f.viewModel.toggleBasemapType()
-    assertEquals(BasemapType.SATELLITE, f.uiState.selectedBasemapType)
+    assertEquals(BasemapType.SATELLITE, f.uiState.basemap.selectedBasemapType)
     f.viewModel.toggleBasemapType()
-    assertEquals(BasemapType.NORMAL, f.uiState.selectedBasemapType)
+    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
   }
 
   @Test
@@ -285,33 +285,33 @@ class SurveyMapViewModelTest {
     f.viewModel.events.test {
       val place = assertNotNull(f.viewModel.findPlaceById("place-karima-forest"))
       f.viewModel.selectPlace(place)
-      assertEquals("place-karima-forest", f.uiState.selectedPlace?.id)
+      assertEquals("place-karima-forest", f.uiState.selection.selectedPlace?.id)
       assertEquals(
         SurveyMapEvent.PlaceSelected(place.resolvedForSelection()),
         expectMostRecentItem(),
       )
-      assertEquals(LocationLockState.PANNED, f.uiState.locationLockState)
-      assertFalse(f.uiState.isCameraFollowingUser)
+      assertEquals(LocationLockState.PANNED, f.uiState.camera.locationLockState)
+      assertFalse(f.uiState.camera.isCameraFollowingUser)
 
       f.viewModel.updateLayersSheetOpen(true)
       f.viewModel.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selectedEntityId)
+      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
       assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selectedEntity?.id)
-      assertEquals(1L, f.uiState.entitySelectionEpoch)
-      assertNull(f.uiState.selectedPlace)
-      assertFalse(f.uiState.isLayersSheetOpen)
+      assertEquals(1L, f.uiState.selection.entitySelectionEpoch)
+      assertNull(f.uiState.selection.selectedPlace)
+      assertFalse(f.uiState.basemap.isLayersSheetOpen)
       assertEquals(
         SurveyMapEvent.EntitySelected("00000007-640e-5ed7-9874-4d6b6717f21d"),
         expectMostRecentItem(),
       )
 
       f.viewModel.toggleEntityBottomSheetExpanded()
-      assertTrue(f.uiState.isEntityBottomSheetExpanded)
+      assertTrue(f.uiState.selection.isEntityBottomSheetExpanded)
 
       f.viewModel.selectEntity(null)
-      assertNull(f.uiState.selectedEntityId)
-      assertFalse(f.uiState.isEntityBottomSheetExpanded)
-      assertEquals(1L, f.uiState.entitySelectionEpoch)
+      assertNull(f.uiState.selection.selectedEntityId)
+      assertFalse(f.uiState.selection.isEntityBottomSheetExpanded)
+      assertEquals(1L, f.uiState.selection.entitySelectionEpoch)
       assertEquals(SurveyMapEvent.EntitySelected(null), expectMostRecentItem())
     }
   }
@@ -323,10 +323,10 @@ class SurveyMapViewModelTest {
       f.viewModel.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
       f.viewModel.toggleLayerVisibility("layer-coffee-parcels")
 
-      assertNull(f.uiState.selectedEntityId)
+      assertNull(f.uiState.selection.selectedEntityId)
       assertEquals(SurveyMapEvent.SelectionCleared, expectMostRecentItem())
       assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
-      assertTrue(f.uiState.visibleMapEntities.none { it.layerId == "layer-coffee-parcels" })
+      assertTrue(f.uiState.survey.visibleMapEntities.none { it.layerId == "layer-coffee-parcels" })
       val stored = runNow { f.surveyRepository.getMapLayers() }
       assertFalse(stored.first { it.id == "layer-coffee-parcels" }.isVisible)
 
@@ -343,12 +343,12 @@ class SurveyMapViewModelTest {
       f.viewModel.panMap(0.2f, 0.2f)
       f.viewModel.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
 
-      val nav = assertNotNull(f.uiState.activeNavigation)
+      val nav = assertNotNull(f.uiState.wayfinding.activeNavigation)
       assertEquals(NavigationTargetKind.ENTITY, nav.targetKind)
       assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", nav.targetId)
       assertTrue(f.uiState.isNavigatingToEntity("00000007-640e-5ed7-9874-4d6b6717f21d"))
-      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selectedEntityId)
-      assertTrue(f.uiState.isCameraFollowingUser)
+      assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
+      assertTrue(f.uiState.camera.isCameraFollowingUser)
       val started = assertIs<SurveyMapEvent.NavigationStarted>(expectMostRecentItem())
       assertNull(started.submissionId)
       assertEquals(
@@ -358,12 +358,12 @@ class SurveyMapViewModelTest {
 
       val distanceBefore = nav.vector.distanceMeters
       f.viewModel.stepUserTowardNavigationTarget()
-      val after = assertNotNull(f.uiState.activeNavigation)
+      val after = assertNotNull(f.uiState.wayfinding.activeNavigation)
       assertTrue(after.vector.distanceMeters < distanceBefore)
 
       f.viewModel.toggleNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-      assertNull(f.uiState.activeNavigation)
-      assertNull(f.uiState.navigationTargetKind)
+      assertNull(f.uiState.wayfinding.activeNavigation)
+      assertNull(f.uiState.wayfinding.navigationTargetKind)
       assertEquals(SurveyMapEvent.NavigationStopped, expectMostRecentItem())
     }
   }
@@ -375,14 +375,17 @@ class SurveyMapViewModelTest {
     val place = assertNotNull(f.viewModel.findPlaceById("place-karima-forest"))
     f.viewModel.startNavigationToPlace(place)
     assertTrue(f.uiState.isNavigatingToPlace("place-karima-forest"))
-    assertEquals("place-karima-forest", f.uiState.selectedPlace?.id)
+    assertEquals("place-karima-forest", f.uiState.selection.selectedPlace?.id)
 
     f.viewModel.clearSelectedPlace()
-    assertNull(f.uiState.selectedPlace)
-    assertEquals(NavigationTargetKind.PLACE, assertNotNull(f.uiState.activeNavigation).targetKind)
+    assertNull(f.uiState.selection.selectedPlace)
+    assertEquals(
+      NavigationTargetKind.PLACE,
+      assertNotNull(f.uiState.wayfinding.activeNavigation).targetKind,
+    )
 
     f.viewModel.stopNavigation()
-    assertNull(f.uiState.activeNavigation)
+    assertNull(f.uiState.wayfinding.activeNavigation)
   }
 
   @Test
@@ -397,12 +400,12 @@ class SurveyMapViewModelTest {
     f.viewModel.reset()
 
     val defaults = LocationRepositoryImpl().getLocationSnapshot()
-    assertEquals(defaults.normalizedX, f.uiState.userGpsNormalizedX)
-    assertEquals(defaults.normalizedY, f.uiState.userGpsNormalizedY)
-    assertTrue(f.uiState.isCameraFollowingUser)
-    assertEquals(0f, f.uiState.mapZoomDelta)
-    assertEquals(BasemapType.NORMAL, f.uiState.selectedBasemapType)
-    assertTrue(f.uiState.isOnline)
-    assertNull(f.uiState.selectedEntityId)
+    assertEquals(defaults.normalizedX, f.uiState.camera.userGpsNormalizedX)
+    assertEquals(defaults.normalizedY, f.uiState.camera.userGpsNormalizedY)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(0f, f.uiState.camera.mapZoomDelta)
+    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
+    assertTrue(f.uiState.selection.isOnline)
+    assertNull(f.uiState.selection.selectedEntityId)
   }
 }

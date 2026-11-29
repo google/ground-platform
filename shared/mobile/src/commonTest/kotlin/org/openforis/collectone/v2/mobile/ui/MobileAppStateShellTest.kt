@@ -43,7 +43,7 @@ class MobileAppStateShellTest {
 
     assertEquals(MainSurveyViewMode.MAP, state.mainViewMode)
     assertEquals(MobileRoute.MainSurvey, state.currentRoute)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -62,7 +62,7 @@ class MobileAppStateShellTest {
     assertFalse(state.isDrawerOpen)
     assertFalse(state.isUserProfileOpen)
     assertFalse(state.offlineAreaSelection.uiState.value.isActive)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isSelectingOfflineArea)
+    assertFalse(state.viewModels.surveyMap.uiState.value.offline.isSelectingOfflineArea)
   }
 
   @Test

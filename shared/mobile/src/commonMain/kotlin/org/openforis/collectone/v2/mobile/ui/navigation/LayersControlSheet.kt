@@ -98,7 +98,7 @@ internal fun LayersControlSheet(
         uiState = uiState,
         actions = actions,
         downloadedImagery =
-          if (uiState.canSaveMapAreas) {
+          if (uiState.offline.canSaveMapAreas) {
             { DownloadedImageryLayersSection(uiState, actions, onSaveArea = onSaveArea) }
           } else {
             null

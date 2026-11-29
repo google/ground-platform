@@ -119,7 +119,7 @@ private fun surveyRecordsUiStatesOf(
     map = map,
     listSearch = listSearch,
     viewer = viewer,
-    isOnline = isAlwaysOnline || map.isOnline,
+    isOnline = isAlwaysOnline || map.selection.isOnline,
     notice = notice,
   )
 
@@ -146,7 +146,7 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
     submissionGroups =
       if (onWeb) submissionGroupsOf(entity) else availableSubmissionGroupsOf(entity),
     isOnline = isOnline,
-    unitSystem = map.unitSystem,
+    unitSystem = map.camera.unitSystem,
     formLaunchers =
       if (dataCollection.survey.canCollectData) {
         dataCollection.formsForEntity(entity, onWeb).map { form ->
@@ -208,11 +208,11 @@ fun SurveyRecordsUiStates.surveyBottomSheetUiState(
 fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): SearchableListUiState =
   SearchableListUiState(
     surveyTitle = dataCollection.survey.activeSurveyTitle,
-    surveyLocation = map.surveyLocationLabel,
+    surveyLocation = map.survey.surveyLocationLabel,
     query = listSearch.query,
     isOnline = isOnline,
-    isSheetExpanded = map.isEntityBottomSheetExpanded,
-    entitiesCountNoun = map.activeEntitiesCountNoun,
+    isSheetExpanded = map.selection.isEntityBottomSheetExpanded,
+    entitiesCountNoun = map.survey.activeEntitiesCountNoun,
     hasMapLayers = dashboard.mapLayers.any { it.sourceType == LayerSourceType.ENTITY_DATASET },
     entityGroups = listSearch.entityGroups,
     activeStatusFilters = listSearch.selectedStatuses,
@@ -228,7 +228,7 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
       listSearch.places.map { place ->
         PlaceListItem(
           place = place,
-          isSelected = map.selectedPlace?.id == place.id,
+          isSelected = map.selection.selectedPlace?.id == place.id,
           isNavigating = map.isNavigatingToPlace(place.id),
           wayfinding = badges.distanceAndBearingToPlace(place),
         )

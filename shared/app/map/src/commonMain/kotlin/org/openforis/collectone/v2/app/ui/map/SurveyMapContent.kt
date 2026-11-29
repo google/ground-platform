@@ -259,17 +259,17 @@ object SurveyMapContent {
     build(
       uiState
         .scene(
-          entities = uiState.visibleMapEntities,
+          entities = uiState.survey.visibleMapEntities,
           selectedEntityId = uiState.selectedEntity?.id,
           pendingIds = pendingIds,
-          isFollowingUser = uiState.isCameraFollowingUser,
+          isFollowingUser = uiState.camera.isCameraFollowingUser,
         )
         .copy(
-          clusters = if (uiState.isMapClusteringActive) uiState.mapFeatureClusters else null,
-          selectedClusterId = uiState.selectedClusterId,
+          clusters = if (uiState.isMapClusteringActive) uiState.survey.mapFeatureClusters else null,
+          selectedClusterId = uiState.selection.selectedClusterId,
           clusterHeader = { uiState.clusterCountText(it.siteCount) },
-          navigation = if (showNavigation) uiState.activeNavigation else null,
-          place = uiState.selectedPlace,
+          navigation = if (showNavigation) uiState.wayfinding.activeNavigation else null,
+          place = uiState.selection.selectedPlace,
           draftGeometry = draftGeometry,
           formGeometries = formGeometries,
           hoveredEntityId = hoveredEntityId,
@@ -288,7 +288,7 @@ object SurveyMapContent {
         entities = entities,
         selectedEntityId = selectedEntityId,
         pendingIds = pendingIds,
-        isFollowingUser = uiState.isCameraFollowingUser,
+        isFollowingUser = uiState.camera.isCameraFollowingUser,
       )
     )
 
@@ -301,7 +301,7 @@ object SurveyMapContent {
   ): SurveyMap =
     build(
       uiState.scene(
-        entities = uiState.visibleMapEntities,
+        entities = uiState.survey.visibleMapEntities,
         selectedEntityId = selectedEntityId,
         pendingIds = pendingIds,
         isFollowingUser = isFollowingUser,
@@ -316,17 +316,17 @@ object SurveyMapContent {
     isFollowingUser: Boolean,
   ) =
     SurveyMapScene(
-      anchor = anchor,
-      basemapType = selectedBasemapType,
+      anchor = survey.anchor,
+      basemapType = basemap.selectedBasemapType,
       entities = entities,
       selectedEntityId = selectedEntityId,
       pendingIds = pendingIds,
-      userGps = userGpsNormalizedX to userGpsNormalizedY,
+      userGps = camera.userGpsNormalizedX to camera.userGpsNormalizedY,
       isFollowingUser = isFollowingUser,
-      layers = mapLayers,
+      layers = survey.mapLayers,
       imagerySources = enabledImagerySources,
       savedImagery = savedImageryOnMap(),
-      userLatLng = userLatLng,
+      userLatLng = camera.userLatLng,
     )
 
   /**
@@ -336,13 +336,15 @@ object SurveyMapContent {
   private fun SurveyMapUiState.savedImageryOnMap() =
     SavedImageryOnMap(
       satellite =
-        savedSatelliteAreas
-          .takeIf { isDownloadedSatelliteVisible || isSelectingOfflineArea }
+        offline.savedSatelliteAreas
+          .takeIf { offline.isDownloadedSatelliteVisible || offline.isSelectingOfflineArea }
           .orEmpty(),
       terrain =
-        savedTerrainAreas.takeIf { isDownloadedTerrainVisible || isSelectingOfflineArea }.orEmpty(),
-      drawSatellite = isDownloadedSatelliteVisible,
-      drawTerrain = isDownloadedTerrainVisible,
+        offline.savedTerrainAreas
+          .takeIf { offline.isDownloadedTerrainVisible || offline.isSelectingOfflineArea }
+          .orEmpty(),
+      drawSatellite = offline.isDownloadedSatelliteVisible,
+      drawTerrain = offline.isDownloadedTerrainVisible,
     )
 
   /** The native content and marker UI of [scene]. */

@@ -46,7 +46,168 @@ import org.openforis.collectone.v2.map.LngLatBounds
  * owned by `SurveyMapViewModel`.
  */
 data class SurveyMapUiState(
-  // --- Active survey data ---
+  /** What the map draws of the active survey, from the local data store. */
+  val survey: SurveyMapDataState = SurveyMapDataState(),
+  /** The basemap and the imagery layers drawn over it. */
+  val basemap: SurveyMapBasemapState = SurveyMapBasemapState(),
+  /** The map areas saved on the device for offline use (mobile). */
+  val offline: SurveyMapOfflineState = SurveyMapOfflineState(),
+  /** The device's location and where the map's camera should be. */
+  val camera: SurveyMapCameraState = SurveyMapCameraState(),
+  /** What is selected on the map: a map feature, a cluster, or a place. */
+  val selection: SurveyMapSelectionState = SurveyMapSelectionState(),
+  /** Straight-line navigation toward a map feature, a submission, or a place. */
+  val wayfinding: SurveyMapWayfindingState = SurveyMapWayfindingState(),
+) {
+  /** True when the map is zoomed out past the clustering threshold (about z12.95). */
+  val isMapClusteringActive: Boolean
+    get() = camera.mapZoomDelta <= ClusterMapFeaturesUseCase.CLUSTERING_ZOOM_DELTA
+
+  /** The selected [MapFeatureCluster], if any and if clustering is active. */
+  val selectedCluster: MapFeatureCluster?
+    get() =
+      if (!isMapClusteringActive) null
+      else
+        selection.selectedClusterId?.let { id ->
+          survey.mapFeatureClusters.firstOrNull { it.id == id }
+        }
+
+  /** IDs of the map layers toggled visible in the `Layers` sheet. */
+  val visibleLayerIds: Set<String>
+    get() = survey.mapLayers.filter { it.isVisible }.map { it.id }.toSet()
+
+  /** The selected map feature, if it is on a visible layer. */
+  val selectedEntity: GeospatialEntityItem?
+    get() =
+      selection.selectedEntityId?.let { id ->
+        survey.visibleMapEntities.firstOrNull { it.id == id }
+      }
+
+  /** All imagery sources toggleable for the active survey: `"All users"` sources first. */
+  val availableImagerySources: List<ImagerySource>
+    get() = basemap.allUsersImagerySources + basemap.activeSurveyOrganizationImagerySources
+
+  /**
+   * Currently enabled imagery sources, in layer order. Earth Engine sources carry their resolved
+   * tile URL ([SurveyMapBasemapState.resolvedOverlayTileUrls]) as `urlTemplate`, or a blank one
+   * while it's resolving. The [SurveyMapBasemapState.pinnedSceneOverlay], if any, comes last so it
+   * draws on top.
+   */
+  val enabledImagerySources: List<ImagerySource>
+    get() =
+      availableImagerySources
+        .filter { it.id in basemap.enabledImagerySourceIds }
+        .map { source ->
+          if (source.type == ImagerySourceType.EARTH_ENGINE) {
+            source.copy(urlTemplate = basemap.resolvedOverlayTileUrls[source.id].orEmpty())
+          } else {
+            source
+          }
+        } + listOfNotNull(basemap.pinnedSceneOverlay)
+
+  /**
+   * Whether an Earth Engine raster layer is shown on the map: either an enabled
+   * [ImagerySourceType.EARTH_ENGINE] imagery source or a pinned historical scene from the time
+   * series panel ([SurveyMapBasemapState.pinnedSceneOverlay]).
+   */
+  val isEarthEngineLayerShown: Boolean
+    get() =
+      basemap.pinnedSceneOverlay != null ||
+        availableImagerySources.any {
+          it.type == ImagerySourceType.EARTH_ENGINE && it.id in basemap.enabledImagerySourceIds
+        }
+
+  fun isImagerySourceEnabled(sourceId: String): Boolean =
+    sourceId in basemap.enabledImagerySourceIds
+
+  /** The saved layers of imagery [type], ready to use offline. */
+  fun savedAreas(type: OfflineImageryType): List<SavedImageryArea> =
+    when (type) {
+      OfflineImageryType.SATELLITE -> offline.savedSatelliteAreas
+      OfflineImageryType.TERRAIN -> offline.savedTerrainAreas
+    }
+
+  /** What the saved layers of imagery [type] take on the device. */
+  fun savedSize(type: OfflineImageryType): DataSize = savedAreas(type).mapNotNull { it.size }.sum()
+
+  /** Whether the layers sheet's switch for downloaded imagery [type] is on. */
+  fun isDownloadedVisible(type: OfflineImageryType): Boolean =
+    when (type) {
+      OfflineImageryType.SATELLITE -> offline.isDownloadedSatelliteVisible
+      OfflineImageryType.TERRAIN -> offline.isDownloadedTerrainVisible
+    }
+
+  /** Whether online Places search is currently available (`isOnline`). */
+  val isPlacesSearchAvailable: Boolean
+    get() = selection.isOnline
+
+  /** Horizontal GNSS accuracy in the user's unit system, or `null` when no accuracy is known. */
+  val gnssAccuracy: Measurement?
+    get() = camera.gnssAccuracyMeters?.let(camera.unitSystem::gnssAccuracy)
+
+  /**
+   * Formatted zoom level badge (e.g. `"15.3z"`): the active survey's [SurveyMapAnchor.zoom] plus
+   * [SurveyMapCameraState.mapZoomDelta], clamped to 2–19 and rounded to tenths.
+   */
+  val effectiveMapZoomLabel: String
+    get() {
+      val rawZoom = (survey.anchor.zoom.toFloat() + camera.mapZoomDelta).coerceIn(2.0f, 19.0f)
+      val tenths = (rawZoom * 10f + 0.5f).toInt()
+      return "${tenths / 10}.${tenths % 10}z"
+    }
+
+  /** Total horizontal world-to-viewport shift keeping the user centered while following. */
+  val mapWorldToScreenShiftX: Float
+    get() = (0.50f - camera.userGpsNormalizedX) + camera.mapPanOffsetX
+
+  val mapWorldToScreenShiftY: Float
+    get() = (0.50f - camera.userGpsNormalizedY) + camera.mapPanOffsetY
+
+  /** Normalized screen position of the user's GPS blue dot (`0.50f` when centered). */
+  val userScreenNormalizedX: Float
+    get() = 0.50f + camera.mapPanOffsetX
+
+  val userScreenNormalizedY: Float
+    get() = 0.50f + camera.mapPanOffsetY
+
+  /**
+   * A cluster's feature count with [SurveyMapDataState.activeEntitiesCountNoun], e.g. `"5 coffee
+   * parcels"`.
+   */
+  fun clusterCountText(siteCount: Int): UiText = survey.activeEntitiesCountNoun.countText(siteCount)
+
+  /** Type of the map feature with [entityId] (e.g. `"Coffee Parcel"`). */
+  fun entityTypeText(entityId: String?): UiText =
+    featureTypeText(survey.entities.typeNounOf(entityId))
+
+  /**
+   * Maximum camera zoom used when framing [entity]: zooms closer for polygon plots with sub-plots
+   * so internal sample rings are immediately visible.
+   */
+  fun maxFramingZoom(entity: GeospatialEntityItem): Double {
+    val layer =
+      survey.mapLayers.firstOrNull { it.id == entity.layerId }
+        ?: survey.mapLayers.firstOrNull {
+          it.datasetId != null && entity.datasetId.isNotBlank() && it.datasetId == entity.datasetId
+        }
+    return EntitySubPlots.maxFramingZoom(entity, layer)
+  }
+
+  fun isNavigatingToEntity(entityId: String): Boolean =
+    wayfinding.navigationTargetKind == NavigationTargetKind.ENTITY &&
+      wayfinding.navigationTargetId == entityId
+
+  fun isNavigatingToSubmission(submissionId: String): Boolean =
+    wayfinding.navigationTargetKind == NavigationTargetKind.SUBMISSION &&
+      wayfinding.navigationTargetId == submissionId
+
+  fun isNavigatingToPlace(placeId: String): Boolean =
+    wayfinding.navigationTargetKind == NavigationTargetKind.PLACE &&
+      wayfinding.navigationTargetId == placeId
+}
+
+/** What the map draws of the active survey, from the local data store. */
+data class SurveyMapDataState(
   val activeSurveyId: String = "",
   /** Where the active survey sits on the map, for the map content builders. */
   val anchor: SurveyMapAnchor = SurveyMapAnchor.forSurvey(""),
@@ -67,7 +228,10 @@ data class SurveyMapUiState(
    * dataset layer is visible, otherwise generic map features).
    */
   val activeEntitiesCountNoun: MapFeatureNoun = MapFeatureNoun.Generic,
-  // --- Basemap & imagery ---
+)
+
+/** The basemap and the imagery layers drawn over it. */
+data class SurveyMapBasemapState(
   val selectedBasemapType: BasemapType = BasemapType.NORMAL,
   /** Imagery sources configured on the synthetic `"All users"` organization. */
   val allUsersImagerySources: List<ImagerySource> = emptyList(),
@@ -81,7 +245,10 @@ data class SurveyMapUiState(
   val pinnedSceneOverlay: ImagerySource? = null,
   /** Whether the `Layers` (basemap) sheet or dialog is open. */
   val isLayersSheetOpen: Boolean = false,
-  // --- Downloaded imagery (map areas saved for offline use, mobile) ---
+)
+
+/** The map areas saved on the device for offline use (mobile). */
+data class SurveyMapOfflineState(
   /** Whether this device can save map areas, which shows the layers sheet's Save an area. */
   val canSaveMapAreas: Boolean = false,
   /** Whether saved satellite layers are outlined and drawn over the Terrain basemap. */
@@ -97,7 +264,10 @@ data class SurveyMapUiState(
   /** Bounds the map was asked to frame (e.g. a saved area), applied once per [framingEpoch]. */
   val framedBounds: LngLatBounds? = null,
   val framingEpoch: Long = 0L,
-  // --- GPS location & camera ---
+)
+
+/** The device's location and where the map's camera should be. */
+data class SurveyMapCameraState(
   /** Normalized world coordinates `[0, 1]` of the collector's current GPS location. */
   val userGpsNormalizedX: Float = 0.50f,
   val userGpsNormalizedY: Float = 0.50f,
@@ -123,7 +293,10 @@ data class SurveyMapUiState(
   val mapZoomDelta: Float = 0f,
   /** Google Maps-style horizontal scale bar for the current zoom. */
   val mapScaleBarSpec: MapScaleBarSpec = MapScaleBarSpec(scaleBarLength(100.0), 100, 72f),
-  // --- Selection ---
+)
+
+/** What is selected on the map: a map feature, a cluster, or a place. */
+data class SurveyMapSelectionState(
   val selectedEntityId: String? = null,
   /** Monotonically increasing counter incremented every time a map feature is selected. */
   val entitySelectionEpoch: Long = 0L,
@@ -135,143 +308,15 @@ data class SurveyMapUiState(
   val selectedPlace: SurveyPlaceItem? = null,
   /** Whether the device currently has an active network connection. */
   val isOnline: Boolean = true,
-  // --- Straight-line wayfinding ---
+)
+
+/** Straight-line navigation toward a map feature, a submission, or a place. */
+data class SurveyMapWayfindingState(
   val navigationTargetKind: NavigationTargetKind? = null,
   val navigationTargetId: String? = null,
   /** The active straight-line navigation session resolved against the current data, if any. */
   val activeNavigation: StraightLineNavigationState? = null,
-) {
-  /** True when the map is zoomed out past the clustering threshold (about z12.95). */
-  val isMapClusteringActive: Boolean
-    get() = mapZoomDelta <= ClusterMapFeaturesUseCase.CLUSTERING_ZOOM_DELTA
-
-  /** The selected [MapFeatureCluster], if any and if clustering is active. */
-  val selectedCluster: MapFeatureCluster?
-    get() =
-      if (!isMapClusteringActive) null
-      else selectedClusterId?.let { id -> mapFeatureClusters.firstOrNull { it.id == id } }
-
-  /** IDs of the map layers toggled visible in the `Layers` sheet. */
-  val visibleLayerIds: Set<String>
-    get() = mapLayers.filter { it.isVisible }.map { it.id }.toSet()
-
-  /** The selected map feature, if it is on a visible layer. */
-  val selectedEntity: GeospatialEntityItem?
-    get() = selectedEntityId?.let { id -> visibleMapEntities.firstOrNull { it.id == id } }
-
-  /** All imagery sources toggleable for the active survey: `"All users"` sources first. */
-  val availableImagerySources: List<ImagerySource>
-    get() = allUsersImagerySources + activeSurveyOrganizationImagerySources
-
-  /**
-   * Currently enabled imagery sources, in layer order. Earth Engine sources carry their resolved
-   * tile URL ([resolvedOverlayTileUrls]) as `urlTemplate`, or a blank one while it's resolving. The
-   * [pinnedSceneOverlay], if any, comes last so it draws on top.
-   */
-  val enabledImagerySources: List<ImagerySource>
-    get() =
-      availableImagerySources
-        .filter { it.id in enabledImagerySourceIds }
-        .map { source ->
-          if (source.type == ImagerySourceType.EARTH_ENGINE) {
-            source.copy(urlTemplate = resolvedOverlayTileUrls[source.id].orEmpty())
-          } else {
-            source
-          }
-        } + listOfNotNull(pinnedSceneOverlay)
-
-  /**
-   * Whether an Earth Engine raster layer is shown on the map: either an enabled
-   * [ImagerySourceType.EARTH_ENGINE] imagery source or a pinned historical scene from the time
-   * series panel ([pinnedSceneOverlay]).
-   */
-  val isEarthEngineLayerShown: Boolean
-    get() =
-      pinnedSceneOverlay != null ||
-        availableImagerySources.any {
-          it.type == ImagerySourceType.EARTH_ENGINE && it.id in enabledImagerySourceIds
-        }
-
-  fun isImagerySourceEnabled(sourceId: String): Boolean = sourceId in enabledImagerySourceIds
-
-  /** The saved layers of imagery [type], ready to use offline. */
-  fun savedAreas(type: OfflineImageryType): List<SavedImageryArea> =
-    when (type) {
-      OfflineImageryType.SATELLITE -> savedSatelliteAreas
-      OfflineImageryType.TERRAIN -> savedTerrainAreas
-    }
-
-  /** What the saved layers of imagery [type] take on the device. */
-  fun savedSize(type: OfflineImageryType): DataSize = savedAreas(type).mapNotNull { it.size }.sum()
-
-  /** Whether the layers sheet's switch for downloaded imagery [type] is on. */
-  fun isDownloadedVisible(type: OfflineImageryType): Boolean =
-    when (type) {
-      OfflineImageryType.SATELLITE -> isDownloadedSatelliteVisible
-      OfflineImageryType.TERRAIN -> isDownloadedTerrainVisible
-    }
-
-  /** Whether online Places search is currently available (`isOnline`). */
-  val isPlacesSearchAvailable: Boolean
-    get() = isOnline
-
-  /** Horizontal GNSS accuracy in the user's unit system, or `null` when no accuracy is known. */
-  val gnssAccuracy: Measurement?
-    get() = gnssAccuracyMeters?.let(unitSystem::gnssAccuracy)
-
-  /**
-   * Formatted zoom level badge (e.g. `"15.3z"`): the active survey's [SurveyMapAnchor.zoom] plus
-   * [mapZoomDelta], clamped to 2–19 and rounded to tenths.
-   */
-  val effectiveMapZoomLabel: String
-    get() {
-      val rawZoom = (anchor.zoom.toFloat() + mapZoomDelta).coerceIn(2.0f, 19.0f)
-      val tenths = (rawZoom * 10f + 0.5f).toInt()
-      return "${tenths / 10}.${tenths % 10}z"
-    }
-
-  /** Total horizontal world-to-viewport shift keeping the user centered while following. */
-  val mapWorldToScreenShiftX: Float
-    get() = (0.50f - userGpsNormalizedX) + mapPanOffsetX
-
-  val mapWorldToScreenShiftY: Float
-    get() = (0.50f - userGpsNormalizedY) + mapPanOffsetY
-
-  /** Normalized screen position of the user's GPS blue dot (`0.50f` when centered). */
-  val userScreenNormalizedX: Float
-    get() = 0.50f + mapPanOffsetX
-
-  val userScreenNormalizedY: Float
-    get() = 0.50f + mapPanOffsetY
-
-  /** A cluster's feature count with [activeEntitiesCountNoun], e.g. `"5 coffee parcels"`. */
-  fun clusterCountText(siteCount: Int): UiText = activeEntitiesCountNoun.countText(siteCount)
-
-  /** Type of the map feature with [entityId] (e.g. `"Coffee Parcel"`). */
-  fun entityTypeText(entityId: String?): UiText = featureTypeText(entities.typeNounOf(entityId))
-
-  /**
-   * Maximum camera zoom used when framing [entity]: zooms closer for polygon plots with sub-plots
-   * so internal sample rings are immediately visible.
-   */
-  fun maxFramingZoom(entity: GeospatialEntityItem): Double {
-    val layer =
-      mapLayers.firstOrNull { it.id == entity.layerId }
-        ?: mapLayers.firstOrNull {
-          it.datasetId != null && entity.datasetId.isNotBlank() && it.datasetId == entity.datasetId
-        }
-    return EntitySubPlots.maxFramingZoom(entity, layer)
-  }
-
-  fun isNavigatingToEntity(entityId: String): Boolean =
-    navigationTargetKind == NavigationTargetKind.ENTITY && navigationTargetId == entityId
-
-  fun isNavigatingToSubmission(submissionId: String): Boolean =
-    navigationTargetKind == NavigationTargetKind.SUBMISSION && navigationTargetId == submissionId
-
-  fun isNavigatingToPlace(placeId: String): Boolean =
-    navigationTargetKind == NavigationTargetKind.PLACE && navigationTargetId == placeId
-}
+)
 
 /**
  * One-off outcomes of map actions that reach beyond the map slice; the app shell applies them to

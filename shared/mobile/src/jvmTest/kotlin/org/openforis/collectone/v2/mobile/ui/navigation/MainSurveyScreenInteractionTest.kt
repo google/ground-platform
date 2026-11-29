@@ -80,7 +80,7 @@ class MainSurveyScreenInteractionTest {
     test.waitForIdle()
 
     assertEquals("Parcel", state.viewModels.listSearch.uiState.value.query)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test

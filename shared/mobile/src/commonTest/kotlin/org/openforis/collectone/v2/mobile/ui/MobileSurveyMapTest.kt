@@ -57,7 +57,7 @@ class MobileSurveyMapTest {
   fun toggleLayerVisibility_filtersVisibleMapEntitiesAndDeselectsHiddenEntity() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    assertEquals(5, state.viewModels.surveyMap.uiState.value.visibleMapEntities.size)
+    assertEquals(5, state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.size)
     assertEquals(null, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
 
     state.viewModels.surveyMap.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
@@ -70,12 +70,12 @@ class MobileSurveyMapTest {
     state.searchableListActions.toggleLayerVisibility("layer-coffee-parcels")
 
     // The 3 entities on `layer-coffee-parcels` should hide
-    assertEquals(2, state.viewModels.surveyMap.uiState.value.visibleMapEntities.size)
+    assertEquals(2, state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.size)
     assertEquals(null, state.viewModels.dataCollection.uiState.value.selectedEntity)
 
     // Re-enable layer
     state.searchableListActions.toggleLayerVisibility("layer-coffee-parcels")
-    assertEquals(5, state.viewModels.surveyMap.uiState.value.visibleMapEntities.size)
+    assertEquals(5, state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.size)
   }
 
   @Test
@@ -103,11 +103,14 @@ class MobileSurveyMapTest {
     )
 
     // Select between Terrain (NORMAL) and Satellite basemaps
-    assertEquals(BasemapType.NORMAL, state.viewModels.surveyMap.uiState.value.selectedBasemapType)
+    assertEquals(
+      BasemapType.NORMAL,
+      state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
+    )
     state.viewModels.surveyMap.toggleBasemapType()
     assertEquals(
       BasemapType.SATELLITE,
-      state.viewModels.surveyMap.uiState.value.selectedBasemapType,
+      state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
     )
   }
 
@@ -117,47 +120,47 @@ class MobileSurveyMapTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
     // By default, camera follows user and keeps user's GPS location at center (0.50, 0.50)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(0.50f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedX, 0.0001f)
     assertEquals(0.50f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedY, 0.0001f)
 
     // When the user's GPS position moves while isCameraFollowingUser is true,
     // the map automatically pans so the user's GPS dot stays centered at (0.50, 0.50)
     state.viewModels.surveyMap.updateUserGpsLocation(newNormalizedX = 0.64f, newNormalizedY = 0.38f)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(
       0.50f,
-      state.viewModels.surveyMap.uiState.value.userGpsNormalizedX +
+      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX +
         state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
       0.0001f,
     )
     assertEquals(
       0.50f,
-      state.viewModels.surveyMap.uiState.value.userGpsNormalizedY +
+      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY +
         state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
       0.0001f,
     )
 
     // Dragging (panning) the map disengages auto-centering (showing the "Recenter" button)
     state.viewModels.surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(0.62f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedX, 0.0001f)
     assertEquals(0.41f, state.viewModels.surveyMap.uiState.value.userScreenNormalizedY, 0.0001f)
 
     // Clicking "Recenter" re-engages auto-centering and brings the GPS location back to center
     state.viewModels.surveyMap.recenterMapOnUser()
-    assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapPanOffsetX, 0.0001f)
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapPanOffsetY, 0.0001f)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetX, 0.0001f)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapPanOffsetY, 0.0001f)
     assertEquals(
       0.50f,
-      state.viewModels.surveyMap.uiState.value.userGpsNormalizedX +
+      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX +
         state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
       0.0001f,
     )
     assertEquals(
       0.50f,
-      state.viewModels.surveyMap.uiState.value.userGpsNormalizedY +
+      state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY +
         state.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftY,
       0.0001f,
     )
@@ -169,13 +172,13 @@ class MobileSurveyMapTest {
     val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
     val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity)
     val (entityX, entityY) =
-      state.viewModels.surveyMap.uiState.value.anchor.toNormalized(LatLng(lat, lng)).let {
+      state.viewModels.surveyMap.uiState.value.survey.anchor.toNormalized(LatLng(lat, lng)).let {
         it.first.toFloat() to it.second.toFloat()
       }
 
-    assertEquals(0L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
+    assertEquals(0L, state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch)
     state.viewModels.surveyMap.selectEntity(entity.id)
-    assertEquals(1L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
+    assertEquals(1L, state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch)
     assertEquals(
       entity.id,
       state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
@@ -183,10 +186,10 @@ class MobileSurveyMapTest {
 
     // Recenter at standard 0.50f center
     state.viewModels.surveyMap.recenterMapOnEntity(entity, targetScreenY = 0.50f)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(
       LocationLockState.PANNED,
-      state.viewModels.surveyMap.uiState.value.locationLockState,
+      state.viewModels.surveyMap.uiState.value.camera.locationLockState,
     )
     assertEquals(
       0.50f,
@@ -214,56 +217,57 @@ class MobileSurveyMapTest {
 
     // Selecting entity again increments entitySelectionEpoch
     state.viewModels.surveyMap.selectEntity(entity.id)
-    assertEquals(2L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
+    assertEquals(2L, state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch)
 
     // Selecting from list also increments entitySelectionEpoch
     state.searchableListActions.selectEntityFromList(entity.id)
-    assertEquals(3L, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
+    assertEquals(3L, state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch)
   }
 
   @Test
   fun mapZoomControls_supportZoomInZoomOutAndReset() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertEquals("15.3z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
-    val initialScale = state.viewModels.surveyMap.uiState.value.mapScaleBarSpec
+    val initialScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
     assertTrue(initialScale.distanceMeters > 0)
     assertTrue(initialScale.barWidthDp in 44f..114f)
 
     // Zoom in (+0.75) -> 16.1z
     state.viewModels.surveyMap.zoomInMap()
-    assertEquals(0.75f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(0.75f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertEquals("16.1z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
     state.viewModels.surveyMap.zoomInMap()
     state.viewModels.surveyMap.zoomInMap()
-    val zoomedInScale = state.viewModels.surveyMap.uiState.value.mapScaleBarSpec
+    val zoomedInScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
     assertTrue(zoomedInScale.distanceMeters < initialScale.distanceMeters)
 
     // Zoom out
     state.viewModels.surveyMap.resetMapZoom()
     state.viewModels.surveyMap.zoomOutMap()
     state.viewModels.surveyMap.zoomOutMap()
-    val zoomedOutScale = state.viewModels.surveyMap.uiState.value.mapScaleBarSpec
+    val zoomedOutScale = state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec
     assertTrue(zoomedOutScale.distanceMeters > initialScale.distanceMeters)
 
     // Reset zoom restores 0f delta (15.3z)
     state.viewModels.surveyMap.resetMapZoom()
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertEquals("15.3z", state.viewModels.surveyMap.uiState.value.effectiveMapZoomLabel)
-    assertEquals(initialScale, state.viewModels.surveyMap.uiState.value.mapScaleBarSpec)
+    assertEquals(initialScale, state.viewModels.surveyMap.uiState.value.camera.mapScaleBarSpec)
   }
 
   @Test
   fun straightLineNavigation_toEntityAndSubmission_computesBearingDistanceAndStepsUser() {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
 
     // 1. Start straight-line navigation to a Geospatial Entity
     state.viewModels.surveyMap.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
-    val entityNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val entityNav =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.ENTITY, entityNav.targetKind)
     assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", entityNav.targetId)
     assertTrue(
@@ -288,7 +292,8 @@ class MobileSurveyMapTest {
 
     // Verify Imperial unit formatting on active straight-line navigation
     state.viewModels.settings.updateMeasurementUnits(MeasurementUnitSystem.IMPERIAL)
-    val imperialNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val imperialNav =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(
       imperialNav.vector.distance.unit in setOf(MeasurementUnit.FOOT, MeasurementUnit.MILE),
       "Expected an Imperial distance but got: ${imperialNav.vector.distance}",
@@ -298,17 +303,19 @@ class MobileSurveyMapTest {
     // 2. Simulate walking closer toward the navigation target until arrival
     val initialDist = entityNav.vector.distanceMeters
     state.viewModels.surveyMap.stepUserTowardNavigationTarget(stepFraction = 0.5f)
-    val closerNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val closerNav =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(closerNav.vector.distanceMeters < initialDist)
 
     repeat(10) { state.viewModels.surveyMap.stepUserTowardNavigationTarget(stepFraction = 0.5f) }
-    val arrivedNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val arrivedNav =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(arrivedNav.vector.isArrived)
     assertEquals(0, arrivedNav.vector.estimatedWalkMinutes)
 
     // 3. Switch straight-line navigation to a Form Submission
     state.viewModels.surveyMap.startNavigationToSubmission("00000026-cca2-5594-b83f-02266f40048e")
-    val subNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val subNav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.SUBMISSION, subNav.targetKind)
     assertEquals("00000026-cca2-5594-b83f-02266f40048e", subNav.targetId)
     assertTrue(
@@ -333,7 +340,7 @@ class MobileSurveyMapTest {
 
     // 4. Toggle / Stop straight-line navigation
     state.viewModels.surveyMap.toggleNavigationToSubmission("00000026-cca2-5594-b83f-02266f40048e")
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     val stoppedMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertFalse("navigation-line" in stoppedMap.overlayIds())
     assertFalse(SurveyMapIds.NAVIGATION in stoppedMap.markers)
@@ -368,27 +375,27 @@ class MobileSurveyMapTest {
 
     // 1. At default zoom (mapZoomDelta == 0f), clustering is inactive; only the 5 entities are
     // included (form submission geometries are not displayed on the map or in cluster chips)
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    assertEquals(emptyList(), state.viewModels.surveyMap.uiState.value.mapFeatureClusters)
+    assertEquals(emptyList(), state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters)
     assertEquals(
       5,
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.anchor)
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
+        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
         .size,
     )
     assertEquals(
       5,
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.anchor)
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
+        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
         .count {
           it.hasMarkerSymbol
         },
     )
     assertEquals(
       0,
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.anchor)
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
+        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
         .count {
           !it.hasMarkerSymbol
         },
@@ -397,22 +404,22 @@ class MobileSurveyMapTest {
     // 2. Zooming out up to 2.25 levels (about 13z) keeps features unclustered; zooming out once
     // more (-3.0f) activates clustering and groups nearby features spatially
     repeat(3) { state.viewModels.surveyMap.zoomOutMap() }
-    assertEquals(-2.25f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(-2.25f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    assertEquals(emptyList(), state.viewModels.surveyMap.uiState.value.mapFeatureClusters)
+    assertEquals(emptyList(), state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters)
     state.viewModels.surveyMap.zoomOutMap()
-    assertEquals(-3.0f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(-3.0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertTrue(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    val initialClusters = state.viewModels.surveyMap.uiState.value.mapFeatureClusters
+    val initialClusters = state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters
     assertTrue(initialClusters.size > 1)
     assertEquals(5, initialClusters.sumOf { it.totalCount })
 
     // 3. Zoom out further (-4.5f) so local clusters cover a broader area and merge into a single
     // survey-wide cluster balloon
     repeat(2) { state.viewModels.surveyMap.zoomOutMap() }
-    assertEquals(-4.5f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
-    assertEquals(1, state.viewModels.surveyMap.uiState.value.mapFeatureClusters.size)
-    val allCluster = state.viewModels.surveyMap.uiState.value.mapFeatureClusters.first()
+    assertEquals(-4.5f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
+    assertEquals(1, state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.size)
+    val allCluster = state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.first()
     assertEquals(5, allCluster.totalCount)
     assertTrue(
       allCluster.diameterNormalized > initialClusters.maxOf { it.diameterNormalized },
@@ -442,8 +449,8 @@ class MobileSurveyMapTest {
     assertEquals("", rawUnmarkedEntity.rawMarkerSymbol)
     val customGrouped =
       groupClusterFeaturesByMarkerSymbol(
-        state.viewModels.surveyMap.uiState.value.visibleMapEntities.toClusterFeatures(
-          state.viewModels.surveyMap.uiState.value.anchor
+        state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.toClusterFeatures(
+          state.viewModels.surveyMap.uiState.value.survey.anchor
         ) +
           MapClusterFeatureItem(
             id = rawUnmarkedEntity.id,
@@ -476,20 +483,20 @@ class MobileSurveyMapTest {
     // 6. Selecting the cluster balloon immediately zooms and centers to expand it
     state.viewModels.surveyMap.selectCluster(allCluster.id)
     assertEquals("5 map features", state.notices.notice.value)
-    assertTrue(state.viewModels.surveyMap.uiState.value.mapZoomDelta > -4.5f)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta > -4.5f)
     assertTrue(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    assertTrue(state.viewModels.surveyMap.uiState.value.mapFeatureClusters.size > 1)
+    assertTrue(state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.size > 1)
     assertEquals(
       5,
-      state.viewModels.surveyMap.uiState.value.mapFeatureClusters.sumOf { it.totalCount },
+      state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.sumOf { it.totalCount },
     )
-    assertNull(state.viewModels.surveyMap.uiState.value.selectedClusterId)
+    assertNull(state.viewModels.surveyMap.uiState.value.selection.selectedClusterId)
 
     // 7. Resetting zoom exits clustering and restores individual features
     state.viewModels.surveyMap.resetMapZoom()
-    assertEquals(0f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    assertNull(state.viewModels.surveyMap.uiState.value.selectedClusterId)
+    assertNull(state.viewModels.surveyMap.uiState.value.selection.selectedClusterId)
     val unclusteredMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertTrue(unclusteredMap.markers.keys.none { SurveyMapIds.clusterIdOf(it) != null })
     assertTrue(unclusteredMap.entityFeatures().isNotEmpty())
@@ -524,18 +531,18 @@ class MobileSurveyMapTest {
     repeat(4) { state.viewModels.surveyMap.zoomOutMap() }
     assertTrue(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
     state.viewModels.surveyMap.selectCluster(
-      state.viewModels.surveyMap.uiState.value.mapFeatureClusters.first().id
+      state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.first().id
     )
 
     // Fitting a selected feature zooms the camera in; clustering follows the camera.
     state.viewModels.surveyMap.syncMapZoomDelta(1.2f)
-    assertEquals(1.2f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(1.2f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.selectedClusterId)
+    assertEquals(null, state.viewModels.surveyMap.uiState.value.selection.selectedClusterId)
 
     // NaN (no camera change, e.g. re-centering only) leaves the zoom untouched.
     state.viewModels.surveyMap.syncMapZoomDelta(Float.NaN)
-    assertEquals(1.2f, state.viewModels.surveyMap.uiState.value.mapZoomDelta)
+    assertEquals(1.2f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
   }
 
   @Test
@@ -546,7 +553,7 @@ class MobileSurveyMapTest {
     val features =
       state.viewModels.mainSurveyMap(showNavigation = true).entityFeatures().associateBy { it.id }
 
-    val entities = state.viewModels.surveyMap.uiState.value.visibleMapEntities
+    val entities = state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
     // The old logic keyed off the ○ workflow status, so these would have been drawn as synced.
     assertTrue(entities.any { !it.isNotStarted && it.id in pendingIds })
     entities.forEach { ent ->

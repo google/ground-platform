@@ -73,7 +73,7 @@ class SurveyBottomSheetUiStateTest {
     assertIs<SurveyBottomSheetUiState.SearchableList>(
       session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMap)
     )
-    assertEquals(null, session.viewModels.surveyMap.uiState.value.selectedPlace)
+    assertEquals(null, session.viewModels.surveyMap.uiState.value.selection.selectedPlace)
   }
 
   private companion object {

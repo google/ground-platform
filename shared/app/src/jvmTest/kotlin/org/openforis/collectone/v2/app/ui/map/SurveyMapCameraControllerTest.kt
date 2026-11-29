@@ -66,9 +66,9 @@ class SurveyMapCameraControllerTest {
 
       val mapCamera = assertNotNull(controller)
       val gpsCenter =
-        state.viewModels.surveyMap.uiState.value.anchor.toLatLng(
-          state.viewModels.surveyMap.uiState.value.userGpsNormalizedX.toDouble(),
-          state.viewModels.surveyMap.uiState.value.userGpsNormalizedY.toDouble(),
+        state.viewModels.surveyMap.uiState.value.survey.anchor.toLatLng(
+          state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX.toDouble(),
+          state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY.toDouble(),
         )
       assertNear(gpsCenter.latitude, mapCamera.camera.position.center.latitude)
       assertNear(gpsCenter.longitude, mapCamera.camera.position.center.longitude)
@@ -82,7 +82,7 @@ class SurveyMapCameraControllerTest {
       mapCamera.camera.move(pannedPosition)
       state.viewModels.surveyMap.syncMapCamera(pannedPosition)
       waitForIdle()
-      assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+      assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
       assertNear(pannedPosition.center.latitude, mapCamera.camera.position.center.latitude)
       assertNear(pannedPosition.center.longitude, mapCamera.camera.position.center.longitude)
 
@@ -91,7 +91,7 @@ class SurveyMapCameraControllerTest {
       mainClock.advanceTimeBy(1_000)
       waitForIdle()
 
-      assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+      assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
       assertNear(gpsCenter.latitude, mapCamera.camera.position.center.latitude)
       assertNear(gpsCenter.longitude, mapCamera.camera.position.center.longitude)
     }
@@ -121,11 +121,11 @@ class SurveyMapCameraControllerTest {
 
       val mapCamera = assertNotNull(controller)
       val entity =
-        state.viewModels.surveyMap.uiState.value.visibleMapEntities.first { it.hasGeometry }
+        state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.first { it.hasGeometry }
       val gpsCenter =
-        state.viewModels.surveyMap.uiState.value.anchor.toLatLng(
-          state.viewModels.surveyMap.uiState.value.userGpsNormalizedX.toDouble(),
-          state.viewModels.surveyMap.uiState.value.userGpsNormalizedY.toDouble(),
+        state.viewModels.surveyMap.uiState.value.survey.anchor.toLatLng(
+          state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedX.toDouble(),
+          state.viewModels.surveyMap.uiState.value.camera.userGpsNormalizedY.toDouble(),
         )
 
       mainClock.autoAdvance = false
@@ -140,7 +140,7 @@ class SurveyMapCameraControllerTest {
       }
       mainClock.advanceTimeByFrame()
       mainClock.advanceTimeBy(100)
-      assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+      assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
 
       // Recenter while the entity framing move is still in flight.
       state.viewModels.surveyMap.recenterMapOnUser()
@@ -148,7 +148,7 @@ class SurveyMapCameraControllerTest {
       mainClock.autoAdvance = true
       waitForIdle()
 
-      assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+      assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
       assertNear(gpsCenter.latitude, mapCamera.camera.position.center.latitude)
       assertNear(gpsCenter.longitude, mapCamera.camera.position.center.longitude)
     }
@@ -181,7 +181,7 @@ class SurveyMapCameraControllerTest {
       mainClock.advanceTimeBy(1_000)
       waitForIdle()
 
-      val expectedGps = state.viewModels.surveyMap.uiState.value.anchor.toLatLng(0.35, 0.65)
+      val expectedGps = state.viewModels.surveyMap.uiState.value.survey.anchor.toLatLng(0.35, 0.65)
       assertNear(expectedGps.latitude, mapCamera.camera.position.center.latitude)
       assertNear(expectedGps.longitude, mapCamera.camera.position.center.longitude)
     }

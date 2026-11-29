@@ -243,7 +243,7 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
   val dataCollection = uiState.dataCollection
   val activeQrEntity = dataCollection.activeQrCodeEntity
   val activePdfSheet = dataCollection.sharing.activeSharedPdfSheet
-  if (uiState.map.isLayersSheetOpen) {
+  if (uiState.map.basemap.isLayersSheetOpen) {
     LayersControlDialog(uiState = uiState.map, actions = actions.map)
   }
   if (activeQrEntity != null) {
@@ -492,7 +492,7 @@ private fun DashboardMapArea(
     // geometry open the card without moving the map.
     LaunchedEffect(
       selectedEntity?.id,
-      mapUiState.entitySelectionEpoch,
+      mapUiState.selection.entitySelectionEpoch,
       isTableExpanded,
       isTimeSeriesOpen,
       isTimeSeriesExpanded,
@@ -501,8 +501,8 @@ private fun DashboardMapArea(
     ) {
       val entity = selectedEntity ?: return@LaunchedEffect
       if (!entity.hasGeometry) return@LaunchedEffect
-      val isNewSelection = mapUiState.entitySelectionEpoch != lastFramedSelectionEpoch
-      lastFramedSelectionEpoch = mapUiState.entitySelectionEpoch
+      val isNewSelection = mapUiState.selection.entitySelectionEpoch != lastFramedSelectionEpoch
+      lastFramedSelectionEpoch = mapUiState.selection.entitySelectionEpoch
       val visibleViewportHeight = (maxHeight - bottomPanelHeight).coerceAtLeast(0.dp)
       val targetScreenY =
         if (maxHeight > 0.dp) {
@@ -579,7 +579,7 @@ private fun DashboardMapArea(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         BasemapPreviewCard(
-          selectedBasemapType = mapUiState.selectedBasemapType,
+          selectedBasemapType = mapUiState.basemap.selectedBasemapType,
           onClick = { actions.map.updateLayersSheetOpen(true) },
           size = DashboardBasemapPreviewSize,
         )
@@ -645,8 +645,8 @@ private fun DashboardMapArea(
           verticalAlignment = Alignment.Bottom,
         ) {
           GoogleMapsScaleBarWidget(
-            scaleSpec = mapUiState.mapScaleBarSpec,
-            isSatellite = mapUiState.selectedBasemapType == BasemapType.SATELLITE,
+            scaleSpec = mapUiState.camera.mapScaleBarSpec,
+            isSatellite = mapUiState.basemap.selectedBasemapType == BasemapType.SATELLITE,
           )
           if (mapUiState.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)) {
             PoweredByEarthEngineBadge(
@@ -689,7 +689,7 @@ private fun DashboardMapArea(
       WebDataCollectionCard(
         uiState = dataCollectionUiState,
         actions = actions.dataCollection,
-        userGpsCoordinatesLabel = mapUiState.userGpsCoordinatesLabel,
+        userGpsCoordinatesLabel = mapUiState.camera.userGpsCoordinatesLabel,
         onCollapse = { actions.dashboard.collapseDetailsPanel() },
         onRequestClose = actions.requestCloseForm,
         modifier =

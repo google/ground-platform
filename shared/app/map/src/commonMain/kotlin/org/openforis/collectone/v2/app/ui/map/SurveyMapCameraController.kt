@@ -156,7 +156,7 @@ fun rememberSurveyMapCamera(
       currentActions.desiredMapCamera()
     },
     onSettled = { currentActions.syncMapCamera(it) },
-    isFollowingUser = { currentUiState.isCameraFollowingUser },
+    isFollowingUser = { currentUiState.camera.isCameraFollowingUser },
   )
 }
 

@@ -331,13 +331,14 @@ class EntitySubPlotsTest {
     val plainLayer = plotLayer(design = null)
     val pointPlot = plotEntity(id = "pt", geometry = Geometry.Point(center))
 
-    val stateWithDesign = SurveyMapUiState(mapLayers = listOf(layerWithDesign))
+    val stateWithDesign =
+      SurveyMapUiState(survey = SurveyMapDataState(mapLayers = listOf(layerWithDesign)))
     assertEquals(
       EntitySubPlots.SUBPLOT_MAX_FRAMING_ZOOM,
       stateWithDesign.maxFramingZoom(plotWithDesign),
     )
 
-    val statePlain = SurveyMapUiState(mapLayers = listOf(plainLayer))
+    val statePlain = SurveyMapUiState(survey = SurveyMapDataState(mapLayers = listOf(plainLayer)))
     assertEquals(17.0, statePlain.maxFramingZoom(plotWithDesign))
     assertEquals(16.0, statePlain.maxFramingZoom(pointPlot))
 

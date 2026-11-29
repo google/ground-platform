@@ -63,7 +63,7 @@ class SurveyMapContentBuildersTest {
     val drawnIds =
       map.features(SurveyMapContent.ENTITY_SOURCE).mapNotNull { SurveyMapIds.entityIdOf(it.id) }
     assertEquals(
-      f.uiState.visibleMapEntities.filter { it.geometry != null }.map { it.id }.toSet(),
+      f.uiState.survey.visibleMapEntities.filter { it.geometry != null }.map { it.id }.toSet(),
       drawnIds.toSet(),
     )
     assertEquals(
@@ -147,7 +147,7 @@ class SurveyMapContentBuildersTest {
     val map = SurveyMapContent.main(f.uiState, emptySet(), showNavigation = false)
     assertTrue(map.features(SurveyMapContent.ENTITY_SOURCE).isEmpty())
     val balloons = map.markers.filterKeys { SurveyMapIds.clusterIdOf(it) != null }
-    assertEquals(f.uiState.mapFeatureClusters.size, balloons.size)
+    assertEquals(f.uiState.survey.mapFeatureClusters.size, balloons.size)
     assertTrue(balloons.values.all { it is SurveyMarker.ClusterBalloon })
   }
 
@@ -195,7 +195,7 @@ class SurveyMapContentBuildersTest {
   @Test
   fun entityRefForm_drawsOnlyTheCandidates() {
     val f = MapViewModelFixture()
-    val candidate = f.uiState.entities.first { it.id == SEEDED_ENTITY_ID }
+    val candidate = f.uiState.survey.entities.first { it.id == SEEDED_ENTITY_ID }
     val map =
       SurveyMapContent.entityRefForm(f.uiState, listOf(candidate), SEEDED_ENTITY_ID, emptySet())
     assertEquals(

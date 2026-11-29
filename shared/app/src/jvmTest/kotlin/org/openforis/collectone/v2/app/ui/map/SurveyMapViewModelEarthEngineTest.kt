@@ -45,7 +45,7 @@ class SurveyMapViewModelEarthEngineTest {
 
   @Test
   fun initially_resolvesNoTileUrls() = runEarthEngineTest { viewModel, requests ->
-    assertTrue(viewModel.uiState.value.resolvedOverlayTileUrls.isEmpty())
+    assertTrue(viewModel.uiState.value.basemap.resolvedOverlayTileUrls.isEmpty())
     assertFalse(viewModel.uiState.value.isEarthEngineLayerShown)
     assertTrue(requests.isEmpty())
   }
@@ -58,7 +58,7 @@ class SurveyMapViewModelEarthEngineTest {
     val enabled = viewModel.uiState.value
     assertTrue(enabled.isEarthEngineLayerShown)
     assertEquals(listOf(eeSourceId), requests.map { (_, sourceId) -> sourceId })
-    val firstUrl = enabled.resolvedOverlayTileUrls.getValue(eeSourceId)
+    val firstUrl = enabled.basemap.resolvedOverlayTileUrls.getValue(eeSourceId)
     assertTrue(firstUrl.endsWith("-1/tiles/{z}/{x}/{y}"))
     // The renderable source carries the resolved URL, so the basemap draws it.
     assertEquals(firstUrl, enabled.enabledImagerySources.single { it.id == eeSourceId }.urlTemplate)
@@ -86,7 +86,7 @@ class SurveyMapViewModelEarthEngineTest {
 
     assertEquals(2, requests.size)
     assertTrue(
-      viewModel.uiState.value.resolvedOverlayTileUrls
+      viewModel.uiState.value.basemap.resolvedOverlayTileUrls
         .getValue(eeSourceId)
         .endsWith("-2/tiles/{z}/{x}/{y}")
     )
@@ -97,14 +97,14 @@ class SurveyMapViewModelEarthEngineTest {
     runEarthEngineTest(failedResolutions = 1) { viewModel, requests ->
       viewModel.toggleImagerySource(eeSourceId)
       runCurrent()
-      assertTrue(viewModel.uiState.value.resolvedOverlayTileUrls.isEmpty())
+      assertTrue(viewModel.uiState.value.basemap.resolvedOverlayTileUrls.isEmpty())
 
       advanceTimeBy(RETRY_DELAY_SECONDS * 1000L + 1)
       runCurrent()
 
       assertEquals(2, requests.size)
       assertTrue(
-        viewModel.uiState.value.resolvedOverlayTileUrls
+        viewModel.uiState.value.basemap.resolvedOverlayTileUrls
           .getValue(eeSourceId)
           .endsWith("-2/tiles/{z}/{x}/{y}")
       )
@@ -118,7 +118,7 @@ class SurveyMapViewModelEarthEngineTest {
     viewModel.toggleImagerySource(eeSourceId)
     runCurrent()
 
-    assertFalse(eeSourceId in viewModel.uiState.value.resolvedOverlayTileUrls)
+    assertFalse(eeSourceId in viewModel.uiState.value.basemap.resolvedOverlayTileUrls)
     assertFalse(viewModel.uiState.value.isEarthEngineLayerShown)
   }
 

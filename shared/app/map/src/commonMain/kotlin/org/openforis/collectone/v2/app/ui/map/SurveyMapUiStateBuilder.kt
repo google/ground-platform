@@ -52,26 +52,60 @@ internal class SurveyMapUiStateBuilder(
         ?.organizationId
         ?.let { id -> organizations.firstOrNull { it.id == id } }
         ?.takeIf { !it.isAllUsers }
-    val mapLayers = data.mapLayers
+    return SurveyMapUiState(
+      survey = surveyState(data, session, surveyOrganization),
+      basemap =
+        SurveyMapBasemapState(
+          selectedBasemapType = session.selectedBasemapType,
+          allUsersImagerySources = allUsersOrganization?.imagerySources.orEmpty(),
+          activeSurveyOrganizationImagerySources = surveyOrganization?.imagerySources.orEmpty(),
+          enabledImagerySourceIds = session.enabledImagerySourceIds,
+          resolvedOverlayTileUrls = session.resolvedOverlayTileUrls,
+          pinnedSceneOverlay = session.pinnedSceneOverlay,
+          isLayersSheetOpen = session.isLayersSheetOpen,
+        ),
+      offline = offlineState(data, session),
+      camera = cameraState(data, session),
+      selection =
+        SurveyMapSelectionState(
+          selectedEntityId = session.selectedEntityId,
+          entitySelectionEpoch = session.entitySelectionEpoch,
+          isEntityBottomSheetExpanded = session.isEntityBottomSheetExpanded,
+          selectedClusterId = session.selectedClusterId,
+          selectedPlace = session.selectedPlaceId?.let { findPlaceById(it, data, session) },
+          isOnline = data.isOnline,
+        ),
+      wayfinding =
+        SurveyMapWayfindingState(
+          navigationTargetKind = session.navigationTargetKind,
+          navigationTargetId = session.navigationTargetId,
+          activeNavigation = activeNavigation(data, session),
+        ),
+    )
+  }
+
+  private fun surveyState(
+    data: SurveyMapData,
+    session: SurveyMapSession,
+    surveyOrganization: Organization?,
+  ): SurveyMapDataState {
     val visibleLayerIds = data.visibleLayerIds
     val entities = data.entities
-    return SurveyMapUiState(
+    return SurveyMapDataState(
       activeSurveyId = data.activeSurveyId,
       anchor = data.anchor,
       surveyLocationLabel = data.activeSurvey?.location.orEmpty(),
       activeSurveyOrganizationName = surveyOrganization?.name,
-      mapLayers = mapLayers,
+      mapLayers = data.mapLayers,
       entities = entities,
       visibleMapEntities = entities.filter { it.layerId in visibleLayerIds },
       mapFeatureClusters = clustersFor(data, session),
       activeEntitiesCountNoun = countNoun(data),
-      selectedBasemapType = session.selectedBasemapType,
-      allUsersImagerySources = allUsersOrganization?.imagerySources.orEmpty(),
-      activeSurveyOrganizationImagerySources = surveyOrganization?.imagerySources.orEmpty(),
-      enabledImagerySourceIds = session.enabledImagerySourceIds,
-      resolvedOverlayTileUrls = session.resolvedOverlayTileUrls,
-      pinnedSceneOverlay = session.pinnedSceneOverlay,
-      isLayersSheetOpen = session.isLayersSheetOpen,
+    )
+  }
+
+  private fun offlineState(data: SurveyMapData, session: SurveyMapSession) =
+    SurveyMapOfflineState(
       canSaveMapAreas = canSaveMapAreas,
       isDownloadedSatelliteVisible =
         OfflineImageryType.SATELLITE !in session.hiddenDownloadedImagery,
@@ -81,6 +115,10 @@ internal class SurveyMapUiStateBuilder(
       isSelectingOfflineArea = session.isSelectingOfflineArea,
       framedBounds = session.framedBounds,
       framingEpoch = session.framingEpoch,
+    )
+
+  private fun cameraState(data: SurveyMapData, session: SurveyMapSession) =
+    SurveyMapCameraState(
       userGpsNormalizedX = session.userGpsNormalizedX,
       userGpsNormalizedY = session.userGpsNormalizedY,
       userLatLng = session.location.latLngOrNull(),
@@ -99,17 +137,7 @@ internal class SurveyMapUiStateBuilder(
           latitudeDeg = session.desiredCamera(data.anchor).center.latitude,
           mapZoomDelta = session.mapZoomDelta,
         ),
-      selectedEntityId = session.selectedEntityId,
-      entitySelectionEpoch = session.entitySelectionEpoch,
-      isEntityBottomSheetExpanded = session.isEntityBottomSheetExpanded,
-      selectedClusterId = session.selectedClusterId,
-      selectedPlace = session.selectedPlaceId?.let { findPlaceById(it, data, session) },
-      isOnline = data.isOnline,
-      navigationTargetKind = session.navigationTargetKind,
-      navigationTargetId = session.navigationTargetId,
-      activeNavigation = activeNavigation(data, session),
     )
-  }
 
   /**
    * The layer's own nouns (`"coffee parcels"`) when exactly one visible entity dataset layer has

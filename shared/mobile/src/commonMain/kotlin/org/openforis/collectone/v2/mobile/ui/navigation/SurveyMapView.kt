@@ -132,7 +132,7 @@ internal fun SurveyMapView(
   val sheetState =
     rememberStandardBottomSheetState(
       initialValue =
-        if (mapUiState.isEntityBottomSheetExpanded) {
+        if (mapUiState.selection.isEntityBottomSheetExpanded) {
           SheetValue.Expanded
         } else {
           SheetValue.PartiallyExpanded
@@ -143,16 +143,22 @@ internal fun SurveyMapView(
 
   LaunchedEffect(sheetState.currentValue) {
     val expanded = sheetState.currentValue == SheetValue.Expanded
-    if (mapUiState.isEntityBottomSheetExpanded != expanded) {
+    if (mapUiState.selection.isEntityBottomSheetExpanded != expanded) {
       mapActions.updateEntityBottomSheetExpanded(expanded)
     }
   }
 
-  LaunchedEffect(mapUiState.selectedEntityId, mapUiState.isEntityBottomSheetExpanded) {
-    if (mapUiState.isEntityBottomSheetExpanded && sheetState.currentValue != SheetValue.Expanded) {
+  LaunchedEffect(
+    mapUiState.selection.selectedEntityId,
+    mapUiState.selection.isEntityBottomSheetExpanded,
+  ) {
+    if (
+      mapUiState.selection.isEntityBottomSheetExpanded &&
+        sheetState.currentValue != SheetValue.Expanded
+    ) {
       sheetState.expand()
     } else if (
-      !mapUiState.isEntityBottomSheetExpanded &&
+      !mapUiState.selection.isEntityBottomSheetExpanded &&
         sheetState.currentValue != SheetValue.PartiallyExpanded
     ) {
       sheetState.partialExpand()
@@ -175,7 +181,8 @@ internal fun SurveyMapView(
     val hasSelectedRecord = selectedEntity != null || selectedSubmission != null
     val peekHeight = mainSurveySheetPeekHeight(maxHeight, isSelectingArea, hasSelectedRecord)
     val isSheetExpanded =
-      mapUiState.isEntityBottomSheetExpanded || sheetState.targetValue == SheetValue.Expanded
+      mapUiState.selection.isEntityBottomSheetExpanded ||
+        sheetState.targetValue == SheetValue.Expanded
     // The handle follows the sheet's position continuously, so it tracks the finger while the
     // sheet is dragged and doesn't jump when the sheet settles.
     val handleBelowSearchBar = Modifier.keptBelowSearchBar(sheetState, topSearchBarReservedHeight)
@@ -190,7 +197,7 @@ internal fun SurveyMapView(
 
     // Fit a newly selected map feature into the map area above the sheet. Records without geometry
     // replace the sheet's contents without moving the map.
-    LaunchedEffect(selectedEntity?.id, mapUiState.entitySelectionEpoch) {
+    LaunchedEffect(selectedEntity?.id, mapUiState.selection.entitySelectionEpoch) {
       val entity = selectedEntity ?: return@LaunchedEffect
       if (!entity.hasGeometry) return@LaunchedEffect
       mapActions.recenterMapOnEntity(entity, selectedFeatureScreenY(maxHeight, peekHeight))
@@ -276,7 +283,7 @@ internal fun SurveyMapView(
               .fillMaxWidth()
               .padding(top = topSearchBarReservedHeight)
         ) {
-          val activeNav = mapUiState.activeNavigation
+          val activeNav = mapUiState.wayfinding.activeNavigation
           if (activeNav != null) {
             StraightLineNavigationHudBanner(
               navState = activeNav,
@@ -300,9 +307,9 @@ internal fun SurveyMapView(
                 // Combined GPS Status / Auto-Center Chip over the map (only when panned or when an
                 // actual GNSS accuracy reading is available).
                 val gnssAccuracy = mapUiState.gnssAccuracy
-                if (!mapUiState.isCameraFollowingUser || gnssAccuracy != null) {
+                if (!mapUiState.camera.isCameraFollowingUser || gnssAccuracy != null) {
                   GnssStatusChip(
-                    isFollowingUser = mapUiState.isCameraFollowingUser,
+                    isFollowingUser = mapUiState.camera.isCameraFollowingUser,
                     gnssStatusLabel =
                       gnssAccuracy?.let { gnssAccuracyText(it).resolve() }.orEmpty(),
                   )
@@ -317,8 +324,10 @@ internal fun SurveyMapView(
 
               // Basemap preview card that opens the layers sheet
               BasemapPreviewCard(
-                selectedBasemapType = mapUiState.selectedBasemapType,
-                onClick = { mapActions.updateLayersSheetOpen(!mapUiState.isLayersSheetOpen) },
+                selectedBasemapType = mapUiState.basemap.selectedBasemapType,
+                onClick = {
+                  mapActions.updateLayersSheetOpen(!mapUiState.basemap.isLayersSheetOpen)
+                },
               )
             }
 
@@ -338,13 +347,13 @@ internal fun SurveyMapView(
               .padding(start = 14.dp, bottom = peekHeight + 10.dp)
         ) {
           GoogleMapsScaleBarWidget(
-            scaleSpec = mapUiState.mapScaleBarSpec,
-            isSatellite = mapUiState.selectedBasemapType == BasemapType.SATELLITE,
+            scaleSpec = mapUiState.camera.mapScaleBarSpec,
+            isSatellite = mapUiState.basemap.selectedBasemapType == BasemapType.SATELLITE,
           )
         }
 
         // Optional "Recenter" button in bottom-right when panned away from user
-        if (!isSheetExpanded && !mapUiState.isCameraFollowingUser) {
+        if (!isSheetExpanded && !mapUiState.camera.isCameraFollowingUser) {
           ExtendedFloatingActionButton(
             onClick = { mapActions.recenterMapOnUser() },
             icon = {
@@ -404,7 +413,7 @@ internal fun SurveyMapView(
       uiState = uiState,
       hasSelectedRecord =
         dataCollectionUiState.selectedEntity != null || selectedSubmission != null,
-      isSheetExpanded = mapUiState.isEntityBottomSheetExpanded,
+      isSheetExpanded = mapUiState.selection.isEntityBottomSheetExpanded,
       actions = actions,
       listActions = listActions,
       dataCollectionActions = dataCollectionActions,

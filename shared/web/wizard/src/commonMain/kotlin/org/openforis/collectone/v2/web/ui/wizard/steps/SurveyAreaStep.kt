@@ -136,7 +136,7 @@ internal fun SurveyAreaStepContent(
   }
 
   val orgImagery = uiState.selectedOrganization?.imagerySources.orEmpty()
-  val globalImagery = mapUiState.allUsersImagerySources
+  val globalImagery = mapUiState.basemap.allUsersImagerySources
   val allSources = remember(globalImagery, orgImagery) { globalImagery + orgImagery }
 
   ElevatedCard(

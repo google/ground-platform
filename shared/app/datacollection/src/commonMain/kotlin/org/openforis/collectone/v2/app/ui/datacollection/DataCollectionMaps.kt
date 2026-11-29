@@ -156,7 +156,7 @@ internal fun GeoPointFormMap(
 @Composable
 private fun BoxScope.FormMapBasemapToggle(mapUiState: SurveyMapUiState, onToggle: () -> Unit) {
   BasemapToggleButton(
-    selectedBasemapType = mapUiState.selectedBasemapType,
+    selectedBasemapType = mapUiState.basemap.selectedBasemapType,
     onToggle = onToggle,
     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
   )
@@ -263,7 +263,7 @@ internal fun writeBackGeoPointCamera(
 
 /** The collector's GPS location on the map viewport's survey anchor. */
 internal fun gpsLatLng(mapUiState: SurveyMapUiState): LatLng =
-  mapUiState.anchor.toLatLng(
-    mapUiState.userGpsNormalizedX.toDouble(),
-    mapUiState.userGpsNormalizedY.toDouble(),
+  mapUiState.survey.anchor.toLatLng(
+    mapUiState.camera.userGpsNormalizedX.toDouble(),
+    mapUiState.camera.userGpsNormalizedY.toDouble(),
   )

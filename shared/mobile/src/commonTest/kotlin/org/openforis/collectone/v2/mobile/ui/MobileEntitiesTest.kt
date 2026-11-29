@@ -153,7 +153,7 @@ class MobileEntitiesTest {
   @Test
   fun noEntityIsSelectedAtFirst() {
     assertNull(state.viewModels.dataCollection.uiState.value.selectedEntity)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -161,7 +161,7 @@ class MobileEntitiesTest {
     state.viewModels.surveyMap.selectEntity(NYR_104)
 
     assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -170,7 +170,7 @@ class MobileEntitiesTest {
 
     state.viewModels.surveyMap.toggleEntityBottomSheetExpanded()
 
-    assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -180,7 +180,7 @@ class MobileEntitiesTest {
 
     state.viewModels.surveyMap.updateEntityBottomSheetExpanded(false)
 
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
@@ -195,7 +195,7 @@ class MobileEntitiesTest {
       SHADE_201,
       state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
     )
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -206,7 +206,7 @@ class MobileEntitiesTest {
     state.viewModels.surveyMap.selectEntity(null)
 
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
@@ -214,7 +214,7 @@ class MobileEntitiesTest {
     state.setMainSurveyViewMode(MainSurveyViewMode.LIST)
 
     assertEquals(MainSurveyViewMode.LIST, state.mainViewMode)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
   }
 
@@ -225,7 +225,7 @@ class MobileEntitiesTest {
     state.searchableListActions.selectEntityFromList(NYR_104)
 
     assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertEquals(
       EntityDetailsPane.PROPERTIES,
       state.viewModels.dashboard.uiState.value.entityDetailsPane,
@@ -241,7 +241,7 @@ class MobileEntitiesTest {
 
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertEquals(MainSurveyViewMode.LIST, state.mainViewMode)
   }
 
@@ -326,7 +326,7 @@ class MobileEntitiesTest {
         it.submissions.isNotEmpty()
       }
     state.viewModels.surveyMap.selectEntity(entities[0].id)
-    val epoch = state.viewModels.surveyMap.uiState.value.entitySelectionEpoch
+    val epoch = state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch
 
     state.viewModels.dataCollection.selectSubmissionDetail(entities[1].submissions.first().id)
 
@@ -334,7 +334,7 @@ class MobileEntitiesTest {
       entities[1].id,
       state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
     )
-    assertEquals(epoch + 1, state.viewModels.surveyMap.uiState.value.entitySelectionEpoch)
+    assertEquals(epoch + 1, state.viewModels.surveyMap.uiState.value.selection.entitySelectionEpoch)
   }
 
   @Test
@@ -588,7 +588,7 @@ class MobileEntitiesTest {
     state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
     state.viewModels.surveyMap.startNavigationToSubmission(EROSION_SUBMISSION)
 
-    val nav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val nav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.SUBMISSION, nav.targetKind)
     assertEquals(EROSION_SUBMISSION, nav.targetId)
     assertEquals(

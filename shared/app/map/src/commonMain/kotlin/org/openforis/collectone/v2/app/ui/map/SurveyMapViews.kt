@@ -63,14 +63,14 @@ fun SurveyMainMap(
   onFormGeometryTap: ((path: String) -> Unit)? = null,
   onEntityHover: ((entityId: String?) -> Unit)? = null,
 ) {
-  val place = uiState.selectedPlace
+  val place = uiState.selection.selectedPlace
   LaunchedEffect(place?.id, place?.position, place?.targetZoom) {
     if (place == null) return@LaunchedEffect
     val focus = PlaceFraming.focus(place)
     camera.run { it.fitBounds(focus.bounds, PlaceFocusPadding, focus.maxZoom) }
   }
-  val framed = uiState.framedBounds
-  LaunchedEffect(uiState.framingEpoch) {
+  val framed = uiState.offline.framedBounds
+  LaunchedEffect(uiState.offline.framingEpoch) {
     if (framed == null) return@LaunchedEffect
     actions.clearFramedBounds()
     camera.run { it.fitBounds(framed, FramedBoundsPadding) }
@@ -125,7 +125,7 @@ private fun selectTapped(
       actions.clearSelectedPlace()
       actions.updateLayersSheetOpen(false)
       actions.selectCluster(null)
-      if (collapseSheetOnBackgroundTap && uiState.isEntityBottomSheetExpanded) {
+      if (collapseSheetOnBackgroundTap && uiState.selection.isEntityBottomSheetExpanded) {
         actions.updateEntityBottomSheetExpanded(false)
       } else {
         actions.selectEntity(null)

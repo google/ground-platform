@@ -82,15 +82,15 @@ class MainSurveyOverlaysInteractionTest {
 
       test.onNodeWithContentDescription("Layers").performClick()
       test.waitForIdle()
-      assertTrue(surveyMap.uiState.value.isLayersSheetOpen)
+      assertTrue(surveyMap.uiState.value.basemap.isLayersSheetOpen)
 
       test.onAllNodesWithText("Satellite").onFirst().performClick()
       test.waitForIdle()
-      assertEquals(BasemapType.SATELLITE, surveyMap.uiState.value.selectedBasemapType)
+      assertEquals(BasemapType.SATELLITE, surveyMap.uiState.value.basemap.selectedBasemapType)
 
       test.onAllNodesWithText("Terrain").onFirst().performClick()
       test.waitForIdle()
-      assertEquals(BasemapType.NORMAL, surveyMap.uiState.value.selectedBasemapType)
+      assertEquals(BasemapType.NORMAL, surveyMap.uiState.value.basemap.selectedBasemapType)
     }
 
   @Test
@@ -101,13 +101,13 @@ class MainSurveyOverlaysInteractionTest {
 
     test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
     test.waitForIdle()
-    assertFalse(surveyMap.uiState.value.isCameraFollowingUser)
+    assertFalse(surveyMap.uiState.value.camera.isCameraFollowingUser)
     test.onNodeWithText("Panned").assertExists()
 
     test.onNodeWithContentDescription("Recenter map on GPS location").performClick()
     test.waitForIdle()
 
-    assertTrue(surveyMap.uiState.value.isCameraFollowingUser)
+    assertTrue(surveyMap.uiState.value.camera.isCameraFollowingUser)
     test.onNodeWithContentDescription("Recenter map on GPS location").assertDoesNotExist()
   }
 
@@ -121,7 +121,7 @@ class MainSurveyOverlaysInteractionTest {
     test.onNodeWithContentDescription("Close layers").performClick()
     test.waitForIdle()
 
-    assertFalse(state.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
+    assertFalse(state.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
     test.onNodeWithText("Basemap").assertDoesNotExist()
   }
 
@@ -134,12 +134,12 @@ class MainSurveyOverlaysInteractionTest {
       state.viewModels.surveyMap.startNavigationToEntity(entity.id)
     }
     test.waitForIdle()
-    assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
 
     test.onNodeWithContentDescription("Stop Straight-Line Navigation").performClick()
     test.waitForIdle()
 
-    assertNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
   }
 }

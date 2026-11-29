@@ -150,7 +150,7 @@ class MobileOnboardingTest {
     onboarding.openSurvey(DOWNLOADED_SURVEY)
 
     assertNull(state.viewModels.dataCollection.uiState.value.selectedEntity)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   // --- Leaving Download survey ---

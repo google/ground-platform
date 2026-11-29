@@ -281,7 +281,7 @@ class SurveyBottomSheetContentUiTest {
       onNodeWithText("Navigate").performScrollTo().performClick()
       waitForIdle()
 
-      assertNotNull(session.viewModels.surveyMap.uiState.value.activeNavigation)
+      assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
       onNodeWithText("End").assertExists()
     }
 
@@ -295,11 +295,11 @@ class SurveyBottomSheetContentUiTest {
 
     onNodeWithText("Navigate").performClick()
     waitForIdle()
-    assertNotNull(session.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
 
     onNodeWithText("End").performClick()
     waitForIdle()
-    assertNull(session.viewModels.surveyMap.uiState.value.activeNavigation)
+    assertNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     onNodeWithText("Navigate").assertExists()
   }
 

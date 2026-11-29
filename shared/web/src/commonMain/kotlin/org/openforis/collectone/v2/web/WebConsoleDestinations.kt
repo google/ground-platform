@@ -642,7 +642,8 @@ internal fun WebDashboardDestination(
   NavigationBackHandler(
     state = rememberNavigationEventState(NavigationEventInfo.None),
     isBackEnabled =
-      !records.dataCollection.isActivelyFillingForm && records.map.selectedEntityId != null,
+      !records.dataCollection.isActivelyFillingForm &&
+        records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
   val hasMapLayers = records.dashboard.mapLayers.isNotEmpty()

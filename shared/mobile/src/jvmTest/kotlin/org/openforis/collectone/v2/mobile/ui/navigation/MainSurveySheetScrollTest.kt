@@ -99,7 +99,10 @@ class MainSurveySheetScrollTest {
         release()
       }
       it.waitForIdle()
-      assertTrue(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded, "expanded")
+      assertTrue(
+        state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded,
+        "expanded",
+      )
 
       it.onRoot().performMouseInput {
         moveTo(Offset(width / 2f, height * 0.6f))

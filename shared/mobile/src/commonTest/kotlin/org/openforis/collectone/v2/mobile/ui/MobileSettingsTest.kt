@@ -61,7 +61,7 @@ class MobileSettingsTest {
 
     assertEquals(
       MeasurementUnitSystem.IMPERIAL,
-      state.viewModels.surveyMap.uiState.value.unitSystem,
+      state.viewModels.surveyMap.uiState.value.camera.unitSystem,
     )
   }
 

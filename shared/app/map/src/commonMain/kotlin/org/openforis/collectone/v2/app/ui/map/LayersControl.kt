@@ -107,7 +107,7 @@ fun LayersSelectorContent(
       BasemapOptionOrder.forEach { basemap ->
         BasemapOptionRow(
           type = basemap,
-          isSelected = uiState.selectedBasemapType == basemap,
+          isSelected = uiState.basemap.selectedBasemapType == basemap,
           onSelect = { actions.selectBasemapType(basemap) },
         )
       }

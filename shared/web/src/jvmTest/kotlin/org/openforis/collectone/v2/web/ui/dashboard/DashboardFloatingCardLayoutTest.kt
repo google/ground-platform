@@ -323,7 +323,7 @@ class DashboardFloatingCardLayoutTest {
       state.timeSeries.selectObservation(0)
       waitForIdle()
       waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMap.uiState.value.pinnedSceneOverlay != null
+        state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null
       }
       onNodeWithContentDescription("Remove scene from map").assertExists()
       onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertExists()
@@ -335,7 +335,7 @@ class DashboardFloatingCardLayoutTest {
       waitForIdle()
       assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
       assertNull(state.timeSeries.uiState.value.pinnedScene)
-      assertNull(state.viewModels.surveyMap.uiState.value.pinnedSceneOverlay)
+      assertNull(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay)
       onNodeWithContentDescription("Remove scene from map").assertDoesNotExist()
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
@@ -356,7 +356,7 @@ class DashboardFloatingCardLayoutTest {
       state.timeSeries.selectObservation(0)
       waitForIdle()
       waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMap.uiState.value.pinnedSceneOverlay != null
+        state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null
       }
 
       onNodeWithContentDescription("Close form").assertExists()
@@ -378,7 +378,7 @@ class DashboardFloatingCardLayoutTest {
       waitForIdle()
       assertTrue(state.viewModels.dashboard.uiState.value.isTimeSeriesOpen)
       assertFalse(state.viewModels.dashboard.uiState.value.isTimeSeriesExpanded)
-      assertTrue(state.viewModels.surveyMap.uiState.value.pinnedSceneOverlay != null)
+      assertTrue(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null)
       onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertDoesNotExist()
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertExists()
       val mapBadge = bounds(EARTH_ENGINE_MAP_BADGE_TAG)

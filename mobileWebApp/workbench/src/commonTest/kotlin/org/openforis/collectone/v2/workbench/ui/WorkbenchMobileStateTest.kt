@@ -79,7 +79,7 @@ class WorkbenchMobileStateTest {
 
     assertEquals(
       MapFeatureNoun.Generic,
-      state.viewModels.surveyMap.uiState.value.activeEntitiesCountNoun,
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
     )
     assertEquals(
       "Coffee Parcel",
@@ -105,13 +105,13 @@ class WorkbenchMobileStateTest {
     state.searchableListActions.toggleLayerVisibility("layer-water-points")
     assertEquals(
       MapFeatureNoun.OfLayer("coffee parcel", "coffee parcels"),
-      state.viewModels.surveyMap.uiState.value.activeEntitiesCountNoun,
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
     )
     state.searchableListActions.toggleLayerVisibility("layer-shade-transects")
     state.searchableListActions.toggleLayerVisibility("layer-water-points")
     assertEquals(
       MapFeatureNoun.Generic,
-      state.viewModels.surveyMap.uiState.value.activeEntitiesCountNoun,
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
     )
 
     // Unfiltered counts: 0 places when search query is blank, 5 entities grouped across 3 datasets
@@ -141,36 +141,41 @@ class WorkbenchMobileStateTest {
     // PANNED,
     // and collapses the bottom sheet. A country zooms out much farther than a village/forest.
     state.searchableListActions.selectPlace("place-kenya-country")
-    val kenyaZoom = assertNotNull(state.viewModels.surveyMap.uiState.value.selectedPlace).targetZoom
-    val kenyaZoomDelta = state.viewModels.surveyMap.uiState.value.mapZoomDelta
+    val kenyaZoom =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.selection.selectedPlace).targetZoom
+    val kenyaZoomDelta = state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta
     assertTrue(kenyaZoom < 6.0f)
 
     state.searchableListActions.selectPlace("place-iriaini-market")
     val villageZoom =
-      assertNotNull(state.viewModels.surveyMap.uiState.value.selectedPlace).targetZoom
-    val villageZoomDelta = state.viewModels.surveyMap.uiState.value.mapZoomDelta
+      assertNotNull(state.viewModels.surveyMap.uiState.value.selection.selectedPlace).targetZoom
+    val villageZoomDelta = state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta
     assertTrue(villageZoom > 13.0f)
     assertTrue(villageZoom > kenyaZoom)
     assertTrue(villageZoomDelta > kenyaZoomDelta)
 
     // Clicking away on the map (selectEntity(null)) dismisses the selected place chip
     state.viewModels.surveyMap.selectEntity(null)
-    assertEquals(null, state.viewModels.surveyMap.uiState.value.selectedPlace)
+    assertEquals(null, state.viewModels.surveyMap.uiState.value.selection.selectedPlace)
 
     state.searchableListActions.selectPlace("place-karima-forest")
-    assertEquals("place-karima-forest", state.viewModels.surveyMap.uiState.value.selectedPlace?.id)
+    assertEquals(
+      "place-karima-forest",
+      state.viewModels.surveyMap.uiState.value.selection.selectedPlace?.id,
+    )
     assertEquals(MainSurveyViewMode.MAP, state.mainViewMode)
     assertEquals(
       LocationLockState.PANNED,
-      state.viewModels.surveyMap.uiState.value.locationLockState,
+      state.viewModels.surveyMap.uiState.value.camera.locationLockState,
     )
-    assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
 
     // Straight-line wayfinding to a place works
     state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
     state.searchableListActions.toggleNavigationToPlace("place-karima-forest")
-    val placeNav = assertNotNull(state.viewModels.surveyMap.uiState.value.activeNavigation)
+    val placeNav =
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.PLACE, placeNav.targetKind)
     assertEquals("place-karima-forest", placeNav.targetId)
     state.viewModels.surveyMap.stopNavigation()
@@ -225,7 +230,7 @@ class WorkbenchMobileStateTest {
     // searchable
     workbench.updateAirplaneMode(true)
     assertTrue(workbench.viewModel.uiState.value.isAirplaneMode)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isOnline)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
     assertFalse(state.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     assertTrue(state.viewModels.listSearch.uiState.value.places.isEmpty())
 
@@ -242,7 +247,7 @@ class WorkbenchMobileStateTest {
     // when query blank, populated when query entered)
     workbench.toggleAirplaneMode()
     assertFalse(workbench.viewModel.uiState.value.isAirplaneMode)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isOnline)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isOnline)
     assertTrue(state.viewModels.surveyMap.uiState.value.isPlacesSearchAvailable)
     state.searchableListActions.clearListSearchQuery()
     assertEquals(0, state.viewModels.listSearch.uiState.value.places.size)
@@ -517,7 +522,7 @@ class WorkbenchMobileStateTest {
       )
     val state = workbench.mobile
     workbench.updateAirplaneMode(true)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isOnline)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
 
     // 1. Outbox uploads are prevented while offline
     val initialOutboxCount = state.viewModels.dashboard.uiState.value.outboxMutationCount

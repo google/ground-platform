@@ -330,7 +330,7 @@ class MobileAppState(
       else -> Unit
     }
     if (!isOnline) {
-      val countNoun = viewModels.surveyMap.uiState.value.activeEntitiesCountNoun
+      val countNoun = viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun
       showLocalizedNotice(Res.string.mobile_notice_device_offline, countNoun.pluralText)
     } else {
       showLocalizedNotice(Res.string.mobile_notice_device_online)

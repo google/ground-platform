@@ -200,7 +200,7 @@ fun MobileWorkbenchPage(
       isAirplaneMode = uiState.isAirplaneMode,
       onToggleAirplaneMode = workbench::toggleAirplaneMode,
       onWalkCloser =
-        mapUiState.activeNavigation
+        mapUiState.wayfinding.activeNavigation
           ?.takeIf { !it.vector.isArrived }
           ?.let { { surveyMap.stepUserTowardNavigationTarget() } },
       onCopyApkLink =

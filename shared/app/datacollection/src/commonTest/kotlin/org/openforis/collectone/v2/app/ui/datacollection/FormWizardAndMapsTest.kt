@@ -25,6 +25,7 @@ import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.usecase.FormLaunch
 import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
+import org.openforis.collectone.v2.app.ui.map.SurveyMapDataState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
@@ -258,7 +259,10 @@ class FormWizardAndMapsTest {
     val drawing = WebMapDrawingHost(controller = { controller })
     drawing.startDrawing("/data/location", MapDrawingKind.POINT)
 
-    val mapUi = SurveyMapUiState(entities = listOf(p1, t1), visibleMapEntities = listOf(p1, t1))
+    val mapUi =
+      SurveyMapUiState(
+        survey = SurveyMapDataState(entities = listOf(p1, t1), visibleMapEntities = listOf(p1, t1))
+      )
     val dcUi =
       DataCollectionUiState(
         survey = DataCollectionSurveyState(forms = listOf(form), entities = listOf(p1, t1)),

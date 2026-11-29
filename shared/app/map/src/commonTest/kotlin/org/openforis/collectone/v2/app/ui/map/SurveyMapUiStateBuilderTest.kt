@@ -73,9 +73,12 @@ class SurveyMapUiStateBuilderTest {
           )
       )
     val state = builder().build(hidden, SurveyMapSession())
-    assertEquals(data.entities.size, state.entities.size)
-    assertTrue(state.visibleMapEntities.none { it.layerId == hiddenLayer })
-    assertEquals(data.entities.count { it.layerId != hiddenLayer }, state.visibleMapEntities.size)
+    assertEquals(data.entities.size, state.survey.entities.size)
+    assertTrue(state.survey.visibleMapEntities.none { it.layerId == hiddenLayer })
+    assertEquals(
+      data.entities.count { it.layerId != hiddenLayer },
+      state.survey.visibleMapEntities.size,
+    )
   }
 
   @Test
@@ -108,12 +111,14 @@ class SurveyMapUiStateBuilderTest {
           withLayers("coffee parcel", "coffee parcels", othersVisible = false),
           SurveyMapSession(),
         )
+        .survey
         .activeEntitiesCountNoun,
     )
     assertEquals(
       MapFeatureNoun.Generic,
       builder()
         .build(withLayers("coffee parcel", "", othersVisible = false), SurveyMapSession())
+        .survey
         .activeEntitiesCountNoun,
     )
     val severalLayers =
@@ -126,6 +131,7 @@ class SurveyMapUiStateBuilderTest {
             withLayers("coffee parcel", "coffee parcels", othersVisible = true),
             SurveyMapSession(),
           )
+          .survey
           .activeEntitiesCountNoun,
       )
     }
@@ -133,6 +139,7 @@ class SurveyMapUiStateBuilderTest {
       MapFeatureNoun.Generic,
       builder()
         .build(data.copy(content = data.content.copy(entities = emptyList())), SurveyMapSession())
+        .survey
         .activeEntitiesCountNoun,
     )
   }
@@ -162,15 +169,15 @@ class SurveyMapUiStateBuilderTest {
         )
 
     val inOrg = stateFor("org-1")
-    assertEquals("Coffee Co-op", inOrg.activeSurveyOrganizationName)
-    assertEquals(listOf(allUsersSource), inOrg.allUsersImagerySources)
-    assertEquals(listOf(orgSource), inOrg.activeSurveyOrganizationImagerySources)
+    assertEquals("Coffee Co-op", inOrg.survey.activeSurveyOrganizationName)
+    assertEquals(listOf(allUsersSource), inOrg.basemap.allUsersImagerySources)
+    assertEquals(listOf(orgSource), inOrg.basemap.activeSurveyOrganizationImagerySources)
 
     // A survey shared with all users has no organization of its own to name.
     val shared = stateFor(Organization.ALL_USERS_ID)
-    assertNull(shared.activeSurveyOrganizationName)
-    assertTrue(shared.activeSurveyOrganizationImagerySources.isEmpty())
-    assertEquals(listOf(allUsersSource), shared.allUsersImagerySources)
+    assertNull(shared.survey.activeSurveyOrganizationName)
+    assertTrue(shared.basemap.activeSurveyOrganizationImagerySources.isEmpty())
+    assertEquals(listOf(allUsersSource), shared.basemap.allUsersImagerySources)
   }
 
   @Test
@@ -181,10 +188,10 @@ class SurveyMapUiStateBuilderTest {
           data,
           SurveyMapSession(hiddenDownloadedImagery = setOf(OfflineImageryType.TERRAIN)),
         )
-    assertTrue(state.canSaveMapAreas)
-    assertTrue(state.isDownloadedSatelliteVisible)
-    assertFalse(state.isDownloadedTerrainVisible)
-    assertFalse(builder().build(data, SurveyMapSession()).canSaveMapAreas)
+    assertTrue(state.offline.canSaveMapAreas)
+    assertTrue(state.offline.isDownloadedSatelliteVisible)
+    assertFalse(state.offline.isDownloadedTerrainVisible)
+    assertFalse(builder().build(data, SurveyMapSession()).offline.canSaveMapAreas)
   }
 
   @Test

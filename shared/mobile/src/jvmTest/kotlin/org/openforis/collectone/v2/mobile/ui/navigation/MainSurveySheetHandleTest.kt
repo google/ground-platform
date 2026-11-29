@@ -64,7 +64,7 @@ class MainSurveySheetHandleTest {
       close.performClick()
       it.waitForIdle()
 
-      assertFalse(state.viewModels.surveyMap.uiState.value.isEntityBottomSheetExpanded)
+      assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
       assertTrue(handleTop() >= screenHeight - 104.dp, "handle after collapsing at ${handleTop()}")
     }
 

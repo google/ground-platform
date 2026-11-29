@@ -45,20 +45,20 @@ class SurveyMapViewModelIntentsTest {
   fun desiredCamera_andSyncedCamera_roundTrip_withoutPanning() {
     val f = MapViewModelFixture()
     val desired = f.viewModel.desiredMapCamera()
-    assertEquals(f.uiState.anchor.zoom, desired.zoom, 1e-9)
+    assertEquals(f.uiState.survey.anchor.zoom, desired.zoom, 1e-9)
 
     f.viewModel.syncMapCamera(desired.copy(zoom = desired.zoom - 2))
-    assertTrue(f.uiState.isCameraFollowingUser)
-    assertEquals(-2f, f.uiState.mapZoomDelta)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(-2f, f.uiState.camera.mapZoomDelta)
   }
 
   @Test
   fun syncedCamera_elsewhere_pansTheMap() {
     val f = MapViewModelFixture()
-    val anchor = f.uiState.anchor
+    val anchor = f.uiState.survey.anchor
     f.viewModel.syncMapCamera(CameraPosition(anchor.toLatLng(0.8, 0.2), anchor.zoom))
-    assertFalse(f.uiState.isCameraFollowingUser)
-    assertEquals(LocationLockState.PANNED, f.uiState.locationLockState)
+    assertFalse(f.uiState.camera.isCameraFollowingUser)
+    assertEquals(LocationLockState.PANNED, f.uiState.camera.locationLockState)
     val center = f.viewModel.desiredMapCamera().center
     assertEquals(anchor.toLatLng(0.8, 0.2).longitude, center.longitude, 1e-6)
   }
@@ -67,52 +67,56 @@ class SurveyMapViewModelIntentsTest {
   fun syncedZoom_ignoresNaN_andClampsToTheMapsRange() {
     val f = MapViewModelFixture()
     f.viewModel.syncMapZoomDelta(Float.NaN)
-    assertEquals(0f, f.uiState.mapZoomDelta)
+    assertEquals(0f, f.uiState.camera.mapZoomDelta)
     f.viewModel.syncMapZoomDelta(-50f)
-    assertEquals(-13f, f.uiState.mapZoomDelta)
+    assertEquals(-13f, f.uiState.camera.mapZoomDelta)
   }
 
   @Test
   fun panMap_withoutMovement_keepsFollowingTheUser() {
     val f = MapViewModelFixture()
     f.viewModel.panMap(0f, 0f)
-    assertTrue(f.uiState.isCameraFollowingUser)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
     f.viewModel.zoomMapBy(0f)
-    assertEquals(0f, f.uiState.mapZoomDelta)
+    assertEquals(0f, f.uiState.camera.mapZoomDelta)
   }
 
   @Test
   fun recenterOnEntity_centersItsLabelPosition_atTheRequestedHeight() {
     val f = MapViewModelFixture()
-    val entity = f.uiState.entities.first { it.id == SEEDED_ENTITY_ID }
+    val entity = f.uiState.survey.entities.first { it.id == SEEDED_ENTITY_ID }
     f.viewModel.recenterMapOnEntity(SEEDED_ENTITY_ID, targetScreenY = 0.30f)
-    assertFalse(f.uiState.isCameraFollowingUser)
+    assertFalse(f.uiState.camera.isCameraFollowingUser)
 
     val (lng, lat) = f.viewModel.resolveEntityLngLat(entity)
-    val (nx, ny) = f.uiState.anchor.toNormalized(LatLng(lat, lng))
-    assertEquals(nx.toFloat(), f.uiState.userGpsNormalizedX - f.uiState.mapPanOffsetX, 1e-5f)
+    val (nx, ny) = f.uiState.survey.anchor.toNormalized(LatLng(lat, lng))
+    assertEquals(
+      nx.toFloat(),
+      f.uiState.camera.userGpsNormalizedX - f.uiState.camera.mapPanOffsetX,
+      1e-5f,
+    )
     // The screen center sits 0.2 below the feature, so the feature shows at 30% of the height.
     assertEquals(
       ny.toFloat() + 0.20f,
-      f.uiState.userGpsNormalizedY - f.uiState.mapPanOffsetY,
+      f.uiState.camera.userGpsNormalizedY - f.uiState.camera.mapPanOffsetY,
       1e-5f,
     )
 
     // Unknown features leave the camera alone.
     f.viewModel.recenterMapOnUser()
     f.viewModel.recenterMapOnEntity("unknown")
-    assertTrue(f.uiState.isCameraFollowingUser)
+    assertTrue(f.uiState.camera.isCameraFollowingUser)
   }
 
   @Test
   fun zoomIntoAnUnknownCluster_zoomsInOneStep() {
     val f = MapViewModelFixture()
     f.viewModel.zoomIntoCluster("no-such-cluster")
-    assertEquals(0.75f, f.uiState.mapZoomDelta)
-    assertNull(f.uiState.selectedClusterId)
+    assertEquals(0.75f, f.uiState.camera.mapZoomDelta)
+    assertNull(f.uiState.selection.selectedClusterId)
 
     f.viewModel.selectCluster("no-such-cluster")
-    assertNull(f.uiState.selectedClusterId)
+    assertNull(f.uiState.selection.selectedClusterId)
   }
 
   @Test
@@ -120,10 +124,10 @@ class SurveyMapViewModelIntentsTest {
     val f = MapViewModelFixture()
     f.viewModel.events.test {
       f.viewModel.setSelectedEntity(SEEDED_ENTITY_ID)
-      assertEquals(SEEDED_ENTITY_ID, f.uiState.selectedEntityId)
-      assertEquals(0L, f.uiState.entitySelectionEpoch)
+      assertEquals(SEEDED_ENTITY_ID, f.uiState.selection.selectedEntityId)
+      assertEquals(0L, f.uiState.selection.entitySelectionEpoch)
       f.viewModel.setSelectedEntity(SEEDED_ENTITY_ID, bumpSelectionEpoch = true)
-      assertEquals(1L, f.uiState.entitySelectionEpoch)
+      assertEquals(1L, f.uiState.selection.entitySelectionEpoch)
       expectNoEvents()
     }
   }
@@ -136,10 +140,13 @@ class SurveyMapViewModelIntentsTest {
       f.viewModel.updateLayersSheetOpen(true)
       f.viewModel.selectPlace(place)
       val selected = assertIs<SurveyMapEvent.PlaceSelected>(awaitItem()).place
-      assertEquals(SEEDED_PLACE_ID, f.uiState.selectedPlace?.id)
-      assertFalse(f.uiState.isLayersSheetOpen)
-      assertTrue(f.uiState.mapZoomDelta <= 3.2f)
-      assertEquals(selected.targetZoom - f.uiState.anchor.zoom.toFloat(), f.uiState.mapZoomDelta)
+      assertEquals(SEEDED_PLACE_ID, f.uiState.selection.selectedPlace?.id)
+      assertFalse(f.uiState.basemap.isLayersSheetOpen)
+      assertTrue(f.uiState.camera.mapZoomDelta <= 3.2f)
+      assertEquals(
+        selected.targetZoom - f.uiState.survey.anchor.zoom.toFloat(),
+        f.uiState.camera.mapZoomDelta,
+      )
     }
   }
 
@@ -147,7 +154,7 @@ class SurveyMapViewModelIntentsTest {
   fun navigationToSubmission_selectsItsFeature_showsItsLayer_andToggles() = runTest {
     val f = MapViewModelFixture()
     f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
-    val entity = f.uiState.entities.first { it.submissions.isNotEmpty() }
+    val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val submission = entity.submissions.first()
     runNow {
       f.surveyRepository.setMapLayers(
@@ -167,14 +174,17 @@ class SurveyMapViewModelIntentsTest {
         assertIs<UiText.Resource>(started.notice).resource,
       )
       assertTrue(f.uiState.isNavigatingToSubmission(submission.id))
-      assertEquals(entity.id, f.uiState.selectedEntityId)
+      assertEquals(entity.id, f.uiState.selection.selectedEntityId)
       assertTrue(entity.layerId in f.uiState.visibleLayerIds)
-      assertEquals(NavigationTargetKind.SUBMISSION, f.uiState.activeNavigation?.targetKind)
+      assertEquals(
+        NavigationTargetKind.SUBMISSION,
+        f.uiState.wayfinding.activeNavigation?.targetKind,
+      )
       assertNotNull(f.viewModel.distanceAndBearingToSubmission(submission.id))
 
       f.viewModel.toggleNavigationToSubmission(submission.id)
       assertEquals(SurveyMapEvent.NavigationStopped, awaitItem())
-      assertNull(f.uiState.navigationTargetKind)
+      assertNull(f.uiState.wayfinding.navigationTargetKind)
     }
   }
 
@@ -187,7 +197,7 @@ class SurveyMapViewModelIntentsTest {
       f.viewModel.stepUserTowardNavigationTarget()
       expectNoEvents()
     }
-    assertNull(f.uiState.navigationTargetKind)
+    assertNull(f.uiState.wayfinding.navigationTargetKind)
   }
 
   @Test
@@ -196,7 +206,7 @@ class SurveyMapViewModelIntentsTest {
     f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
     f.viewModel.startNavigationToEntity(SEEDED_ENTITY_ID)
     repeat(30) { f.viewModel.stepUserTowardNavigationTarget(stepFraction = 1f) }
-    val nav = assertNotNull(f.uiState.activeNavigation)
+    val nav = assertNotNull(f.uiState.wayfinding.activeNavigation)
     assertTrue(nav.vector.distanceMeters <= 18)
   }
 
@@ -210,7 +220,7 @@ class SurveyMapViewModelIntentsTest {
     assertNull(f.viewModel.distanceAndBearingToSubmission("unknown"))
 
     val place = assertNotNull(f.viewModel.findPlaceById(SEEDED_PLACE_ID))
-    val (placeX, placeY) = f.uiState.anchor.positionOf(place.position)
+    val (placeX, placeY) = f.uiState.survey.anchor.positionOf(place.position)
     val toPlace = assertNotNull(f.viewModel.distanceAndBearingToPlace(place))
     assertEquals(
       f.viewModel.computeStraightLineVector(placeX, placeY).distanceMeters,
@@ -218,8 +228,8 @@ class SurveyMapViewModelIntentsTest {
     )
 
     // Walking onto the feature brings the distance down.
-    val entity = f.uiState.entities.first { it.id == SEEDED_ENTITY_ID }
-    val (x, y) = f.uiState.anchor.positionOf(assertNotNull(entity.position))
+    val entity = f.uiState.survey.entities.first { it.id == SEEDED_ENTITY_ID }
+    val (x, y) = f.uiState.survey.anchor.positionOf(assertNotNull(entity.position))
     f.viewModel.updateUserGpsLocation(x, y)
     val after = assertNotNull(f.viewModel.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
     assertTrue(after.distanceMeters < toEntity.distanceMeters)
@@ -249,11 +259,11 @@ class SurveyMapViewModelIntentsTest {
     val bounds = LngLatBounds(west = 36.90, south = -0.45, east = 36.95, north = -0.40)
     f.viewModel.frameBounds(bounds)
     f.viewModel.frameBounds(bounds)
-    assertEquals(2L, f.uiState.framingEpoch)
-    assertFalse(f.uiState.isCameraFollowingUser)
-    assertTrue(f.uiState.canSaveMapAreas)
+    assertEquals(2L, f.uiState.offline.framingEpoch)
+    assertFalse(f.uiState.camera.isCameraFollowingUser)
+    assertTrue(f.uiState.offline.canSaveMapAreas)
 
     f.viewModel.setOfflineAreaSelectionActive(false)
-    assertFalse(f.uiState.isSelectingOfflineArea)
+    assertFalse(f.uiState.offline.isSelectingOfflineArea)
   }
 }

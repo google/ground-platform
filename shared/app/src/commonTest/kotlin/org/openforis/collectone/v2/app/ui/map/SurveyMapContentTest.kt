@@ -71,7 +71,7 @@ class SurveyMapContentTest {
   ): SurveyMap =
     SurveyMapContent.build(
       SurveyMapScene(
-        anchor = state.viewModels.surveyMap.uiState.value.anchor,
+        anchor = state.viewModels.surveyMap.uiState.value.survey.anchor,
         basemapType = basemap,
         entities = emptyList(),
         selectedEntityId = null,
@@ -144,13 +144,18 @@ class SurveyMapContentTest {
   @Test
   fun selectionMode_outlinesSavedAreasWhoseSwitchIsOff() {
     val uiState =
-      state.viewModels.surveyMap.uiState.value.copy(
-        savedSatelliteAreas = listOf(savedSatellite),
-        isDownloadedSatelliteVisible = false,
-      )
+      state.viewModels.surveyMap.uiState.value.let {
+        it.copy(
+          offline =
+            it.offline.copy(
+              savedSatelliteAreas = listOf(savedSatellite),
+              isDownloadedSatelliteVisible = false,
+            )
+        )
+      }
     fun outlines(selecting: Boolean) =
       SurveyMapContent.main(
-          uiState.copy(isSelectingOfflineArea = selecting),
+          uiState.copy(offline = uiState.offline.copy(isSelectingOfflineArea = selecting)),
           pendingIds = emptySet(),
           showNavigation = false,
         )
@@ -163,7 +168,7 @@ class SurveyMapContentTest {
   @Test
   fun main_carriesOnePinIconPerDistinctPointPin() {
     val points =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities.filter {
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.filter {
         it.geometryType == GeometryType.POINT
       }
     assertTrue(points.isNotEmpty(), "sample survey should have point features")
@@ -196,7 +201,7 @@ class SurveyMapContentTest {
   fun main_drawsFeaturesInTheirLayerColor_notTheirStatusColor() {
     val map = state.viewModels.mainSurveyMap(showNavigation = true)
     val entitiesById =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities.associateBy { it.id }
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.associateBy { it.id }
     val shapes =
       map.entityFeatures().filter {
         it.properties[SurveyMapContent.PROP_KIND] != SurveyMapContent.KIND_VERTEX
@@ -238,7 +243,7 @@ class SurveyMapContentTest {
         it.geometryType == GeometryType.POINT && it.iconName != null
       }
     val layerEntityIds =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
         .filter { it.layerId == layer.id }
         .map { it.id }
         .toSet()
@@ -256,7 +261,7 @@ class SurveyMapContentTest {
   fun main_labelsUseTheLayerColor() {
     val map = state.viewModels.mainSurveyMap(showNavigation = true)
     val entitiesById =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities.associateBy { it.id }
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.associateBy { it.id }
     map.markers.forEach { (id, marker) ->
       val entity = SurveyMapIds.entityIdOf(id)?.let { entitiesById[it] } ?: return@forEach
       val expected =
@@ -309,14 +314,14 @@ class SurveyMapContentTest {
   @Test
   fun build_fallsBackToTheEntityColorWithoutItsLayer() {
     val entity =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities.first {
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.first {
         it.geometryType == GeometryType.POINT
       }
     val map =
       SurveyMapContent.build(
         SurveyMapScene(
-          anchor = state.viewModels.surveyMap.uiState.value.anchor,
-          basemapType = state.viewModels.surveyMap.uiState.value.selectedBasemapType,
+          anchor = state.viewModels.surveyMap.uiState.value.survey.anchor,
+          basemapType = state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
           entities = listOf(entity),
           selectedEntityId = null,
           pendingIds = emptySet(),
@@ -333,7 +338,7 @@ class SurveyMapContentTest {
     val map = state.viewModels.mainSurveyMap(showNavigation = true)
     val drawn = map.entityFeatures().mapNotNull { SurveyMapIds.entityIdOf(it.id) }.toSet()
     val expected =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
         .filter { it.geometryType != null }
         .map { it.id }
     assertEquals(expected.toSet(), drawn)
@@ -344,7 +349,7 @@ class SurveyMapContentTest {
   @Test
   fun main_selectedEntityIsDrawnLastAndEmphasized() {
     val target =
-      state.viewModels.surveyMap.uiState.value.visibleMapEntities.first {
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.first {
         it.geometryType == GeometryType.POLYGON
       }
     state.viewModels.surveyMap.selectEntity(target.id)
@@ -404,20 +409,20 @@ class SurveyMapContentTest {
   @Test
   fun desiredMapCamera_followsGpsAndZoomDelta() {
     val camera = state.viewModels.surveyMap.desiredMapCamera()
-    val gps = state.viewModels.surveyMap.uiState.value.anchor.toLatLng(0.5, 0.5)
+    val gps = state.viewModels.surveyMap.uiState.value.survey.anchor.toLatLng(0.5, 0.5)
     assertNear(gps.latitude, camera.center.latitude)
     assertNear(gps.longitude, camera.center.longitude)
 
     state.viewModels.surveyMap.zoomInMap()
     assertNear(
-      state.viewModels.surveyMap.uiState.value.anchor.zoom + 0.75,
+      state.viewModels.surveyMap.uiState.value.survey.anchor.zoom + 0.75,
       state.viewModels.surveyMap.desiredMapCamera().zoom,
     )
   }
 
   @Test
   fun syncMapCamera_roundTripsAndStopsFollowing() {
-    assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     val start = state.viewModels.surveyMap.desiredMapCamera()
     val moved =
       CameraPosition(
@@ -427,7 +432,7 @@ class SurveyMapContentTest {
 
     state.viewModels.surveyMap.syncMapCamera(moved)
 
-    assertFalse(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
+    assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     val desired = state.viewModels.surveyMap.desiredMapCamera()
     assertNear(moved.center.latitude, desired.center.latitude, 1e-6)
     assertNear(moved.center.longitude, desired.center.longitude, 1e-6)
@@ -438,8 +443,8 @@ class SurveyMapContentTest {
   fun syncMapCamera_zoomOnlyKeepsFollowing() {
     val start = state.viewModels.surveyMap.desiredMapCamera()
     state.viewModels.surveyMap.syncMapCamera(start.copy(zoom = start.zoom - 0.5))
-    assertTrue(state.viewModels.surveyMap.uiState.value.isCameraFollowingUser)
-    assertNear(-0.5, state.viewModels.surveyMap.uiState.value.mapZoomDelta.toDouble(), 1e-5)
+    assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
+    assertNear(-0.5, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta.toDouble(), 1e-5)
   }
 
   @Test

@@ -179,7 +179,7 @@ class WebDashboardPageTest {
     testState.viewModels.surveyMap.recenterMapOnEntity(entity, targetScreenY)
     val (lng, lat) = testState.viewModels.surveyMap.resolveEntityLngLat(entity)
     val (entityX, entityY) =
-      testState.viewModels.surveyMap.uiState.value.anchor.positionOf(LatLng(lat, lng))
+      testState.viewModels.surveyMap.uiState.value.survey.anchor.positionOf(LatLng(lat, lng))
     assertEquals(
       0.50f,
       entityX + testState.viewModels.surveyMap.uiState.value.mapWorldToScreenShiftX,
@@ -266,15 +266,15 @@ class WebDashboardPageTest {
   @Test
   fun layersSheet_togglesStateAndControlsBasemapAndLayerVisibility() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertFalse(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
+    assertFalse(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
 
     testState.viewModels.surveyMap.updateLayersSheetOpen(true)
-    assertTrue(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
+    assertTrue(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
 
     testState.viewModels.surveyMap.selectBasemapType(BasemapType.SATELLITE)
     assertEquals(
       BasemapType.SATELLITE,
-      testState.viewModels.surveyMap.uiState.value.selectedBasemapType,
+      testState.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
     )
 
     val firstLayer = testState.viewModels.dashboard.uiState.value.entityDatasetLayers.first()
@@ -288,7 +288,7 @@ class WebDashboardPageTest {
     )
 
     testState.viewModels.surveyMap.updateLayersSheetOpen(false)
-    assertFalse(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
+    assertFalse(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
   }
 
   @Test

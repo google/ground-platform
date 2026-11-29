@@ -162,7 +162,7 @@ fun DataCollectionFormScreen(
   DataCollectionFormScreen(
     uiState = uiState,
     actions = actions,
-    userGpsCoordinatesLabel = mapUiState.userGpsCoordinatesLabel,
+    userGpsCoordinatesLabel = mapUiState.camera.userGpsCoordinatesLabel,
     distanceAndBearingToEntity = distanceAndBearingToEntity,
     geoPointMap = { viewportState, modifier ->
       GeoPointFormMap(

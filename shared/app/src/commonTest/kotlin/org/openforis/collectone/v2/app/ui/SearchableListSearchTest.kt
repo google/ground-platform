@@ -113,7 +113,10 @@ class SearchableListSearchTest {
 
     session.searchableListActions.selectPlace(ABERDARE.id)
 
-    assertEquals(ABERDARE.id, session.viewModels.surveyMap.uiState.value.selectedPlace?.id)
+    assertEquals(
+      ABERDARE.id,
+      session.viewModels.surveyMap.uiState.value.selection.selectedPlace?.id,
+    )
   }
 
   @Test

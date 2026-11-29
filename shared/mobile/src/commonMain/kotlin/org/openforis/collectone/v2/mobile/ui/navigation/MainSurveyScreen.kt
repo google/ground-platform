@@ -86,7 +86,7 @@ fun MainSurveyScreen(
     )
 
     // Layers Modal Bottom Sheet (confined inside the mobile device frame)
-    if (mapUiState.isLayersSheetOpen && !uiState.offlineAreaSelection.isActive) {
+    if (mapUiState.basemap.isLayersSheetOpen && !uiState.offlineAreaSelection.isActive) {
       LayersControlSheet(
         uiState = mapUiState,
         actions = mapActions,

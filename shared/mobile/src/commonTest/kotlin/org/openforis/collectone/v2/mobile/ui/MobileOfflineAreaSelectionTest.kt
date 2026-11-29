@@ -49,7 +49,7 @@ class MobileOfflineAreaSelectionTest {
     assertFalse(state.isDrawerOpen)
     assertEquals(MobileRoute.MainSurvey, state.currentRoute)
     assertTrue(state.isMapShowing())
-    assertTrue(state.viewModels.surveyMap.uiState.value.isSelectingOfflineArea)
+    assertTrue(state.viewModels.surveyMap.uiState.value.offline.isSelectingOfflineArea)
   }
 
   @Test
@@ -60,7 +60,7 @@ class MobileOfflineAreaSelectionTest {
     state.startOfflineAreaSelection()
 
     assertTrue(state.isSelectingArea)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
+    assertFalse(state.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
   }
 
   @Test
@@ -71,7 +71,7 @@ class MobileOfflineAreaSelectionTest {
     state.closeOfflineAreaSelection()
 
     assertFalse(state.isSelectingArea)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isSelectingOfflineArea)
+    assertFalse(state.viewModels.surveyMap.uiState.value.offline.isSelectingOfflineArea)
     assertEquals(MobileRoute.MainSurvey, state.currentRoute)
   }
 
@@ -97,7 +97,7 @@ class MobileOfflineAreaSelectionTest {
     state.drawerOpenSettings()
 
     assertFalse(state.isSelectingArea)
-    assertFalse(state.viewModels.surveyMap.uiState.value.isSelectingOfflineArea)
+    assertFalse(state.viewModels.surveyMap.uiState.value.offline.isSelectingOfflineArea)
   }
 
   @Test
@@ -108,7 +108,7 @@ class MobileOfflineAreaSelectionTest {
     state.startOfflineAreaSelection()
 
     assertFalse(state.isSelectingArea)
-    assertFalse(state.viewModels.surveyMap.uiState.value.canSaveMapAreas)
+    assertFalse(state.viewModels.surveyMap.uiState.value.offline.canSaveMapAreas)
   }
 
   @Test
@@ -120,6 +120,6 @@ class MobileOfflineAreaSelectionTest {
     state.showOfflineAreaOnMap(bounds)
 
     assertEquals(MobileRoute.MainSurvey, state.currentRoute)
-    assertEquals(bounds, state.viewModels.surveyMap.uiState.value.framedBounds)
+    assertEquals(bounds, state.viewModels.surveyMap.uiState.value.offline.framedBounds)
   }
 }

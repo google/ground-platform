@@ -51,7 +51,7 @@ class MobileDeviceConnectivityTest {
     state.updateDeviceConnectivity(isOnline = false)
 
     assertFalse(dataHolder.connectivityRepository.isOnline())
-    assertFalse(state.viewModels.surveyMap.uiState.value.isOnline)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
   }
 
   @Test
@@ -75,7 +75,7 @@ class MobileDeviceConnectivityTest {
 
       state.updateDeviceConnectivity(isOnline = true)
 
-      assertTrue(state.viewModels.surveyMap.uiState.value.isOnline)
+      assertTrue(state.viewModels.surveyMap.uiState.value.selection.isOnline)
       assertEquals("Device online: Places API search enabled.", awaitNotice())
     }
   }
