@@ -13,56 +13,20 @@
  */
 package org.openforis.collectone.v2.server.app
 
-import com.squareup.wire.Instant
-import java.io.File
-import java.net.URI
-import java.util.Properties
-import java.util.concurrent.Executors
-import java.util.concurrent.ScheduledExecutorService
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.userdata.UserDataSeed
-import org.openforis.collectone.v2.server.auth.Authenticator
-import org.openforis.collectone.v2.server.auth.EmailPasslist
-import org.openforis.collectone.v2.server.data.InMemoryUserDataStore
 import org.openforis.collectone.v2.server.data.SpannerConnection
 import org.openforis.collectone.v2.server.data.SpannerOperationRecorder
 import org.openforis.collectone.v2.server.data.SpannerSchema
 import org.openforis.collectone.v2.server.data.SpannerSettings
-import org.openforis.collectone.v2.server.data.SpannerUserDataStore
-import org.openforis.collectone.v2.server.data.StagedSeedOverlayUserDataStore
-import org.openforis.collectone.v2.server.data.UserDataStore
-import org.openforis.collectone.v2.server.data.userDataSeedJsonAdapter
 import org.openforis.collectone.v2.server.debug.SpannerDebug
 import org.openforis.collectone.v2.server.geo.EarthEngineTileClient
 import org.openforis.collectone.v2.server.geo.EarthEngineValueClient
-import org.openforis.collectone.v2.server.geo.HttpAgStackRegistryClient
-import org.openforis.collectone.v2.server.geo.HttpWhispClient
 import org.openforis.collectone.v2.server.geo.ImageryAnalytics
-import org.openforis.collectone.v2.server.messaging.BrevoHttpEmailSender
-import org.openforis.collectone.v2.server.messaging.DebouncedSurveyTopicNotifier
 import org.openforis.collectone.v2.server.messaging.EmailInviteNotifier
-import org.openforis.collectone.v2.server.messaging.EmailSender
-import org.openforis.collectone.v2.server.messaging.FcmHttpV1TopicSender
 import org.openforis.collectone.v2.server.messaging.InviteNotifier
-import org.openforis.collectone.v2.server.messaging.LoggingEmailSender
 import org.openforis.collectone.v2.server.messaging.MessageLogRecorder
-import org.openforis.collectone.v2.server.messaging.NoopSurveyTopicNotifier
-import org.openforis.collectone.v2.server.messaging.SurveyTopicNotifier
-import org.openforis.collectone.v2.server.service.AgStackEntityRegistrar
-import org.openforis.collectone.v2.server.service.EntityEnricher
-import org.openforis.collectone.v2.server.service.GeoIdRegistrar
-import org.openforis.collectone.v2.server.service.NoopEntityEnricher
-import org.openforis.collectone.v2.server.service.NoopGeoIdRegistrar
 import org.openforis.collectone.v2.server.service.UserDataBackend
-import org.openforis.collectone.v2.server.service.WhispEntityEnricher
 import org.slf4j.LoggerFactory
-
-/** Classpath location of the sample seed generated from the app's test fixtures. */
-const val SAMPLE_SEED_RESOURCE = "/seed/user_data_seed.json"
-
-/** How long a trashed survey stays restorable before the daily purge job removes its data. */
-const val SURVEY_TRASH_RETENTION_DAYS = 30L
 
 private val logger = LoggerFactory.getLogger("org.openforis.collectone.v2.server.userdata.Main")
 
@@ -215,199 +179,4 @@ fun main(args: Array<String>) {
     else "disabled (WHISP_API_KEY unset)",
   )
   server.blockUntilShutdown()
-}
-
-private fun entityEnricher(
-  store: UserDataStore,
-  whisp: WhispConfig,
-  topicNotifier: SurveyTopicNotifier,
-): EntityEnricher =
-  if (whisp.enabled) {
-    WhispEntityEnricher(
-      store = store,
-      whispClient = HttpWhispClient(apiKey = whisp.apiKey, endpoint = URI.create(whisp.apiUrl)),
-      topicNotifier = topicNotifier,
-      prefix = whisp.prefix,
-    )
-  } else {
-    NoopEntityEnricher
-  }
-
-/**
- * FCM topic tickles when [ServerConfig.fcmEnabled], or none. Without Application Default
- * Credentials the FCM sender can't be created, and the server runs without tickles (clients still
- * sync on their own schedule).
- */
-private fun topicNotifier(config: ServerConfig): SurveyTopicNotifier =
-  if (config.fcmEnabled) {
-    runCatching { DebouncedSurveyTopicNotifier(FcmHttpV1TopicSender(config.firebaseProjectId)) }
-      .getOrElse { NoopSurveyTopicNotifier }
-  } else {
-    NoopSurveyTopicNotifier
-  }
-
-/**
- * [GeoIdRegistrar] calling the external AgStack Asset Registry when [AgStackConfig.registryUrl] is
- * configured, or [NoopGeoIdRegistrar] when unset.
- */
-private fun geoIdRegistrar(
-  store: UserDataStore,
-  agStack: AgStackConfig,
-  topicNotifier: SurveyTopicNotifier,
-): GeoIdRegistrar =
-  if (agStack.registryUrl.isBlank()) {
-    NoopGeoIdRegistrar
-  } else {
-    AgStackEntityRegistrar(
-      store = store,
-      registryClient =
-        HttpAgStackRegistryClient(
-          baseUrl = URI.create(agStack.registryUrl),
-          apiKey = agStack.apiKey,
-          authToken = agStack.authToken,
-        ),
-      topicNotifier = topicNotifier,
-    )
-  }
-
-/** The sender of [email]'s mode; `brevo` without an API key falls back to logging the emails. */
-private fun emailSender(email: EmailConfig): EmailSender =
-  when (email.mode) {
-    "brevo" -> {
-      if (email.brevoApiKey.isBlank()) {
-        logger.warn(
-          "EMAIL_MODE=brevo but BREVO_API_KEY is unset; falling back to LoggingEmailSender"
-        )
-        LoggingEmailSender
-      } else {
-        BrevoHttpEmailSender(
-          apiKey = email.brevoApiKey,
-          defaultFromEmail = email.from,
-          defaultFromName = email.fromName,
-        )
-      }
-    }
-    "log" -> LoggingEmailSender
-    else -> error("Unknown EMAIL_MODE \"${email.mode}\" (expected brevo or log)")
-  }
-
-private fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authenticator =
-  when (config.authMode) {
-    "dev" ->
-      Authenticator.dev(
-        firebase = Authenticator.firebase(config.firebaseProjectId, passlist = passlist),
-        passlist = passlist,
-      )
-    "firebase" ->
-      Authenticator.firebase(
-        config.firebaseProjectId,
-        adminEmails = config.adminEmails,
-        passlist = passlist,
-      )
-    else -> error("Unknown AUTH_MODE \"${config.authMode}\" (expected dev or firebase)")
-  }
-
-/**
- * Purges surveys trashed more than [SURVEY_TRASH_RETENTION_DAYS] ago, an hour after startup and
- * then daily. The cutoff comes from the store's clock (its watermark), not this machine's, so it
- * agrees with the trash times the store stamped. A failed run is retried the next day.
- */
-private fun scheduleTrashPurge(backend: UserDataBackend): ScheduledExecutorService =
-  Executors.newSingleThreadScheduledExecutor { r ->
-      Thread(r, "survey-trash-purge").apply { isDaemon = true }
-    }
-    .apply {
-      scheduleAtFixedRate(
-        {
-          runCatching {
-            runBlocking {
-              val cutoff =
-                Instant.ofEpochSecond(
-                  backend.currentWatermark().epochSecond -
-                    TimeUnit.DAYS.toSeconds(SURVEY_TRASH_RETENTION_DAYS),
-                  0,
-                )
-              backend.purgeTrashedSurveys(cutoff)
-            }
-          }
-        },
-        1,
-        24,
-        TimeUnit.HOURS,
-      )
-    }
-
-private fun loadLocalProperties(): Properties =
-  Properties().apply {
-    listOf(File("../local.properties"), File("local.properties"))
-      .filter { it.isFile }
-      .forEach { file -> runCatching { file.inputStream().use(::load) } }
-  }
-
-/**
- * A store on the database in [connection] (whose schema [SpannerSchema.apply] already applied),
- * loading [seed] if the database was never loaded when [syncSeedMutations] is `true`. When
- * [syncSeedMutations] is `false` (staged `--no-traffic` revisions sharing a live database), no
- * startup Spanner writes run and missing seed surveys are served via
- * [StagedSeedOverlayUserDataStore].
- */
-suspend fun spannerStore(
-  connection: SpannerConnection,
-  seed: UserDataSeed,
-  syncSeedMutations: Boolean = true,
-): UserDataStore {
-  val store = SpannerUserDataStore(connection.databaseClient, seed)
-  if (store.dataEpoch == SpannerUserDataStore.NO_EPOCH) {
-    if (syncSeedMutations) {
-      store.reset()
-    } else {
-      return InMemoryUserDataStore(seed)
-    }
-  } else if (syncSeedMutations) {
-    store.syncGlobalLibraryFromSeed()
-    store.syncMissingSurveysFromSeed()
-  }
-  return if (syncSeedMutations) {
-    store
-  } else {
-    StagedSeedOverlayUserDataStore.create(primary = store, seed = seed)
-  }
-}
-
-/** Loads the seed at [path], or the bundled sample seed when [path] is null or blank. */
-fun loadSeed(path: String?): UserDataSeed {
-  val json =
-    if (!path.isNullOrBlank()) {
-      File(path).readText()
-    } else {
-      UserDataBackend::class.java.getResourceAsStream(SAMPLE_SEED_RESOURCE)?.use {
-        it.readBytes().decodeToString()
-      } ?: return UserDataSeed()
-    }
-  return requireNotNull(userDataSeedJsonAdapter.fromJson(json)) { "Empty user data seed" }
-}
-
-/**
- * Extracts `--passlist=<list>` or `--passlist <list>` CLI arguments combined with `PASSLIST` from
- * the environment.
- */
-internal fun parsePasslistArg(
-  args: Array<String>,
-  envPasslist: String? = System.getenv("PASSLIST"),
-): EmailPasslist {
-  val rawValues = mutableListOf<String>()
-  if (!envPasslist.isNullOrBlank()) rawValues += envPasslist
-  var i = 0
-  while (i < args.size) {
-    val arg = args[i]
-    when {
-      arg.startsWith("--passlist=") -> rawValues += arg.removePrefix("--passlist=")
-      arg == "--passlist" && i + 1 < args.size -> {
-        rawValues += args[i + 1]
-        i++
-      }
-    }
-    i++
-  }
-  return EmailPasslist.parse(rawValues.joinToString(","))
 }
