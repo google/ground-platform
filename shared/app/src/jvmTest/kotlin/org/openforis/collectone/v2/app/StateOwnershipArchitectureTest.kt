@@ -1,0 +1,245 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.v2.app
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Who owns and changes UI state, checked over the `ui` packages of the common source sets of
+ * `shared/app`, `shared/web`, and `shared/mobile`:
+ * - **State types are immutable.** A `…UiState` class is a data class, and the constructor
+ *   properties of `…UiState`, `…Session`, and `…Data` data classes are `val`s of read-only types.
+ * - **Mutable flows stay private.** A `MutableStateFlow` or `MutableSharedFlow` is a private
+ *   property of the class that owns it; others read a `StateFlow` and ask the owner to change it.
+ * - **ViewModels hold no Compose state.** A `…ViewModel.kt` file publishes `StateFlow`s, not
+ *   `mutableStateOf` and its relatives.
+ * - **Views don't see wire types.** Nothing in a `ui` package imports a generated proto type: the
+ *   data layer maps them to domain models, and what is left stops at the ViewModel.
+ *
+ * Each rule has an allowlist of the exceptions that exist today. The lists may only shrink: a test
+ * also fails on entries that no longer match, so a fixed exception can't come back unnoticed.
+ */
+class StateOwnershipArchitectureTest {
+  private fun stateTypeViolations(): Set<String> =
+    uiFiles
+      .flatMap { it.classes(includeNested = true) }
+      .flatMap { declaration ->
+        val name = declaration.name
+        val notData =
+          if (name.endsWith("UiState") && !declaration.hasDataModifier) {
+            listOf("$name: not a data class")
+          } else {
+            emptyList()
+          }
+        val mutableProperties =
+          if (declaration.hasDataModifier && STATE_TYPE_NAME.containsMatchIn(name)) {
+            declaration.primaryConstructor?.parameters.orEmpty().mapNotNull { parameter ->
+              when {
+                parameter.isVar -> "$name.${parameter.name}: var"
+                MUTABLE_TYPE.containsMatchIn(parameter.type.name) ->
+                  "$name.${parameter.name}: ${parameter.type.name}"
+                else -> null
+              }
+            }
+          } else {
+            emptyList()
+          }
+        notData + mutableProperties
+      }
+      .toSet()
+
+  private fun exposedMutableFlows(): Set<String> =
+    uiFiles
+      .flatMap { file ->
+        val owners = file.classes(includeNested = true) + file.objects(includeNested = true)
+        val properties =
+          owners
+            .flatMap { it.properties(includeNested = false) }
+            .filter { MUTABLE_FLOW.containsMatchIn(it.text) && !it.hasPrivateModifier }
+            .map { it.name }
+        val constructorProperties =
+          file
+            .classes(includeNested = true)
+            .flatMap { it.primaryConstructor?.parameters.orEmpty() }
+            .filter { (it.isVal || it.isVar) && !it.text.trimStart().startsWith("private ") }
+            .filter { MUTABLE_FLOW.containsMatchIn(it.type.name) }
+            .map { it.name }
+        (properties + constructorProperties).map { "${file.nameWithExtension}: $it" }
+      }
+      .toSet()
+
+  private fun viewModelsWithComposeState(): Set<String> =
+    uiFiles
+      .filter { it.name.endsWith("ViewModel") && COMPOSE_STATE.containsMatchIn(it.text) }
+      .map { it.nameWithExtension }
+      .toSet()
+
+  private fun filesImportingProtos(): Set<String> =
+    uiFiles
+      .filter { file ->
+        file.imports.any { import -> PROTO_PACKAGES.any { import.name.startsWith(it) } }
+      }
+      .map { it.nameWithExtension }
+      .toSet()
+
+  @Test
+  fun scopeFindsViewModelsAndStateTypes() {
+    SOURCE_ROOTS.forEach { root ->
+      val files = uiFiles.filter { it.path.replace('\\', '/').contains("/$root/") }
+      assertTrue(files.isNotEmpty(), "No ui files found in $root")
+      assertTrue(files.any { it.name.endsWith("ViewModel") }, "No ViewModel found in $root")
+      assertTrue(files.any { it.name.endsWith("UiState") }, "No UiState file found in $root")
+    }
+  }
+
+  @Test
+  fun stateTypesAreImmutable() {
+    assertNoneBeyond(
+      stateTypeAllowlist,
+      stateTypeViolations(),
+      "UI state must be an immutable data class (vals of read-only types)",
+    )
+  }
+
+  @Test
+  fun mutableFlowsStayWithTheirOwner() {
+    assertNoneBeyond(
+      exposedMutableFlowAllowlist,
+      exposedMutableFlows(),
+      "A mutable flow must be private to its owner; expose a StateFlow and an update function",
+    )
+  }
+
+  @Test
+  fun viewModelsHoldNoComposeState() {
+    assertNoneBeyond(
+      composeStateViewModelAllowlist,
+      viewModelsWithComposeState(),
+      "A ViewModel publishes its state as a StateFlow, not as Compose mutable state",
+    )
+  }
+
+  @Test
+  fun uiDoesNotImportProtoTypes() {
+    assertNoneBeyond(
+      protoImportAllowlist,
+      filesImportingProtos(),
+      "ui/ imports generated proto types; map them to domain models in the data layer",
+    )
+  }
+
+  @Test
+  fun allowlistsHaveNoStaleEntries() {
+    val stale =
+      (stateTypeAllowlist - stateTypeViolations()) +
+        (exposedMutableFlowAllowlist - exposedMutableFlows()) +
+        (composeStateViewModelAllowlist - viewModelsWithComposeState()) +
+        (protoImportAllowlist - filesImportingProtos())
+    assertEquals(emptyList(), stale.sorted(), "Remove these entries from the allowlists")
+  }
+
+  private fun assertNoneBeyond(allowlist: Set<String>, found: Set<String>, message: String) {
+    val unexpected = (found - allowlist).sorted()
+    assertEquals(emptyList(), unexpected, "$message:\n" + unexpected.joinToString("\n"))
+  }
+
+  /** State types that aren't immutable data classes yet. */
+  private val stateTypeAllowlist: Set<String> = emptySet()
+
+  /** Mutable flows that another class can reach, keyed `File.kt: property`. */
+  private val exposedMutableFlowAllowlist: Set<String> = emptySet()
+
+  /** ViewModels that still hold Compose mutable state. */
+  private val composeStateViewModelAllowlist: Set<String> =
+    setOf(
+      // The Main Survey's view mode, restored from saved state.
+      "MainSurveyViewModel.kt"
+    )
+
+  /** `ui` files that still import generated proto types. */
+  private val protoImportAllowlist: Set<String> =
+    setOf(
+      // The form being filled in: its definition, records, and field values are the form engine's
+      // proto model.
+      "DataCollectionActions.kt",
+      "DataCollectionFormHandler.kt",
+      "DataCollectionSession.kt",
+      "DataCollectionUiState.kt",
+      "FormWizardLaunch.kt",
+      "RecordDetailsState.kt",
+      "WebMapDrawingHost.kt",
+      "WizardFormRunner.kt",
+      // Time series sources and scene stretches, as the survey stores them.
+      "TimeSeriesPanel.kt",
+      "TimeSeriesStyles.kt",
+      "TimeSeriesUiState.kt",
+      "TimeSeriesViewModel.kt",
+    )
+
+  private companion object {
+    val SOURCE_ROOTS = listOf("shared/app", "shared/web", "shared/mobile")
+
+    /** Test doubles (fake repositories and fixtures) expose what tests need to drive them. */
+    val TEST_SUPPORT_MODULES = setOf("testing", "ui-testing")
+
+    /** The repository root: the nearest directory above the working directory with the settings. */
+    val projectRoot: File =
+      generateSequence(File("").absoluteFile) { it.parentFile }
+        .first { File(it, "settings.gradle.kts").exists() }
+
+    /**
+     * The common source sets under [SOURCE_ROOTS], as paths from the repository root: each root's
+     * own and those of the modules nested in it.
+     */
+    val commonSourceSets: List<String> = SOURCE_ROOTS.flatMap { root ->
+      val nested =
+        File(projectRoot, root).listFiles().orEmpty().filter {
+          it.isDirectory && it.name !in TEST_SUPPORT_MODULES
+        }
+      (listOf(File(projectRoot, root)) + nested)
+        .map { File(it, "src/commonMain/kotlin") }
+        .filter { it.isDirectory }
+        .map { it.relativeTo(projectRoot).invariantSeparatorsPath }
+        .sorted()
+    }
+
+    /**
+     * Kotlin files in `ui` packages of the common source sets. Parsed once for the class: the tests
+     * share it, and parsing every module per test exhausts the test worker's memory.
+     */
+    val uiFiles: List<KoFileDeclaration> by lazy {
+      commonSourceSets
+        .flatMap { Konsist.scopeFromDirectory(it).files }
+        .filter { file -> file.packagee?.name?.let { UI_PACKAGE.containsMatchIn(it) } == true }
+    }
+
+    /** A `ui` segment in the package name: `….app.ui.map`, `….web.ui`, `….mobile.ui.navigation`. */
+    val UI_PACKAGE = Regex("""\.ui(\.|$)""")
+
+    val STATE_TYPE_NAME = Regex("""(UiState|Session|Data)$""")
+
+    val MUTABLE_TYPE = Regex("""\b(Mutable(List|Map|Set|Collection)|ArrayList|HashMap|HashSet)\b""")
+
+    val MUTABLE_FLOW = Regex("""\bMutable(State|Shared)Flow\b""")
+
+    val COMPOSE_STATE = Regex("""\bmutable(\w*StateOf|StateListOf|StateMapOf)\(""")
+
+    val PROTO_PACKAGES = listOf("openforis.collectone.v1.", "google.earthengine.")
+  }
+}

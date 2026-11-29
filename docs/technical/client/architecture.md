@@ -475,6 +475,16 @@ at compile time (`ModuleGraphTest` keeps it as designed); each module's
 `LayerDependencyArchitectureTest` checks the rest with
 [Konsist](https://docs.konsist.lemonappdev.com/), with no allowlists.
 
+Who owns and changes UI state is checked too. `StateOwnershipArchitectureTest`
+(in `shared/app`, over the `ui` packages of `shared/app`, `shared/web`, and
+`shared/mobile`) fails when a UI state type isn't an immutable data class, when
+a `MutableStateFlow` or `MutableSharedFlow` is reachable from outside the class
+that owns it, when a ViewModel holds Compose mutable state instead of
+publishing a `StateFlow`, and when a `ui` file imports a generated proto type.
+The last two rules have shrink-only allowlists of today's exceptions: the Main
+Survey's view mode, the form runner's proto model in data collection, and the
+time series sources.
+
 The domain holds no display text: it describes what to show as semantic enums and
 `DomainMessage` keys (with format arguments), and the presentation mappers in
 `shared/app/ui-common`'s `ui/text/` (`DomainMessageText.kt`, `DomainLabels.kt`,
