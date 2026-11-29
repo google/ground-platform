@@ -16,11 +16,9 @@ package org.openforis.collectone.v2.app.ui.map
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.error.DomainResult
@@ -45,7 +43,9 @@ import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrlRepositor
 internal class OverlayTileUrlRefresher(
   private val scope: CoroutineScope,
   private val overlayTileUrls: OverlayTileUrlRepository,
-  private val session: MutableStateFlow<SurveyMapSession>,
+  private val session: StateFlow<SurveyMapSession>,
+  /** Replaces the session with a transform of it; the session's owner applies it. */
+  private val update: ((SurveyMapSession) -> SurveyMapSession) -> Unit,
 ) {
   private val jobs = mutableMapOf<String, Job>()
   private var lastActiveSurveyId: String = ""
@@ -75,7 +75,7 @@ internal class OverlayTileUrlRefresher(
       lastActiveSurveyId = activeSurveyId
       jobs.values.forEach { it.cancel() }
       jobs.clear()
-      session.update { it.copy(resolvedOverlayTileUrls = emptyMap(), pinnedSceneOverlay = null) }
+      update { it.copy(resolvedOverlayTileUrls = emptyMap(), pinnedSceneOverlay = null) }
     }
     if (activeSurveyId.isBlank()) return
 
@@ -87,7 +87,7 @@ internal class OverlayTileUrlRefresher(
 
     (jobs.keys - activeEeIds).forEach { id ->
       jobs.remove(id)?.cancel()
-      session.update { s -> s.copy(resolvedOverlayTileUrls = s.resolvedOverlayTileUrls - id) }
+      update { s -> s.copy(resolvedOverlayTileUrls = s.resolvedOverlayTileUrls - id) }
     }
     for (source in activeEeSources) {
       if (source.id !in jobs) jobs[source.id] = launchRefreshLoop(activeSurveyId, source.id)
@@ -99,7 +99,7 @@ internal class OverlayTileUrlRefresher(
       when (val resolved = overlayTileUrls.resolve(surveyId, sourceId)) {
         is DomainResult.Success -> {
           val (urlTemplate, ttlSeconds) = resolved.value
-          session.update { s ->
+          update { s ->
             s.copy(resolvedOverlayTileUrls = s.resolvedOverlayTileUrls + (sourceId to urlTemplate))
           }
           delay(ttlSeconds.coerceAtLeast(MIN_REFRESH_SECONDS) * MILLIS_PER_SECOND)

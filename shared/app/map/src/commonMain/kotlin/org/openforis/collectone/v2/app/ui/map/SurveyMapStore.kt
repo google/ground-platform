@@ -113,7 +113,7 @@ internal class SurveyMapStore(
 
   init {
     if (overlayTileUrls != null) {
-      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, mutableSession).start(data)
+      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, session, ::update).start(data)
     }
   }
 
