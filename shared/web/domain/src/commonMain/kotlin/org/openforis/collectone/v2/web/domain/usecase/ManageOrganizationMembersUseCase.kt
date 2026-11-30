@@ -37,6 +37,9 @@ class ManageOrganizationMembersUseCase(private val organizationRepository: Organ
 
     /** The change would leave the organization without an active Manager. */
     data object LastManager : RoleChangeRefusal
+
+    /** The target organization no longer exists. */
+    data object NotFound : RoleChangeRefusal
   }
 
   /** What became of removing a member, a pending invite, or a request to join. */
@@ -47,8 +50,11 @@ class ManageOrganizationMembersUseCase(private val organizationRepository: Organ
      */
     data class Removed(val organization: Organization, val wasSelf: Boolean) : MemberRemoval
 
-    /** Nothing was removed; reported as removing the organization's last Manager. */
+    /** Nothing was removed because doing so would leave the organization without a Manager. */
     data object Refused : MemberRemoval
+
+    /** The target organization no longer exists. */
+    data object NotFound : MemberRemoval
   }
 
   /** Asks to join the listed organization [organizationId] as [email], recording [profile]. */
@@ -79,22 +85,26 @@ class ManageOrganizationMembersUseCase(private val organizationRepository: Organ
    * `null` because it no longer exists.
    */
   fun roleChangeRefusal(organization: Organization?, role: OrganizationRole): RoleChangeRefusal =
-    if (organization?.isSynthetic == true && role != OrganizationRole.MANAGER) {
-      RoleChangeRefusal.EveryoneIsMember(organization.name)
-    } else {
-      RoleChangeRefusal.LastManager
+    when {
+      organization == null -> RoleChangeRefusal.NotFound
+      organization.isSynthetic && role != OrganizationRole.MANAGER ->
+        RoleChangeRefusal.EveryoneIsMember(organization.name)
+      else -> RoleChangeRefusal.LastManager
     }
 
   /**
    * Removes [email]'s membership, pending invite, or request to join from [organizationId].
    * [signedInEmail] is the person doing it; addresses are compared ignoring case to tell whether
-   * they removed themselves. Any refusal by the repository is [MemberRemoval.Refused].
+   * they removed themselves.
    */
   suspend fun removeMember(
     organizationId: String,
     email: String,
     signedInEmail: String,
   ): MemberRemoval {
+    if (organizationRepository.getOrganization(organizationId) == null) {
+      return MemberRemoval.NotFound
+    }
     val wasSelf = email.equals(signedInEmail, ignoreCase = true)
     val updated = organizationRepository.removeMember(organizationId, email)
     return if (updated == null) MemberRemoval.Refused else MemberRemoval.Removed(updated, wasSelf)

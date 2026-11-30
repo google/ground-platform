@@ -29,11 +29,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
-import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.v2.app.domain.model.StraightLineVector
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.withLayerVisible
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.NavigationRepository
@@ -280,11 +278,7 @@ class SurveyMapViewModel(
       session.update { it.copy(isEntityBottomSheetExpanded = false) }
       emit(SurveyMapEvent.SelectionCleared)
     }
-    storeMapLayers(layers.withLayerVisible(layerId, nextVisible))
-  }
-
-  private fun storeMapLayers(layers: List<MapLayerItem>) {
-    viewModelScope.launch { surveyRepository.setMapLayers(layers) }
+    viewModelScope.launch { surveyRepository.toggleLayerVisibility(layerId) }
   }
 
   // --- Selection ---

@@ -105,7 +105,7 @@ internal constructor(
   private fun applyOrganization(organizationId: String?, known: Organization? = null) =
     wizardSession.applyOrganization(organizationId, known)
 
-  private fun applyOverviewStartMethodIfNeeded() = seeder.applyOverviewStartMethodIfNeeded()
+  private suspend fun applyOverviewStartMethodIfNeeded() = seeder.applyOverviewStartMethodIfNeeded()
 
   private fun ensurePrimaryLayerAndForm() = seeder.ensurePrimaryLayerAndForm()
 
@@ -399,28 +399,33 @@ internal constructor(
    */
   private fun transitionToStep(target: CreateSurveyWizardStep) {
     val current = session.value.step
-    if (current == CreateSurveyWizardStep.OVERVIEW && target.ordinal > current.ordinal) {
-      applyOverviewStartMethodIfNeeded()
-    }
-    if (target.ordinal >= CreateSurveyWizardStep.MAP_FEATURES.ordinal) {
-      ensurePrimaryLayerAndForm()
-    }
-    if (target == CreateSurveyWizardStep.FORM_QUESTIONS) {
-      val primaryForm = wizardSession.draft.forms.firstOrNull()
-      if (primaryForm != null) {
-        val previewTarget =
-          SurveyWizardRules.previewTarget(
-            primaryForm.form.availability,
-            session.value.collectionMode,
-          )
-        wizardSession.selectSection(SurveyEditorSection.Form(primaryForm.key))
-        wizardSession.draftEditing.update { s ->
-          val current = s.forms[primaryForm.key] ?: FormEditingState()
-          s.copy(forms = s.forms + (primaryForm.key to current.copy(previewTarget = previewTarget)))
+    viewModelScope.launch {
+      if (current == CreateSurveyWizardStep.OVERVIEW && target.ordinal > current.ordinal) {
+        applyOverviewStartMethodIfNeeded()
+      }
+      if (target.ordinal >= CreateSurveyWizardStep.MAP_FEATURES.ordinal) {
+        ensurePrimaryLayerAndForm()
+      }
+      if (target == CreateSurveyWizardStep.FORM_QUESTIONS) {
+        val primaryForm = wizardSession.draft.forms.firstOrNull()
+        if (primaryForm != null) {
+          val previewTarget =
+            SurveyWizardRules.previewTarget(
+              primaryForm.form.availability,
+              session.value.collectionMode,
+            )
+          wizardSession.selectSection(SurveyEditorSection.Form(primaryForm.key))
+          wizardSession.draftEditing.update { s ->
+            val currentState = s.forms[primaryForm.key] ?: FormEditingState()
+            s.copy(
+              forms =
+                s.forms + (primaryForm.key to currentState.copy(previewTarget = previewTarget))
+            )
+          }
         }
       }
+      wizardSession.update { it.copy(step = target) }
     }
-    wizardSession.update { it.copy(step = target) }
   }
 
   override fun openInSurveyEditor() {

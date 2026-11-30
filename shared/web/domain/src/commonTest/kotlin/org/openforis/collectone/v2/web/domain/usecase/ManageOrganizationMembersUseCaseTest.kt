@@ -92,8 +92,8 @@ class ManageOrganizationMembersUseCaseTest {
     )
     for (role in OrganizationRole.entries) {
       assertEquals(RoleChangeRefusal.LastManager, useCase.roleChangeRefusal(regular, role))
-      // An organization that no longer exists is reported like a last Manager.
-      assertEquals(RoleChangeRefusal.LastManager, useCase.roleChangeRefusal(null, role))
+      // An organization that no longer exists is reported as NotFound.
+      assertEquals(RoleChangeRefusal.NotFound, useCase.roleChangeRefusal(null, role))
     }
   }
 
@@ -131,6 +131,6 @@ class ManageOrganizationMembersUseCaseTest {
 
     assertEquals(MemberRemoval.Refused, runNow { useCase.removeMember(kfs, me, me) })
     assertTrue(stored(kfs).isMember(me))
-    assertEquals(MemberRemoval.Refused, runNow { useCase.removeMember("org-missing", me, me) })
+    assertEquals(MemberRemoval.NotFound, runNow { useCase.removeMember("org-missing", me, me) })
   }
 }

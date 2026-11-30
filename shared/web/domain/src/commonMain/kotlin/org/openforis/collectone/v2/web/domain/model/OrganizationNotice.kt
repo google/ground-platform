@@ -31,5 +31,9 @@ sealed interface OrganizationNotice {
 
   data object LastManagerLeave : OrganizationNotice
 
+  data object NotFound : OrganizationNotice
+
+  data class LibraryManagersOnly(val organizationName: String) : OrganizationNotice
+
   data class Left(val organizationName: String) : OrganizationNotice
 }

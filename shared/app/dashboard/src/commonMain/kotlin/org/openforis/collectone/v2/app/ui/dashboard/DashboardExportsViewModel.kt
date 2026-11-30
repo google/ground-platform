@@ -195,12 +195,7 @@ class DashboardExportsViewModel(
   override fun googleEarthOpenUrl(
     balloonAppUrl: String,
     serviceUrl: String,
-  ): String? {
-    val current = source.value
-    val url = exports.googleEarthOpenUrl(current, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch { exports.recordSurveyExport(current) }
-    return url
-  }
+  ): String? = exports.googleEarthOpenUrl(source.value, balloonAppUrl, serviceUrl)
 
   override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
     val current = source.value

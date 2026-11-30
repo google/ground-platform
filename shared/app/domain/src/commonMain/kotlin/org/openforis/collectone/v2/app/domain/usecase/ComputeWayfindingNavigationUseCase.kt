@@ -17,7 +17,6 @@ import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -412,22 +411,6 @@ class ComputeWayfindingNavigationUseCase {
         )
       }
     }
-  }
-
-  fun stepTowardTarget(
-    currentX: Float,
-    currentY: Float,
-    targetX: Float,
-    targetY: Float,
-    stepFraction: Float = 0.45f,
-  ): Pair<Float, Float> {
-    val clampedStep = stepFraction.coerceIn(0.1f, 1.0f)
-    val dx = targetX - currentX
-    val dy = targetY - currentY
-    if (hypot(dx.toDouble(), dy.toDouble()) < 0.008) {
-      return targetX to targetY
-    }
-    return (currentX + dx * clampedStep) to (currentY + dy * clampedStep)
   }
 
   private companion object {

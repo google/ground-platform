@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.web.data.repository
 
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
@@ -49,16 +48,13 @@ internal class WizardDraftSeeder(
   private val suggestImportConceptMatches =
     SuggestImportConceptMatchesUseCase(SearchConceptsUseCase())
 
-  private val viewModelScope
-    get() = wizardSession.scope
-
   private val session
     get() = wizardSession.session
 
   private val uiState
     get() = wizardSession.uiState
 
-  fun applyOverviewStartMethodIfNeeded() {
+  suspend fun applyOverviewStartMethodIfNeeded() {
     val s = session.value
     when (s.startMethod) {
       WizardStartMethod.FROM_SCRATCH -> {
@@ -71,18 +67,16 @@ internal class WizardDraftSeeder(
             (s.appliedStartMethod != WizardStartMethod.COPY_EXISTING ||
               s.appliedCopySourceId != sourceId)
         ) {
-          viewModelScope.launch {
-            val sourceDraft = surveyEditorRepository.getDraft(sourceId)
-            wizardSession.replaceWorkingDraft({ current ->
-              configureWizardSurveyDraft.copyStructureFromSource(current, sourceDraft)
-            })
-            wizardSession.update {
-              it.copy(
-                appliedStartMethod = WizardStartMethod.COPY_EXISTING,
-                appliedCopySourceId = sourceId,
-                seededPurposeIds = sourceDraft.details.purposeIds.toSet(),
-              )
-            }
+          val sourceDraft = surveyEditorRepository.getDraft(sourceId)
+          wizardSession.replaceWorkingDraft({ current ->
+            configureWizardSurveyDraft.copyStructureFromSource(current, sourceDraft)
+          })
+          wizardSession.update {
+            it.copy(
+              appliedStartMethod = WizardStartMethod.COPY_EXISTING,
+              appliedCopySourceId = sourceId,
+              seededPurposeIds = sourceDraft.details.purposeIds.toSet(),
+            )
           }
         }
       }

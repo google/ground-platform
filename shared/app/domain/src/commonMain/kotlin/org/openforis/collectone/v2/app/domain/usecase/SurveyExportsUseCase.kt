@@ -300,9 +300,15 @@ class SurveyExportsUseCase(
   suspend fun recordDatasetExport(data: SurveyExportSource, datasetId: String, profileId: String?) =
     exportSurveyData.recordExport(data.activeSurveyId, data.datasetEntities(datasetId), profileId)
 
-  /** Records an export of every record of the active survey in [data]. */
-  suspend fun recordSurveyExport(data: SurveyExportSource) =
-    exportSurveyData.recordExport(data.activeSurveyId, data.content.entities, null)
+  /** Records an export of the active survey's Map layer records included in [surveyKml]. */
+  suspend fun recordSurveyExport(data: SurveyExportSource) {
+    val mapDatasetIds =
+      data.draft?.datasets?.filter { it.kind == DatasetKind.MAP_LAYER }?.map { it.id }?.toSet()
+    val exportedEntities =
+      if (mapDatasetIds == null) data.content.entities
+      else data.content.entities.filter { it.datasetId in mapDatasetIds }
+    exportSurveyData.recordExport(data.activeSurveyId, exportedEntities, null)
+  }
 
   private fun activeLibrary(data: SurveyExportSource): ResolvedLibrary {
     val organizationId = data.surveys.firstOrNull { it.id == data.activeSurveyId }?.organizationId

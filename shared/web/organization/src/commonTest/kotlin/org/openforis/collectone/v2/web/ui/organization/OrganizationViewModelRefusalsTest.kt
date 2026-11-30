@@ -28,8 +28,6 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_library_managers_only
 import org.openforis.collectone.v2.web.resources.org_error_not_found
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed
-import org.openforis.collectone.v2.web.resources.org_notice_last_manager_leave
-import org.openforis.collectone.v2.web.resources.org_notice_last_manager_role
 import org.openforis.collectone.v2.web.resources.org_notice_left
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 import org.openforis.collectone.v2.web.ui.text.organizationMessage
@@ -72,13 +70,13 @@ class OrganizationViewModelRefusalsTest {
   }
 
   @Test
-  fun setMemberRole_andRemoveMember_inAMissingOrganization_showTheLastManagerNotices() {
+  fun setMemberRole_andRemoveMember_inAMissingOrganization_showNotFoundNotice() {
     val f = OrganizationTestFixture()
     f.membersViewModel.setMemberRole("org-missing", f.me, OrganizationRole.MEMBER)
-    assertEquals(organizationMessage(Res.string.org_notice_last_manager_role), f.uiState.notice)
+    assertEquals(organizationMessage(Res.string.org_error_not_found), f.uiState.notice)
 
     f.membersViewModel.removeMember("org-missing", f.me)
-    assertEquals(organizationMessage(Res.string.org_notice_last_manager_leave), f.uiState.notice)
+    assertEquals(organizationMessage(Res.string.org_error_not_found), f.uiState.notice)
   }
 
   @Test
@@ -198,7 +196,7 @@ class OrganizationViewModelRefusalsTest {
   }
 
   @Test
-  fun libraryActionsWithoutAResult_byANonManager_changeNothing_andShowNoNotice() {
+  fun libraryActionsWithoutAResult_byANonManager_changeNothing_andReportPermissionError() {
     val f = OrganizationTestFixture()
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     f.viewModel.openOrganization(mekong)
@@ -213,7 +211,21 @@ class OrganizationViewModelRefusalsTest {
     f.libraryViewModel.setGlobalEntryHidden(mekong, template.id, true)
 
     assertEquals(before, f.library)
-    assertNull(f.uiState.notice)
+    assertEquals(
+      organizationMessage(Res.string.org_error_library_managers_only, f.organization(mekong).name),
+      f.uiState.notice,
+    )
     assertFalse(f.uiState.isSaving)
+  }
+
+  @Test
+  fun memberActions_onMissingOrganization_reportNotFound() {
+    val f = OrganizationTestFixture()
+    f.membersViewModel.setMemberRole("org-missing", f.me, OrganizationRole.MEMBER)
+    assertEquals(organizationMessage(Res.string.org_error_not_found), f.uiState.notice)
+
+    f.viewModel.dismissNotice()
+    f.membersViewModel.removeMember("org-missing", f.me)
+    assertEquals(organizationMessage(Res.string.org_error_not_found), f.uiState.notice)
   }
 }

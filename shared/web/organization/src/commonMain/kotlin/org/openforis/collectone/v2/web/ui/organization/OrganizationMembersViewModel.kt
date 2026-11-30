@@ -147,6 +147,7 @@ class OrganizationMembersViewModel(
             is RoleChangeRefusal.EveryoneIsMember ->
               OrganizationNotice.RoleAllUsers(refusal.organizationName)
             RoleChangeRefusal.LastManager -> OrganizationNotice.LastManagerRole
+            RoleChangeRefusal.NotFound -> OrganizationNotice.NotFound
           }
         openOrganizationRepository.update { it.copy(notice = notice) }
       }
@@ -157,6 +158,8 @@ class OrganizationMembersViewModel(
     val remover = signedInEmail
     launchSaving {
       when (val removal = manageMembersUseCase.removeMember(organizationId, email, remover)) {
+        MemberRemoval.NotFound ->
+          openOrganizationRepository.update { it.copy(notice = OrganizationNotice.NotFound) }
         MemberRemoval.Refused ->
           openOrganizationRepository.update {
             it.copy(notice = OrganizationNotice.LastManagerLeave)

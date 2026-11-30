@@ -361,6 +361,16 @@ class SurveyMapViewModelTest {
   }
 
   @Test
+  fun quickLayerToggles_preserveEveryToggle() {
+    val f = Fixture()
+    f.viewModel.toggleLayerVisibility("layer-coffee-parcels")
+    f.viewModel.toggleLayerVisibility("layer-water-points")
+
+    assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
+    assertFalse(f.uiState.visibleLayerIds.contains("layer-water-points"))
+  }
+
+  @Test
   fun navigationToAFeatureOnAHiddenLayer_showsItsLayerAgain() = runTest {
     val f = Fixture()
     f.viewModel.toggleLayerVisibility("layer-coffee-parcels")

@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.web.ui.organization
 
 import org.openforis.collectone.v2.web.domain.model.OrganizationNotice
 import org.openforis.collectone.v2.web.resources.Res
+import org.openforis.collectone.v2.web.resources.org_error_library_managers_only
+import org.openforis.collectone.v2.web.resources.org_error_not_found
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed_country
 import org.openforis.collectone.v2.web.resources.org_notice_created
@@ -45,5 +47,8 @@ internal fun OrganizationNotice.toOrganizationMessage(): OrganizationMessage =
       organizationMessage(Res.string.org_notice_last_manager_role)
     OrganizationNotice.LastManagerLeave ->
       organizationMessage(Res.string.org_notice_last_manager_leave)
+    OrganizationNotice.NotFound -> organizationMessage(Res.string.org_error_not_found)
+    is OrganizationNotice.LibraryManagersOnly ->
+      organizationMessage(Res.string.org_error_library_managers_only, organizationName)
     is OrganizationNotice.Left -> organizationMessage(Res.string.org_notice_left, organizationName)
   }

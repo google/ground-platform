@@ -38,6 +38,7 @@ import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.LibraryCatalogEntry
+import org.openforis.collectone.v2.web.domain.model.OrganizationNotice
 import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
@@ -65,7 +66,7 @@ class OrganizationLibraryViewModel(
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   libraryRepository: LibraryRepository,
-  openOrganizationRepository: OpenOrganizationRepository,
+  private val openOrganizationRepository: OpenOrganizationRepository,
   private val manageLibraryUseCase: ManageLibraryUseCase,
   private val listLibraryUseCase: ListOrganizationLibraryUseCase,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
@@ -156,6 +157,22 @@ class OrganizationLibraryViewModel(
     } finally {
       mutableSession.update { it.copy(isSaving = false) }
     }
+  }
+
+  private fun checkLibraryEditable(organizationId: String): Boolean {
+    val current = data.value
+    val organization = current.organizations.firstOrNull { it.id == organizationId }
+    val notice =
+      when (
+        manageLibraryUseCase.editRefusal(organization, current.isSignedIn, current.signedInEmail)
+      ) {
+        null -> return true
+        ManageLibraryUseCase.EditRefusal.ORGANIZATION_NOT_FOUND -> OrganizationNotice.NotFound
+        ManageLibraryUseCase.EditRefusal.MANAGERS_ONLY ->
+          OrganizationNotice.LibraryManagersOnly(organization?.name.orEmpty())
+      }
+    openOrganizationRepository.update { it.copy(notice = notice) }
+    return false
   }
 
   /** Returns session state to its defaults (used by session resets). */
@@ -307,7 +324,7 @@ class OrganizationLibraryViewModel(
     templateId: String,
     purposePackIds: List<String>,
   ) {
-    if (libraryEditError(organizationId) != null) return
+    if (!checkLibraryEditable(organizationId)) return
     launchSaving {
       manageLibraryUseCase.setTemplatePurposePacks(organizationId, templateId, purposePackIds)
     }
@@ -329,7 +346,7 @@ class OrganizationLibraryViewModel(
   }
 
   override fun deleteTemplate(organizationId: String, templateId: String) {
-    if (libraryEditError(organizationId) != null) return
+    if (!checkLibraryEditable(organizationId)) return
     launchSaving { manageLibraryUseCase.deleteTemplate(organizationId, templateId) }
   }
 
@@ -404,7 +421,7 @@ class OrganizationLibraryViewModel(
   }
 
   override fun deletePurposePack(organizationId: String, packId: String) {
-    if (libraryEditError(organizationId) != null) return
+    if (!checkLibraryEditable(organizationId)) return
     launchSaving { manageLibraryUseCase.deletePurposePack(organizationId, packId) }
   }
 
@@ -413,7 +430,7 @@ class OrganizationLibraryViewModel(
     globalEntryId: String,
     hidden: Boolean,
   ) {
-    if (libraryEditError(organizationId) != null) return
+    if (!checkLibraryEditable(organizationId)) return
     launchSaving {
       manageLibraryUseCase.setGlobalEntryHidden(organizationId, globalEntryId, hidden)
     }

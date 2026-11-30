@@ -181,6 +181,9 @@ class DashboardExportTest {
       )
     assertTrue(earthUrl.startsWith("https://earth.google.com/web/c/"), earthUrl)
     assertNull(viewModel.googleEarthOpenUrl(serviceUrl = ""))
+    // Opening in Google Earth only builds a NetworkLink URL; only the KML file export above is
+    // recorded.
+    assertEquals(1, recorded().size)
   }
 
   @Test
