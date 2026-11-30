@@ -86,7 +86,9 @@ import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.ui.common.appendGeoId
 import org.openforis.collectone.v2.app.ui.common.geoIdInlineContent
 import org.openforis.collectone.v2.app.ui.common.geoIdPendingSyncDescription
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsUiState
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityStatusChip
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
@@ -269,14 +271,17 @@ private fun DashboardTimeSeriesHeader(
  * Collapsible panel over the bottom of the map with one tab per entity dataset (
  * [DashboardDataTable]) in [uiState], with the row of [selectedEntityId] highlighted. It stays
  * collapsed until the user expands it (▲ toggle, a tab, or the details' "Show in table" button),
- * and follows the selected entity's dataset. Tab, expand, and collapse intents go to [actions];
- * clicking a row reports it through [onRowClick].
+ * and follows the selected entity's dataset. Each tab's export choices come from [exports]. Tab,
+ * expand, and collapse intents go to [actions] and exports to [exportActions]; clicking a row
+ * reports it through [onRowClick].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DashboardDataTablesPanel(
   uiState: DashboardUiState,
-  actions: DashboardActions,
+  exports: DashboardExportsUiState,
+  actions: DashboardTableActions,
+  exportActions: DashboardExportActions,
   selectedEntityId: String?,
   onRowClick: (DashboardDataTableRow) -> Unit,
   expandedTableHeight: Dp,
@@ -302,7 +307,7 @@ internal fun DashboardDataTablesPanel(
       rememberDashboardTableCache(
         uiState.survey.activeSurveyId,
         activeTab.datasetId,
-        actions.tableRepository(),
+        exportActions.tableRepository(),
       )
     } else {
       null
@@ -332,8 +337,9 @@ internal fun DashboardDataTablesPanel(
         columnGroups = groupState.groupedProperties.groups,
         expandedGroupIds = groupState.expandedGroupIds,
         onToggleGroup = { group -> groupState.toggle(group.id, true) },
-        exportOptions = uiState.survey.exportOptions[activeTab.datasetId],
+        exportOptions = exports.exportOptions[activeTab.datasetId],
         actions = actions,
+        exportActions = exportActions,
       )
       if (isTableShown) {
         DashboardDataTablesBody(
@@ -458,7 +464,8 @@ private fun DashboardDataTablesHeader(
   expandedGroupIds: Set<String>,
   onToggleGroup: (ColumnPrefixGroup<String>) -> Unit,
   exportOptions: DatasetExportOptions?,
-  actions: DashboardActions,
+  actions: DashboardTableActions,
+  exportActions: DashboardExportActions,
 ) {
   Row(
     modifier =
@@ -495,7 +502,7 @@ private fun DashboardDataTablesHeader(
         buildSingleDashboardCsvTable(fullEntities, selectedEntityId, uiState)
       },
       options = exportOptions,
-      actions = actions,
+      actions = exportActions,
     )
     IconButton(onClick = { actions.toggleDashboardTableExpanded() }) {
       Icon(
@@ -515,7 +522,7 @@ private fun DashboardDataTablesHeader(
 private fun DashboardDatasetTabBar(
   tabs: List<DashboardDatasetTab>,
   selectedIndex: Int,
-  actions: DashboardActions,
+  actions: DashboardTableActions,
   modifier: Modifier = Modifier,
 ) {
   PrimaryScrollableTabRow(

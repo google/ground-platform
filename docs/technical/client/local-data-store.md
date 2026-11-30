@@ -370,14 +370,24 @@ sync state behind it is kept on the device
     `ComputeWayfindingNavigationUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
     `DashboardViewModel` (the web dashboard's panel layout, data tables, layer
-    selection, and entity details pane; the web Surveys page; the searchable
-    list's search query and collapsed datasets; and the `Uploads` drawer
-    sub-screen) observes surveys, map features, and layers through
-    `SurveyRepository`, organizations through `OrganizationRepository`, the
-    signed-in user through `AuthRepository`, and the mutation log through
-    `MutationRepository`; it creates surveys with `CreateSurveyUseCase` and
-    uploads with `SyncMutationsUseCase`. Switching the active survey, showing
-    the `Uploads` sub-screen, and notices are `DashboardEvent`s the shell
+    selection, and entity details pane; the web Surveys page; and the
+    searchable list's collapsed datasets) observes surveys, map features, and
+    layers through `SurveyRepository`, organizations through
+    `OrganizationRepository`, the signed-in user through `AuthRepository`, and
+    organization libraries through `LibraryRepository`; it creates surveys
+    with `CreateSurveyUseCase`. Switching the active survey and notices are
+    `DashboardEvent`s the shell applies. `DashboardExportsViewModel` (which
+    exports each dataset of the active survey offers, and the export files)
+    observes the surveys and the active survey's content through
+    `SurveyRepository`, its draft through `SurveyEditorRepository`, and
+    organization libraries through `LibraryRepository`, and builds and records
+    exports with `SurveyExportsUseCase`. `UploadsViewModel` (the `Uploads`
+    drawer sub-screen: its filters, the changes waiting to be sent or already
+    sent, and sending them) observes the mutation log through
+    `MutationRepository`, the active survey and its map features through
+    `SurveyRepository`, and activity records waiting to upload through
+    `ImpactEventRepository`, and uploads with `SyncMutationsUseCase`. Showing
+    the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
     applies. `OrganizationViewModel` (the web organizations directory and the
     organization page's details, surveys, members, and imagery sources)
     observes organizations through `OrganizationRepository`, surveys through

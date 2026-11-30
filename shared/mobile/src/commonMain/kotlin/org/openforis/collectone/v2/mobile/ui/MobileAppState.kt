@@ -232,7 +232,7 @@ class MobileAppState(
    * upload queue and sync now. In the workbench, its [workbenchHooks] simulate the retry instead.
    */
   override fun retryFailedUploads() {
-    workbenchHooks?.retryFailedUploads() ?: viewModels.dashboard.syncAllOutboxMutations()
+    workbenchHooks?.retryFailedUploads() ?: viewModels.uploads.syncAllOutboxMutations()
   }
 
   // --- Reactions to the session's cross-feature outcomes (SessionShell) ---
@@ -468,11 +468,11 @@ class MobileAppState(
   }
 
   /**
-   * Drawer option Uploads, with no map feature filter. The dashboard reports it and the coordinator
+   * Drawer option Uploads, with no map feature filter. Its ViewModel reports it and the coordinator
    * calls [onUploadsOpened], which navigates, so Uploads opened from a feature's details goes
    * through the same path.
    */
-  override fun drawerOpenUploads() = viewModels.dashboard.showUploads(null)
+  override fun drawerOpenUploads() = viewModels.uploads.showUploads(null)
 
   /** Drawer option About: what the app is for, its version, and its contributors. */
   override fun drawerOpenAbout() {
@@ -487,7 +487,7 @@ class MobileAppState(
    */
   fun closeDrawerSubView() {
     navigator.popBackTo(MobileRoute.MainSurvey)
-    viewModels.dashboard.clearUploadsEntityFilter()
+    viewModels.uploads.clearUploadsEntityFilter()
   }
 
   /**

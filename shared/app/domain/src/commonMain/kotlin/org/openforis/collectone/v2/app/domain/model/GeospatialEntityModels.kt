@@ -175,7 +175,7 @@ data class GeospatialEntityItem(
 
   /**
    * True when `marker-symbol` is in the initial empty circle (`"○"`) workflow state. Unrelated to
-   * upload state; see `DashboardUiState.pendingUploadEntityIds` for unsynced changes.
+   * upload state; see `UploadsUiState.pendingUploadEntityIds` for unsynced changes.
    */
   val isNotStarted: Boolean
     get() = markerSymbol == "○"

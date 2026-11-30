@@ -17,10 +17,12 @@ package org.openforis.collectone.v2.app.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 
 /**
- * The dashboard feature's part of the app's dependency graph: its ViewModel, which views get with
+ * The dashboard feature's part of the app's dependency graph: its ViewModels, which views get with
  * `koinViewModel()`. `appModules` (in `:shared:app`) includes it.
  */
 val dashboardModule: Module = module {
@@ -29,15 +31,27 @@ val dashboardModule: Module = module {
       surveyRepository = get(),
       organizationRepository = get(),
       authRepository = get(),
-      mutationRepository = get(),
       createSurveyUseCase = get(),
-      syncMutationsUseCase = get(),
       libraryRepository = get(),
       resolveLibraryUseCase = get(),
-      impactEventRepository = get(),
+    )
+  }
+  viewModel {
+    DashboardExportsViewModel(
+      surveyRepository = get(),
+      libraryRepository = get(),
+      resolveLibraryUseCase = get(),
       surveyEditorRepository = get(),
       exportSurveyData = get(),
       entityTableRepository = getOrNull(),
+    )
+  }
+  viewModel {
+    UploadsViewModel(
+      surveyRepository = get(),
+      mutationRepository = get(),
+      syncMutationsUseCase = get(),
+      impactEventRepository = get(),
     )
   }
 }

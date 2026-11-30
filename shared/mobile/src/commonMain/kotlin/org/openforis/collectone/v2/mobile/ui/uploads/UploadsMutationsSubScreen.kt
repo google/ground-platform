@@ -59,8 +59,8 @@ import org.openforis.collectone.v2.app.domain.model.MutationSyncState
 import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.ui.common.FlatFilterChip
 import org.openforis.collectone.v2.app.ui.common.horizontalScrollWithMouseDrag
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsActions
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityGeometryIcon
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.labelRes
@@ -106,14 +106,14 @@ import org.openforis.collectone.v2.mobile.resources.mobile_uploads_title
  */
 @Composable
 internal fun UploadsMutationsSubScreen(
-  uiState: DashboardUiState,
-  actions: DashboardActions,
+  uiState: UploadsUiState,
+  actions: UploadsActions,
   onBack: () -> Unit,
   onOpenSubmission: (submissionId: String) -> Unit,
   onOpenEntity: (entityId: String) -> Unit,
 ) {
-  val filteredMutations = uiState.uploads.filteredUploadMutations
-  val activeFilter = uiState.uploads.selectedUploadStatusFilter
+  val filteredMutations = uiState.filteredUploadMutations
+  val activeFilter = uiState.selectedUploadStatusFilter
 
   Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
@@ -147,7 +147,7 @@ internal fun UploadsMutationsSubScreen(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        if (uiState.outboxMutationCount > 0 || uiState.uploads.pendingActivityRecordCount > 0) {
+        if (uiState.outboxMutationCount > 0 || uiState.pendingActivityRecordCount > 0) {
           FilledTonalButton(
             onClick = { actions.syncAllOutboxMutations() },
             shape = MaterialTheme.shapes.small,
@@ -191,7 +191,7 @@ internal fun UploadsMutationsSubScreen(
     }
 
     // Activity records (e.g. PDF receipts) saved offline upload with the next sync.
-    val pendingActivityRecords = uiState.uploads.pendingActivityRecordCount
+    val pendingActivityRecords = uiState.pendingActivityRecordCount
     if (pendingActivityRecords > 0) {
       Text(
         text =

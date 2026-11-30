@@ -27,7 +27,7 @@ Each feature's ViewModel sits in its feature's package, next to its UI state and
 | :--- | :--- | :--- |
 | Survey map (`SurveyMapViewModel`, `SurveyMapActions`) | `ui/map/` | `:shared:app:map` |
 | Data collection (`DataCollectionViewModel`, `DataCollectionActions`) | `ui/datacollection/` | `:shared:app:datacollection` |
-| Dashboard (`DashboardViewModel`, `DashboardActions`) | `ui/dashboard/` | `:shared:app:dashboard` |
+| Dashboard (`DashboardViewModel`, `DashboardActions`; `DashboardExportsViewModel`, `DashboardExportActions`; `UploadsViewModel`, `UploadsActions`) | `ui/dashboard/` | `:shared:app:dashboard` |
 | Onboarding (`OnboardingViewModel`, `OnboardingActions`) | `ui/onboarding/` | `:shared:app:onboarding` |
 | Settings (`SettingsViewModel`, `SettingsActions`) | `ui/settings/` | `:shared:app:settings` |
 | List search (`ListSearchViewModel`, `ListSearchActions`) | `ui/listsearch/` | `:shared:app:listsearch` |

@@ -146,9 +146,21 @@ class SessionCoordinatorTest {
     val shell = RecordingShell()
     SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), shell)
 
-    viewModels.dashboard.showUploads(filter = null)
+    viewModels.uploads.showUploads(filter = null)
 
     assertEquals(listOf("uploads opened"), shell.calls)
+  }
+
+  @Test
+  fun syncingAnUpload_showsItsNotice() {
+    val notices = holder.koin.get<NoticeRepository>()
+    SessionCoordinator(holder, viewModels, notices, RecordingShell())
+    val mutation = viewModels.uploads.uiState.value.outboxMutations.first()
+
+    viewModels.uploads.syncMutationNow(mutation.id)
+
+    val notice = checkNotNull(notices.notice.value)
+    assertTrue(notice.startsWith("Uploaded mutation "), notice)
   }
 
   @Test
@@ -173,6 +185,19 @@ class SessionCoordinatorTest {
     coordinator.reset()
 
     assertNull(notices.notice.value)
+  }
+
+  @Test
+  fun reset_returnsTheDashboardLayoutAndTheUploadsFiltersToTheirDefaults() {
+    val coordinator =
+      SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), RecordingShell())
+    viewModels.dashboard.collapseSidePanel()
+    viewModels.uploads.openUploadsForEntity(NYR_104)
+
+    coordinator.reset()
+
+    assertTrue(viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
+    assertNull(viewModels.uploads.uiState.value.uploadsEntityFilterId)
   }
 
   /** Records the shell reactions the coordinator asks for, in order. */

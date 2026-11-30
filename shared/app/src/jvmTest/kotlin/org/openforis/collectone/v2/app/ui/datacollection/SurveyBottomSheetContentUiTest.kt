@@ -363,7 +363,7 @@ class SurveyBottomSheetContentUiTest {
     // their own (see its feature history tests); the sheet keeps the feature's properties.
     val dashboard = session.viewModels.dashboard.uiState.value
     assertEquals(EntityDetailsPane.SUBMISSIONS, dashboard.layout.entityDetailsPane)
-    assertEquals(null, dashboard.uploads.uploadsEntityFilterId)
+    assertEquals(null, session.viewModels.uploads.uiState.value.uploadsEntityFilterId)
     onNodeWithText("Details").assertExists()
   }
 

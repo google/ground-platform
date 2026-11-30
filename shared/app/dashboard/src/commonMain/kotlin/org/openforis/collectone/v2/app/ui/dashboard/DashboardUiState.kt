@@ -15,21 +15,17 @@ package org.openforis.collectone.v2.app.ui.dashboard
 
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
-import org.openforis.collectone.v2.app.domain.model.MutationLogItem
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.domain.model.entityDatasetLayersIn
 import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
-import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 
 /**
  * Screen state of the web dashboard (panel layout, data tables, layer selection, entity details
- * pane), the web Surveys landing page, the searchable list's collapsed datasets, and the `Uploads`
- * drawer sub-screen (mutation log and sync), observed as an immutable snapshot.
+ * pane), the web Surveys landing page, and the searchable list's collapsed datasets, observed as an
+ * immutable snapshot.
  */
 data class DashboardUiState(
   /** The surveys, organizations, and the active survey's records, from the local data store. */
@@ -39,8 +35,6 @@ data class DashboardUiState(
    * collapsed.
    */
   val layout: DashboardLayoutState = DashboardLayoutState(),
-  /** The Uploads page: its filters and the changes waiting to be sent or already sent. */
-  val uploads: DashboardUploadsState = DashboardUploadsState(),
 ) {
   // --- Surveys ---
 
@@ -79,44 +73,6 @@ data class DashboardUiState(
     value: String,
   ): GeospatialEntityItem? = survey.entities.relatedEntityForPropertyValue(entity, value)
 
-  // --- Uploads ---
-
-  /** Entity the `Uploads` screen is currently filtered to, if any. */
-  val uploadsEntityFilter: GeospatialEntityItem?
-    get() = uploads.uploadsEntityFilterId?.let { id -> survey.entities.firstOrNull { it.id == id } }
-
-  val outboxMutationCount: Int
-    get() = uploads.outboxMutations.size
-
-  val uploadedMutationCount: Int
-    get() = uploads.uploadedMutations.size
-
-  /** Count of mutations matching [filter] (and the entity filter) on the `Uploads` screen. */
-  fun uploadCountForFilter(filter: UploadStatusFilter): Int =
-    survey.mutations.count {
-      it.uploadStatusFilter == filter &&
-        (uploads.uploadsEntityFilterId == null || it.entityId == uploads.uploadsEntityFilterId)
-    }
-
-  /** Number of local mutations (any upload state) recorded for the entity with [entityId]. */
-  fun uploadCountForEntity(entityId: String): Int =
-    survey.mutations.count { it.entityId == entityId }
-
-  /** Number of not-yet-uploaded mutations recorded for the entity with [entityId]. */
-  fun pendingUploadCountForEntity(entityId: String): Int =
-    survey.mutations.count {
-      it.entityId == entityId && it.isOutbox
-    }
-
-  /**
-   * True when [submission] is stored on this device, i.e. it was recorded locally and appears in
-   * the local mutation log. Other collectors' submissions are only fetched when online.
-   */
-  fun isSubmissionStoredOnDevice(submission: SubmissionPreviewItem): Boolean =
-    survey.mutations.any {
-      it.submissionId == submission.id
-    }
-
   companion object {
     /** Default width of the web dashboard's left-hand panel, in dp. */
     const val DEFAULT_SIDE_PANEL_WIDTH_DP = 300f
@@ -131,10 +87,6 @@ data class DashboardUiState(
 
 /** The surveys, organizations, and the active survey's records, from the local data store. */
 data class DashboardDataState(
-  /** Export choices for each dataset of the active survey, by dataset ID. */
-  val exportOptions: Map<String, DatasetExportOptions> = emptyMap(),
-  /** Whether the active survey has at least one map layer with an Open in Google Earth form. */
-  val hasGoogleEarthForms: Boolean = false,
   val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val organizations: List<Organization> = emptyList(),
@@ -148,8 +100,6 @@ data class DashboardDataState(
   val entities: List<GeospatialEntityItem> = emptyList(),
   /** The active survey's map layers, styled with the published Survey editor draft (if any). */
   val mapLayers: List<MapLayerItem> = emptyList(),
-  /** Local mutation log of the active survey, in store order. */
-  val mutations: List<MutationLogItem> = emptyList(),
 )
 
 /**
@@ -194,26 +144,6 @@ data class DashboardLayoutState(
   val collapsedListDatasetIds: Set<String> = emptySet(),
 )
 
-/** The Uploads page: its filters and the changes waiting to be sent or already sent. */
-data class DashboardUploadsState(
-  /** Active status filter chip on the `Uploads` screen, or `null` when all uploads are shown. */
-  val selectedUploadStatusFilter: UploadStatusFilter? = null,
-  /**
-   * Entity the `Uploads` screen is filtered to (opened from a map feature's details), or `null`.
-   */
-  val uploadsEntityFilterId: String? = null,
-  val allMutationsSorted: List<MutationLogItem> = emptyList(),
-  /** Mutations shown on the `Uploads` screen after the status and entity filters, newest first. */
-  val filteredUploadMutations: List<MutationLogItem> = emptyList(),
-  /** Pending, in-progress, or failed mutations, newest first. */
-  val outboxMutations: List<MutationLogItem> = emptyList(),
-  val uploadedMutations: List<MutationLogItem> = emptyList(),
-  /** IDs of map features with at least one not-yet-uploaded mutation. */
-  val pendingUploadEntityIds: Set<String> = emptySet(),
-  /** Activity records (e.g. PDF receipts) recorded offline and waiting to upload on sync. */
-  val pendingActivityRecordCount: Int = 0,
-)
-
 /** One-off outcomes of dashboard actions that the app shell applies outside this slice. */
 sealed interface DashboardEvent {
   /**
@@ -221,9 +151,6 @@ sealed interface DashboardEvent {
    * selection scoped to the previous survey.
    */
   data class SurveyActivated(val surveyId: String) : DashboardEvent
-
-  /** The `Uploads` screen was requested; the shell closes the drawer and shows the sub-screen. */
-  data object UploadsOpened : DashboardEvent
 
   data class Notice(val message: String) : DashboardEvent
 }

@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.domain.usecase.ExportFile
 import org.openforis.collectone.v2.app.domain.usecase.ProfileExportPlan
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
@@ -92,7 +92,7 @@ internal fun DashboardExportButton(
   buildCsvTableFromEntities:
     (List<org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem>) -> DashboardDataTable,
   options: DatasetExportOptions?,
-  actions: DashboardActions,
+  actions: DashboardExportActions,
   download: (ExportFile) -> Unit = { file ->
     downloadTextFile(fileName = file.fileName, mimeType = file.mimeType, content = file.content)
   },
@@ -195,7 +195,7 @@ internal fun DashboardExportButton(
 private fun downloadCsvTable(
   csvTable: DashboardDataTable,
   datasetId: String,
-  actions: DashboardActions,
+  actions: DashboardExportActions,
   download: (ExportFile) -> Unit,
 ) {
   download(
@@ -212,7 +212,7 @@ private fun downloadCsvTable(
 private fun DashboardGeospatialExportItems(
   datasetId: String,
   showOpenInGoogleEarth: Boolean,
-  actions: DashboardActions,
+  actions: DashboardExportActions,
   lazyEnabled: Boolean,
   scope: CoroutineScope,
   download: (ExportFile) -> Unit,

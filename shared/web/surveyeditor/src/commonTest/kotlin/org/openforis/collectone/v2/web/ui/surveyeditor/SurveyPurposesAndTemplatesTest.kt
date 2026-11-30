@@ -24,7 +24,6 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.v2.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
@@ -37,11 +36,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
-import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
@@ -305,21 +301,16 @@ class SurveyPurposesAndTemplatesTest {
     val surveys = SurveyRepositoryImpl(store)
     val editorRepository = SurveyEditorRepositoryImpl(store)
     val libraries = LibraryRepositoryImpl(store)
-    val mutations = MutationRepositoryImpl(store)
     val runner = LocalStoreTransactionRunner(store)
     val viewModel =
       DashboardViewModel(
         surveyRepository = surveys,
         organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = AuthRepositoryImpl(),
-        mutationRepository = mutations,
         createSurveyUseCase =
           CreateSurveyUseCase(surveys, editorRepository, runner, libraryRepository = libraries),
-        syncMutationsUseCase =
-          SyncMutationsUseCase(mutations, surveys, runner, ConnectivityRepository()),
         libraryRepository = libraries,
         resolveLibraryUseCase = ResolveLibraryUseCase(),
-        exportSurveyData = ExportSurveyDataUseCase(),
       )
   }
 

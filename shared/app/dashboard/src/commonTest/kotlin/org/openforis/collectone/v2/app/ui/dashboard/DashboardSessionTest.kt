@@ -19,7 +19,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 
 class DashboardSessionTest {
@@ -264,16 +263,8 @@ class DashboardSessionTest {
   }
 
   @Test
-  fun togglingAFilterOrADataset_twice_returnsToTheStart() {
+  fun togglingADataset_twice_returnsToTheStart() {
     val session = DashboardSession()
-
-    val filtered = session.withUploadStatusFilterToggled(UploadStatusFilter.entries.first())
-    assertEquals(UploadStatusFilter.entries.first(), filtered.selectedUploadStatusFilter)
-    assertNull(
-      filtered
-        .withUploadStatusFilterToggled(UploadStatusFilter.entries.first())
-        .selectedUploadStatusFilter
-    )
 
     val collapsed = session.withListDatasetCollapsedToggled("plots")
     assertEquals(setOf("plots"), collapsed.collapsedListDatasetIds)

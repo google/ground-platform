@@ -29,6 +29,7 @@ import org.openforis.collectone.v2.app.domain.model.displayProperties
 import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.FormLauncher
@@ -49,6 +50,7 @@ import org.openforis.collectone.v2.app.ui.map.WayfindingBadges
  */
 data class SurveyRecordsUiStates(
   val dashboard: DashboardUiState,
+  val uploads: UploadsUiState,
   val dataCollection: DataCollectionUiState,
   val map: SurveyMapUiState,
   val listSearch: ListSearchUiState,
@@ -68,14 +70,15 @@ fun surveyRecordsUiStatesOf(
   notice: String?,
   isAlwaysOnline: Boolean,
 ): SurveyRecordsUiStates =
-  surveyRecordsUiStatesOf(
+  SurveyRecordsUiStates(
     dashboard = viewModels.dashboard.uiState.value,
+    uploads = viewModels.uploads.uiState.value,
     dataCollection = viewModels.dataCollection.uiState.value,
     map = viewModels.surveyMap.uiState.value,
     listSearch = viewModels.listSearch.uiState.value,
     viewer = ActiveSurveyAccess.of(data, viewModels.onboarding.uiState.value).submissionViewer,
+    isOnline = isAlwaysOnline || viewModels.surveyMap.uiState.value.selection.isOnline,
     notice = notice,
-    isAlwaysOnline = isAlwaysOnline,
   )
 
 /** Like [surveyRecordsUiStatesOf], following the states as they change, for composition. */
@@ -87,41 +90,24 @@ fun collectSurveyRecordsUiStates(
   isAlwaysOnline: Boolean,
 ): SurveyRecordsUiStates {
   val dashboard by viewModels.dashboard.uiState.collectAsState()
+  val uploads by viewModels.uploads.uiState.collectAsState()
   val dataCollection by viewModels.dataCollection.uiState.collectAsState()
   val map by viewModels.surveyMap.uiState.collectAsState()
   val listSearch by viewModels.listSearch.uiState.collectAsState()
   val onboarding by viewModels.onboarding.uiState.collectAsState()
   val appData by data.collectAsState()
   val notice by notices.notice.collectAsState()
-  return surveyRecordsUiStatesOf(
+  return SurveyRecordsUiStates(
     dashboard = dashboard,
+    uploads = uploads,
     dataCollection = dataCollection,
     map = map,
     listSearch = listSearch,
     viewer = ActiveSurveyAccess.of(appData, onboarding).submissionViewer,
-    notice = notice,
-    isAlwaysOnline = isAlwaysOnline,
-  )
-}
-
-private fun surveyRecordsUiStatesOf(
-  dashboard: DashboardUiState,
-  dataCollection: DataCollectionUiState,
-  map: SurveyMapUiState,
-  listSearch: ListSearchUiState,
-  viewer: SubmissionViewer,
-  notice: String?,
-  isAlwaysOnline: Boolean,
-) =
-  SurveyRecordsUiStates(
-    dashboard = dashboard,
-    dataCollection = dataCollection,
-    map = map,
-    listSearch = listSearch,
-    viewer = viewer,
     isOnline = isAlwaysOnline || map.selection.isOnline,
     notice = notice,
   )
+}
 
 /**
  * The details state of [entity] as the web dashboard ([onWeb]) or the mobile app shows it, with its
@@ -158,7 +144,7 @@ fun SurveyRecordsUiStates.entityDetailsUiState(
     notice = notice,
     isNavigating = map.isNavigatingToEntity(entity.id),
     wayfinding = badges.distanceAndBearingToEntity(entity.id),
-    pendingUploadCount = dashboard.pendingUploadCountForEntity(entity.id),
+    pendingUploadCount = uploads.pendingUploadCountForEntity(entity.id),
     relatedRecords =
       entity.displayProperties
         .mapNotNull { (_, value) ->
@@ -274,7 +260,7 @@ fun SurveyRecordsUiStates.availableSubmissionGroupsOf(
   if (isOnline) return groups
   return groups
     .map { group ->
-      group.copy(submissions = group.submissions.filter(dashboard::isSubmissionStoredOnDevice))
+      group.copy(submissions = group.submissions.filter(uploads::isSubmissionStoredOnDevice))
     }
     .filter { it.submissions.isNotEmpty() }
 }

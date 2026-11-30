@@ -15,7 +15,10 @@
 package org.openforis.collectone.v2.web.ui.dashboard
 
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsUiState
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
@@ -24,12 +27,15 @@ import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesActions
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesUiState
 
 /**
- * What the [WebDashboardPage] shows: its own layout ([dashboard]), the selected record and open
- * form ([dataCollection]), the survey map ([map]), and the dedicated "Time series & imagery" bottom
+ * What the [WebDashboardPage] shows: its own layout ([dashboard]), how each dataset can be exported
+ * ([exports]), the changes waiting to upload ([uploads]), the selected record and open form
+ * ([dataCollection]), the survey map ([map]), and the dedicated "Time series & imagery" bottom
  * sheet ([timeSeries]).
  */
 internal data class WebDashboardUiState(
   val dashboard: DashboardUiState,
+  val exports: DashboardExportsUiState,
+  val uploads: UploadsUiState,
   val dataCollection: DataCollectionUiState,
   val map: SurveyMapUiState,
   val timeSeries: TimeSeriesUiState,
@@ -48,6 +54,7 @@ internal data class WebDashboardUiState(
  */
 internal class WebDashboardActions(
   val dashboard: DashboardActions,
+  val exports: DashboardExportActions,
   val dataCollection: DataCollectionActions,
   val map: SurveyMapActions,
   val timeSeries: TimeSeriesActions,

@@ -18,7 +18,9 @@ import androidx.compose.runtime.Composable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.openforis.collectone.v2.app.di.AppDataHolder
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
 import org.openforis.collectone.v2.app.ui.listsearch.ListSearchViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
@@ -34,6 +36,8 @@ data class AppViewModels(
   val onboarding: OnboardingViewModel,
   val surveyMap: SurveyMapViewModel,
   val dashboard: DashboardViewModel,
+  val dashboardExports: DashboardExportsViewModel,
+  val uploads: UploadsViewModel,
   val dataCollection: DataCollectionViewModel,
   val listSearch: ListSearchViewModel,
 ) {
@@ -48,6 +52,8 @@ data class AppViewModels(
         onboarding = dataHolder.newViewModel(),
         surveyMap = dataHolder.newViewModel(),
         dashboard = dataHolder.newViewModel(),
+        dashboardExports = dataHolder.newViewModel(),
+        uploads = dataHolder.newViewModel(),
         dataCollection = dataHolder.newViewModel(),
         listSearch = dataHolder.newViewModel(isAlwaysOnline),
       )
@@ -66,6 +72,8 @@ fun koinAppViewModels(isAlwaysOnline: Boolean = false): AppViewModels =
     onboarding = koinViewModel(),
     surveyMap = koinViewModel(),
     dashboard = koinViewModel(),
+    dashboardExports = koinViewModel(),
+    uploads = koinViewModel(),
     dataCollection = koinViewModel(),
     listSearch = koinViewModel { parametersOf(isAlwaysOnline) },
   )

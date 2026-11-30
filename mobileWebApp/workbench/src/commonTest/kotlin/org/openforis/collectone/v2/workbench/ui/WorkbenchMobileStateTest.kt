@@ -468,7 +468,7 @@ class WorkbenchMobileStateTest {
     )
 
     // 5. Syncing all Outbox mutations transitions remaining Uploading/Failed items to Synced
-    state.viewModels.dashboard.syncAllOutboxMutations()
+    state.viewModels.uploads.syncAllOutboxMutations()
     assertTrue(
       state.viewModels.dataCollection.uiState.value.survey.entities.all {
         it.syncStatus == SyncStatus.SYNCED
@@ -491,10 +491,10 @@ class WorkbenchMobileStateTest {
     val entity =
       state.viewModels.dataCollection.uiState.value.survey.entities.first { e ->
         e.submissions.any {
-          state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
+          state.viewModels.uploads.uiState.value.isSubmissionStoredOnDevice(it)
         } &&
           e.submissions.any {
-            !state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
+            !state.viewModels.uploads.uiState.value.isSubmissionStoredOnDevice(it)
           }
       }
 
@@ -508,7 +508,7 @@ class WorkbenchMobileStateTest {
     assertTrue(offline.isNotEmpty())
     assertTrue(offline.size < entity.submissions.size)
     assertTrue(
-      offline.all { state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it) }
+      offline.all { state.viewModels.uploads.uiState.value.isSubmissionStoredOnDevice(it) }
     )
 
     // Other collectors' submissions (e.g. Samuel Kariuki on 00000008-15d0-51f2-84eb-a72dfea5a747)
@@ -531,11 +531,11 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isOnline)
 
     // 1. Outbox uploads are prevented while offline
-    val initialOutboxCount = state.viewModels.dashboard.uiState.value.outboxMutationCount
-    state.viewModels.dashboard.syncMutationNow("mut-outbox-04")
-    assertEquals(initialOutboxCount, state.viewModels.dashboard.uiState.value.outboxMutationCount)
-    state.viewModels.dashboard.syncAllOutboxMutations()
-    assertEquals(initialOutboxCount, state.viewModels.dashboard.uiState.value.outboxMutationCount)
+    val initialOutboxCount = state.viewModels.uploads.uiState.value.outboxMutationCount
+    state.viewModels.uploads.syncMutationNow("mut-outbox-04")
+    assertEquals(initialOutboxCount, state.viewModels.uploads.uiState.value.outboxMutationCount)
+    state.viewModels.uploads.syncAllOutboxMutations()
+    assertEquals(initialOutboxCount, state.viewModels.uploads.uiState.value.outboxMutationCount)
     assertTrue(state.notices.notice.value?.contains("offline", ignoreCase = true) == true)
 
     // 2. Downloading an undownloaded survey is prevented while offline, whereas opening an already
@@ -644,7 +644,7 @@ class WorkbenchMobileStateTest {
         .syncStatus,
     )
     assertTrue(
-      state.viewModels.dashboard.uiState.value.survey.mutations.none {
+      state.viewModels.uploads.uiState.value.mutations.none {
         it.state == MutationSyncState.FAILED
       }
     )
@@ -674,7 +674,7 @@ class WorkbenchMobileStateTest {
           it.syncStatus == SyncStatus.SYNCED
         }
       )
-      assertEquals(0, state.viewModels.dashboard.uiState.value.outboxMutationCount)
+      assertEquals(0, state.viewModels.uploads.uiState.value.outboxMutationCount)
     } finally {
       state.close()
     }

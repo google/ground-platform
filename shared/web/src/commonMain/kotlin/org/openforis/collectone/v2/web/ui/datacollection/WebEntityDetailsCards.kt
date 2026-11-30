@@ -53,6 +53,8 @@ import org.openforis.collectone.v2.app.domain.model.geometryType
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
 import org.openforis.collectone.v2.app.domain.model.whispAnalysis
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DetailsMenuAction
 import org.openforis.collectone.v2.app.ui.datacollection.DetailsOverflowMenu
@@ -144,6 +146,7 @@ internal fun WebEntityDetailsCard(
   details: EntityDetailsUiState,
   actions: EntityDetailsActions,
   dashboard: DashboardActions,
+  exports: DashboardExportActions,
   dataCollection: DataCollectionActions,
   modifier: Modifier = Modifier,
   surveyId: String = "",
@@ -153,7 +156,7 @@ internal fun WebEntityDetailsCard(
     rememberHydratedEntityDetails(
       details = details,
       surveyId = surveyId,
-      tableRepo = dashboard.tableRepository(),
+      tableRepo = exports.tableRepository(),
     )
   val entity = effectiveDetails.entity
   val submission = effectiveDetails.openSubmission
@@ -265,7 +268,7 @@ private fun EntityDetailsTabBody(
   effectiveDetails: EntityDetailsUiState,
   whispAnalysis: WhispAnalysis?,
   actions: EntityDetailsActions,
-  dashboard: DashboardActions,
+  dashboard: DashboardTableActions,
   dataCollection: DataCollectionActions,
 ) {
   val entity = effectiveDetails.entity

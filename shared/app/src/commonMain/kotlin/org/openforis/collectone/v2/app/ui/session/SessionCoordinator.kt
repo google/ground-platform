@@ -25,6 +25,7 @@ import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_map_centered_on_place
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardEvent
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsEvent
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionEvent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapEvent
 import org.openforis.collectone.v2.app.ui.navigation.AppScreen
@@ -60,6 +61,7 @@ class SessionCoordinator(
   private val onboarding = viewModels.onboarding
   private val surveyMap = viewModels.surveyMap
   private val dashboard = viewModels.dashboard
+  private val uploads = viewModels.uploads
   private val dataCollection = viewModels.dataCollection
 
   init {
@@ -83,6 +85,7 @@ class SessionCoordinator(
     }
     scope.launch { surveyMap.events.collect(::onSurveyMapEvent) }
     scope.launch { dashboard.events.collect(::onDashboardEvent) }
+    scope.launch { uploads.events.collect(::onUploadsEvent) }
     scope.launch { dataCollection.events.collect(::onDataCollectionEvent) }
     // A selection data collection restored after Android process death is highlighted on the map.
     val restoredEntityId = dataCollection.uiState.value.selection.selectedEntityId
@@ -108,6 +111,7 @@ class SessionCoordinator(
     viewModels.settings.reset()
     surveyMap.reset()
     dashboard.reset()
+    uploads.reset()
     dataCollection.reset()
     viewModels.listSearch.reset()
     notices.clear()
@@ -139,12 +143,19 @@ class SessionCoordinator(
     }
   }
 
-  /** Applies a dashboard outcome to the rest of the session (survey switch, Uploads, notices). */
+  /** Applies a dashboard outcome to the rest of the session (survey switch, notices). */
   private fun onDashboardEvent(event: DashboardEvent) {
     when (event) {
       is DashboardEvent.SurveyActivated -> clearSelectionsForActivatedSurvey(event.surveyId)
-      DashboardEvent.UploadsOpened -> shell.onUploadsOpened()
       is DashboardEvent.Notice -> notices.show(event.message)
+    }
+  }
+
+  /** Applies an uploads outcome to the session (the Uploads screen, notices). */
+  private fun onUploadsEvent(event: UploadsEvent) {
+    when (event) {
+      UploadsEvent.Opened -> shell.onUploadsOpened()
+      is UploadsEvent.Notice -> notices.show(event.message)
     }
   }
 

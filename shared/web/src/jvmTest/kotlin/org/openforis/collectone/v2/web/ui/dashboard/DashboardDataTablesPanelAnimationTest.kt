@@ -45,10 +45,13 @@ class DashboardDataTablesPanelAnimationTest {
 
       setContent {
         val uiState by state.viewModels.dashboard.uiState.collectAsState()
+        val exports by state.viewModels.dashboardExports.uiState.collectAsState()
         MaterialTheme {
           DashboardDataTablesPanel(
             uiState = uiState,
+            exports = exports,
             actions = state.viewModels.dashboard,
+            exportActions = state.viewModels.dashboardExports,
             selectedEntityId = null,
             onRowClick = {},
             expandedTableHeight = 240.dp,

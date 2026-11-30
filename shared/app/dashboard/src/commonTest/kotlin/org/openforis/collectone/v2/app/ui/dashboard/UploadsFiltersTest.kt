@@ -13,14 +13,22 @@
  */
 package org.openforis.collectone.v2.app.ui.dashboard
 
-/**
- * The parts of the ViewModel, as it wires them: its state ([core]) and one class per group of user
- * intents.
- */
-internal class DashboardParts(
-  val core: DashboardStore,
-  val exports: DashboardExportHandler,
-  val surveys: DashboardSurveyHandler,
-  val layout: DashboardLayoutHandler,
-  val uploads: DashboardUploadsHandler,
-)
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
+
+class UploadsFiltersTest {
+  @Test
+  fun togglingAFilter_twice_returnsToTheStart() {
+    val filters = UploadsFilters()
+
+    val filtered = filters.withUploadStatusFilterToggled(UploadStatusFilter.entries.first())
+    assertEquals(UploadStatusFilter.entries.first(), filtered.selectedUploadStatusFilter)
+    assertNull(
+      filtered
+        .withUploadStatusFilterToggled(UploadStatusFilter.entries.first())
+        .selectedUploadStatusFilter
+    )
+  }
+}

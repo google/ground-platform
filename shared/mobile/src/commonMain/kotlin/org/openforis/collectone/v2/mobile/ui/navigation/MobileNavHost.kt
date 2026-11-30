@@ -36,6 +36,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionFormScreen
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
@@ -242,13 +243,13 @@ private fun DataCollectionDestination(state: MobileAppState) {
   }
   MobileBackHandler(onBack = dataCollection::closeActiveFormRunner)
   val mapUiState by surveyMap.uiState.collectAsState()
-  val dashboardUiState by koinSessionViewModel<DashboardViewModel>().uiState.collectAsState()
+  val uploadsUiState by koinSessionViewModel<UploadsViewModel>().uiState.collectAsState()
   DataCollectionFormScreen(
     uiState = uiState,
     actions = dataCollection,
     mapUiState = mapUiState,
     mapActions = surveyMap,
-    pendingIds = dashboardUiState.uploads.pendingUploadEntityIds,
+    pendingIds = uploadsUiState.pendingUploadEntityIds,
     distanceAndBearingToEntity = surveyMap::distanceAndBearingToEntity,
   )
 }
@@ -293,14 +294,14 @@ private fun DownloadedSurveysDestination(state: MobileAppState) {
 
 @Composable
 private fun UploadsDestination(state: MobileAppState) {
-  val dashboard = koinSessionViewModel<DashboardViewModel>()
+  val uploads = koinSessionViewModel<UploadsViewModel>()
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
-  val dashboardUiState by dashboard.uiState.collectAsState()
+  val uploadsUiState by uploads.uiState.collectAsState()
   MainSurveyPage(state) {
     UploadsMutationsSubScreen(
-      uiState = dashboardUiState,
-      actions = dashboard,
+      uiState = uploadsUiState,
+      actions = uploads,
       onBack = state::closeDrawerSubView,
       onOpenSubmission = { submissionId ->
         dataCollection.selectSubmissionDetail(submissionId)

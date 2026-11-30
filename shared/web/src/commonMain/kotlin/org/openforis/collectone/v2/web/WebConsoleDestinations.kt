@@ -39,8 +39,10 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.ui.datacollection.BottomSheetSearchableListContent
+import org.openforis.collectone.v2.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.v2.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.v2.app.ui.session.collectSurveyRecordsUiStates
 import org.openforis.collectone.v2.app.ui.session.entityDetailsUiState
@@ -646,12 +648,14 @@ internal fun WebDashboardDestination(
         records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
-  val hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty()
-  val hasGoogleEarthForms = records.dashboard.survey.hasGoogleEarthForms
+  val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
+  val hasGoogleEarthForms = exportsUiState.hasGoogleEarthForms
   WebDashboardPage(
     uiState =
       WebDashboardUiState(
         dashboard = records.dashboard,
+        exports = exportsUiState,
+        uploads = records.uploads,
         dataCollection = records.dataCollection,
         map = records.map,
         timeSeries = timeSeriesUiState,
@@ -660,14 +664,14 @@ internal fun WebDashboardDestination(
       ),
     actions = guarded.actions,
     onOpenInGoogleEarth =
-      if (hasGoogleEarthForms) ({ openSurveyInGoogleEarth(viewModels.dashboard) }) else null,
+      if (hasGoogleEarthForms) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) }) else null,
     toolbar = {
       DashboardTopToolbar(
         web = web,
         navigation = guarded.navigation,
         dataCollection = records.dataCollection,
         dataCollectionActions = guarded.toolbarDataCollection,
-        hasMapLayers = hasMapLayers,
+        hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty(),
         onSignOut = { guarded.exitGuard.guardNavigation(onSignOut) },
       )
     },
@@ -680,15 +684,7 @@ internal fun WebDashboardDestination(
       )
     },
     entityDetailsCard = { entity, onCollapse, modifier ->
-      WebEntityDetailsCard(
-        details = records.entityDetailsUiState(entity, onWeb = true, viewModels.surveyMap),
-        actions = web.entityDetailsActions,
-        dashboard = viewModels.dashboard,
-        dataCollection = viewModels.dataCollection,
-        surveyId = records.dashboard.survey.activeSurveyId,
-        onCollapse = onCollapse,
-        modifier = modifier,
-      )
+      DashboardEntityDetailsCard(web, records, entity, onCollapse, modifier)
     },
     submissionDetailsCard = { submission, onCollapse, modifier ->
       WebSubmissionDetailsCard(
@@ -700,6 +696,28 @@ internal fun WebDashboardDestination(
     },
   )
   DiscardDataCollectionFormDialog(guard = guarded.exitGuard)
+}
+
+/** The dashboard's details card of [entity], with its state from [records]. */
+@Composable
+private fun DashboardEntityDetailsCard(
+  web: WebAppState,
+  records: SurveyRecordsUiStates,
+  entity: GeospatialEntityItem,
+  onCollapse: () -> Unit,
+  modifier: Modifier,
+) {
+  val viewModels = web.viewModels
+  WebEntityDetailsCard(
+    details = records.entityDetailsUiState(entity, onWeb = true, viewModels.surveyMap),
+    actions = web.entityDetailsActions,
+    dashboard = viewModels.dashboard,
+    exports = viewModels.dashboardExports,
+    dataCollection = viewModels.dataCollection,
+    surveyId = records.dashboard.survey.activeSurveyId,
+    onCollapse = onCollapse,
+    modifier = modifier,
+  )
 }
 
 private class GuardedDashboardControllers(
@@ -739,6 +757,7 @@ private fun rememberGuardedDashboardControllers(
     remember(web, timeSeries, impact, exitGuard) {
       WebDashboardActions(
         dashboard = viewModels.dashboard,
+        exports = viewModels.dashboardExports,
         dataCollection = viewModels.dataCollection,
         map = GuardedSurveyMapActions(viewModels.surveyMap, exitGuard),
         timeSeries = timeSeries,
@@ -801,14 +820,14 @@ private fun DashboardTopToolbar(
       )
     },
     onDownloadSurveyKml =
-      if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboard) }) else null,
+      if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null,
   )
 }
 
 private fun openSurveyInGoogleEarth(
-  dashboard: org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+  exports: org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
 ) {
-  dashboard
+  exports
     .googleEarthOpenUrl(
       balloonAppUrl = org.openforis.collectone.v2.web.ui.common.platformBalloonAppUrl(),
       serviceUrl = org.openforis.collectone.v2.web.ui.common.platformServiceUrl(),
@@ -819,9 +838,9 @@ private fun openSurveyInGoogleEarth(
 }
 
 private fun downloadAllLayersKml(
-  dashboard: org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
+  exports: org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
 ) {
-  dashboard
+  exports
     .exportSurveyKml(
       balloonAppUrl = org.openforis.collectone.v2.web.ui.common.platformBalloonAppUrl(),
       serviceUrl = org.openforis.collectone.v2.web.ui.common.platformServiceUrl(),

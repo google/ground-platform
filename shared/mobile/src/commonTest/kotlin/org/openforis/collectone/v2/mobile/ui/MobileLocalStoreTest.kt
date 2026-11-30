@@ -93,7 +93,7 @@ class MobileLocalStoreTest {
       state.viewModels.dataCollection.uiState.value.survey.entities,
       appData.content.entities,
     )
-    assertEquals(state.viewModels.dashboard.uiState.value.survey.mutations, appData.mutations)
+    assertEquals(state.viewModels.uploads.uiState.value.mutations, appData.mutations)
     assertEquals(
       state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
       appData.activeSurveyId,

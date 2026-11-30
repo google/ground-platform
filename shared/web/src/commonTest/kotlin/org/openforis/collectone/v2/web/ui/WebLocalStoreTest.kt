@@ -109,10 +109,10 @@ class WebLocalStoreTest {
     val entity =
       state.viewModels.dataCollection.uiState.value.survey.entities.first { e ->
         e.submissions.any {
-          state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
+          state.viewModels.uploads.uiState.value.isSubmissionStoredOnDevice(it)
         } &&
           e.submissions.any {
-            !state.viewModels.dashboard.uiState.value.isSubmissionStoredOnDevice(it)
+            !state.viewModels.uploads.uiState.value.isSubmissionStoredOnDevice(it)
           }
       }
 

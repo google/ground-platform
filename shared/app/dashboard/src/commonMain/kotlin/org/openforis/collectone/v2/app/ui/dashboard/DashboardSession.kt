@@ -13,14 +13,12 @@
  */
 package org.openforis.collectone.v2.app.ui.dashboard
 
-import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 
 /**
  * The dashboard's screen state that isn't stored anywhere: the web dashboard's panel layout and
- * selections, the searchable list's collapsed datasets, and the `Uploads` filters. It lasts as long
- * as the [DashboardViewModel] and is lost with it (the workbench's Reset returns it to these
- * defaults).
+ * selections, and the searchable list's collapsed datasets. It lasts as long as the
+ * [DashboardViewModel] and is lost with it (the workbench's Reset returns it to these defaults).
  *
  * The transitions are pure so the rules that tie the panels together can be tested on their own:
  * - The bottom data table and the right-hand panel (details card or open form) are mutually
@@ -62,8 +60,6 @@ internal data class DashboardSession(
   val selectedLayerDatasetId: String? = null,
   val entityDetailsPane: EntityDetailsPane = EntityDetailsPane.PROPERTIES,
   val collapsedListDatasetIds: Set<String> = emptySet(),
-  val selectedUploadStatusFilter: UploadStatusFilter? = null,
-  val uploadsEntityFilterId: String? = null,
 ) {
   private val isAnyBottomSheetOpen: Boolean
     get() = isDashboardTableExpanded || (isTimeSeriesOpen && isTimeSeriesExpanded)
@@ -294,8 +290,4 @@ internal data class DashboardSession(
         if (datasetId in collapsedListDatasetIds) collapsedListDatasetIds - datasetId
         else collapsedListDatasetIds + datasetId
     )
-
-  /** Selecting the active status filter again clears it, as tapping a selected chip does. */
-  fun withUploadStatusFilterToggled(filter: UploadStatusFilter) =
-    copy(selectedUploadStatusFilter = if (selectedUploadStatusFilter == filter) null else filter)
 }

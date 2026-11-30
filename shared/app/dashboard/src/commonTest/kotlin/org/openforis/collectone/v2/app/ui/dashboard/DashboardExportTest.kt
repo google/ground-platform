@@ -30,7 +30,6 @@ import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
-import org.openforis.collectone.v2.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
@@ -45,7 +44,6 @@ import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SurveyExportSource
 import org.openforis.collectone.v2.app.domain.usecase.SurveyExportsUseCase
-import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.v2.app.testing.FakeClock
 
 /** Exports from the web dashboard's data tables, and their export events. */
@@ -53,7 +51,6 @@ class DashboardExportTest {
   private val store = seededStore()
   private val surveys = SurveyRepositoryImpl(store)
   private val editor = SurveyEditorRepositoryImpl(store)
-  private val mutations = MutationRepositoryImpl(store)
   private val runner = LocalStoreTransactionRunner(store)
   private val events = ImpactEventRepositoryImpl(store)
   private var nextId = 0
@@ -70,19 +67,24 @@ class DashboardExportTest {
   private val viewModel = viewModel(entityTable = null)
 
   private fun viewModel(entityTable: EntityTableRepository?) =
-    DashboardViewModel(
+    DashboardExportsViewModel(
       surveyRepository = surveys,
-      organizationRepository = OrganizationRepositoryImpl(store),
-      authRepository = AuthRepositoryImpl(),
-      mutationRepository = mutations,
-      createSurveyUseCase = CreateSurveyUseCase(surveys, editor, runner),
-      syncMutationsUseCase =
-        SyncMutationsUseCase(mutations, surveys, runner, ConnectivityRepository()),
       libraryRepository = LibraryRepositoryImpl(store),
       resolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyEditorRepository = editor,
       exportSurveyData = ExportSurveyDataUseCase(recorder),
       entityTableRepository = entityTable,
+    )
+
+  /** The dashboard over the same store, to open another survey. */
+  private val dashboard =
+    DashboardViewModel(
+      surveyRepository = surveys,
+      organizationRepository = OrganizationRepositoryImpl(store),
+      authRepository = AuthRepositoryImpl(),
+      createSurveyUseCase = CreateSurveyUseCase(surveys, editor, runner),
+      libraryRepository = LibraryRepositoryImpl(store),
+      resolveLibraryUseCase = ResolveLibraryUseCase(),
     )
 
   private val ui
@@ -92,7 +94,7 @@ class DashboardExportTest {
 
   @Test
   fun eudrPurpose_offersTheEudrProfile_forMapLayersOnly() {
-    val parcels = assertNotNull(ui.survey.exportOptions["coffee_parcels"])
+    val parcels = assertNotNull(ui.exportOptions["coffee_parcels"])
     assertTrue(parcels.hasGeometry)
     val plan = parcels.profilePlans.single()
     assertEquals("eudr_geojson", plan.profile.id)
@@ -106,7 +108,7 @@ class DashboardExportTest {
       plan.warnings.any { "Country" in it && "Commodity" !in it },
       plan.warnings.toString(),
     )
-    val farmers = assertNotNull(ui.survey.exportOptions["farmers"])
+    val farmers = assertNotNull(ui.exportOptions["farmers"])
     assertFalse(farmers.hasGeometry)
     assertTrue(farmers.profilePlans.isEmpty())
   }
@@ -181,13 +183,13 @@ class DashboardExportTest {
 
   @Test
   fun exportKml_includesOnlyFormsWithOpenInGoogleEarthEnabled() {
-    val activeId = ui.survey.activeSurveyId
+    val activeId = dashboard.uiState.value.survey.activeSurveyId
     val content = runNow { surveys.observeSurveyContent(activeId).first() }
     val draft = assertNotNull(runNow { editor.observeDraft(activeId).first() })
     val exports = SurveyExportsUseCase(ExportSurveyDataUseCase(recorder), ResolveLibraryUseCase())
     val baseData =
       SurveyExportSource(
-        surveys = ui.survey.surveys,
+        surveys = dashboard.uiState.value.survey.surveys,
         activeSurveyId = activeId,
         content = content,
         draft = draft,
@@ -236,8 +238,8 @@ class DashboardExportTest {
   @Test
   fun googleEarthOpenActionIsGatedOnEarthEnabledForms_andKmlFallsBackToReadOnlyProperties() {
     // Kenya Coffee has Google Earth-enabled forms on its map layers.
-    assertTrue(ui.survey.hasGoogleEarthForms)
-    assertTrue(assertNotNull(ui.survey.exportOptions["coffee_parcels"]).hasGoogleEarthForms)
+    assertTrue(ui.hasGoogleEarthForms)
+    assertTrue(assertNotNull(ui.exportOptions["coffee_parcels"]).hasGoogleEarthForms)
     assertNotNull(
       viewModel.googleEarthOpenUrl(
         balloonAppUrl = "https://example.org/balloon/balloon-form.html",
@@ -246,9 +248,9 @@ class DashboardExportTest {
     )
 
     // Simple Point & Land Use Survey has no Google Earth-enabled forms (CREATE + geopoint).
-    viewModel.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
-    assertFalse(ui.survey.hasGoogleEarthForms)
-    val landUseOptions = assertNotNull(ui.survey.exportOptions["land_use_observations"])
+    dashboard.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
+    assertFalse(ui.hasGoogleEarthForms)
+    val landUseOptions = assertNotNull(ui.exportOptions["land_use_observations"])
     assertTrue(landUseOptions.hasGeometry)
     assertFalse(landUseOptions.hasGoogleEarthForms)
     assertNull(
@@ -283,20 +285,23 @@ class DashboardExportTest {
 
   @Test
   fun withLazyLoading_exportsLoadEveryRowFromTheServer() {
-    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val local = dashboard.uiState.value.survey.entities.filter { it.datasetId == "coffee_parcels" }
     val table = FakeEntityTable(isLazyLoadingEnabled = true, rows = local.take(1))
     val lazy = viewModel(table)
 
     val loaded = runNow { lazy.loadEntitiesForExport("coffee_parcels") }
 
     assertEquals(local.take(1), loaded)
-    assertEquals(listOf(ui.survey.activeSurveyId to "coffee_parcels"), table.requests)
+    assertEquals(
+      listOf(dashboard.uiState.value.survey.activeSurveyId to "coffee_parcels"),
+      table.requests,
+    )
     assertNotNull(lazy.tableRepository())
   }
 
   @Test
   fun withLazyLoading_asyncExportsAreBuiltFromAndRecordTheServerRows() {
-    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val local = dashboard.uiState.value.survey.entities.filter { it.datasetId == "coffee_parcels" }
     val lazy = viewModel(FakeEntityTable(isLazyLoadingEnabled = true, rows = local.take(1)))
 
     val file = assertNotNull(runNow { lazy.exportGeoJsonAsync("coffee_parcels") })
@@ -308,7 +313,7 @@ class DashboardExportTest {
 
   @Test
   fun withoutLazyLoading_exportsUseTheRowsOnTheDevice() {
-    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val local = dashboard.uiState.value.survey.entities.filter { it.datasetId == "coffee_parcels" }
     val table = FakeEntityTable(isLazyLoadingEnabled = false, rows = local.take(1))
     val eager = viewModel(table)
 

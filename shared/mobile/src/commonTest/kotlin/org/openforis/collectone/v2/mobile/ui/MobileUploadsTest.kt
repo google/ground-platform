@@ -58,11 +58,11 @@ class MobileUploadsTest {
 
   @Test
   fun retryFailedUploads_outsideTheWorkbench_uploadsThePendingChanges() {
-    assertTrue(state.viewModels.dashboard.uiState.value.outboxMutationCount > 0)
+    assertTrue(state.viewModels.uploads.uiState.value.outboxMutationCount > 0)
 
     state.retryFailedUploads()
 
-    assertEquals(0, state.viewModels.dashboard.uiState.value.outboxMutationCount)
+    assertEquals(0, state.viewModels.uploads.uiState.value.outboxMutationCount)
   }
 
   @Test
@@ -78,11 +78,11 @@ class MobileUploadsTest {
   @Test
   fun retryFailedUploads_inTheWorkbench_leavesTheOutboxAlone() {
     state.workbenchHooks = RecordingWorkbenchHooks()
-    val outboxCount = state.viewModels.dashboard.uiState.value.outboxMutationCount
+    val outboxCount = state.viewModels.uploads.uiState.value.outboxMutationCount
 
     state.retryFailedUploads()
 
-    assertEquals(outboxCount, state.viewModels.dashboard.uiState.value.outboxMutationCount)
+    assertEquals(outboxCount, state.viewModels.uploads.uiState.value.outboxMutationCount)
   }
 
   @Test
@@ -105,7 +105,8 @@ class MobileUploadsTest {
     // Initial active survey (Kenya Coffee): 1 pending + 2 in progress = 3 uploading, 5 synced, 1
     // failed.
     val initial = state.currentMainSurveyUiState()
-    val initialDashboard = state.viewModels.dashboard.uiState.value
+    val initialUploads = state.viewModels.uploads.uiState.value
+    val initialActiveSurveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
     assertEquals(
       UploadStatusCounts(uploading = 3, synced = 5, failed = 1),
       initial.uploadStatusCounts,
@@ -114,23 +115,23 @@ class MobileUploadsTest {
       initial.uploadStatusCounts.uploading + initial.uploadStatusCounts.failed,
       initial.drawer.pendingUploadCount,
     )
-    assertEquals(initialDashboard.outboxMutationCount, initial.drawer.pendingUploadCount)
+    assertEquals(initialUploads.outboxMutationCount, initial.drawer.pendingUploadCount)
     assertEquals(
-      initialDashboard.uploadCountForFilter(UploadStatusFilter.PENDING) +
-        initialDashboard.uploadCountForFilter(UploadStatusFilter.IN_PROGRESS),
+      initialUploads.uploadCountForFilter(UploadStatusFilter.PENDING) +
+        initialUploads.uploadCountForFilter(UploadStatusFilter.IN_PROGRESS),
       initial.uploadStatusCounts.uploading,
     )
     assertEquals(
-      initialDashboard.uploadCountForFilter(UploadStatusFilter.UPLOADED),
+      initialUploads.uploadCountForFilter(UploadStatusFilter.UPLOADED),
       initial.uploadStatusCounts.synced,
     )
     assertEquals(
-      initialDashboard.uploadCountForFilter(UploadStatusFilter.FAILED),
+      initialUploads.uploadCountForFilter(UploadStatusFilter.FAILED),
       initial.uploadStatusCounts.failed,
     )
 
     // Syncing the single failed mutation clears the failed count while keeping 3 uploading.
-    state.viewModels.dashboard.syncMutationNow("mut-outbox-01")
+    state.viewModels.uploads.syncMutationNow("mut-outbox-01")
     val afterRetryOne = state.currentMainSurveyUiState()
     assertEquals(
       UploadStatusCounts(uploading = 3, synced = 6, failed = 0),
@@ -140,7 +141,7 @@ class MobileUploadsTest {
 
     // Syncing all remaining outbox mutations transitions everything to synced (0 uploading, 0
     // failed).
-    state.viewModels.dashboard.syncAllOutboxMutations()
+    state.viewModels.uploads.syncAllOutboxMutations()
     val afterSyncAll = state.currentMainSurveyUiState()
     assertEquals(
       UploadStatusCounts(uploading = 0, synced = 9, failed = 0),
@@ -152,13 +153,13 @@ class MobileUploadsTest {
     // 0.
     val otherSurvey =
       state.viewModels.dashboard.uiState.value.survey.surveys.first {
-        it.id != initialDashboard.survey.activeSurveyId && it.isDownloaded
+        it.id != initialActiveSurveyId && it.isDownloaded
       }
     state.viewModels.onboarding.openSurvey(otherSurvey.id)
     val onOtherSurvey = state.currentMainSurveyUiState()
     assertEquals(UploadStatusCounts(), onOtherSurvey.uploadStatusCounts)
     assertEquals(0, onOtherSurvey.drawer.pendingUploadCount)
-    assertTrue(state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.isEmpty())
+    assertTrue(state.viewModels.uploads.uiState.value.filteredUploadMutations.isEmpty())
   }
 
   @Test
@@ -178,7 +179,7 @@ class MobileUploadsTest {
     val ui = state.currentMainSurveyUiState()
     assertEquals(UploadStatusCounts(), ui.uploadStatusCounts)
     assertEquals(0, ui.drawer.pendingUploadCount)
-    assertTrue(state.viewModels.dashboard.uiState.value.uploads.filteredUploadMutations.isEmpty())
+    assertTrue(state.viewModels.uploads.uiState.value.filteredUploadMutations.isEmpty())
   }
 
   @Test
@@ -198,9 +199,9 @@ class MobileUploadsTest {
       assertEquals(0, ui.uploadStatusCounts.uploading)
       assertEquals(0, ui.uploadStatusCounts.failed)
       assertEquals(0, ui.drawer.pendingUploadCount)
-      assertEquals(0, syncedState.viewModels.dashboard.uiState.value.outboxMutationCount)
+      assertEquals(0, syncedState.viewModels.uploads.uiState.value.outboxMutationCount)
       assertEquals(
-        syncedState.viewModels.dashboard.uiState.value.uploadedMutationCount,
+        syncedState.viewModels.uploads.uiState.value.uploadedMutationCount,
         ui.uploadStatusCounts.synced,
       )
       assertTrue(

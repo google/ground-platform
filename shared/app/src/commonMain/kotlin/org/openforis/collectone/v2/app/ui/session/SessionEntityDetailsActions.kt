@@ -38,7 +38,7 @@ class SessionEntityDetailsActions(
     viewModels.surveyMap.toggleNavigationToEntity(entityId)
 
   override fun openUploadsForEntity(entityId: String) =
-    viewModels.dashboard.openUploadsForEntity(entityId)
+    viewModels.uploads.openUploadsForEntity(entityId)
 
   override fun showEntitySubmissions() = viewModels.dashboard.showEntitySubmissions()
 

@@ -83,6 +83,7 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
 import org.openforis.collectone.v2.app.ui.common.PoweredByEarthEngineBadge
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsUiState
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.v2.app.ui.datacollection.BottomSheetSearchableListContent
 import org.openforis.collectone.v2.app.ui.datacollection.CollectorConsentModalDialog
@@ -553,7 +554,7 @@ private fun DashboardMapArea(
       actions = actions.map,
       dataCollection = dataCollectionUiState,
       formMap = actions.dataCollection,
-      pendingIds = dashboard.uploads.pendingUploadEntityIds,
+      pendingIds = uiState.uploads.pendingUploadEntityIds,
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),
       collapseSheetOnBackgroundTap = false,
@@ -666,6 +667,7 @@ private fun DashboardMapArea(
           isTimeSeriesOpen = isTimeSeriesOpen,
           isTimeSeriesExpanded = isTimeSeriesExpanded,
           dashboard = dashboard,
+          exports = uiState.exports,
           actions = actions,
           selectedEntityId = selectedEntity?.id,
           expandedTableHeight = expandedTableHeight,
@@ -873,6 +875,7 @@ private fun DashboardBottomSheetSlot(
   isTimeSeriesOpen: Boolean,
   isTimeSeriesExpanded: Boolean,
   dashboard: DashboardUiState,
+  exports: DashboardExportsUiState,
   actions: WebDashboardActions,
   selectedEntityId: String?,
   expandedTableHeight: Dp,
@@ -888,7 +891,9 @@ private fun DashboardBottomSheetSlot(
       // The same gutter on both sides, whether or not the card is open.
       DashboardDataTablesPanel(
         uiState = dashboard,
+        exports = exports,
         actions = actions.dashboard,
+        exportActions = actions.exports,
         selectedEntityId = selectedEntityId,
         onRowClick = { row -> actions.map.selectEntity(row.id) },
         expandedTableHeight = expandedTableHeight,

@@ -18,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlin.time.Instant
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.v2.app.ui.map.EntityGeometry
 import org.openforis.collectone.v2.app.ui.map.WayfindingBadges
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingUiState
@@ -81,7 +81,7 @@ internal fun MobileAppState.mainSurveyUiState(
     isMapShowing = isMapShowing(dataCollection),
     isDarkTheme = settings.isDarkTheme,
     isDrawerOpen = isDrawerOpen,
-    drawer = drawerUiState(settings, onboarding, records.dashboard, access),
+    drawer = drawerUiState(settings, onboarding, records.uploads, access),
     isUserProfileOpen = isUserProfileOpen,
     userProfile =
       SignedInUserUiState(
@@ -91,12 +91,12 @@ internal fun MobileAppState.mainSurveyUiState(
         photoUrl = profile.photoUrl,
         organization = access.affiliation,
       ),
-    uploadStatusCounts = UploadStatusCounts.fromMutations(records.dashboard.survey.mutations),
+    uploadStatusCounts = UploadStatusCounts.fromMutations(records.uploads.mutations),
     lastSyncedAt = lastSyncedAt,
     listSearchQuery = records.listSearch.query,
     bottomSheet = records.surveyBottomSheetUiState(badges),
     entityDetailsPane = records.dashboard.layout.entityDetailsPane,
-    pendingUploadEntityIds = records.dashboard.uploads.pendingUploadEntityIds,
+    pendingUploadEntityIds = records.uploads.pendingUploadEntityIds,
     canCollectData = access.canCollectData,
     selectedEntityBounds = map.selectedEntity?.let(EntityGeometry::bounds),
     offlineAreaSelection = offlineArea,
@@ -108,7 +108,7 @@ internal fun MobileAppState.mainSurveyUiState(
 internal fun MobileAppState.drawerUiState(
   settings: SettingsUiState,
   onboarding: OnboardingUiState,
-  dashboard: DashboardUiState,
+  uploads: UploadsUiState,
   access: ActiveSurveyAccess,
 ): MobileDrawerUiState =
   MobileDrawerUiState(
@@ -116,6 +116,6 @@ internal fun MobileAppState.drawerUiState(
     isDarkTheme = settings.isDarkTheme,
     activeSurveyTitle = access.activeSurvey.title,
     downloadedSurveyCount = onboarding.downloadedSurveyCount,
-    pendingUploadCount = dashboard.outboxMutationCount,
+    pendingUploadCount = uploads.outboxMutationCount,
     unitSystem = settings.unitSystem,
   )

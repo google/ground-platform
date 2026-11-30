@@ -12,8 +12,9 @@
  * the License.
  */
 
-// The dashboard feature of shared/app (see docs/technical/client/modules.md): the
-// DashboardViewModel and its UI state (ui.dashboard), on the shared presentation code.
+// The dashboard feature of shared/app (see docs/technical/client/modules.md): the dashboard's,
+// dataset exports' and Uploads screen's ViewModels and their UI state (ui.dashboard), on the shared
+// presentation code.
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")

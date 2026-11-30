@@ -23,15 +23,11 @@ import org.openforis.collectone.v2.app.client.pdf.PdfExportResult
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.v2.app.data.repository.MutationRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
-import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 
 /**
  * Receipt activity of [DataCollectionViewModel]: PDF reports record `RECEIPT_GENERATED` when made
@@ -204,34 +200,23 @@ class DataCollectionReceiptEventsTest {
   fun dashboard_countsActivityRecordsWaitingToSync() = runTest {
     val f = DataCollectionFixture()
     val mutationRepository = MutationRepositoryImpl(f.store)
-    val transactionRunner = LocalStoreTransactionRunner(f.store)
-    val dashboard =
-      DashboardViewModel(
+    val uploads =
+      UploadsViewModel(
         surveyRepository = f.surveyRepository,
-        organizationRepository = OrganizationRepositoryImpl(f.store),
-        authRepository = f.authRepository,
         mutationRepository = mutationRepository,
-        createSurveyUseCase =
-          CreateSurveyUseCase(
-            f.surveyRepository,
-            SurveyEditorRepositoryImpl(f.store),
-            transactionRunner,
-          ),
         syncMutationsUseCase = f.syncMutations(),
-        resolveLibraryUseCase = ResolveLibraryUseCase(),
         impactEventRepository = f.impactEventRepository,
-        exportSurveyData = ExportSurveyDataUseCase(),
       )
-    assertEquals(0, dashboard.uiState.value.uploads.pendingActivityRecordCount)
+    assertEquals(0, uploads.uiState.value.pendingActivityRecordCount)
 
     f.connectivity.setOnline(false)
     f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
     f.viewModel.awaitPdfExportMessage()
-    assertEquals(2, dashboard.uiState.value.uploads.pendingActivityRecordCount)
+    assertEquals(2, uploads.uiState.value.pendingActivityRecordCount)
 
     f.connectivity.setOnline(true)
-    dashboard.syncAllOutboxMutations()
-    assertEquals(0, dashboard.uiState.value.uploads.pendingActivityRecordCount)
+    uploads.syncAllOutboxMutations()
+    assertEquals(0, uploads.uiState.value.pendingActivityRecordCount)
     assertFalse(f.recorded.any { !it.isUploaded })
   }
 }

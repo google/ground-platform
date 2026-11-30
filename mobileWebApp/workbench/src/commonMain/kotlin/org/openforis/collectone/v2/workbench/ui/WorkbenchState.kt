@@ -67,7 +67,7 @@ private constructor(
 
       override fun retryFailedUploads() {
         if (mobile.dataHolder.enableSyncEngine) {
-          mobile.viewModels.dashboard.syncAllOutboxMutations()
+          mobile.viewModels.uploads.syncAllOutboxMutations()
           return
         }
         val records = dataCollection.uiState.value

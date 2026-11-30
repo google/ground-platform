@@ -420,7 +420,7 @@ class WorkbenchStateTest {
     state.dataHolder.launch {
       state.dataHolder.surveyRepository.setEntities(initialEntities + added)
     }
-    state.viewModels.dashboard.syncAllOutboxMutations()
+    state.viewModels.uploads.syncAllOutboxMutations()
     assertEquals(
       initialEntities.size + 10,
       state.viewModels.dataCollection.uiState.value.survey.entities.size,
@@ -432,7 +432,7 @@ class WorkbenchStateTest {
       state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
     )
     assertEquals(initialEntities, state.viewModels.dataCollection.uiState.value.survey.entities)
-    assertTrue(state.viewModels.dashboard.uiState.value.survey.mutations.any { it.isOutbox })
+    assertTrue(state.viewModels.uploads.uiState.value.mutations.any { it.isOutbox })
   }
 
   @Test

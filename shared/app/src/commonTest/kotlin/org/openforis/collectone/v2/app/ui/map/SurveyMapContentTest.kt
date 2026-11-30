@@ -185,7 +185,7 @@ class SurveyMapContentTest {
           AppPin.iconId(
             formatHexColorCss(ent.mapColorHex(layer)),
             layer?.iconName,
-            ent.id in state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
+            ent.id in state.viewModels.uploads.uiState.value.pendingUploadEntityIds,
           )
         }
         .toSet()
@@ -467,7 +467,7 @@ class SurveyMapContentTest {
         SurveyMapContent.geoPointForm(
           uiState = state.viewModels.surveyMap.uiState.value,
           dataCollection = state.viewModels.dataCollection.uiState.value,
-          pendingIds = state.viewModels.dashboard.uiState.value.uploads.pendingUploadEntityIds,
+          pendingIds = state.viewModels.uploads.uiState.value.pendingUploadEntityIds,
           isFollowingUser = true,
         ),
       )
