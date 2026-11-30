@@ -43,6 +43,8 @@ import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.app.domain.usecase.SurveyExportSource
+import org.openforis.collectone.v2.app.domain.usecase.SurveyExportsUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.v2.app.testing.FakeClock
 
@@ -182,9 +184,9 @@ class DashboardExportTest {
     val activeId = ui.survey.activeSurveyId
     val content = runNow { surveys.observeSurveyContent(activeId).first() }
     val draft = assertNotNull(runNow { editor.observeDraft(activeId).first() })
-    val exports = DashboardExports(ExportSurveyDataUseCase(recorder), ResolveLibraryUseCase())
+    val exports = SurveyExportsUseCase(ExportSurveyDataUseCase(recorder), ResolveLibraryUseCase())
     val baseData =
-      DashboardData(
+      SurveyExportSource(
         surveys = ui.survey.surveys,
         activeSurveyId = activeId,
         content = content,

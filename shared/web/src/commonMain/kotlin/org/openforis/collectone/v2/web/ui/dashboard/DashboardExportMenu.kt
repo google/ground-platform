@@ -52,10 +52,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.domain.usecase.ExportFile
 import org.openforis.collectone.v2.app.domain.usecase.ProfileExportPlan
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
-import org.openforis.collectone.v2.app.ui.dashboard.DatasetExportOptions
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton

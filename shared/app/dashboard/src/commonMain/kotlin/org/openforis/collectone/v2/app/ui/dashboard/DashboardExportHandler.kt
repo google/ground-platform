@@ -46,7 +46,7 @@ internal class DashboardExportHandler(
 
   override fun exportGeoJson(datasetId: String): ExportFile? {
     val current = data.value
-    val file = exports.geoJson(current, datasetId) ?: return null
+    val file = exports.geoJson(current.exportSource, datasetId) ?: return null
     recordExport(current, datasetId, profileId = null)
     return file
   }
@@ -57,14 +57,15 @@ internal class DashboardExportHandler(
     serviceUrl: String,
   ): ExportFile? {
     val current = data.value
-    val file = exports.kml(current, datasetId, balloonAppUrl, serviceUrl) ?: return null
+    val file =
+      exports.kml(current.exportSource, datasetId, balloonAppUrl, serviceUrl) ?: return null
     recordExport(current, datasetId, profileId = null)
     return file
   }
 
   override fun exportSurveyKml(balloonAppUrl: String, serviceUrl: String): ExportFile? {
     val current = data.value
-    val file = exports.surveyKml(current, balloonAppUrl, serviceUrl) ?: return null
+    val file = exports.surveyKml(current.exportSource, balloonAppUrl, serviceUrl) ?: return null
     viewModelScope.launch { exports.record(current.activeSurveyId, current.content.entities, null) }
     return file
   }
@@ -74,14 +75,15 @@ internal class DashboardExportHandler(
     serviceUrl: String,
   ): String? {
     val current = data.value
-    val url = exports.googleEarthOpenUrl(current, balloonAppUrl, serviceUrl) ?: return null
+    val url =
+      exports.googleEarthOpenUrl(current.exportSource, balloonAppUrl, serviceUrl) ?: return null
     viewModelScope.launch { exports.record(current.activeSurveyId, current.content.entities, null) }
     return url
   }
 
   override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
     val current = data.value
-    val file = exports.withProfile(current, datasetId, profileId) ?: return null
+    val file = exports.withProfile(current.exportSource, datasetId, profileId) ?: return null
     recordExport(current, datasetId, profileId)
     return file
   }
@@ -99,7 +101,7 @@ internal class DashboardExportHandler(
 
   override suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? {
     val hydrated = hydratedForExport(datasetId)
-    val file = exports.geoJson(hydrated, datasetId) ?: return null
+    val file = exports.geoJson(hydrated.exportSource, datasetId) ?: return null
     recordExport(hydrated, datasetId, profileId = null)
     return file
   }
@@ -110,7 +112,8 @@ internal class DashboardExportHandler(
     serviceUrl: String,
   ): ExportFile? {
     val hydrated = hydratedForExport(datasetId)
-    val file = exports.kml(hydrated, datasetId, balloonAppUrl, serviceUrl) ?: return null
+    val file =
+      exports.kml(hydrated.exportSource, datasetId, balloonAppUrl, serviceUrl) ?: return null
     recordExport(hydrated, datasetId, profileId = null)
     return file
   }
@@ -120,7 +123,7 @@ internal class DashboardExportHandler(
     serviceUrl: String,
   ): ExportFile? {
     val hydrated = hydratedForExport(datasetId = "")
-    val file = exports.surveyKml(hydrated, balloonAppUrl, serviceUrl) ?: return null
+    val file = exports.surveyKml(hydrated.exportSource, balloonAppUrl, serviceUrl) ?: return null
     viewModelScope.launch {
       exports.record(hydrated.activeSurveyId, hydrated.content.entities, null)
     }
@@ -129,7 +132,7 @@ internal class DashboardExportHandler(
 
   override suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? {
     val hydrated = hydratedForExport(datasetId)
-    val file = exports.withProfile(hydrated, datasetId, profileId) ?: return null
+    val file = exports.withProfile(hydrated.exportSource, datasetId, profileId) ?: return null
     recordExport(hydrated, datasetId, profileId)
     return file
   }

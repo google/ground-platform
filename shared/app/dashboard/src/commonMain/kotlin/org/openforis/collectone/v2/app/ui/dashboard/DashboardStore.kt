@@ -44,6 +44,7 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.app.domain.usecase.SurveyExportsUseCase
 
 /**
  * The state of the dashboard, for its ViewModel's parts: what it reads from the local data store,
@@ -70,7 +71,7 @@ internal class DashboardStore(
   private val viewModelScope
     get() = scope
 
-  val exports = DashboardExports(exportSurveyData, resolveLibraryUseCase)
+  val exports = SurveyExportsUseCase(exportSurveyData, resolveLibraryUseCase)
 
   val data: StateFlow<DashboardData> =
     combine(
@@ -147,8 +148,8 @@ internal class DashboardStore(
     return DashboardUiState(
       survey =
         DashboardDataState(
-          exportOptions = exports.options(data),
-          hasGoogleEarthForms = exports.hasGoogleEarthForms(data),
+          exportOptions = exports.options(data.exportSource),
+          hasGoogleEarthForms = exports.hasGoogleEarthForms(data.exportSource),
           surveys = data.surveys,
           activeSurveyId = data.activeSurveyId,
           organizations = data.organizations,

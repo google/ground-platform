@@ -11,30 +11,56 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.ui.dashboard
+package org.openforis.collectone.v2.app.domain.usecase
 
 import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.usecase.ExportFile
-import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
-import org.openforis.collectone.v2.app.domain.usecase.KmlBalloonSession
-import org.openforis.collectone.v2.app.domain.usecase.KmlEmbeddedForm
-import org.openforis.collectone.v2.app.domain.usecase.KmlLayerExport
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.core.geo.io.GoogleEarthDeepLinks
 
 /**
- * The dashboard's dataset exports, as functions of a [DashboardData] snapshot: which export
+ * What a survey's exports are built from, as one snapshot: the surveys and libraries on the device,
+ * the active survey's content, and its editor draft.
+ */
+data class SurveyExportSource(
+  val surveys: List<SurveyPreviewItem> = emptyList(),
+  val activeSurveyId: String = "",
+  val content: SurveyContent = SurveyContent(),
+  val libraries: Map<String, OrganizationLibrary> = emptyMap(),
+  /** The active survey's editor draft; exports need it, so without one none are offered. */
+  val draft: SurveyEditorDraft? = null,
+) {
+  /** The records of dataset [datasetId] in the snapshot. */
+  fun datasetEntities(datasetId: String): List<GeospatialEntityItem> =
+    content.entities.filter { it.datasetId == datasetId }
+}
+
+/**
+ * How a dataset of the active survey can be exported: CSV always, GeoJSON for Map layers, and the
+ * export profiles its survey's purposes enable (with how their fields map and what's missing).
+ */
+data class DatasetExportOptions(
+  val datasetId: String,
+  val hasGeometry: Boolean,
+  /** Whether this map layer has at least one form with **Open in Google Earth** enabled. */
+  val hasGoogleEarthForms: Boolean = false,
+  val profilePlans: List<ProfileExportPlan> = emptyList(),
+)
+
+/**
+ * A survey's dataset exports, as functions of a [SurveyExportSource] snapshot: which export
  * profiles each dataset of the active survey offers, and the files they produce. Stateless; the
- * [DashboardViewModel] records each export as an event once the file is built.
+ * caller records each export as an event ([record]) once the file is built.
  *
  * Exports need the active survey's editor draft (its dataset schemas, forms, and purposes), so
  * without one nothing is offered and nothing is exported.
  */
-internal class DashboardExports(
+class SurveyExportsUseCase(
   private val exportSurveyData: ExportSurveyDataUseCase,
   private val resolveLibraryUseCase: ResolveLibraryUseCase,
 ) {
@@ -43,7 +69,7 @@ internal class DashboardExports(
    * active survey's organization library, filtered to the survey's purposes and the templates its
    * forms came from; each dataset lists only the profiles whose fields it can fill.
    */
-  fun options(data: DashboardData): Map<String, DatasetExportOptions> {
+  fun options(data: SurveyExportSource): Map<String, DatasetExportOptions> {
     val draft = data.draft ?: return emptyMap()
     val library = activeLibrary(data)
     val profiles =
@@ -80,7 +106,7 @@ internal class DashboardExports(
    * Whether the active survey has at least one map layer targeted by a form with **Open in Google
    * Earth** enabled.
    */
-  fun hasGoogleEarthForms(data: DashboardData): Boolean {
+  fun hasGoogleEarthForms(data: SurveyExportSource): Boolean {
     val mapLayerDatasetIds =
       data.content.mapLayers.mapNotNull { it.datasetId?.takeIf(String::isNotBlank) }.toSet() +
         data.draft?.datasets.orEmpty().filter { it.kind == DatasetKind.MAP_LAYER }.map { it.id }
@@ -91,7 +117,7 @@ internal class DashboardExports(
   }
 
   /** Dataset [datasetId] as GeoJSON, or `null` when it isn't a Map layer (no geometry). */
-  fun geoJson(data: DashboardData, datasetId: String): ExportFile? {
+  fun geoJson(data: SurveyExportSource, datasetId: String): ExportFile? {
     val dataset = data.dataset(datasetId) ?: return null
     if (dataset.kind != DatasetKind.MAP_LAYER) return null
     return exportSurveyData.geoJson(dataset, data.datasetEntities(datasetId))
@@ -102,7 +128,7 @@ internal class DashboardExports(
    * Collect One forms via [balloonAppUrl], or `null` when it isn't a Map layer.
    */
   fun kml(
-    data: DashboardData,
+    data: SurveyExportSource,
     datasetId: String,
     balloonAppUrl: String,
     serviceUrl: String = "",
@@ -124,7 +150,7 @@ internal class DashboardExports(
    * per map layer, or `null` when the survey has no map layers.
    */
   fun surveyKml(
-    data: DashboardData,
+    data: SurveyExportSource,
     balloonAppUrl: String,
     serviceUrl: String = "",
   ): ExportFile? {
@@ -157,7 +183,7 @@ internal class DashboardExports(
    * `null` when no survey, backend [serviceUrl], or Google Earth-enabled form is active.
    */
   fun googleEarthOpenUrl(
-    data: DashboardData,
+    data: SurveyExportSource,
     balloonAppUrl: String,
     serviceUrl: String,
   ): String? {
@@ -176,7 +202,7 @@ internal class DashboardExports(
     return GoogleEarthDeepLinks.openKmlUrl(kmlUrl)
   }
 
-  private fun activeSurveyTitle(data: DashboardData): String =
+  private fun activeSurveyTitle(data: SurveyExportSource): String =
     data.surveys.firstOrNull { it.id == data.activeSurveyId }?.title
       ?: data.draft?.details?.title
       ?: ""
@@ -191,7 +217,7 @@ internal class DashboardExports(
     )
 
   private fun embeddedWebFormsFor(
-    data: DashboardData,
+    data: SurveyExportSource,
     dataset: EntityDataset,
   ): List<KmlEmbeddedForm> {
     val chosenForms =
@@ -217,7 +243,7 @@ internal class DashboardExports(
   }
 
   /** Dataset [datasetId] through export profile [profileId], or `null` if it doesn't offer it. */
-  fun withProfile(data: DashboardData, datasetId: String, profileId: String): ExportFile? {
+  fun withProfile(data: SurveyExportSource, datasetId: String, profileId: String): ExportFile? {
     val dataset = data.dataset(datasetId) ?: return null
     val plan =
       options(data)[datasetId]?.profilePlans?.firstOrNull { it.profile.id == profileId }
@@ -229,11 +255,11 @@ internal class DashboardExports(
   suspend fun record(surveyId: String, entities: List<GeospatialEntityItem>, profileId: String?) =
     exportSurveyData.recordExport(surveyId, entities, profileId)
 
-  private fun activeLibrary(data: DashboardData): ResolvedLibrary {
+  private fun activeLibrary(data: SurveyExportSource): ResolvedLibrary {
     val organizationId = data.surveys.firstOrNull { it.id == data.activeSurveyId }?.organizationId
     return resolveLibraryUseCase.forOrganization(data.libraries, organizationId)
   }
 
-  private fun DashboardData.dataset(datasetId: String): EntityDataset? =
+  private fun SurveyExportSource.dataset(datasetId: String): EntityDataset? =
     draft?.datasets?.firstOrNull { it.id == datasetId }
 }

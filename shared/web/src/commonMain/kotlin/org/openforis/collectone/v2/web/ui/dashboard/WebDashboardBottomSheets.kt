@@ -82,6 +82,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.EntityPresentationPropertyKeys
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
+import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.ui.common.appendGeoId
 import org.openforis.collectone.v2.app.ui.common.geoIdInlineContent
 import org.openforis.collectone.v2.app.ui.common.geoIdPendingSyncDescription
@@ -456,7 +457,7 @@ private fun DashboardDataTablesHeader(
   columnGroups: List<ColumnPrefixGroup<String>>,
   expandedGroupIds: Set<String>,
   onToggleGroup: (ColumnPrefixGroup<String>) -> Unit,
-  exportOptions: org.openforis.collectone.v2.app.ui.dashboard.DatasetExportOptions?,
+  exportOptions: DatasetExportOptions?,
   actions: DashboardActions,
 ) {
   Row(

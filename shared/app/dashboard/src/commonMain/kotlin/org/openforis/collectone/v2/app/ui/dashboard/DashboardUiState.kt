@@ -22,7 +22,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
 import org.openforis.collectone.v2.app.domain.model.entityDatasetLayersIn
 import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
-import org.openforis.collectone.v2.app.domain.usecase.ProfileExportPlan
+import org.openforis.collectone.v2.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 
@@ -227,15 +227,3 @@ sealed interface DashboardEvent {
 
   data class Notice(val message: String) : DashboardEvent
 }
-
-/**
- * How a dataset of the active survey can be exported: CSV always, GeoJSON for Map layers, and the
- * export profiles its survey's purposes enable (with how their fields map and what's missing).
- */
-data class DatasetExportOptions(
-  val datasetId: String,
-  val hasGeometry: Boolean,
-  /** Whether this map layer has at least one form with **Open in Google Earth** enabled. */
-  val hasGoogleEarthForms: Boolean = false,
-  val profilePlans: List<ProfileExportPlan> = emptyList(),
-)

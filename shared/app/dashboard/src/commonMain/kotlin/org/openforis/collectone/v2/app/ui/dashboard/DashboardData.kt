@@ -21,6 +21,7 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
+import org.openforis.collectone.v2.app.domain.usecase.SurveyExportSource
 
 /** Everything the dashboard reads from the local data store, as one snapshot. */
 internal data class DashboardData(
@@ -35,6 +36,10 @@ internal data class DashboardData(
   /** The active survey's editor draft; exports need it, so without one none are offered. */
   val draft: SurveyEditorDraft? = null,
 ) {
+  /** What the exports of the active survey are built from. */
+  val exportSource: SurveyExportSource
+    get() = SurveyExportSource(surveys, activeSurveyId, content, libraries, draft)
+
   fun datasetEntities(datasetId: String): List<GeospatialEntityItem> =
     content.entities.filter { it.datasetId == datasetId }
 }
