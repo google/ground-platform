@@ -188,6 +188,47 @@ object ConceptLinking {
       ?.code
   }
 
+  /** [question] without its concept link, and its choices without their code-list values. */
+  fun unlink(question: EditorQuestion): EditorQuestion =
+    question.copy(conceptLink = null, choices = question.choices.map { it.copy(code = null) })
+
+  /**
+   * [form] with the questions of [links] (question key to concept) linked as by [link], one after
+   * the other, so each link sees the names the links before it gave. Keys of no question are
+   * skipped.
+   */
+  fun linkAll(
+    form: EditorForm,
+    links: List<Pair<String, LibraryConcept>>,
+    language: String,
+    supportedLanguages: List<String> = emptyList(),
+  ): EditorForm {
+    var questions = form.questions
+    for ((key, concept) in links) {
+      val takenNames = questions.map { it.name }.toSet()
+      questions = questions.map { q ->
+        if (q.key == key) link(q, concept, takenNames, language, supportedLanguages) else q
+      }
+    }
+    return form.copy(questions = questions)
+  }
+
+  /**
+   * [question] linked to [concept], a concept that was made from it: its choices take the concept's
+   * code-list values in order (a choice past the end of the list gets none), and stay as they are
+   * when the concept has no code list.
+   */
+  fun linkToConceptMadeFrom(question: EditorQuestion, concept: LibraryConcept): EditorQuestion =
+    question.copy(
+      conceptLink = ConceptLink.to(concept),
+      choices =
+        if (concept.codeList.isEmpty()) {
+          question.choices
+        } else {
+          question.choices.mapIndexed { i, c -> c.copy(code = concept.codeList.getOrNull(i)?.code) }
+        },
+    )
+
   private fun uniqueName(base: String, taken: Set<String>): String {
     if (base !in taken) return base
     var n = 2
