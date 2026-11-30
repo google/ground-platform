@@ -98,7 +98,7 @@ private class ProtoSchemaDescriptorsSource(
     roots.forEach { visit(ProtoType.get(it)) }
     return buildString {
       appendLine(
-        "// Generated from the .proto files by ProtoSchemaDescriptorsFactory (build-logic)."
+        "// Generated from the .proto files by ProtoSchemaDescriptorsFactory (buildLogic)."
       )
       appendLine("// Do not edit.")
       appendLine("package $packageName")

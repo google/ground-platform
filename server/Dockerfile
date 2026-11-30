@@ -21,7 +21,7 @@ WORKDIR /workspace
 
 COPY gradlew gradle.properties settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
-COPY build-logic ./build-logic
+COPY buildLogic ./buildLogic
 COPY config ./config
 COPY shared/protos ./shared/protos
 COPY shared/core ./shared/core

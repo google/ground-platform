@@ -28,10 +28,10 @@ beyond Node 22.
 From the repository root:
 
 ```bash
-bash scripts/launchpad.sh              # http://localhost:8099
-bash scripts/launchpad.sh --port 9000  # Another port (or PORT=9000)
-bash scripts/launchpad.sh --start-all  # Also start the emulator, server, and both clients
-bash scripts/launchpad.sh --kill-existing --start-all  # Fresh start: stop what's running first
+bash devTools/launchpad.sh              # http://localhost:8099
+bash devTools/launchpad.sh --port 9000  # Another port (or PORT=9000)
+bash devTools/launchpad.sh --start-all  # Also start the emulator, server, and both clients
+bash devTools/launchpad.sh --kill-existing --start-all  # Fresh start: stop what's running first
 ```
 
 `--start-all` does what **Start all** does as soon as the launchpad is up:
@@ -54,7 +54,7 @@ proxy URL; links to the other services follow whichever host you used).
 | Server | 8080 | `.` | `./gradlew :server:run` |
 | Web console | 8092 | `.` | `./gradlew :webApp:wasmJsBrowserDevelopmentRun` |
 | Mobile app | 8093 | `.` | `./gradlew :mobileWebApp:wasmJsBrowserDevelopmentRun` |
-| Spanner emulator | 9010, 9020 | `.` | `scripts/spanner-emulator.sh` |
+| Spanner emulator | 9010, 9020 | `.` | `server/scripts/spanner-emulator.sh` |
 
 The server stores its data in Spanner. Starting the server starts the Spanner
 emulator first if it isn't running, then runs the server with

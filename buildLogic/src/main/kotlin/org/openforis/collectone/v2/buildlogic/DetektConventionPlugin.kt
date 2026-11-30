@@ -20,7 +20,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
 /**
- * `collectone.detekt`: static analysis with the shared rules in config/detekt/detekt.yml. Findings
+ * `collectone.detekt`: static analysis with the shared rules in buildLogic/detekt.yml. Findings
  * that predate detekt are listed in the module's detekt-baseline.xml; `./gradlew detekt` fails only
  * on new ones.
  */
@@ -30,7 +30,7 @@ class DetektConventionPlugin : Plugin<Project> {
       pluginManager.apply("io.gitlab.arturbosch.detekt")
       extensions.configure<DetektExtension> {
         buildUponDefaultConfig = true
-        config.setFrom(rootDir.resolve("config/detekt/detekt.yml"))
+        config.setFrom(rootDir.resolve("buildLogic/detekt.yml"))
         baseline = file("detekt-baseline.xml")
       }
       // Multiplatform source sets (commonMain, jvmTest, ...) all live under src/.

@@ -126,7 +126,7 @@ pinned, checksum-verified release; Docker on non-Linux hosts), from the
 repository root:
 
 ```bash
-scripts/spanner-emulator.sh &     # gRPC localhost:9010, REST localhost:9020
+server/scripts/spanner-emulator.sh &     # gRPC localhost:9010, REST localhost:9020
 ```
 
 Then, also from the repository root:
@@ -146,7 +146,7 @@ faster than `./gradlew :server:run`:
 PORT=8080 SPANNER_EMULATOR_HOST=localhost:9010 server/build/install/c1-server/bin/c1-server
 ```
 
-The [development launchpad](../devtools/launchpad/README.md) starts the
+The [development launchpad](../devTools/launchpad/README.md) starts the
 emulator and the service together.
 
 Tests:
@@ -157,7 +157,7 @@ Tests:
 ```
 
 `spannerTest` runs on the emulator at `SPANNER_EMULATOR_HOST`, or, when that
-isn't set, on one it starts from `scripts/spanner-emulator.sh` on free ports and
+isn't set, on one it starts from `server/scripts/spanner-emulator.sh` on free ports and
 stops afterwards. These tests use their own instance and databases, so they
 don't touch a development database on the same emulator.
 

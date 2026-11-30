@@ -19,7 +19,7 @@
 # matching Docker image elsewhere. Data lives in memory and is lost on exit.
 #
 # Usage:
-#   scripts/spanner-emulator.sh     # gRPC on localhost:9010, REST on localhost:9020.
+#   server/scripts/spanner-emulator.sh     # gRPC on localhost:9010, REST on localhost:9020.
 #
 # Then start the service against it:
 #   SPANNER_EMULATOR_HOST=localhost:9010 ./gradlew :server:run

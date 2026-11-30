@@ -18,13 +18,13 @@
 # Gradle script under the repository root.
 #
 # Runs a single pinned ktfmt release over the whole repository (the Gradle build,
-# build-logic, and any other Kotlin files) instead of applying the ktfmt Gradle
+# buildLogic, and any other Kotlin files) instead of applying the ktfmt Gradle
 # plugin.
 #
 # Usage:
-#   scripts/ktfmt.sh           # Check only; exits non-zero if any file would change.
-#   scripts/ktfmt.sh --check   # Same as above.
-#   scripts/ktfmt.sh --fix     # Rewrite files in place.
+#   buildLogic/scripts/ktfmt.sh           # Check only; exits non-zero if any file would change.
+#   buildLogic/scripts/ktfmt.sh --check   # Same as above.
+#   buildLogic/scripts/ktfmt.sh --fix     # Rewrite files in place.
 
 set -euo pipefail
 
@@ -73,7 +73,7 @@ if [[ ! -f "${jar}" ]] || [[ "$(sha256 "${jar}")" != "${KTFMT_SHA256}" ]]; then
   mv "${tmp}" "${jar}"
 fi
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${repo_root}"
 
 files=()
@@ -98,7 +98,7 @@ fi
 if ! java -jar "${jar}" --google-style --dry-run --set-exit-if-changed "${files[@]}"; then
   echo >&2
   echo "The files above are not formatted with ktfmt (Google style)." >&2
-  echo "Run 'scripts/ktfmt.sh --fix' to fix them." >&2
+  echo "Run 'buildLogic/scripts/ktfmt.sh --fix' to fix them." >&2
   exit 1
 fi
 

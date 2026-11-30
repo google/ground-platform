@@ -47,7 +47,7 @@ for **Collect One**.
 ├── mobileWebApp/                # Runnable mobile app for the browser (Wasm) -> depends on shared/mobile
 │   └── workbench/               # Simulated device, XForms editor & sample data tools around the mobile app
 ├── server/                      # Backend server (Kotlin/JVM; gRPC + gRPC-Web, invite emails, FCM, Cloud Run)
-├── devtools/
+├── devTools/
 │   └── launchpad/               # Browser page for starting, stopping & watching local services
 ├── e2eTests/                    # Golden-screenshot tests of the web console & mobile app (Playwright)
 └── docs/                        # System architecture & Protocol Buffer data model specifications
@@ -124,7 +124,7 @@ for **Collect One**.
     gRPC and gRPC-Web, plus in-process transactional invitation emails and FCM
     topic tickles. The web console and mobile apps sync from it; see its README
     for running it locally and deploying it to Cloud Run.
--   **[`devtools/launchpad/`](devtools/launchpad/)**: Browser page for starting,
+-   **[`devTools/launchpad/`](devTools/launchpad/)**: Browser page for starting,
     stopping, and watching the server, web console, and mobile app (plus the
     Spanner emulator) during local development.
 -   **[`e2eTests/`](e2eTests/)**: Golden-screenshot integration tests that drive
@@ -257,7 +257,7 @@ root. `./gradlew jvmTest` runs the JVM tests of every module,
 `./gradlew detekt` runs detekt in the modules that apply it, and
 `./gradlew :<module>:<task>` (for example `./gradlew :server:run`) runs a task
 in one module. Shared build configuration lives in the convention plugins in
-[`build-logic/`](build-logic/).
+[`buildLogic/`](buildLogic/).
 
 ## Test Coverage
 

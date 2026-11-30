@@ -14,7 +14,7 @@
   limitations under the License.
 -->
 
-# Collect One Developer Tools (`devtools/`)
+# Collect One Developer Tools (`devTools/`)
 
 This directory contains standalone developer and inspection tools for Collect
 One.

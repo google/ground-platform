@@ -63,7 +63,7 @@ directory, in three terminals:
 
 ```bash
 # Terminal 1: the Spanner emulator that stores the service's data
-SPANNER_EMULATOR_GRPC_PORT=18110 SPANNER_EMULATOR_REST_PORT=18120 bash ../scripts/spanner-emulator.sh
+SPANNER_EMULATOR_GRPC_PORT=18110 SPANNER_EMULATOR_REST_PORT=18120 bash ../server/scripts/spanner-emulator.sh
 
 # Terminal 2: the Collect One server, which loads its sample data into the emulator
 PORT=18180 SPANNER_EMULATOR_HOST=localhost:18110 AUTH_MODE=dev \

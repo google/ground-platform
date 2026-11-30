@@ -130,8 +130,8 @@ class WasmAppConventionPlugin : Plugin<Project> {
    * - `WASM_OPT=none`: skips `wasm-opt` and copies the linked `.wasm` directly for fast local smoke
    *   builds.
    *
-   * On non-Windows hosts, `wasm-opt` is invoked through `scripts/wasm-opt-wrapper.sh` to cap
-   * `BINARYEN_CORES` (overridable via `-PBINARYEN_CORES=N` or `BINARYEN_CORES`) and serialize
+   * On non-Windows hosts, `wasm-opt` is invoked through `buildLogic/scripts/wasm-opt-wrapper.sh` to
+   * cap `BINARYEN_CORES` (overridable via `-PBINARYEN_CORES=N` or `BINARYEN_CORES`) and serialize
    * concurrent runs across git worktrees via `flock`. `BinaryenExec` is also opted into Gradle's
    * build cache so unchanged Wasm modules (such as `:balloonFormApp`) are reused across worktrees.
    */
@@ -148,7 +148,7 @@ class WasmAppConventionPlugin : Plugin<Project> {
           )
       }
     val isWindows = System.getProperty("os.name").lowercase().contains("win")
-    val wrapper = repoRoot.resolve("scripts/wasm-opt-wrapper.sh")
+    val wrapper = repoRoot.resolve("buildLogic/scripts/wasm-opt-wrapper.sh")
 
     tasks.withType<BinaryenExec>().configureEach {
       inputs.property("wasmOptMode", wasmOptMode)

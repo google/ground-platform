@@ -65,7 +65,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/collect-one/spanner-emulator
-          key: spanner-emulator-${{ runner.os }}-${{ hashFiles('scripts/spanner-emulator.sh') }}
+          key: spanner-emulator-${{ runner.os }}-${{ hashFiles('server/scripts/spanner-emulator.sh') }}
 
       - name: Set up Node.js
         if: ${{ hashFiles('e2eTests/package.json') != '' }}

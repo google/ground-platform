@@ -22,7 +22,7 @@
 !settings.gradle.kts
 !build.gradle.kts
 !gradle/
-!build-logic/
+!buildLogic/
 !config/
 !shared/
 shared/*

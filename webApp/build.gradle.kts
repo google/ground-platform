@@ -14,7 +14,7 @@
  */
 // The web console in the browser: hosts `WebConsoleApp()` from shared/web. Bundling, the dev
 // server, and the machine-specific settings baked into the bundle (USER_DATA_SERVICE_URL,
-// FIREBASE_WEB_CONFIG, ...) are configured by the collectone.wasm.app convention in build-logic/.
+// FIREBASE_WEB_CONFIG, ...) are configured by the collectone.wasm.app convention in buildLogic/.
 import org.gradle.api.tasks.Sync
 
 plugins { id("collectone.wasm.app") }

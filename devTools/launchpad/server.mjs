@@ -133,7 +133,7 @@ const SERVICE_DEFINITIONS = [
     auxPort: 9020,
     healthCheck: { type: 'tcp', port: 9010, fallbackPort: 9020 },
     cwdRel: '',
-    command: ['bash', 'scripts/spanner-emulator.sh'],
+    command: ['bash', 'server/scripts/spanner-emulator.sh'],
     readyRegex: /Cloud Spanner emulator running/i,
     endpoints: [
       { label: 'Browse data', view: 'spanner' },

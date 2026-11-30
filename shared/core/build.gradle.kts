@@ -123,6 +123,6 @@ tasks
   .configureEach {
     dependsOn(stageProtos)
     dependsOn(tasks.matching { it.name == "transformCommonMainDependenciesMetadata" })
-    // Regenerate the field tables when their generator (in build-logic) changes.
+    // Regenerate the field tables when their generator (in buildLogic) changes.
     inputs.files(ProtoSchemaDescriptorsFactory::class.java.protectionDomain.codeSource.location)
   }

@@ -18,8 +18,8 @@
 # across the repository.
 #
 # Usage:
-#   scripts/license-check.sh           # Check only; exits non-zero if any file is missing the header.
-#   scripts/license-check.sh --check   # Same as above.
+#   buildLogic/scripts/license-check.sh           # Check only; exits non-zero if any file is missing the header.
+#   buildLogic/scripts/license-check.sh --check   # Same as above.
 
 set -euo pipefail
 
@@ -31,7 +31,7 @@ case "${1:-}" in
     ;;
 esac
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "${repo_root}"
 
 LICENSE_MARKER="Licensed under the Apache License, Version 2.0"

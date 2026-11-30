@@ -34,15 +34,15 @@ jobs:
           persist-credentials: false
 
       - name: Check Kotlin formatting (ktfmt)
-        run: bash scripts/ktfmt.sh --check
+        run: bash buildLogic/scripts/ktfmt.sh --check
 
       - name: Check proto formatting (buf)
         if: ${{ !cancelled() && hashFiles('shared/protos/**/*.proto') != '' }}
-        run: bash scripts/buf-format.sh --check
+        run: bash buildLogic/scripts/buf-format.sh --check
 
       - name: Check license headers
         if: ${{ !cancelled() }}
-        run: bash scripts/license-check.sh --check
+        run: bash buildLogic/scripts/license-check.sh --check
 
   # The server tests that need the Spanner emulator. Its unit tests (in-memory fake store) run with
   # the coverage report in kmp-tests.
@@ -71,9 +71,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/collect-one/spanner-emulator
-          key: spanner-emulator-${{ runner.os }}-${{ hashFiles('scripts/spanner-emulator.sh') }}
+          key: spanner-emulator-${{ runner.os }}-${{ hashFiles('server/scripts/spanner-emulator.sh') }}
 
-      # Starts its own Spanner emulator from scripts/spanner-emulator.sh.
+      # Starts its own Spanner emulator from server/scripts/spanner-emulator.sh.
       - name: Run Spanner tests
         if: ${{ hashFiles('server/build.gradle.kts') != '' }}
         run: ./gradlew -Pcollectone.serverOnly=true :server:spannerTest --console=plain

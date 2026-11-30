@@ -16,7 +16,7 @@
 // `./gradlew :shared:app:jvmTest` or `./gradlew jvmTest` for all modules.
 pluginManagement {
   // Convention plugins (collectone.*) holding the configuration the modules share.
-  includeBuild("build-logic")
+  includeBuild("buildLogic")
   repositories {
     google()
     mavenCentral()

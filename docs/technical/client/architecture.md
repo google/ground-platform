@@ -459,7 +459,7 @@ module graph and why the boundaries are where they are.
 ├── webApp/               # Wasm host of the web console (WebConsoleApp)
 ├── mobileWebApp/         # Wasm host of the mobile app in the browser, for testing
 │   └── workbench/        # Simulated device, XForms editor, and sample data tools around it
-└── devtools/
+└── devTools/
     └── launchpad/        # Local dev launchpad for the server, web console, mobile app, and Spanner emulator
 ```
 

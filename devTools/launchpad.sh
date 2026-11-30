@@ -17,7 +17,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SERVER_SCRIPT="${SCRIPT_DIR}/../devtools/launchpad/server.mjs"
+SERVER_SCRIPT="${SCRIPT_DIR}/launchpad/server.mjs"
 
 # Resolve Node.js runtime if not present in default PATH
 if ! command -v node >/dev/null 2>&1; then

@@ -33,7 +33,7 @@ export const SERVER_URL = `http://127.0.0.1:${SERVER_PORT}`;
 /** The Spanner emulator that stores the server's data (gRPC and REST ports). */
 export const SPANNER_EMULATOR_PORT = port('E2E_SPANNER_EMULATOR_PORT', 18110);
 export const SPANNER_EMULATOR_REST_PORT = port('E2E_SPANNER_EMULATOR_REST_PORT', 18120);
-export const SPANNER_EMULATOR_SCRIPT = path.join(REPO_ROOT, 'scripts/spanner-emulator.sh');
+export const SPANNER_EMULATOR_SCRIPT = path.join(REPO_ROOT, 'server/scripts/spanner-emulator.sh');
 
 const isWindows = process.platform === 'win32';
 

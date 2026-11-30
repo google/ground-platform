@@ -14,7 +14,7 @@
  */
 // The mobile app in the browser, inside the device workbench. Bundling, the dev server, and the
 // machine-specific settings baked into the bundle (USER_DATA_SERVICE_URL, FIREBASE_WEB_CONFIG, ...)
-// are configured by the collectone.wasm.app convention in build-logic/.
+// are configured by the collectone.wasm.app convention in buildLogic/.
 plugins { id("collectone.wasm.app") }
 
 // `./gradlew :mobileWebApp:wasmJsBrowserDevelopmentRun -Pport=8095` overrides the dev server port.

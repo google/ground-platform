@@ -228,7 +228,7 @@ tasks.processResources { dependsOn(generateSpannerDescriptors) }
 // Unit tests run on an in-memory fake store. Tests tagged `spanner` need the Spanner emulator, and
 // run with `./gradlew :server:spannerTest`: on the emulator at SPANNER_EMULATOR_HOST, or on one the
 // tests
-// start from scripts/spanner-emulator.sh. The `load` test runs only with `./gradlew
+// start from server/scripts/spanner-emulator.sh. The `load` test runs only with `./gradlew
 // :server:loadTest`.
 tasks.test { useJUnitPlatform { excludeTags("spanner", "load") } }
 

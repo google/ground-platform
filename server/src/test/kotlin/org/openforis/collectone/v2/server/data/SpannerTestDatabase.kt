@@ -27,9 +27,10 @@ import org.openforis.collectone.v2.server.service.UserDataBackend
 
 /**
  * The Spanner emulator the `spanner`-tagged tests (`./gradlew spannerTest`) run against: the one at
- * `SPANNER_EMULATOR_HOST` when that's set, otherwise one started from `scripts/spanner-emulator.sh`
- * on free ports for this test JVM and stopped when it exits. The tests use their own instance and
- * databases, so they can share an emulator with a running development server.
+ * `SPANNER_EMULATOR_HOST` when that's set, otherwise one started from
+ * `server/scripts/spanner-emulator.sh` on free ports for this test JVM and stopped when it exits.
+ * The tests use their own instance and databases, so they can share an emulator with a running
+ * development server.
  */
 object TestSpannerEmulator {
   /** How long to wait for an emulator this JVM starts (the first run downloads it). */
@@ -46,9 +47,9 @@ object TestSpannerEmulator {
   private fun start(): String {
     val script =
       generateSequence(File("").absoluteFile) { it.parentFile }
-        .map { File(it, "scripts/spanner-emulator.sh") }
+        .map { File(it, "server/scripts/spanner-emulator.sh") }
         .firstOrNull { it.isFile }
-        ?: error("scripts/spanner-emulator.sh not found; set SPANNER_EMULATOR_HOST instead")
+        ?: error("server/scripts/spanner-emulator.sh not found; set SPANNER_EMULATOR_HOST instead")
     val grpcPort = freePort()
     val restPort = freePort()
     val log = File.createTempFile("spanner-emulator", ".log").apply { deleteOnExit() }

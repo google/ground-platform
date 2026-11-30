@@ -61,7 +61,7 @@ kotlinx-serialization = "1.11.0"
 konsist = "0.18.1"
 ktor = "3.6.0"
 mapbox = "11.31.1"
-# Okio as used by Wire; build-logic compiles its Wire schema handler against it.
+# Okio as used by Wire; buildLogic compiles its Wire schema handler against it.
 okio = "3.18.2"
 opentelemetry = "1.67.0"
 # protoc and protobuf-java for the server's Spanner proto bundle.

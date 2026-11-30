@@ -17,7 +17,7 @@
 #
 # Existing findings live in each build's `detekt-baseline.xml` and don't fail the build; new ones
 # do. Regenerate a baseline with `./gradlew detektBaseline` only when deliberately accepting debt.
-# Formatting is not checked here: `scripts/ktfmt.sh` is the only formatter.
+# Formatting is not checked here: `buildLogic/scripts/ktfmt.sh` is the only formatter.
 
 complexity:
   # Composables and ViewModels legitimately take many parameters (state + callbacks).

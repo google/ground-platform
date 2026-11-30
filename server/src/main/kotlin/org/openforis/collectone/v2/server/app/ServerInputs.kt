@@ -36,7 +36,7 @@ internal class ServerInputs(
   fun requireSpanner(): SpannerSettings =
     requireNotNull(spanner) {
       "The Collect One server stores its data in Cloud Spanner: set SPANNER_EMULATOR_HOST (e.g. " +
-        "localhost:9010, after starting scripts/spanner-emulator.sh) or SPANNER_INSTANCE_ID"
+        "localhost:9010, after starting server/scripts/spanner-emulator.sh) or SPANNER_INSTANCE_ID"
     }
 
   companion object {

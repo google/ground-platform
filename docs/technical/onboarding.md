@@ -148,9 +148,9 @@ flowchart TD
 | [`server/`](../../server/) | Single-binary Kotlin/JVM backend (`c1-server`), Cloud Spanner store, Earth Engine & Whisp clients, transactional invite emails, FCM publisher, and `/debug` web inspectors |
 | [`webApp/`](../../webApp/), [`mobileWebApp/`](../../mobileWebApp/), [`balloonFormApp/`](../../balloonFormApp/) | Thin Kotlin/Wasm browser hosts for the Web Console, Mobile Web (+ `workbench/`), and Google Earth KML balloons |
 | [`androidApp/`](../../androidApp/), [`iosApp/`](../../iosApp/) | Thin native mobile wrappers hosting `MobileApp()` (iOS builds are opt-in via `-Pcollectone.ios=true`) |
-| [`devtools/launchpad/`](../../devtools/launchpad/) | Zero-dependency Node.js local orchestration dashboard (`scripts/launchpad.sh`) |
+| [`devTools/launchpad/`](../../devTools/launchpad/) | Zero-dependency Node.js local orchestration dashboard (`devTools/launchpad.sh`) |
 | [`e2eTests/`](../../e2eTests/) | Playwright headless Chromium golden-screenshot integration suite running production Wasm bundles against `c1-server` and the Spanner emulator |
-| [`build-logic/`](../../build-logic/) | Gradle convention plugins (`collectone.*`) centralizing KMP targets, Wire descriptors, `detekt`, `Kover`, and Wasm bundling |
+| [`buildLogic/`](../../buildLogic/) | Gradle convention plugins (`collectone.*`) centralizing KMP targets, Wire descriptors, `detekt`, `Kover`, and Wasm bundling |
 
 ## Shared Client Architecture (Kotlin Multiplatform)
 
@@ -229,7 +229,7 @@ The backend ([`server/README.md`](../../server/README.md)) is a single self-cont
 
 - **JDK 21**: Gradle automatically downloads a JDK 21 toolchain via Foojay if one is not already installed; you only need any working `java` on `PATH` to launch `./gradlew`.
 - **Node.js 22+** and **Bash**: Used by the Dev Launchpad and Playwright E2E suite.
-- **Docker** *(macOS / non-x86_64 Linux only)*: Used by `scripts/spanner-emulator.sh` when the native Linux x86_64 Spanner emulator binary does not apply.
+- **Docker** *(macOS / non-x86_64 Linux only)*: Used by `server/scripts/spanner-emulator.sh` when the native Linux x86_64 Spanner emulator binary does not apply.
 - **Android SDK** *(Android & full client builds)*: Required when building Android/client modules (see [`androidApp/README.md`](../../androidApp/README.md)); backend-only developers can pass `-Pcollectone.serverOnly=true` (or add `collectone.serverOnly=true` to `local.properties`) to work without an Android SDK.
 - **macOS, Xcode, and XcodeGen** *(opt-in iOS builds)*: Linking `AppMobile.framework`, running in the iOS Simulator (iOS 15.0+), or packaging `.ipa` archives (`iosApp/scripts/build-ipa.sh`) requires **macOS**, **Xcode** with **Xcode Command Line Tools** (`xcodebuild`, plus Swift Package Manager for the Mapbox Maps SDK for iOS), **[XcodeGen](https://github.com/yonaskolb/XcodeGen)** (`xcodegen generate` in `iosApp/`), and `-Pcollectone.ios=true` (plus an Apple Developer Team ID and signing certificate only for signed/ad-hoc `.ipa` builds; simulator runs and `--method unsigned` builds need no certificate). On Linux, Kotlin/Native can still compile and type-check iOS `.klib`s without macOS; see [`iosApp/README.md`](../../iosApp/README.md).
 
@@ -238,18 +238,18 @@ The backend ([`server/README.md`](../../server/README.md)) is a single self-cont
 No API keys or cloud credentials are needed to boot and explore Collect One locally. From the repository root:
 
 ```bash
-bash scripts/launchpad.sh --start-all
+bash devTools/launchpad.sh --start-all
 ```
 
-Then open **`http://localhost:8099`**. The Launchpad ([`devtools/launchpad/README.md`](../../devtools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet, seeds the emulator with 6 sample surveys and 4 organizations, and embeds live logs and debug inspectors:
+Then open **`http://localhost:8099`**. The Launchpad ([`devTools/launchpad/README.md`](../../devTools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet, seeds the emulator with 6 sample surveys and 4 organizations, and embeds live logs and debug inspectors:
 
 | Local Service | Default URL / Port | Underlying Command |
 | :--- | :--- | :--- |
-| **Dev Launchpad** | `http://localhost:8099` | `bash scripts/launchpad.sh` |
+| **Dev Launchpad** | `http://localhost:8099` | `bash devTools/launchpad.sh` |
 | **Collect One Server** | `http://localhost:8080` (`/debug`, `/debug/spanner`, `/debug/messages`) | `./gradlew :server:run` |
 | **Web Console** | `http://localhost:8092` | `./gradlew :webApp:wasmJsBrowserDevelopmentRun` |
 | **Mobile App & Workbench** | `http://localhost:8093` (append `?chrome=0` to hide device frame) | `./gradlew :mobileWebApp:wasmJsBrowserDevelopmentRun` |
-| **Cloud Spanner Emulator** | `localhost:9010` (gRPC), `localhost:9020` (REST) | `bash scripts/spanner-emulator.sh` |
+| **Cloud Spanner Emulator** | `localhost:9010` (gRPC), `localhost:9020` (REST) | `bash server/scripts/spanner-emulator.sh` |
 
 > [!TIP]
 > To enable live Mapbox basemaps and Places geocoding locally (instead of the built-in offline fallback canvas), create a gitignored `local.properties` at the repository root with `MAPBOX_ACCESS_TOKEN=pk.your_public_token`. See [`README.md`](../../README.md#local-configuration--api-keys) for all optional configuration keys.
@@ -262,9 +262,9 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 
 | Task | Command |
 | :--- | :--- |
-| Format Kotlin & Gradle files (`ktfmt`) | `bash scripts/ktfmt.sh --fix` |
-| Format Protocol Buffers (`buf`) | `bash scripts/buf-format.sh --fix` |
-| Verify Apache 2.0 license headers | `bash scripts/license-check.sh --check` |
+| Format Kotlin & Gradle files (`ktfmt`) | `bash buildLogic/scripts/ktfmt.sh --fix` |
+| Format Protocol Buffers (`buf`) | `bash buildLogic/scripts/buf-format.sh --fix` |
+| Verify Apache 2.0 license headers | `bash buildLogic/scripts/license-check.sh --check` |
 | Run all KMP JVM unit & architecture tests | `./gradlew jvmTest` |
 | Run server unit & Spanner emulator tests | `./gradlew -Pcollectone.serverOnly=true :server:test :server:spannerTest` |
 | Run `detekt` static analysis | `./gradlew detekt` |

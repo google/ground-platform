@@ -15,7 +15,7 @@ package org.openforis.collectone.v2.core.proto.schema
 
 /**
  * The shape of a set of proto messages and enums, generated at build time from the `.proto` files
- * (see `ProtoSchemaDescriptorsFactory` in `build-logic`).
+ * (see `ProtoSchemaDescriptorsFactory` in `buildLogic`).
  *
  * Wire's generated classes don't expose their fields outside the JVM, so the codecs in common code
  * walk messages through this table and Wire's binary encoding (see [DynamicMessage]).
