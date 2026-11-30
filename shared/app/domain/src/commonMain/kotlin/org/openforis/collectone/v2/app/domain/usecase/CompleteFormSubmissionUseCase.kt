@@ -18,12 +18,14 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.app.domain.model.AnswerDisplay
+import org.openforis.collectone.v2.app.domain.model.AuthProfile
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.EntityShape
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.FormRunner
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.Measurement
+import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.v2.app.domain.model.MutationLogItem
 import org.openforis.collectone.v2.app.domain.model.MutationOperationKind
 import org.openforis.collectone.v2.app.domain.model.MutationSyncState
@@ -40,6 +42,7 @@ import org.openforis.collectone.v2.app.domain.model.formatMutationTime
 import org.openforis.collectone.v2.app.domain.model.matchesAgStackGeoId
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.app.domain.model.odkGeometry
+import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.v2.app.domain.repository.MutationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.repository.TransactionRunner
@@ -60,6 +63,24 @@ data class FormSubmissionCompletionResult(
   /** What happened, for the notice shown to the collector. */
   val notice: DomainMessage,
   val updateSelectedSubmissionId: Boolean = true,
+)
+
+/**
+ * A form submission as the collector hands it in: the record to save, the Form it answers, and the
+ * map feature it was opened on or is about.
+ */
+data class FormSubmission(
+  /** The record to save, or `null` for the record [formRunner] holds (empty without a runner). */
+  val recordInstance: RecordInstance?,
+  /** The entities the form declares, or `null` for those [formRunner] holds. */
+  val entityStates: List<EntityState>?,
+  /** The form being filled in, if one is open. */
+  val formRunner: FormRunner?,
+  val customFormDef: FormDef?,
+  val activeFormId: String?,
+  val activeEntityId: String?,
+  val selectedEntityId: String?,
+  val wasFormLaunchedWithoutEntity: Boolean,
 )
 
 /**
@@ -121,6 +142,36 @@ class CompleteFormSubmissionUseCase(
       userGpsNormalizedY = userGpsNormalizedY,
       gnssAccuracy = gnssAccuracy,
       userLatLng = userLatLng,
+    )
+  }
+
+  /**
+   * Records [submission] as collected by [collector] at [location], with the location's accuracy
+   * reported in [unitSystem]. Returns null if the submission can't be completed.
+   */
+  suspend fun submit(
+    submission: FormSubmission,
+    collector: AuthProfile,
+    location: DeviceLocationSnapshot,
+    unitSystem: MeasurementUnitSystem,
+  ): FormSubmissionCompletionResult? {
+    val runnerState = submission.formRunner?.formState
+    return invoke(
+      recordInstance = submission.recordInstance ?: runnerState?.recordInstance ?: RecordInstance(),
+      entityStates = submission.entityStates ?: runnerState?.entityStates ?: emptyList(),
+      formRunner = submission.formRunner,
+      customFormDef = submission.customFormDef,
+      activeDataCollectionFormId = submission.activeFormId,
+      activeDataCollectionEntityId = submission.activeEntityId,
+      selectedEntityId = submission.selectedEntityId,
+      wasFormLaunchedWithoutEntity = submission.wasFormLaunchedWithoutEntity,
+      signedInUserName = collector.displayName,
+      signedInUserEmail = collector.email,
+      userGpsCoordinatesLabel = location.coordinatesLabel,
+      userGpsNormalizedX = location.normalizedX,
+      userGpsNormalizedY = location.normalizedY,
+      gnssAccuracy = location.gnssAccuracyMeters?.let(unitSystem::gnssAccuracy),
+      userLatLng = location.latLngOrNull(),
     )
   }
 

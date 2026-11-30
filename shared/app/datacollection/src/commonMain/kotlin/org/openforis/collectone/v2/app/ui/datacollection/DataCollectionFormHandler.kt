@@ -24,6 +24,7 @@ import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
+import org.openforis.collectone.v2.app.domain.usecase.FormSubmission
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.toUiText
@@ -241,23 +242,20 @@ internal class DataCollectionFormHandler(
 
     viewModelScope.launch {
       val result =
-        completeFormSubmission(
-          recordInstance =
-            recordInstance ?: controller?.formState?.recordInstance ?: RecordInstance(),
-          entityStates = entityStates ?: controller?.formState?.entityStates ?: emptyList(),
-          formRunner = controller?.let(::WizardFormRunner),
-          activeDataCollectionFormId = current.openForm.activeDataCollectionFormId,
-          activeDataCollectionEntityId = current.openForm.activeDataCollectionEntityId,
-          wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
-          selectedEntityId = current.selection.selectedEntityId,
-          customFormDef = current.openForm.customFormDef,
-          gnssAccuracy = location.gnssAccuracyMeters?.let(unitSystem::gnssAccuracy),
-          signedInUserName = profile.displayName,
-          signedInUserEmail = profile.email,
-          userGpsCoordinatesLabel = location.coordinatesLabel,
-          userGpsNormalizedX = location.normalizedX,
-          userGpsNormalizedY = location.normalizedY,
-          userLatLng = location.latLngOrNull(),
+        completeFormSubmission.submit(
+          FormSubmission(
+            recordInstance = recordInstance,
+            entityStates = entityStates,
+            formRunner = controller?.let(::WizardFormRunner),
+            customFormDef = current.openForm.customFormDef,
+            activeFormId = current.openForm.activeDataCollectionFormId,
+            activeEntityId = current.openForm.activeDataCollectionEntityId,
+            selectedEntityId = current.selection.selectedEntityId,
+            wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+          ),
+          collector = profile,
+          location = location,
+          unitSystem = unitSystem,
         ) ?: return@launch
       core.update {
         it.copy(

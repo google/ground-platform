@@ -31,20 +31,26 @@ import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.domain.model.AnswerDisplay
+import org.openforis.collectone.v2.app.domain.model.AuthProfile
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
+import org.openforis.collectone.v2.app.domain.model.FormRunner
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.Measurement
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnit
+import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
+import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem.IMPERIAL
 import org.openforis.collectone.v2.app.domain.model.MutationOperationKind
 import org.openforis.collectone.v2.app.domain.model.MutationSyncState
 import org.openforis.collectone.v2.app.domain.model.SubmissionNotice
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.messageKey
+import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.core.forms.engine.FormSession
 import org.openforis.collectone.v2.core.forms.model.EntityState
+import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.model.FormState
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.geo.GeometryProtos
@@ -139,6 +145,83 @@ class CompleteFormSubmissionUseCaseTest {
     assertEquals(
       listOf<Any>("Plot visit", "12.30, 4.50"),
       (result.notice as DomainMessage.Text).args,
+    )
+  }
+
+  private fun submission(recordInstance: RecordInstance?, formRunner: FormRunner?) =
+    FormSubmission(
+      recordInstance = recordInstance,
+      entityStates = null,
+      formRunner = formRunner,
+      customFormDef = formDef,
+      activeFormId = null,
+      activeEntityId = null,
+      selectedEntityId = null,
+      wasFormLaunchedWithoutEntity = true,
+    )
+
+  private fun submit(submission: FormSubmission, unitSystem: MeasurementUnitSystem) = runNow {
+    useCase.submit(
+      submission,
+      collector = AuthProfile("Ana", "ana@example.org", ""),
+      location =
+        DeviceLocationSnapshot(coordinatesLabel = "12.30, 4.50 (±3 m)", gnssAccuracyMeters = 3.0),
+      unitSystem = unitSystem,
+    )
+  }
+
+  @Test
+  fun submit_recordsTheCollectorAndTheGivenRecord() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+
+    val result =
+      assertNotNull(
+        submit(
+          submission(record("/data/land_use" to "Cropland"), formRunner = null),
+          MeasurementUnitSystem.METRIC,
+        )
+      )
+
+    val saved = surveys.standaloneSubmissions.single()
+    assertEquals("Ana", saved.collectorName)
+    assertEquals(listOf("Cropland"), saved.fields.map { it.answerValue })
+    assertEquals(
+      listOf<Any>("Plot visit", "12.30, 4.50"),
+      (result.notice as DomainMessage.Text).args,
+    )
+  }
+
+  @Test
+  fun submit_withoutARecord_savesTheOneTheFormRunnerHolds() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+    val session = FormSession(formDef)
+    session.updateString("/data/land_use", "Wetland")
+    val runner =
+      object : FormRunner {
+        override val formState: FormState
+          get() = session.state
+
+        override fun finalizeForm(): FinalizationResult = session.finalize()
+      }
+
+    assertNotNull(submit(submission(recordInstance = null, runner), MeasurementUnitSystem.METRIC))
+
+    assertEquals(
+      listOf("Wetland"),
+      surveys.standaloneSubmissions.single().fields.map { it.answerValue },
+    )
+  }
+
+  @Test
+  fun submit_withoutARecordOrFormRunner_savesAnEmptyRecord_withTheAccuracyInTheUnitSystem() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+
+    assertNotNull(submit(submission(recordInstance = null, formRunner = null), IMPERIAL))
+
+    val accuracy = IMPERIAL.gnssAccuracy(3.0)
+    assertEquals(
+      listOf("Verified in field (±${accuracy.value} ${accuracy.unit.symbol})"),
+      surveys.standaloneSubmissions.single().fields.map { it.answerValue },
     )
   }
 
