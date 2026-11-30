@@ -76,7 +76,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_trigger_acknowl
 @Composable
 fun QuestionControlCard(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   showValidationErrors: Boolean,
   modifier: Modifier = Modifier,
 ) {
@@ -285,7 +285,7 @@ fun QuestionControlCard(
 
 /** Dispatches to the appropriate multiplatform widget for [control]. */
 @Composable
-fun ControlWidget(control: ComponentState.ControlState, controller: FormWizardController) {
+fun ControlWidget(control: ComponentState.ControlState, controller: FormRunnerViewModel) {
   val fieldState = control.fieldState
   if (fieldState.isReadOnly) {
     ReadOnlyValueBox(fieldState)
@@ -330,7 +330,7 @@ private fun ReadOnlyValueBox(fieldState: FieldState) {
 @Composable
 private fun InputByDataTypeWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val path = control.canonicalPath
   val fieldState = control.fieldState
@@ -377,7 +377,7 @@ private fun InputByDataTypeWidget(
 @Composable
 private fun RangeControlWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val path = control.canonicalPath
@@ -446,7 +446,7 @@ private fun RangeControlWidget(
 @Composable
 private fun TriggerControlWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val path = control.canonicalPath
   val isAcknowledged = control.fieldState.value?.scalar_value?.string_value == "OK"
@@ -482,7 +482,7 @@ private fun TriggerControlWidget(
 }
 
 /** Answers the geopoint question at [path] with [point], or clears it when [point] is `null`. */
-private fun FormWizardController.answerGeoPoint(path: String, point: GeoPoint?) {
+private fun FormRunnerViewModel.answerGeoPoint(path: String, point: GeoPoint?) {
   if (point == null) {
     clearField(path)
   } else {

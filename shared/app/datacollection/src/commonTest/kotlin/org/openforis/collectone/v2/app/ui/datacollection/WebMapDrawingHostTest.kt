@@ -19,7 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds
@@ -57,7 +57,7 @@ class WebMapDrawingHostTest {
   private val polygon = "/data/field_boundary"
 
   private val controller =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
   private val framed = mutableListOf<Pair<LngLatBounds, Double>>()
   private val host =
     WebMapDrawingHost(controller = { controller }, onFrame = { b, zoom -> framed += b to zoom })

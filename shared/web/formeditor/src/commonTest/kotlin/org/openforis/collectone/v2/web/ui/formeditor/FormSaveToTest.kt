@@ -44,7 +44,7 @@ import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 
@@ -122,8 +122,8 @@ class FormSaveToTest {
     datasets: List<EditorDataset> = listOf(plots, farmers),
   ) = formEditorViewModel(form, datasets)
 
-  private fun finalize(xml: String, answers: (FormWizardController) -> Unit) =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+  private fun finalize(xml: String, answers: (FormRunnerViewModel) -> Unit) =
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
       .also(answers)
       .finalizeForm()
 

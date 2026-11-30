@@ -67,16 +67,16 @@ class RepeatEntryLayoutTest {
       .trimIndent()
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
-  private fun FormWizardController.plotSummary(index: Int): RepeatInstanceSummary =
+  private fun FormRunnerViewModel.plotSummary(index: Int): RepeatInstanceSummary =
     steps
       .filterIsInstance<FormWizardStep.RepeatHubStep>()
       .first { it.repeatGroup.canonicalPath == "/data/plot" }
       .summaries
       .first { it.repeatIndex == index }
 
-  private fun blocks(controller: FormWizardController) =
+  private fun blocks(controller: FormRunnerViewModel) =
     buildCompactFormBlocks(buildCompactFormItems(controller.steps))
 
   @Test

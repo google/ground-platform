@@ -33,7 +33,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.map.GeometryType
 
 /** Plot review from the sample design: the editor actions and what the review Forms do. */
@@ -104,8 +104,8 @@ class PlotReviewTest {
     reviewed.publishedFormXml(reviewed.forms.single { it.key == formKey })
 
   /** The plot properties a submission of [xml] with [answers] writes. */
-  private fun submit(xml: String, answers: (FormWizardController) -> Unit): Map<String, String> {
-    val controller = FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+  private fun submit(xml: String, answers: (FormRunnerViewModel) -> Unit): Map<String, String> {
+    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
     answers(controller)
     val result = assertIs<FinalizationResult.Success>(controller.finalizeForm())
     val state = result.entityStates.single()

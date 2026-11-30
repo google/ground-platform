@@ -54,7 +54,7 @@ import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.saveInto
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.core.forms.model.EntityState
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.map.LatLng as MapLatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
@@ -169,7 +169,7 @@ class DataCollectionViewModel(
    * Sets the open form's controller. Opening, replacing, or closing a form ends any map drawing
    * started for the previous one, and drops a pending jump to one of its questions.
    */
-  private fun setController(controller: FormWizardController?) {
+  private fun setController(controller: FormRunnerViewModel?) {
     if (controller !== session.value.controller) {
       webMapDrawing.stopDrawing()
       session.update { it.copy(controller = controller, webFormFocusRequest = null) }
@@ -436,7 +436,7 @@ class DataCollectionViewModel(
     val current = ui
     // The submission is recorded once: its confirmation is already showing.
     if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
-    val controller = current.openForm.activeFormWizardController
+    val controller = current.openForm.activeFormRunnerViewModel
     val location = locationRepository.getLocationSnapshot()
     val profile = data.value.profile
     val unitSystem = data.value.unitSystem
@@ -509,7 +509,7 @@ class DataCollectionViewModel(
   ) {
     session.update { it.copy(customFormDef = formDef) }
     val current = ui
-    if (!relaunchOpenForm || current.openForm.activeFormWizardController == null) return
+    if (!relaunchOpenForm || current.openForm.activeFormRunnerViewModel == null) return
     val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
     setController(
       formWizardFor(
@@ -552,7 +552,7 @@ class DataCollectionViewModel(
       )
     }
     if (entity.hasGeometry) emit(DataCollectionEvent.MapRecenteredOnEntity(entity))
-    current.openForm.activeFormWizardController?.let { ctrl ->
+    current.openForm.activeFormRunnerViewModel?.let { ctrl ->
       ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)
       prepopulateEntityReference(ctrl, entity.id)
     }

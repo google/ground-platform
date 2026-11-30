@@ -18,9 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.v2.core.forms.model.ComponentState
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 
-/** A [FormWizardController] over an XForm whose `<model>` and `<h:body>` are given. */
-internal fun formController(title: String, model: String, body: String): FormWizardController =
-  FormWizardController(
+/** A [FormRunnerViewModel] over an XForm whose `<model>` and `<h:body>` are given. */
+internal fun formController(title: String, model: String, body: String): FormRunnerViewModel =
+  FormRunnerViewModel(
     formDef =
       XFormsXmlSerializer.deserializeFormDef(
         """
@@ -38,7 +38,7 @@ internal fun formController(title: String, model: String, body: String): FormWiz
   )
 
 /** The control of the current step, read during composition so it follows every answer. */
-internal fun FormWizardController.currentQuestion(): ComponentState.ControlState =
+internal fun FormRunnerViewModel.currentQuestion(): ComponentState.ControlState =
   (currentStep as FormWizardStep.QuestionStep).control
 
 /** A [GeoLocationSource] that always reports [fix]. */

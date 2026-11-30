@@ -13,12 +13,14 @@
  */
 package org.openforis.collectone.v2.core.forms.ui
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
 import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.wire.ofEpochSecond
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.GeoPoint
@@ -49,11 +51,76 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_this_question
  * [FormWizardStep.stepKey]) when relevance changes add or remove screens. [onRecordUpdated] gets
  * the initial state on construction and every later one, so hosts can autosave drafts.
  */
-class FormWizardController(
+/**
+ * Immutable UI snapshot of [FormRunnerViewModel]: the active [variant], [formState], flattened
+ * [steps], [currentStepIndex], validation banner visibility, overview sheet state, and last
+ * [submissionResult].
+ */
+data class FormRunnerUiState(
+  val variant: FormVariant = FormVariant.MOBILE,
+  val formState: FormState,
+  val steps: List<FormWizardStep>,
+  val currentStepIndex: Int = 0,
+  val showCurrentStepValidationWarning: Boolean = false,
+  val isOverviewOpen: Boolean = false,
+  val submissionResult: FinalizationResult? = null,
+) {
+  /** Currently active [FormWizardStep]. */
+  val currentStep: FormWizardStep
+    get() = steps.getOrElse(currentStepIndex) { FormWizardStep.SummaryStep() }
+
+  /** Total number of steps (including the final Review & Submit screen). */
+  val totalSteps: Int
+    get() = steps.size
+
+  /** Total number of question/group steps (excluding the final Review & Submit screen). */
+  val totalQuestionSteps: Int
+    get() = (steps.size - 1).coerceAtLeast(0)
+
+  /** Returns true if there is a previous screen before [currentStepIndex]. */
+  val canGoBack: Boolean
+    get() = currentStepIndex > 0
+
+  /** Returns true if there is a subsequent screen after [currentStepIndex]. */
+  val canGoNext: Boolean
+    get() = currentStepIndex < steps.lastIndex
+
+  /** Validation errors applicable to the controls on the [currentStep]. */
+  val currentStepErrors: List<ValidationError>
+    get() =
+      when (val step = currentStep) {
+        is FormWizardStep.QuestionStep -> errorsForControl(step.control)
+        is FormWizardStep.FieldListGroupStep -> step.controls.flatMap { errorsForControl(it) }
+        is FormWizardStep.RepeatHubStep -> emptyList()
+        is FormWizardStep.SummaryStep -> formState.validationErrors
+      }
+
+  /**
+   * Whether the [currentStep] contains a geometry (`TYPE_GEOPOINT`, `TYPE_GEOTRACE`, or
+   * `TYPE_GEOSHAPE`) question waiting for coordinates / vertices to be captured before advancing
+   * via "Next".
+   */
+  val isCurrentStepWaitingForLocationCapture: Boolean
+    get() = isWaitingForGeometryCapture(currentStep, variant)
+
+  /**
+   * Whether the [currentStep] is an optional question (all its input controls are not required).
+   */
+  val isCurrentStepOptional: Boolean
+    get() = isStepOptional(currentStep)
+
+  private fun errorsForControl(control: ComponentState.ControlState): List<ValidationError> =
+    when (val status = control.fieldState.validationStatus) {
+      is ValidationStatus.Valid -> emptyList()
+      is ValidationStatus.Invalid -> status.errors
+    }
+}
+
+class FormRunnerViewModel(
   val session: FormSession,
   private val onRecordUpdated: ((RecordInstance, FormState) -> Unit)? = null,
   variant: FormVariant = FormVariant.MOBILE,
-) {
+) : ViewModel() {
   constructor(
     formDef: FormDef,
     existingRecord: RecordInstance? = null,
@@ -74,50 +141,56 @@ class FormWizardController(
 
   private val baseSkippedFieldPaths: Set<String> = session.environment.skippedFieldPaths
 
-  /** Active [FormVariant] under which this form session is rendered. */
-  var variant: FormVariant by mutableStateOf(variant)
-    private set
+  private val mutableUiState =
+    MutableStateFlow(
+      FormRunnerUiState(
+        variant = variant,
+        formState = session.state,
+        steps = buildSteps(session.state),
+      )
+    )
 
-  /** Current immutable [FormState] snapshot from [FormSession]. */
-  var formState: FormState by mutableStateOf(session.state)
-    private set
+  /** Immutable runner UI state observed by form runner composables and ViewModels. */
+  val uiState: StateFlow<FormRunnerUiState> = mutableUiState.asStateFlow()
 
-  /** Ordered sequence of visible mobile screens derived from [formState]. */
-  var steps: List<FormWizardStep> by mutableStateOf(buildSteps(session.state))
-    private set
+  val variant: FormVariant
+    get() = uiState.value.variant
 
-  /** 0-based index into [steps] for the currently displayed screen. */
-  var currentStepIndex: Int by mutableStateOf(0)
-    private set
+  val formState: FormState
+    get() = uiState.value.formState
 
-  /** Whether the current step's validation errors should be prominently highlighted. */
-  var showCurrentStepValidationWarning: Boolean by mutableStateOf(false)
-    private set
+  val steps: List<FormWizardStep>
+    get() = uiState.value.steps
 
-  /** Whether the question overview jump sheet is currently open. */
-  var isOverviewOpen: Boolean by mutableStateOf(false)
-    private set
+  val currentStepIndex: Int
+    get() = uiState.value.currentStepIndex
 
-  /** Most recent submission finalization result, if the user clicked Submit. */
-  var submissionResult: FinalizationResult? by mutableStateOf(null)
-    private set
+  val showCurrentStepValidationWarning: Boolean
+    get() = uiState.value.showCurrentStepValidationWarning
+
+  val isOverviewOpen: Boolean
+    get() = uiState.value.isOverviewOpen
+
+  val submissionResult: FinalizationResult?
+    get() = uiState.value.submissionResult
 
   /** Map editing state of each geo question shown so far, by canonical path. */
   private val geoEditStates = mutableMapOf<String, GeoEditState>()
 
   init {
     session.addStateListener { newState ->
-      val currentKey = currentStep.stepKey
-      formState = newState
-      val newSteps = buildSteps(newState)
-      steps = newSteps
-      val preservedIdx = newSteps.indexOfFirst { it.stepKey == currentKey }
-      currentStepIndex =
-        when {
-          preservedIdx >= 0 -> preservedIdx
-          newSteps.isEmpty() -> 0
-          else -> currentStepIndex.coerceIn(0, newSteps.lastIndex)
-        }
+      mutableUiState.update { state ->
+        val currentKey = state.currentStep.stepKey
+        val newSteps = buildSteps(newState)
+        val preservedIdx = newSteps.indexOfFirst { it.stepKey == currentKey }
+        val nextIndex =
+          when {
+            preservedIdx >= 0 -> preservedIdx
+            newSteps.isEmpty() -> 0
+            else -> state.currentStepIndex.coerceIn(0, newSteps.lastIndex)
+          }
+        state.copy(formState = newState, steps = newSteps, currentStepIndex = nextIndex)
+      }
       onRecordUpdated?.invoke(newState.recordInstance, newState)
     }
     if (variant != FormVariant.MOBILE) {
@@ -134,7 +207,7 @@ class FormWizardController(
   fun updateVariant(newVariant: FormVariant) {
     val incompatiblePaths = collectIncompatibleFieldPaths(session.compiledForm, newVariant)
     val nextSkipped = baseSkippedFieldPaths + incompatiblePaths
-    variant = newVariant
+    mutableUiState.update { it.copy(variant = newVariant) }
     if (session.environment.skippedFieldPaths != nextSkipped) {
       session.updateEnvironment(session.environment.copy(skippedFieldPaths = nextSkipped))
     }
@@ -194,12 +267,12 @@ class FormWizardController(
       enforceValidation &&
         (currentStepErrors.isNotEmpty() || isCurrentStepWaitingForLocationCapture)
     ) {
-      showCurrentStepValidationWarning = true
+      mutableUiState.update { it.copy(showCurrentStepValidationWarning = true) }
       return false
     }
-    showCurrentStepValidationWarning = false
+    mutableUiState.update { it.copy(showCurrentStepValidationWarning = false) }
     if (currentStepIndex < steps.lastIndex) {
-      currentStepIndex++
+      mutableUiState.update { it.copy(currentStepIndex = it.currentStepIndex + 1) }
       return true
     }
     return false
@@ -207,28 +280,32 @@ class FormWizardController(
 
   /** Opens the question overview jump sheet. */
   fun openOverview() {
-    isOverviewOpen = true
+    mutableUiState.update { it.copy(isOverviewOpen = true) }
   }
 
   /** Closes the question overview jump sheet. */
   fun closeOverview() {
-    isOverviewOpen = false
+    mutableUiState.update { it.copy(isOverviewOpen = false) }
   }
 
   /** Navigates back to the previous screen. */
   fun previousStep() {
-    showCurrentStepValidationWarning = false
+    mutableUiState.update { it.copy(showCurrentStepValidationWarning = false) }
     if (currentStepIndex > 0) {
-      currentStepIndex--
+      mutableUiState.update { it.copy(currentStepIndex = it.currentStepIndex - 1) }
     }
   }
 
   /** Jumps directly to the specified 0-based step [index]. */
   fun jumpToStep(index: Int) {
     if (index in steps.indices) {
-      showCurrentStepValidationWarning = false
-      currentStepIndex = index
-      isOverviewOpen = false
+      mutableUiState.update {
+        it.copy(
+          showCurrentStepValidationWarning = false,
+          currentStepIndex = index,
+          isOverviewOpen = false,
+        )
+      }
     }
   }
 
@@ -299,8 +376,9 @@ class FormWizardController(
    * submission result describe the previous answers, so they'd be stale after the edit.
    */
   private fun beginEdit() {
-    showCurrentStepValidationWarning = false
-    submissionResult = null
+    mutableUiState.update {
+      it.copy(showCurrentStepValidationWarning = false, submissionResult = null)
+    }
   }
 
   /**
@@ -483,7 +561,7 @@ class FormWizardController(
     if (newInstancePath != null) {
       val targetIdx = steps.indexOfFirst { it.isWithinRepeatInstance(newInstancePath) }
       if (targetIdx >= 0) {
-        currentStepIndex = targetIdx
+        mutableUiState.update { it.copy(currentStepIndex = targetIdx) }
       }
     }
   }
@@ -597,9 +675,13 @@ class FormWizardController(
    */
   fun finalizeForm(): FinalizationResult {
     val result = session.finalize()
-    submissionResult = result
-    if (result is FinalizationResult.ValidationFailure) {
-      showCurrentStepValidationWarning = true
+    mutableUiState.update { state ->
+      state.copy(
+        submissionResult = result,
+        showCurrentStepValidationWarning =
+          if (result is FinalizationResult.ValidationFailure) true
+          else state.showCurrentStepValidationWarning,
+      )
     }
     return result
   }

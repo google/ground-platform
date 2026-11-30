@@ -77,9 +77,9 @@ class CompactFormRunnerTest {
       .trimIndent()
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
-  private fun questionPaths(controller: FormWizardController) =
+  private fun questionPaths(controller: FormRunnerViewModel) =
     buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().map {
       it.step.stepKey
     }
@@ -333,7 +333,7 @@ class CompactFormRunnerTest {
         .trimIndent()
     val formDef = XFormsXmlSerializer.deserializeFormDef(variantXml)
 
-    fun control(c: FormWizardController, path: String) =
+    fun control(c: FormRunnerViewModel, path: String) =
       buildCompactFormItems(c.steps)
         .filterIsInstance<CompactFormItem.Question>()
         .first { it.step.stepKey == path }
@@ -341,7 +341,7 @@ class CompactFormRunnerTest {
         .control
 
     // 1. Mobile supports all four field types, so unanswered required GPS and photo block finalize.
-    val mobileController = FormWizardController(formDef = formDef, variant = FormVariant.MOBILE)
+    val mobileController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.MOBILE)
     mobileController.updateString("/data/species", "Baobab")
     assertNull(
       incompatibleQuestionTypeForVariant(
@@ -364,7 +364,7 @@ class CompactFormRunnerTest {
 
     // 2. Web allows both GPS-only and map-enabled geometry (drawn on the web map without GPS
     // lock) as well as photo uploads, so all required fields remain active.
-    val webController = FormWizardController(formDef = formDef, variant = FormVariant.WEB)
+    val webController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.WEB)
     webController.updateString("/data/species", "Baobab")
     assertNull(
       incompatibleQuestionTypeForVariant(control(webController, "/data/gps_point"), FormVariant.WEB)
@@ -394,8 +394,7 @@ class CompactFormRunnerTest {
 
     // 3. Google Earth skips all geometry and media upload fields, allowing submission once
     // compatible required fields are answered.
-    val earthController =
-      FormWizardController(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
+    val earthController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
     earthController.updateString("/data/species", "Baobab")
     assertEquals(
       IncompatibleQuestionType.LOCATION,

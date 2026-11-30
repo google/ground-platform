@@ -151,7 +151,7 @@ fun mapDrawingVertices(fieldState: FieldState, kind: MapDrawingKind): List<GeoPo
 }
 
 /** Writes [points] as the answer of the geometry question at [path]; empty clears it. */
-fun FormWizardController.setMapDrawingVertices(
+fun FormRunnerViewModel.setMapDrawingVertices(
   path: String,
   kind: MapDrawingKind,
   points: List<GeoPoint>,
@@ -180,7 +180,7 @@ fun FormWizardController.setMapDrawingVertices(
  * replaced, a line or polygon gets a new vertex. Returns the vertices after the change, so hosts
  * can finish drawing once a [MapDrawingKind.POINT] is placed.
  */
-fun FormWizardController.addMapDrawingVertex(
+fun FormRunnerViewModel.addMapDrawingVertex(
   path: String,
   kind: MapDrawingKind,
   latitude: Double,
@@ -194,7 +194,7 @@ fun FormWizardController.addMapDrawingVertex(
 }
 
 /** Removes the last vertex of the geometry question at [path]. */
-fun FormWizardController.undoMapDrawingVertex(path: String, kind: MapDrawingKind) {
+fun FormRunnerViewModel.undoMapDrawingVertex(path: String, kind: MapDrawingKind) {
   val current = formState.fieldStates[path]?.let { mapDrawingVertices(it, kind) }.orEmpty()
   setMapDrawingVertices(path, kind, current.dropLast(1))
 }
@@ -230,7 +230,7 @@ fun mapDrawingSummary(kind: MapDrawingKind, vertexCount: Int): FormUiText =
 @Composable
 fun MapDrawingRequestWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   host: CompactMapDrawingHost?,
   readOnly: Boolean = false,
   modifier: Modifier = Modifier,

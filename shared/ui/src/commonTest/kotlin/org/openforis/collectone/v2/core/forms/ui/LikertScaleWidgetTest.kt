@@ -52,7 +52,7 @@ class LikertScaleWidgetTest {
   @Test
   fun likertSelectOneControl_updatesSelectionAndFormatsExampleCatalogLabels() {
     val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
     val likertStep =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
         it.control.canonicalPath == "/data/canopy_health_rating"
@@ -114,7 +114,7 @@ class LikertScaleWidgetTest {
       """
         .trimIndent()
 
-    val controller = FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
     assertEquals(0, controller.currentStepIndex)
     controller.updateString("/data/rating", "good")
     controller.nextStep()

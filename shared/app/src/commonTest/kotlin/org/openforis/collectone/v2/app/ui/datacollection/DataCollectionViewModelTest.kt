@@ -43,7 +43,7 @@ import org.openforis.collectone.v2.app.testing.takeReceivedItems
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.core.forms.ui.WorkbenchExampleForm
 
@@ -124,7 +124,7 @@ class DataCollectionViewModelTest {
   fun selectEntityRefForActiveForm_fillsForm_selectsAndFramesFeature() = runTest {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-eudr-baseline")
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     assertFalse(controller.nextStep())
     val epochBefore = f.uiState.openForm.entityRefFramingEpoch
     f.viewModel.events.test {
@@ -221,7 +221,7 @@ class DataCollectionViewModelTest {
       assertEquals("00000009-1699-51bb-b7a3-f90a60bedd4d", f.uiState.selection.selectedEntityId)
       assertEquals("form-eudr-baseline", f.uiState.openForm.activeDataCollectionFormId)
       assertFalse(f.uiState.isCurrentFormStepEntityRef)
-      val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+      val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
       if (LaunchFormUseCase.ENTITY_REF_FIELD_PATH in controller.formState.fieldStates) {
         assertEquals(
           "00000009-1699-51bb-b7a3-f90a60bedd4d",
@@ -315,7 +315,7 @@ class DataCollectionViewModelTest {
         .size
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     f.viewModel.events.test {
       f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
 
@@ -341,7 +341,7 @@ class DataCollectionViewModelTest {
     f.submissionClock.current = Instant.parse("2026-10-01T09:30:00Z")
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
 
     f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
 
@@ -366,13 +366,13 @@ class DataCollectionViewModelTest {
     }
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
     assertFalse(f.uiState.isDataCollectionFormOpen)
 
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller2 = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller2 = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     f.viewModel.events.test {
       f.viewModel.completeActiveFormSubmission(controller2.formState.recordInstance)
       val notice = takeReceivedItems().filterIsInstance<DataCollectionEvent.Notice>().firstOrNull()
@@ -392,7 +392,7 @@ class DataCollectionViewModelTest {
     val before = f.uiState.survey.entities.map { it.id }.toSet()
     f.viewModel.launchFormFromFab("form-single-point-land-use")
     f.viewModel.acceptCollectorConsent()
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     controller.updateGeoPoint("/data/sample_point", -1.292066, 36.821946, accuracyMeters = 4.0)
     controller.updateString("/data/land_use", "primary_forest")
     controller.updateString("/data/observer_note", "Closed canopy.")
@@ -589,11 +589,11 @@ class DataCollectionViewModelTest {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val before = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val before = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
 
     f.viewModel.updateCustomFormDef(null, isPreset = false)
 
-    val after = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val after = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     assertTrue(before !== after)
     assertNull(f.uiState.openForm.customFormDef)
     assertEquals(
@@ -604,7 +604,7 @@ class DataCollectionViewModelTest {
 
     // While the workbench XML is invalid the open form is left alone.
     f.viewModel.updateCustomFormDef(null, isPreset = false, relaunchOpenForm = false)
-    assertTrue(after === f.uiState.openForm.activeFormWizardController)
+    assertTrue(after === f.uiState.openForm.activeFormRunnerViewModel)
   }
 
   @Test
@@ -632,7 +632,7 @@ class DataCollectionViewModelTest {
   fun closingTheForm_stopsWebMapDrawing_andDropsFocusRequest() {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-pest-disease-sighting")
-    val controller = assertNotNull(f.uiState.openForm.activeFormWizardController)
+    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
     val geometryField =
       controller.formState.fieldStates.values.firstOrNull { field ->
         field.dataType == DataType.TYPE_GEOPOINT ||
@@ -863,7 +863,7 @@ class DataCollectionViewModelTest {
 }
 
 /** The string answer at [path], or `null` when the Form lacks the question or it is empty. */
-private fun FormWizardController.stringAt(path: String): String? =
+private fun FormRunnerViewModel.stringAt(path: String): String? =
   formState.fieldStates[path]?.value?.scalar_value?.string_value
 
 private const val SHARE_TITLE = "Coffee parcel report"

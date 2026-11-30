@@ -34,7 +34,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_capture_locatio
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_no
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_yes
 
-class FormWizardControllerTest {
+class FormRunnerViewModelTest {
 
   private val sampleFormXml =
     """
@@ -86,7 +86,7 @@ class FormWizardControllerTest {
   @Test
   fun overview_opensAndCloses() {
     val controller =
-      FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
+      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
 
     controller.openOverview()
     assertTrue(controller.isOverviewOpen)
@@ -98,7 +98,7 @@ class FormWizardControllerTest {
   @Test
   fun overview_closesWhenJumpingToAStep() {
     val controller =
-      FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
+      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml))
     controller.openOverview()
 
     controller.jumpToStep(1)
@@ -109,7 +109,7 @@ class FormWizardControllerTest {
   @Test
   fun singleQuestionNavigationAndDynamicRelevanceUpdatesSteps() {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     // Initially:
     // 0: /data/species
@@ -150,7 +150,7 @@ class FormWizardControllerTest {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
     var latestRecordXml = ""
     val controller =
-      FormWizardController(
+      FormRunnerViewModel(
         formDef = formDef,
         onRecordUpdated = { record, _ ->
           latestRecordXml = XFormsXmlSerializer.serializeRecordInstance(record)
@@ -220,7 +220,7 @@ class FormWizardControllerTest {
       </h:html>
       """
     val formDef = XFormsXmlSerializer.deserializeFormDef(geoFormXml)
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     // Step 0: /data/plot_location (geopoint, optional)
     val step0 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
@@ -304,7 +304,7 @@ class FormWizardControllerTest {
       </h:html>
       """
     val formDef = XFormsXmlSerializer.deserializeFormDef(geometryFormXml)
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     val p1 =
       GeoPoint(
@@ -396,7 +396,7 @@ class FormWizardControllerTest {
   @Test
   fun stepValidationBlockerMessage_omitsSkipPromptForRequiredQuestions() {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     // Step 0 (/data/species) is required -> cannot skip, message must not mention skipping
     assertFalse(controller.isCurrentStepOptional)
@@ -441,7 +441,7 @@ class FormWizardControllerTest {
   @Test
   fun repeatGroupQuestionSteps_bindAndRetainAnswersAcrossInstances() {
     val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     // Repeat group starts with 0 instances until the user adds one
     assertTrue(
@@ -518,7 +518,7 @@ class FormWizardControllerTest {
   @Test
   fun repeatHub_buildsPreviewSummaries_andSupportsOpenRepeatHubNavigation() {
     val formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
 
     // Add instance 1 and populate
     controller.addRepeatInstanceAndOpen("/data/sampled_trees")
@@ -608,7 +608,7 @@ class FormWizardControllerTest {
         } else comp
       }
     val formDef = baseDef.copy(view = baseDef.view!!.copy(components = updatedComponents))
-    val controller = FormWizardController(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = formDef)
     val regionStep =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
         it.control.canonicalPath == "/data/region"

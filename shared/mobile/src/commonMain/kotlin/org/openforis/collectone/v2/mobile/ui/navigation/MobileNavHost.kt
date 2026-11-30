@@ -253,7 +253,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
   val wayfinding = koinSessionViewModel<SurveyMapWayfindingViewModel>()
   val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val uiState by dataCollection.uiState.collectAsState()
-  if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormWizardController == null) {
+  if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormRunnerViewModel == null) {
     LaunchedEffect(Unit) { state.navigator.back() }
     return
   }

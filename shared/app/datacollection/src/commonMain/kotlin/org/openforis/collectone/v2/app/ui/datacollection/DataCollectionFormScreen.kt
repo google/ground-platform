@@ -50,6 +50,8 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,7 +124,7 @@ import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.ui.AlertDialogOverlay
 import org.openforis.collectone.v2.core.forms.ui.AlertDialogOverlayDefaultMaxWidth
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState
 import org.openforis.collectone.v2.core.forms.ui.MobileFormRunner
 import org.openforis.collectone.v2.core.forms.ui.MobileFormTopBar
@@ -140,7 +142,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
  * Embedded Data Collection Form overlay rendered inside the mobile/tablet device frame when
  * `DataCollectionUiState.isDataCollectionFormOpen` is `true`.
  *
- * Uses [MobileFormRunner] and [FormWizardController]. The runner's banner is the only top strip: it
+ * Uses [MobileFormRunner] and [FormRunnerViewModel]. The runner's banner is the only top strip: it
  * shows the form title, the target map feature's name and GeoID, and one close button.
  *
  * Once the submission is recorded ([DataCollectionUiState.isSubmissionConfirmationShown]), shows
@@ -208,7 +210,8 @@ fun DataCollectionFormScreen(
   geoPointMap: @Composable (viewportState: GeoPointMapViewportState, modifier: Modifier) -> Unit,
   entityRefMap: @Composable (form: FormPreviewItem, modifier: Modifier) -> Unit,
 ) {
-  val controller = uiState.openForm.activeFormWizardController ?: return
+  val controller = uiState.openForm.activeFormRunnerViewModel ?: return
+  val runnerUiState by controller.uiState.collectAsState()
   if (uiState.openForm.isSubmissionConfirmationShown) {
     SubmissionSuccessScreen(onContinue = { actions.dismissSubmissionConfirmation() })
     return
@@ -216,7 +219,7 @@ fun DataCollectionFormScreen(
   val entity = uiState.activeDataCollectionEntity
   val form = uiState.activeDataCollectionForm
   val resolvedTitle =
-    controller.formState.formDef.title.takeIf { it.isNotBlank() }
+    runnerUiState.formState.formDef.title.takeIf { it.isNotBlank() }
       ?: form?.title
       ?: stringResource(Res.string.app_data_collection_form_fallback_title)
   // What the form collects data for, shown under the title in the form's banner.
@@ -351,7 +354,7 @@ private fun EntityRefStepMapOrListSelector(
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
   form: FormPreviewItem,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
   entityRefMap: @Composable (form: FormPreviewItem, modifier: Modifier) -> Unit,
   modifier: Modifier = Modifier,

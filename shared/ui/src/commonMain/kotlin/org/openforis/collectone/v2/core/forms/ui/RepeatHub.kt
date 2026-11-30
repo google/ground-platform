@@ -449,7 +449,7 @@ internal fun repeatSectionLabel(label: String?, canonicalPath: String): String =
  * The repeat hub summary of the entry [context] belongs to, e.g. to know how many answers deleting
  * it would discard; `null` when the repeat has no hub (its entry count is fixed by the form).
  */
-internal fun FormWizardController.repeatEntrySummary(
+internal fun FormRunnerViewModel.repeatEntrySummary(
   context: RepeatStepContext
 ): RepeatInstanceSummary? =
   steps

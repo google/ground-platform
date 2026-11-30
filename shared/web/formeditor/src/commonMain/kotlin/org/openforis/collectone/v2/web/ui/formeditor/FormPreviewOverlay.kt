@@ -60,7 +60,7 @@ import org.openforis.collectone.v2.app.domain.model.DeviceOrientation
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.ui.common.DevicePreviewFrame
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.MobileFormRunner
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge
@@ -118,7 +118,7 @@ internal fun FormPreviewOverlay(
   previewUiState: FormPreviewUiState,
   previewActions: PreviewActions,
   selectionActions: FormSelectionActions,
-  controller: FormWizardController?,
+  controller: FormRunnerViewModel?,
   isDarkTheme: Boolean,
 ) {
   var formFactor by remember { mutableStateOf(DeviceFormFactor.MOBILE) }
@@ -188,7 +188,7 @@ private fun PreviewSidePanel(
   previewUiState: FormPreviewUiState,
   previewActions: PreviewActions,
   selectionActions: FormSelectionActions,
-  controller: FormWizardController?,
+  controller: FormRunnerViewModel?,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme

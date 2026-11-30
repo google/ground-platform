@@ -60,8 +60,8 @@ import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.CompactFormItem
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormUiText
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.buildCompactFormItems
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
@@ -149,7 +149,7 @@ class FormEditorTest {
   fun generatedXForms_relevanceDrivesPreviewSteps() {
     val form = FormEditorSamples.shadeTreeVisit()
     val controller =
-      FormWizardController(
+      FormRunnerViewModel(
         formDef = XFormsXmlSerializer.deserializeFormDef(EditorXFormsGenerator.toXml(form))
       )
     fun stepKeys() =
@@ -278,7 +278,7 @@ class FormEditorTest {
     assertNotNull(choice.image)
   }
 
-  private fun shadeTreeStep(controller: FormWizardController) =
+  private fun shadeTreeStep(controller: FormRunnerViewModel) =
     controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
       it.control.canonicalPath.endsWith("/has_shade_trees")
     }

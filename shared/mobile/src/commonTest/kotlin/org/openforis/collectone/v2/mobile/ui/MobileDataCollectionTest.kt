@@ -36,7 +36,7 @@ class MobileDataCollectionTest {
     get() = state.viewModels.dataCollection.uiState.value
 
   private val controller
-    get() = assertNotNull(uiState.openForm.activeFormWizardController)
+    get() = assertNotNull(uiState.openForm.activeFormRunnerViewModel)
 
   private fun entity(id: String) =
     state.viewModels.dataCollection.uiState.value.survey.entities.first { it.id == id }

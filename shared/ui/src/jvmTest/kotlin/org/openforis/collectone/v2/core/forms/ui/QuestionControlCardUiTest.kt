@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.core.forms.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
@@ -66,9 +68,10 @@ class QuestionControlCardUiTest {
   fun invalidAnswer_isShownOnceFocusLeavesTheQuestion() = runComposeUiTest {
     val controller = heightAndNotesForm()
     setContent {
+      val uiState by controller.uiState.collectAsState()
       AppTheme {
         Column {
-          controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().forEach { step ->
+          uiState.steps.filterIsInstance<FormWizardStep.QuestionStep>().forEach { step ->
             QuestionControlCard(step.control, controller, showValidationErrors = false)
           }
         }

@@ -32,6 +32,8 @@ kotlin {
     val commonMain by getting {
       dependencies {
         api(projects.shared.core)
+        api(libs.jetbrains.lifecycle.viewmodel)
+        implementation(libs.kotlinx.coroutines.core)
         implementation(libs.compose.runtime)
         implementation(libs.compose.foundation)
         implementation(libs.compose.material3)

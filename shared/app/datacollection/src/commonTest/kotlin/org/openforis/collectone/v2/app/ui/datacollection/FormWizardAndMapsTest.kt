@@ -31,7 +31,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.map.CameraPosition
@@ -156,7 +156,7 @@ class FormWizardAndMapsTest {
 
   @Test
   fun stepPredicates_distinguishEntityRefGeometryAndPlainSteps() {
-    val controller = FormWizardController(formDef = parseFormDef())
+    val controller = FormRunnerViewModel(formDef = parseFormDef())
     val steps = controller.steps
 
     assertFalse(isEntityRefStep(null))
@@ -203,7 +203,7 @@ class FormWizardAndMapsTest {
         candidateEntities = candidates,
         defaultSelectedEntityId = "p2",
       )
-    val injectedCtrl = FormWizardController(formDef = injected)
+    val injectedCtrl = FormRunnerViewModel(formDef = injected)
     assertTrue(ENTITY_REF_FIELD_PATH in injectedCtrl.formState.fieldStates)
     assertEquals(
       "p2",
@@ -219,13 +219,13 @@ class FormWizardAndMapsTest {
       )
     assertFalse(
       ENTITY_REF_FIELD_PATH in
-        FormWizardController(formDef = resolvedWithoutStep).formState.fieldStates
+        FormRunnerViewModel(formDef = resolvedWithoutStep).formState.fieldStates
     )
   }
 
   @Test
   fun wizardFormRunnerAndAnswerDisplay_finalizeAndFormatQuestionLabels() {
-    val controller = FormWizardController(formDef = parseFormDef())
+    val controller = FormRunnerViewModel(formDef = parseFormDef())
     controller.updateString("/data/details/observer", "Ada")
     controller.addRepeatInstanceAndOpen("/data/trees")
     val runner = WizardFormRunner(controller)
@@ -256,7 +256,7 @@ class FormWizardAndMapsTest {
     val p1 = entity("p1", datasetId = "plots")
     val t1 = entity("t1", datasetId = "trees")
     val form = formPreview(requiresEntity = true)
-    val controller = FormWizardController(formDef = parseFormDef())
+    val controller = FormRunnerViewModel(formDef = parseFormDef())
     val drawing = WebMapDrawingHost(controller = { controller })
     drawing.startDrawing("/data/location", MapDrawingKind.POINT)
 
@@ -269,7 +269,7 @@ class FormWizardAndMapsTest {
         survey = DataCollectionSurveyState(forms = listOf(form), entities = listOf(p1, t1)),
         openForm =
           OpenFormState(
-            activeFormWizardController = controller,
+            activeFormRunnerViewModel = controller,
             activeDataCollectionEntityId = "p1",
             activeDataCollectionFormId = form.id,
           ),

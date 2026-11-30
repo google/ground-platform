@@ -113,7 +113,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_media_video_att
 @Composable
 internal fun MediaCaptureWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val spec =
     control.mediaCapture

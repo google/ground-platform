@@ -27,7 +27,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_preview_trace_r
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_yes
 
 /**
- * Stateless derivation of the wizard's screens from a [FormState]: [FormWizardController] rebuilds
+ * Stateless derivation of the wizard's screens from a [FormState]: [FormRunnerViewModel] rebuilds
  * them on every state change, and the data collection screen uses them to list a record's answers.
  */
 internal object FormWizardSteps {

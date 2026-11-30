@@ -64,7 +64,7 @@ class WebAppStateMapDrawingTest {
     )
     val controller =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
     val path = "/data/plot_center_gps"
     assertTrue(controller.formState.fieldStates.containsKey(path))
@@ -105,7 +105,7 @@ class WebAppStateMapDrawingTest {
     )
     val controller =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
     val path = "/data/plot_boundary"
     val host = state.viewModels.dataCollection.webMapDrawing
@@ -195,7 +195,7 @@ class WebAppStateMapDrawingTest {
     )
     val controller =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
     assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
 
@@ -306,7 +306,7 @@ class WebAppStateMapDrawingTest {
     )
     val controller =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
     controller.setMapDrawingVertices(
       "/data/plot_center_gps",

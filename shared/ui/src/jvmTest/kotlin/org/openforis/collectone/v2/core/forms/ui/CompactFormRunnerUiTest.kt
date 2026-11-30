@@ -57,7 +57,7 @@ import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 class CompactFormRunnerUiTest {
 
   private fun ComposeUiTest.showRunner(
-    controller: FormWizardController,
+    controller: FormRunnerViewModel,
     onSubmitted: (FinalizationResult.Success) -> Unit = {},
   ) = setContent {
     AppTheme {
@@ -429,7 +429,7 @@ class CompactFormRunnerUiTest {
             """,
         )
       val controller =
-        FormWizardController(
+        FormRunnerViewModel(
           formDef = baseController.session.compiledForm.formDef,
           variant = FormVariant.GOOGLE_EARTH,
         )
@@ -770,7 +770,7 @@ class CompactFormRunnerUiTest {
           """,
         )
       val controller =
-        FormWizardController(
+        FormRunnerViewModel(
           formDef = baseController.session.compiledForm.formDef,
           variant = FormVariant.GOOGLE_EARTH,
         )

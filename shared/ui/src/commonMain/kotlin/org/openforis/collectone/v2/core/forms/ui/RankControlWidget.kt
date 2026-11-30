@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -91,14 +92,15 @@ private val DefaultRankItemHeight = 56.dp
 @Composable
 internal fun RankControlWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val density = LocalDensity.current
   val path = control.canonicalPath
   // A cascading rank question only ranks the choices its parent's answer allows.
+  val runnerUiState by controller.uiState.collectAsState()
   val parentInfo =
-    remember(control, controller.formState) { controller.parentQuestionInfoFor(control) }
+    remember(control, runnerUiState.formState) { controller.parentQuestionInfoFor(control) }
   if (parentInfo != null && !parentInfo.isAnswered) {
     Text(
       text = stringResource(Res.string.forms_select_parent_first, parentInfo.label),

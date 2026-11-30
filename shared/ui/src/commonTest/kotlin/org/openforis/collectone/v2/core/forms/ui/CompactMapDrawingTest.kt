@@ -59,9 +59,9 @@ class CompactMapDrawingTest {
   private val polygon = "/data/field_boundary"
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
-  private fun vertices(controller: FormWizardController, path: String, kind: MapDrawingKind) =
+  private fun vertices(controller: FormRunnerViewModel, path: String, kind: MapDrawingKind) =
     mapDrawingVertices(controller.formState.fieldStates.getValue(path), kind).map {
       it.latitude to it.longitude
     }

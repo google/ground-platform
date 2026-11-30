@@ -39,13 +39,13 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_media_unavailab
 
 class MediaCaptureWidgetsTest {
 
-  private fun controllerForExampleForm(): FormWizardController =
-    FormWizardController(
+  private fun controllerForExampleForm(): FormRunnerViewModel =
+    FormRunnerViewModel(
       formDef =
         XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
     )
 
-  private fun mediaSteps(controller: FormWizardController) =
+  private fun mediaSteps(controller: FormRunnerViewModel) =
     controller.steps
       .filterIsInstance<FormWizardStep.QuestionStep>()
       .map { it.control }

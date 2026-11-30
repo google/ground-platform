@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_preview_load_error
@@ -45,7 +45,7 @@ data class FormPreviewUiState(
 
 /**
  * ViewModel for the Form editor's **Preview**: runs the Form being edited in a
- * [FormWizardController] and keeps its language synchronized with the editor's active language.
+ * [FormRunnerViewModel] and keeps its language synchronized with the editor's active language.
  */
 class FormPreviewViewModel(
   private val formKey: String,
@@ -59,13 +59,13 @@ class FormPreviewViewModel(
 
   val uiState: StateFlow<FormPreviewUiState> = mutableUiState.asStateFlow()
 
-  private val _previewController = MutableStateFlow<FormWizardController?>(null)
+  private val _previewController = MutableStateFlow<FormRunnerViewModel?>(null)
 
   /**
    * Runner of the open preview, or `null` while it's closed or the Form can't be compiled. Kept
    * apart from [uiState] because it's mutable: it holds the answers entered in the preview.
    */
-  val previewController: StateFlow<FormWizardController?> = _previewController.asStateFlow()
+  val previewController: StateFlow<FormRunnerViewModel?> = _previewController.asStateFlow()
 
   init {
     coroutineScope.launch {
@@ -85,7 +85,7 @@ class FormPreviewViewModel(
     val target = draftEditing.formEditing(formKey).previewTarget
     val activeLanguage = draftEditing.activeLanguage(formKey, libraryFlow.value)
     val controller = runCatching {
-      FormWizardController(
+      FormRunnerViewModel(
           formDef =
             FormEditorUiState(form = form, datasets = datasets, previewTarget = target)
               .previewForm

@@ -53,7 +53,7 @@ enum class CompactQuestionStatus {
 /**
  * Layout state of a [CompactFormRunner]: which question cards are expanded and which optional
  * questions were explicitly skipped. Neither is part of the form data, so it lives beside the
- * [FormWizardController] rather than in it. Create one per form session with
+ * [FormRunnerViewModel] rather than in it. Create one per form session with
  * [rememberCompactFormLayoutState].
  *
  * Every card starts expanded (see [expandAllByDefault]). With [autoCollapseOnAnswer], the runner
@@ -149,7 +149,7 @@ class CompactFormLayoutState(
 /** Remembers a [CompactFormLayoutState] for the lifetime of [controller]. */
 @Composable
 fun rememberCompactFormLayoutState(
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   initiallyExpandAll: Boolean = true,
   autoCollapseOnAnswer: Boolean = false,
 ): CompactFormLayoutState =

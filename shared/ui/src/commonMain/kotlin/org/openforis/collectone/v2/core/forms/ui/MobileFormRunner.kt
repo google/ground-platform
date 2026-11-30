@@ -53,6 +53,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -125,17 +127,18 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_validation_erro
  */
 @Composable
 fun MobileFormRunner(
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   modifier: Modifier = Modifier,
   onClose: (() -> Unit)? = null,
   onSubmitted: ((FinalizationResult.Success) -> Unit)? = null,
   headerContext: (@Composable () -> Unit)? = null,
   belowHeader: (@Composable () -> Unit)? = null,
 ) {
-  val state = controller.formState
-  val currentStep = controller.currentStep
-  val stepIndex = controller.currentStepIndex
-  val totalSteps = controller.totalSteps.coerceAtLeast(1)
+  val uiState by controller.uiState.collectAsState()
+  val state = uiState.formState
+  val currentStep = uiState.currentStep
+  val stepIndex = uiState.currentStepIndex
+  val totalSteps = uiState.totalSteps.coerceAtLeast(1)
   val progress = (stepIndex + 1).toFloat() / totalSteps.toFloat()
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_survey_form)
   val colors = MaterialTheme.colorScheme
@@ -162,8 +165,8 @@ fun MobileFormRunner(
                       if (currentStep is FormWizardStep.SummaryStep) {
                         pluralStringResource(
                           Res.plurals.forms_review_and_finalize_summary,
-                          controller.totalQuestionSteps,
-                          controller.totalQuestionSteps,
+                          uiState.totalQuestionSteps,
+                          uiState.totalQuestionSteps,
                         )
                       } else {
                         stringResource(Res.string.forms_step_of_total, stepIndex + 1, totalSteps)
@@ -242,7 +245,7 @@ fun MobileFormRunner(
           ) {
             OutlinedButton(
               onClick = { controller.previousStep() },
-              enabled = controller.canGoBack,
+              enabled = uiState.canGoBack,
             ) {
               Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -304,7 +307,7 @@ fun MobileFormRunner(
                   horizontalArrangement = Arrangement.spacedBy(8.dp),
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  if (controller.isCurrentStepOptional) {
+                  if (uiState.isCurrentStepOptional) {
                     OutlinedButton(onClick = { controller.nextStep(enforceValidation = false) }) {
                       Text(
                         stringResource(Res.string.forms_skip),
@@ -368,7 +371,7 @@ fun MobileFormRunner(
             QuestionControlCard(
               control = currentStep.control,
               controller = controller,
-              showValidationErrors = controller.showCurrentStepValidationWarning,
+              showValidationErrors = uiState.showCurrentStepValidationWarning,
             )
           }
           is FormWizardStep.FieldListGroupStep -> {
@@ -385,7 +388,7 @@ fun MobileFormRunner(
               QuestionControlCard(
                 control = control,
                 controller = controller,
-                showValidationErrors = controller.showCurrentStepValidationWarning,
+                showValidationErrors = uiState.showCurrentStepValidationWarning,
               )
             }
           }
@@ -410,9 +413,9 @@ fun MobileFormRunner(
         // or while waiting for location capture (single QuestionStep already renders its error
         // card)
         if (
-          controller.showCurrentStepValidationWarning &&
-            (controller.isCurrentStepWaitingForLocationCapture ||
-              (controller.currentStepErrors.isNotEmpty() &&
+          uiState.showCurrentStepValidationWarning &&
+            (uiState.isCurrentStepWaitingForLocationCapture ||
+              (uiState.currentStepErrors.isNotEmpty() &&
                 currentStep !is FormWizardStep.QuestionStep)) &&
             currentStep !is FormWizardStep.SummaryStep
         ) {
@@ -436,7 +439,7 @@ fun MobileFormRunner(
                     stepValidationBlockerMessage(
                       isWaitingForLocationCapture =
                         controller.isCurrentStepWaitingForLocationCapture,
-                      isStepOptional = controller.isCurrentStepOptional,
+                      isStepOptional = uiState.isCurrentStepOptional,
                     )
                   ),
                 style =
@@ -446,7 +449,7 @@ fun MobileFormRunner(
                   ),
                 modifier = Modifier.weight(1f),
               )
-              if (controller.isCurrentStepOptional) {
+              if (uiState.isCurrentStepOptional) {
                 Spacer(modifier = Modifier.width(8.dp))
                 OutlinedButton(
                   onClick = { controller.nextStep(enforceValidation = false) },
@@ -474,7 +477,7 @@ fun MobileFormRunner(
         }
       }
     }
-    if (controller.isOverviewOpen) {
+    if (uiState.isOverviewOpen) {
       ModalBottomSheetOverlay(onDismissRequest = { controller.closeOverview() }) {
         StepListSheetContent(controller = controller)
       }
@@ -600,7 +603,7 @@ private fun BreadcrumbBar(breadcrumbs: List<String>) {
 private fun RepeatEntryBar(
   breadcrumbs: List<String>,
   repeatContext: RepeatStepContext,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val entryCrumb = breadcrumbs.lastIndexOf(repeatContext.instanceLabel)
@@ -751,11 +754,12 @@ private fun RepeatEntryBar(
 }
 
 @Composable
-private fun FormSummaryScreenContent(controller: FormWizardController) {
+private fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
-  val state = controller.formState
-  val questionSteps = controller.steps.filterIsInstance<FormWizardStep.QuestionStep>()
-  val subResult = controller.submissionResult
+  val uiState by controller.uiState.collectAsState()
+  val state = uiState.formState
+  val questionSteps = uiState.steps.filterIsInstance<FormWizardStep.QuestionStep>()
+  val subResult = uiState.submissionResult
 
   // The review sits directly on the page background, without a container of its own.
   Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -972,15 +976,16 @@ private fun FormSummaryScreenContent(controller: FormWizardController) {
  * a close button, and one row per step that jumps to it (closing the sheet) when tapped.
  */
 @Composable
-private fun StepListSheetContent(controller: FormWizardController) {
+private fun StepListSheetContent(controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
+  val uiState by controller.uiState.collectAsState()
   Column(modifier = Modifier.fillMaxWidth()) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = stringResource(Res.string.forms_all_form_steps, controller.totalSteps),
+        text = stringResource(Res.string.forms_all_form_steps, uiState.totalSteps),
         style = MaterialTheme.typography.titleMedium,
         color = colors.onSurface,
         modifier = Modifier.weight(1f).semantics { heading() },
@@ -1000,8 +1005,8 @@ private fun StepListSheetContent(controller: FormWizardController) {
           .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      controller.steps.forEachIndexed { idx, step ->
-        val isCurrent = idx == controller.currentStepIndex
+      uiState.steps.forEachIndexed { idx, step ->
+        val isCurrent = idx == uiState.currentStepIndex
         OutlinedCard(
           onClick = { controller.jumpToStep(idx) },
           modifier = Modifier.fillMaxWidth(),

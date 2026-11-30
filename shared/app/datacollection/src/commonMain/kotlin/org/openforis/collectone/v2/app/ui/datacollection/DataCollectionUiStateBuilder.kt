@@ -73,7 +73,7 @@ internal fun buildDataCollectionUiState(
       ),
     openForm =
       OpenFormState(
-        activeFormWizardController = session.controller,
+        activeFormRunnerViewModel = session.controller,
         activeDataCollectionEntityId = session.activeEntityId,
         activeDataCollectionFormId = session.activeFormId,
         wasFormLaunchedWithoutEntity = session.wasFormLaunchedWithoutEntity,

@@ -47,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -148,7 +149,7 @@ internal const val FOCUS_FLASH_MILLIS = 1500L
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CompactFormRunner(
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   modifier: Modifier = Modifier,
   readOnly: Boolean = false,
   layoutState: CompactFormLayoutState =
@@ -169,10 +170,11 @@ fun CompactFormRunner(
     controller.updateVariant(variant)
     variant
   }
-  val state = controller.formState
+  val uiState by controller.uiState.collectAsState()
+  val state = uiState.formState
   val drawingHost = (geometryInput as? CompactGeometryInput.MapDrawing)?.host
   val items =
-    buildCompactFormItems(controller.steps).filter {
+    buildCompactFormItems(uiState.steps).filter {
       it !is CompactFormItem.Question || questionFilter(it.step)
     }
   val blocks = buildCompactFormBlocks(items)
@@ -180,7 +182,7 @@ fun CompactFormRunner(
   val questionPaths = items.filterIsInstance<CompactFormItem.Question>().map { it.step.stepKey }
   val progress = compactFormProgress(items, layoutState::isSkipped, variant)
   var submitAttempted by remember(controller) { mutableStateOf(false) }
-  val submissionResult = controller.submissionResult
+  val submissionResult = uiState.submissionResult
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form)
 
   // Both the live web form and the designer's read-only preview render at compact density (no
@@ -399,7 +401,7 @@ private fun CompactFormHeader(
 @Composable
 private fun CompactBlocks(
   blocks: List<CompactFormBlock>,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   layoutState: CompactFormLayoutState,
   readOnly: Boolean,
   renderItem: @Composable (CompactFormItem) -> Unit,
@@ -477,7 +479,7 @@ private fun CompactSectionHeading(text: String, breadcrumbs: List<String>) {
 @Composable
 fun CompactQuestionCard(
   step: FormWizardStep.QuestionStep,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   status: CompactQuestionStatus,
   expanded: Boolean,
   onToggle: () -> Unit,

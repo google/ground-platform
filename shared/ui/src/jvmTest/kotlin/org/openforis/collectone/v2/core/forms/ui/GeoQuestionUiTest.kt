@@ -14,6 +14,7 @@
 package org.openforis.collectone.v2.core.forms.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -50,21 +51,23 @@ class GeoQuestionUiTest {
       body = """<input ref="/data/plot" appearance="$appearance"><label>Plot</label></input>""",
     )
 
-  private fun ComposeUiTest.showQuestion(controller: FormWizardController) = setContent {
+  private fun ComposeUiTest.showQuestion(controller: FormRunnerViewModel) = setContent {
+    val uiState by controller.uiState.collectAsState()
+    val control = (uiState.currentStep as FormWizardStep.QuestionStep).control
     AppTheme {
       CompositionLocalProvider(LocalGeoLocationSource provides FixedGeoLocationSource(PARIS_FIX)) {
-        ControlWidget(controller.currentQuestion(), controller)
+        ControlWidget(control, controller)
       }
     }
   }
 
-  private fun FormWizardController.point(): GeoPoint? =
+  private fun FormRunnerViewModel.point(): GeoPoint? =
     currentQuestion().fieldState.value?.scalar_value?.geopoint_value
 
-  private fun FormWizardController.shapeVertexCount(): Int =
+  private fun FormRunnerViewModel.shapeVertexCount(): Int =
     currentQuestion().fieldState.value?.scalar_value?.geoshape_value?.points?.size ?: 0
 
-  private fun FormWizardController.traceVertexCount(): Int =
+  private fun FormRunnerViewModel.traceVertexCount(): Int =
     currentQuestion().fieldState.value?.scalar_value?.geotrace_value?.points?.size ?: 0
 
   private val parisPoint =

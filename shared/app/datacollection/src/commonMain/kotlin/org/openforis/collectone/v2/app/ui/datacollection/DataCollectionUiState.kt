@@ -26,7 +26,7 @@ import org.openforis.collectone.v2.app.ui.map.DraftGeometry
 import org.openforis.collectone.v2.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.UiText
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 
 /**
  * Outcomes of data collection actions that reach beyond the slice, applied by the app shell to the
@@ -75,7 +75,7 @@ sealed interface DataCollectionEvent {
  * the entity bottom sheet and the dashboard's details card, the open form (its wizard controller,
  * target feature, and `entityref` picker), and the web dashboard's draw-on-map session.
  *
- * [OpenFormState.activeFormWizardController] and [WebFormMapState.webMapDrawing] are UI
+ * [OpenFormState.activeFormRunnerViewModel] and [WebFormMapState.webMapDrawing] are UI
  * infrastructure from `shared/ui`, the only non-domain values in the state: the controller drives
  * the shared form runner and holds the form's answers as Compose snapshot state, and the drawing
  * host writes map clicks into it. Properties that read them ([isCurrentFormStepEntityRef],
@@ -120,7 +120,7 @@ data class DataCollectionUiState(
 
   /** True when a form is open (the embedded runner or the web form panel). */
   val isDataCollectionFormOpen: Boolean
-    get() = openForm.activeFormWizardController != null
+    get() = openForm.activeFormRunnerViewModel != null
 
   val activeDataCollectionEntity: GeospatialEntityItem?
     get() =
@@ -193,11 +193,11 @@ data class DataCollectionUiState(
 
   /** True when the open form's current step is an `entityref` step (pick the target feature). */
   val isCurrentFormStepEntityRef: Boolean
-    get() = isEntityRefStep(openForm.activeFormWizardController?.currentStep)
+    get() = isEntityRefStep(openForm.activeFormRunnerViewModel?.currentStep)
 
   /** True when the open form's current step holds a geometry question. */
   val isCurrentFormStepGeoPoint: Boolean
-    get() = isGeometryStep(openForm.activeFormWizardController?.currentStep)
+    get() = isGeometryStep(openForm.activeFormRunnerViewModel?.currentStep)
 
   /** True while the dashboard's main map is turning clicks into a geometry answer. */
   val isWebMapDrawing: Boolean
@@ -214,7 +214,7 @@ data class DataCollectionUiState(
    */
   val webFormGeometries: List<FormGeometryOverlay>
     get() {
-      val controller = openForm.activeFormWizardController ?: return emptyList()
+      val controller = openForm.activeFormRunnerViewModel ?: return emptyList()
       return formGeometryOverlays(controller, excludePath = webMap.webMapDrawing?.activeDrawingPath)
     }
 }
@@ -257,10 +257,10 @@ data class RecordSelectionState(
 /** The Form being filled in, and how it was opened. */
 data class OpenFormState(
   /**
-   * Active [FormWizardController] driving the embedded form runner (mobile) or the compact form
+   * Active [FormRunnerViewModel] driving the embedded form runner (mobile) or the compact form
    * panel (web), or `null` when no form is open.
    */
-  val activeFormWizardController: FormWizardController? = null,
+  val activeFormRunnerViewModel: FormRunnerViewModel? = null,
   /** Target map feature of the open form, or `null` (not picked yet, or a standalone form). */
   val activeDataCollectionEntityId: String? = null,
   /** The Form that is open, or `null`. */

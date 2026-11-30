@@ -29,7 +29,7 @@ and **Web (`js`, `wasmJs`)**.
 `FormSession` in `:shared:core`:
 
 -   **Single-Question-Per-Screen Mobile Navigation
-    ([`FormWizardController`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/FormWizardController.kt))**:
+    ([`FormRunnerViewModel`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/FormRunnerViewModel.kt))**:
     Automatically flattens hierarchical `FormState.rootComponents` into an
     ordered sequence of relevant mobile screens (`QuestionStep`,
     `FieldListGroupStep` for `appearance="field-list"`, `RepeatHubStep` for
@@ -57,7 +57,7 @@ and **Web (`js`, `wasmJs`)**.
     `TYPE_GEOTRACE`, `TYPE_GEOSHAPE`).
 -   **Compact Web Layout
     ([`CompactFormRunner`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/CompactFormRunner.kt))**:
-    Renders the same `FormWizardController` session as a vertical stack of
+    Renders the same `FormRunnerViewModel` session as a vertical stack of
     collapsible question cards (`CompactQuestionCard`) that fits a web side
     panel. Each card shows a status icon (answered ✓, skipped ⊘, pending numbered circle `1`…`n`, or
     needs attention !), reuses `ControlWidget` for its input, and optional
@@ -134,7 +134,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MobileFormRunner
 
 @Composable
@@ -144,7 +144,7 @@ fun SurveyScreen(
   onRecordChanged: (RecordInstance) -> Unit,
 ) {
   val controller = remember(formDef) {
-    FormWizardController(
+    FormRunnerViewModel(
       formDef = formDef,
       existingRecord = initialRecord,
       onRecordUpdated = { record, _ -> onRecordChanged(record) },

@@ -20,7 +20,7 @@ import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.v2.app.ui.map.DraftGeometry
 import org.openforis.collectone.v2.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.v2.core.forms.ui.CompactMapDrawingHost
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.core.forms.ui.addMapDrawingVertex
 import org.openforis.collectone.v2.core.forms.ui.mapDrawingKindOf
@@ -48,7 +48,7 @@ data class MapFramingRequest(val bounds: LngLatBounds, val maxZoom: Double, val 
  * the draft overlay shows instead).
  */
 fun formGeometryOverlays(
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   excludePath: String? = null,
 ): List<FormGeometryOverlay> =
   controller.formState.fieldStates.mapNotNull { (path, fieldState) ->
@@ -92,13 +92,13 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
  * in-progress geometry is read back from the form as [draftGeometry] for the map overlay. **Zoom to
  * fit** ([frameGeometry]) asks the main map to frame a question's geometry through [onFrame].
  *
- * Like [FormWizardController], this is UI infrastructure from `shared/ui` held in the data
+ * Like [FormRunnerViewModel], this is UI infrastructure from `shared/ui` held in the data
  * collection UI state: its drawing fields are Compose snapshot state so the shared runner's cards
  * and the map overlay recompose as vertices land. `DataCollectionViewModel` owns one instance for
  * the open form.
  */
 class WebMapDrawingHost(
-  private val controller: () -> FormWizardController?,
+  private val controller: () -> FormRunnerViewModel?,
   private val onFrame: (bounds: LngLatBounds, maxZoom: Double) -> Unit = { _, _ -> },
 ) : CompactMapDrawingHost {
 

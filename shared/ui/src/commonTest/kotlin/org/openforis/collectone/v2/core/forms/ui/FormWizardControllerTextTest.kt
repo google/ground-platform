@@ -21,8 +21,8 @@ import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_review_and_submit
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_this_question
 
-/** The titles [FormWizardController] gives steps and questions are translatable [FormUiText]. */
-class FormWizardControllerTextTest {
+/** The titles [FormRunnerViewModel] gives steps and questions are translatable [FormUiText]. */
+class FormRunnerViewModelTextTest {
 
   private val formXml =
     """
@@ -55,7 +55,7 @@ class FormWizardControllerTextTest {
       .trimIndent()
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
   @Test
   fun questionStep_titleIsTheQuestionLabel() {

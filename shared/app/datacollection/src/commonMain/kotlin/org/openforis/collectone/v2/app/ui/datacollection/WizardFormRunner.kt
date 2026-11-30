@@ -20,12 +20,12 @@ import org.openforis.collectone.v2.app.domain.model.AnswerDisplay
 import org.openforis.collectone.v2.app.domain.model.FormRunner
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.model.FormState
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.formatFieldValueForDisplay
 
 /** The [FormRunner] of the shared form wizard [controller]. */
-class WizardFormRunner(private val controller: FormWizardController) : FormRunner {
+class WizardFormRunner(private val controller: FormRunnerViewModel) : FormRunner {
   override val formState: FormState
     get() = controller.formState
 
@@ -38,7 +38,7 @@ class WizardFormRunner(private val controller: FormWizardController) : FormRunne
 object WizardAnswerDisplay : AnswerDisplay {
   override fun questionLabels(state: FormState): Map<String, String> {
     val labels = LinkedHashMap<String, String>()
-    FormWizardController.buildSteps(state).forEach { step ->
+    FormRunnerViewModel.buildSteps(state).forEach { step ->
       val repeatPrefix = step.repeatContext?.instanceLabel?.takeIf { it.isNotBlank() }
       fun label(base: String) = if (repeatPrefix != null) "$repeatPrefix • $base" else base
       when (step) {

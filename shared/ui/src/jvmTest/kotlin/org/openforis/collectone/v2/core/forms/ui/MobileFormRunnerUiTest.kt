@@ -40,7 +40,7 @@ import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 class MobileFormRunnerUiTest {
 
   private fun ComposeUiTest.showRunner(
-    controller: FormWizardController,
+    controller: FormRunnerViewModel,
     onSubmitted: (FinalizationResult.Success) -> Unit = {},
   ) = setContent { AppTheme { MobileFormRunner(controller, onSubmitted = onSubmitted) } }
 

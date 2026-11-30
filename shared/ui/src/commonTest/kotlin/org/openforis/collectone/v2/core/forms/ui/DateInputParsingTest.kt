@@ -100,7 +100,7 @@ class DateInputParsingTest {
       </h:html>
       """
         .trimIndent()
-    val controller = FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
     val pickedMillis = civilDateToUtcMillis(2026, 10, 15)
     val picked = utcMillisToCivilDate(pickedMillis)
     controller.updateDate("/data/visit_date", picked.year, picked.month, picked.day)

@@ -329,7 +329,7 @@ class ChoiceOptionColorStyleTest {
               )
           ),
       )
-    val controller = FormWizardController(formDef)
+    val controller = FormRunnerViewModel(formDef)
 
     setContent {
       MaterialTheme {

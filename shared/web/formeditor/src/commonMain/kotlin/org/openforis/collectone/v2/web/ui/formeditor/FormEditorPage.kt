@@ -55,7 +55,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_add_question
@@ -137,7 +137,7 @@ fun FormEditorPage(
   conceptLinkActions: ConceptLinkActions,
   templateActions: TemplateActions,
   /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
-  previewController: FormWizardController?,
+  previewController: FormRunnerViewModel?,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
   onCreateDataset: (() -> Unit)? = null,
@@ -212,7 +212,7 @@ private fun FormEditorContent(
   previewActions: PreviewActions,
   conceptLinkActions: ConceptLinkActions,
   templateActions: TemplateActions,
-  previewController: FormWizardController?,
+  previewController: FormRunnerViewModel?,
   isDarkTheme: Boolean,
   createDatasetAction: (() -> Unit)?,
   onDelete: (() -> Unit)?,

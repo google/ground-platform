@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.GeoLocationFix
 import org.openforis.collectone.v2.core.forms.ui.GeoLocationSource
@@ -61,7 +61,7 @@ class LocationQuestionUiTest {
     override val currentFix: StateFlow<GeoLocationFix?> = MutableStateFlow(fix)
   }
 
-  private fun FormWizardController.capturedPoint(): GeoPoint? =
+  private fun FormRunnerViewModel.capturedPoint(): GeoPoint? =
     (currentStep as FormWizardStep.QuestionStep)
       .control
       .fieldState
@@ -71,10 +71,10 @@ class LocationQuestionUiTest {
 
   private fun runQuestionTest(
     source: GeoLocationSource?,
-    block: androidx.compose.ui.test.ComposeUiTest.(FormWizardController) -> Unit,
+    block: androidx.compose.ui.test.ComposeUiTest.(FormRunnerViewModel) -> Unit,
   ) = runComposeUiTest {
     val controller =
-      FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(geoPointFormXml))
+      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(geoPointFormXml))
     val step = controller.currentStep as FormWizardStep.QuestionStep
     setContent {
       AppTheme {
@@ -102,7 +102,7 @@ class LocationQuestionUiTest {
   @Test
   fun geoShapeWithoutAHostSource_cannotWalkOrAddPoints() = runComposeUiTest {
     val controller =
-      FormWizardController(
+      FormRunnerViewModel(
         formDef =
           XFormsXmlSerializer.deserializeFormDef(
             geoPointFormXml.replace("type=\"geopoint\"", "type=\"geoshape\"")

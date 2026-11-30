@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,7 +100,7 @@ import org.openforis.collectone.v2.web.ui.common.WebHeaderButton
 
 /**
  * Web dashboard's data collection panel: the floating right-hand card that hosts the active form (
- * [DataCollectionUiState.activeFormWizardController]) in the compact stacked layout
+ * [DataCollectionUiState.activeFormRunnerViewModel]) in the compact stacked layout
  * ([CompactFormRunner]) instead of mobile's one-question-per-screen runner.
  *
  * Web adaptation of the mobile entry points:
@@ -127,10 +128,12 @@ import org.openforis.collectone.v2.web.ui.common.WebHeaderButton
  * Display title of the active web data collection form, shared by the card and its collapsed pill.
  */
 @Composable
-internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String =
-  uiState.openForm.activeFormWizardController?.formState?.formDef?.title?.takeIf { it.isNotBlank() }
+internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String {
+  val runnerUiState = uiState.openForm.activeFormRunnerViewModel?.uiState?.collectAsState()?.value
+  return runnerUiState?.formState?.formDef?.title?.takeIf { it.isNotBlank() }
     ?: uiState.activeDataCollectionForm?.title
     ?: stringResource(Res.string.web_collect_data)
+}
 
 @Composable
 internal fun WebDataCollectionCard(
@@ -141,7 +144,7 @@ internal fun WebDataCollectionCard(
   onCollapse: (() -> Unit)? = null,
   onRequestClose: () -> Unit = { actions.closeActiveFormRunner() },
 ) {
-  val controller = uiState.openForm.activeFormWizardController ?: return
+  val controller = uiState.openForm.activeFormRunnerViewModel ?: return
   val form = uiState.activeDataCollectionForm
   val entity = uiState.activeDataCollectionEntity
   val needsEntity = form != null && form.requiresEntity && entity == null

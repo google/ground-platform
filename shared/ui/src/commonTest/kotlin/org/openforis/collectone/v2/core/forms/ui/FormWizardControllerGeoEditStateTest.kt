@@ -18,8 +18,8 @@ import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 
-/** [FormWizardController.geoEditState] keeps one map state per geo question. */
-class FormWizardControllerGeoEditStateTest {
+/** [FormRunnerViewModel.geoEditState] keeps one map state per geo question. */
+class FormRunnerViewModelGeoEditStateTest {
 
   private val treeFormXml =
     """
@@ -48,7 +48,7 @@ class FormWizardControllerGeoEditStateTest {
       .trimIndent()
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(treeFormXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(treeFormXml))
 
   @Test
   fun geoEditState_returnsTheSameStateForTheSamePath() {

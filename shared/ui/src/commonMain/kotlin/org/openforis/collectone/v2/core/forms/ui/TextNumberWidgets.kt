@@ -50,7 +50,7 @@ internal fun StringInputWidget(
   path: String,
   fieldState: FieldState,
   isMultiline: Boolean,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val currentStr = fieldState.value?.scalar_value?.string_value ?: ""
@@ -168,7 +168,7 @@ private fun NumberStepperButton(label: String, onClick: () -> Unit) {
 internal fun IntegerInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val scalar = fieldState.value?.scalar_value
   val initialNumber: Long? = scalar?.int64_value ?: scalar?.int32_value?.toLong()
@@ -220,7 +220,7 @@ internal fun IntegerInputWidget(
 internal fun DecimalInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val initialDouble: Double? = fieldState.value?.scalar_value?.double_value
   var text by remember(path) { mutableStateOf(initialDouble?.toString() ?: "") }

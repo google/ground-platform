@@ -97,12 +97,12 @@ class CascadingSelectsTest {
     return base.copy(view = base.view!!.copy(components = components))
   }
 
-  private fun FormWizardController.values(path: String): List<String> =
+  private fun FormRunnerViewModel.values(path: String): List<String> =
     CascadingSelects.selectedValues(formState.findFieldState(path))
 
   @Test
   fun selectedValues_splitsSpaceSeparatedSelectAnswers() {
-    val controller = FormWizardController(formDef = cascadeForm(parentKeys = emptyMap()))
+    val controller = FormRunnerViewModel(formDef = cascadeForm(parentKeys = emptyMap()))
 
     controller.updateString("/data/regions", " nairobi  coast ")
 
@@ -111,7 +111,7 @@ class CascadingSelectsTest {
 
   @Test
   fun selectedValues_isEmptyForUnansweredOrMissingFields() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
 
     assertEquals(emptyList(), controller.values("/data/regions"))
     assertEquals(emptyList(), CascadingSelects.selectedValues(null))
@@ -119,7 +119,7 @@ class CascadingSelectsTest {
 
   @Test
   fun multiSelectChild_keepsOnlyChoicesTheNewParentAllows() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     controller.updateString("/data/country", "kenya")
     controller.updateMultiSelect("/data/regions", listOf("nairobi", "central", "anywhere"))
 
@@ -131,7 +131,7 @@ class CascadingSelectsTest {
 
   @Test
   fun multiSelectChild_isClearedWhenNoChoiceSurvives() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     controller.updateString("/data/country", "kenya")
     controller.updateMultiSelect("/data/regions", listOf("nairobi", "coast"))
 
@@ -142,7 +142,7 @@ class CascadingSelectsTest {
 
   @Test
   fun pruning_cascadesToGrandchildren() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     controller.updateString("/data/country", "kenya")
     controller.updateMultiSelect("/data/regions", listOf("nairobi"))
     controller.updateString("/data/district", "westlands")
@@ -156,7 +156,7 @@ class CascadingSelectsTest {
 
   @Test
   fun pruning_leavesAnswersThatAreNotInTheChildsOptions() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     controller.updateString("/data/country", "kenya")
     // A value with no matching option (for example from an older form version) is kept.
     controller.updateString("/data/district", "legacy_code")
@@ -170,7 +170,7 @@ class CascadingSelectsTest {
   fun pruning_stopsOnCyclicParentKeys() {
     // Misconfigured: country and regions name each other as parents.
     val controller =
-      FormWizardController(
+      FormRunnerViewModel(
         formDef = cascadeForm(parentKeys = mapOf("regions" to "country", "country" to "regions"))
       )
     controller.updateString("/data/country", "kenya")
@@ -186,7 +186,7 @@ class CascadingSelectsTest {
 
   @Test
   fun parentQuestionInfo_reportsMultiSelectParentSelections() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     val district =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
         it.control.canonicalPath == "/data/district"
@@ -204,7 +204,7 @@ class CascadingSelectsTest {
 
   @Test
   fun parentQuestionInfo_isNullForQuestionsWithoutAParent() {
-    val controller = FormWizardController(formDef = cascadeForm())
+    val controller = FormRunnerViewModel(formDef = cascadeForm())
     val country =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
         it.control.canonicalPath == "/data/country"
@@ -296,7 +296,7 @@ class CascadingSelectsTest {
 
   @Test
   fun choiceFilterChild_isClearedWhenTheParentFiltersItsAnswerOut() {
-    val controller = FormWizardController(formDef = choiceFilterForm())
+    val controller = FormRunnerViewModel(formDef = choiceFilterForm())
     controller.updateString("/data/country", "kenya")
     controller.updateString("/data/city", "nairobi")
     controller.updateString("/data/street", "moi_avenue")
@@ -310,7 +310,7 @@ class CascadingSelectsTest {
 
   @Test
   fun choiceFilterChild_keepsAnAnswerTheNewParentStillAllows() {
-    val controller = FormWizardController(formDef = choiceFilterForm())
+    val controller = FormRunnerViewModel(formDef = choiceFilterForm())
     controller.updateString("/data/country", "kenya")
     controller.updateString("/data/city", "border")
 
@@ -321,7 +321,7 @@ class CascadingSelectsTest {
 
   @Test
   fun choiceFilterChild_thatAllowsAddingChoices_isNotPruned() {
-    val controller = FormWizardController(formDef = choiceFilterForm(cityAppearance = "add-entity"))
+    val controller = FormRunnerViewModel(formDef = choiceFilterForm(cityAppearance = "add-entity"))
     controller.updateString("/data/country", "kenya")
     controller.updateString("/data/city", "nairobi")
 
@@ -395,7 +395,7 @@ class CascadingSelectsTest {
     return base.copy(view = base.view!!.copy(components = base.view!!.components.map(::patch)))
   }
 
-  private fun FormWizardController.controlAt(path: String): ComponentState.ControlState {
+  private fun FormRunnerViewModel.controlAt(path: String): ComponentState.ControlState {
     fun walk(list: List<ComponentState>): ComponentState.ControlState? =
       list.firstNotNullOfOrNull { item ->
         when (item) {
@@ -410,7 +410,7 @@ class CascadingSelectsTest {
 
   @Test
   fun repeatChild_filtersOnTheParentAnswerOfItsOwnInstance() {
-    val controller = FormWizardController(formDef = repeatCascadeForm())
+    val controller = FormRunnerViewModel(formDef = repeatCascadeForm())
     controller.updateString("/data/plots[1]/country", "kenya")
     controller.addRepeatInstanceAndOpen("/data/plots")
     controller.updateString("/data/plots[2]/country", "uganda")
@@ -426,7 +426,7 @@ class CascadingSelectsTest {
 
   @Test
   fun repeatChild_isPrunedOnlyInTheInstanceWhoseParentChanged() {
-    val controller = FormWizardController(formDef = repeatCascadeForm())
+    val controller = FormRunnerViewModel(formDef = repeatCascadeForm())
     controller.updateString("/data/plots[1]/country", "kenya")
     controller.updateString("/data/plots[1]/region", "nairobi")
     controller.addRepeatInstanceAndOpen("/data/plots")
@@ -507,7 +507,7 @@ class CascadingSelectsTest {
         component.copy(control = control.copy(parent_question_key = parentKey))
       }
     val controller =
-      FormWizardController(formDef = base.copy(view = base.view!!.copy(components = components)))
+      FormRunnerViewModel(formDef = base.copy(view = base.view!!.copy(components = components)))
 
     controller.updateString("/data/country", "kenya")
     controller.updateMultiSelect("/data/regions", listOf("nairobi", "other"))

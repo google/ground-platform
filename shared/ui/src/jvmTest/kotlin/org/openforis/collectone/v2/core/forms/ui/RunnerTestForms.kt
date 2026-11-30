@@ -17,7 +17,7 @@ package org.openforis.collectone.v2.core.forms.ui
 internal object RunnerTestForms {
 
   /** A required species question followed by an optional notes question. */
-  fun speciesAndNotes(): FormWizardController =
+  fun speciesAndNotes(): FormRunnerViewModel =
     formController(
       title = "Tree Survey",
       model =
@@ -35,7 +35,7 @@ internal object RunnerTestForms {
     )
 
   /** An open-ended repeat of branch measurements. */
-  fun branchRepeat(): FormWizardController =
+  fun branchRepeat(): FormRunnerViewModel =
     formController(
       title = "Branch Survey",
       model =
@@ -60,7 +60,7 @@ internal object RunnerTestForms {
    * A cascading select matching the Form Designer's published shape (`parent_question_key` +
    * filtered `itemset`): Country (`Kenya` / `Uganda`) → Region (`Nairobi` / `Kampala` / `Other`).
    */
-  fun cascadingCountryRegion(): FormWizardController {
+  fun cascadingCountryRegion(): FormRunnerViewModel {
     val base =
       org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer.deserializeFormDef(
         """
@@ -109,7 +109,7 @@ internal object RunnerTestForms {
           comp
         }
       }
-    return FormWizardController(
+    return FormRunnerViewModel(
       formDef = base.copy(view = base.view!!.copy(components = components))
     )
   }

@@ -20,7 +20,7 @@ import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 
 /**
  * What a data collection ViewModel reads from the local data store, combined into one snapshot so
@@ -55,7 +55,7 @@ internal sealed interface PendingFormLaunch {
  * `DataCollectionViewModel`'s `SavedStateHandle`.
  */
 internal data class DataCollectionSession(
-  val controller: FormWizardController? = null,
+  val controller: FormRunnerViewModel? = null,
   val activeEntityId: String? = null,
   val activeFormId: String? = null,
   val wasFormLaunchedWithoutEntity: Boolean = false,

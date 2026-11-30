@@ -72,7 +72,7 @@ class DataCollectionFormLaunchTest {
   }
 
   private fun startTimeOfActiveForm(f: DataCollectionFixture) =
-    assertNotNull(f.uiState.openForm.activeFormWizardController)
+    assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
       .formState
       .recordInstance
       .metadata

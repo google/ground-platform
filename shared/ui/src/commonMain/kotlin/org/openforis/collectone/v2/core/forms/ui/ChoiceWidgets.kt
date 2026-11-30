@@ -44,6 +44,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,7 +89,7 @@ internal val BooleanInputOptions: List<Pair<Boolean, StringResource>> =
 internal fun BooleanInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val currentBool = fieldState.value?.scalar_value?.bool_value
   val options = BooleanInputOptions
@@ -115,7 +116,7 @@ internal fun BooleanInputWidget(
 @Composable
 internal fun SelectOneWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val path = control.canonicalPath
@@ -127,8 +128,9 @@ internal fun SelectOneWidget(
   var addedOptions by remember(path) { mutableStateOf<List<ResolvedChoiceOption>>(emptyList()) }
   val allOptions = control.options + addedOptions
 
+  val runnerUiState by controller.uiState.collectAsState()
   val parentInfo =
-    remember(control, controller.formState) {
+    remember(control, runnerUiState.formState) {
       controller.parentQuestionInfoFor(control)
     }
   if (parentInfo != null && !parentInfo.isAnswered) {
@@ -457,7 +459,7 @@ private fun LikertChoiceCardRow(
 @Composable
 internal fun SelectMultipleWidget(
   control: ComponentState.ControlState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val path = control.canonicalPath
@@ -471,8 +473,9 @@ internal fun SelectMultipleWidget(
   var addedOptions by remember(path) { mutableStateOf<List<ResolvedChoiceOption>>(emptyList()) }
   val allOptions = control.options + addedOptions
 
+  val runnerUiState by controller.uiState.collectAsState()
   val parentInfo =
-    remember(control, controller.formState) {
+    remember(control, runnerUiState.formState) {
       controller.parentQuestionInfoFor(control)
     }
   if (parentInfo != null && !parentInfo.isAnswered) {

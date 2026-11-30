@@ -39,7 +39,7 @@ embedded inside web previews and the mobile workbench.
 ┌──────────────────────────────────────┴─────────────────────────────────────┐
 │                           :shared:ui (shared/ui)                           │
 │                                                                            │
-│  1. FormWizardController                                                   │
+│  1. FormRunnerViewModel                                                   │
 │     • Flattens FormState.rootComponents into List<FormWizardStep>          │
 │     • Anchors current step by stepKey across dynamic relevance changes     │
 │     • Enforces per-screen required/constraint validation on Next           │
@@ -62,7 +62,7 @@ embedded inside web previews and the mobile workbench.
     `FormDef` is a hierarchical tree of nested groups, repeat groups
     (`RepeatGroupState`), and controls (`ControlState`), whereas a mobile
     field-collection UI presents one question screen at a time.
-    `FormWizardController.flattenToWizardSteps()` walks the active
+    `FormRunnerViewModel.flattenToWizardSteps()` walks the active
     `FormState.rootComponents` tree and produces a linear list of relevant
     steps:
 
@@ -92,7 +92,7 @@ embedded inside web previews and the mobile workbench.
 2.  **Anchor-Preserving Dynamic Relevance**: Whenever the user edits an answer,
     downstream `relevant` and `jr:count` expressions are immediately
     re-evaluated by `FormSession`. Steps before or after the active screen may
-    be inserted or removed. `FormWizardController` tracks the active step's
+    be inserted or removed. `FormRunnerViewModel` tracks the active step's
     canonical `stepKey` (e.g., `"question:/data/branches[1]/branch_length_m"`)
     and re-anchors `currentStepIndex` so the user never loses their place
     mid-entry.
@@ -180,7 +180,7 @@ embedded inside web previews and the mobile workbench.
 
 ### A. Full-Screen Mobile Usage (Android / iOS / Web)
 
-Create a [`FormWizardController`](FormWizardController.kt) for a `FormDef` (and
+Create a [`FormRunnerViewModel`](FormRunnerViewModel.kt) for a `FormDef` (and
 optional existing `RecordInstance`) and pass it to
 [`MobileFormRunner`](MobileFormRunner.kt):
 
@@ -191,7 +191,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MobileFormRunner
 
 @Composable
@@ -203,7 +203,7 @@ fun SurveyCollectionScreen(
   onClose: () -> Unit,
 ) {
   val controller = remember(formDef) {
-    FormWizardController(
+    FormRunnerViewModel(
       formDef = formDef,
       existingRecord = existingRecord,
       onRecordUpdated = { record, _ ->
@@ -226,7 +226,7 @@ fun SurveyCollectionScreen(
 
 ### B. Programmatic Navigation & Custom Host Controls
 
-Host applications can also drive or inspect `FormWizardController` directly:
+Host applications can also drive or inspect `FormRunnerViewModel` directly:
 
 ```kotlin
 // Jump directly to a specific field path (e.g. from an external inspector or error list)
@@ -248,7 +248,7 @@ val result = controller.finalizeForm()
 From the repository root:
 
 ```bash
-# Run JVM unit tests for FormWizardController and step navigation
+# Run JVM unit tests for FormRunnerViewModel and step navigation
 ./gradlew :shared:ui:jvmTest
 
 # Compile JavaScript (IR) and WebAssembly (WasmJS) targets

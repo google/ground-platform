@@ -29,7 +29,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.isEntityRefStep
 import org.openforis.collectone.v2.app.ui.datacollection.isGeometryStep
 import org.openforis.collectone.v2.app.ui.datacollection.prepopulateEntityReference
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 
 class LaunchFormUseCaseTest {
   private val useCase = LaunchFormUseCase()
@@ -153,5 +153,5 @@ class LaunchFormUseCaseTest {
 }
 
 /** The string answer at [path], or `null` when the Form lacks the question or it is empty. */
-private fun FormWizardController.stringAt(path: String): String? =
+private fun FormRunnerViewModel.stringAt(path: String): String? =
   formState.fieldStates[path]?.value?.scalar_value?.string_value

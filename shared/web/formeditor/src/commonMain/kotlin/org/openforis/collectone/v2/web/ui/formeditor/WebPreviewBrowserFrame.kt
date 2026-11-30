@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +51,7 @@ import org.openforis.collectone.v2.core.forms.ui.CompactFormRunner
 import org.openforis.collectone.v2.core.forms.ui.CompactGeometryInput
 import org.openforis.collectone.v2.core.forms.ui.CompactMapDrawingHost
 import org.openforis.collectone.v2.core.forms.ui.FitScreenIcon
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.core.forms.ui.addMapDrawingVertex
 import org.openforis.collectone.v2.core.forms.ui.controls.ElevatedCard
@@ -75,14 +76,15 @@ import org.openforis.collectone.v2.web.ui.common.WebFormPanelWidth
 internal fun WebPreviewBrowserFrame(
   uiState: FormEditorUiState,
   actions: PreviewActions,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
+  val runnerUiState by controller.uiState.collectAsState()
   var isZoomedIn by remember { mutableStateOf(false) }
   val drawingSession = remember(controller) { PreviewMapDrawingSession(controller) }
   val mapHost =
-    remember(drawingSession, drawingSession.activeDrawingPath, isZoomedIn) {
+    remember(drawingSession, runnerUiState.currentStep, isZoomedIn) {
       drawingSession.asHost(onToggleZoom = { isZoomedIn = !isZoomedIn })
     }
 
@@ -144,7 +146,7 @@ internal fun WebPreviewBrowserFrame(
  * Ephemeral map-drawing session for the in-browser Web preview: seeds sample vertices when the
  * author clicks "Draw on map" and appends offset vertices on subsequent backdrop clicks.
  */
-private class PreviewMapDrawingSession(private val controller: FormWizardController) {
+private class PreviewMapDrawingSession(private val controller: FormRunnerViewModel) {
   var activeDrawingPath: String? by mutableStateOf(null)
     private set
 

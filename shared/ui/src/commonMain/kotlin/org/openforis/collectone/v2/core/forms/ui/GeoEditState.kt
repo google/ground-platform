@@ -25,9 +25,9 @@ import openforis.collectone.v1.forms.GeoPoint
  * question's vertices.
  *
  * A geopoint answer is handled as a list of at most one vertex (empty when cleared), so geopoint,
- * geotrace, and geoshape questions share the same history rules.
- * [FormWizardController.geoEditState] keeps one instance per question path, so the state outlives
- * recompositions and survives leaving the question and coming back.
+ * geotrace, and geoshape questions share the same history rules. [FormRunnerViewModel.geoEditState]
+ * keeps one instance per question path, so the state outlives recompositions and survives leaving
+ * the question and coming back.
  */
 class GeoEditState {
   /** Latitude offset of the map center from the GPS fix, in degrees (0 when following GPS). */

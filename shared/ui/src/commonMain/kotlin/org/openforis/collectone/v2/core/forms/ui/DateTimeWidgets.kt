@@ -98,7 +98,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_time_placeholde
 internal fun DateInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val focusManager = LocalFocusManager.current
@@ -607,7 +607,7 @@ private fun DatePickerYearGrid(
 internal fun TimeInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val timeProto = fieldState.value?.scalar_value?.time_value
   val formatted =
@@ -668,7 +668,7 @@ internal fun TimeInputWidget(
 internal fun TimestampInputWidget(
   path: String,
   fieldState: FieldState,
-  controller: FormWizardController,
+  controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
   val ts = fieldState.value?.scalar_value?.timestamp_value

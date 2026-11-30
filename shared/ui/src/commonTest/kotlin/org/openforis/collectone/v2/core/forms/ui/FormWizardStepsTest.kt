@@ -67,7 +67,7 @@ class FormWizardStepsTest {
       .trimIndent()
 
   private fun controller() =
-    FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
+    FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(formXml))
 
   @Test
   fun fieldListGroup_becomesOneStepWithAllItsQuestions() {
@@ -163,7 +163,7 @@ class FormWizardStepsTest {
       """
         .trimIndent()
     val controller =
-      FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(temporalXml))
+      FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(temporalXml))
     fun previewAt(path: String) =
       FormWizardSteps.formatControlPreview(
         controller.steps

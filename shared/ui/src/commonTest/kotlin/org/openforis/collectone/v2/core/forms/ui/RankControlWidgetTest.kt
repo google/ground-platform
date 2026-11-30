@@ -106,7 +106,7 @@ class RankControlWidgetTest {
       """
         .trimIndent()
 
-    val controller = FormWizardController(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
+    val controller = FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(xml))
     val step = controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().single()
     val path = step.control.canonicalPath
     val initialValues =

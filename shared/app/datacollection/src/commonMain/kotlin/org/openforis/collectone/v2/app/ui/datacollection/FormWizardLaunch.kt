@@ -24,7 +24,7 @@ import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase.Companion.ENTITY_REFERENCE_PATHS
 import org.openforis.collectone.v2.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.isEntityReferenceStep
 
@@ -56,7 +56,7 @@ fun ensureEntityRefStepInFormDef(
     )
 
 /**
- * Resolves the [FormDef] to execute in [FormWizardController] for a given [form] via
+ * Resolves the [FormDef] to execute in [FormRunnerViewModel] for a given [form] via
  * [ResolveFormDefForLaunchUseCase].
  */
 fun resolveFormDefForLaunch(
@@ -78,8 +78,8 @@ fun resolveFormDefForLaunch(
  * The form wizard that runs [launch] in [environment] (the device's clock and time zone, see
  * [deviceFormEnvironment]), with its entity-reference questions filled in.
  */
-fun formWizardFor(launch: FormLaunch, environment: FormEnvironment): FormWizardController {
-  val controller = FormWizardController(formDef = launch.formDef, environment = environment)
+fun formWizardFor(launch: FormLaunch, environment: FormEnvironment): FormRunnerViewModel {
+  val controller = FormRunnerViewModel(formDef = launch.formDef, environment = environment)
   launch.entityId?.let { prepopulateEntityReference(controller, it) }
   return controller
 }
@@ -88,7 +88,7 @@ fun formWizardFor(launch: FormLaunch, environment: FormEnvironment): FormWizardC
  * Fills every entity-reference question of [controller]'s Form ([ENTITY_REFERENCE_PATHS]) that the
  * Form actually has with [entityId]. Questions the Form doesn't have are left alone.
  */
-fun prepopulateEntityReference(controller: FormWizardController, entityId: String) {
+fun prepopulateEntityReference(controller: FormRunnerViewModel, entityId: String) {
   val fields = controller.formState.fieldStates
   ENTITY_REFERENCE_PATHS.filter { it in fields }.forEach { controller.updateString(it, entityId) }
 }
