@@ -31,10 +31,7 @@ class WebSurveysEmptyStateTest {
   fun emptySurveysList_showsIllustrationAndCreateSurveyButton() =
     runDesktopComposeUiTest(width = 1200, height = 800) {
       val state = WebAppState(dataHolder = sampleDataHolder())
-      val emptyUiState =
-        state.viewModels.dashboard.uiState.value.let {
-          it.copy(survey = it.survey.copy(surveys = emptyList()))
-        }
+      val emptyUiState = state.viewModels.dashboardSurveys.uiState.value.copy(surveys = emptyList())
       var createWizardOpened = false
 
       setContent {

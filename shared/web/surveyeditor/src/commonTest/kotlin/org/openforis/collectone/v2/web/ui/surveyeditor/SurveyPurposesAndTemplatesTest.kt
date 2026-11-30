@@ -38,7 +38,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardSurveysViewModel
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
@@ -305,7 +305,7 @@ class SurveyPurposesAndTemplatesTest {
     val libraries = LibraryRepositoryImpl(store)
     val runner = LocalStoreTransactionRunner(store)
     val viewModel =
-      DashboardViewModel(
+      DashboardSurveysViewModel(
         surveyRepository = surveys,
         organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = AuthRepositoryImpl(),

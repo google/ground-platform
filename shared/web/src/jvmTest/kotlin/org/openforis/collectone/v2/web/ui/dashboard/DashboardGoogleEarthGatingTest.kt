@@ -69,7 +69,7 @@ class DashboardGoogleEarthGatingTest {
       // Dismiss dropdown and switch to Simple Point & Land Use Survey (no Earth forms).
       onNodeWithText("Download GeoJSON").performClick()
       waitForIdle()
-      state.viewModels.dashboard.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
+      state.viewModels.dashboardSurveys.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
       waitForIdle()
 
       // Left side panel is expanded again, and "Open in Google Earth" is hidden.

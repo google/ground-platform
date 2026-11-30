@@ -41,8 +41,9 @@ internal class DashboardFixture {
   val mutationRepository = MutationRepositoryImpl(store)
   val surveyEditorRepository = SurveyEditorRepositoryImpl(store)
   val transactionRunner = LocalStoreTransactionRunner(store)
-  val viewModel =
-    DashboardViewModel(
+  val viewModel = DashboardViewModel(surveyRepository = surveyRepository)
+  val surveys =
+    DashboardSurveysViewModel(
       surveyRepository = surveyRepository,
       organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
@@ -71,6 +72,9 @@ internal class DashboardFixture {
 
   val uiState
     get() = viewModel.uiState.value
+
+  val surveysState
+    get() = surveys.uiState.value
 
   val exportsState
     get() = exports.uiState.value

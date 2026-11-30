@@ -15,20 +15,16 @@ package org.openforis.collectone.v2.app.ui.dashboard
 
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
-import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.entityDatasetLayersIn
 import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
-import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 
 /**
  * Screen state of the web dashboard (panel layout, data tables, layer selection, entity details
- * pane), the web Surveys landing page, and the searchable list's collapsed datasets, observed as an
- * immutable snapshot.
+ * pane) and the searchable list's collapsed datasets, observed as an immutable snapshot.
  */
 data class DashboardUiState(
-  /** The surveys, organizations, and the active survey's records, from the local data store. */
+  /** The active survey's records and map layers, from the local data store. */
   val survey: DashboardDataState = DashboardDataState(),
   /**
    * Which panels of the web dashboard are open and how large, and which groups of the list are
@@ -36,28 +32,6 @@ data class DashboardUiState(
    */
   val layout: DashboardLayoutState = DashboardLayoutState(),
 ) {
-  // --- Surveys ---
-
-  /** Whether the active survey exists in the store, so survey pages can open it. */
-  val hasOpenableActiveSurvey: Boolean
-    get() = survey.surveys.any { it.id == survey.activeSurveyId }
-
-  /**
-   * Resolved library of a new survey in [organizationId] (or a personal survey when `null`): its
-   * pickable Purpose Packs are the organization's, then the global ones not hidden.
-   */
-  fun surveyLibrary(organizationId: String?): ResolvedLibrary =
-    survey.surveyLibraries[organizationId.orEmpty()]
-      ?: ResolvedLibrary(organizationId = organizationId)
-
-  /** Organizations the signed-in user is an active member of. */
-  val signedInUserOrganizations: List<Organization>
-    get() = survey.organizations.filter { it.isMember(survey.signedInUserEmail) }
-
-  fun organization(organizationId: String?): Organization? = organizationId?.let { id ->
-    survey.organizations.firstOrNull { it.id == id }
-  }
-
   // --- Datasets & list ---
 
   /** Layers backed by an entity dataset that own map features in the active survey. */
@@ -85,17 +59,8 @@ data class DashboardUiState(
   }
 }
 
-/** The surveys, organizations, and the active survey's records, from the local data store. */
+/** The active survey's records and map layers, from the local data store. */
 data class DashboardDataState(
-  val surveys: List<SurveyPreviewItem> = emptyList(),
-  val activeSurveyId: String = "",
-  val organizations: List<Organization> = emptyList(),
-  val signedInUserEmail: String = "",
-  /**
-   * Resolved library of a new survey in each organization the signed-in user belongs to, keyed by
-   * organization ID (`""` for a personal survey), for the Create survey dialog's Purpose Packs.
-   */
-  val surveyLibraries: Map<String, ResolvedLibrary> = emptyMap(),
   /** Map features of the active survey (every record, with or without geometry). */
   val entities: List<GeospatialEntityItem> = emptyList(),
   /** The active survey's map layers, styled with the published Survey editor draft (if any). */

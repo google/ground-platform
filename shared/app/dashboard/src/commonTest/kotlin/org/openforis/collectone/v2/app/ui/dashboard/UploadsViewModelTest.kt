@@ -108,10 +108,10 @@ class UploadsViewModelTest {
     assertEquals(9, f.uploadsState.allMutationsSorted.size)
     assertEquals(4, f.uploadsState.outboxMutationCount)
 
-    val otherSurvey = f.uiState.survey.surveys.first { it.id != f.uiState.survey.activeSurveyId }
-    f.viewModel.openSurveyOnWeb(otherSurvey.id)
+    val otherSurvey = f.surveysState.surveys.first { it.id != f.surveysState.activeSurveyId }
+    f.surveys.openSurveyOnWeb(otherSurvey.id)
 
-    assertEquals(otherSurvey.id, f.uiState.survey.activeSurveyId)
+    assertEquals(otherSurvey.id, f.surveysState.activeSurveyId)
     assertTrue(f.uploadsState.mutations.isEmpty())
     assertTrue(f.uploadsState.filteredUploadMutations.isEmpty())
     assertEquals(0, f.uploadsState.outboxMutationCount)

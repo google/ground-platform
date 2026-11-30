@@ -41,7 +41,7 @@ class MobileLocalStoreTest {
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     assertEquals(
       "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     val before =
       state.viewModels.dataCollection.uiState.value.survey.entities
@@ -65,7 +65,7 @@ class MobileLocalStoreTest {
     state.viewModels.onboarding.openSurvey("00000034-c088-5ab9-8b98-e6bccb3dca71")
     assertEquals(
       "00000034-c088-5ab9-8b98-e6bccb3dca71",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertTrue(
       state.viewModels.dataCollection.uiState.value.survey.entities.none {
@@ -95,7 +95,7 @@ class MobileLocalStoreTest {
     )
     assertEquals(state.viewModels.uploads.uiState.value.mutations, appData.mutations)
     assertEquals(
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
       appData.activeSurveyId,
     )
   }

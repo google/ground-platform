@@ -507,7 +507,7 @@ class WebDashboardPageTest {
   @Test
   fun dataTables_titlesNeverIncludeInternalDatasetIdsAcrossAllSurveys() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    for (survey in testState.viewModels.dashboard.uiState.value.survey.surveys) {
+    for (survey in testState.viewModels.dashboardSurveys.uiState.value.surveys) {
       testState.viewModels.onboarding.openSurvey(survey.id)
       val tables =
         buildDashboardDataTables(

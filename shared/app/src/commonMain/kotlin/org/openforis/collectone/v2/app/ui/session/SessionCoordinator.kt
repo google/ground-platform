@@ -85,7 +85,7 @@ class SessionCoordinator(
     }
     scope.launch { surveyMap.events.collect(::onSurveyMapEvent) }
     scope.launch { viewModels.surveyMapWayfinding.events.collect(::onSurveyMapEvent) }
-    scope.launch { dashboard.events.collect(::onDashboardEvent) }
+    scope.launch { viewModels.dashboardSurveys.events.collect(::onDashboardEvent) }
     scope.launch { uploads.events.collect(::onUploadsEvent) }
     scope.launch { dataCollection.events.collect(::onDataCollectionEvent) }
   }
@@ -140,7 +140,10 @@ class SessionCoordinator(
   /** Applies a dashboard outcome to the rest of the session (survey switch, notices). */
   private fun onDashboardEvent(event: DashboardEvent) {
     when (event) {
-      is DashboardEvent.SurveyActivated -> clearSelectionsForActivatedSurvey(event.surveyId)
+      is DashboardEvent.SurveyActivated -> {
+        dashboard.onSurveyOpened()
+        clearSelectionsForActivatedSurvey(event.surveyId)
+      }
       is DashboardEvent.Notice -> notices.show(event.message)
     }
   }

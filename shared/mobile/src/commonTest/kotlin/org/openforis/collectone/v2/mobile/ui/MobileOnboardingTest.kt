@@ -33,7 +33,7 @@ class MobileOnboardingTest {
     get() = onboarding.uiState.value
 
   private fun isDownloaded(surveyId: String) =
-    state.viewModels.dashboard.uiState.value.survey.surveys.first { it.id == surveyId }.isDownloaded
+    state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.id == surveyId }.isDownloaded
 
   private fun reachDownloadSurveyAfterTerms() {
     state.viewModels.onboarding.signInWithGoogle()
@@ -57,7 +57,7 @@ class MobileOnboardingTest {
 
   @Test
   fun sampleSurveysAreListedAtStart() {
-    assertEquals(7, state.viewModels.dashboard.uiState.value.survey.surveys.size)
+    assertEquals(7, state.viewModels.dashboardSurveys.uiState.value.surveys.size)
     assertEquals(7, onboardingUiState.filteredSurveys.size)
     assertTrue(onboardingUiState.downloadedSurveyCount >= 1)
   }

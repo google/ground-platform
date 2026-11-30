@@ -41,12 +41,12 @@ class DashboardViewModelTest {
     assertNull(f.uiState.layout.dashboardTableDatasetId)
     assertNull(f.uiState.layout.selectedLayerDatasetId)
     assertEquals(EntityDetailsPane.PROPERTIES, f.uiState.layout.entityDetailsPane)
-    assertTrue(f.uiState.survey.surveys.isNotEmpty())
-    assertTrue(f.uiState.hasOpenableActiveSurvey)
+    assertTrue(f.surveysState.surveys.isNotEmpty())
+    assertTrue(f.surveysState.hasOpenableActiveSurvey)
     assertTrue(f.uiState.survey.entities.isNotEmpty())
     assertTrue(f.uiState.entityDatasetLayers.isNotEmpty())
-    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.uiState.survey.signedInUserEmail)
-    assertTrue(f.uiState.signedInUserOrganizations.isNotEmpty())
+    assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.surveysState.signedInUserEmail)
+    assertTrue(f.surveysState.signedInUserOrganizations.isNotEmpty())
     assertEquals(9, f.uploadsState.allMutationsSorted.size)
     assertEquals(4, f.uploadsState.outboxMutationCount)
     assertEquals(5, f.uploadsState.uploadedMutationCount)
@@ -194,22 +194,23 @@ class DashboardViewModelTest {
   @Test
   fun openSurveyOnWeb_switchesActiveSurvey_resetsTable_andIgnoresUnknownIds() = runTest {
     val f = DashboardFixture()
-    f.viewModel.events.test {
-      val target = f.uiState.survey.surveys.first { it.id != f.uiState.survey.activeSurveyId }
+    f.surveys.events.test {
+      val target = f.surveysState.surveys.first { it.id != f.surveysState.activeSurveyId }
       val datasetId = f.uiState.survey.entities.first().datasetId
       f.viewModel.selectLayer(datasetId)
       f.viewModel.updateDashboardTableExpanded(true)
 
-      f.viewModel.openSurveyOnWeb(target.id)
-      assertEquals(target.id, f.uiState.survey.activeSurveyId)
+      f.surveys.openSurveyOnWeb(target.id)
+      f.viewModel.onSurveyOpened()
+      assertEquals(target.id, f.surveysState.activeSurveyId)
       assertEquals(target.id, runNow { f.surveyRepository.getActiveSurveyId() })
       assertNull(f.uiState.layout.selectedLayerDatasetId)
       assertNull(f.uiState.layout.dashboardTableDatasetId)
       assertFalse(f.uiState.layout.isDashboardTableExpanded)
       assertEquals(DashboardEvent.SurveyActivated(target.id), expectMostRecentItem())
 
-      f.viewModel.openSurveyOnWeb("survey-missing")
-      assertEquals(target.id, f.uiState.survey.activeSurveyId)
+      f.surveys.openSurveyOnWeb("survey-missing")
+      assertEquals(target.id, f.surveysState.activeSurveyId)
       expectNoEvents()
     }
   }
@@ -217,18 +218,19 @@ class DashboardViewModelTest {
   @Test
   fun createSurvey_addsAnOwnedSurveyInTheOrganization_opensIt_andNotifies() = runTest {
     val f = DashboardFixture()
-    f.viewModel.events.test {
-      val before = f.uiState.survey.surveys.size
-      val kfs = assertNotNull(f.uiState.organization(SampleOrganizationsData.KENYA_FOREST_SERVICE))
+    f.surveys.events.test {
+      val before = f.surveysState.surveys.size
+      val kfs =
+        assertNotNull(f.surveysState.organization(SampleOrganizationsData.KENYA_FOREST_SERVICE))
 
-      val id = f.viewModel.createSurvey("Mangrove Nursery Audit", kfs.id)
-      assertEquals(before + 1, f.uiState.survey.surveys.size)
-      val created = f.uiState.survey.surveys.last()
+      val id = f.surveys.createSurvey("Mangrove Nursery Audit", kfs.id)
+      assertEquals(before + 1, f.surveysState.surveys.size)
+      val created = f.surveysState.surveys.last()
       assertEquals(id, created.id)
       assertEquals("Mangrove Nursery Audit", created.title)
       assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, created.ownerEmail)
       assertEquals(kfs.id, created.organizationId)
-      assertEquals(id, f.uiState.survey.activeSurveyId)
+      assertEquals(id, f.surveysState.activeSurveyId)
       val draft = runNow { f.surveyEditorRepository.getDraft(id) }
       assertEquals(kfs.id, draft.details.organizationId)
       assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, draft.sharing.ownerEmail)
@@ -236,13 +238,13 @@ class DashboardViewModelTest {
       assertEquals(DashboardEvent.Notice("Created survey \"Mangrove Nursery Audit\"."), awaitItem())
 
       // A second survey with the same title gets its own random ID.
-      assertNotEquals(id, f.viewModel.createSurvey("Mangrove Nursery Audit"))
-      val personal = f.viewModel.createSurvey("   ")
+      assertNotEquals(id, f.surveys.createSurvey("Mangrove Nursery Audit"))
+      val personal = f.surveys.createSurvey("   ")
       assertEquals(
         CreateSurveyUseCase.DEFAULT_TITLE,
-        f.uiState.survey.surveys.first { it.id == personal }.title,
+        f.surveysState.surveys.first { it.id == personal }.title,
       )
-      assertNull(f.uiState.survey.surveys.first { it.id == personal }.organizationId)
+      assertNull(f.surveysState.surveys.first { it.id == personal }.organizationId)
       cancelAndIgnoreRemainingEvents()
     }
   }
@@ -344,11 +346,11 @@ class DashboardViewModelTest {
   @Test
   fun surveyLibraries_coverPersonalSurveysAndMemberOrganizations_andFallBackForOthers() {
     val f = DashboardFixture()
-    val memberIds = f.uiState.signedInUserOrganizations.map { it.id }
-    assertEquals(setOf("") + memberIds, f.uiState.survey.surveyLibraries.keys)
-    assertEquals(null, f.uiState.surveyLibrary(null).organizationId)
+    val memberIds = f.surveysState.signedInUserOrganizations.map { it.id }
+    assertEquals(setOf("") + memberIds, f.surveysState.surveyLibraries.keys)
+    assertEquals(null, f.surveysState.surveyLibrary(null).organizationId)
 
-    val unknown = f.uiState.surveyLibrary("org-not-a-member")
+    val unknown = f.surveysState.surveyLibrary("org-not-a-member")
     assertEquals("org-not-a-member", unknown.organizationId)
   }
 

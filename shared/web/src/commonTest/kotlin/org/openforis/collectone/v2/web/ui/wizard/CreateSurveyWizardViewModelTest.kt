@@ -733,21 +733,21 @@ class CreateSurveyWizardViewModelTest {
   fun cancelWizard_discardsWorkingSurvey_andReturnsToPreviousPage() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     val initialSurveyIds =
-      state.viewModels.dashboard.uiState.value.survey.surveys.map { it.id }.toSet()
+      state.viewModels.dashboardSurveys.uiState.value.surveys.map { it.id }.toSet()
     state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
     val navigation = NavigationRecorder(state, start = CreateSurveyRoute())
 
     val workingId = state.createSurveyWizard.uiState.value.workingSurveyId
     assertTrue(workingId.isNotBlank())
-    assertTrue(state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == workingId })
+    assertTrue(state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == workingId })
 
     state.createSurveyWizard.updateTitle("Discarded Survey")
     state.createSurveyWizard.cancelWizard()
 
-    assertFalse(state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == workingId })
+    assertFalse(state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == workingId })
     assertEquals(
       initialSurveyIds,
-      state.viewModels.dashboard.uiState.value.survey.surveys.map { it.id }.toSet(),
+      state.viewModels.dashboardSurveys.uiState.value.surveys.map { it.id }.toSet(),
     )
     assertEquals(NavigationRequest.Back(fallback = SurveysRoute), navigation.requests.single())
   }
@@ -785,7 +785,7 @@ class CreateSurveyWizardViewModelTest {
     assertNotNull(savedLayer.generator?.lastRun)
     val surveyCard =
       assertNotNull(
-        state.viewModels.dashboard.uiState.value.survey.surveys.firstOrNull { it.id == workingId }
+        state.viewModels.dashboardSurveys.uiState.value.surveys.firstOrNull { it.id == workingId }
       )
     assertEquals(savedLayer.rows.size, surveyCard.entityCount)
   }
@@ -936,7 +936,7 @@ class CreateSurveyWizardViewModelTest {
 
     assertNull(wizard.uiState.value.importErrorMessage)
     val created =
-      state.viewModels.dashboard.uiState.value.survey.surveys.first { it.id == surveyId }
+      state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.id == surveyId }
     assertEquals("Admin Survey Past The Limit", created.title)
   }
 
@@ -1114,7 +1114,7 @@ class CreateSurveyWizardViewModelTest {
     assertFalse(ui.isPromptingUnsavedDraft)
     assertTrue(ui.workingSurveyId.isNotBlank() && ui.workingSurveyId != firstWorkingId)
     assertFalse(
-      resumed.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == firstWorkingId }
+      resumed.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
     )
   }
 
@@ -1150,7 +1150,7 @@ class CreateSurveyWizardViewModelTest {
     wizard.discardUnsavedDraft()
     assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
     assertFalse(
-      state.viewModels.dashboard.uiState.value.survey.surveys.any { it.id == firstWorkingId }
+      state.viewModels.dashboardSurveys.uiState.value.surveys.any { it.id == firstWorkingId }
     )
     val newWorkingId = wizard.uiState.value.workingSurveyId
     assertTrue(newWorkingId.isNotBlank() && newWorkingId != firstWorkingId)

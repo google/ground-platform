@@ -106,7 +106,7 @@ class MobileUploadsTest {
     // failed.
     val initial = state.currentMainSurveyUiState()
     val initialUploads = state.viewModels.uploads.uiState.value
-    val initialActiveSurveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
+    val initialActiveSurveyId = state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
     assertEquals(
       UploadStatusCounts(uploading = 3, synced = 5, failed = 1),
       initial.uploadStatusCounts,
@@ -152,7 +152,7 @@ class MobileUploadsTest {
     // Switching to another survey with no upload queue entries resets badge, popover, and list to
     // 0.
     val otherSurvey =
-      state.viewModels.dashboard.uiState.value.survey.surveys.first {
+      state.viewModels.dashboardSurveys.uiState.value.surveys.first {
         it.id != initialActiveSurveyId && it.isDownloaded
       }
     state.viewModels.onboarding.openSurvey(otherSurvey.id)

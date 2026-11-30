@@ -285,6 +285,7 @@ internal fun DashboardDataTablesPanel(
   selectedEntityId: String?,
   onRowClick: (DashboardDataTableRow) -> Unit,
   expandedTableHeight: Dp,
+  activeSurveyId: String = "",
   isLoading: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
@@ -305,7 +306,7 @@ internal fun DashboardDataTablesPanel(
   val tableCache =
     if (isTableShown) {
       rememberDashboardTableCache(
-        uiState.survey.activeSurveyId,
+        activeSurveyId,
         activeTab.datasetId,
         exportActions.tableRepository(),
       )

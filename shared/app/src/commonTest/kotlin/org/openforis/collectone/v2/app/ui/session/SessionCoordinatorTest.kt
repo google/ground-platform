@@ -192,7 +192,7 @@ class SessionCoordinatorTest {
     viewModels.surveyMap.selectEntity(NYR_104)
     val other = holder.appData.value.surveys.first { it.id != holder.appData.value.activeSurveyId }
 
-    viewModels.dashboard.openSurveyOnWeb(other.id)
+    viewModels.dashboardSurveys.openSurveyOnWeb(other.id)
 
     assertNull(viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals("survey activated ${other.id}", shell.calls.last())

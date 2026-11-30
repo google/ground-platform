@@ -31,8 +31,8 @@ class WebAppStateInviteTest {
   fun surveyInvite_opensTheSurveyOnceSignedIn() {
     val state = WebAppState(dataHolder = sampleDataHolder())
     val invited =
-      state.viewModels.dashboard.uiState.value.survey.surveys.last {
-        it.id != state.viewModels.dashboard.uiState.value.survey.activeSurveyId
+      state.viewModels.dashboardSurveys.uiState.value.surveys.last {
+        it.id != state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
       }
 
     state.redeemInviteDeepLink(
@@ -47,7 +47,7 @@ class WebAppStateInviteTest {
     state.viewModels.onboarding.acceptTermsOfService()
 
     assertTrue(isRedeemed)
-    assertEquals(invited.id, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
+    assertEquals(invited.id, state.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
   }
 
   @Test
@@ -109,9 +109,9 @@ class WebAppStateInviteTest {
   @Test
   fun invite_isNotRedeemed_whenTheTermsAreDeclined() {
     val state = WebAppState(dataHolder = sampleDataHolder())
-    val activeSurveyId = state.viewModels.dashboard.uiState.value.survey.activeSurveyId
+    val activeSurveyId = state.viewModels.dashboardSurveys.uiState.value.activeSurveyId
     val invited =
-      state.viewModels.dashboard.uiState.value.survey.surveys.last { it.id != activeSurveyId }
+      state.viewModels.dashboardSurveys.uiState.value.surveys.last { it.id != activeSurveyId }
 
     state.redeemInviteDeepLink(
       InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
@@ -124,7 +124,7 @@ class WebAppStateInviteTest {
     state.viewModels.onboarding.declineTermsOfService()
 
     assertFalse(isRedeemed)
-    assertEquals(activeSurveyId, state.viewModels.dashboard.uiState.value.survey.activeSurveyId)
+    assertEquals(activeSurveyId, state.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
   }
 
   private companion object {

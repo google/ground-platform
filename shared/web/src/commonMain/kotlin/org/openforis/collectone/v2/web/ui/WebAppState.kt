@@ -118,7 +118,7 @@ class WebAppState(
     val activeSurveyId = dataHolder.appData.value.activeSurveyId
     recentSurveyIdHistory =
       (listOf(surveyId, activeSurveyId) + recentSurveyIdHistory).distinct().take(5)
-    viewModels.dashboard.openSurveyOnWeb(surveyId)
+    viewModels.dashboardSurveys.openSurveyOnWeb(surveyId)
   }
 
   /**
@@ -126,7 +126,7 @@ class WebAppState(
    * it active, and returns its ID. The caller normally opens the Survey editor next.
    */
   fun createSurvey(title: String, organizationId: String? = null): String {
-    val id = viewModels.dashboard.createSurvey(title, organizationId)
+    val id = viewModels.dashboardSurveys.createSurvey(title, organizationId)
     recentSurveyIdHistory = (listOf(id) + recentSurveyIdHistory).distinct().take(5)
     return id
   }
@@ -134,7 +134,7 @@ class WebAppState(
   /** Creates a survey from the Create survey dialog, seeded with its Purpose Packs' forms. */
   fun createSurvey(request: CreateSurveyRequest): String {
     val id =
-      viewModels.dashboard.createSurvey(
+      viewModels.dashboardSurveys.createSurvey(
         title = request.title,
         organizationId = request.organizationId,
         purposeIds = request.purposeIds,

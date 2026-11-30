@@ -19,6 +19,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.openforis.collectone.v2.app.di.AppDataHolder
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardSurveysViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
@@ -41,6 +42,7 @@ data class AppViewModels(
   val surveyMapWayfinding: SurveyMapWayfindingViewModel,
   val surveyMapImagery: SurveyMapImageryViewModel,
   val dashboard: DashboardViewModel,
+  val dashboardSurveys: DashboardSurveysViewModel,
   val dashboardExports: DashboardExportsViewModel,
   val uploads: UploadsViewModel,
   val dataCollection: DataCollectionViewModel,
@@ -63,6 +65,7 @@ data class AppViewModels(
         surveyMapWayfinding = dataHolder.newViewModel(selectionRepository, navigationRepository),
         surveyMapImagery = dataHolder.newViewModel(),
         dashboard = dataHolder.newViewModel(),
+        dashboardSurveys = dataHolder.newViewModel(),
         dashboardExports = dataHolder.newViewModel(),
         uploads = dataHolder.newViewModel(),
         dataCollection = dataHolder.newViewModel(selectionRepository),
@@ -87,6 +90,7 @@ fun koinAppViewModels(isAlwaysOnline: Boolean = false): AppViewModels =
     surveyMapWayfinding = koinViewModel(),
     surveyMapImagery = koinViewModel(),
     dashboard = koinViewModel(),
+    dashboardSurveys = koinViewModel(),
     dashboardExports = koinViewModel(),
     uploads = koinViewModel(),
     dataCollection = koinViewModel(),

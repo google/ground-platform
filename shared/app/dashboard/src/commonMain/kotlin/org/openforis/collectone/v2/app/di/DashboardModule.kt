@@ -18,6 +18,7 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsViewModel
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardSurveysViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 
@@ -26,8 +27,9 @@ import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
  * `koinViewModel()`. `appModules` (in `:shared:app`) includes it.
  */
 val dashboardModule: Module = module {
+  viewModel { DashboardViewModel(surveyRepository = get()) }
   viewModel {
-    DashboardViewModel(
+    DashboardSurveysViewModel(
       surveyRepository = get(),
       organizationRepository = get(),
       authRepository = get(),

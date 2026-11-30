@@ -439,7 +439,7 @@ private fun DashboardMapArea(
   // Closing the sheet clears any pinned scene from the map, while collapsing it during data
   // collection keeps the pinned scene visible as the collector fills out the form.
   LaunchedEffect(
-    dashboard.survey.activeSurveyId,
+    dataCollectionUiState.survey.activeSurveyId,
     selectedEntity,
     isTimeSeriesOpen,
     isTimeSeriesExpanded,
@@ -448,7 +448,7 @@ private fun DashboardMapArea(
       actions.timeSeries.clearPinnedScene()
     }
     actions.timeSeries.follow(
-      dashboard.survey.activeSurveyId,
+      dataCollectionUiState.survey.activeSurveyId,
       selectedEntity,
       isTimeSeriesOpen && isTimeSeriesExpanded,
     )
@@ -675,6 +675,7 @@ private fun DashboardMapArea(
           isTimeSeriesOpen = isTimeSeriesOpen,
           isTimeSeriesExpanded = isTimeSeriesExpanded,
           dashboard = dashboard,
+          activeSurveyId = dataCollectionUiState.survey.activeSurveyId,
           exports = uiState.exports,
           actions = actions,
           selectedEntityId = selectedEntity?.id,
@@ -883,6 +884,7 @@ private fun DashboardBottomSheetSlot(
   isTimeSeriesOpen: Boolean,
   isTimeSeriesExpanded: Boolean,
   dashboard: DashboardUiState,
+  activeSurveyId: String,
   exports: DashboardExportsUiState,
   actions: WebDashboardActions,
   selectedEntityId: String?,
@@ -905,6 +907,7 @@ private fun DashboardBottomSheetSlot(
         selectedEntityId = selectedEntityId,
         onRowClick = { row -> actions.map.selectEntity(row.id) },
         expandedTableHeight = expandedTableHeight,
+        activeSurveyId = activeSurveyId,
         isLoading = isLoading,
         modifier = Modifier.padding(horizontal = DashboardBottomPanelGutter),
       )

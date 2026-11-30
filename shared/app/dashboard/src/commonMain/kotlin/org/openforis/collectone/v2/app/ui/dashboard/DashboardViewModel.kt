@@ -17,54 +17,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.model.AuthProfile
-import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
-import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-
-/** Opening and creating surveys from the web console. */
-interface DashboardSurveyActions {
-  /**
-   * Opens a survey in the web app (dashboard and Survey editor). Unlike the mobile flow, this
-   * doesn't download the survey for offline use or move the mobile preview to the Main Survey UI.
-   */
-  fun openSurveyOnWeb(surveyId: String)
-
-  /**
-   * Creates a new, empty survey owned by the signed-in user, optionally in [organizationId], makes
-   * it active, and returns its ID. The caller normally opens the Survey editor next.
-   */
-  fun createSurvey(
-    title: String,
-    organizationId: String? = null,
-    purposeIds: List<String> = emptyList(),
-    programIds: List<String> = emptyList(),
-  ): String
-}
 
 /** The left-hand side panel. */
 interface DashboardSidePanelActions {
@@ -156,11 +120,10 @@ interface DashboardListActions {
 }
 
 /**
- * User intents of the web dashboard's panels, tables and selection, of the web Surveys page, and of
- * the searchable list's groups. Implemented by [DashboardViewModel].
+ * User intents of the web dashboard's panels, tables and selection, and of the searchable list's
+ * groups. Implemented by [DashboardViewModel].
  */
 interface DashboardActions :
-  DashboardSurveyActions,
   DashboardSidePanelActions,
   DashboardDetailsPanelActions,
   DashboardTableActions,
@@ -168,91 +131,36 @@ interface DashboardActions :
   DashboardListActions
 
 /**
- * ViewModel of the survey dashboard: the surveys that can be opened or created, and what the
- * dashboard shows around the map (its side and details panels, the bottom data table and time
- * series sheet, the selected layer, and the collapsed groups of the searchable list).
+ * ViewModel of what the survey dashboard shows around the map: its side and details panels, the
+ * bottom data table and time series sheet, the selected layer, and the collapsed groups of the
+ * searchable list.
  *
- * It observes the surveys, the active survey's content, the organizations, the signed-in user and
- * the organization libraries, and keeps the layout and selection as a [DashboardSession] that lasts
- * as long as the ViewModel. Navigation is published as [DashboardEvent]s for the app shell.
- *
- * [createSurvey] answers from the latest snapshot synchronously and writes in the background, so
- * the caller can navigate to the new survey before the store has caught up.
+ * It observes the active survey's content and keeps the layout and selection as a
+ * [DashboardSession] that lasts as long as the ViewModel.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModel(
-  private val surveyRepository: SurveyRepository,
-  organizationRepository: OrganizationRepository,
-  authRepository: AuthRepository,
-  private val createSurveyUseCase: CreateSurveyUseCase,
+  surveyRepository: SurveyRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-  /** Organization libraries, whose Purpose Packs the Create survey dialog offers. */
-  libraryRepository: LibraryRepository? = null,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
 ) : ViewModel(viewModelScopeOn(dispatcher)), DashboardActions {
-  /** Everything the dashboard reads from the local data store, as one snapshot. */
-  private data class Data(
-    val surveys: List<SurveyPreviewItem> = emptyList(),
-    val activeSurveyId: String = "",
-    val content: SurveyContent = SurveyContent(),
-    val organizations: List<Organization> = emptyList(),
-    val profile: AuthProfile = AuthProfile("", "", ""),
-    val libraries: Map<String, OrganizationLibrary> = emptyMap(),
-  )
-
-  private val data: StateFlow<Data> =
-    combine(
-        surveyRepository.observeSurveys(),
-        surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
-          surveyRepository.observeSurveyContent(id).map { id to it }
-        },
-        organizationRepository.observeOrganizations(),
-        authRepository.observeSession(),
-        libraryRepository?.observeLibraries() ?: flowOf(emptyMap()),
-      ) { surveys, (activeId, content), organizations, auth, libraries ->
-        Data(
-          surveys = surveys,
-          activeSurveyId = activeId,
-          content = content,
-          organizations = organizations,
-          profile = auth.profile,
-          libraries = libraries,
-        )
-      }
-      .stateIn(viewModelScope, SharingStarted.Eagerly, Data())
+  private val content: StateFlow<SurveyContent> =
+    surveyRepository
+      .observeActiveSurveyId()
+      .flatMapLatest { id -> surveyRepository.observeSurveyContent(id) }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyContent())
 
   private val session = MutableStateFlow(DashboardSession())
 
-  private val mutableEvents =
-    MutableSharedFlow<DashboardEvent>(
-      extraBufferCapacity = 64,
-      onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
-
-  /** Outcomes of dashboard actions that the app shell applies outside this slice. */
-  val events: Flow<DashboardEvent> = mutableEvents.asSharedFlow()
-
   val uiState: StateFlow<DashboardUiState> =
-    combine(data, session, ::buildUiState)
+    combine(content, session, ::buildUiState)
       .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardUiState())
 
-  private fun buildUiState(data: Data, session: DashboardSession): DashboardUiState {
-    val memberOrganizationIds =
-      data.organizations.filter { it.isMember(data.profile.email) }.map { it.id }
-    return DashboardUiState(
+  private fun buildUiState(content: SurveyContent, session: DashboardSession): DashboardUiState =
+    DashboardUiState(
       survey =
         DashboardDataState(
-          surveys = data.surveys,
-          activeSurveyId = data.activeSurveyId,
-          organizations = data.organizations,
-          signedInUserEmail = data.profile.email,
-          // A personal survey (key "") and one in each organization the user may create surveys in.
-          surveyLibraries =
-            (listOf<String?>(null) + memberOrganizationIds).associate { id ->
-              id.orEmpty() to resolveLibraryUseCase.forOrganization(data.libraries, id)
-            },
-          entities = data.content.entities,
-          mapLayers = data.content.mapLayers,
+          entities = content.entities,
+          mapLayers = content.mapLayers,
         ),
       layout =
         DashboardLayoutState(
@@ -268,7 +176,6 @@ class DashboardViewModel(
           collapsedListDatasetIds = session.collapsedListDatasetIds,
         ),
     )
-  }
 
   /** Returns the layout and selection to their defaults (used by the workbench's Reset). */
   fun reset() {
@@ -282,7 +189,7 @@ class DashboardViewModel(
    */
   fun onEntitySelected(entityId: String?) {
     val datasetId = entityId?.let { id ->
-      data.value.content.entities.firstOrNull { it.id == id }?.datasetId
+      content.value.entities.firstOrNull { it.id == id }?.datasetId
     }
     session.update { it.withEntitySelected(entityId, datasetId) }
   }
@@ -318,44 +225,11 @@ class DashboardViewModel(
     session.update { it.withLayerSelected(null) }
   }
 
-  // --- Surveys (web) ---
-
-  /** Ignores surveys that aren't in the store (a stale link or a survey removed meanwhile). */
-  override fun openSurveyOnWeb(surveyId: String) {
-    if (data.value.surveys.none { it.id == surveyId }) return
-    viewModelScope.launch { surveyRepository.setActiveSurveyId(surveyId) }
+  /**
+   * Resets the open-survey panels when a survey is opened or created from the Surveys directory.
+   */
+  fun onSurveyOpened() {
     session.update { it.withSurveyOpened() }
-    mutableEvents.tryEmit(DashboardEvent.SurveyActivated(surveyId))
-  }
-
-  override fun createSurvey(
-    title: String,
-    organizationId: String?,
-    purposeIds: List<String>,
-    programIds: List<String>,
-  ): String {
-    val current = data.value
-    // The survey (and its ID) is built now so the caller can open it; storing it runs after.
-    val survey =
-      createSurveyUseCase.newSurvey(
-        title = title,
-        existingSurveys = current.surveys,
-        organization =
-          organizationId?.let { id -> current.organizations.firstOrNull { it.id == id } },
-        ownerEmail = current.profile.email,
-      )
-    viewModelScope.launch {
-      createSurveyUseCase(
-        survey,
-        ownerName = current.profile.displayName,
-        purposeIds = purposeIds,
-        programIds = programIds,
-      )
-    }
-    session.update { it.copy(selectedLayerDatasetId = null) }
-    mutableEvents.tryEmit(DashboardEvent.SurveyActivated(survey.id))
-    mutableEvents.tryEmit(DashboardEvent.Notice("Created survey \"${survey.title}\"."))
-    return survey.id
   }
 
   // --- Left-hand side panel ---

@@ -268,7 +268,7 @@ internal fun WebSurveysDestination(
 ) {
   // Only this page shows the outcome prompt, so it lives in the page's back-stack entry.
   val outcomePromptViewModel = koinViewModel<SurveyOutcomePromptViewModel>()
-  val uiState by web.viewModels.dashboard.uiState.collectAsState()
+  val uiState by web.viewModels.dashboardSurveys.uiState.collectAsState()
   val outcomePrompt by outcomePromptViewModel.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   WebSurveysPage(
@@ -278,7 +278,7 @@ internal fun WebSurveysDestination(
     onOpenCreateSurveyWizard = { navigation.open(CreateSurveyRoute()) },
     outcomePrompt = outcomePrompt,
     outcomeActions = outcomePromptViewModel,
-    isLoading = !hasCompletedInitialSync && uiState.survey.surveys.isEmpty(),
+    isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),
     header = { onCreateSurveyClick ->
       WebConsoleHeader(
         web = web,
@@ -287,7 +287,7 @@ internal fun WebSurveysDestination(
         showSaveStatus = false,
         context = {
           WebHeaderContext(title = stringResource(Res.string.web_surveys)) {
-            val surveyCount = uiState.survey.surveys.size
+            val surveyCount = uiState.surveys.size
             val organizationCount = uiState.signedInUserOrganizations.size
             WebHeaderSupportingText(
               stringResource(
@@ -532,6 +532,7 @@ internal fun OrganizationDestination(
   val uiState by organizationViewModel.uiState.collectAsState()
   val libraryUiState by libraryViewModel.uiState.collectAsState()
   val dashboardState by web.viewModels.dashboard.uiState.collectAsState()
+  val dashboardSurveysState by web.viewModels.dashboardSurveys.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val isLoading = !hasCompletedInitialSync
   Box(modifier = Modifier.fillMaxSize()) {
@@ -557,7 +558,7 @@ internal fun OrganizationDestination(
         onOpenCreateSurveyWizard = { organizationId ->
           navigation.open(CreateSurveyRoute(organizationId))
         },
-        surveyLibrary = dashboardState::surveyLibrary,
+        surveyLibrary = dashboardSurveysState::surveyLibrary,
         isLoading = isLoading,
         initialTab = initialTab,
         onTabChange = onTabChange,
@@ -773,7 +774,7 @@ private fun DashboardEntityDetailsCard(
     exports = viewModels.dashboardExports,
     dataCollection = viewModels.dataCollection,
     recordSharing = viewModels.recordSharing,
-    surveyId = records.dashboard.survey.activeSurveyId,
+    surveyId = records.dataCollection.survey.activeSurveyId,
     onCollapse = onCollapse,
     modifier = modifier,
   )

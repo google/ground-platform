@@ -83,7 +83,7 @@ class MobileBackStackTest {
 
       it.runOnIdle {
         state.viewModels.onboarding.openSurvey(
-          state.viewModels.dashboard.uiState.value.survey.surveys
+          state.viewModels.dashboardSurveys.uiState.value.surveys
             .filter { it.isDownloaded }
             .first()
             .id

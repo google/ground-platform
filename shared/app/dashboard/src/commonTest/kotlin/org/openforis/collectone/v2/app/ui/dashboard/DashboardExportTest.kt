@@ -76,9 +76,11 @@ class DashboardExportTest {
       entityTableRepository = entityTable,
     )
 
-  /** The dashboard over the same store, to open another survey. */
-  private val dashboard =
-    DashboardViewModel(
+  private val dashboard = DashboardViewModel(surveyRepository = surveys)
+
+  /** The surveys directory over the same store, to open another survey. */
+  private val dashboardSurveys =
+    DashboardSurveysViewModel(
       surveyRepository = surveys,
       organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
@@ -183,13 +185,13 @@ class DashboardExportTest {
 
   @Test
   fun exportKml_includesOnlyFormsWithOpenInGoogleEarthEnabled() {
-    val activeId = dashboard.uiState.value.survey.activeSurveyId
+    val activeId = dashboardSurveys.uiState.value.activeSurveyId
     val content = runNow { surveys.observeSurveyContent(activeId).first() }
     val draft = assertNotNull(runNow { editor.observeDraft(activeId).first() })
     val exports = SurveyExportsUseCase(ExportSurveyDataUseCase(recorder), ResolveLibraryUseCase())
     val baseData =
       SurveyExportSource(
-        surveys = dashboard.uiState.value.survey.surveys,
+        surveys = dashboardSurveys.uiState.value.surveys,
         activeSurveyId = activeId,
         content = content,
         draft = draft,
@@ -248,7 +250,7 @@ class DashboardExportTest {
     )
 
     // Simple Point & Land Use Survey has no Google Earth-enabled forms (CREATE + geopoint).
-    dashboard.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
+    dashboardSurveys.openSurveyOnWeb("00000036-1a1c-5c51-997f-28b67d813aa3")
     assertFalse(ui.hasGoogleEarthForms)
     val landUseOptions = assertNotNull(ui.exportOptions["land_use_observations"])
     assertTrue(landUseOptions.hasGeometry)
@@ -293,7 +295,7 @@ class DashboardExportTest {
 
     assertEquals(local.take(1), loaded)
     assertEquals(
-      listOf(dashboard.uiState.value.survey.activeSurveyId to "coffee_parcels"),
+      listOf(dashboardSurveys.uiState.value.activeSurveyId to "coffee_parcels"),
       table.requests,
     )
     assertNotNull(lazy.tableRepository())

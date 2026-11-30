@@ -75,7 +75,7 @@ import org.openforis.collectone.v2.app.ui.common.ClosedSurveyThumbnailScrim
 import org.openforis.collectone.v2.app.ui.common.FlatFilterChip
 import org.openforis.collectone.v2.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.v2.app.ui.common.grayscale
-import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.v2.app.ui.dashboard.DashboardSurveysUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapThumbnail
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
@@ -136,7 +136,7 @@ private const val CLOSED_SURVEY_THUMBNAIL_ALPHA = 0.5f
  */
 @Composable
 fun WebSurveysPage(
-  uiState: DashboardUiState,
+  uiState: DashboardSurveysUiState,
   onOpenSurvey: (surveyId: String) -> Unit,
   onCreateSurvey: (CreateSurveyRequest) -> Unit,
   header: @Composable (onCreateSurveyClick: () -> Unit) -> Unit,
@@ -149,11 +149,10 @@ fun WebSurveysPage(
   var query by remember { mutableStateOf("") }
   var isCreating by remember { mutableStateOf(false) }
 
-  val userEmail = uiState.survey.signedInUserEmail
-  val organizations = uiState.survey.organizations
+  val userEmail = uiState.signedInUserEmail
+  val organizations = uiState.organizations
   val chips = SurveyListFilter.chipsFor(organizations, userEmail)
-  val visible =
-    WebSurveysList.filter(uiState.survey.surveys, organizations, userEmail, filter, query)
+  val visible = WebSurveysList.filter(uiState.surveys, organizations, userEmail, filter, query)
   val sections = WebSurveysList.sections(visible, organizations)
   val openCreateSurvey: () -> Unit = {
     if (onOpenCreateSurveyWizard != null) {
@@ -210,7 +209,7 @@ fun WebSurveysPage(
               section = section,
               userEmail = userEmail,
               organizations = organizations,
-              activeSurveyId = uiState.survey.activeSurveyId,
+              activeSurveyId = uiState.activeSurveyId,
               onOpenSurvey = onOpenSurvey,
               outcomePromptSurveyIds =
                 if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),

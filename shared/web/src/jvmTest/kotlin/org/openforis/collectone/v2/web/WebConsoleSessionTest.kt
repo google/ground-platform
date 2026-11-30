@@ -98,17 +98,17 @@ class WebConsoleSessionTest {
   fun leavingTheWizardWithoutEdits_andOpeningItAgain_keepsOneWorkingSurvey() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
-      val surveyCount = state.viewModels.dashboard.uiState.value.survey.surveys.size
+      val surveyCount = state.viewModels.dashboardSurveys.uiState.value.surveys.size
       val history = MemoryBrowserHistory("/surveys/new", initialState = "/surveys\n/surveys/new")
       setContent { WebConsoleApp(state = state, browserHistory = history) }
       waitForIdle()
-      assertEquals(surveyCount + 1, state.viewModels.dashboard.uiState.value.survey.surveys.size)
+      assertEquals(surveyCount + 1, state.viewModels.dashboardSurveys.uiState.value.surveys.size)
 
       history.back()
       waitForIdle()
       history.forward()
       waitForIdle()
 
-      assertEquals(surveyCount + 1, state.viewModels.dashboard.uiState.value.survey.surveys.size)
+      assertEquals(surveyCount + 1, state.viewModels.dashboardSurveys.uiState.value.surveys.size)
     }
 }

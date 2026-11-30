@@ -195,7 +195,7 @@ class WebSaveStatusIndicatorTest {
   fun mapPage_withNothingToSave_showsNoSaveStatus() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
-      val surveyId = state.viewModels.dashboard.uiState.value.survey.surveys.first().id
+      val surveyId = state.viewModels.dashboardSurveys.uiState.value.surveys.first().id
       state.openSurveyOnWeb(surveyId)
 
       showConsole(state, WebUrls.pathOf(SurveyDashboardRoute(surveyId)))
@@ -245,7 +245,7 @@ class WebSaveStatusIndicatorTest {
         viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
         viewModels.onboarding.acceptTermsOfService()
       }
-    val surveyId = state.viewModels.dashboard.uiState.value.survey.surveys.first().id
+    val surveyId = state.viewModels.dashboardSurveys.uiState.value.surveys.first().id
     runDirect {
       val saved = holder.surveyEditorRepository.getDraft(surveyId)
       holder.localStore.transaction {
