@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.app.domain.model.editor
 
 /**
  * Hands out question keys `q1`, `q2`, … for one Form editor.
@@ -21,7 +21,7 @@ package org.openforis.collectone.v2.web.ui.formeditor
  * delete isn't handed out again in the same session and entries of the undo history keep referring
  * to the question they were recorded for.
  */
-internal class QuestionKeyAllocator(private var nextId: Int) {
+class QuestionKeyAllocator(private var nextId: Int) {
   /** The next `q<n>` key for which [isTaken] is false. */
   fun allocate(isTaken: (String) -> Boolean): String {
     var candidate: String

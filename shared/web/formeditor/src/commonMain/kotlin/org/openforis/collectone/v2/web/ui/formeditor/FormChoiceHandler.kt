@@ -21,15 +21,13 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
+import org.openforis.collectone.v2.app.domain.model.editor.defaultChoices
 import org.openforis.collectone.v2.app.domain.model.editor.slugify
+import org.openforis.collectone.v2.app.domain.model.editor.withChoiceValueRenamed
 import org.openforis.collectone.v2.app.domain.usecase.ChoiceListImporter
 
 /** Values of the two options a new select question starts with. */
 private val PLACEHOLDER_CHOICE_VALUES = listOf("option_1", "option_2")
-
-/** The two options a new select question starts with. */
-internal fun defaultChoices(): List<EditorChoice> =
-  listOf(EditorChoice("option_1", "Option 1"), EditorChoice("option_2", "Option 2"))
 
 /**
  * [ChoiceActions] of the Form editor: a select question's choices, the dataset they come from, and

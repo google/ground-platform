@@ -42,6 +42,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.app.domain.model.editor.movingSection
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.app.ui.text.toUiText

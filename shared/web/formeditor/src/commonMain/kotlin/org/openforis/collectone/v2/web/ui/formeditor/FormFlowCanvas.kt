@@ -91,6 +91,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.v2.app.domain.model.editor.FlowEdgeKind
 import org.openforis.collectone.v2.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.v2.app.domain.model.editor.sectionAnchorIndex
 import org.openforis.collectone.v2.app.ui.common.DragAxis
 import org.openforis.collectone.v2.app.ui.common.awaitDragPastSlop
 import org.openforis.collectone.v2.app.ui.common.dragSlopFor

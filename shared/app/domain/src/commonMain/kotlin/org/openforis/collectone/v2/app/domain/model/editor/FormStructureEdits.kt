@@ -12,38 +12,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.app.domain.model.editor
 
-import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
-import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
-import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
-import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
-import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
-import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
-import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
-import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 
 // The Form editor's structural edits (inserting, copying, moving, retyping, and removing questions
 // and sections) as functions of the Form, so FormEditorViewModel only decides what to select and
 // records the result for undo. They're pure apart from the key counter they're given.
 
+/** The two options a new select question starts with. */
+fun defaultChoices(): List<EditorChoice> =
+  listOf(EditorChoice("option_1", "Option 1"), EditorChoice("option_2", "Option 2"))
+
 private val NUMBERED_SUFFIX = Regex("_\\d+$")
 
 /** [name] without one trailing `_<n>`, so copies of `plot_2` are named `plot_3`, not `plot_2_2`. */
-internal fun nameStem(name: String): String = name.replace(NUMBERED_SUFFIX, "")
+fun nameStem(name: String): String = name.replace(NUMBERED_SUFFIX, "")
 
 /**
  * [stem] itself if no name in [taken] uses it, else the first free `<stem>_<n>` from `n = 2`.
  * Question names become XForms node names, so they must be unique within the Form.
  */
-internal fun uniqueName(stem: String, taken: Set<String>): String {
+fun uniqueName(stem: String, taken: Set<String>): String {
   if (stem !in taken) return stem
   var n = 2
   while ("${stem}_$n" in taken) n++
@@ -51,7 +41,7 @@ internal fun uniqueName(stem: String, taken: Set<String>): String {
 }
 
 /** The first free `section_<n>` ID, counting from one past the number of [EditorForm.sections]. */
-internal fun EditorForm.newSectionId(): String {
+fun EditorForm.newSectionId(): String {
   val existingIds = sections.map { it.id }.toSet()
   var counter = sections.size + 1
   while ("section_$counter" in existingIds) counter++
@@ -62,7 +52,7 @@ internal fun EditorForm.newSectionId(): String {
  * The section a question inserted at [atIndex] joins: that of the question it displaces, else that
  * of the question before it, else none (`""`). `null` [atIndex] (append) joins no section.
  */
-internal fun EditorForm.sectionIdForInsertAt(atIndex: Int?): String =
+fun EditorForm.sectionIdForInsertAt(atIndex: Int?): String =
   when {
     atIndex == null -> ""
     atIndex in questions.indices -> questions[atIndex].sectionId
@@ -75,7 +65,7 @@ internal fun EditorForm.sectionIdForInsertAt(atIndex: Int?): String =
  * cascading-choice parent is in the branch, transitively. Only later questions are considered
  * because display logic can only refer back (see [EditorForm.eligibleRelevanceSources]).
  */
-internal fun EditorForm.branchKeys(rootKey: String): Set<String> {
+fun EditorForm.branchKeys(rootKey: String): Set<String> {
   val rootIndex = indexOf(rootKey)
   if (rootIndex < 0) return emptySet()
   val keys = linkedSetOf(rootKey)
@@ -92,7 +82,7 @@ internal fun EditorForm.branchKeys(rootKey: String): Set<String> {
  * are allocated before any name, and names are made unique against this Form and each other.
  * [sectionId], when given, moves every copy into that section.
  */
-internal fun EditorForm.copiesOf(
+fun EditorForm.copiesOf(
   originals: List<EditorQuestion>,
   keys: QuestionKeyAllocator,
   sectionId: String? = null,
@@ -136,7 +126,7 @@ private fun rewireValidation(v: EditorValidation, keyMap: Map<String, String>): 
  * populated, or its clamped [EditorSection.insertAtIndex] (defaulting to [EditorForm.questions]
  * size) while empty.
  */
-internal fun EditorForm.sectionAnchorIndex(section: EditorSection): Int {
+fun EditorForm.sectionAnchorIndex(section: EditorSection): Int {
   val firstIdx = questions.indexOfFirst { it.sectionId == section.id }
   return if (firstIdx >= 0) firstIdx
   else (section.insertAtIndex ?: questions.size).coerceIn(0, questions.size)
@@ -148,7 +138,7 @@ internal fun EditorForm.sectionAnchorIndex(section: EditorSection): Int {
  * [afterSectionId] is given, empty sections up to and including [afterSectionId] at [insertAt] stay
  * before [question].
  */
-internal fun EditorForm.insertingQuestion(
+fun EditorForm.insertingQuestion(
   question: EditorQuestion,
   insertAt: Int,
   afterSectionId: String? = null,
@@ -180,7 +170,7 @@ internal fun EditorForm.insertingQuestion(
  * or right after [selectedKey] (or its section) when [atIndex] is `null`, keeping [sections] in
  * flow order.
  */
-internal fun EditorForm.insertingSection(
+fun EditorForm.insertingSection(
   newSection: EditorSection,
   atIndex: Int?,
   selectedKey: String? = null,
@@ -218,7 +208,7 @@ internal fun EditorForm.insertingSection(
  * Duplicates [sectionId] and its questions right after [sectionId], returning the updated Form and
  * new section ID (or `null` when [sectionId] is unknown).
  */
-internal fun EditorForm.duplicatingSection(
+fun EditorForm.duplicatingSection(
   sectionId: String,
   keys: QuestionKeyAllocator,
 ): Pair<EditorForm, String>? {
@@ -256,7 +246,7 @@ internal fun EditorForm.duplicatingSection(
  * Moves the question at [index] by [delta] positions; it joins the section of the neighbor it lands
  * next to (the one it passed). [index] + [delta] must be a valid index.
  */
-internal fun EditorForm.movingQuestion(index: Int, delta: Int): EditorForm {
+fun EditorForm.movingQuestion(index: Int, delta: Int): EditorForm {
   val target = index + delta
   val list = questions.toMutableList()
   val item = list.removeAt(index)
@@ -288,7 +278,7 @@ internal fun EditorForm.movingQuestion(index: Int, delta: Int): EditorForm {
  * questions so sections stay contiguous; dropped outside every section (`""`), a drop inside a
  * section's run snaps to the run's nearer edge.
  */
-internal fun EditorForm.movingQuestionTo(
+fun EditorForm.movingQuestionTo(
   fromIndex: Int,
   targetIndex: Int,
   targetSectionId: String?,
@@ -347,7 +337,7 @@ private fun List<EditorQuestion>.snapOutOfSection(index: Int): Int {
  * sections contiguous: it lands at the nearer edge of the section's questions (staying where it is
  * when the section is still empty), or, leaving a section, just before or after it.
  */
-internal fun EditorForm.assigningSection(key: String, sectionId: String): EditorForm {
+fun EditorForm.assigningSection(key: String, sectionId: String): EditorForm {
   val index = indexOf(key)
   if (index < 0 || questions[index].sectionId == sectionId) return this
   if (sectionId.isNotEmpty() && section(sectionId) == null) return this
@@ -360,7 +350,7 @@ internal fun EditorForm.assigningSection(key: String, sectionId: String): Editor
  * move past each other as a whole and stay contiguous. Unchanged when the section is empty or
  * already first / last.
  */
-internal fun EditorForm.movingSection(sectionId: String, delta: Int): EditorForm {
+fun EditorForm.movingSection(sectionId: String, delta: Int): EditorForm {
   val blocks = mutableListOf<MutableList<EditorQuestion>>()
   questions.forEach { q ->
     val last = blocks.lastOrNull()
@@ -400,7 +390,7 @@ private fun EditorRelevance?.afterSourceRetyped(
  * with an empty value, as do sections whose display logic does; a Note leaves the save-to mapping,
  * and a non-geometry type stops feeding the feature geometry.
  */
-internal fun EditorForm.retypingQuestion(
+fun EditorForm.retypingQuestion(
   key: String,
   type: EditorQuestionType,
   defaultChoices: () -> List<EditorChoice>,
@@ -474,7 +464,7 @@ private fun EditorSaveTo.afterTypeChange(key: String, type: EditorQuestionType):
  * [EditorForm.questions] without [keys], with display logic and validation refs that tested them
  * removed.
  */
-internal fun EditorForm.questionsWithout(keys: Set<String>): List<EditorQuestion> =
+fun EditorForm.questionsWithout(keys: Set<String>): List<EditorQuestion> =
   questions
     .filterNot { it.key in keys }
     .map { q ->
@@ -515,7 +505,7 @@ private fun EditorForm.deletedQuestionsWith(removed: List<EditorQuestion>): List
  * logic of questions and sections that tested them is removed (so a section that depended on one is
  * always shown again), as are save-to references.
  */
-internal fun EditorForm.withoutQuestions(keys: Set<String>): EditorForm =
+fun EditorForm.withoutQuestions(keys: Set<String>): EditorForm =
   copy(
     questions = questionsWithout(keys),
     deletedQuestions = deletedQuestionsWith(questions.filter { it.key in keys }),
@@ -530,7 +520,7 @@ internal fun EditorForm.withoutQuestions(keys: Set<String>): EditorForm =
  * This Form with choice value [oldValue] of question [key] renamed to [newValue] in the display
  * logic of questions and sections that compare against it.
  */
-internal fun EditorForm.withChoiceValueRenamed(
+fun EditorForm.withChoiceValueRenamed(
   key: String,
   oldValue: String,
   newValue: String,
@@ -556,7 +546,7 @@ internal fun EditorForm.withChoiceValueRenamed(
  * set, clearing dependent question and section display logic and save-to bindings, and keeping
  * empty section anchors aligned with the remaining questions.
  */
-internal fun EditorForm.removingQuestion(key: String): EditorForm {
+fun EditorForm.removingQuestion(key: String): EditorForm {
   val removedIndex = indexOf(key)
   if (removedIndex < 0) return this
   val removedQuestion = questions[removedIndex]
@@ -587,7 +577,7 @@ internal fun EditorForm.removingQuestion(key: String): EditorForm {
  * renaming their keys and names where they clash with the questions kept. A blank name becomes
  * `field`.
  */
-internal fun EditorForm.withTemplateUpdate(
+fun EditorForm.withTemplateUpdate(
   addedQuestions: List<EditorQuestion>,
   removedQuestionKeys: Set<String>,
   keys: QuestionKeyAllocator,

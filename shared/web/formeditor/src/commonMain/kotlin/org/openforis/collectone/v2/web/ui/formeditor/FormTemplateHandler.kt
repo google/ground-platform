@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.web.ui.formeditor
 
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.QuestionKeyAllocator
+import org.openforis.collectone.v2.app.domain.model.editor.withTemplateUpdate
 
 /** Saving the Form as a library template and taking a template's later changes. */
 internal class FormTemplateHandler(

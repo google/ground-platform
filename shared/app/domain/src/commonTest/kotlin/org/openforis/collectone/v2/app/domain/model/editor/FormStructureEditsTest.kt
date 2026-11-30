@@ -12,18 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.app.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
-import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
-import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 
 class FormStructureEditsTest {
   private fun q(
