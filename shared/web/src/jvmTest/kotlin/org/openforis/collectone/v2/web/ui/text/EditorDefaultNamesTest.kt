@@ -13,25 +13,36 @@
  */
 package org.openforis.collectone.v2.web.ui.text
 
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import java.util.Locale
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
+import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
+import org.openforis.collectone.v2.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.surveyEditorViewModel
 
-/** The editors' starting names for new items, in English and in the language the console shows. */
-@OptIn(ExperimentalTestApi::class)
+/**
+ * The editors' starting names for new items: in English, in the display language of the user's
+ * settings, and as the Survey editor follows that setting.
+ */
 class EditorDefaultNamesTest {
+  // On the JVM the app locale is the default locale, which the other tests expect in English.
+  private val defaultLocale = Locale.getDefault()
+
+  @AfterTest
+  fun restoreJvmLocale() {
+    Locale.setDefault(defaultLocale)
+  }
+
   @Test
   fun englishResources_areTheEnglishDefaults() {
     val english = runBlocking { editorDefaultNamesOf { getString(it) } }
@@ -40,83 +51,127 @@ class EditorDefaultNamesTest {
   }
 
   @Test
-  fun consoleInKhmer_namesNewItemsInKhmer() {
-    val names = namesShownIn("km")
+  fun loadedForKhmer_namesNewItemsInKhmer() {
+    val names = namesIn("km")
 
     assertEquals("ស្រទាប់ផែនទីថ្មី", names.dataset(DatasetKind.MAP_LAYER))
     assertEquals("សំណួររូបថតថ្មី", names.question(EditorQuestionType.PHOTO))
   }
 
   @Test
-  fun consoleInThai_namesNewItemsInThai() {
-    val names = namesShownIn("th")
+  fun loadedForThai_namesNewItemsInThai() {
+    val names = namesIn("th")
 
     assertEquals("ตารางข้อมูลใหม่", names.dataset(DatasetKind.DATA_TABLE))
     assertEquals("แบบฟอร์มใหม่", names.form)
   }
 
   @Test
-  fun khmerNames_giveNewDatasetsFallbackIds() {
-    val viewModel = surveyEditorViewModel(SurveyEditorSamples.draft())
-    viewModel.useDefaultNames(namesShownIn("km"))
+  fun loadedForALanguage_whateverLanguageTheAppShowedBefore() {
+    Locale.setDefault(Locale.forLanguageTag("th"))
 
-    viewModel.addDataset(DatasetKind.MAP_LAYER)
+    assertEquals("ស្រទាប់ផែនទីថ្មី", namesIn("km").dataset(DatasetKind.MAP_LAYER))
+    assertEquals(EditorDefaultNames.ENGLISH, namesIn("en"))
+  }
 
-    val added = assertNotNull(viewModel.uiState.value.selectedDataset)
+  @Test
+  fun editor_namesNewItemsInTheDisplayLanguageOfTheSettings() {
+    val editor = editorWithSettings()
+
+    editor.setLanguage("km")
+    editor.viewModel.addDataset(DatasetKind.MAP_LAYER)
+
+    val added = assertNotNull(editor.viewModel.uiState.value.selectedDataset)
     assertEquals("ស្រទាប់ផែនទីថ្មី", added.displayName)
     assertEquals("dataset_1", added.id)
   }
 
   @Test
+  fun editor_followsAChangeOfTheDisplayLanguage() {
+    val editor = editorWithSettings()
+    editor.setLanguage("km")
+
+    editor.setLanguage("th")
+    editor.viewModel.addForm()
+
+    val formKey = (editor.viewModel.uiState.value.section as SurveyEditorSection.Form).key
+    editor.viewModel.formEditor(formKey).addQuestion(EditorQuestionType.PHOTO)
+    val form = assertNotNull(editor.viewModel.uiState.value.form(formKey)).form
+    assertEquals("แบบฟอร์มใหม่", form.title)
+    assertTrue(form.questions.any { it.label == "คำถามรูปภาพใหม่" })
+  }
+
+  @Test
   fun names_outlastAResetOfTheEditor() {
-    val viewModel = surveyEditorViewModel(SurveyEditorSamples.draft())
-    viewModel.useDefaultNames(namesShownIn("km"))
+    val editor = editorWithSettings()
+    editor.setLanguage("km")
 
-    viewModel.reset()
-    viewModel.addDataset(DatasetKind.MAP_LAYER)
+    editor.viewModel.reset()
+    editor.viewModel.addDataset(DatasetKind.MAP_LAYER)
 
-    assertEquals("ស្រទាប់ផែនទីថ្មី", viewModel.uiState.value.selectedDataset?.displayName)
+    assertEquals(
+      "ស្រទាប់ផែនទីថ្មី",
+      editor.viewModel.uiState.value.selectedDataset?.displayName,
+    )
   }
 
   @Test
   fun names_outlastOpeningAnotherDraft() {
     val draft = SurveyEditorSamples.draft()
-    val viewModel = surveyEditorViewModel(draft)
-    viewModel.useDefaultNames(namesShownIn("km"))
+    val editor = editorWithSettings()
+    editor.setLanguage("km")
 
-    viewModel.openSurveyDraft(viewModel.uiState.value.surveyId, draft)
-    viewModel.addDataset(DatasetKind.MAP_LAYER)
+    editor.viewModel.openSurveyDraft(editor.viewModel.uiState.value.surveyId, draft)
+    editor.viewModel.addDataset(DatasetKind.MAP_LAYER)
 
-    assertEquals("ស្រទាប់ផែនទីថ្មី", viewModel.uiState.value.selectedDataset?.displayName)
+    assertEquals(
+      "ស្រទាប់ផែនទីថ្មី",
+      editor.viewModel.uiState.value.selectedDataset?.displayName,
+    )
   }
 
   @Test
-  fun thaiNames_labelNewQuestionsAndForms() {
+  fun editor_withoutSettings_namesNewItemsInEnglish() {
     val viewModel = surveyEditorViewModel(SurveyEditorSamples.draft())
-    viewModel.useDefaultNames(namesShownIn("th"))
 
-    viewModel.addForm()
-    val formKey = (viewModel.uiState.value.section as SurveyEditorSection.Form).key
-    viewModel.formEditor(formKey).addQuestion(EditorQuestionType.PHOTO)
+    viewModel.addDataset(DatasetKind.MAP_LAYER)
 
-    val form = assertNotNull(viewModel.uiState.value.form(formKey)).form
-    assertEquals("แบบฟอร์มใหม่", form.title)
-    assertTrue(form.questions.any { it.label == "คำถามรูปภาพใหม่" })
+    assertEquals(
+      EditorDefaultNames.ENGLISH.dataset(DatasetKind.MAP_LAYER),
+      viewModel.uiState.value.selectedDataset?.displayName,
+    )
   }
 
-  /** The [EditorDefaultNames] the console resolves while it shows [languageCode]. */
-  private fun namesShownIn(languageCode: String): EditorDefaultNames {
-    var names: EditorDefaultNames? = null
-    // On the JVM the app locale is the default locale, which the other tests expect in English.
-    val defaultLocale = Locale.getDefault()
-    try {
-      runDesktopComposeUiTest {
-        setContent { ProvideAppLocale(languageCode) { names = editorDefaultNames() } }
-        waitForIdle()
-      }
-    } finally {
-      Locale.setDefault(defaultLocale)
+  /** The [EditorDefaultNames] loaded for [languageCode]. */
+  private fun namesIn(languageCode: String): EditorDefaultNames = runBlocking {
+    loadEditorDefaultNames(languageCode)
+  }
+
+  /** A Survey editor that follows the display language of [settings]. */
+  private class EditorWithSettings(
+    val viewModel: SurveyEditorViewModel,
+    private val settings: SettingsRepositoryImpl,
+  ) {
+    fun setLanguage(languageCode: String) {
+      runBlocking { settings.updateLanguage(languageCode) }
     }
-    return assertNotNull(names)
+  }
+
+  /**
+   * A Survey editor over the sample survey and a settings repository. Its names are loaded ahead
+   * (by [loadEditorDefaultNames]) and handed over without suspending, so a language change has
+   * taken effect when [EditorWithSettings.setLanguage] returns.
+   */
+  private fun editorWithSettings(): EditorWithSettings {
+    val names = listOf("en", "km", "th").associateWith(::namesIn)
+    val settings = SettingsRepositoryImpl(InMemoryLocalStore())
+    return EditorWithSettings(
+      surveyEditorViewModel(
+        SurveyEditorSamples.draft(),
+        settingsRepository = settings,
+        loadDefaultNames = { names.getValue(it) },
+      ),
+      settings,
+    )
   }
 }

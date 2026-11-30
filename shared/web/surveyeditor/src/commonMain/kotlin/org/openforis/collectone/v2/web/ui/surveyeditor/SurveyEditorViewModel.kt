@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
+import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
@@ -38,6 +39,7 @@ import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
+import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
 
 /**
  * ViewModel of the Survey editor page: survey details, sharing, Forms, Map layers, and Data tables
@@ -87,6 +89,14 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
     impactEventRepository: ImpactEventRepository? = null,
     /** Lazy-loads remote entity table tiles on scroll when lightweight web sync is active. */
     entityTableRepository: EntityTableRepository? = null,
+    /**
+     * The user's settings, whose display language new questions, datasets, forms, and properties
+     * are named in (they're saved as the user's data); `null` names them in English.
+     */
+    settingsRepository: SettingsRepository? = null,
+    /** Loads the names of new items in a language; see [loadEditorDefaultNames]. */
+    loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
+      ::loadEditorDefaultNames,
   ) : this(
     SurveyEditorParts(
       SurveyEditorDependencies(
@@ -103,6 +113,8 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
         surveyLifecycle = surveyLifecycle,
         impactEventRepository = impactEventRepository,
         entityTableRepository = entityTableRepository,
+        settingsRepository = settingsRepository,
+        loadDefaultNames = loadDefaultNames,
       ),
       viewModelScopeOn(dispatcher),
     )
@@ -113,14 +125,6 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
 
   /** The editor's screen state; see [buildSurveyEditorUiState]. */
   val uiState: StateFlow<SurveyEditorUiState> = parts.store.uiState
-
-  /**
-   * Names new questions, datasets, forms, and properties with [names] from now on: the view passes
-   * them in the language it shows, since they're saved as the user's data.
-   */
-  fun useDefaultNames(names: EditorDefaultNames) {
-    parts.store.update { it.copy(defaultNames = names) }
-  }
 
   /**
    * Drops the editing session of the active survey without discarding its stored working copy:

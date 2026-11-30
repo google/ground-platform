@@ -24,14 +24,23 @@ actual object LocalAppLocale {
   private var platformDefault: Locale? = null
   private val LocalLocaleTag = staticCompositionLocalOf { Locale.getDefault().toLanguageTag() }
 
+  /** The locale of [languageCode], or the JVM's original default for `null`. */
+  internal fun localeOf(languageCode: String?): Locale {
+    val default = platformDefault ?: Locale.getDefault().also { platformDefault = it }
+    return languageCode?.let(Locale::forLanguageTag) ?: default
+  }
+
   actual val current: String
     @Composable get() = LocalLocaleTag.current
 
   @Composable
   actual infix fun provides(languageCode: String?): ProvidedValue<*> {
-    val default = platformDefault ?: Locale.getDefault().also { platformDefault = it }
-    val locale = languageCode?.let(Locale::forLanguageTag) ?: default
+    val locale = localeOf(languageCode)
     Locale.setDefault(locale)
     return LocalLocaleTag provides locale.toLanguageTag()
   }
+}
+
+actual fun applyAppLocale(languageCode: String?) {
+  Locale.setDefault(LocalAppLocale.localeOf(languageCode?.takeIf { it.isNotBlank() }))
 }

@@ -21,9 +21,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
  * question` or `New map layer`.
  *
  * They're saved in the draft as the user's own data (which they're expected to rename), in the
- * language the editor shows when the item is created: the view resolves them from string resources
- * (`editorDefaultNames()`) and hands them to `SurveyEditorViewModel.useDefaultNames`. A new
- * dataset's ID doesn't depend on its name (`DatasetIds`), so names in any script are safe.
+ * display language of the user's settings when the item is created: `SurveyEditorViewModel` follows
+ * that setting and loads them from string resources (`loadEditorDefaultNames`). A new dataset's ID
+ * doesn't depend on its name (`DatasetIds`), so names in any script are safe.
  */
 data class EditorDefaultNames(
   /** Starting label of a new question, by type; has an entry for every [EditorQuestionType]. */

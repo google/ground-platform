@@ -36,6 +36,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
+import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
@@ -46,6 +47,7 @@ import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
 /**
  * [SurveyEditorRepository] over an in-memory draft, for Survey editor tests that start from a
@@ -108,6 +110,10 @@ fun surveyEditorViewModel(
   samplingEngine: SamplingEngine? = null,
   yieldBetweenChunks: suspend () -> Unit = {},
   clock: Clock = FakeClock(Instant.parse("2026-01-01T00:00:00Z")),
+  settingsRepository: SettingsRepository? = null,
+  loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = {
+    EditorDefaultNames.ENGLISH
+  },
 ): SurveyEditorViewModel =
   SurveyEditorViewModel(
     surveyRepository = surveyRepository,
@@ -121,6 +127,8 @@ fun surveyEditorViewModel(
         yieldBetweenChunks = yieldBetweenChunks,
         clock = clock,
       ),
+    settingsRepository = settingsRepository,
+    loadDefaultNames = loadDefaultNames,
   )
 
 /** A Survey editor over the seeded store's active survey, through the real repositories. */

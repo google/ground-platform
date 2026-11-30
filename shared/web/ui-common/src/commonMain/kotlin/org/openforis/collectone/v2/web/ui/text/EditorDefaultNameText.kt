@@ -13,10 +13,11 @@
  */
 package org.openforis.collectone.v2.web.ui.text
 
-import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.ui.common.applyAppLocale
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.editor_default_name_audio_question
 import org.openforis.collectone.v2.web.resources.editor_default_name_data_table
@@ -57,7 +58,7 @@ val EditorQuestionType.defaultNameRes: StringResource
 
 /**
  * The editors' [EditorDefaultNames], each name resolved by [text] from its string resource (with
- * `stringResource` in composition, or `getString`).
+ * `getString`).
  */
 inline fun editorDefaultNamesOf(text: (StringResource) -> String): EditorDefaultNames =
   EditorDefaultNames(
@@ -68,6 +69,17 @@ inline fun editorDefaultNamesOf(text: (StringResource) -> String): EditorDefault
     property = text(Res.string.editor_default_name_property),
   )
 
-/** The editors' [EditorDefaultNames] in the language the app shows. */
-@Composable
-fun editorDefaultNames(): EditorDefaultNames = editorDefaultNamesOf { stringResource(it) }
+/**
+ * The editors' [EditorDefaultNames] in the language [languageCode] (a BCP-47 tag such as `"km"`;
+ * blank for the platform's language), for ViewModels, which load them for the display language of
+ * the user's settings.
+ *
+ * It makes [languageCode] the app locale first ([applyAppLocale]), as the screen does from the same
+ * setting, and reads every name from the resources of that moment, so the names don't depend on
+ * whether the screen has switched language yet.
+ */
+suspend fun loadEditorDefaultNames(languageCode: String): EditorDefaultNames {
+  applyAppLocale(languageCode)
+  val environment = getSystemResourceEnvironment()
+  return editorDefaultNamesOf { getString(environment, it) }
+}

@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
@@ -35,6 +37,7 @@ import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
+import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
@@ -50,6 +53,7 @@ import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
+import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
 
 /**
  * What a Survey editor is built from: the repositories and use cases it reads and writes through.
@@ -68,6 +72,9 @@ internal class SurveyEditorDependencies(
   val surveyLifecycle: SurveyLifecycleUseCase? = null,
   val impactEventRepository: ImpactEventRepository? = null,
   val entityTableRepository: EntityTableRepository? = null,
+  val settingsRepository: SettingsRepository? = null,
+  val loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
+    ::loadEditorDefaultNames,
 )
 
 /**
@@ -182,7 +189,23 @@ internal class SurveyEditorDraftStore(
       .distinctUntilChanged()
       .stateIn(scope, SharingStarted.Eagerly, uiState.value.library)
 
-  /** Starting names of new items; see [SurveyEditorViewModel.useDefaultNames]. */
+  init {
+    // New items are named in the display language of the user's settings, whenever it changes.
+    deps.settingsRepository?.let { settings ->
+      scope.launch {
+        settings
+          .observeUserSettings()
+          .map { it.language }
+          .distinctUntilChanged()
+          .collectLatest { language ->
+            val names = deps.loadDefaultNames(language)
+            mutableSession.update { it.copy(defaultNames = names) }
+          }
+      }
+    }
+  }
+
+  /** Starting names of new items, in the display language of the user's settings. */
   val defaultNames: EditorDefaultNames
     get() = session.value.defaultNames
 

@@ -36,6 +36,7 @@ val surveyEditorModule: Module = module {
       surveyLifecycle = get(),
       impactEventRepository = get(),
       entityTableRepository = getOrNull(),
+      settingsRepository = get(),
     )
   }
 }

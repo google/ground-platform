@@ -25,18 +25,27 @@ actual object LocalAppLocale {
   // original locale rather than reading back the overridden default.
   private var platformDefault: Locale? = null
 
+  /** The locale of [languageCode], or the device's original default for `null`. */
+  internal fun localeOf(languageCode: String?): Locale {
+    val default = platformDefault ?: Locale.getDefault().also { platformDefault = it }
+    return languageCode?.let(Locale::forLanguageTag) ?: default
+  }
+
   actual val current: String
     @Composable get() = Locale.getDefault().toLanguageTag()
 
   @Composable
   @Suppress("DEPRECATION") // Resources.updateConfiguration: resolves resources app-wide in place.
   actual infix fun provides(languageCode: String?): ProvidedValue<*> {
-    val default = platformDefault ?: Locale.getDefault().also { platformDefault = it }
-    val locale = languageCode?.let(Locale::forLanguageTag) ?: default
+    val locale = localeOf(languageCode)
     Locale.setDefault(locale)
     val configuration = Configuration(LocalConfiguration.current).apply { setLocale(locale) }
     val resources = LocalContext.current.resources
     resources.updateConfiguration(configuration, resources.displayMetrics)
     return LocalConfiguration provides configuration
   }
+}
+
+actual fun applyAppLocale(languageCode: String?) {
+  Locale.setDefault(LocalAppLocale.localeOf(languageCode?.takeIf { it.isNotBlank() }))
 }

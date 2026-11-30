@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +71,6 @@ import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.v2.web.ui.sessionViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
-import org.openforis.collectone.v2.web.ui.text.editorDefaultNames
 
 /**
  * Root of the Collect One web console: the pages of [WebConsoleNavHost] (the surveys list,
@@ -152,9 +150,6 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
   val settingsUiState by state.viewModels.settings.uiState.collectAsState()
 
   ProvideAppLocale(settingsUiState.languageCode) {
-    // New questions and datasets are named in the language the console shows.
-    val defaultNames = editorDefaultNames()
-    SideEffect { surveyEditor.useDefaultNames(defaultNames) }
     AppTheme(darkTheme = settingsUiState.isDarkTheme) {
       Surface(
         modifier = Modifier.fillMaxSize(),

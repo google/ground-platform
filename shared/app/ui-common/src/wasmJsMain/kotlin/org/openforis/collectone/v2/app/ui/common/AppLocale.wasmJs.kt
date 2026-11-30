@@ -24,18 +24,27 @@ actual object LocalAppLocale {
   private var navigatorPatched = false
   private val LocalLocaleTag = staticCompositionLocalOf { Locale.current.toLanguageTag() }
 
-  actual val current: String
-    @Composable get() = LocalLocaleTag.current
-
-  @Composable
-  actual infix fun provides(languageCode: String?): ProvidedValue<*> {
+  /** Makes `navigator.languages` report [languageCode], or the browser's own for `null`. */
+  internal fun apply(languageCode: String?) {
     if (!navigatorPatched) {
       patchNavigatorLanguages()
       navigatorPatched = true
     }
     setCustomLocale(languageCode?.replace('_', '-'))
+  }
+
+  actual val current: String
+    @Composable get() = LocalLocaleTag.current
+
+  @Composable
+  actual infix fun provides(languageCode: String?): ProvidedValue<*> {
+    apply(languageCode)
     return LocalLocaleTag provides Locale.current.toLanguageTag()
   }
+}
+
+actual fun applyAppLocale(languageCode: String?) {
+  LocalAppLocale.apply(languageCode?.takeIf { it.isNotBlank() })
 }
 
 /**

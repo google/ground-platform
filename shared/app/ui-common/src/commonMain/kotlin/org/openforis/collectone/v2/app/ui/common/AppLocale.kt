@@ -42,3 +42,10 @@ fun ProvideAppLocale(languageCode: String?, content: @Composable () -> Unit) {
   val code = languageCode?.takeIf { it.isNotBlank() }
   CompositionLocalProvider(LocalAppLocale provides code) { key(code) { content() } }
 }
+
+/**
+ * Makes [languageCode] the app locale outside composition, as [ProvideAppLocale] does for the
+ * screen: string resources loaded right after (`getString`) are in that language. `null` or blank
+ * restores the platform default. Both follow the language of the user's settings, so they agree.
+ */
+expect fun applyAppLocale(languageCode: String?)
