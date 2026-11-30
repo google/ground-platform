@@ -77,7 +77,7 @@ private constructor(
         records.allSubmissions
           .filter { it.syncStatus == SyncStatus.FAILED }
           .forEach { viewModel.cycleSubmissionSyncStatus(it.id) }
-        val activeSurveyId = mobile.viewModels.dashboard.uiState.value.survey.activeSurveyId
+        val activeSurveyId = mobile.viewModels.dashboardSurveys.uiState.value.activeSurveyId
         val mutationRepository = mobile.dataHolder.mutationRepository
         mobile.dataHolder.launch {
           val current = mutationRepository.getMutations()

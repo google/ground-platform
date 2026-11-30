@@ -53,14 +53,14 @@ class WorkbenchMobileStateTest {
     val state = workbench.mobile
     val targetId = "00000035-caf4-571e-b907-f506f92666ab"
     assertFalse(
-      state.viewModels.dashboard.uiState.value.survey.surveys
+      state.viewModels.dashboardSurveys.uiState.value.surveys
         .first { it.id == targetId }
         .isDownloaded
     )
 
     state.viewModels.onboarding.downloadSurvey(targetId)
     assertTrue(
-      state.viewModels.dashboard.uiState.value.survey.surveys
+      state.viewModels.dashboardSurveys.uiState.value.surveys
         .first { it.id == targetId }
         .isDownloaded
     )
@@ -68,7 +68,7 @@ class WorkbenchMobileStateTest {
     // Toggle downloaded indicator off and back on
     workbench.toggleSurveyDownloaded(targetId)
     assertFalse(
-      state.viewModels.dashboard.uiState.value.survey.surveys
+      state.viewModels.dashboardSurveys.uiState.value.surveys
         .first { it.id == targetId }
         .isDownloaded
     )
@@ -178,13 +178,13 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
 
     // Straight-line wayfinding to a place works
-    state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
+    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     state.searchableListActions.toggleNavigationToPlace("place-karima-forest")
     val placeNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.PLACE, placeNav.targetKind)
     assertEquals("place-karima-forest", placeNav.targetId)
-    state.viewModels.surveyMap.stopNavigation()
+    state.viewModels.surveyMapWayfinding.stopNavigation()
     state.viewModels.surveyMap.clearSelectedPlace()
 
     // Search for decimal coordinates creates an ad-hoc coordinate place match
@@ -262,7 +262,7 @@ class WorkbenchMobileStateTest {
   }
 
   @Test
-  fun launchFormForEntity_opensFormWizardController_andCompletesSubmissionWithFormattedAnswers() {
+  fun launchFormForEntity_opensFormRunnerViewModel_andCompletesSubmissionWithFormattedAnswers() {
     // The workbench loads its XForms preset into the mobile app.
     val state =
       WorkbenchState(
@@ -278,7 +278,7 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     assertEquals(
       null,
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController,
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel,
     )
 
     // Launch form on 1:N entity `0000000a-56d7-5c1d-9457-7457267120a3`
@@ -297,10 +297,10 @@ class WorkbenchMobileStateTest {
       state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionFormId,
     )
     val controller =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
     assertEquals("EUDR & Shade-Tree Field Survey", controller.formState.formDef.title)
 
-    // Modify an answer via FormWizardController before finalizing
+    // Modify an answer via FormRunnerViewModel before finalizing
     controller.updateString("/data/dominant_shade_species", "Cordia africana & Grevillea")
     controller.updateInt("/data/surviving_saplings_count", 196)
 
@@ -313,7 +313,7 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     assertEquals(
       null,
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController,
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel,
     )
     val updatedEntity =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
@@ -541,10 +541,10 @@ class WorkbenchMobileStateTest {
     // 2. Downloading an undownloaded survey is prevented while offline, whereas opening an already
     // downloaded survey succeeds
     val undownloadedSurvey =
-      state.viewModels.dashboard.uiState.value.survey.surveys.first { !it.isDownloaded }
+      state.viewModels.dashboardSurveys.uiState.value.surveys.first { !it.isDownloaded }
     state.viewModels.onboarding.downloadSurvey(undownloadedSurvey.id)
     assertFalse(
-      state.viewModels.dashboard.uiState.value.survey.surveys
+      state.viewModels.dashboardSurveys.uiState.value.surveys
         .first { it.id == undownloadedSurvey.id }
         .isDownloaded
     )
@@ -564,7 +564,7 @@ class WorkbenchMobileStateTest {
     )
     val controller =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
 
     // Edit Repeat #1 answers and add Repeat #2

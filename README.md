@@ -83,7 +83,7 @@ for **Collect One**.
     `org.openforis.collectone.v2.core.forms.ui`) targeting Web (`js` / `wasmJs`),
     Android/JVM (`jvm`), and iOS (`iosArm64` / `iosSimulatorArm64`). Provides
     shared Material 3 theming (`AppTheme`) and the single-question-per-screen
-    form experience (`MobileFormRunner`, `FormWizardController`,
+    form experience (`MobileFormRunner`, `FormRunnerViewModel`,
     `QuestionControlCard`, and `ControlWidget`).
 -   **[`shared/app/`](shared/app/)**: Shared application modules targeting
     Android/JVM and WasmJS, split by layer

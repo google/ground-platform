@@ -33,14 +33,14 @@ import kotlinx.coroutines.launch
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormVariant
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 import org.openforis.collectone.v2.core.ids.RecordIds
 
 /**
  * ViewModel for the Google Earth KML balloon form runner ([BalloonFormScreen]).
  *
- * Owns the form selection, [FormWizardController] lifecycle, live entity state & draft restoration,
+ * Owns the form selection, [FormRunnerViewModel] lifecycle, live entity state & draft restoration,
  * debounced draft persistence, PKCE browser-tab authentication polling, and `MutateData`
  * submission/retry orchestration, exposing immutable [uiState] and one-shot [effects] to passive
  * Compose views.
@@ -340,10 +340,10 @@ class BalloonFormViewModel(
     form: BalloonFormEntry?,
     restoredFormId: String,
     restoredRecord: RecordInstance?,
-  ): FormWizardController? {
+  ): FormRunnerViewModel? {
     form ?: return null
     val existing = if (restoredFormId == form.id) restoredRecord else null
-    return FormWizardController(
+    return FormRunnerViewModel(
       formDef = form.formDef,
       existingRecord = existing,
       onRecordUpdated = { recordInstance, formState ->

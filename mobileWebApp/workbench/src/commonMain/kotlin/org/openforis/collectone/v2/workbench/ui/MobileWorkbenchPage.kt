@@ -202,7 +202,7 @@ fun MobileWorkbenchPage(
       onWalkCloser =
         mapUiState.wayfinding.activeNavigation
           ?.takeIf { !it.vector.isArrived }
-          ?.let { { surveyMap.stepUserTowardNavigationTarget() } },
+          ?.let { { mobile.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget() } },
       onCopyApkLink =
         if (apkUrl.isNotEmpty()) {
           { clipboardManager.setText(AnnotatedString(apkUrl)) }

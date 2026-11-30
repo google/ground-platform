@@ -56,7 +56,7 @@ import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.model.FormState
 import org.openforis.collectone.v2.core.forms.temporal.formatIsoInstant
 import org.openforis.collectone.v2.core.forms.temporal.formatIsoTime
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.formatFieldValueForDisplay
 import org.openforis.collectone.v2.core.forms.ui.isEntityReferenceStep
@@ -539,7 +539,7 @@ fun prepareFormDefForEntity(
 
 /** Counts the visible questions in [formDef] (excluding map-feature entity reference steps). */
 fun visibleQuestionCount(formDef: FormDef): Int =
-  FormWizardController(formDef = formDef).steps.count { step ->
+  FormRunnerViewModel(formDef = formDef).steps.count { step ->
     step is FormWizardStep.QuestionStep && !isEntityReferenceStep(step)
   }
 

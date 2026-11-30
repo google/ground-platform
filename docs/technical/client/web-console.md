@@ -606,7 +606,7 @@ creates over the survey draft (and caches until the survey changes). Edits to a
 Form's questions are written back into the draft, and the view model keeps the
 Form's linked Map layer or Data table in step with its questions
 (`FormDatasetLinks`); selection, preview target, the running preview
-(`FormWizardController`, the one non-domain value in the UI state), and the
+(`FormRunnerViewModel`, the one non-domain value in the UI state), and the
 XML viewer / Advanced-section toggles are editor session state.
 `FormEditorViewModel.standalone(form, datasets)` builds one over a plain Form
 for tests:

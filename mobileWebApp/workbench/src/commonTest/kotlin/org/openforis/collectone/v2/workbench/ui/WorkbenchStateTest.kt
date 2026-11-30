@@ -118,7 +118,7 @@ class WorkbenchStateTest {
     )
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
 
-    // 1. Update with valid Baobab Biometrics XForms XML -> refreshes open FormWizardController
+    // 1. Update with valid Baobab Biometrics XForms XML -> refreshes open FormRunnerViewModel
     workbench.updateCustomXFormsXml(BAOBAB_BIOMETRICS_SAMPLE_XFORMS_XML)
     assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
     assertEquals(
@@ -127,7 +127,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
         ?.formState
         ?.formDef
         ?.title,
@@ -152,7 +152,7 @@ class WorkbenchStateTest {
     assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
     assertEquals(
       "Seasonal Shade Tree & Canopy Audit",
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
         ?.formState
         ?.formDef
         ?.title,
@@ -181,7 +181,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000036-1a1c-5c51-997f-28b67d813aa3",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
@@ -194,7 +194,7 @@ class WorkbenchStateTest {
     val singlePointFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Simple Point & Land Use Observation", singlePointFormDef.title)
     val samplePointCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -210,7 +210,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000034-c088-5ab9-8b98-e6bccb3dca71",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
@@ -233,7 +233,7 @@ class WorkbenchStateTest {
       } == true
     )
     val plotSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -249,7 +249,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000031-ffc6-5c8e-934c-d14ec07533ad",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
@@ -261,7 +261,7 @@ class WorkbenchStateTest {
     val commodityFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Forest-Risk Commodity Plot Perimeter & Center Mapping", commodityFormDef.title)
     val commodityQuestionControls =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -283,7 +283,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000032-8d62-5717-8074-f4917e0cd76d",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(
@@ -298,7 +298,7 @@ class WorkbenchStateTest {
     val householdFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
     assertEquals("Household Panel Survey (Preloaded Past Individuals)", householdFormDef.title)
     val respondentSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
         .steps
         .filterIsInstance<org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep>()
         .map { it.control }
@@ -313,7 +313,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.forms.size)
@@ -330,7 +330,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
     assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
@@ -357,7 +357,7 @@ class WorkbenchStateTest {
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     val ctrl =
       assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController
+        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
       )
     assertEquals(0, ctrl.currentStepIndex)
     assertTrue(state.viewModels.dataCollection.uiState.value.isCurrentFormStepGeoPoint)
@@ -378,7 +378,7 @@ class WorkbenchStateTest {
       launchImmediately = true,
     )
     val kinds =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormWizardController!!
+      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
         .steps
         .filterIsInstance<FormWizardStep.QuestionStep>()
         .mapNotNull { it.control.mediaCapture?.kind }
@@ -429,7 +429,7 @@ class WorkbenchStateTest {
     workbench.resetSampleData()
     assertEquals(
       "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboard.uiState.value.survey.activeSurveyId,
+      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
     )
     assertEquals(initialEntities, state.viewModels.dataCollection.uiState.value.survey.entities)
     assertTrue(state.viewModels.uploads.uiState.value.mutations.any { it.isOutbox })

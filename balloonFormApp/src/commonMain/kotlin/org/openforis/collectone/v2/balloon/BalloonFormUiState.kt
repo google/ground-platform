@@ -16,7 +16,7 @@ package org.openforis.collectone.v2.balloon
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 
 /** Outcome of submitting a form inside the KML balloon. */
 sealed interface BalloonSubmissionOutcome {
@@ -70,7 +70,7 @@ data class BalloonFormUiState(
   val config: BalloonConfig,
   val forms: List<BalloonFormEntry>,
   val selectedFormIndex: Int?,
-  val formController: FormWizardController?,
+  val formController: FormRunnerViewModel?,
   val sessionGeneration: Int = 0,
   val viewerSession: BalloonViewerSession = config.initialViewerSession(),
   val isSubmitting: Boolean = false,
