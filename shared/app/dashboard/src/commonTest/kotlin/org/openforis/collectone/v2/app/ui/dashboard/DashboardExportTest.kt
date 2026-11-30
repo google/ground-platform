@@ -34,8 +34,11 @@ import org.openforis.collectone.v2.app.data.repository.MutationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
+import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
+import org.openforis.collectone.v2.app.domain.repository.EntityTableSchema
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
@@ -62,7 +65,9 @@ class DashboardExportTest {
       clock = FakeClock(Instant.parse("2026-10-10T00:00:00Z")),
       newId = { "event-${++nextId}" },
     )
-  private val viewModel =
+  private val viewModel = viewModel(entityTable = null)
+
+  private fun viewModel(entityTable: EntityTableRepository?) =
     DashboardViewModel(
       surveyRepository = surveys,
       organizationRepository = OrganizationRepositoryImpl(store),
@@ -75,6 +80,7 @@ class DashboardExportTest {
       resolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyEditorRepository = editor,
       exportSurveyData = ExportSurveyDataUseCase(recorder),
+      entityTableRepository = entityTable,
     )
 
   private val ui
@@ -271,5 +277,76 @@ class DashboardExportTest {
     return Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
       .decode(encoded)
       .decodeToString()
+  }
+
+  @Test
+  fun withLazyLoading_exportsLoadEveryRowFromTheServer() {
+    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val table = FakeEntityTable(isLazyLoadingEnabled = true, rows = local.take(1))
+    val lazy = viewModel(table)
+
+    val loaded = runNow { lazy.loadEntitiesForExport("coffee_parcels") }
+
+    assertEquals(local.take(1), loaded)
+    assertEquals(listOf(ui.survey.activeSurveyId to "coffee_parcels"), table.requests)
+    assertNotNull(lazy.tableRepository())
+  }
+
+  @Test
+  fun withLazyLoading_asyncExportsAreBuiltFromAndRecordTheServerRows() {
+    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val lazy = viewModel(FakeEntityTable(isLazyLoadingEnabled = true, rows = local.take(1)))
+
+    val file = assertNotNull(runNow { lazy.exportGeoJsonAsync("coffee_parcels") })
+
+    assertTrue(local.first().id in file.content, file.content)
+    assertFalse(local.last().id in file.content, file.content)
+    assertEquals(1, recorded().single().featureCount)
+  }
+
+  @Test
+  fun withoutLazyLoading_exportsUseTheRowsOnTheDevice() {
+    val local = ui.survey.entities.filter { it.datasetId == "coffee_parcels" }
+    val table = FakeEntityTable(isLazyLoadingEnabled = false, rows = local.take(1))
+    val eager = viewModel(table)
+
+    assertEquals(local, runNow { eager.loadEntitiesForExport("coffee_parcels") })
+    assertNotNull(runNow { eager.exportGeoJsonAsync("coffee_parcels") })
+    assertEquals(local.size, recorded().single().featureCount)
+    assertTrue(table.requests.isEmpty())
+    assertNull(eager.tableRepository())
+    assertEquals(local, runNow { viewModel.loadEntitiesForExport("coffee_parcels") })
+  }
+
+  /** An entity table whose export rows are [rows], recording what was asked for. */
+  private class FakeEntityTable(
+    override val isLazyLoadingEnabled: Boolean,
+    private val rows: List<GeospatialEntityItem>,
+  ) : EntityTableRepository {
+    val requests = mutableListOf<Pair<String, String>>()
+
+    override suspend fun fetchSchema(surveyId: String, datasetId: String) =
+      EntityTableSchema(totalCount = rows.size, propertyKeys = emptyList())
+
+    override suspend fun fetchEntityProperties(
+      surveyId: String,
+      datasetId: String,
+      entityIds: List<String>,
+      propertyKeys: List<String>,
+    ): Map<String, Map<String, String>> = emptyMap()
+
+    override suspend fun fetchEntityProperties(
+      surveyId: String,
+      datasetId: String,
+      entityId: String,
+    ): Map<String, String>? = null
+
+    override suspend fun fetchAllEntitiesForExport(
+      surveyId: String,
+      datasetId: String,
+    ): List<GeospatialEntityItem> {
+      requests += surveyId to datasetId
+      return rows
+    }
   }
 }

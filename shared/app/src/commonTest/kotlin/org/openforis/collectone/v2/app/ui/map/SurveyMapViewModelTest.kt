@@ -336,6 +336,20 @@ class SurveyMapViewModelTest {
   }
 
   @Test
+  fun navigationToAFeatureOnAHiddenLayer_showsItsLayerAgain() = runTest {
+    val f = Fixture()
+    f.viewModel.toggleLayerVisibility("layer-coffee-parcels")
+    assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
+
+    f.viewModel.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
+
+    assertTrue(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
+    val stored = runNow { f.surveyRepository.getMapLayers() }
+    assertTrue(stored.first { it.id == "layer-coffee-parcels" }.isVisible)
+    assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selection.selectedEntityId)
+  }
+
+  @Test
   fun navigationToEntity_startsStopsAndStepsTheUser() = runTest {
     val f = Fixture()
     f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
