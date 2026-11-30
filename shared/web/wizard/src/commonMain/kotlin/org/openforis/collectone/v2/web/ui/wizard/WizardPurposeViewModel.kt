@@ -13,38 +13,36 @@
  */
 package org.openforis.collectone.v2.web.ui.wizard
 
-import kotlinx.coroutines.flow.update
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.withProgramToggled
+import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.data.repository.WizardDraftSeeder
+import org.openforis.collectone.v2.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 
-/** Step 2 (Mode and purpose): collection mode, purposes, programs, and starter template. */
-internal class WizardPurposeHandler(
-  private val core: CreateSurveyWizardStore,
-  private val mapFeaturesHandler: WizardMapFeaturesHandler,
-  private val seederHandler: WizardDraftSeeder,
-) : WizardPurposeActions {
+/**
+ * Step 2 (Mode and purpose) ViewModel: collection mode, purposes, programs, and starter template.
+ */
+class WizardPurposeViewModel
+internal constructor(
+  private val wizardSession: WizardSessionRepository,
+  private val seeder: WizardDraftSeeder,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+) : ViewModel(viewModelScopeOn(dispatcher)), WizardPurposeActions {
   private val session
-    get() = core.session
+    get() = wizardSession.session
 
   private val uiState
-    get() = core.uiState
-
-  private fun ensurePrimaryLayerAndForm() = seederHandler.ensurePrimaryLayerAndForm()
-
-  private fun starterTemplateIds(
-    purposeIds: List<String>,
-    starterTemplateId: String,
-  ): Map<String, String> = seederHandler.starterTemplateIds(purposeIds, starterTemplateId)
-
-  private fun updatePrimaryLayerGeometryType(kind: GeometryType) =
-    mapFeaturesHandler.updatePrimaryLayerGeometryType(kind)
+    get() = wizardSession.uiState
 
   override fun selectCollectionMode(mode: SurveyCollectionMode) {
-    core.update {
+    wizardSession.update {
       it.copy(
         collectionMode = mode,
         mapFeatureSource = mode.defaultFeatureSource,
@@ -54,21 +52,21 @@ internal class WizardPurposeHandler(
   }
 
   override fun togglePurposePack(packId: String) {
-    val details = core.draft.details
+    val details = wizardSession.draft.details
     // A new purpose starts with its default (first) starter template, which presets the programs.
     val selection =
       SurveyWizardRules.purposeSelection(packId, details.purposeIds, uiState.value.library)
     val newPurposeIds = selection.purposeIds
     val alreadySelected = newPurposeIds.isEmpty()
-    core.editDraft {
+    wizardSession.editDraft {
       it.copy(
         details = it.details.copy(purposeIds = newPurposeIds, programIds = selection.programIds)
       )
     }
-    core.update {
+    wizardSession.update {
       it.copy(pendingStarterTemplateId = null, starterTemplateId = selection.starterTemplateId)
     }
-    core.update { current ->
+    wizardSession.update { current ->
       val (nextSource, nextMode) =
         SurveyWizardRules.sourceAndModeFor(
           newPurposeIds,
@@ -87,25 +85,25 @@ internal class WizardPurposeHandler(
         packId == SurveyWizardRules.EUDR_PURPOSE_ID &&
         !session.value.isEudrPlotsUnderFourHaConfirmed
     ) {
-      updatePrimaryLayerGeometryType(GeometryType.POLYGON)
+      seeder.updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
-    if (core.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
-      ensurePrimaryLayerAndForm()
+    if (wizardSession.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
+      seeder.ensurePrimaryLayerAndForm()
     }
   }
 
   override fun updateOtherPurpose(text: String) {
-    core.editDraft { it.copy(details = it.details.copy(otherPurpose = text)) }
+    wizardSession.editDraft { it.copy(details = it.details.copy(otherPurpose = text)) }
   }
 
   override fun toggleProgram(programId: String) {
-    core.editDraft { it.copy(details = it.details.withProgramToggled(programId)) }
+    wizardSession.editDraft { it.copy(details = it.details.withProgramToggled(programId)) }
   }
 
   override fun selectStarterTemplate(starterTemplateId: String) {
     if (starterTemplateId == session.value.starterTemplateId) return
     if (haveSeededFormsBeenEdited()) {
-      core.update { it.copy(pendingStarterTemplateId = starterTemplateId) }
+      wizardSession.update { it.copy(pendingStarterTemplateId = starterTemplateId) }
     } else {
       applyStarterTemplate(starterTemplateId, replaceForms = true)
     }
@@ -113,45 +111,36 @@ internal class WizardPurposeHandler(
 
   override fun resolveStarterTemplateChange(replaceForms: Boolean?) {
     val pending = session.value.pendingStarterTemplateId ?: return
-    core.update { it.copy(pendingStarterTemplateId = null) }
+    wizardSession.update { it.copy(pendingStarterTemplateId = null) }
     if (replaceForms != null) applyStarterTemplate(pending, replaceForms)
   }
 
-  /**
-   * Chooses starter template [starterTemplateId], presetting its programs, and either re-seeds the
-   * Forms from its templates ([replaceForms]) or keeps the current ones.
-   */
   private fun applyStarterTemplate(starterTemplateId: String, replaceForms: Boolean) {
-    val details = core.draft.details
+    val details = wizardSession.draft.details
     val pack = details.purposeIds.firstNotNullOfOrNull(uiState.value.library::purposePack) ?: return
     val starter = pack.starterTemplate(starterTemplateId)
-    core.editDraft { it.copy(details = it.details.copy(programIds = starter.programIds)) }
-    core.update { it.copy(starterTemplateId = starterTemplateId) }
+    wizardSession.editDraft { it.copy(details = it.details.copy(programIds = starter.programIds)) }
+    wizardSession.update { it.copy(starterTemplateId = starterTemplateId) }
     if (!replaceForms) {
-      // Treat the kept Forms as seeded for the new template, so they aren't replaced later.
-      core.update { it.copy(seededStarterTemplateId = starterTemplateId) }
+      wizardSession.update { it.copy(seededStarterTemplateId = starterTemplateId) }
       return
     }
     if (
       SurveyWizardRules.requiresEudrPolygonGuardrail(
         details.purposeIds,
-        starterTemplateIds(details.purposeIds, starterTemplateId),
+        seeder.starterTemplateIds(details.purposeIds, starterTemplateId),
       ) && !session.value.isEudrPlotsUnderFourHaConfirmed
     ) {
-      updatePrimaryLayerGeometryType(GeometryType.POLYGON)
+      seeder.updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
-    if (core.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
-      ensurePrimaryLayerAndForm()
+    if (wizardSession.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
+      seeder.ensurePrimaryLayerAndForm()
     }
   }
 
-  /**
-   * Whether any Form seeded from the purpose's templates was edited (its template origin is marked
-   * modified) or removed since seeding.
-   */
   private fun haveSeededFormsBeenEdited(): Boolean =
     WizardDraftEdits.haveSeededFormsBeenEdited(
-      core.draft,
+      wizardSession.draft,
       session.value.seededFormKeys,
     )
 }

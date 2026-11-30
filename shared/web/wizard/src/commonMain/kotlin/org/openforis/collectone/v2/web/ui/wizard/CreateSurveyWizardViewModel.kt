@@ -30,6 +30,8 @@ import org.openforis.collectone.v2.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
+import org.openforis.collectone.v2.web.data.repository.WizardDraftSeeder
+import org.openforis.collectone.v2.web.data.repository.WizardSessionRepository
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.CheckWizardSurveyQuotaUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
@@ -41,81 +43,89 @@ import org.openforis.collectone.v2.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyDraftSessionUseCase
 
 /**
- * Coordinates the 6-step Collect One Survey Creation Wizard (`CreateSurveyWizardPage`) and keeps
- * its working survey synchronized in [SurveyDraftEditingRepository] so the embedded Survey area,
- * Sampling design, Form editor, and Sharing components operate on the live draft.
+ * Coordinates the 6-step Collect One Survey Creation Wizard (`CreateSurveyWizardPage`) by composing
+ * its per-step ViewModels ([session], [overview], [purpose], [mapFeatures], [sharing]) over the
+ * shared `WizardSessionRepository` and `SurveyDraftEditingRepository`.
  */
-class CreateSurveyWizardViewModel private constructor(private val parts: CreateSurveyWizardParts) :
-  ViewModel(parts.core.scope),
+class CreateSurveyWizardViewModel(
+  val session: WizardSessionViewModel,
+  val overview: WizardOverviewViewModel,
+  val purpose: WizardPurposeViewModel,
+  val mapFeatures: WizardMapFeaturesViewModel,
+  val sharing: WizardSharingViewModel,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+) :
+  ViewModel(viewModelScopeOn(dispatcher)),
   CreateSurveyWizardActions,
-  WizardSessionActions by parts.session,
-  WizardOverviewActions by parts.overview,
-  WizardPurposeActions by parts.purpose,
-  WizardMapFeaturesActions by parts.mapFeatures,
-  WizardSharingActions by parts.sharing {
+  WizardSessionActions by session,
+  WizardOverviewActions by overview,
+  WizardPurposeActions by purpose,
+  WizardMapFeaturesActions by mapFeatures,
+  WizardSharingActions by sharing {
 
-  constructor(
-    surveyRepository: SurveyRepository,
-    surveyEditorRepository: SurveyEditorRepository,
-    organizationRepository: OrganizationRepository,
-    authRepository: AuthRepository,
-    libraryRepository: LibraryRepository,
-    createSurveyUseCase: CreateSurveyUseCase,
-    draftEditing: SurveyDraftEditingRepository,
-    dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-    resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-    exportSurveyDataUseCase: ExportSurveyDataUseCase = ExportSurveyDataUseCase(),
-    evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
-      EvaluateWizardImpactReadinessUseCase(exportSurveyDataUseCase),
-    configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase =
-      ConfigureWizardSurveyDraftUseCase(),
-    findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
-      FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
-    checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase = CheckWizardSurveyQuotaUseCase(),
-    outboxSyncRepository: OutboxSyncRepository? = null,
-    sampleGenerator: DraftSamplePlotGenerator =
-      DraftSamplePlotGenerator(
-        draftEditing,
-        GenerateSamplePlotsUseCase(),
-        organizationRepository,
-        CoroutineScope(SupervisorJob() + dispatcher),
-      ),
-    draftSession: SurveyDraftSessionUseCase =
-      SurveyDraftSessionUseCase(
-        draftEditing,
-        sampleGenerator,
-        SaveSurveyDraftUseCase(surveyEditorRepository),
-      ),
-  ) : this(
-    CreateSurveyWizardStore(
-        scope = viewModelScopeOn(dispatcher),
-        surveyRepository = surveyRepository,
-        organizationRepository = organizationRepository,
-        authRepository = authRepository,
-        libraryRepository = libraryRepository,
-        draftEditing = draftEditing,
-        resolveLibraryUseCase = resolveLibraryUseCase,
-        evaluateImpactReadiness = evaluateImpactReadiness,
-      )
-      .let { core ->
-        val seeder =
-          WizardDraftSeeder(
-            core,
-            surveyEditorRepository = surveyEditorRepository,
-            configureWizardSurveyDraft = configureWizardSurveyDraft,
-          )
-        val overview = WizardOverviewHandler(core)
-        val sharing =
-          WizardSharingStepHandler(
-            core,
-            evaluateImpactReadiness = evaluateImpactReadiness,
-          )
-        val session =
-          WizardSessionHandler(
-            core,
-            overviewHandler = overview,
-            seederHandler = seeder,
-            sharingHandler = sharing,
+  val events: Flow<CreateSurveyWizardEvent>
+    get() = session.events
+
+  val uiState: StateFlow<CreateSurveyWizardUiState>
+    get() = session.uiState
+
+  companion object {
+    /** Builds the wizard's per-step ViewModels and facade outside Koin (e.g. unit tests). */
+    fun create(
+      surveyRepository: SurveyRepository,
+      surveyEditorRepository: SurveyEditorRepository,
+      organizationRepository: OrganizationRepository,
+      authRepository: AuthRepository,
+      libraryRepository: LibraryRepository,
+      createSurveyUseCase: CreateSurveyUseCase,
+      draftEditing: SurveyDraftEditingRepository,
+      dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+      resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
+      exportSurveyDataUseCase: ExportSurveyDataUseCase = ExportSurveyDataUseCase(),
+      evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
+        EvaluateWizardImpactReadinessUseCase(exportSurveyDataUseCase),
+      configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase =
+        ConfigureWizardSurveyDraftUseCase(),
+      findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase =
+        FindUnfinishedWizardSurveyUseCase(surveyEditorRepository),
+      checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase = CheckWizardSurveyQuotaUseCase(),
+      outboxSyncRepository: OutboxSyncRepository? = null,
+      sampleGenerator: DraftSamplePlotGenerator =
+        DraftSamplePlotGenerator(
+          draftEditing,
+          GenerateSamplePlotsUseCase(),
+          organizationRepository,
+          CoroutineScope(SupervisorJob() + dispatcher),
+        ),
+      draftSession: SurveyDraftSessionUseCase =
+        SurveyDraftSessionUseCase(
+          draftEditing,
+          sampleGenerator,
+          SaveSurveyDraftUseCase(surveyEditorRepository),
+        ),
+    ): CreateSurveyWizardViewModel {
+      val wizardSession =
+        WizardSessionRepository(
+          scope = CoroutineScope(SupervisorJob() + dispatcher),
+          surveyRepository = surveyRepository,
+          organizationRepository = organizationRepository,
+          authRepository = authRepository,
+          libraryRepository = libraryRepository,
+          draftEditing = draftEditing,
+          resolveLibraryUseCase = resolveLibraryUseCase,
+          evaluateImpactReadiness = evaluateImpactReadiness,
+        )
+      val seeder =
+        WizardDraftSeeder(
+          wizardSession = wizardSession,
+          surveyEditorRepository = surveyEditorRepository,
+          configureWizardSurveyDraft = configureWizardSurveyDraft,
+        )
+      return CreateSurveyWizardViewModel(
+        session =
+          WizardSessionViewModel(
+            wizardSession = wizardSession,
+            seeder = seeder,
             surveyRepository = surveyRepository,
             surveyEditorRepository = surveyEditorRepository,
             organizationRepository = organizationRepository,
@@ -125,21 +135,14 @@ class CreateSurveyWizardViewModel private constructor(private val parts: CreateS
             findUnfinishedWizardSurvey = findUnfinishedWizardSurvey,
             checkWizardSurveyQuota = checkWizardSurveyQuota,
             outboxSyncRepository = outboxSyncRepository,
-          )
-        val mapFeatures = WizardMapFeaturesHandler(core, seederHandler = seeder)
-        val purpose =
-          WizardPurposeHandler(
-            core,
-            mapFeaturesHandler = mapFeatures,
-            seederHandler = seeder,
-          )
-        CreateSurveyWizardParts(core, seeder, session, overview, purpose, mapFeatures, sharing)
-      }
-  )
-
-  val events: Flow<CreateSurveyWizardEvent>
-    get() = parts.session.events
-
-  val uiState: StateFlow<CreateSurveyWizardUiState>
-    get() = parts.core.uiState
+            dispatcher = dispatcher,
+          ),
+        overview = WizardOverviewViewModel(wizardSession, dispatcher),
+        purpose = WizardPurposeViewModel(wizardSession, seeder, dispatcher),
+        mapFeatures = WizardMapFeaturesViewModel(wizardSession, seeder, dispatcher),
+        sharing = WizardSharingViewModel(wizardSession, evaluateImpactReadiness, dispatcher),
+        dispatcher = dispatcher,
+      )
+    }
+  }
 }

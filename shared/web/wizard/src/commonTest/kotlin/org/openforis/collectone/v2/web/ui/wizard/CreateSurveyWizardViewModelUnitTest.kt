@@ -92,7 +92,7 @@ class CreateSurveyWizardViewModelUnitTest {
         draftEditing = draftEditing,
       )
     val wizard =
-      CreateSurveyWizardViewModel(
+      CreateSurveyWizardViewModel.create(
         surveyRepository = surveys,
         surveyEditorRepository = editorRepo,
         organizationRepository = organizations,

@@ -219,11 +219,6 @@ class StateOwnershipArchitectureTest {
       "SurveyDirectorySearch.kt: SurveyDirectorySearch",
       "SurveyMapUiStateBuilder.kt: SurveyMapUiStateBuilder",
       "SurveyOutcomeActions.kt: SurveyOutcomeCardHolder",
-      // Wizard internal store/handlers (remaining after decoupling from SurveyEditorViewModel):
-      "CreateSurveyWizardStore.kt: CreateSurveyWizardStore",
-      "WizardDraftSeeder.kt: WizardDraftSeeder",
-      "WizardSessionHandler.kt: WizardSessionHandler",
-      "WizardSharingStepHandler.kt: WizardSharingStepHandler",
     )
 
   private companion object {

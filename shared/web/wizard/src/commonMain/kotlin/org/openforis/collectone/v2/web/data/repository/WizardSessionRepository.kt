@@ -11,9 +11,10 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.wizard
+package org.openforis.collectone.v2.web.data.repository
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -29,23 +30,29 @@ import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.withForm
+import org.openforis.collectone.v2.app.domain.model.editor.withOrganization
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEdit
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
+import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
+import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardSession
+import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardUiState
+import org.openforis.collectone.v2.web.ui.wizard.buildCreateSurveyWizardUiState
 
 /**
- * The state of the Survey Creation Wizard, for its ViewModel's parts: the wizard's own session
- * (what the working draft can't record) and its screen state. The session is immutable; parts read
- * it and replace it through [update]. The working draft itself lives in [draftEditing].
+ * Session-scoped state of the Survey Creation Wizard shared by its per-step ViewModels: the
+ * wizard's own session (what the working draft can't record) and its derived screen state. The
+ * working draft itself lives in [draftEditing].
  */
-internal class CreateSurveyWizardStore(
+internal class WizardSessionRepository(
   val scope: CoroutineScope,
   private val surveyRepository: SurveyRepository,
   organizationRepository: OrganizationRepository,
@@ -59,6 +66,19 @@ internal class CreateSurveyWizardStore(
 
   /** The session state, which only [update] replaces. */
   val session: StateFlow<CreateSurveyWizardSession> = mutableSession.asStateFlow()
+
+  /** Applies the default organization once organizations load; cancelled when one is chosen. */
+  private var defaultOrganizationJob: Job? = null
+
+  /** Stops waiting to apply the default organization. */
+  fun cancelDefaultOrganizationJob() {
+    defaultOrganizationJob?.cancel()
+  }
+
+  /** Remembers [job], which applies the default organization, so that a choice can cancel it. */
+  fun trackDefaultOrganizationJob(job: Job) {
+    defaultOrganizationJob = job
+  }
 
   /** Replaces the session state with [transform] of it. */
   fun update(transform: (CreateSurveyWizardSession) -> CreateSurveyWizardSession) =
@@ -104,6 +124,35 @@ internal class CreateSurveyWizardStore(
       s.copy(
         forms = s.forms + (formKey to current.copy(undoRedo = current.undoRedo.record(mutation)))
       )
+    }
+  }
+
+  /**
+   * Sets the working survey's organization to [organizationId] ([known] when the editor's list may
+   * not have it yet), moving its survey area along if it was the previous organization's default.
+   */
+  fun applyOrganization(organizationId: String?, known: Organization? = null) {
+    val orgs = organizations.value
+    val previousOrgId = draft.details.organizationId
+    val previousOrg = previousOrgId?.let { id -> orgs.firstOrNull { it.id == id } }
+    editDraftWithSection { before ->
+      val updated = before.draft.withOrganization(organizationId)
+      val fellBack = updated.sharing.policy != before.draft.sharing.policy
+      val nextNotice =
+        if (fellBack) SurveyDraftNotice.AccessRestrictedWithoutOrganization else before.notice
+      before.copy(draft = updated, notice = nextNotice)
+    }
+    val org =
+      known?.takeIf { it.id == organizationId }
+        ?: organizationId?.let { id -> orgs.firstOrNull { it.id == id } }
+    val currentArea = draft.details.surveyArea
+    if (WizardDraftEdits.followsOrganizationArea(currentArea, previousOrg)) {
+      editDraft { it.copy(details = it.details.copy(surveyArea = org?.defaultSurveyArea())) }
+    }
+    if (org != null) {
+      editDraft {
+        it.copy(sharing = WizardDraftEdits.organizationSharing(it.sharing, org.organizationType))
+      }
     }
   }
 
