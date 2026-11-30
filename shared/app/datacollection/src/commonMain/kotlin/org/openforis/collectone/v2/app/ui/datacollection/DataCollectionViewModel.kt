@@ -152,7 +152,7 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
   /**
    * Generates a PDF report for the map feature [entityId] in the language selected when called, or
    * returns `null` for unknown IDs. Offline, unless [ignoreOffline], only the signed-in collector's
-   * own submissions are included; see [effectiveEntityForPdf].
+   * own submissions are included; see [entityForReport].
    */
   suspend fun generateEntityPdf(
     entityId: String,

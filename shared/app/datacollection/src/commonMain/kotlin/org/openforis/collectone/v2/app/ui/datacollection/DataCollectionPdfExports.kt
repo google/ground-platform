@@ -27,9 +27,8 @@ import org.openforis.collectone.v2.app.domain.exporter.ReportShareOutcome
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImpactCoverage
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
-import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValue
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
-import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.v2.app.domain.usecase.GenerateRecordReportUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_pdf_saved
@@ -58,27 +57,6 @@ internal val RecordReport.sizeLabel: String
 internal val RecordReport.summaryText: UiText
   get() = Res.plurals.domain_pdf_summary.toUiText(pageCount, pageCount, sizeLabel)
 
-/**
- * Resolves [entityId] among [entities] for a PDF report, filtering out other collectors'
- * submissions when [includeOthersSubmissions] is `false` (offline on mobile) so stale or
- * peer-restricted records on the device are never printed from local data.
- */
-internal fun effectiveEntityForPdf(
-  entities: List<GeospatialEntityItem>,
-  entityId: String,
-  collectorEmail: String,
-  includeOthersSubmissions: Boolean,
-): GeospatialEntityItem? {
-  val entity = entities.firstOrNull { it.id == entityId } ?: return null
-  if (includeOthersSubmissions) return entity
-  return entity.copy(
-    submissions =
-      entity.submissions.filter { sub ->
-        collectorEmail.isNotBlank() && sub.collectorEmail.equals(collectorEmail, ignoreCase = true)
-      }
-  )
-}
-
 /** The survey and map feature coverage a generated PDF report is a receipt for. */
 internal data class PdfReceipt(val surveyId: String, val coverage: ImpactCoverage)
 
@@ -105,8 +83,8 @@ internal data class PdfExportState(
 internal class DataCollectionPdfExports(
   private val scope: CoroutineScope,
   private val exporter: RecordReportExporter,
-  /** Whether the device is online, which decides whose submissions a report lists. */
-  private val connectivity: ConnectivityRepository,
+  /** Builds the reports, deciding whose submissions each lists. */
+  private val generateRecordReport: GenerateRecordReportUseCase,
   /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
   private val recordImpactEvent: RecordImpactEventUseCase?,
   private val data: () -> DataCollectionData,
@@ -135,28 +113,20 @@ internal class DataCollectionPdfExports(
   /**
    * Generates a PDF report for the map feature [entityId] in the language selected when called, or
    * returns `null` for unknown IDs. Offline, unless [ignoreOffline], only the signed-in collector's
-   * own submissions are included; see [effectiveEntityForPdf].
+   * own submissions are included; see [entityForReport].
    */
   suspend fun generateEntityReport(
     entityId: String,
     ignoreOffline: Boolean = false,
   ): RecordReport? {
     val current = data()
-    val entities = current.content.entities
-    val effectiveEntity =
-      effectiveEntityForPdf(
-        entities = entities,
-        entityId = entityId,
-        collectorEmail = current.profile.email,
-        includeOthersSubmissions = ignoreOffline || connectivity.isOnline(),
-      ) ?: return null
-    return exporter.entityReport(
-      entity = effectiveEntity,
+    return generateRecordReport.entityReport(
+      entityId = entityId,
+      entities = current.content.entities,
+      collectorEmail = current.profile.email,
       surveyTitle = current.activeSurvey?.title.orEmpty(),
       unitSystem = current.unitSystem,
-      relatedLabelFor = { value ->
-        entities.relatedEntityForPropertyValue(effectiveEntity, value)?.label
-      },
+      ignoreOffline = ignoreOffline,
     )
   }
 
@@ -164,10 +134,10 @@ internal class DataCollectionPdfExports(
   suspend fun generateSubmissionReport(submissionId: String): RecordReport? {
     val current = data()
     val submission = ui().allSubmissions.firstOrNull { it.id == submissionId } ?: return null
-    return exporter.submissionReport(
+    return generateRecordReport.submissionReport(
       submission = submission,
       surveyTitle = current.activeSurvey?.title.orEmpty(),
-      entity = current.content.entities.firstOrNull { it.id == submission.entityId },
+      entities = current.content.entities,
     )
   }
 

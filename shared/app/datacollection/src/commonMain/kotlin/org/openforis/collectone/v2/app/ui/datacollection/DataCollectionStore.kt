@@ -37,6 +37,7 @@ import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
+import org.openforis.collectone.v2.app.domain.usecase.GenerateRecordReportUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 import org.openforis.collectone.v2.map.LngLatBounds
@@ -125,7 +126,7 @@ internal class DataCollectionStore(
     DataCollectionPdfExports(
       scope = viewModelScope,
       exporter = reportExporter,
-      connectivity = connectivityRepository,
+      generateRecordReport = GenerateRecordReportUseCase(reportExporter, connectivityRepository),
       recordImpactEvent = recordImpactEvent,
       data = { data.value },
       ui = { uiState.value },
