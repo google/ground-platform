@@ -19,28 +19,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.core.ids.RecordIds
-import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
-import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
-import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_library_managers_only
 import org.openforis.collectone.v2.web.resources.org_error_not_found
@@ -57,47 +40,9 @@ import org.openforis.collectone.v2.web.ui.text.organizationMessage
  * longer exist, and library actions by people who don't manage the organization.
  */
 class OrganizationViewModelRefusalsTest {
-  private class Fixture(newOrganizationId: () -> String = RecordIds::newId) {
-    val store = seededStore()
-    val scope = CoroutineScope(Dispatchers.Unconfined + Job())
-    val organizationRepository = OrganizationRepositoryImpl(store)
-    val libraryRepository = LibraryRepositoryImpl(store)
-    val authRepository = AuthRepositoryImpl()
-    val viewModel =
-      OrganizationViewModel(
-        organizationRepository = organizationRepository,
-        surveyRepository = SurveyRepositoryImpl(store),
-        authRepository = authRepository,
-        createOrganizationUseCase =
-          CreateOrganizationUseCase(organizationRepository, newOrganizationId),
-        inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
-        manageImagerySourcesUseCase = ManageImagerySourcesUseCase(organizationRepository),
-        libraryRepository = libraryRepository,
-        manageLibraryUseCase = ManageLibraryUseCase(libraryRepository),
-        resolveLibraryUseCase = ResolveLibraryUseCase(),
-        searchConceptsUseCase = SearchConceptsUseCase(),
-      )
-
-    init {
-      // The organization pages are only reachable once signed in.
-      scope.launch { authRepository.signInWithGoogle() }
-    }
-
-    val uiState
-      get() = viewModel.uiState.value
-
-    val me
-      get() = uiState.signedInUserEmail
-
-    fun organization(id: String): Organization = uiState.organization(id)!!
-
-    val kfs
-      get() = organization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-  }
-
   @Test
   fun requestToJoin_andCreateOrganization_recordTheSignedInUsersNameAndPicture() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val expected = CachedProfile(f.uiState.signedInUserName, "avatar:2", "")
 
     val listed = f.uiState.discoverableOrganizations.first { it.member(f.me) == null }
@@ -110,7 +55,8 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun createOrganization_withATakenId_storesNothing_andNotices() {
-    val f = Fixture(newOrganizationId = { SampleOrganizationsData.KENYA_FOREST_SERVICE })
+    val f =
+      OrganizationTestFixture(newOrganizationId = { SampleOrganizationsData.KENYA_FOREST_SERVICE })
     val before = f.uiState.organizations
     f.viewModel.openOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
 
@@ -127,7 +73,7 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun setMemberRole_andRemoveMember_inAMissingOrganization_showTheLastManagerNotices() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.setMemberRole("org-missing", f.me, OrganizationRole.MEMBER)
     assertEquals(organizationMessage(Res.string.org_notice_last_manager_role), f.uiState.notice)
 
@@ -137,7 +83,7 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun removeMember_treatsTheSignedInUsersAddressInAnotherCaseAsLeaving() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val orgId = f.kfs.id
     val name = f.kfs.name
     f.viewModel.openOrganization(orgId)
@@ -150,7 +96,7 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun updateImagerySource_validatesTheUrlByTheSourcesType() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val orgId = f.kfs.id
     assertNull(f.viewModel.addImagerySource(orgId, "Canopy", type = ImagerySourceType.EARTH_ENGINE))
     val source = f.kfs.imagerySources.last()
@@ -189,13 +135,13 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun updatePurposePack_ofAPackThatIsGone_storesItAsANewPack() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
     val packId = "org.${f.kfs.id}.gone"
-    assertTrue(f.uiState.library.purposePacks.none { it.entry.id == packId })
+    assertTrue(f.library.purposePacks.none { it.entry.id == packId })
 
     assertNull(
-      f.viewModel.updatePurposePack(
+      f.libraryViewModel.updatePurposePack(
         organizationId = f.kfs.id,
         packId = packId,
         title = " Restoration ",
@@ -207,7 +153,7 @@ class OrganizationViewModelRefusalsTest {
       )
     )
 
-    val stored = f.uiState.library.purposePacks.first { it.entry.id == packId }.entry
+    val stored = f.library.purposePacks.first { it.entry.id == packId }.entry
     assertEquals(f.kfs.id, stored.organizationId)
     assertEquals("Restoration", stored.title.text)
     assertEquals("Planting", stored.description.text)
@@ -218,48 +164,50 @@ class OrganizationViewModelRefusalsTest {
 
   @Test
   fun createTemplate_withPurposePacks_listsTheTemplateInThosePacks() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    assertNull(f.viewModel.createPurposePack(f.kfs.id, "Audits"))
+    assertNull(f.libraryViewModel.createPurposePack(f.kfs.id, "Audits"))
     val packId = "org.${f.kfs.id}.audits"
 
-    assertNull(f.viewModel.createTemplate(f.kfs.id, "Tree audit", "", emptyList(), listOf(packId)))
+    assertNull(
+      f.libraryViewModel.createTemplate(f.kfs.id, "Tree audit", "", emptyList(), listOf(packId))
+    )
 
-    val template = f.uiState.library.formTemplates.first { it.entry.title.text == "Tree audit" }
-    val pack = f.uiState.library.purposePacks.first { it.entry.id == packId }.entry
+    val template = f.library.formTemplates.first { it.entry.title.text == "Tree audit" }
+    val pack = f.library.purposePacks.first { it.entry.id == packId }.entry
     assertEquals(listOf(template.entry.id), pack.formTemplateIds)
   }
 
   @Test
   fun libraryEdits_inAMissingOrganization_orByANonManager_areRefused() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     assertEquals(
       organizationMessage(Res.string.org_error_not_found),
-      f.viewModel.renameTemplate("org-missing", "eudr_plot_registration", "Mine", ""),
+      f.libraryViewModel.renameTemplate("org-missing", "eudr_plot_registration", "Mine", ""),
     )
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     assertEquals(
       organizationMessage(Res.string.org_error_library_managers_only, f.organization(mekong).name),
-      f.viewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""),
+      f.libraryViewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""),
     )
   }
 
   @Test
   fun libraryActionsWithoutAResult_byANonManager_changeNothing_andShowNoNotice() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     f.viewModel.openOrganization(mekong)
-    val before = f.uiState.library
+    val before = f.library
     assertFalse(before.canEdit)
     val template = assertNotNull(before.formTemplates.firstOrNull()).entry
     val pack = assertNotNull(before.purposePacks.firstOrNull()).entry
 
-    f.viewModel.setTemplatePurposePacks(mekong, template.id, emptyList())
-    f.viewModel.deleteTemplate(mekong, template.id)
-    f.viewModel.deletePurposePack(mekong, pack.id)
-    f.viewModel.setGlobalEntryHidden(mekong, template.id, true)
+    f.libraryViewModel.setTemplatePurposePacks(mekong, template.id, emptyList())
+    f.libraryViewModel.deleteTemplate(mekong, template.id)
+    f.libraryViewModel.deletePurposePack(mekong, pack.id)
+    f.libraryViewModel.setGlobalEntryHidden(mekong, template.id, true)
 
-    assertEquals(before, f.uiState.library)
+    assertEquals(before, f.library)
     assertNull(f.uiState.notice)
     assertFalse(f.uiState.isSaving)
   }

@@ -64,6 +64,8 @@ data class OrganizationLibraryUiState(
    * links questions to its concepts.
    */
   val resolvedLibrary: ResolvedLibrary = ResolvedLibrary(organizationId = null),
+  /** Whether a write to the library is in flight. */
+  val isSaving: Boolean = false,
 ) {
   /** Concepts owned by the open organization (all concepts on `"All users"`). */
   val organizationConcepts: List<LibraryEntryRow<LibraryConcept>>

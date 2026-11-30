@@ -79,7 +79,7 @@ import org.openforis.collectone.v2.web.resources.org_templates_org_title
 @Composable
 internal fun TemplatesPane(
   library: OrganizationLibraryUiState,
-  actions: OrganizationActions,
+  actions: OrganizationLibraryActions,
   organization: Organization,
   isLoading: Boolean = false,
 ) {

@@ -24,7 +24,7 @@ import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 /**
  * User intents of the organization page's library tabs (Dictionary, Templates, and Purposes). On
  * the synthetic "All users" organization they edit the global library. Implemented by
- * [OrganizationViewModel] through [OrganizationLibraryEditor].
+ * [OrganizationLibraryViewModel].
  *
  * Intents that return an [OrganizationMessage] validate synchronously and return why nothing was
  * saved (so the dialog can stay open and show it), or `null` once the write has started. Only

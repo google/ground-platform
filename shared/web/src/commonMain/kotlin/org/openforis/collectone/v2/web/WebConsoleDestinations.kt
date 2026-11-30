@@ -110,8 +110,10 @@ import org.openforis.collectone.v2.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.v2.web.ui.onboarding.WebSignInPage
 import org.openforis.collectone.v2.web.ui.onboarding.WebTermsOfServicePage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationHeaderContext
+import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationPage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
+import org.openforis.collectone.v2.web.ui.organization.OrganizationUiState
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationsPage
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
@@ -143,7 +145,7 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
   return WebAppHeaderUiState(
     saveStatus =
       headerSaveStatus(
-        isSavingLocally = surveyEditorUiState.isSaving || organizationUiState.isSaving,
+        isSavingLocally = surveyEditorUiState.isSaving || isSavingOrganizations(),
         outbox = outboxSaveStatus,
         // A rejected edit isn't retried (canRetry is false); the header says so until dismissed.
         hasUnacknowledgedRejection = backendError?.canRetry == false,
@@ -157,6 +159,17 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
       collectActiveSurveyAccess(web.viewModels, web.dataHolder.appData).affiliation,
     isPlatformAdmin = organizationUiState.isPlatformAdmin,
   )
+}
+
+/**
+ * Whether a write to an organization, its memberships, or its library is in flight, from the
+ * session's organization ViewModels.
+ */
+@Composable
+internal fun isSavingOrganizations(): Boolean {
+  val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
+  val libraryUiState by sessionViewModel<OrganizationLibraryViewModel>().uiState.collectAsState()
+  return organizationUiState.isSaving || libraryUiState.isSaving
 }
 
 /**
@@ -446,6 +459,7 @@ internal fun OrganizationsDestination(
     uiState = uiState,
     actions = organization,
     isLoading = !hasCompletedInitialSync && uiState.organizations.isEmpty(),
+    isSaving = isSavingOrganizations(),
     header = { onCreateOrganizationClick ->
       WebConsoleHeader(
         web = web,
@@ -502,7 +516,9 @@ internal fun OrganizationDestination(
   onTabChange: (OrganizationTab) -> Unit = {},
 ) {
   val organizationViewModel = sessionViewModel<OrganizationViewModel>()
+  val libraryViewModel = sessionViewModel<OrganizationLibraryViewModel>()
   val uiState by organizationViewModel.uiState.collectAsState()
+  val libraryUiState by libraryViewModel.uiState.collectAsState()
   val dashboardState by web.viewModels.dashboard.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val isLoading = !hasCompletedInitialSync
@@ -513,7 +529,10 @@ internal fun OrganizationDestination(
     ) {
       OrganizationPage(
         uiState = uiState,
+        library = libraryUiState,
         actions = organizationViewModel,
+        libraryActions = libraryViewModel,
+        isSaving = isSavingOrganizations(),
         onOpenImpact = { organizationId -> navigation.open(ImpactRoute(organizationId)) },
         sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,
         onSidePanelWidthChange = web.viewModels.dashboard::updateSidePanelWidth,
@@ -529,52 +548,72 @@ internal fun OrganizationDestination(
         initialTab = initialTab,
         onTabChange = onTabChange,
         header = { onCreateSurveyClick ->
-          val organization = uiState.openOrganization
-          WebConsoleHeader(
+          OrganizationPageHeader(
             web = web,
             navigation = navigation,
             onSignOut = onSignOut,
-            navigationIcon = {
-              IconButton(onClick = { organizationViewModel.openOrganizations() }) {
-                Icon(
-                  Icons.AutoMirrored.Outlined.ArrowBack,
-                  contentDescription = stringResource(Res.string.org_back_to_organizations),
-                )
-              }
-            },
-            context = {
-              if (organization != null) {
-                OrganizationHeaderContext(
-                  organization = organization,
-                  surveyCount = uiState.surveyCountInOrganization(organization.id),
-                )
-              } else {
-                WebHeaderContext(title = stringResource(Res.string.org_organization_label))
-              }
-            },
-            actions = {
-              if (organization != null && !organization.isSynthetic) {
-                WebHeaderButton(
-                  text = stringResource(Res.string.org_view_impact),
-                  icon = Icons.Outlined.Insights,
-                  onClick = { navigation.open(ImpactRoute(organization.id)) },
-                )
-              }
-              // Nobody creates surveys in "All users": isMemberOf is false for it.
-              if (organization != null && uiState.isMemberOf(organization)) {
-                WebHeaderButton(
-                  text = stringResource(Res.string.org_create_survey),
-                  icon = Icons.Outlined.Add,
-                  onClick = onCreateSurveyClick,
-                  tonal = true,
-                )
-              }
-            },
+            uiState = uiState,
+            onBack = organizationViewModel::openOrganizations,
+            onCreateSurveyClick = onCreateSurveyClick,
           )
         },
       )
     }
   }
+}
+
+/** The header of the [OrganizationPage]: the open organization of [uiState] and its buttons. */
+@Composable
+private fun OrganizationPageHeader(
+  web: WebAppState,
+  navigation: WebPageNavigation,
+  onSignOut: () -> Unit,
+  uiState: OrganizationUiState,
+  onBack: () -> Unit,
+  onCreateSurveyClick: () -> Unit,
+) {
+  val organization = uiState.openOrganization
+  WebConsoleHeader(
+    web = web,
+    navigation = navigation,
+    onSignOut = onSignOut,
+    navigationIcon = {
+      IconButton(onClick = { onBack() }) {
+        Icon(
+          Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = stringResource(Res.string.org_back_to_organizations),
+        )
+      }
+    },
+    context = {
+      if (organization != null) {
+        OrganizationHeaderContext(
+          organization = organization,
+          surveyCount = uiState.surveyCountInOrganization(organization.id),
+        )
+      } else {
+        WebHeaderContext(title = stringResource(Res.string.org_organization_label))
+      }
+    },
+    actions = {
+      if (organization != null && !organization.isSynthetic) {
+        WebHeaderButton(
+          text = stringResource(Res.string.org_view_impact),
+          icon = Icons.Outlined.Insights,
+          onClick = { navigation.open(ImpactRoute(organization.id)) },
+        )
+      }
+      // Nobody creates surveys in "All users": isMemberOf is false for it.
+      if (organization != null && uiState.isMemberOf(organization)) {
+        WebHeaderButton(
+          text = stringResource(Res.string.org_create_survey),
+          icon = Icons.Outlined.Add,
+          onClick = onCreateSurveyClick,
+          tonal = true,
+        )
+      }
+    },
+  )
 }
 
 /**

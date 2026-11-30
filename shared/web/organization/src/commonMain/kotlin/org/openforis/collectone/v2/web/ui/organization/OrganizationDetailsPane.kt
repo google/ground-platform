@@ -115,6 +115,7 @@ internal fun DetailsPane(
   isManager: Boolean,
   onOpenImpact: (organizationId: String) -> Unit,
   imageFilePicker: ImageFilePicker = ::openPlatformImageFilePicker,
+  isSaving: Boolean = uiState.isSaving,
 ) {
   Column(
     modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
@@ -124,7 +125,7 @@ internal fun DetailsPane(
       EditableDetailsCard(
         actions = actions,
         organization = organization,
-        isSaving = uiState.isSaving,
+        isSaving = isSaving,
         imageFilePicker = imageFilePicker,
       )
       if (!organization.isSynthetic) {

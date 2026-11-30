@@ -31,16 +31,12 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.AuthProfile
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
+import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.web.domain.model.toMemberProfile
-import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
-import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 /**
@@ -53,10 +49,7 @@ internal class OrganizationStore(
   private val organizationRepository: OrganizationRepository,
   private val surveyRepository: SurveyRepository,
   private val authRepository: AuthRepository,
-  private val libraryRepository: LibraryRepository,
-  private val manageLibraryUseCase: ManageLibraryUseCase,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
-  private val searchConceptsUseCase: SearchConceptsUseCase,
+  private val openOrganizationRepository: OpenOrganizationRepository,
 ) {
   private val viewModelScope
     get() = scope
@@ -68,22 +61,12 @@ internal class OrganizationStore(
     val activeSurveyId: String = "",
     val isSignedIn: Boolean = false,
     val profile: AuthProfile = AuthProfile("", "", ""),
-    val libraries: Map<String, OrganizationLibrary> = emptyMap(),
-  ) {
-    fun toLibraryData() =
-      OrganizationLibraryEditor.LibraryData(
-        organizations = organizations,
-        libraries = libraries,
-        isSignedIn = isSignedIn,
-        signedInEmail = profile.email,
-      )
-  }
+  )
 
   /** Session (non-persisted) state of the organization pages. */
   data class Session(
     val openOrganizationId: String? = null,
     val notice: OrganizationMessage? = null,
-    val dictionaryQuery: String = "",
     val isSaving: Boolean = false,
   )
 
@@ -93,15 +76,13 @@ internal class OrganizationStore(
         surveyRepository.observeSurveys(),
         surveyRepository.observeActiveSurveyId(),
         authRepository.observeSession(),
-        libraryRepository.observeLibraries(),
-      ) { organizations, surveys, activeSurveyId, auth, libraries ->
+      ) { organizations, surveys, activeSurveyId, auth ->
         Data(
           organizations = organizations,
           surveys = surveys,
           activeSurveyId = activeSurveyId,
           isSignedIn = auth.isSignedIn,
           profile = auth.profile,
-          libraries = libraries,
         )
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, Data())
@@ -114,17 +95,12 @@ internal class OrganizationStore(
   /** Replaces the session state with [transform] of it. */
   fun update(transform: (Session) -> Session) = mutableSession.update(transform)
 
-  val libraryEditor =
-    OrganizationLibraryEditor(
-      manageLibraryUseCase = manageLibraryUseCase,
-      resolveLibraryUseCase = resolveLibraryUseCase,
-      searchConceptsUseCase = searchConceptsUseCase,
-      data = { data.value.toLibraryData() },
-      onDictionaryQueryChange = { query ->
-        mutableSession.update { it.copy(dictionaryQuery = query) }
-      },
-      launchSaving = ::launchSaving,
-    )
+  init {
+    // Whatever lists the open organization's content (its library) follows it from the repository.
+    viewModelScope.launch {
+      session.collect { openOrganizationRepository.setOpenOrganization(it.openOrganizationId) }
+    }
+  }
 
   private val mutableEvents =
     MutableSharedFlow<OrganizationEvent>(
@@ -154,12 +130,6 @@ internal class OrganizationStore(
       signedInUserName = data.profile.displayName,
       openOrganizationId = session.openOrganizationId,
       notice = session.notice,
-      library =
-        libraryEditor.uiState(
-          data.toLibraryData(),
-          session.openOrganizationId,
-          session.dictionaryQuery,
-        ),
       isSaving = session.isSaving,
     )
 

@@ -174,7 +174,8 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
  * Manager can't be demoted or removed.
  *
  * The page shows the open organization of [uiState] with its navigation panel, section panes,
- * notice banner, and stringResource(Res.string.org_create_survey) dialog.
+ * notice banner, and stringResource(Res.string.org_create_survey) dialog; [library] is that
+ * organization's library, edited through [libraryActions].
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
  * @param header the page header; it receives the click handler of its
@@ -182,11 +183,15 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
  * @param onOpenImpact opens the Impact page on an organization's published numbers.
  * @param initialTab the section to open on, instead of the default one.
  * @param onTabChange receives each section the user switches to.
+ * @param isSaving whether a write to the organization, its imagery sources, or its library is in
+ *   flight; saving the details waits for it.
  */
 @Composable
 fun OrganizationPage(
   uiState: OrganizationUiState,
+  library: OrganizationLibraryUiState,
   actions: OrganizationActions,
+  libraryActions: OrganizationLibraryActions,
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
   onOpenSurvey: (surveyId: String) -> Unit,
@@ -199,6 +204,7 @@ fun OrganizationPage(
   initialTab: OrganizationTab? = null,
   onTabChange: (OrganizationTab) -> Unit = {},
   imageFilePicker: ImageFilePicker = ::openPlatformImageFilePicker,
+  isSaving: Boolean = uiState.isSaving,
 ) {
   val organization = uiState.openOrganization
   val isManager = organization != null && uiState.managesOrganization(organization)
@@ -227,7 +233,7 @@ fun OrganizationPage(
       OrganizationNavigation(
         organization = organization,
         surveyCount = uiState.surveyCountInOrganization(organization.id),
-        library = uiState.library,
+        library = library,
         isManager = isManager,
         selected = tab,
         onSelect = {
@@ -248,7 +254,10 @@ fun OrganizationPage(
         OrganizationTabContent(
           tab = tab,
           uiState = uiState,
+          library = library,
+          isSaving = isSaving,
           actions = actions,
+          libraryActions = libraryActions,
           organization = organization,
           isManager = isManager,
           isMember = isMember,
@@ -306,7 +315,10 @@ private fun OrganizationEmptyOrLoading(isLoading: Boolean, onBack: () -> Unit) {
 private fun OrganizationTabContent(
   tab: OrganizationTab,
   uiState: OrganizationUiState,
+  library: OrganizationLibraryUiState,
+  isSaving: Boolean,
   actions: OrganizationActions,
+  libraryActions: OrganizationLibraryActions,
   organization: Organization,
   isManager: Boolean,
   isMember: Boolean,
@@ -325,15 +337,22 @@ private fun OrganizationTabContent(
     NoticeSlot(uiState, actions)
     when (tab) {
       OrganizationTab.DETAILS ->
-        DetailsPane(uiState, actions, organization, isManager, onOpenImpact, imageFilePicker)
+        DetailsPane(
+          uiState = uiState,
+          actions = actions,
+          organization = organization,
+          isManager = isManager,
+          onOpenImpact = onOpenImpact,
+          imageFilePicker = imageFilePicker,
+          isSaving = isSaving,
+        )
       OrganizationTab.SURVEYS ->
         SurveysPane(uiState, organization, isMember, onOpenSurvey, onCreateSurvey, isLoading)
       OrganizationTab.MEMBERS -> MembersPane(uiState, actions, organization, isManager)
       OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(actions, organization, isManager)
-      OrganizationTab.PURPOSES -> PurposesPane(uiState.library, actions, organization, isLoading)
-      OrganizationTab.DICTIONARY ->
-        DictionaryPane(uiState.library, actions, organization, isLoading)
-      OrganizationTab.TEMPLATES -> TemplatesPane(uiState.library, actions, organization, isLoading)
+      OrganizationTab.PURPOSES -> PurposesPane(library, libraryActions, organization, isLoading)
+      OrganizationTab.DICTIONARY -> DictionaryPane(library, libraryActions, organization, isLoading)
+      OrganizationTab.TEMPLATES -> TemplatesPane(library, libraryActions, organization, isLoading)
       OrganizationTab.COST_CONTROLS -> CostControlsPane(organization, isManager, actions)
       OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, isLoading)
       OrganizationTab.MOBILE_APP -> MobileClientVersionPane(LocalClientVersionRepository.current)

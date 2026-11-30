@@ -90,7 +90,7 @@ import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 @Composable
 internal fun PurposesPane(
   library: OrganizationLibraryUiState,
-  actions: OrganizationActions,
+  actions: OrganizationLibraryActions,
   organization: Organization,
   isLoading: Boolean = false,
 ) {

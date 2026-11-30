@@ -37,6 +37,7 @@ Following the Dependency Inversion Principle, repository contracts are owned by 
 - `DeviceStorageRepository`: The device's measured free and total storage.
 - `UserDataSyncRepository`: Progress of the initial sync with the user data service, whether the user's changes are saved, and when the device last synced.
 - `NoticeRepository`: The session's notice, one short message at a time, that whichever screen is visible shows. In memory, one per client session.
+- `OpenOrganizationRepository`: Which organization the web console's organization page shows. In memory, not stored.
 - `TransactionRunner`: Execute multi-repository writes atomically within a single transaction.
 
 ## Role in the Overall Architecture

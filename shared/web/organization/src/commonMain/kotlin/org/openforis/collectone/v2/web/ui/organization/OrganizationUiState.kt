@@ -47,9 +47,7 @@ data class OrganizationUiState(
   val openOrganizationId: String? = null,
   /** Notice from the last organization action (e.g. a refused change), shown on the pages. */
   val notice: OrganizationMessage? = null,
-  /** Library of the open organization (Dictionary, Templates, and Purposes tabs). */
-  val library: OrganizationLibraryUiState = OrganizationLibraryUiState(),
-  /** Whether an in-flight organization or library remote mutation is in progress. */
+  /** Whether a write to an organization or its memberships is in flight. */
   val isSaving: Boolean = false,
 ) {
   /** The organization shown on the organization page, if it still exists. */

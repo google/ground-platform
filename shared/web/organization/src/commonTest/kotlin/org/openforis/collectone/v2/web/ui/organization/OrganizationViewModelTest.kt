@@ -22,16 +22,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.domain.model.ConceptDataType
 import org.openforis.collectone.v2.app.domain.model.ConceptLink
@@ -50,14 +41,8 @@ import org.openforis.collectone.v2.app.domain.model.QuotaTier
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.web.domain.model.OrganizationRelation
 import org.openforis.collectone.v2.web.domain.model.relationTo
-import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
-import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
-import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_already_invited
 import org.openforis.collectone.v2.web.resources.org_error_enter_name
@@ -76,46 +61,9 @@ import org.openforis.collectone.v2.web.ui.text.organizationMessage
 
 /** See `OnboardingViewModelTest` (shared/app) for why fixtures are built outside `runNow`. */
 class OrganizationViewModelTest {
-  private class Fixture {
-    val store = seededStore()
-    val scope = CoroutineScope(Dispatchers.Unconfined + Job())
-    val organizationRepository = OrganizationRepositoryImpl(store)
-    val libraryRepository = LibraryRepositoryImpl(store)
-    val authRepository = AuthRepositoryImpl()
-    val viewModel =
-      OrganizationViewModel(
-        organizationRepository = organizationRepository,
-        surveyRepository = SurveyRepositoryImpl(store),
-        authRepository = authRepository,
-        createOrganizationUseCase = CreateOrganizationUseCase(organizationRepository),
-        inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
-        manageImagerySourcesUseCase = ManageImagerySourcesUseCase(organizationRepository),
-        libraryRepository = libraryRepository,
-        manageLibraryUseCase = ManageLibraryUseCase(libraryRepository),
-        resolveLibraryUseCase = ResolveLibraryUseCase(),
-        searchConceptsUseCase = SearchConceptsUseCase(),
-      )
-
-    init {
-      // The organization pages are only reachable once signed in.
-      scope.launch { authRepository.signInWithGoogle() }
-    }
-
-    val uiState
-      get() = viewModel.uiState.value
-
-    val me
-      get() = uiState.signedInUserEmail
-
-    fun organization(id: String): Organization = uiState.organization(id)!!
-
-    val kfs
-      get() = organization(SampleOrganizationsData.KENYA_FOREST_SERVICE)
-  }
-
   @Test
   fun initialState_hasSeededOrganizations_andNothingOpen() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     assertTrue(f.uiState.organizations.isNotEmpty())
     assertTrue(f.uiState.surveys.isNotEmpty())
     assertEquals(SampleOrganizationsData.SIGNED_IN_EMAIL, f.me)
@@ -139,7 +87,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun isSaving_defaultsToFalse_andIsFalseAfterMutations() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     assertFalse(f.uiState.isSaving)
 
     f.viewModel.updateOrganizationDetails(
@@ -157,7 +105,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateOrganizationQuotaLimits_persistsChanges() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val orgId = SampleOrganizationsData.KENYA_FOREST_SERVICE
     val customLimits =
       QuotaLimitsConfig(
@@ -174,7 +122,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun openOrganization_andOpenOrganizations_publishNavigationEvents_andClearTheNotice() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       f.viewModel.openOrganization(f.kfs.id)
       assertEquals(f.kfs.id, f.uiState.openOrganizationId)
@@ -190,7 +138,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun createOrganization_storesItWithTheCreatorAsManager_opensIt_andNotices() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       val before = f.uiState.organizations.size
       val id = f.viewModel.createOrganization("  Mangrove Watch ", " Coastal monitoring ", false)
@@ -218,7 +166,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateOrganizationDetails_trimsFields() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.updateOrganizationDetails(
       f.kfs.id,
       " KFS ",
@@ -237,7 +185,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun createOrganization_persistsTheTypeAndCountry() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val id =
       f.viewModel.createOrganization(
         name = "Sahel Growers",
@@ -259,7 +207,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun createOrganization_withAnUnknownCountry_storesNothing_andNotices() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val before = f.uiState.organizations.size
     val id = f.viewModel.createOrganization("Nowhere", "", true, OrganizationType.OTHER, "QQ")
     assertNull(f.uiState.organization(id))
@@ -273,7 +221,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateOrganizationDetails_persistsTypeAndCountry_andBlankClearsTheCountry() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val kfs = f.kfs
     f.viewModel.updateOrganizationDetails(
       kfs.id,
@@ -302,7 +250,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateOrganizationDetails_persistsAndClearsLogoUrl() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val kfs = f.kfs
     val logoDataUrl = "data:image/png;base64,iVBORw0KGgo="
 
@@ -333,7 +281,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateOrganizationDetails_withAnUnknownCountry_savesNothing_andNotices() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val before = f.kfs
     f.viewModel.updateOrganizationDetails(
       before.id,
@@ -350,7 +298,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun allUsers_hidesTypeAndCountry_andIgnoresEditsToThem() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val allUsers = f.organization(SampleOrganizationsData.ALL_USERS)
     assertFalse(allUsers.hasTypeAndCountry)
     assertTrue(f.kfs.hasTypeAndCountry)
@@ -372,7 +320,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun excludeFromPlatformAggregates_isOffByDefault_andOnlyManagersChangeIt() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     assertFalse(f.kfs.excludeFromPlatformAggregates)
     // The sample Open Foris Community keeps its data out of platform-wide numbers.
     assertTrue(
@@ -394,7 +342,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun deleteOrganization_returnsToTheDirectory_andNotices() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       val name = f.kfs.name
       f.viewModel.openOrganization(f.kfs.id)
@@ -408,7 +356,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun inviteMember_validatesTheAddress_thenAddsAnInvite_whichCanBeResetAndAccepted() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val orgId = f.kfs.id
     assertEquals(
       organizationMessage(Res.string.org_error_invalid_email),
@@ -452,7 +400,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun requestToJoin_thenApprove_makesTheSignedInUserAMember() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val listed = f.uiState.discoverableOrganizations.first { it.member(f.me) == null }
     f.viewModel.requestToJoin(listed.id)
     assertEquals(MembershipStatus.REQUESTED, f.organization(listed.id).member(f.me)?.status)
@@ -465,7 +413,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun setMemberRole_refusesToDemoteTheLastManager_withANotice() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val orgId = f.kfs.id
     // Demote every other Manager first so the signed-in user is the last one.
     f.kfs.managers
@@ -484,7 +432,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun removeMember_removesOthers_andLeavingReturnsToTheDirectory() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       val orgId = f.kfs.id
       val other = f.kfs.activeMembers.first { it.email != f.me && !it.isActiveManager }
@@ -515,7 +463,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun imagerySources_areValidated_added_edited_toggled_andRemoved() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       val orgId = f.kfs.id
       val url = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
@@ -561,7 +509,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun reset_clearsTheOpenOrganizationAndNotice() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.createOrganization("Temp", "", true)
     assertNotNull(f.uiState.openOrganizationId)
     assertNotNull(f.uiState.notice)
@@ -574,9 +522,9 @@ class OrganizationViewModelTest {
 
   @Test
   fun library_ofAnOrganization_listsItsEntriesFirst_andGlobalOnesReadOnly() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    val library = f.uiState.library
+    val library = f.library
     assertEquals(f.kfs.id, library.organizationId)
     assertFalse(library.isGlobalLibrary)
     assertTrue(library.canEdit)
@@ -606,9 +554,9 @@ class OrganizationViewModelTest {
 
   @Test
   fun library_ofAllUsers_isTheEditableGlobalLibrary_forPlatformAdminsOnly() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(Organization.ALL_USERS_ID)
-    val library = f.uiState.library
+    val library = f.library
     assertTrue(library.isGlobalLibrary)
     assertTrue(library.canEdit) // The signed-in demo user is an "All users" Manager.
     assertTrue(library.globalConcepts.isEmpty())
@@ -619,96 +567,96 @@ class OrganizationViewModelTest {
 
   @Test
   fun library_isReadOnlyForNonManagers() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     f.viewModel.openOrganization(mekong)
-    val library = f.uiState.library
+    val library = f.library
     assertFalse(library.canEdit)
     assertTrue(library.formTemplates.none { it.canEdit || it.canHide })
-    assertNotNull(f.viewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""))
-    f.viewModel.setGlobalEntryHidden(mekong, "eudr_plot_registration", true)
-    assertTrue(f.uiState.library.formTemplates.none { it.isHidden })
+    assertNotNull(f.libraryViewModel.renameTemplate(mekong, "eudr_plot_registration", "Mine", ""))
+    f.libraryViewModel.setGlobalEntryHidden(mekong, "eudr_plot_registration", true)
+    assertTrue(f.library.formTemplates.none { it.isHidden })
   }
 
   @Test
   fun dictionaryQuery_filtersConceptsAcrossLanguages() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    f.viewModel.setDictionaryQuery("cultivo")
-    assertEquals("eudr.commodity", f.uiState.library.concepts.first().entry.id)
-    assertTrue(f.uiState.library.concepts.size < f.uiState.library.totalConceptCount)
-    f.viewModel.setDictionaryQuery("coffee cherry")
+    f.libraryViewModel.setDictionaryQuery("cultivo")
+    assertEquals("eudr.commodity", f.library.concepts.first().entry.id)
+    assertTrue(f.library.concepts.size < f.library.totalConceptCount)
+    f.libraryViewModel.setDictionaryQuery("coffee cherry")
     assertEquals(
       "org.00000013-31cc-5c95-90ea-379f624a5c72.cherry_delivery_kg",
-      f.uiState.library.concepts.first().entry.id,
+      f.library.concepts.first().entry.id,
     )
-    f.viewModel.setDictionaryQuery("")
-    assertEquals(f.uiState.library.totalConceptCount, f.uiState.library.concepts.size)
+    f.libraryViewModel.setDictionaryQuery("")
+    assertEquals(f.library.totalConceptCount, f.library.concepts.size)
   }
 
   @Test
   fun saveConcept_validatesThenStoresIt_andDeleteOnlyRemovesDrafts() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    val id = f.uiState.library.newConceptId(f.uiState.library.suggestedName("Drying days"))
+    val id = f.library.newConceptId(f.library.suggestedName("Drying days"))
     assertEquals("org.00000013-31cc-5c95-90ea-379f624a5c72.drying_days", id)
     val concept =
       LibraryConcept(id, f.kfs.id, LocalizedText.en("Drying days"), ConceptDataType.INTEGER)
-    assertNotNull(f.viewModel.saveConcept(concept.copy(label = LocalizedText()), isNew = true))
-    assertNotNull(f.viewModel.saveConcept(concept.copy(id = "core.drying_days"), isNew = true))
-    assertNull(f.viewModel.saveConcept(concept, isNew = true))
-    assertTrue(f.uiState.library.organizationConcepts.any { it.entry.id == id })
+    assertNotNull(
+      f.libraryViewModel.saveConcept(concept.copy(label = LocalizedText()), isNew = true)
+    )
+    assertNotNull(
+      f.libraryViewModel.saveConcept(concept.copy(id = "core.drying_days"), isNew = true)
+    )
+    assertNull(f.libraryViewModel.saveConcept(concept, isNew = true))
+    assertTrue(f.library.organizationConcepts.any { it.entry.id == id })
 
     assertNotNull(
-      f.viewModel.deleteConcept(
+      f.libraryViewModel.deleteConcept(
         f.kfs.id,
         "org.00000013-31cc-5c95-90ea-379f624a5c72.cherry_delivery_kg",
       )
     )
-    assertNull(f.viewModel.deleteConcept(f.kfs.id, id))
-    assertTrue(f.uiState.library.organizationConcepts.none { it.entry.id == id })
+    assertNull(f.libraryViewModel.deleteConcept(f.kfs.id, id))
+    assertTrue(f.library.organizationConcepts.none { it.entry.id == id })
   }
 
   @Test
   fun hidingAGlobalTemplate_marksItHidden_andCanBeUndone() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    f.viewModel.setGlobalEntryHidden(f.kfs.id, "ferm_monitoring_wave", true)
-    assertTrue(
-      f.uiState.library.formTemplates.first { it.entry.id == "ferm_monitoring_wave" }.isHidden
-    )
-    f.viewModel.setGlobalEntryHidden(f.kfs.id, "ferm_monitoring_wave", false)
-    assertFalse(
-      f.uiState.library.formTemplates.first { it.entry.id == "ferm_monitoring_wave" }.isHidden
-    )
+    f.libraryViewModel.setGlobalEntryHidden(f.kfs.id, "ferm_monitoring_wave", true)
+    assertTrue(f.library.formTemplates.first { it.entry.id == "ferm_monitoring_wave" }.isHidden)
+    f.libraryViewModel.setGlobalEntryHidden(f.kfs.id, "ferm_monitoring_wave", false)
+    assertFalse(f.library.formTemplates.first { it.entry.id == "ferm_monitoring_wave" }.isHidden)
   }
 
   @Test
   fun renameAndDelete_organizationTemplatesAndPacks() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val templateId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_member_plot_audit"
     val packId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_certification_audit"
     f.viewModel.openOrganization(f.kfs.id)
     assertEquals(
       OrganizationMessage.Text("Enter a title."),
-      f.viewModel.renameTemplate(f.kfs.id, templateId, " ", ""),
+      f.libraryViewModel.renameTemplate(f.kfs.id, templateId, " ", ""),
     )
-    assertNull(f.viewModel.renameTemplate(f.kfs.id, templateId, "Plot audit", ""))
-    assertEquals("Plot audit", f.uiState.library.templateTitles[templateId])
-    assertNull(f.viewModel.renamePurposePack(f.kfs.id, packId, "Certification", "Yearly"))
+    assertNull(f.libraryViewModel.renameTemplate(f.kfs.id, templateId, "Plot audit", ""))
+    assertEquals("Plot audit", f.library.templateTitles[templateId])
+    assertNull(f.libraryViewModel.renamePurposePack(f.kfs.id, packId, "Certification", "Yearly"))
     assertEquals(
       "Certification",
-      f.uiState.library.purposePacks.first { it.entry.id == packId }.entry.title.text,
+      f.library.purposePacks.first { it.entry.id == packId }.entry.title.text,
     )
-    f.viewModel.deleteTemplate(f.kfs.id, templateId)
-    f.viewModel.deletePurposePack(f.kfs.id, packId)
-    assertTrue(f.uiState.library.formTemplates.none { it.entry.id == templateId })
-    assertTrue(f.uiState.library.purposePacks.none { it.entry.id == packId })
+    f.libraryViewModel.deleteTemplate(f.kfs.id, templateId)
+    f.libraryViewModel.deletePurposePack(f.kfs.id, packId)
+    assertTrue(f.library.formTemplates.none { it.entry.id == templateId })
+    assertTrue(f.library.purposePacks.none { it.entry.id == packId })
   }
 
   @Test
   fun allUsers_onlyInvitesManagers_andRefusesDemotionWithANotice() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val allUsers = Organization.ALL_USERS_ID
     assertNotNull(f.viewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MEMBER))
     assertNull(f.viewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MANAGER))
@@ -721,17 +669,19 @@ class OrganizationViewModelTest {
 
   @Test
   fun createTemplate_andSaveTemplateForm_storeTemplateAndConceptLinks() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
 
     assertEquals(
       OrganizationMessage.Text("Enter a title."),
-      f.viewModel.createTemplate(f.kfs.id, "  ", ""),
+      f.libraryViewModel.createTemplate(f.kfs.id, "  ", ""),
     )
-    assertNull(f.viewModel.createTemplate(f.kfs.id, "Nursery Seedling Check", "Monthly count"))
+    assertNull(
+      f.libraryViewModel.createTemplate(f.kfs.id, "Nursery Seedling Check", "Monthly count")
+    )
 
     val createdId = "org.00000013-31cc-5c95-90ea-379f624a5c72.nursery_seedling_check"
-    val createdRow = f.uiState.library.formTemplates.firstOrNull { it.entry.id == createdId }
+    val createdRow = f.library.formTemplates.firstOrNull { it.entry.id == createdId }
     assertNotNull(createdRow)
     assertEquals("Nursery Seedling Check", createdRow.entry.title.text)
     assertEquals("Monthly count", createdRow.entry.description.text)
@@ -761,7 +711,7 @@ class OrganizationViewModelTest {
 
     val createdForm = createdRow.entry.form
     assertNotNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         createdId,
         createdForm.copy(
@@ -780,7 +730,7 @@ class OrganizationViewModelTest {
       )
     )
     assertNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         createdId,
         createdForm.copy(questions = questions),
@@ -789,7 +739,7 @@ class OrganizationViewModelTest {
       )
     )
 
-    val updatedTemplate = f.uiState.library.formTemplates.first { it.entry.id == createdId }.entry
+    val updatedTemplate = f.library.formTemplates.first { it.entry.id == createdId }.entry
     assertEquals(2, updatedTemplate.form.questions.size)
     assertEquals(1, updatedTemplate.linkedQuestionCount)
     assertEquals(
@@ -800,7 +750,7 @@ class OrganizationViewModelTest {
 
   @Test
   fun openAdminPanel_routesToAllUsersOrganization_andExcludesFromMyOrganizations() = runTest {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.events.test {
       assertTrue(f.uiState.isPlatformAdmin)
       assertTrue(f.uiState.myOrganizations.none { it.id == Organization.ALL_USERS_ID })
@@ -819,15 +769,15 @@ class OrganizationViewModelTest {
 
   @Test
   fun createPurposePack_andUpdatePurposePack_updatesImpactPillarAndTemplateIds() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
 
     assertEquals(
       OrganizationMessage.Text("Enter a title."),
-      f.viewModel.createPurposePack(f.kfs.id, "  "),
+      f.libraryViewModel.createPurposePack(f.kfs.id, "  "),
     )
     assertNull(
-      f.viewModel.createPurposePack(
+      f.libraryViewModel.createPurposePack(
         organizationId = f.kfs.id,
         title = "Biodiversity Monitoring",
         description = "Species tracking",
@@ -838,7 +788,7 @@ class OrganizationViewModelTest {
     )
 
     val packId = "org.${f.kfs.id}.biodiversity_monitoring"
-    val created = f.uiState.library.purposePacks.firstOrNull { it.entry.id == packId }
+    val created = f.library.purposePacks.firstOrNull { it.entry.id == packId }
     assertNotNull(created)
     assertEquals("Biodiversity Monitoring", created.entry.title.text)
     assertEquals("Species tracking", created.entry.description.text)
@@ -846,7 +796,7 @@ class OrganizationViewModelTest {
     assertEquals(listOf("tpl-1", "tpl-2"), created.entry.formTemplateIds)
 
     assertNull(
-      f.viewModel.updatePurposePack(
+      f.libraryViewModel.updatePurposePack(
         organizationId = f.kfs.id,
         packId = packId,
         title = "Updated Biodiversity Monitoring",
@@ -858,7 +808,7 @@ class OrganizationViewModelTest {
       )
     )
 
-    val updated = f.uiState.library.purposePacks.first { it.entry.id == packId }
+    val updated = f.library.purposePacks.first { it.entry.id == packId }
     assertEquals("Updated Biodiversity Monitoring", updated.entry.title.text)
     assertEquals("Updated description", updated.entry.description.text)
     assertEquals(ImpactPillar.ADAPTATION, updated.entry.pillar)
@@ -867,12 +817,12 @@ class OrganizationViewModelTest {
 
   @Test
   fun updateTemplateDetails_andSetTemplatePurposePacks_synchronizesPurposePacksBidirectionally() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
 
     // Create a purpose pack
     assertNull(
-      f.viewModel.createPurposePack(
+      f.libraryViewModel.createPurposePack(
         organizationId = f.kfs.id,
         title = "Tree Health",
         description = "Health metrics",
@@ -883,7 +833,7 @@ class OrganizationViewModelTest {
 
     // Create a template associated with this pack
     assertNull(
-      f.viewModel.createTemplate(
+      f.libraryViewModel.createTemplate(
         organizationId = f.kfs.id,
         title = "Canopy Survey",
         description = "Canopy coverage",
@@ -894,12 +844,12 @@ class OrganizationViewModelTest {
     val templateId = "org.${f.kfs.id}.canopy_survey"
 
     // Verify pack now contains the template
-    val packWithTpl = f.uiState.library.purposePacks.first { it.entry.id == packId }
+    val packWithTpl = f.library.purposePacks.first { it.entry.id == packId }
     assertTrue(templateId in packWithTpl.entry.formTemplateIds)
 
     // Update template details to disassociate from pack
     assertNull(
-      f.viewModel.updateTemplateDetails(
+      f.libraryViewModel.updateTemplateDetails(
         organizationId = f.kfs.id,
         templateId = templateId,
         title = "Canopy Survey V2",
@@ -908,27 +858,27 @@ class OrganizationViewModelTest {
       )
     )
 
-    val updatedTemplate = f.uiState.library.formTemplates.first { it.entry.id == templateId }.entry
+    val updatedTemplate = f.library.formTemplates.first { it.entry.id == templateId }.entry
     assertEquals("Canopy Survey V2", updatedTemplate.title.text)
-    val packWithoutTpl = f.uiState.library.purposePacks.first { it.entry.id == packId }
+    val packWithoutTpl = f.library.purposePacks.first { it.entry.id == packId }
     assertFalse(templateId in packWithoutTpl.entry.formTemplateIds)
 
     // Re-associate via setTemplatePurposePacks
-    f.viewModel.setTemplatePurposePacks(f.kfs.id, templateId, listOf(packId))
-    val packReassociated = f.uiState.library.purposePacks.first { it.entry.id == packId }
+    f.libraryViewModel.setTemplatePurposePacks(f.kfs.id, templateId, listOf(packId))
+    val packReassociated = f.library.purposePacks.first { it.entry.id == packId }
     assertTrue(templateId in packReassociated.entry.formTemplateIds)
   }
 
   @Test
   fun saveTemplate_saveTemplateForm_andExcludeFromAggregates_validateAndPersist() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
 
     f.viewModel.setExcludeFromPlatformAggregates(f.kfs.id, true)
     assertTrue(f.kfs.excludeFromPlatformAggregates)
 
     assertNull(
-      f.viewModel.createTemplate(
+      f.libraryViewModel.createTemplate(
         organizationId = f.kfs.id,
         title = "Nursery Stock",
         description = "Seedling counts",
@@ -936,12 +886,12 @@ class OrganizationViewModelTest {
       )
     )
     val templateId = "org.${f.kfs.id}.nursery_stock"
-    val form = f.uiState.library.formTemplates.first { it.entry.id == templateId }.entry.form
+    val form = f.library.formTemplates.first { it.entry.id == templateId }.entry.form
 
     // Blank question label is rejected
     val blank = listOf(EditorQuestion("q1", "q1", EditorQuestionType.TEXT, "   "))
     assertNotNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         templateId,
         form.copy(questions = blank),
@@ -957,7 +907,7 @@ class OrganizationViewModelTest {
         EditorQuestion("q2", "q2", EditorQuestionType.NUMBER, "Count"),
       )
     assertNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         templateId,
         form.copy(questions = valid),
@@ -965,12 +915,12 @@ class OrganizationViewModelTest {
         emptyList(),
       )
     )
-    val updated = f.uiState.library.formTemplates.first { it.entry.id == templateId }.entry
+    val updated = f.library.formTemplates.first { it.entry.id == templateId }.entry
     assertEquals(2, updated.form.questions.size)
 
     // Direct saveTemplate persists modified FormTemplate
     assertNull(
-      f.viewModel.saveTemplate(
+      f.libraryViewModel.saveTemplate(
         FormTemplate(
           id = "org.${f.kfs.id}.direct_saved",
           organizationId = f.kfs.id,
@@ -980,17 +930,19 @@ class OrganizationViewModelTest {
         )
       )
     )
-    assertTrue(
-      f.uiState.library.formTemplates.any { it.entry.id == "org.${f.kfs.id}.direct_saved" }
-    )
+    assertTrue(f.library.formTemplates.any { it.entry.id == "org.${f.kfs.id}.direct_saved" })
   }
 
   @Test
   fun saveTemplateForm_createsAndEditsTemplates_fromTheFormEditor() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
     assertNull(
-      f.viewModel.createPurposePack(organizationId = f.kfs.id, title = "Canopy", icon = "park")
+      f.libraryViewModel.createPurposePack(
+        organizationId = f.kfs.id,
+        title = "Canopy",
+        icon = "park",
+      )
     )
     val packId = "org.${f.kfs.id}.canopy"
     val form =
@@ -1007,10 +959,10 @@ class OrganizationViewModelTest {
     // A title is needed.
     assertEquals(
       OrganizationMessage.Text("Enter a title."),
-      f.viewModel.saveTemplateForm(f.kfs.id, null, form, "", listOf(packId)),
+      f.libraryViewModel.saveTemplateForm(f.kfs.id, null, form, "", listOf(packId)),
     )
     assertNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         null,
         form.copy(title = "Crown survey"),
@@ -1019,18 +971,18 @@ class OrganizationViewModelTest {
       )
     )
     val templateId = "org.${f.kfs.id}.crown_survey"
-    val created = f.uiState.library.formTemplates.first { it.entry.id == templateId }.entry
+    val created = f.library.formTemplates.first { it.entry.id == templateId }.entry
     assertEquals("Crown survey", created.title.text)
     assertEquals("Crowns", created.description.text)
     assertEquals(listOf("crown", "tree_name"), created.form.questions.map { it.name })
     assertEquals(
       listOf(templateId),
-      f.uiState.library.purposePacks.first { it.entry.id == packId }.entry.formTemplateIds,
+      f.library.purposePacks.first { it.entry.id == packId }.entry.formTemplateIds,
     )
 
     // Edits replace its Form and can unlist it, keeping its ID.
     assertNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         f.kfs.id,
         templateId,
         created.form.copy(title = "Crown audit", questions = created.form.questions.take(1)),
@@ -1038,22 +990,22 @@ class OrganizationViewModelTest {
         emptyList(),
       )
     )
-    val edited = f.uiState.library.formTemplates.first { it.entry.id == templateId }.entry
+    val edited = f.library.formTemplates.first { it.entry.id == templateId }.entry
     assertEquals("Crown audit", edited.title.text)
     assertEquals(1, edited.form.questions.size)
     assertEquals(created.form.formId, edited.form.formId)
     assertTrue(
-      f.uiState.library.purposePacks.first { it.entry.id == packId }.entry.formTemplateIds.isEmpty()
+      f.library.purposePacks.first { it.entry.id == packId }.entry.formTemplateIds.isEmpty()
     )
   }
 
   @Test
   fun saveTemplateForm_isLimitedToManagers() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     val mekong = SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     f.viewModel.openOrganization(mekong)
     assertNotNull(
-      f.viewModel.saveTemplateForm(
+      f.libraryViewModel.saveTemplateForm(
         mekong,
         null,
         EditorForm(formId = "t", title = "Mine", questions = emptyList()),
@@ -1061,16 +1013,16 @@ class OrganizationViewModelTest {
         emptyList(),
       )
     )
-    assertTrue(f.uiState.library.formTemplates.none { it.entry.title.text == "Mine" })
+    assertTrue(f.library.formTemplates.none { it.entry.title.text == "Mine" })
   }
 
   @Test
   fun libraryUiState_exposesTheUnfilteredResolvedLibrary_andItsOwnPurposePacks() {
-    val f = Fixture()
+    val f = OrganizationTestFixture()
     f.viewModel.openOrganization(f.kfs.id)
-    val total = f.uiState.library.resolvedLibrary.concepts.size
-    f.viewModel.setDictionaryQuery("zzzz-no-match")
-    val library = f.uiState.library
+    val total = f.library.resolvedLibrary.concepts.size
+    f.libraryViewModel.setDictionaryQuery("zzzz-no-match")
+    val library = f.library
     assertTrue(library.concepts.isEmpty())
     // The template editor still links to every concept of the library.
     assertEquals(total, library.resolvedLibrary.concepts.size)

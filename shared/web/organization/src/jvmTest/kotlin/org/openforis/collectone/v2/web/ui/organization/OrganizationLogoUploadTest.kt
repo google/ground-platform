@@ -88,7 +88,9 @@ class OrganizationLogoUploadTest {
     setContent {
       OrganizationPage(
         uiState = uiState,
+        library = OrganizationLibraryUiState(),
         actions = actions,
+        libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
@@ -146,7 +148,9 @@ class OrganizationLogoUploadTest {
     setContent {
       OrganizationPage(
         uiState = uiState,
+        library = OrganizationLibraryUiState(),
         actions = RecordingOrganizationActions(),
+        libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
@@ -258,7 +262,10 @@ class OrganizationLogoUploadTest {
     ) = Unit
 
     override fun removeImagerySource(organizationId: String, sourceId: String) = Unit
+  }
 
+  /** Library intents of a page whose library tabs the test doesn't use. */
+  private object NoLibraryActions : OrganizationLibraryActions {
     override fun setDictionaryQuery(query: String) = Unit
 
     override fun saveConcept(

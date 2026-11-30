@@ -110,6 +110,8 @@ internal val OrganizationPageMaxWidth = 1240.dp
  * from [uiState], with search, the notice banner, and the "Create organization" dialog.
  *
  * @param header the page header; it receives the click handler of its "Create organization" button.
+ * @param isSaving whether a write to an organization, its imagery sources, or its library is in
+ *   flight; creating an organization waits for it.
  */
 @Composable
 fun OrganizationsPage(
@@ -117,6 +119,7 @@ fun OrganizationsPage(
   actions: OrganizationActions,
   header: @Composable (onCreateOrganizationClick: () -> Unit) -> Unit,
   isLoading: Boolean = false,
+  isSaving: Boolean = uiState.isSaving,
 ) {
   var query by remember { mutableStateOf("") }
   var isCreating by remember { mutableStateOf(false) }
@@ -211,7 +214,7 @@ fun OrganizationsPage(
         actions.createOrganization(name, description, isListed, type, countryCode)
       },
       onDismiss = { isCreating = false },
-      isSaving = uiState.isSaving,
+      isSaving = isSaving,
     )
   }
 }

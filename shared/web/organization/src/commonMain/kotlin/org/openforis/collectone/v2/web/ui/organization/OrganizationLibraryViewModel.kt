@@ -13,7 +13,17 @@
  */
 package org.openforis.collectone.v2.web.ui.organization
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.ImpactPillar
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
@@ -22,11 +32,15 @@ import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.app.domain.repository.AuthRepository
+import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
+import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
+import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.LibraryCatalogEntry
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
-import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_library_managers_only
 import org.openforis.collectone.v2.web.resources.org_error_not_found
@@ -36,32 +50,58 @@ import org.openforis.collectone.v2.web.ui.text.organizationMessage
 import org.openforis.collectone.v2.web.ui.text.toOrganizationMessage
 
 /**
- * The library half of [OrganizationViewModel]: edits the open organization's Dictionary, Templates,
- * and Purposes through [ManageLibraryUseCase], and derives what those tabs show.
+ * ViewModel of the organization page's library tabs (Dictionary, Templates, and Purposes).
  *
- * It holds no state. It reads the latest stored data through [data] when an intent arrives, and
- * runs writes through [launchSaving], so the page's saving indicator covers them and they stop with
- * the ViewModel. Validation runs before anything is launched, so dialogs get their error back
- * synchronously and stay open; a `null` result means the write was started.
+ * It lists the library of the organization the page shows ([OpenOrganizationRepository]) through
+ * [ListOrganizationLibraryUseCase], keeps the Dictionary tab's search text, and edits the library
+ * through [ManageLibraryUseCase]. On the synthetic "All users" organization that is the global
+ * library.
+ *
+ * Validation runs before anything is launched, so dialogs get their error back synchronously and
+ * stay open; a `null` result means the write was started. [OrganizationLibraryUiState.isSaving] is
+ * set while a write is in flight.
  */
-internal class OrganizationLibraryEditor(
+class OrganizationLibraryViewModel(
+  organizationRepository: OrganizationRepository,
+  authRepository: AuthRepository,
+  libraryRepository: LibraryRepository,
+  openOrganizationRepository: OpenOrganizationRepository,
   private val manageLibraryUseCase: ManageLibraryUseCase,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
-  searchConceptsUseCase: SearchConceptsUseCase,
-  private val data: () -> LibraryData,
-  private val onDictionaryQueryChange: (String) -> Unit,
-  private val launchSaving: (suspend () -> Unit) -> Job,
-) : OrganizationLibraryActions {
-  private val listLibraryUseCase =
-    ListOrganizationLibraryUseCase(resolveLibraryUseCase, searchConceptsUseCase)
+  private val listLibraryUseCase: ListOrganizationLibraryUseCase,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+) : ViewModel(viewModelScopeOn(dispatcher)), OrganizationLibraryActions {
 
   /** What library edits and the library tabs read from the local data store. */
-  data class LibraryData(
-    val organizations: List<Organization>,
-    val libraries: Map<String, OrganizationLibrary>,
-    val isSignedIn: Boolean,
-    val signedInEmail: String,
+  private data class LibraryData(
+    val organizations: List<Organization> = emptyList(),
+    val libraries: Map<String, OrganizationLibrary> = emptyMap(),
+    val isSignedIn: Boolean = false,
+    val signedInEmail: String = "",
   )
+
+  /** Session (non-persisted) state of the library tabs. */
+  private data class Session(val dictionaryQuery: String = "", val isSaving: Boolean = false)
+
+  private val data: StateFlow<LibraryData> =
+    combine(
+        organizationRepository.observeOrganizations(),
+        authRepository.observeSession(),
+        libraryRepository.observeLibraries(),
+      ) { organizations, auth, libraries ->
+        LibraryData(
+          organizations = organizations,
+          libraries = libraries,
+          isSignedIn = auth.isSignedIn,
+          signedInEmail = auth.profile.email,
+        )
+      }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, LibraryData())
+
+  private val mutableSession = MutableStateFlow(Session())
+
+  val uiState: StateFlow<OrganizationLibraryUiState> =
+    combine(data, openOrganizationRepository.openOrganizationId, mutableSession, ::buildUiState)
+      .stateIn(viewModelScope, SharingStarted.Eagerly, OrganizationLibraryUiState())
 
   /**
    * The library tabs of [openOrganizationId] (empty while none is open): its own entries first,
@@ -70,14 +110,17 @@ internal class OrganizationLibraryEditor(
    * are read-only and can only be hidden from the organization's pickers. Hidden entries stay
    * listed so they can be shown again.
    */
-  fun uiState(
+  private fun buildUiState(
     data: LibraryData,
     openOrganizationId: String?,
-    dictionaryQuery: String,
+    session: Session,
   ): OrganizationLibraryUiState {
     val organization =
       data.organizations.firstOrNull { it.id == openOrganizationId }
-        ?: return OrganizationLibraryUiState(dictionaryQuery = dictionaryQuery)
+        ?: return OrganizationLibraryUiState(
+          dictionaryQuery = session.dictionaryQuery,
+          isSaving = session.isSaving,
+        )
     val catalog =
       listLibraryUseCase(
         organization = organization,
@@ -85,34 +128,44 @@ internal class OrganizationLibraryEditor(
         canEdit =
           manageLibraryUseCase.editRefusal(organization, data.isSignedIn, data.signedInEmail) ==
             null,
-        conceptQuery = dictionaryQuery,
+        conceptQuery = session.dictionaryQuery,
       )
     return OrganizationLibraryUiState(
       organizationId = catalog.organizationId,
       isGlobalLibrary = catalog.isGlobalLibrary,
       canEdit = catalog.canEdit,
-      dictionaryQuery = dictionaryQuery,
+      dictionaryQuery = session.dictionaryQuery,
       concepts = catalog.concepts.map { it.toRow() },
       totalConceptCount = catalog.totalConceptCount,
       formTemplates = catalog.formTemplates.map { it.toRow() },
       purposePacks = catalog.purposePacks.map { it.toRow() },
       templateTitles = catalog.formTemplates.associate { it.entry.id to it.entry.title.text },
       resolvedLibrary = catalog.resolvedLibrary,
+      isSaving = session.isSaving,
     )
   }
 
-  private fun <T> LibraryCatalogEntry<T>.toRow() =
-    LibraryEntryRow(
-      entry = entry,
-      isGlobal = isGlobal,
-      canEdit = canEdit,
-      canHide = canHide,
-      isHidden = isHidden,
-    )
+  /**
+   * Runs [block] on [viewModelScope] while [OrganizationLibraryUiState.isSaving] is set, so the UI
+   * can show that a library write is in flight.
+   */
+  private fun launchSaving(block: suspend () -> Unit): Job = viewModelScope.launch {
+    mutableSession.update { it.copy(isSaving = true) }
+    try {
+      block()
+    } finally {
+      mutableSession.update { it.copy(isSaving = false) }
+    }
+  }
+
+  /** Returns session state to its defaults (used by session resets). */
+  fun reset() {
+    mutableSession.value = Session()
+  }
 
   /** Why the signed-in user can't edit [organizationId]'s library, or `null` if they can. */
   private fun libraryEditError(organizationId: String): OrganizationMessage? {
-    val current = data()
+    val current = data.value
     val organization = current.organizations.firstOrNull { it.id == organizationId }
     val refusal =
       manageLibraryUseCase.editRefusal(organization, current.isSignedIn, current.signedInEmail)
@@ -133,9 +186,11 @@ internal class OrganizationLibraryEditor(
     manageLibraryUseCase.titleError(title)?.let { OrganizationMessage.Text(it) }
 
   private fun library(organizationId: String): OrganizationLibrary =
-    data().libraries[organizationId] ?: OrganizationLibrary(organizationId)
+    data.value.libraries[organizationId] ?: OrganizationLibrary(organizationId)
 
-  override fun setDictionaryQuery(query: String) = onDictionaryQueryChange(query)
+  override fun setDictionaryQuery(query: String) {
+    mutableSession.update { it.copy(dictionaryQuery = query) }
+  }
 
   override fun saveConcept(concept: LibraryConcept, isNew: Boolean): OrganizationMessage? {
     libraryEditError(concept.organizationId)?.let {
@@ -364,3 +419,12 @@ internal class OrganizationLibraryEditor(
     }
   }
 }
+
+private fun <T> LibraryCatalogEntry<T>.toRow() =
+  LibraryEntryRow(
+    entry = entry,
+    isGlobal = isGlobal,
+    canEdit = canEdit,
+    canHide = canHide,
+    isHidden = isHidden,
+  )

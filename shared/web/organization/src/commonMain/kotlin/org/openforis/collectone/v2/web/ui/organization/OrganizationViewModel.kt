@@ -23,18 +23,15 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
+import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
-import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
@@ -175,7 +172,6 @@ interface OrganizationImageryActions {
  * [OrganizationViewModel].
  */
 interface OrganizationActions :
-  OrganizationLibraryActions,
   OrganizationNavigationActions,
   OrganizationLifecycleActions,
   OrganizationMembershipActions,
@@ -188,10 +184,11 @@ interface OrganizationActions :
  * [OrganizationStore]'s; each group of user intents in [OrganizationActions] is implemented by its
  * own handler: [OrganizationNavigationHandler], [OrganizationLifecycleHandler] (through
  * [CreateOrganizationUseCase] and [UpdateOrganizationUseCase]), [OrganizationMembershipHandler]
- * (through [InviteOrganizationMemberUseCase] and [ManageOrganizationMembersUseCase]),
- * [OrganizationImageryHandler] (through [ManageImagerySourcesUseCase]), and
- * [OrganizationLibraryEditor] (library edits through [OrganizationLibraryEditor]). Page navigation
- * and map side effects are published as [OrganizationEvent]s for the app shell.
+ * (through [InviteOrganizationMemberUseCase] and [ManageOrganizationMembersUseCase]), and
+ * [OrganizationImageryHandler] (through [ManageImagerySourcesUseCase]). The organization the page
+ * shows is also recorded in [OpenOrganizationRepository], where [OrganizationLibraryViewModel]
+ * reads it. Page navigation and map side effects are published as [OrganizationEvent]s for the app
+ * shell.
  */
 class OrganizationViewModel private constructor(private val parts: OrganizationParts) :
   ViewModel(parts.core.scope),
@@ -199,8 +196,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
   OrganizationNavigationActions by parts.navigation,
   OrganizationLifecycleActions by parts.lifecycle,
   OrganizationMembershipActions by parts.membership,
-  OrganizationImageryActions by parts.imagery,
-  OrganizationLibraryActions by parts.core.libraryEditor {
+  OrganizationImageryActions by parts.imagery {
 
   constructor(
     organizationRepository: OrganizationRepository,
@@ -209,10 +205,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
     createOrganizationUseCase: CreateOrganizationUseCase,
     inviteMemberUseCase: InviteOrganizationMemberUseCase,
     manageImagerySourcesUseCase: ManageImagerySourcesUseCase,
-    libraryRepository: LibraryRepository,
-    manageLibraryUseCase: ManageLibraryUseCase,
-    resolveLibraryUseCase: ResolveLibraryUseCase,
-    searchConceptsUseCase: SearchConceptsUseCase,
+    openOrganizationRepository: OpenOrganizationRepository,
     dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   ) : this(
     OrganizationStore(
@@ -220,10 +213,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
         organizationRepository = organizationRepository,
         surveyRepository = surveyRepository,
         authRepository = authRepository,
-        libraryRepository = libraryRepository,
-        manageLibraryUseCase = manageLibraryUseCase,
-        resolveLibraryUseCase = resolveLibraryUseCase,
-        searchConceptsUseCase = searchConceptsUseCase,
+        openOrganizationRepository = openOrganizationRepository,
       )
       .let { core ->
         val navigation = OrganizationNavigationHandler(core)
