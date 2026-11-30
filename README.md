@@ -43,7 +43,7 @@ for **Collect One**.
 │   └── workbench/               # Simulated device, XForms editor & sample data tools around the mobile app
 ├── server/
 │   └── userDataService/       # gRPC user data service (Kotlin/JVM; native gRPC + gRPC-Web, Cloud Run)
-├── devtools/
+├── devTools/
 │   └── launchpad/               # Browser page for starting, stopping & watching local services
 ├── e2eTests/                    # Golden-screenshot tests of the web console & mobile app (Playwright)
 └── docs/                        # System architecture & Protocol Buffer data model specifications
@@ -118,7 +118,7 @@ for **Collect One**.
     RPCs over native gRPC and gRPC-Web, loaded with sample data for now. The
     web console and mobile apps sync from it; see its README for running it
     locally and deploying it to Cloud Run.
--   **[`devtools/launchpad/`](devtools/launchpad/)**: Browser page for starting,
+-   **[`devTools/launchpad/`](devTools/launchpad/)**: Browser page for starting,
     stopping, and watching the server, web console, and mobile app (plus the
     Spanner emulator) during local development.
 -   **[`e2eTests/`](e2eTests/)**: Golden-screenshot integration tests that drive

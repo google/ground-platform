@@ -18,9 +18,9 @@
 # shared/protos/, using a pinned, checksum-verified buf release.
 #
 # Usage:
-#   scripts/buf-format.sh           # Check only; prints a diff and exits non-zero if any file would change.
-#   scripts/buf-format.sh --check   # Same as above.
-#   scripts/buf-format.sh --fix     # Rewrite files in place.
+#   buildLogic/scripts/buf-format.sh           # Check only; prints a diff and exits non-zero if any file would change.
+#   buildLogic/scripts/buf-format.sh --check   # Same as above.
+#   buildLogic/scripts/buf-format.sh --fix     # Rewrite files in place.
 
 set -euo pipefail
 
@@ -75,7 +75,7 @@ if [[ ! -x "${buf}" ]] || [[ "$(sha256 "${buf}")" != "${sha}" ]]; then
   mv "${tmp}" "${buf}"
 fi
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 if [[ ! -d "${repo_root}/shared/protos" ]]; then
   echo "Directory shared/protos does not exist. Skipping buf format." >&2
   exit 0
@@ -90,7 +90,7 @@ fi
 if ! "${buf}" format --diff --exit-code .; then
   echo >&2
   echo "The .proto files above are not formatted with buf." >&2
-  echo "Run 'scripts/buf-format.sh --fix' to fix them." >&2
+  echo "Run 'buildLogic/scripts/buf-format.sh --fix' to fix them." >&2
   exit 1
 fi
 

@@ -34,13 +34,13 @@ jobs:
           persist-credentials: false
 
       - name: Check Kotlin formatting (ktfmt)
-        run: bash scripts/ktfmt.sh --check
+        run: bash buildLogic/scripts/ktfmt.sh --check
 
       - name: Check proto formatting (buf)
         # shared/protos lands in a later PR of the Collect One review series (#2629).
         if: ${{ !cancelled() && hashFiles('shared/protos/**/*.proto') != '' }}
-        run: bash scripts/buf-format.sh --check
+        run: bash buildLogic/scripts/buf-format.sh --check
 
       - name: Check license headers
         if: ${{ !cancelled() }}
-        run: bash scripts/license-check.sh --check
+        run: bash buildLogic/scripts/license-check.sh --check
