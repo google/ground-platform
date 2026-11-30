@@ -517,8 +517,10 @@ fun EditorForm.withoutQuestions(keys: Set<String>): EditorForm =
   )
 
 /**
- * This Form with choice value [oldValue] of question [key] renamed to [newValue] in the display
- * logic of questions and sections that compare against it.
+ * This Form with choice value [oldValue] of question [key] renamed to [newValue] wherever it is
+ * referred to: the display logic of questions and sections that compare against it, the parent
+ * values of the choices of questions cascading from [key], and the status rules that test [key]
+ * against it.
  */
 fun EditorForm.withChoiceValueRenamed(
   key: String,
@@ -528,18 +530,55 @@ fun EditorForm.withChoiceValueRenamed(
   fun EditorRelevance?.renamed(): EditorRelevance? =
     if (this != null && sourceQuestionKey == key && value == oldValue) copy(value = newValue)
     else this
+  val cascadeChildKeys = cascadeChildrenOf(key).map { it.key }.toSet()
   return copy(
     questions =
       questions.map { q ->
-        q.copy(
-          relevance = q.relevance.renamed(),
-          requiredCondition = q.requiredCondition.renamed(),
-          validation = q.validation?.let { v -> v.copy(condition = v.condition.renamed()) },
-        )
+        val renamed =
+          q.copy(
+            relevance = q.relevance.renamed(),
+            requiredCondition = q.requiredCondition.renamed(),
+            validation = q.validation?.let { v -> v.copy(condition = v.condition.renamed()) },
+          )
+        if (q.key in cascadeChildKeys) {
+          renamed.copy(
+            choices =
+              renamed.choices.map { c ->
+                if (c.parentValue == oldValue) c.copy(parentValue = newValue) else c
+              }
+          )
+        } else {
+          renamed
+        }
       },
     sections = sections.map { it.copy(relevance = it.relevance.renamed()) },
+    saveTo = saveTo.withStatusValueRenamed(key, oldValue, newValue),
   )
 }
+
+/** These save-to settings with status rules testing question [key] against [oldValue] renamed. */
+private fun EditorSaveTo.withStatusValueRenamed(
+  key: String,
+  oldValue: String,
+  newValue: String,
+): EditorSaveTo =
+  copy(
+    status =
+      status.copy(
+        rules =
+          status.rules.map { rule ->
+            if (
+              rule.subject == StatusConditionSubject.QUESTION &&
+                rule.questionKey == key &&
+                rule.value == oldValue
+            ) {
+              rule.copy(value = newValue)
+            } else {
+              rule
+            }
+          }
+      )
+  )
 
 /**
  * Soft-deletes question [key], recording it in [deletedQuestions] with [EditorQuestion.isDeleted]

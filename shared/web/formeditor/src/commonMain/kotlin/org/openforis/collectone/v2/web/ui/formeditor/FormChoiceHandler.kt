@@ -18,16 +18,17 @@ import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
-import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
-import org.openforis.collectone.v2.app.domain.model.editor.defaultChoices
-import org.openforis.collectone.v2.app.domain.model.editor.slugify
-import org.openforis.collectone.v2.app.domain.model.editor.withChoiceValueRenamed
+import org.openforis.collectone.v2.app.domain.model.editor.addingChoice
+import org.openforis.collectone.v2.app.domain.model.editor.hasOnlyPlaceholderChoices
+import org.openforis.collectone.v2.app.domain.model.editor.isAcceptedForChoice
+import org.openforis.collectone.v2.app.domain.model.editor.storedHex
+import org.openforis.collectone.v2.app.domain.model.editor.withAllowAddEntity
+import org.openforis.collectone.v2.app.domain.model.editor.withChoiceDataset
+import org.openforis.collectone.v2.app.domain.model.editor.withChoiceReplaced
+import org.openforis.collectone.v2.app.domain.model.editor.withChoiceSource
+import org.openforis.collectone.v2.app.domain.model.editor.withImportedChoices
+import org.openforis.collectone.v2.app.domain.model.editor.withLabel
 import org.openforis.collectone.v2.app.domain.usecase.ChoiceListImporter
-
-/** Values of the two options a new select question starts with. */
-private val PLACEHOLDER_CHOICE_VALUES = listOf("option_1", "option_2")
 
 /**
  * [ChoiceActions] of the Form editor: a select question's choices, the dataset they come from, and
@@ -39,149 +40,35 @@ internal class FormChoiceHandler(
   private val createDatasetForChoiceQuestionCallback:
     ((questionIndex: Int, kind: DatasetKind) -> Unit)?,
 ) : ChoiceActions {
-  private val updateTargets: List<EditorDataset>
-    get() = session.datasets.filterNot { it.isLinkedToThisForm }
-
   override fun setChoiceSource(key: String, source: ChoiceSource) =
-    session.updateQuestion(key) { q ->
-      when (source) {
-        ChoiceSource.MANUAL ->
-          q.copy(
-            choiceSource = ChoiceSource.MANUAL,
-            choiceDatasetId = null,
-            allowAddEntity = false,
-            choices = if (q.choices.isEmpty()) defaultChoices() else q.choices,
-          )
-        ChoiceSource.MAP_LAYER,
-        ChoiceSource.DATA_TABLE -> {
-          val wantMapLayer = source == ChoiceSource.MAP_LAYER
-          val candidates =
-            updateTargets
-              .filter { it.isMapLayer == wantMapLayer }
-              .ifEmpty { session.datasets.filter { it.isMapLayer == wantMapLayer } }
-          val currentId = q.choiceDatasetId?.takeIf { id -> candidates.any { it.id == id } }
-          val nextId = currentId ?: candidates.firstOrNull()?.id
-          val nextDataset = candidates.firstOrNull { it.id == nextId }
-          val keepAllowAdd =
-            q.allowAddEntity &&
-              nextDataset != null &&
-              !nextDataset.isGenerated &&
-              (nextDataset.hasCreationForm || nextDataset.key.isEmpty())
-          q.copy(
-            choiceSource = source,
-            choiceDatasetId = nextId,
-            allowAddEntity = keepAllowAdd,
-          )
-        }
-      }
-    }
+    session.updateQuestion(key) { it.withChoiceSource(source, session.datasets) }
 
   override fun setChoiceDataset(key: String, datasetId: String?) =
-    session.updateQuestion(key) { q ->
-      val dataset = datasetId?.let { id -> session.datasets.firstOrNull { it.id == id } }
-      val source =
-        when {
-          datasetId == null -> ChoiceSource.MANUAL
-          dataset != null ->
-            if (dataset.isMapLayer) ChoiceSource.MAP_LAYER else ChoiceSource.DATA_TABLE
-          q.choiceSource.isDataset -> q.choiceSource
-          else -> ChoiceSource.MAP_LAYER
-        }
-      val keepAllowAdd =
-        q.allowAddEntity &&
-          datasetId != null &&
-          (dataset == null ||
-            (!dataset.isGenerated && (dataset.hasCreationForm || dataset.key.isEmpty())))
-      q.copy(
-        choiceSource = source,
-        choiceDatasetId = datasetId,
-        allowAddEntity = keepAllowAdd,
-      )
-    }
+    session.updateQuestion(key) { it.withChoiceDataset(datasetId, session.datasets) }
 
   override fun setAllowAddEntity(key: String, allow: Boolean) =
-    session.updateQuestion(key) { q ->
-      if (!q.type.hasChoices || !q.usesDatasetChoices) q else q.copy(allowAddEntity = allow)
-    }
+    session.updateQuestion(key) { it.withAllowAddEntity(allow) }
 
   /**
-   * Updates a choice's label in the active language. In the survey's default language,
-   * `choice.value` (the XForms `<value>` stored in submissions) auto-tracks `slugify(label)` only
-   * while it still matches the previous auto-slugged label, preserving custom values once edited
-   * manually; in secondary languages only `labelTranslations` changes.
+   * Updates a choice's label in the active language; in the survey's default language the choice's
+   * value follows the label until it was edited by hand (see [withLabel]).
    */
   override fun updateChoiceLabel(key: String, index: Int, label: String) {
     val question = session.form.find(key) ?: return
     val old = question.choices.getOrNull(index) ?: return
     val state = session.uiState
-    if (state.isDefaultLanguageSelected) {
-      val newValue =
-        if (old.value == slugify(old.label, old.value)) slugify(label, old.value) else old.value
-      updateChoice(key, index, old.copy(value = newValue, label = label))
-    } else {
-      updateChoice(key, index, old.withLabelIn(state.activeLanguage, state.defaultLanguage, label))
-    }
+    updateChoice(key, index, old.withLabel(label, state.activeLanguage, state.defaultLanguage))
   }
 
   /**
-   * Replaces choice [index] on question [key] and cascades any `value` rename into the display
-   * logic (`EditorRelevance`) of downstream questions and sections, cascading-select children's
-   * choice parent values (`EditorChoice.parentValue`), and feature status rules
-   * (`EditorStatusRule`) that matched the previous value.
+   * Replaces choice [index] on question [key]; a renamed value is followed by everything that
+   * referred to it (see [withChoiceReplaced]).
    */
-  override fun updateChoice(key: String, index: Int, choice: EditorChoice) {
-    val question = session.form.find(key) ?: return
-    val old = question.choices.getOrNull(index) ?: return
-    val choices = question.choices.toMutableList().apply { set(index, choice) }
-    val renamed = old.value != choice.value
-    session.mutateForm { current ->
-      val form = current.withChoiceValueRenamed(key, old.value, choice.value)
-      val cascadeChildKeys =
-        if (renamed) form.cascadeChildrenOf(key).map { it.key }.toSet() else emptySet()
-      form.copy(
-        questions =
-          form.questions.map { q ->
-            val updated = if (q.key == key) q.copy(choices = choices) else q
-            if (q.key in cascadeChildKeys) {
-              updated.copy(
-                choices =
-                  updated.choices.map { c ->
-                    if (c.parentValue == old.value) c.copy(parentValue = choice.value) else c
-                  }
-              )
-            } else {
-              updated
-            }
-          },
-        saveTo =
-          form.saveTo.copy(
-            status =
-              form.saveTo.status.copy(
-                rules =
-                  form.saveTo.status.rules.map { rule ->
-                    if (
-                      rule.subject == StatusConditionSubject.QUESTION &&
-                        rule.questionKey == key &&
-                        rule.value == old.value
-                    ) {
-                      rule.copy(value = choice.value)
-                    } else {
-                      rule
-                    }
-                  }
-              )
-          ),
-      )
-    }
+  override fun updateChoice(key: String, index: Int, choice: EditorChoice) = session.mutateForm {
+    it.withChoiceReplaced(key, index, choice)
   }
 
-  override fun addChoice(key: String) =
-    session.updateQuestion(key) { q ->
-      val taken = q.choices.map { it.value }.toSet()
-      var n = q.choices.size + 1
-      while ("option_$n" in taken) n++
-      q.copy(choices = q.choices + EditorChoice("option_$n", "Option $n"))
-    }
+  override fun addChoice(key: String) = session.updateQuestion(key) { it.addingChoice() }
 
   override fun removeChoice(key: String, index: Int) =
     session.updateQuestion(key) { q ->
@@ -189,19 +76,13 @@ internal class FormChoiceHandler(
     }
 
   override fun setChoiceColor(key: String, index: Int, colorHex: String?) {
-    val color = colorHex?.uppercase()?.takeIf(ChoiceColors::isValidHex)
-    if (colorHex != null && color == null) return
+    val color = colorHex?.let { ChoiceColors.storedHex(it) ?: return }
     session.updateChoiceAt(key, index) { it.copy(colorHex = color) }
   }
 
   override fun setChoiceImage(key: String, index: Int, image: EditorChoiceImage?): Boolean {
     if (session.isReadOnly) return false
-    if (
-      image != null &&
-        (image.sizeBytes > EditorChoiceImage.MAX_BYTES || !image.mimeType.startsWith("image/"))
-    ) {
-      return false
-    }
+    if (image != null && !image.isAcceptedForChoice) return false
     if (session.form.find(key)?.choices?.getOrNull(index) == null) return false
     session.updateChoiceAt(key, index) { it.copy(image = image) }
     return true
@@ -275,27 +156,7 @@ internal class FormChoiceHandler(
     key: String,
     importedChoices: List<EditorChoice>,
     append: Boolean,
-  ) {
-    if (importedChoices.isEmpty()) return
-    session.mutateForm { form ->
-      form.copy(
-        questions =
-          form.questions.map { q ->
-            if (q.key == key) {
-              val shouldAppend = append && !q.hasOnlyPlaceholderChoices()
-              val newChoices =
-                if (shouldAppend) {
-                  val existingValues = q.choices.map { it.value }.toSet()
-                  q.choices + importedChoices.filterNot { it.value in existingValues }
-                } else {
-                  importedChoices
-                }
-              q.copy(choices = newChoices)
-            } else q
-          }
-      )
-    }
-  }
+  ) = session.updateQuestion(key) { it.withImportedChoices(importedChoices, append) }
 
   override fun importChoicesFromFile(
     key: String,
@@ -305,14 +166,10 @@ internal class FormChoiceHandler(
     val question = session.form.find(key) ?: return ChoiceFileImport.NothingToImport
     val parsed = ChoiceListImporter.parseChoices(text, fileName)
     if (parsed.isEmpty()) return ChoiceFileImport.NothingToImport
-    if (question.choices.isNotEmpty() && !question.hasOnlyPlaceholderChoices()) {
+    if (question.choices.isNotEmpty() && !question.hasOnlyPlaceholderChoices) {
       return ChoiceFileImport.NeedsConfirmation(parsed)
     }
     importQuestionChoices(key, parsed, append = false)
     return ChoiceFileImport.Replaced
   }
-
-  /** Whether the question still has just the two options a new select question starts with. */
-  private fun EditorQuestion.hasOnlyPlaceholderChoices(): Boolean =
-    choices.map { it.value } == PLACEHOLDER_CHOICE_VALUES
 }
