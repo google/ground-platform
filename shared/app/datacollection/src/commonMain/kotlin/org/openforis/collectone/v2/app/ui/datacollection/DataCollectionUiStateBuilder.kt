@@ -14,13 +14,9 @@
 package org.openforis.collectone.v2.app.ui.datacollection
 
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.QuotaAndCostEnforcer
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
-import org.openforis.collectone.v2.app.domain.model.hasPlatformAdmin
 
 // Pure functions behind DataCollectionViewModel: its screen state, who may collect data, the
 // submission quota check, and the workbench's form choice. They read only their arguments, so the
@@ -56,7 +52,8 @@ internal fun buildDataCollectionUiState(
         collectorName = data.profile.displayName,
         isActiveSurveyPublicData = activeSurvey?.isPublicData == true,
         isActiveSurveyPrivateSubmissions = activeSurvey?.isPrivateSubmissions == true,
-        canCollectData = canCollectData(activeSurvey, data.profile.email, data.organizations),
+        canCollectData =
+          SurveyAccess.canCollectData(activeSurvey, data.profile.email, data.organizations),
         pendingCollectorConsent =
           if (session.pendingConsentLaunch != null && activeSurvey != null) {
             CollectorConsentPrompt(
@@ -103,83 +100,6 @@ internal fun buildDataCollectionUiState(
   )
 }
 
-/**
- * Whether the user signed in as [email] may collect data in [activeSurvey]: never in a closed
- * survey or without one, always while nobody is signed in (the workbench and sample sessions have a
- * blank email), and otherwise as [SurveyAccess.canCollectData] decides from the survey's sharing
- * settings and its organization among [organizations].
- *
- * A manager of the all-users or a synthetic (platform) organization is a platform admin, who may
- * collect in every survey.
- */
-internal fun canCollectData(
-  activeSurvey: SurveyPreviewItem?,
-  email: String,
-  organizations: List<Organization>,
-): Boolean {
-  if (activeSurvey == null || activeSurvey.isClosed) return false
-  if (email.isBlank()) return true
-  val org =
-    activeSurvey.organizationId?.let { orgId -> organizations.firstOrNull { it.id == orgId } }
-  val isPlatformAdmin = organizations.hasPlatformAdmin(email)
-  val sharing =
-    SharingSettings(
-      ownerEmail = activeSurvey.ownerEmail,
-      policy = activeSurvey.sharingPolicy,
-      peerDataVisibility = activeSurvey.peerDataVisibility,
-      collectorConsentRequired = activeSurvey.collectorConsentRequired,
-      collectorConsentText = activeSurvey.collectorConsentText,
-      defaultRole = activeSurvey.defaultRole,
-    )
-  return SurveyAccess.canCollectData(
-    email = email,
-    sharing = sharing,
-    organization = org,
-    isPlatformAdmin = isPlatformAdmin,
-  )
-}
-
-/**
- * Checks the survey's and its organization's quotas before a submission is recorded, or returns
- * `null` when [data]'s active survey ID names no survey on the device (nothing to enforce).
- *
- * Unlike [DataCollectionData.activeSurvey], this doesn't fall back to the first survey: quotas are
- * checked only against the survey the submission is recorded in. The counts are of the signed-in
- * collector's own submissions on [activeEntityId] and of the field-created map features they
- * submitted to (field-created features without any submission count too), the synthetic (platform)
- * organization's limits apply as the global ones, and a submission is a new field-created feature
- * when the form opened without a target and none was picked ([wasFormLaunchedWithoutEntity] and no
- * [activeEntityId]).
- */
-internal fun checkSubmissionQuota(
-  data: DataCollectionData,
-  activeEntityId: String?,
-  wasFormLaunchedWithoutEntity: Boolean,
-): QuotaCheckResult? {
-  val activeSurvey = data.surveys.firstOrNull { it.id == data.activeSurveyId } ?: return null
-  val email = data.profile.email
-  val entity = activeEntityId?.let { id -> data.content.entities.firstOrNull { it.id == id } }
-  val userSubmissionsForEntity =
-    entity?.submissions?.count { it.collectorEmail.equals(email, ignoreCase = true) } ?: 0
-  val userAdhocEntities =
-    data.content.entities.count { ent ->
-      ent.isFieldCreated &&
-        (ent.submissions.isEmpty() ||
-          ent.submissions.any { it.collectorEmail.equals(email, ignoreCase = true) })
-    }
-  val org =
-    activeSurvey.organizationId?.let { id -> data.organizations.firstOrNull { it.id == id } }
-  return QuotaAndCostEnforcer.checkCanCollectSubmission(
-    userEmail = email,
-    survey = activeSurvey,
-    isNewAdhocEntity = wasFormLaunchedWithoutEntity && activeEntityId == null,
-    userSubmissionsForEntityCount = userSubmissionsForEntity,
-    userAdhocEntitiesCount = userAdhocEntities,
-    organization = org,
-    globalLimits = data.organizations.firstOrNull { it.isSynthetic }?.quotaLimits,
-  )
-}
-
 /** The form the workbench's `▶ Test / Launch Form Now` opens; see [chooseTestingFormLaunch]. */
 internal sealed interface TestingFormLaunch {
   /** Opens [formId] with no target feature, as from the FAB (map picker). */
@@ -222,3 +142,23 @@ internal fun chooseTestingFormLaunch(ui: DataCollectionUiState): TestingFormLaun
     ?: entities.firstNotNullOfOrNull { enabledLaunchOn(it) }
     ?: forms.firstOrNull()?.let { TestingFormLaunch.FromFab(it.id) }
 }
+
+/**
+ * Checks the quotas of [data]'s active survey before a submission is recorded; see
+ * [QuotaAndCostEnforcer.checkCanCollectSubmission]. Unlike [DataCollectionData.activeSurvey], this
+ * doesn't fall back to the first survey: `null` when the active survey ID names no survey on the
+ * device.
+ */
+internal fun checkSubmissionQuota(
+  data: DataCollectionData,
+  activeEntityId: String?,
+  wasFormLaunchedWithoutEntity: Boolean,
+): QuotaCheckResult? =
+  QuotaAndCostEnforcer.checkCanCollectSubmission(
+    survey = data.surveys.firstOrNull { it.id == data.activeSurveyId },
+    entities = data.content.entities,
+    organizations = data.organizations,
+    userEmail = data.profile.email,
+    activeEntityId = activeEntityId,
+    wasFormLaunchedWithoutEntity = wasFormLaunchedWithoutEntity,
+  )

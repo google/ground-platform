@@ -31,6 +31,7 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 
 /** The pure functions behind [DataCollectionViewModel]'s screen state and form launches. */
@@ -109,24 +110,28 @@ class DataCollectionUiStateBuilderTest {
 
   @Test
   fun canCollectData_isFalseWithoutAnActiveSurvey() {
-    assertFalse(canCollectData(null, owner, emptyList()))
+    assertFalse(SurveyAccess.canCollectData(null, owner, emptyList()))
   }
 
   @Test
   fun canCollectData_isFalseInClosedAndArchivedSurveys_evenForTheOwner() {
-    assertFalse(canCollectData(survey(state = SurveyLifecycleState.CLOSED), owner, emptyList()))
-    assertFalse(canCollectData(survey(state = SurveyLifecycleState.ARCHIVED), owner, emptyList()))
+    assertFalse(
+      SurveyAccess.canCollectData(survey(state = SurveyLifecycleState.CLOSED), owner, emptyList())
+    )
+    assertFalse(
+      SurveyAccess.canCollectData(survey(state = SurveyLifecycleState.ARCHIVED), owner, emptyList())
+    )
   }
 
   @Test
   fun canCollectData_whileNobodyIsSignedIn_allowsAnyOpenSurvey() {
-    assertTrue(canCollectData(survey(), email = "", organizations = emptyList()))
+    assertTrue(SurveyAccess.canCollectData(survey(), email = "", organizations = emptyList()))
   }
 
   @Test
   fun canCollectData_followsTheSurveysSharing() {
-    assertTrue(canCollectData(survey(), owner, emptyList()))
-    assertFalse(canCollectData(survey(), stranger, emptyList()))
+    assertTrue(SurveyAccess.canCollectData(survey(), owner, emptyList()))
+    assertFalse(SurveyAccess.canCollectData(survey(), stranger, emptyList()))
   }
 
   @Test
@@ -140,8 +145,8 @@ class DataCollectionUiStateBuilderTest {
     val plainMember =
       platform.copy(members = listOf(OrganizationMember(stranger, role = OrganizationRole.MEMBER)))
 
-    assertTrue(canCollectData(survey(), stranger, listOf(platform)))
-    assertFalse(canCollectData(survey(), stranger, listOf(plainMember)))
+    assertTrue(SurveyAccess.canCollectData(survey(), stranger, listOf(platform)))
+    assertFalse(SurveyAccess.canCollectData(survey(), stranger, listOf(plainMember)))
   }
 
   // --- buildDataCollectionUiState ---

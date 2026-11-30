@@ -28,6 +28,8 @@ import org.openforis.collectone.v2.app.domain.model.InviteLinks
 import org.openforis.collectone.v2.app.domain.model.MembershipStatus
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
+import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.core.access.AccessCaller
 import org.openforis.collectone.v2.core.access.AccessControl
@@ -167,6 +169,41 @@ object SurveyAccess {
   ): Boolean =
     roleOf(email, sharing, organization, isPlatformAdmin, userId) ==
       CollaboratorRole.SURVEY_ORGANIZER
+
+  /**
+   * Whether the user signed in as [email] may collect data in [survey]: never in a closed survey or
+   * without one, always while nobody is signed in (the workbench and sample sessions have a blank
+   * email), and otherwise as the survey's sharing settings and its organization among
+   * [organizations] decide.
+   *
+   * A manager of the all-users or a synthetic (platform) organization is a platform admin, who may
+   * collect in every survey.
+   */
+  fun canCollectData(
+    survey: SurveyPreviewItem?,
+    email: String,
+    organizations: List<Organization>,
+  ): Boolean {
+    if (survey == null || survey.isClosed) return false
+    if (email.isBlank()) return true
+    val org = survey.organizationId?.let { orgId -> organizations.firstOrNull { it.id == orgId } }
+    val isPlatformAdmin = organizations.hasPlatformAdmin(email)
+    val sharing =
+      SharingSettings(
+        ownerEmail = survey.ownerEmail,
+        policy = survey.sharingPolicy,
+        peerDataVisibility = survey.peerDataVisibility,
+        collectorConsentRequired = survey.collectorConsentRequired,
+        collectorConsentText = survey.collectorConsentText,
+        defaultRole = survey.defaultRole,
+      )
+    return canCollectData(
+      email = email,
+      sharing = sharing,
+      organization = org,
+      isPlatformAdmin = isPlatformAdmin,
+    )
+  }
 
   /** Whether [email] or [userId] can collect data in a survey with [sharing] in [organization]. */
   fun canCollectData(

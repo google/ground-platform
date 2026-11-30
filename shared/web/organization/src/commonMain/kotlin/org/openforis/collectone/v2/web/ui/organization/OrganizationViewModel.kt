@@ -187,7 +187,7 @@ interface OrganizationActions :
  * own handler: [OrganizationNavigationHandler], [OrganizationLifecycleHandler] (through
  * [CreateOrganizationUseCase]), [OrganizationMembershipHandler] (invitations through
  * [InviteOrganizationMemberUseCase]), [OrganizationImageryHandler] (through
- * [ManageImagerySourcesUseCase]), and [OrganizationLibraryHandler] (library edits through
+ * [ManageImagerySourcesUseCase]), and [OrganizationLibraryEditor] (library edits through
  * [OrganizationLibraryEditor]). Page navigation and map side effects are published as
  * [OrganizationEvent]s for the app shell.
  */
@@ -198,7 +198,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
   OrganizationLifecycleActions by parts.lifecycle,
   OrganizationMembershipActions by parts.membership,
   OrganizationImageryActions by parts.imagery,
-  OrganizationLibraryActions by parts.library {
+  OrganizationLibraryActions by parts.core.libraryEditor {
 
   constructor(
     organizationRepository: OrganizationRepository,
@@ -243,8 +243,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
             core,
             manageImagerySourcesUseCase = manageImagerySourcesUseCase,
           )
-        val library = OrganizationLibraryHandler(core)
-        OrganizationParts(core, navigation, lifecycle, membership, imagery, library)
+        OrganizationParts(core, navigation, lifecycle, membership, imagery)
       }
   )
 

@@ -210,6 +210,45 @@ object QuotaAndCostEnforcer {
   }
 
   /**
+   * Checks [survey]'s and its organization's quotas before [userEmail] records a submission, or
+   * returns `null` without a survey (nothing to enforce).
+   *
+   * The counts are of the collector's own submissions on [activeEntityId] and of the field-created
+   * map features among [entities] they submitted to (field-created features without any submission
+   * count too). The synthetic (platform) organization's limits apply as the global ones. A
+   * submission is a new field-created feature when the form opened without a target and none was
+   * picked ([wasFormLaunchedWithoutEntity] and no [activeEntityId]).
+   */
+  fun checkCanCollectSubmission(
+    survey: SurveyPreviewItem?,
+    entities: List<GeospatialEntityItem>,
+    organizations: List<Organization>,
+    userEmail: String,
+    activeEntityId: String?,
+    wasFormLaunchedWithoutEntity: Boolean,
+  ): QuotaCheckResult? {
+    if (survey == null) return null
+    val entity = activeEntityId?.let { id -> entities.firstOrNull { it.id == id } }
+    val userSubmissionsForEntity =
+      entity?.submissions?.count { it.collectorEmail.equals(userEmail, ignoreCase = true) } ?: 0
+    val userAdhocEntities = entities.count { ent ->
+      ent.isFieldCreated &&
+        (ent.submissions.isEmpty() ||
+          ent.submissions.any { it.collectorEmail.equals(userEmail, ignoreCase = true) })
+    }
+    val org = survey.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
+    return checkCanCollectSubmission(
+      userEmail = userEmail,
+      survey = survey,
+      isNewAdhocEntity = wasFormLaunchedWithoutEntity && activeEntityId == null,
+      userSubmissionsForEntityCount = userSubmissionsForEntity,
+      userAdhocEntitiesCount = userAdhocEntities,
+      organization = org,
+      globalLimits = organizations.firstOrNull { it.isSynthetic }?.quotaLimits,
+    )
+  }
+
+  /**
    * Validates whether [userEmail] can collect another submission or create an ad-hoc entity in
    * [survey].
    */
