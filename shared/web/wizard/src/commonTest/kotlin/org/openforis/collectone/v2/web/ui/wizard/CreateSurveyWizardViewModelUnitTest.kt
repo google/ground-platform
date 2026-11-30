@@ -444,4 +444,32 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.applyCareSovereigntyDefaults()
     assertFalse(wizard.uiState.value.isCareCardExpanded)
   }
+
+  @Test
+  fun copyExistingStart_copiesTheSourceSurveysStructureOnce_whenLeavingTheOverview() {
+    val f = Fixture()
+    val wizard = f.wizard
+    wizard.startWizard(kfs)
+    wizard.updateTitle("Copied survey")
+    wizard.selectStartMethod(WizardStartMethod.COPY_EXISTING)
+    val sourceId = assertNotNull(wizard.uiState.value.copySourceSurveyId)
+    val source = runDirect { f.editorRepo.getDraft(sourceId) }
+    assertTrue(source.forms.isNotEmpty())
+    assertTrue(f.surveyEditor.uiState.value.draft.forms.isEmpty())
+
+    wizard.nextStep()
+
+    val copied = f.surveyEditor.uiState.value.draft
+    assertEquals(CreateSurveyWizardStep.MODE_AND_PURPOSE, wizard.uiState.value.currentStep)
+    assertEquals(source.forms.map { it.form.title }, copied.forms.map { it.form.title })
+    assertEquals(source.datasets.map { it.id }, copied.datasets.map { it.id })
+    assertEquals(source.details.purposeIds, copied.details.purposeIds)
+    assertEquals("Copied survey", copied.details.title)
+
+    // Going back and forward again doesn't copy the same source a second time.
+    f.surveyEditor.deleteForm(copied.forms.first().key)
+    wizard.previousStep()
+    wizard.nextStep()
+    assertEquals(copied.forms.size - 1, f.surveyEditor.uiState.value.draft.forms.size)
+  }
 }
