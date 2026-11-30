@@ -195,14 +195,14 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
                 workingCopyDraft.copy(nextKeyId = 0) != liveDraft.copy(nextKeyId = 0)
             store.update {
               if (hasStoredWorkingCopy) {
-                SurveyEditorSession(
+                it.startingOver(
                   surveyId = surveyId,
                   opened = liveDraft,
                   draft = workingCopyDraft,
                   isPromptingWorkingCopy = true,
                 )
               } else {
-                SurveyEditorSession(surveyId = surveyId)
+                it.startingOver(surveyId = surveyId)
               }
             }
             outcomeCard.dismiss()

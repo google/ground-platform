@@ -68,6 +68,29 @@ class EditorDefaultNamesTest {
   }
 
   @Test
+  fun names_outlastAResetOfTheEditor() {
+    val viewModel = surveyEditorViewModel(SurveyEditorSamples.draft())
+    viewModel.useDefaultNames(namesShownIn("km"))
+
+    viewModel.reset()
+    viewModel.addDataset(DatasetKind.MAP_LAYER)
+
+    assertEquals("ស្រទាប់ផែនទីថ្មី", viewModel.uiState.value.selectedDataset?.displayName)
+  }
+
+  @Test
+  fun names_outlastOpeningAnotherDraft() {
+    val draft = SurveyEditorSamples.draft()
+    val viewModel = surveyEditorViewModel(draft)
+    viewModel.useDefaultNames(namesShownIn("km"))
+
+    viewModel.openSurveyDraft(viewModel.uiState.value.surveyId, draft)
+    viewModel.addDataset(DatasetKind.MAP_LAYER)
+
+    assertEquals("ស្រទាប់ផែនទីថ្មី", viewModel.uiState.value.selectedDataset?.displayName)
+  }
+
+  @Test
   fun thaiNames_labelNewQuestionsAndForms() {
     val viewModel = surveyEditorViewModel(SurveyEditorSamples.draft())
     viewModel.useDefaultNames(namesShownIn("th"))

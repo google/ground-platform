@@ -84,7 +84,7 @@ internal class SurveyEditorLifecycleHandler(
    * sample design fingerprints. Called when the app's session is reset.
    */
   fun reset() {
-    store.update { SurveyEditorSession(surveyId = data.value.surveyId) }
+    store.update { it.startingOver(surveyId = data.value.surveyId) }
     outcomeCard.dismiss()
     formEditors.clear()
     samplePlotHandler.resetInputHashes()
@@ -102,7 +102,7 @@ internal class SurveyEditorLifecycleHandler(
   ) {
     val withSuggestedSpacing = SuggestedGridSpacing.applyTo(initialDraft, initialDraft)
     store.update {
-      SurveyEditorSession(
+      it.startingOver(
         surveyId = surveyId,
         opened = if (opened === initialDraft) withSuggestedSpacing else opened,
         draft = withSuggestedSpacing,

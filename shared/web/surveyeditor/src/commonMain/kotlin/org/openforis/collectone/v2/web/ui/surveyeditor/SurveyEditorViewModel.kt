@@ -119,7 +119,7 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
    * them in the language it shows, since they're saved as the user's data.
    */
   fun useDefaultNames(names: EditorDefaultNames) {
-    parts.store.defaultNames = names
+    parts.store.update { it.copy(defaultNames = names) }
   }
 
   /**

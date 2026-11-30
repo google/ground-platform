@@ -27,6 +27,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgr
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
+import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.v2.web.ui.text.EditorText
 
 /** Everything the Survey editor reads from the local data store, for the active survey. */
@@ -64,9 +65,32 @@ internal data class SurveyEditorSession(
   val generation: SampleGenerationProgress? = null,
   val generationErrors: Map<String, EditorText> = emptyMap(),
   val organizationNotice: EditorText? = null,
+  /**
+   * Starting names of new questions, datasets, forms, and properties, in the language the view
+   * shows (they're saved as the user's data). They outlast the editing session; see [startingOver].
+   */
+  val defaultNames: EditorDefaultNames = EditorDefaultNames.ENGLISH,
   val isSaving: Boolean = false,
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
-)
+) {
+  /**
+   * A new editing session for [surveyId], keeping only what isn't about the survey being edited
+   * ([defaultNames]).
+   */
+  fun startingOver(
+    surveyId: String?,
+    opened: SurveyEditorDraft? = null,
+    draft: SurveyEditorDraft? = null,
+    isPromptingWorkingCopy: Boolean = false,
+  ) =
+    SurveyEditorSession(
+      surveyId = surveyId,
+      opened = opened,
+      draft = draft,
+      isPromptingWorkingCopy = isPromptingWorkingCopy,
+      defaultNames = defaultNames,
+    )
+}
 
 /**
  * The Survey editor's UI state, derived from what it read ([data]), its session, and the outcome

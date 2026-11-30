@@ -68,12 +68,6 @@ internal class WizardSessionHandler(
   private val checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase,
   private val outboxSyncRepository: OutboxSyncRepository?,
 ) : WizardSessionActions {
-  private var defaultOrganizationJob
-    get() = overviewHandler.defaultOrganizationJob
-    set(value) {
-      overviewHandler.defaultOrganizationJob = value
-    }
-
   private val session
     get() = core.session
 
@@ -273,8 +267,8 @@ internal class WizardSessionHandler(
    * one or moved on to another survey.
    */
   private fun applyDefaultOrganizationWhenLoaded(surveyId: String, defaultOrganizationId: String?) {
-    defaultOrganizationJob?.cancel()
-    defaultOrganizationJob = viewModelScope.launch {
+    overviewHandler.cancelDefaultOrganizationJob()
+    val job = viewModelScope.launch {
       val org =
         combine(
             organizationRepository.observeOrganizations(),
@@ -294,6 +288,7 @@ internal class WizardSessionHandler(
         applyOrganization(org.id, org)
       }
     }
+    overviewHandler.trackDefaultOrganizationJob(job)
   }
 
   override fun selectStep(step: CreateSurveyWizardStep) {

@@ -35,7 +35,17 @@ internal class WizardOverviewHandler(
   private val surveyEditor: SurveyEditorViewModel,
 ) : WizardOverviewActions {
   /** Applies the default organization once organizations load; cancelled when one is chosen. */
-  var defaultOrganizationJob: Job? = null
+  private var defaultOrganizationJob: Job? = null
+
+  /** Stops waiting to apply the default organization. */
+  fun cancelDefaultOrganizationJob() {
+    defaultOrganizationJob?.cancel()
+  }
+
+  /** Remembers [job], which applies the default organization, so that a choice can cancel it. */
+  fun trackDefaultOrganizationJob(job: Job) {
+    defaultOrganizationJob = job
+  }
 
   private val session
     get() = core.session

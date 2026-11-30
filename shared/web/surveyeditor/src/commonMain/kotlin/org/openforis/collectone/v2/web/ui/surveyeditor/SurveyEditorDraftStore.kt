@@ -183,7 +183,8 @@ internal class SurveyEditorDraftStore(
       .stateIn(scope, SharingStarted.Eagerly, uiState.value.library)
 
   /** Starting names of new items; see [SurveyEditorViewModel.useDefaultNames]. */
-  var defaultNames = EditorDefaultNames.ENGLISH
+  val defaultNames: EditorDefaultNames
+    get() = session.value.defaultNames
 
   /** The editing session as the action handlers below see it. */
   val draftSession =
