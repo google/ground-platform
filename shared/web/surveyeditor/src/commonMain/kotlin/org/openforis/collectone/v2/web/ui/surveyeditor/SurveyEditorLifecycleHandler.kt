@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
-import org.openforis.collectone.v2.app.domain.model.QuotaAndCostEnforcer
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
@@ -47,9 +46,11 @@ internal class SurveyEditorLifecycleHandler(
   private val formEditors: SurveyFormEditors,
   private val samplePlotHandler: SurveySamplePlotHandler,
 ) : SurveyNavigationActions, SurveyLifecycleActions {
-  private val surveyRepository = deps.surveyRepository
   private val surveyEditorRepository = deps.surveyEditorRepository
   private val surveyLifecycle = deps.surveyLifecycle
+  private val saveSurveyDraft = deps.saveSurveyDraft
+  private val deleteSurveyUseCase = deps.deleteSurvey
+  private val getRestorableWorkingCopy = deps.getRestorableWorkingCopy
 
   private val session
     get() = store.session
@@ -136,7 +137,7 @@ internal class SurveyEditorLifecycleHandler(
     try {
       if (isSameSession()) samplePlotHandler.generatePendingSamplePlots()
       val toSave = if (isSameSession() && session.value.draft != null) draft else snapshot
-      surveyEditorRepository.saveDraft(surveyId, toSave, previous = previous)
+      saveSurveyDraft.save(surveyId, toSave, previous = previous)
       return toSave
     } finally {
       store.update {
@@ -190,17 +191,7 @@ internal class SurveyEditorLifecycleHandler(
   }
 
   private fun publishValidatedDraft(currentDraft: SurveyEditorDraft) {
-    val org =
-      currentDraft.details.organizationId?.let { id ->
-        data.value.organizations.firstOrNull { it.id == id }
-      }
-    val globalLimits = data.value.organizations.firstOrNull { it.isSynthetic }?.quotaLimits
-    val check =
-      QuotaAndCostEnforcer.checkSurveyDesign(
-        draft = currentDraft,
-        organization = org,
-        globalLimits = globalLimits,
-      )
+    val check = saveSurveyDraft.checkQuota(currentDraft, data.value.organizations)
     if (check is QuotaCheckResult.Exceeded) {
       store.update {
         it.copy(
@@ -273,10 +264,7 @@ internal class SurveyEditorLifecycleHandler(
     val discardedSurveyId = clearSessionForDiscard()
     outcomeCard.dismiss()
     scope.launch {
-      if (discardedSurveyId != null) surveyEditorRepository.discardWorkingCopy(discardedSurveyId)
-      // Removes it locally and queues the move to Trash for the server.
-      surveyRepository.deleteSurvey(surveyId)
-      if (surveyRepository.getActiveSurveyId() == surveyId) surveyRepository.setActiveSurveyId("")
+      deleteSurveyUseCase(surveyId, discardWorkingCopyOf = discardedSurveyId)
       _events.tryEmit(SurveyEditorEvent.Deleted)
     }
   }
@@ -292,22 +280,16 @@ internal class SurveyEditorLifecycleHandler(
     val surveyId = data.value.surveyId
     // Read the store directly: the observed data can lag behind a save that just happened.
     scope.launch {
-      val workingCopy = surveyEditorRepository.getWorkingCopyDraft(surveyId) ?: return@launch
-      val saved = surveyEditorRepository.getDraft(surveyId)
+      val restorable = getRestorableWorkingCopy(surveyId) ?: return@launch
       val current = session.value
-      if (
-        current.isSaving ||
-          current.draft != null ||
-          data.value.surveyId != surveyId ||
-          workingCopy.copy(nextKeyId = 0) == saved.copy(nextKeyId = 0)
-      ) {
+      if (current.isSaving || current.draft != null || data.value.surveyId != surveyId) {
         return@launch
       }
       store.update {
         it.copy(
           surveyId = surveyId,
-          opened = saved,
-          draft = workingCopy,
+          opened = restorable.saved,
+          draft = restorable.workingCopy,
           isPromptingWorkingCopy = true,
         )
       }
@@ -366,10 +348,7 @@ internal class SurveyEditorLifecycleHandler(
     if (shouldSave) {
       saveWorkingDraftNow()
     }
-    val stoppedCollecting = lifecycle.setState(surveyId, state)
-    if (stoppedCollecting) {
-      surveyRepository.getSurveys().firstOrNull { it.id == surveyId }?.let(outcomeCard::open)
-    }
+    lifecycle.setStateAndFindStopped(surveyId, state)?.let(outcomeCard::open)
   }
 
   /**

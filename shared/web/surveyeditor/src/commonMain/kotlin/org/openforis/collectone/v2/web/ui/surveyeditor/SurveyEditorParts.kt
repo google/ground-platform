@@ -39,6 +39,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
   private val placeRepository = deps.placeRepository
   private val generateSamplePlots = deps.generateSamplePlots
   private val inviteCollaboratorUseCase = deps.inviteCollaboratorUseCase
+  private val getRestorableWorkingCopy = deps.getRestorableWorkingCopy
 
   private val lazyEntityTableRepository = deps.entityTableRepository
 
@@ -192,8 +193,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
           val current = session.value
           if (current.surveyId != surveyId) {
             val hasStoredWorkingCopy =
-              workingCopyDraft != null &&
-                workingCopyDraft.copy(nextKeyId = 0) != liveDraft.copy(nextKeyId = 0)
+              getRestorableWorkingCopy.isRestorable(workingCopyDraft, liveDraft)
             store.update {
               if (hasStoredWorkingCopy) {
                 it.startingOver(

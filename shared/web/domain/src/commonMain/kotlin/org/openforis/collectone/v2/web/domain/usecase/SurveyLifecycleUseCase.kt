@@ -21,6 +21,7 @@ import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcome
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
+import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
@@ -71,6 +72,19 @@ class SurveyLifecycleUseCase(
       )
     }
     return stopsCollecting
+  }
+
+  /**
+   * Moves survey [surveyId] to [state] like [setState], and returns the survey as it is afterwards
+   * if it just stopped collecting data (so the caller can ask what happened with its data), `null`
+   * otherwise.
+   */
+  suspend fun setStateAndFindStopped(
+    surveyId: String,
+    state: SurveyLifecycleState,
+  ): SurveyPreviewItem? {
+    if (!setState(surveyId, state)) return null
+    return surveyRepository.getSurveys().firstOrNull { it.id == surveyId }
   }
 
   /**

@@ -44,10 +44,13 @@ import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
+import org.openforis.collectone.v2.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
+import org.openforis.collectone.v2.web.domain.usecase.GetRestorableWorkingCopyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ImportFormIntoDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
+import org.openforis.collectone.v2.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
@@ -79,6 +82,15 @@ internal class SurveyEditorDependencies(
 ) {
   /** Adds an imported Form to the draft. */
   val importFormIntoDraft = ImportFormIntoDraftUseCase()
+
+  /** Checks a draft's design against its quota limits and saves it. */
+  val saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository)
+
+  /** Deletes the survey. */
+  val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
+
+  /** Finds the survey's unsaved edits worth offering to continue. */
+  val getRestorableWorkingCopy = GetRestorableWorkingCopyUseCase(surveyEditorRepository)
 }
 
 /**
