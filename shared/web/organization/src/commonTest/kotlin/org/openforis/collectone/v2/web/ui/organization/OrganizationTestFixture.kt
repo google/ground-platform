@@ -55,8 +55,12 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
       createOrganizationUseCase =
         CreateOrganizationUseCase(organizationRepository, newOrganizationId),
       inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
-      manageImagerySourcesUseCase = ManageImagerySourcesUseCase(organizationRepository),
       openOrganizationRepository = openOrganizationRepository,
+    )
+  val imageryViewModel =
+    OrganizationImageryViewModel(
+      organizationRepository = organizationRepository,
+      manageImagerySourcesUseCase = ManageImagerySourcesUseCase(organizationRepository),
     )
   val libraryViewModel =
     OrganizationLibraryViewModel(

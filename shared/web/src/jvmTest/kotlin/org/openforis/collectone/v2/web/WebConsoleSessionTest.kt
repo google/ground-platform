@@ -27,6 +27,7 @@ import org.openforis.collectone.v2.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.v2.web.ui.ProvideWebSession
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.organization
+import org.openforis.collectone.v2.web.ui.organizationImagery
 import org.openforis.collectone.v2.web.ui.sessionViewModel
 import org.openforis.collectone.v2.web.ui.surveyEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
@@ -52,7 +53,7 @@ class WebConsoleSessionTest {
           !it.isSynthetic && it.isManager(state.viewModels.onboarding.uiState.value.profile.email)
         }
       assertNull(
-        state.organization.addImagerySource(
+        state.organizationImagery.addImagerySource(
           organization.id,
           "Topo",
           "https://tiles.example.org/{z}/{x}/{y}.png",
@@ -74,7 +75,7 @@ class WebConsoleSessionTest {
       }
       waitForIdle()
 
-      state.organization.removeImagerySource(organization.id, source.id)
+      state.organizationImagery.removeImagerySource(organization.id, source.id)
       waitForIdle()
 
       assertFalse(state.viewModels.surveyMap.uiState.value.isImagerySourceEnabled(source.id))

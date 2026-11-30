@@ -110,6 +110,7 @@ import org.openforis.collectone.v2.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.v2.web.ui.onboarding.WebSignInPage
 import org.openforis.collectone.v2.web.ui.onboarding.WebTermsOfServicePage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationHeaderContext
+import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationPage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
@@ -162,14 +163,15 @@ internal fun rememberWebAppHeaderUiState(web: WebAppState): WebAppHeaderUiState 
 }
 
 /**
- * Whether a write to an organization, its memberships, or its library is in flight, from the
- * session's organization ViewModels.
+ * Whether a write to an organization, its memberships, its imagery sources, or its library is in
+ * flight, from the session's organization ViewModels.
  */
 @Composable
 internal fun isSavingOrganizations(): Boolean {
   val organizationUiState by sessionViewModel<OrganizationViewModel>().uiState.collectAsState()
+  val imageryUiState by sessionViewModel<OrganizationImageryViewModel>().uiState.collectAsState()
   val libraryUiState by sessionViewModel<OrganizationLibraryViewModel>().uiState.collectAsState()
-  return organizationUiState.isSaving || libraryUiState.isSaving
+  return organizationUiState.isSaving || imageryUiState.isSaving || libraryUiState.isSaving
 }
 
 /**
@@ -516,6 +518,7 @@ internal fun OrganizationDestination(
   onTabChange: (OrganizationTab) -> Unit = {},
 ) {
   val organizationViewModel = sessionViewModel<OrganizationViewModel>()
+  val imageryViewModel = sessionViewModel<OrganizationImageryViewModel>()
   val libraryViewModel = sessionViewModel<OrganizationLibraryViewModel>()
   val uiState by organizationViewModel.uiState.collectAsState()
   val libraryUiState by libraryViewModel.uiState.collectAsState()
@@ -531,6 +534,7 @@ internal fun OrganizationDestination(
         uiState = uiState,
         library = libraryUiState,
         actions = organizationViewModel,
+        imageryActions = imageryViewModel,
         libraryActions = libraryViewModel,
         isSaving = isSavingOrganizations(),
         onOpenImpact = { organizationId -> navigation.open(ImpactRoute(organizationId)) },

@@ -90,7 +90,7 @@ import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 @Composable
 internal fun ImagerySourcesPane(
-  actions: OrganizationActions,
+  actions: OrganizationImageryActions,
   organization: Organization,
   isManager: Boolean,
 ) {
@@ -138,7 +138,7 @@ internal fun ImagerySourcesPane(
 
 @Composable
 private fun ImagerySourceRow(
-  actions: OrganizationActions,
+  actions: OrganizationImageryActions,
   organization: Organization,
   source: ImagerySource,
   isManager: Boolean,
@@ -354,7 +354,7 @@ private fun ImagerySourceRow(
 }
 
 @Composable
-private fun AddImagerySourceCard(actions: OrganizationActions, organization: Organization) {
+private fun AddImagerySourceCard(actions: OrganizationImageryActions, organization: Organization) {
   val availableTypes =
     if (organization.isSynthetic) ImagerySourceType.entries else listOf(ImagerySourceType.XYZ_TILES)
   val typeLabels = ImagerySourceType.entries.associateWith { it.displayLabel() }

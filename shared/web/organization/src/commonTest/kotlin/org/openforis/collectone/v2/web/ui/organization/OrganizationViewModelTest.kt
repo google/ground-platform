@@ -464,25 +464,25 @@ class OrganizationViewModelTest {
   @Test
   fun imagerySources_areValidated_added_edited_toggled_andRemoved() = runTest {
     val f = OrganizationTestFixture()
-    f.viewModel.events.test {
+    f.imageryViewModel.events.test {
       val orgId = f.kfs.id
       val url = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
       assertEquals(
         OrganizationMessage.Text("Enter a name for the imagery source."),
-        f.viewModel.addImagerySource(orgId, "  ", url),
+        f.imageryViewModel.addImagerySource(orgId, "  ", url),
       )
       assertEquals(
         OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."),
-        f.viewModel.addImagerySource(orgId, "Topo", "https://example.org/tiles"),
+        f.imageryViewModel.addImagerySource(orgId, "Topo", "https://example.org/tiles"),
       )
       assertEquals(
         organizationMessage(Res.string.org_error_not_found),
-        f.viewModel.addImagerySource("org-missing", "Topo", url),
+        f.imageryViewModel.addImagerySource("org-missing", "Topo", url),
       )
 
       val before = f.kfs.imagerySources.size
       assertNull(
-        f.viewModel.addImagerySource(orgId, " Topo ", " $url ", allowOfflineDownload = true)
+        f.imageryViewModel.addImagerySource(orgId, " Topo ", " $url ", allowOfflineDownload = true)
       )
       val added = f.kfs.imagerySources.last()
       assertEquals(before + 1, f.kfs.imagerySources.size)
@@ -491,16 +491,16 @@ class OrganizationViewModelTest {
       assertEquals(url, added.urlTemplate)
       assertTrue(added.allowOfflineDownload)
 
-      assertNotNull(f.viewModel.updateImagerySource(orgId, added.id, "Topo", "nope", false))
-      assertNull(f.viewModel.updateImagerySource(orgId, added.id, "Topo 2", url, false))
+      assertNotNull(f.imageryViewModel.updateImagerySource(orgId, added.id, "Topo", "nope", false))
+      assertNull(f.imageryViewModel.updateImagerySource(orgId, added.id, "Topo 2", url, false))
       val edited = f.kfs.imagerySources.first { it.id == added.id }
       assertEquals("Topo 2", edited.name)
       assertFalse(edited.allowOfflineDownload)
 
-      f.viewModel.setImagerySourceOfflineAllowed(orgId, added.id, true)
+      f.imageryViewModel.setImagerySourceOfflineAllowed(orgId, added.id, true)
       assertTrue(f.kfs.imagerySources.first { it.id == added.id }.allowOfflineDownload)
 
-      f.viewModel.removeImagerySource(orgId, added.id)
+      f.imageryViewModel.removeImagerySource(orgId, added.id)
       assertTrue(f.kfs.imagerySources.none { it.id == added.id })
       val removed = assertIs<OrganizationEvent.ImagerySourceRemoved>(expectMostRecentItem())
       assertEquals(added.id, removed.sourceId)

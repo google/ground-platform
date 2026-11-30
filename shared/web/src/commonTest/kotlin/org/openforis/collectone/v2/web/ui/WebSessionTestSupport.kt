@@ -25,6 +25,8 @@ import org.openforis.collectone.v2.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.v2.app.ui.session.searchableListUiState
 import org.openforis.collectone.v2.app.ui.session.surveyRecordsUiStatesOf
 import org.openforis.collectone.v2.web.ui.impact.ImpactViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesViewModel
@@ -55,6 +57,14 @@ inline fun <reified T : ViewModel> WebAppState.sessionViewModelForTest(vararg pa
 
 /** The session's organizations directory and organization pages. */
 val WebAppState.organization: OrganizationViewModel
+  get() = sessionViewModelForTest()
+
+/** The session's organization imagery sources (the organization page's Imagery tab). */
+val WebAppState.organizationImagery: OrganizationImageryViewModel
+  get() = sessionViewModelForTest()
+
+/** The session's organization library (the organization page's library tabs). */
+val WebAppState.organizationLibrary: OrganizationLibraryViewModel
   get() = sessionViewModelForTest()
 
 /** The session's Survey editor. */

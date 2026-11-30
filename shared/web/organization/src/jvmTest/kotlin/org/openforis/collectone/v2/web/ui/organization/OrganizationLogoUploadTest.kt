@@ -90,6 +90,7 @@ class OrganizationLogoUploadTest {
         uiState = uiState,
         library = OrganizationLibraryUiState(),
         actions = actions,
+        imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
@@ -150,6 +151,7 @@ class OrganizationLogoUploadTest {
         uiState = uiState,
         library = OrganizationLibraryUiState(),
         actions = RecordingOrganizationActions(),
+        imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
@@ -237,7 +239,10 @@ class OrganizationLogoUploadTest {
     override fun setMemberRole(organizationId: String, email: String, role: OrganizationRole) = Unit
 
     override fun removeMember(organizationId: String, email: String) = Unit
+  }
 
+  /** Imagery intents of a page whose Imagery tab the test doesn't use. */
+  private object NoImageryActions : OrganizationImageryActions {
     override fun addImagerySource(
       organizationId: String,
       name: String,

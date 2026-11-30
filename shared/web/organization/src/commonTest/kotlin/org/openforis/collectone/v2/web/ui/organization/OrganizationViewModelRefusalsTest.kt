@@ -98,31 +98,36 @@ class OrganizationViewModelRefusalsTest {
   fun updateImagerySource_validatesTheUrlByTheSourcesType() {
     val f = OrganizationTestFixture()
     val orgId = f.kfs.id
-    assertNull(f.viewModel.addImagerySource(orgId, "Canopy", type = ImagerySourceType.EARTH_ENGINE))
+    assertNull(
+      f.imageryViewModel.addImagerySource(orgId, "Canopy", type = ImagerySourceType.EARTH_ENGINE)
+    )
     val source = f.kfs.imagerySources.last()
     assertEquals(ImagerySourceType.EARTH_ENGINE, source.type)
 
     // An Earth Engine source has no URL, so a blank one is accepted.
-    assertNull(f.viewModel.updateImagerySource(orgId, source.id, " Canopy 2 ", "", true))
+    assertNull(f.imageryViewModel.updateImagerySource(orgId, source.id, " Canopy 2 ", "", true))
     val edited = f.kfs.imagerySources.first { it.id == source.id }
     assertEquals("Canopy 2", edited.name)
     assertTrue(edited.allowOfflineDownload)
     assertEquals(
       OrganizationMessage.Text("Enter a name for the imagery source."),
-      f.viewModel.updateImagerySource(orgId, source.id, " ", "", true),
+      f.imageryViewModel.updateImagerySource(orgId, source.id, " ", "", true),
     )
 
     // A source or organization that isn't there is validated as an XYZ tile source.
     val xyzError =
       OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.")
-    assertEquals(xyzError, f.viewModel.updateImagerySource(orgId, "missing", "Canopy", "", true))
     assertEquals(
       xyzError,
-      f.viewModel.updateImagerySource("org-missing", source.id, "Canopy", "", true),
+      f.imageryViewModel.updateImagerySource(orgId, "missing", "Canopy", "", true),
+    )
+    assertEquals(
+      xyzError,
+      f.imageryViewModel.updateImagerySource("org-missing", source.id, "Canopy", "", true),
     )
     val sources = f.kfs.imagerySources
     assertNull(
-      f.viewModel.updateImagerySource(
+      f.imageryViewModel.updateImagerySource(
         orgId,
         "missing",
         "Canopy",

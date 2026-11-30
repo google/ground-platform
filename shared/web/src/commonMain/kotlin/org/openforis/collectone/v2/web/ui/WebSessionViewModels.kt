@@ -36,6 +36,8 @@ import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardViewModel
 // ViewModelStoreOwner (WebAppState.sessionViewModels), and the ViewModels of one page in that
 // page's back-stack entry (the surveys page's SurveyOutcomePromptViewModel). Session-scoped:
 // - OrganizationViewModel: organization pages, the header, the route guard, and invitations.
+// - OrganizationImageryViewModel: the organization page's Imagery tab, the header's save status,
+//   and turning a removed imagery source off on the map.
 // - OrganizationLibraryViewModel: the organization page's library tabs, and the header's save
 //   status.
 // - SurveyEditorViewModel: the Survey editor, the dashboard's survey toolbar, the header's save

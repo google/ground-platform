@@ -67,6 +67,7 @@ import org.openforis.collectone.v2.web.ui.common.WebDevToolsDialog
 import org.openforis.collectone.v2.web.ui.common.platformBackendDebugUrl
 import org.openforis.collectone.v2.web.ui.dashboard.ImpactMessageSnackbar
 import org.openforis.collectone.v2.web.ui.organization.OrganizationEvent
+import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
@@ -96,6 +97,7 @@ fun WebConsoleApp(
 private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory) {
   val organization = sessionViewModel<OrganizationViewModel>()
   // The organization pages' other ViewModels start with the session, as the pages' data does.
+  val organizationImagery = sessionViewModel<OrganizationImageryViewModel>()
   sessionViewModel<OrganizationLibraryViewModel>()
   val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
   val createSurveyWizard = sessionCreateSurveyWizardViewModel()
@@ -141,7 +143,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
     BrowserHistoryBinding(browserHistory, navigator)
       .bind(keepInitialUrl = initialLink is WebLink.Invite, onLinkOpened = ::openLink)
   }
-  SessionEffects(state, organization, surveyEditor, currentRoute)
+  SessionEffects(state, organizationImagery, surveyEditor, currentRoute)
   // The Mapbox basemap renders behind the Compose canvas, so the root surface must stay transparent
   // while the dashboard shows it.
   val onboardingUiState by state.viewModels.onboarding.uiState.collectAsState()
@@ -232,13 +234,13 @@ private fun SyncErrorBanners(dataHolder: AppDataHolder, modifier: Modifier = Mod
 @Composable
 private fun SessionEffects(
   state: WebAppState,
-  organization: OrganizationViewModel,
+  organizationImagery: OrganizationImageryViewModel,
   surveyEditor: SurveyEditorViewModel,
   currentRoute: WebRoute?,
 ) {
   // Turns off an imagery source on the survey map when its organization removes it.
-  LaunchedEffect(organization) {
-    organization.events.filterIsInstance<OrganizationEvent.ImagerySourceRemoved>().collect {
+  LaunchedEffect(organizationImagery) {
+    organizationImagery.events.filterIsInstance<OrganizationEvent.ImagerySourceRemoved>().collect {
       state.onImagerySourceRemoved(it.sourceId)
     }
   }

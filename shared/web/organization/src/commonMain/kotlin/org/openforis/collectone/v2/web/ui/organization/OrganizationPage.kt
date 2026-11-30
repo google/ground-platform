@@ -175,7 +175,8 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
  *
  * The page shows the open organization of [uiState] with its navigation panel, section panes,
  * notice banner, and stringResource(Res.string.org_create_survey) dialog; [library] is that
- * organization's library, edited through [libraryActions].
+ * organization's library, edited through [libraryActions], and [imageryActions] edit its imagery
+ * sources.
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
  * @param header the page header; it receives the click handler of its
@@ -191,6 +192,7 @@ fun OrganizationPage(
   uiState: OrganizationUiState,
   library: OrganizationLibraryUiState,
   actions: OrganizationActions,
+  imageryActions: OrganizationImageryActions,
   libraryActions: OrganizationLibraryActions,
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
@@ -257,6 +259,7 @@ fun OrganizationPage(
           library = library,
           isSaving = isSaving,
           actions = actions,
+          imageryActions = imageryActions,
           libraryActions = libraryActions,
           organization = organization,
           isManager = isManager,
@@ -318,6 +321,7 @@ private fun OrganizationTabContent(
   library: OrganizationLibraryUiState,
   isSaving: Boolean,
   actions: OrganizationActions,
+  imageryActions: OrganizationImageryActions,
   libraryActions: OrganizationLibraryActions,
   organization: Organization,
   isManager: Boolean,
@@ -349,7 +353,7 @@ private fun OrganizationTabContent(
       OrganizationTab.SURVEYS ->
         SurveysPane(uiState, organization, isMember, onOpenSurvey, onCreateSurvey, isLoading)
       OrganizationTab.MEMBERS -> MembersPane(uiState, actions, organization, isManager)
-      OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(actions, organization, isManager)
+      OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(imageryActions, organization, isManager)
       OrganizationTab.PURPOSES -> PurposesPane(library, libraryActions, organization, isLoading)
       OrganizationTab.DICTIONARY -> DictionaryPane(library, libraryActions, organization, isLoading)
       OrganizationTab.TEMPLATES -> TemplatesPane(library, libraryActions, organization, isLoading)

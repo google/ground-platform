@@ -26,7 +26,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
 import org.openforis.collectone.v2.app.ui.map.mainSurveyMap
 import org.openforis.collectone.v2.web.ui.WebAppState
-import org.openforis.collectone.v2.web.ui.organization
+import org.openforis.collectone.v2.web.ui.organizationImagery
 import org.openforis.collectone.v2.web.ui.surveyeditor.surveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 
@@ -110,7 +110,7 @@ class WebSurveyMapContentTest {
 
     // Add a new XYZ tile source to "All users" with offline download permitted toggled off.
     val err =
-      state.organization.addImagerySource(
+      state.organizationImagery.addImagerySource(
         organizationId = Organization.ALL_USERS_ID,
         name = "USGS Topo",
         urlTemplate =
@@ -123,7 +123,7 @@ class WebSurveyMapContentTest {
         it.name == "USGS Topo"
       }
     assertFalse(added.allowOfflineDownload)
-    state.organization.setImagerySourceOfflineAllowed(
+    state.organizationImagery.setImagerySourceOfflineAllowed(
       organizationId = Organization.ALL_USERS_ID,
       sourceId = added.id,
       allowOfflineDownload = true,

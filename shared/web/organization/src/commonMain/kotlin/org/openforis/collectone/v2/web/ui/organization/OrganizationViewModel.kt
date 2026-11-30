@@ -17,7 +17,6 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
@@ -30,7 +29,6 @@ import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
-import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
@@ -135,47 +133,12 @@ interface OrganizationMembershipActions {
   fun removeMember(organizationId: String, email: String)
 }
 
-/** The imagery sources an organization offers its surveys. */
-interface OrganizationImageryActions {
-  /** Adds an imagery source to [organizationId]. Returns a validation error message, or `null`. */
-  fun addImagerySource(
-    organizationId: String,
-    name: String,
-    urlTemplate: String = "",
-    type: ImagerySourceType = ImagerySourceType.XYZ_TILES,
-    allowOfflineDownload: Boolean = false,
-    expression: google.earthengine.v1main.Expression? = null,
-  ): OrganizationMessage?
-
-  /** Edits an imagery source of [organizationId]. Returns a validation error message, or `null`. */
-  fun updateImagerySource(
-    organizationId: String,
-    sourceId: String,
-    name: String,
-    urlTemplate: String,
-    allowOfflineDownload: Boolean,
-  ): OrganizationMessage?
-
-  /** Toggles whether offline download on mobile is permitted for [sourceId] in [organizationId]. */
-  fun setImagerySourceOfflineAllowed(
-    organizationId: String,
-    sourceId: String,
-    allowOfflineDownload: Boolean,
-  )
-
-  /** Removes the imagery source with [sourceId] from [organizationId]. */
-  fun removeImagerySource(organizationId: String, sourceId: String)
-}
-
 /**
  * User intents of the web organizations directory and organization page. Implemented by
  * [OrganizationViewModel].
  */
 interface OrganizationActions :
-  OrganizationNavigationActions,
-  OrganizationLifecycleActions,
-  OrganizationMembershipActions,
-  OrganizationImageryActions
+  OrganizationNavigationActions, OrganizationLifecycleActions, OrganizationMembershipActions
 
 /**
  * ViewModel of the web organizations directory and organization page.
@@ -184,19 +147,17 @@ interface OrganizationActions :
  * [OrganizationStore]'s; each group of user intents in [OrganizationActions] is implemented by its
  * own handler: [OrganizationNavigationHandler], [OrganizationLifecycleHandler] (through
  * [CreateOrganizationUseCase] and [UpdateOrganizationUseCase]), [OrganizationMembershipHandler]
- * (through [InviteOrganizationMemberUseCase] and [ManageOrganizationMembersUseCase]), and
- * [OrganizationImageryHandler] (through [ManageImagerySourcesUseCase]). The organization the page
- * shows is also recorded in [OpenOrganizationRepository], where [OrganizationLibraryViewModel]
- * reads it. Page navigation and map side effects are published as [OrganizationEvent]s for the app
- * shell.
+ * (through [InviteOrganizationMemberUseCase] and [ManageOrganizationMembersUseCase]). The
+ * organization the page shows is also recorded in [OpenOrganizationRepository], where
+ * [OrganizationLibraryViewModel] reads it. Page navigation is published as [OrganizationEvent]s for
+ * the app shell.
  */
 class OrganizationViewModel private constructor(private val parts: OrganizationParts) :
   ViewModel(parts.core.scope),
   OrganizationActions,
   OrganizationNavigationActions by parts.navigation,
   OrganizationLifecycleActions by parts.lifecycle,
-  OrganizationMembershipActions by parts.membership,
-  OrganizationImageryActions by parts.imagery {
+  OrganizationMembershipActions by parts.membership {
 
   constructor(
     organizationRepository: OrganizationRepository,
@@ -204,7 +165,6 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
     authRepository: AuthRepository,
     createOrganizationUseCase: CreateOrganizationUseCase,
     inviteMemberUseCase: InviteOrganizationMemberUseCase,
-    manageImagerySourcesUseCase: ManageImagerySourcesUseCase,
     openOrganizationRepository: OpenOrganizationRepository,
     dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   ) : this(
@@ -231,12 +191,7 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
             manageMembersUseCase = ManageOrganizationMembersUseCase(organizationRepository),
             inviteMemberUseCase = inviteMemberUseCase,
           )
-        val imagery =
-          OrganizationImageryHandler(
-            core,
-            manageImagerySourcesUseCase = manageImagerySourcesUseCase,
-          )
-        OrganizationParts(core, navigation, lifecycle, membership, imagery)
+        OrganizationParts(core, navigation, lifecycle, membership)
       }
   )
 

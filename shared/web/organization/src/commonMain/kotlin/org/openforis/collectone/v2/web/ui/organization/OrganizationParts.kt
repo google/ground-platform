@@ -22,5 +22,4 @@ internal class OrganizationParts(
   val navigation: OrganizationNavigationHandler,
   val lifecycle: OrganizationLifecycleHandler,
   val membership: OrganizationMembershipHandler,
-  val imagery: OrganizationImageryHandler,
 )
