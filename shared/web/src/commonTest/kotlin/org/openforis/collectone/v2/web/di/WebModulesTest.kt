@@ -25,7 +25,12 @@ import org.openforis.collectone.v2.app.di.AppConfig
 import org.openforis.collectone.v2.app.di.createAppDataHolder
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.testing.assertEveryDefinitionResolves
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 
 /** The web console's Koin graph ([webModules]) can create every definition. */
 class WebModulesTest {
@@ -35,9 +40,16 @@ class WebModulesTest {
     val client = SeedUserDataService().client()
     val config = AppConfig(userDataClient = { client })
     // The parameters the web session passes: its Survey editor and its survey map's scene callback.
-    val surveyEditor =
+    val holder =
       createAppDataHolder(overrides = module { includes(webDomainModule, webViewModelModule) })
-        .newViewModel<SurveyEditorViewModel>()
+    val surveyEditor =
+      SurveyEditorViewModels(
+        editor = holder.newViewModel<SurveyEditorViewModel>(),
+        details = holder.newViewModel<SurveyDetailsViewModel>(),
+        sharing = holder.newViewModel<SurveySharingViewModel>(),
+        datasets = holder.newViewModel<SurveyDatasetsViewModel>(),
+        forms = holder.newViewModel<SurveyFormsViewModel>(),
+      )
     val showSceneOnMap: (ImagerySource?) -> Unit = {}
 
     assertEveryDefinitionResolves(webModules(config), surveyEditor, showSceneOnMap)

@@ -104,13 +104,14 @@ private enum class PlotReviewRemoval {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlotReviewPanel(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  actions: PlotReviewActions,
+  navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
 ) {
   val key = dataset.key
   // Cheap (one pass over the Forms), so it's not worth comparing the draft to cache it.
-  val setup = PlotReviewWorkflow.setup(uiState.draft, key)
+  val setup = PlotReviewWorkflow.setup(uiState.asDraft, key)
   val options = setup.options
   val enabled = !uiState.isReadOnly
   var removal by remember(key) { mutableStateOf<PlotReviewRemoval?>(null) }
@@ -185,7 +186,9 @@ internal fun PlotReviewPanel(
       ) {
         listOfNotNull(setup.deskFormKey, setup.fieldFormKey).forEach { formKey ->
           val title = uiState.form(formKey)?.form?.title.orEmpty()
-          OutlinedButton(onClick = { actions.select(SurveyEditorSection.Form(formKey)) }) {
+          OutlinedButton(
+            onClick = { navigationActions.select(SurveyEditorSection.Form(formKey)) }
+          ) {
             Icon(
               Icons.AutoMirrored.Outlined.OpenInNew,
               contentDescription = null,

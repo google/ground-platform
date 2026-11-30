@@ -61,7 +61,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_details_cost_title
 
 /** Configures survey-level quota overrides, with live readout of resource counts. */
 @Composable
-internal fun CostAndQuotaSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) {
+internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyDetailsActions) {
   val details = uiState.details
   val limits = details.quotaLimits
   var expanded by remember { mutableStateOf(false) }

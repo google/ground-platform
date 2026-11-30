@@ -54,7 +54,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 import org.openforis.collectone.v2.web.ui.surveyeditor.care.CareGovernanceRubric
 
 class CreateSurveyWizardViewModelUnitTest {
@@ -77,7 +77,7 @@ class CreateSurveyWizardViewModelUnitTest {
         libraryRepository = libraries,
       )
     val surveyEditor =
-      SurveyEditorViewModel(
+      SurveyEditorViewModels.create(
         surveyRepository = surveys,
         surveyEditorRepository = editorRepo,
         organizationRepository = organizations,

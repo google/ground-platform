@@ -17,12 +17,12 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 6 (Sharing): collector consent and CARE data sovereignty defaults. */
 internal class WizardSharingStepHandler(
   private val core: CreateSurveyWizardStore,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
   private val evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
 ) : WizardSharingActions {
   private val session

@@ -62,7 +62,7 @@ class SurveyEditorLifecycleTest {
     }
 
     val viewModel =
-      SurveyEditorViewModel(
+      SurveyEditorViewModels.create(
         surveyRepository = lifecycle.surveyRepository,
         surveyEditorRepository = SurveyEditorRepositoryImpl(store),
         organizationRepository = OrganizationRepositoryImpl(store),

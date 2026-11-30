@@ -96,7 +96,7 @@ import org.openforis.collectone.v2.web.ui.surveyeditor.care.withCareDefaults
 import org.openforis.collectone.v2.web.ui.text.resolve
 
 @Composable
-internal fun SharingPane(uiState: SurveyEditorUiState, actions: SharingActions) {
+internal fun SharingPane(uiState: SurveySharingUiState, actions: SharingActions) {
   val scrollState = rememberScrollState()
   val careCardPosition = remember { CareCardPosition() }
   var isCareCardExpanded by rememberSaveable { mutableStateOf(false) }
@@ -152,6 +152,25 @@ fun SharingContent(
   uiState: SurveyEditorUiState,
   actions: SharingActions,
   modifier: Modifier = Modifier,
+) =
+  SharingContent(
+    uiState =
+      SurveySharingUiState(
+        surveyId = uiState.surveyId,
+        draft = uiState.draft,
+        organizations = uiState.organizations,
+        signedInUserEmail = uiState.signedInUserEmail,
+        lifecycleState = uiState.lifecycleState,
+      ),
+    actions = actions,
+    modifier = modifier,
+  )
+
+@Composable
+fun SharingContent(
+  uiState: SurveySharingUiState,
+  actions: SharingActions,
+  modifier: Modifier = Modifier,
 ) {
   val sharing = uiState.sharing
   val organization = uiState.organization(uiState.details.organizationId)
@@ -181,7 +200,7 @@ fun SharingContent(
       ) {
         SectionLabel(stringResource(Res.string.surveyeditor_sharing_people_with_access))
         if (!uiState.isReadOnly) {
-          InviteRow(uiState, actions)
+          InviteRow(actions)
         }
         PersonRow(
           displayName = sharing.ownerProfile?.displayName ?: sharing.ownerEmail,
@@ -356,7 +375,7 @@ fun SharingContent(
 }
 
 @Composable
-private fun InviteRow(uiState: SurveyEditorUiState, actions: SharingActions) {
+private fun InviteRow(actions: SharingActions) {
   var email by remember { mutableStateOf("") }
   var role by remember { mutableStateOf(CollaboratorRole.DATA_COLLECTOR) }
   var error by remember { mutableStateOf<StringResource?>(null) }

@@ -86,9 +86,17 @@ import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.IsoLanguage
 import org.openforis.collectone.v2.web.ui.common.IsoLanguages
 
+@Composable
+fun LanguageSelectorSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) =
+  LanguageSelectorSection(
+    uiState =
+      SurveyDetailsUiState(details = uiState.details, lifecycleState = uiState.lifecycleState),
+    actions = actions,
+  )
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LanguageSelectorSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) {
+fun LanguageSelectorSection(uiState: SurveyDetailsUiState, actions: SurveyDetailsActions) {
   val details = uiState.details
   val supported =
     remember(details.supportedLanguages) {

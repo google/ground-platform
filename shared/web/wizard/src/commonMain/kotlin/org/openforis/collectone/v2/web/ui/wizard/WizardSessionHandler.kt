@@ -49,7 +49,7 @@ import org.openforis.collectone.v2.web.domain.usecase.FinishWizardSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.StartWizardSurveyUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_save_failed
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /**
  * The wizard as a whole: starting it (on a fresh survey or an unfinished one), moving between
@@ -65,7 +65,7 @@ internal class WizardSessionHandler(
   private val organizationRepository: OrganizationRepository,
   private val authRepository: AuthRepository,
   private val createSurveyUseCase: CreateSurveyUseCase,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
   private val findUnfinishedWizardSurvey: FindUnfinishedWizardSurveyUseCase,
   private val checkWizardSurveyQuota: CheckWizardSurveyQuotaUseCase,
   private val outboxSyncRepository: OutboxSyncRepository?,

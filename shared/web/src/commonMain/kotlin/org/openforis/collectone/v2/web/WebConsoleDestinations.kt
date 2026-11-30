@@ -120,8 +120,13 @@ import org.openforis.collectone.v2.web.ui.organization.OrganizationsPage
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.v2.web.ui.sessionTimeSeriesViewModel
 import org.openforis.collectone.v2.web.ui.sessionViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorPage
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 import org.openforis.collectone.v2.web.ui.surveys.SurveyOutcomePromptViewModel
 import org.openforis.collectone.v2.web.ui.surveys.WebSurveysPage
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesActions
@@ -632,7 +637,8 @@ internal fun CreateSurveyWizardDestination(
   modifier: Modifier = Modifier,
 ) {
   val wizard = sessionCreateSurveyWizardViewModel()
-  val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
+  val surveyEditorViewModels = sessionSurveyEditorViewModels()
+  val surveyEditor = surveyEditorViewModels.editor
   val wizardState by wizard.uiState.collectAsState()
   val editorState by surveyEditor.uiState.collectAsState()
   val mapImagery by web.viewModels.surveyMapImagery.uiState.collectAsState()
@@ -644,7 +650,7 @@ internal fun CreateSurveyWizardDestination(
     isLibraryLoading = !hasCompletedInitialSync && wizardState.sortedPurposePacks.isEmpty(),
     actions = wizard,
     editorUiState = editorState,
-    editorActions = surveyEditor,
+    editorActions = surveyEditorViewModels,
     mapImagery = mapImagery,
     onToggleImagerySource = web.viewModels.surveyMapImagery::toggleImagerySource,
     isDarkTheme = settingsUiState.isDarkTheme,
@@ -904,9 +910,19 @@ private fun downloadAllLayersKml(
     }
 }
 
+@Composable
+private fun sessionSurveyEditorViewModels(): SurveyEditorViewModels =
+  SurveyEditorViewModels(
+    editor = sessionViewModel<SurveyEditorViewModel>(),
+    details = sessionViewModel<SurveyDetailsViewModel>(),
+    sharing = sessionViewModel<SurveySharingViewModel>(),
+    datasets = sessionViewModel<SurveyDatasetsViewModel>(),
+    forms = sessionViewModel<SurveyFormsViewModel>(),
+  )
+
 /**
  * Destination of the [SurveyEditorPage] of the active survey: reads its state from the session's
- * [SurveyEditorViewModel] and renders the page with the shared [WebAppHeader].
+ * split Survey editor ViewModels and renders the page with the shared [WebAppHeader].
  */
 @Composable
 internal fun SurveyEditorDestination(
@@ -915,18 +931,17 @@ internal fun SurveyEditorDestination(
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
-  val uiState by surveyEditor.uiState.collectAsState()
+  val surveyEditorViewModels = sessionSurveyEditorViewModels()
+  val uiState by surveyEditorViewModels.editor.uiState.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   LaunchedEffect(uiState.surveyId) {
     if (uiState.surveyId.isNotBlank()) {
-      surveyEditor.onEditorOpened()
+      surveyEditorViewModels.editor.onEditorOpened()
     }
   }
   SurveyEditorPage(
-    uiState = uiState,
-    actions = surveyEditor,
+    viewModels = surveyEditorViewModels,
     isDarkTheme = settingsUiState.isDarkTheme,
     isLoading = !hasCompletedInitialSync && uiState.forms.isEmpty(),
     modifier = modifier,

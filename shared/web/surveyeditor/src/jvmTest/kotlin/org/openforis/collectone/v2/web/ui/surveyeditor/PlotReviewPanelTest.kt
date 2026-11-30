@@ -50,7 +50,12 @@ class PlotReviewPanelTest {
       setContent {
         MaterialTheme {
           val uiState by editor.uiState.collectAsState()
-          PlotReviewPanel(uiState, editor, uiState.datasets.first { it.key == key })
+          PlotReviewPanel(
+            uiState.toDatasetsUiState(),
+            editor.datasets,
+            editor.editor,
+            uiState.datasets.first { it.key == key },
+          )
         }
       }
       waitForIdle()
@@ -72,7 +77,14 @@ class PlotReviewPanelTest {
       // A desk-only review of a closed survey: turning field validation on would apply at once.
       val closed = editor.ui.copy(lifecycleState = SurveyLifecycleState.CLOSED)
       setContent {
-        MaterialTheme { PlotReviewPanel(closed, editor, closed.datasets.first { it.key == key }) }
+        MaterialTheme {
+          PlotReviewPanel(
+            closed.toDatasetsUiState(),
+            editor.datasets,
+            editor.editor,
+            closed.datasets.first { it.key == key },
+          )
+        }
       }
       waitForIdle()
 
@@ -93,7 +105,14 @@ class PlotReviewPanelTest {
       editor.updatePlotReview(key, PlotReviewOptions(fieldValidation = true))
       val closed = editor.ui.copy(lifecycleState = SurveyLifecycleState.CLOSED)
       setContent {
-        MaterialTheme { PlotReviewPanel(closed, editor, closed.datasets.first { it.key == key }) }
+        MaterialTheme {
+          PlotReviewPanel(
+            closed.toDatasetsUiState(),
+            editor.datasets,
+            editor.editor,
+            closed.datasets.first { it.key == key },
+          )
+        }
       }
       waitForIdle()
 

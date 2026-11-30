@@ -28,7 +28,12 @@ import org.openforis.collectone.v2.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesViewModel
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardViewModel
 
@@ -68,8 +73,15 @@ val WebAppState.organizationLibrary: OrganizationLibraryViewModel
   get() = sessionViewModelForTest()
 
 /** The session's Survey editor. */
-val WebAppState.surveyEditor: SurveyEditorViewModel
-  get() = sessionViewModelForTest()
+val WebAppState.surveyEditor: SurveyEditorViewModels
+  get() =
+    SurveyEditorViewModels(
+      editor = sessionViewModelForTest<SurveyEditorViewModel>(),
+      details = sessionViewModelForTest<SurveyDetailsViewModel>(),
+      sharing = sessionViewModelForTest<SurveySharingViewModel>(),
+      datasets = sessionViewModelForTest<SurveyDatasetsViewModel>(),
+      forms = sessionViewModelForTest<SurveyFormsViewModel>(),
+    )
 
 /** The session's Survey Creation Wizard. */
 val WebAppState.createSurveyWizard: CreateSurveyWizardViewModel

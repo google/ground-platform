@@ -90,6 +90,28 @@ fun AddMapLayerDialog(
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
   offerTemplates: Boolean = false,
+) =
+  AddMapLayerDialog(
+    uiState = uiState.toDatasetsUiState(),
+    library = uiState.library,
+    datasetActions = actions,
+    samplePlotActions = actions,
+    formCatalogActions = actions,
+    onDismiss = onDismiss,
+    pickTextFile = pickTextFile,
+    offerTemplates = offerTemplates,
+  )
+
+@Composable
+fun AddMapLayerDialog(
+  uiState: SurveyDatasetsUiState,
+  library: org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  formCatalogActions: FormCatalogActions,
+  onDismiss: () -> Unit,
+  pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
+  offerTemplates: Boolean = false,
 ) {
   var preview by remember { mutableStateOf<MapLayerImportPreview?>(null) }
   var message by remember { mutableStateOf<UiText?>(null) }
@@ -97,10 +119,10 @@ fun AddMapLayerDialog(
 
   if (choosingTemplate) {
     TemplatePickerDialog(
-      library = uiState.library,
+      library = library,
       kind = DatasetKind.MAP_LAYER,
       onPick = { templateId ->
-        actions.addFormFromTemplate(templateId, openDataset = true)
+        formCatalogActions.addFormFromTemplate(templateId, openDataset = true)
         onDismiss()
       },
       onBack = { choosingTemplate = false },
@@ -113,7 +135,7 @@ fun AddMapLayerDialog(
     ImportPreviewDialog(
       preview = current,
       onImport = { plan ->
-        actions.importMapLayer(plan)
+        datasetActions.importMapLayer(plan)
         onDismiss()
       },
       onBack = { preview = null },
@@ -123,10 +145,11 @@ fun AddMapLayerDialog(
 
   AddMapLayerOptionsDialog(
     uiState = uiState,
+    library = library,
     offerTemplates = offerTemplates,
     message = message,
     onAddEmpty = {
-      actions.addDataset(DatasetKind.MAP_LAYER)
+      datasetActions.addDataset(DatasetKind.MAP_LAYER)
       onDismiss()
     },
     onImportFile = {
@@ -134,7 +157,7 @@ fun AddMapLayerDialog(
       pickTextFile(GEOMETRY_FILE_ACCEPT) { result ->
         when (result) {
           is TextFilePickResult.Picked ->
-            preview = actions.previewMapLayerImport(result.fileName, result.text)
+            preview = datasetActions.previewMapLayerImport(result.fileName, result.text)
           is TextFilePickResult.Failed -> message = result.message
           TextFilePickResult.Cancelled -> Unit
         }
@@ -142,7 +165,7 @@ fun AddMapLayerDialog(
     },
     onChooseTemplate = { choosingTemplate = true },
     onGeneratePlots = {
-      actions.addSamplePlotsLayer()
+      samplePlotActions.addSamplePlotsLayer()
       onDismiss()
     },
     onDismiss = onDismiss,
@@ -151,7 +174,8 @@ fun AddMapLayerDialog(
 
 @Composable
 private fun AddMapLayerOptionsDialog(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
+  library: org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext,
   offerTemplates: Boolean,
   message: UiText?,
   onAddEmpty: () -> Unit,
@@ -183,7 +207,7 @@ private fun AddMapLayerOptionsDialog(
         )
         if (offerTemplates) {
           FromTemplateOption(
-            library = uiState.library,
+            library = library,
             kind = DatasetKind.MAP_LAYER,
             body = stringResource(Res.string.surveyeditor_add_layer_from_template_body),
             onClick = onChooseTemplate,

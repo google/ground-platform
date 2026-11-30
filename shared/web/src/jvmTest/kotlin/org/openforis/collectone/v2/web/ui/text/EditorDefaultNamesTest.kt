@@ -27,7 +27,7 @@ import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 import org.openforis.collectone.v2.web.ui.surveyeditor.surveyEditorViewModel
 
 /**
@@ -149,7 +149,7 @@ class EditorDefaultNamesTest {
 
   /** A Survey editor that follows the display language of [settings]. */
   private class EditorWithSettings(
-    val viewModel: SurveyEditorViewModel,
+    val viewModel: SurveyEditorViewModels,
     private val settings: SettingsRepositoryImpl,
   ) {
     fun setLanguage(languageCode: String) {

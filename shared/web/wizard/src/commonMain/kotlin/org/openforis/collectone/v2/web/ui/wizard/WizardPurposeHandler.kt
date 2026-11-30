@@ -19,14 +19,14 @@ import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 2 (Mode and purpose): collection mode, purposes, programs, and starter template. */
 internal class WizardPurposeHandler(
   private val core: CreateSurveyWizardStore,
   private val mapFeaturesHandler: WizardMapFeaturesHandler,
   private val seederHandler: WizardDraftSeeder,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
 ) : WizardPurposeActions {
   private val session
     get() = core.session

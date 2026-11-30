@@ -115,8 +115,8 @@ fun surveyEditorViewModel(
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = {
     EditorDefaultNames.ENGLISH
   },
-): SurveyEditorViewModel =
-  SurveyEditorViewModel(
+): SurveyEditorViewModels =
+  SurveyEditorViewModels.create(
     surveyRepository = surveyRepository,
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
@@ -136,8 +136,8 @@ fun surveyEditorViewModel(
 fun seededSurveyEditorViewModel(
   store: LocalStore,
   libraryRepository: LibraryRepository? = null,
-): SurveyEditorViewModel =
-  SurveyEditorViewModel(
+): SurveyEditorViewModels =
+  SurveyEditorViewModels.create(
     surveyRepository = SurveyRepositoryImpl(store),
     surveyEditorRepository = SurveyEditorRepositoryImpl(store),
     organizationRepository = OrganizationRepositoryImpl(store),
@@ -165,6 +165,10 @@ fun formEditorViewModel(
 /** The current UI state, for assertions. */
 val SurveyEditorViewModel.ui: SurveyEditorUiState
   get() = uiState.value
+
+/** The current UI state of the Survey editor shell, for assertions. */
+val SurveyEditorViewModels.ui: SurveyEditorUiState
+  get() = editor.uiState.value
 
 /** The current UI state, for assertions. */
 val FormEditorViewModel.ui: FormEditorUiState

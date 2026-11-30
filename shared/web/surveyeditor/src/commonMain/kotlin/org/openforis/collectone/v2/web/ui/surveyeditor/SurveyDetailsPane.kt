@@ -109,7 +109,14 @@ import org.openforis.collectone.v2.web.ui.text.resolve
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SurveyDetailsPane(uiState: SurveyEditorUiState, actions: SurveyEditorActions) {
+internal fun SurveyDetailsPane(
+  uiState: SurveyDetailsUiState,
+  issueCount: Int,
+  detailsActions: SurveyDetailsActions,
+  purposeActions: PurposeActions,
+  lifecycleActions: SurveyLifecycleActions,
+  navigationActions: SurveyNavigationActions,
+) {
   val details = uiState.details
   PaneScaffold(
     title = stringResource(Res.string.surveyeditor_nav_survey_details),
@@ -121,7 +128,7 @@ internal fun SurveyDetailsPane(uiState: SurveyEditorUiState, actions: SurveyEdit
     ) {
       OutlinedTextField(
         value = details.title,
-        onValueChange = { v -> actions.updateDetails { it.copy(title = v) } },
+        onValueChange = { v -> detailsActions.updateDetails { it.copy(title = v) } },
         enabled = !uiState.isReadOnly,
         label = { Text(stringResource(Res.string.surveyeditor_details_survey_title)) },
         singleLine = true,
@@ -130,22 +137,22 @@ internal fun SurveyDetailsPane(uiState: SurveyEditorUiState, actions: SurveyEdit
       )
       OutlinedTextField(
         value = details.description,
-        onValueChange = { v -> actions.updateDetails { it.copy(description = v) } },
+        onValueChange = { v -> detailsActions.updateDetails { it.copy(description = v) } },
         enabled = !uiState.isReadOnly,
         label = { Text(stringResource(Res.string.surveyeditor_description)) },
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
       )
-      SurveyStatusSection(uiState = uiState, actions = actions)
-      OrganizationSection(uiState = uiState, actions = actions)
-      CostAndQuotaSection(uiState = uiState, actions = actions)
-      PurposesSection(uiState = uiState, actions = actions)
-      LanguageSelectorSection(uiState = uiState, actions = actions)
+      SurveyStatusSection(uiState = uiState, issueCount = issueCount, actions = lifecycleActions)
+      OrganizationSection(uiState = uiState, actions = detailsActions)
+      CostAndQuotaSection(uiState = uiState, actions = detailsActions)
+      PurposesSection(uiState = uiState, actions = purposeActions)
+      LanguageSelectorSection(uiState = uiState, actions = detailsActions)
       SurveyAreaSection(
         uiState = uiState,
-        actions = actions,
+        actions = detailsActions,
         localPlaces = uiState.localPlaces,
-        searchPlaces = actions::searchPlaces,
+        searchPlaces = detailsActions::searchPlaces,
       )
     }
 
@@ -155,27 +162,31 @@ internal fun SurveyDetailsPane(uiState: SurveyEditorUiState, actions: SurveyEdit
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       SummaryCard(stringResource(Res.string.surveyeditor_nav_forms), uiState.forms.size) {
-        uiState.forms.firstOrNull()?.let { actions.select(SurveyEditorSection.Form(it.key)) }
+        uiState.forms.firstOrNull()?.let {
+          navigationActions.select(SurveyEditorSection.Form(it.key))
+        }
       }
       SummaryCard(
         stringResource(Res.string.surveyeditor_details_map_layers),
         uiState.mapLayers.size,
       ) {
-        uiState.mapLayers.firstOrNull()?.let { actions.select(SurveyEditorSection.Dataset(it.key)) }
+        uiState.mapLayers.firstOrNull()?.let {
+          navigationActions.select(SurveyEditorSection.Dataset(it.key))
+        }
       }
       SummaryCard(
         stringResource(Res.string.surveyeditor_details_data_tables),
         uiState.dataTables.size,
       ) {
         uiState.dataTables.firstOrNull()?.let {
-          actions.select(SurveyEditorSection.Dataset(it.key))
+          navigationActions.select(SurveyEditorSection.Dataset(it.key))
         }
       }
       SummaryCard(
         stringResource(Res.string.surveyeditor_details_people),
         uiState.sharing.collaborators.size + 1,
       ) {
-        actions.select(SurveyEditorSection.Sharing)
+        navigationActions.select(SurveyEditorSection.Sharing)
       }
     }
 
@@ -184,7 +195,7 @@ internal fun SurveyDetailsPane(uiState: SurveyEditorUiState, actions: SurveyEdit
       DangerZoneSection(
         surveyTitle = details.title,
         isSaving = uiState.isSaving,
-        onDelete = actions::deleteSurvey,
+        onDelete = lifecycleActions::deleteSurvey,
       )
     }
   }
@@ -333,7 +344,11 @@ private fun SummaryCard(label: String, count: Int, onClick: () -> Unit) {
  * badge menu and a direct action button to publish a draft or reopen a closed/archived survey.
  */
 @Composable
-private fun SurveyStatusSection(uiState: SurveyEditorUiState, actions: SurveyLifecycleActions) {
+private fun SurveyStatusSection(
+  uiState: SurveyDetailsUiState,
+  issueCount: Int,
+  actions: SurveyLifecycleActions,
+) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Text(
       stringResource(Res.string.surveyeditor_details_survey_status),
@@ -368,7 +383,7 @@ private fun SurveyStatusSection(uiState: SurveyEditorUiState, actions: SurveyLif
           if (uiState.isDraft) {
             Button(
               onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) },
-              enabled = uiState.issueCount == 0 && !uiState.isSaving,
+              enabled = issueCount == 0 && !uiState.isSaving,
             ) {
               Text(stringResource(Res.string.surveyeditor_lifecycle_publish_survey))
             }
@@ -397,7 +412,7 @@ private val NoOrganization = Organization(id = "", name = "")
  * member, so opening the editor never silently changes it.
  */
 @Composable
-private fun OrganizationSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) {
+private fun OrganizationSection(uiState: SurveyDetailsUiState, actions: SurveyDetailsActions) {
   val selectedId = uiState.details.organizationId
   val current = uiState.organization(selectedId)
   val options =
@@ -477,7 +492,7 @@ private fun OrganizationSection(uiState: SurveyEditorUiState, actions: SurveyDet
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PurposesSection(uiState: SurveyEditorUiState, actions: PurposeActions) {
+private fun PurposesSection(uiState: SurveyDetailsUiState, actions: PurposeActions) {
   val context = uiState.library
   val packs = context.library.pickablePurposePacks
   val details = uiState.details

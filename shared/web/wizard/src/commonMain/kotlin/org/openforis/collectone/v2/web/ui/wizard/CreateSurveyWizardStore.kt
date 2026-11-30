@@ -27,7 +27,7 @@ import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /**
  * The state of the Survey Creation Wizard, for its ViewModel's parts: the wizard's own session
@@ -39,7 +39,7 @@ internal class CreateSurveyWizardStore(
   private val surveyRepository: SurveyRepository,
   private val organizationRepository: OrganizationRepository,
   private val libraryRepository: LibraryRepository,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
   private val resolveLibraryUseCase: ResolveLibraryUseCase,
   private val evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
 ) {

@@ -46,7 +46,7 @@ class SuggestedGridSpacingTest {
     )
   }
 
-  private fun SurveyEditorViewModel.design(key: String) =
+  private fun SurveyEditorViewModels.design(key: String) =
     ui.datasets.first { it.key == key }.generator!!
 
   @Test

@@ -135,7 +135,7 @@ internal fun visibleColumnRange(
 
 @Composable
 internal fun RowsTableCard(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   dataset: EntityDataset,
   tableColumns: List<DatasetTableColumn>,
@@ -321,7 +321,7 @@ private fun ScrollToExpandedDatasetGroupEffect(
 
 @Composable
 private fun DatasetVirtualTable(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   dataset: EntityDataset,
   isMap: Boolean,
@@ -480,7 +480,7 @@ private fun DatasetTableHeaderSlot(
 
 @Composable
 private fun DatasetTableCellSlot(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   dataset: EntityDataset,
   rowIndex: Int,
@@ -608,7 +608,7 @@ private fun DatasetTableHeaderCell(
 
 @Composable
 private fun DatasetTableBodyCell(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   dataset: EntityDataset,
   row: EntityRow,

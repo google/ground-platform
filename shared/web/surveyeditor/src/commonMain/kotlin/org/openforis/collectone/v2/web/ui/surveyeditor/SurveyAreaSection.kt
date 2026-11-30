@@ -69,6 +69,28 @@ fun SurveyAreaSection(
   localPlaces: List<SurveyPlaceItem>,
   searchPlaces: PlaceSearch,
   isError: Boolean = !uiState.isReadOnly && uiState.detailsIssues.isNotEmpty(),
+) =
+  SurveyAreaSection(
+    uiState =
+      SurveyDetailsUiState(
+        surveyId = uiState.surveyId,
+        details = uiState.details,
+        lifecycleState = uiState.lifecycleState,
+        localPlaces = uiState.localPlaces,
+      ),
+    actions = actions,
+    localPlaces = localPlaces,
+    searchPlaces = searchPlaces,
+    isError = isError,
+  )
+
+@Composable
+fun SurveyAreaSection(
+  uiState: SurveyDetailsUiState,
+  actions: SurveyDetailsActions,
+  localPlaces: List<SurveyPlaceItem>,
+  searchPlaces: PlaceSearch,
+  isError: Boolean = !uiState.isReadOnly && uiState.detailsIssues.isNotEmpty(),
 ) {
   val area = uiState.details.surveyArea
   var showEditor by remember { mutableStateOf(false) }

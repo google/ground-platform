@@ -85,6 +85,30 @@ fun ChoiceDatasetCreationDialogs(
   state: ChoiceDatasetCreationState,
   uiState: SurveyEditorUiState,
   actions: SurveyEditorActions,
+) =
+  ChoiceDatasetCreationDialogs(
+    state = state,
+    uiState = uiState.toDatasetsUiState(),
+    library = uiState.library,
+    datasetActions = actions,
+    samplePlotActions = actions,
+    plotReviewActions = actions,
+    formCatalogActions = actions,
+    formDatasetLinkActions = actions,
+    navigationActions = actions,
+  )
+
+@Composable
+fun ChoiceDatasetCreationDialogs(
+  state: ChoiceDatasetCreationState,
+  uiState: SurveyDatasetsUiState,
+  library: org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formCatalogActions: FormCatalogActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
 ) {
   val pending = state.pending
   if (pending != null && state.editing == null) {
@@ -95,8 +119,16 @@ fun ChoiceDatasetCreationDialogs(
       state.clearPending()
     }
     when (pending.kind) {
-      DatasetKind.MAP_LAYER -> AddMapLayerDialog(uiState, actions, onDismiss = onDismiss)
-      DatasetKind.DATA_TABLE -> AddDataTableDialog(actions, onDismiss = onDismiss)
+      DatasetKind.MAP_LAYER ->
+        AddMapLayerDialog(
+          uiState = uiState,
+          library = library,
+          datasetActions = datasetActions,
+          samplePlotActions = samplePlotActions,
+          formCatalogActions = formCatalogActions,
+          onDismiss = onDismiss,
+        )
+      DatasetKind.DATA_TABLE -> AddDataTableDialog(datasetActions, onDismiss = onDismiss)
     }
   }
 
@@ -108,12 +140,12 @@ fun ChoiceDatasetCreationDialogs(
     return
   }
   val finish = {
-    val formEditor = actions.formEditor(request.formKey)
+    val formEditor = navigationActions.formEditor(request.formKey)
     val source =
       if (request.kind == DatasetKind.MAP_LAYER) ChoiceSource.MAP_LAYER else ChoiceSource.DATA_TABLE
     formEditor.choices.setChoiceSource(request.questionKey, source)
     formEditor.choices.setChoiceDataset(request.questionKey, dataset.id)
-    actions.select(SurveyEditorSection.Form(request.formKey))
+    navigationActions.select(SurveyEditorSection.Form(request.formKey))
     state.editing = null
   }
   AlertDialog(
@@ -121,7 +153,15 @@ fun ChoiceDatasetCreationDialogs(
     title = null,
     text = {
       Box(modifier = Modifier.fillMaxWidth().height(650.dp)) {
-        EntityDatasetEditor(uiState, actions, dataset)
+        EntityDatasetEditor(
+          uiState = uiState,
+          dataset = dataset,
+          datasetActions = datasetActions,
+          samplePlotActions = samplePlotActions,
+          plotReviewActions = plotReviewActions,
+          formDatasetLinkActions = formDatasetLinkActions,
+          navigationActions = navigationActions,
+        )
       }
     },
     confirmButton = {

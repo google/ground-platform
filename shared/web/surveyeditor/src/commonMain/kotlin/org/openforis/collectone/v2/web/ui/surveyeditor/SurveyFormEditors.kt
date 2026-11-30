@@ -50,6 +50,11 @@ internal class SurveyFormEditors(
     editors.remove(formKey)?.close()
   }
 
+  /** Stops and forgets any editor whose Form is no longer in [presentKeys]. */
+  fun closeRemoved(presentKeys: Set<String>) {
+    editors.keys.filter { it !in presentKeys }.forEach(::close)
+  }
+
   /** Stops and forgets every editor. */
   fun clear() {
     editors.values.forEach { it.close() }

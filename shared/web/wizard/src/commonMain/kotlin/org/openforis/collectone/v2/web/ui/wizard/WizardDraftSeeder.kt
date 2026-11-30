@@ -28,7 +28,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /**
  * Applies to the working draft what the wizard's choices call for: the Step 1 start method (copy or
@@ -38,7 +38,7 @@ import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 internal class WizardDraftSeeder(
   private val core: CreateSurveyWizardStore,
   private val surveyEditorRepository: SurveyEditorRepository,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
   private val configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase,
 ) {
   private val session

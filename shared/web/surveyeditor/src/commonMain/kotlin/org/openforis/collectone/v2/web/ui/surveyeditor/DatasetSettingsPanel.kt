@@ -115,8 +115,12 @@ private val PresetColors =
 
 @Composable
 internal fun DatasetSettingsPanel(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
   extraRemoteProperties: List<EntityProperty> = emptyList(),
   modifier: Modifier = Modifier,
@@ -124,7 +128,7 @@ internal fun DatasetSettingsPanel(
   val key = dataset.key
   val isMap = dataset.kind == DatasetKind.MAP_LAYER
   val listState = remember(key) { LazyListState() }
-  val allDatasetIds = uiState.draft.datasets.map { it.id }
+  val allDatasetIds = uiState.datasets.map { it.id }
   var showAdvanced by remember(key) { mutableStateOf(showsDatasetIdField(dataset, allDatasetIds)) }
   var confirmDelete by remember(key) { mutableStateOf(false) }
   var expandedRemotePropertyGroups by remember(key) { mutableStateOf(emptySet<String>()) }
@@ -134,7 +138,7 @@ internal fun DatasetSettingsPanel(
       dataset = dataset,
       onConfirm = {
         confirmDelete = false
-        actions.deleteDataset(key)
+        datasetActions.deleteDataset(key)
       },
       onDismiss = { confirmDelete = false },
     )
@@ -150,11 +154,27 @@ internal fun DatasetSettingsPanel(
       contentPadding = PaddingValues(20.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      datasetIdentityItems(uiState, actions, dataset, isMap)
-      datasetSamplingAndStyleItems(uiState, actions, dataset, isMap, extraRemoteProperties)
+      datasetIdentityItems(uiState, datasetActions, dataset, isMap)
+      datasetSamplingItems(
+        uiState = uiState,
+        datasetActions = datasetActions,
+        samplePlotActions = samplePlotActions,
+        plotReviewActions = plotReviewActions,
+        navigationActions = navigationActions,
+        dataset = dataset,
+      )
+      datasetStyleItems(
+        uiState = uiState,
+        datasetActions = datasetActions,
+        formDatasetLinkActions = formDatasetLinkActions,
+        navigationActions = navigationActions,
+        dataset = dataset,
+        isMap = isMap,
+        extraRemoteProperties = extraRemoteProperties,
+      )
       datasetPropertiesTableItems(
         uiState = uiState,
-        actions = actions,
+        actions = datasetActions,
         dataset = dataset,
         extraRemoteProperties = extraRemoteProperties,
         expandedGroups = expandedRemotePropertyGroups,
@@ -166,7 +186,7 @@ internal fun DatasetSettingsPanel(
       )
       if (!dataset.isLinkedToForm && !uiState.isReadOnly) {
         item(key = "add-property") {
-          TextButton(onClick = { actions.addProperty(key) }) {
+          TextButton(onClick = { datasetActions.addProperty(key) }) {
             Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(4.dp))
             Text(stringResource(Res.string.surveyeditor_dataset_add_property))
@@ -180,7 +200,7 @@ internal fun DatasetSettingsPanel(
           isReadOnly = uiState.isReadOnly,
           showAdvanced = showAdvanced,
           onToggleAdvanced = { showAdvanced = !showAdvanced },
-          onUpdateId = { v -> actions.updateDataset(key) { it.copy(id = v.trim()) } },
+          onUpdateId = { v -> datasetActions.updateDataset(key) { it.copy(id = v.trim()) } },
           onRequestDelete = { confirmDelete = true },
         )
       }
@@ -189,8 +209,8 @@ internal fun DatasetSettingsPanel(
 }
 
 private fun LazyListScope.datasetIdentityItems(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  actions: DatasetActions,
   dataset: EntityDataset,
   isMap: Boolean,
 ) {
@@ -232,28 +252,40 @@ private fun LazyListScope.datasetIdentityItems(
   }
 }
 
-private fun LazyListScope.datasetSamplingAndStyleItems(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+private fun LazyListScope.datasetSamplingItems(
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
-  isMap: Boolean,
-  extraRemoteProperties: List<EntityProperty> = emptyList(),
 ) {
-  val key = dataset.key
   if (dataset.generator != null) {
     item(key = "sample-design") {
       Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionLabel(stringResource(Res.string.surveyeditor_dataset_sample_design))
-        SamplingDesignPanel(uiState, actions, dataset)
+        SamplingDesignPanel(uiState, samplePlotActions, datasetActions, dataset)
       }
     }
     item(key = "plot-review") {
       Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionLabel(stringResource(Res.string.surveyeditor_plot_review))
-        PlotReviewPanel(uiState, actions, dataset)
+        PlotReviewPanel(uiState, plotReviewActions, navigationActions, dataset)
       }
     }
   }
+}
+
+private fun LazyListScope.datasetStyleItems(
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
+  dataset: EntityDataset,
+  isMap: Boolean,
+  extraRemoteProperties: List<EntityProperty> = emptyList(),
+) {
+  val key = dataset.key
   item(key = "key-label-properties") {
     val choose = stringResource(Res.string.surveyeditor_dataset_choose)
     val labelOptions = dataset.properties + extraRemoteProperties
@@ -264,7 +296,7 @@ private fun LazyListScope.datasetSamplingAndStyleItems(
         options = dataset.properties,
         optionText = { it.label },
         enabled = !uiState.isReadOnly,
-        onSelect = { p -> actions.updateDataset(key) { it.copy(keyProperty = p.name) } },
+        onSelect = { p -> datasetActions.updateDataset(key) { it.copy(keyProperty = p.name) } },
       )
       DropdownSelector(
         label = stringResource(Res.string.surveyeditor_dataset_label_property),
@@ -274,7 +306,7 @@ private fun LazyListScope.datasetSamplingAndStyleItems(
         optionText = { it.label.ifBlank { it.name } },
         enabled = !uiState.isReadOnly,
         onSelect = { p ->
-          actions.updateDataset(key) { d ->
+          datasetActions.updateDataset(key) { d ->
             val updatedProps =
               if (d.properties.any { it.name == p.name }) d.properties else d.properties + p
             d.copy(properties = updatedProps, labelProperty = p.name)
@@ -284,14 +316,19 @@ private fun LazyListScope.datasetSamplingAndStyleItems(
     }
   }
   item(key = "field-collection") {
-    FieldCollectionSettingsSection(uiState = uiState, actions = actions, dataset = dataset)
+    FieldCollectionSettingsSection(
+      uiState = uiState,
+      formDatasetLinkActions = formDatasetLinkActions,
+      navigationActions = navigationActions,
+      dataset = dataset,
+    )
   }
   if (isMap) {
     item(key = "map-style") {
       Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         SectionLabel(stringResource(Res.string.surveyeditor_dataset_map_style))
         LayerStyleEditor(dataset, enabled = !uiState.isReadOnly) { transform ->
-          actions.updateDataset(key) { it.copy(style = transform(it.style)) }
+          datasetActions.updateDataset(key) { it.copy(style = transform(it.style)) }
         }
       }
     }
@@ -300,8 +337,9 @@ private fun LazyListScope.datasetSamplingAndStyleItems(
 
 @Composable
 private fun FieldCollectionSettingsSection(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -312,14 +350,14 @@ private fun FieldCollectionSettingsSection(
         dataset = dataset,
         formTitle = linkedForm.form.title,
         isReadOnly = uiState.isReadOnly,
-        onEditForm = { actions.select(SurveyEditorSection.Form(linkedForm.key)) },
-        onUnlink = { actions.unlinkDataset(dataset.key) },
+        onEditForm = { navigationActions.select(SurveyEditorSection.Form(linkedForm.key)) },
+        onUnlink = { formDatasetLinkActions.unlinkDataset(dataset.key) },
       )
     } else {
       UnlinkedFormCard(
         datasetKind = dataset.kind,
         isReadOnly = uiState.isReadOnly,
-        onCreateForm = { actions.createFormForDataset(dataset.key) },
+        onCreateForm = { formDatasetLinkActions.createFormForDataset(dataset.key) },
       )
     }
     val updatingForms = uiState.formsUpdating(dataset)
@@ -331,7 +369,7 @@ private fun FieldCollectionSettingsSection(
       )
       updatingForms.forEach { form ->
         AssistChip(
-          onClick = { actions.select(SurveyEditorSection.Form(form.key)) },
+          onClick = { navigationActions.select(SurveyEditorSection.Form(form.key)) },
           label = { Text(form.form.title) },
           leadingIcon = {
             Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))

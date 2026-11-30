@@ -160,11 +160,27 @@ fun SamplingDesignPanel(
   actions: SurveyEditorActions,
   dataset: EntityDataset,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
+) =
+  SamplingDesignPanel(
+    uiState = uiState.toDatasetsUiState(),
+    samplePlotActions = actions,
+    datasetActions = actions,
+    dataset = dataset,
+    pickTextFile = pickTextFile,
+  )
+
+@Composable
+fun SamplingDesignPanel(
+  uiState: SurveyDatasetsUiState,
+  samplePlotActions: SamplePlotActions,
+  datasetActions: DatasetActions,
+  dataset: EntityDataset,
+  pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
 ) {
   val config = dataset.generator ?: return
   val key = dataset.key
   fun update(transform: (SampleDesignConfig) -> SampleDesignConfig) =
-    actions.updateSampleDesign(key, transform)
+    samplePlotActions.updateSampleDesign(key, transform)
 
   val progress = uiState.generation?.takeIf { it.datasetKey == key }
   val busy = uiState.generation != null
@@ -215,7 +231,7 @@ fun SamplingDesignPanel(
       )
     }
 
-    AreaSourceSelector(uiState, actions, config, allDatasets, ::update, pickTextFile)
+    AreaSourceSelector(uiState, datasetActions, config, allDatasets, ::update, pickTextFile)
     if (areaResult is SamplingAreaResult.Unavailable) {
       Text(
         areaResult.message.toEditorText().resolve(),
@@ -362,7 +378,7 @@ fun SamplingDesignPanel(
         modifier = Modifier.weight(1f),
       )
       if (!uiState.isReadOnly) {
-        IconButton(onClick = { actions.rerollSeed(key) }, enabled = !busy) {
+        IconButton(onClick = { samplePlotActions.rerollSeed(key) }, enabled = !busy) {
           Icon(
             Icons.Outlined.Casino,
             contentDescription = stringResource(Res.string.surveyeditor_sampling_reroll_seed),
@@ -371,7 +387,7 @@ fun SamplingDesignPanel(
       }
     }
 
-    EstimateLine(uiState, actions, dataset, config, areaResult)
+    EstimateLine(uiState, samplePlotActions, dataset, config, areaResult)
 
     if (progress != null) {
       val fraction = progress.fraction
@@ -400,13 +416,13 @@ fun SamplingDesignPanel(
           style = MaterialTheme.typography.bodySmall,
           modifier = Modifier.weight(1f),
         )
-        OutlinedButton(onClick = actions::cancelGeneration) {
+        OutlinedButton(onClick = samplePlotActions::cancelGeneration) {
           Text(stringResource(Res.string.surveyeditor_cancel))
         }
       }
     } else if (!uiState.isReadOnly) {
       Button(
-        onClick = { actions.generateSamplePlots(key) },
+        onClick = { samplePlotActions.generateSamplePlots(key) },
         enabled = !busy && blockedReason == null && areaResult is SamplingAreaResult.Ready,
         modifier = Modifier.fillMaxWidth(),
       ) {
@@ -435,7 +451,7 @@ fun SamplingDesignPanel(
 /** Survey area or a polygon Map layer (plus the property that names each stratum). */
 @Composable
 private fun AreaSourceSelector(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   config: SampleDesignConfig,
   allDatasets: List<EntityDataset>,
@@ -696,7 +712,7 @@ private fun MethodParameters(
 
 @Composable
 private fun EstimateLine(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: SamplePlotActions,
   dataset: EntityDataset,
   config: SampleDesignConfig,

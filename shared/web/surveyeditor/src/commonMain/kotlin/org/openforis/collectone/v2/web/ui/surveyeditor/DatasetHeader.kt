@@ -63,7 +63,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_untitled
 
 @Composable
 internal fun DatasetHeader(
-  uiState: SurveyEditorUiState,
+  uiState: SurveyDatasetsUiState,
   actions: DatasetActions,
   dataset: EntityDataset,
   issueCount: Int,

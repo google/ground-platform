@@ -59,7 +59,7 @@ import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
 @OptIn(ExperimentalTestApi::class)
 class SurveyEditorClickTest {
 
-  private fun withNavigation(block: ComposeUiTest.(SurveyEditorViewModel) -> Unit) =
+  private fun withNavigation(block: ComposeUiTest.(SurveyEditorViewModels) -> Unit) =
     runDesktopComposeUiTest(width = 600, height = 1000) {
       val state = surveyEditorViewModel()
       setContent {
@@ -67,7 +67,10 @@ class SurveyEditorClickTest {
           val uiState by state.uiState.collectAsState()
           SurveyNavigation(
             uiState = uiState,
-            actions = state,
+            navigationActions = state.editor,
+            formCatalogActions = state.forms,
+            datasetActions = state.datasets,
+            samplePlotActions = state.datasets,
             modifier = Modifier.width(280.dp).fillMaxHeight(),
           )
         }
@@ -187,8 +190,8 @@ class SurveyEditorClickTest {
       state.select(SurveyEditorSection.Sharing)
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
-          SharingContent(uiState = uiState, actions = state)
+          val sharingState by state.sharing.uiState.collectAsState()
+          SharingContent(uiState = sharingState, actions = state.sharing)
         }
       }
       waitForIdle()
@@ -254,7 +257,7 @@ class SurveyEditorClickTest {
         lifecycle.surveyRepository.setActiveSurveyId(SampleSurveysData.CLOSED_SURVEY_ID)
       }
       val state =
-        SurveyEditorViewModel(
+        SurveyEditorViewModels.create(
           surveyRepository = lifecycle.surveyRepository,
           surveyEditorRepository = SurveyEditorRepositoryImpl(lifecycle.store),
           organizationRepository = OrganizationRepositoryImpl(lifecycle.store),
@@ -265,10 +268,8 @@ class SurveyEditorClickTest {
         )
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
           SurveyEditorPage(
-            uiState = uiState,
-            actions = state,
+            viewModels = state,
             isDarkTheme = false,
             header = { nav, ctx, actions ->
               nav()

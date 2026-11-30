@@ -6,11 +6,10 @@
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package org.openforis.collectone.v2.web.di
 
@@ -20,10 +19,14 @@ import org.koin.dsl.module
 import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 
 /**
- * The Survey editor's ViewModel, and the working copy of the survey draft it edits: one for the
+ * The Survey editor's ViewModels, and the working copy of the survey draft they edit: one for the
  * graph's lifetime (the web session), so everything that edits the draft sees the same one.
  *
  * A new module each time it's read: a Koin module keeps the instances of its `single` definitions,
@@ -63,6 +66,42 @@ val surveyEditorModule: Module
         settingsRepository = get(),
         draftEditing = get(),
         sampleGenerator = get(),
+      )
+    }
+    viewModel {
+      SurveyDetailsViewModel(
+        draftEditing = get(),
+        organizationRepository = get(),
+        authRepository = get(),
+        placeRepository = get(),
+        libraryRepository = get(),
+        settingsRepository = get(),
+      )
+    }
+    viewModel {
+      SurveySharingViewModel(
+        draftEditing = get(),
+        organizationRepository = get(),
+        authRepository = get(),
+        inviteCollaboratorUseCase = get(),
+      )
+    }
+    viewModel {
+      SurveyDatasetsViewModel(
+        draftEditing = get(),
+        sampleGenerator = get(),
+        generateSamplePlots = get(),
+        entityTableRepository = getOrNull(),
+        settingsRepository = get(),
+      )
+    }
+    viewModel {
+      SurveyFormsViewModel(
+        draftEditing = get(),
+        organizationRepository = get(),
+        authRepository = get(),
+        libraryRepository = get(),
+        settingsRepository = get(),
       )
     }
   }

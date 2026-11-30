@@ -71,7 +71,7 @@ class SampleGenerationTest {
     engine: SamplingEngine? = null,
     submissions: StateFlow<Pair<String, Int>?> = MutableStateFlow(null),
     yieldBetweenChunks: suspend () -> Unit = {},
-  ): SurveyEditorViewModel {
+  ): SurveyEditorViewModels {
     val store = InMemoryLocalStore()
     // Submissions on the plots of (dataset ID, count), as seen through the survey repository.
     val entities =
@@ -91,7 +91,7 @@ class SampleGenerationTest {
   }
 
   /** Adds a sample plots layer with a coarse grid and 2×2 sub-plots over the seed survey area. */
-  private fun SurveyEditorViewModel.addGridLayer(): String {
+  private fun SurveyEditorViewModels.addGridLayer(): String {
     val key = addSamplePlotsLayer()
     updateSampleDesign(key) {
       it.copy(gridSpacingM = 1000.0, subPlot = SubPlotMode.GRID, subPlotGridN = 2)
@@ -99,7 +99,7 @@ class SampleGenerationTest {
     return key
   }
 
-  private fun SurveyEditorViewModel.dataset(key: String) = ui.datasets.first { it.key == key }
+  private fun SurveyEditorViewModels.dataset(key: String) = ui.datasets.first { it.key == key }
 
   @Test
   fun addSamplePlotsLayer_usesSurveyAreaAndReservedSchema() {
@@ -142,7 +142,7 @@ class SampleGenerationTest {
     val lastRun = assertNotNull(dataset.generator?.lastRun)
     assertEquals(now, lastRun.generatedAt)
     assertEquals(outcome.plotCount, lastRun.featureCount)
-    assertEquals(state.currentInputHash(dataset), lastRun.inputHash)
+    assertEquals(state.datasets.currentInputHash(dataset), lastRun.inputHash)
     assertFalse(state.isDesignStale(dataset))
     assertNull(state.ui.generation)
     // No sample generation error is reported on top of the validation issues.
@@ -253,7 +253,7 @@ class SampleGenerationTest {
 
   @Test
   fun cancelGeneration_keepsPreviousPlots() {
-    lateinit var state: SurveyEditorViewModel
+    lateinit var state: SurveyEditorViewModels
     state = newState(yieldBetweenChunks = { state.cancelGeneration() })
     val key = state.addGridLayer()
 

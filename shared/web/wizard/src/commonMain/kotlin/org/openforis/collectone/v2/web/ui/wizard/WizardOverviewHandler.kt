@@ -27,12 +27,12 @@ import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.ImportWizardFormUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_import_parse_failed
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 1 (Overview): title, description, organization, and how the survey starts. */
 internal class WizardOverviewHandler(
   private val core: CreateSurveyWizardStore,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
 ) : WizardOverviewActions {
   /** Applies the default organization once organizations load; cancelled when one is chosen. */
   private var defaultOrganizationJob: Job? = null

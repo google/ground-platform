@@ -78,7 +78,13 @@ class FormEditorViewModel(
   init {
     // A new editor starts on the Form's first question, whatever an earlier editor left behind.
     val initialSelectedKey = draftEditing.form(formKey).questions.firstOrNull()?.key
-    draftEditing.updateFormEditing(formKey) { FormEditingState(selectedKey = initialSelectedKey) }
+    draftEditing.updateFormEditing(formKey) { existing ->
+      if (existing.selectedKey == null && initialSelectedKey != null) {
+        existing.copy(selectedKey = initialSelectedKey)
+      } else {
+        existing
+      }
+    }
   }
 
   val uiState: StateFlow<FormEditorUiState> =

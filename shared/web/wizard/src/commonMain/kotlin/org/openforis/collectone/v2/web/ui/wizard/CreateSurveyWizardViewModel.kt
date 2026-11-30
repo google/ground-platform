@@ -32,7 +32,7 @@ import org.openforis.collectone.v2.web.domain.usecase.CheckWizardSurveyQuotaUseC
 import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
 import org.openforis.collectone.v2.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /**
  * Coordinates the 6-step Collect One Survey Creation Wizard (`CreateSurveyWizardPage`) and keeps
@@ -61,7 +61,7 @@ class CreateSurveyWizardViewModel private constructor(private val parts: CreateS
     authRepository: AuthRepository,
     libraryRepository: LibraryRepository,
     createSurveyUseCase: CreateSurveyUseCase,
-    surveyEditor: SurveyEditorViewModel,
+    surveyEditor: SurveyEditorViewModels,
     dispatcher: CoroutineDispatcher = ViewModelDispatcher,
     resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
     exportSurveyDataUseCase: ExportSurveyDataUseCase = ExportSurveyDataUseCase(),

@@ -26,13 +26,13 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 4 (Map features): where map features come from and the primary Map layer. */
 internal class WizardMapFeaturesHandler(
   private val core: CreateSurveyWizardStore,
   private val seederHandler: WizardDraftSeeder,
-  private val surveyEditor: SurveyEditorViewModel,
+  private val surveyEditor: SurveyEditorViewModels,
 ) : WizardMapFeaturesActions {
   private val session
     get() = core.session

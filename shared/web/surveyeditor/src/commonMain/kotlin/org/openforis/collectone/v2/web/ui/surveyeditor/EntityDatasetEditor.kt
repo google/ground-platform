@@ -126,6 +126,26 @@ fun EntityDatasetEditor(
   uiState: SurveyEditorUiState,
   actions: SurveyEditorActions,
   dataset: EntityDataset,
+) =
+  EntityDatasetEditor(
+    uiState = uiState.toDatasetsUiState(),
+    dataset = dataset,
+    datasetActions = actions,
+    samplePlotActions = actions,
+    plotReviewActions = actions,
+    formDatasetLinkActions = actions,
+    navigationActions = actions,
+  )
+
+@Composable
+fun EntityDatasetEditor(
+  uiState: SurveyDatasetsUiState,
+  dataset: EntityDataset,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
 ) {
   var selectedRow by remember { mutableStateOf<String?>(null) }
   val generationError = uiState.generationError(dataset.key)?.resolve()
@@ -139,7 +159,7 @@ fun EntityDatasetEditor(
       isMap = isMap,
       surveyId = surveyId,
       datasetId = dataset.id,
-      tableRepo = actions.tableRepository(),
+      tableRepo = datasetActions.tableRepository(),
     )
   val remoteSchema by (tableCache?.schema?.collectAsState() ?: remember { mutableStateOf(null) })
   val tableColumns =
@@ -153,13 +173,13 @@ fun EntityDatasetEditor(
   val onUndo = {
     if (canUndo) {
       tableCache?.clearLocalOverrides()
-      actions.undoDataset(dataset.key)
+      datasetActions.undoDataset(dataset.key)
     }
   }
   val onRedo = {
     if (canRedo) {
       tableCache?.clearLocalOverrides()
-      actions.redoDataset(dataset.key)
+      datasetActions.redoDataset(dataset.key)
     }
   }
 
@@ -172,7 +192,7 @@ fun EntityDatasetEditor(
   Column(modifier = Modifier.fillMaxSize().datasetUndoRedoShortcuts(onUndo, onRedo)) {
     DatasetHeader(
       uiState = uiState,
-      actions = actions,
+      actions = datasetActions,
       dataset = dataset,
       issueCount = issues.size,
       totalPropertyCount = tableColumns.size,
@@ -183,7 +203,11 @@ fun EntityDatasetEditor(
     )
     DatasetEditorBody(
       uiState = uiState,
-      actions = actions,
+      datasetActions = datasetActions,
+      samplePlotActions = samplePlotActions,
+      plotReviewActions = plotReviewActions,
+      formDatasetLinkActions = formDatasetLinkActions,
+      navigationActions = navigationActions,
       dataset = dataset,
       isMap = isMap,
       tableColumns = tableColumns,
@@ -198,8 +222,12 @@ fun EntityDatasetEditor(
 
 @Composable
 private fun DatasetEditorBody(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
   dataset: EntityDataset,
   isMap: Boolean,
   tableColumns: List<DatasetTableColumn>,
@@ -219,7 +247,7 @@ private fun DatasetEditorBody(
     ) {
       if (isMap) {
         InteractiveLayerMapCard(
-          editor = actions,
+          editor = datasetActions,
           dataset = dataset,
           selectedRow = selectedRow,
           onSelectRow = onSelectRow,
@@ -230,7 +258,7 @@ private fun DatasetEditorBody(
       }
       RowsTableCard(
         uiState = uiState,
-        actions = actions,
+        actions = datasetActions,
         dataset = dataset,
         tableColumns = tableColumns,
         tableCache = tableCache,
@@ -242,7 +270,11 @@ private fun DatasetEditorBody(
     }
     DatasetSettingsPanel(
       uiState = uiState,
-      actions = actions,
+      datasetActions = datasetActions,
+      samplePlotActions = samplePlotActions,
+      plotReviewActions = plotReviewActions,
+      formDatasetLinkActions = formDatasetLinkActions,
+      navigationActions = navigationActions,
       dataset = dataset,
       extraRemoteProperties = extraRemoteColumns,
       modifier = Modifier.width(380.dp).fillMaxHeight(),

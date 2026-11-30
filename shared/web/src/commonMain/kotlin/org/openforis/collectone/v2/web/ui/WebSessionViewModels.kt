@@ -28,7 +28,12 @@ import org.openforis.collectone.v2.app.di.AppDataHolder
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.web.di.webDomainModule
 import org.openforis.collectone.v2.web.di.webViewModelModule
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesViewModel
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardViewModel
 
@@ -88,7 +93,14 @@ inline fun <reified T : ViewModel> sessionViewModel(
 /** The session's Survey Creation Wizard, which edits through the session's Survey editor. */
 @Composable
 fun sessionCreateSurveyWizardViewModel(): CreateSurveyWizardViewModel {
-  val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
+  val surveyEditor =
+    SurveyEditorViewModels(
+      editor = sessionViewModel<SurveyEditorViewModel>(),
+      details = sessionViewModel<SurveyDetailsViewModel>(),
+      sharing = sessionViewModel<SurveySharingViewModel>(),
+      datasets = sessionViewModel<SurveyDatasetsViewModel>(),
+      forms = sessionViewModel<SurveyFormsViewModel>(),
+    )
   return sessionViewModel { parametersOf(surveyEditor) }
 }
 

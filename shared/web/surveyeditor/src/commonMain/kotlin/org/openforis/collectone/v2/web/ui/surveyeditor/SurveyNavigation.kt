@@ -91,12 +91,19 @@ import org.openforis.collectone.v2.web.ui.formeditor.dragToReorder
 @Composable
 internal fun SurveyNavigation(
   uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  navigationActions: SurveyNavigationActions,
+  formCatalogActions: FormCatalogActions,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
   modifier: Modifier = Modifier,
 ) {
   var showAddForm by remember { mutableStateOf(false) }
   if (showAddForm) {
-    AddFormDialog(actions, onDismiss = { showAddForm = false }, library = uiState.library)
+    AddFormDialog(
+      formCatalogActions,
+      onDismiss = { showAddForm = false },
+      library = uiState.library,
+    )
   }
   Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
     Column(
@@ -107,14 +114,14 @@ internal fun SurveyNavigation(
         label = stringResource(Res.string.surveyeditor_nav_survey_details),
         icon = Icons.Outlined.Info,
         selected = uiState.section == SurveyEditorSection.Details,
-        onClick = { actions.select(SurveyEditorSection.Details) },
+        onClick = { navigationActions.select(SurveyEditorSection.Details) },
         hasIssues = uiState.detailsIssues.isNotEmpty(),
       )
       NavItem(
         label = stringResource(Res.string.surveyeditor_nav_sharing),
         icon = Icons.Outlined.Person,
         selected = uiState.section == SurveyEditorSection.Sharing,
-        onClick = { actions.select(SurveyEditorSection.Sharing) },
+        onClick = { navigationActions.select(SurveyEditorSection.Sharing) },
         trailing = "${uiState.sharing.collaborators.size + 1}",
         hasIssues = uiState.sharingIssues.isNotEmpty(),
       )
@@ -132,7 +139,7 @@ internal fun SurveyNavigation(
       ReorderableNavList(
         items = uiState.forms,
         keyOf = { it.key },
-        onMove = actions::moveForm,
+        onMove = formCatalogActions::moveForm,
         readOnly = uiState.isReadOnly,
       ) { entry, showHandle ->
         val form = entry.form
@@ -140,7 +147,7 @@ internal fun SurveyNavigation(
           label = form.title.ifBlank { stringResource(Res.string.surveyeditor_untitled_form) },
           icon = if (showHandle) Icons.Outlined.DragIndicator else Icons.Outlined.Description,
           selected = uiState.section == SurveyEditorSection.Form(entry.key),
-          onClick = { actions.select(SurveyEditorSection.Form(entry.key)) },
+          onClick = { navigationActions.select(SurveyEditorSection.Form(entry.key)) },
           trailing = "${form.questions.size}",
           hasIssues = uiState.formIssues(entry).isNotEmpty(),
           nested = true,
@@ -148,18 +155,24 @@ internal fun SurveyNavigation(
       }
 
       DatasetNavGroup(
-        uiState,
-        actions,
-        DatasetKind.MAP_LAYER,
-        uiState.mapLayers,
-        Icons.Outlined.Layers,
+        uiState = uiState,
+        navigationActions = navigationActions,
+        formCatalogActions = formCatalogActions,
+        datasetActions = datasetActions,
+        samplePlotActions = samplePlotActions,
+        kind = DatasetKind.MAP_LAYER,
+        datasets = uiState.mapLayers,
+        icon = Icons.Outlined.Layers,
       )
       DatasetNavGroup(
-        uiState,
-        actions,
-        DatasetKind.DATA_TABLE,
-        uiState.dataTables,
-        Icons.AutoMirrored.Outlined.List,
+        uiState = uiState,
+        navigationActions = navigationActions,
+        formCatalogActions = formCatalogActions,
+        datasetActions = datasetActions,
+        samplePlotActions = samplePlotActions,
+        kind = DatasetKind.DATA_TABLE,
+        datasets = uiState.dataTables,
+        icon = Icons.AutoMirrored.Outlined.List,
       )
     }
   }
@@ -168,7 +181,10 @@ internal fun SurveyNavigation(
 @Composable
 private fun DatasetNavGroup(
   uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  navigationActions: SurveyNavigationActions,
+  formCatalogActions: FormCatalogActions,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
   kind: DatasetKind,
   datasets: List<EntityDataset>,
   icon: ImageVector,
@@ -177,18 +193,21 @@ private fun DatasetNavGroup(
   var showAddDataTable by remember { mutableStateOf(false) }
   if (showAddMapLayer) {
     AddMapLayerDialog(
-      uiState,
-      actions,
+      uiState = uiState.toDatasetsUiState(),
+      library = uiState.library,
+      datasetActions = datasetActions,
+      samplePlotActions = samplePlotActions,
+      formCatalogActions = formCatalogActions,
       onDismiss = { showAddMapLayer = false },
       offerTemplates = true,
     )
   }
   if (showAddDataTable) {
     AddDataTableDialog(
-      actions,
+      datasetActions,
       onDismiss = { showAddDataTable = false },
       library = uiState.library,
-      onAddFromTemplate = { actions.addFormFromTemplate(it, openDataset = true) },
+      onAddFromTemplate = { formCatalogActions.addFormFromTemplate(it, openDataset = true) },
     )
   }
   NavHeading(
@@ -220,14 +239,14 @@ private fun DatasetNavGroup(
   ReorderableNavList(
     items = datasets,
     keyOf = { it.key },
-    onMove = actions::moveDataset,
+    onMove = datasetActions::moveDataset,
     readOnly = uiState.isReadOnly,
   ) { dataset, showHandle ->
     NavItem(
       label = dataset.displayName.ifBlank { stringResource(Res.string.surveyeditor_untitled) },
       icon = if (showHandle) Icons.Outlined.DragIndicator else icon,
       selected = uiState.section == SurveyEditorSection.Dataset(dataset.key),
-      onClick = { actions.select(SurveyEditorSection.Dataset(dataset.key)) },
+      onClick = { navigationActions.select(SurveyEditorSection.Dataset(dataset.key)) },
       trailing = "${dataset.rows.size}",
       hasIssues = uiState.datasetIssueCount(dataset) > 0,
       nested = true,

@@ -85,7 +85,7 @@ class WebConsoleSessionTest {
   fun aPageAndATest_shareTheSessionsViewModels() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val state = signedInState()
-      val fromTest = state.surveyEditor
+      val fromTest = state.surveyEditor.editor
       var fromPage: SurveyEditorViewModel? = null
 
       setContent { ProvideWebSession(state) { fromPage = sessionViewModel() } }

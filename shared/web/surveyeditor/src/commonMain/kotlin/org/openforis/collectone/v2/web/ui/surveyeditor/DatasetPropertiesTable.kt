@@ -86,8 +86,8 @@ private val PropertyRequiredColumnWidth = 38.dp
 private val PropertyActionColumnWidth = 28.dp
 
 internal fun LazyListScope.datasetPropertiesTableItems(
-  uiState: SurveyEditorUiState,
-  actions: SurveyEditorActions,
+  uiState: SurveyDatasetsUiState,
+  actions: DatasetActions,
   dataset: EntityDataset,
   extraRemoteProperties: List<EntityProperty>,
   expandedGroups: Set<String>,
