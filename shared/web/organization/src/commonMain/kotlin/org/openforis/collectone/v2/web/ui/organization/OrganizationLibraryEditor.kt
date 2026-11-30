@@ -17,15 +17,14 @@ import kotlinx.coroutines.Job
 import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.ImpactPillar
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
 import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.web.domain.model.LibraryCatalogEntry
+import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.resources.Res
@@ -47,12 +46,14 @@ import org.openforis.collectone.v2.web.ui.text.toOrganizationMessage
  */
 internal class OrganizationLibraryEditor(
   private val manageLibraryUseCase: ManageLibraryUseCase,
-  private val resolveLibraryUseCase: ResolveLibraryUseCase,
-  private val searchConceptsUseCase: SearchConceptsUseCase,
+  resolveLibraryUseCase: ResolveLibraryUseCase,
+  searchConceptsUseCase: SearchConceptsUseCase,
   private val data: () -> LibraryData,
   private val onDictionaryQueryChange: (String) -> Unit,
   private val launchSaving: (suspend () -> Unit) -> Job,
 ) : OrganizationLibraryActions {
+  private val listLibraryUseCase =
+    ListOrganizationLibraryUseCase(resolveLibraryUseCase, searchConceptsUseCase)
 
   /** What library edits and the library tabs read from the local data store. */
   data class LibraryData(
@@ -77,66 +78,53 @@ internal class OrganizationLibraryEditor(
     val organization =
       data.organizations.firstOrNull { it.id == openOrganizationId }
         ?: return OrganizationLibraryUiState(dictionaryQuery = dictionaryQuery)
-    val isGlobalLibrary = LibraryIds.isGlobalLibrary(organization.id)
-    val canEdit = data.isSignedIn && manageLibraryUseCase.canEdit(organization, data.signedInEmail)
-    val global =
-      data.libraries[Organization.ALL_USERS_ID] ?: OrganizationLibrary(Organization.ALL_USERS_ID)
-    val own = data.libraries[organization.id] ?: OrganizationLibrary(organization.id)
-    val hidden = if (isGlobalLibrary) emptySet() else own.settings.hiddenGlobalEntryIds
-    fun <T> row(entry: T, isGlobal: Boolean, hideable: Boolean, id: String) =
-      LibraryEntryRow(
-        entry = entry,
-        isGlobal = isGlobal,
-        canEdit = canEdit && isGlobal == isGlobalLibrary,
-        canHide = canEdit && hideable && isGlobal && !isGlobalLibrary,
-        isHidden = isGlobal && id in hidden,
+    val catalog =
+      listLibraryUseCase(
+        organization = organization,
+        libraries = data.libraries,
+        canEdit =
+          manageLibraryUseCase.editRefusal(organization, data.isSignedIn, data.signedInEmail) ==
+            null,
+        conceptQuery = dictionaryQuery,
       )
-    // Concepts: the resolved library (organization concepts, then global ones).
-    val resolved =
-      resolveLibraryUseCase(global = global, organization = own.takeUnless { isGlobalLibrary })
-    val matches =
-      searchConceptsUseCase(
-        resolved.concepts,
-        dictionaryQuery,
-        SearchConceptsUseCase.SearchOptions(
-          limit = Int.MAX_VALUE,
-          includeDeprecated = true,
-          organizationId = organization.id.takeUnless { isGlobalLibrary },
-        ),
-      )
-    val ownTemplates = if (isGlobalLibrary) emptyList() else own.formTemplates
-    val ownPacks = if (isGlobalLibrary) emptyList() else own.purposePacks
     return OrganizationLibraryUiState(
-      organizationId = organization.id,
-      isGlobalLibrary = isGlobalLibrary,
-      canEdit = canEdit,
+      organizationId = catalog.organizationId,
+      isGlobalLibrary = catalog.isGlobalLibrary,
+      canEdit = catalog.canEdit,
       dictionaryQuery = dictionaryQuery,
-      concepts =
-        matches.map { row(it.concept, it.concept.isGlobal, hideable = false, it.concept.id) },
-      totalConceptCount = resolved.concepts.size,
-      formTemplates =
-        ownTemplates.map { row(it, isGlobal = false, hideable = false, it.id) } +
-          global.formTemplates.map { row(it, isGlobal = true, hideable = true, it.id) },
-      purposePacks =
-        ownPacks.map { row(it, isGlobal = false, hideable = false, it.id) } +
-          global.purposePacks.map { row(it, isGlobal = true, hideable = true, it.id) },
-      templateTitles = (ownTemplates + global.formTemplates).associate { it.id to it.title.text },
-      resolvedLibrary = resolved,
+      concepts = catalog.concepts.map { it.toRow() },
+      totalConceptCount = catalog.totalConceptCount,
+      formTemplates = catalog.formTemplates.map { it.toRow() },
+      purposePacks = catalog.purposePacks.map { it.toRow() },
+      templateTitles = catalog.formTemplates.associate { it.entry.id to it.entry.title.text },
+      resolvedLibrary = catalog.resolvedLibrary,
     )
   }
+
+  private fun <T> LibraryCatalogEntry<T>.toRow() =
+    LibraryEntryRow(
+      entry = entry,
+      isGlobal = isGlobal,
+      canEdit = canEdit,
+      canHide = canHide,
+      isHidden = isHidden,
+    )
 
   /** Why the signed-in user can't edit [organizationId]'s library, or `null` if they can. */
   private fun libraryEditError(organizationId: String): OrganizationMessage? {
     val current = data()
-    val organization =
-      current.organizations.firstOrNull { it.id == organizationId }
-        ?: return organizationMessage(Res.string.org_error_not_found)
-    return if (
-      current.isSignedIn && manageLibraryUseCase.canEdit(organization, current.signedInEmail)
-    ) {
-      null
-    } else {
-      organizationMessage(Res.string.org_error_library_managers_only, organization.name)
+    val organization = current.organizations.firstOrNull { it.id == organizationId }
+    val refusal =
+      manageLibraryUseCase.editRefusal(organization, current.isSignedIn, current.signedInEmail)
+    return when (refusal) {
+      null -> null
+      ManageLibraryUseCase.EditRefusal.ORGANIZATION_NOT_FOUND ->
+        organizationMessage(Res.string.org_error_not_found)
+      ManageLibraryUseCase.EditRefusal.MANAGERS_ONLY ->
+        organizationMessage(
+          Res.string.org_error_library_managers_only,
+          organization?.name.orEmpty(),
+        )
     }
   }
 
@@ -197,12 +185,7 @@ internal class OrganizationLibraryEditor(
         description,
         questions,
       )
-    launchSaving {
-      manageLibraryUseCase.saveTemplate(template)
-      if (purposePackIds.isNotEmpty()) {
-        manageLibraryUseCase.setTemplatePurposePacks(organizationId, template.id, purposePackIds)
-      }
-    }
+    launchSaving { manageLibraryUseCase.createTemplate(template, purposePackIds) }
     return null
   }
 
@@ -335,12 +318,7 @@ internal class OrganizationLibraryEditor(
     }
     // A pack that's no longer in the library (deleted meanwhile) is saved again as a new one.
     val existing =
-      library(organizationId).purposePack(packId)
-        ?: PurposePack(
-          id = packId,
-          organizationId = organizationId,
-          title = LocalizedText.en(title.trim()),
-        )
+      manageLibraryUseCase.purposePackToEdit(library(organizationId), organizationId, packId, title)
     val pack =
       manageLibraryUseCase.editedPurposePack(
         pack = existing,

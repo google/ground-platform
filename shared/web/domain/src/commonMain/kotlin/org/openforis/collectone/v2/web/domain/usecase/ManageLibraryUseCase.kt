@@ -43,6 +43,24 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
   fun canEdit(organization: Organization, email: String): Boolean = organization.isManager(email)
 
   /**
+   * Why the person signed in as [email] (nobody, unless [isSignedIn]) can't edit [organization]'s
+   * library, or `null` if they can: the organization must exist and they must be signed in and one
+   * of its active Managers (see [canEdit]).
+   */
+  fun editRefusal(organization: Organization?, isSignedIn: Boolean, email: String): EditRefusal? =
+    when {
+      organization == null -> EditRefusal.ORGANIZATION_NOT_FOUND
+      isSignedIn && canEdit(organization, email) -> null
+      else -> EditRefusal.MANAGERS_ONLY
+    }
+
+  /** Why [editRefusal] refuses an edit to an organization's library. */
+  enum class EditRefusal {
+    ORGANIZATION_NOT_FOUND,
+    MANAGERS_ONLY,
+  }
+
+  /**
    * The ID of a new concept named [name] in [organizationId]'s library: `org.<organizationId>.
    * <name>`, or `<vocabulary>.<name>` in the global library.
    */
@@ -251,6 +269,24 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
       formTemplateIds = formTemplateIds,
     )
 
+  /**
+   * The Purpose Pack [packId] of [library] to apply an edit to. A pack that's no longer in the
+   * library (deleted meanwhile) is started again for [organizationId] with the same ID and the
+   * English [title] (trimmed), so saving the edit stores it as a new pack.
+   */
+  fun purposePackToEdit(
+    library: OrganizationLibrary,
+    organizationId: String,
+    packId: String,
+    title: String,
+  ): PurposePack =
+    library.purposePack(packId)
+      ?: PurposePack(
+        id = packId,
+        organizationId = organizationId,
+        title = LocalizedText.en(title.trim()),
+      )
+
   private fun englishOrEmpty(text: String): LocalizedText =
     text.trim().let { if (it.isEmpty()) LocalizedText() else LocalizedText.en(it) }
 
@@ -287,6 +323,24 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
         purposePacks = updated.purposePacks.withTemplateIn(template.id, purposePackIds.toSet())
       )
     }
+
+  /**
+   * Stores the new [template] (from [newTemplate]) like [saveTemplate], then, unless
+   * [purposePackIds] is empty, lists it in exactly those Purpose Packs of its library in a second
+   * write (see [setTemplatePurposePacks]). Returns the library as last stored, or `null` if the
+   * last write failed.
+   */
+  suspend fun createTemplate(
+    template: FormTemplate,
+    purposePackIds: List<String>,
+  ): OrganizationLibrary? {
+    val saved = saveTemplate(template)
+    return if (purposePackIds.isEmpty()) {
+      saved
+    } else {
+      setTemplatePurposePacks(template.organizationId, template.id, purposePackIds)
+    }
+  }
 
   private fun OrganizationLibrary.withTemplate(template: FormTemplate): OrganizationLibrary =
     if (formTemplate(template.id) == null) {

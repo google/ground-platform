@@ -343,4 +343,90 @@ class ManageLibraryUseCaseTest {
       ),
     )
   }
+
+  @Test
+  fun editRefusal_needsAnExistingOrganization_andASignedInManager() = runNow {
+    val f = Fixture()
+    val organization = assertNotNull(f.organizations.getOrganization(kfs))
+    val mekong =
+      assertNotNull(
+        f.organizations.getOrganization(SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE)
+      )
+
+    assertNull(f.useCase.editRefusal(organization, isSignedIn = true, email = maya))
+    assertEquals(
+      ManageLibraryUseCase.EditRefusal.MANAGERS_ONLY,
+      f.useCase.editRefusal(organization, isSignedIn = false, email = maya),
+    )
+    assertEquals(
+      ManageLibraryUseCase.EditRefusal.MANAGERS_ONLY,
+      f.useCase.editRefusal(organization, isSignedIn = true, email = "stranger@example.org"),
+    )
+    // Maya is only a Member there.
+    assertEquals(
+      ManageLibraryUseCase.EditRefusal.MANAGERS_ONLY,
+      f.useCase.editRefusal(mekong, isSignedIn = true, email = maya),
+    )
+    assertEquals(
+      ManageLibraryUseCase.EditRefusal.ORGANIZATION_NOT_FOUND,
+      f.useCase.editRefusal(null, isSignedIn = true, email = maya),
+    )
+    assertEquals(
+      ManageLibraryUseCase.EditRefusal.ORGANIZATION_NOT_FOUND,
+      f.useCase.editRefusal(null, isSignedIn = false, email = ""),
+    )
+  }
+
+  @Test
+  fun purposePackToEdit_isTheStoredPack_orANewOneWithTheSameId() = runNow {
+    val f = Fixture()
+    val created =
+      f.useCase.newPurposePack(
+        f.libraries.getLibrary(kfs),
+        kfs,
+        "Audits",
+        "",
+        "",
+        null,
+        emptyList(),
+      )
+    f.useCase.savePurposePack(created)
+    val library = f.libraries.getLibrary(kfs)
+
+    assertEquals(created, f.useCase.purposePackToEdit(library, kfs, created.id, "Renamed"))
+
+    val gone = f.useCase.purposePackToEdit(library, kfs, "org.$kfs.gone", "  Restoration ")
+    assertEquals("org.$kfs.gone", gone.id)
+    assertEquals(kfs, gone.organizationId)
+    assertEquals(LocalizedText.en("Restoration"), gone.title)
+    assertTrue(gone.formTemplateIds.isEmpty())
+  }
+
+  @Test
+  fun createTemplate_storesTheTemplate_thenListsItInTheGivenPurposePacks() = runNow {
+    val f = Fixture()
+    val pack =
+      f.useCase.newPurposePack(
+        f.libraries.getLibrary(kfs),
+        kfs,
+        "Audits",
+        "",
+        "",
+        null,
+        emptyList(),
+      )
+    f.useCase.savePurposePack(pack)
+
+    val plain = f.useCase.newTemplate(f.libraries.getLibrary(kfs), kfs, "Plain", "", emptyList())
+    val afterPlain = assertNotNull(f.useCase.createTemplate(plain, emptyList()))
+    assertEquals(plain, afterPlain.formTemplate(plain.id))
+    assertTrue(afterPlain.purposePack(pack.id)!!.formTemplateIds.isEmpty())
+
+    val listed =
+      f.useCase.newTemplate(f.libraries.getLibrary(kfs), kfs, "Tree audit", "", emptyList())
+    val afterListed = assertNotNull(f.useCase.createTemplate(listed, listOf(pack.id)))
+    assertEquals(listed, afterListed.formTemplate(listed.id))
+    assertEquals(listOf(listed.id), afterListed.purposePack(pack.id)!!.formTemplateIds)
+    assertEquals(afterListed, f.libraries.getLibrary(kfs))
+  }
 }
