@@ -28,8 +28,8 @@ import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrlRepository
 
 /**
- * Keeps [SurveyMapSession.resolvedOverlayTileUrls] filled for the enabled Earth Engine imagery
- * sources of the active survey's organizations.
+ * Keeps [SurveyMapImagerySession.resolvedOverlayTileUrls] filled for the enabled Earth Engine
+ * imagery sources of the active survey's organizations.
  *
  * Earth Engine tile URLs are computed by the server and expire, so each enabled source gets its own
  * refresh loop in [scope]: it resolves the URL, then re-resolves when the returned TTL runs out (at
@@ -37,21 +37,21 @@ import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrlRepositor
  * hidden meanwhile. Disabling a source cancels its loop and drops its URL; switching surveys
  * cancels every loop and also drops the pinned scene, which belongs to the previous survey.
  *
- * Owned by `SurveyMapViewModel`; [jobs] and [lastActiveSurveyId] are only touched from the single
- * collector started by [start], so they need no synchronization.
+ * Owned by `SurveyMapImageryViewModel`; [jobs] and [lastActiveSurveyId] are only touched from the
+ * single collector started by [start], so they need no synchronization.
  */
 internal class OverlayTileUrlRefresher(
   private val scope: CoroutineScope,
   private val overlayTileUrls: OverlayTileUrlRepository,
-  private val session: StateFlow<SurveyMapSession>,
+  private val session: StateFlow<SurveyMapImagerySession>,
   /** Replaces the session with a transform of it; the session's owner applies it. */
-  private val update: ((SurveyMapSession) -> SurveyMapSession) -> Unit,
+  private val update: ((SurveyMapImagerySession) -> SurveyMapImagerySession) -> Unit,
 ) {
   private val jobs = mutableMapOf<String, Job>()
   private var lastActiveSurveyId: String = ""
 
   /** Starts following [data] and the session's enabled sources until [scope] is cancelled. */
-  fun start(data: StateFlow<SurveyMapData>) {
+  fun start(data: StateFlow<SurveyMapImageryData>) {
     scope.launch {
       combine(
           data.map { it.activeSurveyId to it.organizations },
@@ -69,7 +69,7 @@ internal class OverlayTileUrlRefresher(
     activeSurveyId: String,
     orgs: List<Organization>,
     enabledIds: Set<String>,
-    data: SurveyMapData,
+    data: SurveyMapImageryData,
   ) {
     if (activeSurveyId != lastActiveSurveyId) {
       lastActiveSurveyId = activeSurveyId

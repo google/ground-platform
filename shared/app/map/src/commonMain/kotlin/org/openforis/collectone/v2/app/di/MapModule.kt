@@ -17,10 +17,11 @@ package org.openforis.collectone.v2.app.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
 
 /**
- * The survey map feature's part of the app's dependency graph: its ViewModel, which views get with
+ * The survey map feature's part of the app's dependency graph: its ViewModels, which views get with
  * `koinViewModel()`. `appModules` (in `:shared:app`) includes it.
  */
 val mapModule: Module = module {
@@ -34,8 +35,14 @@ val mapModule: Module = module {
       connectivityRepository = get(),
       clusterMapFeatures = get(),
       computeWayfindingNavigation = get(),
-      overlayTileUrls = getOrNull(),
       offlineMapRepository = get(),
+    )
+  }
+  viewModel {
+    SurveyMapImageryViewModel(
+      surveyRepository = get(),
+      organizationRepository = get(),
+      overlayTileUrls = getOrNull(),
     )
   }
 }

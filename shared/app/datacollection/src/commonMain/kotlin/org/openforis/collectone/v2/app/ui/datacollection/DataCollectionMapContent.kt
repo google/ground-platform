@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.app.ui.datacollection
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.ui.map.SurveyMap
 import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 
 // The survey maps of SurveyMapContent built from the open form's data collection state.
@@ -30,6 +31,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
  */
 fun SurveyMapContent.main(
   uiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   dataCollection: DataCollectionUiState,
   pendingIds: Set<String>,
   showNavigation: Boolean,
@@ -37,6 +39,7 @@ fun SurveyMapContent.main(
 ): SurveyMap =
   main(
     uiState = uiState,
+    imagery = imagery,
     pendingIds = pendingIds,
     showNavigation = showNavigation,
     draftGeometry = dataCollection.webMapDraftGeometry,
@@ -52,12 +55,14 @@ fun SurveyMapContent.main(
  */
 fun SurveyMapContent.entityRefForm(
   uiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   dataCollection: DataCollectionUiState,
   form: FormPreviewItem,
   pendingIds: Set<String>,
 ): SurveyMap =
   entityRefForm(
     uiState = uiState,
+    imagery = imagery,
     entities = dataCollection.allDatasetEntitiesForForm(form),
     selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
     pendingIds = pendingIds,
@@ -71,12 +76,14 @@ fun SurveyMapContent.entityRefForm(
  */
 fun SurveyMapContent.geoPointForm(
   uiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   dataCollection: DataCollectionUiState,
   pendingIds: Set<String>,
   isFollowingUser: Boolean,
 ): SurveyMap =
   geoPointForm(
     uiState = uiState,
+    imagery = imagery,
     selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
     pendingIds = pendingIds,
     isFollowingUser = isFollowingUser,

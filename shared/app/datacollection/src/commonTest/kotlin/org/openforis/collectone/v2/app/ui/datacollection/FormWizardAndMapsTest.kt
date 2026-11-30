@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.usecase.FormLaunch
 import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapDataState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
@@ -278,6 +279,7 @@ class FormWizardAndMapsTest {
     val mainMap =
       SurveyMapContent.main(
         uiState = mapUi,
+        imagery = SurveyMapImageryUiState(),
         dataCollection = dcUi,
         pendingIds = setOf("p1"),
         showNavigation = false,
@@ -285,6 +287,7 @@ class FormWizardAndMapsTest {
     val entityRefMap =
       SurveyMapContent.entityRefForm(
         uiState = mapUi,
+        imagery = SurveyMapImageryUiState(),
         dataCollection = dcUi,
         form = form,
         pendingIds = emptySet(),
@@ -292,6 +295,7 @@ class FormWizardAndMapsTest {
     val geoPointMap =
       SurveyMapContent.geoPointForm(
         uiState = mapUi,
+        imagery = SurveyMapImageryUiState(),
         dataCollection = dcUi,
         pendingIds = emptySet(),
         isFollowingUser = true,

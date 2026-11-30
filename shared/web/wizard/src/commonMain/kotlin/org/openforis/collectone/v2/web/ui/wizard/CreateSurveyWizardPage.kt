@@ -61,7 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
@@ -130,7 +130,7 @@ fun CreateSurveyWizardPage(
   actions: CreateSurveyWizardActions,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  mapUiState: SurveyMapUiState = SurveyMapUiState(),
+  mapImagery: SurveyMapImageryUiState = SurveyMapImageryUiState(),
   onToggleImagerySource: (String) -> Unit = {},
   isDarkTheme: Boolean = false,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
@@ -204,7 +204,7 @@ fun CreateSurveyWizardPage(
               uiState = uiState,
               editorUiState = editorUiState,
               editorActions = editorActions,
-              mapUiState = mapUiState,
+              mapImagery = mapImagery,
               onToggleImagerySource = onToggleImagerySource,
               scrollState = scrollState,
             )

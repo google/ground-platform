@@ -73,9 +73,17 @@ class SurveyMapViewModelTest {
         computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
         offlineMapRepository = offlineMaps,
       )
+    val imagery =
+      SurveyMapImageryViewModel(
+        surveyRepository = surveyRepository,
+        organizationRepository = OrganizationRepositoryImpl(store),
+      )
 
     val uiState
       get() = viewModel.uiState.value
+
+    val imageryUiState
+      get() = imagery.uiState.value
   }
 
   private val areaBounds = LngLatBounds(west = 36.90, south = -0.45, east = 36.95, north = -0.40)
@@ -107,15 +115,15 @@ class SurveyMapViewModelTest {
   @Test
   fun downloadedImagerySwitches_startOn_andToggleIndependently() {
     val f = Fixture()
-    assertTrue(f.uiState.offline.isDownloadedSatelliteVisible)
-    assertTrue(f.uiState.offline.isDownloadedTerrainVisible)
+    assertTrue(f.imageryUiState.isDownloadedSatelliteVisible)
+    assertTrue(f.imageryUiState.isDownloadedTerrainVisible)
 
-    f.viewModel.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
-    assertFalse(f.uiState.offline.isDownloadedSatelliteVisible)
-    assertTrue(f.uiState.offline.isDownloadedTerrainVisible)
+    f.imagery.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
+    assertFalse(f.imageryUiState.isDownloadedSatelliteVisible)
+    assertTrue(f.imageryUiState.isDownloadedTerrainVisible)
 
-    f.viewModel.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
-    assertTrue(f.uiState.offline.isDownloadedSatelliteVisible)
+    f.imagery.toggleDownloadedImagery(OfflineImageryType.SATELLITE)
+    assertTrue(f.imageryUiState.isDownloadedSatelliteVisible)
   }
 
   @Test
@@ -129,7 +137,7 @@ class SurveyMapViewModelTest {
     f.viewModel.updateLayersSheetOpen(true)
     f.viewModel.setOfflineAreaSelectionActive(true)
     assertTrue(f.uiState.offline.isSelectingOfflineArea)
-    assertFalse(f.uiState.basemap.isLayersSheetOpen)
+    assertFalse(f.uiState.isLayersSheetOpen)
 
     f.viewModel.frameBounds(areaBounds)
     assertEquals(areaBounds, f.uiState.offline.framedBounds)
@@ -148,7 +156,7 @@ class SurveyMapViewModelTest {
     assertFalse(f.uiState.isMapClusteringActive)
     assertTrue(f.uiState.survey.mapLayers.isNotEmpty())
     assertTrue(f.uiState.survey.visibleMapEntities.isNotEmpty())
-    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
+    assertEquals(BasemapType.NORMAL, f.imageryUiState.selectedBasemapType)
     assertEquals(
       f.locationRepository.getLocationSnapshot().normalizedX,
       f.uiState.camera.userGpsNormalizedX,
@@ -241,29 +249,29 @@ class SurveyMapViewModelTest {
   @Test
   fun toggleBasemapType_switchesBetweenSatelliteAndTerrain() {
     val f = Fixture()
-    f.viewModel.toggleBasemapType()
-    assertEquals(BasemapType.SATELLITE, f.uiState.basemap.selectedBasemapType)
-    f.viewModel.toggleBasemapType()
-    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
+    f.imagery.toggleBasemapType()
+    assertEquals(BasemapType.SATELLITE, f.imageryUiState.selectedBasemapType)
+    f.imagery.toggleBasemapType()
+    assertEquals(BasemapType.NORMAL, f.imageryUiState.selectedBasemapType)
   }
 
   @Test
   fun imagerySources_toggleOnAndOff() {
     val f = Fixture()
-    val source = f.uiState.availableImagerySources.firstOrNull() ?: return
-    assertFalse(f.uiState.isImagerySourceEnabled(source.id))
-    f.viewModel.toggleImagerySource(source.id)
-    assertTrue(f.uiState.isImagerySourceEnabled(source.id))
-    assertEquals(listOf(source), f.uiState.enabledImagerySources)
-    f.viewModel.toggleImagerySource(source.id)
-    assertFalse(f.uiState.isImagerySourceEnabled(source.id))
+    val source = f.imageryUiState.availableImagerySources.firstOrNull() ?: return
+    assertFalse(f.imageryUiState.isImagerySourceEnabled(source.id))
+    f.imagery.toggleImagerySource(source.id)
+    assertTrue(f.imageryUiState.isImagerySourceEnabled(source.id))
+    assertEquals(listOf(source), f.imageryUiState.enabledImagerySources)
+    f.imagery.toggleImagerySource(source.id)
+    assertFalse(f.imageryUiState.isImagerySourceEnabled(source.id))
   }
 
   @Test
   fun pinnedScene_drawsAboveEnabledImagery_untilRemoved() {
     val f = Fixture()
-    val source = f.uiState.availableImagerySources.firstOrNull()
-    source?.let { f.viewModel.toggleImagerySource(it.id) }
+    val source = f.imageryUiState.availableImagerySources.firstOrNull()
+    source?.let { f.imagery.toggleImagerySource(it.id) }
     val scene =
       ImagerySource(
         id = "scene",
@@ -271,12 +279,12 @@ class SurveyMapViewModelTest {
         urlTemplate = "https://example.org/scene/{z}/{x}/{y}",
       )
 
-    f.viewModel.showPinnedScene(scene)
-    assertEquals(scene, f.uiState.enabledImagerySources.last())
-    assertEquals(listOfNotNull(source, scene), f.uiState.enabledImagerySources)
+    f.imagery.showPinnedScene(scene)
+    assertEquals(scene, f.imageryUiState.enabledImagerySources.last())
+    assertEquals(listOfNotNull(source, scene), f.imageryUiState.enabledImagerySources)
 
-    f.viewModel.showPinnedScene(null)
-    assertEquals(listOfNotNull(source), f.uiState.enabledImagerySources)
+    f.imagery.showPinnedScene(null)
+    assertEquals(listOfNotNull(source), f.imageryUiState.enabledImagerySources)
   }
 
   @Test
@@ -299,7 +307,7 @@ class SurveyMapViewModelTest {
       assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.selectedEntity?.id)
       assertEquals(1L, f.uiState.selection.entitySelectionEpoch)
       assertNull(f.uiState.selection.selectedPlace)
-      assertFalse(f.uiState.basemap.isLayersSheetOpen)
+      assertFalse(f.uiState.isLayersSheetOpen)
       assertEquals(
         SurveyMapEvent.EntitySelected("00000007-640e-5ed7-9874-4d6b6717f21d"),
         expectMostRecentItem(),
@@ -408,17 +416,18 @@ class SurveyMapViewModelTest {
     f.viewModel.updateUserGpsLocation(0.30f, 0.30f)
     f.viewModel.panMap(0.1f, 0.1f)
     f.viewModel.zoomOutMap()
-    f.viewModel.toggleBasemapType()
+    f.imagery.toggleBasemapType()
     f.viewModel.selectEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
 
     f.viewModel.reset()
+    f.imagery.reset()
 
     val defaults = LocationRepositoryImpl().getLocationSnapshot()
     assertEquals(defaults.normalizedX, f.uiState.camera.userGpsNormalizedX)
     assertEquals(defaults.normalizedY, f.uiState.camera.userGpsNormalizedY)
     assertTrue(f.uiState.camera.isCameraFollowingUser)
     assertEquals(0f, f.uiState.camera.mapZoomDelta)
-    assertEquals(BasemapType.NORMAL, f.uiState.basemap.selectedBasemapType)
+    assertEquals(BasemapType.NORMAL, f.imageryUiState.selectedBasemapType)
     assertTrue(f.uiState.selection.isOnline)
     assertNull(f.uiState.selection.selectedEntityId)
   }

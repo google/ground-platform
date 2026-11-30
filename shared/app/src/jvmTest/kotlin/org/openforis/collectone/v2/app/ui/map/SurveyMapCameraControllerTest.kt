@@ -53,6 +53,7 @@ class SurveyMapCameraControllerTest {
           rememberSurveyMapCamera(uiState = uiState, actions = state.viewModels.surveyMap)
         SurveyMainMap(
           uiState = uiState,
+          imagery = state.viewModels.surveyMapImagery.uiState.value,
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,
@@ -108,6 +109,7 @@ class SurveyMapCameraControllerTest {
           rememberSurveyMapCamera(uiState = uiState, actions = state.viewModels.surveyMap)
         SurveyMainMap(
           uiState = uiState,
+          imagery = state.viewModels.surveyMapImagery.uiState.value,
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,
@@ -165,6 +167,7 @@ class SurveyMapCameraControllerTest {
           rememberSurveyMapCamera(uiState = uiState, actions = state.viewModels.surveyMap)
         SurveyMainMap(
           uiState = uiState,
+          imagery = state.viewModels.surveyMapImagery.uiState.value,
           actions = state.viewModels.surveyMap,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           formMap = state.viewModels.dataCollection,

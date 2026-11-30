@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
-import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.Checkbox
@@ -72,7 +72,7 @@ internal fun SurveyAreaStepContent(
   uiState: CreateSurveyWizardUiState,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  mapUiState: SurveyMapUiState,
+  mapImagery: SurveyMapImageryUiState,
   onToggleImagerySource: (String) -> Unit,
   scrollState: ScrollState,
 ) {
@@ -136,7 +136,7 @@ internal fun SurveyAreaStepContent(
   }
 
   val orgImagery = uiState.selectedOrganization?.imagerySources.orEmpty()
-  val globalImagery = mapUiState.basemap.allUsersImagerySources
+  val globalImagery = mapImagery.allUsersImagerySources
   val allSources = remember(globalImagery, orgImagery) { globalImagery + orgImagery }
 
   ElevatedCard(
@@ -178,7 +178,7 @@ internal fun SurveyAreaStepContent(
                 stringResource(Res.string.wizard_imagery_source_all_users)
               },
             isBuiltIn = !isOrgSource,
-            enabled = mapUiState.isImagerySourceEnabled(source.id),
+            enabled = mapImagery.isImagerySourceEnabled(source.id),
             onToggle = { onToggleImagerySource(source.id) },
           )
         }

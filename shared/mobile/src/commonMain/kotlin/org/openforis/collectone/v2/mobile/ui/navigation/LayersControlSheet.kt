@@ -39,7 +39,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.v2.app.ui.map.DownloadedImageryLayersSection
 import org.openforis.collectone.v2.app.ui.map.LayersSelectorContent
-import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapLayerActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.core.forms.ui.ModalBottomSheetOverlay
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
@@ -56,7 +58,9 @@ import org.openforis.collectone.v2.mobile.resources.mobile_close_layers
 @Composable
 internal fun LayersControlSheet(
   uiState: SurveyMapUiState,
-  actions: SurveyMapActions,
+  imagery: SurveyMapImageryUiState,
+  actions: SurveyMapLayerActions,
+  imageryActions: SurveyMapImageryActions,
   onSaveArea: () -> Unit,
 ) {
   ModalBottomSheetOverlay(onDismissRequest = { actions.updateLayersSheetOpen(false) }) {
@@ -95,11 +99,18 @@ internal fun LayersControlSheet(
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
       LayersSelectorContent(
-        uiState = uiState,
-        actions = actions,
+        uiState = imagery,
+        actions = imageryActions,
         downloadedImagery =
           if (uiState.offline.canSaveMapAreas) {
-            { DownloadedImageryLayersSection(uiState, actions, onSaveArea = onSaveArea) }
+            {
+              DownloadedImageryLayersSection(
+                uiState = uiState,
+                imagery = imagery,
+                actions = imageryActions,
+                onSaveArea = onSaveArea,
+              )
+            }
           } else {
             null
           },

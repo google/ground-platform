@@ -168,29 +168,41 @@ class SurveyMapUiStateBuilderTest {
           SurveyMapSession(),
         )
 
+    fun imageryFor(organizationId: String?) =
+      surveyMapImageryUiState(
+        SurveyMapImageryData(
+          surveys = listOf(survey.copy(organizationId = organizationId)),
+          activeSurveyId = data.activeSurveyId,
+          organizations = listOf(allUsers, org),
+        ),
+        SurveyMapImagerySession(),
+      )
+
     val inOrg = stateFor("org-1")
     assertEquals("Coffee Co-op", inOrg.survey.activeSurveyOrganizationName)
-    assertEquals(listOf(allUsersSource), inOrg.basemap.allUsersImagerySources)
-    assertEquals(listOf(orgSource), inOrg.basemap.activeSurveyOrganizationImagerySources)
+    val inOrgImagery = imageryFor("org-1")
+    assertEquals(listOf(allUsersSource), inOrgImagery.allUsersImagerySources)
+    assertEquals(listOf(orgSource), inOrgImagery.activeSurveyOrganizationImagerySources)
 
     // A survey shared with all users has no organization of its own to name.
     val shared = stateFor(Organization.ALL_USERS_ID)
     assertNull(shared.survey.activeSurveyOrganizationName)
-    assertTrue(shared.basemap.activeSurveyOrganizationImagerySources.isEmpty())
-    assertEquals(listOf(allUsersSource), shared.basemap.allUsersImagerySources)
+    val sharedImagery = imageryFor(Organization.ALL_USERS_ID)
+    assertTrue(sharedImagery.activeSurveyOrganizationImagerySources.isEmpty())
+    assertEquals(listOf(allUsersSource), sharedImagery.allUsersImagerySources)
   }
 
   @Test
   fun sessionFlags_reachTheUiState() {
-    val state =
-      builder(canSaveMapAreas = true)
-        .build(
-          data,
-          SurveyMapSession(hiddenDownloadedImagery = setOf(OfflineImageryType.TERRAIN)),
-        )
+    val state = builder(canSaveMapAreas = true).build(data, SurveyMapSession())
+    val imagery =
+      surveyMapImageryUiState(
+        seededImageryData(),
+        SurveyMapImagerySession(hiddenDownloadedImagery = setOf(OfflineImageryType.TERRAIN)),
+      )
     assertTrue(state.offline.canSaveMapAreas)
-    assertTrue(state.offline.isDownloadedSatelliteVisible)
-    assertFalse(state.offline.isDownloadedTerrainVisible)
+    assertTrue(imagery.isDownloadedSatelliteVisible)
+    assertFalse(imagery.isDownloadedTerrainVisible)
     assertFalse(builder().build(data, SurveyMapSession()).offline.canSaveMapAreas)
   }
 

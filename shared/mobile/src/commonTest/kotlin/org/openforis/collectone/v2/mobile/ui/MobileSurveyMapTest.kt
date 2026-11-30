@@ -105,12 +105,12 @@ class MobileSurveyMapTest {
     // Select between Terrain (NORMAL) and Satellite basemaps
     assertEquals(
       BasemapType.NORMAL,
-      state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
+      state.viewModels.surveyMapImagery.uiState.value.selectedBasemapType,
     )
-    state.viewModels.surveyMap.toggleBasemapType()
+    state.viewModels.surveyMapImagery.toggleBasemapType()
     assertEquals(
       BasemapType.SATELLITE,
-      state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
+      state.viewModels.surveyMapImagery.uiState.value.selectedBasemapType,
     )
   }
 

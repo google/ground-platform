@@ -635,7 +635,7 @@ internal fun CreateSurveyWizardDestination(
   val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
   val wizardState by wizard.uiState.collectAsState()
   val editorState by surveyEditor.uiState.collectAsState()
-  val mapState by web.viewModels.surveyMap.uiState.collectAsState()
+  val mapImagery by web.viewModels.surveyMapImagery.uiState.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
 
@@ -645,8 +645,8 @@ internal fun CreateSurveyWizardDestination(
     actions = wizard,
     editorUiState = editorState,
     editorActions = surveyEditor,
-    mapUiState = mapState,
-    onToggleImagerySource = web.viewModels.surveyMap::toggleImagerySource,
+    mapImagery = mapImagery,
+    onToggleImagerySource = web.viewModels.surveyMapImagery::toggleImagerySource,
     isDarkTheme = settingsUiState.isDarkTheme,
     modifier = modifier,
     header = { navigationIcon, context ->
@@ -670,7 +670,7 @@ internal fun WebDashboardDestination(
   onSignOut: () -> Unit,
 ) {
   val viewModels = web.viewModels
-  val timeSeries = sessionTimeSeriesViewModel(viewModels.surveyMap)
+  val timeSeries = sessionTimeSeriesViewModel(viewModels.surveyMapImagery)
   val impact = sessionViewModel<ImpactViewModel>()
   val records =
     collectSurveyRecordsUiStates(
@@ -701,6 +701,7 @@ internal fun WebDashboardDestination(
         uploads = records.uploads,
         dataCollection = records.dataCollection,
         map = records.map,
+        mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
         timeSeries = timeSeriesUiState,
         impactMessage = impactUiState.message,
         hasCompletedInitialSync = hasCompletedInitialSync,
@@ -803,6 +804,7 @@ private fun rememberGuardedDashboardControllers(
         exports = viewModels.dashboardExports,
         dataCollection = viewModels.dataCollection,
         map = GuardedSurveyMapActions(viewModels.surveyMap, exitGuard),
+        mapImagery = viewModels.surveyMapImagery,
         timeSeries = timeSeries,
         dismissImpactMessage = impact::dismissMessage,
         requestCloseForm = exitGuard::requestCloseForm,

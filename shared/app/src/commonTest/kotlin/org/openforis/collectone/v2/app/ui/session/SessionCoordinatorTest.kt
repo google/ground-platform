@@ -19,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.v2.app.domain.model.BasemapType
 import org.openforis.collectone.v2.app.domain.repository.NoticeRepository
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.navigation.AppScreen
@@ -41,6 +42,27 @@ class SessionCoordinatorTest {
     viewModels.surveyMap.selectPlace(checkNotNull(viewModels.surveyMap.findPlaceById(KARIMA)))
 
     assertNull(notices.notice.value)
+  }
+
+  @Test
+  fun reset_returnsTheMapAndItsImageryToTheirDefaults() {
+    val coordinator =
+      SessionCoordinator(
+        holder,
+        viewModels,
+        holder.koin.get<NoticeRepository>(),
+        shell = object : SessionShell {},
+      )
+    viewModels.surveyMap.zoomOutMap()
+    viewModels.surveyMapImagery.selectBasemapType(BasemapType.SATELLITE)
+    viewModels.surveyMapImagery.toggleImagerySource("some-source")
+
+    coordinator.reset()
+
+    assertEquals(0f, viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
+    val imagery = viewModels.surveyMapImagery.uiState.value
+    assertEquals(BasemapType.NORMAL, imagery.selectedBasemapType)
+    assertTrue(imagery.enabledImagerySourceIds.isEmpty())
   }
 
   @Test

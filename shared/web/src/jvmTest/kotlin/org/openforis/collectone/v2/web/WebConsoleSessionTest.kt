@@ -65,8 +65,8 @@ class WebConsoleSessionTest {
           .first { it.id == organization.id }
           .imagerySources
           .last()
-      state.viewModels.surveyMap.toggleImagerySource(source.id)
-      assertTrue(state.viewModels.surveyMap.uiState.value.isImagerySourceEnabled(source.id))
+      state.viewModels.surveyMapImagery.toggleImagerySource(source.id)
+      assertTrue(state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(source.id))
       setContent {
         WebConsoleApp(
           state = state,
@@ -78,7 +78,7 @@ class WebConsoleSessionTest {
       state.organizationImagery.removeImagerySource(organization.id, source.id)
       waitForIdle()
 
-      assertFalse(state.viewModels.surveyMap.uiState.value.isImagerySourceEnabled(source.id))
+      assertFalse(state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(source.id))
     }
 
   @Test

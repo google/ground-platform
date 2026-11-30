@@ -39,6 +39,7 @@ import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionFormScreen
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingViewModel
 import org.openforis.collectone.v2.app.ui.session.DevSignInDialog
@@ -187,8 +188,10 @@ private fun DownloadSurveyDestination(state: MobileAppState) {
 @Composable
 private fun MainSurveyDestination(state: MobileAppState) {
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
+  val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val mapUiState by surveyMap.uiState.collectAsState()
+  val mapImageryUiState by surveyMapImagery.uiState.collectAsState()
   val dataCollectionUiState by dataCollection.uiState.collectAsState()
   val offlineAreaUiState by state.offlineAreaSelection.uiState.collectAsState()
   val selectedSubmissionId = dataCollectionUiState.selection.selectedSubmissionId
@@ -218,9 +221,11 @@ private fun MainSurveyDestination(state: MobileAppState) {
   MainSurveyScreen(
     uiState = state.collectMainSurveyUiState(),
     mapUiState = mapUiState,
+    mapImageryUiState = mapImageryUiState,
     dataCollectionUiState = dataCollectionUiState,
     actions = state,
     mapActions = surveyMap,
+    mapImageryActions = surveyMapImagery,
     dataCollectionActions = dataCollection,
     listActions = state.searchableListActions,
     detailsActions = state.entityDetailsActions,
@@ -236,6 +241,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
 private fun DataCollectionDestination(state: MobileAppState) {
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
+  val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val uiState by dataCollection.uiState.collectAsState()
   if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormWizardController == null) {
     LaunchedEffect(Unit) { state.navigator.back() }
@@ -243,12 +249,15 @@ private fun DataCollectionDestination(state: MobileAppState) {
   }
   MobileBackHandler(onBack = dataCollection::closeActiveFormRunner)
   val mapUiState by surveyMap.uiState.collectAsState()
+  val mapImageryUiState by surveyMapImagery.uiState.collectAsState()
   val uploadsUiState by koinSessionViewModel<UploadsViewModel>().uiState.collectAsState()
   DataCollectionFormScreen(
     uiState = uiState,
     actions = dataCollection,
     mapUiState = mapUiState,
+    mapImagery = mapImageryUiState,
     mapActions = surveyMap,
+    onToggleBasemap = surveyMapImagery::toggleBasemapType,
     pendingIds = uploadsUiState.pendingUploadEntityIds,
     distanceAndBearingToEntity = surveyMap::distanceAndBearingToEntity,
   )

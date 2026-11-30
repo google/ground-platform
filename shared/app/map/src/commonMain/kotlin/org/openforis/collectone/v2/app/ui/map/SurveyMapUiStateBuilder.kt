@@ -15,7 +15,6 @@ package org.openforis.collectone.v2.app.ui.map
 
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.MapFeatureCluster
-import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
@@ -43,9 +42,6 @@ internal class SurveyMapUiStateBuilder(
 
   fun build(data: SurveyMapData, session: SurveyMapSession): SurveyMapUiState {
     val organizations = data.organizations
-    val allUsersOrganization =
-      organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
-        ?: organizations.firstOrNull { it.isSynthetic }
     // The survey's own organization; a survey shared with all users has none to show.
     val surveyOrganization =
       data.activeSurvey
@@ -54,16 +50,7 @@ internal class SurveyMapUiStateBuilder(
         ?.takeIf { !it.isAllUsers }
     return SurveyMapUiState(
       survey = surveyState(data, session, surveyOrganization),
-      basemap =
-        SurveyMapBasemapState(
-          selectedBasemapType = session.selectedBasemapType,
-          allUsersImagerySources = allUsersOrganization?.imagerySources.orEmpty(),
-          activeSurveyOrganizationImagerySources = surveyOrganization?.imagerySources.orEmpty(),
-          enabledImagerySourceIds = session.enabledImagerySourceIds,
-          resolvedOverlayTileUrls = session.resolvedOverlayTileUrls,
-          pinnedSceneOverlay = session.pinnedSceneOverlay,
-          isLayersSheetOpen = session.isLayersSheetOpen,
-        ),
+      isLayersSheetOpen = session.isLayersSheetOpen,
       offline = offlineState(data, session),
       camera = cameraState(data, session),
       selection =
@@ -107,9 +94,6 @@ internal class SurveyMapUiStateBuilder(
   private fun offlineState(data: SurveyMapData, session: SurveyMapSession) =
     SurveyMapOfflineState(
       canSaveMapAreas = canSaveMapAreas,
-      isDownloadedSatelliteVisible =
-        OfflineImageryType.SATELLITE !in session.hiddenDownloadedImagery,
-      isDownloadedTerrainVisible = OfflineImageryType.TERRAIN !in session.hiddenDownloadedImagery,
       savedSatelliteAreas = data.savedImagery.satellite,
       savedTerrainAreas = data.savedImagery.terrain,
       isSelectingOfflineArea = session.isSelectingOfflineArea,

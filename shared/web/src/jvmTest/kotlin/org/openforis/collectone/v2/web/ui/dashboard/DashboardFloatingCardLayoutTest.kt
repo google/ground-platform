@@ -148,10 +148,10 @@ class DashboardFloatingCardLayoutTest {
 
       // Enabling an Earth Engine preset layer overlays the Earth Engine badge above the table.
       val eeSource =
-        state.viewModels.surveyMap.uiState.value.availableImagerySources.first {
+        state.viewModels.surveyMapImagery.uiState.value.availableImagerySources.first {
           it.type == ImagerySourceType.EARTH_ENGINE
         }
-      state.viewModels.surveyMap.toggleImagerySource(eeSource.id)
+      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
       waitForIdle()
       val mapBadge = bounds(EARTH_ENGINE_MAP_BADGE_TAG)
       assertTrue(mapBadge.bottom <= expandedTable.top, "sits above the data table panel")
@@ -170,7 +170,7 @@ class DashboardFloatingCardLayoutTest {
       assertTrue(badgeWithCard.right <= card.left, "stays clear of the floating details card")
       screenshot("details_with_docked_table")
 
-      state.viewModels.surveyMap.toggleImagerySource(eeSource.id)
+      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
       waitForIdle()
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
     }
@@ -323,7 +323,7 @@ class DashboardFloatingCardLayoutTest {
       state.timeSeries.selectObservation(0)
       waitForIdle()
       waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null
+        state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null
       }
       onNodeWithContentDescription("Remove scene from map").assertExists()
       onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertExists()
@@ -335,7 +335,7 @@ class DashboardFloatingCardLayoutTest {
       waitForIdle()
       assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
       assertNull(state.timeSeries.uiState.value.pinnedScene)
-      assertNull(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay)
+      assertNull(state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay)
       onNodeWithContentDescription("Remove scene from map").assertDoesNotExist()
       onNodeWithTag(DASHBOARD_TIME_SERIES_SHEET_TAG).assertDoesNotExist()
       onNodeWithTag(DASHBOARD_DATA_TABLES_PANEL_TAG).assertExists()
@@ -356,7 +356,7 @@ class DashboardFloatingCardLayoutTest {
       state.timeSeries.selectObservation(0)
       waitForIdle()
       waitUntil(timeoutMillis = 10_000) {
-        state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null
+        state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null
       }
 
       onNodeWithContentDescription("Close form").assertExists()
@@ -378,7 +378,7 @@ class DashboardFloatingCardLayoutTest {
       waitForIdle()
       assertTrue(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesOpen)
       assertFalse(state.viewModels.dashboard.uiState.value.layout.isTimeSeriesExpanded)
-      assertTrue(state.viewModels.surveyMap.uiState.value.basemap.pinnedSceneOverlay != null)
+      assertTrue(state.viewModels.surveyMapImagery.uiState.value.pinnedSceneOverlay != null)
       onNodeWithTag(EARTH_ENGINE_PANEL_BADGE_TAG).assertDoesNotExist()
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertExists()
       val mapBadge = bounds(EARTH_ENGINE_MAP_BADGE_TAG)

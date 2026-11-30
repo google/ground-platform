@@ -266,15 +266,15 @@ class WebDashboardPageTest {
   @Test
   fun layersSheet_togglesStateAndControlsBasemapAndLayerVisibility() {
     val testState = WebAppState(dataHolder = sampleDataHolder())
-    assertFalse(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
+    assertFalse(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
 
     testState.viewModels.surveyMap.updateLayersSheetOpen(true)
-    assertTrue(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
+    assertTrue(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
 
-    testState.viewModels.surveyMap.selectBasemapType(BasemapType.SATELLITE)
+    testState.viewModels.surveyMapImagery.selectBasemapType(BasemapType.SATELLITE)
     assertEquals(
       BasemapType.SATELLITE,
-      testState.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
+      testState.viewModels.surveyMapImagery.uiState.value.selectedBasemapType,
     )
 
     val firstLayer = testState.viewModels.dashboard.uiState.value.entityDatasetLayers.first()
@@ -288,7 +288,7 @@ class WebDashboardPageTest {
     )
 
     testState.viewModels.surveyMap.updateLayersSheetOpen(false)
-    assertFalse(testState.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
+    assertFalse(testState.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
   }
 
   @Test

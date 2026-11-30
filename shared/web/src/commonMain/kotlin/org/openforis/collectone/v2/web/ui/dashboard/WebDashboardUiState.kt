@@ -22,6 +22,8 @@ import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesActions
 import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesUiState
@@ -29,8 +31,8 @@ import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesUiState
 /**
  * What the [WebDashboardPage] shows: its own layout ([dashboard]), how each dataset can be exported
  * ([exports]), the changes waiting to upload ([uploads]), the selected record and open form
- * ([dataCollection]), the survey map ([map]), and the dedicated "Time series & imagery" bottom
- * sheet ([timeSeries]).
+ * ([dataCollection]), the survey map ([map]) and its basemap and imagery ([mapImagery]), and the
+ * dedicated "Time series & imagery" bottom sheet ([timeSeries]).
  */
 internal data class WebDashboardUiState(
   val dashboard: DashboardUiState,
@@ -38,6 +40,7 @@ internal data class WebDashboardUiState(
   val uploads: UploadsUiState,
   val dataCollection: DataCollectionUiState,
   val map: SurveyMapUiState,
+  val mapImagery: SurveyMapImageryUiState,
   val timeSeries: TimeSeriesUiState,
   /** Confirmation of an impact summary download, shown in a snackbar until dismissed. */
   val impactMessage: String? = null,
@@ -57,6 +60,7 @@ internal class WebDashboardActions(
   val exports: DashboardExportActions,
   val dataCollection: DataCollectionActions,
   val map: SurveyMapActions,
+  val mapImagery: SurveyMapImageryActions,
   val timeSeries: TimeSeriesActions,
   val dismissImpactMessage: () -> Unit,
   val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },

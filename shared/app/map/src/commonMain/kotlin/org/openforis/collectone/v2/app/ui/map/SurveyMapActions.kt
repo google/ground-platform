@@ -53,20 +53,11 @@ interface SurveyMapCameraActions {
   fun resetMapZoom()
 }
 
-/** The basemap, imagery sources, and which Map layers show. */
+/** The layers sheet, which Map layers show, and the areas the map frames. */
 interface SurveyMapLayerActions {
   fun updateLayersSheetOpen(open: Boolean)
 
-  fun selectBasemapType(type: BasemapType)
-
-  fun toggleBasemapType()
-
-  fun toggleImagerySource(sourceId: String)
-
-  /** Shows or hides the saved layers of imagery [type] (mobile layers sheet). */
-  fun toggleDownloadedImagery(type: OfflineImageryType)
-
-  /** Records that the map framed [SurveyMapUiState.framedBounds], so it isn't framed again. */
+  /** Records that the map framed [SurveyMapOfflineState.framedBounds], so it isn't framed again. */
   fun clearFramedBounds()
 
   /** Toggles a survey map layer; hiding the selected feature's layer clears the selection. */
@@ -139,3 +130,15 @@ interface SurveyMapActions :
   SurveyMapGpsActions,
   SurveyMapSelectionActions,
   SurveyMapNavigationActions
+
+/** The basemap and the imagery drawn over it. Implemented by [SurveyMapImageryViewModel]. */
+interface SurveyMapImageryActions {
+  fun selectBasemapType(type: BasemapType)
+
+  fun toggleBasemapType()
+
+  fun toggleImagerySource(sourceId: String)
+
+  /** Shows or hides the saved layers of imagery [type] (mobile layers sheet). */
+  fun toggleDownloadedImagery(type: OfflineImageryType)
+}

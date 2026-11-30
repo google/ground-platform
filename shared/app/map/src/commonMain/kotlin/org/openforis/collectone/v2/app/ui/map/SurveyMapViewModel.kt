@@ -27,13 +27,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.model.BasemapType
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
-import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.v2.app.domain.model.SimulatedGpsLocation
 import org.openforis.collectone.v2.app.domain.model.StraightLineVector
@@ -46,7 +43,6 @@ import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
-import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrlRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
@@ -70,8 +66,8 @@ import org.openforis.collectone.v2.map.LatLng as MapLatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
- * ViewModel of the survey map: camera, basemap and layers, the device's location, selection, and
- * straight-line navigation.
+ * ViewModel of the survey map: camera, map layers, the device's location, selection, and
+ * straight-line navigation. The basemap and imagery are [SurveyMapImageryViewModel]'s.
  *
  * It keeps the latest [SurveyMapData] read from the repositories and its own [SurveyMapSession]
  * (what the user did to the map), and derives [uiState] from both. The session is immutable: every
@@ -90,7 +86,6 @@ class SurveyMapViewModel(
   private val connectivityRepository: ConnectivityRepository,
   private val clusterMapFeatures: ClusterMapFeaturesUseCase,
   private val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase,
-  overlayTileUrls: OverlayTileUrlRepository? = null,
   offlineMapRepository: OfflineMapRepository? = null,
 ) : ViewModel(viewModelScopeOn(dispatcher)), SurveyMapActions, WayfindingBadges {
 
@@ -131,13 +126,6 @@ class SurveyMapViewModel(
   val uiState: StateFlow<SurveyMapUiState> =
     combine(data, session, uiStateBuilder::build)
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapUiState())
-
-  init {
-    if (overlayTileUrls != null) {
-      OverlayTileUrlRefresher(viewModelScope, overlayTileUrls, session) { session.update(it) }
-        .start(data)
-    }
-  }
 
   private fun emit(event: SurveyMapEvent) {
     mutableEvents.tryEmit(event)
@@ -203,28 +191,10 @@ class SurveyMapViewModel(
     session.update { it.copy(mapZoomDelta = 0f, selectedClusterId = null) }
   }
 
-  // --- Basemap, imagery & layers ---
+  // --- Layers sheet, layer visibility & framing ---
 
   override fun updateLayersSheetOpen(open: Boolean) {
     session.update { it.copy(isLayersSheetOpen = open) }
-  }
-
-  override fun selectBasemapType(type: BasemapType) {
-    session.update { it.copy(selectedBasemapType = type) }
-  }
-
-  override fun toggleBasemapType() {
-    selectBasemapType(
-      if (session.value.selectedBasemapType == BasemapType.SATELLITE) BasemapType.NORMAL
-      else BasemapType.SATELLITE
-    )
-  }
-
-  override fun toggleDownloadedImagery(type: OfflineImageryType) {
-    session.update {
-      val hidden = it.hiddenDownloadedImagery
-      it.copy(hiddenDownloadedImagery = if (type in hidden) hidden - type else hidden + type)
-    }
   }
 
   /**
@@ -254,21 +224,6 @@ class SurveyMapViewModel(
 
   override fun clearFramedBounds() {
     session.update { it.copy(framedBounds = null) }
-  }
-
-  /**
-   * Shows [overlay] (an XYZ tile source, e.g. a historical scene from the web dashboard's time
-   * series) above every other imagery layer, replacing the previous one; `null` removes it.
-   */
-  fun showPinnedScene(overlay: ImagerySource?) {
-    session.update { it.copy(pinnedSceneOverlay = overlay) }
-  }
-
-  override fun toggleImagerySource(sourceId: String) {
-    session.update {
-      val ids = it.enabledImagerySourceIds
-      it.copy(enabledImagerySourceIds = if (sourceId in ids) ids - sourceId else ids + sourceId)
-    }
   }
 
   override fun toggleLayerVisibility(layerId: String) {

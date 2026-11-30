@@ -36,6 +36,8 @@ import org.openforis.collectone.v2.app.ui.datacollection.PdfExportMessageSnackba
 import org.openforis.collectone.v2.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.v2.app.ui.datacollection.SharePdfToAppModalDialog
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.mobile.ui.common.SignOutConfirmationDialog
 import org.openforis.collectone.v2.mobile.ui.common.SignOutConfirmationStep
@@ -57,9 +59,11 @@ import org.openforis.collectone.v2.mobile.ui.offlinemaps.OfflineAreaSelectionAct
 fun MainSurveyScreen(
   uiState: MainSurveyUiState,
   mapUiState: SurveyMapUiState,
+  mapImageryUiState: SurveyMapImageryUiState,
   dataCollectionUiState: DataCollectionUiState,
   actions: MainSurveyActions,
   mapActions: SurveyMapActions,
+  mapImageryActions: SurveyMapImageryActions,
   dataCollectionActions: DataCollectionActions,
   listActions: SearchableListActions,
   detailsActions: EntityDetailsActions,
@@ -76,6 +80,7 @@ fun MainSurveyScreen(
     SurveyMapView(
       uiState = uiState,
       mapUiState = mapUiState,
+      mapImageryUiState = mapImageryUiState,
       dataCollectionUiState = dataCollectionUiState,
       actions = actions,
       mapActions = mapActions,
@@ -86,10 +91,12 @@ fun MainSurveyScreen(
     )
 
     // Layers Modal Bottom Sheet (confined inside the mobile device frame)
-    if (mapUiState.basemap.isLayersSheetOpen && !uiState.offlineAreaSelection.isActive) {
+    if (mapUiState.isLayersSheetOpen && !uiState.offlineAreaSelection.isActive) {
       LayersControlSheet(
         uiState = mapUiState,
+        imagery = mapImageryUiState,
         actions = mapActions,
+        imageryActions = mapImageryActions,
         onSaveArea = actions::startOfflineAreaSelection,
       )
     }

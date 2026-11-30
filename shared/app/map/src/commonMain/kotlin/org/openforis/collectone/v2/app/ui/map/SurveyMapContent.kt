@@ -241,7 +241,8 @@ object SurveyMapContent {
   private const val MAX_CLUSTER_MARKERS = 120
 
   /**
-   * The main survey map (mobile and web dashboard) from the map viewport's [uiState].
+   * The main survey map (mobile and web dashboard) from the map viewport's [uiState], over the
+   * basemap and imagery of [imagery].
    *
    * @param pendingIds entities with pending uploads, drawn in the pending style.
    * @param draftGeometry the geometry being drawn for a form question, if any (web dashboard).
@@ -250,6 +251,7 @@ object SurveyMapContent {
    */
   fun main(
     uiState: SurveyMapUiState,
+    imagery: SurveyMapImageryUiState,
     pendingIds: Set<String>,
     showNavigation: Boolean,
     draftGeometry: DraftGeometry? = null,
@@ -259,6 +261,7 @@ object SurveyMapContent {
     build(
       uiState
         .scene(
+          imagery = imagery,
           entities = uiState.survey.visibleMapEntities,
           selectedEntityId = uiState.selectedEntity?.id,
           pendingIds = pendingIds,
@@ -279,12 +282,14 @@ object SurveyMapContent {
   /** The map in a form's entity-reference step, showing the form's candidate [entities]. */
   fun entityRefForm(
     uiState: SurveyMapUiState,
+    imagery: SurveyMapImageryUiState,
     entities: List<GeospatialEntityItem>,
     selectedEntityId: String?,
     pendingIds: Set<String>,
   ): SurveyMap =
     build(
       uiState.scene(
+        imagery = imagery,
         entities = entities,
         selectedEntityId = selectedEntityId,
         pendingIds = pendingIds,
@@ -295,12 +300,14 @@ object SurveyMapContent {
   /** The map behind a GeoPoint question, highlighting the form's [selectedEntityId]. */
   fun geoPointForm(
     uiState: SurveyMapUiState,
+    imagery: SurveyMapImageryUiState,
     selectedEntityId: String?,
     pendingIds: Set<String>,
     isFollowingUser: Boolean,
   ): SurveyMap =
     build(
       uiState.scene(
+        imagery = imagery,
         entities = uiState.survey.visibleMapEntities,
         selectedEntityId = selectedEntityId,
         pendingIds = pendingIds,
@@ -310,6 +317,7 @@ object SurveyMapContent {
 
   /** A scene of [entities] over the basemap, layers, and imagery of the map viewport. */
   private fun SurveyMapUiState.scene(
+    imagery: SurveyMapImageryUiState,
     entities: List<GeospatialEntityItem>,
     selectedEntityId: String?,
     pendingIds: Set<String>,
@@ -317,15 +325,15 @@ object SurveyMapContent {
   ) =
     SurveyMapScene(
       anchor = survey.anchor,
-      basemapType = basemap.selectedBasemapType,
+      basemapType = imagery.selectedBasemapType,
       entities = entities,
       selectedEntityId = selectedEntityId,
       pendingIds = pendingIds,
       userGps = camera.userGpsNormalizedX to camera.userGpsNormalizedY,
       isFollowingUser = isFollowingUser,
       layers = survey.mapLayers,
-      imagerySources = enabledImagerySources,
-      savedImagery = savedImageryOnMap(),
+      imagerySources = imagery.enabledImagerySources,
+      savedImagery = savedImageryOnMap(imagery),
       userLatLng = camera.userLatLng,
     )
 
@@ -333,18 +341,18 @@ object SurveyMapContent {
    * The saved areas the map shows: those whose layers sheet switch is on, and every one while the
    * user frames a new area (outlined only, unless its switch is on too).
    */
-  private fun SurveyMapUiState.savedImageryOnMap() =
+  private fun SurveyMapUiState.savedImageryOnMap(imagery: SurveyMapImageryUiState) =
     SavedImageryOnMap(
       satellite =
         offline.savedSatelliteAreas
-          .takeIf { offline.isDownloadedSatelliteVisible || offline.isSelectingOfflineArea }
+          .takeIf { imagery.isDownloadedSatelliteVisible || offline.isSelectingOfflineArea }
           .orEmpty(),
       terrain =
         offline.savedTerrainAreas
-          .takeIf { offline.isDownloadedTerrainVisible || offline.isSelectingOfflineArea }
+          .takeIf { imagery.isDownloadedTerrainVisible || offline.isSelectingOfflineArea }
           .orEmpty(),
-      drawSatellite = offline.isDownloadedSatelliteVisible,
-      drawTerrain = offline.isDownloadedTerrainVisible,
+      drawSatellite = imagery.isDownloadedSatelliteVisible,
+      drawTerrain = imagery.isDownloadedTerrainVisible,
     )
 
   /** The native content and marker UI of [scene]. */

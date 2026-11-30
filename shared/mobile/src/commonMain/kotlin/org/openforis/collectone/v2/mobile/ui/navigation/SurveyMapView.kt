@@ -79,6 +79,7 @@ import org.openforis.collectone.v2.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.v2.app.ui.map.GoogleMapsScaleBarWidget
 import org.openforis.collectone.v2.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.app.ui.map.rememberSurveyMapCamera
@@ -117,6 +118,7 @@ import org.openforis.collectone.v2.mobile.ui.offlinemaps.OfflineAreaSelectionOve
 internal fun SurveyMapView(
   uiState: MainSurveyUiState,
   mapUiState: SurveyMapUiState,
+  mapImageryUiState: SurveyMapImageryUiState,
   dataCollectionUiState: DataCollectionUiState,
   actions: MainSurveyActions,
   mapActions: SurveyMapActions,
@@ -266,6 +268,7 @@ internal fun SurveyMapView(
         // Survey map: native basemap and feature layers with Compose markers on top.
         SurveyMainMap(
           uiState = mapUiState,
+          imagery = mapImageryUiState,
           actions = mapActions,
           dataCollection = dataCollectionUiState,
           formMap = dataCollectionActions,
@@ -314,7 +317,7 @@ internal fun SurveyMapView(
                       gnssAccuracy?.let { gnssAccuracyText(it).resolve() }.orEmpty(),
                   )
                 }
-                if (mapUiState.isEarthEngineLayerShown) {
+                if (mapImageryUiState.isEarthEngineLayerShown) {
                   PoweredByEarthEngineBadge(
                     isMapOverlay = true,
                     modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),
@@ -324,9 +327,9 @@ internal fun SurveyMapView(
 
               // Basemap preview card that opens the layers sheet
               BasemapPreviewCard(
-                selectedBasemapType = mapUiState.basemap.selectedBasemapType,
+                selectedBasemapType = mapImageryUiState.selectedBasemapType,
                 onClick = {
-                  mapActions.updateLayersSheetOpen(!mapUiState.basemap.isLayersSheetOpen)
+                  mapActions.updateLayersSheetOpen(!mapUiState.isLayersSheetOpen)
                 },
               )
             }
@@ -348,7 +351,7 @@ internal fun SurveyMapView(
         ) {
           GoogleMapsScaleBarWidget(
             scaleSpec = mapUiState.camera.mapScaleBarSpec,
-            isSatellite = mapUiState.basemap.selectedBasemapType == BasemapType.SATELLITE,
+            isSatellite = mapImageryUiState.selectedBasemapType == BasemapType.SATELLITE,
           )
         }
 

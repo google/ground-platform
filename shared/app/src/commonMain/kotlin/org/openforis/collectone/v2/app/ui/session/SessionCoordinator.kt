@@ -110,6 +110,7 @@ class SessionCoordinator(
     onboarding.reset()
     viewModels.settings.reset()
     surveyMap.reset()
+    viewModels.surveyMapImagery.reset()
     dashboard.reset()
     uploads.reset()
     dataCollection.reset()

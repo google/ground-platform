@@ -112,6 +112,7 @@ import org.openforis.collectone.v2.app.ui.common.geoIdInlineContent
 import org.openforis.collectone.v2.app.ui.common.geoIdLabelAffixes
 import org.openforis.collectone.v2.app.ui.common.geoIdPendingSyncDescription
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.labelRes
@@ -155,7 +156,9 @@ fun DataCollectionFormScreen(
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
   mapUiState: SurveyMapUiState,
+  mapImagery: SurveyMapImageryUiState,
   mapActions: SurveyMapActions,
+  onToggleBasemap: () -> Unit,
   pendingIds: Set<String>,
   distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
 ) {
@@ -167,17 +170,20 @@ fun DataCollectionFormScreen(
     geoPointMap = { viewportState, modifier ->
       GeoPointFormMap(
         mapUiState = mapUiState,
+        imagery = mapImagery,
         uiState = uiState,
         pendingIds = pendingIds,
         viewportState = viewportState,
-        onToggleBasemap = mapActions::toggleBasemapType,
+        onToggleBasemap = onToggleBasemap,
         modifier = modifier,
       )
     },
     entityRefMap = { form, modifier ->
       EntityRefFormMap(
         mapUiState = mapUiState,
+        imagery = mapImagery,
         mapActions = mapActions,
+        onToggleBasemap = onToggleBasemap,
         uiState = uiState,
         actions = actions,
         form = form,

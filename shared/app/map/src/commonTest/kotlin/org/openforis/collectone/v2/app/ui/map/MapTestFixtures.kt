@@ -52,8 +52,16 @@ internal fun seededMapData(store: InMemoryLocalStore = seededStore()): SurveyMap
     .first()
 }
 
+/** The current [SurveyMapImageryData] snapshot of [store] (the sample data by default). */
+internal fun seededImageryData(store: InMemoryLocalStore = seededStore()): SurveyMapImageryData =
+  runNow {
+    observeSurveyMapImageryData(SurveyRepositoryImpl(store), OrganizationRepositoryImpl(store))
+      .first()
+  }
+
 /**
- * A [SurveyMapViewModel] on the sample data, with the repositories the tests inspect.
+ * A [SurveyMapViewModel] and a [SurveyMapImageryViewModel] on the sample data, with the
+ * repositories the tests inspect.
  *
  * Built outside `runNow` on purpose: the ViewModel's immediate dispatcher runs nested coroutines
  * only after the current one yields, so a fixture built inside one would not see its own updates.
@@ -77,10 +85,19 @@ internal class MapViewModelFixture(
       connectivityRepository = ConnectivityRepository(),
       clusterMapFeatures = ClusterMapFeaturesUseCase(),
       computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
-      overlayTileUrls = overlayTileUrls,
       offlineMapRepository = offlineMapRepository,
+    )
+  val imagery =
+    SurveyMapImageryViewModel(
+      surveyRepository = surveyRepository,
+      organizationRepository = OrganizationRepositoryImpl(store),
+      dispatcher = dispatcher,
+      overlayTileUrls = overlayTileUrls,
     )
 
   val uiState: SurveyMapUiState
     get() = viewModel.uiState.value
+
+  val imageryUiState: SurveyMapImageryUiState
+    get() = imagery.uiState.value
 }

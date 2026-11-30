@@ -361,14 +361,19 @@ sync state behind it is kept on the device
     packages through `SurveyRepository`, and models the device storage breakdown
     with `EstimateDeviceStorageUseCase`; the light/dark theme is session state
     it owns. `SurveyMapViewModel` (the survey map viewport: camera and GPS
-    following, basemap and organization imagery, zoomed-out clustering,
-    straight-line wayfinding, and the selected map feature, cluster, or place)
+    following, map layers, zoomed-out clustering, straight-line wayfinding,
+    and the selected map feature, cluster, or place)
     observes survey content and organizations through `SurveyRepository` and
     `OrganizationRepository`, writes the device location through
     `LocationRepository`, searches places through `PlaceRepository`, and
     models clustering with `ClusterMapFeaturesUseCase` and wayfinding with
     `ComputeWayfindingNavigationUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
+    `SurveyMapImageryViewModel` (the map's basemap type, the organization
+    imagery switched on, the pinned historical scene, and whether saved
+    imagery shows) observes surveys and organizations through
+    `SurveyRepository` and `OrganizationRepository` and resolves Earth Engine
+    tile URLs through `OverlayTileUrlRepository`.
     `DashboardViewModel` (the web dashboard's panel layout, data tables, layer
     selection, and entity details pane; the web Surveys page; and the
     searchable list's collapsed datasets) observes surveys, map features, and

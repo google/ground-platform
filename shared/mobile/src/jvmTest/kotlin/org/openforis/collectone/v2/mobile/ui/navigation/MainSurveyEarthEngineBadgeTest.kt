@@ -49,17 +49,17 @@ class MainSurveyEarthEngineBadgeTest {
       setContent { AppTheme { MainSurveyScreenOf(state) } }
       waitForIdle()
 
-      assertFalse(state.viewModels.surveyMap.uiState.value.isEarthEngineLayerShown)
+      assertFalse(state.viewModels.surveyMapImagery.uiState.value.isEarthEngineLayerShown)
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
 
       val eeSource =
-        state.viewModels.surveyMap.uiState.value.availableImagerySources.first {
+        state.viewModels.surveyMapImagery.uiState.value.availableImagerySources.first {
           it.type == ImagerySourceType.EARTH_ENGINE
         }
-      state.viewModels.surveyMap.toggleImagerySource(eeSource.id)
+      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
       waitForIdle()
 
-      assertTrue(state.viewModels.surveyMap.uiState.value.isEarthEngineLayerShown)
+      assertTrue(state.viewModels.surveyMapImagery.uiState.value.isEarthEngineLayerShown)
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertExists()
       onNodeWithText("Powered by Google Earth Engine").assertExists()
 
@@ -75,9 +75,9 @@ class MainSurveyEarthEngineBadgeTest {
         File(path).writeBytes(png!!.bytes)
       }
 
-      state.viewModels.surveyMap.toggleImagerySource(eeSource.id)
+      state.viewModels.surveyMapImagery.toggleImagerySource(eeSource.id)
       waitForIdle()
-      assertFalse(state.viewModels.surveyMap.uiState.value.isEarthEngineLayerShown)
+      assertFalse(state.viewModels.surveyMapImagery.uiState.value.isEarthEngineLayerShown)
       onNodeWithTag(EARTH_ENGINE_MAP_BADGE_TAG).assertDoesNotExist()
     }
 }
@@ -86,13 +86,16 @@ class MainSurveyEarthEngineBadgeTest {
 @Composable
 private fun MainSurveyScreenOf(state: MobileAppState) {
   val mapUiState by state.viewModels.surveyMap.uiState.collectAsState()
+  val mapImageryUiState by state.viewModels.surveyMapImagery.uiState.collectAsState()
   val dataCollectionUiState by state.viewModels.dataCollection.uiState.collectAsState()
   MainSurveyScreen(
     uiState = state.collectMainSurveyUiState(),
     mapUiState = mapUiState,
+    mapImageryUiState = mapImageryUiState,
     dataCollectionUiState = dataCollectionUiState,
     actions = state,
     mapActions = state.viewModels.surveyMap,
+    mapImageryActions = state.viewModels.surveyMapImagery,
     dataCollectionActions = state.viewModels.dataCollection,
     listActions = state.searchableListActions,
     detailsActions = state.entityDetailsActions,

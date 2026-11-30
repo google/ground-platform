@@ -90,8 +90,8 @@ private fun BasemapSectionHeading(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 fun LayersSelectorContent(
-  uiState: SurveyMapUiState,
-  actions: SurveyMapActions,
+  uiState: SurveyMapImageryUiState,
+  actions: SurveyMapImageryActions,
   modifier: Modifier = Modifier,
   isMobile: Boolean = true,
   downloadedImagery: (@Composable () -> Unit)? = null,
@@ -107,7 +107,7 @@ fun LayersSelectorContent(
       BasemapOptionOrder.forEach { basemap ->
         BasemapOptionRow(
           type = basemap,
-          isSelected = uiState.basemap.selectedBasemapType == basemap,
+          isSelected = uiState.selectedBasemapType == basemap,
           onSelect = { actions.selectBasemapType(basemap) },
         )
       }
@@ -139,7 +139,8 @@ fun LayersSelectorContent(
 @Composable
 fun DownloadedImageryLayersSection(
   uiState: SurveyMapUiState,
-  actions: SurveyMapActions,
+  imagery: SurveyMapImageryUiState,
+  actions: SurveyMapImageryActions,
   onSaveArea: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
@@ -150,7 +151,7 @@ fun DownloadedImageryLayersSection(
         type = type,
         areas = uiState.savedAreas(type).size,
         size = uiState.savedSize(type),
-        isVisible = uiState.isDownloadedVisible(type),
+        isVisible = imagery.isDownloadedVisible(type),
         onToggle = { actions.toggleDownloadedImagery(type) },
       )
     }
@@ -274,7 +275,11 @@ private fun ImagerySourceLayerCard(
  * toggle is left out.
  */
 @Composable
-fun LayersControlDialog(uiState: SurveyMapUiState, actions: SurveyMapActions) {
+fun LayersControlDialog(
+  imagery: SurveyMapImageryUiState,
+  imageryActions: SurveyMapImageryActions,
+  actions: SurveyMapLayerActions,
+) {
   AlertDialogOverlay(
     onDismissRequest = { actions.updateLayersSheetOpen(false) },
     title = {
@@ -285,7 +290,7 @@ fun LayersControlDialog(uiState: SurveyMapUiState, actions: SurveyMapActions) {
     },
     text = {
       Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        LayersSelectorContent(uiState = uiState, actions = actions, isMobile = false)
+        LayersSelectorContent(uiState = imagery, actions = imageryActions, isMobile = false)
       }
     },
     confirmButton = {

@@ -145,17 +145,13 @@ class SurveyMapContentTest {
   fun selectionMode_outlinesSavedAreasWhoseSwitchIsOff() {
     val uiState =
       state.viewModels.surveyMap.uiState.value.let {
-        it.copy(
-          offline =
-            it.offline.copy(
-              savedSatelliteAreas = listOf(savedSatellite),
-              isDownloadedSatelliteVisible = false,
-            )
-        )
+        it.copy(offline = it.offline.copy(savedSatelliteAreas = listOf(savedSatellite)))
       }
+    val imagery = SurveyMapImageryUiState(isDownloadedSatelliteVisible = false)
     fun outlines(selecting: Boolean) =
       SurveyMapContent.main(
           uiState.copy(offline = uiState.offline.copy(isSelectingOfflineArea = selecting)),
+          imagery,
           pendingIds = emptySet(),
           showNavigation = false,
         )
@@ -321,7 +317,7 @@ class SurveyMapContentTest {
       SurveyMapContent.build(
         SurveyMapScene(
           anchor = state.viewModels.surveyMap.uiState.value.survey.anchor,
-          basemapType = state.viewModels.surveyMap.uiState.value.basemap.selectedBasemapType,
+          basemapType = state.viewModels.surveyMapImagery.uiState.value.selectedBasemapType,
           entities = listOf(entity),
           selectedEntityId = null,
           pendingIds = emptySet(),
@@ -466,6 +462,7 @@ class SurveyMapContentTest {
         state.viewModels.mainSurveyMap(showNavigation = false),
         SurveyMapContent.geoPointForm(
           uiState = state.viewModels.surveyMap.uiState.value,
+          imagery = state.viewModels.surveyMapImagery.uiState.value,
           dataCollection = state.viewModels.dataCollection.uiState.value,
           pendingIds = state.viewModels.uploads.uiState.value.pendingUploadEntityIds,
           isFollowingUser = true,

@@ -25,7 +25,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.parameter.parametersOf
 import org.openforis.collectone.v2.app.di.AppDataHolder
-import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.web.di.webDomainModule
 import org.openforis.collectone.v2.web.di.webViewModelModule
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
@@ -92,11 +92,11 @@ fun sessionCreateSurveyWizardViewModel(): CreateSurveyWizardViewModel {
   return sessionViewModel { parametersOf(surveyEditor) }
 }
 
-/** The session's Time series panel, which shows its scenes on [surveyMap]. */
+/** The session's Time series panel, which shows its scenes through [surveyMapImagery]. */
 @Composable
-fun sessionTimeSeriesViewModel(surveyMap: SurveyMapViewModel): TimeSeriesViewModel =
+fun sessionTimeSeriesViewModel(surveyMapImagery: SurveyMapImageryViewModel): TimeSeriesViewModel =
   sessionViewModel {
-    parametersOf(surveyMap::showPinnedScene)
+    parametersOf(surveyMapImagery::showPinnedScene)
   }
 
 /**

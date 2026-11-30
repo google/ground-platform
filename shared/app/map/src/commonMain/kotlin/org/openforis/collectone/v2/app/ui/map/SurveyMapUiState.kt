@@ -13,11 +13,8 @@
  */
 package org.openforis.collectone.v2.app.ui.map
 
-import org.openforis.collectone.v2.app.domain.model.BasemapType
 import org.openforis.collectone.v2.app.domain.model.DataSize
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.ImagerySource
-import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
@@ -40,8 +37,9 @@ import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
  * Screen state of the survey map viewport (mobile Map view and web dashboard map), observed as an
- * immutable snapshot: the camera and GPS location, basemap and imagery layers, zoomed-out clusters,
- * straight-line wayfinding, and the selected map feature, cluster, or place.
+ * immutable snapshot: the camera and GPS location, the survey's map layers, zoomed-out clusters,
+ * straight-line wayfinding, and the selected map feature, cluster, or place. The basemap and the
+ * imagery drawn over it are in [SurveyMapImageryUiState].
  *
  * Data fields come from the local data store through the repositories; the rest is session state
  * owned by `SurveyMapViewModel`.
@@ -49,8 +47,8 @@ import org.openforis.collectone.v2.map.LngLatBounds
 data class SurveyMapUiState(
   /** What the map draws of the active survey, from the local data store. */
   val survey: SurveyMapDataState = SurveyMapDataState(),
-  /** The basemap and the imagery layers drawn over it. */
-  val basemap: SurveyMapBasemapState = SurveyMapBasemapState(),
+  /** Whether the `Layers` (basemap) sheet or dialog is open. */
+  val isLayersSheetOpen: Boolean = false,
   /** The map areas saved on the device for offline use (mobile). */
   val offline: SurveyMapOfflineState = SurveyMapOfflineState(),
   /** The device's location and where the map's camera should be. */
@@ -84,43 +82,6 @@ data class SurveyMapUiState(
         survey.visibleMapEntities.firstOrNull { it.id == id }
       }
 
-  /** All imagery sources toggleable for the active survey: `"All users"` sources first. */
-  val availableImagerySources: List<ImagerySource>
-    get() = basemap.allUsersImagerySources + basemap.activeSurveyOrganizationImagerySources
-
-  /**
-   * Currently enabled imagery sources, in layer order. Earth Engine sources carry their resolved
-   * tile URL ([SurveyMapBasemapState.resolvedOverlayTileUrls]) as `urlTemplate`, or a blank one
-   * while it's resolving. The [SurveyMapBasemapState.pinnedSceneOverlay], if any, comes last so it
-   * draws on top.
-   */
-  val enabledImagerySources: List<ImagerySource>
-    get() =
-      availableImagerySources
-        .filter { it.id in basemap.enabledImagerySourceIds }
-        .map { source ->
-          if (source.type == ImagerySourceType.EARTH_ENGINE) {
-            source.copy(urlTemplate = basemap.resolvedOverlayTileUrls[source.id].orEmpty())
-          } else {
-            source
-          }
-        } + listOfNotNull(basemap.pinnedSceneOverlay)
-
-  /**
-   * Whether an Earth Engine raster layer is shown on the map: either an enabled
-   * [ImagerySourceType.EARTH_ENGINE] imagery source or a pinned historical scene from the time
-   * series panel ([SurveyMapBasemapState.pinnedSceneOverlay]).
-   */
-  val isEarthEngineLayerShown: Boolean
-    get() =
-      basemap.pinnedSceneOverlay != null ||
-        availableImagerySources.any {
-          it.type == ImagerySourceType.EARTH_ENGINE && it.id in basemap.enabledImagerySourceIds
-        }
-
-  fun isImagerySourceEnabled(sourceId: String): Boolean =
-    sourceId in basemap.enabledImagerySourceIds
-
   /** The saved layers of imagery [type], ready to use offline. */
   fun savedAreas(type: OfflineImageryType): List<SavedImageryArea> =
     when (type) {
@@ -130,13 +91,6 @@ data class SurveyMapUiState(
 
   /** What the saved layers of imagery [type] take on the device. */
   fun savedSize(type: OfflineImageryType): DataSize = savedAreas(type).mapNotNull { it.size }.sum()
-
-  /** Whether the layers sheet's switch for downloaded imagery [type] is on. */
-  fun isDownloadedVisible(type: OfflineImageryType): Boolean =
-    when (type) {
-      OfflineImageryType.SATELLITE -> offline.isDownloadedSatelliteVisible
-      OfflineImageryType.TERRAIN -> offline.isDownloadedTerrainVisible
-    }
 
   /** Whether online Places search is currently available (`isOnline`). */
   val isPlacesSearchAvailable: Boolean
@@ -247,31 +201,10 @@ data class SurveyMapDataState(
   val activeEntitiesCountNoun: MapFeatureNoun = MapFeatureNoun.Generic,
 )
 
-/** The basemap and the imagery layers drawn over it. */
-data class SurveyMapBasemapState(
-  val selectedBasemapType: BasemapType = BasemapType.NORMAL,
-  /** Imagery sources configured on the synthetic `"All users"` organization. */
-  val allUsersImagerySources: List<ImagerySource> = emptyList(),
-  /** Imagery sources configured on the active survey's (non-synthetic) organization. */
-  val activeSurveyOrganizationImagerySources: List<ImagerySource> = emptyList(),
-  /** IDs of organization imagery sources currently toggled ON in the basemap layers dialog. */
-  val enabledImagerySourceIds: Set<String> = emptySet(),
-  /** Dynamically resolved XYZ tile URL templates for server-computed layers (e.g. Earth Engine). */
-  val resolvedOverlayTileUrls: Map<String, String> = emptyMap(),
-  /** Historical scene shown above every other imagery layer (web dashboard time series). */
-  val pinnedSceneOverlay: ImagerySource? = null,
-  /** Whether the `Layers` (basemap) sheet or dialog is open. */
-  val isLayersSheetOpen: Boolean = false,
-)
-
 /** The map areas saved on the device for offline use (mobile). */
 data class SurveyMapOfflineState(
   /** Whether this device can save map areas, which shows the layers sheet's Save an area. */
   val canSaveMapAreas: Boolean = false,
-  /** Whether saved satellite layers are outlined and drawn over the Terrain basemap. */
-  val isDownloadedSatelliteVisible: Boolean = true,
-  /** Whether saved terrain layers are outlined and their contours drawn over Satellite. */
-  val isDownloadedTerrainVisible: Boolean = true,
   /** The saved satellite layers, ready to use offline. */
   val savedSatelliteAreas: List<SavedImageryArea> = emptyList(),
   /** The saved terrain layers, ready to use offline. */

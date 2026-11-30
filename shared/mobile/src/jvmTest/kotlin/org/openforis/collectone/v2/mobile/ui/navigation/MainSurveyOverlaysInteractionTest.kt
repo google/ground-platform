@@ -79,18 +79,19 @@ class MainSurveyOverlaysInteractionTest {
     runMobileNavigationTest { test ->
       val state = show()
       val surveyMap = state.viewModels.surveyMap
+      val surveyMapImagery = state.viewModels.surveyMapImagery
 
       test.onNodeWithContentDescription("Layers").performClick()
       test.waitForIdle()
-      assertTrue(surveyMap.uiState.value.basemap.isLayersSheetOpen)
+      assertTrue(surveyMap.uiState.value.isLayersSheetOpen)
 
       test.onAllNodesWithText("Satellite").onFirst().performClick()
       test.waitForIdle()
-      assertEquals(BasemapType.SATELLITE, surveyMap.uiState.value.basemap.selectedBasemapType)
+      assertEquals(BasemapType.SATELLITE, surveyMapImagery.uiState.value.selectedBasemapType)
 
       test.onAllNodesWithText("Terrain").onFirst().performClick()
       test.waitForIdle()
-      assertEquals(BasemapType.NORMAL, surveyMap.uiState.value.basemap.selectedBasemapType)
+      assertEquals(BasemapType.NORMAL, surveyMapImagery.uiState.value.selectedBasemapType)
     }
 
   @Test
@@ -121,7 +122,7 @@ class MainSurveyOverlaysInteractionTest {
     test.onNodeWithContentDescription("Close layers").performClick()
     test.waitForIdle()
 
-    assertFalse(state.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
+    assertFalse(state.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
     test.onNodeWithText("Basemap").assertDoesNotExist()
   }
 

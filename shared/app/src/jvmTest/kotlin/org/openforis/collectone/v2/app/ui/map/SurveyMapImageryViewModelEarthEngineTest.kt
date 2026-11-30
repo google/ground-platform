@@ -34,18 +34,18 @@ import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrl
 import org.openforis.collectone.v2.map.RasterTileLayer
 
 /**
- * Earth Engine overlay tile URL resolution and TTL refresh in [SurveyMapViewModel].
+ * Earth Engine overlay tile URL resolution and TTL refresh in [SurveyMapImageryViewModel].
  *
  * The refresh loop never goes idle while a layer is enabled, so these tests step virtual time with
  * [runCurrent] and [advanceTimeBy] rather than `advanceUntilIdle` (which would never return).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class SurveyMapViewModelEarthEngineTest {
+class SurveyMapImageryViewModelEarthEngineTest {
   private val eeSourceId = "imagery-all-users-ee-s2-true-color"
 
   @Test
   fun initially_resolvesNoTileUrls() = runEarthEngineTest { viewModel, requests ->
-    assertTrue(viewModel.uiState.value.basemap.resolvedOverlayTileUrls.isEmpty())
+    assertTrue(viewModel.uiState.value.resolvedOverlayTileUrls.isEmpty())
     assertFalse(viewModel.uiState.value.isEarthEngineLayerShown)
     assertTrue(requests.isEmpty())
   }
@@ -58,7 +58,7 @@ class SurveyMapViewModelEarthEngineTest {
     val enabled = viewModel.uiState.value
     assertTrue(enabled.isEarthEngineLayerShown)
     assertEquals(listOf(eeSourceId), requests.map { (_, sourceId) -> sourceId })
-    val firstUrl = enabled.basemap.resolvedOverlayTileUrls.getValue(eeSourceId)
+    val firstUrl = enabled.resolvedOverlayTileUrls.getValue(eeSourceId)
     assertTrue(firstUrl.endsWith("-1/tiles/{z}/{x}/{y}"))
     // The renderable source carries the resolved URL, so the basemap draws it.
     assertEquals(firstUrl, enabled.enabledImagerySources.single { it.id == eeSourceId }.urlTemplate)
@@ -86,7 +86,7 @@ class SurveyMapViewModelEarthEngineTest {
 
     assertEquals(2, requests.size)
     assertTrue(
-      viewModel.uiState.value.basemap.resolvedOverlayTileUrls
+      viewModel.uiState.value.resolvedOverlayTileUrls
         .getValue(eeSourceId)
         .endsWith("-2/tiles/{z}/{x}/{y}")
     )
@@ -97,14 +97,14 @@ class SurveyMapViewModelEarthEngineTest {
     runEarthEngineTest(failedResolutions = 1) { viewModel, requests ->
       viewModel.toggleImagerySource(eeSourceId)
       runCurrent()
-      assertTrue(viewModel.uiState.value.basemap.resolvedOverlayTileUrls.isEmpty())
+      assertTrue(viewModel.uiState.value.resolvedOverlayTileUrls.isEmpty())
 
       advanceTimeBy(RETRY_DELAY_SECONDS * 1000L + 1)
       runCurrent()
 
       assertEquals(2, requests.size)
       assertTrue(
-        viewModel.uiState.value.basemap.resolvedOverlayTileUrls
+        viewModel.uiState.value.resolvedOverlayTileUrls
           .getValue(eeSourceId)
           .endsWith("-2/tiles/{z}/{x}/{y}")
       )
@@ -118,7 +118,7 @@ class SurveyMapViewModelEarthEngineTest {
     viewModel.toggleImagerySource(eeSourceId)
     runCurrent()
 
-    assertFalse(eeSourceId in viewModel.uiState.value.basemap.resolvedOverlayTileUrls)
+    assertFalse(eeSourceId in viewModel.uiState.value.resolvedOverlayTileUrls)
     assertFalse(viewModel.uiState.value.isEarthEngineLayerShown)
   }
 
@@ -215,27 +215,21 @@ class SurveyMapViewModelEarthEngineTest {
     )
 
   /**
-   * Runs [body] against a [SurveyMapViewModel] over the sample data whose overlay tile URLs are
-   * numbered by request (`…-1/tiles/…`, `…-2/tiles/…`) and valid for [TTL_SECONDS]; [body] also
+   * Runs [body] against a [SurveyMapImageryViewModel] over the sample data whose overlay tile URLs
+   * are numbered by request (`…-1/tiles/…`, `…-2/tiles/…`) and valid for [TTL_SECONDS]; [body] also
    * receives the (survey, imagery source) of each request. The first [failedResolutions] requests
    * fail.
    */
   private fun runEarthEngineTest(
     failedResolutions: Int = 0,
-    body: suspend TestScope.(SurveyMapViewModel, List<Pair<String, String>>) -> Unit,
+    body: suspend TestScope.(SurveyMapImageryViewModel, List<Pair<String, String>>) -> Unit,
   ) = runTest {
     val requests = mutableListOf<Pair<String, String>>()
     val dataHolder = sampleDataHolder()
     val viewModel =
-      SurveyMapViewModel(
+      SurveyMapImageryViewModel(
         surveyRepository = dataHolder.surveyRepository,
         organizationRepository = dataHolder.organizationRepository,
-        settingsRepository = dataHolder.settingsRepository,
-        locationRepository = dataHolder.locationRepository,
-        placeRepository = dataHolder.placeRepository,
-        connectivityRepository = dataHolder.connectivityRepository,
-        clusterMapFeatures = dataHolder.clusterMapFeaturesUseCase,
-        computeWayfindingNavigation = dataHolder.computeWayfindingNavigationUseCase,
         overlayTileUrls = { surveyId, sourceId ->
           requests += surveyId to sourceId
           if (requests.size <= failedResolutions) {

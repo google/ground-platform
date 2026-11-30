@@ -244,8 +244,12 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
   val dataCollection = uiState.dataCollection
   val activeQrEntity = dataCollection.activeQrCodeEntity
   val activePdfSheet = dataCollection.sharing.activeSharedPdfSheet
-  if (uiState.map.basemap.isLayersSheetOpen) {
-    LayersControlDialog(uiState = uiState.map, actions = actions.map)
+  if (uiState.map.isLayersSheetOpen) {
+    LayersControlDialog(
+      imagery = uiState.mapImagery,
+      imageryActions = actions.mapImagery,
+      actions = actions.map,
+    )
   }
   if (activeQrEntity != null) {
     EntityQrCodeModalDialog(
@@ -551,6 +555,7 @@ private fun DashboardMapArea(
 
     SurveyMainMap(
       uiState = mapUiState,
+      imagery = uiState.mapImagery,
       actions = actions.map,
       dataCollection = dataCollectionUiState,
       formMap = actions.dataCollection,
@@ -585,7 +590,7 @@ private fun DashboardMapArea(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         BasemapPreviewCard(
-          selectedBasemapType = mapUiState.basemap.selectedBasemapType,
+          selectedBasemapType = uiState.mapImagery.selectedBasemapType,
           onClick = { actions.map.updateLayersSheetOpen(true) },
           size = DashboardBasemapPreviewSize,
         )
@@ -652,9 +657,12 @@ private fun DashboardMapArea(
         ) {
           GoogleMapsScaleBarWidget(
             scaleSpec = mapUiState.camera.mapScaleBarSpec,
-            isSatellite = mapUiState.basemap.selectedBasemapType == BasemapType.SATELLITE,
+            isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
           )
-          if (mapUiState.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)) {
+          if (
+            uiState.mapImagery.isEarthEngineLayerShown &&
+              !(isTimeSeriesOpen && isTimeSeriesExpanded)
+          ) {
             PoweredByEarthEngineBadge(
               isMapOverlay = true,
               modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),

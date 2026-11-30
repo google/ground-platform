@@ -14,11 +14,8 @@
 package org.openforis.collectone.v2.app.ui.map
 
 import kotlin.math.abs
-import org.openforis.collectone.v2.app.domain.model.BasemapType
-import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
-import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
@@ -29,8 +26,8 @@ import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
  * Session state of the survey map viewport: what the user did to the map in this ViewModel's
- * lifetime (camera, imagery toggles, selection, navigation target). None of it is persisted; data
- * from the local data store is in [SurveyMapData].
+ * lifetime (camera, open sheets, selection, navigation target). None of it is persisted; data from
+ * the local data store is in [SurveyMapData].
  *
  * The camera is modelled relative to the user's GPS position, in the survey's normalized map space
  * (see [SurveyMapAnchor]): the screen center is at `userGps - mapPanOffset`, so while
@@ -40,12 +37,7 @@ import org.openforis.collectone.v2.map.LngLatBounds
  * The transitions below are pure, so `MutableStateFlow.update` can retry them safely.
  */
 internal data class SurveyMapSession(
-  val selectedBasemapType: BasemapType = BasemapType.NORMAL,
-  val enabledImagerySourceIds: Set<String> = emptySet(),
-  val resolvedOverlayTileUrls: Map<String, String> = emptyMap(),
-  val pinnedSceneOverlay: ImagerySource? = null,
   val isLayersSheetOpen: Boolean = false,
-  val hiddenDownloadedImagery: Set<OfflineImageryType> = emptySet(),
   val isSelectingOfflineArea: Boolean = false,
   val framedBounds: LngLatBounds? = null,
   /** Bumped on every [framedBounds] request, so framing the same bounds twice frames twice. */

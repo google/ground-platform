@@ -103,9 +103,9 @@ class WebAppState(
 
   /** Turns off imagery source [sourceId] on the survey map after its organization removed it. */
   fun onImagerySourceRemoved(sourceId: String) {
-    val surveyMap = viewModels.surveyMap
-    if (surveyMap.uiState.value.isImagerySourceEnabled(sourceId)) {
-      surveyMap.toggleImagerySource(sourceId)
+    val imagery = viewModels.surveyMapImagery
+    if (imagery.uiState.value.isImagerySourceEnabled(sourceId)) {
+      imagery.toggleImagerySource(sourceId)
     }
   }
 

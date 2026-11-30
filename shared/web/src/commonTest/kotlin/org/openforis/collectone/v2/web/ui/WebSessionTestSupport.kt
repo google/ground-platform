@@ -81,7 +81,7 @@ val WebAppState.impact: ImpactViewModel
 
 /** The session's Time series panel. */
 val WebAppState.timeSeries: TimeSeriesViewModel
-  get() = sessionViewModelForTest(viewModels.surveyMap::showPinnedScene)
+  get() = sessionViewModelForTest(viewModels.surveyMapImagery::showPinnedScene)
 
 /** The ID of the organization the organization page shows, or `null`. */
 val WebAppState.openOrganizationId: String?

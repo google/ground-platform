@@ -39,6 +39,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapCameraController
 import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
+import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.app.ui.map.rememberSurveyMapCamera
@@ -66,6 +67,7 @@ import org.openforis.collectone.v2.map.LatLng
 @Composable
 fun SurveyMainMap(
   uiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   actions: SurveyMapActions,
   dataCollection: DataCollectionUiState,
   formMap: FormMapInteraction,
@@ -83,6 +85,7 @@ fun SurveyMainMap(
     map =
       SurveyMapContent.main(
         uiState = uiState,
+        imagery = imagery,
         dataCollection = dataCollection,
         pendingIds = pendingIds,
         showNavigation = showNavigationOverlay,
@@ -121,6 +124,7 @@ fun SurveyMainMap(
 @Composable
 internal fun GeoPointFormMap(
   mapUiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   uiState: DataCollectionUiState,
   pendingIds: Set<String>,
   viewportState: GeoPointMapViewportState,
@@ -140,6 +144,7 @@ internal fun GeoPointFormMap(
       map =
         SurveyMapContent.geoPointForm(
           uiState = mapUiState,
+          imagery = imagery,
           dataCollection = uiState,
           pendingIds = pendingIds,
           isFollowingUser = !viewportState.isPanned,
@@ -148,15 +153,18 @@ internal fun GeoPointFormMap(
       modifier = Modifier.fillMaxSize(),
     ) { _, _ ->
     }
-    FormMapBasemapToggle(mapUiState = mapUiState, onToggle = onToggleBasemap)
+    FormMapBasemapToggle(imagery = imagery, onToggle = onToggleBasemap)
   }
 }
 
 /** The basemap toggle in the bottom-right corner of a data collection form's map. */
 @Composable
-private fun BoxScope.FormMapBasemapToggle(mapUiState: SurveyMapUiState, onToggle: () -> Unit) {
+private fun BoxScope.FormMapBasemapToggle(
+  imagery: SurveyMapImageryUiState,
+  onToggle: () -> Unit,
+) {
   BasemapToggleButton(
-    selectedBasemapType = mapUiState.basemap.selectedBasemapType,
+    selectedBasemapType = imagery.selectedBasemapType,
     onToggle = onToggle,
     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
   )
@@ -170,14 +178,17 @@ private fun BoxScope.FormMapBasemapToggle(mapUiState: SurveyMapUiState, onToggle
  * where it is.
  *
  * The camera follows the map viewport ([mapUiState], [mapActions]) like the main map, and a small
- * button in the bottom-right corner switches between the Satellite and Terrain basemaps.
+ * button in the bottom-right corner switches between the Satellite and Terrain basemaps
+ * ([onToggleBasemap]).
  *
  * @param pendingIds entities with pending uploads, drawn in the pending style.
  */
 @Composable
 internal fun EntityRefFormMap(
   mapUiState: SurveyMapUiState,
+  imagery: SurveyMapImageryUiState,
   mapActions: SurveyMapActions,
+  onToggleBasemap: () -> Unit,
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
   form: FormPreviewItem,
@@ -203,6 +214,7 @@ internal fun EntityRefFormMap(
       map =
         SurveyMapContent.entityRefForm(
           uiState = mapUiState,
+          imagery = imagery,
           dataCollection = uiState,
           form = form,
           pendingIds = pendingIds,
@@ -212,7 +224,7 @@ internal fun EntityRefFormMap(
     ) { tappedId, _ ->
       tappedId?.let(SurveyMapIds::entityIdOf)?.let(actions::selectEntityRefForActiveForm)
     }
-    FormMapBasemapToggle(mapUiState = mapUiState, onToggle = mapActions::toggleBasemapType)
+    FormMapBasemapToggle(imagery = imagery, onToggle = onToggleBasemap)
   }
 }
 

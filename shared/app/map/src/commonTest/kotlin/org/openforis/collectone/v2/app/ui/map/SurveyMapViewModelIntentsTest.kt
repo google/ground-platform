@@ -141,7 +141,7 @@ class SurveyMapViewModelIntentsTest {
       f.viewModel.selectPlace(place)
       val selected = assertIs<SurveyMapEvent.PlaceSelected>(awaitItem()).place
       assertEquals(SEEDED_PLACE_ID, f.uiState.selection.selectedPlace?.id)
-      assertFalse(f.uiState.basemap.isLayersSheetOpen)
+      assertFalse(f.uiState.isLayersSheetOpen)
       assertTrue(f.uiState.camera.mapZoomDelta <= 3.2f)
       assertEquals(
         selected.targetZoom - f.uiState.survey.anchor.zoom.toFloat(),

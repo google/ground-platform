@@ -60,7 +60,7 @@ class MobileOfflineAreaSelectionTest {
     state.startOfflineAreaSelection()
 
     assertTrue(state.isSelectingArea)
-    assertFalse(state.viewModels.surveyMap.uiState.value.basemap.isLayersSheetOpen)
+    assertFalse(state.viewModels.surveyMap.uiState.value.isLayersSheetOpen)
   }
 
   @Test

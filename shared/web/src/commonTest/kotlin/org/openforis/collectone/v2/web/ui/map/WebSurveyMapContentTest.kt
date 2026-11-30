@@ -77,11 +77,11 @@ class WebSurveyMapContentTest {
   fun imagerySources_fromAllUsersAndSurveyOrgCanBeToggledAndRenderedOnBasemap() {
     // "All users" also has the preloaded Earth Engine layers; this test covers the XYZ one.
     val allUsersSource =
-      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources.single {
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.single {
         it.type == ImagerySourceType.XYZ_TILES
       }
     val surveyOrgSource =
-      state.viewModels.surveyMap.uiState.value.basemap.activeSurveyOrganizationImagerySources
+      state.viewModels.surveyMapImagery.uiState.value.activeSurveyOrganizationImagerySources
         .single()
     assertTrue(allUsersSource.isValidXyzUrl)
     assertTrue(surveyOrgSource.isValidXyzUrl)
@@ -92,10 +92,14 @@ class WebSurveyMapContentTest {
     val baseLayerCount = beforeBasemap.overlays.size
 
     // Toggle both "All users" and survey-specific Organization imagery layers on.
-    state.viewModels.surveyMap.toggleImagerySource(allUsersSource.id)
-    state.viewModels.surveyMap.toggleImagerySource(surveyOrgSource.id)
-    assertTrue(state.viewModels.surveyMap.uiState.value.isImagerySourceEnabled(allUsersSource.id))
-    assertTrue(state.viewModels.surveyMap.uiState.value.isImagerySourceEnabled(surveyOrgSource.id))
+    state.viewModels.surveyMapImagery.toggleImagerySource(allUsersSource.id)
+    state.viewModels.surveyMapImagery.toggleImagerySource(surveyOrgSource.id)
+    assertTrue(
+      state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(allUsersSource.id)
+    )
+    assertTrue(
+      state.viewModels.surveyMapImagery.uiState.value.isImagerySourceEnabled(surveyOrgSource.id)
+    )
 
     val afterBasemap =
       state.viewModels.mainSurveyMap(showNavigation = false).content.basemap
@@ -119,7 +123,7 @@ class WebSurveyMapContentTest {
       )
     assertEquals(null, err)
     val added =
-      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources.first {
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.first {
         it.name == "USGS Topo"
       }
     assertFalse(added.allowOfflineDownload)
@@ -129,7 +133,7 @@ class WebSurveyMapContentTest {
       allowOfflineDownload = true,
     )
     assertTrue(
-      state.viewModels.surveyMap.uiState.value.basemap.allUsersImagerySources
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources
         .first { it.id == added.id }
         .allowOfflineDownload
     )

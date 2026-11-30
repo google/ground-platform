@@ -37,8 +37,8 @@ import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrl
 class OverlayTileUrlRefresherTest {
   private class Harness(val scope: TestScope, ttlSeconds: Long, failures: Int) {
     val requests = mutableListOf<Pair<String, String>>()
-    val data = MutableStateFlow(seededMapData())
-    val session = MutableStateFlow(SurveyMapSession())
+    val data = MutableStateFlow(seededImageryData())
+    val session = MutableStateFlow(SurveyMapImagerySession())
 
     init {
       OverlayTileUrlRefresher(
