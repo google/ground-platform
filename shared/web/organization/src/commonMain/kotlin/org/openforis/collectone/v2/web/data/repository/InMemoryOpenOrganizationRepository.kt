@@ -11,12 +11,12 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.repository
+package org.openforis.collectone.v2.web.data.repository
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
+import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
 
 /** The [OpenOrganizationRepository] of one client session, kept in memory. */
 class InMemoryOpenOrganizationRepository : OpenOrganizationRepository {

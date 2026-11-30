@@ -36,13 +36,13 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.toMemberProfile
 import org.openforis.collectone.v2.web.domain.model.withDetails
+import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase

@@ -66,8 +66,8 @@ val webDomainModule: Module = module {
  * session: the Survey Creation Wizard edits through the session's [SurveyEditorViewModel], and the
  * Time series panel shows scenes on the session's survey map through a `(ImagerySource?) -> Unit`.
  *
- * A new module each time it's read, since the Survey editor's module keeps a per-graph instance
- * (see [surveyEditorModule]).
+ * A new module each time it's read, since the Survey editor's and the organization pages' modules
+ * keep per-graph instances (see [surveyEditorModule] and [organizationModule]).
  */
 val webViewModelModule: Module
   get() = module {

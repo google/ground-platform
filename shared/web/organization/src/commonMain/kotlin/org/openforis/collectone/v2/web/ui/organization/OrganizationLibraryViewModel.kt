@@ -34,11 +34,11 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
-import org.openforis.collectone.v2.app.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.LibraryCatalogEntry
+import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.resources.Res

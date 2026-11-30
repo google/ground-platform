@@ -19,7 +19,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
-import org.openforis.collectone.v2.app.data.repository.InMemoryOpenOrganizationRepository
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
@@ -27,6 +26,7 @@ import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.core.ids.RecordIds
+import org.openforis.collectone.v2.web.data.repository.InMemoryOpenOrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase

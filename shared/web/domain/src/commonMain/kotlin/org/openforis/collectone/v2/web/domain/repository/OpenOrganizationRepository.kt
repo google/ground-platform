@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.domain.repository
+package org.openforis.collectone.v2.web.domain.repository
 
 import kotlinx.coroutines.flow.StateFlow
 
