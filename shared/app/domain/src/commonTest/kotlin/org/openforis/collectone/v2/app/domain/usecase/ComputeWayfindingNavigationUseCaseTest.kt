@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.app.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
@@ -125,5 +126,60 @@ class ComputeWayfindingNavigationUseCaseTest {
       )
     assertNotNull(navState)
     assertEquals(NavigationTargetKind.ENTITY, navState.targetKind)
+  }
+
+  private val anchor = SurveyMapAnchor.forSurvey(SurveyMapAnchor.DEFAULT_SURVEY_ID)
+
+  private fun origin(hasLocation: Boolean = true, latLng: LatLng? = null) =
+    WayfindingOrigin(
+      hasLocation = hasLocation,
+      latLng = latLng,
+      normalizedX = 0.50f,
+      normalizedY = 0.50f,
+      anchor = anchor,
+      unitSystem = MeasurementUnitSystem.METRIC,
+    )
+
+  @Test
+  fun vectorFrom_measuresFromTheDevicesCoordinatesWhenKnown_elseFromItsNormalizedPosition() {
+    val fromNormalized = useCase.vectorFrom(origin(), 0.60f, 0.50f)
+    val fromCoordinates =
+      useCase.vectorFrom(origin(latLng = anchor.toLatLng(0.50, 0.50)), 0.60f, 0.50f)
+
+    assertEquals(fromNormalized.distanceMeters, fromCoordinates.distanceMeters)
+    assertTrue(fromNormalized.distanceMeters > 0)
+    val farther = useCase.vectorFrom(origin(latLng = anchor.toLatLng(0.10, 0.50)), 0.60f, 0.50f)
+    assertTrue(farther.distanceMeters > fromNormalized.distanceMeters)
+  }
+
+  @Test
+  fun vectorToEntity_needsAKnownLocationAndAKnownFeature() = runNow {
+    val entities = SurveyRepositoryImpl(seededStore()).getEntities()
+    val entity = entities.first { it.geometry != null }
+
+    assertNotNull(useCase.vectorToEntity(origin(), entity.id, entities))
+    assertNull(useCase.vectorToEntity(origin(hasLocation = false), entity.id, entities))
+    assertNull(useCase.vectorToEntity(origin(), "missing", entities))
+  }
+
+  @Test
+  fun vectorToSubmission_withoutALocationOrATarget_isNull() = runNow {
+    val entities = SurveyRepositoryImpl(seededStore()).getEntities()
+    val submission = entities.flatMap { it.submissions }.first()
+    val submissions = entities.flatMap { it.submissions }
+
+    assertNotNull(
+      useCase.vectorToSubmission(origin(), submission.id, submissions, emptyList(), entities)
+    )
+    assertNull(
+      useCase.vectorToSubmission(
+        origin(hasLocation = false),
+        submission.id,
+        submissions,
+        emptyList(),
+        entities,
+      )
+    )
+    assertNull(useCase.vectorToSubmission(origin(), "missing", submissions, emptyList(), entities))
   }
 }

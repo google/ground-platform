@@ -17,8 +17,8 @@ import org.openforis.collectone.v2.app.domain.model.StraightLineVector
 import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.position
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
+import org.openforis.collectone.v2.app.domain.usecase.WayfindingOrigin
 import org.openforis.collectone.v2.map.LatLng
 
 /**
@@ -26,20 +26,22 @@ import org.openforis.collectone.v2.map.LatLng
  * their geometry questions, and places, for the wayfinding badges and navigation notices.
  *
  * Stateless: every call reads the user's position from [session] and the targets from [data], so
- * the answers always match the snapshot the caller has. Distances are in
- * [SurveyMapData.unitSystem].
+ * the answers always match the snapshot the caller has, and asks [computeWayfindingNavigation] for
+ * the vector. Distances are in [SurveyMapData.unitSystem].
  */
 internal class SurveyMapWayfinding(
   private val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase
 ) {
-  private fun originLatLng(data: SurveyMapData, session: SurveyMapSession): LatLng? {
-    if (!session.location.hasLocation) return null
-    return session.location.latLngOrNull()
-      ?: data.anchor.toLatLng(
-        session.userGpsNormalizedX.toDouble(),
-        session.userGpsNormalizedY.toDouble(),
-      )
-  }
+  /** Where vectors start: the user's position in [session], in [data]'s frame and units. */
+  private fun origin(data: SurveyMapData, session: SurveyMapSession) =
+    WayfindingOrigin(
+      hasLocation = session.location.hasLocation,
+      latLng = session.location.latLngOrNull(),
+      normalizedX = session.userGpsNormalizedX,
+      normalizedY = session.userGpsNormalizedY,
+      anchor = data.anchor,
+      unitSystem = data.unitSystem,
+    )
 
   fun vectorTo(
     data: SurveyMapData,
@@ -47,26 +49,13 @@ internal class SurveyMapWayfinding(
     targetNormalizedX: Float,
     targetNormalizedY: Float,
     targetLatLng: LatLng? = null,
-  ): StraightLineVector {
-    val from =
-      session.location.latLngOrNull()
-        ?: data.anchor.toLatLng(
-          session.userGpsNormalizedX.toDouble(),
-          session.userGpsNormalizedY.toDouble(),
-        )
-    val to =
-      targetLatLng
-        ?: data.anchor.toLatLng(targetNormalizedX.toDouble(), targetNormalizedY.toDouble())
-    return computeWayfindingNavigation(
-      from = from,
-      to = to,
-      unitSystem = data.unitSystem,
-      fromNormalizedX = session.userGpsNormalizedX,
-      fromNormalizedY = session.userGpsNormalizedY,
-      targetNormalizedX = targetNormalizedX,
-      targetNormalizedY = targetNormalizedY,
+  ): StraightLineVector =
+    computeWayfindingNavigation.vectorFrom(
+      origin(data, session),
+      targetNormalizedX,
+      targetNormalizedY,
+      targetLatLng,
     )
-  }
 
   /** Normalized target coordinates and optional geometry polygon of [submissionId]. */
   fun submissionTargetGeometry(
@@ -89,40 +78,27 @@ internal class SurveyMapWayfinding(
     data: SurveyMapData,
     session: SurveyMapSession,
     entityId: String,
-  ): StraightLineVector? {
-    if (originLatLng(data, session) == null) return null
-    val entity = data.entities.firstOrNull { it.id == entityId } ?: return null
-    val targetPos = entity.position ?: return null
-    val (x, y) = data.anchor.positionOf(targetPos)
-    return vectorTo(data, session, x, y, targetLatLng = targetPos)
-  }
+  ): StraightLineVector? =
+    computeWayfindingNavigation.vectorToEntity(origin(data, session), entityId, data.entities)
 
   fun toSubmission(
     data: SurveyMapData,
     session: SurveyMapSession,
     submissionId: String,
-  ): StraightLineVector? {
-    if (originLatLng(data, session) == null) return null
-    val (tx, ty, geom) = submissionTargetGeometry(data, submissionId) ?: return null
-    val sub = data.allSubmissions.firstOrNull { it.id == submissionId }
-    val targetPos = geom?.geometry?.representativePoint ?: sub?.location
-    return vectorTo(data, session, tx, ty, targetLatLng = targetPos)
-  }
+  ): StraightLineVector? =
+    computeWayfindingNavigation.vectorToSubmission(
+      origin(data, session),
+      submissionId,
+      data.allSubmissions,
+      data.submissionGeometries,
+      data.entities,
+    )
 
   fun toPlace(
     data: SurveyMapData,
     session: SurveyMapSession,
     place: SurveyPlaceItem,
-  ): StraightLineVector? {
-    if (originLatLng(data, session) == null) return null
-    return vectorTo(
-      data,
-      session,
-      place.normalizedX,
-      place.normalizedY,
-      targetLatLng = place.position,
-    )
-  }
+  ): StraightLineVector? = computeWayfindingNavigation.vectorToPlace(origin(data, session), place)
 
   fun isGeometryField(
     data: SurveyMapData,
@@ -135,27 +111,19 @@ internal class SurveyMapWayfinding(
       submissionGeometries = data.submissionGeometries,
     )
 
-  /**
-   * To the representative point of geometry question [field] of [submissionId]. The geometry is
-   * matched by field path or, for older submissions without paths, by question label; when the
-   * submission has no stored geometry for it, falls back to the submission's own target. `null` for
-   * a field that isn't a geometry question or when the device has no known location.
-   */
+  /** To geometry question [field] of [submissionId]; see the use case. */
   fun toSubmissionField(
     data: SurveyMapData,
     session: SurveyMapSession,
     submissionId: String,
     field: SubmissionFieldEntry,
-  ): StraightLineVector? {
-    if (originLatLng(data, session) == null) return null
-    if (!isGeometryField(data, submissionId, field)) return null
-    val geom =
-      data.submissionGeometries.firstOrNull {
-        it.submissionId == submissionId &&
-          (it.fieldPath == field.questionName || it.questionLabel == field.questionLabel)
-      } ?: return toSubmission(data, session, submissionId)
-    val targetPos = geom.geometry.representativePoint
-    val (x, y) = data.anchor.positionOf(targetPos)
-    return vectorTo(data, session, x, y, targetLatLng = targetPos)
-  }
+  ): StraightLineVector? =
+    computeWayfindingNavigation.vectorToSubmissionField(
+      origin(data, session),
+      submissionId,
+      field,
+      data.allSubmissions,
+      data.submissionGeometries,
+      data.entities,
+    )
 }

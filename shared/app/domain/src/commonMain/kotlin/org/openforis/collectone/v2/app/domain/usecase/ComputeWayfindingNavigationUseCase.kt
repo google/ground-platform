@@ -36,6 +36,21 @@ import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
 import org.openforis.collectone.v2.map.LatLng
 
 /**
+ * Where straight-line vectors start: the device's position as the map knows it, in [anchor]'s
+ * frame. Without a known location ([hasLocation] false) there is nowhere to measure from.
+ */
+data class WayfindingOrigin(
+  val hasLocation: Boolean,
+  /** The device's WGS 84 position, or `null` when only its normalized position is known. */
+  val latLng: LatLng?,
+  val normalizedX: Float,
+  val normalizedY: Float,
+  val anchor: SurveyMapAnchor,
+  /** The units distances are reported in. */
+  val unitSystem: MeasurementUnitSystem,
+)
+
+/**
  * Straight-line wayfinding toward a map feature, submission, or place: geodesic great-circle
  * distance, initial spherical bearing, and walking time, resolving submission geometries to a
  * target, and simulated GPS stepping toward it.
@@ -115,6 +130,114 @@ class ComputeWayfindingNavigationUseCase {
       targetNormalizedX = targetNormalizedX,
       targetNormalizedY = targetNormalizedY,
     )
+
+  /**
+   * The vector from [origin] to a target at the normalized position ([targetNormalizedX],
+   * [targetNormalizedY]), measured to [targetLatLng] when the target's coordinates are known.
+   */
+  fun vectorFrom(
+    origin: WayfindingOrigin,
+    targetNormalizedX: Float,
+    targetNormalizedY: Float,
+    targetLatLng: LatLng? = null,
+  ): StraightLineVector {
+    val from =
+      origin.latLng
+        ?: origin.anchor.toLatLng(origin.normalizedX.toDouble(), origin.normalizedY.toDouble())
+    val to =
+      targetLatLng
+        ?: origin.anchor.toLatLng(targetNormalizedX.toDouble(), targetNormalizedY.toDouble())
+    return invoke(
+      from = from,
+      to = to,
+      unitSystem = origin.unitSystem,
+      fromNormalizedX = origin.normalizedX,
+      fromNormalizedY = origin.normalizedY,
+      targetNormalizedX = targetNormalizedX,
+      targetNormalizedY = targetNormalizedY,
+    )
+  }
+
+  /**
+   * To the map feature [entityId] among [entities]: `null` when the device has no known location,
+   * or for an unknown feature or one without a position.
+   */
+  fun vectorToEntity(
+    origin: WayfindingOrigin,
+    entityId: String,
+    entities: List<GeospatialEntityItem>,
+  ): StraightLineVector? {
+    if (!origin.hasLocation) return null
+    val entity = entities.firstOrNull { it.id == entityId } ?: return null
+    val targetPos = entity.position ?: return null
+    val (x, y) = origin.anchor.positionOf(targetPos)
+    return vectorFrom(origin, x, y, targetLatLng = targetPos)
+  }
+
+  /**
+   * To the submission [submissionId]: its geometry's representative point, else where it was
+   * collected, else its map feature ([resolveSubmissionTargetGeometry]). `null` when the device has
+   * no known location or the submission has no target.
+   */
+  fun vectorToSubmission(
+    origin: WayfindingOrigin,
+    submissionId: String,
+    allSubmissions: List<SubmissionPreviewItem>,
+    submissionGeometries: List<SubmissionGeometryPolygon>,
+    entities: List<GeospatialEntityItem>,
+  ): StraightLineVector? {
+    if (!origin.hasLocation) return null
+    val (tx, ty, geom) =
+      resolveSubmissionTargetGeometry(
+        submissionId = submissionId,
+        allSubmissions = allSubmissions,
+        submissionGeometries = submissionGeometries,
+        entities = entities,
+        anchor = origin.anchor,
+      ) ?: return null
+    val sub = allSubmissions.firstOrNull { it.id == submissionId }
+    val targetPos = geom?.geometry?.representativePoint ?: sub?.location
+    return vectorFrom(origin, tx, ty, targetLatLng = targetPos)
+  }
+
+  /** To [place], or `null` when the device has no known location. */
+  fun vectorToPlace(origin: WayfindingOrigin, place: SurveyPlaceItem): StraightLineVector? {
+    if (!origin.hasLocation) return null
+    return vectorFrom(origin, place.normalizedX, place.normalizedY, targetLatLng = place.position)
+  }
+
+  /**
+   * To the representative point of geometry question [field] of [submissionId]. The geometry is
+   * matched by field path or, for older submissions without paths, by question label; when the
+   * submission has no stored geometry for it, falls back to the submission's own target. `null` for
+   * a field that isn't a geometry question or when the device has no known location.
+   */
+  fun vectorToSubmissionField(
+    origin: WayfindingOrigin,
+    submissionId: String,
+    field: SubmissionFieldEntry,
+    allSubmissions: List<SubmissionPreviewItem>,
+    submissionGeometries: List<SubmissionGeometryPolygon>,
+    entities: List<GeospatialEntityItem>,
+  ): StraightLineVector? {
+    if (!origin.hasLocation) return null
+    if (!isSubmissionFieldGeometry(submissionId, field, submissionGeometries)) return null
+    val geom =
+      submissionGeometries.firstOrNull {
+        it.submissionId == submissionId &&
+          (it.fieldPath == field.questionName || it.questionLabel == field.questionLabel)
+      }
+        ?: return vectorToSubmission(
+          origin,
+          submissionId,
+          allSubmissions,
+          submissionGeometries,
+          entities,
+        )
+    val targetPos = geom.geometry.representativePoint
+    val (x, y) = origin.anchor.positionOf(targetPos)
+    return vectorFrom(origin, x, y, targetLatLng = targetPos)
+  }
 
   fun resolveSubmissionTargetGeometry(
     submissionId: String,
