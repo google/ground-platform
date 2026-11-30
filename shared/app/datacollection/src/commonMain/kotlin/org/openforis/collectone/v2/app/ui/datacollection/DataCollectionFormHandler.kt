@@ -129,12 +129,11 @@ internal class DataCollectionFormHandler(
     }
     val controller =
       formWizardFor(
-        launchForm(
+        launchForm.withoutEntity(
           customFormDef = current.openForm.customFormDef,
           form = form,
-          entity = null,
-          candidateEntities = current.eligibleEntitiesForForm(form),
-          includeEntityRefStep = form.requiresEntity,
+          entities = current.survey.entities,
+          canCollectData = current.survey.canCollectData,
           surveyConfig = data.value.content.config,
         ),
         deviceFormEnvironment(clock),
@@ -298,20 +297,16 @@ internal class DataCollectionFormHandler(
     val current = ui
     if (!relaunchOpenForm || current.openForm.activeFormWizardController == null) return
     val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
-    val includeEntityRefStep =
-      current.openForm.wasFormLaunchedWithoutEntity &&
-        form.requiresEntity &&
-        (formDef == null || !isPreset)
     setController(
       formWizardFor(
-        launchForm(
+        launchForm.relaunch(
           customFormDef = formDef,
+          isPreset = isPreset,
           form = form,
-          entity = null,
-          candidateEntities = current.eligibleEntitiesForForm(form),
-          includeEntityRefStep = includeEntityRefStep,
-          // The refreshed form keeps pointing at the feature already picked, if any.
-          defaultSelectedEntityId = current.openForm.activeDataCollectionEntityId.orEmpty(),
+          entities = current.survey.entities,
+          canCollectData = current.survey.canCollectData,
+          wasLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+          pickedEntityId = current.openForm.activeDataCollectionEntityId,
           surveyConfig = data.value.content.config,
         ),
         deviceFormEnvironment(clock),

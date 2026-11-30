@@ -20,6 +20,7 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.accepts
 import org.openforis.collectone.v2.app.domain.model.recordingDataAbout
+import org.openforis.collectone.v2.app.domain.model.selectableEntities
 import org.openforis.collectone.v2.app.domain.model.targetEntities
 import org.openforis.collectone.v2.app.ui.map.DraftGeometry
 import org.openforis.collectone.v2.app.ui.map.FormGeometryOverlay
@@ -164,7 +165,7 @@ data class DataCollectionUiState(
 
   /** The map features in [form]'s target dataset that can accept a new submission for [form]. */
   fun eligibleEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
-    allDatasetEntitiesForForm(form).filter { isFormButtonEnabled(it, form) }
+    form.selectableEntities(survey.entities, survey.canCollectData)
 
   /**
    * The selected map feature, when the open form is still waiting for its target (`entityref`) and

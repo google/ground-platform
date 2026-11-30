@@ -17,6 +17,7 @@ import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
+import org.openforis.collectone.v2.app.domain.model.selectableEntities
 
 /**
  * Opens a Form for data collection: resolves the [FormDef] to run (the workbench's custom
@@ -60,6 +61,57 @@ class LaunchFormUseCase(
       )
     return FormLaunch(formDef = formDef, entityId = entity?.id)
   }
+
+  /**
+   * Prepares [form] to open without a map feature, as from the list of Forms: a Form that
+   * [FormPreviewItem.requiresEntity] gets the `entityref` step over the features among [entities]
+   * the collector can pick ([selectableEntities]).
+   */
+  fun withoutEntity(
+    customFormDef: FormDef?,
+    form: FormPreviewItem,
+    entities: List<GeospatialEntityItem>,
+    canCollectData: Boolean,
+    surveyConfig: SurveyConfig? = null,
+  ): FormLaunch =
+    invoke(
+      customFormDef = customFormDef,
+      form = form,
+      entity = null,
+      candidateEntities = form.selectableEntities(entities, canCollectData),
+      includeEntityRefStep = form.requiresEntity,
+      surveyConfig = surveyConfig,
+    )
+
+  /**
+   * Prepares the open [form] again after its definition was replaced by [customFormDef] (`null` for
+   * the Form's own definition).
+   *
+   * The `entityref` step is added when the Form was opened without a map feature
+   * ([wasLaunchedWithoutEntity]) and needs one, unless [customFormDef] is a preset ([isPreset]),
+   * which is run as it is. The step keeps pointing at [pickedEntityId], the feature already picked,
+   * if any.
+   */
+  fun relaunch(
+    customFormDef: FormDef?,
+    isPreset: Boolean,
+    form: FormPreviewItem,
+    entities: List<GeospatialEntityItem>,
+    canCollectData: Boolean,
+    wasLaunchedWithoutEntity: Boolean,
+    pickedEntityId: String?,
+    surveyConfig: SurveyConfig? = null,
+  ): FormLaunch =
+    invoke(
+      customFormDef = customFormDef,
+      form = form,
+      entity = null,
+      candidateEntities = form.selectableEntities(entities, canCollectData),
+      includeEntityRefStep =
+        wasLaunchedWithoutEntity && form.requiresEntity && (customFormDef == null || !isPreset),
+      defaultSelectedEntityId = pickedEntityId.orEmpty(),
+      surveyConfig = surveyConfig,
+    )
 
   companion object {
     /**

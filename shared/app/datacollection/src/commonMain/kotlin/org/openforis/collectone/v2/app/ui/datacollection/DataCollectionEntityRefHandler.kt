@@ -44,11 +44,7 @@ internal class DataCollectionEntityRefHandler(private val core: DataCollectionSt
     val current = ui
     val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
     val form = current.activeDataCollectionForm
-    if (form != null && form.requiresEntity) {
-      if (entity.datasetId != form.targetDatasetId || !current.isFormButtonEnabled(entity, form)) {
-        return
-      }
-    }
+    if (form != null && form.requiresEntity && !current.isFormButtonEnabled(entity, form)) return
     core.update {
       it.copy(
         activeEntityId = entity.id,

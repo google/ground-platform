@@ -33,6 +33,16 @@ fun FormPreviewItem.targetEntities(
   if (requiresEntity) entities.filter { it.datasetId == targetDatasetId } else emptyList()
 
 /**
+ * The map features among [entities] the collector can pick as the target of this Form: the features
+ * of its target dataset, or none when the collector may not collect data ([canCollectData] false)
+ * or the Form has no target.
+ */
+fun FormPreviewItem.selectableEntities(
+  entities: List<GeospatialEntityItem>,
+  canCollectData: Boolean,
+): List<GeospatialEntityItem> = targetEntities(entities).filter { canCollectData && accepts(it) }
+
+/**
  * The Forms that record data about [entity] (they target its dataset) and are available on the
  * asking platform: the web dashboard when [onWeb], otherwise the mobile app. On the web a Form must
  * also ask which feature it is about (an entity select question), as the dashboard opens it from

@@ -74,6 +74,24 @@ class FormEligibilityTest {
   }
 
   @Test
+  fun selectableEntities_areTheTargetFeatures_whenTheCollectorMayCollectData() {
+    val entities = listOf(parcel, plot)
+
+    assertEquals(
+      listOf(parcel),
+      form("visit", "parcels").selectableEntities(entities, canCollectData = true),
+    )
+    assertEquals(
+      emptyList(),
+      form("visit", "parcels").selectableEntities(entities, canCollectData = false),
+    )
+    assertEquals(
+      emptyList(),
+      form("field-log", targetDatasetId = "").selectableEntities(entities, canCollectData = true),
+    )
+  }
+
+  @Test
   fun recordingDataAbout_onMobile_isEveryMobileFormTargetingTheDataset() {
     val forms =
       listOf(
