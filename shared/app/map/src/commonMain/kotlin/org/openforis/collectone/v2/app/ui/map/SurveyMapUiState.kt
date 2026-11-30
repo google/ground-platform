@@ -29,6 +29,7 @@ import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
+import org.openforis.collectone.v2.app.domain.model.labelPositionOr
 import org.openforis.collectone.v2.app.domain.model.scaleBarLength
 import org.openforis.collectone.v2.app.domain.model.sum
 import org.openforis.collectone.v2.app.domain.model.typeNounOf
@@ -193,6 +194,13 @@ data class SurveyMapUiState(
     return EntitySubPlots.maxFramingZoom(entity, layer)
   }
 
+  /**
+   * The geographic coordinates `(lng, lat)` of [entity]: where its name is drawn
+   * ([EntityGeometry.labelPosition]), or the survey's center for a record without geometry.
+   */
+  fun resolveEntityLngLat(entity: GeospatialEntityItem): Pair<Double, Double> =
+    entity.lngLatOr(survey.anchor)
+
   fun isNavigatingToEntity(entityId: String): Boolean =
     wayfinding.navigationTargetKind == NavigationTargetKind.ENTITY &&
       wayfinding.navigationTargetId == entityId
@@ -204,6 +212,15 @@ data class SurveyMapUiState(
   fun isNavigatingToPlace(placeId: String): Boolean =
     wayfinding.navigationTargetKind == NavigationTargetKind.PLACE &&
       wayfinding.navigationTargetId == placeId
+}
+
+/**
+ * The geographic coordinates `(lng, lat)` of this map feature: where its name is drawn, or the
+ * center of [anchor] for a record without geometry.
+ */
+internal fun GeospatialEntityItem.lngLatOr(anchor: SurveyMapAnchor): Pair<Double, Double> {
+  val position = labelPositionOr(anchor.center)
+  return position.longitude to position.latitude
 }
 
 /** What the map draws of the active survey, from the local data store. */

@@ -170,7 +170,7 @@ class MobileSurveyMapTest {
   fun recenterMapOnEntity_adjustsPanOffset_centeringEntityAtTargetScreenY() {
     val state = MobileAppState(dataHolder = sampleDataHolder())
     val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
-    val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity)
+    val (lng, lat) = state.viewModels.surveyMap.uiState.value.resolveEntityLngLat(entity)
     val (entityX, entityY) =
       state.viewModels.surveyMap.uiState.value.survey.anchor.toNormalized(LatLng(lat, lng)).let {
         it.first.toFloat() to it.second.toFloat()
@@ -512,14 +512,14 @@ class MobileSurveyMapTest {
     for (kind in listOf(GeometryType.POLYGON, GeometryType.LINE_STRING)) {
       val entity = kinds.getValue(kind).first()
       val bounds = checkNotNull(EntityGeometry.bounds(entity))
-      val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity)
+      val (lng, lat) = state.viewModels.surveyMap.uiState.value.resolveEntityLngLat(entity)
       assertTrue(LatLng(lat, lng) in bounds, "$kind bounds contain its position")
       assertTrue(bounds.east > bounds.west, "$kind bounds have a width")
     }
 
     kinds[GeometryType.POINT]?.firstOrNull()?.let { point ->
       val bounds = EntityGeometry.bounds(point)
-      val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(point)
+      val (lng, lat) = state.viewModels.surveyMap.uiState.value.resolveEntityLngLat(point)
       assertEquals(LngLatBounds(west = lng, south = lat, east = lng, north = lat), bounds)
     }
   }

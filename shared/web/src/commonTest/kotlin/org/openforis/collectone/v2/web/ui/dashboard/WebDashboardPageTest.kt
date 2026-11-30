@@ -177,7 +177,7 @@ class WebDashboardPageTest {
     val targetScreenY = (visibleViewportHeight / 2) / totalHeightDp
 
     testState.viewModels.surveyMap.recenterMapOnEntity(entity, targetScreenY)
-    val (lng, lat) = testState.viewModels.surveyMap.resolveEntityLngLat(entity)
+    val (lng, lat) = testState.viewModels.surveyMap.uiState.value.resolveEntityLngLat(entity)
     val (entityX, entityY) =
       testState.viewModels.surveyMap.uiState.value.survey.anchor.positionOf(LatLng(lat, lng))
     assertEquals(

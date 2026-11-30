@@ -237,6 +237,9 @@ internal data class SurveyMapSession(
     navigationTargetKind == kind && navigationTargetId == targetId
 
   companion object {
+    /** Zoom change of one zoom button press (and of tapping an unknown cluster). */
+    const val ZOOM_STEP = 0.75f
+
     /** Web Mercator's latitude limit, for camera centers. */
     const val MAX_MAP_LATITUDE = 85.0
 

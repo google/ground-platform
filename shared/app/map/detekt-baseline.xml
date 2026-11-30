@@ -3,5 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongMethod:MapOverlays.kt$@Composable internal fun SelectedClusterBalloonDetailCard( sitesCountLabel: String, cluster: MapFeatureCluster, onZoomIn: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>TooManyFunctions:SurveyMapViewModel.kt$SurveyMapViewModel : ViewModelSurveyMapActionsWayfindingBadges</ID>
   </CurrentIssues>
 </SmellBaseline>

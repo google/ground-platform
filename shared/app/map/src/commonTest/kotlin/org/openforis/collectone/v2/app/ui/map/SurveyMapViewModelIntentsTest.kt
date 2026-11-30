@@ -88,7 +88,7 @@ class SurveyMapViewModelIntentsTest {
     f.viewModel.recenterMapOnEntity(SEEDED_ENTITY_ID, targetScreenY = 0.30f)
     assertFalse(f.uiState.camera.isCameraFollowingUser)
 
-    val (lng, lat) = f.viewModel.resolveEntityLngLat(entity)
+    val (lng, lat) = f.viewModel.uiState.value.resolveEntityLngLat(entity)
     val (nx, ny) = f.uiState.survey.anchor.toNormalized(LatLng(lat, lng))
     assertEquals(
       nx.toFloat(),

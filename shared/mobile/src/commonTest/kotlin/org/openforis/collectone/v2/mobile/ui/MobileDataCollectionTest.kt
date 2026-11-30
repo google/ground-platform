@@ -173,7 +173,7 @@ class MobileDataCollectionTest {
 
     dataCollection.selectEntityRefForActiveForm(NYR_108)
 
-    val (lng, lat) = state.viewModels.surveyMap.resolveEntityLngLat(entity(NYR_108))
+    val (lng, lat) = state.viewModels.surveyMap.uiState.value.resolveEntityLngLat(entity(NYR_108))
     val camera = state.viewModels.surveyMap.desiredMapCamera()
     assertEquals(epochBefore + 1, uiState.openForm.entityRefFramingEpoch)
     assertFalse(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
