@@ -52,6 +52,7 @@ import org.openforis.collectone.v2.app.data.repository.GrpcEntityTableRepository
 import org.openforis.collectone.v2.app.data.repository.GrpcOverlayTileUrlRepository
 import org.openforis.collectone.v2.app.data.repository.ImpactEventRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.InMemoryNoticeRepository
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.data.repository.InviteRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
@@ -95,6 +96,7 @@ import org.openforis.collectone.v2.app.domain.repository.OverlayTileUrlRepositor
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
 import org.openforis.collectone.v2.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.v2.app.domain.repository.SampleDataRepository
+import org.openforis.collectone.v2.app.domain.repository.SelectionRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
@@ -161,6 +163,7 @@ private fun Module.storeDefinitions(config: AppConfig) {
   single<ConnectivityRepository> { ConnectivityRepositoryImpl() }
   // One per client session: sessions sharing this graph (the workbench) keep their own notices.
   factory<NoticeRepository> { InMemoryNoticeRepository() }
+  single<SelectionRepository> { InMemorySelectionRepository() }
   single<LocationRepository> { LocationRepositoryImpl() }
   single<ProfileImageLoader> { ProfileImageLoaderImpl() }
   single<LocalStore>(EditStore) {

@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.repository
 
+import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.v2.map.LatLng
 
 /** Domain snapshot of the collector's device GNSS location and satellite telemetry. */
@@ -41,6 +42,8 @@ data class DeviceLocationSnapshot(
  * Domain repository contract for reading and updating device GNSS location and satellite accuracy.
  */
 interface LocationRepository {
+  val location: StateFlow<DeviceLocationSnapshot>
+
   fun getLocationSnapshot(): DeviceLocationSnapshot
 
   fun updateGpsLocation(

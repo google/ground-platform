@@ -13,6 +13,9 @@
  */
 package org.openforis.collectone.v2.app.data.repository
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.openforis.collectone.v2.app.data.datasource.device.DeviceLocationDataSource
 import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
@@ -21,6 +24,10 @@ import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 class LocationRepositoryImpl(
   private val deviceLocationDataSource: DeviceLocationDataSource = DeviceLocationDataSource()
 ) : LocationRepository {
+  private val mutableLocation = MutableStateFlow(deviceLocationDataSource.getLocationSnapshot())
+
+  override val location: StateFlow<DeviceLocationSnapshot> = mutableLocation.asStateFlow()
+
   override fun getLocationSnapshot(): DeviceLocationSnapshot =
     deviceLocationDataSource.getLocationSnapshot()
 
@@ -29,7 +36,9 @@ class LocationRepositoryImpl(
     normalizedY: Float,
     coordinatesLabel: String?,
   ): DeviceLocationSnapshot =
-    deviceLocationDataSource.updateGpsLocation(normalizedX, normalizedY, coordinatesLabel)
+    deviceLocationDataSource.updateGpsLocation(normalizedX, normalizedY, coordinatesLabel).also {
+      mutableLocation.value = it
+    }
 
   override fun updateDeviceLocation(
     normalizedX: Float,
@@ -39,15 +48,17 @@ class LocationRepositoryImpl(
     accuracyMeters: Double?,
     coordinatesLabel: String,
   ): DeviceLocationSnapshot =
-    deviceLocationDataSource.updateDeviceLocation(
-      normalizedX = normalizedX,
-      normalizedY = normalizedY,
-      latitude = latitude,
-      longitude = longitude,
-      accuracyMeters = accuracyMeters,
-      coordinatesLabel = coordinatesLabel,
-    )
+    deviceLocationDataSource
+      .updateDeviceLocation(
+        normalizedX = normalizedX,
+        normalizedY = normalizedY,
+        latitude = latitude,
+        longitude = longitude,
+        accuracyMeters = accuracyMeters,
+        coordinatesLabel = coordinatesLabel,
+      )
+      .also { mutableLocation.value = it }
 
   override fun resetToDefaults(): DeviceLocationSnapshot =
-    deviceLocationDataSource.resetToDefaults()
+    deviceLocationDataSource.resetToDefaults().also { mutableLocation.value = it }
 }
