@@ -23,10 +23,8 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.withModificationFrom
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
-import org.openforis.collectone.v2.web.ui.text.EditorText
 
 /**
  * The parts of a Survey editor, wired together: the draft [store], the open Form editors, one
@@ -98,29 +96,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
   val datasetHandler = SurveyDatasetHandler(draftSession)
 
   val samplePlotHandler =
-    SurveySamplePlotHandler(
-      draftSession,
-      generateSamplePlots,
-      scope,
-      status =
-        object : SampleGenerationStatus {
-          override val progress: SampleGenerationProgress?
-            get() = store.screen.value.generation
-
-          override fun setProgress(progress: SampleGenerationProgress?) = store.updateScreen {
-            it.copy(generation = progress)
-          }
-
-          override fun setError(datasetKey: String, message: EditorText?) = store.updateScreen {
-            it.copy(
-              generationErrors =
-                if (message == null) it.generationErrors - datasetKey
-                else it.generationErrors + (datasetKey to message)
-            )
-          }
-        },
-      organizations = { data.value.organizations },
-    )
+    SurveySamplePlotHandler(draftSession, generateSamplePlots, deps.sampleGenerator, scope)
 
   val plotReviewHandler =
     SurveyPlotReviewHandler(draftSession, onFormsRemoved = { it.forEach(formEditors::close) })
@@ -179,8 +155,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
     )
   }
 
-  val lifecycle =
-    SurveyEditorLifecycleHandler(deps, scope, store, outcomeCard, formEditors, samplePlotHandler)
+  val lifecycle = SurveyEditorLifecycleHandler(deps, scope, store, outcomeCard, formEditors)
 
   init {
     // A different active survey starts a fresh session (its own section, draft, and Form editors).

@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.hasPlatformAdmin
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.app.ui.text.toUiText
+import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationFailure
 import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
@@ -33,10 +34,15 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_access_changed_no_organization
+import org.openforis.collectone.v2.web.resources.surveyeditor_read_only_archived
+import org.openforis.collectone.v2.web.resources.surveyeditor_read_only_closed
+import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_already_generating
+import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_layer_missing
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.v2.web.ui.text.EditorText
+import org.openforis.collectone.v2.web.ui.text.toEditorText
 
 /** Everything the Survey editor reads from the local data store, for the active survey. */
 internal data class SurveyEditorData(
@@ -57,13 +63,10 @@ internal data class SurveyEditorData(
 
 /**
  * What the Survey editor shows besides the draft's editing session, which only the editor itself
- * reads: its layout, the progress and failures of generating sample plots, and the names it gives
- * new items.
+ * reads: its layout and the names it gives new items.
  */
 internal data class SurveyEditorScreenState(
   val sidePanelWidthDp: Float = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
-  val generation: SampleGenerationProgress? = null,
-  val generationErrors: Map<String, EditorText> = emptyMap(),
   /**
    * Starting names of new questions, datasets, forms, and properties, in the language the view
    * shows (they're saved as the user's data). They outlast the editing session; see [startingOver].
@@ -110,14 +113,35 @@ internal data class SurveyEditorSession(
     isPromptingWorkingCopy = editing.isPromptingWorkingCopy,
     section = editing.section,
     sidePanelWidthDp = screen.sidePanelWidthDp,
-    generation = screen.generation,
-    generationErrors = screen.generationErrors,
+    generation = editing.generation,
+    generationErrors =
+      editing.generationErrors.mapValues { (_, failure) -> failure.toEditorText() },
     organizationNotice = editing.notice?.toEditorText(),
     defaultNames = screen.defaultNames,
     isSaving = editing.isSaving,
     datasetUndoRedo = editing.datasetUndoRedo,
   )
 }
+
+/** Why sample plots couldn't be generated, as the text the editor shows. */
+internal fun SampleGenerationFailure.toEditorText(): EditorText =
+  when (this) {
+    SampleGenerationFailure.AlreadyGenerating ->
+      EditorText.Resource(Res.string.surveyeditor_sampling_already_generating)
+    is SampleGenerationFailure.SurveyReadOnly ->
+      EditorText.Resource(
+        if (state == SurveyLifecycleState.ARCHIVED) Res.string.surveyeditor_read_only_archived
+        else Res.string.surveyeditor_read_only_closed
+      )
+    SampleGenerationFailure.LayerMissing ->
+      EditorText.Resource(Res.string.surveyeditor_sampling_layer_missing)
+    is SampleGenerationFailure.Message -> message.toEditorText()
+    is SampleGenerationFailure.DesignRejected -> EditorText.Verbatim(explanation)
+    is SampleGenerationFailure.QuotaExceeded ->
+      EditorText.Verbatim(
+        "Sample design generated $totalPlots plots, exceeding the limit of $limit."
+      )
+  }
 
 /** This notice as the text the editor shows. */
 private fun SurveyDraftNotice.toEditorText(): EditorText =

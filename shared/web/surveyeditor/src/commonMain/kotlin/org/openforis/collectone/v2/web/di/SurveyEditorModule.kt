@@ -19,6 +19,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
+import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
@@ -35,6 +36,13 @@ val surveyEditorModule: Module
         surveyRepository = get(),
         surveyEditorRepository = get(),
         impactEventRepository = get(),
+      )
+    }
+    single {
+      DraftSamplePlotGenerator(
+        draftEditing = get(),
+        generateSamplePlots = get(),
+        organizationRepository = get(),
       )
     }
     viewModel {
@@ -54,6 +62,7 @@ val surveyEditorModule: Module
         entityTableRepository = getOrNull(),
         settingsRepository = get(),
         draftEditing = get(),
+        sampleGenerator = get(),
       )
     }
   }

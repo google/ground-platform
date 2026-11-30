@@ -13,52 +13,31 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.SampleAreaSource
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.core.sampling.SampleEstimate
-import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
+import org.openforis.collectone.v2.web.domain.model.editor.DraftSampleGenerationResult
 import org.openforis.collectone.v2.web.domain.model.editor.SamplePlotLayers
-import org.openforis.collectone.v2.web.domain.model.editor.SampleQuotaPolicy
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreas
-import org.openforis.collectone.v2.web.domain.model.editor.SamplingMessage
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.v2.web.domain.model.editor.withGeneratedPlots
 import org.openforis.collectone.v2.web.domain.model.editor.withNewSeed
 import org.openforis.collectone.v2.web.domain.model.editor.withSampleDesign
+import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
-import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_already_generating
-import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_layer_missing
-import org.openforis.collectone.v2.web.ui.text.EditorText
-import org.openforis.collectone.v2.web.ui.text.toEditorText
 
 /**
  * [SamplePlotActions] of the Survey editor: sample plot layers, their designs, and generating their
- * plots with [generateSamplePlots]. Progress and failures go to [status]; [organizations] supplies
- * the quota limits a generated sample must stay within.
+ * plots with the session's [generator], whose results it reports as the texts the editor shows.
  */
 internal class SurveySamplePlotHandler(
   private val session: SurveyDraftSession,
   private val generateSamplePlots: GenerateSamplePlotsUseCase,
+  private val generator: DraftSamplePlotGenerator,
   private val scope: CoroutineScope,
-  private val status: SampleGenerationStatus,
-  private val organizations: () -> List<Organization>,
 ) : SamplePlotActions {
-  /** The running sample generation, which [cancelGeneration] cancels. */
-  private var generationJob: Job? = null
-
   override fun addSamplePlotsLayer(): String {
     var key = ""
     session.edit {
@@ -92,67 +71,13 @@ internal class SurveySamplePlotHandler(
     )
   }
 
-  private class HashCacheEntry(
-    val areaRef: Any?,
-    val property: String?,
-    val design: SampleDesignConfig,
-    val hash: String?,
-  )
-
-  /** Per-dataset cache so the hash is only recomputed when its inputs change (by identity). */
-  private val hashCache = mutableMapOf<String, HashCacheEntry>()
-
   /**
    * Fingerprint of generated layer [dataset]'s current inputs (area and design), or `null` if the
    * area isn't available. Cached, so calling it on every recomposition is cheap.
    */
-  fun currentInputHash(dataset: EntityDataset): String? {
-    val config = dataset.generator ?: return null
-    val design = config.withoutProvenance()
-    val current = session.draft
-    val (areaRef, property) =
-      when (val source = config.areaSource) {
-        SampleAreaSource.SurveyArea -> current.details.surveyArea?.parts to null
-        is SampleAreaSource.StrataLayer ->
-          current.datasets.firstOrNull { it.key == source.datasetKey }?.rows to
-            source.stratumProperty
-      }
-    hashCache[dataset.key]?.let { c ->
-      if (c.areaRef === areaRef && c.property == property && c.design == design) return c.hash
-    }
-    val hash = generateSamplePlots.inputHash(dataset, current.details.surveyArea, current.datasets)
-    hashCache[dataset.key] = HashCacheEntry(areaRef, property, design, hash)
-    return hash
-  }
+  fun currentInputHash(dataset: EntityDataset): String? = generator.currentInputHash(dataset)
 
-  override fun isDesignStale(dataset: EntityDataset): Boolean {
-    val lastRun = dataset.generator?.lastRun ?: return false
-    return currentInputHash(dataset) != lastRun.inputHash
-  }
-
-  /**
-   * Whether generated layer [dataset] should be (re)generated before its design is saved: it has no
-   * plots or no recorded run, or its area or design changed since the last run. Layers whose
-   * regeneration is blocked (e.g. plots already have submissions) or whose sampling area isn't
-   * available are left alone.
-   */
-  internal fun needsSampleGeneration(dataset: EntityDataset): Boolean {
-    val config = dataset.generator ?: return false
-    if (session.uiState.regenerateBlockedReason(dataset) != null) return false
-    if (samplingArea(config) !is SamplingAreaResult.Ready) return false
-    return dataset.rows.isEmpty() || config.lastRun == null || isDesignStale(dataset)
-  }
-
-  /**
-   * Generates, one layer after another, every layer of the draft that [needsSampleGeneration]; run
-   * when saving so a published survey never carries stale plots.
-   */
-  internal suspend fun generatePendingSamplePlots() {
-    val keys = session.draft.datasets.filter(::needsSampleGeneration).map { it.key }
-    for (key in keys) {
-      generateSample(key)
-    }
-  }
+  override fun isDesignStale(dataset: EntityDataset): Boolean = generator.isDesignStale(dataset)
 
   override fun generateSamplePlots(datasetKey: String) {
     scope.launch { generateSample(datasetKey) }
@@ -166,99 +91,20 @@ internal class SurveySamplePlotHandler(
    * cancelling ([cancelGeneration]) or a failure leaves the previous plots untouched. Failures are
    * also reported as a dataset issue until the next attempt.
    */
-  suspend fun generateSample(datasetKey: String): SampleGenerationOutcome {
-    if (status.progress != null) {
-      return SampleGenerationOutcome.Failed(
-        EditorText.Resource(Res.string.surveyeditor_sampling_already_generating)
-      )
-    }
-    session.uiState.readOnlyMessage?.let {
-      return SampleGenerationOutcome.Failed(EditorText.Resource(it))
-    }
-    val current = session.draft
-    val dataset =
-      current.datasets.firstOrNull { it.key == datasetKey }
-        ?: return SampleGenerationOutcome.Failed(
-          EditorText.Resource(Res.string.surveyeditor_sampling_layer_missing)
-        )
-    val config =
-      dataset.generator
-        ?: return SampleGenerationOutcome.Failed(SamplingMessage.NO_DESIGN.message().toEditorText())
-    session.uiState.regenerateBlockedReason(dataset)?.let {
-      return SampleGenerationOutcome.Blocked(it)
-    }
-    (samplingArea(config) as? SamplingAreaResult.Unavailable)?.let {
-      return fail(datasetKey, it.message.toEditorText())
-    }
-    status.setError(datasetKey, null)
-    val job = Job(currentCoroutineContext()[Job])
-    generationJob = job
-    val result =
-      try {
-        withContext(job) {
-          generateSamplePlots(
-            dataset = dataset,
-            surveyArea = current.details.surveyArea,
-            datasets = current.datasets,
-            onProgress = { plotsSoFar, expected ->
-              status.setProgress(SampleGenerationProgress(datasetKey, plotsSoFar, expected))
-            },
-          )
-        }
-      } catch (e: CancellationException) {
-        // Only [cancelGeneration] is reported as an outcome; a cancelled caller stops here too.
-        if (!job.isCancelled || !currentCoroutineContext().isActive) throw e
-        return SampleGenerationOutcome.Cancelled
-      } finally {
-        job.complete()
-        generationJob = null
-        status.setProgress(null)
-      }
-    return when (result) {
-      is GenerateSamplePlotsUseCase.Result.Failure -> fail(datasetKey, result.toEditorText())
-      is GenerateSamplePlotsUseCase.Result.Generated -> {
-        val quota = SampleQuotaPolicy.check(current, datasetKey, result.plotCount, organizations())
-        if (quota is SampleQuotaPolicy.Result.Exceeded) {
-          return fail(
-            datasetKey,
-            EditorText.Verbatim(
-              "Sample design generated ${quota.totalPlots} plots, exceeding the limit of ${quota.limit}."
-            ),
-          )
-        }
-        session.updateDataset(datasetKey) { it.withGeneratedPlots(result.dataset, config) }
+  suspend fun generateSample(datasetKey: String): SampleGenerationOutcome =
+    when (val result = generator.generate(datasetKey)) {
+      is DraftSampleGenerationResult.Generated ->
         SampleGenerationOutcome.Generated(result.plotCount)
-      }
+      DraftSampleGenerationResult.Cancelled -> SampleGenerationOutcome.Cancelled
+      is DraftSampleGenerationResult.Failed ->
+        SampleGenerationOutcome.Failed(result.failure.toEditorText())
+      is DraftSampleGenerationResult.Blocked ->
+        SampleGenerationOutcome.Blocked(regenerateBlockedText(result.submissions))
     }
-  }
 
   /** Same as [generateSample]; reads better at call sites that replace existing plots. */
   suspend fun regenerateSample(datasetKey: String): SampleGenerationOutcome =
     generateSample(datasetKey)
 
-  override fun cancelGeneration() {
-    generationJob?.cancel()
-  }
-
-  private fun fail(datasetKey: String, message: EditorText): SampleGenerationOutcome.Failed {
-    status.setError(datasetKey, message)
-    return SampleGenerationOutcome.Failed(message)
-  }
-
-  /** Forgets the cached design fingerprints, as when a new editing session starts. */
-  fun resetInputHashes() {
-    hashCache.clear()
-  }
-}
-
-/** Where [SurveySamplePlotHandler] reports the progress and failures of sample generation. */
-internal interface SampleGenerationStatus {
-  /** The running generation's progress, or `null` while none is running. */
-  val progress: SampleGenerationProgress?
-
-  /** Publishes the running generation's [progress]; `null` when it ends, succeeded or not. */
-  fun setProgress(progress: SampleGenerationProgress?)
-
-  /** Reports [message] as dataset [datasetKey]'s generation failure; `null` clears it. */
-  fun setError(datasetKey: String, message: EditorText?)
+  override fun cancelGeneration() = generator.cancel()
 }

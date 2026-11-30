@@ -26,7 +26,6 @@ import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
@@ -44,11 +43,12 @@ internal class SurveyEditorLifecycleHandler(
   private val store: SurveyEditorDraftStore,
   private val outcomeCard: SurveyOutcomeCardHolder,
   private val formEditors: SurveyFormEditors,
-  private val samplePlotHandler: SurveySamplePlotHandler,
 ) : SurveyNavigationActions, SurveyLifecycleActions {
   private val surveyEditorRepository = deps.surveyEditorRepository
   private val surveyLifecycle = deps.surveyLifecycle
   private val saveSurveyDraft = deps.saveSurveyDraft
+  private val draftSession = deps.sessionUseCase
+  private val sampleGenerator = deps.sampleGenerator
   private val deleteSurveyUseCase = deps.deleteSurvey
   private val getRestorableWorkingCopy = deps.getRestorableWorkingCopy
 
@@ -85,10 +85,10 @@ internal class SurveyEditorLifecycleHandler(
    * sample design fingerprints. Called when the app's session is reset.
    */
   fun reset() {
-    store.startOver(surveyId = data.value.surveyId)
+    draftSession.reset()
+    store.resetScreen()
     outcomeCard.dismiss()
     formEditors.clear()
-    samplePlotHandler.resetInputHashes()
   }
 
   /**
@@ -101,62 +101,14 @@ internal class SurveyEditorLifecycleHandler(
     initialDraft: SurveyEditorDraft,
     opened: SurveyEditorDraft = initialDraft,
   ) {
-    val withSuggestedSpacing = SuggestedGridSpacing.applyTo(initialDraft, initialDraft)
-    store.startOver(
-      surveyId = surveyId,
-      opened = if (opened === initialDraft) withSuggestedSpacing else opened,
-      draft = withSuggestedSpacing,
-    )
+    draftSession.open(surveyId, initialDraft, opened)
+    store.resetScreen()
     outcomeCard.dismiss()
     formEditors.clear()
-    samplePlotHandler.resetInputHashes()
   }
 
   /** Saves the current working draft to the repository without emitting a leave-editor event. */
-  suspend fun saveWorkingDraftNow(): SurveyEditorDraft? {
-    val surveyId = activeSessionSurveyId
-    if (surveyId.isBlank()) return null
-    store.update { it.copy(isSaving = true) }
-    return saveSession(surveyId, previous = opened, snapshot = draft)
-  }
-
-  /**
-   * Saves [surveyId]'s edits and ends its editing session. The save keeps going if the organizer
-   * leaves the editor or opens another survey meanwhile: it then saves [snapshot] (the draft when
-   * saving started) and leaves the other survey's session alone. Autosave and discarding are paused
-   * while [SurveyEditorSession.isSaving], so neither can resurrect or drop the edits being saved.
-   */
-  private suspend fun saveSession(
-    surveyId: String,
-    previous: SurveyEditorDraft,
-    snapshot: SurveyEditorDraft,
-  ): SurveyEditorDraft {
-    fun isSameSession() = session.value.surveyId == surveyId && data.value.surveyId == surveyId
-    try {
-      if (isSameSession()) samplePlotHandler.generatePendingSamplePlots()
-      val toSave = if (isSameSession() && session.value.draft != null) draft else snapshot
-      saveSurveyDraft.save(surveyId, toSave, previous = previous)
-      return toSave
-    } finally {
-      val endsSession = session.value.surveyId == surveyId
-      store.update {
-        if (it.surveyId != surveyId) {
-          it.copy(isSaving = false)
-        } else {
-          it.copy(
-            draft = null,
-            opened = null,
-            isPromptingWorkingCopy = false,
-            isSaving = false,
-            notice = null,
-            datasetUndoRedo = emptyMap(),
-          )
-        }
-      }
-      if (endsSession) store.updateScreen { it.copy(generationErrors = emptyMap()) }
-      if (isSameSession()) formEditors.clearUndoRedo()
-    }
-  }
+  suspend fun saveWorkingDraftNow(): SurveyEditorDraft? = draftSession.saveNow()
 
   // --- Navigation, layout & lifecycle ---
 
@@ -205,49 +157,17 @@ internal class SurveyEditorLifecycleHandler(
     val previous = opened
     store.update { it.copy(isSaving = true) }
     scope.launch {
-      saveSession(surveyId, previous = previous, snapshot = currentDraft)
+      draftSession.save(surveyId, previous = previous, snapshot = currentDraft)
       _events.tryEmit(SurveyEditorEvent.Published)
     }
   }
 
   override fun discardChanges() {
     if (session.value.isSaving) return
-    val discardedSurveyId = clearSessionForDiscard()
+    val discardedSurveyId = draftSession.dropEdits()
     if (discardedSurveyId != null) {
       scope.launch { surveyEditorRepository.discardWorkingCopy(discardedSurveyId) }
     }
-  }
-
-  /**
-   * Resets uncommitted session state synchronously and returns the survey ID whose working copy
-   * should be discarded, or `null` if no stored working copy needs discarding.
-   */
-  private fun clearSessionForDiscard(): String? {
-    val discardedSurveyId =
-      session.value.surveyId.takeIf {
-        session.value.draft != null || data.value.workingCopyDraft != null
-      } ?: data.value.surveyId.takeIf { it.isNotBlank() && data.value.workingCopyDraft != null }
-    val live = data.value.liveDraft
-    formEditors.clearUndoRedo()
-    store.update { s ->
-      val current = s.section
-      val stillExists =
-        when (current) {
-          is SurveyEditorSection.Form -> live.forms.any { it.key == current.key }
-          is SurveyEditorSection.Dataset -> live.datasets.any { it.key == current.key }
-          else -> true
-        }
-      s.copy(
-        draft = null,
-        opened = null,
-        isPromptingWorkingCopy = false,
-        notice = null,
-        datasetUndoRedo = emptyMap(),
-        section = if (stillExists) current else SurveyEditorSection.Details,
-      )
-    }
-    store.updateScreen { it.copy(generationErrors = emptyMap()) }
-    return discardedSurveyId
   }
 
   override fun close() {
@@ -260,7 +180,7 @@ internal class SurveyEditorLifecycleHandler(
     val surveyId = current.surveyId
     if (session.value.isSaving || !current.canManageSurvey || surveyId.isBlank()) return
     // Uncommitted edits of a survey being deleted can't be kept.
-    val discardedSurveyId = clearSessionForDiscard()
+    val discardedSurveyId = draftSession.dropEdits()
     outcomeCard.dismiss()
     scope.launch {
       deleteSurveyUseCase(surveyId, discardWorkingCopyOf = discardedSurveyId)
@@ -311,7 +231,7 @@ internal class SurveyEditorLifecycleHandler(
     // A closed or archived survey is read-only, so uncommitted edits can't be kept.
     val discardedSurveyId =
       if (state == SurveyLifecycleState.CLOSED || state == SurveyLifecycleState.ARCHIVED) {
-        clearSessionForDiscard()
+        draftSession.dropEdits()
       } else {
         outcomeCard.dismiss()
         null
@@ -332,7 +252,7 @@ internal class SurveyEditorLifecycleHandler(
     current: SurveyEditorUiState,
   ): Boolean =
     state == SurveyLifecycleState.PUBLISHED &&
-      (current.canPublish || draft.datasets.any(samplePlotHandler::needsSampleGeneration))
+      (current.canPublish || draft.datasets.any(sampleGenerator::needsGeneration))
 
   private suspend fun applyLifecycleTransition(
     lifecycle: SurveyLifecycleUseCase,

@@ -37,6 +37,7 @@ import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
+import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
@@ -114,10 +115,22 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
         impactEventRepository,
         CoroutineScope(SupervisorJob() + dispatcher),
       ),
+    /**
+     * Generates the sample plots of the draft's layers; the web session has one, over the same
+     * working copy.
+     */
+    sampleGenerator: DraftSamplePlotGenerator =
+      DraftSamplePlotGenerator(
+        draftEditing,
+        generateSamplePlots,
+        organizationRepository,
+        CoroutineScope(SupervisorJob() + dispatcher),
+      ),
   ) : this(
     SurveyEditorParts(
       SurveyEditorDependencies(
         draftEditing = draftEditing,
+        sampleGenerator = sampleGenerator,
         surveyRepository = surveyRepository,
         surveyEditorRepository = surveyEditorRepository,
         organizationRepository = organizationRepository,

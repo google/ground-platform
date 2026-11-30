@@ -307,7 +307,7 @@ data class SurveyEditorUiState(
     if (dataset.generator?.lastRun == null) return null
     val n = submissionsReferencing(dataset)
     if (n == 0) return null
-    return EditorText.Plural(Res.plurals.surveyeditor_regenerate_blocked, n)
+    return regenerateBlockedText(n)
   }
 
   // --- Organizations ---
@@ -343,3 +343,7 @@ sealed interface SurveyEditorEvent {
   /** The survey was moved to Trash; the shell leaves the editor and the survey's pages. */
   data object Deleted : SurveyEditorEvent
 }
+
+/** Why sample plots that [submissions] submissions reference can't be regenerated. */
+internal fun regenerateBlockedText(submissions: Int): EditorText =
+  EditorText.Plural(Res.plurals.surveyeditor_regenerate_blocked, submissions)

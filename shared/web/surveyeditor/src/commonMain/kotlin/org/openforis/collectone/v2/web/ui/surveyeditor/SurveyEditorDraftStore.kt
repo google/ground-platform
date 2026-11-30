@@ -42,12 +42,14 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSes
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.DeleteSurveyUseCase
+import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.GetRestorableWorkingCopyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ImportFormIntoDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SaveSurveyDraftUseCase
+import org.openforis.collectone.v2.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
@@ -62,6 +64,8 @@ import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
 internal class SurveyEditorDependencies(
   /** The working copy of the survey's draft, which the editor reads and changes. */
   val draftEditing: SurveyDraftEditingRepository,
+  /** Generates the sample plots of the draft's layers. */
+  val sampleGenerator: DraftSamplePlotGenerator,
   val surveyRepository: SurveyRepository,
   val surveyEditorRepository: SurveyEditorRepository,
   val organizationRepository: OrganizationRepository,
@@ -88,6 +92,9 @@ internal class SurveyEditorDependencies(
   /** Deletes the survey. */
   val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
 
+  /** Opens, saves, and drops the draft's editing sessions. */
+  val sessionUseCase = SurveyDraftSessionUseCase(draftEditing, sampleGenerator, saveSurveyDraft)
+
   /** Finds the survey's unsaved edits worth offering to continue. */
   val getRestorableWorkingCopy = GetRestorableWorkingCopyUseCase(surveyEditorRepository)
 }
@@ -111,6 +118,7 @@ internal class SurveyEditorDraftStore(
   private val recordFormMutation: (String, SurveyEditorDraft, SurveyEditorDraft) -> Unit,
 ) {
   private val draftEditing = deps.draftEditing
+  private val startDraftSession = deps.sessionUseCase
   private val organizationRepository = deps.organizationRepository
   private val authRepository = deps.authRepository
   private val placeRepository = deps.placeRepository
@@ -168,16 +176,12 @@ internal class SurveyEditorDraftStore(
     draft: SurveyEditorDraft? = null,
     isPromptingWorkingCopy: Boolean = false,
   ) {
-    draftEditing.update {
-      SurveyDraftEditingSession(
-        surveyId = surveyId,
-        opened = opened,
-        draft = draft,
-        isPromptingWorkingCopy = isPromptingWorkingCopy,
-      )
-    }
-    mutableScreen.update { it.startingOver() }
+    startDraftSession.start(surveyId, opened, draft, isPromptingWorkingCopy)
+    resetScreen()
   }
+
+  /** Puts the editor's own screen state back to how a new editing session starts. */
+  fun resetScreen() = mutableScreen.update { it.startingOver() }
 
   /** The library and dictionary writes the Form editors request; see [SurveyLibraryHandler]. */
   val libraryHandler =

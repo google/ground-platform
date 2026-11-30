@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
+import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,14 +23,17 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
+import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.v2.app.domain.model.editor.GenerationRecord
@@ -39,7 +43,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.toGeoCoord
+import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.app.testing.testScope
 import org.openforis.collectone.v2.core.sampling.GeneratedPlot
@@ -371,6 +377,71 @@ class SampleGenerationTest {
     val updatedCount = state.dataset(key).rows.size
     assertTrue(updatedCount in 1..<initialCount)
     assertFalse(state.isDesignStale(state.dataset(key)))
+  }
+
+  @Test
+  fun discardChanges_withGenerationErrors_emitsUiStateOnce() = runTest {
+    val state = newState()
+    val key = state.addGridLayer()
+    state.setSurveyArea(null)
+    assertIs<SampleGenerationOutcome.Failed>(state.generateSample(key))
+    assertTrue(state.ui.generationErrors.containsKey(key))
+
+    state.uiState.test {
+      assertTrue(awaitItem().generationErrors.containsKey(key))
+      state.discardChanges()
+      val cleared = awaitItem()
+      assertTrue(cleared.generationErrors.isEmpty())
+      assertFalse(cleared.isDirty)
+      expectNoEvents()
+    }
+  }
+
+  @Test
+  fun publish_withGenerationErrors_emitsUiStateOnceWhenSavingFinishes() = runTest {
+    val draft = SurveyEditorSamples.draft()
+    val fakeRepo = FakeSurveyEditorRepository(draft)
+    val gate = CompletableDeferred<Unit>()
+    val gatedRepo =
+      object : SurveyEditorRepository by fakeRepo {
+        override suspend fun saveDraft(
+          surveyId: String,
+          draft: SurveyEditorDraft,
+          previous: SurveyEditorDraft?,
+        ) {
+          gate.await()
+          fakeRepo.saveDraft(surveyId, draft, previous)
+        }
+      }
+    val state =
+      surveyEditorViewModel(
+        draft,
+        editorRepository = gatedRepo,
+        samplingEngine = FailingEngine("boom"),
+        clock = FakeClock(Instant.parse(now)),
+      )
+    val key = state.addGridLayer()
+
+    state.uiState.test {
+      awaitItem()
+      state.publish()
+      // Drain emissions until saving is parked at the repository gate with the error recorded.
+      var saving = awaitItem()
+      while (!saving.isSaving || !saving.generationErrors.containsKey(key)) {
+        saving = awaitItem()
+      }
+      expectNoEvents()
+
+      gate.complete(Unit)
+      // Clearing saving, draft, and generationErrors happens in one session update, so the very
+      // first emission after saving finishes already has generationErrors empty (never an
+      // intermediate state with isSaving=false and stale errors).
+      val finished = awaitItem()
+      assertFalse(finished.isSaving)
+      assertTrue(finished.generationErrors.isEmpty())
+      assertFalse(finished.isDirty)
+      cancelAndIgnoreRemainingEvents()
+    }
   }
 
   private class FailingEngine(private val message: String) : SamplingEngine {
