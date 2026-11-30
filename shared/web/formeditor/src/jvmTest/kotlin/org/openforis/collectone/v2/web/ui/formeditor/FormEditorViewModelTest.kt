@@ -112,23 +112,18 @@ class FormEditorViewModelTest {
         MutableStateFlow(
           EditorForm(formId = "fatigue_test", title = "Survey", questions = initialQuestions)
         )
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Exactly 10 questions -> 20 minutes -> no fatigue warning.
-      assertEquals(10, vm.uiState.value.longestPathQuestionCount)
-      assertEquals(20, vm.uiState.value.estimatedCompletionMinutes)
-      assertFalse(vm.uiState.value.isFatigueWarning)
+      assertEquals(10, vm.editor.uiState.value.longestPathQuestionCount)
+      assertEquals(20, vm.editor.uiState.value.estimatedCompletionMinutes)
+      assertFalse(vm.editor.uiState.value.isFatigueWarning)
 
       // Adding an 11th question -> 22 minutes -> triggers fatigue warning (> 10 questions).
-      vm.addQuestion(EditorQuestionType.TEXT)
-      assertEquals(11, vm.uiState.value.longestPathQuestionCount)
-      assertEquals(22, vm.uiState.value.estimatedCompletionMinutes)
-      assertTrue(vm.uiState.value.isFatigueWarning)
+      vm.questions.addQuestion(EditorQuestionType.TEXT)
+      assertEquals(11, vm.editor.uiState.value.longestPathQuestionCount)
+      assertEquals(22, vm.editor.uiState.value.estimatedCompletionMinutes)
+      assertTrue(vm.editor.uiState.value.isFatigueWarning)
     } finally {
       scope.cancel()
     }
@@ -149,20 +144,15 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
-      vm.createDatasetForChoiceQuestion(0, DatasetKind.MAP_LAYER)
-      val updatedQ = vm.uiState.value.form.questions[0]
+      vm.choices.createDatasetForChoiceQuestion(0, DatasetKind.MAP_LAYER)
+      val updatedQ = vm.editor.uiState.value.form.questions[0]
       assertEquals(ChoiceSource.MAP_LAYER, updatedQ.choiceSource)
       assertEquals("new_dataset", updatedQ.choiceDatasetId)
 
-      vm.createDatasetForChoiceQuestion("q1", DatasetKind.DATA_TABLE)
-      val updatedQ2 = vm.uiState.value.form.questions[0]
+      vm.choices.createDatasetForChoiceQuestion("q1", DatasetKind.DATA_TABLE)
+      val updatedQ2 = vm.editor.uiState.value.form.questions[0]
       assertEquals(ChoiceSource.DATA_TABLE, updatedQ2.choiceSource)
       assertEquals("new_dataset", updatedQ2.choiceDatasetId)
     } finally {
@@ -198,24 +188,19 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Set parent question key
-      vm.updateQuestionParentKey(1, "country")
-      assertEquals("country", vm.uiState.value.form.questions[1].parentQuestionKey)
+      vm.choices.updateQuestionParentKey(1, "country")
+      assertEquals("country", vm.editor.uiState.value.form.questions[1].parentQuestionKey)
 
       // Set choice parent value by index
-      vm.updateChoiceParentValue(1, 0, "us")
-      assertEquals("us", vm.uiState.value.form.questions[1].choices[0].parentValue)
+      vm.choices.updateChoiceParentValue(1, 0, "us")
+      assertEquals("us", vm.editor.uiState.value.form.questions[1].choices[0].parentValue)
 
       // Set choice parent value by key
-      vm.updateChoiceParentValue("region", 1, "ca")
-      assertEquals("ca", vm.uiState.value.form.questions[1].choices[1].parentValue)
+      vm.choices.updateChoiceParentValue("region", 1, "ca")
+      assertEquals("ca", vm.editor.uiState.value.form.questions[1].choices[1].parentValue)
     } finally {
       scope.cancel()
     }
@@ -235,12 +220,7 @@ class FormEditorViewModelTest {
       MutableStateFlow(EditorForm(formId = "import_form", title = "Import", questions = listOf(q1)))
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       val importedChoices =
         listOf(
@@ -249,17 +229,17 @@ class FormEditorViewModelTest {
         )
 
       // Append = false -> Replaces choices
-      vm.importQuestionChoices(0, importedChoices, append = false)
-      assertEquals(2, vm.uiState.value.form.questions[0].choices.size)
-      assertEquals("apple", vm.uiState.value.form.questions[0].choices[0].value)
-      assertEquals("fruit", vm.uiState.value.form.questions[0].choices[0].parentValue)
-      assertEquals("carrot", vm.uiState.value.form.questions[0].choices[1].value)
+      vm.choices.importQuestionChoices(0, importedChoices, append = false)
+      assertEquals(2, vm.editor.uiState.value.form.questions[0].choices.size)
+      assertEquals("apple", vm.editor.uiState.value.form.questions[0].choices[0].value)
+      assertEquals("fruit", vm.editor.uiState.value.form.questions[0].choices[0].parentValue)
+      assertEquals("carrot", vm.editor.uiState.value.form.questions[0].choices[1].value)
 
       // Append = true -> Appends choices
       val additionalChoices = listOf(EditorChoice("banana", "Banana", parentValue = "fruit"))
-      vm.importQuestionChoices("q1", additionalChoices, append = true)
-      assertEquals(3, vm.uiState.value.form.questions[0].choices.size)
-      assertEquals("banana", vm.uiState.value.form.questions[0].choices[2].value)
+      vm.choices.importQuestionChoices("q1", additionalChoices, append = true)
+      assertEquals(3, vm.editor.uiState.value.form.questions[0].choices.size)
+      assertEquals("banana", vm.editor.uiState.value.form.questions[0].choices[2].value)
     } finally {
       scope.cancel()
     }
@@ -287,36 +267,31 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Add section
-      val secId = vm.addSection("Trees", repeatable = true)
-      assertEquals(1, vm.uiState.value.form.sections.size)
-      val sec = vm.uiState.value.form.sections[0]
+      val secId = vm.questions.addSection("Trees", repeatable = true)
+      assertEquals(1, vm.editor.uiState.value.form.sections.size)
+      val sec = vm.editor.uiState.value.form.sections[0]
       assertEquals(secId, sec.id)
       assertEquals("Trees", sec.title)
       assertTrue(sec.repeatable)
 
       // Assign questions to section
-      vm.setQuestionSection(0, secId)
-      vm.setQuestionSection("q2", secId)
-      assertEquals(secId, vm.uiState.value.form.questions[0].sectionId)
-      assertEquals(secId, vm.uiState.value.form.questions[1].sectionId)
+      vm.questions.setQuestionSection(0, secId)
+      vm.questions.setQuestionSection("q2", secId)
+      assertEquals(secId, vm.editor.uiState.value.form.questions[0].sectionId)
+      assertEquals(secId, vm.editor.uiState.value.form.questions[1].sectionId)
 
       // Update section
-      vm.updateSection(secId) { it.copy(repeatCountExpression = "5") }
-      assertEquals("5", vm.uiState.value.form.sections[0].repeatCountExpression)
+      vm.questions.updateSection(secId) { it.copy(repeatCountExpression = "5") }
+      assertEquals("5", vm.editor.uiState.value.form.sections[0].repeatCountExpression)
 
       // Delete section -> unassigns questions
-      vm.deleteSection(secId)
-      assertEquals(0, vm.uiState.value.form.sections.size)
-      assertEquals("", vm.uiState.value.form.questions[0].sectionId)
-      assertEquals("", vm.uiState.value.form.questions[1].sectionId)
+      vm.questions.deleteSection(secId)
+      assertEquals(0, vm.editor.uiState.value.form.sections.size)
+      assertEquals("", vm.editor.uiState.value.form.questions[0].sectionId)
+      assertEquals("", vm.editor.uiState.value.form.questions[1].sectionId)
     } finally {
       scope.cancel()
     }
@@ -399,38 +374,34 @@ class FormEditorViewModelTest {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
       val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = datasetsFlow,
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+        FormEditorViewModels.standalone(initialForm = formFlow.value, datasets = datasetsFlow.value)
 
       // Initial: MANUAL
       assertEquals(
         ChoiceSource.MANUAL,
-        vm.uiState.value.form.questions[0].effectiveChoiceSource(datasetsFlow.value),
+        vm.editor.uiState.value.form.questions[0].effectiveChoiceSource(datasetsFlow.value),
       )
-      assertEquals(null, vm.uiState.value.form.questions[0].choiceDatasetId)
+      assertEquals(null, vm.editor.uiState.value.form.questions[0].choiceDatasetId)
 
       // Switch to MAP_LAYER
-      vm.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
-      val qMap = vm.uiState.value.form.questions[0]
+      vm.choices.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
+      val qMap = vm.editor.uiState.value.form.questions[0]
       assertEquals(ChoiceSource.MAP_LAYER, qMap.choiceSource)
       assertEquals("layer_1", qMap.choiceDatasetId)
       assertEquals(ChoiceSource.MAP_LAYER, qMap.effectiveChoiceSource(datasetsFlow.value))
       assertTrue(qMap.usesDatasetChoices)
 
       // Switch to DATA_TABLE
-      vm.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
-      val qTable = vm.uiState.value.form.questions[0]
+      vm.choices.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
+      val qTable = vm.editor.uiState.value.form.questions[0]
       assertEquals(ChoiceSource.DATA_TABLE, qTable.choiceSource)
       assertEquals("table_1", qTable.choiceDatasetId)
       assertEquals(ChoiceSource.DATA_TABLE, qTable.effectiveChoiceSource(datasetsFlow.value))
       assertTrue(qTable.usesDatasetChoices)
 
       // Switch BACK to MANUAL (bug fix verification!)
-      vm.setChoiceSource("q1", ChoiceSource.MANUAL)
-      val qManual = vm.uiState.value.form.questions[0]
+      vm.choices.setChoiceSource("q1", ChoiceSource.MANUAL)
+      val qManual = vm.editor.uiState.value.form.questions[0]
       assertEquals(ChoiceSource.MANUAL, qManual.choiceSource)
       assertEquals(null, qManual.choiceDatasetId)
       assertEquals(ChoiceSource.MANUAL, qManual.effectiveChoiceSource(datasetsFlow.value))
@@ -453,12 +424,7 @@ class FormEditorViewModelTest {
     val formFlow = MutableStateFlow(EditorForm(formId = "f1", title = "F1", questions = listOf(q1)))
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Real CSV content with headers: value, label, parent
       val csvContent =
@@ -476,8 +442,8 @@ class FormEditorViewModelTest {
       assertEquals("evergreen", csvParsed[0].parentValue)
 
       // Replace choices (append = false)
-      vm.importQuestionChoices("q1", csvParsed, append = false)
-      val qAfterReplace = vm.uiState.value.form.questions[0]
+      vm.choices.importQuestionChoices("q1", csvParsed, append = false)
+      val qAfterReplace = vm.editor.uiState.value.form.questions[0]
       assertEquals(3, qAfterReplace.choices.size)
       assertEquals("pine", qAfterReplace.choices[0].value)
       assertEquals("maple", qAfterReplace.choices[1].value)
@@ -496,8 +462,8 @@ class FormEditorViewModelTest {
       assertEquals("Cedar", txtParsed[0].label)
 
       // Append choices (append = true)
-      vm.importQuestionChoices("q1", txtParsed, append = true)
-      val qAfterAppend = vm.uiState.value.form.questions[0]
+      vm.choices.importQuestionChoices("q1", txtParsed, append = true)
+      val qAfterAppend = vm.editor.uiState.value.form.questions[0]
       assertEquals(5, qAfterAppend.choices.size)
       assertEquals("cedar", qAfterAppend.choices[3].value)
       assertEquals("spruce", qAfterAppend.choices[4].value)
@@ -552,21 +518,16 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Move q4 into section (move from index 3 up to index 2, delta = -1)
-      vm.moveQuestion("q4", -1)
-      val q4Moved = vm.uiState.value.form.questions.first { it.key == "q4" }
+      vm.questions.moveQuestion("q4", -1)
+      val q4Moved = vm.editor.uiState.value.form.questions.first { it.key == "q4" }
       assertEquals("sec1", q4Moved.sectionId)
 
       // Move q2 out of section (move from index 1 to index 0, delta = -1)
-      vm.moveQuestion("q2", -1)
-      val q2Moved = vm.uiState.value.form.questions.first { it.key == "q2" }
+      vm.questions.moveQuestion("q2", -1)
+      val q2Moved = vm.editor.uiState.value.form.questions.first { it.key == "q2" }
       assertEquals("", q2Moved.sectionId)
     } finally {
       scope.cancel()
@@ -590,31 +551,26 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Select section
-      vm.selectSection("sec1")
-      assertEquals("sec1", vm.uiState.value.selectedSectionId)
-      assertEquals("sec1", vm.uiState.value.selectedSection?.id)
-      assertEquals(null, vm.uiState.value.selectedKey)
-      assertFalse(vm.uiState.value.isFormSelected)
+      vm.editor.selectSection("sec1")
+      assertEquals("sec1", vm.editor.uiState.value.selectedSectionId)
+      assertEquals("sec1", vm.editor.uiState.value.selectedSection?.id)
+      assertEquals(null, vm.editor.uiState.value.selectedKey)
+      assertFalse(vm.editor.uiState.value.isFormSelected)
 
       // Select question clears section selection
-      vm.select("q1")
-      assertEquals(null, vm.uiState.value.selectedSectionId)
-      assertEquals("q1", vm.uiState.value.selectedKey)
+      vm.editor.select("q1")
+      assertEquals(null, vm.editor.uiState.value.selectedSectionId)
+      assertEquals("q1", vm.editor.uiState.value.selectedKey)
 
       // Select section again, then deselect
-      vm.selectSection("sec1")
-      assertEquals("sec1", vm.uiState.value.selectedSectionId)
-      vm.selectSection(null)
-      assertEquals(null, vm.uiState.value.selectedSectionId)
-      assertTrue(vm.uiState.value.isFormSelected)
+      vm.editor.selectSection("sec1")
+      assertEquals("sec1", vm.editor.uiState.value.selectedSectionId)
+      vm.editor.selectSection(null)
+      assertEquals(null, vm.editor.uiState.value.selectedSectionId)
+      assertTrue(vm.editor.uiState.value.isFormSelected)
     } finally {
       scope.cancel()
     }
@@ -666,16 +622,11 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Drag q4 into sec1 at target index 1
-      vm.moveQuestionTo("q4", 1, targetSectionId = "sec1")
-      val questions = vm.uiState.value.form.questions
+      vm.questions.moveQuestionTo("q4", 1, targetSectionId = "sec1")
+      val questions = vm.editor.uiState.value.form.questions
       assertEquals(listOf("q1", "q4", "q2", "q3"), questions.map { it.key })
       assertEquals("sec1", questions.first { it.key == "q4" }.sectionId)
       // Check section members are contiguous
@@ -724,16 +675,11 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Move q1 out of section to end of form
-      vm.moveQuestionTo("q1", 2, targetSectionId = "")
-      val questions = vm.uiState.value.form.questions
+      vm.questions.moveQuestionTo("q1", 2, targetSectionId = "")
+      val questions = vm.editor.uiState.value.form.questions
       assertEquals(listOf("q2", "q3", "q1"), questions.map { it.key })
       assertEquals("", questions.first { it.key == "q1" }.sectionId)
       assertEquals("sec1", questions.first { it.key == "q2" }.sectionId)
@@ -780,16 +726,11 @@ class FormEditorViewModelTest {
       )
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       // Reorder q1 to after q3
-      vm.moveQuestionTo("q1", 2, targetSectionId = "sec1")
-      val questions = vm.uiState.value.form.questions
+      vm.questions.moveQuestionTo("q1", 2, targetSectionId = "sec1")
+      val questions = vm.editor.uiState.value.form.questions
       assertEquals(listOf("q2", "q3", "q1"), questions.map { it.key })
       assertTrue(questions.all { it.sectionId == "sec1" })
     } finally {
@@ -820,12 +761,7 @@ class FormEditorViewModelTest {
     val formFlow = MutableStateFlow(EditorForm(formId = "f1", title = "F1", questions = listOf(q)))
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     try {
-      val vm =
-        FormEditorViewModel(
-          formFlow = formFlow,
-          datasetsFlow = MutableStateFlow(emptyList()),
-          updateForm = { transform -> formFlow.value = transform(formFlow.value) },
-        )
+      val vm = FormEditorViewModels.standalone(initialForm = formFlow.value)
 
       val imported =
         listOf(
@@ -833,8 +769,8 @@ class FormEditorViewModelTest {
           org.openforis.collectone.v2.app.domain.model.editor.EditorChoice("banana", "Banana"),
         )
       // Even with append = true, placeholder choices option_1 and option_2 are replaced cleanly
-      vm.importQuestionChoices("q_select", imported, append = true)
-      val updatedChoices = vm.uiState.value.form.questions.first().choices
+      vm.choices.importQuestionChoices("q_select", imported, append = true)
+      val updatedChoices = vm.editor.uiState.value.form.questions.first().choices
       assertEquals(2, updatedChoices.size)
       assertEquals("apple", updatedChoices[0].value)
       assertEquals("banana", updatedChoices[1].value)

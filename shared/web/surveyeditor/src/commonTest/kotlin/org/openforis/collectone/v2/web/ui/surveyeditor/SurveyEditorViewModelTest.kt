@@ -159,15 +159,15 @@ class SurveyEditorViewModelTest {
     val f = Fixture()
     val editor = f.viewModel.formEditor("f1")
     assertSame(editor, f.viewModel.formEditor("f1"))
-    assertEquals(f.draft.forms.first().form, editor.uiState.value.form)
+    assertEquals(f.draft.forms.first().form, editor.editor.uiState.value.form)
 
-    editor.updateTitle("Visit v2")
+    editor.editor.updateTitle("Visit v2")
     assertEquals("Visit v2", f.uiState.form("f1")?.form?.title)
-    assertEquals("Visit v2", editor.uiState.value.form.title)
+    assertEquals("Visit v2", editor.editor.uiState.value.form.title)
     assertTrue(f.uiState.hasUnpublishedChanges)
 
     // The Form editor sees the survey's datasets, with its own linked one flagged.
-    assertEquals(f.draft.datasets.size, editor.uiState.value.datasets.size)
+    assertEquals(f.draft.datasets.size, editor.editor.uiState.value.datasets.size)
 
     f.viewModel.deleteForm("f1")
     val replacement = f.viewModel.formEditor("f1")
@@ -182,7 +182,7 @@ class SurveyEditorViewModelTest {
     val linked = f.uiState.datasets.single { it.linkedFormKey == formKey }
     assertEquals(DatasetKind.DATA_TABLE, linked.kind)
 
-    f.viewModel.formEditor(formKey).addQuestion(EditorQuestionType.LOCATION)
+    f.viewModel.formEditor(formKey).questions.addQuestion(EditorQuestionType.LOCATION)
     val synced = f.uiState.dataset(linked.key)!!
     assertEquals(DatasetKind.MAP_LAYER, synced.kind)
     // The location answer becomes each new feature's geometry, so it isn't mirrored as a property.
@@ -270,7 +270,7 @@ class SurveyEditorViewModelTest {
 
     // 1. Add a LOCATION question: mutates both the form and the linked dataset (DATA_TABLE ->
     // MAP_LAYER).
-    editor.addQuestion(EditorQuestionType.LOCATION)
+    editor.questions.addQuestion(EditorQuestionType.LOCATION)
     val locationKey = assertNotNull(editor.ui.selectedKey)
     assertEquals(DatasetKind.MAP_LAYER, f.uiState.dataset(linked.key)?.kind)
     // The location becomes each feature's geometry rather than a property.
@@ -286,7 +286,7 @@ class SurveyEditorViewModelTest {
     assertEquals(2, editor.ui.undoStack.size)
 
     // Undo step 2: restores CREATE mode and the linked MAP_LAYER dataset.
-    editor.undo()
+    editor.editor.undo()
     assertEquals(SaveToMode.CREATE, editor.ui.form.saveTo.mode)
     assertEquals(DatasetKind.MAP_LAYER, f.uiState.dataset(linked.key)?.kind)
     assertEquals(locationKey, editor.ui.selectedKey)
@@ -294,7 +294,7 @@ class SurveyEditorViewModelTest {
     assertTrue(editor.ui.canRedo)
 
     // Undo step 1: removes the LOCATION question and rewinds the linked dataset back to DATA_TABLE.
-    editor.undo()
+    editor.editor.undo()
     assertNull(editor.ui.form.questions.firstOrNull { it.key == locationKey })
     assertEquals(DatasetKind.DATA_TABLE, f.uiState.dataset(linked.key)?.kind)
     assertFalse(f.uiState.dataset(linked.key)!!.properties.any { it.name == "location" })
@@ -302,10 +302,10 @@ class SurveyEditorViewModelTest {
     assertTrue(editor.ui.canRedo)
 
     // Redo step 1 and step 2.
-    editor.redo()
+    editor.editor.redo()
     assertNotNull(editor.ui.form.questions.firstOrNull { it.key == locationKey })
     assertEquals(DatasetKind.MAP_LAYER, f.uiState.dataset(linked.key)?.kind)
-    editor.redo()
+    editor.editor.redo()
     assertEquals(SaveToMode.UPDATE, editor.ui.form.saveTo.mode)
     assertNull(f.uiState.dataset(linked.key))
     assertFalse(editor.ui.canRedo)
@@ -385,7 +385,7 @@ class SurveyEditorViewModelTest {
     f.viewModel.addForm()
     val formKey = (f.uiState.section as SurveyEditorSection.Form).key
     val editor = f.viewModel.formEditor(formKey)
-    editor.addQuestion(EditorQuestionType.SELECT_ONE)
+    editor.questions.addQuestion(EditorQuestionType.SELECT_ONE)
     val qIndex = editor.ui.form.questions.lastIndex
 
     // Create Map Layer dataset for question
@@ -402,7 +402,7 @@ class SurveyEditorViewModelTest {
     assertEquals(SurveyEditorSection.Form(formKey), f.uiState.section)
 
     // Call from FormEditorViewModel delegate
-    editor.createDatasetForChoiceQuestion(qIndex, DatasetKind.DATA_TABLE)
+    editor.choices.createDatasetForChoiceQuestion(qIndex, DatasetKind.DATA_TABLE)
     assertEquals(initialDatasetCount + 2, f.uiState.datasets.size)
     val createdDataTable = f.uiState.datasets.last()
     assertEquals(DatasetKind.DATA_TABLE, createdDataTable.kind)

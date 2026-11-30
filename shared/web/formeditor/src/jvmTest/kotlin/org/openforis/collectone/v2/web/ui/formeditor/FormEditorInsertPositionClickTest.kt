@@ -50,17 +50,15 @@ class FormEditorInsertPositionClickTest {
 
   private fun withEditor(
     form: EditorForm,
-    block: androidx.compose.ui.test.ComposeUiTest.(FormEditorViewModel) -> Unit,
+    block: androidx.compose.ui.test.ComposeUiTest.(FormEditorViewModels) -> Unit,
   ) =
     runDesktopComposeUiTest(width = 1800, height = 1100) {
       val state = formEditorViewModel(form)
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
           )
         }
@@ -256,8 +254,8 @@ class FormEditorInsertPositionClickTest {
       )
     ) { state ->
       runOnIdle {
-        state.selectPreviewTarget(FormPreviewTarget.WEB)
-        state.selectForm()
+        state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
+        state.editor.selectForm()
       }
       waitForIdle()
 

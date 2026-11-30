@@ -39,7 +39,6 @@ import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.map.GeometryType
-import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 
 /**
@@ -72,12 +71,6 @@ data class FormEditorUiState(
    * ([FormPreviewTarget.WEB]).
    */
   val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
-  /** Whether the preview overlay is open. Its runner is [FormEditorViewModel.previewController]. */
-  val isPreviewOpen: Boolean = false,
-  /** Why the generated XForms can't be previewed, or `null`. */
-  val previewError: FormEditorMessage? = null,
-  /** Whether the preview reached a validated submission. */
-  val previewSubmitted: Boolean = false,
   val isXmlViewerOpen: Boolean = false,
   /**
    * Whether the question panel's "Advanced" section is open. Kept here, like the app's other panel
@@ -97,13 +90,6 @@ data class FormEditorUiState(
   // --- Dictionary (concept links) ---
   /** The survey's resolved library and who may add to it. */
   val library: FormLibraryContext = FormLibraryContext(),
-  /** Concept suggestions open for a question, or `null`. */
-  val conceptSuggestions: ConceptSuggestionsState? = null,
-  /**
-   * Questions of a just-imported Form that match standard fields ("We found N fields that match
-   * standard definitions"), or empty when the card is closed.
-   */
-  val importMatches: List<ImportMatch> = emptyList(),
   /** True when the enclosing survey is closed or archived and cannot be edited. */
   val isReadOnly: Boolean = false,
   /**

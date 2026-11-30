@@ -860,7 +860,7 @@ private fun DashboardTopToolbar(
       val surveyId = web.dataHolder.appData.value.activeSurveyId
       val firstFormKey = surveyEditor.uiState.value.forms.firstOrNull()?.key
       if (firstFormKey != null) {
-        surveyEditor.formEditor(firstFormKey).selectPreviewTarget(FormPreviewTarget.WEB)
+        surveyEditor.formEditor(firstFormKey).editor.selectPreviewTarget(FormPreviewTarget.WEB)
       }
       navigation.open(
         SurveyEditorRoute(

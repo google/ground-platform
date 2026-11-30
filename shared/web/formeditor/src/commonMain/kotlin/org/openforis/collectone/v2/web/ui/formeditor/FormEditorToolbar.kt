@@ -91,7 +91,10 @@ import org.openforis.collectone.v2.web.ui.common.downloadTextFile
 @Composable
 internal fun FormEditorToolbar(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  undoRedoActions: FormUndoRedoActions,
+  previewActions: PreviewActions,
+  templateActions: TemplateActions,
   onCreateDataset: (() -> Unit)?,
   onDelete: (() -> Unit)?,
 ) {
@@ -99,7 +102,7 @@ internal fun FormEditorToolbar(
   var savingTemplate by remember { mutableStateOf(false) }
   var confirmingDeleteForm by remember { mutableStateOf(false) }
   if (savingTemplate) {
-    SaveAsTemplateDialog(uiState, actions, onDismiss = { savingTemplate = false })
+    SaveAsTemplateDialog(uiState, templateActions, onDismiss = { savingTemplate = false })
   }
   if (confirmingDeleteForm && onDelete != null) {
     AlertDialog(
@@ -168,13 +171,13 @@ internal fun FormEditorToolbar(
         }
         if (!uiState.isReadOnly) {
           Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = actions::undo, enabled = uiState.canUndo) {
+            IconButton(onClick = undoRedoActions::undo, enabled = uiState.canUndo) {
               Icon(
                 Icons.AutoMirrored.Outlined.Undo,
                 contentDescription = stringResource(Res.string.formeditor_undo),
               )
             }
-            IconButton(onClick = actions::redo, enabled = uiState.canRedo) {
+            IconButton(onClick = undoRedoActions::redo, enabled = uiState.canRedo) {
               Icon(
                 Icons.AutoMirrored.Outlined.Redo,
                 contentDescription = stringResource(Res.string.formeditor_redo),
@@ -184,7 +187,7 @@ internal fun FormEditorToolbar(
         }
         Spacer(Modifier.weight(1f))
         if (uiState.supportedLanguages.size > 1) {
-          FormLanguageSelector(uiState, actions)
+          FormLanguageSelector(uiState, selectionActions)
         }
         // The linked map layer or data table is shown in Form settings, not here.
         if (!isCompact) {
@@ -208,14 +211,14 @@ internal fun FormEditorToolbar(
         }
         // Every form action sits in this strip, in one button family: the platform toggle, then
         // Preview (tonal), then Form settings (filled) as the trailing, primary action.
-        PreviewTargetToggle(uiState, actions)
-        FilledTonalButton(onClick = actions::startPreview) {
+        PreviewTargetToggle(uiState, selectionActions)
+        FilledTonalButton(onClick = previewActions::startPreview) {
           Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
           Text(stringResource(Res.string.formeditor_preview), softWrap = false)
         }
         if (!isCompact) {
-          Button(onClick = actions::selectFormSettings) {
+          Button(onClick = selectionActions::selectFormSettings) {
             Icon(
               Icons.Outlined.Settings,
               contentDescription = null,
@@ -248,7 +251,7 @@ internal fun FormEditorToolbar(
                 },
                 onClick = {
                   overflowExpanded = false
-                  actions.selectFormSettings()
+                  selectionActions.selectFormSettings()
                 },
               )
               if (onCreateDataset != null) {

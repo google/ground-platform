@@ -59,7 +59,7 @@ class PlotReviewTest {
     assertEquals(formCount + 2, editor.ui.forms.size)
     assertEquals(issueCount, editor.ui.issueCount)
     val fieldEditor = editor.formEditor(fieldKey)
-    assertEquals(FormAvailability.MOBILE, fieldEditor.uiState.value.form.availability)
+    assertEquals(FormAvailability.MOBILE, fieldEditor.editor.uiState.value.form.availability)
 
     editor.removePlotReview(key)
     assertEquals(formCount, editor.ui.forms.size)

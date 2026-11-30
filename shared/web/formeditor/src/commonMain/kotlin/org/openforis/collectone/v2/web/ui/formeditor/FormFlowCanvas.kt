@@ -130,15 +130,26 @@ import org.openforis.collectone.v2.web.ui.common.showPlatformGrabbingCursor
 @Composable
 internal fun FlowCanvasPanel(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
   modifier: Modifier = Modifier,
 ) {
   val edges = uiState.flowEdges
   val horizontalScroll = rememberScrollState()
   Column(modifier = modifier.fillMaxSize()) {
-    PlatformDisabledBanner(uiState, actions)
+    PlatformDisabledBanner(uiState, settingsActions)
     UnavailablePreviewArea(uiState, Modifier.weight(1f).fillMaxWidth()) {
-      FlowCanvas(uiState, actions, edges, horizontalScroll, Modifier.fillMaxSize())
+      FlowCanvas(
+        uiState = uiState,
+        selectionActions = selectionActions,
+        questionActions = questionActions,
+        sectionActions = sectionActions,
+        edges = edges,
+        horizontalScroll = horizontalScroll,
+        modifier = Modifier.fillMaxSize(),
+      )
     }
     FlowHorizontalScrollBar(
       scrollState = horizontalScroll,
@@ -150,7 +161,9 @@ internal fun FlowCanvasPanel(
 @Composable
 private fun FlowCanvas(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
   edges: List<FlowEdge>,
   horizontalScroll: androidx.compose.foundation.ScrollState,
   modifier: Modifier,
@@ -270,7 +283,7 @@ private fun FlowCanvas(
             .backdropClickable(
               indication = null,
               interactionSource = remember { MutableInteractionSource() },
-              onClick = actions::selectForm,
+              onClick = selectionActions::selectForm,
             )
       ) {
         Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = edgeAlpha }) {
@@ -298,7 +311,7 @@ private fun FlowCanvas(
 
           if (bounds != null) {
             Surface(
-              onClick = { actions.selectSection(section.id) },
+              onClick = { selectionActions.selectSection(section.id) },
               modifier =
                 Modifier.offset(bounds.minX, bounds.minY).width(bounds.width).height(bounds.height),
               shape = RoundedCornerShape(20.dp),
@@ -338,7 +351,9 @@ private fun FlowCanvas(
                       },
                     tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
                     modifier =
-                      Modifier.clip(CircleShape).clickable { actions.selectSection(section.id) },
+                      Modifier.clip(CircleShape).clickable {
+                        selectionActions.selectSection(section.id)
+                      },
                   )
                   if (section.relevance != null) {
                     TonalBadge(
@@ -367,7 +382,9 @@ private fun FlowCanvas(
                 if (lastSectionIdx >= 0) lastSectionIdx + 1 else form.sectionAnchorIndex(section)
               GhostQuestionCard(
                 atIndex = sectionInsertIndex,
-                onAdd = { type, idx -> actions.addQuestion(type, idx, sectionId = section.id) },
+                onAdd = { type, idx ->
+                  questionActions.addQuestion(type, idx, sectionId = section.id)
+                },
                 title =
                   if (section.title.isBlank()) stringResource(Res.string.formeditor_add_to_section)
                   else stringResource(Res.string.formeditor_add_to_named_section, section.title),
@@ -393,7 +410,7 @@ private fun FlowCanvas(
                   centerY = layout.sectionGhostY(section.id) + CardHeight / 2,
                   atIndex = sectionInsertIndex,
                   onAdd = { type, idx ->
-                    actions.addQuestion(
+                    questionActions.addQuestion(
                       type,
                       idx,
                       sectionId = "",
@@ -402,23 +419,23 @@ private fun FlowCanvas(
                   },
                   onAddSection = { idx ->
                     val secId =
-                      actions.addSection(
+                      sectionActions.addSection(
                         "Section",
                         repeatable = false,
                         atIndex = idx,
                         afterSectionId = section.id,
                       )
-                    actions.selectSection(secId)
+                    selectionActions.selectSection(secId)
                   },
                   onAddRepeatedSection = { idx ->
                     val secId =
-                      actions.addSection(
+                      sectionActions.addSection(
                         "Section",
                         repeatable = true,
                         atIndex = idx,
                         afterSectionId = section.id,
                       )
-                    actions.selectSection(secId)
+                    selectionActions.selectSection(secId)
                   },
                   alwaysVisible = false,
                 )
@@ -471,16 +488,16 @@ private fun FlowCanvas(
             form.effectiveCtaLabel.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
           modifier = Modifier.offset(layout.x(0), layout.top(0)),
           isSelected = uiState.isFormSelected,
-          onClick = actions::selectForm,
+          onClick = selectionActions::selectForm,
         )
 
         val handleAddSection: (Int?) -> Unit = { idx ->
-          val secId = actions.addSection("Section", repeatable = false, atIndex = idx)
-          actions.selectSection(secId)
+          val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
+          selectionActions.selectSection(secId)
         }
         val handleAddRepeatedSection: (Int?) -> Unit = { idx ->
-          val secId = actions.addSection("Section", repeatable = true, atIndex = idx)
-          actions.selectSection(secId)
+          val secId = sectionActions.addSection("Section", repeatable = true, atIndex = idx)
+          selectionActions.selectSection(secId)
         }
 
         // Hoverable "+" between Start and Q1 (or Q0)
@@ -489,7 +506,7 @@ private fun FlowCanvas(
             centerX = layout.x(0) + layout.width(0) + SlotGap / 2,
             centerY = layout.midY,
             atIndex = 0,
-            onAdd = { type, idx -> actions.addQuestion(type, idx, sectionId = "") },
+            onAdd = { type, idx -> questionActions.addQuestion(type, idx, sectionId = "") },
             onAddSection = handleAddSection,
             onAddRepeatedSection = handleAddRepeatedSection,
             alwaysVisible = false,
@@ -528,7 +545,7 @@ private fun FlowCanvas(
               showDragHandle = !uiState.isReadOnly,
               activeLanguage = uiState.activeLanguage,
               defaultLanguage = uiState.defaultLanguage,
-              onClick = { actions.select(question.key) },
+              onClick = { selectionActions.select(question.key) },
               modifier =
                 if (uiState.isReadOnly) {
                   baseCardModifier
@@ -541,8 +558,12 @@ private fun FlowCanvas(
                     pitchPx = pitchPx,
                     axis = DragAxis.HORIZONTAL,
                     onMove = { key, to ->
-                      actions.moveQuestionTo(key, to, targetSectionId = hoveredSectionId ?: "")
-                      actions.select(key)
+                      questionActions.moveQuestionTo(
+                        key,
+                        to,
+                        targetSectionId = hoveredSectionId ?: "",
+                      )
+                      selectionActions.select(key)
                     },
                     autoScroll = {
                       val left = slotLeftPx + drag.offset - horizontalScroll.value
@@ -566,7 +587,7 @@ private fun FlowCanvas(
                 centerY = layout.top(slot) + layout.height(slot) / 2,
                 atIndex = index + 1,
                 onAdd = { type, idx ->
-                  actions.addQuestion(type, idx, sectionId = question.sectionId)
+                  questionActions.addQuestion(type, idx, sectionId = question.sectionId)
                 },
                 onAddSection = handleAddSection,
                 onAddRepeatedSection = handleAddRepeatedSection,
@@ -580,27 +601,32 @@ private fun FlowCanvas(
           GhostQuestionCard(
             atIndex = form.questions.size,
             onAdd = { type, idx ->
-              actions.addQuestion(type, idx, sectionId = "", afterSectionId = lastEndSectionId)
+              questionActions.addQuestion(
+                type,
+                idx,
+                sectionId = "",
+                afterSectionId = lastEndSectionId,
+              )
             },
             onAddSection = { idx ->
               val secId =
-                actions.addSection(
+                sectionActions.addSection(
                   "Section",
                   repeatable = false,
                   atIndex = idx,
                   afterSectionId = lastEndSectionId,
                 )
-              actions.selectSection(secId)
+              selectionActions.selectSection(secId)
             },
             onAddRepeatedSection = { idx ->
               val secId =
-                actions.addSection(
+                sectionActions.addSection(
                   "Section",
                   repeatable = true,
                   atIndex = idx,
                   afterSectionId = lastEndSectionId,
                 )
-              actions.selectSection(secId)
+              selectionActions.selectSection(secId)
             },
             modifier = Modifier.offset(layout.ghostX, layout.cardTop),
           )
@@ -639,7 +665,7 @@ private fun FlowCanvas(
         TerminalNode(
           text = stringResource(Res.string.formeditor_review_and_submit),
           isSelected = uiState.isFormSelected,
-          onClick = actions::selectForm,
+          onClick = selectionActions::selectForm,
           modifier = Modifier.offset(layout.x(layout.endSlot), layout.top(layout.endSlot)),
         )
         Text(

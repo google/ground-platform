@@ -66,17 +66,15 @@ class FormEditorClickTest {
   private fun withEditor(
     form: EditorForm = FormEditorSamples.shadeTreeVisit(),
     datasets: List<EditorDataset> = emptyList(),
-    block: androidx.compose.ui.test.ComposeUiTest.(FormEditorViewModel) -> Unit,
+    block: androidx.compose.ui.test.ComposeUiTest.(FormEditorViewModels) -> Unit,
   ) =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
       val state = formEditorViewModel(form, datasets = datasets)
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
           )
         }
@@ -95,15 +93,15 @@ class FormEditorClickTest {
 
   @Test
   fun singleClickOnStartNodeOpensFormSettings() = withEditor { state ->
-    runOnIdle { state.select("q1") }
+    runOnIdle { state.editor.select("q1") }
     waitForIdle()
     onNodeWithContentDescription("Start: Shade Tree Farm Visit").performClick()
     waitForIdle()
     assertTrue(state.ui.isFormSettingsSelected)
 
     runOnIdle {
-      state.updateCtaLabel("Record farm visit")
-      state.select("q1")
+      state.editor.updateCtaLabel("Record farm visit")
+      state.editor.select("q1")
     }
     waitForIdle()
     onNodeWithContentDescription("Start: Record farm visit").performClick()
@@ -136,7 +134,7 @@ class FormEditorClickTest {
     mainClock.autoAdvance = false
     // Selecting an off-screen screen scrolls the canvas to it; a click that lands while that
     // scroll is still running must not be swallowed by the scroll container.
-    runOnIdle { state.select("q7") }
+    runOnIdle { state.editor.select("q7") }
     mainClock.advanceTimeByFrame()
     mainClock.advanceTimeByFrame()
     mainClock.advanceTimeBy(32)
@@ -150,7 +148,7 @@ class FormEditorClickTest {
   @Test
   fun mouseClickRightAfterSelectingOffscreenScreenStillSelects() = withEditor { state ->
     mainClock.autoAdvance = false
-    runOnIdle { state.select("q7") }
+    runOnIdle { state.editor.select("q7") }
     mainClock.advanceTimeByFrame()
     mainClock.advanceTimeByFrame()
     onNodeWithText("Form settings").performClick()
@@ -160,7 +158,7 @@ class FormEditorClickTest {
 
   @Test
   fun singleClickOnChoiceColorSwatchAppliesColor() = withEditor { state ->
-    runOnIdle { state.select("q3") }
+    runOnIdle { state.editor.select("q3") }
     waitForIdle()
 
     // In the "Text only" style, the choice's icon doesn't open a color palette.
@@ -185,7 +183,7 @@ class FormEditorClickTest {
 
   @Test
   fun singleClickOnAdvancedHeaderRevealsName() = withEditor { state ->
-    runOnIdle { state.select("q3") }
+    runOnIdle { state.editor.select("q3") }
     waitForIdle()
     // Collapsed by default: the data column name is hidden.
     onAllNodesWithText("Name").assertCountEquals(0)
@@ -203,8 +201,8 @@ class FormEditorClickTest {
   @Test
   fun advancedSectionAutoExpandsOnInvalidName() = withEditor { state ->
     runOnIdle {
-      state.select("q4")
-      state.updateQuestion("q4") { it.copy(name = "1 bad name") }
+      state.editor.select("q4")
+      state.questions.updateQuestion("q4") { it.copy(name = "1 bad name") }
     }
     waitForIdle()
     onNodeWithText("Name").assertExists()
@@ -214,12 +212,12 @@ class FormEditorClickTest {
 
   @Test
   fun advancedSectionStaysOpenWhenSelectingAnotherQuestion() = withEditor { state ->
-    runOnIdle { state.select("q3") }
+    runOnIdle { state.editor.select("q3") }
     waitForIdle()
     onNodeWithContentDescription("Expand advanced").performScrollTo().performClick()
     waitForIdle()
     assertTrue(state.ui.isAdvancedExpanded)
-    runOnIdle { state.select("q5") }
+    runOnIdle { state.editor.select("q5") }
     waitForIdle()
     onNodeWithText("Name").assertExists()
     onNodeWithContentDescription("Collapse advanced").assertExists()
@@ -228,9 +226,9 @@ class FormEditorClickTest {
   @Test
   fun datePickerStoresIsoDateAndShowsFriendlyDate() = withEditor { state ->
     runOnIdle {
-      state.select("q1")
-      state.setAdvancedExpanded(true)
-      state.updateValidation("q1") { it.copy(dateRule = DateRule.BETWEEN) }
+      state.editor.select("q1")
+      state.editor.setAdvancedExpanded(true)
+      state.questions.updateValidation("q1") { it.copy(dateRule = DateRule.BETWEEN) }
     }
     waitForIdle()
     onNodeWithContentDescription("Pick Earliest date").performScrollTo().performClick()
@@ -250,7 +248,7 @@ class FormEditorClickTest {
 
   @Test
   fun dateQuestionCalendarWidgetPicksAndClearsDateInFormRunner() = withEditor { state ->
-    runOnIdle { state.startPreview() }
+    runOnIdle { state.preview.startPreview() }
     waitForIdle()
 
     onNodeWithContentDescription("Select date").performClick()
@@ -264,7 +262,7 @@ class FormEditorClickTest {
     onNodeWithText(expectedIso, useUnmergedTree = true).assertExists()
 
     val step =
-      state.previewController.value!!.currentStep
+      state.preview.previewController.value!!.currentStep
         as org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep
     val dateProto = step.control.fieldState.value?.scalar_value?.date_value
     assertEquals(expectedDate.year, dateProto?.year)
@@ -274,7 +272,7 @@ class FormEditorClickTest {
     onNodeWithContentDescription("Clear date").performClick()
     waitForIdle()
     val clearedStep =
-      state.previewController.value!!.currentStep
+      state.preview.previewController.value!!.currentStep
         as org.openforis.collectone.v2.core.forms.ui.FormWizardStep.QuestionStep
     assertTrue(clearedStep.control.fieldState.isEmpty)
   }
@@ -296,7 +294,7 @@ class FormEditorClickTest {
 
   @Test
   fun singleClickOnScreenAfterTypingInLabelSelectsIt() = withEditor { state ->
-    runOnIdle { state.select("q1") }
+    runOnIdle { state.editor.select("q1") }
     waitForIdle()
     onNodeWithText("Label").performClick()
     onNodeWithText("Label").performTextInput(" today")
@@ -332,7 +330,7 @@ class FormEditorClickTest {
   fun advancedStatusMarkerToggleAndAddRuleWorkInFormProperties() = withEditor { state ->
     runOnIdle {
       AdvancedDisclosure.expanded = true
-      state.selectForm()
+      state.editor.selectForm()
     }
     waitForIdle()
     assertTrue(!state.ui.form.saveTo.status.enabled)
@@ -405,7 +403,7 @@ class FormEditorClickTest {
           ),
         )
     ) { state ->
-      runOnIdle { state.select("q3") }
+      runOnIdle { state.editor.select("q3") }
       waitForIdle()
       assertEquals(ChoiceSource.MANUAL, state.ui.form.find("q3")?.choiceSource)
 
@@ -438,17 +436,15 @@ class FormEditorClickTest {
       val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = emptyList())
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
             onCreateChoiceDataset = { kind, questionKey -> createRequest = kind to questionKey },
           )
         }
       }
-      runOnIdle { state.select("q3") }
+      runOnIdle { state.editor.select("q3") }
       waitForIdle()
 
       onNodeWithText("Manual list").performScrollTo().performClick()
@@ -487,12 +483,27 @@ class FormEditorClickTest {
         formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = datasetsFlow.value)
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
+          val previewUiState by state.preview.uiState.collectAsState()
+          val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
+          val previewController by state.preview.previewController.collectAsState()
           val datasets by datasetsFlow.collectAsState()
           FormEditorPage(
             uiState = uiState.copy(datasets = datasets),
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            previewUiState = previewUiState,
+            conceptLinkUiState = conceptLinkUiState,
+            selectionActions = state.editor,
+            settingsActions = state.editor,
+            undoRedoActions = state.editor,
+            questionActions = state.questions,
+            sectionActions = state.questions,
+            choiceActions = state.choices,
+            saveToActions = state.saveTo,
+            statusRuleActions = state.saveTo,
+            previewActions = state.preview,
+            conceptLinkActions = state.conceptLinks,
+            templateActions = state.editor,
+            previewController = previewController,
             isDarkTheme = false,
             onCreateFormForDataset = { dsKey ->
               createdDatasetKey = dsKey
@@ -508,7 +519,7 @@ class FormEditorClickTest {
           )
         }
       }
-      runOnIdle { state.select("q3") }
+      runOnIdle { state.editor.select("q3") }
       waitForIdle()
 
       onNodeWithText("Manual list").performScrollTo().performClick()
@@ -550,12 +561,27 @@ class FormEditorClickTest {
         formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = datasetsFlow.value)
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
+          val previewUiState by state.preview.uiState.collectAsState()
+          val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
+          val previewController by state.preview.previewController.collectAsState()
           val datasets by datasetsFlow.collectAsState()
           FormEditorPage(
             uiState = uiState.copy(datasets = datasets),
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            previewUiState = previewUiState,
+            conceptLinkUiState = conceptLinkUiState,
+            selectionActions = state.editor,
+            settingsActions = state.editor,
+            undoRedoActions = state.editor,
+            questionActions = state.questions,
+            sectionActions = state.questions,
+            choiceActions = state.choices,
+            saveToActions = state.saveTo,
+            statusRuleActions = state.saveTo,
+            previewActions = state.preview,
+            conceptLinkActions = state.conceptLinks,
+            templateActions = state.editor,
+            previewController = previewController,
             isDarkTheme = false,
             onCreateDataset = {},
             onOpenDataset = { id -> openedDatasetId = id },
@@ -577,7 +603,7 @@ class FormEditorClickTest {
       onAllNodesWithText("Linked to Coffee parcels").assertCountEquals(0)
 
       // Form properties shows the linked card with "Edit map layer" and "Unlink map layer".
-      runOnIdle { state.selectFormSettings() }
+      runOnIdle { state.editor.selectFormSettings() }
       waitForIdle()
       onNodeWithText("Edit map layer").performScrollTo().performClick()
       waitForIdle()
@@ -593,11 +619,11 @@ class FormEditorClickTest {
   fun previewOverlayTogglesDarkThemeAndScrollsLongFlowList() = withEditor { state ->
     runOnIdle {
       repeat(15) { i ->
-        state.addQuestion(EditorQuestionType.LONG_TEXT)
+        state.questions.addQuestion(EditorQuestionType.LONG_TEXT)
         val key = state.ui.selectedKey!!
-        state.updateQuestion(key) { it.copy(label = "Extra step ${i + 1}") }
+        state.questions.updateQuestion(key) { it.copy(label = "Extra step ${i + 1}") }
       }
-      state.startPreview()
+      state.preview.startPreview()
     }
     waitForIdle()
 
@@ -613,13 +639,13 @@ class FormEditorClickTest {
     waitForIdle()
     onNodeWithText("Back to editor").assertExists().performClick()
     waitForIdle()
-    assertEquals(null, state.previewController.value)
+    assertEquals(null, state.preview.previewController.value)
   }
 
   @Test
   fun previousAndNextButtonsAndOverflowMenuManageQuestionInPropertiesPanel() = withEditor { state ->
     val initialOrder = state.ui.form.questions.map { it.key }
-    runOnIdle { state.select("q1") }
+    runOnIdle { state.editor.select("q1") }
     waitForIdle()
     assertEquals("q1", state.ui.selectedKey)
 
@@ -662,11 +688,9 @@ class FormEditorClickTest {
       val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
             onDelete = { deleted = true },
           )
@@ -740,11 +764,9 @@ class FormEditorClickTest {
         )
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
           )
         }
@@ -763,9 +785,9 @@ class FormEditorClickTest {
 
       // Select Q3 ("has_shade_trees") and verify the properties panel prompts for Spanish labels.
       runOnIdle {
-        state.select("q3")
-        state.updateQuestionLabel("q3", "¿Hay árboles de sombra?")
-        state.updateChoiceLabel("q3", 0, "Sí")
+        state.editor.select("q3")
+        state.questions.updateQuestionLabel("q3", "¿Hay árboles de sombra?")
+        state.choices.updateChoiceLabel("q3", 0, "Sí")
       }
       waitForIdle()
 
@@ -874,9 +896,9 @@ class FormEditorClickTest {
   fun singleClickOnSectionContainerSelectsSectionProperties() = withEditor { state ->
     var secId = ""
     runOnIdle {
-      secId = state.addSection("Farm Details", repeatable = true)
-      state.setQuestionSection("q1", secId)
-      state.select("q2")
+      secId = state.questions.addSection("Farm Details", repeatable = true)
+      state.questions.setQuestionSection("q1", secId)
+      state.editor.select("q2")
     }
     waitForIdle()
     assertEquals(null, state.ui.selectedSectionId)
@@ -901,7 +923,7 @@ class FormEditorClickTest {
     assertEquals(secId, state.ui.selectedSectionId)
 
     // Assign q4 into the repeated section via the question's Section dropdown.
-    runOnIdle { state.select("q4") }
+    runOnIdle { state.editor.select("q4") }
     waitForIdle()
     onNodeWithText("No section").performScrollTo().performClick()
     waitForIdle()
@@ -910,10 +932,10 @@ class FormEditorClickTest {
     assertEquals(secId, state.ui.form.find("q4")!!.sectionId)
 
     // Select the section, enable its group condition, and verify the summary renders.
-    runOnIdle { state.selectSection(secId) }
+    runOnIdle { state.editor.selectSection(secId) }
     waitForIdle()
     assertEquals(null, state.ui.form.section(secId)!!.relevance)
-    runOnIdle { state.enableSectionRelevance(secId) }
+    runOnIdle { state.questions.enableSectionRelevance(secId) }
     waitForIdle()
     assertTrue(state.ui.form.section(secId)!!.isConditional)
     onNodeWithText("Section only shown when condition met.").assertExists()
@@ -921,8 +943,8 @@ class FormEditorClickTest {
 
     // Select q4 inside the conditional section and click the link to jump back to its section.
     runOnIdle {
-      state.disableRelevance("q4")
-      state.select("q4")
+      state.questions.disableRelevance("q4")
+      state.editor.select("q4")
     }
     waitForIdle()
     onNodeWithText("Also hidden when its section \"Section\" is hidden.")
@@ -964,8 +986,8 @@ class FormEditorClickTest {
       datasets = listOf(samplePlotsLayer()),
     ) { state ->
       runOnIdle {
-        state.updateAvailability(FormAvailability.BOTH)
-        state.selectForm()
+        state.editor.updateAvailability(FormAvailability.BOTH)
+        state.editor.selectForm()
       }
       waitForIdle()
       assertFalse(state.ui.form.openInGoogleEarth)
@@ -1003,7 +1025,7 @@ class FormEditorClickTest {
 
       // Select Photo question (q5) and verify the Google Earth error is displayed in
       // QuestionPropertiesPanel.
-      runOnIdle { state.select("q5") }
+      runOnIdle { state.editor.select("q5") }
       waitForIdle()
       onNodeWithText(
           "• \"Canopy photo\" (Photo) isn't supported in Google Earth. Remove it, change its question type, or turn off Enable Open in Google Earth."
@@ -1012,7 +1034,7 @@ class FormEditorClickTest {
 
       // Select Location question (q2) and verify the Google Earth error is displayed alongside the
       // GPS-only web error.
-      runOnIdle { state.select("q2") }
+      runOnIdle { state.editor.select("q2") }
       waitForIdle()
       onNodeWithText(
           "• \"Farm location\" (Point) isn't supported in Google Earth. Remove it, change its question type, or turn off Enable Open in Google Earth."
@@ -1021,7 +1043,7 @@ class FormEditorClickTest {
 
       // Deselect and turn off "Enable Open in Google Earth" -> disables immediately without
       // confirmation dialog.
-      runOnIdle { state.selectForm() }
+      runOnIdle { state.editor.selectForm() }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().performClick()
       waitForIdle()
@@ -1037,11 +1059,9 @@ class FormEditorClickTest {
       val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
       setContent {
         MaterialTheme {
-          val uiState by state.uiState.collectAsState()
+          val uiState by state.editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
           )
         }
@@ -1090,7 +1110,7 @@ class FormEditorClickTest {
     ) { state ->
       // Select a question and switch to Web layout so Form Settings is closed while Web layout is
       // visible: the Google Earth toggle must not be pinned above the Web layout canvas.
-      runOnIdle { state.select("q1") }
+      runOnIdle { state.editor.select("q1") }
       waitForIdle()
       onNodeWithText("Web").performClick()
       waitForIdle()
@@ -1117,13 +1137,13 @@ class FormEditorClickTest {
       datasets = listOf(samplePlotsLayer()),
     ) { state ->
       // Stage 1: Hidden while Available on web is off.
-      runOnIdle { state.selectForm() }
+      runOnIdle { state.editor.selectForm() }
       waitForIdle()
       onAllNodesWithText("Enable Open in Google Earth").assertCountEquals(0)
 
       // Stage 2: Turning on Available on web while in SaveToMode.CREATE reveals the row disabled
       // with a concise explanation.
-      runOnIdle { state.updateAvailability(FormAvailability.BOTH) }
+      runOnIdle { state.editor.updateAvailability(FormAvailability.BOTH) }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
       onNodeWithText("Only available for forms that update existing map features.").assertExists()
@@ -1134,8 +1154,8 @@ class FormEditorClickTest {
 
       // Updating a Map layer via Question answer explains that "Selected on map" is required.
       runOnIdle {
-        state.setSaveToMode(SaveToMode.UPDATE)
-        state.setIdSource(EntityIdSource.QUESTION)
+        state.saveTo.setSaveToMode(SaveToMode.UPDATE)
+        state.saveTo.setIdSource(EntityIdSource.QUESTION)
       }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
@@ -1146,7 +1166,7 @@ class FormEditorClickTest {
 
       // Switching back to Selected on map enables the toggle, and turning off Update mode
       // auto-clears and disables it again.
-      runOnIdle { state.setIdSource(EntityIdSource.SELECTED_FEATURE) }
+      runOnIdle { state.saveTo.setIdSource(EntityIdSource.SELECTED_FEATURE) }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsEnabled()
       onNodeWithText("Turn on to let collectors open this form inside Google Earth map balloons.")
@@ -1157,7 +1177,7 @@ class FormEditorClickTest {
       waitForIdle()
       assertTrue(state.ui.form.openInGoogleEarth)
 
-      runOnIdle { state.setSaveToMode(SaveToMode.CREATE) }
+      runOnIdle { state.saveTo.setSaveToMode(SaveToMode.CREATE) }
       waitForIdle()
       assertFalse(state.ui.form.openInGoogleEarth)
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
@@ -1171,8 +1191,8 @@ class FormEditorClickTest {
       datasets = listOf(samplePlotsLayer()),
     ) { state ->
       runOnIdle {
-        state.updateAvailability(FormAvailability.WEB)
-        state.selectForm()
+        state.editor.updateAvailability(FormAvailability.WEB)
+        state.editor.selectForm()
       }
       waitForIdle()
       assertFalse(state.ui.isGoogleEarthEnabled)
@@ -1188,8 +1208,8 @@ class FormEditorClickTest {
 
       // Enable Open in Google Earth -> Point, Line, Polygon, and media types are disabled.
       runOnIdle {
-        state.selectForm()
-        state.updateOpenInGoogleEarth(true)
+        state.editor.selectForm()
+        state.editor.updateOpenInGoogleEarth(true)
       }
       waitForIdle()
       assertTrue(state.ui.isGoogleEarthEnabled)
@@ -1207,7 +1227,7 @@ class FormEditorClickTest {
 
   @Test
   fun enablingWebVariantShowsConfirmationDialogFromToggleAndBanner() = withEditor { state ->
-    runOnIdle { state.selectForm() }
+    runOnIdle { state.editor.selectForm() }
     waitForIdle()
     assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
 
@@ -1276,7 +1296,7 @@ class FormEditorClickTest {
       onAllNodesWithText("Date").onLast().assertIsEnabled()
 
       // Enabling web keeps geometry, media, and basic types enabled.
-      runOnIdle { state.updateAvailability(FormAvailability.BOTH) }
+      runOnIdle { state.editor.updateAvailability(FormAvailability.BOTH) }
       waitForIdle()
       onAllNodesWithText("Point").onLast().assertIsEnabled()
       onAllNodesWithText("Line").onLast().assertIsEnabled()
@@ -1287,7 +1307,7 @@ class FormEditorClickTest {
       onAllNodesWithText("Date").onLast().assertIsEnabled()
 
       // Enabling Google Earth disables geometry and media types.
-      runOnIdle { state.updateOpenInGoogleEarth(true) }
+      runOnIdle { state.editor.updateOpenInGoogleEarth(true) }
       waitForIdle()
       onAllNodesWithText("Point").onLast().assertIsNotEnabled()
       onAllNodesWithText("Photo").onLast().assertIsNotEnabled()

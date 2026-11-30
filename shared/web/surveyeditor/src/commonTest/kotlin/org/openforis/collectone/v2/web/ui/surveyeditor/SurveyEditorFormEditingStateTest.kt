@@ -65,25 +65,25 @@ class SurveyEditorFormEditingStateTest {
     val editor = viewModel.formEditor(form.key)
     val last = form.form.questions.last().key
 
-    editor.select(last)
-    editor.selectPreviewTarget(FormPreviewTarget.WEB)
+    editor.editor.select(last)
+    editor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
 
     assertEquals(last, editing()?.selectedKey)
     assertEquals(FormPreviewTarget.WEB, editing()?.previewTarget)
-    assertEquals(last, editor.uiState.value.selectedKey)
-    assertEquals(FormPreviewTarget.WEB, editor.uiState.value.previewTarget)
+    assertEquals(last, editor.editor.uiState.value.selectedKey)
+    assertEquals(FormPreviewTarget.WEB, editor.editor.uiState.value.previewTarget)
   }
 
   @Test
   fun formEdit_isRecordedOnTheFormsUndoHistoryInTheWorkingCopy() {
     val editor = viewModel.formEditor(form.key)
 
-    editor.updateTitle("Renamed")
+    editor.editor.updateTitle("Renamed")
 
     assertEquals(1, editing()?.undoRedo?.undoStack?.size)
-    assertEquals(editing()?.undoRedo?.undoStack, editor.uiState.value.undoStack)
+    assertEquals(editing()?.undoRedo?.undoStack, editor.editor.uiState.value.undoStack)
 
-    editor.undo()
+    editor.editor.undo()
 
     assertTrue(editing()?.undoRedo?.undoStack.isNullOrEmpty())
     assertEquals(form.form.title, viewModel.ui.form(form.key)?.form?.title)
@@ -91,7 +91,7 @@ class SurveyEditorFormEditingStateTest {
 
   @Test
   fun newEditingSession_dropsTheFormsEditingState() {
-    viewModel.formEditor(form.key).select(form.form.questions.last().key)
+    viewModel.formEditor(form.key).editor.select(form.form.questions.last().key)
 
     viewModel.openSurveyDraft("another-survey", draft)
 

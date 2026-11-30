@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,9 +73,70 @@ import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
  */
 @Composable
 fun FormEditorPage(
+  viewModels: FormEditorViewModels,
+  isDarkTheme: Boolean,
+  modifier: Modifier = Modifier,
+  onCreateDataset: (() -> Unit)? = null,
+  onDelete: (() -> Unit)? = null,
+  onSaveToModeChange: ((SaveToMode) -> Unit)? = null,
+  onOpenDataset: ((String) -> Unit)? = null,
+  onUnlinkDataset: ((String) -> Unit)? = null,
+  onCreateFormForDataset: ((String) -> Unit)? = null,
+  onOpenForm: ((String) -> Unit)? = null,
+  onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
+  templateDetails: (@Composable () -> Unit)? = null,
+) {
+  val uiState by viewModels.editor.uiState.collectAsState()
+  val previewUiState by viewModels.preview.uiState.collectAsState()
+  val conceptLinkUiState by viewModels.conceptLinks.uiState.collectAsState()
+  val previewController by viewModels.preview.previewController.collectAsState()
+  FormEditorPage(
+    uiState,
+    previewUiState,
+    conceptLinkUiState,
+    viewModels.editor,
+    viewModels.editor,
+    viewModels.editor,
+    viewModels.questions,
+    viewModels.questions,
+    viewModels.choices,
+    viewModels.saveTo,
+    viewModels.saveTo,
+    viewModels.preview,
+    viewModels.conceptLinks,
+    viewModels.editor,
+    previewController,
+    isDarkTheme,
+    modifier,
+    onCreateDataset,
+    onDelete,
+    onSaveToModeChange,
+    onOpenDataset,
+    onUnlinkDataset,
+    onCreateFormForDataset,
+    onOpenForm,
+    onCreateChoiceDataset,
+    templateDetails,
+  )
+}
+
+@Composable
+fun FormEditorPage(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
-  /** Runner of the open preview ([FormEditorViewModel.previewController]). */
+  previewUiState: FormPreviewUiState = FormPreviewUiState(),
+  conceptLinkUiState: FormConceptLinkUiState = FormConceptLinkUiState(),
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  undoRedoActions: FormUndoRedoActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
+  previewActions: PreviewActions,
+  conceptLinkActions: ConceptLinkActions,
+  templateActions: TemplateActions,
+  /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
   previewController: FormWizardController?,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
@@ -102,65 +164,148 @@ fun FormEditorPage(
       modifier
         .fillMaxSize()
         .background(MaterialTheme.colorScheme.surface)
-        .undoRedoShortcuts(uiState, actions)
+        .undoRedoShortcuts(uiState, undoRedoActions)
   ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-      FormEditorToolbar(
-        uiState = uiState,
-        actions = actions,
-        onCreateDataset = createDatasetAction,
-        onDelete = onDelete.takeIf { !uiState.isReadOnly },
-      )
-      ImportMatchesCard(
-        uiState = uiState,
-        actions = actions,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-      )
-      TemplateUpdateReviewCard(
-        uiState = uiState,
-        actions = actions,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-      )
-      Row(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        FormCanvasBox(uiState, actions, Modifier.weight(1f).fillMaxHeight())
-        SidePanelSeparator(
-          widthDp = uiState.sidePanelWidthDp,
-          onWidthChange = actions::updateSidePanelWidth,
-          panelOnRight = true,
-          modifier =
-            Modifier.width(SidePanelSeparatorWidth)
-              .fillMaxHeight()
-              .clip(MaterialTheme.shapes.extraSmall),
-        )
-        QuestionPropertiesPanel(
-          uiState = uiState,
-          actions = actions,
-          onSaveToModeChange = onSaveToModeChange ?: actions::setSaveToMode,
-          onOpenDataset = onOpenDataset,
-          onCreateDataset = createDatasetAction,
-          onUnlinkDataset = onUnlinkDataset.takeIf { !uiState.isReadOnly },
-          onCreateFormForDataset = onCreateFormForDataset.takeIf { !uiState.isReadOnly },
-          onOpenForm = onOpenForm,
-          onCreateChoiceDataset = onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
-          templateDetails = templateDetails,
-          modifier = Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
-        )
-      }
-    }
-
-    if (uiState.isPreviewOpen) {
-      FormPreviewOverlay(uiState, actions, previewController, isDarkTheme)
-    }
-    ConceptSearchDialog(uiState, actions)
+    FormEditorContent(
+      uiState,
+      previewUiState,
+      conceptLinkUiState,
+      selectionActions,
+      settingsActions,
+      undoRedoActions,
+      questionActions,
+      sectionActions,
+      choiceActions,
+      saveToActions,
+      statusRuleActions,
+      previewActions,
+      conceptLinkActions,
+      templateActions,
+      previewController,
+      isDarkTheme,
+      createDatasetAction,
+      onDelete,
+      onSaveToModeChange,
+      onOpenDataset,
+      onUnlinkDataset,
+      onCreateFormForDataset,
+      onOpenForm,
+      onCreateChoiceDataset,
+      templateDetails,
+    )
   }
+}
+
+@Composable
+private fun FormEditorContent(
+  uiState: FormEditorUiState,
+  previewUiState: FormPreviewUiState,
+  conceptLinkUiState: FormConceptLinkUiState,
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  undoRedoActions: FormUndoRedoActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
+  previewActions: PreviewActions,
+  conceptLinkActions: ConceptLinkActions,
+  templateActions: TemplateActions,
+  previewController: FormWizardController?,
+  isDarkTheme: Boolean,
+  createDatasetAction: (() -> Unit)?,
+  onDelete: (() -> Unit)?,
+  onSaveToModeChange: ((SaveToMode) -> Unit)?,
+  onOpenDataset: ((String) -> Unit)?,
+  onUnlinkDataset: ((String) -> Unit)?,
+  onCreateFormForDataset: ((String) -> Unit)?,
+  onOpenForm: ((String) -> Unit)?,
+  onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)?,
+  templateDetails: (@Composable () -> Unit)?,
+) {
+  Column(modifier = Modifier.fillMaxSize()) {
+    FormEditorToolbar(
+      uiState,
+      selectionActions,
+      undoRedoActions,
+      previewActions,
+      templateActions,
+      createDatasetAction,
+      onDelete.takeIf { !uiState.isReadOnly },
+    )
+    ImportMatchesCard(
+      uiState,
+      conceptLinkUiState,
+      conceptLinkActions,
+      Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+    )
+    TemplateUpdateReviewCard(
+      uiState,
+      templateActions,
+      Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+    )
+    Row(
+      modifier = Modifier.fillMaxSize().padding(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      FormCanvasBox(
+        uiState,
+        selectionActions,
+        settingsActions,
+        questionActions,
+        sectionActions,
+        Modifier.weight(1f).fillMaxHeight(),
+      )
+      SidePanelSeparator(
+        widthDp = uiState.sidePanelWidthDp,
+        onWidthChange = selectionActions::updateSidePanelWidth,
+        panelOnRight = true,
+        modifier =
+          Modifier.width(SidePanelSeparatorWidth)
+            .fillMaxHeight()
+            .clip(MaterialTheme.shapes.extraSmall),
+      )
+      QuestionPropertiesPanel(
+        uiState,
+        conceptLinkUiState,
+        selectionActions,
+        settingsActions,
+        questionActions,
+        sectionActions,
+        choiceActions,
+        saveToActions,
+        statusRuleActions,
+        conceptLinkActions,
+        onSaveToModeChange ?: saveToActions::setSaveToMode,
+        onOpenDataset,
+        createDatasetAction,
+        onUnlinkDataset.takeIf { !uiState.isReadOnly },
+        onCreateFormForDataset.takeIf { !uiState.isReadOnly },
+        onOpenForm,
+        onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
+        templateDetails,
+        Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
+      )
+    }
+  }
+
+  if (previewUiState.isPreviewOpen) {
+    FormPreviewOverlay(
+      uiState,
+      previewUiState,
+      previewActions,
+      selectionActions,
+      previewController,
+      isDarkTheme,
+    )
+  }
+  ConceptSearchDialog(uiState, conceptLinkUiState, conceptLinkActions)
 }
 
 private fun Modifier.undoRedoShortcuts(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  actions: FormUndoRedoActions,
 ): Modifier = onPreviewKeyEvent { event ->
   if (event.type != KeyEventType.KeyDown || (!event.isCtrlPressed && !event.isMetaPressed)) {
     return@onPreviewKeyEvent false
@@ -185,7 +330,10 @@ private fun Modifier.undoRedoShortcuts(
 @Composable
 private fun FormCanvasBox(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
   modifier: Modifier = Modifier,
 ) {
   CompositionLocalProvider(
@@ -194,26 +342,42 @@ private fun FormCanvasBox(
   ) {
     Box(modifier = modifier) {
       when (uiState.previewTarget) {
-        FormPreviewTarget.MOBILE -> FlowCanvasPanel(uiState, actions, Modifier.fillMaxSize())
-        FormPreviewTarget.WEB -> WebLayoutCanvasPanel(uiState, actions, Modifier.fillMaxSize())
+        FormPreviewTarget.MOBILE ->
+          FlowCanvasPanel(
+            uiState = uiState,
+            selectionActions = selectionActions,
+            settingsActions = settingsActions,
+            questionActions = questionActions,
+            sectionActions = sectionActions,
+            modifier = Modifier.fillMaxSize(),
+          )
+        FormPreviewTarget.WEB ->
+          WebLayoutCanvasPanel(
+            uiState = uiState,
+            selectionActions = selectionActions,
+            settingsActions = settingsActions,
+            questionActions = questionActions,
+            sectionActions = sectionActions,
+            modifier = Modifier.fillMaxSize(),
+          )
       }
       CanvasStatusOverlay(
         uiState = uiState,
-        actions = actions,
+        actions = selectionActions,
         modifier =
           Modifier.align(Alignment.BottomStart)
             .padding(start = 20.dp, bottom = 24.dp, end = 220.dp),
       )
       if (!uiState.isReadOnly) {
         FloatingAddQuestionButton(
-          onAdd = { type, idx -> actions.addQuestion(type, idx) },
+          onAdd = { type, idx -> questionActions.addQuestion(type, idx) },
           onAddSection = { idx ->
-            val secId = actions.addSection("Section", repeatable = false, atIndex = idx)
-            actions.selectSection(secId)
+            val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
+            selectionActions.selectSection(secId)
           },
           onAddRepeatedSection = { idx ->
-            val secId = actions.addSection("Section", repeatable = true, atIndex = idx)
-            actions.selectSection(secId)
+            val secId = sectionActions.addSection("Section", repeatable = true, atIndex = idx)
+            selectionActions.selectSection(secId)
           },
           modifier = Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 24.dp),
         )

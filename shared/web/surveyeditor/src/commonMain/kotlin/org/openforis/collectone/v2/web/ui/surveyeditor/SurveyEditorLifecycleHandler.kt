@@ -29,7 +29,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
-import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
 
 /**
@@ -281,7 +281,7 @@ internal class SurveyEditorLifecycleHandler(
       val formKey = firstFormWithIssues.key
       select(SurveyEditorSection.Form(formKey))
       val firstIssue = current.formIssues(firstFormWithIssues).first()
-      val formEditor = formEditors[formKey]
+      val formEditor = formEditors[formKey].editor
       val messageKey = (firstIssue.message as? DomainMessage.Text)?.key
       if (messageKey == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION) {
         formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
@@ -303,5 +303,5 @@ internal class SurveyEditorLifecycleHandler(
     }
   }
 
-  override fun formEditor(formKey: String): FormEditorViewModel = formEditors[formKey]
+  override fun formEditor(formKey: String): FormEditorViewModels = formEditors[formKey]
 }

@@ -40,7 +40,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeActions
 
 /**
@@ -73,7 +73,7 @@ interface SurveyNavigationActions {
   fun updateSidePanelWidth(widthDp: Float)
 
   /** The Form editor of Form [formKey], created on first use and kept while the Form exists. */
-  fun formEditor(formKey: String): FormEditorViewModel
+  fun formEditor(formKey: String): FormEditorViewModels
 }
 
 /** Publishing, discarding, and the survey's lifecycle (closing, archiving, reopening). */

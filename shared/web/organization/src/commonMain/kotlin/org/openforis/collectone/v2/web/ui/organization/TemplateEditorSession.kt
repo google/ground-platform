@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
@@ -45,8 +46,13 @@ internal class TemplateEditorSession(
   library: FormLibraryContext,
   private val scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) {
-  /** The template's Form editor; the Form's title is the template's. */
-  val formEditor: FormEditorViewModel = FormEditorViewModel.forTemplate(initialForm, library, scope)
+  /** The template's Form editor ViewModels; the Form's title is the template's. */
+  val formEditors: FormEditorViewModels =
+    FormEditorViewModels.forTemplate(initialForm, library, scope)
+
+  /** The template's Form shell ViewModel. */
+  val formEditor: FormEditorViewModel
+    get() = formEditors.editor
 
   private val _description = MutableStateFlow(initialDescription)
 

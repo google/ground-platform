@@ -110,7 +110,7 @@ class TemplateEditorSessionTest {
   @Test
   fun of_anExistingTemplate_opensItsFormInTemplateMode_withItsMetadata() {
     val session = session()
-    val ui = session.formEditor.uiState.value
+    val ui = session.formEditors.editor.uiState.value
 
     assertEquals(template.id, session.templateId)
     assertTrue(ui.isTemplate)
@@ -129,7 +129,7 @@ class TemplateEditorSessionTest {
   @Test
   fun of_noTemplate_startsANewOneOnItsFormProperties() {
     val session = session(template = null)
-    val ui = session.formEditor.uiState.value
+    val ui = session.formEditors.editor.uiState.value
 
     assertNull(session.templateId)
     assertTrue(ui.isTemplate)
@@ -145,26 +145,26 @@ class TemplateEditorSessionTest {
   fun templateMode_hidesSurveyOnlyState_andSaysWhichDatasetSurveysGet() {
     val session = session()
     // Even edited, the template isn't offered updates from itself.
-    session.formEditor.deleteQuestion("q2")
-    val ui = session.formEditor.uiState.value
+    session.formEditors.questions.deleteQuestion("q2")
+    val ui = session.formEditors.editor.uiState.value
 
     assertNull(ui.templateUpdateDiff)
     assertTrue(ui.datasets.isEmpty())
     assertTrue(ui.issues.isEmpty(), ui.issues.toString())
     assertEquals(DatasetKind.MAP_LAYER to GeometryType.POLYGON, ui.templateDataset)
 
-    session.formEditor.deleteQuestion("q1")
+    session.formEditors.questions.deleteQuestion("q1")
     assertEquals(
       DatasetKind.DATA_TABLE,
-      session.formEditor.uiState.value.templateDataset.first,
+      session.formEditors.editor.uiState.value.templateDataset.first,
     )
   }
 
   @Test
   fun edits_makeTheSessionDirty_andSaveSendsThemAll() {
     val session = session()
-    session.formEditor.updateTitle("Plot audit v2")
-    session.formEditor.addQuestion(EditorQuestionType.NUMBER, null)
+    session.formEditors.editor.updateTitle("Plot audit v2")
+    session.formEditors.questions.addQuestion(EditorQuestionType.NUMBER, null)
     session.updateDescription("Every season")
     session.setPurposePack(ownPack.id, listed = false)
     assertTrue(session.isDirty)
@@ -191,8 +191,8 @@ class TemplateEditorSessionTest {
   @Test
   fun undoingEveryEdit_leavesTheSessionClean() {
     val session = session()
-    session.formEditor.updateTitle("Changed")
-    session.formEditor.undo()
+    session.formEditors.editor.updateTitle("Changed")
+    session.formEditors.editor.undo()
     assertFalse(session.isDirty)
     // Survey-only settings never reach a template.
     assertEquals(EditorSaveTo(), session.form.saveTo)

@@ -146,7 +146,9 @@ private const val SUGGESTION_DEBOUNCE_MS = 250L
 @Composable
 internal fun ConceptLabelField(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  conceptLinkUiState: FormConceptLinkUiState,
+  questionActions: QuestionActions,
+  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
 ) {
   val key = question.key
@@ -161,10 +163,10 @@ internal fun ConceptLabelField(
   LaunchedEffect(key, activeLang, currentLabel, edited, uiState.isReadOnly) {
     if (!edited || isNote || uiState.isReadOnly) return@LaunchedEffect
     delay(SUGGESTION_DEBOUNCE_MS)
-    actions.requestConceptSuggestions(key, currentLabel)
+    conceptLinkActions.requestConceptSuggestions(key, currentLabel)
   }
   val suggestions =
-    uiState.conceptSuggestions?.takeIf {
+    conceptLinkUiState.conceptSuggestions?.takeIf {
       it.questionKey == key && !it.isExplicitSearch && !uiState.isReadOnly
     }
   Box {
@@ -172,7 +174,7 @@ internal fun ConceptLabelField(
       value = currentLabel,
       onValueChange = { v ->
         edited = true
-        actions.updateQuestionLabel(key, v)
+        questionActions.updateQuestionLabel(key, v)
       },
       enabled = !uiState.isReadOnly,
       label = {
@@ -200,7 +202,7 @@ internal fun ConceptLabelField(
           if (
             suggestions != null && event.type == KeyEventType.KeyDown && event.key == Key.Escape
           ) {
-            actions.dismissConceptSuggestions()
+            conceptLinkActions.dismissConceptSuggestions()
             true
           } else {
             false
@@ -209,7 +211,7 @@ internal fun ConceptLabelField(
     )
     DropdownMenu(
       expanded = suggestions != null,
-      onDismissRequest = actions::dismissConceptSuggestions,
+      onDismissRequest = conceptLinkActions::dismissConceptSuggestions,
       // Non-focusable, so typing continues in the Label field while the list is open.
       properties = PopupProperties(focusable = false),
       modifier = Modifier.widthIn(min = 280.dp, max = 420.dp),
@@ -221,7 +223,7 @@ internal fun ConceptLabelField(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
-        SuggestionItems(suggestions, uiState, actions)
+        SuggestionItems(suggestions, uiState, conceptLinkActions)
       }
     }
   }
@@ -430,8 +432,12 @@ internal fun LinkToStandardFieldButton(
 
 /** Searching the dictionary explicitly, from [LinkToStandardFieldButton]. */
 @Composable
-internal fun ConceptSearchDialog(uiState: FormEditorUiState, actions: ConceptLinkActions) {
-  val search = uiState.conceptSuggestions?.takeIf { it.isExplicitSearch } ?: return
+internal fun ConceptSearchDialog(
+  uiState: FormEditorUiState,
+  conceptLinkUiState: FormConceptLinkUiState,
+  actions: ConceptLinkActions,
+) {
+  val search = conceptLinkUiState.conceptSuggestions?.takeIf { it.isExplicitSearch } ?: return
   var error by remember { mutableStateOf<FormEditorMessage?>(null) }
   AlertDialog(
     onDismissRequest = actions::dismissConceptSuggestions,
@@ -586,11 +592,12 @@ internal fun DeleteLinkedQuestionDialog(
 @Composable
 internal fun ImportMatchesCard(
   uiState: FormEditorUiState,
+  conceptLinkUiState: FormConceptLinkUiState,
   actions: ConceptLinkActions,
   modifier: Modifier = Modifier,
 ) {
   if (uiState.isReadOnly) return
-  val matches = uiState.importMatches
+  val matches = conceptLinkUiState.importMatches
   if (matches.isEmpty()) return
   Surface(
     modifier = modifier.fillMaxWidth(),
@@ -628,33 +635,7 @@ internal fun ImportMatchesCard(
       )
       Column(modifier = Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
         matches.forEach { match ->
-          Row(
-            modifier =
-              Modifier.fillMaxWidth().clickable {
-                actions.setImportMatchChecked(match.questionKey, !match.isChecked)
-              },
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Checkbox(
-              checked = match.isChecked,
-              onCheckedChange = { actions.setImportMatchChecked(match.questionKey, it) },
-            )
-            Text(
-              text = match.questionLabel,
-              style = MaterialTheme.typography.bodyMedium,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.weight(1f),
-            )
-            Text(
-              text = " → ${match.concept.label.get(uiState.library.language)}",
-              style = MaterialTheme.typography.bodyMedium,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.weight(1f),
-            )
-            TonalBadge(text = match.sourceLabel, tone = BadgeTone.NEUTRAL)
-          }
+          ImportMatchRow(match, uiState.library.language, actions)
         }
       }
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -670,6 +651,41 @@ internal fun ImportMatchesCard(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun ImportMatchRow(
+  match: org.openforis.collectone.v2.web.domain.model.editor.ImportMatch,
+  language: String,
+  actions: ConceptLinkActions,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth().clickable {
+        actions.setImportMatchChecked(match.questionKey, !match.isChecked)
+      },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Checkbox(
+      checked = match.isChecked,
+      onCheckedChange = { actions.setImportMatchChecked(match.questionKey, it) },
+    )
+    Text(
+      text = match.questionLabel,
+      style = MaterialTheme.typography.bodyMedium,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    Text(
+      text = " → ${match.concept.label.get(language)}",
+      style = MaterialTheme.typography.bodyMedium,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    TonalBadge(text = match.sourceLabel, tone = BadgeTone.NEUTRAL)
   }
 }
 

@@ -47,6 +47,7 @@ import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
 /**
@@ -154,8 +155,8 @@ fun formEditorViewModel(
   datasets: List<EditorDataset> = emptyList(),
   library: org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext =
     org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext(),
-): FormEditorViewModel =
-  FormEditorViewModel.standalone(
+): FormEditorViewModels =
+  FormEditorViewModels.standalone(
     initialForm = form,
     datasets = datasets,
     library = library,
@@ -168,6 +169,10 @@ val SurveyEditorViewModel.ui: SurveyEditorUiState
 /** The current UI state, for assertions. */
 val FormEditorViewModel.ui: FormEditorUiState
   get() = uiState.value
+
+/** The current UI state of the Form editor shell, for assertions. */
+val FormEditorViewModels.ui: FormEditorUiState
+  get() = editor.uiState.value
 
 /**
  * A [SurveyRepository] whose active survey's entities are replaced by [entities], so tests can

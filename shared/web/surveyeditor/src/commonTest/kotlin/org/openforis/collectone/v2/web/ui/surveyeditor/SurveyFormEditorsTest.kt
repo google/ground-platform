@@ -25,11 +25,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.job
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
-import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 
 /** [SurveyFormEditors]: one editor per Form, each in a child scope of the Survey editor. */
 class SurveyFormEditorsTest {
@@ -38,10 +37,8 @@ class SurveyFormEditorsTest {
   private val editors =
     SurveyFormEditors(parent) { formKey, formScope ->
       formScopes[formKey] = formScope
-      FormEditorViewModel(
-        formFlow = MutableStateFlow(EditorFormTemplates.blank(formId = formKey, title = formKey)),
-        datasetsFlow = MutableStateFlow(emptyList()),
-        updateForm = {},
+      FormEditorViewModels.standalone(
+        initialForm = EditorFormTemplates.blank(formId = formKey, title = formKey),
         coroutineScope = formScope,
       )
     }
@@ -68,9 +65,9 @@ class SurveyFormEditorsTest {
     editors.close("f1")
     editors.close("missing")
 
-    assertFalse(first.viewModelScope.isActive)
+    assertFalse(first.editor.viewModelScope.isActive)
     assertFalse(formScopes.getValue("f1").isActive, "the editor ran in its Form scope")
-    assertTrue(other.viewModelScope.isActive)
+    assertTrue(other.editor.viewModelScope.isActive)
     assertNotSame(first, editors["f1"])
   }
 
@@ -81,8 +78,8 @@ class SurveyFormEditorsTest {
 
     editors.clear()
 
-    assertFalse(first.viewModelScope.isActive)
-    assertFalse(second.viewModelScope.isActive)
+    assertFalse(first.editor.viewModelScope.isActive)
+    assertFalse(second.editor.viewModelScope.isActive)
     assertNotSame(first, editors["f1"])
   }
 

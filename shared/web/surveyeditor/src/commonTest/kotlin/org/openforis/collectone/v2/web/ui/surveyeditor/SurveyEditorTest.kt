@@ -472,6 +472,7 @@ class SurveyEditorTest {
     // Add a question to the form
     state
       .formEditor(formEntry.key)
+      .questions
       .addQuestion(org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType.NUMBER)
     val addedQuestion = state.formEditor(formEntry.key).ui.form.questions.last()
     state.syncDatasetsLinkedToForm(formEntry.key)
@@ -540,12 +541,12 @@ class SurveyEditorTest {
     val editor = state.formEditor(state.ui.forms.first().key)
     val question = editor.ui.form.questions.first()
 
-    editor.updateQuestion(question.key) { it.copy(label = "") }
+    editor.questions.updateQuestion(question.key) { it.copy(label = "") }
     assertTrue(state.ui.hasUnpublishedChanges)
     assertEquals(1, state.ui.issueCount)
     assertFalse(state.ui.canPublish)
 
-    editor.updateQuestion(question.key) { it.copy(label = "Fixed label") }
+    editor.questions.updateQuestion(question.key) { it.copy(label = "Fixed label") }
     assertEquals(0, state.ui.issueCount)
     assertTrue(state.ui.canPublish)
   }
@@ -609,7 +610,7 @@ class SurveyEditorTest {
     val state = surveyEditorViewModel()
     state.addForm()
     val entry = state.ui.selectedForm!!
-    state.formEditor(entry.key).addQuestion(EditorQuestionType.LOCATION)
+    state.formEditor(entry.key).questions.addQuestion(EditorQuestionType.LOCATION)
     state.syncDatasetsLinkedToForm(entry.key)
     assertEquals(
       DatasetKind.MAP_LAYER,
@@ -630,7 +631,7 @@ class SurveyEditorTest {
     val state = surveyEditorViewModel()
     state.addForm()
     val entry = state.ui.selectedForm!!
-    state.formEditor(entry.key).addQuestion(EditorQuestionType.POLYGON)
+    state.formEditor(entry.key).questions.addQuestion(EditorQuestionType.POLYGON)
     state.syncDatasetsLinkedToForm(entry.key)
     val linked = state.ui.datasets.first { it.linkedFormKey == entry.key }
     assertEquals(DatasetKind.MAP_LAYER, linked.kind)
@@ -640,7 +641,7 @@ class SurveyEditorTest {
     state.createDatasetForForm(entry.key)
     assertEquals(GeometryType.POLYGON, state.ui.selectedDataset?.geometryType)
     val polygonKey = state.formEditor(entry.key).ui.form.primaryGeometryQuestion!!.key
-    state.formEditor(entry.key).changeType(polygonKey, EditorQuestionType.LINE)
+    state.formEditor(entry.key).questions.changeType(polygonKey, EditorQuestionType.LINE)
     state.syncDatasetsLinkedToForm(entry.key)
     assertTrue(
       state.ui.datasets
@@ -682,6 +683,7 @@ class SurveyEditorTest {
     state.publish()
     state
       .formEditor(entry.key)
+      .editor
       .updateAvailability(state.formEditor(entry.key).ui.form.availability.withWeb(true))
     assertTrue(state.formEditor(entry.key).ui.issues.isEmpty())
     assertTrue(state.ui.hasUnpublishedChanges)
@@ -740,15 +742,15 @@ class SurveyEditorTest {
     state.addForm()
     val entry = state.ui.selectedForm!!
     val formEditor = state.formEditor(entry.key)
-    formEditor.updateAvailability(FormAvailability.BOTH)
+    formEditor.editor.updateAvailability(FormAvailability.BOTH)
     state.setFormSaveToMode(entry.key, SaveToMode.UPDATE)
-    formEditor.updateOpenInGoogleEarth(true)
+    formEditor.editor.updateOpenInGoogleEarth(true)
     assertTrue(formEditor.ui.form.openInGoogleEarth)
 
     // Switching back to CREATE clears openInGoogleEarth; Form editor undo restores both.
     state.setFormSaveToMode(entry.key, SaveToMode.CREATE)
     assertFalse(formEditor.ui.form.openInGoogleEarth)
-    formEditor.undo()
+    formEditor.editor.undo()
     assertEquals(SaveToMode.UPDATE, formEditor.ui.form.saveTo.mode)
     assertTrue(formEditor.ui.form.openInGoogleEarth)
 
@@ -764,10 +766,10 @@ class SurveyEditorTest {
     val state = surveyEditorViewModel()
     state.addForm()
     val entry = state.ui.selectedForm!!
-    state.formEditor(entry.key).addQuestion(EditorQuestionType.TEXT)
+    state.formEditor(entry.key).questions.addQuestion(EditorQuestionType.TEXT)
     val question = state.formEditor(entry.key).ui.form.questions.last()
     state.setFormSaveToMode(entry.key, SaveToMode.UPDATE)
-    state.formEditor(entry.key).setMapping(question.key, "status")
+    state.formEditor(entry.key).saveTo.setMapping(question.key, "status")
     val parcels = state.ui.datasets.first { it.id == "coffee_parcels" }
     assertEquals(listOf(entry.key), state.ui.formsUpdating(parcels).map { it.key })
 
@@ -990,7 +992,7 @@ class SurveyEditorTest {
     val formKey = state.ui.forms.first().key
     val formEditor = state.formEditor(formKey)
 
-    formEditor.updateCtaLabel("Start shade tree audit")
+    formEditor.editor.updateCtaLabel("Start shade tree audit")
     assertTrue(state.ui.hasUnpublishedChanges)
     assertEquals(
       "Start shade tree audit",

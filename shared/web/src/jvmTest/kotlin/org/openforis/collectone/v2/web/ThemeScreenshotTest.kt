@@ -161,8 +161,8 @@ class ThemeScreenshotTest {
           val state = makeState(dark, signedIn = true)
           val firstForm = state.surveyEditor.uiState.value.forms.first()
           val editor = state.surveyEditor.formEditor(firstForm.key)
-          editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-          firstForm.form.questions.firstOrNull()?.let { editor.select(it.key) }
+          editor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
+          firstForm.form.questions.firstOrNull()?.let { editor.editor.select(it.key) }
           state to
             MemoryBrowserHistory(
               initialPath =
@@ -176,8 +176,8 @@ class ThemeScreenshotTest {
           val state = makeState(dark, signedIn = true)
           val firstForm = state.surveyEditor.uiState.value.forms.first()
           val editor = state.surveyEditor.formEditor(firstForm.key)
-          editor.selectPreviewTarget(FormPreviewTarget.WEB)
-          firstForm.form.questions.firstOrNull()?.let { editor.select(it.key) }
+          editor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
+          firstForm.form.questions.firstOrNull()?.let { editor.editor.select(it.key) }
           state to
             MemoryBrowserHistory(
               initialPath =

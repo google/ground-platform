@@ -67,36 +67,39 @@ class FormQuestionHandlerTest {
         label = "Observer",
       )
     val vm =
-      FormEditorViewModel.standalone(
+      FormEditorViewModels.standalone(
         EditorForm("f", "Survey", listOf(root, child, grandchild, unrelated))
       )
 
-    vm.duplicateQuestionBranch("q1")
+    vm.questions.duplicateQuestionBranch("q1")
 
-    val questions = vm.uiState.value.form.questions
+    val questions = vm.editor.uiState.value.form.questions
     assertEquals(7, questions.size)
     // Copies are inserted immediately after the branch's last member (q3), before q4.
     assertEquals("q4", questions.last().key)
     val rootCopy = questions[3]
     val childCopy = questions[4]
     val grandchildCopy = questions[5]
-    assertEquals(rootCopy.key, vm.uiState.value.selectedKey)
+    assertEquals(rootCopy.key, vm.editor.uiState.value.selectedKey)
     assertEquals("country_2", rootCopy.name)
     assertEquals(rootCopy.key, childCopy.parentQuestionKey)
     assertEquals(rootCopy.key, childCopy.relevance?.sourceQuestionKey)
     assertEquals(childCopy.key, grandchildCopy.relevance?.sourceQuestionKey)
 
-    vm.undo()
-    assertEquals(listOf("q1", "q2", "q3", "q4"), vm.uiState.value.form.questions.map { it.key })
+    vm.editor.undo()
+    assertEquals(
+      listOf("q1", "q2", "q3", "q4"),
+      vm.editor.uiState.value.form.questions.map { it.key },
+    )
 
-    vm.redo()
-    assertEquals(7, vm.uiState.value.form.questions.size)
+    vm.editor.redo()
+    assertEquals(7, vm.editor.uiState.value.form.questions.size)
   }
 
   @Test
   fun sectionLifecycle_addAssignDuplicateAndDeleteUpdatesQuestionsAndSelection() {
     val vm =
-      FormEditorViewModel.standalone(
+      FormEditorViewModels.standalone(
         EditorForm(
           formId = "f",
           title = "Form",
@@ -108,13 +111,13 @@ class FormQuestionHandlerTest {
         )
       )
 
-    val secId = vm.addSection(title = "Plot measurements", repeatable = true)
-    vm.setQuestionSection("q1", secId)
-    vm.setQuestionSection(questionIndex = 1, sectionId = secId)
-    assertTrue(vm.uiState.value.form.questions.all { it.sectionId == secId })
+    val secId = vm.questions.addSection(title = "Plot measurements", repeatable = true)
+    vm.questions.setQuestionSection("q1", secId)
+    vm.questions.setQuestionSection(questionIndex = 1, sectionId = secId)
+    assertTrue(vm.editor.uiState.value.form.questions.all { it.sectionId == secId })
 
-    vm.duplicateSection(secId)
-    val stateAfterDup = vm.uiState.value
+    vm.questions.duplicateSection(secId)
+    val stateAfterDup = vm.editor.uiState.value
     assertEquals(2, stateAfterDup.form.sections.size)
     val copiedSection = stateAfterDup.form.sections.last()
     assertEquals(copiedSection.id, stateAfterDup.selectedSectionId)
@@ -122,8 +125,8 @@ class FormQuestionHandlerTest {
     assertEquals(2, stateAfterDup.form.questions.count { it.sectionId == copiedSection.id })
 
     // Deleting a section keeps its questions in the Form while clearing their sectionId.
-    vm.deleteSection(secId)
-    val stateAfterDelete = vm.uiState.value
+    vm.questions.deleteSection(secId)
+    val stateAfterDelete = vm.editor.uiState.value
     assertEquals(listOf(copiedSection.id), stateAfterDelete.form.sections.map { it.id })
     assertEquals("", stateAfterDelete.form.find("q1")?.sectionId)
     assertEquals("", stateAfterDelete.form.find("q2")?.sectionId)
@@ -148,7 +151,7 @@ class FormQuestionHandlerTest {
         capture = GeometryCapture.GPS_ONLY,
       )
     val vm =
-      FormEditorViewModel.standalone(
+      FormEditorViewModels.standalone(
         EditorForm(
           formId = "f",
           title = "Form",
@@ -158,37 +161,37 @@ class FormQuestionHandlerTest {
       )
 
     // Enable default relevance on q2 → links to preceding choice question q1 with its first choice.
-    vm.enableRelevance("q2")
-    val rel = assertNotNull(vm.uiState.value.form.find("q2")?.relevance)
+    vm.questions.enableRelevance("q2")
+    val rel = assertNotNull(vm.editor.uiState.value.form.find("q2")?.relevance)
     assertEquals("q1", rel.sourceQuestionKey)
     assertEquals("yes", rel.value)
 
-    vm.disableRelevance("q2")
-    assertNull(vm.uiState.value.form.find("q2")?.relevance)
+    vm.questions.disableRelevance("q2")
+    assertNull(vm.editor.uiState.value.form.find("q2")?.relevance)
 
     // Validation normalizes an all-default EditorValidation back to null.
-    vm.updateValidation("q1") { it.copy(min = "3") }
-    assertEquals("3", vm.uiState.value.form.find("q1")?.validation?.min)
-    vm.updateValidation("q1") { it.copy(min = "") }
-    assertNull(vm.uiState.value.form.find("q1")?.validation)
+    vm.questions.updateValidation("q1") { it.copy(min = "3") }
+    assertEquals("3", vm.editor.uiState.value.form.find("q1")?.validation?.min)
+    vm.questions.updateValidation("q1") { it.copy(min = "") }
+    assertNull(vm.editor.uiState.value.form.find("q1")?.validation)
 
     // Web preview compatibility helper enables web availability cleanly even with GPS-only
     // geometry.
-    vm.selectPreviewTarget(FormPreviewTarget.WEB)
-    assertFalse(vm.uiState.value.form.availability.includesWeb)
-    vm.enableOnPreviewTarget()
-    assertTrue(vm.uiState.value.form.availability.includesWeb)
-    assertTrue(vm.uiState.value.issues.isEmpty())
+    vm.editor.selectPreviewTarget(FormPreviewTarget.WEB)
+    assertFalse(vm.editor.uiState.value.form.availability.includesWeb)
+    vm.editor.enableOnPreviewTarget()
+    assertTrue(vm.editor.uiState.value.form.availability.includesWeb)
+    assertTrue(vm.editor.uiState.value.issues.isEmpty())
 
-    vm.clearUndoRedo()
-    assertFalse(vm.uiState.value.canUndo)
-    assertFalse(vm.uiState.value.canRedo)
+    vm.editor.clearUndoRedo()
+    assertFalse(vm.editor.uiState.value.canUndo)
+    assertFalse(vm.editor.uiState.value.canRedo)
   }
 
   @Test
   fun addQuestionAndAddSection_respectStartMiddleAndEndPositions() {
     val vm =
-      FormEditorViewModel.standalone(
+      FormEditorViewModels.standalone(
         EditorForm(
           formId = "f",
           title = "Form",
@@ -200,31 +203,34 @@ class FormQuestionHandlerTest {
         )
       )
     // Deselect questions (as when clicking canvas backdrop) and verify explicit atIndex still wins.
-    vm.selectForm()
-    assertNull(vm.uiState.value.selectedKey)
+    vm.editor.selectForm()
+    assertNull(vm.editor.uiState.value.selectedKey)
 
-    vm.addQuestion(EditorQuestionType.DATE, atIndex = 0)
-    val startKey = vm.uiState.value.form.questions[0].key
-    assertEquals(listOf(startKey, "q1", "q2"), vm.uiState.value.form.questions.map { it.key })
+    vm.questions.addQuestion(EditorQuestionType.DATE, atIndex = 0)
+    val startKey = vm.editor.uiState.value.form.questions[0].key
+    assertEquals(
+      listOf(startKey, "q1", "q2"),
+      vm.editor.uiState.value.form.questions.map { it.key },
+    )
 
-    vm.selectForm()
-    vm.addQuestion(EditorQuestionType.NUMBER, atIndex = 2)
-    val midKey = vm.uiState.value.form.questions[2].key
+    vm.editor.selectForm()
+    vm.questions.addQuestion(EditorQuestionType.NUMBER, atIndex = 2)
+    val midKey = vm.editor.uiState.value.form.questions[2].key
     assertEquals(
       listOf(startKey, "q1", midKey, "q2"),
-      vm.uiState.value.form.questions.map { it.key },
+      vm.editor.uiState.value.form.questions.map { it.key },
     )
 
-    val secId = vm.addSection(title = "Inserted Section", repeatable = false, atIndex = 1)
-    assertEquals(1, vm.uiState.value.form.section(secId)?.insertAtIndex)
+    val secId = vm.questions.addSection(title = "Inserted Section", repeatable = false, atIndex = 1)
+    assertEquals(1, vm.editor.uiState.value.form.section(secId)?.insertAtIndex)
 
-    vm.addQuestion(EditorQuestionType.PHOTO, atIndex = 1, sectionId = secId)
-    val secQKey = vm.uiState.value.form.questions[1].key
+    vm.questions.addQuestion(EditorQuestionType.PHOTO, atIndex = 1, sectionId = secId)
+    val secQKey = vm.editor.uiState.value.form.questions[1].key
     assertEquals(
       listOf(startKey, secQKey, "q1", midKey, "q2"),
-      vm.uiState.value.form.questions.map { it.key },
+      vm.editor.uiState.value.form.questions.map { it.key },
     )
-    assertEquals(secId, vm.uiState.value.form.questions[1].sectionId)
-    assertNull(vm.uiState.value.form.section(secId)?.insertAtIndex)
+    assertEquals(secId, vm.editor.uiState.value.form.questions[1].sectionId)
+    assertNull(vm.editor.uiState.value.form.section(secId)?.insertAtIndex)
   }
 }

@@ -421,23 +421,6 @@ interface TemplateActions {
   )
 }
 
-/**
- * User intents of the Form editor page, grouped into focused interfaces so each panel can depend on
- * just the ones it uses. [FormEditorViewModel] implements them by delegating each to its handler.
- */
-interface FormEditorActions :
-  FormUndoRedoActions,
-  FormSelectionActions,
-  FormSettingsActions,
-  QuestionActions,
-  ChoiceActions,
-  SectionActions,
-  SaveToActions,
-  StatusRuleActions,
-  PreviewActions,
-  ConceptLinkActions,
-  TemplateActions
-
 /** Outcome of [ChoiceActions.importChoicesFromFile]. */
 sealed interface ChoiceFileImport {
   /** The file has no choices (or the question is gone); nothing changed. */

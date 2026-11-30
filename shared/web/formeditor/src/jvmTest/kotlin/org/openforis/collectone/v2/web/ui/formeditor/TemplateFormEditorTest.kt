@@ -15,7 +15,6 @@ package org.openforis.collectone.v2.web.ui.formeditor
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -59,18 +58,15 @@ class TemplateFormEditorTest {
 
   private fun withTemplateEditor(
     form: EditorForm = plotForm,
-    block: ComposeUiTest.(FormEditorViewModel) -> Unit,
+    block: ComposeUiTest.(FormEditorViewModels) -> Unit,
   ) =
     runDesktopComposeUiTest(width = 1600, height = 1000) {
-      val editor = FormEditorViewModel.forTemplate(form, FormLibraryContext(), scope)
-      editor.selectForm()
+      val editor = FormEditorViewModels.forTemplate(form, FormLibraryContext(), scope)
+      editor.editor.selectForm()
       setContent {
         MaterialTheme {
-          val uiState by editor.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = editor,
-            previewController = editor.previewController.collectAsState().value,
+            viewModels = editor,
             isDarkTheme = false,
             templateDetails = { Text("Template details slot") },
           )
@@ -82,7 +78,7 @@ class TemplateFormEditorTest {
   @Test
   fun formProperties_showTheTemplatesDetails_insteadOfSubmissionSettings() =
     withTemplateEditor { editor ->
-      assertEquals(true, editor.uiState.value.isTemplate)
+      assertEquals(true, editor.editor.uiState.value.isTemplate)
       onNodeWithText("Template title").assertIsDisplayed()
       onNodeWithText("Template details slot").assertIsDisplayed()
       onNodeWithText("new map layer of polygons", substring = true).assertIsDisplayed()
@@ -99,8 +95,8 @@ class TemplateFormEditorTest {
   @Test
   fun webAvailableTemplate_hidesOpenInGoogleEarthToggle() =
     withTemplateEditor(plotForm.copy(availability = FormAvailability.BOTH)) { editor ->
-      editor.updateOpenInGoogleEarth(true)
-      assertEquals(false, editor.uiState.value.form.openInGoogleEarth)
+      editor.editor.updateOpenInGoogleEarth(true)
+      assertEquals(false, editor.editor.uiState.value.form.openInGoogleEarth)
       onAllNodesWithText("Enable Open in Google Earth").assertCountEquals(0)
     }
 }

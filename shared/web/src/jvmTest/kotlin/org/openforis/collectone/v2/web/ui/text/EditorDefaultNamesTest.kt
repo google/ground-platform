@@ -95,7 +95,7 @@ class EditorDefaultNamesTest {
     editor.viewModel.addForm()
 
     val formKey = (editor.viewModel.uiState.value.section as SurveyEditorSection.Form).key
-    editor.viewModel.formEditor(formKey).addQuestion(EditorQuestionType.PHOTO)
+    editor.viewModel.formEditor(formKey).questions.addQuestion(EditorQuestionType.PHOTO)
     val form = assertNotNull(editor.viewModel.uiState.value.form(formKey)).form
     assertEquals("แบบฟอร์มใหม่", form.title)
     assertTrue(form.questions.any { it.label == "คำถามรูปภาพใหม่" })

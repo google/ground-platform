@@ -13,6 +13,9 @@
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -29,71 +32,79 @@ import org.openforis.collectone.v2.app.domain.model.editor.withChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.withImportedChoices
 import org.openforis.collectone.v2.app.domain.model.editor.withLabel
 import org.openforis.collectone.v2.app.domain.usecase.ChoiceListImporter
+import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 
 /**
- * [ChoiceActions] of the Form editor: a select question's choices, the dataset they come from, and
- * cascading parents, applied to the Form of [session]. Datasets for choice questions are created
- * through [createDatasetForChoiceQuestionCallback] when the editor is part of a survey.
+ * ViewModel for editing a select question's choices, dataset source, and cascading parent in
+ * [draftEditing].
  */
-internal class FormChoiceHandler(
-  private val session: FormDraftSession,
+class FormChoicesViewModel(
+  private val formKey: String,
+  private val draftEditing: SurveyDraftEditingRepository,
+  private val libraryFlow: StateFlow<FormLibraryContext>,
   private val createDatasetForChoiceQuestionCallback:
-    ((questionIndex: Int, kind: DatasetKind) -> Unit)?,
-) : ChoiceActions {
+    ((questionIndex: Int, kind: DatasetKind) -> Unit)? =
+    null,
+  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+) : ViewModel(coroutineScope), ChoiceActions {
+
   override fun setChoiceSource(key: String, source: ChoiceSource) =
-    session.updateQuestion(key) { it.withChoiceSource(source, session.datasets) }
+    draftEditing.updateFormQuestion(formKey, key) {
+      it.withChoiceSource(source, draftEditing.datasetsForForm(formKey))
+    }
 
   override fun setChoiceDataset(key: String, datasetId: String?) =
-    session.updateQuestion(key) { it.withChoiceDataset(datasetId, session.datasets) }
+    draftEditing.updateFormQuestion(formKey, key) {
+      it.withChoiceDataset(datasetId, draftEditing.datasetsForForm(formKey))
+    }
 
   override fun setAllowAddEntity(key: String, allow: Boolean) =
-    session.updateQuestion(key) { it.withAllowAddEntity(allow) }
+    draftEditing.updateFormQuestion(formKey, key) { it.withAllowAddEntity(allow) }
 
-  /**
-   * Updates a choice's label in the active language; in the survey's default language the choice's
-   * value follows the label until it was edited by hand (see [withLabel]).
-   */
   override fun updateChoiceLabel(key: String, index: Int, label: String) {
-    val question = session.form.find(key) ?: return
+    val question = draftEditing.form(formKey).find(key) ?: return
     val old = question.choices.getOrNull(index) ?: return
-    val state = session.uiState
-    updateChoice(key, index, old.withLabel(label, state.activeLanguage, state.defaultLanguage))
+    val library = libraryFlow.value
+    val activeLang = draftEditing.activeLanguage(formKey, library)
+    val defaultLang = draftEditing.defaultLanguage(library)
+    updateChoice(key, index, old.withLabel(label, activeLang, defaultLang))
   }
 
-  /**
-   * Replaces choice [index] on question [key]; a renamed value is followed by everything that
-   * referred to it (see [withChoiceReplaced]).
-   */
-  override fun updateChoice(key: String, index: Int, choice: EditorChoice) = session.mutateForm {
-    it.withChoiceReplaced(key, index, choice)
-  }
+  override fun updateChoice(key: String, index: Int, choice: EditorChoice) =
+    draftEditing.mutateForm(formKey) { it.withChoiceReplaced(key, index, choice) }
 
-  override fun addChoice(key: String) = session.updateQuestion(key) { it.addingChoice() }
+  override fun addChoice(key: String) =
+    draftEditing.updateFormQuestion(formKey, key) { it.addingChoice() }
 
   override fun removeChoice(key: String, index: Int) =
-    session.updateQuestion(key) { q ->
+    draftEditing.updateFormQuestion(formKey, key) { q ->
       q.copy(choices = q.choices.filterIndexed { i, _ -> i != index })
     }
 
   override fun setChoiceColor(key: String, index: Int, colorHex: String?) {
     val color = colorHex?.let { ChoiceColors.storedHex(it) ?: return }
-    session.updateChoiceAt(key, index) { it.copy(colorHex = color) }
+    draftEditing.updateFormChoiceAt(formKey, key, index) { it.copy(colorHex = color) }
   }
 
   override fun setChoiceImage(key: String, index: Int, image: EditorChoiceImage?): Boolean {
-    if (session.isReadOnly) return false
-    if (image != null && !image.isAcceptedForChoice) return false
-    if (session.form.find(key)?.choices?.getOrNull(index) == null) return false
-    session.updateChoiceAt(key, index) { it.copy(image = image) }
-    return true
+    val valid =
+      !draftEditing.isReadOnly &&
+        (image == null || image.isAcceptedForChoice) &&
+        draftEditing.form(formKey).find(key)?.choices?.getOrNull(index) != null
+    if (valid) {
+      draftEditing.updateFormChoiceAt(formKey, key, index) { it.copy(image = image) }
+    }
+    return valid
   }
 
   override fun createDatasetForChoiceQuestion(questionIndex: Int, kind: DatasetKind) {
-    if (session.isReadOnly) return
+    if (draftEditing.isReadOnly) return
     if (createDatasetForChoiceQuestionCallback != null) {
       createDatasetForChoiceQuestionCallback.invoke(questionIndex, kind)
     } else {
-      session.mutateForm { form ->
+      draftEditing.mutateForm(formKey) { form ->
         form.copy(
           questions =
             form.questions.mapIndexed { idx, q ->
@@ -112,19 +123,19 @@ internal class FormChoiceHandler(
   }
 
   override fun createDatasetForChoiceQuestion(key: String, kind: DatasetKind) {
-    val idx = session.observedForm.questions.indexOfFirst { it.key == key }
+    val idx = draftEditing.form(formKey).questions.indexOfFirst { it.key == key }
     if (idx >= 0) {
       createDatasetForChoiceQuestion(idx, kind)
     }
   }
 
   override fun updateQuestionParentKey(questionIndex: Int, parentQuestionKey: String) {
-    val targetKey = session.observedForm.questions.getOrNull(questionIndex)?.key ?: return
+    val targetKey = draftEditing.form(formKey).questions.getOrNull(questionIndex)?.key ?: return
     updateQuestionParentKey(targetKey, parentQuestionKey)
   }
 
   override fun updateQuestionParentKey(key: String, parentQuestionKey: String) {
-    session.mutateForm { form ->
+    draftEditing.mutateForm(formKey) { form ->
       form.copy(
         questions =
           form.questions.map { q ->
@@ -135,12 +146,14 @@ internal class FormChoiceHandler(
   }
 
   override fun updateChoiceParentValue(questionIndex: Int, choiceIndex: Int, parentValue: String) {
-    val targetKey = session.observedForm.questions.getOrNull(questionIndex)?.key ?: return
+    val targetKey = draftEditing.form(formKey).questions.getOrNull(questionIndex)?.key ?: return
     updateChoiceParentValue(targetKey, choiceIndex, parentValue)
   }
 
   override fun updateChoiceParentValue(key: String, choiceIndex: Int, parentValue: String) {
-    session.updateChoiceAt(key, choiceIndex) { it.copy(parentValue = parentValue) }
+    draftEditing.updateFormChoiceAt(formKey, key, choiceIndex) {
+      it.copy(parentValue = parentValue)
+    }
   }
 
   override fun importQuestionChoices(
@@ -148,7 +161,7 @@ internal class FormChoiceHandler(
     importedChoices: List<EditorChoice>,
     append: Boolean,
   ) {
-    val targetKey = session.observedForm.questions.getOrNull(questionIndex)?.key ?: return
+    val targetKey = draftEditing.form(formKey).questions.getOrNull(questionIndex)?.key ?: return
     importQuestionChoices(targetKey, importedChoices, append)
   }
 
@@ -156,20 +169,27 @@ internal class FormChoiceHandler(
     key: String,
     importedChoices: List<EditorChoice>,
     append: Boolean,
-  ) = session.updateQuestion(key) { it.withImportedChoices(importedChoices, append) }
+  ) =
+    draftEditing.updateFormQuestion(formKey, key) {
+      it.withImportedChoices(importedChoices, append)
+    }
 
   override fun importChoicesFromFile(
     key: String,
     text: String,
     fileName: String,
   ): ChoiceFileImport {
-    val question = session.form.find(key) ?: return ChoiceFileImport.NothingToImport
-    val parsed = ChoiceListImporter.parseChoices(text, fileName)
-    if (parsed.isEmpty()) return ChoiceFileImport.NothingToImport
-    if (question.choices.isNotEmpty() && !question.hasOnlyPlaceholderChoices) {
-      return ChoiceFileImport.NeedsConfirmation(parsed)
+    val question = draftEditing.form(formKey).find(key)
+    val parsed =
+      if (question != null) ChoiceListImporter.parseChoices(text, fileName) else emptyList()
+    return when {
+      question == null || parsed.isEmpty() -> ChoiceFileImport.NothingToImport
+      question.choices.isNotEmpty() && !question.hasOnlyPlaceholderChoices ->
+        ChoiceFileImport.NeedsConfirmation(parsed)
+      else -> {
+        importQuestionChoices(key, parsed, append = false)
+        ChoiceFileImport.Replaced
+      }
     }
-    importQuestionChoices(key, parsed, append = false)
-    return ChoiceFileImport.Replaced
   }
 }

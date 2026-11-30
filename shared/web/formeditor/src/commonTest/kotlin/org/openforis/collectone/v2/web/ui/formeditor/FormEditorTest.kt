@@ -184,17 +184,17 @@ class FormEditorTest {
   fun state_addDeleteAndReorderQuestions() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     val initialSize = state.ui.form.questions.size
-    state.select("q3")
-    state.addQuestion(EditorQuestionType.SELECT_ONE)
+    state.editor.select("q3")
+    state.questions.addQuestion(EditorQuestionType.SELECT_ONE)
     val added = assertNotNull(state.ui.selectedQuestion)
     assertEquals(3, state.ui.selectedIndex)
     assertEquals(initialSize + 1, state.ui.form.questions.size)
     assertEquals(2, added.choices.size)
 
-    state.moveQuestion(added.key, -1)
+    state.questions.moveQuestion(added.key, -1)
     assertEquals(2, state.ui.form.indexOf(added.key))
 
-    state.deleteQuestion(added.key)
+    state.questions.deleteQuestion(added.key)
     assertEquals(initialSize, state.ui.form.questions.size)
     assertEquals(-1, state.ui.form.indexOf(added.key))
   }
@@ -202,7 +202,7 @@ class FormEditorTest {
   @Test
   fun state_deletingSourceClearsDependentDisplayLogic() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.deleteQuestion("q3") // has_shade_trees drives q4 and q5
+    state.questions.deleteQuestion("q3") // has_shade_trees drives q4 and q5
     assertNull(state.ui.form.find("q4")?.relevance)
     assertNull(state.ui.form.find("q5")?.relevance)
     assertEquals(emptyList(), state.ui.issues)
@@ -211,7 +211,7 @@ class FormEditorTest {
   @Test
   fun state_renamingChoiceValueUpdatesDependents() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.updateChoiceLabel("q3", 0, "Yes, many")
+    state.choices.updateChoiceLabel("q3", 0, "Yes, many")
     assertEquals("yes_many", state.ui.form.find("q3")!!.choices[0].value)
     assertEquals("yes_many", state.ui.form.find("q4")!!.relevance!!.value)
   }
@@ -219,33 +219,33 @@ class FormEditorTest {
   @Test
   fun state_previewStartsForValidForm() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.startPreview()
-    assertNotNull(state.previewController.value)
-    assertNull(state.ui.previewError)
-    state.closePreview()
-    assertNull(state.previewController.value)
+    state.preview.startPreview()
+    assertNotNull(state.preview.previewController.value)
+    assertNull(state.preview.uiState.value.previewError)
+    state.preview.closePreview()
+    assertNull(state.preview.previewController.value)
   }
 
   @Test
   fun state_formSettingsSelectionClearsQuestionSelection() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.select("q3")
+    state.editor.select("q3")
     assertFalse(state.ui.isFormSettingsSelected)
-    state.selectFormSettings()
+    state.editor.selectFormSettings()
     assertTrue(state.ui.isFormSettingsSelected)
     assertNull(state.ui.selectedQuestion)
-    state.updateTitle("Renamed")
+    state.editor.updateTitle("Renamed")
     assertEquals("Renamed", state.ui.form.title)
   }
 
   @Test
   fun state_setChoiceColorValidatesAndClears() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.setChoiceColor("q3", 0, "#1a73e8")
+    state.choices.setChoiceColor("q3", 0, "#1a73e8")
     assertEquals("#1A73E8", state.ui.form.find("q3")!!.choices[0].colorHex)
-    state.setChoiceColor("q3", 0, "blue")
+    state.choices.setChoiceColor("q3", 0, "blue")
     assertEquals("#1A73E8", state.ui.form.find("q3")!!.choices[0].colorHex)
-    state.setChoiceColor("q3", 0, null)
+    state.choices.setChoiceColor("q3", 0, null)
     assertNull(state.ui.form.find("q3")!!.choices[0].colorHex)
   }
 
@@ -253,26 +253,26 @@ class FormEditorTest {
   fun state_setChoiceImageEnforcesSizeLimit() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     val small = EditorChoiceImage("image/png", "iVBORw0KGgo=")
-    assertTrue(state.setChoiceImage("q3", 1, small))
+    assertTrue(state.choices.setChoiceImage("q3", 1, small))
     assertEquals(small, state.ui.form.find("q3")!!.choices[1].image)
 
     val tooBigBase64 = "A".repeat(EditorChoiceImage.MAX_BYTES / 3 * 4 + 8)
     val tooBig = EditorChoiceImage("image/png", tooBigBase64)
-    assertFalse(state.setChoiceImage("q3", 1, tooBig))
-    assertFalse(state.setChoiceImage("q3", 1, EditorChoiceImage("text/plain", "AAAA")))
-    assertFalse(state.setChoiceImage("q3", 9, small))
+    assertFalse(state.choices.setChoiceImage("q3", 1, tooBig))
+    assertFalse(state.choices.setChoiceImage("q3", 1, EditorChoiceImage("text/plain", "AAAA")))
+    assertFalse(state.choices.setChoiceImage("q3", 9, small))
     assertEquals(small, state.ui.form.find("q3")!!.choices[1].image)
 
-    assertTrue(state.setChoiceImage("q3", 1, null))
+    assertTrue(state.choices.setChoiceImage("q3", 1, null))
     assertNull(state.ui.form.find("q3")!!.choices[1].image)
   }
 
   @Test
   fun state_labelEditsKeepChoiceImageAndColor() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.setChoiceColor("q3", 0, "#1E8E3E")
-    state.setChoiceImage("q3", 0, EditorChoiceImage("image/png", "iVBORw0KGgo="))
-    state.updateChoiceLabel("q3", 0, "Yes, many")
+    state.choices.setChoiceColor("q3", 0, "#1E8E3E")
+    state.choices.setChoiceImage("q3", 0, EditorChoiceImage("image/png", "iVBORw0KGgo="))
+    state.choices.updateChoiceLabel("q3", 0, "Yes, many")
     val choice = state.ui.form.find("q3")!!.choices[0]
     assertEquals("#1E8E3E", choice.colorHex)
     assertNotNull(choice.image)
@@ -286,7 +286,7 @@ class FormEditorTest {
   @Test
   fun xforms_choiceColorIsExportedAsSecondaryInstanceColumn() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.setChoiceColor("q3", 0, "#1E8E3E")
+    state.choices.setChoiceColor("q3", 0, "#1E8E3E")
     val xml = state.ui.xformsXml
 
     // pyxform shape: <instance id="list"><root><item><name/><label/><extra/></item></root>.
@@ -304,9 +304,10 @@ class FormEditorTest {
 
     val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
     assertTrue(formDef.model!!.secondary_instances.any { it.id == "has_shade_trees" })
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    val options = shadeTreeStep(assertNotNull(state.previewController.value)).control.options
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    val options =
+      shadeTreeStep(assertNotNull(state.preview.previewController.value)).control.options
     assertEquals(listOf("yes", "no"), options.map { it.value })
     assertEquals(listOf("Yes", "No"), options.map { it.label.text })
     assertEquals("#1E8E3E", options[0].properties["color"])
@@ -316,7 +317,7 @@ class FormEditorTest {
   @Test
   fun xforms_choiceImagesUseItextIdLikePyxform() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.setChoiceImage("q3", 0, EditorChoiceImage("image/jpeg", "/9j/4AAQ"))
+    state.choices.setChoiceImage("q3", 0, EditorChoiceImage("image/jpeg", "/9j/4AAQ"))
     val xml = state.ui.xformsXml
 
     assertTrue("<itextId>has_shade_trees-0</itextId>" in xml)
@@ -326,9 +327,10 @@ class FormEditorTest {
     assertTrue("""<label ref="jr:itext(itextId)"/>""" in xml)
     assertFalse("<label>Yes</label>" in xml)
 
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    val options = shadeTreeStep(assertNotNull(state.previewController.value)).control.options
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    val options =
+      shadeTreeStep(assertNotNull(state.preview.previewController.value)).control.options
     assertEquals(listOf("Yes", "No"), options.map { it.label.text })
     assertEquals("jr://images/has_shade_trees-yes.jpg", options[0].label.media?.image_uri)
     assertNull(options[1].label.media?.image_uri?.takeIf { it.isNotEmpty() })
@@ -344,7 +346,7 @@ class FormEditorTest {
 
     // Coloring one list leaves every other list's inline items byte-for-byte unchanged.
     val state = formEditorViewModel(form)
-    state.setChoiceColor("q3", 0, "#1E8E3E")
+    state.choices.setChoiceColor("q3", 0, "#1E8E3E")
     val after = state.ui.xformsXml
     fun bodyAfterQ3(xml: String) =
       xml.substringAfter("""<select1 ref="/data/has_shade_trees">""").substringAfter("</select1>")
@@ -425,9 +427,9 @@ class FormEditorTest {
         .filter { it.questionKey == key }
         .map { it.message.messageKey }
 
-    state.updateValidation("q4") { it.copy(min = "10", max = "2") }
+    state.questions.updateValidation("q4") { it.copy(min = "10", max = "2") }
     assertTrue(EditorIssueMessage.MIN_MORE_THAN_MAX in issues("q4"))
-    state.updateValidation("q4") { it.copy(min = "ten", max = "1e3") }
+    state.questions.updateValidation("q4") { it.copy(min = "ten", max = "1e3") }
     assertTrue(EditorIssueMessage.MIN_NOT_NUMBER in issues("q4"))
     assertTrue(EditorIssueMessage.MAX_NOT_NUMBER in issues("q4"))
     assertNull(
@@ -437,30 +439,32 @@ class FormEditorTest {
       )
     )
 
-    state.updateValidation("q7") { it.copy(pattern = TextPattern.CUSTOM, customPattern = "[a-") }
+    state.questions.updateValidation("q7") {
+      it.copy(pattern = TextPattern.CUSTOM, customPattern = "[a-")
+    }
     assertTrue(EditorIssueMessage.CUSTOM_PATTERN_INVALID in issues("q7"))
 
-    state.updateValidation("q1") { it.copy(dateRule = DateRule.BETWEEN) }
+    state.questions.updateValidation("q1") { it.copy(dateRule = DateRule.BETWEEN) }
     assertTrue(EditorIssueMessage.DATE_RANGE_MISSING in issues("q1"))
-    state.updateValidation("q1") { it.copy(min = "2026-12-31", max = "2026-01-01") }
+    state.questions.updateValidation("q1") { it.copy(min = "2026-12-31", max = "2026-01-01") }
     assertTrue(EditorIssueMessage.DATE_RANGE_REVERSED in issues("q1"))
 
-    state.updateValidation("q6") { it.copy(min = "5") }
+    state.questions.updateValidation("q6") { it.copy(min = "5") }
     assertTrue(EditorIssueMessage.MIN_SELECTIONS_MORE_THAN_CHOICES in issues("q6"))
 
     // Clearing every setting removes the rule entirely.
-    state.updateValidation("q6") { EditorValidation() }
+    state.questions.updateValidation("q6") { EditorValidation() }
     assertNull(state.ui.form.find("q6")!!.validation)
   }
 
   @Test
   fun validation_changeTypeDropsRulesThatNoLongerApply() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.updateValidation("q4") { it.copy(min = "0", max = "120") }
-    state.updateDecimalPlaces("q4", 2)
+    state.questions.updateValidation("q4") { it.copy(min = "0", max = "120") }
+    state.questions.updateDecimalPlaces("q4", 2)
     assertEquals(EditorValidation(min = "0", max = "120"), state.ui.form.find("q4")!!.validation)
     assertEquals(2, state.ui.form.find("q4")!!.decimalPlaces)
-    state.changeType("q4", EditorQuestionType.TEXT)
+    state.questions.changeType("q4", EditorQuestionType.TEXT)
     assertNull(state.ui.form.find("q4")!!.validation)
     assertEquals(0, state.ui.form.find("q4")!!.decimalPlaces)
   }
@@ -475,14 +479,14 @@ class FormEditorTest {
     assertTrue("""type="int"""" in intBind, intBind)
 
     // > 0 decimal places -> decimal (type="decimal")
-    state.updateDecimalPlaces("q4", 3)
+    state.questions.updateDecimalPlaces("q4", 3)
     assertEquals(3, state.ui.form.find("q4")!!.decimalPlaces)
     val decBind =
       state.ui.xformsXml.lines().first { "/data/shade_tree_count\"" in it && "<bind" in it }
     assertTrue("""type="decimal"""" in decBind, decBind)
 
     // Newly added NUMBER question defaults to MAX_DECIMAL_PLACES (9).
-    state.addQuestion(EditorQuestionType.NUMBER)
+    state.questions.addQuestion(EditorQuestionType.NUMBER)
     val added = assertNotNull(state.ui.selectedQuestion)
     assertEquals(EditorQuestion.MAX_DECIMAL_PLACES, added.decimalPlaces)
   }
@@ -490,7 +494,7 @@ class FormEditorTest {
   @Test
   fun xforms_exportsEscapedConstraintAndMessage() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.updateValidation("q4") {
+    state.questions.updateValidation("q4") {
       it.copy(min = "0", max = "120", message = "Count <= 120 & \"real\"")
     }
     val bind =
@@ -499,7 +503,7 @@ class FormEditorTest {
     assertTrue("""jr:constraintMsg="Count &lt;= 120 &amp; &quot;real&quot;"""" in bind, bind)
 
     // Without a custom message, the generated summary is exported.
-    state.updateValidation("q4") { it.copy(message = "") }
+    state.questions.updateValidation("q4") { it.copy(message = "") }
     assertTrue("""jr:constraintMsg="Must be between 0 and 120."""" in state.ui.xformsXml)
     // Questions without rules export no constraint.
     assertEquals(1, Regex("constraint=").findAll(state.ui.xformsXml).count())
@@ -508,10 +512,10 @@ class FormEditorTest {
   @Test
   fun preview_enforcesNumberRangeConstraint() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.updateValidation("q4") { it.copy(min = "0", max = "120") }
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    val controller = assertNotNull(state.previewController.value)
+    state.questions.updateValidation("q4") { it.copy(min = "0", max = "120") }
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    val controller = assertNotNull(state.preview.previewController.value)
     val path = "/data/shade_tree_count"
     controller.updateString("/data/has_shade_trees", "yes")
     controller.jumpToField(path)
@@ -530,12 +534,12 @@ class FormEditorTest {
   @Test
   fun preview_enforcesDateTextAndSelectionConstraints() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.updateValidation("q1") { it.copy(dateRule = DateRule.NOT_IN_FUTURE) }
-    state.updateValidation("q6") { it.copy(max = "2", message = "Pick up to two") }
-    state.updateValidation("q7") { it.copy(min = "5") }
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    val controller = assertNotNull(state.previewController.value)
+    state.questions.updateValidation("q1") { it.copy(dateRule = DateRule.NOT_IN_FUTURE) }
+    state.questions.updateValidation("q6") { it.copy(max = "2", message = "Pick up to two") }
+    state.questions.updateValidation("q7") { it.copy(min = "5") }
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    val controller = assertNotNull(state.preview.previewController.value)
 
     controller.jumpToField("/data/visit_date")
     controller.updateDate("/data/visit_date", 2999, 1, 1)
@@ -599,8 +603,8 @@ class FormEditorTest {
   fun state_advancedExpansionPersistsAcrossSelection() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     assertFalse(state.ui.isAdvancedExpanded)
-    state.setAdvancedExpanded(true)
-    state.select("q5")
+    state.editor.setAdvancedExpanded(true)
+    state.editor.select("q5")
     assertTrue(state.ui.isAdvancedExpanded)
   }
 
@@ -609,26 +613,26 @@ class FormEditorTest {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     assertEquals(FormAvailability.MOBILE, state.ui.form.availability)
     assertTrue(state.ui.isEnabledOnPreviewTarget)
-    state.selectPreviewTarget(FormPreviewTarget.WEB)
+    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
     assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.selectPreviewTarget(FormPreviewTarget.MOBILE)
+    state.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
 
     // Turning web on makes the form available on both platforms.
-    state.updateAvailability(state.ui.form.availability.withWeb(true))
+    state.editor.updateAvailability(state.ui.form.availability.withWeb(true))
     assertEquals(FormAvailability.BOTH, state.ui.form.availability)
 
     // Switching mobile off leaves web on; the mobile canvas now shows the banner.
-    state.updateAvailability(state.ui.form.availability.withMobile(false))
+    state.editor.updateAvailability(state.ui.form.availability.withMobile(false))
     assertEquals(FormAvailability.WEB, state.ui.form.availability)
     assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.selectPreviewTarget(FormPreviewTarget.WEB)
+    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
     assertTrue(state.ui.isEnabledOnPreviewTarget)
 
     // Both off is allowed (hidden everywhere); the banner's Enable restores the previewed one.
-    state.updateAvailability(state.ui.form.availability.withWeb(false))
+    state.editor.updateAvailability(state.ui.form.availability.withWeb(false))
     assertEquals(FormAvailability.NONE, state.ui.form.availability)
     assertFalse(state.ui.isEnabledOnPreviewTarget)
-    state.enableOnPreviewTarget()
+    state.editor.enableOnPreviewTarget()
     assertEquals(FormAvailability.WEB, state.ui.form.availability)
 
     assertEquals(FormAvailability.BOTH, FormAvailability.of(mobile = true, web = true))
@@ -639,20 +643,20 @@ class FormEditorTest {
   fun previewTarget_defaultsToMobileAndToggles() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     assertEquals(FormPreviewTarget.MOBILE, state.ui.previewTarget)
-    state.selectPreviewTarget(FormPreviewTarget.WEB)
+    state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
     assertEquals(FormPreviewTarget.WEB, state.ui.previewTarget)
     // The Preview overlay is driven by the same session regardless of target.
-    state.startPreview()
-    assertNotNull(state.previewController.value)
-    state.closePreview()
+    state.preview.startPreview()
+    assertNotNull(state.preview.previewController.value)
+    state.preview.closePreview()
     assertEquals(FormPreviewTarget.WEB, state.ui.previewTarget)
   }
 
   @Test
   fun webCanvas_parsesCurrentFormAndMapsCardsToQuestions() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.startPreview()
-    val controller = assertNotNull(state.previewController.value)
+    state.preview.startPreview()
+    val controller = assertNotNull(state.preview.previewController.value)
     val cardPaths =
       buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().map {
         it.step.stepKey
@@ -666,10 +670,10 @@ class FormEditorTest {
     assertNull(state.ui.keyForPath("/data/not_a_question"))
 
     // Edits are reflected after restarting the preview.
-    state.select(firstKey)
-    state.updateQuestion(firstKey) { it.copy(label = "Renamed question") }
-    state.restartPreview()
-    val renamed = assertNotNull(state.previewController.value)
+    state.editor.select(firstKey)
+    state.questions.updateQuestion(firstKey) { it.copy(label = "Renamed question") }
+    state.preview.restartPreview()
+    val renamed = assertNotNull(state.preview.previewController.value)
     val card =
       buildCompactFormItems(renamed.steps).filterIsInstance<CompactFormItem.Question>().first {
         it.step.stepKey == firstPath
@@ -773,15 +777,15 @@ class FormEditorTest {
     val geometryKey = assertNotNull(state.ui.form.primaryGeometryQuestion).key
     assertTrue(state.ui.issues.isEmpty())
 
-    state.updateAvailability(state.ui.form.availability.withWeb(true))
+    state.editor.updateAvailability(state.ui.form.availability.withWeb(true))
     assertTrue(state.ui.issues.isEmpty())
 
-    state.updateCapture(geometryKey, GeometryCapture.GPS_OR_MAP)
+    state.questions.updateCapture(geometryKey, GeometryCapture.GPS_OR_MAP)
     assertTrue(state.ui.issues.isEmpty())
     assertEquals(GeometryCapture.GPS_OR_MAP, state.ui.form.find(geometryKey)?.capture)
     assertTrue("placement-map" in state.ui.xformsXml)
 
-    state.updateCapture(geometryKey, GeometryCapture.GPS_ONLY)
+    state.questions.updateCapture(geometryKey, GeometryCapture.GPS_ONLY)
     assertTrue(state.ui.issues.isEmpty())
   }
 
@@ -789,7 +793,7 @@ class FormEditorTest {
   fun state_changeTypeBetweenGeometryTypesKeepsGeometryMapping() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
     val key = assertNotNull(state.ui.form.primaryGeometryQuestion).key
-    state.changeType(key, EditorQuestionType.POLYGON)
+    state.questions.changeType(key, EditorQuestionType.POLYGON)
     assertEquals(EditorQuestionType.POLYGON, state.ui.form.find(key)?.type)
     assertEquals(key, state.ui.form.primaryGeometryQuestion?.key)
     assertTrue("geoshape" in state.ui.xformsXml)
@@ -864,8 +868,8 @@ class FormEditorTest {
         )
       )
     assertTrue(state.ui.issues.isEmpty())
-    state.startPreview()
-    val controller = assertNotNull(state.previewController.value)
+    state.preview.startPreview()
+    val controller = assertNotNull(state.preview.previewController.value)
     val path = assertNotNull(state.ui.pathOf("vd"))
     assertTrue(
       buildCompactFormItems(controller.steps).filterIsInstance<CompactFormItem.Question>().any {
@@ -880,15 +884,15 @@ class FormEditorTest {
       formEditorViewModel(
         EditorForm("f", "F", listOf(mediaQuestion("m", EditorQuestionType.PHOTO)))
       )
-    state.updateMediaSource("m", MediaSource.CAPTURE_ONLY)
+    state.questions.updateMediaSource("m", MediaSource.CAPTURE_ONLY)
     assertTrue("""appearance="new"""" in state.ui.xformsXml)
 
-    state.changeType("m", EditorQuestionType.VIDEO)
+    state.questions.changeType("m", EditorQuestionType.VIDEO)
     assertEquals(MediaSource.CAPTURE_ONLY, state.ui.form.find("m")?.mediaSource)
     assertTrue("""mediatype="video/*"""" in state.ui.xformsXml)
     assertTrue("""appearance="new"""" in state.ui.xformsXml)
 
-    state.changeType("m", EditorQuestionType.TEXT)
+    state.questions.changeType("m", EditorQuestionType.TEXT)
     assertEquals(MediaSource.CAPTURE_OR_UPLOAD, state.ui.form.find("m")?.mediaSource)
     assertFalse("appearance" in state.ui.xformsXml)
   }
@@ -938,12 +942,12 @@ class FormEditorTest {
       )
 
     // Switch q3 (SELECT_ONE) to Map layer and q6 (SELECT_MULTIPLE) to Data table.
-    state.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
+    state.choices.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
     assertEquals(ChoiceSource.MAP_LAYER, state.ui.form.find("q3")?.choiceSource)
     assertEquals("sample_plots", state.ui.form.find("q3")?.choiceDatasetId)
     assertEquals(listOf(plotsDataset), state.ui.choiceDatasetsFor(ChoiceSource.MAP_LAYER))
 
-    state.setChoiceSource("q6", ChoiceSource.DATA_TABLE)
+    state.choices.setChoiceSource("q6", ChoiceSource.DATA_TABLE)
     assertEquals(ChoiceSource.DATA_TABLE, state.ui.form.find("q6")?.choiceSource)
     assertEquals("tree_species", state.ui.form.find("q6")?.choiceDatasetId)
     assertEquals(listOf(speciesDataset), state.ui.choiceDatasetsFor(ChoiceSource.DATA_TABLE))
@@ -956,16 +960,16 @@ class FormEditorTest {
     assertTrue("""<itemset nodeset="instance('tree_species')/root/item">""" in xml, xml)
 
     // Preview XML embeds dataset rows so the form engine can evaluate itemset options.
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    assertNotNull(state.previewController.value)
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    assertNotNull(state.preview.previewController.value)
 
     // Renaming a dataset updates choiceDatasetId on questions referencing it.
-    state.renameTargetDataset("tree_species", "shade_species")
+    state.saveTo.renameTargetDataset("tree_species", "shade_species")
     assertEquals("shade_species", state.ui.form.find("q6")?.choiceDatasetId)
 
     // Switching back to manual clears choiceDatasetId.
-    state.setChoiceSource("q3", ChoiceSource.MANUAL)
+    state.choices.setChoiceSource("q3", ChoiceSource.MANUAL)
     assertEquals(ChoiceSource.MANUAL, state.ui.form.find("q3")?.choiceSource)
     assertNull(state.ui.form.find("q3")?.choiceDatasetId)
   }
@@ -1008,8 +1012,8 @@ class FormEditorTest {
         form = FormEditorSamples.shadeTreeVisit(),
         datasets = listOf(linkedDataset, generatedPlots),
       )
-    state.setChoiceSource("q3", ChoiceSource.DATA_TABLE)
-    state.setAllowAddEntity("q3", true)
+    state.choices.setChoiceSource("q3", ChoiceSource.DATA_TABLE)
+    state.choices.setAllowAddEntity("q3", true)
     assertTrue(state.ui.form.find("q3")?.allowAddEntity == true)
     assertTrue(state.ui.issues.isEmpty())
     assertTrue(
@@ -1018,9 +1022,9 @@ class FormEditorTest {
 
     // Switching to a generated dataset clears allowAddEntity; if forced on, validator reports an
     // issue.
-    state.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
+    state.choices.setChoiceSource("q3", ChoiceSource.MAP_LAYER)
     assertEquals(false, state.ui.form.find("q3")?.allowAddEntity)
-    state.setAllowAddEntity("q3", true)
+    state.choices.setAllowAddEntity("q3", true)
     assertTrue(
       state.ui.issues.any {
         it.questionKey == "q3" &&
@@ -1053,7 +1057,7 @@ class FormEditorTest {
     )
 
     // Switching back to Manual list clears allowAddEntity.
-    state.setChoiceSource("q3", ChoiceSource.MANUAL)
+    state.choices.setChoiceSource("q3", ChoiceSource.MANUAL)
     assertEquals(false, state.ui.form.find("q3")?.allowAddEntity)
   }
 
@@ -1063,14 +1067,14 @@ class FormEditorTest {
     assertEquals("", state.ui.form.ctaLabel)
     assertEquals("Shade Tree Farm Visit", state.ui.form.effectiveCtaLabel)
 
-    state.updateCtaLabel("Record shade visit")
+    state.editor.updateCtaLabel("Record shade visit")
     assertEquals("Record shade visit", state.ui.form.ctaLabel)
     assertEquals("Record shade visit", state.ui.form.effectiveCtaLabel)
 
-    state.updateTitle("Updated Shade Tree Visit")
+    state.editor.updateTitle("Updated Shade Tree Visit")
     assertEquals("Record shade visit", state.ui.form.effectiveCtaLabel)
 
-    state.updateCtaLabel("   ")
+    state.editor.updateCtaLabel("   ")
     assertEquals("Updated Shade Tree Visit", state.ui.form.effectiveCtaLabel)
   }
 
@@ -1084,7 +1088,7 @@ class FormEditorTest {
     assertTrue(state.ui.redoStack.isEmpty())
 
     // 1. Update form title.
-    state.updateTitle("Renamed Form")
+    state.editor.updateTitle("Renamed Form")
     assertTrue(state.ui.canUndo)
     assertFalse(state.ui.canRedo)
     assertEquals(1, state.ui.undoStack.size)
@@ -1092,18 +1096,18 @@ class FormEditorTest {
 
     // 2. Add a question (changes selection to the newly added question).
     val selectedBeforeAdd = state.ui.selectedKey
-    state.addQuestion(EditorQuestionType.NUMBER)
+    state.questions.addQuestion(EditorQuestionType.NUMBER)
     val addedKey = assertNotNull(state.ui.selectedKey)
     assertEquals(initialForm.questions.size + 1, state.ui.form.questions.size)
     assertEquals(2, state.ui.undoStack.size)
 
     // 3. Change question type (atomic single mutation).
-    state.changeType(addedKey, EditorQuestionType.TEXT)
+    state.questions.changeType(addedKey, EditorQuestionType.TEXT)
     assertEquals(EditorQuestionType.TEXT, state.ui.form.find(addedKey)?.type)
     assertEquals(3, state.ui.undoStack.size)
 
     // Undo step 3 (changeType): restores NUMBER type.
-    state.undo()
+    state.editor.undo()
     assertEquals(EditorQuestionType.NUMBER, state.ui.form.find(addedKey)?.type)
     assertEquals(2, state.ui.undoStack.size)
     assertEquals(1, state.ui.redoStack.size)
@@ -1111,30 +1115,30 @@ class FormEditorTest {
     assertTrue(state.ui.canRedo)
 
     // Undo step 2 (addQuestion): removes added question and restores previous selection.
-    state.undo()
+    state.editor.undo()
     assertEquals(initialForm.questions.size, state.ui.form.questions.size)
     assertEquals(selectedBeforeAdd, state.ui.selectedKey)
     assertEquals(1, state.ui.undoStack.size)
     assertEquals(2, state.ui.redoStack.size)
 
     // Undo step 1 (updateTitle): restores initial form.
-    state.undo()
+    state.editor.undo()
     assertEquals(initialForm, state.ui.form)
     assertFalse(state.ui.canUndo)
     assertTrue(state.ui.canRedo)
     assertEquals(3, state.ui.redoStack.size)
 
     // Replay step 1 and step 2.
-    state.redo()
+    state.editor.redo()
     assertEquals("Renamed Form", state.ui.form.title)
-    state.redo()
+    state.editor.redo()
     assertEquals(initialForm.questions.size + 1, state.ui.form.questions.size)
     assertEquals(addedKey, state.ui.selectedKey)
     assertEquals(EditorQuestionType.NUMBER, state.ui.form.find(addedKey)?.type)
     assertTrue(state.ui.canRedo)
 
     // Making a new edit after undo clears the remaining redo stack.
-    state.updateCtaLabel("Fresh CTA")
+    state.editor.updateCtaLabel("Fresh CTA")
     assertFalse(state.ui.canRedo)
     assertTrue(state.ui.redoStack.isEmpty())
     assertEquals("Fresh CTA", state.ui.form.ctaLabel)
@@ -1156,16 +1160,16 @@ class FormEditorTest {
     assertTrue(state.ui.isDefaultLanguageSelected)
 
     // Switch to Spanish ("es") and translate Q1/Q2 labels/hints and Q3 label + choice labels.
-    state.selectLanguage("es")
+    state.editor.selectLanguage("es")
     assertEquals("es", state.ui.activeLanguage)
     assertFalse(state.ui.isDefaultLanguageSelected)
 
-    state.updateQuestionLabel("q1", "Fecha de visita")
-    state.updateQuestionLabel("q2", "Registre la ubicación de la finca")
-    state.updateQuestionHint("q2", "Párese cerca del centro de la parcela.")
-    state.updateQuestionLabel("q3", "¿Hay árboles de sombra en la parcela?")
-    state.updateChoiceLabel("q3", 0, "Sí")
-    state.updateChoiceLabel("q3", 1, "No")
+    state.questions.updateQuestionLabel("q1", "Fecha de visita")
+    state.questions.updateQuestionLabel("q2", "Registre la ubicación de la finca")
+    state.questions.updateQuestionHint("q2", "Párese cerca del centro de la parcela.")
+    state.questions.updateQuestionLabel("q3", "¿Hay árboles de sombra en la parcela?")
+    state.choices.updateChoiceLabel("q3", 0, "Sí")
+    state.choices.updateChoiceLabel("q3", 1, "No")
 
     val q1 = assertNotNull(state.ui.form.find("q1"))
     assertEquals("Visit date", q1.label)
@@ -1195,12 +1199,12 @@ class FormEditorTest {
 
     // Starting preview while "es" is selected initializes the preview controller to "es" and
     // switching back to "en" updates the preview controller's activeLanguage live.
-    state.startPreview()
-    val controller = assertNotNull(state.previewController.value)
+    state.preview.startPreview()
+    val controller = assertNotNull(state.preview.previewController.value)
     assertEquals("es", controller.formState.activeLanguage)
     assertEquals(FormUiText.Verbatim("Fecha de visita"), controller.steps.first().title)
 
-    state.selectLanguage("en")
+    state.editor.selectLanguage("en")
     assertEquals("en", controller.formState.activeLanguage)
     assertEquals(FormUiText.Verbatim("Visit date"), controller.steps.first().title)
   }
@@ -1248,49 +1252,49 @@ class FormEditorTest {
     assertFalse(state.ui.form.openInGoogleEarth)
 
     // Cannot enable while web availability is off or while form is in SaveToMode.CREATE.
-    state.updateOpenInGoogleEarth(true)
+    state.editor.updateOpenInGoogleEarth(true)
     assertFalse(state.ui.form.openInGoogleEarth)
-    state.updateAvailability(FormAvailability.BOTH)
+    state.editor.updateAvailability(FormAvailability.BOTH)
     assertFalse(state.ui.canOpenInGoogleEarth)
-    state.updateOpenInGoogleEarth(true)
+    state.editor.updateOpenInGoogleEarth(true)
     assertFalse(state.ui.form.openInGoogleEarth)
 
     // Switching to SaveToMode.UPDATE picks mapLayer with SELECTED_FEATURE -> now eligible.
-    state.setSaveToMode(SaveToMode.UPDATE)
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
     assertTrue(state.ui.canOpenInGoogleEarth)
-    state.updateOpenInGoogleEarth(true)
+    state.editor.updateOpenInGoogleEarth(true)
     assertTrue(state.ui.form.openInGoogleEarth)
 
     // Turning web availability off clears Open in Google Earth; undo restores both.
-    state.updateAvailability(FormAvailability.MOBILE)
+    state.editor.updateAvailability(FormAvailability.MOBILE)
     assertFalse(state.ui.form.openInGoogleEarth)
-    state.undo()
+    state.editor.undo()
     assertEquals(FormAvailability.BOTH, state.ui.form.availability)
     assertTrue(state.ui.form.openInGoogleEarth)
 
     // Switching lookup to QUESTION clears Open in Google Earth; undo restores both.
-    state.setIdSource(EntityIdSource.QUESTION)
+    state.saveTo.setIdSource(EntityIdSource.QUESTION)
     assertFalse(state.ui.canOpenInGoogleEarth)
     assertTrue(state.ui.updatesMapLayerByQuestion)
     assertFalse(state.ui.form.openInGoogleEarth)
-    state.undo()
+    state.editor.undo()
     assertEquals(EntityIdSource.SELECTED_FEATURE, state.ui.form.saveTo.idSource)
     assertTrue(state.ui.form.openInGoogleEarth)
 
     // Retargeting from a Map layer to a Data table clears Open in Google Earth; undo restores both.
-    state.setTargetDataset(dataTable.id)
+    state.saveTo.setTargetDataset(dataTable.id)
     assertFalse(state.ui.canOpenInGoogleEarth)
     assertFalse(state.ui.updatesMapLayerByQuestion)
     assertFalse(state.ui.form.openInGoogleEarth)
-    state.undo()
+    state.editor.undo()
     assertEquals(mapLayer.id, state.ui.form.saveTo.targetDatasetId)
     assertTrue(state.ui.form.openInGoogleEarth)
 
     // Switching back to SaveToMode.CREATE clears Open in Google Earth; undo restores both.
-    state.setSaveToMode(SaveToMode.CREATE)
+    state.saveTo.setSaveToMode(SaveToMode.CREATE)
     assertFalse(state.ui.canOpenInGoogleEarth)
     assertFalse(state.ui.form.openInGoogleEarth)
-    state.undo()
+    state.editor.undo()
     assertEquals(SaveToMode.UPDATE, state.ui.form.saveTo.mode)
     assertTrue(state.ui.form.openInGoogleEarth)
   }
@@ -1318,12 +1322,12 @@ class FormEditorTest {
             ),
         datasets = listOf(mapLayer),
       )
-    state.updateAvailability(FormAvailability.BOTH)
+    state.editor.updateAvailability(FormAvailability.BOTH)
     assertTrue(state.ui.issues.isEmpty())
     assertTrue(state.ui.googleEarthIncompatibleQuestions.isEmpty())
 
     // Enabling Open in Google Earth flags q2 (LOCATION) and q5 (PHOTO).
-    state.updateOpenInGoogleEarth(true)
+    state.editor.updateOpenInGoogleEarth(true)
     assertEquals(listOf("q2", "q5"), state.ui.googleEarthIncompatibleQuestions.map { it.key })
     assertEquals(
       listOf(EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION),
@@ -1336,12 +1340,12 @@ class FormEditorTest {
     assertTrue(state.ui.issuesFor("q1").isEmpty())
 
     // Changing q5 from PHOTO to TEXT clears its Google Earth incompatibility issue.
-    state.changeType("q5", EditorQuestionType.TEXT)
+    state.questions.changeType("q5", EditorQuestionType.TEXT)
     assertEquals(listOf("q2"), state.ui.googleEarthIncompatibleQuestions.map { it.key })
     assertTrue(state.ui.issuesFor("q5").isEmpty())
 
     // Turning off Open in Google Earth clears the remaining Google Earth incompatibility issues.
-    state.updateOpenInGoogleEarth(false)
+    state.editor.updateOpenInGoogleEarth(false)
     assertTrue(state.ui.googleEarthIncompatibleQuestions.isEmpty())
     assertTrue(state.ui.issues.isEmpty())
   }
@@ -1349,7 +1353,7 @@ class FormEditorTest {
   @Test
   fun deleteQuestion_flagsQuestionAsDeletedPreservesSchemaAndHidesFromCompiledView() {
     val state = formEditorViewModel(FormEditorSamples.shadeTreeVisit())
-    state.deleteQuestion("q3") // has_shade_trees
+    state.questions.deleteQuestion("q3") // has_shade_trees
 
     assertNull(state.ui.form.find("q3"))
     val deleted = state.ui.form.deletedQuestions.single()
@@ -1375,11 +1379,11 @@ class FormEditorTest {
 
     // Adding a question, deleting it, and adding another of the same type avoids colliding with
     // the deleted question's column name.
-    state.addQuestion(EditorQuestionType.TEXT)
+    state.questions.addQuestion(EditorQuestionType.TEXT)
     val firstTextKey = assertNotNull(state.ui.selectedKey)
     assertEquals("text", state.ui.form.find(firstTextKey)?.name)
-    state.deleteQuestion(firstTextKey)
-    state.addQuestion(EditorQuestionType.TEXT)
+    state.questions.deleteQuestion(firstTextKey)
+    state.questions.addQuestion(EditorQuestionType.TEXT)
     val secondTextKey = assertNotNull(state.ui.selectedKey)
     assertEquals("text_2", state.ui.form.find(secondTextKey)?.name)
   }
@@ -1399,15 +1403,15 @@ class FormEditorTest {
     )
 
     // Web enabled (without Google Earth): all question types, including geometry, remain available.
-    state.updateAvailability(FormAvailability.BOTH)
+    state.editor.updateAvailability(FormAvailability.BOTH)
     assertEquals(
       EditorQuestionType.entries.toSet(),
       EditorQuestionType.entries.filter(state.ui::isQuestionTypeAvailable).toSet(),
     )
 
     // Web + Google Earth enabled: both geometry and media types are unavailable.
-    state.setSaveToMode(SaveToMode.UPDATE)
-    state.updateOpenInGoogleEarth(true)
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
+    state.editor.updateOpenInGoogleEarth(true)
     assertEquals(
       setOf(
         EditorQuestionType.LOCATION,
@@ -1421,7 +1425,7 @@ class FormEditorTest {
     )
 
     // Disabling web clears Google Earth and restores availability of all question types.
-    state.updateAvailability(FormAvailability.MOBILE)
+    state.editor.updateAvailability(FormAvailability.MOBILE)
     assertEquals(
       EditorQuestionType.entries.toSet(),
       EditorQuestionType.entries.filter(state.ui::isQuestionTypeAvailable).toSet(),

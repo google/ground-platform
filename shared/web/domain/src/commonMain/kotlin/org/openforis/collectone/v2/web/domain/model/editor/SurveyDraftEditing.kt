@@ -69,6 +69,7 @@ data class FormEditingState(
   val selectedKey: String? = null,
   /** ID of the section open for editing, or `null`. */
   val selectedSectionId: String? = null,
+  val selectedLanguage: String? = null,
   val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
   /** Concepts suggested for the unlinked questions of the Form, after it was imported. */

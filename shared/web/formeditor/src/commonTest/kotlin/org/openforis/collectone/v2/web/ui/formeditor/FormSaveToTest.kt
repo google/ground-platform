@@ -301,7 +301,7 @@ class FormSaveToTest {
   @Test
   fun setSaveToMode_update_defaultsByTargetKind() {
     val state = stateWith()
-    state.setSaveToMode(SaveToMode.UPDATE)
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
     val saveTo = state.ui.form.saveTo
     assertEquals("plots", saveTo.targetDatasetId)
     assertEquals(EntityIdSource.SELECTED_FEATURE, saveTo.idSource)
@@ -311,7 +311,7 @@ class FormSaveToTest {
     assertNull(saveTo.propertyFor("q4"))
     assertTrue(state.ui.issues.isEmpty(), state.ui.issues.toString())
 
-    state.setTargetDataset("farmers")
+    state.saveTo.setTargetDataset("farmers")
     val table = state.ui.form.saveTo
     assertEquals(EntityIdSource.QUESTION, table.idSource)
     assertEquals("q4", table.idQuestionKey)
@@ -326,22 +326,22 @@ class FormSaveToTest {
     val state = stateWith(datasets = listOf(plots.copy(isLinkedToThisForm = true), farmers))
     assertEquals(listOf("farmers"), state.ui.updateTargets.map { it.id })
     assertEquals("plots", state.ui.saveTarget?.id)
-    state.setSaveToMode(SaveToMode.UPDATE)
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
     assertEquals("farmers", state.ui.saveTarget?.id)
   }
 
   @Test
   fun deleteAndRetype_cleanUpSaveToReferences() {
     val state = stateWith()
-    state.setSaveToMode(SaveToMode.UPDATE)
-    state.setTargetDataset("farmers")
-    state.deleteQuestion("q4")
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
+    state.saveTo.setTargetDataset("farmers")
+    state.questions.deleteQuestion("q4")
     assertNull(state.ui.form.saveTo.idQuestionKey)
 
-    state.setTargetDataset("plots")
-    state.changeType("q1", EditorQuestionType.TEXT)
+    state.saveTo.setTargetDataset("plots")
+    state.questions.changeType("q1", EditorQuestionType.TEXT)
     assertNull(state.ui.form.saveTo.propertyFor("q1"))
-    state.changeType("q3", EditorQuestionType.NOTE)
+    state.questions.changeType("q3", EditorQuestionType.NOTE)
     assertTrue(state.ui.form.saveTo.mappings.none { it.questionKey == "q3" })
   }
 
@@ -349,7 +349,7 @@ class FormSaveToTest {
   fun selectForm_clearsQuestionSelection() {
     val state = stateWith()
     assertFalse(state.ui.isFormSelected)
-    state.selectForm()
+    state.editor.selectForm()
     assertTrue(state.ui.isFormSelected)
     assertNull(state.ui.selectedQuestion)
   }
@@ -357,10 +357,10 @@ class FormSaveToTest {
   @Test
   fun startPreview_runsUpdateFormWithEmbeddedFeatures() {
     val state = stateWith()
-    state.setSaveToMode(SaveToMode.UPDATE)
-    state.startPreview()
-    assertNull(state.ui.previewError)
-    val controller = state.previewController.value!!
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
+    state.preview.startPreview()
+    assertNull(state.preview.uiState.value.previewError)
+    val controller = state.preview.previewController.value!!
     assertTrue(controller.formState.fieldStates.containsKey("/data/target_entity"))
   }
 
@@ -384,7 +384,7 @@ class FormSaveToTest {
     assertFalse(state.ui.form.saveTo.isCustomized)
     assertFalse(state.ui.xformsXml.contains(SaveToRules.STATUS_FIELD))
 
-    state.setStatusEnabled(true)
+    state.saveTo.setStatusEnabled(true)
     assertTrue(state.ui.form.saveTo.status.enabled)
     assertTrue(state.ui.form.saveTo.isCustomized)
     assertTrue(state.ui.issues.isEmpty(), state.ui.issues.toString())
@@ -512,31 +512,31 @@ class FormSaveToTest {
   @Test
   fun statusMarker_mutationsAndValidation_stayInSync() {
     val state = stateWith()
-    state.setSaveToMode(SaveToMode.UPDATE)
-    state.setStatusEnabled(true)
+    state.saveTo.setSaveToMode(SaveToMode.UPDATE)
+    state.saveTo.setStatusEnabled(true)
     assertEquals(1, state.ui.form.saveTo.status.rules.size)
 
     // Adding a rule inserts it before the trailing catch-all submission rule.
-    state.addStatusRule()
+    state.saveTo.addStatusRule()
     assertEquals(2, state.ui.form.saveTo.status.rules.size)
     assertEquals(StatusConditionSubject.QUESTION, state.ui.form.saveTo.status.rules[0].subject)
     assertEquals(StatusConditionSubject.SUBMISSIONS, state.ui.form.saveTo.status.rules[1].subject)
 
     // Reordering and updating rules works cleanly.
-    state.moveStatusRule(0, 1)
+    state.saveTo.moveStatusRule(0, 1)
     assertEquals(StatusConditionSubject.SUBMISSIONS, state.ui.form.saveTo.status.rules[0].subject)
-    state.updateStatusRule(1) {
+    state.saveTo.updateStatusRule(1) {
       it.copy(
         subject = StatusConditionSubject.ENTITY_PROPERTY,
         property = "notes",
         operator = RelevanceOperator.IS_ANSWERED,
       )
     }
-    state.renameTargetProperty("plots", "notes", "plot_notes")
+    state.saveTo.renameTargetProperty("plots", "notes", "plot_notes")
     assertEquals("plot_notes", state.ui.form.saveTo.status.rules[1].property)
 
     // Blank default label is flagged by validator.
-    state.updateDefaultStatusBadge { it.copy(label = "") }
+    state.saveTo.updateDefaultStatusBadge { it.copy(label = "") }
     assertTrue(
       state.ui.issues.any {
         it.message.messageKey == EditorIssueMessage.STATUS_DEFAULT_LABEL_MISSING

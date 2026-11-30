@@ -108,12 +108,11 @@ class FormConceptLinkingTest {
 
   private val added = mutableListOf<LibraryConcept>()
 
-  private fun editor(vararg questions: EditorQuestion): FormEditorViewModel {
-    val form = MutableStateFlow(EditorForm("visit", "Visit", questions.toList()))
-    return FormEditorViewModel(
-      formFlow = form,
-      datasetsFlow = MutableStateFlow(emptyList()),
-      updateForm = { transform -> form.update(transform) },
+  private fun editor(vararg questions: EditorQuestion): FormEditorViewModels =
+    FormEditorViewModels.create(
+      formKey = FormEditorViewModel.DEFAULT_STANDALONE_FORM_KEY,
+      draftEditing =
+        StandaloneSurveyDraftEditingRepository(EditorForm("visit", "Visit", questions.toList())),
       libraryFlow = library,
       addOrganizationConcept = { concept ->
         added += concept
@@ -123,28 +122,27 @@ class FormConceptLinkingTest {
         null
       },
     )
-  }
 
   private fun textQuestion(label: String = "New text question", name: String = "text") =
     EditorQuestion("q1", name, EditorQuestionType.TEXT, label)
 
-  private val FormEditorViewModel.q1: EditorQuestion
+  private val FormEditorViewModels.q1: EditorQuestion
     get() = ui.form.questions.first { it.key == "q1" }
 
   @Test
   fun suggestions_needThreeCharacters() {
     val vm = editor(textQuestion())
-    vm.requestConceptSuggestions("q1", "pl")
-    assertNull(vm.ui.conceptSuggestions)
-    vm.requestConceptSuggestions("q1", "plo")
-    assertNotNull(vm.ui.conceptSuggestions)
+    vm.conceptLinks.requestConceptSuggestions("q1", "pl")
+    assertNull(vm.conceptLinks.uiState.value.conceptSuggestions)
+    vm.conceptLinks.requestConceptSuggestions("q1", "plo")
+    assertNotNull(vm.conceptLinks.uiState.value.conceptSuggestions)
   }
 
   @Test
   fun suggestions_areTopFive_typeCompatibleFirst_withSourceBadges() {
     val vm = editor(textQuestion())
-    vm.requestConceptSuggestions("q1", "Plot")
-    val state = assertNotNull(vm.ui.conceptSuggestions)
+    vm.conceptLinks.requestConceptSuggestions("q1", "Plot")
+    val state = assertNotNull(vm.conceptLinks.uiState.value.conceptSuggestions)
     assertEquals("q1", state.questionKey)
     assertFalse(state.isExplicitSearch)
     assertEquals(FormEditorViewModel.MAX_SUGGESTIONS, state.suggestions.size)
@@ -158,54 +156,54 @@ class FormConceptLinkingTest {
   @Test
   fun suggestions_showOrganizationNameAsSource_andDescription() {
     val vm = editor(textQuestion())
-    vm.requestConceptSuggestions("q1", "shade")
+    vm.conceptLinks.requestConceptSuggestions("q1", "shade")
     assertEquals(
       listOf("Kahawa Farmers"),
-      vm.ui.conceptSuggestions?.suggestions?.map { it.sourceLabel },
+      vm.conceptLinks.uiState.value.conceptSuggestions?.suggestions?.map { it.sourceLabel },
     )
-    vm.requestConceptSuggestions("q1", "commodity")
+    vm.conceptLinks.requestConceptSuggestions("q1", "commodity")
     assertEquals(
       "Commodity produced on the plot.",
-      vm.ui.conceptSuggestions?.suggestions?.first()?.description,
+      vm.conceptLinks.uiState.value.conceptSuggestions?.suggestions?.first()?.description,
     )
   }
 
   @Test
   fun suggestions_neverLinkByThemselves_andCanBeDismissed() {
     val vm = editor(textQuestion())
-    vm.requestConceptSuggestions("q1", "Commodity")
+    vm.conceptLinks.requestConceptSuggestions("q1", "Commodity")
     assertNull(vm.q1.conceptLink)
-    vm.dismissConceptSuggestions()
-    assertNull(vm.ui.conceptSuggestions)
+    vm.conceptLinks.dismissConceptSuggestions()
+    assertNull(vm.conceptLinks.uiState.value.conceptSuggestions)
   }
 
   @Test
   fun suggestions_offerNoDictionaryAddition_toNonManagers() {
     library.update { it.copy(canAddToDictionary = false) }
     val vm = editor(textQuestion())
-    vm.requestConceptSuggestions("q1", "Plot")
-    assertNull(vm.ui.conceptSuggestions?.addToDictionaryLabel)
+    vm.conceptLinks.requestConceptSuggestions("q1", "Plot")
+    assertNull(vm.conceptLinks.uiState.value.conceptSuggestions?.addToDictionaryLabel)
   }
 
   @Test
   fun linkConcept_defaultStateQuestion_autofillsAndKeepsLabel() {
     val vm = editor(textQuestion(label = "Main crop"))
-    vm.requestConceptSuggestions("q1", "Main crop commodity")
-    vm.linkConcept("q1", commodity.id)
+    vm.conceptLinks.requestConceptSuggestions("q1", "Main crop commodity")
+    vm.conceptLinks.linkConcept("q1", commodity.id)
     val q = vm.q1
     assertEquals(ConceptLink(commodity.id, 1), q.conceptLink)
     assertEquals(EditorQuestionType.SELECT_ONE, q.type)
     assertEquals("commodity", q.name)
     assertEquals("Main crop", q.label)
     assertEquals(listOf("coffee", "cocoa"), q.choices.map { it.code })
-    assertNull(vm.ui.conceptSuggestions)
+    assertNull(vm.conceptLinks.uiState.value.conceptSuggestions)
     assertEquals(commodity, vm.ui.conceptOf(q))
   }
 
   @Test
   fun linkConcept_customizedQuestion_keepsItsSettings() {
     val vm = editor(textQuestion(label = "Crop", name = "crop").copy(hint = "Ask the farmer"))
-    vm.linkConcept("q1", commodity.id)
+    vm.conceptLinks.linkConcept("q1", commodity.id)
     val q = vm.q1
     assertEquals(EditorQuestionType.TEXT, q.type)
     assertEquals("crop", q.name)
@@ -222,10 +220,10 @@ class FormConceptLinkingTest {
   @Test
   fun unlinkAndUseStandardLabel() {
     val vm = editor(textQuestion(label = "Main crop"))
-    vm.linkConcept("q1", commodity.id)
-    vm.useStandardLabel("q1")
+    vm.conceptLinks.linkConcept("q1", commodity.id)
+    vm.conceptLinks.useStandardLabel("q1")
     assertEquals("Commodity", vm.q1.label)
-    vm.unlinkConcept("q1")
+    vm.conceptLinks.unlinkConcept("q1")
     assertNull(vm.q1.conceptLink)
     assertTrue(vm.q1.choices.all { it.code == null })
   }
@@ -233,16 +231,16 @@ class FormConceptLinkingTest {
   @Test
   fun openConceptSearch_isExplicit_andFollowsTheQuery() {
     val vm = editor(textQuestion(label = "Area"))
-    vm.openConceptSearch("q1")
-    val state = assertNotNull(vm.ui.conceptSuggestions)
+    vm.conceptLinks.openConceptSearch("q1")
+    val state = assertNotNull(vm.conceptLinks.uiState.value.conceptSuggestions)
     assertTrue(state.isExplicitSearch)
     // Typing in the Label field doesn't replace an explicit search.
-    vm.requestConceptSuggestions("q1", "xyz")
-    assertTrue(vm.ui.conceptSuggestions?.isExplicitSearch == true)
-    vm.updateConceptSearchQuery("shade")
+    vm.conceptLinks.requestConceptSuggestions("q1", "xyz")
+    assertTrue(vm.conceptLinks.uiState.value.conceptSuggestions?.isExplicitSearch == true)
+    vm.conceptLinks.updateConceptSearchQuery("shade")
     assertEquals(
       listOf(shadeTrees.id),
-      vm.ui.conceptSuggestions?.suggestions?.map { it.concept.id },
+      vm.conceptLinks.uiState.value.conceptSuggestions?.suggestions?.map { it.concept.id },
     )
   }
 
@@ -258,7 +256,7 @@ class FormConceptLinkingTest {
           choices = listOf(EditorChoice("main", "Main"), EditorChoice("fly", "Fly crop")),
         )
       )
-    assertNull(vm.addLabelToDictionary("q1"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q1"))
     val concept = added.single()
     assertEquals("org.kfs.harvest_season", concept.id)
     assertEquals(orgId, concept.organizationId)
@@ -274,7 +272,7 @@ class FormConceptLinkingTest {
   fun addLabelToDictionary_isRefusedWithoutManagerRole() {
     library.update { it.copy(canAddToDictionary = false) }
     val vm = editor(textQuestion(label = "Harvest season"))
-    assertNotNull(vm.addLabelToDictionary("q1"))
+    assertNotNull(vm.conceptLinks.addLabelToDictionary("q1"))
     assertTrue(added.isEmpty())
     assertNull(vm.q1.conceptLink)
   }
@@ -291,7 +289,7 @@ class FormConceptLinkingTest {
           choices = listOf(EditorChoice("a", "Arabica"), EditorChoice("b", "Cacao beans")),
         )
       )
-    vm.linkConcept("q1", commodity.id)
+    vm.conceptLinks.linkConcept("q1", commodity.id)
     assertTrue(
       vm.ui.warningsFor("q1").any {
         val message = it.message
@@ -300,11 +298,11 @@ class FormConceptLinkingTest {
           message.quantity == 2
       }
     )
-    vm.setChoiceCode("q1", 0, "coffee")
-    vm.setChoiceCode("q1", 1, "cocoa")
+    vm.conceptLinks.setChoiceCode("q1", 0, "coffee")
+    vm.conceptLinks.setChoiceCode("q1", 1, "cocoa")
     assertEquals(listOf("coffee", "cocoa"), vm.q1.choices.map { it.code })
     assertTrue(vm.ui.warningsFor("q1").isEmpty())
-    vm.setChoiceCode("q1", 1, null)
+    vm.conceptLinks.setChoiceCode("q1", 1, null)
     assertNull(vm.q1.choices[1].code)
   }
 
@@ -312,7 +310,7 @@ class FormConceptLinkingTest {
   fun deleteWarning_onlyForLinkedQuestions() {
     val vm = editor(textQuestion(label = "Crop", name = "crop"))
     assertNull(vm.ui.deleteWarningFor(vm.q1))
-    vm.linkConcept("q1", commodity.id)
+    vm.conceptLinks.linkConcept("q1", commodity.id)
     assertEquals(
       LinkedQuestionDeleteWarning.LinkedToStandardField("Commodity"),
       vm.ui.deleteWarningFor(vm.q1),
@@ -340,8 +338,8 @@ class FormConceptLinkingTest {
           conceptLink = ConceptLink(plotName.id),
         ),
       )
-    vm.suggestImportMatches()
-    val matches = vm.ui.importMatches.associateBy { it.questionKey }
+    vm.conceptLinks.suggestImportMatches()
+    val matches = vm.conceptLinks.uiState.value.importMatches.associateBy { it.questionKey }
     assertEquals(setOf("q1", "q2"), matches.keys)
     assertEquals(plotArea.id, matches.getValue("q1").concept.id)
     assertTrue(matches.getValue("q1").isChecked)
@@ -349,12 +347,12 @@ class FormConceptLinkingTest {
     assertFalse(matches.getValue("q2").isStrong)
     assertFalse(matches.getValue("q2").isChecked)
 
-    vm.setImportMatchChecked("q2", true)
-    vm.setImportMatchChecked("q1", false)
-    vm.linkImportMatches()
+    vm.conceptLinks.setImportMatchChecked("q2", true)
+    vm.conceptLinks.setImportMatchChecked("q1", false)
+    vm.conceptLinks.linkImportMatches()
     val byKey = vm.ui.form.questions.associateBy { it.key }
     assertNull(byKey.getValue("q1").conceptLink)
     assertEquals(ConceptLink(shadeTrees.id), byKey.getValue("q2").conceptLink)
-    assertTrue(vm.ui.importMatches.isEmpty())
+    assertTrue(vm.conceptLinks.uiState.value.importMatches.isEmpty())
   }
 }

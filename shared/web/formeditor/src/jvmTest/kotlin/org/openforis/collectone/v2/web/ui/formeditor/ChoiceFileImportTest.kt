@@ -20,7 +20,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
@@ -32,7 +31,7 @@ class ChoiceFileImportTest {
 
   @AfterTest fun tearDown() = scope.cancel()
 
-  private fun editorWithChoices(vararg choices: EditorChoice): FormEditorViewModel {
+  private fun editorWithChoices(vararg choices: EditorChoice): FormEditorViewModels {
     val question =
       EditorQuestion(
         key = "q1",
@@ -41,24 +40,20 @@ class ChoiceFileImportTest {
         type = EditorQuestionType.SELECT_ONE,
         choices = choices.toList(),
       )
-    val formFlow =
-      MutableStateFlow(EditorForm(formId = "f1", title = "F1", questions = listOf(question)))
-    return FormEditorViewModel(
-      formFlow = formFlow,
-      datasetsFlow = MutableStateFlow(emptyList()),
-      updateForm = { transform -> formFlow.value = transform(formFlow.value) },
+    return FormEditorViewModels.standalone(
+      initialForm = EditorForm(formId = "f1", title = "F1", questions = listOf(question))
     )
   }
 
-  private fun FormEditorViewModel.choiceValues() =
-    uiState.value.form.questions.single().choices.map { it.value }
+  private fun FormEditorViewModels.choiceValues() =
+    editor.uiState.value.form.questions.single().choices.map { it.value }
 
   @Test
   fun placeholderChoices_areReplacedRightAway() {
     val editor =
       editorWithChoices(EditorChoice("option_1", "Option 1"), EditorChoice("option_2", "Option 2"))
 
-    val outcome = editor.importChoicesFromFile("q1", csv, "trees.csv")
+    val outcome = editor.choices.importChoicesFromFile("q1", csv, "trees.csv")
 
     assertEquals(ChoiceFileImport.Replaced, outcome)
     assertEquals(listOf("pine", "maple"), editor.choiceValues())
@@ -68,7 +63,7 @@ class ChoiceFileImportTest {
   fun noChoices_areReplacedRightAway() {
     val editor = editorWithChoices()
 
-    val outcome = editor.importChoicesFromFile("q1", csv, "trees.csv")
+    val outcome = editor.choices.importChoicesFromFile("q1", csv, "trees.csv")
 
     assertEquals(ChoiceFileImport.Replaced, outcome)
     assertEquals(listOf("pine", "maple"), editor.choiceValues())
@@ -78,7 +73,7 @@ class ChoiceFileImportTest {
   fun realChoices_needConfirmationBeforeChanging() {
     val editor = editorWithChoices(EditorChoice("oak", "Oak"))
 
-    val outcome = editor.importChoicesFromFile("q1", csv, "trees.csv")
+    val outcome = editor.choices.importChoicesFromFile("q1", csv, "trees.csv")
 
     assertEquals(
       listOf("pine", "maple"),
@@ -93,7 +88,7 @@ class ChoiceFileImportTest {
 
     assertEquals(
       ChoiceFileImport.NothingToImport,
-      editor.importChoicesFromFile("q1", "", "empty.csv"),
+      editor.choices.importChoicesFromFile("q1", "", "empty.csv"),
     )
   }
 }

@@ -66,18 +66,18 @@ class FormEditorSaveToLookupTest {
         ),
     )
 
-  private fun updatingFarmers(): FormEditorViewModel =
+  private fun updatingFarmers(): FormEditorViewModels =
     formEditorViewModel(visitForm, listOf(farmers)).apply {
-      setSaveToMode(SaveToMode.UPDATE)
-      setTargetDataset("farmers")
+      saveTo.setSaveToMode(SaveToMode.UPDATE)
+      saveTo.setTargetDataset("farmers")
     }
 
   @Test
   fun lookingUpByQuestion_picksAnIdQuestion_andTheTargetsKeyProperty() {
     val viewModel = updatingFarmers()
-    viewModel.setIdSource(EntityIdSource.SELECTED_FEATURE)
+    viewModel.saveTo.setIdSource(EntityIdSource.SELECTED_FEATURE)
 
-    viewModel.setIdSource(EntityIdSource.QUESTION)
+    viewModel.saveTo.setIdSource(EntityIdSource.QUESTION)
 
     val saveTo = viewModel.ui.form.saveTo
     assertEquals(EntityIdSource.QUESTION, saveTo.idSource)
@@ -88,10 +88,10 @@ class FormEditorSaveToLookupTest {
   @Test
   fun setIdQuestion_andSetIdMatchProperty_storeTheChoices() {
     val viewModel = updatingFarmers()
-    viewModel.setIdSource(EntityIdSource.QUESTION)
+    viewModel.saveTo.setIdSource(EntityIdSource.QUESTION)
 
-    viewModel.setIdQuestion("q2")
-    viewModel.setIdMatchProperty("name")
+    viewModel.saveTo.setIdQuestion("q2")
+    viewModel.saveTo.setIdMatchProperty("name")
 
     assertEquals("q2", viewModel.ui.form.saveTo.idQuestionKey)
     assertEquals("name", viewModel.ui.form.saveTo.idMatchProperty)
@@ -102,7 +102,7 @@ class FormEditorSaveToLookupTest {
     val viewModel = formEditorViewModel(visitForm, listOf(farmers))
     val source = viewModel.ui.form.saveTo.idSource
 
-    viewModel.setIdSource(source)
+    viewModel.saveTo.setIdSource(source)
 
     assertFalse(viewModel.ui.canUndo)
   }
@@ -110,11 +110,11 @@ class FormEditorSaveToLookupTest {
   @Test
   fun removeStatusRule_dropsThatRule() {
     val viewModel = updatingFarmers()
-    viewModel.setStatusEnabled(true)
-    viewModel.addStatusRule()
+    viewModel.saveTo.setStatusEnabled(true)
+    viewModel.saveTo.addStatusRule()
     val rules = viewModel.ui.form.saveTo.status.rules
 
-    viewModel.removeStatusRule(0)
+    viewModel.saveTo.removeStatusRule(0)
 
     assertEquals(rules.drop(1), viewModel.ui.form.saveTo.status.rules)
   }
@@ -122,10 +122,10 @@ class FormEditorSaveToLookupTest {
   @Test
   fun removeStatusRule_outOfRange_changesNothing() {
     val viewModel = updatingFarmers()
-    viewModel.setStatusEnabled(true)
+    viewModel.saveTo.setStatusEnabled(true)
     val status = viewModel.ui.form.saveTo.status
 
-    viewModel.removeStatusRule(status.rules.size)
+    viewModel.saveTo.removeStatusRule(status.rules.size)
 
     assertEquals(status, viewModel.ui.form.saveTo.status)
   }
@@ -133,9 +133,9 @@ class FormEditorSaveToLookupTest {
   @Test
   fun updateDefaultStatusBadge_changesTheBadgeShownWhenNoRuleMatches() {
     val viewModel = updatingFarmers()
-    viewModel.setStatusEnabled(true)
+    viewModel.saveTo.setStatusEnabled(true)
 
-    viewModel.updateDefaultStatusBadge { it.copy(label = "Not visited") }
+    viewModel.saveTo.updateDefaultStatusBadge { it.copy(label = "Not visited") }
 
     assertEquals("Not visited", viewModel.ui.form.saveTo.status.defaultBadge.label)
   }

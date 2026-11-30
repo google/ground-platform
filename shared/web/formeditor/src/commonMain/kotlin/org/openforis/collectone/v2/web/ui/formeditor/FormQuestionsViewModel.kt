@@ -6,14 +6,16 @@
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
@@ -43,20 +45,31 @@ import org.openforis.collectone.v2.app.domain.model.editor.withDecimalPlaces
 import org.openforis.collectone.v2.app.domain.model.editor.withDefaultRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.withDefaultSectionRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.withValidation
+import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
 /**
- * [QuestionActions] and [SectionActions] of the Form editor: inserting, duplicating, reordering,
- * retyping, and editing questions and sections, applied to the Form of [session].
- *
- * Structural transforms come from `FormStructureEdits.kt`; this handler resolves selection
- * transitions, localized label/hint edits, and default relevance/validation settings around them.
+ * ViewModel for editing the questions and sections of one Form in [draftEditing]: inserting,
+ * duplicating, reordering, retyping, and editing properties, selection transitions, and display
+ * logic.
  */
-internal class FormQuestionHandler(
-  private val session: FormDraftSession,
-  private val keys: QuestionKeyAllocator,
-  private val defaultNames: () -> EditorDefaultNames,
-) : QuestionActions, SectionActions {
+class FormQuestionsViewModel(
+  private val formKey: String,
+  private val draftEditing: SurveyDraftEditingRepository,
+  private val libraryFlow: StateFlow<FormLibraryContext>,
+  private val defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
+  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+) : ViewModel(coroutineScope), QuestionActions, SectionActions {
+
+  private val keys = QuestionKeyAllocator(nextId = draftEditing.form(formKey).questions.size + 1)
+
+  private val currentForm
+    get() = draftEditing.form(formKey)
+
+  private val selectedKey
+    get() = draftEditing.formEditing(formKey).selectedKey
 
   override fun addQuestion(type: EditorQuestionType, atIndex: Int?) {
     addQuestion(type, atIndex, sectionId = null, afterSectionId = null)
@@ -68,83 +81,88 @@ internal class FormQuestionHandler(
     sectionId: String?,
     afterSectionId: String?,
   ) {
-    val form = session.form
+    val form = currentForm
     val question = form.newQuestion(type, defaultNames().question(type), keys, atIndex, sectionId)
     val key = question.key
-    // Without an explicit position, a new question goes right after the selected one.
-    val insertAt = form.insertIndexFor(atIndex, session.selectedKey)
-    session.mutateForm(selectAfter = { key }) {
+    val insertAt = form.insertIndexFor(atIndex, selectedKey)
+    draftEditing.mutateForm(formKey, selectAfter = { key }) {
       it.insertingQuestion(question, insertAt, afterSectionId = afterSectionId)
     }
   }
 
   override fun duplicateQuestion(key: String) {
-    val form = session.form
+    val form = currentForm
     val index = form.indexOf(key)
     if (index < 0) return
-    val original = form.questions[index]
-    val copy = form.duplicateOf(original, keys)
-    session.mutateForm(selectAfter = { copy.key }) { it.insertingQuestion(copy, index + 1) }
+    val copy = form.duplicateOf(form.questions[index], keys)
+    draftEditing.mutateForm(formKey, selectAfter = { copy.key }) {
+      it.insertingQuestion(copy, index + 1)
+    }
   }
 
   override fun duplicateQuestionBranch(key: String) {
-    val branchKeys = session.form.branchKeys(key)
+    val branchKeys = currentForm.branchKeys(key)
     if (branchKeys.size <= 1) {
       duplicateQuestion(key)
       return
     }
     var firstCopyKey: String? = null
-    session.mutateForm(selectAfter = { firstCopyKey }) { currentForm ->
-      val (duplicated, firstKey) = currentForm.duplicatingBranch(branchKeys, keys)
+    draftEditing.mutateForm(formKey, selectAfter = { firstCopyKey }) { form ->
+      val (duplicated, firstKey) = form.duplicatingBranch(branchKeys, keys)
       firstCopyKey = firstKey
       duplicated
     }
   }
 
   override fun deleteQuestion(key: String) {
-    val form = session.form
+    val form = currentForm
     val index = form.indexOf(key)
     if (index < 0) return
     val remaining = form.questionsWithout(setOf(key))
-    // Deleting the selected question selects the one that takes its place (or the new last one).
+    val currentSelected = selectedKey
     val nextSelectedKey =
-      if (session.selectedKey == key) {
+      if (currentSelected == key) {
         remaining.getOrNull(index.coerceAtMost(remaining.lastIndex))?.key
       } else {
-        session.selectedKey
+        currentSelected
       }
-    session.mutateForm(selectAfter = { nextSelectedKey }) { it.removingQuestion(key) }
+    draftEditing.mutateForm(formKey, selectAfter = { nextSelectedKey }) { it.removingQuestion(key) }
   }
 
   override fun moveQuestion(key: String, delta: Int) {
-    val form = session.form
+    val form = currentForm
     val index = form.indexOf(key)
     if (index < 0 || index + delta !in form.questions.indices) return
-    session.mutateForm { it.movingQuestion(index, delta) }
+    draftEditing.mutateForm(formKey) { it.movingQuestion(index, delta) }
   }
 
   override fun moveQuestionTo(key: String, targetIndex: Int, targetSectionId: String?) {
-    val fromIndex = session.form.indexOf(key)
+    val fromIndex = currentForm.indexOf(key)
     if (fromIndex < 0) return
-    session.mutateForm { it.movingQuestionTo(fromIndex, targetIndex, targetSectionId) }
+    draftEditing.mutateForm(formKey) {
+      it.movingQuestionTo(fromIndex, targetIndex, targetSectionId)
+    }
   }
 
   override fun updateQuestion(key: String, transform: (EditorQuestion) -> EditorQuestion) =
-    session.updateQuestion(key, transform)
+    draftEditing.updateFormQuestion(formKey, key, transform)
 
   override fun updateQuestionLabel(key: String, label: String) {
-    val state = session.uiState
-    updateQuestion(key) { it.withLabelIn(state.activeLanguage, state.defaultLanguage, label) }
+    val library = libraryFlow.value
+    val activeLang = draftEditing.activeLanguage(formKey, library)
+    val defaultLang = draftEditing.defaultLanguage(library)
+    updateQuestion(key) { it.withLabelIn(activeLang, defaultLang, label) }
   }
 
   override fun updateQuestionHint(key: String, hint: String) {
-    val state = session.uiState
-    updateQuestion(key) { it.withHintIn(state.activeLanguage, state.defaultLanguage, hint) }
+    val library = libraryFlow.value
+    val activeLang = draftEditing.activeLanguage(formKey, library)
+    val defaultLang = draftEditing.defaultLanguage(library)
+    updateQuestion(key) { it.withHintIn(activeLang, defaultLang, hint) }
   }
 
-  override fun changeType(key: String, type: EditorQuestionType) = session.mutateForm {
-    it.retypingQuestion(key, type, ::defaultChoices)
-  }
+  override fun changeType(key: String, type: EditorQuestionType) =
+    draftEditing.mutateForm(formKey) { it.retypingQuestion(key, type, ::defaultChoices) }
 
   override fun updateCapture(key: String, capture: GeometryCapture) =
     updateQuestion(key) { it.copy(capture = capture) }
@@ -158,30 +176,35 @@ internal class FormQuestionHandler(
   override fun updateValidation(key: String, transform: (EditorValidation) -> EditorValidation) =
     updateQuestion(key) { it.withValidation(transform) }
 
-  override fun enableRelevance(key: String) = session.mutateForm {
-    it.withDefaultRelevance(key, session.datasets)
-  }
+  override fun enableRelevance(key: String) =
+    draftEditing.mutateForm(formKey) {
+      it.withDefaultRelevance(key, draftEditing.datasetsForForm(formKey))
+    }
 
   override fun disableRelevance(key: String) = updateQuestion(key) { it.copy(relevance = null) }
 
   // --- Sections ---
 
-  override fun selectSection(sectionId: String?) = session.selectSection(sectionId)
+  override fun selectSection(sectionId: String?) {
+    draftEditing.updateFormEditing(formKey) {
+      it.copy(selectedSectionId = sectionId, selectedKey = null)
+    }
+  }
 
   override fun duplicateSection(sectionId: String) {
-    if (session.form.section(sectionId) == null) return
+    if (currentForm.section(sectionId) == null) return
     var newSecId = ""
-    session.mutateForm { currentForm ->
-      val duplicated = currentForm.duplicatingSection(sectionId, keys)
+    draftEditing.mutateForm(formKey) { form ->
+      val duplicated = form.duplicatingSection(sectionId, keys)
       if (duplicated != null) {
         newSecId = duplicated.second
         duplicated.first
       } else {
-        currentForm
+        form
       }
     }
     if (newSecId.isNotEmpty()) {
-      session.selectSection(newSecId)
+      selectSection(newSecId)
     }
   }
 
@@ -191,14 +214,14 @@ internal class FormQuestionHandler(
     atIndex: Int?,
     afterSectionId: String?,
   ): String {
-    val newId = session.observedForm.newSectionId()
+    val newId = currentForm.newSectionId()
     val newSection = EditorSection(id = newId, title = title, repeatable = repeatable)
-    val selectedKey = session.selectedKey
-    session.mutateForm { form ->
+    val currentSelected = selectedKey
+    draftEditing.mutateForm(formKey) { form ->
       form.insertingSection(
         newSection = newSection,
         atIndex = atIndex,
-        selectedKey = selectedKey,
+        selectedKey = currentSelected,
         afterSectionId = afterSectionId,
       )
     }
@@ -206,30 +229,28 @@ internal class FormQuestionHandler(
   }
 
   override fun updateSection(sectionId: String, transform: (EditorSection) -> EditorSection) =
-    session.mutateForm { form ->
+    draftEditing.mutateForm(formKey) { form ->
       form.copy(sections = form.sections.map { if (it.id == sectionId) transform(it) else it })
     }
 
-  override fun deleteSection(sectionId: String) = session.mutateForm {
-    it.removingSection(sectionId)
-  }
+  override fun deleteSection(sectionId: String) =
+    draftEditing.mutateForm(formKey) { it.removingSection(sectionId) }
 
   override fun setQuestionSection(questionIndex: Int, sectionId: String) {
-    val targetKey = session.observedForm.questions.getOrNull(questionIndex)?.key ?: return
+    val targetKey = currentForm.questions.getOrNull(questionIndex)?.key ?: return
     setQuestionSection(targetKey, sectionId)
   }
 
-  override fun setQuestionSection(key: String, sectionId: String) = session.mutateForm { form ->
-    form.assigningSection(key, sectionId)
-  }
+  override fun setQuestionSection(key: String, sectionId: String) =
+    draftEditing.mutateForm(formKey) { form -> form.assigningSection(key, sectionId) }
 
-  override fun moveSection(sectionId: String, delta: Int) = session.mutateForm { form ->
-    form.movingSection(sectionId, delta)
-  }
+  override fun moveSection(sectionId: String, delta: Int) =
+    draftEditing.mutateForm(formKey) { form -> form.movingSection(sectionId, delta) }
 
-  override fun enableSectionRelevance(sectionId: String) = session.mutateForm {
-    it.withDefaultSectionRelevance(sectionId, session.datasets)
-  }
+  override fun enableSectionRelevance(sectionId: String) =
+    draftEditing.mutateForm(formKey) {
+      it.withDefaultSectionRelevance(sectionId, draftEditing.datasetsForForm(formKey))
+    }
 
   override fun disableSectionRelevance(sectionId: String) =
     updateSection(sectionId) { it.copy(relevance = null) }

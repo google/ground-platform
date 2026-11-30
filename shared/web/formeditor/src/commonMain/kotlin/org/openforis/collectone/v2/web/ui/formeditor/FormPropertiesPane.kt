@@ -117,7 +117,9 @@ object AdvancedDisclosure {
 @Composable
 internal fun FormProperties(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  settingsActions: FormSettingsActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
   onSaveToModeChange: (SaveToMode) -> Unit,
   onOpenDataset: ((String) -> Unit)?,
   onCreateDataset: (() -> Unit)? = null,
@@ -133,7 +135,7 @@ internal fun FormProperties(
     FormPropertiesHeader(form.questions.size, uiState.pathCount)
     OutlinedTextField(
       value = form.title,
-      onValueChange = actions::updateTitle,
+      onValueChange = settingsActions::updateTitle,
       enabled = !uiState.isReadOnly,
       label = {
         Text(
@@ -148,7 +150,7 @@ internal fun FormProperties(
     )
     OutlinedTextField(
       value = form.ctaLabel,
-      onValueChange = actions::updateCtaLabel,
+      onValueChange = settingsActions::updateCtaLabel,
       enabled = !uiState.isReadOnly,
       label = { Text(stringResource(Res.string.formeditor_button_label)) },
       placeholder = {
@@ -168,14 +170,15 @@ internal fun FormProperties(
     if (formIssues.isNotEmpty()) IssueList(formIssues)
 
     SectionLabel(stringResource(Res.string.formeditor_availability))
-    AvailabilityToggles(uiState, actions)
+    AvailabilityToggles(uiState, settingsActions)
 
     if (uiState.isTemplate) {
       TemplateProperties(uiState, templateDetails)
     } else {
       SurveySubmissionsSection(
         uiState = uiState,
-        actions = actions,
+        saveToActions = saveToActions,
+        statusRuleActions = statusRuleActions,
         onSaveToModeChange = onSaveToModeChange,
         onOpenDataset = onOpenDataset,
         onCreateDataset = onCreateDataset,
@@ -217,7 +220,8 @@ private fun FormPropertiesHeader(questionCount: Int, pathCount: Long) {
 @Composable
 private fun SurveySubmissionsSection(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
   onSaveToModeChange: (SaveToMode) -> Unit,
   onOpenDataset: ((String) -> Unit)?,
   onCreateDataset: (() -> Unit)?,
@@ -242,7 +246,7 @@ private fun SurveySubmissionsSection(
     summary = saveToSummary(form, target),
     autoExpand = form.saveTo.isCustomized || uiState.formIssues.isNotEmpty(),
   ) {
-    SaveToEditor(uiState, actions, onSaveToModeChange)
+    SaveToEditor(uiState, saveToActions, statusRuleActions, onSaveToModeChange)
   }
 }
 

@@ -26,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -112,12 +111,8 @@ fun SurveyEditorPage(
                 if (entry != null) {
                   key(entry.key) {
                     val formEditor = remember(entry.key) { actions.formEditor(entry.key) }
-                    val formState by formEditor.uiState.collectAsState()
-                    val previewController by formEditor.previewController.collectAsState()
                     FormEditorPage(
-                      uiState = formState,
-                      actions = formEditor,
-                      previewController = previewController,
+                      viewModels = formEditor,
                       isDarkTheme = isDarkTheme,
                       onCreateDataset =
                         if (uiState.isReadOnly) null

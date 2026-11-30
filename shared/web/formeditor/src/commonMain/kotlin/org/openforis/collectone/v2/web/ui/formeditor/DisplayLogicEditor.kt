@@ -71,7 +71,8 @@ import org.openforis.collectone.v2.web.ui.common.SectionLabel
 @Composable
 internal fun DisplayLogicEditor(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  actions: QuestionActions,
+  selectionActions: FormSelectionActions,
   question: EditorQuestion,
 ) {
   val form = uiState.form
@@ -154,7 +155,7 @@ internal fun DisplayLogicEditor(
                 TextButton(
                   onClick = {
                     showFirstQuestionNotice = false
-                    actions.select(form.questions[1].key)
+                    selectionActions.select(form.questions[1].key)
                   },
                   contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
@@ -209,7 +210,7 @@ internal fun DisplayLogicEditor(
       ?.takeIf { it.isConditional }
       ?.let { section ->
         TextButton(
-          onClick = { actions.selectSection(section.id) },
+          onClick = { selectionActions.selectSection(section.id) },
           contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
         ) {
           Text(

@@ -145,17 +145,17 @@ class SidePanelWidthTest {
   fun formEditorUpdateSidePanelWidth_acceptsAndClampsWidth() {
     val state = formEditorViewModel()
 
-    state.updateSidePanelWidth(480f)
+    state.editor.updateSidePanelWidth(480f)
     assertEquals(480f, state.ui.sidePanelWidthDp)
 
-    state.updateSidePanelWidth(FormEditorUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
+    state.editor.updateSidePanelWidth(FormEditorUiState.MIN_SIDE_PANEL_WIDTH_DP - 100f)
     assertEquals(FormEditorUiState.MIN_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
 
-    state.updateSidePanelWidth(FormEditorUiState.MAX_SIDE_PANEL_WIDTH_DP + 100f)
+    state.editor.updateSidePanelWidth(FormEditorUiState.MAX_SIDE_PANEL_WIDTH_DP + 100f)
     assertEquals(FormEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
 
-    state.updateSidePanelWidth(Float.NaN)
-    state.updateSidePanelWidth(Float.NEGATIVE_INFINITY)
+    state.editor.updateSidePanelWidth(Float.NaN)
+    state.editor.updateSidePanelWidth(Float.NEGATIVE_INFINITY)
     assertEquals(FormEditorUiState.MAX_SIDE_PANEL_WIDTH_DP, state.ui.sidePanelWidthDp)
   }
 }

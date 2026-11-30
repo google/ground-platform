@@ -326,7 +326,7 @@ class SurveyEditorLifecycleTest {
 
     // Invite a pending collaborator while still published, then save.
     val originalQuestionsCount = formEditor.ui.form.questions.size
-    formEditor.updateTitle("Saved before close")
+    formEditor.editor.updateTitle("Saved before close")
     assertTrue(formEditor.ui.canUndo)
     f.viewModel.inviteCollaborator("pending@example.org", CollaboratorRole.DATA_COLLECTOR)
     f.viewModel.publish()
@@ -334,7 +334,7 @@ class SurveyEditorLifecycleTest {
     // Make an uncommitted working-copy edit before closing.
     val savedFormTitle = f.viewModel.formEditor(formKey).ui.form.title
     assertEquals("Saved before close", savedFormTitle)
-    f.viewModel.formEditor(formKey).updateTitle("Unpublished edit before close")
+    f.viewModel.formEditor(formKey).editor.updateTitle("Unpublished edit before close")
     assertTrue(f.viewModel.formEditor(formKey).ui.canUndo)
     runNow {
       f.store.transaction {
@@ -352,9 +352,9 @@ class SurveyEditorLifecycleTest {
     assertTrue(closedFormEditor.ui.isReadOnly)
     assertFalse(closedFormEditor.ui.canUndo)
     assertEquals(savedFormTitle, closedFormEditor.ui.form.title)
-    closedFormEditor.updateTitle("Should be ignored")
-    closedFormEditor.addQuestion(EditorQuestionType.LONG_TEXT)
-    closedFormEditor.undo()
+    closedFormEditor.editor.updateTitle("Should be ignored")
+    closedFormEditor.questions.addQuestion(EditorQuestionType.LONG_TEXT)
+    closedFormEditor.editor.undo()
     assertEquals(savedFormTitle, closedFormEditor.ui.form.title)
     assertEquals(originalQuestionsCount, closedFormEditor.ui.form.questions.size)
 
@@ -372,7 +372,7 @@ class SurveyEditorLifecycleTest {
     // Reopening restores FormEditorViewModel mutability reactively.
     f.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
     assertFalse(closedFormEditor.ui.isReadOnly)
-    closedFormEditor.updateTitle("Updated after reopen")
+    closedFormEditor.editor.updateTitle("Updated after reopen")
     assertEquals("Updated after reopen", closedFormEditor.ui.form.title)
   }
 
@@ -385,9 +385,9 @@ class SurveyEditorLifecycleTest {
     // 1. Switching a location question on a web-enabled form to GPS-only still allows publishing.
     val gpsQuestionKey =
       formEditor.ui.form.questions.first { it.type == EditorQuestionType.LOCATION }.key
-    formEditor.updateCapture(gpsQuestionKey, GeometryCapture.GPS_ONLY)
-    formEditor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-    formEditor.selectFormSettings()
+    formEditor.questions.updateCapture(gpsQuestionKey, GeometryCapture.GPS_ONLY)
+    formEditor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
+    formEditor.editor.selectFormSettings()
     f.viewModel.select(SurveyEditorSection.Details)
 
     assertEquals(0, f.ui.issueCount)
@@ -403,12 +403,12 @@ class SurveyEditorLifecycleTest {
     val earthFormKey = earthFixture.ui.forms.first().key
     val earthFormEditor = earthFixture.viewModel.formEditor(earthFormKey)
 
-    earthFormEditor.addQuestion(EditorQuestionType.PHOTO)
+    earthFormEditor.questions.addQuestion(EditorQuestionType.PHOTO)
     val photoQuestionKey = assertNotNull(earthFormEditor.ui.selectedKey)
-    earthFormEditor.updateQuestionLabel(photoQuestionKey, "Canopy photo")
-    earthFormEditor.updateOpenInGoogleEarth(true)
-    earthFormEditor.selectPreviewTarget(FormPreviewTarget.MOBILE)
-    earthFormEditor.selectFormSettings()
+    earthFormEditor.questions.updateQuestionLabel(photoQuestionKey, "Canopy photo")
+    earthFormEditor.editor.updateOpenInGoogleEarth(true)
+    earthFormEditor.editor.selectPreviewTarget(FormPreviewTarget.MOBILE)
+    earthFormEditor.editor.selectFormSettings()
     earthFixture.viewModel.select(SurveyEditorSection.Details)
 
     assertTrue(earthFixture.ui.issueCount > 0)
@@ -428,7 +428,7 @@ class SurveyEditorLifecycleTest {
     assertEquals(SurveyEditorSection.Form(earthFormKey), earthFixture.ui.section)
 
     // Once Open in Google Earth is turned off, validation clears and publishing succeeds.
-    earthFormEditor.updateOpenInGoogleEarth(false)
+    earthFormEditor.editor.updateOpenInGoogleEarth(false)
     assertEquals(0, earthFixture.ui.issueCount)
     earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
     assertEquals(SurveyLifecycleState.PUBLISHED, earthFixture.ui.lifecycleState)
@@ -449,7 +449,7 @@ class SurveyEditorLifecycleTest {
     f.viewModel.updateSharing { it.copy(collaborators = emptyList()) }
     f.viewModel.setFormSaveToMode(form.key, SaveToMode.UPDATE)
     f.viewModel.deleteForm(form.key)
-    f.viewModel.formEditor(form.key).updateTitle("Edited while closed")
+    f.viewModel.formEditor(form.key).editor.updateTitle("Edited while closed")
     // Actions that return the key of what they add return an empty one.
     assertEquals("", f.viewModel.importForm(ImportedForm(form.form)))
     assertEquals("", f.viewModel.addSamplePlotsLayer())

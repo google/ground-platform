@@ -348,7 +348,7 @@ internal class WizardSessionHandler(
       val issue = editorUi.formIssues(formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
       if (issue != null) {
         surveyEditor.select(SurveyEditorSection.Form(formEntry.key))
-        val formEditor = surveyEditor.formEditor(formEntry.key)
+        val formEditor = surveyEditor.formEditor(formEntry.key).editor
         formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
         if (issue.questionKey != null) {
           formEditor.select(issue.questionKey)
@@ -401,7 +401,7 @@ internal class WizardSessionHandler(
             session.value.collectionMode,
           )
         surveyEditor.select(SurveyEditorSection.Form(primaryForm.key))
-        surveyEditor.formEditor(primaryForm.key).selectPreviewTarget(previewTarget)
+        surveyEditor.formEditor(primaryForm.key).editor.selectPreviewTarget(previewTarget)
       }
     }
     if (target == CreateSurveyWizardStep.SHARING) {

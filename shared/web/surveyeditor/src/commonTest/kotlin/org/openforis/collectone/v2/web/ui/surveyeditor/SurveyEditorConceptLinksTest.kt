@@ -61,10 +61,10 @@ class SurveyEditorConceptLinksTest {
   @Test
   fun addLabelToDictionary_savesADraftConceptToTheOrganizationLibrary() {
     val editor = viewModel.formEditor(viewModel.ui.forms.first().key)
-    editor.addQuestion(EditorQuestionType.TEXT, null)
+    editor.questions.addQuestion(EditorQuestionType.TEXT, null)
     val key = assertNotNull(editor.ui.selectedKey)
-    editor.updateQuestion(key) { it.copy(label = "Canopy closure notes") }
-    assertNull(editor.addLabelToDictionary(key))
+    editor.questions.updateQuestion(key) { it.copy(label = "Canopy closure notes") }
+    assertNull(editor.conceptLinks.addLabelToDictionary(key))
 
     val id = "org.${SampleOrganizationsData.KENYA_FOREST_SERVICE}.canopy_closure_notes"
     val saved = runNow {
@@ -128,11 +128,11 @@ class SurveyEditorConceptLinksTest {
     // Warnings never count as issues.
     assertTrue(editor.ui.issuesFor(species.key).isEmpty())
 
-    val match = editor.ui.importMatches.single()
+    val match = editor.conceptLinks.uiState.value.importMatches.single()
     assertEquals(byName.getValue("geoid").key, match.questionKey)
     assertEquals("core.geoid", match.concept.id)
     assertTrue(match.isChecked)
-    editor.linkImportMatches()
+    editor.conceptLinks.linkImportMatches()
     assertEquals(
       ConceptLink("core.geoid", 1),
       viewModel.ui.form(formKey)?.form?.questions?.first { it.name == "geoid" }?.conceptLink,

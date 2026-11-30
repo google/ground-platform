@@ -181,7 +181,9 @@ private fun choiceVisualIcon(visual: ChoiceVisualOption): ImageVector =
 @Composable
 internal fun ChoicesEditor(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  choiceActions: ChoiceActions,
+  questionActions: QuestionActions,
+  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   onOpenDataset: ((String) -> Unit)? = null,
   onCreateFormForDataset: ((String) -> Unit)? = null,
@@ -207,7 +209,7 @@ internal fun ChoicesEditor(
           onClick = {
             openPlatformTextFilePicker(".csv,.tsv,.txt,text/csv,text/plain") { result ->
               if (result is TextFilePickResult.Picked) {
-                val outcome = actions.importChoicesFromFile(key, result.text, result.fileName)
+                val outcome = choiceActions.importChoicesFromFile(key, result.text, result.fileName)
                 if (outcome is ChoiceFileImport.NeedsConfirmation) {
                   importDialogChoices = outcome.choices
                 }
@@ -243,7 +245,7 @@ internal fun ChoicesEditor(
         confirmButton = {
           Button(
             onClick = {
-              actions.importQuestionChoices(key, imported, append = false)
+              choiceActions.importQuestionChoices(key, imported, append = false)
               importDialogChoices = null
             }
           ) {
@@ -257,7 +259,7 @@ internal fun ChoicesEditor(
             }
             FilledTonalButton(
               onClick = {
-                actions.importQuestionChoices(key, imported, append = true)
+                choiceActions.importQuestionChoices(key, imported, append = true)
                 importDialogChoices = null
               }
             ) {
@@ -279,7 +281,7 @@ internal fun ChoicesEditor(
         selectedIcon = choiceSourceIcon(effectiveSource),
         enabled = !uiState.isReadOnly,
         onSelect = { source ->
-          actions.setChoiceSource(key, source)
+          choiceActions.setChoiceSource(key, source)
           // With no map layers or data tables of that kind yet, go straight to creating one (the
           // same "start empty or import" dialog as the survey editor).
           if (source.isDataset && uiState.choiceDatasetsFor(source).isEmpty()) {
@@ -289,7 +291,7 @@ internal fun ChoicesEditor(
             if (onCreateChoiceDataset != null) {
               onCreateChoiceDataset(kind, key)
             } else if (questionIndex >= 0) {
-              actions.createDatasetForChoiceQuestion(questionIndex, kind)
+              choiceActions.createDatasetForChoiceQuestion(questionIndex, kind)
             }
           }
         },
@@ -313,7 +315,7 @@ internal fun ChoicesEditor(
           val missingColors = question.choices.count { it.colorHex == null }
           LaunchedEffect(key, missingColors) {
             if (missingColors > 0) {
-              actions.updateQuestion(key) { q ->
+              questionActions.updateQuestion(key) { q ->
                 q.copy(
                   choices =
                     q.choices.mapIndexed { idx, c ->
@@ -343,12 +345,12 @@ internal fun ChoicesEditor(
             visualOverride = visual
             when (visual) {
               ChoiceVisualOption.NONE -> {
-                actions.updateQuestion(key) { q ->
+                questionActions.updateQuestion(key) { q ->
                   q.copy(choices = q.choices.map { it.copy(colorHex = null, image = null) })
                 }
               }
               ChoiceVisualOption.COLOR -> {
-                actions.updateQuestion(key) { q ->
+                questionActions.updateQuestion(key) { q ->
                   q.copy(
                     choices =
                       q.choices.mapIndexed { idx, c ->
@@ -360,7 +362,7 @@ internal fun ChoicesEditor(
                 }
               }
               ChoiceVisualOption.IMAGE -> {
-                actions.updateQuestion(key) { q ->
+                questionActions.updateQuestion(key) { q ->
                   q.copy(choices = q.choices.map { it.copy(colorHex = null) })
                 }
               }
@@ -385,7 +387,7 @@ internal fun ChoicesEditor(
           precedingChoiceQuestions = precedingChoiceQuestions,
           selectedParent = selectedParent,
           onSelect = { selected ->
-            actions.updateQuestionParentKey(key, selected?.key ?: "")
+            choiceActions.updateQuestionParentKey(key, selected?.key ?: "")
             parentChoiceFilter = null
           },
         )
@@ -474,7 +476,7 @@ internal fun ChoicesEditor(
                   ChoiceVisualOption.COLOR ->
                     ChoiceColorButton(
                       colorHex = choice.colorHex,
-                      onSelect = { actions.setChoiceColor(key, i, it) },
+                      onSelect = { choiceActions.setChoiceColor(key, i, it) },
                       enabled = !uiState.isReadOnly,
                     )
                   ChoiceVisualOption.IMAGE ->
@@ -482,9 +484,10 @@ internal fun ChoicesEditor(
                       image = choice.image,
                       onPicked = { image ->
                         imageError =
-                          if (actions.setChoiceImage(key, i, image)) null else imageTooLargeMessage
+                          if (choiceActions.setChoiceImage(key, i, image)) null
+                          else imageTooLargeMessage
                       },
-                      onRemove = { actions.setChoiceImage(key, i, null) },
+                      onRemove = { choiceActions.setChoiceImage(key, i, null) },
                       onError = { imageError = it },
                       enabled = !uiState.isReadOnly,
                     )
@@ -496,7 +499,7 @@ internal fun ChoicesEditor(
               ) {
                 OutlinedTextField(
                   value = choice.labelIn(activeLang, defaultLang),
-                  onValueChange = { actions.updateChoiceLabel(key, i, it) },
+                  onValueChange = { choiceActions.updateChoiceLabel(key, i, it) },
                   enabled = !uiState.isReadOnly,
                   label = {
                     Text(
@@ -527,13 +530,13 @@ internal fun ChoicesEditor(
                       optionText = { it?.label ?: anyUnfilteredText },
                       enabled = !uiState.isReadOnly,
                       onSelect = { selected ->
-                        actions.updateChoiceParentValue(key, i, selected?.value ?: "")
+                        choiceActions.updateChoiceParentValue(key, i, selected?.value ?: "")
                       },
                     )
                   } else {
                     OutlinedTextField(
                       value = choice.parentValue,
-                      onValueChange = { actions.updateChoiceParentValue(key, i, it) },
+                      onValueChange = { choiceActions.updateChoiceParentValue(key, i, it) },
                       enabled = !uiState.isReadOnly,
                       label = {
                         Text(
@@ -553,14 +556,14 @@ internal fun ChoicesEditor(
                     concept = concept,
                     choice = choice,
                     language = uiState.activeLanguage,
-                    onSelect = { actions.setChoiceCode(key, i, it) },
+                    onSelect = { conceptLinkActions.setChoiceCode(key, i, it) },
                     enabled = !uiState.isReadOnly,
                   )
                 }
               }
               if (!uiState.isReadOnly) {
                 IconButton(
-                  onClick = { actions.removeChoice(key, i) },
+                  onClick = { choiceActions.removeChoice(key, i) },
                   modifier = Modifier.padding(top = 12.dp).size(32.dp),
                 ) {
                   Icon(
@@ -606,13 +609,13 @@ internal fun ChoicesEditor(
         if (!uiState.isReadOnly) {
           TextButton(
             onClick = {
-              actions.addChoice(key)
+              choiceActions.addChoice(key)
               val assignedParentVal = parentChoiceFilter
               if (assignedParentVal != null) {
-                actions.updateChoiceParentValue(key, question.choices.size, assignedParentVal)
+                choiceActions.updateChoiceParentValue(key, question.choices.size, assignedParentVal)
               }
               if (currentVisual == ChoiceVisualOption.COLOR) {
-                actions.updateQuestion(key) { q ->
+                questionActions.updateQuestion(key) { q ->
                   val lastIdx = q.choices.lastIndex
                   if (lastIdx >= 0) {
                     val color = ChoiceColors.palette[lastIdx % ChoiceColors.palette.size].second
@@ -667,7 +670,7 @@ internal fun ChoicesEditor(
                 if (onCreateChoiceDataset != null) {
                   onCreateChoiceDataset(targetKind, key)
                 } else if (questionIndex >= 0) {
-                  actions.createDatasetForChoiceQuestion(questionIndex, targetKind)
+                  choiceActions.createDatasetForChoiceQuestion(questionIndex, targetKind)
                 }
               }
             ) {
@@ -694,7 +697,7 @@ internal fun ChoicesEditor(
                   optionText = { it.displayName },
                   optionIcon = ::datasetIcon,
                   enabled = !uiState.isReadOnly,
-                  onSelect = { actions.setChoiceDataset(key, it.id) },
+                  onSelect = { choiceActions.setChoiceDataset(key, it.id) },
                 )
               }
             }
@@ -704,7 +707,7 @@ internal fun ChoicesEditor(
                   if (onCreateChoiceDataset != null) {
                     onCreateChoiceDataset(targetKind, key)
                   } else if (questionIndex >= 0) {
-                    actions.createDatasetForChoiceQuestion(questionIndex, targetKind)
+                    choiceActions.createDatasetForChoiceQuestion(questionIndex, targetKind)
                   }
                 }
               ) {
@@ -747,7 +750,7 @@ internal fun ChoicesEditor(
             AllowAddEntityControl(
               question = question,
               dataset = selectedDataset,
-              actions = actions,
+              actions = choiceActions,
               onCreateFormForDataset = onCreateFormForDataset.takeIf { !uiState.isReadOnly },
               onOpenForm = onOpenForm,
               enabled = !uiState.isReadOnly,
@@ -773,7 +776,9 @@ internal fun ChoicesEditor(
           question = question,
           precedingChoiceQuestions = precedingChoiceQuestions,
           selectedParent = selectedParent,
-          onSelect = { selected -> actions.updateQuestionParentKey(key, selected?.key ?: "") },
+          onSelect = { selected ->
+            choiceActions.updateQuestionParentKey(key, selected?.key ?: "")
+          },
         )
       }
     }

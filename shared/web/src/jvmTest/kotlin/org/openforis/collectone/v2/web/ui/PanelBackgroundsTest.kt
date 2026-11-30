@@ -348,7 +348,7 @@ class PanelBackgroundsTest {
       // Switch to Web preview target and capture screenshot to verify clean uncarded layout.
       state.surveyEditor.select(SurveyEditorSection.Form(firstFormKey))
       val formEditor = state.surveyEditor.formEditor(firstFormKey)
-      formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
+      formEditor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
       waitForIdle()
       captureBitmap("survey_editor_web")
     }

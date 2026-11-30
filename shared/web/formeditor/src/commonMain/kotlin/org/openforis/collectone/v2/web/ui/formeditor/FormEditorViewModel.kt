@@ -16,177 +16,264 @@ package org.openforis.collectone.v2.web.ui.formeditor
 import androidx.lifecycle.ViewModel
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
+import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
+import org.openforis.collectone.v2.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.withAvailability
+import org.openforis.collectone.v2.app.domain.model.editor.withOpenInGoogleEarth
+import org.openforis.collectone.v2.app.domain.model.editor.withTemplateUpdate
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.v2.core.forms.ui.FormWizardController
-import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
+import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
 /**
- * ViewModel of the Form editor page for one Form of the survey being edited.
- *
- * The Form itself lives in the Survey editor's draft: it's read from `formFlow` and every edit goes
- * through `updateForm`, so the Survey editor sees it at once (and its linked datasets follow). The
- * survey's Map layers and Data tables, which the save-to logic targets, come from `datasetsFlow`.
- *
- * This class only assembles the editor and exposes it. The selection, the UI state, and the
- * undo/redo history are [FormEditorSession]'s; each group of user intents in [FormEditorActions] is
- * implemented by its own handler ([FormSelectionHandler], [FormSettingsHandler],
- * [FormQuestionHandler], [FormChoiceHandler], [FormSaveToHandler], [FormStatusRuleHandler],
- * [FormPreviewHandler], [FormConceptLinkHandler], [FormTemplateHandler]), which changes the Form
- * through that session ([FormDraftSession]).
+ * ViewModel for the Form editor's shell: selection, preview target, language, panels, Form-level
+ * settings, undo/redo, and saving or updating library templates over [draftEditing].
  */
-class FormEditorViewModel
-private constructor(private val parts: FormEditorParts, coroutineScope: CoroutineScope) :
-  ViewModel(coroutineScope),
-  FormEditorActions,
-  FormUndoRedoActions by parts.session,
-  FormSelectionActions by parts.selection,
-  FormSettingsActions by parts.settings,
-  QuestionActions by parts.questions,
-  SectionActions by parts.questions,
-  ChoiceActions by parts.choices,
-  SaveToActions by parts.saveTo,
-  StatusRuleActions by parts.statusRules,
-  PreviewActions by parts.preview,
-  ConceptLinkActions by parts.conceptLinks,
-  TemplateActions by parts.templates {
-
-  constructor(
-    formFlow: StateFlow<EditorForm>,
-    datasetsFlow: StateFlow<List<EditorDataset>>,
-    updateForm: (transform: (EditorForm) -> EditorForm) -> Unit,
-    /**
-     * The editor's `viewModelScope`. A Form editor owned by the Survey editor runs in a child of
-     * the Survey editor's scope, so it stops with it; a standalone one gets its own.
-     */
-    coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
-    /** The survey's dictionary; empty for the standalone editor. */
-    libraryFlow: StateFlow<FormLibraryContext> = MutableStateFlow(FormLibraryContext()),
-    /**
-     * Adds a draft concept to the survey organization's dictionary; returns an error message, or
-     * `null` when it was added.
-     */
-    addOrganizationConcept: (LibraryConcept) -> String? = {
-      "This survey has no organization dictionary."
+class FormEditorViewModel(
+  private val formKey: String = DEFAULT_STANDALONE_FORM_KEY,
+  private val draftEditing: SurveyDraftEditingRepository,
+  private val libraryFlow: StateFlow<FormLibraryContext> = MutableStateFlow(FormLibraryContext()),
+  private val saveTemplate:
+    (form: EditorForm, title: String, description: String, toGlobal: Boolean) -> String? =
+    { _, _, _, _ ->
+      "Templates can only be saved from a survey in an organization."
     },
-    searchConcepts: SearchConceptsUseCase = SearchConceptsUseCase(),
-    /**
-     * Saves a Form as a template (form, title, description, to the global library); returns an
-     * error message, or `null` when it was saved.
-     */
-    saveTemplate:
-      (form: EditorForm, title: String, description: String, toGlobal: Boolean) -> String? =
-      { _, _, _, _ ->
-        "Templates can only be saved from a survey in an organization."
-      },
-    /** Key identifying this Form within its enclosing [SurveyEditorDraft]. */
-    formKey: String = DEFAULT_STANDALONE_FORM_KEY,
-    /**
-     * Returns the current [SurveyEditorDraft] backing this Form editor, or `null` when running
-     * standalone without an enclosing `SurveyEditorViewModel`.
-     */
-    currentSurveyDraft: (() -> SurveyEditorDraft)? = null,
-    /**
-     * Replaces the enclosing `SurveyEditorViewModel`'s working [SurveyEditorDraft] when a
-     * [SurveyEditorMutation] is rewound or replayed, or `null` when running standalone.
-     */
-    applySurveyDraft: ((SurveyEditorDraft) -> Unit)? = null,
-    /** Whether the enclosing survey is read-only (closed or archived). */
-    isSurveyReadOnly: () -> Boolean = { false },
-    /** Reactive read-only state from the enclosing survey editor, when embedded. */
-    isReadOnlyFlow: StateFlow<Boolean> = MutableStateFlow(isSurveyReadOnly()),
-    createDatasetForChoiceQuestionCallback: ((questionIndex: Int, kind: DatasetKind) -> Unit)? =
-      null,
-    /** Starting names of new questions, in the language the editor shows. */
-    defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
-    /** The clock the preview runs on, so `today()` and date defaults show the real date. */
-    clock: Clock = Clock.System,
-    /** Whether the Form is a library template's; see [FormEditorUiState.isTemplate]. */
-    isTemplate: Boolean = false,
-    /**
-     * The survey draft's working copy, which keeps this Form's selection, preview target, undo
-     * history, and import matches for everything that reads or changes them; `null` for a
-     * standalone editor.
-     */
-    draftEditing: SurveyDraftEditingRepository? = null,
-  ) : this(
-    FormEditorParts(
-      session =
-        FormEditorSession(
-          formFlow = formFlow,
-          datasetsFlow = datasetsFlow,
-          updateForm = updateForm,
-          coroutineScope = coroutineScope,
-          libraryFlow = libraryFlow,
-          survey =
-            FormEditorSurveyLink(
-              formKey = formKey,
-              currentSurveyDraft = currentSurveyDraft,
-              applySurveyDraft = applySurveyDraft,
-              isSurveyReadOnly = isSurveyReadOnly,
-              isReadOnlyFlow = isReadOnlyFlow,
-              draftEditing = draftEditing,
-            ),
-          isTemplate = isTemplate,
-        ),
-      libraryFlow = libraryFlow,
-      addOrganizationConcept = addOrganizationConcept,
-      searchConcepts = searchConcepts,
-      saveTemplate = saveTemplate,
-      createDatasetForChoiceQuestion = createDatasetForChoiceQuestionCallback,
-      defaultNames = defaultNames,
-      clock = clock,
-    ),
-    coroutineScope,
+  private val isTemplate: Boolean = false,
+  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+) :
+  ViewModel(coroutineScope),
+  FormUndoRedoActions,
+  FormSelectionActions,
+  FormSettingsActions,
+  TemplateActions {
+
+  private data class PanelsState(
+    val isXmlViewerOpen: Boolean = false,
+    val isAdvancedExpanded: Boolean = false,
+    val sidePanelWidthDp: Float = FormEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
   )
 
-  val uiState: StateFlow<FormEditorUiState> = parts.session.uiStateFlow
+  private val panels = MutableStateFlow(PanelsState())
+  private val keys = QuestionKeyAllocator(nextId = draftEditing.form(formKey).questions.size + 1)
 
-  // Declared by both FormSelectionActions and SectionActions.
-  override fun selectSection(sectionId: String?) = parts.selection.selectSection(sectionId)
+  init {
+    // A new editor starts on the Form's first question, whatever an earlier editor left behind.
+    val initialSelectedKey = draftEditing.form(formKey).questions.firstOrNull()?.key
+    draftEditing.updateFormEditing(formKey) { FormEditingState(selectedKey = initialSelectedKey) }
+  }
+
+  val uiState: StateFlow<FormEditorUiState> =
+    combine(
+        draftEditing.activeSurvey,
+        draftEditing.session,
+        panels,
+        libraryFlow,
+      ) { active, session, panelState, library ->
+        val draft = session.draft(active)
+        val form = draft.forms.firstOrNull { it.key == formKey }?.form ?: draftEditing.form(formKey)
+        val datasets =
+          if (
+            draftEditing is StandaloneSurveyDraftEditingRepository &&
+              draftEditing.formKey == formKey
+          ) {
+            draftEditing.standaloneDatasets
+          } else {
+            draftEditing.datasetsForForm(formKey)
+          }
+        val editing = session.forms[formKey] ?: FormEditingState()
+        val readOnly = session.isReadOnly(active)
+        FormEditorUiState(
+          form = form,
+          datasets = datasets,
+          selectedKey = editing.selectedKey,
+          selectedSectionId = editing.selectedSectionId,
+          selectedLanguage = editing.selectedLanguage,
+          previewTarget = editing.previewTarget,
+          isXmlViewerOpen = panelState.isXmlViewerOpen,
+          isAdvancedExpanded = panelState.isAdvancedExpanded,
+          sidePanelWidthDp = panelState.sidePanelWidthDp,
+          undoStack = editing.undoRedo.undoStack,
+          redoStack = editing.undoRedo.redoStack,
+          library = library,
+          isReadOnly = readOnly,
+          isTemplate = isTemplate,
+        )
+      }
+      .stateIn(
+        coroutineScope,
+        SharingStarted.Eagerly,
+        FormEditorUiState(
+          form = draftEditing.form(formKey),
+          datasets = draftEditing.datasetsForForm(formKey),
+          selectedKey = draftEditing.formEditing(formKey).selectedKey,
+          selectedLanguage = draftEditing.formEditing(formKey).selectedLanguage,
+          undoStack = draftEditing.formEditing(formKey).undoRedo.undoStack,
+          redoStack = draftEditing.formEditing(formKey).undoRedo.redoStack,
+          library = libraryFlow.value,
+          isReadOnly = draftEditing.isReadOnly,
+          isTemplate = isTemplate,
+        ),
+      )
+
+  // --- Selection & panels ---
+
+  override fun select(key: String?) {
+    draftEditing.updateFormEditing(formKey) {
+      it.copy(
+        selectedKey = key?.takeIf { k -> draftEditing.form(formKey).indexOf(k) >= 0 },
+        selectedSectionId = null,
+      )
+    }
+  }
+
+  override fun selectForm() {
+    draftEditing.updateFormEditing(formKey) {
+      it.copy(selectedKey = null, selectedSectionId = null)
+    }
+  }
+
+  override fun selectSection(sectionId: String?) {
+    draftEditing.updateFormEditing(formKey) {
+      it.copy(selectedSectionId = sectionId, selectedKey = null)
+    }
+  }
+
+  override fun selectFormSettings() = selectForm()
+
+  override fun selectPreviewTarget(target: FormPreviewTarget) {
+    draftEditing.updateFormEditing(formKey) { it.copy(previewTarget = target) }
+  }
+
+  override fun selectLanguage(language: String) {
+    val trimmed = language.trim()
+    draftEditing.updateFormEditing(formKey) { it.copy(selectedLanguage = trimmed.ifEmpty { null }) }
+  }
+
+  override fun setXmlViewerOpen(open: Boolean) {
+    panels.update { it.copy(isXmlViewerOpen = open) }
+  }
+
+  override fun setAdvancedExpanded(expanded: Boolean) {
+    panels.update { it.copy(isAdvancedExpanded = expanded) }
+  }
+
+  override fun updateSidePanelWidth(widthDp: Float) {
+    if (!widthDp.isFinite()) return
+    panels.update {
+      it.copy(
+        sidePanelWidthDp =
+          widthDp.coerceIn(
+            FormEditorUiState.MIN_SIDE_PANEL_WIDTH_DP,
+            FormEditorUiState.MAX_SIDE_PANEL_WIDTH_DP,
+          )
+      )
+    }
+  }
+
+  // --- Form settings ---
+
+  override fun updateTitle(title: String) =
+    draftEditing.mutateForm(formKey) { it.copy(title = title) }
+
+  override fun updateCtaLabel(ctaLabel: String) =
+    draftEditing.mutateForm(formKey) { it.copy(ctaLabel = ctaLabel) }
+
+  override fun updateAvailability(availability: FormAvailability) =
+    draftEditing.mutateForm(formKey) {
+      it.withAvailability(availability, draftEditing.datasetsForForm(formKey), isTemplate)
+    }
+
+  override fun updateOpenInGoogleEarth(enabled: Boolean) =
+    draftEditing.mutateForm(formKey) {
+      it.withOpenInGoogleEarth(enabled, draftEditing.datasetsForForm(formKey), isTemplate)
+    }
+
+  override fun enableOnPreviewTarget() {
+    val form = draftEditing.form(formKey)
+    updateAvailability(
+      when (draftEditing.formEditing(formKey).previewTarget) {
+        FormPreviewTarget.MOBILE -> form.availability.withMobile(true)
+        FormPreviewTarget.WEB -> form.availability.withWeb(true)
+      }
+    )
+  }
+
+  // --- Undo / Redo ---
+
+  override fun undo() = rewind(toUndo = true)
+
+  override fun redo() = rewind(toUndo = false)
+
+  private fun rewind(toUndo: Boolean) {
+    if (draftEditing.isReadOnly) return
+    val currentDraft = draftEditing.draft
+    val stack = draftEditing.formEditing(formKey).undoRedo
+    val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
+    draftEditing.restoreDraft(transition.draft)
+    val formAfter =
+      transition.draft.forms.firstOrNull { it.key == formKey }?.form ?: draftEditing.form(formKey)
+    val selection =
+      if (toUndo) transition.mutation.selectedQuestionKeyBefore
+      else transition.mutation.selectedQuestionKeyAfter
+    draftEditing.updateFormEditing(formKey) {
+      it.copy(
+        selectedKey = selection?.takeIf { key -> formAfter.indexOf(key) >= 0 },
+        undoRedo = transition.stack,
+      )
+    }
+  }
 
   /**
-   * Runner of the open preview, or `null` while it's closed or the Form can't be compiled. Kept
-   * apart from [uiState] because it's mutable: it holds the answers entered in the preview.
-   */
-  val previewController: StateFlow<FormWizardController?> = parts.preview.previewController
-
-  /**
-   * Records a mutation of the enclosing [SurveyEditorDraft] that was initiated outside
-   * [FormEditorViewModel] (for example switching [SaveToMode], creating/unlinking a linked dataset,
-   * or creating a Form for a choice dataset from the Form editor).
+   * Records a mutation of the enclosing [SurveyEditorDraft] that was initiated outside the Form
+   * editor (for example switching save-to mode or creating/unlinking a linked dataset).
    */
   fun recordExternalSurveyMutation(before: SurveyEditorDraft, after: SurveyEditorDraft) =
-    parts.session.recordExternalSurveyMutation(before, after)
+    draftEditing.recordExternalFormMutation(formKey, before, after)
 
   /** Clears the undo and redo stacks (used when draft changes are published or discarded). */
-  fun clearUndoRedo() = parts.session.clearUndoRedo()
+  fun clearUndoRedo() =
+    draftEditing.updateFormEditing(formKey) { it.copy(undoRedo = it.undoRedo.clear()) }
 
-  /** Follows a rename of dataset [oldId] so this Form keeps updating it. */
-  fun renameTargetDataset(oldId: String, newId: String) =
-    parts.saveTo.renameTargetDataset(oldId, newId)
+  // --- Templates ---
 
-  /**
-   * Follows a rename of property [oldName] of dataset [datasetId] in lookup, mappings, and status
-   * rules.
-   */
-  fun renameTargetProperty(datasetId: String, oldName: String, newName: String) =
-    parts.saveTo.renameTargetProperty(datasetId, oldName, newName)
+  override fun saveAsTemplate(title: String, description: String, toGlobal: Boolean): String? =
+    saveTemplate(draftEditing.form(formKey), title, description, toGlobal)
+
+  override fun applyTemplateUpdate(
+    addedQuestions: List<EditorQuestion>,
+    removedQuestionKeys: Set<String>,
+  ) {
+    if (addedQuestions.isEmpty() && removedQuestionKeys.isEmpty()) return
+    val diff = uiState.value.templateUpdateDiff
+    draftEditing.mutateForm(formKey) {
+      it.withTemplateUpdate(
+        addedQuestions = addedQuestions,
+        removedQuestionKeys = removedQuestionKeys,
+        keys = keys,
+        templateId = diff?.templateId,
+        templateVersion = diff?.templateVersion,
+      )
+    }
+  }
 
   companion object {
     /** Characters typed into a label before standard fields are suggested. */
@@ -195,48 +282,115 @@ private constructor(private val parts: FormEditorParts, coroutineScope: Coroutin
     /** Suggestions shown under the Label field. */
     const val MAX_SUGGESTIONS = 5
 
-    /** Key used for the synthetic [SurveyEditorForm] in a standalone [FormEditorViewModel]. */
+    /** Key used for the synthetic Form in a standalone [FormEditorViewModel]. */
     const val DEFAULT_STANDALONE_FORM_KEY = "standalone_form"
+  }
+}
+
+/** The six ViewModels that back one Form editor page, sharing state only through [draftEditing]. */
+class FormEditorViewModels(
+  val editor: FormEditorViewModel,
+  val questions: FormQuestionsViewModel,
+  val choices: FormChoicesViewModel,
+  val saveTo: FormSaveToViewModel,
+  val preview: FormPreviewViewModel,
+  val conceptLinks: FormConceptLinkViewModel,
+  val coroutineScope: CoroutineScope,
+) {
+  /** Stops all ViewModels in this Form editor group. */
+  fun close() = coroutineScope.cancel()
+
+  companion object {
+    fun create(
+      formKey: String,
+      draftEditing: SurveyDraftEditingRepository,
+      libraryFlow: StateFlow<FormLibraryContext> = MutableStateFlow(FormLibraryContext()),
+      addOrganizationConcept: (LibraryConcept) -> String? = {
+        "This survey has no organization dictionary."
+      },
+      searchConcepts: SearchConceptsUseCase = SearchConceptsUseCase(),
+      saveTemplate:
+        (form: EditorForm, title: String, description: String, toGlobal: Boolean) -> String? =
+        { _, _, _, _ ->
+          "Templates can only be saved from a survey in an organization."
+        },
+      createDatasetForChoiceQuestion: ((questionIndex: Int, kind: DatasetKind) -> Unit)? = null,
+      defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
+      clock: Clock = Clock.System,
+      isTemplate: Boolean = false,
+      coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+    ): FormEditorViewModels {
+      val editor =
+        FormEditorViewModel(
+          formKey = formKey,
+          draftEditing = draftEditing,
+          libraryFlow = libraryFlow,
+          saveTemplate = saveTemplate,
+          isTemplate = isTemplate,
+          coroutineScope = coroutineScope,
+        )
+      return FormEditorViewModels(
+        editor = editor,
+        questions =
+          FormQuestionsViewModel(formKey, draftEditing, libraryFlow, defaultNames, coroutineScope),
+        choices =
+          FormChoicesViewModel(
+            formKey,
+            draftEditing,
+            libraryFlow,
+            createDatasetForChoiceQuestion,
+            coroutineScope,
+          ),
+        saveTo = FormSaveToViewModel(formKey, draftEditing, coroutineScope),
+        preview = FormPreviewViewModel(formKey, draftEditing, libraryFlow, clock, coroutineScope),
+        conceptLinks =
+          FormConceptLinkViewModel(
+            formKey,
+            draftEditing,
+            libraryFlow,
+            searchConcepts,
+            addOrganizationConcept,
+            coroutineScope,
+          ),
+        coroutineScope = coroutineScope,
+      )
+    }
 
     /**
-     * A Form editor over its own copy of [initialForm] with a fixed dataset catalog, for the
-     * standalone Form editor and tests. Edits stay in the returned ViewModel.
+     * A standalone Form editor over its own copy of [initialForm] with a fixed dataset catalog, for
+     * tests and standalone previews.
      */
     fun standalone(
       initialForm: EditorForm =
         EditorFormTemplates.blank(formId = FormIds.newFormId(), title = "Untitled form"),
       datasets: List<EditorDataset> = emptyList(),
       library: FormLibraryContext = FormLibraryContext(),
-    ): FormEditorViewModel {
-      val form = MutableStateFlow(initialForm)
-      return FormEditorViewModel(
-        formFlow = form,
-        datasetsFlow = MutableStateFlow(datasets),
-        updateForm = { transform -> form.update(transform) },
+      clock: Clock = Clock.System,
+      coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+    ): FormEditorViewModels =
+      create(
+        formKey = FormEditorViewModel.DEFAULT_STANDALONE_FORM_KEY,
+        draftEditing = StandaloneSurveyDraftEditingRepository(initialForm, datasets),
         libraryFlow = MutableStateFlow(library),
+        clock = clock,
+        coroutineScope = coroutineScope,
       )
-    }
 
     /**
      * A Form editor over a copy of library template Form [initialForm], for an organization's
-     * **Templates** tab. A template has no survey datasets, so [FormEditorUiState.isTemplate] hides
-     * the survey-specific settings; questions link to the concepts of [library]. Edits stay in the
-     * returned ViewModel until its host saves them.
+     * **Templates** tab.
      */
     fun forTemplate(
       initialForm: EditorForm,
       library: FormLibraryContext,
       coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
-    ): FormEditorViewModel {
-      val form = MutableStateFlow(initialForm)
-      return FormEditorViewModel(
-        formFlow = form,
-        datasetsFlow = MutableStateFlow(emptyList()),
-        updateForm = { transform -> form.update(transform) },
-        coroutineScope = coroutineScope,
+    ): FormEditorViewModels =
+      create(
+        formKey = FormEditorViewModel.DEFAULT_STANDALONE_FORM_KEY,
+        draftEditing = StandaloneSurveyDraftEditingRepository(initialForm),
         libraryFlow = MutableStateFlow(library),
         isTemplate = true,
+        coroutineScope = coroutineScope,
       )
-    }
   }
 }

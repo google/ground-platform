@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asSkiaBitmap
@@ -77,19 +76,16 @@ class FormWebPreviewWireframeTest {
               )
             ),
         )
-      state.selectPreviewTarget(FormPreviewTarget.WEB)
+      state.editor.selectPreviewTarget(FormPreviewTarget.WEB)
       if (!state.ui.isEnabledOnPreviewTarget) {
-        state.enableOnPreviewTarget()
+        state.editor.enableOnPreviewTarget()
       }
-      state.select("q1")
+      state.editor.select("q1")
 
       setContent {
         AppTheme(darkTheme = false) {
-          val uiState by state.uiState.collectAsState()
           FormEditorPage(
-            uiState = uiState,
-            actions = state,
-            previewController = state.previewController.collectAsState().value,
+            viewModels = state,
             isDarkTheme = false,
           )
         }
@@ -124,9 +120,9 @@ class FormWebPreviewWireframeTest {
       val firstFormKey = state.surveyEditor.uiState.value.forms.first().key
       state.surveyEditor.select(SurveyEditorSection.Form(firstFormKey))
       val formEditor = state.surveyEditor.formEditor(firstFormKey)
-      formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
-      if (!formEditor.uiState.value.isEnabledOnPreviewTarget) {
-        formEditor.enableOnPreviewTarget()
+      formEditor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
+      if (!formEditor.editor.uiState.value.isEnabledOnPreviewTarget) {
+        formEditor.editor.enableOnPreviewTarget()
       }
 
       setContent {

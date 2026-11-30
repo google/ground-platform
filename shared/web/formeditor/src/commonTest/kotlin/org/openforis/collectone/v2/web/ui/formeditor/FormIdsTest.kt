@@ -45,8 +45,8 @@ class FormIdsTest {
   fun formId_isStableAcrossEdits() {
     val state = formEditorViewModel()
     val id = state.ui.form.formId
-    state.updateTitle("Renamed form")
-    state.addQuestion(EditorQuestionType.NUMBER)
+    state.editor.updateTitle("Renamed form")
+    state.questions.addQuestion(EditorQuestionType.NUMBER)
     assertEquals(id, state.ui.form.formId)
   }
 

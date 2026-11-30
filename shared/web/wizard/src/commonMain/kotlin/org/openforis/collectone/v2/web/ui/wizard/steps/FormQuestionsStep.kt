@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -191,12 +190,8 @@ internal fun FormQuestionsStepContent(
             key(selectedForm.key) {
               val formEditor =
                 remember(selectedForm.key) { editorActions.formEditor(selectedForm.key) }
-              val formState by formEditor.uiState.collectAsState()
-              val previewController by formEditor.previewController.collectAsState()
               FormEditorPage(
-                uiState = formState,
-                actions = formEditor,
-                previewController = previewController,
+                viewModels = formEditor,
                 isDarkTheme = isDarkTheme,
                 modifier = Modifier.fillMaxSize(),
                 onCreateDataset = { editorActions.createDatasetForForm(selectedForm.key) },

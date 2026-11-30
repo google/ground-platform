@@ -97,16 +97,16 @@ class FormEditorEditRulesTest {
     datasets: List<EditorDataset> = emptyList(),
     saveTo: EditorSaveTo = EditorSaveTo(),
     sections: List<EditorSection> = emptyList(),
-  ): FormEditorViewModel =
+  ): FormEditorViewModels =
     formEditorViewModel(
       EditorForm("visit", "Visit", questions.toList(), saveTo = saveTo, sections = sections),
       datasets,
     )
 
-  private fun FormEditorViewModel.question(key: String): EditorQuestion =
+  private fun FormEditorViewModels.question(key: String): EditorQuestion =
     ui.form.questions.first { it.key == key }
 
-  private val FormEditorViewModel.rules: List<EditorStatusRule>
+  private val FormEditorViewModels.rules: List<EditorStatusRule>
     get() = ui.form.saveTo.status.rules
 
   // --- Where a select question's choices come from ---
@@ -125,7 +125,7 @@ class FormEditorEditRulesTest {
           ),
       )
 
-    vm.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
+    vm.choices.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
 
     assertEquals(ChoiceSource.DATA_TABLE, vm.question("q1").choiceSource)
     assertEquals("species", vm.question("q1").choiceDatasetId)
@@ -139,7 +139,7 @@ class FormEditorEditRulesTest {
         datasets = listOf(dataset("species"), dataset("trees")),
       )
 
-    vm.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
+    vm.choices.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
 
     assertEquals(ChoiceSource.DATA_TABLE, vm.question("q1").choiceSource)
     assertEquals("trees", vm.question("q1").choiceDatasetId)
@@ -149,7 +149,7 @@ class FormEditorEditRulesTest {
   fun setChoiceSource_offersTheFormsOwnDatasetOnlyWhenThereIsNoOther() {
     val vm = editor(select(), datasets = listOf(dataset("visits", isLinkedToThisForm = true)))
 
-    vm.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
+    vm.choices.setChoiceSource("q1", ChoiceSource.DATA_TABLE)
 
     assertEquals("visits", vm.question("q1").choiceDatasetId)
   }
@@ -158,7 +158,7 @@ class FormEditorEditRulesTest {
   fun setChoiceSource_withoutADatasetOfThatKind_leavesTheDatasetUnset() {
     val vm = editor(select(), datasets = listOf(dataset("species")))
 
-    vm.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
+    vm.choices.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
 
     assertEquals(ChoiceSource.MAP_LAYER, vm.question("q1").choiceSource)
     assertNull(vm.question("q1").choiceDatasetId)
@@ -176,7 +176,7 @@ class FormEditorEditRulesTest {
           ),
           datasets = listOfNotNull(dataset("species"), layer),
         )
-      vm.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
+      vm.choices.setChoiceSource("q1", ChoiceSource.MAP_LAYER)
       return vm.question("q1").allowAddEntity
     }
 
@@ -204,7 +204,7 @@ class FormEditorEditRulesTest {
         datasets = listOf(dataset("species")),
       )
 
-    vm.setChoiceSource("q1", ChoiceSource.MANUAL)
+    vm.choices.setChoiceSource("q1", ChoiceSource.MANUAL)
 
     val question = vm.question("q1")
     assertEquals(ChoiceSource.MANUAL, question.choiceSource)
@@ -219,7 +219,7 @@ class FormEditorEditRulesTest {
   @Test
   fun setChoiceDataset_unknownDataset_keepsADatasetSourceOrAssumesAMapLayer() {
     val fromManual = editor(select())
-    fromManual.setChoiceDataset("q1", "new_layer")
+    fromManual.choices.setChoiceDataset("q1", "new_layer")
     assertEquals(ChoiceSource.MAP_LAYER, fromManual.question("q1").choiceSource)
     assertEquals("new_layer", fromManual.question("q1").choiceDatasetId)
 
@@ -232,7 +232,7 @@ class FormEditorEditRulesTest {
         ),
         datasets = listOf(dataset("species")),
       )
-    fromTable.setChoiceDataset("q1", "new_table")
+    fromTable.choices.setChoiceDataset("q1", "new_table")
     assertEquals(ChoiceSource.DATA_TABLE, fromTable.question("q1").choiceSource)
     assertTrue(fromTable.question("q1").allowAddEntity)
   }
@@ -249,7 +249,7 @@ class FormEditorEditRulesTest {
         datasets = listOf(dataset("species"), dataset("plots", isMapLayer = true, key = "plots")),
       )
 
-    vm.setChoiceDataset("q1", "plots")
+    vm.choices.setChoiceDataset("q1", "plots")
 
     assertEquals(ChoiceSource.MAP_LAYER, vm.question("q1").choiceSource)
     assertFalse(vm.question("q1").allowAddEntity)
@@ -259,7 +259,7 @@ class FormEditorEditRulesTest {
   fun setAllowAddEntity_isIgnoredForManualChoices() {
     val vm = editor(select())
 
-    vm.setAllowAddEntity("q1", true)
+    vm.choices.setAllowAddEntity("q1", true)
 
     assertFalse(vm.question("q1").allowAddEntity)
     assertFalse(vm.ui.canUndo)
@@ -272,8 +272,8 @@ class FormEditorEditRulesTest {
     val vm =
       editor(select(choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("n", "No way"))))
 
-    vm.updateChoiceLabel("q1", 0, "Yes, many")
-    vm.updateChoiceLabel("q1", 1, "Never")
+    vm.choices.updateChoiceLabel("q1", 0, "Yes, many")
+    vm.choices.updateChoiceLabel("q1", 1, "Never")
 
     assertEquals(
       listOf(EditorChoice("yes_many", "Yes, many"), EditorChoice("n", "Never")),
@@ -309,13 +309,13 @@ class FormEditorEditRulesTest {
       )
     val vm = editor(select(), child, shown, saveTo = EditorSaveTo(status = status))
 
-    vm.updateChoice("q1", 0, EditorChoice("si", "Sí"))
+    vm.choices.updateChoice("q1", 0, EditorChoice("si", "Sí"))
 
     assertEquals(listOf("si", "no"), vm.question("q1").choices.map { it.value })
     assertEquals(listOf("si", ""), vm.question("q2").choices.map { it.parentValue })
     assertEquals("si", vm.question("q3").relevance?.value)
     assertEquals(listOf("si", "yes"), vm.rules.map { it.value })
-    vm.undo()
+    vm.editor.undo()
     assertEquals(listOf("yes", "no"), vm.question("q1").choices.map { it.value })
   }
 
@@ -323,8 +323,8 @@ class FormEditorEditRulesTest {
   fun updateChoice_unknownChoice_changesNothing() {
     val vm = editor(select())
 
-    vm.updateChoice("q1", 5, EditorChoice("x", "X"))
-    vm.updateChoice("missing", 0, EditorChoice("x", "X"))
+    vm.choices.updateChoice("q1", 5, EditorChoice("x", "X"))
+    vm.choices.updateChoice("missing", 0, EditorChoice("x", "X"))
 
     assertFalse(vm.ui.canUndo)
   }
@@ -334,8 +334,8 @@ class FormEditorEditRulesTest {
     val vm =
       editor(select(choices = listOf(EditorChoice("option_1", "A"), EditorChoice("option_3", "B"))))
 
-    vm.addChoice("q1")
-    vm.addChoice("q1")
+    vm.choices.addChoice("q1")
+    vm.choices.addChoice("q1")
 
     assertEquals(
       listOf(EditorChoice("option_4", "Option 4"), EditorChoice("option_5", "Option 5")),
@@ -347,8 +347,8 @@ class FormEditorEditRulesTest {
   fun setChoiceColor_storesUppercaseHex_andIgnoresAnythingElse() {
     val vm = editor(select())
 
-    vm.setChoiceColor("q1", 0, "#1a73e8")
-    vm.setChoiceColor("q1", 1, "blue")
+    vm.choices.setChoiceColor("q1", 0, "#1a73e8")
+    vm.choices.setChoiceColor("q1", 1, "blue")
 
     assertEquals(listOf("#1A73E8", null), vm.question("q1").choices.map { it.colorHex })
   }
@@ -357,7 +357,7 @@ class FormEditorEditRulesTest {
   fun importQuestionChoices_appendSkipsValuesAlreadyThere() {
     val vm = editor(select())
 
-    vm.importQuestionChoices(
+    vm.choices.importQuestionChoices(
       "q1",
       listOf(EditorChoice("no", "Nope"), EditorChoice("maybe", "Maybe")),
       append = true,
@@ -377,7 +377,7 @@ class FormEditorEditRulesTest {
       )
     val imported = listOf(EditorChoice("oak", "Oak"))
 
-    vm.importQuestionChoices("q1", imported, append = true)
+    vm.choices.importQuestionChoices("q1", imported, append = true)
 
     assertEquals(imported, vm.question("q1").choices)
   }
@@ -387,9 +387,9 @@ class FormEditorEditRulesTest {
     val vm = editor(select())
     val imported = listOf(EditorChoice("oak", "Oak"))
 
-    vm.importQuestionChoices("q1", emptyList(), append = false)
+    vm.choices.importQuestionChoices("q1", emptyList(), append = false)
     assertFalse(vm.ui.canUndo)
-    vm.importQuestionChoices(0, imported, append = false)
+    vm.choices.importQuestionChoices(0, imported, append = false)
 
     assertEquals(imported, vm.question("q1").choices)
   }
@@ -401,7 +401,7 @@ class FormEditorEditRulesTest {
     val vm =
       editor(text("q1"), saveTo = EditorSaveTo(status = EditorStatusConfig(rules = listOf())))
 
-    vm.setStatusEnabled(true)
+    vm.saveTo.setStatusEnabled(true)
 
     assertTrue(vm.ui.form.saveTo.status.enabled)
     assertEquals(EditorStatusConfig.defaultRules(), vm.rules)
@@ -411,7 +411,7 @@ class FormEditorEditRulesTest {
   fun addStatusRule_testsTheFirstChoiceQuestion_beforeTheCatchAllRule() {
     val vm = editor(text("q1"), select(key = "q2"))
 
-    vm.addStatusRule()
+    vm.saveTo.addStatusRule()
 
     assertEquals(
       listOf(
@@ -431,7 +431,7 @@ class FormEditorEditRulesTest {
   fun addStatusRule_defaultValueDependsOnTheQuestionType() {
     fun valueFor(question: EditorQuestion): Pair<RelevanceOperator, String> {
       val vm = editor(question)
-      vm.addStatusRule()
+      vm.saveTo.addStatusRule()
       return vm.rules.first().let { it.operator to it.value }
     }
 
@@ -458,7 +458,7 @@ class FormEditorEditRulesTest {
         datasets = listOf(dataset("species", rows = listOf(EditorDatasetRow("oak", "Oak")))),
       )
 
-    vm.addStatusRule()
+    vm.saveTo.addStatusRule()
 
     assertEquals("oak", vm.rules.first().value)
   }
@@ -473,7 +473,7 @@ class FormEditorEditRulesTest {
         saveTo = EditorSaveTo(status = EditorStatusConfig(rules = listOf(specific))),
       )
 
-    vm.addStatusRule()
+    vm.saveTo.addStatusRule()
 
     assertEquals(
       listOf(
@@ -491,17 +491,17 @@ class FormEditorEditRulesTest {
   @Test
   fun updateAndMoveStatusRule_changeTheRuleAtThatIndex_andIgnoreIndexesOutOfRange() {
     val vm = editor(text("q1"))
-    vm.addStatusRule()
+    vm.saveTo.addStatusRule()
     val (first, second) = vm.rules
 
-    vm.updateStatusRule(5) { it.copy(value = "x") }
-    vm.moveStatusRule(1, 1)
-    vm.moveStatusRule(0, -1)
+    vm.saveTo.updateStatusRule(5) { it.copy(value = "x") }
+    vm.saveTo.moveStatusRule(1, 1)
+    vm.saveTo.moveStatusRule(0, -1)
     assertEquals(listOf(first, second), vm.rules)
 
-    vm.moveStatusRule(0, 1)
+    vm.saveTo.moveStatusRule(0, 1)
     assertEquals(listOf(second, first), vm.rules)
-    vm.updateStatusRule(1) { it.copy(value = "done") }
+    vm.saveTo.updateStatusRule(1) { it.copy(value = "done") }
     assertEquals(listOf(second, first.copy(value = "done")), vm.rules)
   }
 
@@ -528,7 +528,7 @@ class FormEditorEditRulesTest {
           ),
       )
 
-    vm.setIdSource(EntityIdSource.QUESTION)
+    vm.saveTo.setIdSource(EntityIdSource.QUESTION)
 
     val saveTo = vm.ui.form.saveTo
     assertEquals(EntityIdSource.QUESTION, saveTo.idSource)
@@ -551,7 +551,7 @@ class FormEditorEditRulesTest {
           ),
       )
 
-    vm.setIdSource(EntityIdSource.QUESTION)
+    vm.saveTo.setIdSource(EntityIdSource.QUESTION)
 
     assertEquals("q2", vm.ui.form.saveTo.idQuestionKey)
     assertEquals("code", vm.ui.form.saveTo.idMatchProperty)
@@ -565,7 +565,7 @@ class FormEditorEditRulesTest {
         saveTo = EditorSaveTo(mode = SaveToMode.UPDATE, idSource = EntityIdSource.SELECTED_FEATURE),
       )
 
-    vm.setIdSource(EntityIdSource.QUESTION)
+    vm.saveTo.setIdSource(EntityIdSource.QUESTION)
 
     assertEquals(
       EditorSaveTo(mode = SaveToMode.UPDATE, idSource = EntityIdSource.QUESTION),
@@ -575,7 +575,7 @@ class FormEditorEditRulesTest {
 
   @Test
   fun saveToAndAvailabilityEdits_turnOffOpenInGoogleEarthOnceItNoLongerApplies() {
-    fun earthEditor(): FormEditorViewModel =
+    fun earthEditor(): FormEditorViewModels =
       formEditorViewModel(
         EditorForm(
           "visit",
@@ -595,16 +595,24 @@ class FormEditorEditRulesTest {
 
     assertTrue(earthEditor().ui.form.canOpenInGoogleEarth(listOf(plots, farmers)))
     assertFalse(
-      earthEditor().apply { setIdSource(EntityIdSource.QUESTION) }.ui.form.openInGoogleEarth
+      earthEditor().apply { saveTo.setIdSource(EntityIdSource.QUESTION) }.ui.form.openInGoogleEarth
     )
-    assertFalse(earthEditor().apply { setSaveToMode(SaveToMode.CREATE) }.ui.form.openInGoogleEarth)
-    assertFalse(earthEditor().apply { setTargetDataset("farmers") }.ui.form.openInGoogleEarth)
     assertFalse(
-      earthEditor().apply { updateAvailability(FormAvailability.MOBILE) }.ui.form.openInGoogleEarth
+      earthEditor().apply { saveTo.setSaveToMode(SaveToMode.CREATE) }.ui.form.openInGoogleEarth
+    )
+    assertFalse(
+      earthEditor().apply { saveTo.setTargetDataset("farmers") }.ui.form.openInGoogleEarth
+    )
+    assertFalse(
+      earthEditor()
+        .apply { editor.updateAvailability(FormAvailability.MOBILE) }
+        .ui
+        .form
+        .openInGoogleEarth
     )
 
-    val mobileOnly = earthEditor().apply { updateAvailability(FormAvailability.MOBILE) }
-    mobileOnly.updateOpenInGoogleEarth(true)
+    val mobileOnly = earthEditor().apply { editor.updateAvailability(FormAvailability.MOBILE) }
+    mobileOnly.editor.updateOpenInGoogleEarth(true)
     assertFalse(mobileOnly.ui.form.openInGoogleEarth)
   }
 
@@ -614,7 +622,7 @@ class FormEditorEditRulesTest {
   fun duplicateQuestion_insertsARenamedCopyAfterTheOriginal_andSelectsIt() {
     val vm = editor(text("q1", name = "plot_2"), text("q2"))
 
-    vm.duplicateQuestion("q1")
+    vm.questions.duplicateQuestion("q1")
 
     val copy = vm.ui.form.questions[1]
     assertEquals(listOf("q1", copy.key, "q2"), vm.ui.form.questions.map { it.key })
@@ -623,7 +631,7 @@ class FormEditorEditRulesTest {
     assertEquals(vm.question("q1").copy(key = copy.key, name = copy.name), copy)
     assertEquals(copy.key, vm.ui.selectedKey)
 
-    vm.duplicateQuestionBranch("q1")
+    vm.questions.duplicateQuestionBranch("q1")
     assertEquals(listOf("q1", "q4", "q3", "q2"), vm.ui.form.questions.map { it.key })
     assertEquals("plot_3", vm.question("q4").name)
   }
@@ -631,10 +639,10 @@ class FormEditorEditRulesTest {
   @Test
   fun addQuestion_startsWithTheDefaultsOfItsType_afterTheSelectedQuestion() {
     val vm = editor(text("q1", name = "number"), text("q2"))
-    vm.select("q1")
+    vm.editor.select("q1")
 
-    vm.addQuestion(EditorQuestionType.NUMBER, atIndex = null)
-    vm.addQuestion(EditorQuestionType.SELECT_ONE, atIndex = 0)
+    vm.questions.addQuestion(EditorQuestionType.NUMBER, atIndex = null)
+    vm.questions.addQuestion(EditorQuestionType.SELECT_ONE, atIndex = 0)
 
     assertEquals(listOf("q4", "q1", "q3", "q2"), vm.ui.form.questions.map { it.key })
     val number = vm.question("q3")
@@ -652,9 +660,9 @@ class FormEditorEditRulesTest {
   fun updateDecimalPlaces_staysWithinTheSupportedRange() {
     val vm = editor(EditorQuestion("q1", "n", EditorQuestionType.NUMBER, "N", decimalPlaces = 2))
 
-    vm.updateDecimalPlaces("q1", 40)
+    vm.questions.updateDecimalPlaces("q1", 40)
     assertEquals(EditorQuestion.MAX_DECIMAL_PLACES, vm.question("q1").decimalPlaces)
-    vm.updateDecimalPlaces("q1", -3)
+    vm.questions.updateDecimalPlaces("q1", -3)
     assertEquals(0, vm.question("q1").decimalPlaces)
   }
 
@@ -668,9 +676,9 @@ class FormEditorEditRulesTest {
         text("q4"),
       )
 
-    vm.enableRelevance("q2")
-    vm.enableRelevance("q3")
-    vm.enableRelevance("q1")
+    vm.questions.enableRelevance("q2")
+    vm.questions.enableRelevance("q3")
+    vm.questions.enableRelevance("q1")
 
     assertEquals(
       EditorRelevance("q1", RelevanceOperator.EQUALS, "yes"),
@@ -682,7 +690,7 @@ class FormEditorEditRulesTest {
     )
     assertNull(vm.question("q1").relevance)
 
-    vm.enableRelevance("q4")
+    vm.questions.enableRelevance("q4")
     assertEquals(EditorRelevance("q3", RelevanceOperator.EQUALS, ""), vm.question("q4").relevance)
   }
 
@@ -695,12 +703,12 @@ class FormEditorEditRulesTest {
         sections = listOf(EditorSection("a", "A")),
       )
 
-    vm.enableSectionRelevance("a")
+    vm.questions.enableSectionRelevance("a")
     val expected = EditorRelevance("q1", RelevanceOperator.EQUALS, "yes")
     assertEquals(expected, vm.ui.form.section("a")?.relevance)
 
-    vm.updateSection("a") { it.copy(relevance = expected.copy(value = "no")) }
-    vm.enableSectionRelevance("a")
+    vm.questions.updateSection("a") { it.copy(relevance = expected.copy(value = "no")) }
+    vm.questions.enableSectionRelevance("a")
     assertEquals("no", vm.ui.form.section("a")?.relevance?.value)
   }
 
@@ -713,9 +721,9 @@ class FormEditorEditRulesTest {
         text("q3", sectionId = "b"),
         sections = listOf(EditorSection("a", "A"), EditorSection("b", "B")),
       )
-    vm.deleteQuestion("q2")
+    vm.questions.deleteQuestion("q2")
 
-    vm.deleteSection("a")
+    vm.questions.deleteSection("a")
 
     assertEquals(listOf("b"), vm.ui.form.sections.map { it.id })
     assertEquals(listOf("", "b"), vm.ui.form.questions.map { it.sectionId })

@@ -53,16 +53,17 @@ class FormEditorCascadingSelectsTest {
   private val form =
     EditorForm(formId = "cascade", title = "Cascade", questions = listOf(country, region))
 
-  private fun FormEditorViewModel.question(key: String) = ui.form.questions.single { it.key == key }
+  private fun FormEditorViewModels.question(key: String) =
+    ui.form.questions.single { it.key == key }
 
-  private fun FormEditorViewModel.issueKeys(key: String) =
+  private fun FormEditorViewModels.issueKeys(key: String) =
     ui.issuesFor(key).map { it.message.messageKey }
 
   @Test
   fun updateQuestionParentKey_linksTheChildToItsParent() {
     val viewModel = formEditorViewModel(form)
 
-    viewModel.updateQuestionParentKey("q2", "q1")
+    viewModel.choices.updateQuestionParentKey("q2", "q1")
 
     assertEquals("q1", viewModel.question("q2").parentQuestionKey)
     assertEquals(emptyList(), viewModel.issueKeys("q2"))
@@ -71,9 +72,9 @@ class FormEditorCascadingSelectsTest {
   @Test
   fun updateChoiceParentValue_tiesAChoiceToAParentChoice() {
     val viewModel = formEditorViewModel(form)
-    viewModel.updateQuestionParentKey("q2", "q1")
+    viewModel.choices.updateQuestionParentKey("q2", "q1")
 
-    viewModel.updateChoiceParentValue("q2", 2, "uganda")
+    viewModel.choices.updateChoiceParentValue("q2", 2, "uganda")
 
     assertEquals("uganda", viewModel.question("q2").choices[2].parentValue)
   }
@@ -81,9 +82,9 @@ class FormEditorCascadingSelectsTest {
   @Test
   fun renamingAParentChoiceValue_keepsTheChildChoicesTiedToIt() {
     val viewModel = formEditorViewModel(form)
-    viewModel.updateQuestionParentKey("q2", "q1")
+    viewModel.choices.updateQuestionParentKey("q2", "q1")
 
-    viewModel.updateChoice("q1", 0, EditorChoice("ke", "Kenya"))
+    viewModel.choices.updateChoice("q1", 0, EditorChoice("ke", "Kenya"))
 
     assertEquals(
       listOf("ke", "uganda", ""),
@@ -100,7 +101,7 @@ class FormEditorCascadingSelectsTest {
         form.copy(questions = listOf(slugged, region.copy(parentQuestionKey = "q1")))
       )
 
-    viewModel.updateChoiceLabel("q1", 0, "Kenya Republic")
+    viewModel.choices.updateChoiceLabel("q1", 0, "Kenya Republic")
 
     val renamed = viewModel.question("q1").choices.first().value
     assertTrue(renamed != "kenya")
@@ -116,7 +117,7 @@ class FormEditorCascadingSelectsTest {
         form.copy(questions = listOf(country, region.copy(parentQuestionKey = "q1"), language))
       )
 
-    viewModel.updateChoice("q3", 0, EditorChoice("swahili", "Swahili"))
+    viewModel.choices.updateChoice("q3", 0, EditorChoice("swahili", "Swahili"))
 
     assertEquals("kenya", viewModel.question("q2").choices.first().parentValue)
   }

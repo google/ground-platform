@@ -108,7 +108,7 @@ class SurveyPurposesAndTemplatesTest {
       editor.ui.form(key)?.form?.templateOrigin,
     )
     val firstQuestion = assertNotNull(editor.ui.form(key)).form.questions.first().key
-    editor.formEditor(key).deleteQuestion(firstQuestion)
+    editor.formEditor(key).questions.deleteQuestion(firstQuestion)
     assertEquals(true, editor.ui.form(key)?.form?.templateOrigin?.modified)
 
     // The same purpose can contribute forms from another of its templates.
@@ -138,6 +138,7 @@ class SurveyPurposesAndTemplatesTest {
     // Editing its questions is.
     editor
       .formEditor(key)
+      .questions
       .deleteQuestion(assertNotNull(editor.ui.form(key)).form.questions.last().key)
     assertEquals(true, origin()?.modified)
   }
@@ -232,9 +233,9 @@ class SurveyPurposesAndTemplatesTest {
     val formEditor = editor.formEditor(editor.ui.forms.first().key)
     assertTrue(formEditor.ui.canSaveAsTemplate)
     assertNull(formEditor.ui.saveAsTemplateUnavailableReason)
-    assertNotNull(formEditor.saveAsTemplate(" ", ""))
-    assertNull(formEditor.saveAsTemplate("Kenya plot visit", "Yearly visit"))
-    assertNull(formEditor.saveAsTemplate("Kenya plot visit", ""))
+    assertNotNull(formEditor.editor.saveAsTemplate(" ", ""))
+    assertNull(formEditor.editor.saveAsTemplate("Kenya plot visit", "Yearly visit"))
+    assertNull(formEditor.editor.saveAsTemplate("Kenya plot visit", ""))
 
     val library = runNow { libraries.getLibrary(kfs) }
     val saved = assertNotNull(library.formTemplate("org.$kfs.kenya_plot_visit"))
@@ -252,7 +253,7 @@ class SurveyPurposesAndTemplatesTest {
     // The signed-in demo user manages "All users".
     val formEditor = editor.formEditor(editor.ui.forms.first().key)
     assertTrue(formEditor.ui.library.canSaveToGlobalLibrary)
-    assertNull(formEditor.saveAsTemplate("Kenya plot visit", "", toGlobal = true))
+    assertNull(formEditor.editor.saveAsTemplate("Kenya plot visit", "", toGlobal = true))
     val global = runNow { libraries.getLibrary(Organization.ALL_USERS_ID) }
     val saved = assertNotNull(global.formTemplate("kenya_plot_visit"))
     assertTrue(saved.conceptIds.all { !it.startsWith("org.") })
@@ -266,12 +267,12 @@ class SurveyPurposesAndTemplatesTest {
     editor.setOrganization(mekong)
     val member = editor.formEditor(editor.ui.forms.first().key)
     assertFalse(member.ui.library.canAddToDictionary)
-    assertNotNull(member.saveAsTemplate("Mangrove visit", ""))
+    assertNotNull(member.editor.saveAsTemplate("Mangrove visit", ""))
     assertTrue(runNow { libraries.getLibrary(mekong) }.formTemplates.isEmpty())
 
     editor.setOrganization(null)
     val personal = editor.formEditor(editor.ui.forms.first().key)
-    assertNotNull(personal.saveAsTemplate("Mangrove visit", ""))
+    assertNotNull(personal.editor.saveAsTemplate("Mangrove visit", ""))
     // Without "All users" management they can't save anywhere.
     assertEquals(
       SaveAsTemplateUnavailableReason.NoOrganization,

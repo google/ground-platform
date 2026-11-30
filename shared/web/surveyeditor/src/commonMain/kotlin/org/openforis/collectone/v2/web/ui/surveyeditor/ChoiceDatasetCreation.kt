@@ -111,8 +111,8 @@ fun ChoiceDatasetCreationDialogs(
     val formEditor = actions.formEditor(request.formKey)
     val source =
       if (request.kind == DatasetKind.MAP_LAYER) ChoiceSource.MAP_LAYER else ChoiceSource.DATA_TABLE
-    formEditor.setChoiceSource(request.questionKey, source)
-    formEditor.setChoiceDataset(request.questionKey, dataset.id)
+    formEditor.choices.setChoiceSource(request.questionKey, source)
+    formEditor.choices.setChoiceDataset(request.questionKey, dataset.id)
     actions.select(SurveyEditorSection.Form(request.formKey))
     state.editing = null
   }

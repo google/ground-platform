@@ -84,7 +84,6 @@ internal fun TemplateEditorDialog(
 ) {
   DisposableEffect(session) { onDispose { session.close() } }
   val formState by session.formEditor.uiState.collectAsState()
-  val previewController by session.formEditor.previewController.collectAsState()
   val description by session.description.collectAsState()
   val purposePackIds by session.purposePackIds.collectAsState()
   var error by remember(session) { mutableStateOf<OrganizationMessage?>(null) }
@@ -126,9 +125,7 @@ internal fun TemplateEditorDialog(
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         FormEditorPage(
-          uiState = formState,
-          actions = session.formEditor,
-          previewController = previewController,
+          viewModels = session.formEditors,
           isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < DARK_SURFACE_LUMINANCE,
           modifier = Modifier.weight(1f),
           templateDetails = {

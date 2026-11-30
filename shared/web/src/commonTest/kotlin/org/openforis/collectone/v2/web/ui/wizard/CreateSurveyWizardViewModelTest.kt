@@ -135,7 +135,7 @@ class CreateSurveyWizardViewModelTest {
     assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, formUi.currentStep)
     val primaryForm = assertNotNull(formUi.primaryForm)
     assertEquals(SaveToMode.UPDATE, primaryForm.form.saveTo.mode)
-    val formEditorState = state.surveyEditor.formEditor(primaryForm.key).uiState.value
+    val formEditorState = state.surveyEditor.formEditor(primaryForm.key).editor.uiState.value
     assertEquals(FormPreviewTarget.WEB, formEditorState.previewTarget)
     assertTrue(formUi.impactReadiness.linkedConceptCount > 0)
   }
@@ -298,7 +298,10 @@ class CreateSurveyWizardViewModelTest {
 
     // The user edits the seeded form.
     val formKey = primaryForm().key
-    state.surveyEditor.formEditor(formKey).deleteQuestion(primaryForm().form.questions.last().key)
+    state.surveyEditor
+      .formEditor(formKey)
+      .questions
+      .deleteQuestion(primaryForm().form.questions.last().key)
     val editedQuestions = primaryForm().form.questions
     assertEquals(true, primaryForm().form.templateOrigin?.modified)
     wizard.selectStep(CreateSurveyWizardStep.MODE_AND_PURPOSE)
@@ -1379,36 +1382,36 @@ class CreateSurveyWizardViewModelTest {
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
 
     // 1. Add a GPS-only location question to the web-enabled form: advancing and saving succeed.
-    formEditor.addQuestion(EditorQuestionType.LOCATION)
-    val gpsKey = assertNotNull(formEditor.uiState.value.selectedKey)
-    formEditor.updateQuestionLabel(gpsKey, "GPS stake")
-    formEditor.updateCapture(gpsKey, GeometryCapture.GPS_ONLY)
-    formEditor.selectFormSettings()
+    formEditor.questions.addQuestion(EditorQuestionType.LOCATION)
+    val gpsKey = assertNotNull(formEditor.editor.uiState.value.selectedKey)
+    formEditor.questions.updateQuestionLabel(gpsKey, "GPS stake")
+    formEditor.questions.updateCapture(gpsKey, GeometryCapture.GPS_ONLY)
+    formEditor.editor.selectFormSettings()
 
     assertFalse(wizard.uiState.value.hasFormVariantIncompatibility)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 
     // 2. Remove the location question, then enable Open in Google Earth with a Photo question:
     // advancing and saving are blocked.
-    formEditor.deleteQuestion(gpsKey)
+    formEditor.questions.deleteQuestion(gpsKey)
 
-    formEditor.addQuestion(EditorQuestionType.PHOTO)
-    val photoKey = assertNotNull(formEditor.uiState.value.selectedKey)
-    formEditor.updateQuestionLabel(photoKey, "Plot photo")
-    formEditor.updateOpenInGoogleEarth(true)
-    formEditor.selectFormSettings()
+    formEditor.questions.addQuestion(EditorQuestionType.PHOTO)
+    val photoKey = assertNotNull(formEditor.editor.uiState.value.selectedKey)
+    formEditor.questions.updateQuestionLabel(photoKey, "Plot photo")
+    formEditor.editor.updateOpenInGoogleEarth(true)
+    formEditor.editor.selectFormSettings()
 
     assertTrue(wizard.uiState.value.hasFormVariantIncompatibility)
     assertFalse(wizard.uiState.value.canProceedFromCurrentStep)
     wizard.nextStep()
     assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
     assertTrue(
-      formEditor.uiState.value.selectedKey in
-        formEditor.uiState.value.form.googleEarthIncompatibleQuestions().map { it.key }
+      formEditor.editor.uiState.value.selectedKey in
+        formEditor.editor.uiState.value.form.googleEarthIncompatibleQuestions().map { it.key }
     )
 
     // 3. Turn off Open in Google Earth: advancing to SHARING and finishing now succeed.
-    formEditor.updateOpenInGoogleEarth(false)
+    formEditor.editor.updateOpenInGoogleEarth(false)
     assertFalse(wizard.uiState.value.hasFormVariantIncompatibility)
     assertTrue(wizard.uiState.value.canProceedFromCurrentStep)
 

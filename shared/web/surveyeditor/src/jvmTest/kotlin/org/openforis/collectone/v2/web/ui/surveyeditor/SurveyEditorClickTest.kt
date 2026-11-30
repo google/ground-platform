@@ -298,7 +298,7 @@ class SurveyEditorClickTest {
       assertEquals(SurveyEditorSection.Form(firstForm.key), state.ui.section)
       onAllNodesWithContentDescription("Add question").assertCountEquals(0)
       onAllNodesWithContentDescription("Add question here").assertCountEquals(0)
-      state.formEditor(firstForm.key).selectForm()
+      state.formEditor(firstForm.key).editor.selectForm()
       waitForIdle()
       onNodeWithText("Form title").assertIsNotEnabled()
     }

@@ -118,14 +118,14 @@ class WizardFormAvailabilityTest {
 
     val primaryFormKey = assertNotNull(wizard.uiState.value.primaryForm).key
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
-    assertEquals(FormAvailability.BOTH, formEditor.uiState.value.form.availability)
+    assertEquals(FormAvailability.BOTH, formEditor.editor.uiState.value.form.availability)
 
     // Switch to mobile-only, then re-enable web availability via the preview target action.
-    formEditor.updateAvailability(FormAvailability.MOBILE)
-    assertEquals(FormAvailability.MOBILE, formEditor.uiState.value.form.availability)
-    formEditor.selectPreviewTarget(FormPreviewTarget.WEB)
-    formEditor.enableOnPreviewTarget()
-    assertEquals(FormAvailability.BOTH, formEditor.uiState.value.form.availability)
+    formEditor.editor.updateAvailability(FormAvailability.MOBILE)
+    assertEquals(FormAvailability.MOBILE, formEditor.editor.uiState.value.form.availability)
+    formEditor.editor.selectPreviewTarget(FormPreviewTarget.WEB)
+    formEditor.editor.enableOnPreviewTarget()
+    assertEquals(FormAvailability.BOTH, formEditor.editor.uiState.value.form.availability)
 
     // Advancing to Sharing and finishing the wizard must preserve the availability edit.
     wizard.nextStep() // SHARING
@@ -156,9 +156,9 @@ class WizardFormAvailabilityTest {
 
     val primaryFormKey = assertNotNull(wizard.uiState.value.primaryForm).key
     val formEditor = state.surveyEditor.formEditor(primaryFormKey)
-    assertEquals(FormAvailability.BOTH, formEditor.uiState.value.form.availability)
+    assertEquals(FormAvailability.BOTH, formEditor.editor.uiState.value.form.availability)
 
-    formEditor.updateAvailability(FormAvailability.MOBILE)
+    formEditor.editor.updateAvailability(FormAvailability.MOBILE)
     wizard.nextStep() // SHARING
     wizard.finishWizard()
 

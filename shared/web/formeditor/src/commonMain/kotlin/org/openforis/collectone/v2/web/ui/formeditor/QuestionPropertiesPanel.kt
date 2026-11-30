@@ -178,7 +178,15 @@ import org.openforis.collectone.v2.web.ui.common.SectionLabel
 @Composable
 internal fun QuestionPropertiesPanel(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  conceptLinkUiState: FormConceptLinkUiState,
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
+  conceptLinkActions: ConceptLinkActions,
   onSaveToModeChange: (SaveToMode) -> Unit,
   onOpenDataset: ((String) -> Unit)?,
   onCreateDataset: (() -> Unit)? = null,
@@ -200,14 +208,16 @@ internal fun QuestionPropertiesPanel(
       if (selectedSection != null) {
         SectionProperties(
           uiState = uiState,
-          actions = actions,
+          actions = sectionActions,
           section = selectedSection,
         )
         return@ElevatedCard
       }
       FormProperties(
         uiState = uiState,
-        actions = actions,
+        settingsActions = settingsActions,
+        saveToActions = saveToActions,
+        statusRuleActions = statusRuleActions,
         onSaveToModeChange = onSaveToModeChange,
         onOpenDataset = onOpenDataset,
         onCreateDataset = onCreateDataset,
@@ -219,7 +229,12 @@ internal fun QuestionPropertiesPanel(
     key(question.key) {
       QuestionProperties(
         uiState = uiState,
-        actions = actions,
+        conceptLinkUiState = conceptLinkUiState,
+        selectionActions = selectionActions,
+        questionActions = questionActions,
+        sectionActions = sectionActions,
+        choiceActions = choiceActions,
+        conceptLinkActions = conceptLinkActions,
         question = question,
         onOpenDataset = onOpenDataset,
         onCreateFormForDataset = onCreateFormForDataset,
@@ -233,7 +248,12 @@ internal fun QuestionPropertiesPanel(
 @Composable
 private fun QuestionProperties(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  conceptLinkUiState: FormConceptLinkUiState,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+  choiceActions: ChoiceActions,
+  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
   onOpenDataset: ((String) -> Unit)? = null,
   onCreateFormForDataset: ((String) -> Unit)? = null,
@@ -255,7 +275,7 @@ private fun QuestionProperties(
         warning = uiState.deleteWarningFor(question),
         onConfirm = {
           confirmingDelete = false
-          actions.deleteQuestion(key)
+          questionActions.deleteQuestion(key)
         },
         onDismiss = { confirmingDelete = false },
       )
@@ -273,7 +293,7 @@ private fun QuestionProperties(
       )
       Spacer(Modifier.weight(1f))
       TextButton(
-        onClick = { actions.select(form.questions.getOrNull(index - 1)?.key) },
+        onClick = { selectionActions.select(form.questions.getOrNull(index - 1)?.key) },
         enabled = index > 0,
       ) {
         Icon(
@@ -285,7 +305,7 @@ private fun QuestionProperties(
         Text(stringResource(Res.string.formeditor_previous))
       }
       TextButton(
-        onClick = { actions.select(form.questions.getOrNull(index + 1)?.key) },
+        onClick = { selectionActions.select(form.questions.getOrNull(index + 1)?.key) },
         enabled = index < form.questions.lastIndex,
       ) {
         Text(stringResource(Res.string.formeditor_next))
@@ -320,7 +340,7 @@ private fun QuestionProperties(
               },
               onClick = {
                 menuExpanded = false
-                actions.duplicateQuestion(key)
+                questionActions.duplicateQuestion(key)
               },
             )
             if (hasDependents) {
@@ -335,7 +355,7 @@ private fun QuestionProperties(
                 },
                 onClick = {
                   menuExpanded = false
-                  actions.duplicateQuestionBranch(key)
+                  questionActions.duplicateQuestionBranch(key)
                 },
               )
             }
@@ -392,29 +412,29 @@ private fun QuestionProperties(
       optionEnabled = uiState::isQuestionTypeAvailable,
       selectedIcon = questionTypeIcon(question.type),
       enabled = !uiState.isReadOnly,
-      onSelect = { actions.changeType(key, it) },
+      onSelect = { questionActions.changeType(key, it) },
     )
 
     if (form.sections.isNotEmpty()) {
-      QuestionSectionSelector(uiState, actions, question)
+      QuestionSectionSelector(uiState, sectionActions, question)
     }
 
     if (question.type.isGeometry) {
-      GeometryCaptureSelector(uiState, actions, question)
+      GeometryCaptureSelector(uiState, questionActions, question)
     }
     if (question.type.isMedia) {
-      MediaSourceSelector(uiState, actions, question)
+      MediaSourceSelector(uiState, questionActions, question)
     }
 
-    ConceptLabelField(uiState, actions, question)
-    ConceptLinkChip(uiState, actions, question)
+    ConceptLabelField(uiState, conceptLinkUiState, questionActions, conceptLinkActions, question)
+    ConceptLinkChip(uiState, conceptLinkActions, question)
     val activeLang = uiState.activeLanguage
     val defaultLang = uiState.defaultLanguage
     val isDefaultLang = uiState.isDefaultLanguageSelected
     val activeLangName = languageDisplayName(activeLang)
     OutlinedTextField(
       value = question.hintIn(activeLang, defaultLang),
-      onValueChange = { v -> actions.updateQuestionHint(key, v) },
+      onValueChange = { v -> questionActions.updateQuestionHint(key, v) },
       enabled = !uiState.isReadOnly,
       label = {
         Text(
@@ -427,13 +447,15 @@ private fun QuestionProperties(
       modifier = Modifier.fillMaxWidth(),
     )
 
-    RequiredEditor(uiState, actions, question)
+    RequiredEditor(uiState, questionActions, question)
 
     if (question.type.hasChoices) {
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       ChoicesEditor(
         uiState = uiState,
-        actions = actions,
+        choiceActions = choiceActions,
+        questionActions = questionActions,
+        conceptLinkActions = conceptLinkActions,
         question = question,
         onOpenDataset = onOpenDataset,
         onCreateFormForDataset = onCreateFormForDataset,
@@ -443,10 +465,10 @@ private fun QuestionProperties(
     }
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    DisplayLogicEditor(uiState, actions, question)
+    DisplayLogicEditor(uiState, questionActions, selectionActions, question)
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    AdvancedSection(uiState, actions, question)
+    AdvancedSection(uiState, selectionActions, questionActions, conceptLinkActions, question)
 
     if (!uiState.isReadOnly) {
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -603,7 +625,9 @@ private fun MediaSourceSelector(
 @Composable
 private fun AdvancedSection(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  conceptLinkActions: ConceptLinkActions,
   question: EditorQuestion,
 ) {
   val key = question.key
@@ -611,13 +635,13 @@ private fun AdvancedSection(
   val hasError = nameInvalid || ValidationRules.issues(question, uiState.form).isNotEmpty()
   // Open/closed lives in the editor state so it persists across question selection.
   val expanded = uiState.isAdvancedExpanded
-  LaunchedEffect(key, hasError) { if (hasError) actions.setAdvancedExpanded(true) }
+  LaunchedEffect(key, hasError) { if (hasError) selectionActions.setAdvancedExpanded(true) }
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(
       modifier =
         Modifier.fillMaxWidth()
           .clip(MaterialTheme.shapes.small)
-          .clickable { actions.setAdvancedExpanded(!expanded) }
+          .clickable { selectionActions.setAdvancedExpanded(!expanded) }
           .padding(vertical = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -641,10 +665,10 @@ private fun AdvancedSection(
       )
     }
     if (expanded) {
-      LinkToStandardFieldButton(actions, question, enabled = !uiState.isReadOnly)
+      LinkToStandardFieldButton(conceptLinkActions, question, enabled = !uiState.isReadOnly)
       OutlinedTextField(
         value = question.name,
-        onValueChange = { v -> actions.updateQuestion(key) { it.copy(name = v.trim()) } },
+        onValueChange = { v -> questionActions.updateQuestion(key) { it.copy(name = v.trim()) } },
         enabled = !uiState.isReadOnly,
         label = { Text(stringResource(Res.string.formeditor_name)) },
         singleLine = true,
@@ -654,9 +678,9 @@ private fun AdvancedSection(
         modifier = Modifier.fillMaxWidth(),
       )
       if (question.type.isNumeric) {
-        DecimalPlacesSelector(actions, question, enabled = !uiState.isReadOnly)
+        DecimalPlacesSelector(questionActions, question, enabled = !uiState.isReadOnly)
       }
-      ValidationEditor(uiState, actions, question)
+      ValidationEditor(uiState, questionActions, question)
     }
   }
 }
@@ -673,7 +697,7 @@ private fun labelOrNone(label: StringResource?, none: String): String =
 @Composable
 private fun RequiredEditor(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  actions: QuestionActions,
   question: EditorQuestion,
 ) {
   val key = question.key

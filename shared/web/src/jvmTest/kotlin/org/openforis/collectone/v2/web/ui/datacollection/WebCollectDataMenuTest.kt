@@ -93,7 +93,7 @@ class WebCollectDataMenuTest {
       assertEquals("/surveys/$surveyId/editor/forms/$firstFormKey", history.path)
       assertEquals(
         FormPreviewTarget.WEB,
-        state.surveyEditor.formEditor(firstFormKey).uiState.value.previewTarget,
+        state.surveyEditor.formEditor(firstFormKey).editor.uiState.value.previewTarget,
       )
       onNodeWithText("Not available on web").assertExists()
     }

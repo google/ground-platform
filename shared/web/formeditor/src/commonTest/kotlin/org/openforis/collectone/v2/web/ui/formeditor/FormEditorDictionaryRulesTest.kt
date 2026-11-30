@@ -19,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.CodeListItem
 import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
 import org.openforis.collectone.v2.app.domain.model.ConceptDataType
@@ -78,21 +77,19 @@ class FormEditorDictionaryRulesTest {
 
   private var addError: String? = null
 
-  private fun editor(vararg questions: EditorQuestion): FormEditorViewModel {
-    val form = MutableStateFlow(EditorForm("visit", "Visit", questions.toList()))
-    return FormEditorViewModel(
-      formFlow = form,
-      datasetsFlow = MutableStateFlow(emptyList()),
-      updateForm = { transform -> form.update(transform) },
+  private fun editor(vararg questions: EditorQuestion): FormEditorViewModels =
+    FormEditorViewModels.create(
+      formKey = FormEditorViewModel.DEFAULT_STANDALONE_FORM_KEY,
+      draftEditing =
+        StandaloneSurveyDraftEditingRepository(EditorForm("visit", "Visit", questions.toList())),
       libraryFlow = library,
       addOrganizationConcept = { concept ->
         added += concept
         addError
       },
     )
-  }
 
-  private fun FormEditorViewModel.question(key: String): EditorQuestion =
+  private fun FormEditorViewModels.question(key: String): EditorQuestion =
     ui.form.questions.first { it.key == key }
 
   @Test
@@ -109,8 +106,8 @@ class FormEditorDictionaryRulesTest {
         EditorQuestion("q2", "area", EditorQuestionType.NUMBER, "Area", decimalPlaces = 2),
       )
 
-    assertNull(vm.addLabelToDictionary("q1"))
-    assertNull(vm.addLabelToDictionary("q2"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q1"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q2"))
 
     assertEquals(
       LibraryConcept(
@@ -133,7 +130,7 @@ class FormEditorDictionaryRulesTest {
   fun addLabelToDictionary_textQuestion_isNotAggregated() {
     val vm = editor(EditorQuestion("q1", "owner", EditorQuestionType.TEXT, "Owner"))
 
-    assertNull(vm.addLabelToDictionary("q1"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q1"))
 
     assertEquals(ConceptDataType.TEXT, added.single().dataType)
     assertEquals(ConceptAggregation.NONE, added.single().aggregation)
@@ -159,7 +156,7 @@ class FormEditorDictionaryRulesTest {
         )
       )
 
-    assertNull(vm.addLabelToDictionary("q1"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q1"))
 
     val concept = added.single()
     assertEquals(ConceptDataType.SELECT_MULTIPLE, concept.dataType)
@@ -195,7 +192,7 @@ class FormEditorDictionaryRulesTest {
         )
       )
 
-    assertNull(vm.addLabelToDictionary("q1"))
+    assertNull(vm.conceptLinks.addLabelToDictionary("q1"))
 
     assertTrue(added.single().codeList.isEmpty())
     assertEquals(ConceptAggregation.COUNT_BY_CODE, added.single().aggregation)
@@ -212,15 +209,15 @@ class FormEditorDictionaryRulesTest {
 
     assertEquals(
       FormEditorMessage.Resource(Res.string.formeditor_error_question_not_found),
-      vm.addLabelToDictionary("missing"),
+      vm.conceptLinks.addLabelToDictionary("missing"),
     )
     assertEquals(
       FormEditorMessage.Resource(Res.string.formeditor_error_enter_label),
-      vm.addLabelToDictionary("q1"),
+      vm.conceptLinks.addLabelToDictionary("q1"),
     )
     assertEquals(
       FormEditorMessage.Resource(Res.string.formeditor_error_notes_cant_be_linked),
-      vm.addLabelToDictionary("q2"),
+      vm.conceptLinks.addLabelToDictionary("q2"),
     )
     assertTrue(added.isEmpty())
   }
@@ -230,7 +227,10 @@ class FormEditorDictionaryRulesTest {
     addError = "Already exists"
     val vm = editor(EditorQuestion("q1", "owner", EditorQuestionType.TEXT, "Owner"))
 
-    assertEquals(FormEditorMessage.Text("Already exists"), vm.addLabelToDictionary("q1"))
+    assertEquals(
+      FormEditorMessage.Text("Already exists"),
+      vm.conceptLinks.addLabelToDictionary("q1"),
+    )
 
     assertNull(vm.question("q1").conceptLink)
   }
@@ -249,7 +249,7 @@ class FormEditorDictionaryRulesTest {
         )
       )
 
-    vm.unlinkConcept("q1")
+    vm.conceptLinks.unlinkConcept("q1")
 
     assertNull(vm.question("q1").conceptLink)
     assertEquals(listOf(null, null), vm.question("q1").choices.map { it.code })
@@ -265,7 +265,7 @@ class FormEditorDictionaryRulesTest {
         EditorQuestion("q4", "plot", EditorQuestionType.TEXT, "Plot name"),
       )
 
-    vm.suggestImportMatches()
+    vm.conceptLinks.suggestImportMatches()
 
     assertEquals(
       listOf(
@@ -284,7 +284,7 @@ class FormEditorDictionaryRulesTest {
           isStrong = true,
         ),
       ),
-      vm.ui.importMatches,
+      vm.conceptLinks.uiState.value.importMatches,
     )
   }
 
@@ -296,9 +296,9 @@ class FormEditorDictionaryRulesTest {
         EditorQuestion("q2", "text_2", EditorQuestionType.TEXT, "Farmer name"),
         EditorQuestion("q3", "plot_name", EditorQuestionType.TEXT, "Other"),
       )
-    vm.suggestImportMatches()
+    vm.conceptLinks.suggestImportMatches()
 
-    vm.linkImportMatches()
+    vm.conceptLinks.linkImportMatches()
 
     assertEquals(
       listOf(ConceptLink(plotName.id), ConceptLink(farmerName.id), null),
@@ -308,8 +308,8 @@ class FormEditorDictionaryRulesTest {
       listOf("plot_name_2", "farmer_name", "plot_name"),
       vm.ui.form.questions.map { it.name },
     )
-    assertTrue(vm.ui.importMatches.isEmpty())
-    vm.undo()
+    assertTrue(vm.conceptLinks.uiState.value.importMatches.isEmpty())
+    vm.editor.undo()
     assertEquals(listOf(null, null, null), vm.ui.form.questions.map { it.conceptLink })
   }
 }

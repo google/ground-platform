@@ -14,16 +14,12 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.withModificationFrom
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
 
 /**
@@ -50,7 +46,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
       scope,
       outcomeCard,
       recordFormMutation = { formKey, before, after ->
-        formEditors[formKey].recordExternalSurveyMutation(before, after)
+        formEditors[formKey].editor.recordExternalSurveyMutation(before, after)
       },
     )
 
@@ -77,7 +73,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
 
   private fun edit(block: SurveyDraftEdits.() -> Unit) = store.edit(block)
 
-  private fun formEditor(formKey: String): FormEditorViewModel = formEditors[formKey]
+  private fun formEditor(formKey: String): FormEditorViewModels = formEditors[formKey]
 
   /** The open Form editors, one per Form. */
   val formEditors: SurveyFormEditors = SurveyFormEditors(scope, ::createFormEditor)
@@ -107,7 +103,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
       libraryContext,
       deps.importFormIntoDraft,
       // Offer links for unlinked questions that match standard fields.
-      onFormImported = { formKey -> formEditor(formKey).suggestImportMatches() },
+      onFormImported = { formKey -> formEditor(formKey).conceptLinks.suggestImportMatches() },
       onFormDeleted = formEditors::close,
     )
 
@@ -118,42 +114,19 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
    * and its dataset catalog from [uiState] and writes through [edit], so its edits share the
    * survey's draft, read-only state, and autosave.
    */
-  private fun createFormEditor(formKey: String, formScope: CoroutineScope): FormEditorViewModel {
-    val initial = uiState.value
-    val initialForm =
-      initial.form(formKey)?.form ?: EditorForm(formId = "", title = "", questions = emptyList())
-    return FormEditorViewModel(
-      formFlow =
-        uiState
-          .map { it.form(formKey)?.form ?: initialForm }
-          .stateIn(formScope, SharingStarted.Eagerly, initialForm),
-      datasetsFlow =
-        uiState
-          .map { it.datasetCatalog(formKey) }
-          .stateIn(formScope, SharingStarted.Eagerly, initial.datasetCatalog(formKey)),
-      // User edits to a Form copied from a template mark it modified.
-      updateForm = { transform ->
-        edit { updateForm(formKey) { form -> transform(form).withModificationFrom(form) } }
-      },
-      coroutineScope = formScope,
+  private fun createFormEditor(formKey: String, formScope: CoroutineScope): FormEditorViewModels =
+    FormEditorViewModels.create(
+      formKey = formKey,
+      draftEditing = draftEditing,
       libraryFlow = libraryContext,
       addOrganizationConcept = libraryHandler::addOrganizationConcept,
       saveTemplate = libraryHandler::saveFormAsTemplate,
-      formKey = formKey,
-      currentSurveyDraft = { draft },
-      applySurveyDraft = store::applyFormUndoRedoDraft,
-      isSurveyReadOnly = { uiState.value.isReadOnly },
-      isReadOnlyFlow =
-        uiState
-          .map { it.isReadOnly }
-          .stateIn(formScope, SharingStarted.Eagerly, initial.isReadOnly),
-      createDatasetForChoiceQuestionCallback = { qIdx, kind ->
+      createDatasetForChoiceQuestion = { qIdx, kind ->
         formDatasetLinkHandler.createDatasetForChoiceQuestion(formKey, qIdx, kind)
       },
       defaultNames = { store.defaultNames },
-      draftEditing = draftEditing,
+      coroutineScope = formScope,
     )
-  }
 
   val lifecycle = SurveyEditorLifecycleHandler(deps, scope, store, outcomeCard, formEditors)
 

@@ -115,14 +115,16 @@ private fun ModalScrim(onDismiss: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 internal fun FormPreviewOverlay(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  previewUiState: FormPreviewUiState,
+  previewActions: PreviewActions,
+  selectionActions: FormSelectionActions,
   controller: FormWizardController?,
   isDarkTheme: Boolean,
 ) {
   var formFactor by remember { mutableStateOf(DeviceFormFactor.MOBILE) }
   var orientation by remember { mutableStateOf(DeviceFormFactor.MOBILE.defaultOrientation) }
   var previewDarkTheme by remember(isDarkTheme) { mutableStateOf(isDarkTheme) }
-  ModalScrim(onDismiss = actions::closePreview) {
+  ModalScrim(onDismiss = previewActions::closePreview) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       val maxPanelHeight = (maxHeight - 48.dp).coerceAtLeast(320.dp)
       Row(
@@ -135,7 +137,11 @@ internal fun FormPreviewOverlay(
         verticalAlignment = Alignment.Top,
       ) {
         if (controller != null && uiState.previewTarget == FormPreviewTarget.WEB) {
-          WebPreviewBrowserFrame(uiState = uiState, actions = actions, controller = controller)
+          WebPreviewBrowserFrame(
+            uiState = uiState,
+            actions = previewActions,
+            controller = controller,
+          )
         } else if (controller != null) {
           DevicePreviewFrame(
             deviceTitle = stringResource(Res.string.formeditor_preview_title, uiState.form.title),
@@ -157,15 +163,17 @@ internal fun FormPreviewOverlay(
               MobileFormRunner(
                 controller = controller,
                 modifier = Modifier.fillMaxSize(),
-                onClose = actions::closePreview,
-                onSubmitted = { actions.markPreviewSubmitted() },
+                onClose = previewActions::closePreview,
+                onSubmitted = { previewActions.markPreviewSubmitted() },
               )
             }
           }
         }
         PreviewSidePanel(
           uiState = uiState,
-          actions = actions,
+          previewUiState = previewUiState,
+          previewActions = previewActions,
+          selectionActions = selectionActions,
           controller = controller,
           modifier = Modifier.heightIn(max = maxPanelHeight),
         )
@@ -177,7 +185,9 @@ internal fun FormPreviewOverlay(
 @Composable
 private fun PreviewSidePanel(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  previewUiState: FormPreviewUiState,
+  previewActions: PreviewActions,
+  selectionActions: FormSelectionActions,
   controller: FormWizardController?,
   modifier: Modifier = Modifier,
 ) {
@@ -191,7 +201,7 @@ private fun PreviewSidePanel(
           fontWeight = FontWeight.Bold,
           modifier = Modifier.weight(1f),
         )
-        IconButton(onClick = actions::closePreview) {
+        IconButton(onClick = previewActions::closePreview) {
           Icon(
             Icons.Outlined.Close,
             contentDescription = stringResource(Res.string.formeditor_close_preview),
@@ -217,10 +227,10 @@ private fun PreviewSidePanel(
             selectedText = languageDisplayName(uiState.activeLanguage),
             options = uiState.supportedLanguages,
             optionText = { code -> languageOptionTexts.getValue(code) },
-            onSelect = { actions.selectLanguage(it) },
+            onSelect = { selectionActions.selectLanguage(it) },
           )
         }
-        val error = uiState.previewError
+        val error = previewUiState.previewError
         if (error != null) {
           Text(
             text = error.text(),
@@ -239,7 +249,7 @@ private fun PreviewSidePanel(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
           )
-          if (uiState.previewSubmitted) {
+          if (previewUiState.previewSubmitted) {
             Surface(
               color = colors.primaryContainer,
               contentColor = colors.onPrimaryContainer,
@@ -310,12 +320,12 @@ private fun PreviewSidePanel(
         }
       }
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = actions::restartPreview) {
+        OutlinedButton(onClick = previewActions::restartPreview) {
           Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(6.dp))
           Text(stringResource(Res.string.formeditor_restart))
         }
-        Button(onClick = actions::closePreview) {
+        Button(onClick = previewActions::closePreview) {
           Text(stringResource(Res.string.formeditor_back_to_editor))
         }
       }

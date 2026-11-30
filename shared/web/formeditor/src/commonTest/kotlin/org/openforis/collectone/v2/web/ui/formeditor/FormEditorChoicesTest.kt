@@ -67,13 +67,14 @@ class FormEditorChoicesTest {
         ),
     )
 
-  private fun FormEditorViewModel.question(key: String) = ui.form.questions.single { it.key == key }
+  private fun FormEditorViewModels.question(key: String) =
+    ui.form.questions.single { it.key == key }
 
   @Test
   fun addChoice_appendsTheNextUnusedOption() {
     val viewModel = formEditorViewModel(treeForm)
 
-    viewModel.addChoice("q1")
+    viewModel.choices.addChoice("q1")
 
     assertEquals(
       EditorChoice("option_3", "Option 3"),
@@ -85,7 +86,7 @@ class FormEditorChoicesTest {
   fun removeChoice_dropsOnlyThatChoice() {
     val viewModel = formEditorViewModel(treeForm)
 
-    viewModel.removeChoice("q1", 0)
+    viewModel.choices.removeChoice("q1", 0)
 
     assertEquals(listOf("no"), viewModel.question("q1").choices.map { it.value })
   }
@@ -94,7 +95,7 @@ class FormEditorChoicesTest {
   fun updateChoice_renamingAValue_keepsDependentConditionsPointingAtIt() {
     val viewModel = formEditorViewModel(treeForm)
 
-    viewModel.updateChoice("q1", 0, EditorChoice("y", "Yes"))
+    viewModel.choices.updateChoice("q1", 0, EditorChoice("y", "Yes"))
 
     assertEquals("y", viewModel.question("q1").choices.first().value)
     assertEquals("y", viewModel.question("q2").relevance?.value)
@@ -104,7 +105,7 @@ class FormEditorChoicesTest {
   fun setChoiceDataset_switchesTheQuestionToThatDataTable() {
     val viewModel = formEditorViewModel(treeForm, listOf(species))
 
-    viewModel.setChoiceDataset("q1", "species")
+    viewModel.choices.setChoiceDataset("q1", "species")
 
     val question = viewModel.question("q1")
     assertEquals(ChoiceSource.DATA_TABLE, question.choiceSource)
@@ -114,9 +115,9 @@ class FormEditorChoicesTest {
   @Test
   fun setChoiceDataset_toNone_goesBackToManualChoices_withoutAddingFeatures() {
     val viewModel = formEditorViewModel(treeForm, listOf(species))
-    viewModel.setChoiceDataset("q1", "species")
+    viewModel.choices.setChoiceDataset("q1", "species")
 
-    viewModel.setChoiceDataset("q1", null)
+    viewModel.choices.setChoiceDataset("q1", null)
 
     val question = viewModel.question("q1")
     assertEquals(ChoiceSource.MANUAL, question.choiceSource)

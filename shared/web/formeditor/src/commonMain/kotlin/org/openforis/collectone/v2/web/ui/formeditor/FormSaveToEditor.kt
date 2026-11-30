@@ -96,7 +96,8 @@ import org.openforis.collectone.v2.web.ui.common.SectionLabel
 @Composable
 internal fun SaveToEditor(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  saveToActions: SaveToActions,
+  statusRuleActions: StatusRuleActions,
   onSaveToModeChange: (SaveToMode) -> Unit,
 ) {
   val form = uiState.form
@@ -134,14 +135,14 @@ internal fun SaveToEditor(
       onClick = { onSaveToModeChange(SaveToMode.UPDATE) },
     )
   }
-  if (saveTo.mode == SaveToMode.UPDATE) UpdateSettings(uiState, actions, targets)
+  if (saveTo.mode == SaveToMode.UPDATE) UpdateSettings(uiState, saveToActions, targets)
   Text(
     text = stringResource(Res.string.formeditor_submissions_always_kept),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
   HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-  StatusMarkerEditor(uiState, actions)
+  StatusMarkerEditor(uiState, statusRuleActions)
 }
 
 @Composable

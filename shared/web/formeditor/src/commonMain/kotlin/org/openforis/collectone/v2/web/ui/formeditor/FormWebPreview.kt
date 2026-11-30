@@ -144,7 +144,10 @@ private val WebPanelHeaderOffset = 68.dp
 @Composable
 internal fun WebLayoutCanvasPanel(
   uiState: FormEditorUiState,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  settingsActions: FormSettingsActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
   modifier: Modifier = Modifier,
 ) {
   val form = uiState.form
@@ -155,7 +158,7 @@ internal fun WebLayoutCanvasPanel(
     LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes
   ) {
     Column(modifier = modifier.fillMaxSize()) {
-      PlatformDisabledBanner(uiState, actions)
+      PlatformDisabledBanner(uiState, settingsActions)
       GoogleEarthIncompatibleQuestionsBanner(uiState)
       UnavailablePreviewArea(uiState, Modifier.weight(1f).fillMaxWidth()) {
         Box(
@@ -165,7 +168,7 @@ internal fun WebLayoutCanvasPanel(
               .backdropClickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-                onClick = actions::selectForm,
+                onClick = selectionActions::selectForm,
               )
         ) {
           WebDashboardWireframeBackdrop(
@@ -211,8 +214,8 @@ internal fun WebLayoutCanvasPanel(
                         defaultLanguage = uiState.defaultLanguage,
                         isZoomedIn = isZoomedIn,
                         onToggleZoom = { isZoomedIn = !isZoomedIn },
-                        onClick = { actions.select(question.key) },
-                        onSelectSection = actions::selectSection,
+                        onClick = { selectionActions.select(question.key) },
+                        onSelectSection = selectionActions::selectSection,
                       )
                     }
                   }
@@ -225,7 +228,7 @@ internal fun WebLayoutCanvasPanel(
                         datasets = uiState.datasets,
                         isSelected = uiState.selectedSectionId == emptySection.id,
                         hasIssues = uiState.issuesForSection(emptySection.id).isNotEmpty(),
-                        onClick = { actions.selectSection(emptySection.id) },
+                        onClick = { selectionActions.selectSection(emptySection.id) },
                       )
                     }
                   if (!uiState.isReadOnly) {
@@ -233,7 +236,7 @@ internal fun WebLayoutCanvasPanel(
                     WebGhostQuestionCard(
                       atIndex = form.questions.size,
                       onAdd = { type, idx ->
-                        actions.addQuestion(
+                        questionActions.addQuestion(
                           type,
                           idx,
                           sectionId = "",
@@ -242,36 +245,38 @@ internal fun WebLayoutCanvasPanel(
                       },
                       onAddSection = { idx ->
                         val secId =
-                          actions.addSection(
+                          sectionActions.addSection(
                             "Section",
                             repeatable = false,
                             atIndex = idx,
                             afterSectionId = lastEndSectionId,
                           )
-                        actions.selectSection(secId)
+                        selectionActions.selectSection(secId)
                       },
                       onAddRepeatedSection = { idx ->
                         val secId =
-                          actions.addSection(
+                          sectionActions.addSection(
                             "Section",
                             repeatable = true,
                             atIndex = idx,
                             afterSectionId = lastEndSectionId,
                           )
-                        actions.selectSection(secId)
+                        selectionActions.selectSection(secId)
                       },
                     )
                   }
                   WebWireframeSubmitFooter(
                     questionCount = form.questions.size,
                     isSelected = uiState.isFormSelected,
-                    onClick = actions::selectForm,
+                    onClick = selectionActions::selectForm,
                   )
                 }
                 WebStepInsertOverlay(
                   form = form,
                   isReadOnly = uiState.isReadOnly,
-                  actions = actions,
+                  selectionActions = selectionActions,
+                  questionActions = questionActions,
+                  sectionActions = sectionActions,
                 )
               }
             }
@@ -763,16 +768,18 @@ private fun WebEmptySectionCard(
 private fun WebStepInsertOverlay(
   form: EditorForm,
   isReadOnly: Boolean,
-  actions: FormEditorActions,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
 ) {
   if (isReadOnly) return
   val handleAddSection: (Int?) -> Unit = { idx ->
-    val secId = actions.addSection("Section", repeatable = false, atIndex = idx)
-    actions.selectSection(secId)
+    val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
+    selectionActions.selectSection(secId)
   }
   val handleAddRepeatedSection: (Int?) -> Unit = { idx ->
-    val secId = actions.addSection("Section", repeatable = true, atIndex = idx)
-    actions.selectSection(secId)
+    val secId = sectionActions.addSection("Section", repeatable = true, atIndex = idx)
+    selectionActions.selectSection(secId)
   }
   val cardStep = WebWireframeCardHeight + WebWireframeCardGap
   Box(modifier = Modifier.fillMaxWidth().zIndex(2f)) {
@@ -794,7 +801,9 @@ private fun WebStepInsertOverlay(
       WebInsertStepAffordance(
         centerY = centerY,
         atIndex = insertIndex,
-        onAdd = { type, idx -> actions.addQuestion(type, idx, sectionId = inheritedSectionId) },
+        onAdd = { type, idx ->
+          questionActions.addQuestion(type, idx, sectionId = inheritedSectionId)
+        },
         onAddSection = handleAddSection,
         onAddRepeatedSection = handleAddRepeatedSection,
         modifier = Modifier.align(Alignment.TopCenter),

@@ -13,12 +13,10 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
-import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 
 /**
  * The Survey editor's open Form editors, one per Form key, created on first use by [create].
@@ -33,12 +31,12 @@ import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
  */
 internal class SurveyFormEditors(
   private val parentScope: CoroutineScope,
-  private val create: (formKey: String, formScope: CoroutineScope) -> FormEditorViewModel,
+  private val create: (formKey: String, formScope: CoroutineScope) -> FormEditorViewModels,
 ) {
-  private val editors = mutableMapOf<String, FormEditorViewModel>()
+  private val editors = mutableMapOf<String, FormEditorViewModels>()
 
   /** The editor of Form [formKey], created if it isn't open yet. */
-  operator fun get(formKey: String): FormEditorViewModel =
+  operator fun get(formKey: String): FormEditorViewModels =
     editors.getOrPut(formKey) {
       val formScope =
         CoroutineScope(
@@ -49,12 +47,12 @@ internal class SurveyFormEditors(
 
   /** Stops and forgets the editor of Form [formKey], if it has one. */
   fun close(formKey: String) {
-    editors.remove(formKey)?.viewModelScope?.cancel()
+    editors.remove(formKey)?.close()
   }
 
   /** Stops and forgets every editor. */
   fun clear() {
-    editors.values.forEach { it.viewModelScope.cancel() }
+    editors.values.forEach { it.close() }
     editors.clear()
   }
 
@@ -62,6 +60,6 @@ internal class SurveyFormEditors(
    * Empties every open editor's undo and redo stacks, e.g. after the draft was saved or dropped.
    */
   fun clearUndoRedo() {
-    editors.values.forEach { it.clearUndoRedo() }
+    editors.values.forEach { it.editor.clearUndoRedo() }
   }
 }
