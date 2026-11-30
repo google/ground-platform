@@ -28,6 +28,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 /**
  * Importing a Form whose file doesn't fit the survey it lands in: missing titles and IDs, datasets

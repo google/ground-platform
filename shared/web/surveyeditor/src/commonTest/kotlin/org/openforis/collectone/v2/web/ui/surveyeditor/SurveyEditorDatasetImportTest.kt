@@ -24,6 +24,7 @@ import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.model.editor.DataTableImportPlan
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 /** Importing Data tables and Map layers into the Survey editor's draft. */
 class SurveyEditorDatasetImportTest {

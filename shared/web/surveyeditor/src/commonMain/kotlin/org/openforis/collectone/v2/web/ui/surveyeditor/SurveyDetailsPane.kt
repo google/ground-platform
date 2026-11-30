@@ -64,6 +64,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_cancel

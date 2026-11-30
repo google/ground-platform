@@ -17,26 +17,43 @@ package org.openforis.collectone.v2.web.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
-/** The Survey editor's ViewModel. */
-val surveyEditorModule: Module = module {
-  viewModel {
-    SurveyEditorViewModel(
-      surveyRepository = get(),
-      surveyEditorRepository = get(),
-      organizationRepository = get(),
-      authRepository = get(),
-      placeRepository = get(),
-      generateSamplePlots = get(),
-      inviteCollaboratorUseCase = get(),
-      libraryRepository = get(),
-      manageLibraryUseCase = get(),
-      resolveLibraryUseCase = get(),
-      surveyLifecycle = get(),
-      impactEventRepository = get(),
-      entityTableRepository = getOrNull(),
-      settingsRepository = get(),
-    )
+/**
+ * The Survey editor's ViewModel, and the working copy of the survey draft it edits: one for the
+ * graph's lifetime (the web session), so everything that edits the draft sees the same one.
+ *
+ * A new module each time it's read: a Koin module keeps the instances of its `single` definitions,
+ * so one module loaded into several graphs would make them share a working copy.
+ */
+val surveyEditorModule: Module
+  get() = module {
+    single<SurveyDraftEditingRepository> {
+      InMemorySurveyDraftEditingRepository(
+        surveyRepository = get(),
+        surveyEditorRepository = get(),
+        impactEventRepository = get(),
+      )
+    }
+    viewModel {
+      SurveyEditorViewModel(
+        surveyRepository = get(),
+        surveyEditorRepository = get(),
+        organizationRepository = get(),
+        authRepository = get(),
+        placeRepository = get(),
+        generateSamplePlots = get(),
+        inviteCollaboratorUseCase = get(),
+        libraryRepository = get(),
+        manageLibraryUseCase = get(),
+        resolveLibraryUseCase = get(),
+        surveyLifecycle = get(),
+        impactEventRepository = get(),
+        entityTableRepository = getOrNull(),
+        settingsRepository = get(),
+        draftEditing = get(),
+      )
+    }
   }
-}

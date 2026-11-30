@@ -18,8 +18,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 
 class RouteSegmentsTest {
 

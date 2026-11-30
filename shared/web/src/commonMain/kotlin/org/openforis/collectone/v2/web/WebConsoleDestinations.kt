@@ -50,6 +50,7 @@ import org.openforis.collectone.v2.app.ui.session.searchableListUiState
 import org.openforis.collectone.v2.app.ui.session.submissionDetailsUiState
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.web.domain.model.ImpactFormat
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.v2.web.navigation.ImpactRoute
 import org.openforis.collectone.v2.web.navigation.RouteSegments
@@ -117,7 +118,6 @@ import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.v2.web.ui.sessionTimeSeriesViewModel
 import org.openforis.collectone.v2.web.ui.sessionViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorPage
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveys.SurveyOutcomePromptViewModel
 import org.openforis.collectone.v2.web.ui.surveys.WebSurveysPage

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorPage

@@ -57,6 +57,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Switch
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
 import org.openforis.collectone.v2.core.forms.ui.controls.toggleable
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_cancel
 import org.openforis.collectone.v2.web.resources.surveyeditor_plot_review_confidence

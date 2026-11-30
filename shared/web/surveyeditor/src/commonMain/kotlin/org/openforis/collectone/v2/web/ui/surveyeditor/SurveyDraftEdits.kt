@@ -24,8 +24,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.withDataset
 import org.openforis.collectone.v2.app.domain.model.editor.withDatasetsSyncedToForm
 import org.openforis.collectone.v2.app.domain.model.editor.withForm
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftDatasets
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
-import org.openforis.collectone.v2.web.ui.text.EditorText
 
 /**
  * Mutable working copy of a Survey editor draft for one edit, mirroring the draft's fields plus the
@@ -34,7 +35,7 @@ import org.openforis.collectone.v2.web.ui.text.EditorText
 internal class SurveyDraftEdits(
   draft: SurveyEditorDraft,
   section: SurveyEditorSection,
-  organizationNotice: EditorText?,
+  organizationNotice: SurveyDraftNotice?,
   /** Starting names of the items this edit creates, in the language the editor shows. */
   val defaultNames: EditorDefaultNames = EditorDefaultNames.ENGLISH,
 ) {
@@ -43,7 +44,7 @@ internal class SurveyDraftEdits(
   var forms: List<SurveyEditorForm> = draft.forms
   var datasets: List<EntityDataset> = draft.datasets
   var section: SurveyEditorSection = section
-  var organizationNotice: EditorText? = organizationNotice
+  var organizationNotice: SurveyDraftNotice? = organizationNotice
   var nextId = draft.nextKeyId
 
   fun newKey(prefix: String) = "$prefix${nextId++}"

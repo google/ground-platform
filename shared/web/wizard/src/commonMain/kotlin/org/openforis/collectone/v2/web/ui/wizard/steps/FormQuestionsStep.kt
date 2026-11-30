@@ -60,6 +60,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_add_another_form
 import org.openforis.collectone.v2.web.resources.wizard_add_form
@@ -74,7 +75,6 @@ import org.openforis.collectone.v2.web.ui.surveyeditor.AddFormDialog
 import org.openforis.collectone.v2.web.ui.surveyeditor.ChoiceDatasetCreationDialogs
 import org.openforis.collectone.v2.web.ui.surveyeditor.EntityDatasetEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.rememberChoiceDatasetCreationState
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardUiState

@@ -40,6 +40,7 @@ import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.SaveAsTemplateUnavailableReason
 import org.openforis.collectone.v2.web.ui.formeditor.canSaveAsTemplate

@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 /**
  * The editing session of the Survey editor as its action handlers see it: the current draft and UI

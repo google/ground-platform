@@ -48,6 +48,7 @@ import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_invite_already_joined
 import org.openforis.collectone.v2.web.resources.surveyeditor_invite_enter_name

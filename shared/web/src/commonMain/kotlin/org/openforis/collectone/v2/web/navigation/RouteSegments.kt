@@ -15,8 +15,8 @@
 package org.openforis.collectone.v2.web.navigation
 
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 
 /**
  * The URL segments that name a part of a page in a [WebRoute] argument: an organization tab, a

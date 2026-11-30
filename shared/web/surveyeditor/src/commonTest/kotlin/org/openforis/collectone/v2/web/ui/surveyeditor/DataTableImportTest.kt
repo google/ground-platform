@@ -28,6 +28,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.DataTableImportPrevie
 import org.openforis.collectone.v2.web.domain.model.editor.DataTableImporter
 import org.openforis.collectone.v2.web.domain.model.editor.DateOrder
 import org.openforis.collectone.v2.web.domain.model.editor.ImportDates
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 class DataTableImportTest {
 

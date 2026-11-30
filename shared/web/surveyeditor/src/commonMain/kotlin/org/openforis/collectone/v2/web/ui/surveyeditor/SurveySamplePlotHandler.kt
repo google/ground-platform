@@ -33,6 +33,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SampleQuotaPolicy
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreas
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingMessage
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.withGeneratedPlots
 import org.openforis.collectone.v2.web.domain.model.editor.withNewSeed
 import org.openforis.collectone.v2.web.domain.model.editor.withSampleDesign

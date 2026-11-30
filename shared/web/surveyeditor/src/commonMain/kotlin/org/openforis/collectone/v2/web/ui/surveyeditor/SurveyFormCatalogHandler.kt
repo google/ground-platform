@@ -18,6 +18,7 @@ import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.withPurpose
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftForms
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.ImportFormIntoDraftUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 

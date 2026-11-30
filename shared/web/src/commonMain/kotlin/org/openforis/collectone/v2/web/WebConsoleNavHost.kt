@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.AdminRoute
 import org.openforis.collectone.v2.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.v2.web.navigation.ImpactRoute
@@ -65,7 +66,6 @@ import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.v2.web.ui.sessionViewModel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 

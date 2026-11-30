@@ -26,7 +26,7 @@ import org.openforis.collectone.v2.app.data.repository.SettingsRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.surveyEditorViewModel
 

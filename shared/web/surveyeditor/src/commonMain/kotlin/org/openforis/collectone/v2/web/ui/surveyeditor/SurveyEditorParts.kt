@@ -35,7 +35,6 @@ import org.openforis.collectone.v2.web.ui.text.EditorText
  * interfaces to the matching part.
  */
 internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: CoroutineScope) {
-  private val surveyEditorRepository = deps.surveyEditorRepository
   private val placeRepository = deps.placeRepository
   private val generateSamplePlots = deps.generateSamplePlots
   private val inviteCollaboratorUseCase = deps.inviteCollaboratorUseCase
@@ -90,7 +89,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
     SurveyDetailsHandler(
       draftSession,
       placeRepository,
-      dismissNotice = { store.update { it.copy(organizationNotice = null) } },
+      dismissNotice = { store.update { it.copy(notice = null) } },
     )
 
   val purposeHandler = SurveyPurposeHandler(draftSession)
@@ -105,13 +104,13 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
       status =
         object : SampleGenerationStatus {
           override val progress: SampleGenerationProgress?
-            get() = session.value.generation
+            get() = store.screen.value.generation
 
-          override fun setProgress(progress: SampleGenerationProgress?) = store.update {
+          override fun setProgress(progress: SampleGenerationProgress?) = store.updateScreen {
             it.copy(generation = progress)
           }
 
-          override fun setError(datasetKey: String, message: EditorText?) = store.update {
+          override fun setError(datasetKey: String, message: EditorText?) = store.updateScreen {
             it.copy(
               generationErrors =
                 if (message == null) it.generationErrors - datasetKey
@@ -194,36 +193,18 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
           if (current.surveyId != surveyId) {
             val hasStoredWorkingCopy =
               getRestorableWorkingCopy.isRestorable(workingCopyDraft, liveDraft)
-            store.update {
-              if (hasStoredWorkingCopy) {
-                it.startingOver(
-                  surveyId = surveyId,
-                  opened = liveDraft,
-                  draft = workingCopyDraft,
-                  isPromptingWorkingCopy = true,
-                )
-              } else {
-                it.startingOver(surveyId = surveyId)
-              }
+            if (hasStoredWorkingCopy) {
+              store.startOver(
+                surveyId = surveyId,
+                opened = liveDraft,
+                draft = workingCopyDraft,
+                isPromptingWorkingCopy = true,
+              )
+            } else {
+              store.startOver(surveyId = surveyId)
             }
             outcomeCard.dismiss()
             formEditors.clear()
-          }
-        }
-    }
-    // Autosave in-progress edits to the survey's working copy; the repository queues them per
-    // field and sends them once the organizer pauses.
-    scope.launch {
-      session
-        .map { Triple(it.surveyId, it.draft, it.isSaving) }
-        .distinctUntilChanged()
-        .collect { (surveyId, draft, isSaving) ->
-          if (surveyId == null || draft == null) return@collect
-          // Skipped while saving (the save clears the working copy, and a late autosave of the
-          // draft being saved would bring it back as "unsaved changes") and while prompting to
-          // continue a restored working copy (nothing has been edited in this session yet).
-          if (!isSaving && !session.value.isPromptingWorkingCopy && !uiState.value.isReadOnly) {
-            surveyEditorRepository.autosaveDraft(surveyId, draft)
           }
         }
     }

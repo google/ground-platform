@@ -23,11 +23,11 @@ import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**

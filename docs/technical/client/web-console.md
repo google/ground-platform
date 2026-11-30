@@ -556,10 +556,15 @@ and hold only transient UI state such as dialogs and the selected table row.
 collects the view model and renders the shared `WebAppHeader`. Drag-to-reorder for the
 navigation and the flow canvas shares `ui/formeditor/DragReorder.kt`.
 
-The view model observes the active survey's draft through
-`SurveyEditorRepository` and shows it live until the first edit, after which the
-session holds the working copy (`isDirty`), so edits made elsewhere do not
-overwrite in-progress work. **Publish changes** saves the working copy with
+The draft being edited lives outside the view model, in the web session's
+`SurveyDraftEditingRepository` (`shared/web/domain`, kept in memory by
+`InMemorySurveyDraftEditingRepository`; one per session, from
+`surveyEditorModule`). It observes the active survey's draft through
+`SurveyEditorRepository` and shows it live until the first edit, after which its
+editing session holds the working copy (`isDirty`), so edits made elsewhere do
+not overwrite in-progress work; it applies every edit as one update, keeps the
+datasets' undo history, and autosaves the working copy. The view model reads and
+changes the draft through it. **Publish changes** saves the working copy with
 `saveDraft(surveyId, draft, previous = opened)` and emits
 `SurveyEditorEvent.Published`; **Discard** / close throws it away and emits
 `SurveyEditorEvent.Closed`; the app shell returns to the dashboard on both.

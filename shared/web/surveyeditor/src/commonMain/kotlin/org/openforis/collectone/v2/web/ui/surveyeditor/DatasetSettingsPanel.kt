@@ -73,6 +73,7 @@ import org.openforis.collectone.v2.core.forms.ui.controls.Switch
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_add_property
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_advanced

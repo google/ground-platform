@@ -33,13 +33,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.createSurveyWizard
 import org.openforis.collectone.v2.web.ui.openOrganizationId
 import org.openforis.collectone.v2.web.ui.organization
 import org.openforis.collectone.v2.web.ui.surveyEditor
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 
 /**
  * The web console's URLs: each page has one, links open their page, and the browser's Back and

@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftForms
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 /**
  * [FormDatasetLinkActions] of the Survey editor: the datasets Forms add features to or update, and

@@ -93,7 +93,7 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 | `:shared:app:settings` | `ui.settings`: `SettingsViewModel`, `SettingsUiState`, `LanguageSelection.kt`; `di.settingsModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app:listsearch` | `ui.listsearch`: `ListSearchViewModel`, `ListSearchUiState`; `di.listSearchModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app` | The session shell (`ui.session`: `SessionCoordinator`, `SurveyRecordsUiStates`, the backend and sync banners, the developer sign-in dialog), `ui.AppViewModels`, and the rest of `di` (`domainModule`, `appModules`, and the `AppDataHolder` facade, which creates ViewModels) | all of the above | Yes |
-| `:shared:web:domain` | `org.openforis.collectone.v2.web.domain.*`: the web console's own editor models, importers, and use cases | `:shared:app:domain` | No |
+| `:shared:web:domain` | `org.openforis.collectone.v2.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` contract | `:shared:app:domain` | No |
 | `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | App-level test fixtures (`sampleDataHolder`, `TestAppSession`, ViewModel builders and fakes, the Koin graph assertions) | `:shared:app`, `:shared:app:testing` | — |
 
@@ -214,7 +214,7 @@ flowchart TD
 | `:shared:web:resources` | The web console's strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code | — |
 | `:shared:web:ui-common` | `ui.common` (shared composables and browser bridges), `ui.text` (text mappers of the web domain, including `ImpactText.resolve`), `ui.surveyoutcome` (the survey outcome card) | `:shared:web:domain`, `:shared:web:resources`, `:shared:app:ui-common` |
 | `:shared:web:formeditor` | `ui.formeditor`: `FormEditorViewModel`, `FormEditorUiState`, the Form editor's views (the Survey editor and the organization's Templates tab create it, so no Koin module) | `:shared:web:ui-common` |
-| `:shared:web:surveyeditor` | `ui.surveyeditor`: `SurveyEditorViewModel`, `SurveyEditorUiState`, the Survey editor's views; `di.surveyEditorModule` | `:shared:web:formeditor`, `:shared:app:map` |
+| `:shared:web:surveyeditor` | `ui.surveyeditor`: `SurveyEditorViewModel`, `SurveyEditorUiState`, the Survey editor's views; `data.repository`: `InMemorySurveyDraftEditingRepository` (the session's working copy of the survey draft); `di.surveyEditorModule` | `:shared:web:formeditor`, `:shared:app:map` |
 | `:shared:web:wizard` | `ui.wizard`: `CreateSurveyWizardViewModel`, `CreateSurveyWizardUiState`, the wizard page and steps; `di.wizardModule` | `:shared:web:surveyeditor` |
 | `:shared:web:surveys` | `ui.surveys`: the Surveys page, survey cards, the create survey dialog, `SurveyOutcomePromptViewModel`; `di.surveysModule` | `:shared:web:ui-common`, `:shared:app:dashboard` (the dashboard state), `:shared:app:map` (the survey map thumbnail) |
 | `:shared:web:organization` | `ui.organization`: `OrganizationViewModel`, `OrganizationUiState`, the Organizations and Organization pages (library templates open in the shared Form editor); `di.organizationModule` | `:shared:web:surveys`, `:shared:web:formeditor` |

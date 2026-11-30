@@ -51,6 +51,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.ui.session.BACKEND_ERROR_BANNER_TAG
 import org.openforis.collectone.v2.app.ui.session.BackendErrorBanner
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
 

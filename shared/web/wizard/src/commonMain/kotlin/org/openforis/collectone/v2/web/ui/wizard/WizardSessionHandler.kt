@@ -38,6 +38,7 @@ import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
@@ -48,7 +49,6 @@ import org.openforis.collectone.v2.web.domain.usecase.FinishWizardSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.StartWizardSurveyUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_save_failed
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**

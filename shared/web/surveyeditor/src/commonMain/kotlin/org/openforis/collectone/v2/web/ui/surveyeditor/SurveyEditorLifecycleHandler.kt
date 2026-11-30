@@ -26,12 +26,12 @@ import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.SuggestedGridSpacing
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
-import org.openforis.collectone.v2.web.ui.text.EditorText
 
 /**
  * Moving around the Survey editor and the life of an editing session: opening and resetting it,
@@ -85,7 +85,7 @@ internal class SurveyEditorLifecycleHandler(
    * sample design fingerprints. Called when the app's session is reset.
    */
   fun reset() {
-    store.update { it.startingOver(surveyId = data.value.surveyId) }
+    store.startOver(surveyId = data.value.surveyId)
     outcomeCard.dismiss()
     formEditors.clear()
     samplePlotHandler.resetInputHashes()
@@ -102,13 +102,11 @@ internal class SurveyEditorLifecycleHandler(
     opened: SurveyEditorDraft = initialDraft,
   ) {
     val withSuggestedSpacing = SuggestedGridSpacing.applyTo(initialDraft, initialDraft)
-    store.update {
-      it.startingOver(
-        surveyId = surveyId,
-        opened = if (opened === initialDraft) withSuggestedSpacing else opened,
-        draft = withSuggestedSpacing,
-      )
-    }
+    store.startOver(
+      surveyId = surveyId,
+      opened = if (opened === initialDraft) withSuggestedSpacing else opened,
+      draft = withSuggestedSpacing,
+    )
     outcomeCard.dismiss()
     formEditors.clear()
     samplePlotHandler.resetInputHashes()
@@ -140,6 +138,7 @@ internal class SurveyEditorLifecycleHandler(
       saveSurveyDraft.save(surveyId, toSave, previous = previous)
       return toSave
     } finally {
+      val endsSession = session.value.surveyId == surveyId
       store.update {
         if (it.surveyId != surveyId) {
           it.copy(isSaving = false)
@@ -149,12 +148,12 @@ internal class SurveyEditorLifecycleHandler(
             opened = null,
             isPromptingWorkingCopy = false,
             isSaving = false,
-            generationErrors = emptyMap(),
-            organizationNotice = null,
+            notice = null,
             datasetUndoRedo = emptyMap(),
           )
         }
       }
+      if (endsSession) store.updateScreen { it.copy(generationErrors = emptyMap()) }
       if (isSameSession()) formEditors.clearUndoRedo()
     }
   }
@@ -167,7 +166,7 @@ internal class SurveyEditorLifecycleHandler(
 
   override fun updateSidePanelWidth(widthDp: Float) {
     if (!widthDp.isFinite()) return
-    store.update {
+    store.updateScreen {
       it.copy(
         sidePanelWidthDp =
           widthDp.coerceIn(
@@ -195,7 +194,7 @@ internal class SurveyEditorLifecycleHandler(
     if (check is QuotaCheckResult.Exceeded) {
       store.update {
         it.copy(
-          organizationNotice = EditorText.Localized(check.message.toUiText()),
+          notice = SurveyDraftNotice.QuotaExceeded(check.message),
           isSaving = false,
         )
       }
@@ -242,12 +241,12 @@ internal class SurveyEditorLifecycleHandler(
         draft = null,
         opened = null,
         isPromptingWorkingCopy = false,
-        generationErrors = emptyMap(),
-        organizationNotice = null,
+        notice = null,
         datasetUndoRedo = emptyMap(),
         section = if (stillExists) current else SurveyEditorSection.Details,
       )
     }
+    store.updateScreen { it.copy(generationErrors = emptyMap()) }
     return discardedSurveyId
   }
 

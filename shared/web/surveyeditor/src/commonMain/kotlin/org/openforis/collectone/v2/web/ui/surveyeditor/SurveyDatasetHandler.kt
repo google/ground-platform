@@ -24,6 +24,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.DateOrder
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftDatasets
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.withCell
 import org.openforis.collectone.v2.web.domain.model.editor.withNewProperty
 import org.openforis.collectone.v2.web.domain.model.editor.withNewRow

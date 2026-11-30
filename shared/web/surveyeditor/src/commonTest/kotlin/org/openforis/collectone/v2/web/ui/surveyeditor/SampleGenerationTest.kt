@@ -52,6 +52,7 @@ import org.openforis.collectone.v2.core.sampling.SamplingResult
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.model.editor.SampleDesignInputs
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_regenerate_blocked
 import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_area_missing

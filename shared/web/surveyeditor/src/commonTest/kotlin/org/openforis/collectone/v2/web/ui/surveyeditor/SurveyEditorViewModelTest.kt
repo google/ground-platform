@@ -44,6 +44,7 @@ import org.openforis.collectone.v2.app.resources.domain_quota_max_forms
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_invite_invalid_email
 import org.openforis.collectone.v2.web.resources.surveyeditor_republish

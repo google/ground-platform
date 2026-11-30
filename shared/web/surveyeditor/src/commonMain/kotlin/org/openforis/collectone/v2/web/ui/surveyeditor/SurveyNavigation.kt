@@ -69,6 +69,7 @@ import org.openforis.collectone.v2.app.ui.common.DragAxis
 import org.openforis.collectone.v2.app.ui.text.pluralRes
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_nav_add_data_table
 import org.openforis.collectone.v2.web.resources.surveyeditor_nav_add_form

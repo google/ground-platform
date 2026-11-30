@@ -19,12 +19,20 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.hasPlatformAdmin
+import org.openforis.collectone.v2.app.ui.text.labelRes
+import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSession
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
+import org.openforis.collectone.v2.web.resources.Res
+import org.openforis.collectone.v2.web.resources.surveyeditor_access_changed_no_organization
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
@@ -47,7 +55,29 @@ internal data class SurveyEditorData(
   val activity: List<ImpactEvent> = emptyList(),
 )
 
-/** Session (non-persisted) state of the Survey editor. */
+/**
+ * What the Survey editor shows besides the draft's editing session, which only the editor itself
+ * reads: its layout, the progress and failures of generating sample plots, and the names it gives
+ * new items.
+ */
+internal data class SurveyEditorScreenState(
+  val sidePanelWidthDp: Float = SurveyEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
+  val generation: SampleGenerationProgress? = null,
+  val generationErrors: Map<String, EditorText> = emptyMap(),
+  /**
+   * Starting names of new questions, datasets, forms, and properties, in the language the view
+   * shows (they're saved as the user's data). They outlast the editing session; see [startingOver].
+   */
+  val defaultNames: EditorDefaultNames = EditorDefaultNames.ENGLISH,
+) {
+  /** The state for a new editing session: only what isn't about the survey being edited stays. */
+  fun startingOver() = SurveyEditorScreenState(defaultNames = defaultNames)
+}
+
+/**
+ * Session (non-persisted) state of the Survey editor: the draft's editing session and the editor's
+ * own screen state, as [buildSurveyEditorUiState] reads them.
+ */
 internal data class SurveyEditorSession(
   /** Survey the session belongs to; a different active survey starts a fresh session. */
   val surveyId: String? = null,
@@ -65,32 +95,40 @@ internal data class SurveyEditorSession(
   val generation: SampleGenerationProgress? = null,
   val generationErrors: Map<String, EditorText> = emptyMap(),
   val organizationNotice: EditorText? = null,
-  /**
-   * Starting names of new questions, datasets, forms, and properties, in the language the view
-   * shows (they're saved as the user's data). They outlast the editing session; see [startingOver].
-   */
+  /** Starting names of new questions, datasets, forms, and properties. */
   val defaultNames: EditorDefaultNames = EditorDefaultNames.ENGLISH,
   val isSaving: Boolean = false,
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
 ) {
-  /**
-   * A new editing session for [surveyId], keeping only what isn't about the survey being edited
-   * ([defaultNames]).
-   */
-  fun startingOver(
-    surveyId: String?,
-    opened: SurveyEditorDraft? = null,
-    draft: SurveyEditorDraft? = null,
-    isPromptingWorkingCopy: Boolean = false,
-  ) =
-    SurveyEditorSession(
-      surveyId = surveyId,
-      opened = opened,
-      draft = draft,
-      isPromptingWorkingCopy = isPromptingWorkingCopy,
-      defaultNames = defaultNames,
-    )
+  constructor(
+    editing: SurveyDraftEditingSession,
+    screen: SurveyEditorScreenState,
+  ) : this(
+    surveyId = editing.surveyId,
+    opened = editing.opened,
+    draft = editing.draft,
+    isPromptingWorkingCopy = editing.isPromptingWorkingCopy,
+    section = editing.section,
+    sidePanelWidthDp = screen.sidePanelWidthDp,
+    generation = screen.generation,
+    generationErrors = screen.generationErrors,
+    organizationNotice = editing.notice?.toEditorText(),
+    defaultNames = screen.defaultNames,
+    isSaving = editing.isSaving,
+    datasetUndoRedo = editing.datasetUndoRedo,
+  )
 }
+
+/** This notice as the text the editor shows. */
+private fun SurveyDraftNotice.toEditorText(): EditorText =
+  when (this) {
+    SurveyDraftNotice.AccessRestrictedWithoutOrganization ->
+      EditorText.Resource(
+        Res.string.surveyeditor_access_changed_no_organization,
+        listOf(SharingPolicy.RESTRICTED.labelRes),
+      )
+    is SurveyDraftNotice.QuotaExceeded -> EditorText.Localized(message.toUiText())
+  }
 
 /**
  * The Survey editor's UI state, derived from what it read ([data]), its session, and the outcome

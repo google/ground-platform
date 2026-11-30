@@ -44,11 +44,11 @@ import org.openforis.collectone.v2.web.OrganizationDestination
 import org.openforis.collectone.v2.web.SurveyEditorDestination
 import org.openforis.collectone.v2.web.WebConsoleApp
 import org.openforis.collectone.v2.web.WebDashboardDestination
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.v2.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.v2.web.ui.dashboard.DASHBOARD_DATA_TABLES_PANEL_TAG
 import org.openforis.collectone.v2.web.ui.dashboard.DASHBOARD_RIGHT_CARD_TAG
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
 
 /**
  * Verifies the semantic Material 3 surface tokens across Web Console screens:

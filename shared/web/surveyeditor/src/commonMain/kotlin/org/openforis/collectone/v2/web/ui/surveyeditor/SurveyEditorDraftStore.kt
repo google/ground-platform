@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,14 +21,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.model.ImpactEvent
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
@@ -41,9 +37,10 @@ import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
-import org.openforis.collectone.v2.web.domain.model.editor.SuggestedGridSpacing
-import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
-import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEdit
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSession
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.GetRestorableWorkingCopyUseCase
@@ -63,6 +60,8 @@ import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
  * What a Survey editor is built from: the repositories and use cases it reads and writes through.
  */
 internal class SurveyEditorDependencies(
+  /** The working copy of the survey's draft, which the editor reads and changes. */
+  val draftEditing: SurveyDraftEditingRepository,
   val surveyRepository: SurveyRepository,
   val surveyEditorRepository: SurveyEditorRepository,
   val organizationRepository: OrganizationRepository,
@@ -94,16 +93,15 @@ internal class SurveyEditorDependencies(
 }
 
 /**
- * The survey draft being edited and what the editor reads about the active survey.
+ * The Survey editor's view of the draft being edited and what else it reads about the active
+ * survey.
  *
- * The survey's draft comes from [SurveyEditorRepository.observeDraft]. Until the first edit the
- * editor shows that live draft; the first edit freezes a copy as the opened snapshot and the draft
- * under edit, which are compared for unpublished changes. Every change of the draft goes through
- * [edit] (or [editForForm], [editForDataset], which also record it for undo), and the screen state
- * ([uiState]) is derived from the result. [draftSession] is this store as the action handlers see
- * it.
+ * The draft's working copy is the [SurveyDraftEditingRepository]'s, which other parts of the web
+ * console edit too. Every change of the draft goes through [edit] (or [editForForm],
+ * [editForDataset], which also record it for undo); the editor's own screen state is [screen]; and
+ * the UI state ([uiState]) is derived from both and from what the editor observes ([data]).
+ * [draftSession] is this store as the action handlers see it.
  */
-@OptIn(ExperimentalCoroutinesApi::class)
 internal class SurveyEditorDraftStore(
   deps: SurveyEditorDependencies,
   private val scope: CoroutineScope,
@@ -112,38 +110,18 @@ internal class SurveyEditorDraftStore(
   /** Records a draft change on Form `formKey`'s undo stack (before, after). */
   private val recordFormMutation: (String, SurveyEditorDraft, SurveyEditorDraft) -> Unit,
 ) {
-  private val surveyRepository = deps.surveyRepository
-  private val surveyEditorRepository = deps.surveyEditorRepository
+  private val draftEditing = deps.draftEditing
   private val organizationRepository = deps.organizationRepository
   private val authRepository = deps.authRepository
   private val placeRepository = deps.placeRepository
   private val libraryRepository = deps.libraryRepository
   private val manageLibraryUseCase = deps.manageLibraryUseCase
   private val resolveLibraryUseCase = deps.resolveLibraryUseCase
-  private val impactEventRepository = deps.impactEventRepository
   private val entityTableRepository = deps.entityTableRepository
 
   val data: StateFlow<SurveyEditorData> =
     combine(
-        surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
-          combine(
-            surveyEditorRepository.observeDraft(id),
-            surveyEditorRepository.observeWorkingCopyDraft(id),
-            surveyRepository.observeSurveyContent(id).map { content ->
-              content.entities
-                .groupBy { it.datasetId }
-                .mapValues { (_, entities) -> entities.sumOf { it.submissions.size } }
-            },
-            surveyRepository.observeSurveys().map { surveys ->
-              surveys.firstOrNull { it.id == id }
-            },
-            impactEventRepository?.observeEvents()?.map { events ->
-              events.filter { it.surveyId == id }.sortedByDescending { it.occurredAt }
-            } ?: flowOf(emptyList()),
-          ) { draft, workingCopy, counts, survey, activity ->
-            ActiveSurvey(id, draft, workingCopy, counts, survey, activity)
-          }
-        },
+        draftEditing.activeSurvey,
         organizationRepository.observeOrganizations(),
         authRepository.observeSession(),
         placeRepository.observeLocalPlaces(),
@@ -151,8 +129,8 @@ internal class SurveyEditorDraftStore(
       ) { active, organizations, auth, places, libraries ->
         SurveyEditorData(
           surveyId = active.surveyId,
-          liveDraft = active.draft,
-          workingCopyDraft = active.workingCopyDraft,
+          liveDraft = active.saved,
+          workingCopyDraft = active.workingCopy,
           organizations = organizations,
           signedInUserEmail = auth.profile.email,
           localPlaces = places,
@@ -164,24 +142,42 @@ internal class SurveyEditorDraftStore(
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorData())
 
-  /** What the editor reads about the active survey. */
-  data class ActiveSurvey(
-    val surveyId: String,
-    val draft: SurveyEditorDraft,
-    val workingCopyDraft: SurveyEditorDraft?,
-    val submissionCounts: Map<String, Int>,
-    val survey: SurveyPreviewItem?,
-    val activity: List<ImpactEvent>,
-  )
+  /** The draft's editing session, which only [update] and the draft edits below replace. */
+  val session: StateFlow<SurveyDraftEditingSession> = draftEditing.session
 
-  private val mutableSession = MutableStateFlow(SurveyEditorSession())
+  /** Replaces the draft's editing session with [transform] of it. */
+  fun update(transform: (SurveyDraftEditingSession) -> SurveyDraftEditingSession) =
+    draftEditing.update(transform)
 
-  /** The session state, which only [update] replaces. */
-  val session: StateFlow<SurveyEditorSession> = mutableSession.asStateFlow()
+  private val mutableScreen = MutableStateFlow(SurveyEditorScreenState())
 
-  /** Replaces the session state with [transform] of it. */
-  fun update(transform: (SurveyEditorSession) -> SurveyEditorSession) =
-    mutableSession.update(transform)
+  /** The editor's own screen state, which only [updateScreen] replaces. */
+  val screen: StateFlow<SurveyEditorScreenState> = mutableScreen.asStateFlow()
+
+  /** Replaces the editor's own screen state with [transform] of it. */
+  fun updateScreen(transform: (SurveyEditorScreenState) -> SurveyEditorScreenState) =
+    mutableScreen.update(transform)
+
+  /**
+   * Starts a new editing session for [surveyId], on [draft] (edited from [opened]) when given,
+   * keeping only what isn't about the survey being edited (the names of new items).
+   */
+  fun startOver(
+    surveyId: String?,
+    opened: SurveyEditorDraft? = null,
+    draft: SurveyEditorDraft? = null,
+    isPromptingWorkingCopy: Boolean = false,
+  ) {
+    draftEditing.update {
+      SurveyDraftEditingSession(
+        surveyId = surveyId,
+        opened = opened,
+        draft = draft,
+        isPromptingWorkingCopy = isPromptingWorkingCopy,
+      )
+    }
+    mutableScreen.update { it.startingOver() }
+  }
 
   /** The library and dictionary writes the Form editors request; see [SurveyLibraryHandler]. */
   val libraryHandler =
@@ -195,7 +191,9 @@ internal class SurveyEditorDraftStore(
 
   /** The editor's screen state; see [buildSurveyEditorUiState]. */
   val uiState: StateFlow<SurveyEditorUiState> =
-    combine(data, session, outcomeCard.card, ::buildUiState)
+    combine(data, session, screen, outcomeCard.card) { data, editing, screen, card ->
+        buildUiState(data, SurveyEditorSession(editing, screen), card)
+      }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
   /** The dictionary the Form editors link questions to: the survey's resolved library. */
@@ -215,7 +213,7 @@ internal class SurveyEditorDraftStore(
           .distinctUntilChanged()
           .collectLatest { language ->
             val names = deps.loadDefaultNames(language)
-            mutableSession.update { it.copy(defaultNames = names) }
+            mutableScreen.update { it.copy(defaultNames = names) }
           }
       }
     }
@@ -223,7 +221,7 @@ internal class SurveyEditorDraftStore(
 
   /** Starting names of new items, in the display language of the user's settings. */
   val defaultNames: EditorDefaultNames
-    get() = session.value.defaultNames
+    get() = screen.value.defaultNames
 
   /** The editing session as the action handlers below see it. */
   val draftSession =
@@ -266,61 +264,32 @@ internal class SurveyEditorDraftStore(
    * one.
    */
   val activeSessionSurveyId: String
-    get() = session.value.surveyId?.takeIf { it.isNotBlank() } ?: data.value.surveyId
+    get() = draftEditing.surveyId
 
   /** The draft under edit, or the live draft until the first edit. */
   val draft: SurveyEditorDraft
-    get() =
-      session.value
-        .takeIf {
-          it.draft != null && (it.surveyId == data.value.surveyId || it.surveyId != null)
-        }
-        ?.draft ?: data.value.liveDraft
+    get() = draftEditing.draft
 
   /** The draft the edits started from, or the live draft until the first edit. */
   val opened: SurveyEditorDraft
-    get() =
-      session.value
-        .takeIf {
-          it.opened != null && (it.surveyId == data.value.surveyId || it.surveyId != null)
-        }
-        ?.opened ?: data.value.liveDraft
+    get() = draftEditing.opened
 
   // --- Draft edits ---
+
+  /** [block] as a change of the draft, section, and notice; see [SurveyDraftEdits]. */
+  private fun applying(block: SurveyDraftEdits.() -> Unit): (SurveyDraftEdit) -> SurveyDraftEdit =
+    { before ->
+      val edits =
+        SurveyDraftEdits(before.draft, before.section, before.notice, defaultNames).apply(block)
+      SurveyDraftEdit(edits.toDraft(), edits.section, edits.organizationNotice)
+    }
 
   /**
    * Applies [block] to a working copy of the draft and stores the result as the edited draft,
    * freezing the opened snapshot on the first edit. A block that changes nothing leaves the session
    * as it is. Ignored while the survey is closed or archived.
    */
-  fun edit(block: SurveyDraftEdits.() -> Unit) {
-    if (uiState.value.isReadOnly) return
-    val current = session.value
-    val before = draft
-    val openedBefore = opened
-    val edits =
-      SurveyDraftEdits(before, current.section, current.organizationNotice, defaultNames)
-        .apply(block)
-    val edited = edits.toDraft()
-    val after = if (edited == before) edited else SuggestedGridSpacing.applyTo(before, edited)
-    if (
-      after == before &&
-        edits.section == current.section &&
-        edits.organizationNotice == current.organizationNotice
-    ) {
-      return
-    }
-    mutableSession.update {
-      it.copy(
-        surveyId = activeSessionSurveyId,
-        opened = openedBefore,
-        draft = after,
-        isPromptingWorkingCopy = false,
-        section = edits.section,
-        organizationNotice = edits.organizationNotice,
-      )
-    }
-  }
+  fun edit(block: SurveyDraftEdits.() -> Unit) = draftEditing.edit(applying(block))
 
   /**
    * Runs [edit] and records the resulting survey draft mutation on [formKey]'s
@@ -340,70 +309,21 @@ internal class SurveyEditorDraftStore(
    * Runs [edit] and records the resulting survey draft mutation on dataset [datasetKey]'s undo/redo
    * stack so schema, table, and map edits can be undone and redone.
    */
-  fun editForDataset(datasetKey: String, block: SurveyDraftEdits.() -> Unit) {
-    val before = draft
-    edit(block)
-    val after = draft
-    val mutation = SurveyEditorMutation.between(before, after) ?: return
-    if (after.datasets.none { it.key == datasetKey }) return
-    mutableSession.update { s ->
-      val stack = s.datasetUndoRedo[datasetKey] ?: SurveyUndoRedoStack()
-      s.copy(datasetUndoRedo = s.datasetUndoRedo + (datasetKey to stack.record(mutation)))
-    }
-  }
+  fun editForDataset(datasetKey: String, block: SurveyDraftEdits.() -> Unit) =
+    draftEditing.editForDataset(datasetKey, applying(block))
 
-  fun rewindDataset(key: String, toUndo: Boolean) {
-    if (uiState.value.isReadOnly) return
-    val currentDraft = draft
-    val stack = session.value.datasetUndoRedo[key] ?: return
-    val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
-    val openedBefore = opened
-    mutableSession.update { s ->
-      s.copy(
-        surveyId = activeSessionSurveyId,
-        opened = openedBefore,
-        draft = transition.draft,
-        isPromptingWorkingCopy = false,
-        datasetUndoRedo = s.datasetUndoRedo + (key to transition.stack),
-      )
-    }
-  }
+  fun rewindDataset(key: String, toUndo: Boolean) = draftEditing.rewindDataset(key, toUndo)
 
   /**
    * Stores [after], a whole survey draft restored by a Form editor's undo or redo, as the edited
    * draft. Unlike [edit] it applies no derivations (such as suggested grid spacing): the draft was
    * already derived when it was first recorded.
    */
-  fun applyFormUndoRedoDraft(after: SurveyEditorDraft) {
-    if (uiState.value.isReadOnly) return
-    val openedBefore = opened
-    mutableSession.update {
-      it.copy(
-        surveyId = activeSessionSurveyId,
-        opened = openedBefore,
-        draft = after,
-        isPromptingWorkingCopy = false,
-      )
-    }
-  }
+  fun applyFormUndoRedoDraft(after: SurveyEditorDraft) = draftEditing.restoreDraft(after)
 
   /** Replaces the working draft in the current session, freezing [opened] on the first edit. */
   fun replaceWorkingDraft(
     transform: (SurveyEditorDraft) -> SurveyEditorDraft,
     section: SurveyEditorSection? = null,
-  ) {
-    if (uiState.value.isReadOnly) return
-    val before = draft
-    val openedBefore = opened
-    val after = SuggestedGridSpacing.applyTo(before, transform(before))
-    mutableSession.update {
-      it.copy(
-        surveyId = activeSessionSurveyId,
-        opened = openedBefore,
-        draft = after,
-        isPromptingWorkingCopy = false,
-        section = section ?: it.section,
-      )
-    }
-  }
+  ) = draftEditing.replaceDraft(transform, section)
 }

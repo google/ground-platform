@@ -31,6 +31,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
 /**
  * Creating Map layers and Data tables from library templates filters the picker to templates whose

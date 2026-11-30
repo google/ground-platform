@@ -15,7 +15,6 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.withDefaultLanguage
@@ -23,11 +22,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.withOrganization
 import org.openforis.collectone.v2.app.domain.model.editor.withSupportedLanguage
 import org.openforis.collectone.v2.app.domain.model.editor.withoutSupportedLanguage
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
-import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.map.LatLng
-import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.surveyeditor_access_changed_no_organization
-import org.openforis.collectone.v2.web.ui.text.EditorText
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 
 /**
  * [SurveyDetailsActions] of the Survey editor: title and other details, quotas, languages, the
@@ -64,11 +60,7 @@ internal class SurveyDetailsHandler(
     val accessRestricted = moved.sharing.policy != sharing.policy
     setDraft(moved)
     if (accessRestricted) {
-      organizationNotice =
-        EditorText.Resource(
-          Res.string.surveyeditor_access_changed_no_organization,
-          listOf(SharingPolicy.RESTRICTED.labelRes),
-        )
+      organizationNotice = SurveyDraftNotice.AccessRestrictedWithoutOrganization
     }
   }
 

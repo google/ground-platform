@@ -57,17 +57,21 @@ val webDomainModule: Module = module {
  * ViewModels only the web console uses: each feature's module. Two take parameters from the
  * session: the Survey Creation Wizard edits through the session's [SurveyEditorViewModel], and the
  * Time series panel shows scenes on the session's survey map through a `(ImagerySource?) -> Unit`.
+ *
+ * A new module each time it's read, since the Survey editor's module keeps a per-graph instance
+ * (see [surveyEditorModule]).
  */
-val webViewModelModule: Module = module {
-  includes(
-    organizationModule,
-    surveyEditorModule,
-    wizardModule,
-    surveysModule,
-    impactModule,
-    timeSeriesModule,
-  )
-}
+val webViewModelModule: Module
+  get() = module {
+    includes(
+      organizationModule,
+      surveyEditorModule,
+      wizardModule,
+      surveysModule,
+      impactModule,
+      timeSeriesModule,
+    )
+  }
 
 /** The web console's dependency graph: the shared [appModules] plus the web-only modules. */
 fun webModules(config: AppConfig, platform: Module = platformModule()): List<Module> =

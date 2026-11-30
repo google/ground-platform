@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
@@ -32,6 +34,9 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
+import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
@@ -45,10 +50,11 @@ import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
  * ViewModel of the Survey editor page: survey details, sharing, Forms, Map layers, and Data tables
  * of the active survey, plus the currently selected section.
  *
- * This class only assembles the editor and exposes it. The draft under edit and the screen state
- * are [SurveyEditorDraftStore]'s; opening, saving, publishing, discarding, and the survey's
- * lifecycle are [SurveyEditorLifecycleHandler]'s; the other intents are implemented by handlers
- * that change the draft through [SurveyDraftSession]: [SurveyDetailsHandler],
+ * This class only assembles the editor and exposes it. The draft under edit is the
+ * [SurveyDraftEditingRepository]'s working copy, which the editor reads and changes through
+ * [SurveyEditorDraftStore], where the screen state is; opening, saving, publishing, discarding, and
+ * the survey's lifecycle are [SurveyEditorLifecycleHandler]'s; the other intents are implemented by
+ * handlers that change the draft through [SurveyDraftSession]: [SurveyDetailsHandler],
  * [SurveySharingHandler], [SurveyPurposeHandler], [SurveyFormCatalogHandler],
  * [SurveyFormDatasetLinkHandler], [SurveyDatasetHandler], [SurveySamplePlotHandler], and
  * [SurveyPlotReviewHandler]. Form edits go through per-Form [FormEditorViewModel]s ([formEditor]),
@@ -97,9 +103,21 @@ class SurveyEditorViewModel private constructor(private val parts: SurveyEditorP
     /** Loads the names of new items in a language; see [loadEditorDefaultNames]. */
     loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
       ::loadEditorDefaultNames,
+    /**
+     * The working copy of the survey's draft, which this editor reads and changes. The web session
+     * has one, shared with whatever else edits the draft; by default the editor gets its own.
+     */
+    draftEditing: SurveyDraftEditingRepository =
+      InMemorySurveyDraftEditingRepository(
+        surveyRepository,
+        surveyEditorRepository,
+        impactEventRepository,
+        CoroutineScope(SupervisorJob() + dispatcher),
+      ),
   ) : this(
     SurveyEditorParts(
       SurveyEditorDependencies(
+        draftEditing = draftEditing,
         surveyRepository = surveyRepository,
         surveyEditorRepository = surveyEditorRepository,
         organizationRepository = organizationRepository,

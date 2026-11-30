@@ -36,6 +36,7 @@ import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_read_only_archived
@@ -47,17 +48,6 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_survey_area_requir
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.v2.web.ui.text.EditorText
-
-/** Which pane of the Survey editor is showing. */
-sealed interface SurveyEditorSection {
-  data object Details : SurveyEditorSection
-
-  data object Sharing : SurveyEditorSection
-
-  data class Form(val key: String) : SurveyEditorSection
-
-  data class Dataset(val key: String) : SurveyEditorSection
-}
 
 /**
  * Screen state of the Survey editor page (survey details, sharing, Forms, Map layers, and Data
