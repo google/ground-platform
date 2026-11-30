@@ -39,6 +39,7 @@ import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.map.GeometryType
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 
 /**

@@ -15,8 +15,10 @@ package org.openforis.collectone.v2.web.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
+import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 
 /** The part of a survey the Survey editor shows: its details, its sharing, a Form, or a dataset. */
@@ -43,6 +45,34 @@ data class ActiveSurveyDraft(
   val survey: SurveyPreviewItem? = null,
   /** "Data was used" events of the survey, newest first. */
   val activity: List<ImpactEvent> = emptyList(),
+)
+
+/** A question of a just-imported Form that matches a dictionary concept. */
+data class ImportMatch(
+  val questionKey: String,
+  val questionLabel: String,
+  val concept: LibraryConcept,
+  /** Where the concept comes from: its organization's name or its vocabulary. */
+  val sourceLabel: String,
+  /** Whether the match is exact or near-exact (pre-checked). */
+  val isStrong: Boolean,
+  val isChecked: Boolean = isStrong,
+)
+
+/**
+ * What the editor of one Form shows and remembers that other parts of the console also read and
+ * change: the selection, the preview target, the Form's undo and redo history, and the concepts on
+ * offer for a just-imported Form.
+ */
+data class FormEditingState(
+  /** Key of the selected question, or `null` when a section or the Form's settings are open. */
+  val selectedKey: String? = null,
+  /** ID of the section open for editing, or `null`. */
+  val selectedSectionId: String? = null,
+  val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
+  val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
+  /** Concepts suggested for the unlinked questions of the Form, after it was imported. */
+  val importMatches: List<ImportMatch> = emptyList(),
 )
 
 /** Why the editor changed something of the draft by itself, for the organizer to read. */
@@ -76,6 +106,8 @@ data class SurveyDraftEditingSession(
   val notice: SurveyDraftNotice? = null,
   /** The undo and redo history of each dataset edited in this session, by dataset key. */
   val datasetUndoRedo: Map<String, SurveyUndoRedoStack> = emptyMap(),
+  /** The editing state of each Form whose editor was opened in this session, by Form key. */
+  val forms: Map<String, FormEditingState> = emptyMap(),
 ) {
   /** Whether [active] is the survey of this session (a session without a survey follows it). */
   fun matches(active: ActiveSurveyDraft): Boolean = surveyId == null || surveyId == active.surveyId

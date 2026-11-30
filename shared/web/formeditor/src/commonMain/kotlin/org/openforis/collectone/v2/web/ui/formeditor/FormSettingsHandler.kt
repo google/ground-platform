@@ -36,7 +36,7 @@ internal class FormSettingsHandler(private val session: FormEditorSession) : For
 
   override fun enableOnPreviewTarget() {
     updateAvailability(
-      when (session.state.value.previewTarget) {
+      when (session.state.previewTarget) {
         FormPreviewTarget.MOBILE -> session.form.availability.withMobile(true)
         FormPreviewTarget.WEB -> session.form.availability.withWeb(true)
       }

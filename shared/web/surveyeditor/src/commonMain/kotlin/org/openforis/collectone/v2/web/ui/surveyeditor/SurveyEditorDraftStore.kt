@@ -191,7 +191,13 @@ internal class SurveyEditorDraftStore(
 
   /** The editor's screen state; see [buildSurveyEditorUiState]. */
   val uiState: StateFlow<SurveyEditorUiState> =
-    combine(data, session, screen, outcomeCard.card) { data, editing, screen, card ->
+    combine(
+        data,
+        // The Forms' editing state is their editors': it changes nothing this editor shows.
+        session.distinctUntilChanged { old, new -> old.copy(forms = new.forms) == new },
+        screen,
+        outcomeCard.card,
+      ) { data, editing, screen, card ->
         buildUiState(data, SurveyEditorSession(editing, screen), card)
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())

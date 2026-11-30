@@ -14,11 +14,13 @@
 package org.openforis.collectone.v2.web.ui.formeditor
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
@@ -30,8 +32,11 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 
 /**
  * How a Form editor is tied to the Survey editor that owns its Form. A standalone Form editor has
@@ -48,6 +53,11 @@ internal class FormEditorSurveyLink(
   val isSurveyReadOnly: () -> Boolean,
   /** Reactive read-only state from the enclosing survey editor, when embedded. */
   val isReadOnlyFlow: StateFlow<Boolean>,
+  /**
+   * The survey draft's working copy, which keeps the editing state of the Form that other parts of
+   * the console also read and change; `null` for a standalone editor, which keeps it itself.
+   */
+  val draftEditing: SurveyDraftEditingRepository? = null,
 )
 
 /**
@@ -69,7 +79,10 @@ internal class FormEditorSession(
   /** Whether the Form is a library template's; see [FormEditorUiState.isTemplate]. */
   val isTemplate: Boolean,
 ) : FormDraftSession, FormUndoRedoActions {
-  /** Session (non-persisted) state of the Form editor. */
+  /**
+   * Session (non-persisted) state of the Form editor: the part other parts of the console also read
+   * and change ([editing]) and the editor's own panels ([panels]).
+   */
   data class State(
     val selectedKey: String?,
     val selectedSectionId: String? = null,
@@ -84,16 +97,106 @@ internal class FormEditorSession(
     val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
     val conceptSuggestions: ConceptSuggestionsState? = null,
     val importMatches: List<ImportMatch> = emptyList(),
+  ) {
+    constructor(
+      editing: FormEditingState,
+      panels: Panels,
+    ) : this(
+      selectedKey = editing.selectedKey,
+      selectedSectionId = editing.selectedSectionId,
+      selectedLanguage = panels.selectedLanguage,
+      previewTarget = editing.previewTarget,
+      isPreviewOpen = panels.isPreviewOpen,
+      previewError = panels.previewError,
+      previewSubmitted = panels.previewSubmitted,
+      isXmlViewerOpen = panels.isXmlViewerOpen,
+      isAdvancedExpanded = panels.isAdvancedExpanded,
+      sidePanelWidthDp = panels.sidePanelWidthDp,
+      undoRedo = editing.undoRedo,
+      conceptSuggestions = panels.conceptSuggestions,
+      importMatches = editing.importMatches,
+    )
+
+    val editing: FormEditingState
+      get() =
+        FormEditingState(
+          selectedKey = selectedKey,
+          selectedSectionId = selectedSectionId,
+          previewTarget = previewTarget,
+          undoRedo = undoRedo,
+          importMatches = importMatches,
+        )
+
+    val panels: Panels
+      get() =
+        Panels(
+          selectedLanguage = selectedLanguage,
+          isPreviewOpen = isPreviewOpen,
+          previewError = previewError,
+          previewSubmitted = previewSubmitted,
+          isXmlViewerOpen = isXmlViewerOpen,
+          isAdvancedExpanded = isAdvancedExpanded,
+          sidePanelWidthDp = sidePanelWidthDp,
+          conceptSuggestions = conceptSuggestions,
+        )
+  }
+
+  /** The part of the editor's state only the editor itself reads. */
+  data class Panels(
+    val selectedLanguage: String? = null,
+    val isPreviewOpen: Boolean = false,
+    val previewError: FormEditorMessage? = null,
+    val previewSubmitted: Boolean = false,
+    val isXmlViewerOpen: Boolean = false,
+    val isAdvancedExpanded: Boolean = false,
+    val sidePanelWidthDp: Float = FormEditorUiState.DEFAULT_SIDE_PANEL_WIDTH_DP,
+    val conceptSuggestions: ConceptSuggestionsState? = null,
   )
 
-  private val mutableState =
-    MutableStateFlow(State(selectedKey = formFlow.value.questions.firstOrNull()?.key))
+  /** The editing state a new editor starts with: its first question selected. */
+  private val initialEditing =
+    FormEditingState(selectedKey = formFlow.value.questions.firstOrNull()?.key)
+
+  /** The editing state of a standalone editor, which has no survey draft to keep it with. */
+  private val standaloneEditing = MutableStateFlow(initialEditing)
+
+  private val mutablePanels = MutableStateFlow(Panels())
+
+  init {
+    // A new editor starts over, whatever an earlier editor of the same Form left behind.
+    survey.draftEditing?.update { it.copy(forms = it.forms + (survey.formKey to initialEditing)) }
+  }
+
+  /** The Form's editing state: the survey draft's working copy has it, when there is one. */
+  private val editing: FormEditingState
+    get() =
+      survey.draftEditing?.let { it.session.value.forms[survey.formKey] ?: initialEditing }
+        ?: standaloneEditing.value
+
+  private val editingFlow: Flow<FormEditingState> =
+    survey.draftEditing
+      ?.session
+      ?.map { it.forms[survey.formKey] ?: initialEditing }
+      ?.distinctUntilChanged() ?: standaloneEditing
 
   /** The editor's own state, which only [update] replaces. */
-  val state: StateFlow<State> = mutableState.asStateFlow()
+  val state: State
+    get() = State(editing, mutablePanels.value)
 
   /** Replaces the editor's own state with [transform] of it. */
-  fun update(transform: (State) -> State) = mutableState.update(transform)
+  fun update(transform: (State) -> State) {
+    val before = state
+    val after = transform(before)
+    if (after.editing != before.editing) {
+      val draftEditing = survey.draftEditing
+      if (draftEditing != null) {
+        draftEditing.update { it.copy(forms = it.forms + (survey.formKey to after.editing)) }
+      } else {
+        standaloneEditing.value = after.editing
+      }
+    }
+    mutablePanels.value = after.panels
+  }
 
   /** Guards against double-recording when [mutateForm], [undo], or [redo] invokes [updateForm]. */
   private var isRecordingSuppressed = false
@@ -102,12 +205,13 @@ internal class FormEditorSession(
     get() = survey.isReadOnlyFlow.value || survey.isSurveyReadOnly()
 
   val uiStateFlow: StateFlow<FormEditorUiState> =
-    combine(formFlow, datasetsFlow, state, libraryFlow, survey.isReadOnlyFlow) {
-        form,
-        datasets,
-        session,
-        library,
-        readOnly ->
+    combine(
+        formFlow,
+        datasetsFlow,
+        combine(editingFlow, mutablePanels, ::State),
+        libraryFlow,
+        survey.isReadOnlyFlow,
+      ) { form, datasets, session, library, readOnly ->
         val effectiveReadOnly = readOnly || survey.isSurveyReadOnly()
         FormEditorUiState(
           form = form,
@@ -137,10 +241,10 @@ internal class FormEditorSession(
         FormEditorUiState(
           form = formFlow.value,
           datasets = datasetsFlow.value,
-          selectedKey = state.value.selectedKey,
-          selectedLanguage = state.value.selectedLanguage,
-          undoStack = state.value.undoRedo.undoStack,
-          redoStack = state.value.undoRedo.redoStack,
+          selectedKey = state.selectedKey,
+          selectedLanguage = state.selectedLanguage,
+          undoStack = state.undoRedo.undoStack,
+          redoStack = state.undoRedo.redoStack,
           library = libraryFlow.value,
           isReadOnly = isReadOnly,
           isTemplate = isTemplate,
@@ -165,7 +269,7 @@ internal class FormEditorSession(
       } ?: datasetsFlow.value
 
   override val selectedKey: String?
-    get() = state.value.selectedKey
+    get() = state.selectedKey
 
   /**
    * The concept suggestions and import matches, as [FormConceptLinkHandler] reads and sets them.
@@ -173,16 +277,16 @@ internal class FormEditorSession(
   val conceptLinkState: ConceptLinkState =
     object : ConceptLinkState {
       override var conceptSuggestions: ConceptSuggestionsState?
-        get() = state.value.conceptSuggestions
-        set(value) = mutableState.update { it.copy(conceptSuggestions = value) }
+        get() = state.conceptSuggestions
+        set(value) = update { it.copy(conceptSuggestions = value) }
 
       override var importMatches: List<ImportMatch>
-        get() = state.value.importMatches
-        set(value) = mutableState.update { it.copy(importMatches = value) }
+        get() = state.importMatches
+        set(value) = update { it.copy(importMatches = value) }
     }
 
   override fun selectSection(sectionId: String?) {
-    mutableState.update { it.copy(selectedSectionId = sectionId, selectedKey = null) }
+    update { it.copy(selectedSectionId = sectionId, selectedKey = null) }
   }
 
   private fun standaloneSurveyDraft(currentForm: EditorForm = formFlow.value): SurveyEditorDraft =
@@ -205,7 +309,7 @@ internal class FormEditorSession(
   ) {
     if (isReadOnly) return
     val formKey = survey.formKey
-    val selectedBefore = state.value.selectedKey
+    val selectedBefore = state.selectedKey
     val beforeDraft = currentDraftSnapshot()
     val beforeForm = beforeDraft.forms.firstOrNull { it.key == formKey }?.form ?: formFlow.value
     val updatedForm = transform(beforeForm)
@@ -227,7 +331,7 @@ internal class FormEditorSession(
         selectedQuestionKeyBefore = selectedBefore,
         selectedQuestionKeyAfter = resolvedSelectedAfter,
       )
-    mutableState.update { s ->
+    update { s ->
       s.copy(
         selectedKey = resolvedSelectedAfter,
         undoRedo = if (mutation != null) s.undoRedo.record(mutation) else s.undoRedo,
@@ -245,8 +349,8 @@ internal class FormEditorSession(
     val formKey = survey.formKey
     val formBefore = before.forms.firstOrNull { it.key == formKey }?.form ?: form
     val formAfter = after.forms.firstOrNull { it.key == formKey }?.form ?: form
-    val selectedBefore = state.value.selectedKey?.takeIf { formBefore.indexOf(it) >= 0 }
-    val selectedAfter = state.value.selectedKey?.takeIf { formAfter.indexOf(it) >= 0 }
+    val selectedBefore = state.selectedKey?.takeIf { formBefore.indexOf(it) >= 0 }
+    val selectedAfter = state.selectedKey?.takeIf { formAfter.indexOf(it) >= 0 }
     val mutation =
       SurveyEditorMutation.between(
         before = before,
@@ -255,14 +359,14 @@ internal class FormEditorSession(
         selectedQuestionKeyBefore = selectedBefore,
         selectedQuestionKeyAfter = selectedAfter,
       ) ?: return
-    mutableState.update {
+    update {
       it.copy(selectedKey = selectedAfter, undoRedo = it.undoRedo.record(mutation))
     }
   }
 
   /** Clears the undo and redo stacks (used when draft changes are published or discarded). */
   fun clearUndoRedo() {
-    mutableState.update { it.copy(undoRedo = it.undoRedo.clear()) }
+    update { it.copy(undoRedo = it.undoRedo.clear()) }
   }
 
   override fun undo() = rewind(toUndo = true)
@@ -278,7 +382,7 @@ internal class FormEditorSession(
   private fun rewind(toUndo: Boolean) {
     if (isReadOnly) return
     val currentDraft = currentDraftSnapshot()
-    val stack = state.value.undoRedo
+    val stack = state.undoRedo
     val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
     val targetForm = transition.draft.forms.firstOrNull { it.key == survey.formKey }?.form
     isRecordingSuppressed = true
@@ -295,7 +399,7 @@ internal class FormEditorSession(
     val selection =
       if (toUndo) transition.mutation.selectedQuestionKeyBefore
       else transition.mutation.selectedQuestionKeyAfter
-    mutableState.update {
+    update {
       it.copy(
         selectedKey = selection?.takeIf { key -> formAfter.indexOf(key) >= 0 },
         undoRedo = transition.stack,

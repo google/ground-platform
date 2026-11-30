@@ -32,6 +32,7 @@ import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
+import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
@@ -117,6 +118,12 @@ private constructor(private val parts: FormEditorParts, coroutineScope: Coroutin
     clock: Clock = Clock.System,
     /** Whether the Form is a library template's; see [FormEditorUiState.isTemplate]. */
     isTemplate: Boolean = false,
+    /**
+     * The survey draft's working copy, which keeps this Form's selection, preview target, undo
+     * history, and import matches for everything that reads or changes them; `null` for a
+     * standalone editor.
+     */
+    draftEditing: SurveyDraftEditingRepository? = null,
   ) : this(
     FormEditorParts(
       session =
@@ -133,6 +140,7 @@ private constructor(private val parts: FormEditorParts, coroutineScope: Coroutin
               applySurveyDraft = applySurveyDraft,
               isSurveyReadOnly = isSurveyReadOnly,
               isReadOnlyFlow = isReadOnlyFlow,
+              draftEditing = draftEditing,
             ),
           isTemplate = isTemplate,
         ),

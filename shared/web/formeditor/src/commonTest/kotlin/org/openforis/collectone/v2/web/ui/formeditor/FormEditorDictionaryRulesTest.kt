@@ -34,6 +34,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_error_enter_label
 import org.openforis.collectone.v2.web.resources.formeditor_error_notes_cant_be_linked

@@ -41,6 +41,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
   private val getRestorableWorkingCopy = deps.getRestorableWorkingCopy
 
   private val lazyEntityTableRepository = deps.entityTableRepository
+  private val draftEditing = deps.draftEditing
 
   /** The "What happened with this data?" card, offered after closing the survey. */
   val outcomeCard = SurveyOutcomeCardHolder(deps.surveyLifecycle, scope)
@@ -174,6 +175,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
         formDatasetLinkHandler.createDatasetForChoiceQuestion(formKey, qIdx, kind)
       },
       defaultNames = { store.defaultNames },
+      draftEditing = draftEditing,
     )
   }
 

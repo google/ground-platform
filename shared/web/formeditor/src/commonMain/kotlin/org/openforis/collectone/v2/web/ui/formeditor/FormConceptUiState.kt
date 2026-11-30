@@ -97,14 +97,3 @@ data class ConceptSuggestionsState(
    */
   val addToDictionaryLabel: String? = null,
 )
-
-/** A question of a just-imported Form that matches a concept. */
-data class ImportMatch(
-  val questionKey: String,
-  val questionLabel: String,
-  val concept: LibraryConcept,
-  val sourceLabel: String,
-  /** Whether the match is exact or near-exact (pre-checked). */
-  val isStrong: Boolean,
-  val isChecked: Boolean = isStrong,
-)
