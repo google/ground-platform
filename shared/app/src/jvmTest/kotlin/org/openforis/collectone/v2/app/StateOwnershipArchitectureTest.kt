@@ -175,9 +175,9 @@ class StateOwnershipArchitectureTest {
       // The form being filled in: its definition, records, and field values are the form engine's
       // proto model.
       "DataCollectionActions.kt",
-      "DataCollectionFormHandler.kt",
       "DataCollectionSession.kt",
       "DataCollectionUiState.kt",
+      "DataCollectionViewModel.kt",
       "FormWizardLaunch.kt",
       "RecordDetailsState.kt",
       "WebMapDrawingHost.kt",

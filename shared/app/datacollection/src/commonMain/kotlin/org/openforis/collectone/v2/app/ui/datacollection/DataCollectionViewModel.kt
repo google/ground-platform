@@ -15,123 +15,549 @@ package org.openforis.collectone.v2.app.ui.datacollection
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
+import org.openforis.collectone.v2.app.domain.model.deviceFormEnvironment
+import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
+import org.openforis.collectone.v2.app.domain.usecase.FormSubmission
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
+import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
+import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.saveInto
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
+import org.openforis.collectone.v2.core.forms.model.EntityState
+import org.openforis.collectone.v2.core.forms.ui.FormWizardController
+import org.openforis.collectone.v2.map.LatLng as MapLatLng
+import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
- * ViewModel of data collection: the selected map feature and submission, and opening and completing
- * forms.
+ * ViewModel of data collection: the selected map feature and submission, and the form being filled
+ * in, from the available-forms sheet and the collector's consent through its `entityref` step and
+ * its work with the web map to the recorded submission ([DataCollectionUiState]).
  *
- * This class only assembles data collection and exposes it. The screen state is
- * [DataCollectionStore]'s; each group of user intents in [DataCollectionActions] is implemented by
- * its own handler: [DataCollectionRecordHandler], [DataCollectionFormHandler],
- * [DataCollectionEntityRefHandler], and [DataCollectionFormMapHandler] ([FormMapInteraction]). Side
- * effects outside this slice are published as [DataCollectionEvent]s for the app shell.
+ * It observes the surveys, the active survey's content, the measurement units, the signed-in
+ * collector, and the organizations, and holds everything else in one [DataCollectionSession], so an
+ * intent that changes the selection and the open form together changes them in one state update.
+ * Only the selection outlives the process, through the [SavedStateHandle]. Side effects outside
+ * data collection are published as [DataCollectionEvent]s for the app shell.
  */
-class DataCollectionViewModel private constructor(private val parts: DataCollectionParts) :
-  ViewModel(parts.core.scope),
-  DataCollectionActions,
-  DataCollectionRecordActions by parts.record,
-  DataCollectionFormActions by parts.forms,
-  DataCollectionEntityRefActions by parts.entityRef,
-  FormMapInteraction by parts.formMap {
-
-  constructor(
-    surveyRepository: SurveyRepository,
-    settingsRepository: SettingsRepository,
-    authRepository: AuthRepository,
-    locationRepository: LocationRepository,
-    completeFormSubmission: CompleteFormSubmissionUseCase,
-    launchForm: LaunchFormUseCase,
-    clock: Clock = Clock.System,
-    dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-    organizationRepository: OrganizationRepository? = null,
-    /** Keeps the selected map feature and submission across Android process death. */
-    savedState: SavedStateHandle = SavedStateHandle(),
-  ) : this(
-    DataCollectionStore(
-        scope = viewModelScopeOn(dispatcher),
-        surveyRepository = surveyRepository,
-        settingsRepository = settingsRepository,
-        authRepository = authRepository,
-        organizationRepository = organizationRepository,
-        savedState = savedState,
-      )
-      .let { core ->
-        val formMap = DataCollectionFormMapHandler(core)
-        val record = DataCollectionRecordHandler(core)
-        val forms =
-          DataCollectionFormHandler(
-            core,
-            locationRepository = locationRepository,
-            completeFormSubmission = completeFormSubmission,
-            launchForm = launchForm,
-            clock = clock,
-          )
-        val entityRef = DataCollectionEntityRefHandler(core)
-        DataCollectionParts(core, formMap, record, forms, entityRef)
+@OptIn(ExperimentalCoroutinesApi::class)
+class DataCollectionViewModel(
+  surveyRepository: SurveyRepository,
+  settingsRepository: SettingsRepository,
+  authRepository: AuthRepository,
+  private val locationRepository: LocationRepository,
+  private val completeFormSubmission: CompleteFormSubmissionUseCase,
+  private val launchForm: LaunchFormUseCase,
+  private val clock: Clock = Clock.System,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+  organizationRepository: OrganizationRepository? = null,
+  /** Keeps the selected map feature and submission across Android process death. */
+  savedState: SavedStateHandle = SavedStateHandle(),
+) : ViewModel(viewModelScopeOn(dispatcher)), DataCollectionActions {
+  /** What data collection reads from the local data store, as one snapshot. */
+  private val data: StateFlow<DataCollectionData> =
+    combine(
+        surveyRepository.observeSurveys(),
+        surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
+          surveyRepository.observeSurveyContent(id).map { id to it }
+        },
+        settingsRepository.observeUserSettings(),
+        authRepository.observeSession(),
+        organizationRepository?.observeOrganizations() ?: flowOf(emptyList()),
+      ) { surveys, (activeId, content), settings, auth, orgs ->
+        DataCollectionData(
+          surveys = surveys,
+          activeSurveyId = activeId,
+          content = content,
+          unitSystem = settings.measurementUnits,
+          profile = auth.profile,
+          organizations = orgs,
+        )
       }
-  )
+      .stateIn(viewModelScope, SharingStarted.Eagerly, DataCollectionData())
 
-  private val core
-    get() = parts.core
+  private val session =
+    MutableStateFlow(
+      DataCollectionSession(
+        selectedEntityId = savedState[SELECTED_ENTITY_KEY],
+        selectedSubmissionId = savedState[SELECTED_SUBMISSION_KEY],
+      )
+    )
 
-  private val savedState
-    get() = core.savedState
-
-  private val session
-    get() = core.session
-
-  init {
-    saveInto(savedState, SELECTED_ENTITY_KEY, session) { it.selectedEntityId }
-    saveInto(savedState, SELECTED_SUBMISSION_KEY, session) { it.selectedSubmissionId }
-  }
+  private val mutableEvents =
+    MutableSharedFlow<DataCollectionEvent>(
+      extraBufferCapacity = 64,
+      onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
 
   /** Outcomes of data collection actions that the app shell applies outside this slice. */
-  val events: Flow<DataCollectionEvent>
-    get() = parts.core.events
+  val events: Flow<DataCollectionEvent> = mutableEvents.asSharedFlow()
 
   /**
    * The web dashboard's draw-on-map host for the open form's geometry questions. Mobile never
    * starts drawing (its widgets capture the device GPS), so [WebMapDrawingHost.isDrawing] stays
    * `false` there.
    */
-  val webMapDrawing
-    get() = parts.core.webMapDrawing
+  val webMapDrawing =
+    WebMapDrawingHost(
+      controller = { session.value.controller },
+      onFrame = { bounds, maxZoom -> requestWebMapFraming(bounds, maxZoom) },
+    )
 
-  val uiState: StateFlow<DataCollectionUiState>
-    get() = parts.core.uiState
+  val uiState: StateFlow<DataCollectionUiState> =
+    combine(data, session) { data, session ->
+        buildDataCollectionUiState(data, session, webMapDrawing)
+      }
+      .stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        buildDataCollectionUiState(DataCollectionData(), DataCollectionSession(), webMapDrawing),
+      )
+
+  private val ui: DataCollectionUiState
+    get() = uiState.value
+
+  init {
+    saveInto(savedState, SELECTED_ENTITY_KEY, session) { it.selectedEntityId }
+    saveInto(savedState, SELECTED_SUBMISSION_KEY, session) { it.selectedSubmissionId }
+  }
+
+  private fun emit(event: DataCollectionEvent) {
+    mutableEvents.tryEmit(event)
+  }
+
+  /**
+   * Sets the open form's controller. Opening, replacing, or closing a form ends any map drawing
+   * started for the previous one, and drops a pending jump to one of its questions.
+   */
+  private fun setController(controller: FormWizardController?) {
+    if (controller !== session.value.controller) {
+      webMapDrawing.stopDrawing()
+      session.update { it.copy(controller = controller, webFormFocusRequest = null) }
+    }
+  }
 
   /** Returns session state to its defaults (used by the workbench's Reset). */
-  fun reset() = parts.forms.reset()
+  fun reset() {
+    setController(null)
+    session.update {
+      DataCollectionSession(
+        customFormDef = it.customFormDef,
+        webMapFramingToken = it.webMapFramingToken,
+        webFormFocusToken = it.webFormFocusToken,
+      )
+    }
+  }
 
   /**
    * A different survey became active: drops the selected record, the open form, and the forms
    * sheet, which were scoped to the previous survey.
    */
-  fun onSurveyActivated() = parts.record.onSurveyActivated()
+  fun onSurveyActivated() {
+    setController(null)
+    session.update {
+      it.copy(
+        selectedEntityId = null,
+        selectedSubmissionId = null,
+        activeEntityId = null,
+        activeFormId = null,
+        isAvailableFormsSheetOpen = false,
+        pendingConsentLaunch = null,
+      )
+    }
+    emit(DataCollectionEvent.EntityHighlighted(null))
+    emit(DataCollectionEvent.EntityBottomSheetExpanded(false))
+  }
 
   /**
    * Follows a map feature selected (or cleared) on the map, in a list, or by a cluster / place /
    * layer change: it becomes the selected record and any open submission closes.
    */
-  fun onEntitySelected(entityId: String?) = parts.record.onEntitySelected(entityId)
+  fun onEntitySelected(entityId: String?) {
+    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = null) }
+  }
 
   /** Follows straight-line navigation starting toward [entityId] and / or [submissionId]. */
-  fun onNavigationStarted(entityId: String?, submissionId: String?) =
-    parts.record.onNavigationStarted(entityId, submissionId)
+  fun onNavigationStarted(entityId: String?, submissionId: String?) {
+    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = submissionId) }
+  }
+
+  // --- Selected record ---
+
+  override fun selectSubmissionDetail(submissionId: String?) {
+    if (submissionId == null) {
+      session.update { it.copy(selectedSubmissionId = null) }
+      return
+    }
+    val parentEntity =
+      ui.survey.entities.firstOrNull { e -> e.submissions.any { it.id == submissionId } }
+    // Opening a submission of another map feature (e.g. from `Uploads`) frames that feature.
+    val framesOtherEntity = parentEntity != null && parentEntity.id != ui.selection.selectedEntityId
+    session.update {
+      it.copy(selectedSubmissionId = submissionId, selectedEntityId = parentEntity?.id)
+    }
+    emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
+    emit(
+      DataCollectionEvent.SubmissionOpened(
+        tableDatasetId = if (framesOtherEntity) parentEntity.datasetId else null
+      )
+    )
+    emit(DataCollectionEvent.EntityHighlighted(parentEntity?.id, frameAgain = framesOtherEntity))
+  }
+
+  override fun selectSubmissionGeometry(geometryId: String) {
+    val geom = ui.survey.submissionGeometries.firstOrNull { it.id == geometryId } ?: return
+    val entityId = geom.entityId.takeIf { it.isNotBlank() }
+    session.update {
+      it.copy(selectedEntityId = entityId, selectedSubmissionId = geom.submissionId)
+    }
+    emit(DataCollectionEvent.PlaceSelectionCleared)
+    emit(DataCollectionEvent.EntityHighlighted(entityId))
+    emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
+    emit(DataCollectionEvent.LayersSheetClosed)
+  }
+
+  override fun returnToBottomSheetList() {
+    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
+    emit(DataCollectionEvent.EntityHighlighted(null))
+    emit(DataCollectionEvent.DetailsReturnedToProperties)
+    emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
+    emit(DataCollectionEvent.ListShown)
+    emit(DataCollectionEvent.LayersSheetClosed)
+  }
+
+  override fun showEntityProperties() {
+    session.update { it.copy(selectedSubmissionId = null) }
+    emit(DataCollectionEvent.DetailsReturnedToProperties)
+  }
+
+  override fun clearSelection() {
+    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
+    emit(DataCollectionEvent.EntityHighlighted(null))
+  }
+
+  // --- Opening forms ---
+
+  override fun openAvailableFormsSheet() {
+    if (!ui.survey.canCollectData) return
+    session.update { it.copy(isAvailableFormsSheetOpen = true) }
+    emit(DataCollectionEvent.LayersSheetClosed)
+    emit(DataCollectionEvent.FormsSheetOpened)
+  }
+
+  override fun closeAvailableFormsSheet() {
+    session.update { it.copy(isAvailableFormsSheetOpen = false) }
+  }
+
+  override fun toggleAvailableFormsSheet() {
+    if (ui.openForm.isAvailableFormsSheetOpen) closeAvailableFormsSheet()
+    else openAvailableFormsSheet()
+  }
+
+  private fun requiresConsentBeforeLaunch(): Boolean {
+    val survey = data.value.activeSurvey ?: return false
+    return survey.requiresCollectorConsent && survey.id !in session.value.consentedSurveyIds
+  }
+
+  override fun acceptCollectorConsent() {
+    val pending = session.value.pendingConsentLaunch ?: return
+    val surveyId = data.value.activeSurvey?.id ?: data.value.activeSurveyId
+    session.update {
+      it.copy(
+        consentedSurveyIds =
+          if (surveyId.isNotBlank()) it.consentedSurveyIds + surveyId else it.consentedSurveyIds,
+        pendingConsentLaunch = null,
+      )
+    }
+    when (pending) {
+      is PendingFormLaunch.FromFab -> launchFormFromFab(pending.formId, pending.pickerMode)
+      is PendingFormLaunch.ForEntity -> launchFormForEntity(pending.entityId, pending.formId)
+    }
+  }
+
+  override fun dismissCollectorConsent() {
+    session.update { it.copy(pendingConsentLaunch = null) }
+  }
+
+  override fun launchFormFromFab(formId: String, pickerMode: MainSurveyViewMode) {
+    val current = ui
+    if (!current.survey.canCollectData) return
+    val form = current.survey.forms.firstOrNull { it.id == formId } ?: return
+    if (requiresConsentBeforeLaunch()) {
+      session.update {
+        it.copy(
+          isAvailableFormsSheetOpen = false,
+          pendingConsentLaunch = PendingFormLaunch.FromFab(formId, pickerMode),
+        )
+      }
+      return
+    }
+    val controller =
+      formWizardFor(
+        launchForm.withoutEntity(
+          customFormDef = current.openForm.customFormDef,
+          form = form,
+          entities = current.survey.entities,
+          canCollectData = current.survey.canCollectData,
+          surveyConfig = data.value.content.config,
+        ),
+        deviceFormEnvironment(clock),
+      )
+    setController(controller)
+    session.update {
+      it.copy(
+        isAvailableFormsSheetOpen = false,
+        wasFormLaunchedWithoutEntity = true,
+        entityRefSelectorViewMode = pickerMode,
+        entityRefSearchQuery = "",
+        activeEntityId = null,
+        activeFormId = form.id,
+      )
+    }
+    emit(DataCollectionEvent.LayersSheetClosed)
+    emit(DataCollectionEvent.FormOpened)
+  }
+
+  override fun launchFormForEntity(entityId: String, formId: String) {
+    val current = ui
+    if (!current.survey.canCollectData) return
+    val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
+    val form = current.survey.forms.firstOrNull { it.id == formId } ?: return
+    if (!current.isFormButtonEnabled(entity, form)) return
+    if (requiresConsentBeforeLaunch()) {
+      session.update {
+        it.copy(
+          isAvailableFormsSheetOpen = false,
+          pendingConsentLaunch = PendingFormLaunch.ForEntity(entityId, formId),
+        )
+      }
+      return
+    }
+    val controller =
+      formWizardFor(
+        launchForm(
+          customFormDef = current.openForm.customFormDef,
+          form = form,
+          entity = entity,
+          surveyConfig = data.value.content.config,
+        ),
+        deviceFormEnvironment(clock),
+      )
+    setController(controller)
+    session.update {
+      it.copy(
+        isAvailableFormsSheetOpen = false,
+        wasFormLaunchedWithoutEntity = false,
+        selectedEntityId = entity.id,
+        activeEntityId = entity.id,
+        activeFormId = form.id,
+      )
+    }
+    emit(DataCollectionEvent.EntityHighlighted(entity.id))
+    emit(DataCollectionEvent.LayersSheetClosed)
+    emit(DataCollectionEvent.FormOpened)
+  }
+
+  override fun launchActiveOrDefaultFormForTesting() {
+    when (val launch = chooseTestingFormLaunch(ui)) {
+      is TestingFormLaunch.ForEntity -> launchFormForEntity(launch.entityId, launch.formId)
+      is TestingFormLaunch.FromFab -> launchFormFromFab(launch.formId)
+      null -> Unit
+    }
+  }
+
+  override fun closeActiveFormRunner() {
+    val wasOpen = ui.isDataCollectionFormOpen
+    setController(null)
+    session.update {
+      it.copy(
+        activeEntityId = null,
+        activeFormId = null,
+        wasFormLaunchedWithoutEntity = false,
+        isSubmissionConfirmationShown = false,
+        entityRefSearchQuery = "",
+      )
+    }
+    if (wasOpen) emit(DataCollectionEvent.FormClosed)
+  }
+
+  override fun completeActiveFormSubmission(
+    recordInstance: RecordInstance?,
+    entityStates: List<EntityState>?,
+    showConfirmation: Boolean,
+  ) {
+    val current = ui
+    // The submission is recorded once: its confirmation is already showing.
+    if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
+    val controller = current.openForm.activeFormWizardController
+    val location = locationRepository.getLocationSnapshot()
+    val profile = data.value.profile
+    val unitSystem = data.value.unitSystem
+    val check =
+      checkSubmissionQuota(
+        data = data.value,
+        activeEntityId = current.openForm.activeDataCollectionEntityId,
+        wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+      )
+    if (check is QuotaCheckResult.Exceeded) {
+      viewModelScope.launch { emit(DataCollectionEvent.Notice(check.message.toUiText())) }
+      return
+    }
+
+    viewModelScope.launch {
+      val result =
+        completeFormSubmission.submit(
+          FormSubmission(
+            recordInstance = recordInstance,
+            entityStates = entityStates,
+            formRunner = controller?.let(::WizardFormRunner),
+            customFormDef = current.openForm.customFormDef,
+            activeFormId = current.openForm.activeDataCollectionFormId,
+            activeEntityId = current.openForm.activeDataCollectionEntityId,
+            selectedEntityId = current.selection.selectedEntityId,
+            wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+          ),
+          collector = profile,
+          location = location,
+          unitSystem = unitSystem,
+        ) ?: return@launch
+      session.update {
+        it.copy(
+          selectedEntityId = result.selectedEntityId,
+          selectedSubmissionId =
+            when {
+              // The confirmation leads to the saved map feature, not to the submission's answers.
+              showConfirmation && result.selectedEntityId != null -> null
+              result.updateSelectedSubmissionId -> result.selectedSubmissionId
+              else -> it.selectedSubmissionId
+            },
+          isSubmissionConfirmationShown = showConfirmation,
+        )
+      }
+      emit(DataCollectionEvent.EntityHighlighted(result.selectedEntityId))
+      if (showConfirmation) return@launch
+      emit(DataCollectionEvent.Notice(result.notice.toUiText()))
+      closeActiveFormRunner()
+    }
+  }
+
+  override fun dismissSubmissionConfirmation() {
+    val current = ui
+    if (!current.openForm.isSubmissionConfirmationShown) return
+    closeActiveFormRunner()
+    val entityId = current.selection.selectedEntityId ?: return
+    emit(DataCollectionEvent.DetailsReturnedToProperties)
+    emit(DataCollectionEvent.EntityHighlighted(entityId, frameAgain = true))
+  }
+
+  override fun updateCustomFormDef(
+    formDef: FormDef?,
+    isPreset: Boolean,
+    relaunchOpenForm: Boolean,
+  ) {
+    session.update { it.copy(customFormDef = formDef) }
+    val current = ui
+    if (!relaunchOpenForm || current.openForm.activeFormWizardController == null) return
+    val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
+    setController(
+      formWizardFor(
+        launchForm.relaunch(
+          customFormDef = formDef,
+          isPreset = isPreset,
+          form = form,
+          entities = current.survey.entities,
+          canCollectData = current.survey.canCollectData,
+          wasLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+          pickedEntityId = current.openForm.activeDataCollectionEntityId,
+          surveyConfig = data.value.content.config,
+        ),
+        deviceFormEnvironment(clock),
+      )
+    )
+  }
+
+  // --- `entityref` step ---
+
+  override fun updateEntityRefSelectorViewMode(mode: MainSurveyViewMode) {
+    session.update { it.copy(entityRefSelectorViewMode = mode) }
+  }
+
+  override fun updateEntityRefSearchQuery(query: String) {
+    session.update { it.copy(entityRefSearchQuery = query) }
+  }
+
+  override fun selectEntityRefForActiveForm(entityId: String) {
+    val current = ui
+    val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
+    val form = current.activeDataCollectionForm
+    if (form != null && form.requiresEntity && !current.isFormButtonEnabled(entity, form)) return
+    session.update {
+      it.copy(
+        activeEntityId = entity.id,
+        selectedEntityId = entity.id,
+        entityRefFramingEpoch =
+          if (entity.hasGeometry) it.entityRefFramingEpoch + 1 else it.entityRefFramingEpoch,
+      )
+    }
+    emit(DataCollectionEvent.EntityHighlighted(entity.id))
+    if (entity.hasGeometry) emit(DataCollectionEvent.MapRecenteredOnEntity(entity))
+    current.openForm.activeFormWizardController?.let { ctrl ->
+      ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)
+      prepopulateEntityReference(ctrl, entity.id)
+    }
+  }
+
+  // --- Web dashboard: draw on map, framing, focus ---
+
+  override fun addWebMapDrawingVertex(latLng: MapLatLng) = webMapDrawing.addVertex(latLng)
+
+  override fun focusWebFormQuestion(path: String) {
+    session.update {
+      val token = it.webFormFocusToken + 1
+      it.copy(webFormFocusToken = token, webFormFocusRequest = FormFocusRequest(path, token))
+    }
+  }
+
+  override fun consumeWebFormFocusRequest() {
+    session.update { it.copy(webFormFocusRequest = null) }
+  }
+
+  override fun requestWebMapFraming(bounds: LngLatBounds, maxZoom: Double) {
+    session.update {
+      val token = it.webMapFramingToken + 1
+      it.copy(
+        webMapFramingToken = token,
+        webMapFramingRequest = MapFramingRequest(bounds, maxZoom, token),
+      )
+    }
+  }
 }
 
 /** [SavedStateHandle] key of the selected map feature. */

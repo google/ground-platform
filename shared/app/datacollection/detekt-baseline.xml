@@ -10,7 +10,7 @@
     <ID>LongMethod:SurveyBottomSheetContent.kt$@Composable fun SubmissionFullDetailsCard( uiState: SubmissionDetailsUiState, backLabel: String, onBack: () -&gt; Unit, onSharePdf: () -&gt; Unit, onCycleSyncStatus: () -&gt; Unit = {}, isSidePanel: Boolean = false, showBackButton: Boolean = true, showHeader: Boolean = true, showTitle: Boolean = true, )</ID>
     <ID>LongMethod:SurveyBottomSheetContent.kt$@Composable internal fun FormGroupedSubmissionsSection( groups: List&lt;FormSubmissionsGroup&gt;, viewer: SubmissionViewer, showTargetEntityLabel: Boolean, showFormActionSubtitle: Boolean, onSelectSubmission: (SubmissionPreviewItem) -&gt; Unit, showSyncStatus: Boolean = true, )</ID>
     <ID>LongMethod:SurveyBottomSheetContent.kt$@Composable internal fun SyncStatusIndicatorBadge( syncStatus: SyncStatus, modifier: Modifier = Modifier, countSuffix: String? = null, isHighlighted: Boolean = false, onClick: (() -&gt; Unit)? = null, )</ID>
-    <ID>ReturnCount:DataCollectionFormHandler.kt$DataCollectionFormHandler$override fun launchFormForEntity(entityId: String, formId: String)</ID>
+    <ID>ReturnCount:DataCollectionViewModel.kt$DataCollectionViewModel$override fun launchFormForEntity(entityId: String, formId: String)</ID>
     <ID>UnusedParameter:SurveyBottomSheetContent.kt$showSyncStatus: Boolean = true</ID>
   </CurrentIssues>
 </SmellBaseline>

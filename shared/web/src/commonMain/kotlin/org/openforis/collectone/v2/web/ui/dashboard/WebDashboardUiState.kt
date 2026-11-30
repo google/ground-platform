@@ -33,8 +33,9 @@ import org.openforis.collectone.v2.web.ui.timeseries.TimeSeriesUiState
 /**
  * What the [WebDashboardPage] shows: its own layout ([dashboard]), how each dataset can be exported
  * ([exports]), the changes waiting to upload ([uploads]), the selected record and open form
- * ([dataCollection]), the record sharing dialogs ([recordSharing]), the survey map ([map]) and its basemap and imagery ([mapImagery]), and the
- * dedicated "Time series & imagery" bottom sheet ([timeSeries]).
+ * ([dataCollection]), the record sharing dialogs ([recordSharing]), the survey map ([map]) and its
+ * basemap and imagery ([mapImagery]), and the dedicated "Time series & imagery" bottom sheet
+ * ([timeSeries]).
  */
 internal data class WebDashboardUiState(
   val dashboard: DashboardUiState,

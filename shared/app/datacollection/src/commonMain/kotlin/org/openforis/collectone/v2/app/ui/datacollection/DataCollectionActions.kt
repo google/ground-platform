@@ -139,7 +139,7 @@ interface DataCollectionEntityRefActions {
 
   fun updateEntityRefSearchQuery(query: String)
 
-  fun clearEntityRefSearchQuery()
+  fun clearEntityRefSearchQuery() = updateEntityRefSearchQuery("")
 
   /**
    * Picks [entityId] as the open form's target feature at the `entityref` step: selects it, fills

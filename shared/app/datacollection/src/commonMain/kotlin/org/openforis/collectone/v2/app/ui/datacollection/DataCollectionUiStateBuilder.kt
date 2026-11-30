@@ -23,7 +23,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 // ViewModel stays a thin state holder and tests call them with plain values.
 
 /**
- * The screen state of data collection, built from the store's [data] and the [session].
+ * The screen state of data collection, built from the local data store's [data] and the [session].
  * [webMapDrawing] is passed through unchanged.
  */
 internal fun buildDataCollectionUiState(
