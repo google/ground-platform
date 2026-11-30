@@ -96,6 +96,30 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
     dataCollectionUiState = dataCollectionUiState,
     recordSharingUiState = recordSharingUiState,
     actions = state,
+    wayfindingActions =
+      object : org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingActions {
+        override fun updateUserGpsLocation(
+          newNormalizedX: Float,
+          newNormalizedY: Float,
+          coordinatesLabel: String?,
+        ) {}
+
+        override fun startNavigationToEntity(entityId: String) {}
+
+        override fun startNavigationToSubmission(submissionId: String) {}
+
+        override fun startNavigationToPlace(
+          place: org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
+        ) {}
+
+        override fun toggleNavigationToEntity(entityId: String) {}
+
+        override fun toggleNavigationToSubmission(submissionId: String) {}
+
+        override fun stopNavigation() {}
+
+        override fun stepUserTowardNavigationTarget(stepFraction: Float) {}
+      },
     mapActions = state.viewModels.surveyMap,
     mapImageryActions = state.viewModels.surveyMapImagery,
     dataCollectionActions = state.viewModels.dataCollection,

@@ -74,7 +74,8 @@ class SurveyRecordsUiStatesTest {
           states.dataCollection.let { it.copy(survey = it.survey.copy(canCollectData = false)) }
       )
 
-    val details = readOnly.entityDetailsUiState(entity, onWeb = true, badges = viewModels.surveyMap)
+    val details =
+      readOnly.entityDetailsUiState(entity, onWeb = true, badges = viewModels.surveyMapWayfinding)
 
     assertEquals(emptyList(), details.formLaunchers)
   }

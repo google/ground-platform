@@ -61,7 +61,7 @@ class SessionNoticesTest {
   fun navigatingToAMapFeature_noticesTheNavigationTarget() = runTest {
     val entity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
 
-    session.viewModels.surveyMap.startNavigationToEntity(entity.id)
+    session.viewModels.surveyMapWayfinding.startNavigationToEntity(entity.id)
 
     val notice = shownNotice()
     assertTrue(notice.startsWith("Straight-line navigation to ${entity.label} ("), notice)
@@ -75,7 +75,7 @@ class SessionNoticesTest {
       }
     val submission = entity.submissions.first()
 
-    session.viewModels.surveyMap.startNavigationToSubmission(submission.id)
+    session.viewModels.surveyMapWayfinding.startNavigationToSubmission(submission.id)
 
     val notice = shownNotice()
     val expected =
@@ -88,7 +88,7 @@ class SessionNoticesTest {
   fun stoppingNavigation_clearsTheNotice() {
     session.searchableListActions.toggleNavigationToPlace("place-karima-forest")
 
-    session.viewModels.surveyMap.stopNavigation()
+    session.viewModels.surveyMapWayfinding.stopNavigation()
 
     assertNull(session.notices.notice.value)
   }

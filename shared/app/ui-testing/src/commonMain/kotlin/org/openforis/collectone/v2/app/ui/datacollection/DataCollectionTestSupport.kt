@@ -24,6 +24,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocal
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.ImpactEventRepositoryImpl
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.v2.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.MutationRepositoryImpl
@@ -102,6 +103,8 @@ class DataCollectionFixture(
     )
   private val resolveFormDef = ResolveFormDefForLaunchUseCase(SampleFallbackForms)
 
+  val selectionRepository = InMemorySelectionRepository()
+
   /** The device clock new submissions record as their `clientUpdatedAt`. */
   val submissionClock = FakeClock(Instant.parse("2026-10-01T09:30:00Z"))
   val viewModel =
@@ -121,6 +124,7 @@ class DataCollectionFixture(
         ),
       launchForm = LaunchFormUseCase(resolveFormDef),
       clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),
+      selectionRepository = selectionRepository,
       organizationRepository = OrganizationRepositoryImpl(store),
     )
   val uiState

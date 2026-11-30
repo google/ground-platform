@@ -23,12 +23,15 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
+import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.v2.app.domain.model.OfflineAreaLayer
 import org.openforis.collectone.v2.app.domain.model.OfflineAreaLayerStatus
 import org.openforis.collectone.v2.app.domain.model.OfflineAreaName
 import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.OfflineMapArea
 import org.openforis.collectone.v2.app.domain.model.Organization
+import org.openforis.collectone.v2.app.domain.repository.NavigationTargetState
+import org.openforis.collectone.v2.app.domain.repository.SelectionState
 import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
 import org.openforis.collectone.v2.map.LngLatBounds
@@ -226,29 +229,20 @@ class SurveyMapUiStateBuilderTest {
   @Test
   fun findPlaceById_prefersTheSelectedPlace_thenTheNavigationTarget_thenLocalPlaces() {
     val local = data.localPlaces.first { it.id == SEEDED_PLACE_ID }
-    assertEquals(local, findPlaceById(SEEDED_PLACE_ID, data, SurveyMapSession()))
+    assertEquals(local, findPlaceById(SEEDED_PLACE_ID, data, SelectionState(), null))
 
     val target = local.copy(name = "Navigated")
     val selected = local.copy(name = "Selected")
-    assertEquals(
-      target,
-      findPlaceById(SEEDED_PLACE_ID, data, SurveyMapSession(navigationTargetPlace = target)),
-    )
+    val navTarget = NavigationTargetState(NavigationTargetKind.PLACE, SEEDED_PLACE_ID, target)
+    assertEquals(target, findPlaceById(SEEDED_PLACE_ID, data, SelectionState(), navTarget))
     assertEquals(
       selected,
-      findPlaceById(
-        SEEDED_PLACE_ID,
-        data,
-        SurveyMapSession(lastSelectedPlace = selected, navigationTargetPlace = target),
-      ),
+      findPlaceById(SEEDED_PLACE_ID, data, SelectionState(selectedPlace = selected), navTarget),
     )
     // Snapshots resolve even after the search results no longer contain the place.
     val noPlaces = data.copy(localPlaces = emptyList())
-    assertEquals(
-      target,
-      findPlaceById(SEEDED_PLACE_ID, noPlaces, SurveyMapSession(navigationTargetPlace = target)),
-    )
-    assertNull(findPlaceById(SEEDED_PLACE_ID, noPlaces, SurveyMapSession()))
+    assertEquals(target, findPlaceById(SEEDED_PLACE_ID, noPlaces, SelectionState(), navTarget))
+    assertNull(findPlaceById(SEEDED_PLACE_ID, noPlaces, SelectionState(), null))
   }
 
   @Test

@@ -153,7 +153,7 @@ class SurveyMapViewModelIntentsTest {
   @Test
   fun navigationToSubmission_selectsItsFeature_showsItsLayer_andToggles() = runTest {
     val f = MapViewModelFixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val submission = entity.submissions.first()
     runNow {
@@ -165,8 +165,8 @@ class SurveyMapViewModelIntentsTest {
     }
     assertFalse(entity.layerId in f.uiState.visibleLayerIds)
 
-    f.viewModel.events.test {
-      f.viewModel.toggleNavigationToSubmission(submission.id)
+    f.wayfinding.events.test {
+      f.wayfinding.toggleNavigationToSubmission(submission.id)
       val started = assertIs<SurveyMapEvent.NavigationStarted>(awaitItem())
       assertEquals(submission.id, started.submissionId)
       assertEquals(
@@ -180,9 +180,9 @@ class SurveyMapViewModelIntentsTest {
         NavigationTargetKind.SUBMISSION,
         f.uiState.wayfinding.activeNavigation?.targetKind,
       )
-      assertNotNull(f.viewModel.distanceAndBearingToSubmission(submission.id))
+      assertNotNull(f.wayfinding.distanceAndBearingToSubmission(submission.id))
 
-      f.viewModel.toggleNavigationToSubmission(submission.id)
+      f.wayfinding.toggleNavigationToSubmission(submission.id)
       assertEquals(SurveyMapEvent.NavigationStopped, awaitItem())
       assertNull(f.uiState.wayfinding.navigationTargetKind)
     }
@@ -191,10 +191,10 @@ class SurveyMapViewModelIntentsTest {
   @Test
   fun navigationToUnknownTargets_doesNothing() = runTest {
     val f = MapViewModelFixture()
-    f.viewModel.events.test {
-      f.viewModel.startNavigationToEntity("unknown")
-      f.viewModel.startNavigationToSubmission("unknown")
-      f.viewModel.stepUserTowardNavigationTarget()
+    f.wayfinding.events.test {
+      f.wayfinding.startNavigationToEntity("unknown")
+      f.wayfinding.startNavigationToSubmission("unknown")
+      f.wayfinding.stepUserTowardNavigationTarget()
       expectNoEvents()
     }
     assertNull(f.uiState.wayfinding.navigationTargetKind)
@@ -203,9 +203,9 @@ class SurveyMapViewModelIntentsTest {
   @Test
   fun steppingTowardTheTarget_eventuallyArrivesOnIt() {
     val f = MapViewModelFixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
-    f.viewModel.startNavigationToEntity(SEEDED_ENTITY_ID)
-    repeat(30) { f.viewModel.stepUserTowardNavigationTarget(stepFraction = 1f) }
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.startNavigationToEntity(SEEDED_ENTITY_ID)
+    repeat(30) { f.wayfinding.stepUserTowardNavigationTarget(stepFraction = 1f) }
     val nav = assertNotNull(f.uiState.wayfinding.activeNavigation)
     assertTrue(nav.vector.distanceMeters <= 18)
   }
@@ -213,44 +213,44 @@ class SurveyMapViewModelIntentsTest {
   @Test
   fun wayfindingBadges_measureFromTheUser() {
     val f = MapViewModelFixture()
-    assertNull(f.viewModel.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
-    val toEntity = assertNotNull(f.viewModel.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
-    assertNull(f.viewModel.distanceAndBearingToEntity("unknown"))
-    assertNull(f.viewModel.distanceAndBearingToSubmission("unknown"))
+    assertNull(f.wayfinding.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    val toEntity = assertNotNull(f.wayfinding.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
+    assertNull(f.wayfinding.distanceAndBearingToEntity("unknown"))
+    assertNull(f.wayfinding.distanceAndBearingToSubmission("unknown"))
 
     val place = assertNotNull(f.viewModel.findPlaceById(SEEDED_PLACE_ID))
     val (placeX, placeY) = f.uiState.survey.anchor.positionOf(place.position)
-    val toPlace = assertNotNull(f.viewModel.distanceAndBearingToPlace(place))
+    val toPlace = assertNotNull(f.wayfinding.distanceAndBearingToPlace(place))
     assertEquals(
-      f.viewModel.computeStraightLineVector(placeX, placeY).distanceMeters,
+      f.wayfinding.computeStraightLineVector(placeX, placeY).distanceMeters,
       toPlace.distanceMeters,
     )
 
     // Walking onto the feature brings the distance down.
     val entity = f.uiState.survey.entities.first { it.id == SEEDED_ENTITY_ID }
     val (x, y) = f.uiState.survey.anchor.positionOf(assertNotNull(entity.position))
-    f.viewModel.updateUserGpsLocation(x, y)
-    val after = assertNotNull(f.viewModel.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
+    f.wayfinding.updateUserGpsLocation(x, y)
+    val after = assertNotNull(f.wayfinding.distanceAndBearingToEntity(SEEDED_ENTITY_ID))
     assertTrue(after.distanceMeters < toEntity.distanceMeters)
   }
 
   @Test
   fun geometryFields_ofSubmissions_resolveToTheirGeometry() {
     val f = MapViewModelFixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val data = seededMapData()
     val geometry = data.submissionGeometries.first()
     val submission = data.allSubmissions.first { it.id == geometry.submissionId }
     val field =
       submission.fields.first {
-        f.viewModel.isSubmissionFieldGeometry(submission.id, it)
+        f.wayfinding.isSubmissionFieldGeometry(submission.id, it)
       }
-    assertNotNull(f.viewModel.distanceAndBearingToSubmissionField(submission.id, field))
-    assertNotNull(f.viewModel.resolveSubmissionTargetGeometry(submission.id))
+    assertNotNull(f.wayfinding.distanceAndBearingToSubmissionField(submission.id, field))
+    assertNotNull(f.wayfinding.resolveSubmissionTargetGeometry(submission.id))
     submission.fields
-      .filterNot { f.viewModel.isSubmissionFieldGeometry(submission.id, it) }
-      .forEach { assertNull(f.viewModel.distanceAndBearingToSubmissionField(submission.id, it)) }
+      .filterNot { f.wayfinding.isSubmissionFieldGeometry(submission.id, it) }
+      .forEach { assertNull(f.wayfinding.distanceAndBearingToSubmissionField(submission.id, it)) }
   }
 
   @Test

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.first
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
+import org.openforis.collectone.v2.app.data.repository.InMemoryNavigationRepository
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.PlaceRepositoryImpl
@@ -74,18 +76,34 @@ internal class MapViewModelFixture(
   val store = seededStore()
   val surveyRepository = SurveyRepositoryImpl(store)
   val locationRepository = LocationRepositoryImpl()
+  val selectionRepository = InMemorySelectionRepository()
+  val navigationRepository = InMemoryNavigationRepository()
+  private val settingsRepository = SettingsRepositoryImpl(store)
+  private val computeWayfinding = ComputeWayfindingNavigationUseCase()
   val viewModel =
     SurveyMapViewModel(
       surveyRepository = surveyRepository,
       organizationRepository = OrganizationRepositoryImpl(store),
-      settingsRepository = SettingsRepositoryImpl(store),
+      settingsRepository = settingsRepository,
       locationRepository = locationRepository,
       placeRepository = PlaceRepositoryImpl(store),
       dispatcher = dispatcher,
       connectivityRepository = ConnectivityRepository(),
       clusterMapFeatures = ClusterMapFeaturesUseCase(),
-      computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
+      computeWayfindingNavigation = computeWayfinding,
+      selectionRepository = selectionRepository,
+      navigationRepository = navigationRepository,
       offlineMapRepository = offlineMapRepository,
+    )
+  val wayfinding =
+    SurveyMapWayfindingViewModel(
+      surveyRepository = surveyRepository,
+      settingsRepository = settingsRepository,
+      locationRepository = locationRepository,
+      selectionRepository = selectionRepository,
+      navigationRepository = navigationRepository,
+      computeWayfindingNavigation = computeWayfinding,
+      dispatcher = dispatcher,
     )
   val imagery =
     SurveyMapImageryViewModel(

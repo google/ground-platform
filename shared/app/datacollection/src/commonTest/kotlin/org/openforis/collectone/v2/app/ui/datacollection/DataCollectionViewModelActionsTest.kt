@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.forms.DataType
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
@@ -58,6 +59,7 @@ class DataCollectionViewModelActionsTest {
       SavedStateHandle(
         mapOf("selectedEntityId" to "entity-a", "selectedSubmissionId" to "sub-initial")
       )
+    val selectionRepository = InMemorySelectionRepository()
     val vm =
       DataCollectionViewModel(
         surveyRepository = holder.surveyRepository,
@@ -66,6 +68,7 @@ class DataCollectionViewModelActionsTest {
         locationRepository = holder.locationRepository,
         completeFormSubmission = holder.completeFormSubmissionUseCase,
         launchForm = holder.launchFormUseCase,
+        selectionRepository = selectionRepository,
         savedState = savedState,
       )
 
@@ -73,7 +76,8 @@ class DataCollectionViewModelActionsTest {
     assertEquals("sub-initial", vm.uiState.value.selection.selectedSubmissionId)
     assertTrue(vm.uiState.value.hasSelectedRecord)
 
-    vm.onNavigationStarted("entity-b", "sub-next")
+    selectionRepository.selectEntity("entity-b")
+    vm.onNavigationStarted("sub-next")
     assertEquals("entity-b", savedState["selectedEntityId"])
     assertEquals("sub-next", savedState["selectedSubmissionId"])
 
@@ -94,28 +98,29 @@ class DataCollectionViewModelActionsTest {
     f.viewModel.onEntitySelected(firstEntity.id)
     f.viewModel.events.test {
       // Selecting a submission on another entity frames that entity and switches the table.
+      val epochBefore = f.selectionRepository.selection.value.entitySelectionEpoch
       val otherSub = secondEntity.submissions.first()
       f.viewModel.selectSubmissionDetail(otherSub.id)
       assertEquals(secondEntity.id, f.uiState.selection.selectedEntityId)
       assertEquals(otherSub.id, f.uiState.selection.selectedSubmissionId)
       assertEquals(secondEntity, f.uiState.selectedEntity)
       assertEquals(otherSub, f.uiState.selectedSubmission)
+      assertEquals(epochBefore + 1, f.selectionRepository.selection.value.entitySelectionEpoch)
       assertEquals(
         listOf(
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.SubmissionOpened(secondEntity.datasetId),
-          DataCollectionEvent.EntityHighlighted(secondEntity.id, frameAgain = true),
         ),
         takeReceivedItems(),
       )
 
       // Selecting the same entity's submission again neither re-frames nor switches dataset.
       f.viewModel.selectSubmissionDetail(otherSub.id)
+      assertEquals(epochBefore + 1, f.selectionRepository.selection.value.entitySelectionEpoch)
       assertEquals(
         listOf(
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.SubmissionOpened(null),
-          DataCollectionEvent.EntityHighlighted(secondEntity.id, frameAgain = false),
         ),
         takeReceivedItems(),
       )
@@ -133,7 +138,6 @@ class DataCollectionViewModelActionsTest {
       assertEquals(
         listOf(
           DataCollectionEvent.PlaceSelectionCleared,
-          DataCollectionEvent.EntityHighlighted(geom.entityId),
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.LayersSheetClosed,
         ),
@@ -151,7 +155,6 @@ class DataCollectionViewModelActionsTest {
       assertFalse(f.uiState.hasSelectedRecord)
       assertEquals(
         listOf(
-          DataCollectionEvent.EntityHighlighted(null),
           DataCollectionEvent.DetailsReturnedToProperties,
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.ListShown,
@@ -312,16 +315,15 @@ class DataCollectionViewModelActionsTest {
         assertTrue(f.uiState.openForm.isSubmissionConfirmationShown)
         assertTrue(f.uiState.isDataCollectionFormOpen)
         assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
-        assertEquals(
-          listOf<DataCollectionEvent>(DataCollectionEvent.EntityHighlighted(target.id)),
-          takeReceivedItems(),
-        )
+        assertEquals(target.id, f.selectionRepository.selection.value.entityId)
+        assertEquals(emptyList(), takeReceivedItems())
 
         // Submitting again from the confirmation records nothing more.
         f.viewModel.completeActiveFormSubmission(showConfirmation = true)
         assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
         assertEquals(emptyList(), takeReceivedItems())
 
+        val epochBeforeContinue = f.selectionRepository.selection.value.entitySelectionEpoch
         f.viewModel.dismissSubmissionConfirmation()
 
         // Continue lands on the updated feature: its properties, framed on the map.
@@ -330,10 +332,13 @@ class DataCollectionViewModelActionsTest {
         assertEquals(target.id, f.uiState.selection.selectedEntityId)
         assertNull(f.uiState.selection.selectedSubmissionId)
         assertEquals(
+          epochBeforeContinue + 1,
+          f.selectionRepository.selection.value.entitySelectionEpoch,
+        )
+        assertEquals(
           listOf(
             DataCollectionEvent.FormClosed,
             DataCollectionEvent.DetailsReturnedToProperties,
-            DataCollectionEvent.EntityHighlighted(target.id, frameAgain = true),
           ),
           takeReceivedItems(),
         )

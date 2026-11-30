@@ -109,6 +109,8 @@ class SavedUiStateTest {
       locationRepository = holder.locationRepository,
       completeFormSubmission = holder.completeFormSubmissionUseCase,
       launchForm = holder.launchFormUseCase,
+      selectionRepository =
+        org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository(),
       savedState = savedState,
     )
 }

@@ -19,16 +19,15 @@ import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.toClusterFeatures
+import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
+import org.openforis.collectone.v2.app.domain.repository.NavigationTargetState
+import org.openforis.collectone.v2.app.domain.repository.SelectionState
 import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
 
 /**
- * Derives [SurveyMapUiState] from the store snapshot ([SurveyMapData]) and the map's session state
- * ([SurveyMapSession]).
- *
- * Clustering is the expensive part, so [clustersFor] memoizes the last result on its inputs. The
- * memo is plain fields without synchronization: it is only touched from the ViewModel's
- * single-threaded dispatcher (the `uiState` combine and the actions that run on the main thread).
+ * Derives [SurveyMapUiState] from [SurveyMapData], [SurveyMapSession], [SelectionState],
+ * [DeviceLocationSnapshot], and [NavigationTargetState], memoizing clusters across pans.
  *
  * @param canSaveMapAreas whether this device can save map areas; fixed for the ViewModel's life.
  */
@@ -40,9 +39,14 @@ internal class SurveyMapUiStateBuilder(
   private var cachedClustersKey: String = ""
   private var cachedClustersResult: List<MapFeatureCluster> = emptyList()
 
-  fun build(data: SurveyMapData, session: SurveyMapSession): SurveyMapUiState {
+  fun build(
+    data: SurveyMapData,
+    session: SurveyMapSession,
+    selection: SelectionState = SelectionState(),
+    location: DeviceLocationSnapshot = DeviceLocationSnapshot(),
+    navigationTarget: NavigationTargetState? = null,
+  ): SurveyMapUiState {
     val organizations = data.organizations
-    // The survey's own organization; a survey shared with all users has none to show.
     val surveyOrganization =
       data.activeSurvey
         ?.organizationId
@@ -52,21 +56,24 @@ internal class SurveyMapUiStateBuilder(
       survey = surveyState(data, session, surveyOrganization),
       isLayersSheetOpen = session.isLayersSheetOpen,
       offline = offlineState(data, session),
-      camera = cameraState(data, session),
+      camera = cameraState(data, session, location),
       selection =
         SurveyMapSelectionState(
-          selectedEntityId = session.selectedEntityId,
-          entitySelectionEpoch = session.entitySelectionEpoch,
+          selectedEntityId = selection.entityId,
+          entitySelectionEpoch = selection.entitySelectionEpoch,
           isEntityBottomSheetExpanded = session.isEntityBottomSheetExpanded,
-          selectedClusterId = session.selectedClusterId,
-          selectedPlace = session.selectedPlaceId?.let { findPlaceById(it, data, session) },
+          selectedClusterId = selection.selectedClusterId,
+          selectedPlace =
+            selection.selectedPlaceId?.let {
+              findPlaceById(it, data, selection, navigationTarget)
+            },
           isOnline = data.isOnline,
         ),
       wayfinding =
         SurveyMapWayfindingState(
-          navigationTargetKind = session.navigationTargetKind,
-          navigationTargetId = session.navigationTargetId,
-          activeNavigation = activeNavigation(data, session),
+          navigationTargetKind = navigationTarget?.kind,
+          navigationTargetId = navigationTarget?.targetId,
+          activeNavigation = activeNavigation(data, selection, location, navigationTarget),
         ),
     )
   }
@@ -101,14 +108,18 @@ internal class SurveyMapUiStateBuilder(
       framingEpoch = session.framingEpoch,
     )
 
-  private fun cameraState(data: SurveyMapData, session: SurveyMapSession) =
+  private fun cameraState(
+    data: SurveyMapData,
+    session: SurveyMapSession,
+    location: DeviceLocationSnapshot,
+  ) =
     SurveyMapCameraState(
-      userGpsNormalizedX = session.userGpsNormalizedX,
-      userGpsNormalizedY = session.userGpsNormalizedY,
-      userLatLng = session.location.latLngOrNull(),
-      hasKnownLocation = session.location.hasLocation,
-      userGpsCoordinatesLabel = session.location.coordinatesLabel,
-      gnssAccuracyMeters = session.location.gnssAccuracyMeters,
+      userGpsNormalizedX = location.normalizedX,
+      userGpsNormalizedY = location.normalizedY,
+      userLatLng = location.latLngOrNull(),
+      hasKnownLocation = location.hasLocation,
+      userGpsCoordinatesLabel = location.coordinatesLabel,
+      gnssAccuracyMeters = location.gnssAccuracyMeters,
       unitSystem = data.unitSystem,
       isCameraFollowingUser = session.isCameraFollowingUser,
       locationLockState = session.locationLockState,
@@ -118,15 +129,11 @@ internal class SurveyMapUiStateBuilder(
       mapScaleBarSpec =
         clusterMapFeatures.computeScaleBarSpec(
           baseZoom = data.anchor.zoom,
-          latitudeDeg = session.desiredCamera(data.anchor).center.latitude,
+          latitudeDeg = session.desiredCamera(data.anchor, location).center.latitude,
           mapZoomDelta = session.mapZoomDelta,
         ),
     )
 
-  /**
-   * The layer's own nouns (`"coffee parcels"`) when exactly one visible entity dataset layer has
-   * map features and names them; otherwise the generic map feature nouns.
-   */
   private fun countNoun(data: SurveyMapData): MapFeatureNoun {
     val entities = data.entities
     if (entities.isEmpty()) return MapFeatureNoun.Generic
@@ -165,24 +172,26 @@ internal class SurveyMapUiStateBuilder(
     return computed
   }
 
-  /** The navigation line to the session's target, or `null` when not navigating or unresolved. */
+  /** The navigation line to [navigationTarget], or `null` when not navigating or unresolved. */
   fun activeNavigation(
     data: SurveyMapData,
-    session: SurveyMapSession,
+    selection: SelectionState,
+    location: DeviceLocationSnapshot,
+    navigationTarget: NavigationTargetState?,
   ): StraightLineNavigationState? {
-    if (!session.location.hasLocation) return null
+    if (!location.hasLocation) return null
     return computeWayfindingNavigation.resolveActiveNavigationState(
-      navigationTargetKind = session.navigationTargetKind,
-      navigationTargetId = session.navigationTargetId,
-      fromNormalizedX = session.userGpsNormalizedX,
-      fromNormalizedY = session.userGpsNormalizedY,
+      navigationTargetKind = navigationTarget?.kind,
+      navigationTargetId = navigationTarget?.targetId,
+      fromNormalizedX = location.normalizedX,
+      fromNormalizedY = location.normalizedY,
       unitSystem = data.unitSystem,
       entities = data.entities,
       allSubmissions = data.allSubmissions,
       submissionGeometries = data.submissionGeometries,
-      findPlaceById = { findPlaceById(it, data, session) },
+      findPlaceById = { findPlaceById(it, data, selection, navigationTarget) },
       anchor = data.anchor,
-      fromLatLng = session.location.latLngOrNull(),
+      fromLatLng = location.latLngOrNull(),
     )
   }
 }
@@ -194,8 +203,9 @@ internal class SurveyMapUiStateBuilder(
 internal fun findPlaceById(
   placeId: String,
   data: SurveyMapData,
-  session: SurveyMapSession,
+  selection: SelectionState,
+  navigationTarget: NavigationTargetState?,
 ): SurveyPlaceItem? =
-  session.lastSelectedPlace?.takeIf { it.id == placeId }
-    ?: session.navigationTargetPlace?.takeIf { it.id == placeId }
+  selection.selectedPlace?.takeIf { it.id == placeId }
+    ?: navigationTarget?.place?.takeIf { it.id == placeId }
     ?: data.localPlaces.firstOrNull { it.id == placeId }

@@ -729,7 +729,7 @@ internal fun WebDashboardDestination(
     },
     featureList = { modifier ->
       BottomSheetSearchableListContent(
-        uiState = records.searchableListUiState(viewModels.surveyMap),
+        uiState = records.searchableListUiState(viewModels.surveyMapWayfinding),
         actions = guarded.searchableListActions,
         modifier = modifier,
         isSidePanel = true,
@@ -740,7 +740,7 @@ internal fun WebDashboardDestination(
     },
     submissionDetailsCard = { submission, onCollapse, modifier ->
       WebSubmissionDetailsCard(
-        details = records.submissionDetailsUiState(submission, viewModels.surveyMap),
+        details = records.submissionDetailsUiState(submission, viewModels.surveyMapWayfinding),
         dataCollection = viewModels.dataCollection,
         recordSharing = viewModels.recordSharing,
         onCollapse = onCollapse,
@@ -762,7 +762,7 @@ private fun DashboardEntityDetailsCard(
 ) {
   val viewModels = web.viewModels
   WebEntityDetailsCard(
-    details = records.entityDetailsUiState(entity, onWeb = true, viewModels.surveyMap),
+    details = records.entityDetailsUiState(entity, onWeb = true, viewModels.surveyMapWayfinding),
     actions = web.entityDetailsActions,
     dashboard = viewModels.dashboard,
     exports = viewModels.dashboardExports,

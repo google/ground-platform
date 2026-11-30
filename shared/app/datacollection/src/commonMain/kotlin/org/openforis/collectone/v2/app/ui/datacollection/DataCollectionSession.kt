@@ -50,13 +50,11 @@ internal sealed interface PendingFormLaunch {
 }
 
 /**
- * The session (in-memory) state of data collection. Only [selectedEntityId] and
- * [selectedSubmissionId] outlive the process, through the ViewModel's `SavedStateHandle`; the open
- * form, its controller, and the dialogs are lost with it.
+ * The session (in-memory) state of data collection: the open form, its controller, and the dialogs.
+ * Shared record selection lives in `SelectionRepository` and outlives Android process death through
+ * `DataCollectionViewModel`'s `SavedStateHandle`.
  */
 internal data class DataCollectionSession(
-  val selectedEntityId: String? = null,
-  val selectedSubmissionId: String? = null,
   val controller: FormWizardController? = null,
   val activeEntityId: String? = null,
   val activeFormId: String? = null,

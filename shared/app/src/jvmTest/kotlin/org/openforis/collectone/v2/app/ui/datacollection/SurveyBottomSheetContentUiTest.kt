@@ -83,14 +83,16 @@ class SurveyBottomSheetContentUiTest {
       AppTheme {
         if (isSidePanel) {
           BottomSheetSearchableListContent(
-            uiState = collectRecords().searchableListUiState(session.viewModels.surveyMap),
+            uiState =
+              collectRecords().searchableListUiState(session.viewModels.surveyMapWayfinding),
             actions = session.searchableListActions,
             modifier = Modifier.fillMaxSize(),
             isSidePanel = true,
           )
         } else {
           SurveyPersistentBottomSheetContent(
-            uiState = collectRecords().surveyBottomSheetUiState(session.viewModels.surveyMap),
+            uiState =
+              collectRecords().surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding),
             listActions = session.searchableListActions,
             detailsActions = session.entityDetailsActions,
             onReturnToList = session.viewModels.dataCollection::returnToBottomSheetList,
@@ -153,7 +155,9 @@ class SurveyBottomSheetContentUiTest {
       waitForIdle()
 
       assertFalse(
-        session.surveyRecords.searchableListUiState(session.viewModels.surveyMap).hasMapLayers
+        session.surveyRecords
+          .searchableListUiState(session.viewModels.surveyMapWayfinding)
+          .hasMapLayers
       )
       onNodeWithText("No map layers yet.").assertExists()
       onNodeWithText("No map layers or places match \"\".").assertDoesNotExist()
@@ -187,7 +191,9 @@ class SurveyBottomSheetContentUiTest {
     waitForIdle()
 
     assertTrue(
-      session.surveyRecords.searchableListUiState(session.viewModels.surveyMap).hasMapLayers
+      session.surveyRecords
+        .searchableListUiState(session.viewModels.surveyMapWayfinding)
+        .hasMapLayers
     )
     onNodeWithText("No map features yet.").assertExists()
     onNodeWithText("No map layers or places match \"\".").assertDoesNotExist()
@@ -263,7 +269,7 @@ class SurveyBottomSheetContentUiTest {
   @Test
   fun mobileList_placeCard_showsCoordinatesOnTheirOwnLine_andASingleNavigateButton() =
     runComposeUiTest {
-      session.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
+      session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
       val surveyLocation = session.activeSurveyAccess.activeSurvey.location
       session.searchableListActions.updateListSearchQuery("-0.421, 36.9505")
       showSheet()
@@ -287,7 +293,7 @@ class SurveyBottomSheetContentUiTest {
 
   @Test
   fun selectedEntity_navigateButtonStartsAndEndsNavigation() = runComposeUiTest {
-    session.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
+    session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
@@ -395,7 +401,7 @@ class SurveyBottomSheetContentUiTest {
           EntityPropertiesPane(
             uiState =
               collectRecords()
-                .entityDetailsUiState(entity, onWeb = true, session.viewModels.surveyMap),
+                .entityDetailsUiState(entity, onWeb = true, session.viewModels.surveyMapWayfinding),
             actions = session.entityDetailsActions,
             isWeb = true,
           )

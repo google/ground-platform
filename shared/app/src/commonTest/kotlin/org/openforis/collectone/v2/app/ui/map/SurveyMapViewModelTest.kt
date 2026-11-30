@@ -27,6 +27,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
+import org.openforis.collectone.v2.app.data.repository.InMemoryNavigationRepository
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.data.repository.LocationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.PlaceRepositoryImpl
@@ -61,17 +63,32 @@ class SurveyMapViewModelTest {
     val store = seededStore()
     val surveyRepository = SurveyRepositoryImpl(store)
     val locationRepository = LocationRepositoryImpl()
+    val selectionRepository = InMemorySelectionRepository()
+    val navigationRepository = InMemoryNavigationRepository()
+    private val settingsRepository = SettingsRepositoryImpl(store)
+    private val computeWayfinding = ComputeWayfindingNavigationUseCase()
     val viewModel =
       SurveyMapViewModel(
         surveyRepository = surveyRepository,
         organizationRepository = OrganizationRepositoryImpl(store),
-        settingsRepository = SettingsRepositoryImpl(store),
+        settingsRepository = settingsRepository,
         locationRepository = locationRepository,
         placeRepository = PlaceRepositoryImpl(store),
         connectivityRepository = ConnectivityRepository(),
         clusterMapFeatures = ClusterMapFeaturesUseCase(),
-        computeWayfindingNavigation = ComputeWayfindingNavigationUseCase(),
+        computeWayfindingNavigation = computeWayfinding,
+        selectionRepository = selectionRepository,
+        navigationRepository = navigationRepository,
         offlineMapRepository = offlineMaps,
+      )
+    val wayfinding =
+      SurveyMapWayfindingViewModel(
+        surveyRepository = surveyRepository,
+        settingsRepository = settingsRepository,
+        locationRepository = locationRepository,
+        selectionRepository = selectionRepository,
+        navigationRepository = navigationRepository,
+        computeWayfindingNavigation = computeWayfinding,
       )
     val imagery =
       SurveyMapImageryViewModel(
@@ -166,7 +183,7 @@ class SurveyMapViewModelTest {
   @Test
   fun gpsUpdates_moveTheCameraWhileFollowing_andKeepTheViewportAfterPanning() {
     val f = Fixture()
-    f.viewModel.updateUserGpsLocation(0.40f, 0.60f, "label")
+    f.wayfinding.updateUserGpsLocation(0.40f, 0.60f, "label")
     assertEquals(0.40f, f.uiState.camera.userGpsNormalizedX)
     assertEquals(0.60f, f.uiState.camera.userGpsNormalizedY)
     assertEquals("label", f.uiState.camera.userGpsCoordinatesLabel)
@@ -179,7 +196,7 @@ class SurveyMapViewModelTest {
     assertEquals(0.10f, f.uiState.camera.mapPanOffsetX)
 
     // While panned, moving the GPS keeps the viewport where it is (offset absorbs the move).
-    f.viewModel.updateUserGpsLocation(0.50f, 0.60f)
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.60f)
     assertEquals(0.20f, f.uiState.camera.mapPanOffsetX, 1e-5f)
     assertEquals("label", f.uiState.camera.userGpsCoordinatesLabel)
 
@@ -349,7 +366,7 @@ class SurveyMapViewModelTest {
     f.viewModel.toggleLayerVisibility("layer-coffee-parcels")
     assertFalse(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
 
-    f.viewModel.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.wayfinding.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
 
     assertTrue(f.uiState.visibleLayerIds.contains("layer-coffee-parcels"))
     val stored = runNow { f.surveyRepository.getMapLayers() }
@@ -360,10 +377,10 @@ class SurveyMapViewModelTest {
   @Test
   fun navigationToEntity_startsStopsAndStepsTheUser() = runTest {
     val f = Fixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
-    f.viewModel.events.test {
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.events.test {
       f.viewModel.panMap(0.2f, 0.2f)
-      f.viewModel.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
+      f.wayfinding.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
 
       val nav = assertNotNull(f.uiState.wayfinding.activeNavigation)
       assertEquals(NavigationTargetKind.ENTITY, nav.targetKind)
@@ -379,11 +396,11 @@ class SurveyMapViewModelTest {
       )
 
       val distanceBefore = nav.vector.distanceMeters
-      f.viewModel.stepUserTowardNavigationTarget()
+      f.wayfinding.stepUserTowardNavigationTarget()
       val after = assertNotNull(f.uiState.wayfinding.activeNavigation)
       assertTrue(after.vector.distanceMeters < distanceBefore)
 
-      f.viewModel.toggleNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
+      f.wayfinding.toggleNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
       assertNull(f.uiState.wayfinding.activeNavigation)
       assertNull(f.uiState.wayfinding.navigationTargetKind)
       assertEquals(SurveyMapEvent.NavigationStopped, expectMostRecentItem())
@@ -393,9 +410,9 @@ class SurveyMapViewModelTest {
   @Test
   fun navigationToPlace_keepsTargetAfterPlaceDeselection() {
     val f = Fixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val place = assertNotNull(f.viewModel.findPlaceById("place-karima-forest"))
-    f.viewModel.startNavigationToPlace(place)
+    f.wayfinding.startNavigationToPlace(place)
     assertTrue(f.uiState.isNavigatingToPlace("place-karima-forest"))
     assertEquals("place-karima-forest", f.uiState.selection.selectedPlace?.id)
 
@@ -406,14 +423,14 @@ class SurveyMapViewModelTest {
       assertNotNull(f.uiState.wayfinding.activeNavigation).targetKind,
     )
 
-    f.viewModel.stopNavigation()
+    f.wayfinding.stopNavigation()
     assertNull(f.uiState.wayfinding.activeNavigation)
   }
 
   @Test
   fun reset_restoresSessionDefaults_andDeviceLocation() {
     val f = Fixture()
-    f.viewModel.updateUserGpsLocation(0.30f, 0.30f)
+    f.wayfinding.updateUserGpsLocation(0.30f, 0.30f)
     f.viewModel.panMap(0.1f, 0.1f)
     f.viewModel.zoomOutMap()
     f.imagery.toggleBasemapType()

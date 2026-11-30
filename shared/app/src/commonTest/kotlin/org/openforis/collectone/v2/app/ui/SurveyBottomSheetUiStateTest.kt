@@ -30,7 +30,7 @@ class SurveyBottomSheetUiStateTest {
   fun nothingSelected_showsTheSearchableList() {
     val sheet =
       assertIs<SurveyBottomSheetUiState.SearchableList>(
-        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMap)
+        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding)
       )
 
     assertEquals(5, sheet.list.entityGroups.sumOf { it.entities.size })
@@ -42,7 +42,7 @@ class SurveyBottomSheetUiStateTest {
 
     val sheet =
       assertIs<SurveyBottomSheetUiState.EntityDetails>(
-        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMap)
+        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding)
       )
     assertEquals(NYR_104, sheet.details.entity.id)
   }
@@ -56,7 +56,7 @@ class SurveyBottomSheetUiStateTest {
 
     val sheet =
       assertIs<SurveyBottomSheetUiState.SubmissionDetails>(
-        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMap)
+        session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding)
       )
     assertEquals(submission.id, sheet.details.submission.id)
   }
@@ -71,7 +71,7 @@ class SurveyBottomSheetUiStateTest {
     )
 
     assertIs<SurveyBottomSheetUiState.SearchableList>(
-      session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMap)
+      session.surveyRecords.surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding)
     )
     assertEquals(null, session.viewModels.surveyMap.uiState.value.selection.selectedPlace)
   }

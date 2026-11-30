@@ -65,9 +65,9 @@ class SessionSearchableListActions(private val viewModels: AppViewModels) : Sear
 
   override fun toggleNavigationToPlace(placeId: String) {
     if (surveyMap.uiState.value.isNavigatingToPlace(placeId)) {
-      surveyMap.stopNavigation()
+      viewModels.surveyMapWayfinding.stopNavigation()
     } else {
-      findPlace(placeId)?.let(surveyMap::startNavigationToPlace)
+      findPlace(placeId)?.let(viewModels.surveyMapWayfinding::startNavigationToPlace)
     }
   }
 

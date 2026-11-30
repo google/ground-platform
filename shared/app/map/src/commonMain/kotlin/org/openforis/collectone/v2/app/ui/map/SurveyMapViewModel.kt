@@ -30,34 +30,23 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
-import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
-import org.openforis.collectone.v2.app.domain.model.SimulatedGpsLocation
 import org.openforis.collectone.v2.app.domain.model.StraightLineVector
-import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
-import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.showingLayerOf
 import org.openforis.collectone.v2.app.domain.model.withLayerVisible
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
+import org.openforis.collectone.v2.app.domain.repository.NavigationRepository
 import org.openforis.collectone.v2.app.domain.repository.OfflineMapRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
+import org.openforis.collectone.v2.app.domain.repository.SelectionRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
-import org.openforis.collectone.v2.app.domain.usecase.WayfindingOrigin
-import org.openforis.collectone.v2.app.resources.Res
-import org.openforis.collectone.v2.app.resources.app_map_navigation_standalone_field_log
-import org.openforis.collectone.v2.app.resources.app_map_navigation_started
-import org.openforis.collectone.v2.app.resources.app_map_navigation_started_submission
 import org.openforis.collectone.v2.app.ui.map.SurveyMapSession.Companion.ZOOM_STEP
 import org.openforis.collectone.v2.app.ui.text.UiText
-import org.openforis.collectone.v2.app.ui.text.coordinatesText
-import org.openforis.collectone.v2.app.ui.text.nameText
-import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.text.wayfindingBadgeText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
@@ -66,15 +55,9 @@ import org.openforis.collectone.v2.map.LatLng as MapLatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
- * ViewModel of the survey map: camera, map layers, the device's location, selection, and
- * straight-line navigation. The basemap and imagery are [SurveyMapImageryViewModel]'s.
- *
- * It keeps the latest [SurveyMapData] read from the repositories and its own [SurveyMapSession]
- * (what the user did to the map), and derives [uiState] from both. The session is immutable: every
- * action replaces it in one update, so fields that belong together (camera and selection, a
- * navigation target and the sheets it closes) always change together. Side effects outside the map
- * are published as [SurveyMapEvent]s for the app shell. It also answers [WayfindingBadges] from the
- * same snapshots.
+ * ViewModel of the survey map viewport: camera, map layers, selection, and framing. Basemap and
+ * imagery live in [SurveyMapImageryViewModel]; GPS and straight-line wayfinding live in
+ * [SurveyMapWayfindingViewModel].
  */
 class SurveyMapViewModel(
   private val surveyRepository: SurveyRepository,
@@ -84,10 +67,13 @@ class SurveyMapViewModel(
   placeRepository: PlaceRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   private val connectivityRepository: ConnectivityRepository,
-  private val clusterMapFeatures: ClusterMapFeaturesUseCase,
-  private val computeWayfindingNavigation: ComputeWayfindingNavigationUseCase,
+  private val clusterMapFeatures: ClusterMapFeaturesUseCase = ClusterMapFeaturesUseCase(),
+  computeWayfindingNavigation: ComputeWayfindingNavigationUseCase =
+    ComputeWayfindingNavigationUseCase(),
+  private val selectionRepository: SelectionRepository,
+  private val navigationRepository: NavigationRepository,
   offlineMapRepository: OfflineMapRepository? = null,
-) : ViewModel(viewModelScopeOn(dispatcher)), SurveyMapActions, WayfindingBadges {
+) : ViewModel(viewModelScopeOn(dispatcher)), SurveyMapActions {
 
   private val uiStateBuilder =
     SurveyMapUiStateBuilder(
@@ -109,11 +95,8 @@ class SurveyMapViewModel(
       )
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapData())
 
-  private val session =
-    MutableStateFlow(SurveyMapSession(location = locationRepository.getLocationSnapshot()))
+  private val session = MutableStateFlow(SurveyMapSession())
 
-  // Events are fire-and-forget notices for the shell; when nobody collects (e.g. between sessions)
-  // the oldest are dropped rather than suspending an action.
   private val mutableEvents =
     MutableSharedFlow<SurveyMapEvent>(
       extraBufferCapacity = 64,
@@ -124,8 +107,37 @@ class SurveyMapViewModel(
   val events: Flow<SurveyMapEvent> = mutableEvents.asSharedFlow()
 
   val uiState: StateFlow<SurveyMapUiState> =
-    combine(data, session, uiStateBuilder::build)
+    combine(
+        data,
+        session,
+        selectionRepository.selection,
+        locationRepository.location,
+        navigationRepository.target,
+        uiStateBuilder::build,
+      )
       .stateIn(viewModelScope, SharingStarted.Eagerly, SurveyMapUiState())
+
+  init {
+    var previousLocation = locationRepository.getLocationSnapshot()
+    viewModelScope.launch {
+      locationRepository.location.collect { next ->
+        if (next != previousLocation) {
+          val prev = previousLocation
+          previousLocation = next
+          session.update { it.withLocationDelta(prev, next) }
+        }
+      }
+    }
+    viewModelScope.launch {
+      navigationRepository.target.collect { target ->
+        if (target != null) {
+          session.update {
+            it.recentered().copy(isEntityBottomSheetExpanded = false, isLayersSheetOpen = false)
+          }
+        }
+      }
+    }
+  }
 
   private fun emit(event: SurveyMapEvent) {
     mutableEvents.tryEmit(event)
@@ -136,12 +148,20 @@ class SurveyMapViewModel(
    * survey's local places.
    */
   fun findPlaceById(placeId: String): SurveyPlaceItem? =
-    findPlaceById(placeId, data.value, session.value)
+    findPlaceById(
+      placeId,
+      data.value,
+      selectionRepository.selection.value,
+      navigationRepository.target.value,
+    )
 
-  /** Returns session state to its defaults and the device location to its default reading. */
+  /** Returns session state, selection, navigation, and device location to their defaults. */
   fun reset() {
     connectivityRepository.reset()
-    session.value = SurveyMapSession(location = locationRepository.resetToDefaults())
+    selectionRepository.clear()
+    navigationRepository.clear()
+    locationRepository.resetToDefaults()
+    session.value = SurveyMapSession()
   }
 
   // --- Camera ---
@@ -158,7 +178,8 @@ class SurveyMapViewModel(
   override fun recenterMapOnEntity(entity: GeospatialEntityItem, targetScreenY: Float) {
     val (lng, lat) = entity.lngLatOr(data.value.anchor)
     val (nx, ny) = data.value.anchor.toNormalized(MapLatLng(lat, lng))
-    session.update { it.pannedTo(nx.toFloat(), ny.toFloat(), targetScreenY) }
+    val loc = locationRepository.location.value
+    session.update { it.pannedTo(nx.toFloat(), ny.toFloat(), loc, targetScreenY) }
   }
 
   override fun recenterMapOnEntity(entityId: String, targetScreenY: Float) {
@@ -166,21 +187,39 @@ class SurveyMapViewModel(
     recenterMapOnEntity(entity, targetScreenY)
   }
 
-  override fun desiredMapCamera(): CameraPosition = session.value.desiredCamera(data.value.anchor)
+  override fun desiredMapCamera(): CameraPosition =
+    session.value.desiredCamera(data.value.anchor, locationRepository.location.value)
 
   override fun syncMapCamera(camera: CameraPosition) {
     val anchor = data.value.anchor
-    session.update { it.syncedTo(camera, anchor) }
+    val loc = locationRepository.location.value
+    val next = session.value.syncedTo(camera, anchor, loc)
+    session.value = next
+    if (!clusterMapFeatures.isClusteringActive(next.mapZoomDelta)) {
+      selectionRepository.update { it.copy(selectedClusterId = null) }
+    }
   }
 
   override fun syncMapZoomDelta(zoomDelta: Float) {
     if (zoomDelta.isNaN()) return
-    session.update { it.zoomedTo(zoomDelta, SurveyMapSession.SYNC_ZOOM_RANGE) }
+    val next = session.value.zoomedTo(zoomDelta, SurveyMapSession.SYNC_ZOOM_RANGE)
+    session.value = next
+    if (!clusterMapFeatures.isClusteringActive(next.mapZoomDelta)) {
+      selectionRepository.update { it.copy(selectedClusterId = null) }
+    }
   }
 
   override fun zoomMapBy(deltaZoom: Float) {
     if (deltaZoom == 0f) return
-    session.update { it.zoomedTo(it.mapZoomDelta + deltaZoom, SurveyMapSession.STEP_ZOOM_RANGE) }
+    val next =
+      session.value.zoomedTo(
+        session.value.mapZoomDelta + deltaZoom,
+        SurveyMapSession.STEP_ZOOM_RANGE,
+      )
+    session.value = next
+    if (!clusterMapFeatures.isClusteringActive(next.mapZoomDelta)) {
+      selectionRepository.update { it.copy(selectedClusterId = null) }
+    }
   }
 
   override fun zoomInMap() = zoomMapBy(ZOOM_STEP)
@@ -188,7 +227,8 @@ class SurveyMapViewModel(
   override fun zoomOutMap() = zoomMapBy(-ZOOM_STEP)
 
   override fun resetMapZoom() {
-    session.update { it.copy(mapZoomDelta = 0f, selectedClusterId = null) }
+    session.update { it.copy(mapZoomDelta = 0f) }
+    selectionRepository.update { it.copy(selectedClusterId = null) }
   }
 
   // --- Layers sheet, layer visibility & framing ---
@@ -232,70 +272,30 @@ class SurveyMapViewModel(
     val layer = layers.firstOrNull { it.id == layerId } ?: return
     val nextVisible = !layer.isVisible
     val selectedEntity =
-      session.value.selectedEntityId?.let { id ->
+      selectionRepository.selection.value.entityId?.let { id ->
         current.entities.firstOrNull { it.id == id && it.layerId in current.visibleLayerIds }
       }
     if (!nextVisible && selectedEntity?.layerId == layerId) {
-      session.update { it.copy(selectedEntityId = null, isEntityBottomSheetExpanded = false) }
+      selectionRepository.selectEntity(null, bumpEpoch = false, clearPlace = false)
+      session.update { it.copy(isEntityBottomSheetExpanded = false) }
       emit(SurveyMapEvent.SelectionCleared)
     }
     storeMapLayers(layers.withLayerVisible(layerId, nextVisible))
   }
 
-  /**
-   * Writes the active survey's [layers] to the local data store; [uiState] picks the change up from
-   * the store, so layer visibility has a single source of truth.
-   */
   private fun storeMapLayers(layers: List<MapLayerItem>) {
     viewModelScope.launch { surveyRepository.setMapLayers(layers) }
-  }
-
-  /** Makes the layer of map feature [entity] visible, so a navigation target is on the map. */
-  private fun showLayerOf(entity: GeospatialEntityItem?) {
-    storeMapLayers(data.value.mapLayers.showingLayerOf(entity))
-  }
-
-  // --- GPS ---
-
-  override fun updateUserGpsLocation(
-    newNormalizedX: Float,
-    newNormalizedY: Float,
-    coordinatesLabel: String?,
-  ) {
-    // The simulated location stays inside the survey's viewport, away from its edges.
-    val (clampedX, clampedY) = SimulatedGpsLocation.clamped(newNormalizedX, newNormalizedY)
-    val label =
-      coordinatesLabel
-        ?: session.value.location.coordinatesLabel.ifBlank {
-          val latLng = data.value.anchor.toLatLng(clampedX.toDouble(), clampedY.toDouble())
-          formatDeviceCoordinatesLabel(latLng.latitude, latLng.longitude, accuracyMeters = null)
-        }
-    locationRepository.updateGpsLocation(clampedX, clampedY, label)
-    session.update { it.movedTo(clampedX, clampedY, label) }
-  }
-
-  override fun updateDeviceLocation(latitude: Double, longitude: Double, accuracyMeters: Double?) {
-    val (nx, ny) = data.value.anchor.toNormalized(MapLatLng(latitude, longitude))
-    val nxF = nx.toFloat()
-    val nyF = ny.toFloat()
-    val label = formatDeviceCoordinatesLabel(latitude, longitude, accuracyMeters)
-    locationRepository.updateDeviceLocation(nxF, nyF, latitude, longitude, accuracyMeters, label)
-    session.update { it.movedTo(nxF, nyF, label, accuracyMeters, latitude, longitude) }
   }
 
   // --- Selection ---
 
   override fun selectEntity(entityId: String?) {
+    selectionRepository.selectEntity(entityId, bumpEpoch = entityId != null, clearPlace = true)
     session.update {
-      it
-        .withoutPlace()
-        .copy(
-          selectedEntityId = entityId,
-          isEntityBottomSheetExpanded = false,
-          isLayersSheetOpen = if (entityId != null) false else it.isLayersSheetOpen,
-          entitySelectionEpoch =
-            if (entityId != null) it.entitySelectionEpoch + 1 else it.entitySelectionEpoch,
-        )
+      it.copy(
+        isEntityBottomSheetExpanded = false,
+        isLayersSheetOpen = if (entityId != null) false else it.isLayersSheetOpen,
+      )
     }
     emit(SurveyMapEvent.EntitySelected(entityId))
   }
@@ -306,13 +306,7 @@ class SurveyMapViewModel(
    * frame the feature again.
    */
   fun setSelectedEntity(entityId: String?, bumpSelectionEpoch: Boolean = false) {
-    session.update {
-      it.copy(
-        selectedEntityId = entityId,
-        entitySelectionEpoch =
-          if (bumpSelectionEpoch) it.entitySelectionEpoch + 1 else it.entitySelectionEpoch,
-      )
-    }
+    selectionRepository.selectEntity(entityId, bumpEpoch = bumpSelectionEpoch, clearPlace = false)
   }
 
   override fun updateEntityBottomSheetExpanded(expanded: Boolean) {
@@ -325,7 +319,7 @@ class SurveyMapViewModel(
 
   override fun selectCluster(clusterId: String?) {
     if (clusterId == null) {
-      session.update { it.copy(selectedClusterId = null) }
+      selectionRepository.update { it.copy(selectedClusterId = null) }
       return
     }
     val target =
@@ -334,21 +328,21 @@ class SurveyMapViewModel(
       emit(SurveyMapEvent.ClusterSelected(target))
       zoomIntoCluster(clusterId)
     } else {
-      session.update { it.copy(selectedClusterId = null) }
+      selectionRepository.update { it.copy(selectedClusterId = null) }
     }
   }
 
   override fun zoomIntoCluster(clusterId: String) {
     val current = data.value
     val before = session.value
+    val loc = locationRepository.location.value
     val clusters = uiStateBuilder.clustersFor(current, before)
     val target = clusters.firstOrNull { it.id == clusterId }
     if (target == null) {
       session.update {
-        before
-          .zoomedTo(before.mapZoomDelta + ZOOM_STEP, SurveyMapSession.STEP_ZOOM_RANGE)
-          .copy(selectedClusterId = null)
+        before.zoomedTo(before.mapZoomDelta + ZOOM_STEP, SurveyMapSession.STEP_ZOOM_RANGE)
       }
+      selectionRepository.update { it.copy(selectedClusterId = null) }
       return
     }
     val visibleCount = clusters.sumOf { it.totalCount }
@@ -360,28 +354,32 @@ class SurveyMapViewModel(
       )
     val next =
       before
-        .pannedTo(target.normalizedX, target.normalizedY)
+        .pannedTo(target.normalizedX, target.normalizedY, loc)
         .zoomedTo(targetZoom, SurveyMapSession.STEP_ZOOM_RANGE)
     val refreshed =
-      uiStateBuilder.clustersFor(current, next).firstOrNull {
-        it.id == target.id && it.totalCount == target.totalCount
+      if (clusterMapFeatures.isClusteringActive(next.mapZoomDelta)) {
+        uiStateBuilder.clustersFor(current, next).firstOrNull {
+          it.id == target.id && it.totalCount == target.totalCount
+        }
+      } else {
+        null
       }
-    session.update { next.copy(selectedClusterId = refreshed?.id, selectedEntityId = null) }
+    session.value = next
+    selectionRepository.update { it.copy(selectedClusterId = refreshed?.id, entityId = null) }
   }
 
   override fun selectPlace(place: SurveyPlaceItem) {
     val resolved = place.resolvedForSelection()
     val anchor = data.value.anchor
     val (placeNx, placeNy) = anchor.toNormalized(resolved.position)
+    val loc = locationRepository.location.value
+    selectionRepository.selectPlace(resolved)
     session.update {
       it.copy(
-        lastSelectedPlace = resolved,
-        selectedPlaceId = resolved.id,
-        selectedEntityId = null,
         isCameraFollowingUser = false,
         locationLockState = LocationLockState.PANNED,
-        mapPanOffsetX = (it.userGpsNormalizedX - placeNx).toFloat(),
-        mapPanOffsetY = (it.userGpsNormalizedY - placeNy).toFloat(),
+        mapPanOffsetX = (loc.normalizedX - placeNx).toFloat(),
+        mapPanOffsetY = (loc.normalizedY - placeNy).toFloat(),
         mapZoomDelta =
           (resolved.targetZoom - anchor.zoom.toFloat()).coerceIn(SurveyMapSession.PLACE_ZOOM_RANGE),
         isEntityBottomSheetExpanded = false,
@@ -392,208 +390,10 @@ class SurveyMapViewModel(
   }
 
   override fun clearSelectedPlace() {
-    session.update { it.withoutPlace() }
-  }
-
-  // --- Straight-line wayfinding ---
-
-  /**
-   * Where distance vectors start: the user's position in the latest session, in the survey's frame
-   * and the user's units.
-   */
-  private fun wayfindingOrigin(): WayfindingOrigin {
-    val current = data.value
-    val s = session.value
-    return WayfindingOrigin(
-      hasLocation = s.location.hasLocation,
-      latLng = s.location.latLngOrNull(),
-      normalizedX = s.userGpsNormalizedX,
-      normalizedY = s.userGpsNormalizedY,
-      anchor = current.anchor,
-      unitSystem = current.unitSystem,
-    )
-  }
-
-  /** The straight-line vector from the user's GPS position to a normalized map point. */
-  fun computeStraightLineVector(
-    targetNormalizedX: Float,
-    targetNormalizedY: Float,
-  ): StraightLineVector =
-    computeWayfindingNavigation.vectorFrom(
-      wayfindingOrigin(),
-      targetNormalizedX,
-      targetNormalizedY,
-      null,
-    )
-
-  /** Normalized target coordinates and optional geometry polygon of [submissionId]. */
-  fun resolveSubmissionTargetGeometry(
-    submissionId: String
-  ): Triple<Float, Float, SubmissionGeometryPolygon?>? {
-    val current = data.value
-    return computeWayfindingNavigation.resolveSubmissionTargetGeometry(
-      submissionId = submissionId,
-      allSubmissions = current.allSubmissions,
-      submissionGeometries = current.submissionGeometries,
-      entities = current.entities,
-      anchor = current.anchor,
-    )
-  }
-
-  override fun distanceAndBearingToEntity(entityId: String): StraightLineVector? =
-    computeWayfindingNavigation.vectorToEntity(wayfindingOrigin(), entityId, data.value.entities)
-
-  /** To [submissionId], or `null` when it is unknown or the device has no known location. */
-  fun distanceAndBearingToSubmission(submissionId: String): StraightLineVector? {
-    val current = data.value
-    return computeWayfindingNavigation.vectorToSubmission(
-      wayfindingOrigin(),
-      submissionId,
-      current.allSubmissions,
-      current.submissionGeometries,
-      current.entities,
-    )
-  }
-
-  override fun distanceAndBearingToPlace(place: SurveyPlaceItem): StraightLineVector? =
-    computeWayfindingNavigation.vectorToPlace(wayfindingOrigin(), place)
-
-  /** True if [field] in [submissionId] is a geometry question. */
-  fun isSubmissionFieldGeometry(submissionId: String, field: SubmissionFieldEntry): Boolean =
-    computeWayfindingNavigation.isSubmissionFieldGeometry(
-      submissionId = submissionId,
-      field = field,
-      submissionGeometries = data.value.submissionGeometries,
-    )
-
-  override fun distanceAndBearingToSubmissionField(
-    submissionId: String,
-    field: SubmissionFieldEntry,
-  ): StraightLineVector? {
-    val current = data.value
-    return computeWayfindingNavigation.vectorToSubmissionField(
-      wayfindingOrigin(),
-      submissionId,
-      field,
-      current.allSubmissions,
-      current.submissionGeometries,
-      current.entities,
-    )
-  }
-
-  // --- Navigation ---
-
-  override fun startNavigationToEntity(entityId: String) {
-    val entity = data.value.entities.firstOrNull { it.id == entityId } ?: return
-    showLayerOf(entity)
-    session.update {
-      it.navigatingTo(NavigationTargetKind.ENTITY, entity.id, selectedEntityId = entity.id)
-    }
-    val badge = wayfindingNoticeBadge(distanceAndBearingToEntity(entity.id))
-    emit(
-      SurveyMapEvent.NavigationStarted(
-        submissionId = null,
-        notice = Res.string.app_map_navigation_started.toUiText(entity.label, badge),
-      )
-    )
-  }
-
-  /**
-   * Navigates to [submissionId] and selects its map feature (a standalone submission selects none).
-   * The notice names the feature, or the submission's coordinates, or calls it a standalone field
-   * log.
-   */
-  override fun startNavigationToSubmission(submissionId: String) {
-    val current = data.value
-    val sub = current.allSubmissions.firstOrNull { it.id == submissionId } ?: return
-    val parentEntity = current.entities.firstOrNull { it.id == sub.entityId }
-    showLayerOf(parentEntity)
-    session.update {
-      it.navigatingTo(NavigationTargetKind.SUBMISSION, sub.id, selectedEntityId = parentEntity?.id)
-    }
-    val badge = wayfindingNoticeBadge(distanceAndBearingToSubmission(sub.id))
-    // Feature labels may carry a " • detail" suffix that doesn't belong in the notice.
-    val context: UiText =
-      parentEntity?.label?.substringBefore(" •")?.let(UiText::Plain)
-        ?: sub.location?.let(::coordinatesText)
-        ?: Res.string.app_map_navigation_standalone_field_log.toUiText()
-    emit(
-      SurveyMapEvent.NavigationStarted(
-        submissionId = sub.id,
-        notice =
-          Res.string.app_map_navigation_started_submission.toUiText(sub.formTitle, context, badge),
-      )
-    )
-  }
-
-  override fun startNavigationToPlace(place: SurveyPlaceItem) {
-    session.update {
-      it.navigatingTo(NavigationTargetKind.PLACE, place.id, selectedEntityId = null, place = place)
-    }
-    val badge = wayfindingNoticeBadge(distanceAndBearingToPlace(place))
-    emit(
-      SurveyMapEvent.NavigationStarted(
-        submissionId = null,
-        notice = Res.string.app_map_navigation_started.toUiText(place.nameText(), badge),
-      )
-    )
-  }
-
-  override fun toggleNavigationToEntity(entityId: String) {
-    if (session.value.isNavigatingTo(NavigationTargetKind.ENTITY, entityId)) stopNavigation()
-    else startNavigationToEntity(entityId)
-  }
-
-  override fun toggleNavigationToSubmission(submissionId: String) {
-    if (session.value.isNavigatingTo(NavigationTargetKind.SUBMISSION, submissionId)) {
-      stopNavigation()
-    } else {
-      startNavigationToSubmission(submissionId)
-    }
-  }
-
-  override fun stopNavigation() {
-    session.update {
-      it.copy(navigationTargetKind = null, navigationTargetId = null, navigationTargetPlace = null)
-    }
-    emit(SurveyMapEvent.NavigationStopped)
-  }
-
-  /**
-   * Moves the simulated GPS location [stepFraction] (clamped to 10–100%) of the way to the
-   * navigation target, snapping onto it once within [SimulatedGpsLocation.ARRIVAL_METERS]. Does
-   * nothing when not navigating.
-   */
-  override fun stepUserTowardNavigationTarget(stepFraction: Float) {
-    val s = session.value
-    val nav = uiStateBuilder.activeNavigation(data.value, s) ?: return
-    val (nextX, nextY) =
-      SimulatedGpsLocation.steppedToward(
-        s.userGpsNormalizedX,
-        s.userGpsNormalizedY,
-        nav.vector,
-        stepFraction,
-      )
-    updateUserGpsLocation(nextX, nextY)
+    selectionRepository.update { it.copy(selectedPlace = null) }
   }
 }
 
 /** The distance and bearing a navigation notice shows, or nothing without a [vector]. */
 internal fun wayfindingNoticeBadge(vector: StraightLineVector?): UiText =
   vector?.let(::wayfindingBadgeText) ?: UiText.Plain("")
-
-/** The label of a device location: coordinates to four decimals, and the accuracy if known. */
-private fun formatDeviceCoordinatesLabel(
-  latitude: Double,
-  longitude: Double,
-  accuracyMeters: Double?,
-): String {
-  val latRounded = kotlin.math.round(latitude * 10_000.0) / 10_000.0
-  val lonRounded = kotlin.math.round(longitude * 10_000.0) / 10_000.0
-  val accSuffix =
-    accuracyMeters
-      ?.takeIf { it.isFinite() && it >= 0.0 }
-      ?.let { " (±${kotlin.math.round(it * 10.0) / 10.0}m GPS)" }
-      .orEmpty()
-  return "$latRounded°, $lonRounded°$accSuffix"
-}

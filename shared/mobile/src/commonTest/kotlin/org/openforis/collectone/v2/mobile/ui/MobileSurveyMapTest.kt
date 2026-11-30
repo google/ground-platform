@@ -126,7 +126,10 @@ class MobileSurveyMapTest {
 
     // When the user's GPS position moves while isCameraFollowingUser is true,
     // the map automatically pans so the user's GPS dot stays centered at (0.50, 0.50)
-    state.viewModels.surveyMap.updateUserGpsLocation(newNormalizedX = 0.64f, newNormalizedY = 0.38f)
+    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(
+      newNormalizedX = 0.64f,
+      newNormalizedY = 0.38f,
+    )
     assertTrue(state.viewModels.surveyMap.uiState.value.camera.isCameraFollowingUser)
     assertEquals(
       0.50f,
@@ -262,10 +265,12 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
     assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
+    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
 
     // 1. Start straight-line navigation to a Geospatial Entity
-    state.viewModels.surveyMap.startNavigationToEntity("00000007-640e-5ed7-9874-4d6b6717f21d")
+    state.viewModels.surveyMapWayfinding.startNavigationToEntity(
+      "00000007-640e-5ed7-9874-4d6b6717f21d"
+    )
     val entityNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.ENTITY, entityNav.targetKind)
@@ -302,19 +307,23 @@ class MobileSurveyMapTest {
 
     // 2. Simulate walking closer toward the navigation target until arrival
     val initialDist = entityNav.vector.distanceMeters
-    state.viewModels.surveyMap.stepUserTowardNavigationTarget(stepFraction = 0.5f)
+    state.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget(stepFraction = 0.5f)
     val closerNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(closerNav.vector.distanceMeters < initialDist)
 
-    repeat(10) { state.viewModels.surveyMap.stepUserTowardNavigationTarget(stepFraction = 0.5f) }
+    repeat(10) {
+      state.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget(stepFraction = 0.5f)
+    }
     val arrivedNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(arrivedNav.vector.isArrived)
     assertEquals(0, arrivedNav.vector.estimatedWalkMinutes)
 
     // 3. Switch straight-line navigation to a Form Submission
-    state.viewModels.surveyMap.startNavigationToSubmission("00000026-cca2-5594-b83f-02266f40048e")
+    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(
+      "00000026-cca2-5594-b83f-02266f40048e"
+    )
     val subNav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.SUBMISSION, subNav.targetKind)
     assertEquals("00000026-cca2-5594-b83f-02266f40048e", subNav.targetId)
@@ -329,7 +338,7 @@ class MobileSurveyMapTest {
       )
     )
     assertNotNull(
-      state.viewModels.surveyMap.distanceAndBearingToSubmission(
+      state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmission(
         "00000026-cca2-5594-b83f-02266f40048e"
       )
     )
@@ -339,7 +348,9 @@ class MobileSurveyMapTest {
     )
 
     // 4. Toggle / Stop straight-line navigation
-    state.viewModels.surveyMap.toggleNavigationToSubmission("00000026-cca2-5594-b83f-02266f40048e")
+    state.viewModels.surveyMapWayfinding.toggleNavigationToSubmission(
+      "00000026-cca2-5594-b83f-02266f40048e"
+    )
     assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     val stoppedMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertFalse("navigation-line" in stoppedMap.overlayIds())
@@ -358,13 +369,23 @@ class MobileSurveyMapTest {
       )
     val nonGeomField =
       assertNotNull(wave3Sub.fields.firstOrNull { it.questionName == "surviving_saplings_count" })
-    assertTrue(state.viewModels.surveyMap.isSubmissionFieldGeometry(wave3Sub.id, geomField))
-    assertFalse(state.viewModels.surveyMap.isSubmissionFieldGeometry(wave3Sub.id, nonGeomField))
+    assertTrue(
+      state.viewModels.surveyMapWayfinding.isSubmissionFieldGeometry(wave3Sub.id, geomField)
+    )
+    assertFalse(
+      state.viewModels.surveyMapWayfinding.isSubmissionFieldGeometry(wave3Sub.id, nonGeomField)
+    )
     assertNotNull(
-      state.viewModels.surveyMap.distanceAndBearingToSubmissionField(wave3Sub.id, geomField)
+      state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmissionField(
+        wave3Sub.id,
+        geomField,
+      )
     )
     assertNull(
-      state.viewModels.surveyMap.distanceAndBearingToSubmissionField(wave3Sub.id, nonGeomField)
+      state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmissionField(
+        wave3Sub.id,
+        nonGeomField,
+      )
     )
   }
 

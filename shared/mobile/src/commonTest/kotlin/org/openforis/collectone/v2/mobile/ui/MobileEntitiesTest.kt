@@ -431,7 +431,8 @@ class MobileEntitiesTest {
 
   @Test
   fun statusFilter_filtersTargetDatasetOnMobileWhenStatusIsUsedAndHidesWhenNotUsed() {
-    val initialList = state.surveyRecords.searchableListUiState(state.viewModels.surveyMap)
+    val initialList =
+      state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
     assertTrue(initialList.usesEntityStatus)
     val parcelsGroup = initialList.entityGroups.first { it.datasetId == "coffee_parcels" }
     assertEquals(
@@ -440,7 +441,8 @@ class MobileEntitiesTest {
     )
 
     state.searchableListActions.toggleListStatusFilter("coffee_parcels", "Pending")
-    val filteredList = state.surveyRecords.searchableListUiState(state.viewModels.surveyMap)
+    val filteredList =
+      state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
     assertEquals("Pending", filteredList.activeStatusFilters["coffee_parcels"])
     assertEquals(
       listOf(NYR_112),
@@ -453,7 +455,8 @@ class MobileEntitiesTest {
     )
 
     state.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
-    val noStatusList = state.surveyRecords.searchableListUiState(state.viewModels.surveyMap)
+    val noStatusList =
+      state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
     assertFalse(noStatusList.usesEntityStatus)
     assertTrue(noStatusList.activeStatusFilters.isEmpty())
     assertTrue(noStatusList.entityGroups.all { it.statusFilterOptions.isEmpty() })
@@ -465,7 +468,7 @@ class MobileEntitiesTest {
   @Test
   fun gnssStatusChip_showsTheAccuracy() {
     assertNull(state.viewModels.surveyMap.uiState.value.gnssAccuracy)
-    state.viewModels.surveyMap.updateDeviceLocation(
+    state.viewModels.surveyMapWayfinding.updateDeviceLocation(
       latitude = -0.4198,
       longitude = 36.9512,
       accuracyMeters = 2.1,
@@ -585,8 +588,8 @@ class MobileEntitiesTest {
 
   @Test
   fun startNavigationToSubmission_navigatesToAStandaloneSubmission() {
-    state.viewModels.surveyMap.updateUserGpsLocation(0.50f, 0.50f)
-    state.viewModels.surveyMap.startNavigationToSubmission(EROSION_SUBMISSION)
+    state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(EROSION_SUBMISSION)
 
     val nav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.SUBMISSION, nav.targetKind)

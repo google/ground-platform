@@ -81,6 +81,7 @@ import org.openforis.collectone.v2.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.v2.app.ui.text.gnssAccuracyText
@@ -122,6 +123,7 @@ internal fun SurveyMapView(
   dataCollectionUiState: DataCollectionUiState,
   actions: MainSurveyActions,
   mapActions: SurveyMapActions,
+  wayfindingActions: SurveyMapWayfindingActions,
   dataCollectionActions: DataCollectionActions,
   listActions: SearchableListActions,
   detailsActions: EntityDetailsActions,
@@ -173,7 +175,7 @@ internal fun SurveyMapView(
   LaunchedEffect(liveFix, geoLocationSource) {
     val fix = liveFix ?: return@LaunchedEffect
     if (!geoLocationSource.isSimulated) {
-      mapActions.updateDeviceLocation(fix.latitude, fix.longitude, fix.accuracyMeters)
+      wayfindingActions.updateDeviceLocation(fix.latitude, fix.longitude, fix.accuracyMeters)
     }
   }
   val topInset = LocalMobileTopInset.current
@@ -292,7 +294,7 @@ internal fun SurveyMapView(
               navState = activeNav,
               targetTypeLabel = mapUiState.entityTypeText(activeNav.targetId).resolve(),
               isDarkTheme = uiState.isDarkTheme,
-              actions = mapActions,
+              actions = wayfindingActions,
             )
           }
 

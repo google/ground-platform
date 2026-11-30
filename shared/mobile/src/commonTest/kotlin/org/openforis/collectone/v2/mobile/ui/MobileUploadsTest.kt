@@ -235,7 +235,7 @@ class MobileUploadsTest {
       onboarding = onboarding,
       access = ActiveSurveyAccess.of(appData, onboarding),
       lastSyncedAt = dataHolder.lastSyncedAt.value,
-      badges = viewModels.surveyMap,
+      badges = viewModels.surveyMapWayfinding,
     )
   }
 }

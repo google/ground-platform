@@ -17,6 +17,7 @@ import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.QuotaAndCostEnforcer
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
+import org.openforis.collectone.v2.app.domain.repository.SelectionState
 
 // Pure functions behind DataCollectionViewModel: its screen state, who may collect data, the
 // submission quota check, and the workbench's form choice. They read only their arguments, so the
@@ -29,6 +30,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 internal fun buildDataCollectionUiState(
   data: DataCollectionData,
   session: DataCollectionSession,
+  selection: SelectionState,
   webMapDrawing: WebMapDrawingHost,
 ): DataCollectionUiState {
   val activeSurvey = data.activeSurvey
@@ -66,8 +68,8 @@ internal fun buildDataCollectionUiState(
       ),
     selection =
       RecordSelectionState(
-        selectedEntityId = session.selectedEntityId,
-        selectedSubmissionId = session.selectedSubmissionId,
+        selectedEntityId = selection.entityId,
+        selectedSubmissionId = selection.submissionId,
       ),
     openForm =
       OpenFormState(

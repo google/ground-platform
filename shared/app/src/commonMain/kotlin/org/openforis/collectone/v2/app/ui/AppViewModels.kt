@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 import org.openforis.collectone.v2.app.ui.listsearch.ListSearchViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
+import org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingViewModel
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingViewModel
 import org.openforis.collectone.v2.app.ui.settings.SettingsViewModel
 
@@ -37,6 +38,7 @@ data class AppViewModels(
   val settings: SettingsViewModel,
   val onboarding: OnboardingViewModel,
   val surveyMap: SurveyMapViewModel,
+  val surveyMapWayfinding: SurveyMapWayfindingViewModel,
   val surveyMapImagery: SurveyMapImageryViewModel,
   val dashboard: DashboardViewModel,
   val dashboardExports: DashboardExportsViewModel,
@@ -48,21 +50,26 @@ data class AppViewModels(
   companion object {
     /**
      * New ViewModels from [dataHolder]'s graph that no `ViewModelStoreOwner` keeps, for sessions
-     * built outside composition (tests and the workbench).
+     * built outside composition (tests and the workbench). Each session gets its own selection and
+     * navigation repositories so sessions sharing [dataHolder] stay isolated.
      */
-    fun create(dataHolder: AppDataHolder, isAlwaysOnline: Boolean = false): AppViewModels =
-      AppViewModels(
+    fun create(dataHolder: AppDataHolder, isAlwaysOnline: Boolean = false): AppViewModels {
+      val selectionRepository = dataHolder.newSelectionRepository()
+      val navigationRepository = dataHolder.newNavigationRepository()
+      return AppViewModels(
         settings = dataHolder.newViewModel(),
         onboarding = dataHolder.newViewModel(),
-        surveyMap = dataHolder.newViewModel(),
+        surveyMap = dataHolder.newViewModel(selectionRepository, navigationRepository),
+        surveyMapWayfinding = dataHolder.newViewModel(selectionRepository, navigationRepository),
         surveyMapImagery = dataHolder.newViewModel(),
         dashboard = dataHolder.newViewModel(),
         dashboardExports = dataHolder.newViewModel(),
         uploads = dataHolder.newViewModel(),
-        dataCollection = dataHolder.newViewModel(),
+        dataCollection = dataHolder.newViewModel(selectionRepository),
         recordSharing = dataHolder.newViewModel(),
         listSearch = dataHolder.newViewModel(isAlwaysOnline),
       )
+    }
   }
 }
 
@@ -77,6 +84,7 @@ fun koinAppViewModels(isAlwaysOnline: Boolean = false): AppViewModels =
     settings = koinViewModel(),
     onboarding = koinViewModel(),
     surveyMap = koinViewModel(),
+    surveyMapWayfinding = koinViewModel(),
     surveyMapImagery = koinViewModel(),
     dashboard = koinViewModel(),
     dashboardExports = koinViewModel(),

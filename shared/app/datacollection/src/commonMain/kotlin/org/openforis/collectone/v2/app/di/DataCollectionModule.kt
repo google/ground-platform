@@ -17,6 +17,7 @@ package org.openforis.collectone.v2.app.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.v2.app.domain.repository.SelectionRepository
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 
@@ -28,7 +29,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
  * includes it.
  */
 val dataCollectionModule: Module = module {
-  viewModel {
+  viewModel { params ->
     DataCollectionViewModel(
       surveyRepository = get(),
       settingsRepository = get(),
@@ -37,6 +38,7 @@ val dataCollectionModule: Module = module {
       completeFormSubmission = get(),
       launchForm = get(),
       clock = get(),
+      selectionRepository = params.getOrNull<SelectionRepository>() ?: get(),
       organizationRepository = get(),
       savedState = get(),
     )

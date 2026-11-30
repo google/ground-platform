@@ -42,6 +42,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
+import org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingViewModel
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingViewModel
 import org.openforis.collectone.v2.app.ui.session.DevSignInDialog
 import org.openforis.collectone.v2.app.ui.settings.SettingsViewModel
@@ -189,6 +190,7 @@ private fun DownloadSurveyDestination(state: MobileAppState) {
 @Composable
 private fun MainSurveyDestination(state: MobileAppState) {
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
+  val wayfinding = koinSessionViewModel<SurveyMapWayfindingViewModel>()
   val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val recordSharing = koinSessionViewModel<RecordSharingViewModel>()
@@ -229,6 +231,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
     recordSharingUiState = recordSharingUiState,
     actions = state,
     mapActions = surveyMap,
+    wayfindingActions = wayfinding,
     mapImageryActions = surveyMapImagery,
     dataCollectionActions = dataCollection,
     recordShareActions = recordSharing,
@@ -246,6 +249,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
 private fun DataCollectionDestination(state: MobileAppState) {
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
+  val wayfinding = koinSessionViewModel<SurveyMapWayfindingViewModel>()
   val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val uiState by dataCollection.uiState.collectAsState()
   if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormWizardController == null) {
@@ -264,7 +268,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
     mapActions = surveyMap,
     onToggleBasemap = surveyMapImagery::toggleBasemapType,
     pendingIds = uploadsUiState.pendingUploadEntityIds,
-    distanceAndBearingToEntity = surveyMap::distanceAndBearingToEntity,
+    distanceAndBearingToEntity = wayfinding::distanceAndBearingToEntity,
   )
 }
 

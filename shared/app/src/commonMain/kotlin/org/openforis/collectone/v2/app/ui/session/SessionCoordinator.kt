@@ -84,17 +84,10 @@ class SessionCoordinator(
       }
     }
     scope.launch { surveyMap.events.collect(::onSurveyMapEvent) }
+    scope.launch { viewModels.surveyMapWayfinding.events.collect(::onSurveyMapEvent) }
     scope.launch { dashboard.events.collect(::onDashboardEvent) }
     scope.launch { uploads.events.collect(::onUploadsEvent) }
     scope.launch { dataCollection.events.collect(::onDataCollectionEvent) }
-    // A selection data collection restored after Android process death is highlighted on the map.
-    val restoredEntityId = dataCollection.uiState.value.selection.selectedEntityId
-    if (
-      restoredEntityId != null &&
-        restoredEntityId != surveyMap.uiState.value.selection.selectedEntityId
-    ) {
-      surveyMap.setSelectedEntity(restoredEntityId)
-    }
   }
 
   /** Stops routing the ViewModels' events. Hosts call it when the session leaves composition. */
@@ -110,6 +103,7 @@ class SessionCoordinator(
     onboarding.reset()
     viewModels.settings.reset()
     surveyMap.reset()
+    viewModels.surveyMapWayfinding.reset()
     viewModels.surveyMapImagery.reset()
     dashboard.reset()
     uploads.reset()
@@ -125,8 +119,6 @@ class SessionCoordinator(
    */
   private fun onDataCollectionEvent(event: DataCollectionEvent) {
     when (event) {
-      is DataCollectionEvent.EntityHighlighted ->
-        surveyMap.setSelectedEntity(event.entityId, bumpSelectionEpoch = event.frameAgain)
       is DataCollectionEvent.MapRecenteredOnEntity -> surveyMap.recenterMapOnEntity(event.entity)
       is DataCollectionEvent.EntityBottomSheetExpanded ->
         surveyMap.updateEntityBottomSheetExpanded(event.expanded)
@@ -192,10 +184,7 @@ class SessionCoordinator(
         dashboard.closeTimeSeries()
       }
       is SurveyMapEvent.NavigationStarted -> {
-        dataCollection.onNavigationStarted(
-          entityId = surveyMap.uiState.value.selection.selectedEntityId,
-          submissionId = event.submissionId,
-        )
+        dataCollection.onNavigationStarted(submissionId = event.submissionId)
         shell.onNavigationStarted()
         notices.show(event.notice)
       }

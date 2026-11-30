@@ -141,11 +141,7 @@ class DataCollectionViewModelTest {
         controller.stringAt(LaunchFormUseCase.ENTITY_REF_FIELD_PATH),
       )
       val events = takeReceivedItems()
-      assertEquals(
-        DataCollectionEvent.EntityHighlighted("00000008-15d0-51f2-84eb-a72dfea5a747"),
-        events[0],
-      )
-      val recentered = assertIs<DataCollectionEvent.MapRecenteredOnEntity>(events[1])
+      val recentered = assertIs<DataCollectionEvent.MapRecenteredOnEntity>(events.single())
       assertEquals("00000008-15d0-51f2-84eb-a72dfea5a747", recentered.entity.id)
       assertTrue(controller.nextStep())
       assertFalse(f.uiState.isCurrentFormStepEntityRef)
@@ -234,7 +230,6 @@ class DataCollectionViewModelTest {
       }
       assertEquals(
         listOf(
-          DataCollectionEvent.EntityHighlighted("00000009-1699-51bb-b7a3-f90a60bedd4d"),
           DataCollectionEvent.LayersSheetClosed,
           DataCollectionEvent.FormOpened,
         ),
@@ -332,11 +327,7 @@ class DataCollectionViewModelTest {
       assertEquals(before + 1, after.submissions.size)
       assertEquals(SyncStatus.UPLOADING, after.submissions.first().syncStatus)
       val events = takeReceivedItems()
-      assertEquals(
-        DataCollectionEvent.EntityHighlighted("00000008-15d0-51f2-84eb-a72dfea5a747"),
-        events[0],
-      )
-      val notice = assertIs<DataCollectionEvent.Notice>(events[1])
+      val notice = assertIs<DataCollectionEvent.Notice>(events.first())
       assertEquals(
         Res.string.domain_notice_entity_submitted,
         assertIs<UiText.Resource>(notice.message).resource,
@@ -451,10 +442,6 @@ class DataCollectionViewModelTest {
         listOf(
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.SubmissionOpened(target.datasetId),
-          DataCollectionEvent.EntityHighlighted(
-            "00000008-15d0-51f2-84eb-a72dfea5a747",
-            frameAgain = true,
-          ),
         ),
         takeReceivedItems(),
       )
@@ -465,10 +452,6 @@ class DataCollectionViewModelTest {
         listOf(
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.SubmissionOpened(null),
-          DataCollectionEvent.EntityHighlighted(
-            "00000008-15d0-51f2-84eb-a72dfea5a747",
-            frameAgain = false,
-          ),
         ),
         takeReceivedItems(),
       )
@@ -491,7 +474,6 @@ class DataCollectionViewModelTest {
       assertEquals(
         listOf(
           DataCollectionEvent.PlaceSelectionCleared,
-          DataCollectionEvent.EntityHighlighted(geom.entityId),
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.LayersSheetClosed,
         ),
@@ -518,7 +500,6 @@ class DataCollectionViewModelTest {
       assertNull(f.uiState.selection.selectedSubmissionId)
       assertEquals(
         listOf(
-          DataCollectionEvent.EntityHighlighted(null),
           DataCollectionEvent.DetailsReturnedToProperties,
           DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.ListShown,
@@ -557,7 +538,8 @@ class DataCollectionViewModelTest {
       assertEquals("00000009-1699-51bb-b7a3-f90a60bedd4d", f.uiState.selection.selectedEntityId)
       assertNull(f.uiState.selection.selectedSubmissionId)
 
-      f.viewModel.onNavigationStarted("00000008-15d0-51f2-84eb-a72dfea5a747", "sub-x")
+      f.selectionRepository.selectEntity("00000008-15d0-51f2-84eb-a72dfea5a747")
+      f.viewModel.onNavigationStarted("sub-x")
       assertEquals("00000008-15d0-51f2-84eb-a72dfea5a747", f.uiState.selection.selectedEntityId)
       assertEquals("sub-x", f.uiState.selection.selectedSubmissionId)
 
@@ -580,10 +562,7 @@ class DataCollectionViewModelTest {
       assertFalse(f.uiState.isDataCollectionFormOpen)
       assertFalse(f.uiState.openForm.isAvailableFormsSheetOpen)
       assertEquals(
-        listOf(
-          DataCollectionEvent.EntityHighlighted(null),
-          DataCollectionEvent.EntityBottomSheetExpanded(false),
-        ),
+        listOf(DataCollectionEvent.EntityBottomSheetExpanded(false)),
         takeReceivedItems(),
       )
     }

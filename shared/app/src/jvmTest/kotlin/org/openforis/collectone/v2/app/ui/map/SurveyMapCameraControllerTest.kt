@@ -180,7 +180,7 @@ class SurveyMapCameraControllerTest {
       waitForIdle()
 
       val mapCamera = assertNotNull(controller)
-      state.viewModels.surveyMap.updateUserGpsLocation(0.35f, 0.65f)
+      state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.35f, 0.65f)
       mainClock.advanceTimeBy(1_000)
       waitForIdle()
 

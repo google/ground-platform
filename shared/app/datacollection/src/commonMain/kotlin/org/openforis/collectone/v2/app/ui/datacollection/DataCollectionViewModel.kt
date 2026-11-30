@@ -41,6 +41,8 @@ import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.v2.app.domain.repository.SelectionRepository
+import org.openforis.collectone.v2.app.domain.repository.SelectionState
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
@@ -76,6 +78,7 @@ class DataCollectionViewModel(
   private val completeFormSubmission: CompleteFormSubmissionUseCase,
   private val launchForm: LaunchFormUseCase,
   private val clock: Clock = Clock.System,
+  private val selectionRepository: SelectionRepository,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   organizationRepository: OrganizationRepository? = null,
   /** Keeps the selected map feature and submission across Android process death. */
@@ -103,13 +106,7 @@ class DataCollectionViewModel(
       }
       .stateIn(viewModelScope, SharingStarted.Eagerly, DataCollectionData())
 
-  private val session =
-    MutableStateFlow(
-      DataCollectionSession(
-        selectedEntityId = savedState[SELECTED_ENTITY_KEY],
-        selectedSubmissionId = savedState[SELECTED_SUBMISSION_KEY],
-      )
-    )
+  private val session = MutableStateFlow(DataCollectionSession())
 
   private val mutableEvents =
     MutableSharedFlow<DataCollectionEvent>(
@@ -132,21 +129,36 @@ class DataCollectionViewModel(
     )
 
   val uiState: StateFlow<DataCollectionUiState> =
-    combine(data, session) { data, session ->
-        buildDataCollectionUiState(data, session, webMapDrawing)
+    combine(data, session, selectionRepository.selection) { data, session, selection ->
+        buildDataCollectionUiState(data, session, selection, webMapDrawing)
       }
       .stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
-        buildDataCollectionUiState(DataCollectionData(), DataCollectionSession(), webMapDrawing),
+        buildDataCollectionUiState(
+          DataCollectionData(),
+          DataCollectionSession(),
+          SelectionState(),
+          webMapDrawing,
+        ),
       )
 
   private val ui: DataCollectionUiState
     get() = uiState.value
 
   init {
-    saveInto(savedState, SELECTED_ENTITY_KEY, session) { it.selectedEntityId }
-    saveInto(savedState, SELECTED_SUBMISSION_KEY, session) { it.selectedSubmissionId }
+    val restoredEntityId: String? = savedState[SELECTED_ENTITY_KEY]
+    val restoredSubmissionId: String? = savedState[SELECTED_SUBMISSION_KEY]
+    if (restoredEntityId != null || restoredSubmissionId != null) {
+      selectionRepository.update {
+        it.copy(
+          entityId = restoredEntityId ?: it.entityId,
+          submissionId = restoredSubmissionId ?: it.submissionId,
+        )
+      }
+    }
+    saveInto(savedState, SELECTED_ENTITY_KEY, selectionRepository.selection) { it.entityId }
+    saveInto(savedState, SELECTED_SUBMISSION_KEY, selectionRepository.selection) { it.submissionId }
   }
 
   private fun emit(event: DataCollectionEvent) {
@@ -164,9 +176,12 @@ class DataCollectionViewModel(
     }
   }
 
-  /** Returns session state to its defaults (used by the workbench's Reset). */
+  /**
+   * Returns session state and shared selection to their defaults (used by the workbench's Reset).
+   */
   fun reset() {
     setController(null)
+    selectionRepository.clear()
     session.update {
       DataCollectionSession(
         customFormDef = it.customFormDef,
@@ -182,17 +197,15 @@ class DataCollectionViewModel(
    */
   fun onSurveyActivated() {
     setController(null)
+    selectionRepository.update { it.copy(entityId = null, submissionId = null) }
     session.update {
       it.copy(
-        selectedEntityId = null,
-        selectedSubmissionId = null,
         activeEntityId = null,
         activeFormId = null,
         isAvailableFormsSheetOpen = false,
         pendingConsentLaunch = null,
       )
     }
-    emit(DataCollectionEvent.EntityHighlighted(null))
     emit(DataCollectionEvent.EntityBottomSheetExpanded(false))
   }
 
@@ -201,27 +214,33 @@ class DataCollectionViewModel(
    * layer change: it becomes the selected record and any open submission closes.
    */
   fun onEntitySelected(entityId: String?) {
-    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = null) }
+    selectionRepository.update { it.copy(entityId = entityId, submissionId = null) }
   }
 
-  /** Follows straight-line navigation starting toward [entityId] and / or [submissionId]. */
-  fun onNavigationStarted(entityId: String?, submissionId: String?) {
-    session.update { it.copy(selectedEntityId = entityId, selectedSubmissionId = submissionId) }
+  /** Follows straight-line navigation starting toward [submissionId]. */
+  fun onNavigationStarted(submissionId: String?) {
+    selectionRepository.update { it.copy(submissionId = submissionId) }
   }
 
   // --- Selected record ---
 
   override fun selectSubmissionDetail(submissionId: String?) {
     if (submissionId == null) {
-      session.update { it.copy(selectedSubmissionId = null) }
+      selectionRepository.update { it.copy(submissionId = null) }
       return
     }
     val parentEntity =
       ui.survey.entities.firstOrNull { e -> e.submissions.any { it.id == submissionId } }
     // Opening a submission of another map feature (e.g. from `Uploads`) frames that feature.
     val framesOtherEntity = parentEntity != null && parentEntity.id != ui.selection.selectedEntityId
-    session.update {
-      it.copy(selectedSubmissionId = submissionId, selectedEntityId = parentEntity?.id)
+    selectionRepository.update { current ->
+      current.copy(
+        submissionId = submissionId,
+        entityId = parentEntity?.id,
+        entitySelectionEpoch =
+          if (framesOtherEntity) current.entitySelectionEpoch + 1 else current.entitySelectionEpoch,
+        selectedPlace = null,
+      )
     }
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
     emit(
@@ -229,24 +248,27 @@ class DataCollectionViewModel(
         tableDatasetId = if (framesOtherEntity) parentEntity.datasetId else null
       )
     )
-    emit(DataCollectionEvent.EntityHighlighted(parentEntity?.id, frameAgain = framesOtherEntity))
   }
 
   override fun selectSubmissionGeometry(geometryId: String) {
     val geom = ui.survey.submissionGeometries.firstOrNull { it.id == geometryId } ?: return
     val entityId = geom.entityId.takeIf { it.isNotBlank() }
-    session.update {
-      it.copy(selectedEntityId = entityId, selectedSubmissionId = geom.submissionId)
+    selectionRepository.update { current ->
+      current.copy(
+        entityId = entityId,
+        submissionId = geom.submissionId,
+        entitySelectionEpoch =
+          if (entityId != null) current.entitySelectionEpoch + 1 else current.entitySelectionEpoch,
+        selectedPlace = null,
+      )
     }
     emit(DataCollectionEvent.PlaceSelectionCleared)
-    emit(DataCollectionEvent.EntityHighlighted(entityId))
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
     emit(DataCollectionEvent.LayersSheetClosed)
   }
 
   override fun returnToBottomSheetList() {
-    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
-    emit(DataCollectionEvent.EntityHighlighted(null))
+    selectionRepository.update { it.copy(entityId = null, submissionId = null) }
     emit(DataCollectionEvent.DetailsReturnedToProperties)
     emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
     emit(DataCollectionEvent.ListShown)
@@ -254,13 +276,12 @@ class DataCollectionViewModel(
   }
 
   override fun showEntityProperties() {
-    session.update { it.copy(selectedSubmissionId = null) }
+    selectionRepository.update { it.copy(submissionId = null) }
     emit(DataCollectionEvent.DetailsReturnedToProperties)
   }
 
   override fun clearSelection() {
-    session.update { it.copy(selectedEntityId = null, selectedSubmissionId = null) }
-    emit(DataCollectionEvent.EntityHighlighted(null))
+    selectionRepository.update { it.copy(entityId = null, submissionId = null) }
   }
 
   // --- Opening forms ---
@@ -371,16 +392,15 @@ class DataCollectionViewModel(
         deviceFormEnvironment(clock),
       )
     setController(controller)
+    selectionRepository.selectEntity(entity.id, bumpEpoch = true, clearPlace = false)
     session.update {
       it.copy(
         isAvailableFormsSheetOpen = false,
         wasFormLaunchedWithoutEntity = false,
-        selectedEntityId = entity.id,
         activeEntityId = entity.id,
         activeFormId = form.id,
       )
     }
-    emit(DataCollectionEvent.EntityHighlighted(entity.id))
     emit(DataCollectionEvent.LayersSheetClosed)
     emit(DataCollectionEvent.FormOpened)
   }
@@ -448,20 +468,25 @@ class DataCollectionViewModel(
           location = location,
           unitSystem = unitSystem,
         ) ?: return@launch
-      session.update {
-        it.copy(
-          selectedEntityId = result.selectedEntityId,
-          selectedSubmissionId =
+      selectionRepository.update { currentSelection ->
+        currentSelection.copy(
+          entityId = result.selectedEntityId,
+          entitySelectionEpoch =
+            if (result.selectedEntityId != null) {
+              currentSelection.entitySelectionEpoch + 1
+            } else {
+              currentSelection.entitySelectionEpoch
+            },
+          submissionId =
             when {
               // The confirmation leads to the saved map feature, not to the submission's answers.
               showConfirmation && result.selectedEntityId != null -> null
               result.updateSelectedSubmissionId -> result.selectedSubmissionId
-              else -> it.selectedSubmissionId
+              else -> currentSelection.submissionId
             },
-          isSubmissionConfirmationShown = showConfirmation,
         )
       }
-      emit(DataCollectionEvent.EntityHighlighted(result.selectedEntityId))
+      session.update { it.copy(isSubmissionConfirmationShown = showConfirmation) }
       if (showConfirmation) return@launch
       emit(DataCollectionEvent.Notice(result.notice.toUiText()))
       closeActiveFormRunner()
@@ -473,8 +498,8 @@ class DataCollectionViewModel(
     if (!current.openForm.isSubmissionConfirmationShown) return
     closeActiveFormRunner()
     val entityId = current.selection.selectedEntityId ?: return
+    selectionRepository.selectEntity(entityId, bumpEpoch = true, clearPlace = false)
     emit(DataCollectionEvent.DetailsReturnedToProperties)
-    emit(DataCollectionEvent.EntityHighlighted(entityId, frameAgain = true))
   }
 
   override fun updateCustomFormDef(
@@ -518,15 +543,14 @@ class DataCollectionViewModel(
     val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
     val form = current.activeDataCollectionForm
     if (form != null && form.requiresEntity && !current.isFormButtonEnabled(entity, form)) return
+    selectionRepository.selectEntity(entity.id, bumpEpoch = true, clearPlace = false)
     session.update {
       it.copy(
         activeEntityId = entity.id,
-        selectedEntityId = entity.id,
         entityRefFramingEpoch =
           if (entity.hasGeometry) it.entityRefFramingEpoch + 1 else it.entityRefFramingEpoch,
       )
     }
-    emit(DataCollectionEvent.EntityHighlighted(entity.id))
     if (entity.hasGeometry) emit(DataCollectionEvent.MapRecenteredOnEntity(entity))
     current.openForm.activeFormWizardController?.let { ctrl ->
       ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)

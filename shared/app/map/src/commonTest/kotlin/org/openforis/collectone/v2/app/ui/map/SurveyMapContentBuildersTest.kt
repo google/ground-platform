@@ -163,8 +163,8 @@ class SurveyMapContentBuildersTest {
   @Test
   fun main_withNavigation_drawsTheLineAndPill_andTheUsersBearing() {
     val f = MapViewModelFixture()
-    f.viewModel.updateUserGpsLocation(0.50f, 0.50f)
-    f.viewModel.startNavigationToEntity(SEEDED_ENTITY_ID)
+    f.wayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    f.wayfinding.startNavigationToEntity(SEEDED_ENTITY_ID)
     val map = SurveyMapContent.main(f.uiState, f.imageryUiState, emptySet(), showNavigation = true)
     val overlayIds = map.features(SurveyMapContent.OVERLAY_SOURCE).map { it.id }
     assertTrue("navigation-line" in overlayIds)

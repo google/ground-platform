@@ -15,19 +15,16 @@ package org.openforis.collectone.v2.app.ui.map
 
 import kotlin.math.abs
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
-import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
-import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
 import org.openforis.collectone.v2.map.CameraPosition
 import org.openforis.collectone.v2.map.LatLng as MapLatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
  * Session state of the survey map viewport: what the user did to the map in this ViewModel's
- * lifetime (camera, open sheets, selection, navigation target). None of it is persisted; data from
- * the local data store is in [SurveyMapData].
+ * lifetime (camera, open sheets, framing). None of it is persisted; data from the local data store
+ * is in [SurveyMapData], and shared selection / location / navigation live in their repositories.
  *
  * The camera is modelled relative to the user's GPS position, in the survey's normalized map space
  * (see [SurveyMapAnchor]): the screen center is at `userGps - mapPanOffset`, so while
@@ -42,39 +39,26 @@ internal data class SurveyMapSession(
   val framedBounds: LngLatBounds? = null,
   /** Bumped on every [framedBounds] request, so framing the same bounds twice frames twice. */
   val framingEpoch: Long = 0L,
-  val location: DeviceLocationSnapshot = DeviceLocationSnapshot(),
   val isCameraFollowingUser: Boolean = true,
   val locationLockState: LocationLockState = LocationLockState.LOCKED,
   val mapPanOffsetX: Float = 0f,
   val mapPanOffsetY: Float = 0f,
   val mapZoomDelta: Float = 0f,
-  val selectedEntityId: String? = null,
-  /** Bumped when the map should frame the selected feature again, even if it didn't change. */
-  val entitySelectionEpoch: Long = 0L,
   val isEntityBottomSheetExpanded: Boolean = false,
-  val selectedClusterId: String? = null,
-  val selectedPlaceId: String? = null,
-  /** The place picked from search; search results may no longer contain it. */
-  val lastSelectedPlace: SurveyPlaceItem? = null,
-  val navigationTargetKind: NavigationTargetKind? = null,
-  val navigationTargetId: String? = null,
-  /** Snapshot of the place being navigated to, so it resolves after search results change. */
-  val navigationTargetPlace: SurveyPlaceItem? = null,
 ) {
-  val userGpsNormalizedX: Float
-    get() = location.normalizedX
-
-  val userGpsNormalizedY: Float
-    get() = location.normalizedY
-
   /** Camera panned away from the user, placing world point ([nx], [ny]) at the screen center. */
-  fun pannedTo(nx: Float, ny: Float, targetScreenY: Float = 0.50f): SurveyMapSession =
+  fun pannedTo(
+    nx: Float,
+    ny: Float,
+    location: DeviceLocationSnapshot,
+    targetScreenY: Float = 0.50f,
+  ): SurveyMapSession =
     copy(
       isCameraFollowingUser = false,
       locationLockState = LocationLockState.PANNED,
-      mapPanOffsetX = (userGpsNormalizedX - nx).coerceIn(-MAX_PAN, MAX_PAN),
+      mapPanOffsetX = (location.normalizedX - nx).coerceIn(-MAX_PAN, MAX_PAN),
       mapPanOffsetY =
-        ((userGpsNormalizedY - ny) + (targetScreenY - 0.50f)).coerceIn(-MAX_PAN, MAX_PAN),
+        ((location.normalizedY - ny) + (targetScreenY - 0.50f)).coerceIn(-MAX_PAN, MAX_PAN),
     )
 
   /** Camera dragged by normalized deltas, which stops following the user. */
@@ -95,47 +79,25 @@ internal data class SurveyMapSession(
       mapPanOffsetY = 0f,
     )
 
-  /** Zoom delta set to [zoomDelta] (clamped to [range]); leaving clustering drops the cluster. */
-  fun zoomedTo(zoomDelta: Float, range: ClosedFloatingPointRange<Float>): SurveyMapSession {
-    val next = zoomDelta.coerceIn(range)
-    val clustering = next <= ClusterMapFeaturesUseCase.CLUSTERING_ZOOM_DELTA
-    return copy(
-      mapZoomDelta = next,
-      selectedClusterId = if (clustering) selectedClusterId else null,
-    )
-  }
-
-  fun withoutPlace(): SurveyMapSession = copy(selectedPlaceId = null, lastSelectedPlace = null)
+  /** Zoom delta set to [zoomDelta] (clamped to [range]). */
+  fun zoomedTo(zoomDelta: Float, range: ClosedFloatingPointRange<Float>): SurveyMapSession =
+    copy(mapZoomDelta = zoomDelta.coerceIn(range))
 
   /**
-   * The user's GPS position moved to ([x], [y]). While following, the camera moves with the user
-   * (the offsets stay zero); after a pan the offsets absorb the move, so the viewport stays put.
+   * Adjusts pan offsets when the user's GPS position moves from [previous] to [next]: while
+   * following, the camera moves with the user (offsets stay zero); after a pan, the offsets absorb
+   * the move so the viewport stays put.
    */
-  fun movedTo(
-    x: Float,
-    y: Float,
-    coordinatesLabel: String,
-    accuracyMeters: Double? = null,
-    latitude: Double? = null,
-    longitude: Double? = null,
+  fun withLocationDelta(
+    previous: DeviceLocationSnapshot,
+    next: DeviceLocationSnapshot,
   ): SurveyMapSession {
-    val moved =
-      copy(
-        location =
-          location.copy(
-            normalizedX = x,
-            normalizedY = y,
-            coordinatesLabel = coordinatesLabel,
-            gnssAccuracyMeters = accuracyMeters,
-            latitude = latitude,
-            longitude = longitude,
-            isKnown = true,
-          )
-      )
-    if (isCameraFollowingUser) return moved
-    return moved.copy(
-      mapPanOffsetX = (mapPanOffsetX + (x - userGpsNormalizedX)).coerceIn(-MAX_PAN, MAX_PAN),
-      mapPanOffsetY = (mapPanOffsetY + (y - userGpsNormalizedY)).coerceIn(-MAX_PAN, MAX_PAN),
+    if (isCameraFollowingUser) return this
+    return copy(
+      mapPanOffsetX =
+        (mapPanOffsetX + (next.normalizedX - previous.normalizedX)).coerceIn(-MAX_PAN, MAX_PAN),
+      mapPanOffsetY =
+        (mapPanOffsetY + (next.normalizedY - previous.normalizedY)).coerceIn(-MAX_PAN, MAX_PAN),
     )
   }
 
@@ -144,7 +106,7 @@ internal data class SurveyMapSession(
    * clamped to Web Mercator's limit, longitude wrapped into [-180, 180)) and the anchor's zoom plus
    * the session's delta.
    */
-  fun desiredCamera(anchor: SurveyMapAnchor): CameraPosition {
+  fun desiredCamera(anchor: SurveyMapAnchor, location: DeviceLocationSnapshot): CameraPosition {
     val lat = location.latitude
     val lon = location.longitude
     if (isCameraFollowingUser && lat != null && lon != null) {
@@ -157,10 +119,8 @@ internal data class SurveyMapSession(
         zoom = anchor.zoom + mapZoomDelta,
       )
     }
-    // SurveyMapAnchor.toLatLng's projection, computed on raw degrees: a long pan can put the screen
-    // center past a pole or the antimeridian, where a LatLng can't be built before clamping.
-    val nx = (userGpsNormalizedX - mapPanOffsetX).toDouble()
-    val ny = (userGpsNormalizedY - mapPanOffsetY).toDouble()
+    val nx = (location.normalizedX - mapPanOffsetX).toDouble()
+    val ny = (location.normalizedY - mapPanOffsetY).toDouble()
     val latitude = anchor.center.latitude - (ny - 0.5) * SurveyMapAnchor.SPAN_LATITUDE
     val longitude = anchor.center.longitude + (nx - 0.5) * SurveyMapAnchor.SPAN_LONGITUDE
     return CameraPosition(
@@ -179,10 +139,14 @@ internal data class SurveyMapSession(
    * camera following the user; a larger one counts as a pan. The zoom is always taken, clamped to
    * [SYNC_ZOOM_RANGE], unless the map reported NaN (no zoom yet).
    */
-  fun syncedTo(camera: CameraPosition, anchor: SurveyMapAnchor): SurveyMapSession {
+  fun syncedTo(
+    camera: CameraPosition,
+    anchor: SurveyMapAnchor,
+    location: DeviceLocationSnapshot,
+  ): SurveyMapSession {
     val (nx, ny) = anchor.toNormalized(camera.center)
-    val panX = (userGpsNormalizedX - nx).toFloat().coerceIn(-MAX_PAN, MAX_PAN)
-    val panY = (userGpsNormalizedY - ny).toFloat().coerceIn(-MAX_PAN, MAX_PAN)
+    val panX = (location.normalizedX - nx).toFloat().coerceIn(-MAX_PAN, MAX_PAN)
+    val panY = (location.normalizedY - ny).toFloat().coerceIn(-MAX_PAN, MAX_PAN)
     val moved =
       abs(panX - mapPanOffsetX) > MAP_SYNC_TOLERANCE ||
         abs(panY - mapPanOffsetY) > MAP_SYNC_TOLERANCE
@@ -200,33 +164,6 @@ internal data class SurveyMapSession(
     val zoomDelta = (camera.zoom - anchor.zoom).toFloat()
     return if (zoomDelta.isNaN()) panned else panned.zoomedTo(zoomDelta, SYNC_ZOOM_RANGE)
   }
-
-  /**
-   * Navigation toward a target started: the camera recenters on the user, and the sheets close so
-   * the navigation line is visible.
-   */
-  fun navigatingTo(
-    kind: NavigationTargetKind,
-    targetId: String,
-    selectedEntityId: String?,
-    place: SurveyPlaceItem? = null,
-  ): SurveyMapSession {
-    val next =
-      recentered()
-        .copy(
-          navigationTargetKind = kind,
-          navigationTargetId = targetId,
-          navigationTargetPlace = place,
-          selectedEntityId = selectedEntityId,
-          isEntityBottomSheetExpanded = false,
-          isLayersSheetOpen = false,
-        )
-    return if (place == null) next
-    else next.copy(selectedPlaceId = place.id, lastSelectedPlace = place)
-  }
-
-  fun isNavigatingTo(kind: NavigationTargetKind, targetId: String): Boolean =
-    navigationTargetKind == kind && navigationTargetId == targetId
 
   companion object {
     /** Zoom change of one zoom button press (and of tapping an unknown cluster). */

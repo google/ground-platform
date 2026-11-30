@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.v2.app.domain.model.StraightLineNavigationState
-import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
+import org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.mobile.resources.Res
@@ -71,7 +71,7 @@ internal fun StraightLineNavigationHudBanner(
   navState: StraightLineNavigationState,
   targetTypeLabel: String,
   isDarkTheme: Boolean,
-  actions: SurveyMapActions,
+  actions: SurveyMapWayfindingActions,
 ) {
   val colors = MaterialTheme.colorScheme
   val topBarContainer =

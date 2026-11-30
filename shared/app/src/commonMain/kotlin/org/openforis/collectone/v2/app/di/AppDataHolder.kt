@@ -43,6 +43,8 @@ import org.openforis.collectone.v2.app.data.datasource.local.session.SignedInSes
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
+import org.openforis.collectone.v2.app.data.repository.InMemoryNavigationRepository
+import org.openforis.collectone.v2.app.data.repository.InMemorySelectionRepository
 import org.openforis.collectone.v2.app.data.sync.BackendErrorMonitor
 import org.openforis.collectone.v2.app.data.sync.SurveyTopicSubscriptionManager
 import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
@@ -307,6 +309,20 @@ class AppDataHolder(
   inline fun <reified T : ViewModel> newViewModel(vararg parameters: Any): T = koin.get {
     parametersOf(SavedStateHandle(), *parameters)
   }
+
+  /**
+   * Creates a fresh per-session [SelectionRepository] isolated from other sessions on this holder.
+   */
+  fun newSelectionRepository():
+    org.openforis.collectone.v2.app.domain.repository.SelectionRepository =
+    InMemorySelectionRepository()
+
+  /**
+   * Creates a fresh per-session [NavigationRepository] isolated from other sessions on this holder.
+   */
+  fun newNavigationRepository():
+    org.openforis.collectone.v2.app.domain.repository.NavigationRepository =
+    InMemoryNavigationRepository()
 
   /** Launches [block] (typically a repository write or use case) in [scope]. */
   fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)

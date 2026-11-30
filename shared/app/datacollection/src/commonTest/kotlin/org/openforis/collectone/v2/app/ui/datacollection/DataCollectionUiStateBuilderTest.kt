@@ -32,6 +32,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
+import org.openforis.collectone.v2.app.domain.repository.SelectionState
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 
 /** The pure functions behind [DataCollectionViewModel]'s screen state and form launches. */
@@ -155,7 +156,8 @@ class DataCollectionUiStateBuilderTest {
   fun uiState_promptsForConsentOnlyWhileALaunchIsPending() {
     val data = DataCollectionData(surveys = listOf(survey()), activeSurveyId = "survey-1")
     val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
-    fun build(session: DataCollectionSession) = buildDataCollectionUiState(data, session, drawing)
+    fun build(session: DataCollectionSession) =
+      buildDataCollectionUiState(data, session, SelectionState(), drawing)
 
     assertNull(build(DataCollectionSession()).survey.pendingCollectorConsent)
     val prompt =
@@ -171,7 +173,7 @@ class DataCollectionUiStateBuilderTest {
     val data = DataCollectionData(surveys = listOf(survey("a"), survey("b")), activeSurveyId = "x")
     val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
 
-    val ui = buildDataCollectionUiState(data, DataCollectionSession(), drawing)
+    val ui = buildDataCollectionUiState(data, DataCollectionSession(), SelectionState(), drawing)
     val sharing =
       buildRecordSharingUiState(
         data.content.entities,

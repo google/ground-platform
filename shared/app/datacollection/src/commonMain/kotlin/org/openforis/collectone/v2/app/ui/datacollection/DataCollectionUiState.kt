@@ -33,13 +33,6 @@ import org.openforis.collectone.v2.core.forms.ui.FormWizardController
  * map viewport, the dashboard, or the shell's own navigation.
  */
 sealed interface DataCollectionEvent {
-  /**
-   * The selected record changed: the map highlights [entityId] (or nothing), framing it again when
-   * [frameAgain] even if it was already selected.
-   */
-  data class EntityHighlighted(val entityId: String?, val frameAgain: Boolean = false) :
-    DataCollectionEvent
-
   /** The map should pan to [entity] (a feature picked at the `entityref` step). */
   data class MapRecenteredOnEntity(val entity: GeospatialEntityItem) : DataCollectionEvent
 

@@ -41,6 +41,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.v2.mobile.ui.common.SignOutConfirmationDialog
 import org.openforis.collectone.v2.mobile.ui.common.SignOutConfirmationStep
 import org.openforis.collectone.v2.mobile.ui.drawer.MainSurveyNavigationDrawerOverlay
@@ -66,6 +67,7 @@ fun MainSurveyScreen(
   recordSharingUiState: RecordSharingUiState,
   actions: MainSurveyActions,
   mapActions: SurveyMapActions,
+  wayfindingActions: SurveyMapWayfindingActions,
   mapImageryActions: SurveyMapImageryActions,
   dataCollectionActions: DataCollectionActions,
   recordShareActions: RecordShareActions,
@@ -88,6 +90,7 @@ fun MainSurveyScreen(
       dataCollectionUiState = dataCollectionUiState,
       actions = actions,
       mapActions = mapActions,
+      wayfindingActions = wayfindingActions,
       dataCollectionActions = dataCollectionActions,
       listActions = listActions,
       detailsActions = detailsActions,

@@ -125,11 +125,13 @@ interface SurveyMapNavigationActions {
 
 /** User intents of the survey map viewport. Implemented by [SurveyMapViewModel]. */
 interface SurveyMapActions :
-  SurveyMapCameraActions,
-  SurveyMapLayerActions,
-  SurveyMapGpsActions,
-  SurveyMapSelectionActions,
-  SurveyMapNavigationActions
+  SurveyMapCameraActions, SurveyMapLayerActions, SurveyMapSelectionActions
+
+/**
+ * User intents for device GPS and straight-line wayfinding. Implemented by
+ * [SurveyMapWayfindingViewModel].
+ */
+interface SurveyMapWayfindingActions : SurveyMapGpsActions, SurveyMapNavigationActions
 
 /** The basemap and the imagery drawn over it. Implemented by [SurveyMapImageryViewModel]. */
 interface SurveyMapImageryActions {

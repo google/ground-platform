@@ -54,7 +54,7 @@ internal fun MobileAppState.collectMainSurveyUiState(): MainSurveyUiState {
     onboarding = onboarding,
     access = access,
     lastSyncedAt = lastSyncedAt,
-    badges = viewModels.surveyMap,
+    badges = viewModels.surveyMapWayfinding,
     offlineArea = offlineArea,
   )
 }
