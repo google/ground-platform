@@ -14,6 +14,7 @@
 package org.openforis.collectone.v2.web.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
+import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
@@ -306,6 +307,97 @@ object SurveyWizardRules {
       "communities' data sovereignty, data collected in this survey remains under community " +
       "authority and control. Participation is voluntary, and contributors may review, " +
       "restrict, or withdraw consent at any time."
+
+  /** The chosen [starterTemplateId] keyed by the selected purpose in [purposeIds], if any. */
+  fun starterTemplateIds(
+    purposeIds: List<String>,
+    starterTemplateId: String,
+  ): Map<String, String> =
+    purposeIds
+      .firstOrNull()
+      ?.takeIf { starterTemplateId.isNotBlank() }
+      ?.let { mapOf(it to starterTemplateId) }
+      .orEmpty()
+
+  /**
+   * What the wizard selects when the organizer picks a purpose: the survey's [purposeIds] (one
+   * purpose at most), and the [programIds] and [starterTemplateId] its starter template presets.
+   */
+  data class PurposeSelection(
+    val purposeIds: List<String>,
+    val programIds: List<String>,
+    val starterTemplateId: String,
+  )
+
+  /**
+   * The selection after picking purpose pack [packId] while [currentPurposeIds] are selected.
+   * Picking the selected purpose again clears the selection. A newly picked purpose replaces the
+   * others and starts with its default starter template in [library], which presets the programs;
+   * "Other" has no starter template.
+   */
+  fun purposeSelection(
+    packId: String,
+    currentPurposeIds: List<String>,
+    library: ResolvedLibrary,
+  ): PurposeSelection {
+    val alreadySelected = packId in currentPurposeIds
+    val starter =
+      if (packId != OTHER_PURPOSE_ID && !alreadySelected) {
+        library.purposePack(packId)?.defaultStarterTemplate
+      } else {
+        null
+      }
+    return PurposeSelection(
+      purposeIds = if (alreadySelected) emptyList() else listOf(packId),
+      programIds = starter?.programIds.orEmpty(),
+      starterTemplateId = starter?.id.orEmpty(),
+    )
+  }
+
+  /**
+   * The map feature source and collection mode once the purposes are [purposeIds]: the defaults of
+   * those purposes, or [source] and [mode] as they are when the organizer chose them
+   * ([isOverridden]).
+   */
+  fun sourceAndModeFor(
+    purposeIds: List<String>,
+    isOverridden: Boolean,
+    source: WizardMapFeatureSource,
+    mode: SurveyCollectionMode,
+  ): Pair<WizardMapFeatureSource, SurveyCollectionMode> {
+    if (isOverridden) return source to mode
+    val nextSource = defaultMapFeatureSource(purposeIds)
+    return nextSource to defaultCollectionMode(purposeIds, nextSource)
+  }
+
+  /**
+   * The preview a Form with [availability] opens with: the web one when the Form is only filled in
+   * on the web, otherwise the one that fits collection [mode].
+   */
+  fun previewTarget(availability: FormAvailability, mode: SurveyCollectionMode): FormPreviewTarget =
+    if (!availability.includesMobile && availability.includesWeb) FormPreviewTarget.WEB
+    else mode.defaultPreviewTarget
+
+  /**
+   * The organization a new survey starts in: [defaultOrganizationId] (the one being browsed) if it
+   * is a real organization, else the first one [ownerEmail] is a member of.
+   */
+  fun defaultOrganization(
+    defaultOrganizationId: String?,
+    organizations: List<Organization>,
+    ownerEmail: String,
+  ): Organization? =
+    defaultOrganizationId
+      ?.takeIf { it.isNotBlank() && it != Organization.ALL_USERS_ID }
+      ?.let { id -> organizations.firstOrNull { it.id == id && !it.isSynthetic } }
+      ?: organizations.firstOrNull { !it.isSynthetic && it.isMember(ownerEmail) }
+
+  /**
+   * The consent notice once consent is [required] or not: [current], or the default notice when
+   * consent becomes required and no notice was written yet.
+   */
+  fun collectorConsentNotice(required: Boolean, current: String): String =
+    if (required && current.isBlank()) DEFAULT_COLLECTOR_CONSENT_TEXT else current
 }
 
 /** Why the wizard applied CARE data sovereignty defaults on its own. */

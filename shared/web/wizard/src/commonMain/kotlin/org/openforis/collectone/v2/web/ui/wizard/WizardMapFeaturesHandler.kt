@@ -79,7 +79,7 @@ internal class WizardMapFeaturesHandler(
         it.kind == DatasetKind.MAP_LAYER && it.isGenerated
       } ?: return
     surveyEditor.updateDataset(added.key) { layer ->
-      layer.copy(generator = layer.generator?.copy(subPlot = defaultSubPlot))
+      WizardDraftEdits.withSubPlotMode(layer, defaultSubPlot)
     }
   }
 
@@ -125,9 +125,7 @@ internal class WizardMapFeaturesHandler(
       }
       WizardMapFeatureSource.IMPORT_FILE -> {
         if (primaryLayer != null && primaryLayer.isGenerated) {
-          surveyEditor.updateDataset(primaryLayer.key) { d ->
-            d.copy(generator = null, rows = emptyList())
-          }
+          surveyEditor.updateDataset(primaryLayer.key) { WizardDraftEdits.asImportTarget(it) }
         }
       }
     }

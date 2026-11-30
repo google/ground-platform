@@ -18,6 +18,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
+import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /** Step 2 (Mode and purpose): collection mode, purposes, programs, and starter template. */
@@ -55,39 +56,25 @@ internal class WizardPurposeHandler(
 
   override fun togglePurposePack(packId: String) {
     val details = surveyEditor.uiState.value.draft.details
-    val currentIds = details.purposeIds
-    val alreadySelected = packId in currentIds
-    val newPurposeIds = if (alreadySelected) emptyList() else listOf(packId)
-    val library = uiState.value.library
     // A new purpose starts with its default (first) starter template, which presets the programs.
-    val starter =
-      if (packId != SurveyWizardRules.OTHER_PURPOSE_ID && !alreadySelected) {
-        library.purposePack(packId)?.defaultStarterTemplate
-      } else {
-        null
-      }
+    val selection =
+      SurveyWizardRules.purposeSelection(packId, details.purposeIds, uiState.value.library)
+    val newPurposeIds = selection.purposeIds
+    val alreadySelected = newPurposeIds.isEmpty()
     surveyEditor.updateDetails {
-      it.copy(
-        purposeIds = newPurposeIds,
-        programIds = starter?.programIds.orEmpty(),
-      )
+      it.copy(purposeIds = newPurposeIds, programIds = selection.programIds)
     }
     core.update {
-      it.copy(pendingStarterTemplateId = null, starterTemplateId = starter?.id.orEmpty())
+      it.copy(pendingStarterTemplateId = null, starterTemplateId = selection.starterTemplateId)
     }
     core.update { current ->
-      val nextSource =
-        if (current.isMapFeatureSourceOverridden) {
-          current.mapFeatureSource
-        } else {
-          SurveyWizardRules.defaultMapFeatureSource(newPurposeIds)
-        }
-      val nextMode =
-        if (current.isMapFeatureSourceOverridden) {
-          current.collectionMode
-        } else {
-          SurveyWizardRules.defaultCollectionMode(newPurposeIds, nextSource)
-        }
+      val (nextSource, nextMode) =
+        SurveyWizardRules.sourceAndModeFor(
+          newPurposeIds,
+          isOverridden = current.isMapFeatureSourceOverridden,
+          source = current.mapFeatureSource,
+          mode = current.collectionMode,
+        )
       current.copy(
         mapFeatureSource = nextSource,
         collectionMode = nextMode,
@@ -161,10 +148,9 @@ internal class WizardPurposeHandler(
    * Whether any Form seeded from the purpose's templates was edited (its template origin is marked
    * modified) or removed since seeding.
    */
-  private fun haveSeededFormsBeenEdited(): Boolean {
-    val keys = session.value.seededFormKeys
-    if (keys.isEmpty()) return false
-    val seeded = surveyEditor.uiState.value.draft.forms.filter { it.key in keys }
-    return seeded.size < keys.size || seeded.any { it.form.templateOrigin?.modified == true }
-  }
+  private fun haveSeededFormsBeenEdited(): Boolean =
+    WizardDraftEdits.haveSeededFormsBeenEdited(
+      surveyEditor.uiState.value.draft,
+      session.value.seededFormKeys,
+    )
 }

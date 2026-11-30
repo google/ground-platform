@@ -37,4 +37,13 @@ class DeleteSurveyUseCase(
     surveyRepository.deleteSurvey(surveyId)
     if (surveyRepository.getActiveSurveyId() == surveyId) surveyRepository.setActiveSurveyId("")
   }
+
+  /**
+   * Deletes survey [surveyId] and its stored working copy, leaving the active survey as it is; for
+   * surveys that were never finished, which callers replace or move away from themselves.
+   */
+  suspend fun deleteUnfinished(surveyId: String) {
+    surveyEditorRepository.discardWorkingCopy(surveyId)
+    surveyRepository.deleteSurvey(surveyId)
+  }
 }

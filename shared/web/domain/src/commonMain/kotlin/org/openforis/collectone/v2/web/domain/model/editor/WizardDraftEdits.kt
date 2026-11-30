@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.web.domain.model.editor
 
+import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
@@ -31,6 +32,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.map.GeometryType
@@ -222,6 +225,66 @@ object WizardDraftEdits {
         savedDraft.datasets.filter { it.kind == DatasetKind.MAP_LAYER }.sumOf { it.rows.size },
       thumbnail = SurveyThumbnailGenerator.fromDraft(surveyId, savedDraft),
     )
+
+  /**
+   * Whether any Form of [draft] seeded from the purpose's templates ([seededFormKeys]) was edited
+   * (its template origin is marked modified) or removed since seeding.
+   */
+  fun haveSeededFormsBeenEdited(draft: SurveyEditorDraft, seededFormKeys: Set<String>): Boolean {
+    if (seededFormKeys.isEmpty()) return false
+    val seeded = draft.forms.filter { it.key in seededFormKeys }
+    return seeded.size < seededFormKeys.size ||
+      seeded.any { it.form.templateOrigin?.modified == true }
+  }
+
+  /**
+   * Whether survey area [area] follows the survey's organization: there is none yet, or it is still
+   * the default area of [organization], the organization the survey was in. Such an area is
+   * replaced by the next organization's default; an area the organizer drew is kept.
+   */
+  fun followsOrganizationArea(area: SurveyArea?, organization: Organization?): Boolean =
+    area == null || area == organization?.defaultSurveyArea()
+
+  /**
+   * [details] taking what Collect Earth [project] defines: its title, and its description,
+   * languages (the first one as the default), and survey area where the project has them.
+   */
+  fun withCepProject(details: SurveyDetails, project: CollectEarthProjectImport): SurveyDetails =
+    details.copy(
+      title = project.projectTitle,
+      description = project.description.ifBlank { details.description },
+      defaultLanguage = project.languages.firstOrNull() ?: details.defaultLanguage,
+      supportedLanguages = project.languages.ifEmpty { details.supportedLanguages },
+      surveyArea = project.surveyArea ?: details.surveyArea,
+    )
+
+  /**
+   * [sharing] with the CARE data sovereignty defaults: restricted access, collectors seeing only
+   * their own data, and required consent with notice [consentNotice].
+   */
+  fun careSovereigntySharing(sharing: SharingSettings, consentNotice: String): SharingSettings =
+    sharing.copy(
+      policy = SharingPolicy.RESTRICTED,
+      peerDataVisibility = PeerDataVisibility.OWN_ONLY,
+      collectorConsentRequired = true,
+      collectorConsentText = consentNotice,
+    )
+
+  /** [sharing] with collector consent [required] or not, and [notice] as the consent notice. */
+  fun withCollectorConsent(
+    sharing: SharingSettings,
+    required: Boolean,
+    notice: String,
+  ): SharingSettings =
+    sharing.copy(collectorConsentRequired = required, collectorConsentText = notice)
+
+  /** Sample plots [layer] with [mode] as the sub-plot mode of its design. */
+  fun withSubPlotMode(layer: EntityDataset, mode: SubPlotMode): EntityDataset =
+    layer.copy(generator = layer.generator?.copy(subPlot = mode))
+
+  /** [layer] ready to hold features imported from a file: no sample design and no features. */
+  fun asImportTarget(layer: EntityDataset): EntityDataset =
+    layer.copy(generator = null, rows = emptyList())
 
   private const val FIELD_KEY_PROPERTY = "id"
 

@@ -31,6 +31,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.LayerStyle
+import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
@@ -454,6 +455,51 @@ class ConfigureWizardSurveyDraftUseCase {
       seededFormKeys = seededFormKeys,
     )
   }
+
+  /**
+   * The key of [draft]'s primary Map layer and its review options while field validation of its
+   * sample plots is on, else `null`.
+   */
+  fun activePlotReview(draft: SurveyEditorDraft): Pair<String, PlotReviewOptions>? {
+    val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return null
+    val options = PlotReviewWorkflow.setup(draft, layer.key).options
+    return if (options.fieldValidation) layer.key to options else null
+  }
+
+  /**
+   * [draft] without the plot review of layer [layerKey]. The Form the review adopted as its desk
+   * check stays, available where collection mode [effectiveMode] makes Forms available.
+   */
+  fun withoutPlotReview(
+    draft: SurveyEditorDraft,
+    layerKey: String,
+    effectiveMode: SurveyCollectionMode,
+  ): SurveyEditorDraft {
+    val deskKey = PlotReviewWorkflow.setup(draft, layerKey).deskFormKey
+    val removed = PlotReviewWorkflow.remove(draft, layerKey)
+    return if (deskKey == null) {
+      removed
+    } else {
+      removed.copy(
+        forms =
+          removed.forms.map { entry ->
+            if (entry.key == deskKey) {
+              entry.copy(form = entry.form.copy(availability = effectiveMode.formAvailability))
+            } else {
+              entry
+            }
+          }
+      )
+    }
+  }
+
+  /** [draft] without Forms and datasets, as before a Form is imported into it. */
+  fun clearedForImport(draft: SurveyEditorDraft): SurveyEditorDraft =
+    draft.copy(forms = emptyList(), datasets = emptyList())
+
+  /** [draft] with [plots], the sample plots of an imported project, as its only dataset. */
+  fun withImportedPlots(draft: SurveyEditorDraft, plots: EntityDataset): SurveyEditorDraft =
+    draft.copy(datasets = listOf(plots))
 }
 
 /** Whether this layer has a sample design whose plots haven't been generated yet. */

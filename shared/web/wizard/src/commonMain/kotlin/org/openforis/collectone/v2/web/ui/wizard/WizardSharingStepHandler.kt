@@ -14,9 +14,8 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
+import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
@@ -49,17 +48,11 @@ internal class WizardSharingStepHandler(
 
   override fun updateCollectorConsentRequired(required: Boolean) {
     val defaultText =
-      if (required && session.value.collectorConsentText.isBlank()) {
-        SurveyWizardRules.DEFAULT_COLLECTOR_CONSENT_TEXT
-      } else {
-        session.value.collectorConsentText
-      }
+      SurveyWizardRules.collectorConsentNotice(required, session.value.collectorConsentText)
     core.update {
       it.copy(isCollectorConsentRequired = required, collectorConsentText = defaultText)
     }
-    surveyEditor.updateSharing {
-      it.copy(collectorConsentRequired = required, collectorConsentText = defaultText)
-    }
+    surveyEditor.updateSharing { WizardDraftEdits.withCollectorConsent(it, required, defaultText) }
   }
 
   override fun updateCollectorConsentText(text: String) {
@@ -70,14 +63,7 @@ internal class WizardSharingStepHandler(
   override fun applyCareSovereigntyDefaults() {
     val nextConsentText =
       session.value.collectorConsentText.ifBlank { SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT }
-    surveyEditor.updateSharing {
-      it.copy(
-        policy = SharingPolicy.RESTRICTED,
-        peerDataVisibility = PeerDataVisibility.OWN_ONLY,
-        collectorConsentRequired = true,
-        collectorConsentText = nextConsentText,
-      )
-    }
+    surveyEditor.updateSharing { WizardDraftEdits.careSovereigntySharing(it, nextConsentText) }
     core.update {
       it.copy(
         isCareSovereigntyApplied = true,

@@ -16,15 +16,15 @@ package org.openforis.collectone.v2.web.ui.wizard
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.domain.importer.CollectEarthIdmParser
 import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
-import org.openforis.collectone.v2.app.domain.importer.FormImport
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
+import org.openforis.collectone.v2.web.domain.usecase.ImportWizardFormUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_import_parse_failed
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
@@ -49,6 +49,9 @@ internal class WizardOverviewHandler(
 
   private val session
     get() = core.session
+
+  /** Reads the file a survey is started from. */
+  private val importWizardForm = ImportWizardFormUseCase()
 
   override fun updateTitle(title: String) {
     core.update { it.copy(title = title, showOverviewValidationErrors = true) }
@@ -81,7 +84,7 @@ internal class WizardOverviewHandler(
           surveyEditor.uiState.value.organizations.firstOrNull { it.id == id }
         }
     val currentArea = surveyEditor.uiState.value.draft.details.surveyArea
-    if (currentArea == null || currentArea == previousOrg?.defaultSurveyArea()) {
+    if (WizardDraftEdits.followsOrganizationArea(currentArea, previousOrg)) {
       surveyEditor.setSurveyArea(org?.defaultSurveyArea())
     }
     if (org != null) {
@@ -101,56 +104,48 @@ internal class WizardOverviewHandler(
 
   override fun importXFormsXml(fileName: String, xmlText: String) {
     val availability = session.value.collectionMode.formAvailability
-    val cepProjects =
-      CollectEarthIdmParser.parseProjects(
-        xml = xmlText,
-        fallbackFileName = fileName,
-        availability = availability,
-      )
-    if (cepProjects.isNotEmpty()) {
-      val firstProject = cepProjects.first()
-      core.update {
-        it.copy(
-          importedCepProjects = cepProjects,
-          selectedCepProject = firstProject,
-        )
+    when (val result = importWizardForm(fileName, xmlText, availability)) {
+      is ImportWizardFormUseCase.Result.CollectEarthProjects -> {
+        val firstProject = result.projects.first()
+        core.update {
+          it.copy(
+            importedCepProjects = result.projects,
+            selectedCepProject = firstProject,
+          )
+        }
+        applySelectedCepProject(firstProject)
       }
-      applySelectedCepProject(firstProject)
-      return
+      ImportWizardFormUseCase.Result.Unreadable ->
+        core.update {
+          it.copy(
+            importedXFormsFileName = fileName,
+            importedXForms = null,
+            importedCepProjects = emptyList(),
+            selectedCepProject = null,
+            importErrorMessage = Res.string.wizard_import_parse_failed.toUiText(fileName),
+          )
+        }
+      is ImportWizardFormUseCase.Result.Form -> applyImportedForm(fileName, result.imported)
     }
+  }
 
-    val fallbackTitle = fileName.substringBeforeLast('.').ifBlank { "Imported form" }
-    val imported =
-      FormImport.fromXml(
-        xml = xmlText,
-        fallbackTitle = fallbackTitle,
-        availability = availability,
+  /**
+   * Keeps [imported], read from file [fileName], as the Form to start from, and takes its title.
+   */
+  private fun applyImportedForm(fileName: String, imported: ImportedForm) {
+    val shouldUpdateTitle = surveyEditor.uiState.value.draft.details.title.isBlank()
+    core.update {
+      it.copy(
+        title = if (shouldUpdateTitle) imported.form.title else it.title,
+        importedXFormsFileName = fileName,
+        importedXForms = imported,
+        importedCepProjects = emptyList(),
+        selectedCepProject = null,
+        importErrorMessage = null,
       )
-    if (imported == null || imported.form.questions.isEmpty()) {
-      core.update {
-        it.copy(
-          importedXFormsFileName = fileName,
-          importedXForms = null,
-          importedCepProjects = emptyList(),
-          selectedCepProject = null,
-          importErrorMessage = Res.string.wizard_import_parse_failed.toUiText(fileName),
-        )
-      }
-    } else {
-      val shouldUpdateTitle = surveyEditor.uiState.value.draft.details.title.isBlank()
-      core.update {
-        it.copy(
-          title = if (shouldUpdateTitle) imported.form.title else it.title,
-          importedXFormsFileName = fileName,
-          importedXForms = imported,
-          importedCepProjects = emptyList(),
-          selectedCepProject = null,
-          importErrorMessage = null,
-        )
-      }
-      if (shouldUpdateTitle) {
-        surveyEditor.updateDetails { it.copy(title = imported.form.title) }
-      }
+    }
+    if (shouldUpdateTitle) {
+      surveyEditor.updateDetails { it.copy(title = imported.form.title) }
     }
   }
 
@@ -183,15 +178,7 @@ internal class WizardOverviewHandler(
         appliedImportedXFormsFileName = null,
       )
     }
-    surveyEditor.updateDetails { current ->
-      current.copy(
-        title = project.projectTitle,
-        description = project.description.ifBlank { current.description },
-        defaultLanguage = project.languages.firstOrNull() ?: current.defaultLanguage,
-        supportedLanguages = project.languages.ifEmpty { current.supportedLanguages },
-        surveyArea = project.surveyArea ?: current.surveyArea,
-      )
-    }
+    surveyEditor.updateDetails { WizardDraftEdits.withCepProject(it, project) }
   }
 
   override fun clearImportedXForms() {

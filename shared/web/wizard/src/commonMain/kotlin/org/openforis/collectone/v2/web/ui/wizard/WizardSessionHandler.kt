@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 import androidx.lifecycle.viewModelScope
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,7 +23,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.error.DomainError
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
@@ -40,10 +38,14 @@ import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.CheckWizardSurveyQuotaUseCase
+import org.openforis.collectone.v2.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.FindUnfinishedWizardSurveyUseCase
+import org.openforis.collectone.v2.web.domain.usecase.FinishWizardSurveyUseCase
+import org.openforis.collectone.v2.web.domain.usecase.StartWizardSurveyUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_save_failed
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorSection
@@ -76,6 +78,21 @@ internal class WizardSessionHandler(
 
   private val viewModelScope
     get() = core.scope
+
+  /** Creates the blank survey a fresh session works on. */
+  private val startWizardSurvey =
+    StartWizardSurveyUseCase(
+      surveyRepository,
+      organizationRepository,
+      authRepository,
+      createSurveyUseCase,
+    )
+
+  /** Saves the working survey when the wizard finishes. */
+  private val finishWizardSurvey = FinishWizardSurveyUseCase(surveyRepository, outboxSyncRepository)
+
+  /** Deletes working surveys the organizer abandons. */
+  private val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
 
   private fun applyOrganization(organizationId: String?, known: Organization? = null) =
     overviewHandler.applyOrganization(organizationId, known)
@@ -135,8 +152,7 @@ internal class WizardSessionHandler(
         } else {
           // Clean up the untouched blank survey before creating a fresh one.
           surveyEditor.discardChanges()
-          surveyEditorRepository.discardWorkingCopy(currentWorkingId)
-          surveyRepository.deleteSurvey(currentWorkingId)
+          deleteSurvey.deleteUnfinished(currentWorkingId)
         }
       } else {
         val unfinished = findUnfinishedWizardSurvey(existingSurveys, ownerEmail)
@@ -144,8 +160,7 @@ internal class WizardSessionHandler(
           val unfinishedId = unfinished.survey.id
           if (!WizardDraftEdits.hasOrganizerInput(unfinished.workingCopy)) {
             // Left before entering anything: start over rather than ask about an empty draft.
-            surveyEditorRepository.discardWorkingCopy(unfinishedId)
-            surveyRepository.deleteSurvey(unfinishedId)
+            deleteSurvey.deleteUnfinished(unfinishedId)
             discardedId = unfinishedId
           } else {
             surveyRepository.setActiveSurveyId(unfinishedId)
@@ -190,8 +205,7 @@ internal class WizardSessionHandler(
       val pendingOrgId = currentSession.pendingOrganizationId
       surveyEditor.discardChanges()
       if (workingId.isNotBlank()) {
-        surveyEditorRepository.discardWorkingCopy(workingId)
-        surveyRepository.deleteSurvey(workingId)
+        deleteSurvey.deleteUnfinished(workingId)
       }
       createFreshWizardSession(
         defaultOrganizationId = pendingOrgId,
@@ -209,56 +223,22 @@ internal class WizardSessionHandler(
     defaultOrganizationId: String?,
     previousActiveId: String,
   ) {
-    val existingSurveys = surveyRepository.getSurveys()
-    val organizations = organizationRepository.observeOrganizations().first()
-    val auth = authRepository.observeSession().first()
-    val ownerEmail = auth.profile.email
-    val ownerName = auth.profile.displayName.ifBlank { ownerEmail }
-
-    val org = defaultOrganization(defaultOrganizationId, organizations, ownerEmail)
-
-    val newSurvey =
-      createSurveyUseCase.newSurvey(
-        title = "",
-        existingSurveys = existingSurveys,
-        organization = org,
-        ownerEmail = ownerEmail,
-      )
-    val initialDraft =
-      createSurveyUseCase(
-        survey = newSurvey,
-        ownerName = ownerName,
-        purposeIds = emptyList(),
-        programIds = emptyList(),
-      ) { createdDraft ->
-        WizardDraftEdits.initialDraft(createdDraft, org)
-      }
+    val blank = startWizardSurvey.createBlankSurvey(defaultOrganizationId)
+    val surveyId = blank.survey.id
     // Open the draft right away so later data emissions can't race with the wizard's first edits.
-    surveyEditor.openSurveyDraft(newSurvey.id, initialDraft)
+    surveyEditor.openSurveyDraft(surveyId, blank.draft)
     core.update {
       CreateSurveyWizardSession(
         step = CreateSurveyWizardStep.OVERVIEW,
-        workingSurveyId = newSurvey.id,
+        workingSurveyId = surveyId,
         previousActiveSurveyId = previousActiveId,
-        copySourceSurveyId = existingSurveys.firstOrNull()?.id,
+        copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id,
       )
     }
-    if (org == null) applyDefaultOrganizationWhenLoaded(newSurvey.id, defaultOrganizationId)
+    if (blank.organization == null) {
+      applyDefaultOrganizationWhenLoaded(surveyId, defaultOrganizationId)
+    }
   }
-
-  /**
-   * The organization a new survey starts in: [defaultOrganizationId] (the one being browsed) if it
-   * is a real organization, else the first one [ownerEmail] is a member of.
-   */
-  private fun defaultOrganization(
-    defaultOrganizationId: String?,
-    organizations: List<Organization>,
-    ownerEmail: String,
-  ): Organization? =
-    defaultOrganizationId
-      ?.takeIf { it.isNotBlank() && it != Organization.ALL_USERS_ID }
-      ?.let { id -> organizations.firstOrNull { it.id == id && !it.isSynthetic } }
-      ?: organizations.firstOrNull { !it.isSynthetic && it.isMember(ownerEmail) }
 
   /**
    * Right after sign-in or a page load, organizations (or the signed-in profile) may not have
@@ -274,7 +254,11 @@ internal class WizardSessionHandler(
             organizationRepository.observeOrganizations(),
             authRepository.observeSession(),
           ) { organizations, auth ->
-            defaultOrganization(defaultOrganizationId, organizations, auth.profile.email)
+            SurveyWizardRules.defaultOrganization(
+              defaultOrganizationId,
+              organizations,
+              auth.profile.email,
+            )
           }
           .filterNotNull()
           .first()
@@ -411,13 +395,11 @@ internal class WizardSessionHandler(
     if (target == CreateSurveyWizardStep.FORM_QUESTIONS) {
       val primaryForm = surveyEditor.uiState.value.draft.forms.firstOrNull()
       if (primaryForm != null) {
-        val availability = primaryForm.form.availability
         val previewTarget =
-          if (!availability.includesMobile && availability.includesWeb) {
-            FormPreviewTarget.WEB
-          } else {
-            session.value.collectionMode.defaultPreviewTarget
-          }
+          SurveyWizardRules.previewTarget(
+            primaryForm.form.availability,
+            session.value.collectionMode,
+          )
         surveyEditor.select(SurveyEditorSection.Form(primaryForm.key))
         surveyEditor.formEditor(primaryForm.key).selectPreviewTarget(previewTarget)
       }
@@ -494,35 +476,14 @@ internal class WizardSessionHandler(
 
     val finalOrgId = draft.details.organizationId
     val finalOrg = finalOrgId?.let { id -> editorUi.organizations.firstOrNull { it.id == id } }
-    val finalTitle = draft.details.title.trim().ifBlank { CreateSurveyUseCase.DEFAULT_TITLE }
-    val finalDesc = draft.details.description.trim()
+    val finalTitle = finishWizardSurvey.finalTitle(draft)
 
     surveyEditor.updateDetails { d -> d.copy(title = finalTitle) }
     val surveyId = session.value.workingSurveyId.ifBlank { surveyRepository.getActiveSurveyId() }
-    val saveError = runCatching {
-      // Changes the server rejected on an earlier attempt are sent again with this one.
-      outboxSyncRepository?.retryRejected(surveyId)
-      val savedDraft = surveyEditor.saveWorkingDraftNow() ?: surveyEditor.uiState.value.draft
-      surveyRepository.updateSurvey(surveyId) { preview ->
-        WizardDraftEdits.finishedSurveyPreview(
-          preview = preview,
-          surveyId = surveyId,
-          title = finalTitle,
-          description = finalDesc,
-          organizationId = finalOrgId,
-          organization = finalOrg,
-          savedDraft = savedDraft,
-        )
+    val saveError =
+      finishWizardSurvey(surveyId, finalTitle, draft, finalOrg) {
+        surveyEditor.saveWorkingDraftNow() ?: surveyEditor.uiState.value.draft
       }
-      outboxSyncRepository?.awaitSurveySaved(surveyId)
-    }
-      .fold(
-        onSuccess = { it },
-        onFailure = { e ->
-          if (e is CancellationException) throw e
-          DomainError.Unknown(e)
-        },
-      )
     if (saveError != null) {
       core.update {
         it.copy(
@@ -547,8 +508,7 @@ internal class WizardSessionHandler(
       core.update { CreateSurveyWizardSession() }
       surveyEditor.discardChanges()
       if (workingId.isNotBlank()) {
-        surveyEditorRepository.discardWorkingCopy(workingId)
-        surveyRepository.deleteSurvey(workingId)
+        deleteSurvey.deleteUnfinished(workingId)
       }
       if (workingId.isNotBlank() && previousId.isNotBlank() && workingId != previousId) {
         surveyRepository.setActiveSurveyId(previousId)

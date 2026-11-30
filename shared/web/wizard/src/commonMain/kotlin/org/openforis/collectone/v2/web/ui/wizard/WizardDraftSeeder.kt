@@ -93,13 +93,11 @@ internal class WizardDraftSeeder(
               s.appliedImportedXFormsFileName != s.importedXFormsFileName)
         ) {
           // Clear previously auto-seeded forms before importing the selected XForms or CEP file.
-          surveyEditor.replaceWorkingDraft({ current ->
-            current.copy(forms = emptyList(), datasets = emptyList())
-          })
+          surveyEditor.replaceWorkingDraft(configureWizardSurveyDraft::clearedForImport)
           val formKey = surveyEditor.importForm(imported)
           selectedCep?.plotDataset?.let { plotDataset ->
             surveyEditor.replaceWorkingDraft({ current ->
-              current.copy(datasets = listOf(plotDataset))
+              configureWizardSurveyDraft.withImportedPlots(current, plotDataset)
             })
           }
           surveyEditor.select(SurveyEditorSection.Form(formKey))
@@ -170,12 +168,8 @@ internal class WizardDraftSeeder(
   }
 
   /** The primary layer's key and review options while field validation is on, else `null`. */
-  private fun activePlotReview(): Pair<String, PlotReviewOptions>? {
-    val draft = surveyEditor.uiState.value.draft
-    val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return null
-    val options = PlotReviewWorkflow.setup(draft, layer.key).options
-    return if (options.fieldValidation) layer.key to options else null
-  }
+  private fun activePlotReview(): Pair<String, PlotReviewOptions>? =
+    configureWizardSurveyDraft.activePlotReview(surveyEditor.uiState.value.draft)
 
   /** Sets up the review for [options] with the primary Form as its desk check. */
   fun applyPlotReview(options: PlotReviewOptions) {
@@ -192,35 +186,12 @@ internal class WizardDraftSeeder(
     draft: SurveyEditorDraft,
     layerKey: String,
     effectiveMode: SurveyCollectionMode,
-  ): SurveyEditorDraft {
-    val deskKey = PlotReviewWorkflow.setup(draft, layerKey).deskFormKey
-    val removed = PlotReviewWorkflow.remove(draft, layerKey)
-    return if (deskKey == null) {
-      removed
-    } else {
-      removed.copy(
-        forms =
-          removed.forms.map { entry ->
-            if (entry.key == deskKey) {
-              entry.copy(form = entry.form.copy(availability = effectiveMode.formAvailability))
-            } else {
-              entry
-            }
-          }
-      )
-    }
-  }
+  ): SurveyEditorDraft =
+    configureWizardSurveyDraft.withoutPlotReview(draft, layerKey, effectiveMode)
 
   /** The chosen [starterTemplateId] keyed by the selected purpose in [purposeIds], if any. */
   fun starterTemplateIds(
     purposeIds: List<String>,
     starterTemplateId: String,
-  ): Map<String, String> =
-    purposeIds
-      .firstOrNull()
-      ?.takeIf { starterTemplateId.isNotBlank() }
-      ?.let {
-        mapOf(it to starterTemplateId)
-      }
-      .orEmpty()
+  ): Map<String, String> = SurveyWizardRules.starterTemplateIds(purposeIds, starterTemplateId)
 }
