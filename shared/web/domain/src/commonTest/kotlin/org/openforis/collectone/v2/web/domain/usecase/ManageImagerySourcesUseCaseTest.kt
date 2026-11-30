@@ -137,4 +137,35 @@ class ManageImagerySourcesUseCaseTest {
     assertEquals("", source.urlTemplate)
     assertFalse(source.allowOfflineDownload)
   }
+
+  @Test
+  fun updateError_checksTheUrlForTheSourcesOwnType() {
+    val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
+    val organization =
+      Organization(
+        id = "org-1",
+        name = "Mangrove Watch",
+        imagerySources =
+          listOf(
+            ImagerySource(id = "xyz", name = "Topo", urlTemplate = "https://t.org/{z}/{x}/{y}.png"),
+            ImagerySource(id = "ee", name = "Canopy", type = ImagerySourceType.EARTH_ENGINE),
+          ),
+      )
+    val xyzError = "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."
+    val url = " https://t.org/{z}/{x}/{y}.png "
+
+    assertNull(useCase.updateError(organization, "xyz", "Topo 2", url))
+    assertEquals(xyzError, useCase.updateError(organization, "xyz", "Topo 2", ""))
+    // An Earth Engine source has no URL: only its name is checked.
+    assertNull(useCase.updateError(organization, "ee", "Canopy 2", ""))
+    assertEquals(
+      "Enter a name for the imagery source.",
+      useCase.updateError(organization, "ee", "  ", ""),
+    )
+    // A source or organization that isn't there is checked as an XYZ tile source.
+    assertEquals(xyzError, useCase.updateError(organization, "missing", "Topo", ""))
+    assertNull(useCase.updateError(organization, "missing", "Topo", url))
+    assertEquals(xyzError, useCase.updateError(null, "ee", "Canopy", ""))
+    assertNull(useCase.updateError(null, "xyz", "Topo", url))
+  }
 }

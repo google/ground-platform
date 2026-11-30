@@ -40,6 +40,24 @@ class ManageImagerySourcesUseCase(private val organizationRepository: Organizati
   }
 
   /**
+   * Why source [sourceId] of [organization] can't be renamed to [name] with [urlTemplate], or
+   * `null` if it can. The URL is checked for the source's own type: an Earth Engine source has
+   * none, so only its name is checked. A source or organization that isn't there is checked as an
+   * XYZ tile source.
+   */
+  fun updateError(
+    organization: Organization?,
+    sourceId: String,
+    name: String,
+    urlTemplate: String,
+  ): String? {
+    val type =
+      organization?.imagerySources?.firstOrNull { it.id == sourceId }?.type
+        ?: ImagerySourceType.XYZ_TILES
+    return validationError(name, urlTemplate, type)
+  }
+
+  /**
    * A new, validated source for [organization] with an ID unique across [allOrganizations] (the
    * basemap layers dialog mixes `"All users"` and survey-organization sources).
    */

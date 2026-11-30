@@ -72,13 +72,11 @@ internal class OrganizationImageryHandler(
     urlTemplate: String,
     allowOfflineDownload: Boolean,
   ): OrganizationMessage? {
-    // Earth Engine sources have no URL to validate; only their name is editable here.
-    val type =
-      organization(organizationId)?.imagerySources?.firstOrNull { it.id == sourceId }?.type
-        ?: ImagerySourceType.XYZ_TILES
-    manageImagerySourcesUseCase.validationError(name, urlTemplate, type)?.let {
-      return OrganizationMessage.Text(it)
-    }
+    manageImagerySourcesUseCase
+      .updateError(organization(organizationId), sourceId, name, urlTemplate)
+      ?.let {
+        return OrganizationMessage.Text(it)
+      }
     launchSaving {
       manageImagerySourcesUseCase.update(
         organizationId,
