@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.v2.app.ui.map
 
-import kotlin.math.hypot
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.v2.app.domain.model.labelPosition
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds
@@ -44,29 +44,5 @@ object EntityGeometry {
    * Where the name of [geometry] sits: halfway along a line, or at a point's or polygon's
    * representative point; for a multi-part geometry, on its first part.
    */
-  fun labelPosition(geometry: Geometry): LatLng {
-    val line = geometry.parts.first() as? Geometry.LineString ?: return geometry.representativePoint
-    return halfwayAlong(line.points)
-  }
-
-  /** The point halfway along the length of [points], measured in degrees. */
-  private fun halfwayAlong(points: List<LatLng>): LatLng {
-    val segments = points.zipWithNext()
-    var remaining = segments.sumOf { (a, b) -> degreesBetween(a, b) } / 2
-    for ((a, b) in segments) {
-      val length = degreesBetween(a, b)
-      if (remaining <= length && length > 0) {
-        val t = remaining / length
-        return LatLng(
-          a.latitude + (b.latitude - a.latitude) * t,
-          a.longitude + (b.longitude - a.longitude) * t,
-        )
-      }
-      remaining -= length
-    }
-    return points.last()
-  }
-
-  private fun degreesBetween(a: LatLng, b: LatLng): Double =
-    hypot(b.latitude - a.latitude, b.longitude - a.longitude)
+  fun labelPosition(geometry: Geometry): LatLng = geometry.labelPosition
 }

@@ -110,3 +110,16 @@ fun parseHexColorOrDefault(cssColor: String?, fallbackHex: Long): Long {
 /** Formats an ARGB `Long` color (`0xFFRRGGBB`) into a 6-digit CSS hex string (`"#RRGGBB"`). */
 fun formatHexColorCss(colorHex: Long): String =
   "#" + (colorHex and 0xFFFFFFL).toString(16).padStart(6, '0').uppercase()
+
+/** These layers with the layer [layerId] shown or hidden ([visible]); the others are unchanged. */
+fun List<MapLayerItem>.withLayerVisible(layerId: String, visible: Boolean): List<MapLayerItem> =
+  map {
+    if (it.id == layerId) it.copy(isVisible = visible) else it
+  }
+
+/**
+ * These layers with the layer that draws [entity] shown; unchanged without an [entity] or when no
+ * layer draws it.
+ */
+fun List<MapLayerItem>.showingLayerOf(entity: GeospatialEntityItem?): List<MapLayerItem> =
+  if (entity == null) this else withLayerVisible(entity.layerId, visible = true)

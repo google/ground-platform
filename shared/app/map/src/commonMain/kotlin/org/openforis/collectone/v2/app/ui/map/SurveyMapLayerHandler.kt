@@ -22,6 +22,8 @@ import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
+import org.openforis.collectone.v2.app.domain.model.showingLayerOf
+import org.openforis.collectone.v2.app.domain.model.withLayerVisible
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.map.LngLatBounds
 
@@ -120,7 +122,7 @@ internal class SurveyMapLayerHandler(
       core.update { it.copy(selectedEntityId = null, isEntityBottomSheetExpanded = false) }
       core.emit(SurveyMapEvent.SelectionCleared)
     }
-    storeMapLayers(layers.map { if (it.id == layerId) it.copy(isVisible = nextVisible) else it })
+    storeMapLayers(layers.withLayerVisible(layerId, nextVisible))
   }
 
   /**
@@ -133,10 +135,6 @@ internal class SurveyMapLayerHandler(
 
   /** Makes the layer of map feature [entity] visible, so a navigation target is on the map. */
   fun showLayerOf(entity: GeospatialEntityItem?) {
-    storeMapLayers(
-      data.value.mapLayers.map { layer ->
-        if (entity != null && layer.id == entity.layerId) layer.copy(isVisible = true) else layer
-      }
-    )
+    storeMapLayers(data.value.mapLayers.showingLayerOf(entity))
   }
 }

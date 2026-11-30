@@ -14,9 +14,8 @@
 package org.openforis.collectone.v2.app.ui.map
 
 import kotlinx.coroutines.flow.update
+import org.openforis.collectone.v2.app.domain.model.SimulatedGpsLocation
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
-import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.GPS_MAX
-import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.GPS_MIN
 import org.openforis.collectone.v2.map.LatLng as MapLatLng
 
 /** The device's location on the map. */
@@ -38,8 +37,7 @@ internal class SurveyMapGpsHandler(
     coordinatesLabel: String?,
   ) {
     // The simulated location stays inside the survey's viewport, away from its edges.
-    val clampedX = newNormalizedX.coerceIn(GPS_MIN, GPS_MAX)
-    val clampedY = newNormalizedY.coerceIn(GPS_MIN, GPS_MAX)
+    val (clampedX, clampedY) = SimulatedGpsLocation.clamped(newNormalizedX, newNormalizedY)
     val label =
       coordinatesLabel
         ?: session.value.location.coordinatesLabel.ifBlank {

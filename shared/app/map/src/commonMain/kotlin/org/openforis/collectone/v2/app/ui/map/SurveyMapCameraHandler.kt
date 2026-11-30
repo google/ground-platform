@@ -15,6 +15,7 @@ package org.openforis.collectone.v2.app.ui.map
 
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.v2.app.domain.model.labelPositionOr
 import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.ZOOM_STEP
 import org.openforis.collectone.v2.map.CameraPosition
 import org.openforis.collectone.v2.map.LatLng as MapLatLng
@@ -54,7 +55,7 @@ internal class SurveyMapCameraHandler(private val core: SurveyMapStore) : Survey
    * ([EntityGeometry.labelPosition]), or its survey's center for a record without geometry.
    */
   fun resolveEntityLngLat(entity: GeospatialEntityItem): Pair<Double, Double> {
-    val position = entity.geometry?.let(EntityGeometry::labelPosition) ?: data.value.anchor.center
+    val position = entity.labelPositionOr(data.value.anchor.center)
     return position.longitude to position.latitude
   }
 

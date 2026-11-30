@@ -133,12 +133,5 @@ internal class SurveyMapStore(
   companion object {
     /** Zoom change of one zoom button press (and of tapping an unknown cluster). */
     const val ZOOM_STEP = 0.75f
-
-    /** Bounds of the simulated GPS location in normalized map space. */
-    const val GPS_MIN = 0.10f
-    const val GPS_MAX = 0.90f
-
-    /** Distance from the target under which a navigation step lands on it. */
-    const val ARRIVAL_METERS = 18
   }
 }

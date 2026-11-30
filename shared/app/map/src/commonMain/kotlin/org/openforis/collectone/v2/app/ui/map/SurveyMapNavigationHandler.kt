@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.app.ui.map
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.NavigationTargetKind
+import org.openforis.collectone.v2.app.domain.model.SimulatedGpsLocation
 import org.openforis.collectone.v2.app.domain.model.StraightLineVector
 import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
@@ -24,7 +25,6 @@ import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_map_navigation_standalone_field_log
 import org.openforis.collectone.v2.app.resources.app_map_navigation_started
 import org.openforis.collectone.v2.app.resources.app_map_navigation_started_submission
-import org.openforis.collectone.v2.app.ui.map.SurveyMapStore.Companion.ARRIVAL_METERS
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.coordinatesText
 import org.openforis.collectone.v2.app.ui.text.nameText
@@ -168,20 +168,19 @@ internal class SurveyMapNavigationHandler(
 
   /**
    * Moves the simulated GPS location [stepFraction] (clamped to 10–100%) of the way to the
-   * navigation target, snapping onto it once within [ARRIVAL_METERS]. Does nothing when not
-   * navigating.
+   * navigation target, snapping onto it once within [SimulatedGpsLocation.ARRIVAL_METERS]. Does
+   * nothing when not navigating.
    */
   override fun stepUserTowardNavigationTarget(stepFraction: Float) {
     val s = session.value
     val nav = uiStateBuilder.activeNavigation(data.value, s) ?: return
-    val targetX = nav.vector.toNormalizedX
-    val targetY = nav.vector.toNormalizedY
-    val fraction = stepFraction.coerceIn(0.10f, 1.0f)
-    val arrived = nav.vector.distanceMeters <= ARRIVAL_METERS
-    val nextX =
-      if (arrived) targetX else s.userGpsNormalizedX + (targetX - s.userGpsNormalizedX) * fraction
-    val nextY =
-      if (arrived) targetY else s.userGpsNormalizedY + (targetY - s.userGpsNormalizedY) * fraction
+    val (nextX, nextY) =
+      SimulatedGpsLocation.steppedToward(
+        s.userGpsNormalizedX,
+        s.userGpsNormalizedY,
+        nav.vector,
+        stepFraction,
+      )
     updateUserGpsLocation(nextX, nextY)
   }
 }
