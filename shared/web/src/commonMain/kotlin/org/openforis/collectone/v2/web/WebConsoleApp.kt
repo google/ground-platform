@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.di.AppDataHolder
@@ -69,6 +70,7 @@ import org.openforis.collectone.v2.web.ui.dashboard.ImpactMessageSnackbar
 import org.openforis.collectone.v2.web.ui.organization.OrganizationEvent
 import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.sessionCreateSurveyWizardViewModel
 import org.openforis.collectone.v2.web.ui.sessionViewModel
@@ -96,6 +98,7 @@ fun WebConsoleApp(
 @Composable
 private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory) {
   val organization = sessionViewModel<OrganizationViewModel>()
+  val organizationMembers = sessionViewModel<OrganizationMembersViewModel>()
   // The organization pages' other ViewModels start with the session, as the pages' data does.
   val organizationImagery = sessionViewModel<OrganizationImageryViewModel>()
   sessionViewModel<OrganizationLibraryViewModel>()
@@ -118,7 +121,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
       when (link) {
         is WebLink.Page -> navigator.open(link.route)
         is WebLink.Invite ->
-          state.redeemInviteDeepLink(link.invite, organization) {
+          state.redeemInviteDeepLink(link.invite, organization, organizationMembers) {
             redeemedInvites.trySend(link.invite.route)
           }
         WebLink.Unknown -> navigator.redirect(SurveysRoute, NavigationNotice.LINK_UNAVAILABLE)
@@ -132,7 +135,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
     launch { for (route in redeemedInvites) navigator.open(route) }
     launch {
       webNavigationRequests(
-          organizationEvents = organization.events,
+          organizationEvents = merge(organization.events, organizationMembers.events),
           surveyEditorEvents = surveyEditor.events,
           createSurveyWizardEvents = createSurveyWizard.events,
           activeSurveyId = { state.dataHolder.appData.value.activeSurveyId },

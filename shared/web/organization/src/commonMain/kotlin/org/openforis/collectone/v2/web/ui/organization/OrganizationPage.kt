@@ -193,6 +193,7 @@ fun OrganizationPage(
   uiState: OrganizationUiState,
   library: OrganizationLibraryUiState,
   actions: OrganizationActions,
+  membershipActions: OrganizationMembershipActions,
   imageryActions: OrganizationImageryActions,
   libraryActions: OrganizationLibraryActions,
   sidePanelWidthDp: Float,
@@ -260,6 +261,7 @@ fun OrganizationPage(
           library = library,
           isSaving = isSaving,
           actions = actions,
+          membershipActions = membershipActions,
           imageryActions = imageryActions,
           libraryActions = libraryActions,
           organization = organization,
@@ -322,6 +324,7 @@ private fun OrganizationTabContent(
   library: OrganizationLibraryUiState,
   isSaving: Boolean,
   actions: OrganizationActions,
+  membershipActions: OrganizationMembershipActions,
   imageryActions: OrganizationImageryActions,
   libraryActions: OrganizationLibraryActions,
   organization: Organization,
@@ -353,7 +356,7 @@ private fun OrganizationTabContent(
         )
       OrganizationTab.SURVEYS ->
         SurveysPane(uiState, organization, isMember, onOpenSurvey, onCreateSurvey, isLoading)
-      OrganizationTab.MEMBERS -> MembersPane(uiState, actions, organization, isManager)
+      OrganizationTab.MEMBERS -> MembersPane(uiState, membershipActions, organization, isManager)
       OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(imageryActions, organization, isManager)
       OrganizationTab.PURPOSES -> PurposesPane(library, libraryActions, organization, isLoading)
       OrganizationTab.DICTIONARY -> DictionaryPane(library, libraryActions, organization, isLoading)

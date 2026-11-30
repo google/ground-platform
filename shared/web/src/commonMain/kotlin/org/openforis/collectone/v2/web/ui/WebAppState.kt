@@ -33,6 +33,7 @@ import org.openforis.collectone.v2.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.v2.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.v2.app.ui.session.SessionShell
 import org.openforis.collectone.v2.web.ui.organization.OrganizationActions
+import org.openforis.collectone.v2.web.ui.organization.OrganizationMembershipActions
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyRequest
 
 /**
@@ -152,6 +153,7 @@ class WebAppState(
   fun redeemInviteDeepLink(
     invite: InviteDeepLink,
     organization: OrganizationActions,
+    membership: OrganizationMembershipActions,
     onRedeemed: () -> Unit,
   ) {
     dataHolder.launch {
@@ -175,7 +177,7 @@ class WebAppState(
         InviteDeepLink.Kind.ORGANIZATION -> {
           val redemption = invites.joinOrganization(invite.targetId, invite.token, invitee)
           if (redemption.getOrNull() == InviteRedemption.NO_SERVICE) {
-            organization.acceptInvite(
+            membership.acceptInvite(
               organizationId = invite.targetId,
               email = invitee.email,
               displayName = invitee.displayName,

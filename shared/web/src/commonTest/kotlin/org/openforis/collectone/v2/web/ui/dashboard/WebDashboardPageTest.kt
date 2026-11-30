@@ -599,12 +599,13 @@ class WebDashboardPageTest {
     assertEquals(
       setOf("coffee_parcels", "shade_monitoring_plots"),
       testState.surveyRecords
-        .searchableListUiState(testState.viewModels.surveyMap)
+        .searchableListUiState(testState.viewModels.surveyMapWayfinding)
         .collapsedDatasetIds,
     )
 
     testState.searchableListActions.toggleListStatusFilter("coffee_parcels", "In progress")
-    val filteredList = testState.surveyRecords.searchableListUiState(testState.viewModels.surveyMap)
+    val filteredList =
+      testState.surveyRecords.searchableListUiState(testState.viewModels.surveyMapWayfinding)
     assertTrue(filteredList.usesEntityStatus)
     assertEquals("In progress", filteredList.activeStatusFilters["coffee_parcels"])
     // coffee_parcels is expanded while its status filter is active, whereas shade_monitoring_plots
@@ -616,7 +617,8 @@ class WebDashboardPageTest {
 
     // Switching to Simple Point & Land Use Survey hides the status filter options cleanly.
     testState.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
-    val noStatusList = testState.surveyRecords.searchableListUiState(testState.viewModels.surveyMap)
+    val noStatusList =
+      testState.surveyRecords.searchableListUiState(testState.viewModels.surveyMapWayfinding)
     assertFalse(noStatusList.usesEntityStatus)
     assertTrue(noStatusList.activeStatusFilters.isEmpty())
     assertTrue(noStatusList.entityGroups.all { it.statusFilterOptions.isEmpty() })

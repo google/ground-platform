@@ -117,6 +117,7 @@ internal val OrganizationPageMaxWidth = 1240.dp
 fun OrganizationsPage(
   uiState: OrganizationUiState,
   actions: OrganizationActions,
+  membershipActions: OrganizationMembershipActions,
   header: @Composable (onCreateOrganizationClick: () -> Unit) -> Unit,
   isLoading: Boolean = false,
   isSaving: Boolean = uiState.isSaving,
@@ -145,32 +146,7 @@ fun OrganizationsPage(
           uiState.notice?.let { notice ->
             OrganizationNotice(notice, onDismiss = actions::dismissNotice)
           }
-          OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text(stringResource(Res.string.org_search_placeholder)) },
-            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-            trailingIcon =
-              query
-                .takeIf { it.isNotEmpty() }
-                ?.let {
-                  {
-                    IconButton(onClick = { query = "" }) {
-                      Icon(
-                        Icons.Outlined.Close,
-                        contentDescription = stringResource(Res.string.org_clear_search),
-                      )
-                    }
-                  }
-                },
-            singleLine = true,
-            colors =
-              OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-              ),
-            modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-          )
+          OrganizationSearchField(query = query, onQueryChange = { query = it })
 
           if (isLoading && uiState.organizations.isEmpty()) {
             Box(
@@ -191,6 +167,7 @@ fun OrganizationsPage(
               organizations = mine,
               uiState = uiState,
               actions = actions,
+              membershipActions = membershipActions,
             )
             OrganizationSection(
               title = stringResource(Res.string.org_section_others),
@@ -200,6 +177,7 @@ fun OrganizationsPage(
               organizations = others,
               uiState = uiState,
               actions = actions,
+              membershipActions = membershipActions,
             )
           }
         }
@@ -217,6 +195,36 @@ fun OrganizationsPage(
       isSaving = isSaving,
     )
   }
+}
+
+@Composable
+private fun OrganizationSearchField(query: String, onQueryChange: (String) -> Unit) {
+  OutlinedTextField(
+    value = query,
+    onValueChange = onQueryChange,
+    placeholder = { Text(stringResource(Res.string.org_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+    trailingIcon =
+      query
+        .takeIf { it.isNotEmpty() }
+        ?.let {
+          {
+            IconButton(onClick = { onQueryChange("") }) {
+              Icon(
+                Icons.Outlined.Close,
+                contentDescription = stringResource(Res.string.org_clear_search),
+              )
+            }
+          }
+        },
+    singleLine = true,
+    colors =
+      OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+      ),
+    modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+  )
 }
 
 /** Dismissible notice banner used by both organization pages. */
@@ -284,6 +292,7 @@ private fun OrganizationSection(
   organizations: List<Organization>,
   uiState: OrganizationUiState,
   actions: OrganizationActions,
+  membershipActions: OrganizationMembershipActions,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(
@@ -314,7 +323,7 @@ private fun OrganizationSection(
           relation = uiState.relationTo(organization),
           surveyCount = uiState.surveyCountInOrganization(organization.id),
           onOpen = { actions.openOrganization(organization.id) },
-          onRequestToJoin = { actions.requestToJoin(organization.id) },
+          onRequestToJoin = { membershipActions.requestToJoin(organization.id) },
         )
       }
     }

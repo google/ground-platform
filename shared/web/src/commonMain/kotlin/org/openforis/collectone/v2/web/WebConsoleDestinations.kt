@@ -112,6 +112,7 @@ import org.openforis.collectone.v2.web.ui.onboarding.WebTermsOfServicePage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationHeaderContext
 import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationPage
 import org.openforis.collectone.v2.web.ui.organization.OrganizationTab
 import org.openforis.collectone.v2.web.ui.organization.OrganizationUiState
@@ -460,11 +461,13 @@ internal fun OrganizationsDestination(
   onSignOut: () -> Unit,
 ) {
   val organization = sessionViewModel<OrganizationViewModel>()
+  val members = sessionViewModel<OrganizationMembersViewModel>()
   val uiState by organization.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   OrganizationsPage(
     uiState = uiState,
     actions = organization,
+    membershipActions = members,
     isLoading = !hasCompletedInitialSync && uiState.organizations.isEmpty(),
     isSaving = isSavingOrganizations(),
     header = { onCreateOrganizationClick ->
@@ -523,6 +526,7 @@ internal fun OrganizationDestination(
   onTabChange: (OrganizationTab) -> Unit = {},
 ) {
   val organizationViewModel = sessionViewModel<OrganizationViewModel>()
+  val membersViewModel = sessionViewModel<OrganizationMembersViewModel>()
   val imageryViewModel = sessionViewModel<OrganizationImageryViewModel>()
   val libraryViewModel = sessionViewModel<OrganizationLibraryViewModel>()
   val uiState by organizationViewModel.uiState.collectAsState()
@@ -539,6 +543,7 @@ internal fun OrganizationDestination(
         uiState = uiState,
         library = libraryUiState,
         actions = organizationViewModel,
+        membershipActions = membersViewModel,
         imageryActions = imageryViewModel,
         libraryActions = libraryViewModel,
         isSaving = isSavingOrganizations(),

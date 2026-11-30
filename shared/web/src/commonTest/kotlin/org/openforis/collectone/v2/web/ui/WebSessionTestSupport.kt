@@ -27,6 +27,7 @@ import org.openforis.collectone.v2.app.ui.session.surveyRecordsUiStatesOf
 import org.openforis.collectone.v2.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
@@ -62,6 +63,10 @@ inline fun <reified T : ViewModel> WebAppState.sessionViewModelForTest(vararg pa
 
 /** The session's organizations directory and organization pages. */
 val WebAppState.organization: OrganizationViewModel
+  get() = sessionViewModelForTest()
+
+/** The session's organization membership and invitations. */
+val WebAppState.organizationMembers: OrganizationMembersViewModel
   get() = sessionViewModelForTest()
 
 /** The session's organization imagery sources (the organization page's Imagery tab). */
@@ -115,4 +120,4 @@ val WebAppState.surveyRecords: SurveyRecordsUiStates
 
 /** The dashboard's searchable list as it would show now. */
 val WebAppState.searchableList: SearchableListUiState
-  get() = surveyRecords.searchableListUiState(viewModels.surveyMap)
+  get() = surveyRecords.searchableListUiState(viewModels.surveyMapWayfinding)

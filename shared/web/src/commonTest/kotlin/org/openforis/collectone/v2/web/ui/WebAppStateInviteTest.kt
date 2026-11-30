@@ -38,6 +38,7 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
       state.organization,
+      state.organizationMembers,
     ) {
       isRedeemed = true
     }
@@ -53,7 +54,13 @@ class WebAppStateInviteTest {
   fun organizationInvite_opensTheOrganizationOnceSignedIn() {
     val state = WebAppState(dataHolder = sampleDataHolder())
 
-    state.redeemInviteDeepLink(ORGANIZATION_INVITE, state.organization) { isRedeemed = true }
+    state.redeemInviteDeepLink(
+      ORGANIZATION_INVITE,
+      state.organization,
+      state.organizationMembers,
+    ) {
+      isRedeemed = true
+    }
     state.viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
     state.viewModels.onboarding.acceptTermsOfService()
 
@@ -65,7 +72,13 @@ class WebAppStateInviteTest {
   fun organizationInvite_withoutUserDataService_opensTheOrganizationOnceSignedIn() {
     val state = WebAppState(dataHolder = AppDataHolder(localStore = seededStore()))
 
-    state.redeemInviteDeepLink(ORGANIZATION_INVITE, state.organization) { isRedeemed = true }
+    state.redeemInviteDeepLink(
+      ORGANIZATION_INVITE,
+      state.organization,
+      state.organizationMembers,
+    ) {
+      isRedeemed = true
+    }
     state.viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
     state.viewModels.onboarding.acceptTermsOfService()
 
@@ -77,7 +90,13 @@ class WebAppStateInviteTest {
   fun invite_waitsForTheTermsOfService() {
     val state = WebAppState(dataHolder = sampleDataHolder())
 
-    state.redeemInviteDeepLink(ORGANIZATION_INVITE, state.organization) { isRedeemed = true }
+    state.redeemInviteDeepLink(
+      ORGANIZATION_INVITE,
+      state.organization,
+      state.organizationMembers,
+    ) {
+      isRedeemed = true
+    }
     state.viewModels.onboarding.signInWithGoogle(ignoreOffline = true)
 
     assertFalse(isRedeemed)
@@ -97,6 +116,7 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
       state.organization,
+      state.organizationMembers,
     ) {
       isRedeemed = true
     }

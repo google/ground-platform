@@ -13,18 +13,34 @@
  */
 package org.openforis.collectone.v2.web.data.repository
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
+import org.openforis.collectone.v2.web.domain.repository.OrganizationSessionState
 
 /** The [OpenOrganizationRepository] of one client session, kept in memory. */
 class InMemoryOpenOrganizationRepository : OpenOrganizationRepository {
-  private val mutableOpenOrganizationId = MutableStateFlow<String?>(null)
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+  private val mutableSession = MutableStateFlow(OrganizationSessionState())
 
-  override val openOrganizationId: StateFlow<String?> = mutableOpenOrganizationId.asStateFlow()
+  override val session: StateFlow<OrganizationSessionState> = mutableSession.asStateFlow()
 
-  override fun setOpenOrganization(organizationId: String?) {
-    mutableOpenOrganizationId.value = organizationId
+  override val openOrganizationId: StateFlow<String?> =
+    mutableSession.map { it.openOrganizationId }.stateIn(scope, SharingStarted.Eagerly, null)
+
+  override fun update(transform: (OrganizationSessionState) -> OrganizationSessionState) {
+    mutableSession.update(transform)
+  }
+
+  override fun clear() {
+    mutableSession.value = OrganizationSessionState()
   }
 }

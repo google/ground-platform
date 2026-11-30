@@ -46,7 +46,7 @@ class OrganizationViewModelRefusalsTest {
     val expected = CachedProfile(f.uiState.signedInUserName, "avatar:2", "")
 
     val listed = f.uiState.discoverableOrganizations.first { it.member(f.me) == null }
-    f.viewModel.requestToJoin(listed.id)
+    f.membersViewModel.requestToJoin(listed.id)
     assertEquals(expected, f.organization(listed.id).member(f.me)?.profile)
 
     val created = f.viewModel.createOrganization("Mangrove Watch", "", false)
@@ -74,10 +74,10 @@ class OrganizationViewModelRefusalsTest {
   @Test
   fun setMemberRole_andRemoveMember_inAMissingOrganization_showTheLastManagerNotices() {
     val f = OrganizationTestFixture()
-    f.viewModel.setMemberRole("org-missing", f.me, OrganizationRole.MEMBER)
+    f.membersViewModel.setMemberRole("org-missing", f.me, OrganizationRole.MEMBER)
     assertEquals(organizationMessage(Res.string.org_notice_last_manager_role), f.uiState.notice)
 
-    f.viewModel.removeMember("org-missing", f.me)
+    f.membersViewModel.removeMember("org-missing", f.me)
     assertEquals(organizationMessage(Res.string.org_notice_last_manager_leave), f.uiState.notice)
   }
 
@@ -88,7 +88,7 @@ class OrganizationViewModelRefusalsTest {
     val name = f.kfs.name
     f.viewModel.openOrganization(orgId)
 
-    f.viewModel.removeMember(orgId, f.me.uppercase())
+    f.membersViewModel.removeMember(orgId, f.me.uppercase())
 
     assertNull(f.uiState.openOrganizationId)
     assertEquals(organizationMessage(Res.string.org_notice_left, name), f.uiState.notice)

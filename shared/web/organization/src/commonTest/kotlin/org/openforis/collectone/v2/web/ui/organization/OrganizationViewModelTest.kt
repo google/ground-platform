@@ -347,16 +347,16 @@ class OrganizationViewModelTest {
     val orgId = f.kfs.id
     assertEquals(
       organizationMessage(Res.string.org_error_invalid_email),
-      f.viewModel.inviteMember(orgId, "nope", OrganizationRole.MEMBER),
+      f.membersViewModel.inviteMember(orgId, "nope", OrganizationRole.MEMBER),
     )
-    assertNotNull(f.viewModel.inviteMember(orgId, f.me, OrganizationRole.MEMBER))
+    assertNotNull(f.membersViewModel.inviteMember(orgId, f.me, OrganizationRole.MEMBER))
     assertEquals(
       organizationMessage(Res.string.org_error_not_found),
-      f.viewModel.inviteMember("org-missing", "a@b.co", OrganizationRole.MEMBER),
+      f.membersViewModel.inviteMember("org-missing", "a@b.co", OrganizationRole.MEMBER),
     )
 
     assertNull(
-      f.viewModel.inviteMember(orgId, " New.Person@Example.org ", OrganizationRole.MANAGER)
+      f.membersViewModel.inviteMember(orgId, " New.Person@Example.org ", OrganizationRole.MANAGER)
     )
     val invited = f.kfs.member("new.person@example.org")!!
     assertEquals(MembershipStatus.INVITED, invited.status)
@@ -364,21 +364,21 @@ class OrganizationViewModelTest {
     val token = assertNotNull(invited.inviteToken)
     assertEquals(
       organizationMessage(Res.string.org_error_already_invited, invited.email),
-      f.viewModel.inviteMember(orgId, invited.email, OrganizationRole.MEMBER),
+      f.membersViewModel.inviteMember(orgId, invited.email, OrganizationRole.MEMBER),
     )
 
     // Re-issuing the link keeps the invite pending but replaces its token, invalidating the old
     // link (see InviteOrganizationMemberUseCase.resetInviteLink).
-    f.viewModel.resetInviteLink(orgId, invited.email)
+    f.membersViewModel.resetInviteLink(orgId, invited.email)
     val reset = f.kfs.member(invited.email)!!
     assertEquals(MembershipStatus.INVITED, reset.status)
     assertNotEquals(token, assertNotNull(reset.inviteToken))
 
     assertEquals(
       organizationMessage(Res.string.org_error_enter_name),
-      f.viewModel.acceptInvite(orgId, invited.email, "  ", null),
+      f.membersViewModel.acceptInvite(orgId, invited.email, "  ", null),
     )
-    assertNull(f.viewModel.acceptInvite(orgId, invited.email, " New Person ", "avatar:4"))
+    assertNull(f.membersViewModel.acceptInvite(orgId, invited.email, " New Person ", "avatar:4"))
     val accepted = f.kfs.member(invited.email)!!
     assertEquals(MembershipStatus.ACTIVE, accepted.status)
     assertEquals("New Person", accepted.displayName)
@@ -389,11 +389,11 @@ class OrganizationViewModelTest {
   fun requestToJoin_thenApprove_makesTheSignedInUserAMember() {
     val f = OrganizationTestFixture()
     val listed = f.uiState.discoverableOrganizations.first { it.member(f.me) == null }
-    f.viewModel.requestToJoin(listed.id)
+    f.membersViewModel.requestToJoin(listed.id)
     assertEquals(MembershipStatus.REQUESTED, f.organization(listed.id).member(f.me)?.status)
     assertEquals(OrganizationRelation.REQUESTED, f.uiState.relationTo(f.organization(listed.id)))
 
-    f.viewModel.approveRequest(listed.id, f.me)
+    f.membersViewModel.approveRequest(listed.id, f.me)
     assertTrue(f.organization(listed.id).isMember(f.me))
     assertTrue(f.uiState.signedInUserOrganizations.any { it.id == listed.id })
   }
@@ -405,11 +405,11 @@ class OrganizationViewModelTest {
     // Demote every other Manager first so the signed-in user is the last one.
     f.kfs.managers
       .filter { it.email != f.me }
-      .forEach { f.viewModel.setMemberRole(orgId, it.email, OrganizationRole.MEMBER) }
+      .forEach { f.membersViewModel.setMemberRole(orgId, it.email, OrganizationRole.MEMBER) }
     assertEquals(listOf(f.me), f.kfs.managers.map { it.email })
     assertNull(f.uiState.notice)
 
-    f.viewModel.setMemberRole(orgId, f.me, OrganizationRole.MEMBER)
+    f.membersViewModel.setMemberRole(orgId, f.me, OrganizationRole.MEMBER)
     assertEquals(OrganizationRole.MANAGER, f.kfs.roleOf(f.me))
     assertEquals(
       organizationMessage(Res.string.org_notice_last_manager_role),
@@ -420,27 +420,27 @@ class OrganizationViewModelTest {
   @Test
   fun removeMember_removesOthers_andLeavingReturnsToTheDirectory() = runTest {
     val f = OrganizationTestFixture()
-    f.viewModel.events.test {
+    f.membersViewModel.events.test {
       val orgId = f.kfs.id
       val other = f.kfs.activeMembers.first { it.email != f.me && !it.isActiveManager }
-      f.viewModel.removeMember(orgId, other.email)
+      f.membersViewModel.removeMember(orgId, other.email)
       assertNull(f.kfs.member(other.email))
 
       // Leaving as the last Manager is refused.
       f.kfs.managers
         .filter { it.email != f.me }
-        .forEach { f.viewModel.setMemberRole(orgId, it.email, OrganizationRole.MEMBER) }
+        .forEach { f.membersViewModel.setMemberRole(orgId, it.email, OrganizationRole.MEMBER) }
       f.viewModel.openOrganization(orgId)
-      f.viewModel.removeMember(orgId, f.me)
+      f.membersViewModel.removeMember(orgId, f.me)
       assertTrue(f.kfs.isMember(f.me))
       assertEquals(orgId, f.uiState.openOrganizationId)
       assertEquals(organizationMessage(Res.string.org_notice_last_manager_leave), f.uiState.notice)
 
       // Hand over, then leave.
       val successor = f.kfs.activeMembers.first { it.email != f.me }
-      f.viewModel.setMemberRole(orgId, successor.email, OrganizationRole.MANAGER)
+      f.membersViewModel.setMemberRole(orgId, successor.email, OrganizationRole.MANAGER)
       val name = f.kfs.name
-      f.viewModel.removeMember(orgId, f.me)
+      f.membersViewModel.removeMember(orgId, f.me)
       assertFalse(f.kfs.isMember(f.me))
       assertNull(f.uiState.openOrganizationId)
       assertEquals(organizationMessage(Res.string.org_notice_left, name), f.uiState.notice)
@@ -463,9 +463,13 @@ class OrganizationViewModelTest {
   fun allUsers_onlyInvitesManagers_andRefusesDemotionWithANotice() {
     val f = OrganizationTestFixture()
     val allUsers = Organization.ALL_USERS_ID
-    assertNotNull(f.viewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MEMBER))
-    assertNull(f.viewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MANAGER))
-    f.viewModel.setMemberRole(allUsers, f.me, OrganizationRole.MEMBER)
+    assertNotNull(
+      f.membersViewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MEMBER)
+    )
+    assertNull(
+      f.membersViewModel.inviteMember(allUsers, "new@example.org", OrganizationRole.MANAGER)
+    )
+    f.membersViewModel.setMemberRole(allUsers, f.me, OrganizationRole.MEMBER)
     assertEquals(
       organizationMessage(Res.string.org_notice_role_all_users, f.organization(allUsers).name),
       f.uiState.notice,

@@ -14,18 +14,36 @@
 package org.openforis.collectone.v2.web.domain.repository
 
 import kotlinx.coroutines.flow.StateFlow
+import org.openforis.collectone.v2.web.domain.model.OrganizationNotice
+
+/** Session state of the web console's organization pages. */
+data class OrganizationSessionState(
+  val openOrganizationId: String? = null,
+  val notice: OrganizationNotice? = null,
+  val isSaving: Boolean = false,
+)
 
 /**
- * Which organization the web console's organization page shows. The organization pages set it as
- * the user moves between the directory and an organization; whatever lists that organization's
- * content (its library) follows it.
+ * Which organization the web console's organization page shows, along with its session notice and
+ * saving flag. The organization and members pages read and update it atomically; whatever lists
+ * that organization's content (its library) follows [openOrganizationId].
  *
  * Each client session has its own; it isn't stored.
  */
 interface OpenOrganizationRepository {
+  val session: StateFlow<OrganizationSessionState>
+
   /** ID of the organization the organization page shows, or `null` when it shows none. */
   val openOrganizationId: StateFlow<String?>
 
+  /** Atomically replaces the session state with [transform] of the current state. */
+  fun update(transform: (OrganizationSessionState) -> OrganizationSessionState)
+
   /** Records that the organization page shows [organizationId] (`null` for none). */
-  fun setOpenOrganization(organizationId: String?)
+  fun setOpenOrganization(organizationId: String?) = update {
+    it.copy(openOrganizationId = organizationId)
+  }
+
+  /** Resets session state to its defaults. */
+  fun clear()
 }

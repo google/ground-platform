@@ -58,6 +58,12 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
       createOrganizationUseCase =
         CreateOrganizationUseCase(organizationRepository, newOrganizationId),
       updateOrganizationUseCase = UpdateOrganizationUseCase(organizationRepository),
+    )
+  val membersViewModel =
+    OrganizationMembersViewModel(
+      organizationRepository = organizationRepository,
+      authRepository = authRepository,
+      openOrganizationRepository = openOrganizationRepository,
       manageMembersUseCase = ManageOrganizationMembersUseCase(organizationRepository),
       inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
     )

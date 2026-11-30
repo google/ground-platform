@@ -90,6 +90,7 @@ class OrganizationLogoUploadTest {
         uiState = uiState,
         library = OrganizationLibraryUiState(),
         actions = actions,
+        membershipActions = NoMembershipActions,
         imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
@@ -151,6 +152,7 @@ class OrganizationLogoUploadTest {
         uiState = uiState,
         library = OrganizationLibraryUiState(),
         actions = RecordingOrganizationActions(),
+        membershipActions = NoMembershipActions,
         imageryActions = NoImageryActions,
         libraryActions = NoLibraryActions,
         sidePanelWidthDp = 260f,
@@ -216,11 +218,14 @@ class OrganizationLogoUploadTest {
     ) = Unit
 
     override fun deleteOrganization(organizationId: String) = Unit
+  }
 
+  /** Imagery intents of a page whose Imagery tab the test doesn't use. */
+  private object NoMembershipActions : OrganizationMembershipActions {
     override fun inviteMember(
       organizationId: String,
       email: String,
-      role: OrganizationRole,
+      role: org.openforis.collectone.v2.app.domain.model.OrganizationRole,
     ) = null
 
     override fun resetInviteLink(organizationId: String, email: String) = Unit
@@ -236,12 +241,15 @@ class OrganizationLogoUploadTest {
 
     override fun approveRequest(organizationId: String, email: String) = Unit
 
-    override fun setMemberRole(organizationId: String, email: String, role: OrganizationRole) = Unit
+    override fun setMemberRole(
+      organizationId: String,
+      email: String,
+      role: org.openforis.collectone.v2.app.domain.model.OrganizationRole,
+    ) = Unit
 
     override fun removeMember(organizationId: String, email: String) = Unit
   }
 
-  /** Imagery intents of a page whose Imagery tab the test doesn't use. */
   private object NoImageryActions : OrganizationImageryActions {
     override fun addImagerySource(
       organizationId: String,

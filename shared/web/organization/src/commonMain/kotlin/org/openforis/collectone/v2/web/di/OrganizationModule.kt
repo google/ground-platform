@@ -21,6 +21,7 @@ import org.openforis.collectone.v2.web.data.repository.InMemoryOpenOrganizationR
 import org.openforis.collectone.v2.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.v2.web.ui.organization.OrganizationImageryViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryViewModel
+import org.openforis.collectone.v2.web.ui.organization.OrganizationMembersViewModel
 import org.openforis.collectone.v2.web.ui.organization.OrganizationViewModel
 
 /**
@@ -41,6 +42,13 @@ val organizationModule: Module
         openOrganizationRepository = get(),
         createOrganizationUseCase = get(),
         updateOrganizationUseCase = get(),
+      )
+    }
+    viewModel {
+      OrganizationMembersViewModel(
+        organizationRepository = get(),
+        authRepository = get(),
+        openOrganizationRepository = get(),
         manageMembersUseCase = get(),
         inviteMemberUseCase = get(),
       )
