@@ -18,6 +18,10 @@ import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
+import org.openforis.collectone.v2.app.domain.model.editor.withDefaultLanguage
+import org.openforis.collectone.v2.app.domain.model.editor.withOrganization
+import org.openforis.collectone.v2.app.domain.model.editor.withSupportedLanguage
+import org.openforis.collectone.v2.app.domain.model.editor.withoutSupportedLanguage
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.map.LatLng
@@ -42,49 +46,24 @@ internal class SurveyDetailsHandler(
     updateDetails { it.copy(quotaLimits = transform(it.quotaLimits)) }
   }
 
-  override fun addSupportedLanguage(code: String) {
-    val normalized = code.trim().lowercase()
-    if (normalized.isEmpty()) return
-    updateDetails { current ->
-      val currentList = current.supportedLanguages
-      val newList = if (normalized in currentList) currentList else currentList + normalized
-      val defaultLang = current.defaultLanguage.ifEmpty { normalized }
-      current.copy(supportedLanguages = newList, defaultLanguage = defaultLang)
-    }
+  override fun addSupportedLanguage(code: String) = updateDetails {
+    it.withSupportedLanguage(code)
   }
 
-  override fun removeSupportedLanguage(code: String) {
-    val normalized = code.trim().lowercase()
-    updateDetails { current ->
-      val newList = current.supportedLanguages.filterNot { it.lowercase() == normalized }
-      val newDefault =
-        if (current.defaultLanguage.lowercase() == normalized) {
-          newList.firstOrNull() ?: ""
-        } else {
-          current.defaultLanguage
-        }
-      current.copy(supportedLanguages = newList, defaultLanguage = newDefault)
-    }
+  override fun removeSupportedLanguage(code: String) = updateDetails {
+    it.withoutSupportedLanguage(code)
   }
 
-  override fun setDefaultLanguage(code: String) {
-    val normalized = code.trim().lowercase()
-    if (normalized.isEmpty()) return
-    updateDetails { current ->
-      val currentList = current.supportedLanguages
-      val newList = if (normalized in currentList) currentList else currentList + normalized
-      current.copy(defaultLanguage = normalized, supportedLanguages = newList)
-    }
-  }
+  override fun setDefaultLanguage(code: String) = updateDetails { it.withDefaultLanguage(code) }
 
   override fun setSurveyArea(area: SurveyArea?) = updateDetails { it.copy(surveyArea = area) }
 
   override fun setOrganization(organizationId: String?) = session.edit {
-    val normalized = organizationId?.takeIf { it.isNotBlank() }
     organizationNotice = null
-    details = details.copy(organizationId = normalized)
-    if (normalized == null && sharing.policy == SharingPolicy.ORGANIZATION) {
-      sharing = sharing.copy(policy = SharingPolicy.RESTRICTED)
+    val moved = toDraft().withOrganization(organizationId)
+    val accessRestricted = moved.sharing.policy != sharing.policy
+    setDraft(moved)
+    if (accessRestricted) {
       organizationNotice =
         EditorText.Resource(
           Res.string.surveyeditor_access_changed_no_organization,

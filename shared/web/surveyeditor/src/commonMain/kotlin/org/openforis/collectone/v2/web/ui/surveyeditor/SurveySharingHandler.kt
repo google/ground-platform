@@ -16,6 +16,8 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
+import org.openforis.collectone.v2.app.domain.model.editor.withCollaboratorRole
+import org.openforis.collectone.v2.app.domain.model.editor.withoutCollaborator
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.ui.text.messageRes
 
@@ -73,13 +75,9 @@ internal class SurveySharingHandler(
     }
   }
 
-  override fun setCollaboratorRole(email: String, role: CollaboratorRole) = updateSharing { s ->
-    s.copy(
-      collaborators = s.collaborators.map { if (it.email == email) it.copy(role = role) else it }
-    )
+  override fun setCollaboratorRole(email: String, role: CollaboratorRole) = updateSharing {
+    it.withCollaboratorRole(email, role)
   }
 
-  override fun removeCollaborator(email: String) = updateSharing { s ->
-    s.copy(collaborators = s.collaborators.filterNot { it.email == email })
-  }
+  override fun removeCollaborator(email: String) = updateSharing { it.withoutCollaborator(email) }
 }

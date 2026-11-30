@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -22,25 +21,21 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
-import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.v2.app.domain.model.editor.SampleAreaSource
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
-import org.openforis.collectone.v2.app.domain.model.editor.SampleMethod
-import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.core.sampling.SampleEstimate
-import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SampleGenerationProgress
+import org.openforis.collectone.v2.web.domain.model.editor.SamplePlotLayers
 import org.openforis.collectone.v2.web.domain.model.editor.SampleQuotaPolicy
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingAreas
 import org.openforis.collectone.v2.web.domain.model.editor.SamplingMessage
+import org.openforis.collectone.v2.web.domain.model.editor.withGeneratedPlots
+import org.openforis.collectone.v2.web.domain.model.editor.withNewSeed
+import org.openforis.collectone.v2.web.domain.model.editor.withSampleDesign
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_already_generating
@@ -66,42 +61,10 @@ internal class SurveySamplePlotHandler(
   override fun addSamplePlotsLayer(): String {
     var key = ""
     session.edit {
-      val title = FormDatasetLinks.uniqueTitle("Sample plots", datasets.map { it.displayName })
-      val strata = mapLayers.firstOrNull {
-        it.geometryType == GeometryType.POLYGON &&
-          !it.isGenerated &&
-          it.linkedFormKey == null &&
-          it.rows.isNotEmpty() &&
-          forms.none { f ->
-            f.form.saveTo.mode == SaveToMode.UPDATE && f.form.saveTo.targetDatasetId == it.id
-          }
-      }
-      val design =
-        if (!details.surveyArea?.parts.isNullOrEmpty() || strata == null) {
-          SampleDesignConfig()
-        } else {
-          SampleDesignConfig(
-            method = SampleMethod.STRATIFIED_RANDOM,
-            areaSource = SampleAreaSource.StrataLayer(strata.key, strata.labelProperty),
-          )
-        }
-      key = newKey("d")
-      val dataset =
-        EntityDataset(
-          key = key,
-          kind = DatasetKind.MAP_LAYER,
-          id = DatasetIds.forName(title, datasets.map { it.id }),
-          displayName = title,
-          description = "Sample plots generated from a statistical sample design.",
-          geometryType = design.geometryType,
-          keyProperty = SamplePlotProperties.PLOT_ID,
-          labelProperty = SamplePlotProperties.PLOT_ID,
-          properties = SamplePlotProperties.schema,
-          style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.15),
-          generator = design,
-        )
-      datasets = datasets + dataset
-      section = SurveyEditorSection.Dataset(key)
+      val (updated, layerKey) = SamplePlotLayers.newLayer(toDraft())
+      setDraft(updated)
+      key = layerKey
+      section = SurveyEditorSection.Dataset(layerKey)
     }
     return key
   }
@@ -109,19 +72,9 @@ internal class SurveySamplePlotHandler(
   override fun updateSampleDesign(
     key: String,
     transform: (SampleDesignConfig) -> SampleDesignConfig,
-  ) =
-    session.updateDataset(key) { d ->
-      d.generator?.let { config ->
-        val next = transform(config)
-        // A spacing set by hand no longer follows the area's size.
-        val manualSpacing =
-          next.gridSpacingM != config.gridSpacingM && next.gridSpacingAuto == config.gridSpacingAuto
-        d.copy(generator = if (manualSpacing) next.copy(gridSpacingAuto = false) else next)
-      } ?: d
-    }
+  ) = session.updateDataset(key) { it.withSampleDesign(transform) }
 
-  override fun rerollSeed(key: String) =
-    updateSampleDesign(key) { it.copy(seed = Random.nextLong(1, 1_000_000)) }
+  override fun rerollSeed(key: String) = updateSampleDesign(key) { it.withNewSeed() }
 
   override fun samplingArea(config: SampleDesignConfig): SamplingAreaResult =
     SamplingAreas.samplingArea(config, session.draft.details.surveyArea, session.draft.datasets)
@@ -272,14 +225,7 @@ internal class SurveySamplePlotHandler(
             ),
           )
         }
-        val generated = result.dataset
-        session.updateDataset(datasetKey) { d ->
-          d.copy(
-            rows = generated.rows,
-            geometryType = generated.geometryType,
-            generator = (d.generator ?: config).copy(lastRun = generated.generator?.lastRun),
-          )
-        }
+        session.updateDataset(datasetKey) { it.withGeneratedPlots(result.dataset, config) }
         SampleGenerationOutcome.Generated(result.plotCount)
       }
     }

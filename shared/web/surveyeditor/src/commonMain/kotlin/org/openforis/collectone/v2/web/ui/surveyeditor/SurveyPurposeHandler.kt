@@ -13,24 +13,20 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
+import org.openforis.collectone.v2.app.domain.model.editor.withProgramToggled
+import org.openforis.collectone.v2.app.domain.model.editor.withPurposeToggled
+
 /** [PurposeActions] of the Survey editor: the survey's purposes and programs in its details. */
 internal class SurveyPurposeHandler(private val session: SurveyDraftSession) : PurposeActions {
-  override fun togglePurpose(packId: String) = session.updateDetails { d ->
-    if (packId in d.purposeIds) {
-      d.copy(purposeIds = d.purposeIds - packId)
-    } else {
-      d.copy(purposeIds = d.purposeIds + packId)
-    }
+  override fun togglePurpose(packId: String) = session.updateDetails {
+    it.withPurposeToggled(packId)
   }
 
   override fun updateOtherPurpose(text: String) = session.updateDetails { d ->
     d.copy(otherPurpose = text)
   }
 
-  override fun toggleProgram(programId: String) = session.updateDetails { d ->
-    d.copy(
-      programIds =
-        if (programId in d.programIds) d.programIds - programId else d.programIds + programId
-    )
+  override fun toggleProgram(programId: String) = session.updateDetails {
+    it.withProgramToggled(programId)
   }
 }

@@ -13,14 +13,9 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
-import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
-import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
-import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.model.editor.DataTableImportPlan
 import org.openforis.collectone.v2.web.domain.model.editor.DataTableImportPreview
@@ -28,7 +23,13 @@ import org.openforis.collectone.v2.web.domain.model.editor.DatasetPropertyRename
 import org.openforis.collectone.v2.web.domain.model.editor.DateOrder
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPreview
-import org.openforis.collectone.v2.web.ui.formeditor.moved
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftDatasets
+import org.openforis.collectone.v2.web.domain.model.editor.withCell
+import org.openforis.collectone.v2.web.domain.model.editor.withNewProperty
+import org.openforis.collectone.v2.web.domain.model.editor.withNewRow
+import org.openforis.collectone.v2.web.domain.model.editor.withRowGeometry
+import org.openforis.collectone.v2.web.domain.model.editor.withoutProperty
+import org.openforis.collectone.v2.web.domain.model.editor.withoutRow
 
 /**
  * [DatasetActions] of the Survey editor: Map layers and Data tables, their properties and features,
@@ -36,42 +37,16 @@ import org.openforis.collectone.v2.web.ui.formeditor.moved
  */
 internal class SurveyDatasetHandler(private val session: SurveyDraftSession) : DatasetActions {
   override fun addDataset(kind: DatasetKind) = session.edit {
-    val title =
-      FormDatasetLinks.uniqueTitle(
-        defaultNames.dataset(kind),
-        datasets.map { it.displayName },
-      )
-    val dataset =
-      EntityDataset(
-        key = newKey("d"),
-        kind = kind,
-        id = DatasetIds.forName(title, datasets.map { it.id }),
-        displayName = title,
-        geometryType = GeometryType.POINT,
-        keyProperty = "id",
-        labelProperty = "name",
-        properties =
-          listOf(
-            EntityProperty("id", "ID", PropertyType.TEXT, required = true),
-            EntityProperty("name", "Name", PropertyType.TEXT),
-          ),
-      )
-    datasets = datasets + dataset
-    section = SurveyEditorSection.Dataset(dataset.key)
+    val (updated, key) = SurveyDraftDatasets.addBlank(toDraft(), kind, defaultNames.dataset(kind))
+    setDraft(updated)
+    section = SurveyEditorSection.Dataset(key)
   }
 
   override fun deleteDataset(key: String) = session.edit {
     val dataset = dataset(key) ?: return@edit
     val siblings = datasets.filter { it.kind == dataset.kind }
     val index = siblings.indexOf(dataset)
-    datasets = datasets.filterNot { it.key == key }
-    forms = forms.map { entry ->
-      if (entry.form.openInGoogleEarth && !entry.form.canOpenInGoogleEarth(catalog(entry.key))) {
-        entry.copy(form = entry.form.copy(openInGoogleEarth = false))
-      } else {
-        entry
-      }
-    }
+    setDraft(SurveyDraftDatasets.delete(toDraft(), key))
     val remaining = siblings.filterNot { it.key == key }
     section =
       remaining.getOrNull(index.coerceAtMost(remaining.lastIndex))?.let {
@@ -83,18 +58,12 @@ internal class SurveyDatasetHandler(private val session: SurveyDraftSession) : D
     session.updateDataset(key, transform)
 
   override fun moveDataset(key: String, toIndex: Int) = session.edit {
-    val kind = dataset(key)?.kind ?: return@edit
-    val siblings = datasets.filter { it.kind == kind }
-    val reordered = siblings.moved(siblings.indexOfFirst { it.key == key }, toIndex).iterator()
-    datasets = datasets.map { if (it.kind == kind) reordered.next() else it }
+    setDraft(SurveyDraftDatasets.move(toDraft(), key, toIndex))
   }
 
   override fun addProperty(key: String) =
     session.editForDataset(key) {
-      updateDataset(key) { d ->
-        val name = FormDatasetLinks.uniqueId("property", d.properties.map { it.name })
-        d.copy(properties = d.properties + EntityProperty(name, defaultNames.property))
-      }
+      updateDataset(key) { it.withNewProperty(defaultNames.property) }
     }
 
   override fun updateProperty(key: String, index: Int, property: EntityProperty) =
@@ -105,79 +74,33 @@ internal class SurveyDatasetHandler(private val session: SurveyDraftSession) : D
     }
 
   override fun removeProperty(key: String, index: Int) =
-    updateDataset(key) { d ->
-      val removed = d.properties.getOrNull(index) ?: return@updateDataset d
-      val remaining = d.properties.filterIndexed { i, _ -> i != index }
-      d.copy(
-        properties = remaining,
-        keyProperty =
-          if (d.keyProperty == removed.name) remaining.firstOrNull()?.name.orEmpty()
-          else d.keyProperty,
-        labelProperty =
-          if (d.labelProperty == removed.name) remaining.firstOrNull()?.name.orEmpty()
-          else d.labelProperty,
-        rows = d.rows.map { it.copy(values = it.values - removed.name) },
-      )
-    }
+    updateDataset(key) { it.withoutProperty(index) }
 
   override fun addRow(key: String, at: LatLng?, geometry: List<LatLng>?): String {
     var rowKey = ""
     session.editForDataset(key) {
       rowKey = newKey("r")
-      updateDataset(key) { d ->
-        val keyValue =
-          FormDatasetLinks.uniqueId(
-            "${d.id.take(3).uppercase()}-${d.rows.size + 1}",
-            d.rows.map { it.values[d.keyProperty].orEmpty() },
-          )
-        val shape =
-          if (d.kind == DatasetKind.MAP_LAYER) geometry ?: FormDatasetLinks.defaultGeometry(d, at)
-          else emptyList()
-        d.copy(rows = d.rows + EntityRow(rowKey, mapOf(d.keyProperty to keyValue), shape))
-      }
+      updateDataset(key) { it.withNewRow(rowKey, at, geometry) }
     }
     return rowKey
   }
 
   override fun updateCell(key: String, rowKey: String, property: String, value: String) =
-    updateDataset(key) { d ->
-      d.copy(
-        rows =
-          d.rows.map {
-            if (it.key == rowKey) it.copy(values = it.values + (property to value)) else it
-          }
-      )
-    }
+    updateDataset(key) { it.withCell(rowKey, property, value) }
 
   override fun updateGeometry(key: String, rowKey: String, geometry: List<LatLng>) =
-    updateDataset(key) { d ->
-      if (d.isGenerated) d
-      else d.copy(rows = d.rows.map { if (it.key == rowKey) it.copy(geometry = geometry) else it })
-    }
+    updateDataset(key) { it.withRowGeometry(rowKey, geometry) }
 
-  override fun removeRow(key: String, rowKey: String) =
-    updateDataset(key) { d -> d.copy(rows = d.rows.filterNot { it.key == rowKey }) }
+  override fun removeRow(key: String, rowKey: String) = updateDataset(key) { it.withoutRow(rowKey) }
 
   override fun importMapLayer(plan: MapLayerImportPlan, selectAfterImport: Boolean): String {
     var datasetKey = ""
     session.edit {
-      val title = FormDatasetLinks.uniqueTitle(plan.name, datasets.map { it.displayName })
-      datasetKey = newKey("d")
-      val dataset =
-        EntityDataset(
-          key = datasetKey,
-          kind = DatasetKind.MAP_LAYER,
-          id = DatasetIds.forName(title, datasets.map { it.id }),
-          displayName = title,
-          geometryType = plan.geometryType,
-          keyProperty = plan.keyProperty,
-          labelProperty = plan.labelProperty,
-          properties = plan.properties,
-          rows = plan.rows.map { (values, geometry) -> EntityRow(newKey("r"), values, geometry) },
-        )
-      datasets = datasets + dataset
+      val (updated, key) = SurveyDraftDatasets.importMapLayer(toDraft(), plan)
+      setDraft(updated)
+      datasetKey = key
       if (selectAfterImport) {
-        section = SurveyEditorSection.Dataset(datasetKey)
+        section = SurveyEditorSection.Dataset(key)
       }
     }
     return datasetKey
@@ -186,22 +109,10 @@ internal class SurveyDatasetHandler(private val session: SurveyDraftSession) : D
   override fun importDataTable(plan: DataTableImportPlan): String {
     var datasetKey = ""
     session.edit {
-      val title = FormDatasetLinks.uniqueTitle(plan.name, datasets.map { it.displayName })
-      datasetKey = newKey("d")
-      val dataset =
-        EntityDataset(
-          key = datasetKey,
-          kind = DatasetKind.DATA_TABLE,
-          id = DatasetIds.forName(title, datasets.map { it.id }),
-          displayName = title,
-          geometryType = GeometryType.POINT,
-          keyProperty = plan.keyProperty,
-          labelProperty = plan.labelProperty,
-          properties = plan.properties,
-          rows = plan.rows.map { values -> EntityRow(newKey("r"), values, emptyList()) },
-        )
-      datasets = datasets + dataset
-      section = SurveyEditorSection.Dataset(datasetKey)
+      val (updated, key) = SurveyDraftDatasets.importDataTable(toDraft(), plan)
+      setDraft(updated)
+      datasetKey = key
+      section = SurveyEditorSection.Dataset(key)
     }
     return datasetKey
   }

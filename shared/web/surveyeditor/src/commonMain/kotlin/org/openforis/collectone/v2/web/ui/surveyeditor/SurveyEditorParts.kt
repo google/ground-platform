@@ -128,6 +128,7 @@ internal class SurveyEditorParts(deps: SurveyEditorDependencies, val scope: Coro
     SurveyFormCatalogHandler(
       draftSession,
       libraryContext,
+      deps.importFormIntoDraft,
       // Offer links for unlinked questions that match standard fields.
       onFormImported = { formKey -> formEditor(formKey).suggestImportMatches() },
       onFormDeleted = formEditors::close,

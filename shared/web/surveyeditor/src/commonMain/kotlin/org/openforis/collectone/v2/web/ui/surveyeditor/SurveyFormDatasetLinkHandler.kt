@@ -14,14 +14,8 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
-import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
-import org.openforis.collectone.v2.web.domain.model.editor.SaveToModeSwitch
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftForms
 
 /**
  * [FormDatasetLinkActions] of the Survey editor: the datasets Forms add features to or update, and
@@ -49,20 +43,8 @@ internal class SurveyFormDatasetLinkHandler(private val session: SurveyDraftSess
   override fun createFormForDataset(datasetKey: String, open: Boolean) {
     val activeFormKey = if (!open) (session.section as? SurveyEditorSection.Form)?.key else null
     val block: SurveyDraftEdits.() -> Unit = {
-      val dataset = dataset(datasetKey)
-      if (dataset != null) {
-        val formKey = newKey("f")
-        val title =
-          FormDatasetLinks.uniqueTitle("${dataset.displayName} form", forms.map { it.form.title })
-        val form =
-          EditorForm(
-            formId = FormIds.newFormId(),
-            title = title,
-            questions = FormDatasetLinks.questionsFor(dataset),
-          )
-        // Update dataset to link to this form.
-        updateDataset(datasetKey) { it.copy(linkedFormKey = formKey) }
-        forms = forms + SurveyEditorForm(formKey, form)
+      SurveyDraftForms.addForDataset(toDraft(), datasetKey)?.let { (updated, formKey) ->
+        setDraft(updated)
         if (open) section = SurveyEditorSection.Form(formKey)
       }
     }
@@ -76,48 +58,7 @@ internal class SurveyFormDatasetLinkHandler(private val session: SurveyDraftSess
   override fun setFormSaveToMode(formKey: String, mode: SaveToMode) {
     if (session.draft.forms.none { it.key == formKey }) return
     session.editForForm(formKey) {
-      val entry = form(formKey) ?: return@editForForm
-      // Pick the update target while the form's own dataset is still linked, so it isn't chosen.
-      var updatedSaveTo = SaveToModeSwitch.saveToFor(entry.form, catalog(formKey), mode)
-      when (mode) {
-        SaveToMode.UPDATE -> {
-          datasets = SaveToModeSwitch.detachLinkedDatasets(datasets, formKey)
-          val targetDataset = datasets.firstOrNull { it.id == updatedSaveTo.targetDatasetId }
-          if (targetDataset != null && updatedSaveTo.mappings.none { it.property != null }) {
-            val mappings =
-              SaveToModeSwitch.defaultUpdateMappings(
-                entry.form,
-                updatedSaveTo.idQuestionKey,
-                targetDataset,
-              )
-            updatedSaveTo = updatedSaveTo.copy(mappings = mappings)
-          }
-          updateForm(formKey) {
-            val next = it.copy(saveTo = updatedSaveTo)
-            next.copy(
-              openInGoogleEarth =
-                next.openInGoogleEarth && next.canOpenInGoogleEarth(catalog(formKey))
-            )
-          }
-          val updatedForm = form(formKey)?.form
-          if (targetDataset != null && updatedForm != null) {
-            datasets = datasets.map { d ->
-              if (d.key == targetDataset.key) {
-                SurveyEditorDerivation.withMappedProperties(d, updatedForm)
-              } else {
-                d
-              }
-            }
-            datasets = SaveToRules.inheritConcepts(updatedForm, formKey, datasets)
-          }
-        }
-        SaveToMode.CREATE -> {
-          updateForm(formKey) { it.copy(saveTo = updatedSaveTo, openInGoogleEarth = false) }
-          if (datasets.none { it.linkedFormKey == formKey }) {
-            createDatasetForForm(formKey, kind = null, open = false)
-          }
-        }
-      }
+      setDraft(SurveyDraftForms.withSaveToMode(toDraft(), formKey, mode, defaultNames::dataset))
     }
   }
 

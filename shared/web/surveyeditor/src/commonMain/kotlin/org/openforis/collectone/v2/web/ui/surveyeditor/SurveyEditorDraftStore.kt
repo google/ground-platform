@@ -45,6 +45,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ImportFormIntoDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
@@ -75,7 +76,10 @@ internal class SurveyEditorDependencies(
   val settingsRepository: SettingsRepository? = null,
   val loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
     ::loadEditorDefaultNames,
-)
+) {
+  /** Adds an imported Form to the draft. */
+  val importFormIntoDraft = ImportFormIntoDraftUseCase()
+}
 
 /**
  * The survey draft being edited and what the editor reads about the active survey.
