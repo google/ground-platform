@@ -36,6 +36,7 @@ import org.openforis.collectone.v2.app.domain.model.newestFirst
 import org.openforis.collectone.v2.app.domain.model.outboxNewestFirst
 import org.openforis.collectone.v2.app.domain.model.uploadedNewestFirst
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
+import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.MutationRepository
@@ -67,11 +68,13 @@ internal class DashboardStore(
   /** The active survey's editor draft: dataset schemas and concept links for export profiles. */
   private val surveyEditorRepository: SurveyEditorRepository? = null,
   private val exportSurveyData: ExportSurveyDataUseCase,
+  /** Lazy-loads remote entity table tiles, details, and full export rows on the web console. */
+  entityTableRepository: EntityTableRepository? = null,
 ) {
   private val viewModelScope
     get() = scope
 
-  val exports = SurveyExportsUseCase(exportSurveyData, resolveLibraryUseCase)
+  val exports = SurveyExportsUseCase(exportSurveyData, resolveLibraryUseCase, entityTableRepository)
 
   val data: StateFlow<DashboardData> =
     combine(

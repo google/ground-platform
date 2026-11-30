@@ -20,6 +20,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyContent
 import org.openforis.collectone.v2.core.geo.io.GoogleEarthDeepLinks
 
@@ -55,7 +56,11 @@ data class DatasetExportOptions(
 /**
  * A survey's dataset exports, as functions of a [SurveyExportSource] snapshot: which export
  * profiles each dataset of the active survey offers, and the files they produce. Stateless; the
- * caller records each export as an event ([record]) once the file is built.
+ * caller records each export as an event ([recordDatasetExport], [recordSurveyExport]) once the
+ * file is built.
+ *
+ * Where records are loaded page by page ([lazyTableRepository]), a snapshot holds only the pages
+ * seen so far; [hydrated] completes it before an export.
  *
  * Exports need the active survey's editor draft (its dataset schemas, forms, and purposes), so
  * without one nothing is offered and nothing is exported.
@@ -63,7 +68,44 @@ data class DatasetExportOptions(
 class SurveyExportsUseCase(
   private val exportSurveyData: ExportSurveyDataUseCase,
   private val resolveLibraryUseCase: ResolveLibraryUseCase,
+  /** Loads the records of remote entity tables page by page, and in full for exports. */
+  private val entityTableRepository: EntityTableRepository? = null,
 ) {
+  /** The entity table repository, when records are loaded page by page; otherwise `null`. */
+  fun lazyTableRepository(): EntityTableRepository? = entityTableRepository?.takeIf {
+    it.isLazyLoadingEnabled
+  }
+
+  /**
+   * All records of dataset [datasetId]: fetched in full where records are loaded page by page, and
+   * otherwise those in [data].
+   */
+  suspend fun loadEntities(
+    data: SurveyExportSource,
+    datasetId: String,
+  ): List<GeospatialEntityItem> {
+    val repo = lazyTableRepository() ?: return data.datasetEntities(datasetId)
+    if (data.activeSurveyId.isBlank()) return data.datasetEntities(datasetId)
+    return repo.fetchAllEntitiesForExport(data.activeSurveyId, datasetId)
+  }
+
+  /**
+   * [data] with all records of dataset [datasetId] (of every dataset when blank), fetched in full
+   * where records are loaded page by page; otherwise [data] as is.
+   */
+  suspend fun hydrated(data: SurveyExportSource, datasetId: String): SurveyExportSource {
+    val repo = lazyTableRepository() ?: return data
+    if (data.activeSurveyId.isBlank()) return data
+    val fetched = repo.fetchAllEntitiesForExport(data.activeSurveyId, datasetId)
+    val merged =
+      if (datasetId.isBlank()) {
+        fetched
+      } else {
+        data.content.entities.filterNot { it.datasetId == datasetId } + fetched
+      }
+    return data.copy(content = data.content.copy(entities = merged))
+  }
+
   /**
    * Export choices for each dataset of the active survey, by dataset ID. Profiles come from the
    * active survey's organization library, filtered to the survey's purposes and the templates its
@@ -251,9 +293,16 @@ class SurveyExportsUseCase(
     return exportSurveyData.profileGeoJson(plan, dataset, data.datasetEntities(datasetId))
   }
 
-  /** Records an export of [entities] (through [profileId] when made with a profile). */
-  suspend fun record(surveyId: String, entities: List<GeospatialEntityItem>, profileId: String?) =
-    exportSurveyData.recordExport(surveyId, entities, profileId)
+  /**
+   * Records an export of dataset [datasetId]'s records in [data] (through [profileId] when made
+   * with a profile).
+   */
+  suspend fun recordDatasetExport(data: SurveyExportSource, datasetId: String, profileId: String?) =
+    exportSurveyData.recordExport(data.activeSurveyId, data.datasetEntities(datasetId), profileId)
+
+  /** Records an export of every record of the active survey in [data]. */
+  suspend fun recordSurveyExport(data: SurveyExportSource) =
+    exportSurveyData.recordExport(data.activeSurveyId, data.content.entities, null)
 
   private fun activeLibrary(data: SurveyExportSource): ResolvedLibrary {
     val organizationId = data.surveys.firstOrNull { it.id == data.activeSurveyId }?.organizationId

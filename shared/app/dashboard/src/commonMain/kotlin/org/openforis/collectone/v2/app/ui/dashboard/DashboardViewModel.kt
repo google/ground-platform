@@ -309,9 +309,10 @@ class DashboardViewModel private constructor(private val parts: DashboardParts) 
         impactEventRepository = impactEventRepository,
         surveyEditorRepository = surveyEditorRepository,
         exportSurveyData = exportSurveyData,
+        entityTableRepository = entityTableRepository,
       )
       .let { core ->
-        val exports = DashboardExportHandler(core, entityTableRepository = entityTableRepository)
+        val exports = DashboardExportHandler(core)
         val surveys =
           DashboardSurveyHandler(
             core,

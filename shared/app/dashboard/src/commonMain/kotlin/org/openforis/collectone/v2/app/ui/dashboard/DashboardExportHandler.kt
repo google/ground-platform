@@ -19,17 +19,16 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.usecase.ExportFile
+import org.openforis.collectone.v2.app.domain.usecase.SurveyExportSource
 
 /**
  * Exporting the survey's data (GeoJSON, KML, export profiles) and recording that it was exported.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class DashboardExportHandler(
-  private val core: DashboardStore,
-  private val entityTableRepository: EntityTableRepository?,
-) : DashboardExportActions {
-  private val data
-    get() = core.data
+internal class DashboardExportHandler(private val core: DashboardStore) : DashboardExportActions {
+  /** What the exports are built from, as of now. */
+  private val source
+    get() = core.data.value.exportSource
 
   private val exports
     get() = core.exports
@@ -40,13 +39,12 @@ internal class DashboardExportHandler(
   // --- Exports ---
 
   override fun recordCsvExport(datasetId: String) {
-    val current = data.value
-    recordExport(current, datasetId, profileId = null)
+    recordExport(source, datasetId, profileId = null)
   }
 
   override fun exportGeoJson(datasetId: String): ExportFile? {
-    val current = data.value
-    val file = exports.geoJson(current.exportSource, datasetId) ?: return null
+    val current = source
+    val file = exports.geoJson(current, datasetId) ?: return null
     recordExport(current, datasetId, profileId = null)
     return file
   }
@@ -56,17 +54,16 @@ internal class DashboardExportHandler(
     balloonAppUrl: String,
     serviceUrl: String,
   ): ExportFile? {
-    val current = data.value
-    val file =
-      exports.kml(current.exportSource, datasetId, balloonAppUrl, serviceUrl) ?: return null
+    val current = source
+    val file = exports.kml(current, datasetId, balloonAppUrl, serviceUrl) ?: return null
     recordExport(current, datasetId, profileId = null)
     return file
   }
 
   override fun exportSurveyKml(balloonAppUrl: String, serviceUrl: String): ExportFile? {
-    val current = data.value
-    val file = exports.surveyKml(current.exportSource, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch { exports.record(current.activeSurveyId, current.content.entities, null) }
+    val current = source
+    val file = exports.surveyKml(current, balloonAppUrl, serviceUrl) ?: return null
+    viewModelScope.launch { exports.recordSurveyExport(current) }
     return file
   }
 
@@ -74,34 +71,27 @@ internal class DashboardExportHandler(
     balloonAppUrl: String,
     serviceUrl: String,
   ): String? {
-    val current = data.value
-    val url =
-      exports.googleEarthOpenUrl(current.exportSource, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch { exports.record(current.activeSurveyId, current.content.entities, null) }
+    val current = source
+    val url = exports.googleEarthOpenUrl(current, balloonAppUrl, serviceUrl) ?: return null
+    viewModelScope.launch { exports.recordSurveyExport(current) }
     return url
   }
 
   override fun exportWithProfile(datasetId: String, profileId: String): ExportFile? {
-    val current = data.value
-    val file = exports.withProfile(current.exportSource, datasetId, profileId) ?: return null
+    val current = source
+    val file = exports.withProfile(current, datasetId, profileId) ?: return null
     recordExport(current, datasetId, profileId)
     return file
   }
 
-  override fun tableRepository(): EntityTableRepository? = entityTableRepository?.takeIf {
-    it.isLazyLoadingEnabled
-  }
+  override fun tableRepository(): EntityTableRepository? = exports.lazyTableRepository()
 
-  override suspend fun loadEntitiesForExport(datasetId: String): List<GeospatialEntityItem> {
-    val current = data.value
-    val repo = tableRepository() ?: return current.datasetEntities(datasetId)
-    if (current.activeSurveyId.isBlank()) return current.datasetEntities(datasetId)
-    return repo.fetchAllEntitiesForExport(current.activeSurveyId, datasetId)
-  }
+  override suspend fun loadEntitiesForExport(datasetId: String): List<GeospatialEntityItem> =
+    exports.loadEntities(source, datasetId)
 
   override suspend fun exportGeoJsonAsync(datasetId: String): ExportFile? {
-    val hydrated = hydratedForExport(datasetId)
-    val file = exports.geoJson(hydrated.exportSource, datasetId) ?: return null
+    val hydrated = exports.hydrated(source, datasetId)
+    val file = exports.geoJson(hydrated, datasetId) ?: return null
     recordExport(hydrated, datasetId, profileId = null)
     return file
   }
@@ -111,9 +101,8 @@ internal class DashboardExportHandler(
     balloonAppUrl: String,
     serviceUrl: String,
   ): ExportFile? {
-    val hydrated = hydratedForExport(datasetId)
-    val file =
-      exports.kml(hydrated.exportSource, datasetId, balloonAppUrl, serviceUrl) ?: return null
+    val hydrated = exports.hydrated(source, datasetId)
+    val file = exports.kml(hydrated, datasetId, balloonAppUrl, serviceUrl) ?: return null
     recordExport(hydrated, datasetId, profileId = null)
     return file
   }
@@ -122,38 +111,21 @@ internal class DashboardExportHandler(
     balloonAppUrl: String,
     serviceUrl: String,
   ): ExportFile? {
-    val hydrated = hydratedForExport(datasetId = "")
-    val file = exports.surveyKml(hydrated.exportSource, balloonAppUrl, serviceUrl) ?: return null
-    viewModelScope.launch {
-      exports.record(hydrated.activeSurveyId, hydrated.content.entities, null)
-    }
+    val hydrated = exports.hydrated(source, datasetId = "")
+    val file = exports.surveyKml(hydrated, balloonAppUrl, serviceUrl) ?: return null
+    viewModelScope.launch { exports.recordSurveyExport(hydrated) }
     return file
   }
 
   override suspend fun exportWithProfileAsync(datasetId: String, profileId: String): ExportFile? {
-    val hydrated = hydratedForExport(datasetId)
-    val file = exports.withProfile(hydrated.exportSource, datasetId, profileId) ?: return null
+    val hydrated = exports.hydrated(source, datasetId)
+    val file = exports.withProfile(hydrated, datasetId, profileId) ?: return null
     recordExport(hydrated, datasetId, profileId)
     return file
   }
 
-  private suspend fun hydratedForExport(datasetId: String): DashboardData {
-    val current = data.value
-    val repo = tableRepository() ?: return current
-    if (current.activeSurveyId.isBlank()) return current
-    val fetched = repo.fetchAllEntitiesForExport(current.activeSurveyId, datasetId)
-    val merged =
-      if (datasetId.isBlank()) {
-        fetched
-      } else {
-        current.content.entities.filterNot { it.datasetId == datasetId } + fetched
-      }
-    return current.copy(content = current.content.copy(entities = merged))
-  }
-
   /** Records the export in the background, with the snapshot the file was built from. */
-  private fun recordExport(current: DashboardData, datasetId: String, profileId: String?) {
-    val entities = current.datasetEntities(datasetId)
-    viewModelScope.launch { exports.record(current.activeSurveyId, entities, profileId) }
+  private fun recordExport(current: SurveyExportSource, datasetId: String, profileId: String?) {
+    viewModelScope.launch { exports.recordDatasetExport(current, datasetId, profileId) }
   }
 }

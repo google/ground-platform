@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.app.ui.dashboard
 
 import org.openforis.collectone.v2.app.domain.model.AuthProfile
-import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MutationLogItem
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
@@ -39,7 +38,4 @@ internal data class DashboardData(
   /** What the exports of the active survey are built from. */
   val exportSource: SurveyExportSource
     get() = SurveyExportSource(surveys, activeSurveyId, content, libraries, draft)
-
-  fun datasetEntities(datasetId: String): List<GeospatialEntityItem> =
-    content.entities.filter { it.datasetId == datasetId }
 }
