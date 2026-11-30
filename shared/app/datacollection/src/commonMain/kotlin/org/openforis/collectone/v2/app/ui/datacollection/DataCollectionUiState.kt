@@ -18,6 +18,9 @@ import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
+import org.openforis.collectone.v2.app.domain.model.accepts
+import org.openforis.collectone.v2.app.domain.model.recordingDataAbout
+import org.openforis.collectone.v2.app.domain.model.targetEntities
 import org.openforis.collectone.v2.app.ui.map.DraftGeometry
 import org.openforis.collectone.v2.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
@@ -146,25 +149,18 @@ data class DataCollectionUiState(
    * platform: the web dashboard when [onWeb], otherwise the mobile app.
    */
   fun formsForEntity(entity: GeospatialEntityItem, onWeb: Boolean = false): List<FormPreviewItem> =
-    if (onWeb) {
-      webForms.filter {
-        it.requiresEntity && it.targetDatasetId == entity.datasetId && it.hasEntitySelectQuestion
-      }
-    } else {
-      mobileForms.filter { it.requiresEntity && it.targetDatasetId == entity.datasetId }
-    }
+    survey.forms.recordingDataAbout(entity, onWeb)
 
   /**
    * Whether the organizer-defined action button for [form] is enabled on [entity]. Because all
    * forms are `1:N` with entities, any form targeting [entity]'s dataset is enabled.
    */
   fun isFormButtonEnabled(entity: GeospatialEntityItem, form: FormPreviewItem): Boolean =
-    survey.canCollectData && (!form.requiresEntity || entity.datasetId == form.targetDatasetId)
+    survey.canCollectData && form.accepts(entity)
 
   /** All map features in [form]'s target dataset (`form.targetDatasetId`). */
   fun allDatasetEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
-    if (form.requiresEntity) survey.entities.filter { it.datasetId == form.targetDatasetId }
-    else emptyList()
+    form.targetEntities(survey.entities)
 
   /** The map features in [form]'s target dataset that can accept a new submission for [form]. */
   fun eligibleEntitiesForForm(form: FormPreviewItem): List<GeospatialEntityItem> =
