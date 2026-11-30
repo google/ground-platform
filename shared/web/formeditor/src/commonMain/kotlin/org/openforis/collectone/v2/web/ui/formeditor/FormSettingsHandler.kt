@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.web.ui.formeditor
 
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
+import org.openforis.collectone.v2.app.domain.model.editor.withAvailability
+import org.openforis.collectone.v2.app.domain.model.editor.withOpenInGoogleEarth
 
 /** The Form's own settings: title, button label, and where collectors can open it. */
 internal class FormSettingsHandler(private val session: FormEditorSession) : FormSettingsActions {
@@ -25,18 +27,11 @@ internal class FormSettingsHandler(private val session: FormEditorSession) : For
   }
 
   override fun updateAvailability(availability: FormAvailability) = session.mutateForm {
-    val next = it.copy(availability = availability)
-    next.copy(
-      openInGoogleEarth =
-        next.openInGoogleEarth && !session.isTemplate && next.canOpenInGoogleEarth(session.datasets)
-    )
+    it.withAvailability(availability, session.datasets, session.isTemplate)
   }
 
   override fun updateOpenInGoogleEarth(enabled: Boolean) = session.mutateForm {
-    it.copy(
-      openInGoogleEarth =
-        enabled && !session.isTemplate && it.canOpenInGoogleEarth(session.datasets)
-    )
+    it.withOpenInGoogleEarth(enabled, session.datasets, session.isTemplate)
   }
 
   override fun enableOnPreviewTarget() {

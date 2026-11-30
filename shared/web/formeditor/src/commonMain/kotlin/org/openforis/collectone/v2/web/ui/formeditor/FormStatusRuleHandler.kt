@@ -14,11 +14,15 @@
 package org.openforis.collectone.v2.web.ui.formeditor
 
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
-import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
-import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
+import org.openforis.collectone.v2.app.domain.model.editor.addingRule
+import org.openforis.collectone.v2.app.domain.model.editor.defaultStatusRule
+import org.openforis.collectone.v2.app.domain.model.editor.movingRule
+import org.openforis.collectone.v2.app.domain.model.editor.withDefaultBadge
+import org.openforis.collectone.v2.app.domain.model.editor.withEnabled
+import org.openforis.collectone.v2.app.domain.model.editor.withRuleAt
+import org.openforis.collectone.v2.app.domain.model.editor.withStatus
+import org.openforis.collectone.v2.app.domain.model.editor.withoutRuleAt
 
 /**
  * [StatusRuleActions] of the Form editor: the status markers a Form that updates features sets on
@@ -26,88 +30,30 @@ import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubjec
  */
 internal class FormStatusRuleHandler(private val session: FormDraftSession) : StatusRuleActions {
   override fun setStatusEnabled(enabled: Boolean) = session.mutateForm { form ->
-    val current = form.saveTo.status
-    val rules =
-      if (enabled && current.rules.isEmpty()) EditorStatusConfig.defaultRules() else current.rules
-    form.copy(saveTo = form.saveTo.copy(status = current.copy(enabled = enabled, rules = rules)))
+    form.withStatus { it.withEnabled(enabled) }
   }
 
-  /**
-   * Appends a new status rule, inserting it immediately before a trailing catch-all
-   * (`minSubmissions <= 1`) when present because status rules evaluate first-match-wins and any
-   * rule placed after a catch-all would be unreachable.
-   */
+  /** Appends the Form's default status rule, ahead of a last rule that matches everything. */
   override fun addStatusRule() {
-    val current = session.form.saveTo.status
-    val savable = SaveToRules.savableQuestions(session.form)
-    val defaultQuestion = savable.firstOrNull { it.type.hasChoices } ?: savable.firstOrNull()
-    val newRule =
-      if (defaultQuestion != null) {
-        val op = RelevanceOperator.availableFor(defaultQuestion.type).first()
-        val valDefault =
-          if (op.needsValue) {
-            defaultQuestion.resolvedChoices(session.datasets).firstOrNull()?.value
-              ?: if (defaultQuestion.type.isNumeric) "1" else "yes"
-          } else {
-            ""
-          }
-        EditorStatusRule(
-          subject = StatusConditionSubject.QUESTION,
-          questionKey = defaultQuestion.key,
-          operator = op,
-          value = valDefault,
-          badge = EditorStatusBadge.IN_PROGRESS,
-        )
-      } else {
-        EditorStatusRule(
-          subject = StatusConditionSubject.SUBMISSIONS,
-          minSubmissions = 2,
-          badge = EditorStatusBadge.SURVEYED,
-        )
-      }
-    val list = current.rules.toMutableList()
-    val lastIsCatchAll =
-      list.lastOrNull()?.let {
-        it.subject == StatusConditionSubject.SUBMISSIONS && it.minSubmissions <= 1
-      } == true
-    val insertIndex = if (lastIsCatchAll) list.lastIndex else list.size
-    list.add(insertIndex, newRule)
-    session.mutateForm { it.copy(saveTo = it.saveTo.copy(status = current.copy(rules = list))) }
+    val newRule = session.form.defaultStatusRule(session.datasets)
+    session.mutateForm { form -> form.withStatus { it.addingRule(newRule) } }
   }
 
   override fun updateStatusRule(index: Int, transform: (EditorStatusRule) -> EditorStatusRule) =
     session.mutateForm { form ->
-      val current = form.saveTo.status
-      if (index !in current.rules.indices) return@mutateForm form
-      val updated = current.rules.mapIndexed { i, r -> if (i == index) transform(r) else r }
-      form.copy(saveTo = form.saveTo.copy(status = current.copy(rules = updated)))
+      form.withStatus { it.withRuleAt(index, transform) }
     }
 
   override fun removeStatusRule(index: Int) = session.mutateForm { form ->
-    val current = form.saveTo.status
-    if (index !in current.rules.indices) return@mutateForm form
-    val updated = current.rules.filterIndexed { i, _ -> i != index }
-    form.copy(saveTo = form.saveTo.copy(status = current.copy(rules = updated)))
+    form.withStatus { it.withoutRuleAt(index) }
   }
 
   override fun moveStatusRule(index: Int, delta: Int) = session.mutateForm { form ->
-    val current = form.saveTo.status
-    val targetIndex = index + delta
-    if (index !in current.rules.indices || targetIndex !in current.rules.indices) {
-      return@mutateForm form
-    }
-    val list = current.rules.toMutableList()
-    val item = list.removeAt(index)
-    list.add(targetIndex, item)
-    form.copy(saveTo = form.saveTo.copy(status = current.copy(rules = list)))
+    form.withStatus { it.movingRule(index, delta) }
   }
 
   override fun updateDefaultStatusBadge(transform: (EditorStatusBadge) -> EditorStatusBadge) =
     session.mutateForm { form ->
-      val current = form.saveTo.status
-      form.copy(
-        saveTo =
-          form.saveTo.copy(status = current.copy(defaultBadge = transform(current.defaultBadge)))
-      )
+      form.withStatus { it.withDefaultBadge(transform) }
     }
 }

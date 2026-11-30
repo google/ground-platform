@@ -106,4 +106,21 @@ object SaveToModeSwitch {
         property?.let { EditorFieldMapping(question.key, it) }
       }
   }
+
+  /**
+   * [form]'s save-to settings finding the feature to update by [source]. Finding it by a question's
+   * answer keeps the question already chosen (if the Form still has it) and the property already
+   * chosen, and otherwise defaults to [SaveToRules.defaultIdQuestion] and the key property of
+   * [target]. Without a [target], only the source changes.
+   */
+  fun withIdSource(form: EditorForm, target: EditorDataset?, source: EntityIdSource): EditorSaveTo {
+    val saveTo = form.saveTo
+    if (source != EntityIdSource.QUESTION || target == null) return saveTo.copy(idSource = source)
+    val question = form.find(saveTo.idQuestionKey) ?: SaveToRules.defaultIdQuestion(form, target)
+    return saveTo.copy(
+      idSource = source,
+      idQuestionKey = question?.key,
+      idMatchProperty = saveTo.idMatchProperty ?: target.keyProperty,
+    )
+  }
 }

@@ -19,6 +19,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.withRenamedTargetDataset
 import org.openforis.collectone.v2.app.domain.model.editor.withRenamedTargetProperty
+import org.openforis.collectone.v2.app.domain.model.editor.withSaveTo
 import org.openforis.collectone.v2.web.domain.model.editor.SaveToModeSwitch
 
 /**
@@ -34,10 +35,7 @@ internal class FormSaveToHandler(private val session: FormDraftSession) : SaveTo
     if (saveTo.mode == mode) return
     val datasets = session.datasets
     val updated = SaveToModeSwitch.saveToFor(session.form, datasets, mode)
-    session.mutateForm {
-      val next = it.copy(saveTo = updated)
-      next.copy(openInGoogleEarth = next.openInGoogleEarth && next.canOpenInGoogleEarth(datasets))
-    }
+    session.mutateForm { it.withSaveTo(updated, datasets) }
   }
 
   override fun setTargetDataset(datasetId: String) {
@@ -45,34 +43,15 @@ internal class FormSaveToHandler(private val session: FormDraftSession) : SaveTo
     val target = datasets.firstOrNull { it.id == datasetId } ?: return
     if (session.form.saveTo.targetDatasetId == datasetId) return
     val updated = SaveToModeSwitch.defaultsFor(session.form, session.form.saveTo, target)
-    session.mutateForm {
-      val next = it.copy(saveTo = updated)
-      next.copy(openInGoogleEarth = next.openInGoogleEarth && next.canOpenInGoogleEarth(datasets))
-    }
+    session.mutateForm { it.withSaveTo(updated, datasets) }
   }
 
   override fun setIdSource(source: EntityIdSource) {
     val saveTo = session.form.saveTo
     if (saveTo.idSource == source) return
     val datasets = session.datasets
-    val target = saveTarget
-    val updated =
-      if (source == EntityIdSource.QUESTION && target != null) {
-        val question =
-          session.form.find(saveTo.idQuestionKey)
-            ?: SaveToRules.defaultIdQuestion(session.form, target)
-        saveTo.copy(
-          idSource = source,
-          idQuestionKey = question?.key,
-          idMatchProperty = saveTo.idMatchProperty ?: target.keyProperty,
-        )
-      } else {
-        saveTo.copy(idSource = source)
-      }
-    session.mutateForm {
-      val next = it.copy(saveTo = updated)
-      next.copy(openInGoogleEarth = next.openInGoogleEarth && next.canOpenInGoogleEarth(datasets))
-    }
+    val updated = SaveToModeSwitch.withIdSource(session.form, saveTarget, source)
+    session.mutateForm { it.withSaveTo(updated, datasets) }
   }
 
   override fun setIdQuestion(questionKey: String) = session.mutateForm {
