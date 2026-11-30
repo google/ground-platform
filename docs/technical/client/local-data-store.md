@@ -361,26 +361,26 @@ sync state behind it is kept on the device
     packages through `SurveyRepository`, and models the device storage breakdown
     with `EstimateDeviceStorageUseCase`; the light/dark theme is session state
     it owns. `SurveyMapViewModel` (the survey map viewport: camera and GPS
-    following, map layers, zoomed-out clustering, straight-line wayfinding,
+    following, map layers, zoomed-out clustering,
     and the selected map feature, cluster, or place)
     observes survey content and organizations through `SurveyRepository` and
     `OrganizationRepository`, writes the device location through
     `LocationRepository`, searches places through `PlaceRepository`, and
-    models clustering with `ClusterMapFeaturesUseCase` and wayfinding with
-    `ComputeWayfindingNavigationUseCase`; outcomes beyond the map (list
+    models clustering with `ClusterMapFeaturesUseCase`; outcomes beyond the map (list
     selection, drawer, notices) are `SurveyMapEvent`s the app shell applies.
+    `SurveyMapWayfindingViewModel` owns straight-line wayfinding navigation
+    via `ComputeWayfindingNavigationUseCase`, `NavigationRepository`, and
+    `LocationRepository`.
     `SurveyMapImageryViewModel` (the map's basemap type, the organization
     imagery switched on, the pinned historical scene, and whether saved
     imagery shows) observes surveys and organizations through
     `SurveyRepository` and `OrganizationRepository` and resolves Earth Engine
     tile URLs through `OverlayTileUrlRepository`.
     `DashboardViewModel` (the web dashboard's panel layout, data tables, layer
-    selection, and entity details pane; the web Surveys page; and the
+    selection, and entity details pane, and the
     searchable list's collapsed datasets) observes surveys, map features, and
-    layers through `SurveyRepository`, organizations through
-    `OrganizationRepository`, the signed-in user through `AuthRepository`, and
-    organization libraries through `LibraryRepository`; it creates surveys
-    with `CreateSurveyUseCase`. Switching the active survey and notices are
+    layers through `SurveyRepository`, while `DashboardSurveysViewModel` owns the
+    surveys list, creation (`CreateSurveyUseCase`), and deletion; switching the active survey and notices are
     `DashboardEvent`s the shell applies. `DashboardExportsViewModel` (which
     exports each dataset of the active survey offers, and the export files)
     observes the surveys and the active survey's content through
@@ -394,15 +394,15 @@ sync state behind it is kept on the device
     `ImpactEventRepository`, and uploads with `SyncMutationsUseCase`. Showing
     the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
     applies. `OrganizationViewModel` (the web organizations directory and the
-    organization page's details, surveys, and members) observes organizations
+    organization page's details and surveys) observes organizations
     through `OrganizationRepository`, surveys through `SurveyRepository`, and
     the signed-in user through `AuthRepository`; it creates organizations
-    with `CreateOrganizationUseCase`, updates them with
-    `UpdateOrganizationUseCase`, invites people with
-    `InviteOrganizationMemberUseCase`, and changes memberships with
-    `ManageOrganizationMembersUseCase`. It keeps which organization is open
-    together with the page notice, and records the open organization in
-    `OpenOrganizationRepository` (in memory). `OrganizationImageryViewModel`
+    with `CreateOrganizationUseCase` and updates them with
+    `UpdateOrganizationUseCase`. `OrganizationMembersViewModel` owns member lists,
+    role changes, and invitations (`InviteOrganizationMemberUseCase`,
+    `ManageOrganizationMembersUseCase`). Both coordinate the active organization
+    through `OpenOrganizationRepository` (in memory) and emit typed
+    `OrganizationNotice`s. `OrganizationImageryViewModel`
     (the page's Imagery tab) edits imagery sources with
     `ManageImagerySourcesUseCase`. `OrganizationLibraryViewModel` (the page's
     Dictionary, Templates, and Purposes tabs) observes libraries through
@@ -436,7 +436,7 @@ sync state behind it is kept on the device
     only the highlighted feature, updated from `DataCollectionEvent`s, and
     selections made on the map flow back through the shell. Two pieces of UI
     infrastructure are allowed in its state by exception: the shared
-    `FormRunnerViewModel` (Compose snapshot state) and the
+    `FormRunnerViewModel` (`StateFlow<FormRunnerUiState>`) and the
     `WebMapDrawingHost` (`ui/datacollection/`) that edits it while drawing.
     `RecordSharingViewModel` (sharing records: the GeoID QR code dialog, the
     Share PDF sheet, and the PDF export message) observes survey content

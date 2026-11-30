@@ -17,7 +17,7 @@
 
 # UI & Presentation Layer
 
-**TL;DR:** The `ui` packages implement the Compose Multiplatform presentation layer both clients share, using a unidirectional data flow (UDF) MVVM pattern (`Views → ViewModels → Domain`). They are split across Gradle modules by feature (see [`docs/technical/client/modules.md`](../../../../../../../../../docs/technical/client/modules.md)).
+**TL;DR:** The `ui` packages implement the Compose Multiplatform presentation layer both clients share, using a unidirectional data flow (UDF) MVVM pattern (`Views → ViewModels → Domain`). They are split across Gradle modules by feature (see [`docs/technical/client/modules.md`](../../../../../../../../../../../docs/technical/client/modules.md)).
 
 ## Scope & Purpose
 

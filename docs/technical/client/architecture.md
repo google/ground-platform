@@ -188,7 +188,7 @@ flowchart LR
 2. **Derived screen state is a pure function.** State that combines several ViewModels (the bottom sheet, the searchable list, the details cards: `SurveyRecordsUiStates`; the Main Survey's `MainSurveyUiState`; what the user may do in the active survey: `ActiveSurveyAccess`) is built by plain functions of the ViewModels' states. Composables call them with the states they collected (`collectSurveyRecordsUiStates(...)`); tests call them with `.value`s.
 3. **Intents that span ViewModels get a small adapter.** `SessionSearchableListActions` and `SessionEntityDetailsActions` implement the list's and the details' action interfaces over the ViewModels (selecting a layer clears the selected map feature and place, toggling navigation finds the place first).
 4. **`SessionCoordinator` routes events, and holds no state.** It applies each ViewModel's events to the others they concern (a map feature selected on the map selects its record in data collection and its row in the dashboard), shows their notices through the session's `NoticeRepository`, and tells the client's shell what to show through the `SessionShell` interface. Hosts close it when the session leaves composition, so a session rebuilt around the same ViewModels never handles an event twice.
-5. **The shell holds only shell state.** `MobileAppState` keeps where the user is (its `MobileNavigator`), the Main Survey's map or list mode, the drawer and profile panel, the workbench's hooks, and the reactions to device connectivity, and implements `SessionShell` to navigate after cross-feature outcomes. `WebAppState` keeps the recently opened surveys, invitation links, and the store of the ViewModels several pages share. Neither mirrors ViewModel state or forwards their intents.
+5. **The shell holds only shell state.** `MobileAppState` keeps where the user is (its `MobileNavigator`), the Main Survey's map or list mode, the drawer and profile panel (`MobileShellViewModel`), the workbench's hooks, and the reactions to device connectivity, and implements `SessionShell` to navigate after cross-feature outcomes. `WebAppState` keeps the recently opened surveys (`WebShellViewModel`), invitation links, and the store of the ViewModels several pages share. Neither mirrors ViewModel state or forwards their intents.
 6. **Connectivity policy is a ViewModel parameter.** The web console ignores the device's connectivity: it builds its ViewModels with `isAlwaysOnline = true` (`koinAppViewModels(isAlwaysOnline = true)`), and passes `ignoreOffline = true` to the actions that take it.
 
 
@@ -220,9 +220,9 @@ Both clients build their object graph with [Koin](https://insert-koin.io/). The 
 | `platformModule(...)` | `shared/app/data` `di/` | Platform services: `AuthClient`, `PushSubscriptionClient`, `PdfExportClient`, `OfflineRegionClient` (saving map areas for offline use; simulated in the browser), `DeviceStorageClient`, the wall `Clock`, and optionally the device's local database (`SqlDriverFactory`). Each host passes its own (for example the auth client it restored the session with; the Android app and the mobile app in the browser pass their database) | App singletons |
 | `dataModule(config)` | `shared/app/data` `di/` | App scope, `LocalStore` (a `PersistentLocalStore` when the platform module provides a database, else an `InMemoryLocalStore`), user data service client, sync engine, Repository implementations, `UserDataSynchronizer`, `BackendErrorMonitor` | App singletons |
 | `domainModule` | `shared/app` `di/` | Use cases both clients use | Factories (use cases hold no state) |
-| `mapModule`, `dataCollectionModule`, `dashboardModule`, `onboardingModule`, `settingsModule`, `listSearchModule` | Each feature module's `di/` (`shared/app/map`, `shared/app/datacollection`, `shared/app/dashboard`, ...) | The feature's ViewModels (`SurveyMapViewModel`, `SurveyMapImageryViewModel`, `DataCollectionViewModel`, the dashboard's `DashboardViewModel`, `DashboardExportsViewModel`, and `UploadsViewModel`, ...) | `viewModel { }` |
+| `mapModule`, `dataCollectionModule`, `dashboardModule`, `onboardingModule`, `settingsModule`, `listSearchModule` | Each feature module's `di/` (`shared/app/map`, `shared/app/datacollection`, `shared/app/dashboard`, ...) | The feature's ViewModels (`SurveyMapViewModel`, `SurveyMapWayfindingViewModel`, `SurveyMapImageryViewModel`, `DataCollectionViewModel`, the dashboard's `DashboardViewModel`, `DashboardSurveysViewModel`, `DashboardExportsViewModel`, and `UploadsViewModel`, ...) | `viewModel { }` |
 | `webDomainModule`, `webViewModelModule` | `shared/web` `di/` (each feature's ViewModel module in its own module's `di/`) | Web-only use cases and ViewModels, and the session's `SurveyDraftEditingRepository` | Factories, `viewModel { }`; one `single` (the draft's working copy), in a module that is created anew for each graph |
-| `mobileViewModelModule` | `shared/mobile` `di/` | Mobile-only ViewModels (`MainSurveyViewModel`) | `viewModel { }` |
+| `mobileViewModelModule` | `shared/mobile` `di/` | Mobile-only ViewModels (`MainSurveyViewModel`, `MobileShellViewModel`) | `viewModel { }` |
 
 `AppConfig` tells `dataModule` which user data service to talk to and how to sync. Definitions that need a user data service exist only when the config has one, so their consumers resolve them with `getOrNull()`. `appModules(config, platform)`, `webModules(...)`, and `mobileModules(...)` assemble each client's graph.
 
@@ -438,9 +438,9 @@ module graph and why the boundaries are where they are.
 │   │   ├── di/           # :shared:app: the rest of the composition root (domainModule,
 │   │   │                 #   appModules, AppDataHolder)
 │   │   └── ui/           # :shared:app: the session shell (ui/session) and AppViewModels
-│   ├── mobile/           # The mobile app: MobileAppState, routes and NavHost, screens,
+│   ├── mobile/           # The mobile app: MobileAppState, MobileShellViewModel, routes and NavHost, screens,
 │   │                     #   MobileApp(), and its Koin modules (di/MobileModules)
-│   └── web/              # :shared:web, the web console shell: WebAppState, WebConsoleApp(),
+│   └── web/              # :shared:web, the web console shell: WebAppState, WebShellViewModel, WebConsoleApp(),
 │       │                 #   its routes and NavHost (navigation/), the dashboard and header, and
 │       │                 #   its Koin modules (di/WebModule)
 │       ├── domain/       # :shared:web:domain: web-only domain models and use cases (pure Kotlin)

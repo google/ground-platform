@@ -21,13 +21,13 @@
 
 ## Where the ViewModels Live
 
-Each feature's ViewModel sits in its feature's package, next to its UI state and views (see [`docs/technical/client/modules.md`](../../../../../../../../../../../docs/technical/client/modules.md)):
+Each feature's ViewModel sits in its feature's package, next to its UI state and views (see [`docs/technical/client/modules.md`](../../../../../../../../../../../../../docs/technical/client/modules.md)):
 
 | Feature | Package | Module |
 | :--- | :--- | :--- |
-| Survey map (`SurveyMapViewModel`, `SurveyMapActions`; `SurveyMapImageryViewModel`, `SurveyMapImageryActions`) | `ui/map/` | `:shared:app:map` |
+| Survey map (`SurveyMapViewModel`, `SurveyMapActions`; `SurveyMapWayfindingViewModel`, `SurveyMapWayfindingActions`; `SurveyMapImageryViewModel`, `SurveyMapImageryActions`) | `ui/map/` | `:shared:app:map` |
 | Data collection (`DataCollectionViewModel`, `DataCollectionActions`; `RecordSharingViewModel`, `RecordShareActions`) | `ui/datacollection/` | `:shared:app:datacollection` |
-| Dashboard (`DashboardViewModel`, `DashboardActions`; `DashboardExportsViewModel`, `DashboardExportActions`; `UploadsViewModel`, `UploadsActions`) | `ui/dashboard/` | `:shared:app:dashboard` |
+| Dashboard (`DashboardViewModel`, `DashboardActions`; `DashboardSurveysViewModel`, `DashboardSurveysActions`; `DashboardExportsViewModel`, `DashboardExportActions`; `UploadsViewModel`, `UploadsActions`) | `ui/dashboard/` | `:shared:app:dashboard` |
 | Onboarding (`OnboardingViewModel`, `OnboardingActions`) | `ui/onboarding/` | `:shared:app:onboarding` |
 | Settings (`SettingsViewModel`, `SettingsActions`) | `ui/settings/` | `:shared:app:settings` |
 | List search (`ListSearchViewModel`, `ListSearchActions`) | `ui/listsearch/` | `:shared:app:listsearch` |

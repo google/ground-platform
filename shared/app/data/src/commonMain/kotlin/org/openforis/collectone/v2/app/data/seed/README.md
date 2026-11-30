@@ -17,7 +17,7 @@
 # Initial Data Seeding
 
 **TL;DR:** `SampleDataSeeder` fills `LocalStore` with the initial state of the
-[Collect One server](../../../../../../../../../../../../server/README.md)
+[Collect One server](../../../../../../../../../../../../../server/README.md)
 on first launch, and again on a reset to sample data. The sample data itself
 no longer ships in the app.
 

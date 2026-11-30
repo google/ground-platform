@@ -209,7 +209,7 @@ Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 for the Type and Country pickers, and `OrganizationPages.kt` for the page's
 tabs). Both pages are stateless `(uiState, actions)` screens
 driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
-organization page's details and members); the page's Imagery tab is driven by
+organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations); the page's Imagery tab is driven by
 `OrganizationImageryViewModel` and its library tabs by
 `OrganizationLibraryViewModel`, which follows the open organization through
 `OpenOrganizationRepository`. The directory, relation,
@@ -553,7 +553,7 @@ repositories and the local data store depend only on the domain. The page is
 driven by `SurveyEditorViewModel` (`ui/surveyeditor/`), which exposes a `StateFlow`
 of `SurveyEditorUiState` (same package) and implements `SurveyEditorActions`;
 the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`,
-`EntityDatasetEditor.kt`, `SamplingDesignPanel.kt`, `SurveyAreaEditor.kt`,
+`EntityDatasetEditor.kt`, `SamplingDesignPanel.kt`, `SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`),
 `InteractiveLayerMap.kt`, `LayerEditorGeometry.kt`) take `(uiState, actions)`
 and hold only transient UI state such as dialogs and the selected table row.
 `SurveyEditorDestination` (`WebConsoleDestinations.kt`) is the thin shell that
