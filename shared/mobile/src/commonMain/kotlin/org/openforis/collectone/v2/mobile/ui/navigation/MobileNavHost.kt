@@ -199,6 +199,7 @@ private fun MainSurveyDestination(state: MobileAppState) {
   val dataCollectionUiState by dataCollection.uiState.collectAsState()
   val recordSharingUiState by recordSharing.uiState.collectAsState()
   val offlineAreaUiState by state.offlineAreaSelection.uiState.collectAsState()
+  val shellUiState by state.shellViewModel.uiState.collectAsState()
   val selectedSubmissionId = dataCollectionUiState.selection.selectedSubmissionId
   val dashboardUiState by koinSessionViewModel<DashboardViewModel>().uiState.collectAsState()
   val selectedRecordBack =
@@ -210,13 +211,13 @@ private fun MainSurveyDestination(state: MobileAppState) {
   MobileBackHandler(
     enabled =
       offlineAreaUiState.isActive ||
-        state.isDrawerOpen ||
+        shellUiState.isDrawerOpen ||
         selectedSubmissionId != null ||
         dataCollectionUiState.selection.selectedEntityId != null
   ) {
     when {
       offlineAreaUiState.isActive -> state.closeOfflineAreaSelection()
-      state.isDrawerOpen -> state.updateDrawerOpen(false)
+      shellUiState.isDrawerOpen -> state.updateDrawerOpen(false)
       selectedSubmissionId != null -> dataCollection.selectSubmissionDetail(null)
       selectedRecordBack == SelectedRecordBack.SHOW_PROPERTIES ->
         dataCollection.showEntityProperties()

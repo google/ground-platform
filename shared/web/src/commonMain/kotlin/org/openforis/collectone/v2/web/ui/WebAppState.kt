@@ -15,7 +15,6 @@
 package org.openforis.collectone.v2.web.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelStoreOwner
 import kotlinx.coroutines.flow.first
@@ -34,6 +33,7 @@ import org.openforis.collectone.v2.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.v2.app.ui.session.SessionShell
 import org.openforis.collectone.v2.web.ui.organization.OrganizationActions
 import org.openforis.collectone.v2.web.ui.organization.OrganizationMembershipActions
+import org.openforis.collectone.v2.web.ui.shell.WebShellViewModel
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyRequest
 
 /**
@@ -77,15 +77,11 @@ class WebAppState(
     get() = ActiveSurveyAccess.of(dataHolder.appData.value, viewModels.onboarding.uiState.value)
 
   /** Recently opened survey IDs (most recent first). */
-  private var recentSurveyIdHistory by mutableStateOf(listOf<String>())
+  val shellViewModel: WebShellViewModel = WebShellViewModel()
 
   /** Up to 5 recently viewed surveys of [data], starting with the currently active survey. */
-  fun recentSurveys(data: AppData = dataHolder.appData.value): List<SurveyPreviewItem> {
-    val byId = data.surveys.associateBy { it.id }
-    val orderedIds =
-      (listOf(data.activeSurveyId) + recentSurveyIdHistory + data.surveys.map { it.id }).distinct()
-    return orderedIds.mapNotNull { byId[it] }.take(5)
-  }
+  fun recentSurveys(data: AppData = dataHolder.appData.value): List<SurveyPreviewItem> =
+    shellViewModel.recentSurveys(data)
 
   /** Stops routing the ViewModels' events. Hosts call it when the session leaves composition. */
   override fun close() = coordinator.close()
@@ -96,7 +92,7 @@ class WebAppState(
    */
   fun reset() {
     coordinator.reset()
-    recentSurveyIdHistory = emptyList()
+    shellViewModel.resetRecentSurveys()
   }
 
   /** Signs the user out. */
@@ -116,8 +112,7 @@ class WebAppState(
    */
   fun openSurveyOnWeb(surveyId: String) {
     val activeSurveyId = dataHolder.appData.value.activeSurveyId
-    recentSurveyIdHistory =
-      (listOf(surveyId, activeSurveyId) + recentSurveyIdHistory).distinct().take(5)
+    shellViewModel.recordSurveyOpened(surveyId, activeSurveyId)
     viewModels.dashboardSurveys.openSurveyOnWeb(surveyId)
   }
 
@@ -127,7 +122,7 @@ class WebAppState(
    */
   fun createSurvey(title: String, organizationId: String? = null): String {
     val id = viewModels.dashboardSurveys.createSurvey(title, organizationId)
-    recentSurveyIdHistory = (listOf(id) + recentSurveyIdHistory).distinct().take(5)
+    shellViewModel.recordSurveyOpened(id)
     return id
   }
 
@@ -140,7 +135,7 @@ class WebAppState(
         purposeIds = request.purposeIds,
         programIds = request.programIds,
       )
-    recentSurveyIdHistory = (listOf(id) + recentSurveyIdHistory).distinct().take(5)
+    shellViewModel.recordSurveyOpened(id)
     return id
   }
 

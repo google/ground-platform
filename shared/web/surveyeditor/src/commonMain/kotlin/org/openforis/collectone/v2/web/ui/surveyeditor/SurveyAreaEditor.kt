@@ -51,6 +51,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -157,15 +158,16 @@ internal fun SurveyAreaEditorDialog(
   onDismiss: () -> Unit,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
 ) {
-  val editor = remember { SurveyAreaEditorState(current) }
-  val activeArea = editor.drawnArea() ?: editor.uploadedArea() ?: current
+  val editor = remember(current) { SurveyAreaEditorViewModel(current) }
+  val uiState by editor.uiState.collectAsState()
+  val activeArea = uiState.drawnArea() ?: uiState.uploadedArea() ?: current
   val surveyCenter = activeArea?.center ?: LatLng(-0.4198, 36.9512)
   val surveyZoom = activeArea?.zoom ?: 13.0
   val pending =
-    when (editor.tab) {
+    when (uiState.tab) {
       SurveyAreaEditorTab.SEARCH -> null
-      SurveyAreaEditorTab.DRAW -> editor.drawnArea()
-      SurveyAreaEditorTab.UPLOAD -> editor.uploadedArea()
+      SurveyAreaEditorTab.DRAW -> uiState.drawnArea()
+      SurveyAreaEditorTab.UPLOAD -> uiState.uploadedArea()
     }
 
   Dialog(
@@ -198,19 +200,19 @@ internal fun SurveyAreaEditorDialog(
           }
         }
         PrimaryTabRow(
-          selectedTabIndex = editor.tab.ordinal,
+          selectedTabIndex = uiState.tab.ordinal,
           containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
           SurveyAreaEditorTab.entries.forEach { t ->
             Tab(
-              selected = editor.tab == t,
-              onClick = { editor.tab = t },
+              selected = uiState.tab == t,
+              onClick = { editor.selectTab(t) },
               text = { Text(stringResource(t.label)) },
             )
           }
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 16.dp)) {
-          when (editor.tab) {
+          when (uiState.tab) {
             SurveyAreaEditorTab.SEARCH ->
               SearchTab(
                 surveyId = surveyId,
@@ -224,8 +226,8 @@ internal fun SurveyAreaEditorDialog(
                   onDismiss()
                 },
               )
-            SurveyAreaEditorTab.DRAW -> DrawTab(editor, surveyCenter, surveyZoom)
-            SurveyAreaEditorTab.UPLOAD -> UploadTab(editor, pickTextFile)
+            SurveyAreaEditorTab.DRAW -> DrawTab(editor, uiState, surveyCenter, surveyZoom)
+            SurveyAreaEditorTab.UPLOAD -> UploadTab(editor, uiState, pickTextFile)
           }
         }
         Row(
@@ -242,7 +244,7 @@ internal fun SurveyAreaEditorDialog(
             )
           }
           TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_cancel)) }
-          if (editor.tab != SurveyAreaEditorTab.SEARCH) {
+          if (uiState.tab != SurveyAreaEditorTab.SEARCH) {
             Button(
               onClick = {
                 pending?.let(onSave)
@@ -494,8 +496,13 @@ private fun SearchTab(
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun DrawTab(editor: SurveyAreaEditorState, center: LatLng, zoom: Double) {
-  val dataset = editor.partsDataset
+private fun DrawTab(
+  editor: SurveyAreaEditorViewModel,
+  uiState: SurveyAreaEditorUiState,
+  center: LatLng,
+  zoom: Double,
+) {
+  val dataset = uiState.partsDataset
   var selectedPart by remember { mutableStateOf<String?>(dataset.rows.firstOrNull()?.key) }
   var drawRequestToken by remember { mutableStateOf(0) }
   var isDrawing by remember { mutableStateOf(dataset.rows.isEmpty()) }
@@ -523,8 +530,8 @@ private fun DrawTab(editor: SurveyAreaEditorState, center: LatLng, zoom: Double)
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       OutlinedTextField(
-        value = editor.drawName,
-        onValueChange = { editor.drawName = it },
+        value = uiState.drawName,
+        onValueChange = editor::updateDrawName,
         label = { Text(stringResource(Res.string.surveyeditor_area_name)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
@@ -656,9 +663,13 @@ private fun DrawTab(editor: SurveyAreaEditorState, center: LatLng, zoom: Double)
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun UploadTab(editor: SurveyAreaEditorState, pickTextFile: TextFilePicker) {
-  val upload = editor.upload
-  val area = editor.uploadedArea()
+private fun UploadTab(
+  editor: SurveyAreaEditorViewModel,
+  uiState: SurveyAreaEditorUiState,
+  pickTextFile: TextFilePicker,
+) {
+  val upload = uiState.upload
+  val area = uiState.uploadedArea()
   Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     Column(
       modifier = Modifier.width(320.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -678,7 +689,7 @@ private fun UploadTab(editor: SurveyAreaEditorState, pickTextFile: TextFilePicke
         action = stringResource(Res.string.surveyeditor_area_choose_shapefile),
         onClick = editor::chooseShapefile,
       )
-      editor.uploadMessage?.let { message -> InfoLine(message.resolve()) }
+      uiState.uploadMessage?.let { message -> InfoLine(message.resolve()) }
     }
     Column(
       modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
@@ -714,7 +725,7 @@ private fun UploadTab(editor: SurveyAreaEditorState, pickTextFile: TextFilePicke
           }
         }
       }
-      val ignored = editor.ignoredUploadFeatures
+      val ignored = uiState.ignoredUploadFeatures
       val issues = buildList {
         upload.result.errors.mapTo(this) { it.toIssueLine() }
         upload.result.warnings.mapTo(this) { it.toIssueLine() }

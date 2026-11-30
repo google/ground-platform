@@ -15,7 +15,6 @@
 package org.openforis.collectone.v2.mobile.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -117,13 +116,16 @@ class MobileAppState(
   /** The session's notice, which the outcomes of every feature replace or clear. */
   val notices = dataHolder.koin.get<NoticeRepository>()
 
+  /** Owns the mutually exclusive drawer and user profile overlay flags. */
+  val shellViewModel: MobileShellViewModel = MobileShellViewModel()
+
   /** Whether the navigation drawer is open; never at the same time as the profile panel. */
-  var isDrawerOpen by mutableStateOf(false)
-    private set
+  val isDrawerOpen: Boolean
+    get() = shellViewModel.uiState.value.isDrawerOpen
 
   /** Whether the user profile panel is open; never at the same time as the drawer. */
-  var isUserProfileOpen by mutableStateOf(false)
-    private set
+  val isUserProfileOpen: Boolean
+    get() = shellViewModel.uiState.value.isUserProfileOpen
 
   /**
    * The workbench's hooks (survey activation and simulated uploads), or `null` when the app runs
@@ -296,8 +298,7 @@ class MobileAppState(
   }
 
   private fun closeDrawerAndProfile() {
-    isDrawerOpen = false
-    isUserProfileOpen = false
+    shellViewModel.closeOverlays()
   }
 
   // --- Device connectivity and workbench tools ---
@@ -353,8 +354,7 @@ class MobileAppState(
     navigator.resetTo(MobileRoute.SignIn)
     coordinator.reset()
     mainViewMode = MainSurveyViewMode.MAP
-    isDrawerOpen = false
-    isUserProfileOpen = false
+    shellViewModel.closeOverlays()
     offlineAreaSelectionOrigin = null
     stopOfflineAreaSelection()
   }
@@ -381,25 +381,19 @@ class MobileAppState(
 
   /** Opening the drawer closes the profile panel: the two slide in over each other. */
   override fun updateDrawerOpen(open: Boolean) {
-    isDrawerOpen = open
-    if (open) {
-      isUserProfileOpen = false
-    }
+    shellViewModel.updateDrawerOpen(open)
   }
 
   /** Opening the profile panel closes the drawer: the two slide in over each other. */
   override fun updateUserProfileOpen(open: Boolean) {
-    isUserProfileOpen = open
-    if (open) {
-      isDrawerOpen = false
-    }
+    shellViewModel.updateUserProfileOpen(open)
   }
 
   // --- Hamburger Navigation Drawer Actions ---
 
   /** Drawer option Surveys: the surveys on the device, opened over the Main Survey. */
   override fun drawerSwitchSurveys() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     showMainSurvey(MobileRoute.DownloadedSurveys)
   }
 
@@ -408,13 +402,13 @@ class MobileAppState(
    * returns to the survey list instead of asking to sign out, as it does during the first run.
    */
   fun openDownloadMoreSurveysScreen() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     viewModels.onboarding.setEntryOrigin(DownloadSurveyEntryOrigin.SURVEY_LIST)
     navigator.navigate(MobileRoute.DownloadSurvey)
   }
 
   override fun drawerManageOfflineMaps() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     showMainSurvey(MobileRoute.OfflineMaps)
   }
 
@@ -463,7 +457,7 @@ class MobileAppState(
   }
 
   override fun drawerOpenSettings() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     showMainSurvey(MobileRoute.Settings)
   }
 
@@ -476,7 +470,7 @@ class MobileAppState(
 
   /** Drawer option About: what the app is for, its version, and its contributors. */
   override fun drawerOpenAbout() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     showMainSurvey(MobileRoute.About)
   }
 
@@ -495,7 +489,7 @@ class MobileAppState(
    * page, so Back returns to where the user was.
    */
   override fun drawerViewTermsOfService() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     navigator.navigate(MobileRoute.TermsOfService)
   }
 
@@ -512,7 +506,7 @@ class MobileAppState(
 
   /** Signs out from the account menu: closes the drawer and any page, then shows Sign in. */
   override fun signOut() {
-    isDrawerOpen = false
+    shellViewModel.updateDrawerOpen(false)
     viewModels.onboarding.signOut()
     notices.clear()
     navigator.resetTo(MobileRoute.SignIn)

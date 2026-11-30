@@ -13,9 +13,12 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.v2.app.domain.model.PlaceSource
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
@@ -30,6 +33,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaSource
 import org.openforis.collectone.v2.app.domain.model.editor.toLatLng
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.toUiText
+import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.core.geo.io.GeoFileReader
 import org.openforis.collectone.v2.core.geo.io.GeoGeometry
 import org.openforis.collectone.v2.core.geo.io.GeoReadResult
@@ -55,41 +60,22 @@ enum class SurveyAreaEditorTab(val label: StringResource) {
 /** A file read in the Upload tab. */
 data class UploadedGeometry(val fileName: String, val result: GeoReadResult)
 
-/**
- * State of the survey area editor (everything except the place search, which lives in the
- * composable). Plain and platform-independent so the Draw and Upload flows can be unit tested.
- *
- * The Draw tab edits parts as polygon features of a scratch [DrawnPartsEditor], so it reuses the
- * Map layer editor's drawing and vertex-editing interaction ([InteractiveLayerMapCard]).
- */
-class SurveyAreaEditorState(val initial: SurveyArea?) {
-  var tab by mutableStateOf(SurveyAreaEditorTab.SEARCH)
-
-  // Draw ---------------------------------------------------------------------------------------
-
-  /** Scratch editor holding one polygon feature per drawn part. */
-  internal val drawEditor: DrawnPartsEditor = DrawnPartsEditor(partsDataset(initial))
-
-  internal val partsDatasetKey: String = PARTS_DATASET_KEY
-
-  internal val partsDataset: EntityDataset
-    get() = drawEditor.dataset
-
-  var drawName by mutableStateOf(initial?.name ?: "Drawn area")
-
+/** Immutable UI state for [SurveyAreaEditorViewModel]. */
+data class SurveyAreaEditorUiState(
+  val tab: SurveyAreaEditorTab = SurveyAreaEditorTab.SEARCH,
+  val drawName: String = "Drawn area",
+  val partsDataset: EntityDataset,
+  val upload: UploadedGeometry? = null,
+  /** A message about the last upload attempt that isn't tied to a parsed file. */
+  val uploadMessage: UiText? = null,
+) {
   /** The drawn parts with at least three vertices. */
   val drawnParts: List<List<LatLng>>
     get() = partsDataset.rows.map { it.geometry }.filter { it.size >= 3 }
 
-  /** Adds [part] as a new drawn part (as drawing on the map does). Returns its row key. */
-  fun addDrawnPart(part: List<LatLng>): String =
-    drawEditor.addRow(PARTS_DATASET_KEY, geometry = part)
-
-  /** Deletes the drawn part at [index] (in [partsDataset] row order). */
-  fun deleteDrawnPart(index: Int) {
-    val row = partsDataset.rows.getOrNull(index) ?: return
-    drawEditor.removeRow(PARTS_DATASET_KEY, row.key)
-  }
+  /** Features in the upload that aren't polygons, which a survey area ignores. */
+  val ignoredUploadFeatures: Int
+    get() = upload?.result?.features?.count { it.geometry !is GeoGeometry.Polygon } ?: 0
 
   /** The drawn parts as a survey area, or `null` if nothing usable has been drawn. */
   fun drawnArea(): SurveyArea? {
@@ -101,39 +87,6 @@ class SurveyAreaEditorState(val initial: SurveyArea?) {
       source = SurveyAreaSource.Drawn,
     )
   }
-
-  // Upload -------------------------------------------------------------------------------------
-
-  var upload: UploadedGeometry? by mutableStateOf(null)
-    private set
-
-  /** A message about the last upload attempt that isn't tied to a parsed file. */
-  var uploadMessage: UiText? by mutableStateOf(null)
-    private set
-
-  /** Reads [text] as GeoJSON or KML (chosen by [fileName] or content). */
-  fun loadFile(fileName: String, text: String) {
-    upload = UploadedGeometry(fileName, GeoFileReader.read(fileName, text))
-    uploadMessage = null
-  }
-
-  /** Handles the result of the platform file picker. */
-  fun onFilePicked(result: TextFilePickResult) {
-    when (result) {
-      is TextFilePickResult.Picked -> loadFile(result.fileName, result.text)
-      is TextFilePickResult.Failed -> uploadMessage = result.message
-      TextFilePickResult.Cancelled -> Unit
-    }
-  }
-
-  /** The Shapefile option is shown but not supported yet; it only explains that. */
-  fun chooseShapefile() {
-    uploadMessage = Res.string.surveyeditor_area_shapefile_coming_soon.toUiText()
-  }
-
-  /** Features in the upload that aren't polygons, which a survey area ignores. */
-  val ignoredUploadFeatures: Int
-    get() = upload?.result?.features?.count { it.geometry !is GeoGeometry.Polygon } ?: 0
 
   /** The uploaded polygons as a survey area, or `null` if the file has none. */
   fun uploadedArea(): SurveyArea? {
@@ -147,18 +100,124 @@ class SurveyAreaEditorState(val initial: SurveyArea?) {
       source = SurveyAreaSource.Uploaded(file.fileName),
     )
   }
+}
+
+/**
+ * ViewModel of the survey area editor (everything except the place search, which lives in the
+ * composable). Plain and platform-independent so the Draw and Upload flows can be unit tested.
+ *
+ * The Draw tab edits parts as polygon features via [drawEditor], so it reuses the Map layer
+ * editor's drawing and vertex-editing interaction (`InteractiveLayerMapCard`).
+ */
+class SurveyAreaEditorViewModel(
+  initial: SurveyArea? = null,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
+) : ViewModel(viewModelScopeOn(dispatcher)) {
+  private val mutableUiState =
+    MutableStateFlow(
+      SurveyAreaEditorUiState(
+        drawName = initial?.name ?: "Drawn area",
+        partsDataset = partsDataset(initial),
+      )
+    )
+  val uiState: StateFlow<SurveyAreaEditorUiState> = mutableUiState.asStateFlow()
+
+  private var nextKeyId = 1_000
+
+  /** Scratch polygon map layer editor backing the Draw tab. */
+  internal val drawEditor: MapFeatureEditor =
+    object : MapFeatureEditor {
+      override fun addRow(key: String, at: LatLng?, geometry: List<LatLng>?): String {
+        val d = mutableUiState.value.partsDataset
+        if (key != d.key) return ""
+        val rowKey = "r${nextKeyId++}"
+        val id = "${d.id.take(3).uppercase()}-${d.rows.size + 1}"
+        val shape = geometry ?: FormDatasetLinks.defaultGeometry(d, at)
+        mutableUiState.update { state ->
+          val current = state.partsDataset
+          state.copy(
+            partsDataset =
+              current.copy(
+                rows = current.rows + EntityRow(rowKey, mapOf(current.keyProperty to id), shape)
+              )
+          )
+        }
+        return rowKey
+      }
+
+      override fun updateGeometry(key: String, rowKey: String, geometry: List<LatLng>) {
+        mutableUiState.update { state ->
+          val d = state.partsDataset
+          if (key != d.key) return@update state
+          state.copy(
+            partsDataset =
+              d.copy(
+                rows = d.rows.map { if (it.key == rowKey) it.copy(geometry = geometry) else it }
+              )
+          )
+        }
+      }
+    }
+
+  fun selectTab(tab: SurveyAreaEditorTab) {
+    mutableUiState.update { it.copy(tab = tab) }
+  }
+
+  fun updateDrawName(name: String) {
+    mutableUiState.update { it.copy(drawName = name) }
+  }
+
+  /** Adds [part] as a new drawn part (as drawing on the map does). Returns its row key. */
+  fun addDrawnPart(part: List<LatLng>): String =
+    drawEditor.addRow(PARTS_DATASET_KEY, geometry = part)
+
+  /** Deletes the drawn part at [index] (in `partsDataset` row order). */
+  fun deleteDrawnPart(index: Int) {
+    mutableUiState.update { state ->
+      val d = state.partsDataset
+      val row = d.rows.getOrNull(index) ?: return@update state
+      state.copy(partsDataset = d.copy(rows = d.rows.filterNot { it.key == row.key }))
+    }
+  }
+
+  /** Reads [text] as GeoJSON or KML (chosen by [fileName] or content). */
+  fun loadFile(fileName: String, text: String) {
+    mutableUiState.update {
+      it.copy(
+        upload = UploadedGeometry(fileName, GeoFileReader.read(fileName, text)),
+        uploadMessage = null,
+      )
+    }
+  }
+
+  /** Handles the result of the platform file picker. */
+  fun onFilePicked(result: TextFilePickResult) {
+    when (result) {
+      is TextFilePickResult.Picked -> loadFile(result.fileName, result.text)
+      is TextFilePickResult.Failed ->
+        mutableUiState.update { it.copy(uploadMessage = result.message) }
+      TextFilePickResult.Cancelled -> Unit
+    }
+  }
+
+  /** The Shapefile option is shown but not supported yet; it only explains that. */
+  fun chooseShapefile() {
+    mutableUiState.update {
+      it.copy(uploadMessage = Res.string.surveyeditor_area_shapefile_coming_soon.toUiText())
+    }
+  }
 
   /** Copies the uploaded polygons into the Draw tab so they can be edited by hand. */
   fun editUploadInDrawTab() {
-    val area = uploadedArea() ?: return
-    replaceDrawnParts(area.parts)
-    drawName = area.name
-    tab = SurveyAreaEditorTab.DRAW
-  }
-
-  private fun replaceDrawnParts(parts: List<List<LatLng>>) {
-    partsDataset.rows.forEach { drawEditor.removeRow(PARTS_DATASET_KEY, it.key) }
-    parts.forEach { addDrawnPart(it) }
+    val area = mutableUiState.value.uploadedArea() ?: return
+    mutableUiState.update { state ->
+      state.copy(
+        partsDataset = state.partsDataset.copy(rows = emptyList()),
+        drawName = area.name,
+        tab = SurveyAreaEditorTab.DRAW,
+      )
+    }
+    area.parts.forEach { addDrawnPart(it) }
   }
 
   companion object {
@@ -184,40 +243,6 @@ class SurveyAreaEditorState(val initial: SurveyArea?) {
         style = LayerStyle(fillOpacity = 0.25),
       )
     }
-  }
-}
-
-/**
- * A single scratch polygon Map layer backing the Draw tab, exposed to [InteractiveLayerMapCard]
- * through [MapFeatureEditor]. Rows get keys `r1000`, `r1001`, ... and IDs `PAR-n`.
- */
-internal class DrawnPartsEditor(initial: EntityDataset) : MapFeatureEditor {
-  var dataset: EntityDataset by mutableStateOf(initial)
-    private set
-
-  private var nextKeyId = 1_000
-
-  override fun addRow(key: String, at: LatLng?, geometry: List<LatLng>?): String {
-    val d = dataset
-    if (key != d.key) return ""
-    val rowKey = "r${nextKeyId++}"
-    val id = "${d.id.take(3).uppercase()}-${d.rows.size + 1}"
-    val shape = geometry ?: FormDatasetLinks.defaultGeometry(d, at)
-    dataset = d.copy(rows = d.rows + EntityRow(rowKey, mapOf(d.keyProperty to id), shape))
-    return rowKey
-  }
-
-  override fun updateGeometry(key: String, rowKey: String, geometry: List<LatLng>) {
-    val d = dataset
-    if (key != d.key) return
-    dataset =
-      d.copy(rows = d.rows.map { if (it.key == rowKey) it.copy(geometry = geometry) else it })
-  }
-
-  fun removeRow(key: String, rowKey: String) {
-    val d = dataset
-    if (key != d.key) return
-    dataset = d.copy(rows = d.rows.filterNot { it.key == rowKey })
   }
 }
 

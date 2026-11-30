@@ -27,7 +27,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_area_shapefile_com
 import org.openforis.collectone.v2.web.resources.web_file_read_failed
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
 
-class SurveyAreaEditorStateTest {
+class SurveyAreaEditorViewModelTest {
   private val multiPolygon =
     """
     {"type": "Feature", "properties": {"name": "Twin lakes"},
@@ -41,16 +41,17 @@ class SurveyAreaEditorStateTest {
 
   @Test
   fun upload_geoJsonMultiPolygonBecomesParts() {
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.loadFile("lakes.geojson", multiPolygon)
 
-    val area = assertNotNull(editor.uploadedArea())
+    val uiState = editor.uiState.value
+    val area = assertNotNull(uiState.uploadedArea())
     assertEquals("Twin lakes", area.name)
     assertEquals(2, area.parts.size)
     assertEquals(listOf(3, 4), area.parts.map { it.size })
     assertEquals(SurveyAreaSource.Uploaded("lakes.geojson"), area.source)
     // The hole in the second part is dropped with a warning.
-    assertTrue(editor.upload!!.result.warnings.isNotEmpty())
+    assertTrue(uiState.upload!!.result.warnings.isNotEmpty())
   }
 
   @Test
@@ -64,10 +65,10 @@ class SurveyAreaEditorStateTest {
       </Placemark></Document></kml>
       """
         .trimIndent()
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.onFilePicked(TextFilePickResult.Picked("block.kml", kml))
 
-    val area = assertNotNull(editor.uploadedArea())
+    val area = assertNotNull(editor.uiState.value.uploadedArea())
     assertEquals("Block A", area.name)
     assertEquals(1, area.parts.size)
   }
@@ -82,59 +83,59 @@ class SurveyAreaEditorStateTest {
       ]}
       """
         .trimIndent()
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.loadFile("wells.geojson", geojson)
-    assertNull(editor.uploadedArea())
-    assertEquals(1, editor.ignoredUploadFeatures)
+    assertNull(editor.uiState.value.uploadedArea())
+    assertEquals(1, editor.uiState.value.ignoredUploadFeatures)
   }
 
   @Test
   fun upload_invalidFileReportsErrors() {
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.loadFile("broken.geojson", "{not json")
-    assertNull(editor.uploadedArea())
-    assertTrue(editor.upload!!.result.errors.isNotEmpty())
+    assertNull(editor.uiState.value.uploadedArea())
+    assertTrue(editor.uiState.value.upload!!.result.errors.isNotEmpty())
   }
 
   @Test
   fun shapefile_explainsItIsComingSoon() {
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.chooseShapefile()
     assertEquals(
       Res.string.surveyeditor_area_shapefile_coming_soon.toUiText(),
-      editor.uploadMessage,
+      editor.uiState.value.uploadMessage,
     )
-    assertNull(editor.upload)
+    assertNull(editor.uiState.value.upload)
   }
 
   @Test
   fun pickerFailure_isShownAndCancelIsIgnored() {
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.onFilePicked(TextFilePickResult.Cancelled)
-    assertNull(editor.uploadMessage)
+    assertNull(editor.uiState.value.uploadMessage)
     val readFailed = Res.string.web_file_read_failed.toUiText("block.kml")
     editor.onFilePicked(TextFilePickResult.Failed(readFailed))
-    assertEquals(readFailed, editor.uploadMessage)
+    assertEquals(readFailed, editor.uiState.value.uploadMessage)
   }
 
   @Test
   fun draw_addAndDeleteParts() {
-    val editor = SurveyAreaEditorState(initial = null)
-    assertNull(editor.drawnArea())
+    val editor = SurveyAreaEditorViewModel(initial = null)
+    assertNull(editor.uiState.value.drawnArea())
 
     editor.addDrawnPart(listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0)))
     editor.addDrawnPart(listOf(LatLng(2.0, 2.0), LatLng(2.0, 3.0), LatLng(3.0, 3.0)))
-    editor.drawName = "  Two fields "
+    editor.updateDrawName("  Two fields ")
 
-    val area = assertNotNull(editor.drawnArea())
+    val area = assertNotNull(editor.uiState.value.drawnArea())
     assertEquals("Two fields", area.name)
     assertEquals(2, area.parts.size)
     assertEquals(SurveyAreaSource.Drawn, area.source)
 
     editor.deleteDrawnPart(0)
-    assertEquals(1, editor.drawnArea()?.parts?.size)
+    assertEquals(1, editor.uiState.value.drawnArea()?.parts?.size)
     editor.deleteDrawnPart(0)
-    assertNull(editor.drawnArea())
+    assertNull(editor.uiState.value.drawnArea())
   }
 
   @Test
@@ -144,18 +145,19 @@ class SurveyAreaEditorStateTest {
         name = "Existing",
         parts = listOf(listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0))),
       )
-    val editor = SurveyAreaEditorState(initial)
-    assertEquals(initial.parts, editor.drawnParts)
-    assertEquals("Existing", editor.drawName)
+    val editor = SurveyAreaEditorViewModel(initial)
+    assertEquals(initial.parts, editor.uiState.value.drawnParts)
+    assertEquals("Existing", editor.uiState.value.drawName)
   }
 
   @Test
   fun editUploadInDrawTab_copiesParts() {
-    val editor = SurveyAreaEditorState(initial = null)
+    val editor = SurveyAreaEditorViewModel(initial = null)
     editor.loadFile("lakes.geojson", multiPolygon)
     editor.editUploadInDrawTab()
-    assertEquals(SurveyAreaEditorTab.DRAW, editor.tab)
-    assertEquals(2, editor.drawnParts.size)
-    assertEquals("Twin lakes", editor.drawName)
+    val uiState = editor.uiState.value
+    assertEquals(SurveyAreaEditorTab.DRAW, uiState.tab)
+    assertEquals(2, uiState.drawnParts.size)
+    assertEquals("Twin lakes", uiState.drawName)
   }
 }

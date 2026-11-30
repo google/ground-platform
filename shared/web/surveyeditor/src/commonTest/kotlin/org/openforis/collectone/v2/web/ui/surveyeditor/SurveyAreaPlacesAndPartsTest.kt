@@ -18,15 +18,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.PlaceSource
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaSource
-import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
-/** [placeToSurveyArea], [DrawnPartsEditor], and how the Draw tab starts from the current area. */
+/** [placeToSurveyArea], [SurveyAreaEditorViewModel.drawEditor], and how the Draw tab starts. */
 class SurveyAreaPlacesAndPartsTest {
   private fun place(bounds: LngLatBounds?, source: PlaceSource? = PlaceSource.PLACES_API) =
     SurveyPlaceItem(
@@ -79,43 +76,35 @@ class SurveyAreaPlacesAndPartsTest {
     assertEquals(listOf(10.0, -10.0), box.map { it.latitude }.distinct())
   }
 
-  private val scratch =
-    EntityDataset(
-      key = "parts",
-      kind = DatasetKind.MAP_LAYER,
-      id = "part",
-      displayName = "Parts",
-      geometryType = GeometryType.POLYGON,
-      keyProperty = "id",
-      labelProperty = "id",
-      properties = emptyList(),
-    )
   private val triangle = listOf(LatLng(0.0, 0.0), LatLng(0.0, 1.0), LatLng(1.0, 1.0))
 
   @Test
   fun drawnPartsEditor_numbersNewParts() {
-    val editor = DrawnPartsEditor(scratch)
+    val vm = SurveyAreaEditorViewModel(initial = null)
 
-    assertEquals("r1000", editor.addRow("parts", geometry = triangle))
-    assertEquals("r1001", editor.addRow("parts", geometry = triangle))
-    assertEquals(listOf("PAR-1", "PAR-2"), editor.dataset.rows.map { it.values["id"] })
+    assertEquals("r1000", vm.addDrawnPart(triangle))
+    assertEquals("r1001", vm.addDrawnPart(triangle))
+    assertEquals(
+      listOf("PAR-1", "PAR-2"),
+      vm.uiState.value.partsDataset.rows.map { it.values["id"] },
+    )
   }
 
   @Test
   fun drawnPartsEditor_editsOnlyItsOwnDataset() {
-    val editor = DrawnPartsEditor(scratch)
-    val key = editor.addRow("parts", geometry = triangle)
+    val vm = SurveyAreaEditorViewModel(initial = null)
+    val datasetKey = vm.uiState.value.partsDataset.key
+    val key = vm.addDrawnPart(triangle)
 
-    assertEquals("", editor.addRow("other", geometry = triangle))
-    editor.updateGeometry("other", key, triangle.take(1))
-    editor.removeRow("other", key)
-    assertEquals(listOf(triangle), editor.dataset.rows.map { it.geometry })
+    assertEquals("", vm.drawEditor.addRow("other", geometry = triangle))
+    vm.drawEditor.updateGeometry("other", key, triangle.take(1))
+    assertEquals(listOf(triangle), vm.uiState.value.partsDataset.rows.map { it.geometry })
 
     val moved = triangle.map { LatLng(it.latitude + 1, it.longitude) }
-    editor.updateGeometry("parts", key, moved)
-    assertEquals(listOf(moved), editor.dataset.rows.map { it.geometry })
-    editor.removeRow("parts", key)
-    assertTrue(editor.dataset.rows.isEmpty())
+    vm.drawEditor.updateGeometry(datasetKey, key, moved)
+    assertEquals(listOf(moved), vm.uiState.value.partsDataset.rows.map { it.geometry })
+    vm.deleteDrawnPart(0)
+    assertTrue(vm.uiState.value.partsDataset.rows.isEmpty())
   }
 
   @Test
@@ -127,6 +116,6 @@ class SurveyAreaPlacesAndPartsTest {
       }
     val area = SurveyArea(name = "Coast", parts = listOf(detailed), source = SurveyAreaSource.Drawn)
 
-    assertTrue(SurveyAreaEditorState(area).drawnParts.isEmpty())
+    assertTrue(SurveyAreaEditorViewModel(area).uiState.value.drawnParts.isEmpty())
   }
 }

@@ -48,6 +48,7 @@ internal fun MobileAppState.collectMainSurveyUiState(): MainSurveyUiState {
   val access = collectActiveSurveyAccess(viewModels, dataHolder.appData)
   val lastSyncedAt by dataHolder.lastSyncedAt.collectAsState()
   val offlineArea by offlineAreaSelection.uiState.collectAsState()
+  val shellUiState by shellViewModel.uiState.collectAsState()
   return mainSurveyUiState(
     records = records,
     settings = settings,
@@ -56,6 +57,7 @@ internal fun MobileAppState.collectMainSurveyUiState(): MainSurveyUiState {
     lastSyncedAt = lastSyncedAt,
     badges = viewModels.surveyMapWayfinding,
     offlineArea = offlineArea,
+    shellUiState = shellUiState,
   )
 }
 
@@ -73,6 +75,7 @@ internal fun MobileAppState.mainSurveyUiState(
   lastSyncedAt: Instant?,
   badges: WayfindingBadges,
   offlineArea: OfflineAreaSelectionUiState = offlineAreaSelection.uiState.value,
+  shellUiState: MobileShellUiState = shellViewModel.uiState.value,
 ): MainSurveyUiState {
   val dataCollection = records.dataCollection
   val map = records.map
@@ -80,9 +83,9 @@ internal fun MobileAppState.mainSurveyUiState(
   return MainSurveyUiState(
     isMapShowing = isMapShowing(dataCollection),
     isDarkTheme = settings.isDarkTheme,
-    isDrawerOpen = isDrawerOpen,
+    isDrawerOpen = shellUiState.isDrawerOpen,
     drawer = drawerUiState(settings, onboarding, records.uploads, access),
-    isUserProfileOpen = isUserProfileOpen,
+    isUserProfileOpen = shellUiState.isUserProfileOpen,
     userProfile =
       SignedInUserUiState(
         name = profile.displayName,
