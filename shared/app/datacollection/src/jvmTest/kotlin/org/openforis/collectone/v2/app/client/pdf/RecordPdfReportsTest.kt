@@ -52,7 +52,7 @@ class RecordPdfReportsTest {
         it.submissions.isNotEmpty()
       }
 
-    val pdf = assertNotNull(state.viewModels.dataCollection.generateEntityPdf(entity.id))
+    val pdf = assertNotNull(state.viewModels.recordSharing.generateEntityPdf(entity.id))
     val text = pdf.bytes.decodeToString()
 
     assertTrue(text.startsWith("%PDF-1.4"))
@@ -82,7 +82,7 @@ class RecordPdfReportsTest {
     val submission =
       state.viewModels.dataCollection.uiState.value.allSubmissions.first { it.fields.isNotEmpty() }
 
-    val pdf = assertNotNull(state.viewModels.dataCollection.generateSubmissionPdf(submission.id))
+    val pdf = assertNotNull(state.viewModels.recordSharing.generateSubmissionPdf(submission.id))
     val text = pdf.bytes.decodeToString()
 
     assertEquals(RecordPdfReports.submissionFileName(submission), pdf.fileName)
@@ -121,8 +121,8 @@ class RecordPdfReportsTest {
   fun unknownIds_generateNothing() = runTest {
     val state = TestAppSession(sampleDataHolder())
 
-    assertNull(state.viewModels.dataCollection.generateEntityPdf("missing"))
-    assertNull(state.viewModels.dataCollection.generateSubmissionPdf("missing"))
+    assertNull(state.viewModels.recordSharing.generateEntityPdf("missing"))
+    assertNull(state.viewModels.recordSharing.generateSubmissionPdf("missing"))
   }
 
   @Test
@@ -130,15 +130,15 @@ class RecordPdfReportsTest {
     val state = TestAppSession(sampleDataHolder())
     val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
 
-    state.viewModels.dataCollection.shareEntityPdf(entity.id)
+    state.viewModels.recordSharing.shareEntityPdf(entity.id)
 
-    val sheet = state.viewModels.dataCollection.awaitSharedPdfSheet()
+    val sheet = state.viewModels.recordSharing.awaitSharedPdfSheet()
     assertEquals(RecordPdfReports.entityFileName(entity), sheet.pdfFileName)
     assertTrue(sheet.pageCount >= 1)
     assertTrue(sheet.fileSizeLabel.endsWith("B"))
 
-    state.viewModels.dataCollection.closeSharePdfSheet()
-    assertNull(state.viewModels.dataCollection.uiState.value.sharing.activeSharedPdfSheet)
+    state.viewModels.recordSharing.closeSharePdfSheet()
+    assertNull(state.viewModels.recordSharing.uiState.value.activeSharedPdfSheet)
   }
 
   @Test
@@ -146,13 +146,13 @@ class RecordPdfReportsTest {
     val state = TestAppSession(sampleDataHolder())
     val submission = state.viewModels.dataCollection.uiState.value.allSubmissions.first()
 
-    state.viewModels.dataCollection.downloadSubmissionPdf(submission.id)
+    state.viewModels.recordSharing.downloadSubmissionPdf(submission.id)
 
-    val message = assertIs<UiText.Resource>(state.viewModels.dataCollection.awaitPdfExportMessage())
+    val message = assertIs<UiText.Resource>(state.viewModels.recordSharing.awaitPdfExportMessage())
     assertEquals(Res.string.app_pdf_saved_with_summary, message.resource)
     assertEquals(RecordPdfReports.submissionFileName(submission), message.args.first())
     assertEquals(Res.plurals.domain_pdf_summary, assertIs<UiText.Plural>(message.args[1]).resource)
-    state.viewModels.dataCollection.dismissPdfExportMessage()
-    assertNull(state.viewModels.dataCollection.uiState.value.sharing.pdfExportMessage)
+    state.viewModels.recordSharing.dismissPdfExportMessage()
+    assertNull(state.viewModels.recordSharing.uiState.value.pdfExportMessage)
   }
 }

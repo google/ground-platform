@@ -69,7 +69,7 @@ class DataCollectionViewModelTest {
         f.uiState.survey.standaloneSubmissions.size,
       f.uiState.allSubmissions.size,
     )
-    assertTrue(f.uiState.sharing.canSharePdfFiles)
+    assertTrue(f.sharingUiState.canSharePdfFiles)
   }
 
   @Test
@@ -596,10 +596,11 @@ class DataCollectionViewModelTest {
       XFormsXmlSerializer.deserializeFormDef(WorkbenchExampleForm.ALL_FIELD_TYPES.xformsXml)
     f.viewModel.updateCustomFormDef(formDef, isPreset = true)
     f.viewModel.launchFormForEntity("00000009-1699-51bb-b7a3-f90a60bedd4d", "form-eudr-baseline")
-    f.viewModel.openEntityQrCode("00000009-1699-51bb-b7a3-f90a60bedd4d")
+    f.sharing.openEntityQrCode("00000009-1699-51bb-b7a3-f90a60bedd4d")
     f.viewModel.reset()
+    f.sharing.reset()
     assertFalse(f.uiState.isDataCollectionFormOpen)
-    assertNull(f.uiState.sharing.activeQrCodeEntityId)
+    assertNull(f.sharingUiState.activeQrCodeEntityId)
     assertNull(f.uiState.selection.selectedEntityId)
     assertEquals(formDef, f.uiState.openForm.customFormDef)
   }
@@ -683,89 +684,89 @@ class DataCollectionViewModelTest {
   @Test
   fun qrCodeDialog_opensAndCloses() {
     val f = DataCollectionFixture()
-    f.viewModel.openEntityQrCode("00000007-640e-5ed7-9874-4d6b6717f21d")
-    assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.uiState.activeQrCodeEntity?.id)
-    f.viewModel.closeEntityQrCode()
-    assertNull(f.uiState.activeQrCodeEntity)
+    f.sharing.openEntityQrCode("00000007-640e-5ed7-9874-4d6b6717f21d")
+    assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", f.sharingUiState.activeQrCodeEntity?.id)
+    f.sharing.closeEntityQrCode()
+    assertNull(f.sharingUiState.activeQrCodeEntity)
   }
 
   @Test
   fun shareEntityPdf_opensSheet_andSharingClosesIt() = runTest {
     val f = DataCollectionFixture()
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    val sheet = f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    val sheet = f.sharing.awaitSharedPdfSheet()
     assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", sheet.targetId)
     assertTrue(sheet.pdfFileName.endsWith(".pdf"))
 
-    f.viewModel.previewActivePdf()
+    f.sharing.previewActivePdf()
     assertEquals(listOf(sheet.pdfFileName), f.pdfExportClient.previewed)
 
     assertEquals(
       Res.string.app_pdf_share_title_map_feature,
       assertIs<UiText.Resource>(sheet.shareTitle).resource,
     )
-    f.viewModel.shareActivePdf("Coffee parcel report")
+    f.sharing.shareActivePdf("Coffee parcel report")
     assertEquals(sheet.pdfFileName to "Coffee parcel report", f.pdfExportClient.shared.single())
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
-    assertNull(f.uiState.sharing.pdfExportMessage)
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
   }
 
   @Test
   fun shareActivePdf_reportsSavedFailedAndCancelled() = runTest {
     val f = DataCollectionFixture()
     f.pdfExportClient.nextShareResult = PdfExportResult.FAILED
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    val fileName = f.viewModel.awaitSharedPdfSheet().pdfFileName
-    f.viewModel.shareActivePdf(SHARE_TITLE)
-    assertNotNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    val fileName = f.sharing.awaitSharedPdfSheet().pdfFileName
+    f.sharing.shareActivePdf(SHARE_TITLE)
+    assertNotNull(f.sharingUiState.activeSharedPdfSheet)
     assertEquals(
       UiText.Resource(Res.string.app_pdf_share_failed, listOf(fileName)),
-      f.uiState.sharing.pdfExportMessage,
+      f.sharingUiState.pdfExportMessage,
     )
 
     f.pdfExportClient.nextShareResult = PdfExportResult.CANCELLED
-    f.viewModel.dismissPdfExportMessage()
-    f.viewModel.shareActivePdf(SHARE_TITLE)
-    assertNotNull(f.uiState.sharing.activeSharedPdfSheet)
-    assertNull(f.uiState.sharing.pdfExportMessage)
+    f.sharing.dismissPdfExportMessage()
+    f.sharing.shareActivePdf(SHARE_TITLE)
+    assertNotNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
 
     f.pdfExportClient.nextShareResult = PdfExportResult.SAVED
-    f.viewModel.shareActivePdf(SHARE_TITLE)
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.shareActivePdf(SHARE_TITLE)
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
     assertEquals(
       UiText.Resource(Res.string.app_pdf_saved, listOf(fileName)),
-      f.uiState.sharing.pdfExportMessage,
+      f.sharingUiState.pdfExportMessage,
     )
   }
 
   @Test
   fun saveActivePdf_andDownloads_saveThroughTheClient() = runTest {
     val f = DataCollectionFixture()
-    f.viewModel.shareSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
-    val sheet = f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
+    val sheet = f.sharing.awaitSharedPdfSheet()
     assertEquals("00000026-cca2-5594-b83f-02266f40048e", sheet.targetId)
-    f.viewModel.saveActivePdf()
+    f.sharing.saveActivePdf()
     assertEquals(listOf(sheet.pdfFileName), f.pdfExportClient.saved)
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
-    val message = assertIs<UiText.Resource>(f.uiState.sharing.pdfExportMessage)
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
+    val message = assertIs<UiText.Resource>(f.sharingUiState.pdfExportMessage)
     assertEquals(Res.string.app_pdf_saved_with_summary, message.resource)
     assertEquals(sheet.pdfFileName, message.args.first())
 
-    f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.downloadSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
-    f.viewModel.awaitUiState { f.pdfExportClient.saved.size == 3 }
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.downloadSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
+    f.sharing.awaitUiState { f.pdfExportClient.saved.size == 3 }
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
 
-    f.viewModel.closeSharePdfSheet()
+    f.sharing.closeSharePdfSheet()
     // Unknown IDs are dropped right away, without generating anything.
-    f.viewModel.downloadEntityPdf("missing")
+    f.sharing.downloadEntityPdf("missing")
     assertEquals(3, f.pdfExportClient.saved.size)
   }
 
   @Test
   fun canSharePdfFiles_followsTheClient() {
     val f = DataCollectionFixture(pdfExportClient = RecordingPdfExportClient(canShareFiles = false))
-    assertFalse(f.uiState.sharing.canSharePdfFiles)
+    assertFalse(f.sharingUiState.canSharePdfFiles)
   }
 
   @Test

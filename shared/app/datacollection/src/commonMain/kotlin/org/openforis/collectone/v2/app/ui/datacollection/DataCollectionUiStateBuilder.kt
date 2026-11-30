@@ -23,15 +23,13 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 // ViewModel stays a thin state holder and tests call them with plain values.
 
 /**
- * The screen state of data collection, built from the store's [data], the [session], and the PDF
- * export state [pdf]. [webMapDrawing] and [canSharePdfFiles] are passed through unchanged.
+ * The screen state of data collection, built from the store's [data] and the [session].
+ * [webMapDrawing] is passed through unchanged.
  */
 internal fun buildDataCollectionUiState(
   data: DataCollectionData,
   session: DataCollectionSession,
-  pdf: PdfExportState,
   webMapDrawing: WebMapDrawingHost,
-  canSharePdfFiles: Boolean,
 ): DataCollectionUiState {
   val activeSurvey = data.activeSurvey
   return DataCollectionUiState(
@@ -89,13 +87,6 @@ internal fun buildDataCollectionUiState(
         webMapDrawing = webMapDrawing,
         webMapFramingRequest = session.webMapFramingRequest,
         webFormFocusRequest = session.webFormFocusRequest,
-      ),
-    sharing =
-      RecordSharingState(
-        activeQrCodeEntityId = session.activeQrCodeEntityId,
-        activeSharedPdfSheet = pdf.activeSharedPdfSheet,
-        pdfExportMessage = pdf.pdfExportMessage,
-        canSharePdfFiles = canSharePdfFiles,
       ),
   )
 }

@@ -109,7 +109,6 @@ class SavedUiStateTest {
       locationRepository = holder.locationRepository,
       completeFormSubmission = holder.completeFormSubmissionUseCase,
       launchForm = holder.launchFormUseCase,
-      connectivityRepository = holder.connectivityRepository,
       savedState = savedState,
     )
 }

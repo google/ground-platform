@@ -33,6 +33,8 @@ import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.v2.app.ui.datacollection.EntityQrCodeModalDialog
 import org.openforis.collectone.v2.app.ui.datacollection.PdfExportMessageSnackbar
+import org.openforis.collectone.v2.app.ui.datacollection.RecordShareActions
+import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingUiState
 import org.openforis.collectone.v2.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.v2.app.ui.datacollection.SharePdfToAppModalDialog
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
@@ -61,18 +63,20 @@ fun MainSurveyScreen(
   mapUiState: SurveyMapUiState,
   mapImageryUiState: SurveyMapImageryUiState,
   dataCollectionUiState: DataCollectionUiState,
+  recordSharingUiState: RecordSharingUiState,
   actions: MainSurveyActions,
   mapActions: SurveyMapActions,
   mapImageryActions: SurveyMapImageryActions,
   dataCollectionActions: DataCollectionActions,
+  recordShareActions: RecordShareActions,
   listActions: SearchableListActions,
   detailsActions: EntityDetailsActions,
   offlineAreaActions: OfflineAreaSelectionActions,
 ) {
   val surfaceColor =
     if (uiState.isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surface
-  val activeQrEntity = dataCollectionUiState.activeQrCodeEntity
-  val activePdfSheet = dataCollectionUiState.sharing.activeSharedPdfSheet
+  val activeQrEntity = recordSharingUiState.activeQrCodeEntity
+  val activePdfSheet = recordSharingUiState.activeSharedPdfSheet
   var signOutStep by remember { mutableStateOf(SignOutConfirmationStep.NONE) }
 
   Box(modifier = Modifier.fillMaxSize().background(surfaceColor)) {
@@ -134,14 +138,14 @@ fun MainSurveyScreen(
 
     // Scannable Entity GeoID QR Code Modal Overlay
     if (activeQrEntity != null) {
-      EntityQrCodeModalDialog(actions = dataCollectionActions, entity = activeQrEntity)
+      EntityQrCodeModalDialog(actions = recordShareActions, entity = activeQrEntity)
     }
 
     // Share PDF to Preferred App Modal Overlay (for both Entities and Submissions)
     if (activePdfSheet != null) {
       SharePdfToAppModalDialog(
-        uiState = dataCollectionUiState,
-        actions = dataCollectionActions,
+        uiState = recordSharingUiState,
+        actions = recordShareActions,
         sheet = activePdfSheet,
       )
     }
@@ -157,8 +161,8 @@ fun MainSurveyScreen(
     }
 
     PdfExportMessageSnackbar(
-      uiState = dataCollectionUiState,
-      actions = dataCollectionActions,
+      uiState = recordSharingUiState,
+      actions = recordShareActions,
       modifier = Modifier.align(Alignment.BottomCenter),
     )
   }

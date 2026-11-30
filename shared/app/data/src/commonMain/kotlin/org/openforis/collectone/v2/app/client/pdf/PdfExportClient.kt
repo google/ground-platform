@@ -35,7 +35,7 @@ enum class PdfExportResult {
  * This is **presentation / UI infrastructure** in the sense of
  * `docs/technical/client/architecture.md` ("Presentation / UI Infrastructure (For Foreground UI
  * Utilities)"): it produces no domain data, so it bypasses the data layer and is called straight
- * from `DataCollectionViewModel`, like the share sheet or an external-navigation intent. Generation
+ * from `RecordSharingViewModel`, like the share sheet or an external-navigation intent. Generation
  * itself is shared; only delivery differs per platform (see [PlatformPdfExportClient]).
  */
 interface PdfExportClient {

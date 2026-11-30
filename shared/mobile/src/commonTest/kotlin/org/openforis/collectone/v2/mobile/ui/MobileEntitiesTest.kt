@@ -478,41 +478,41 @@ class MobileEntitiesTest {
 
   @Test
   fun openEntityQrCode_opensTheEntitysQrCode() {
-    state.viewModels.dataCollection.openEntityQrCode(NYR_104)
+    state.viewModels.recordSharing.openEntityQrCode(NYR_104)
 
-    assertEquals(NYR_104, state.viewModels.dataCollection.uiState.value.activeQrCodeEntity?.id)
+    assertEquals(NYR_104, state.viewModels.recordSharing.uiState.value.activeQrCodeEntity?.id)
   }
 
   @Test
   fun closeEntityQrCode_closesTheQrCode() {
-    state.viewModels.dataCollection.openEntityQrCode(NYR_104)
+    state.viewModels.recordSharing.openEntityQrCode(NYR_104)
 
-    state.viewModels.dataCollection.closeEntityQrCode()
+    state.viewModels.recordSharing.closeEntityQrCode()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.activeQrCodeEntity)
+    assertNull(state.viewModels.recordSharing.uiState.value.activeQrCodeEntity)
   }
 
   @Test
   fun shareEntityPdf_namesThePdfAfterTheGeoId() = runTest {
-    state.viewModels.dataCollection.shareEntityPdf(NYR_104)
+    state.viewModels.recordSharing.shareEntityPdf(NYR_104)
 
-    val pdfSheet = state.viewModels.dataCollection.awaitSharedPdfSheet()
+    val pdfSheet = state.viewModels.recordSharing.awaitSharedPdfSheet()
     assertTrue(pdfSheet.pdfFileName.contains("S2-10c4a89e2f"))
   }
 
   @Test
   fun shareSubmissionPdf_namesThePdfAfterTheSubmission() = runTest {
-    state.viewModels.dataCollection.shareSubmissionPdf(EUDR_SUBMISSION)
+    state.viewModels.recordSharing.shareSubmissionPdf(EUDR_SUBMISSION)
 
-    val pdfSheet = state.viewModels.dataCollection.awaitSharedPdfSheet()
+    val pdfSheet = state.viewModels.recordSharing.awaitSharedPdfSheet()
     assertTrue(pdfSheet.pdfFileName.contains(EUDR_SUBMISSION))
   }
 
   @Test
   fun shareSubmissionPdf_titlesTheSheetWithTheFormTitle() = runTest {
-    state.viewModels.dataCollection.shareSubmissionPdf(EUDR_SUBMISSION)
+    state.viewModels.recordSharing.shareSubmissionPdf(EUDR_SUBMISSION)
 
-    val pdfSheet = state.viewModels.dataCollection.awaitSharedPdfSheet()
+    val pdfSheet = state.viewModels.recordSharing.awaitSharedPdfSheet()
     assertEquals(
       UiText.Resource(
         Res.string.app_pdf_share_title_submission,
@@ -524,12 +524,12 @@ class MobileEntitiesTest {
 
   @Test
   fun closeSharePdfSheet_closesTheSheet() = runTest {
-    state.viewModels.dataCollection.shareEntityPdf(NYR_104)
-    state.viewModels.dataCollection.awaitSharedPdfSheet()
+    state.viewModels.recordSharing.shareEntityPdf(NYR_104)
+    state.viewModels.recordSharing.awaitSharedPdfSheet()
 
-    state.viewModels.dataCollection.closeSharePdfSheet()
+    state.viewModels.recordSharing.closeSharePdfSheet()
 
-    assertNull(state.viewModels.dataCollection.uiState.value.sharing.activeSharedPdfSheet)
+    assertNull(state.viewModels.recordSharing.uiState.value.activeSharedPdfSheet)
   }
 
   // --- Standalone submissions ---

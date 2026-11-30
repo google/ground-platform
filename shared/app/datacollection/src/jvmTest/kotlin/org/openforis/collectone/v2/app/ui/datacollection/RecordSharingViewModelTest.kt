@@ -33,14 +33,14 @@ import org.openforis.collectone.v2.app.resources.app_pdf_share_failed
 import org.openforis.collectone.v2.app.ui.text.UiText
 
 /**
- * Unit tests for [DataCollectionPdfExports] through [DataCollectionViewModel]: offline entity
- * report filtering, serialized export ordering, Share PDF sheet lifecycle (`shareActivePdf`,
- * `saveActivePdf`, `previewActivePdf`, `closeSharePdfSheet`, `reset`), and receipt event recording.
+ * Unit tests for [RecordSharingViewModel]'s PDF exports: offline entity report filtering,
+ * serialized export ordering, Share PDF sheet lifecycle (`shareActivePdf`, `saveActivePdf`,
+ * `previewActivePdf`, `closeSharePdfSheet`, `reset`), and receipt event recording.
  *
  * JVM-only: reports load their text with Compose resources' `getString`, which on Android reads
  * `android.content.res.Resources`, a stub that throws in Android unit tests.
  */
-class DataCollectionPdfExportsTest {
+class RecordSharingViewModelTest {
   private val noSubmissions = pdfLiteral("No submissions recorded yet.")
 
   @Test
@@ -54,11 +54,11 @@ class DataCollectionPdfExportsTest {
           e.submissions.none { it.collectorEmail.equals(collector, ignoreCase = true) }
       }
 
-    val online = assertNotNull(f.viewModel.generateEntityPdf(entity.id)).bytes.decodeToString()
+    val online = assertNotNull(f.sharing.generateEntityPdf(entity.id)).bytes.decodeToString()
     f.connectivity.setOnline(false)
-    val offline = assertNotNull(f.viewModel.generateEntityPdf(entity.id)).bytes.decodeToString()
+    val offline = assertNotNull(f.sharing.generateEntityPdf(entity.id)).bytes.decodeToString()
     val ignoringOffline =
-      assertNotNull(f.viewModel.generateEntityPdf(entity.id, ignoreOffline = true))
+      assertNotNull(f.sharing.generateEntityPdf(entity.id, ignoreOffline = true))
         .bytes
         .decodeToString()
 
@@ -73,10 +73,10 @@ class DataCollectionPdfExportsTest {
     val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val submission = f.uiState.allSubmissions.first()
 
-    f.viewModel.downloadEntityPdf(entity.id)
-    f.viewModel.downloadSubmissionPdf(submission.id)
-    f.viewModel.downloadEntityPdf(entity.id, ignoreOffline = true)
-    f.viewModel.awaitUiState { f.pdfExportClient.saved.size == 3 }
+    f.sharing.downloadEntityPdf(entity.id)
+    f.sharing.downloadSubmissionPdf(submission.id)
+    f.sharing.downloadEntityPdf(entity.id, ignoreOffline = true)
+    f.sharing.awaitUiState { f.pdfExportClient.saved.size == 3 }
 
     assertEquals(
       listOf(
@@ -92,17 +92,17 @@ class DataCollectionPdfExportsTest {
   fun unknownTargets_andClosedSheetActions_areNoOps() = runTest {
     val f = DataCollectionFixture()
 
-    f.viewModel.shareEntityPdf("missing")
-    f.viewModel.shareSubmissionPdf("missing")
-    f.viewModel.downloadEntityPdf("missing")
-    f.viewModel.downloadSubmissionPdf("missing")
-    f.viewModel.shareActivePdf("Nothing open")
-    f.viewModel.saveActivePdf()
-    f.viewModel.previewActivePdf()
+    f.sharing.shareEntityPdf("missing")
+    f.sharing.shareSubmissionPdf("missing")
+    f.sharing.downloadEntityPdf("missing")
+    f.sharing.downloadSubmissionPdf("missing")
+    f.sharing.shareActivePdf("Nothing open")
+    f.sharing.saveActivePdf()
+    f.sharing.previewActivePdf()
 
-    assertNull(f.viewModel.generateEntityPdf("missing"))
-    assertNull(f.viewModel.generateSubmissionPdf("missing"))
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    assertNull(f.sharing.generateEntityPdf("missing"))
+    assertNull(f.sharing.generateSubmissionPdf("missing"))
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
     assertTrue(f.pdfExportClient.saved.isEmpty())
     assertTrue(f.pdfExportClient.shared.isEmpty())
     assertTrue(f.pdfExportClient.previewed.isEmpty())
@@ -114,57 +114,57 @@ class DataCollectionPdfExportsTest {
     val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
     val submission = entity.submissions.first()
 
-    f.viewModel.shareEntityPdf(entity.id)
-    val entitySheet = f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf(entity.id)
+    val entitySheet = f.sharing.awaitSharedPdfSheet()
     assertEquals(entity.id, entitySheet.targetId)
 
-    f.viewModel.previewActivePdf()
+    f.sharing.previewActivePdf()
     assertEquals(listOf(entitySheet.pdfFileName), f.pdfExportClient.previewed)
 
     // FAILED sets an error message and keeps the sheet open.
     f.pdfExportClient.nextShareResult = PdfExportResult.FAILED
-    f.viewModel.shareActivePdf("Parcel report")
-    assertNotNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.shareActivePdf("Parcel report")
+    assertNotNull(f.sharingUiState.activeSharedPdfSheet)
     assertEquals(
       UiText.Resource(Res.string.app_pdf_share_failed, listOf(entitySheet.pdfFileName)),
-      f.uiState.sharing.pdfExportMessage,
+      f.sharingUiState.pdfExportMessage,
     )
 
     // CANCELLED keeps the sheet open without an error message once dismissed.
-    f.viewModel.dismissPdfExportMessage()
+    f.sharing.dismissPdfExportMessage()
     f.pdfExportClient.nextShareResult = PdfExportResult.CANCELLED
-    f.viewModel.shareActivePdf("Parcel report")
-    assertNotNull(f.uiState.sharing.activeSharedPdfSheet)
-    assertNull(f.uiState.sharing.pdfExportMessage)
+    f.sharing.shareActivePdf("Parcel report")
+    assertNotNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
 
     // SAVED records RECEIPT_SHARED, closes the sheet, and shows a saved notice.
     f.pdfExportClient.nextShareResult = PdfExportResult.SAVED
-    f.viewModel.shareActivePdf("Parcel report")
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.shareActivePdf("Parcel report")
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
     assertEquals(
       UiText.Resource(Res.string.app_pdf_saved, listOf(entitySheet.pdfFileName)),
-      f.uiState.sharing.pdfExportMessage,
+      f.sharingUiState.pdfExportMessage,
     )
 
     // Submission sheet: saveActivePdf saves bytes, closes sheet, and records receipt events.
-    f.viewModel.shareSubmissionPdf(submission.id)
-    val subSheet = f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareSubmissionPdf(submission.id)
+    val subSheet = f.sharing.awaitSharedPdfSheet()
     assertEquals(submission.id, subSheet.targetId)
-    f.viewModel.saveActivePdf()
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.saveActivePdf()
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
     assertEquals(
       Res.string.app_pdf_saved_with_summary,
-      assertIs<UiText.Resource>(f.uiState.sharing.pdfExportMessage).resource,
+      assertIs<UiText.Resource>(f.sharingUiState.pdfExportMessage).resource,
     )
 
     // SHARED closes the sheet silently without setting pdfExportMessage.
-    f.viewModel.dismissPdfExportMessage()
+    f.sharing.dismissPdfExportMessage()
     f.pdfExportClient.nextShareResult = PdfExportResult.SHARED
-    f.viewModel.shareEntityPdf(entity.id)
-    f.viewModel.awaitSharedPdfSheet()
-    f.viewModel.shareActivePdf("Parcel report")
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
-    assertNull(f.uiState.sharing.pdfExportMessage)
+    f.sharing.shareEntityPdf(entity.id)
+    f.sharing.awaitSharedPdfSheet()
+    f.sharing.shareActivePdf("Parcel report")
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
 
     val events = runNow { f.impactEventRepository.getEvents() }
     assertEquals(3, events.count { it.type == ImpactEventType.RECEIPT_GENERATED })
@@ -175,22 +175,22 @@ class DataCollectionPdfExportsTest {
   fun reset_andCloseSharePdfSheet_dropOpenPdfAndMessage() = runTest {
     val f = DataCollectionFixture()
     val entity = f.uiState.survey.entities.first()
-    f.viewModel.shareEntityPdf(entity.id)
-    f.viewModel.awaitSharedPdfSheet()
-    f.viewModel.closeSharePdfSheet()
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
+    f.sharing.shareEntityPdf(entity.id)
+    f.sharing.awaitSharedPdfSheet()
+    f.sharing.closeSharePdfSheet()
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
 
-    f.viewModel.shareEntityPdf(entity.id)
-    f.viewModel.awaitSharedPdfSheet()
-    f.viewModel.downloadEntityPdf(entity.id)
-    f.viewModel.awaitPdfExportMessage()
+    f.sharing.shareEntityPdf(entity.id)
+    f.sharing.awaitSharedPdfSheet()
+    f.sharing.downloadEntityPdf(entity.id)
+    f.sharing.awaitPdfExportMessage()
 
-    f.viewModel.reset()
+    f.sharing.reset()
 
-    assertNull(f.uiState.sharing.activeSharedPdfSheet)
-    assertNull(f.uiState.sharing.pdfExportMessage)
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
     // The sheet's PDF went with it: nothing is left to share or save.
-    f.viewModel.saveActivePdf()
+    f.sharing.saveActivePdf()
     assertEquals(1, f.pdfExportClient.saved.size)
   }
 }

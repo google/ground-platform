@@ -39,6 +39,7 @@ import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionFormScreen
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
+import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingViewModel
@@ -190,9 +191,11 @@ private fun MainSurveyDestination(state: MobileAppState) {
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
   val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
+  val recordSharing = koinSessionViewModel<RecordSharingViewModel>()
   val mapUiState by surveyMap.uiState.collectAsState()
   val mapImageryUiState by surveyMapImagery.uiState.collectAsState()
   val dataCollectionUiState by dataCollection.uiState.collectAsState()
+  val recordSharingUiState by recordSharing.uiState.collectAsState()
   val offlineAreaUiState by state.offlineAreaSelection.uiState.collectAsState()
   val selectedSubmissionId = dataCollectionUiState.selection.selectedSubmissionId
   val dashboardUiState by koinSessionViewModel<DashboardViewModel>().uiState.collectAsState()
@@ -223,10 +226,12 @@ private fun MainSurveyDestination(state: MobileAppState) {
     mapUiState = mapUiState,
     mapImageryUiState = mapImageryUiState,
     dataCollectionUiState = dataCollectionUiState,
+    recordSharingUiState = recordSharingUiState,
     actions = state,
     mapActions = surveyMap,
     mapImageryActions = surveyMapImagery,
     dataCollectionActions = dataCollection,
+    recordShareActions = recordSharing,
     listActions = state.searchableListActions,
     detailsActions = state.entityDetailsActions,
     offlineAreaActions = state.offlineAreaSelection,

@@ -88,15 +88,18 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
   val mapUiState by state.viewModels.surveyMap.uiState.collectAsState()
   val mapImageryUiState by state.viewModels.surveyMapImagery.uiState.collectAsState()
   val dataCollectionUiState by state.viewModels.dataCollection.uiState.collectAsState()
+  val recordSharingUiState by state.viewModels.recordSharing.uiState.collectAsState()
   MainSurveyScreen(
     uiState = state.collectMainSurveyUiState(),
     mapUiState = mapUiState,
     mapImageryUiState = mapImageryUiState,
     dataCollectionUiState = dataCollectionUiState,
+    recordSharingUiState = recordSharingUiState,
     actions = state,
     mapActions = state.viewModels.surveyMap,
     mapImageryActions = state.viewModels.surveyMapImagery,
     dataCollectionActions = state.viewModels.dataCollection,
+    recordShareActions = state.viewModels.recordSharing,
     listActions = state.searchableListActions,
     detailsActions = state.entityDetailsActions,
     offlineAreaActions = state.offlineAreaSelection,

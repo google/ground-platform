@@ -30,10 +30,10 @@ import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 
 /**
- * Receipt activity of [DataCollectionViewModel]: PDF reports record `RECEIPT_GENERATED` when made
+ * Receipt activity of [RecordSharingViewModel]: PDF reports record `RECEIPT_GENERATED` when made
  * and `RECEIPT_SHARED` when shared or saved, queue offline, and upload with the next sync.
  */
-class DataCollectionReceiptEventsTest {
+class RecordSharingReceiptEventsTest {
   private val DataCollectionFixture.recorded: List<ImpactEvent>
     get() = runNow { impactEventRepository.getEvents() }
 
@@ -56,11 +56,11 @@ class DataCollectionReceiptEventsTest {
     val surveyId = f.uiState.survey.activeSurveyId
     val entity = f.uiState.survey.entities.first { it.id == "00000007-640e-5ed7-9874-4d6b6717f21d" }
 
-    f.viewModel.shareEntityPdf(entity.id)
-    f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf(entity.id)
+    f.sharing.awaitSharedPdfSheet()
     // Reading state and previewing the open sheet record nothing more.
-    f.uiState.sharing.activeSharedPdfSheet
-    f.viewModel.previewActivePdf()
+    f.sharingUiState.activeSharedPdfSheet
+    f.sharing.previewActivePdf()
 
     val event = f.recorded.single()
     assertEquals(ImpactEventType.RECEIPT_GENERATED, event.type)
@@ -83,17 +83,17 @@ class DataCollectionReceiptEventsTest {
   @Test
   fun shareActivePdf_recordsReceiptShared_onlyWhenSharedOrSaved() = runTest {
     val f = DataCollectionFixture()
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitSharedPdfSheet()
 
     f.pdfExportClient.nextShareResult = PdfExportResult.FAILED
-    f.viewModel.shareActivePdf(SHARE_TITLE)
+    f.sharing.shareActivePdf(SHARE_TITLE)
     f.pdfExportClient.nextShareResult = PdfExportResult.CANCELLED
-    f.viewModel.shareActivePdf(SHARE_TITLE)
+    f.sharing.shareActivePdf(SHARE_TITLE)
     assertTrue(f.recorded(ImpactEventType.RECEIPT_SHARED).isEmpty())
 
     f.pdfExportClient.nextShareResult = PdfExportResult.SHARED
-    f.viewModel.shareActivePdf(SHARE_TITLE)
+    f.sharing.shareActivePdf(SHARE_TITLE)
     val generated = f.recorded(ImpactEventType.RECEIPT_GENERATED).single()
     val shared = f.recorded(ImpactEventType.RECEIPT_SHARED).single()
     assertEquals(generated.surveyId, shared.surveyId)
@@ -101,10 +101,10 @@ class DataCollectionReceiptEventsTest {
     assertEquals(generated.areaHa, shared.areaHa)
 
     // Saving from the system share sheet counts as sharing too.
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitSharedPdfSheet()
     f.pdfExportClient.nextShareResult = PdfExportResult.SAVED
-    f.viewModel.shareActivePdf(SHARE_TITLE)
+    f.sharing.shareActivePdf(SHARE_TITLE)
     assertEquals(2, f.recorded(ImpactEventType.RECEIPT_SHARED).size)
   }
 
@@ -115,9 +115,9 @@ class DataCollectionReceiptEventsTest {
       f.uiState.allSubmissions.first { it.id == "00000026-cca2-5594-b83f-02266f40048e" }
     val entity = f.uiState.survey.entities.first { it.id == submission.entityId }
 
-    f.viewModel.shareSubmissionPdf(submission.id)
-    f.viewModel.awaitSharedPdfSheet()
-    f.viewModel.saveActivePdf()
+    f.sharing.shareSubmissionPdf(submission.id)
+    f.sharing.awaitSharedPdfSheet()
+    f.sharing.saveActivePdf()
 
     assertEquals(
       listOf(ImpactEventType.RECEIPT_GENERATED, ImpactEventType.RECEIPT_SHARED),
@@ -132,11 +132,11 @@ class DataCollectionReceiptEventsTest {
   @Test
   fun downloads_recordReceiptGeneratedAndShared_andUnknownRecordsNothing() = runTest {
     val f = DataCollectionFixture()
-    f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.downloadSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
-    f.viewModel.downloadEntityPdf("missing")
-    f.viewModel.shareSubmissionPdf("missing")
-    f.viewModel.awaitUiState { f.pdfExportClient.saved.size == 2 }
+    f.sharing.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.downloadSubmissionPdf("00000026-cca2-5594-b83f-02266f40048e")
+    f.sharing.downloadEntityPdf("missing")
+    f.sharing.shareSubmissionPdf("missing")
+    f.sharing.awaitUiState { f.pdfExportClient.saved.size == 2 }
 
     assertEquals(2, f.recorded(ImpactEventType.RECEIPT_GENERATED).size)
     assertEquals(2, f.recorded(ImpactEventType.RECEIPT_SHARED).size)
@@ -145,11 +145,11 @@ class DataCollectionReceiptEventsTest {
   @Test
   fun closingTheSheet_forgetsTheReceipt() = runTest {
     val f = DataCollectionFixture()
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitSharedPdfSheet()
-    f.viewModel.closeSharePdfSheet()
-    f.viewModel.saveActivePdf()
-    f.viewModel.shareActivePdf(SHARE_TITLE)
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitSharedPdfSheet()
+    f.sharing.closeSharePdfSheet()
+    f.sharing.saveActivePdf()
+    f.sharing.shareActivePdf(SHARE_TITLE)
 
     assertEquals(listOf(ImpactEventType.RECEIPT_GENERATED), f.recorded.map { it.type })
   }
@@ -160,8 +160,8 @@ class DataCollectionReceiptEventsTest {
     val surveyId = f.uiState.survey.activeSurveyId
     f.connectivity.setOnline(false)
 
-    f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitPdfExportMessage()
+    f.sharing.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitPdfExportMessage()
     assertEquals(2, f.recorded.size)
     assertTrue(f.recorded.none { it.isUploaded }, "Recorded offline, events wait on the device")
 
@@ -183,8 +183,8 @@ class DataCollectionReceiptEventsTest {
   fun offlineReceipts_uploadEvenWhenTheOutboxIsEmpty() = runTest {
     val f = DataCollectionFixture()
     f.connectivity.setOnline(false)
-    f.viewModel.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitSharedPdfSheet()
+    f.sharing.shareEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitSharedPdfSheet()
     f.connectivity.setOnline(true)
 
     // A survey with no mutations: only the queued activity record uploads.
@@ -210,8 +210,8 @@ class DataCollectionReceiptEventsTest {
     assertEquals(0, uploads.uiState.value.pendingActivityRecordCount)
 
     f.connectivity.setOnline(false)
-    f.viewModel.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
-    f.viewModel.awaitPdfExportMessage()
+    f.sharing.downloadEntityPdf("00000007-640e-5ed7-9874-4d6b6717f21d")
+    f.sharing.awaitPdfExportMessage()
     assertEquals(2, uploads.uiState.value.pendingActivityRecordCount)
 
     f.connectivity.setOnline(true)

@@ -155,8 +155,7 @@ class DataCollectionUiStateBuilderTest {
   fun uiState_promptsForConsentOnlyWhileALaunchIsPending() {
     val data = DataCollectionData(surveys = listOf(survey()), activeSurveyId = "survey-1")
     val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
-    fun build(session: DataCollectionSession) =
-      buildDataCollectionUiState(data, session, PdfExportState(), drawing, canSharePdfFiles = false)
+    fun build(session: DataCollectionSession) = buildDataCollectionUiState(data, session, drawing)
 
     assertNull(build(DataCollectionSession()).survey.pendingCollectorConsent)
     val prompt =
@@ -172,18 +171,17 @@ class DataCollectionUiStateBuilderTest {
     val data = DataCollectionData(surveys = listOf(survey("a"), survey("b")), activeSurveyId = "x")
     val drawing = WebMapDrawingHost(controller = { null }, onFrame = { _, _ -> })
 
-    val ui =
-      buildDataCollectionUiState(
-        data,
-        DataCollectionSession(),
-        PdfExportState(),
-        drawing,
+    val ui = buildDataCollectionUiState(data, DataCollectionSession(), drawing)
+    val sharing =
+      buildRecordSharingUiState(
+        data.content.entities,
+        RecordSharingSession(),
         canSharePdfFiles = true,
       )
 
     assertEquals("x", ui.survey.activeSurveyId)
     assertEquals("Survey a", ui.survey.activeSurveyTitle)
-    assertTrue(ui.sharing.canSharePdfFiles)
+    assertTrue(sharing.canSharePdfFiles)
   }
 
   // --- checkSubmissionQuota ---

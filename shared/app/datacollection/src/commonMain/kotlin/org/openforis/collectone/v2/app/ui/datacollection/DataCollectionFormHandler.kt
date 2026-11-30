@@ -45,9 +45,6 @@ internal class DataCollectionFormHandler(
 
   private fun emit(event: DataCollectionEvent) = core.emit(event)
 
-  private val pdfExports
-    get() = core.pdfExports
-
   private val session
     get() = core.session
 
@@ -69,7 +66,6 @@ internal class DataCollectionFormHandler(
         webFormFocusToken = it.webFormFocusToken,
       )
     }
-    pdfExports.reset()
   }
 
   // --- Opening forms ---

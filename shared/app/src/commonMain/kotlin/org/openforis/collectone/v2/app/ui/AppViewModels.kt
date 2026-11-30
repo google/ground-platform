@@ -22,6 +22,7 @@ import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportsViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardViewModel
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsViewModel
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
+import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 import org.openforis.collectone.v2.app.ui.listsearch.ListSearchViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryViewModel
 import org.openforis.collectone.v2.app.ui.map.SurveyMapViewModel
@@ -41,6 +42,7 @@ data class AppViewModels(
   val dashboardExports: DashboardExportsViewModel,
   val uploads: UploadsViewModel,
   val dataCollection: DataCollectionViewModel,
+  val recordSharing: RecordSharingViewModel,
   val listSearch: ListSearchViewModel,
 ) {
   companion object {
@@ -58,6 +60,7 @@ data class AppViewModels(
         dashboardExports = dataHolder.newViewModel(),
         uploads = dataHolder.newViewModel(),
         dataCollection = dataHolder.newViewModel(),
+        recordSharing = dataHolder.newViewModel(),
         listSearch = dataHolder.newViewModel(isAlwaysOnline),
       )
   }
@@ -79,5 +82,6 @@ fun koinAppViewModels(isAlwaysOnline: Boolean = false): AppViewModels =
     dashboardExports = koinViewModel(),
     uploads = koinViewModel(),
     dataCollection = koinViewModel(),
+    recordSharing = koinViewModel(),
     listSearch = koinViewModel { parametersOf(isAlwaysOnline) },
   )

@@ -23,8 +23,8 @@ import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.core.forms.ui.FormWizardController
 
 /**
- * Everything [DataCollectionViewModel] reads from the local data store, combined into one snapshot
- * so the screen state is always built from values of the same moment.
+ * What a data collection ViewModel reads from the local data store, combined into one snapshot so
+ * its screen state is always built from values of the same moment.
  */
 internal data class DataCollectionData(
   val surveys: List<SurveyPreviewItem> = emptyList(),
@@ -52,8 +52,7 @@ internal sealed interface PendingFormLaunch {
 /**
  * The session (in-memory) state of data collection. Only [selectedEntityId] and
  * [selectedSubmissionId] outlive the process, through the ViewModel's `SavedStateHandle`; the open
- * form, its controller, and the dialogs are lost with it. The PDF export dialogs keep their own
- * state in [DataCollectionPdfExports].
+ * form, its controller, and the dialogs are lost with it.
  */
 internal data class DataCollectionSession(
   val selectedEntityId: String? = null,
@@ -77,7 +76,6 @@ internal data class DataCollectionSession(
    */
   val webMapFramingToken: Long = 0L,
   val webFormFocusToken: Long = 0L,
-  val activeQrCodeEntityId: String? = null,
   /** Survey IDs for which the user has accepted informed consent in this session. */
   val consentedSurveyIds: Set<String> = emptySet(),
   /** Pending form launch paused while the informed consent dialog is displayed. */

@@ -55,7 +55,7 @@ import org.openforis.collectone.v2.app.domain.model.whispAnalysis
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardTableActions
-import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
+import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionRecordActions
 import org.openforis.collectone.v2.app.ui.datacollection.DetailsMenuAction
 import org.openforis.collectone.v2.app.ui.datacollection.DetailsOverflowMenu
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsActionButton
@@ -64,6 +64,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsHeader
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityPropertiesPane
 import org.openforis.collectone.v2.app.ui.datacollection.EntitySubmissionsPane
+import org.openforis.collectone.v2.app.ui.datacollection.RecordShareActions
 import org.openforis.collectone.v2.app.ui.datacollection.SubmissionDetailsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.SubmissionFullDetailsCard
 import org.openforis.collectone.v2.app.ui.datacollection.WhispRiskAnalysisPane
@@ -90,7 +91,7 @@ import org.openforis.collectone.v2.web.resources.web_time_series_open
 @Composable
 private fun entityOverflowActions(
   entity: GeospatialEntityItem,
-  actions: DataCollectionActions,
+  actions: RecordShareActions,
 ): List<DetailsMenuAction> =
   listOf(
     DetailsMenuAction(stringResource(Res.string.web_qr_code), Icons.Outlined.QrCode) {
@@ -147,7 +148,8 @@ internal fun WebEntityDetailsCard(
   actions: EntityDetailsActions,
   dashboard: DashboardActions,
   exports: DashboardExportActions,
-  dataCollection: DataCollectionActions,
+  dataCollection: DataCollectionRecordActions,
+  recordSharing: RecordShareActions,
   modifier: Modifier = Modifier,
   surveyId: String = "",
   onCollapse: (() -> Unit)? = null,
@@ -192,7 +194,7 @@ internal fun WebEntityDetailsCard(
         showStatus = false,
         trailingActions = {
           DetailsOverflowMenu(
-            actions = entityOverflowActions(entity, dataCollection),
+            actions = entityOverflowActions(entity, recordSharing),
             contentDescription =
               stringResource(
                 Res.string.web_more_entity_actions,
@@ -223,6 +225,7 @@ internal fun WebEntityDetailsCard(
           actions = actions,
           dashboard = dashboard,
           dataCollection = dataCollection,
+          recordSharing = recordSharing,
         )
       }
     }
@@ -269,7 +272,8 @@ private fun EntityDetailsTabBody(
   whispAnalysis: WhispAnalysis?,
   actions: EntityDetailsActions,
   dashboard: DashboardTableActions,
-  dataCollection: DataCollectionActions,
+  dataCollection: DataCollectionRecordActions,
+  recordSharing: RecordShareActions,
 ) {
   val entity = effectiveDetails.entity
   val submission = effectiveDetails.openSubmission
@@ -298,7 +302,7 @@ private fun EntityDetailsTabBody(
         uiState = submission,
         backLabel = stringResource(Res.string.web_back_to_submissions),
         onBack = { dataCollection.selectSubmissionDetail(null) },
-        onSharePdf = { dataCollection.downloadSubmissionPdf(submission.submission.id) },
+        onSharePdf = { recordSharing.downloadSubmissionPdf(submission.submission.id) },
         isSidePanel = true,
       )
     else -> EntitySubmissionsPane(uiState = effectiveDetails, actions = actions, isWeb = true)
@@ -312,7 +316,8 @@ private fun EntityDetailsTabBody(
 @Composable
 internal fun WebSubmissionDetailsCard(
   details: SubmissionDetailsUiState,
-  dataCollection: DataCollectionActions,
+  dataCollection: DataCollectionRecordActions,
+  recordSharing: RecordShareActions,
   modifier: Modifier = Modifier,
   onCollapse: (() -> Unit)? = null,
 ) {
@@ -358,7 +363,7 @@ internal fun WebSubmissionDetailsCard(
         }
         DetailsOverflowMenu(
           actions =
-            listOf(downloadPdfMenuAction { dataCollection.downloadSubmissionPdf(submission.id) }),
+            listOf(downloadPdfMenuAction { recordSharing.downloadSubmissionPdf(submission.id) }),
           contentDescription = stringResource(Res.string.web_more_submission_actions),
         )
         if (onCollapse != null) {
@@ -378,7 +383,7 @@ internal fun WebSubmissionDetailsCard(
           uiState = details,
           backLabel = stringResource(Res.string.web_back),
           onBack = { dataCollection.selectSubmissionDetail(null) },
-          onSharePdf = { dataCollection.downloadSubmissionPdf(submission.id) },
+          onSharePdf = { recordSharing.downloadSubmissionPdf(submission.id) },
           isSidePanel = true,
           showHeader = false,
         )

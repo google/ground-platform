@@ -48,11 +48,11 @@ class PdfReportLanguageTest {
       var languageCode by mutableStateOf("en")
       setContent { ProvideAppLocale(languageCode) {} }
 
-      f.viewModel.downloadEntityPdf(MAP_FEATURE_ID)
+      f.sharing.downloadEntityPdf(MAP_FEATURE_ID)
       waitUntil(timeoutMillis = REPORT_TIMEOUT_MILLIS) { f.pdfExportClient.savedBytes.size == 1 }
       languageCode = "es"
       waitForIdle()
-      f.viewModel.downloadEntityPdf(MAP_FEATURE_ID)
+      f.sharing.downloadEntityPdf(MAP_FEATURE_ID)
       waitUntil(timeoutMillis = REPORT_TIMEOUT_MILLIS) { f.pdfExportClient.savedBytes.size == 2 }
     }
 

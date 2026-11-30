@@ -44,11 +44,11 @@ import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /**
- * Multiplatform unit tests for [DataCollectionViewModel] and [DataCollectionUiState] within
- * `:shared:app:datacollection`.
+ * Multiplatform unit tests for [DataCollectionViewModel], [DataCollectionUiState], and the QR code
+ * dialog of [RecordSharingViewModel] within `:shared:app:datacollection`.
  *
  * Kept free of PDF report generation so every test runs cleanly in both `jvmTest` and Android
- * `testDebugUnitTest` (PDF tests live in [DataCollectionPdfExportsTest] in `jvmTest`).
+ * `testDebugUnitTest` (PDF tests live in [RecordSharingViewModelTest] in `jvmTest`).
  */
 class DataCollectionViewModelActionsTest {
   @Test
@@ -66,7 +66,6 @@ class DataCollectionViewModelActionsTest {
         locationRepository = holder.locationRepository,
         completeFormSubmission = holder.completeFormSubmissionUseCase,
         launchForm = holder.launchFormUseCase,
-        connectivityRepository = holder.connectivityRepository,
         savedState = savedState,
       )
 
@@ -436,10 +435,10 @@ class DataCollectionViewModelActionsTest {
     f.viewModel.requestWebMapFraming(bounds, 15.0)
     assertEquals(bounds, f.uiState.webMap.webMapFramingRequest?.bounds)
 
-    f.viewModel.openEntityQrCode(target.id)
-    assertEquals(target.id, f.uiState.activeQrCodeEntity?.id)
-    f.viewModel.closeEntityQrCode()
-    assertNull(f.uiState.activeQrCodeEntity)
+    f.sharing.openEntityQrCode(target.id)
+    assertEquals(target.id, f.sharingUiState.activeQrCodeEntity?.id)
+    f.sharing.closeEntityQrCode()
+    assertNull(f.sharingUiState.activeQrCodeEntity)
 
     // Platform form filtering distinguishes mobile vs web entity-select requirement.
     val webOnlyNoSelect =

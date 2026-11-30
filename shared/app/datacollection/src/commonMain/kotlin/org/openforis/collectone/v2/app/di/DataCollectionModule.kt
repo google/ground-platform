@@ -18,12 +18,14 @@ import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionViewModel
+import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingViewModel
 
 /**
- * The data collection feature's part of the app's dependency graph: its ViewModel, which views get
- * with `koinViewModel()` and which keeps the selected map feature and submission across Android
- * process death through the `SavedStateHandle` it takes (an open form is session-only).
- * `appModules` (in `:shared:app`) includes it.
+ * The data collection feature's part of the app's dependency graph: its ViewModels, which views get
+ * with `koinViewModel()`. [DataCollectionViewModel] keeps the selected map feature and submission
+ * across Android process death through the `SavedStateHandle` it takes (an open form is
+ * session-only, like everything [RecordSharingViewModel] holds). `appModules` (in `:shared:app`)
+ * includes it.
  */
 val dataCollectionModule: Module = module {
   viewModel {
@@ -34,12 +36,20 @@ val dataCollectionModule: Module = module {
       locationRepository = get(),
       completeFormSubmission = get(),
       launchForm = get(),
-      pdfExportClient = get(),
       clock = get(),
-      connectivityRepository = get(),
-      recordImpactEvent = get(),
       organizationRepository = get(),
       savedState = get(),
+    )
+  }
+  viewModel {
+    RecordSharingViewModel(
+      surveyRepository = get(),
+      settingsRepository = get(),
+      authRepository = get(),
+      connectivityRepository = get(),
+      pdfExportClient = get(),
+      clock = get(),
+      recordImpactEvent = get(),
     )
   }
 }

@@ -74,9 +74,10 @@ class RecordingPdfExportClient(override val canShareFiles: Boolean = true) : Pdf
 }
 
 /**
- * A [DataCollectionViewModel] over the seeded sample data with a [RecordingPdfExportClient], a
- * [RecordImpactEventUseCase] writing to the same store, and a fixed [FakeClock]. Tests collect its
- * events with Turbine. Build it outside `runNow`, like other ViewModel fixtures.
+ * A [DataCollectionViewModel] and a [RecordSharingViewModel] over the seeded sample data, with a
+ * [RecordingPdfExportClient], a [RecordImpactEventUseCase] writing to the same store, and a fixed
+ * [FakeClock]. Tests collect the events with Turbine. Build it outside `runNow`, like other
+ * ViewModel fixtures.
  */
 class DataCollectionFixture(
   val store: InMemoryLocalStore = seededStore(),
@@ -119,14 +120,25 @@ class DataCollectionFixture(
           resolveFormDefForLaunchUseCase = resolveFormDef,
         ),
       launchForm = LaunchFormUseCase(resolveFormDef),
-      pdfExportClient = pdfExportClient,
       clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),
-      connectivityRepository = connectivity,
-      recordImpactEvent = recordImpactEvent,
       organizationRepository = OrganizationRepositoryImpl(store),
     )
   val uiState
     get() = viewModel.uiState.value
+
+  /** Record sharing over the same store, with [pdfExportClient] and [recordImpactEvent]. */
+  val sharing =
+    RecordSharingViewModel(
+      surveyRepository = surveyRepository,
+      settingsRepository = SettingsRepositoryImpl(store),
+      authRepository = authRepository,
+      connectivityRepository = connectivity,
+      pdfExportClient = pdfExportClient,
+      clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),
+      recordImpactEvent = recordImpactEvent,
+    )
+  val sharingUiState
+    get() = sharing.uiState.value
 }
 
 /**
@@ -134,10 +146,10 @@ class DataCollectionFixture(
  * resources) on other threads, so tests wait for its outcome instead of reading the state right
  * after asking for it. Call from `runTest`.
  */
-suspend fun DataCollectionViewModel.awaitUiState(
-  predicate: (DataCollectionUiState) -> Boolean
-): DataCollectionUiState {
-  lateinit var matching: DataCollectionUiState
+suspend fun RecordSharingViewModel.awaitUiState(
+  predicate: (RecordSharingUiState) -> Boolean
+): RecordSharingUiState {
+  lateinit var matching: RecordSharingUiState
   uiState.test(timeout = 10.seconds) {
     matching = awaitItemMatching(predicate)
     cancelAndIgnoreRemainingEvents()
@@ -146,11 +158,9 @@ suspend fun DataCollectionViewModel.awaitUiState(
 }
 
 /** The Share PDF sheet, once the PDF asked for with `share…Pdf` is generated. */
-suspend fun DataCollectionViewModel.awaitSharedPdfSheet(): SharedPdfSheetState =
-  checkNotNull(
-    awaitUiState { it.sharing.activeSharedPdfSheet != null }.sharing.activeSharedPdfSheet
-  )
+suspend fun RecordSharingViewModel.awaitSharedPdfSheet(): SharedPdfSheetState =
+  checkNotNull(awaitUiState { it.activeSharedPdfSheet != null }.activeSharedPdfSheet)
 
 /** The PDF export message, once a PDF asked for with `download…Pdf` is saved. */
-suspend fun DataCollectionViewModel.awaitPdfExportMessage(): UiText =
-  checkNotNull(awaitUiState { it.sharing.pdfExportMessage != null }.sharing.pdfExportMessage)
+suspend fun RecordSharingViewModel.awaitPdfExportMessage(): UiText =
+  checkNotNull(awaitUiState { it.pdfExportMessage != null }.pdfExportMessage)

@@ -23,5 +23,4 @@ internal class DataCollectionParts(
   val record: DataCollectionRecordHandler,
   val forms: DataCollectionFormHandler,
   val entityRef: DataCollectionEntityRefHandler,
-  val share: DataCollectionShareHandler,
 )

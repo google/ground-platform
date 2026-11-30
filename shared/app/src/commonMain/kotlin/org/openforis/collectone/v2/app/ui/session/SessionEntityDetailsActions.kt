@@ -28,6 +28,7 @@ class SessionEntityDetailsActions(
   private val onCycleSubmissionSyncStatus: (submissionId: String) -> Unit = {},
 ) : EntityDetailsActions {
   private val dataCollection = viewModels.dataCollection
+  private val recordSharing = viewModels.recordSharing
 
   override fun selectEntity(entityId: String?) = viewModels.surveyMap.selectEntity(entityId)
 
@@ -55,10 +56,10 @@ class SessionEntityDetailsActions(
   override fun cycleSubmissionSyncStatus(submissionId: String) =
     onCycleSubmissionSyncStatus(submissionId)
 
-  override fun openEntityQrCode(entityId: String) = dataCollection.openEntityQrCode(entityId)
+  override fun openEntityQrCode(entityId: String) = recordSharing.openEntityQrCode(entityId)
 
-  override fun shareEntityPdf(entityId: String) = dataCollection.shareEntityPdf(entityId)
+  override fun shareEntityPdf(entityId: String) = recordSharing.shareEntityPdf(entityId)
 
   override fun shareSubmissionPdf(submissionId: String) =
-    dataCollection.shareSubmissionPdf(submissionId)
+    recordSharing.shareSubmissionPdf(submissionId)
 }

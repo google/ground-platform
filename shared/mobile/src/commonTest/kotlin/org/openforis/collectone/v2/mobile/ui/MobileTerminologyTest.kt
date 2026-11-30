@@ -103,12 +103,11 @@ class MobileTerminologyTest {
   @Test
   fun mapFeaturePdfSheets_doNotSayEntity() = runTest {
     state.viewModels.dataCollection.uiState.value.survey.entities.forEach { entity ->
-      state.viewModels.dataCollection.shareEntityPdf(entity.id)
+      state.viewModels.recordSharing.shareEntityPdf(entity.id)
       val sheet =
         checkNotNull(
-          state.viewModels.dataCollection
-            .awaitUiState { it.sharing.activeSharedPdfSheet?.targetId == entity.id }
-            .sharing
+          state.viewModels.recordSharing
+            .awaitUiState { it.activeSharedPdfSheet?.targetId == entity.id }
             .activeSharedPdfSheet
         )
 

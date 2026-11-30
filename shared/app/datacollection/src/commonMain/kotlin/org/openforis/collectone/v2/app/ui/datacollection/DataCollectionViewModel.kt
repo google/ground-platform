@@ -19,33 +19,26 @@ import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import org.openforis.collectone.v2.app.client.pdf.PdfExportClient
-import org.openforis.collectone.v2.app.client.pdf.PlatformPdfExportClient
-import org.openforis.collectone.v2.app.client.pdf.RecordPdfReportExporter
-import org.openforis.collectone.v2.app.domain.exporter.RecordReport
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
-import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.domain.repository.LocationRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
-import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.saveInto
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 
 /**
- * ViewModel of data collection: the selected map feature and submission, opening and completing
- * forms, and sharing records as QR codes and PDF reports.
+ * ViewModel of data collection: the selected map feature and submission, and opening and completing
+ * forms.
  *
  * This class only assembles data collection and exposes it. The screen state is
  * [DataCollectionStore]'s; each group of user intents in [DataCollectionActions] is implemented by
  * its own handler: [DataCollectionRecordHandler], [DataCollectionFormHandler],
- * [DataCollectionEntityRefHandler], [DataCollectionFormMapHandler] ([FormMapInteraction]), and
- * [DataCollectionShareHandler] ([RecordShareActions]). Side effects outside this slice are
- * published as [DataCollectionEvent]s for the app shell.
+ * [DataCollectionEntityRefHandler], and [DataCollectionFormMapHandler] ([FormMapInteraction]). Side
+ * effects outside this slice are published as [DataCollectionEvent]s for the app shell.
  */
 class DataCollectionViewModel private constructor(private val parts: DataCollectionParts) :
   ViewModel(parts.core.scope),
@@ -53,8 +46,7 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
   DataCollectionRecordActions by parts.record,
   DataCollectionFormActions by parts.forms,
   DataCollectionEntityRefActions by parts.entityRef,
-  FormMapInteraction by parts.formMap,
-  RecordShareActions by parts.share {
+  FormMapInteraction by parts.formMap {
 
   constructor(
     surveyRepository: SurveyRepository,
@@ -63,12 +55,8 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
     locationRepository: LocationRepository,
     completeFormSubmission: CompleteFormSubmissionUseCase,
     launchForm: LaunchFormUseCase,
-    pdfExportClient: PdfExportClient = PlatformPdfExportClient(),
     clock: Clock = Clock.System,
-    connectivityRepository: ConnectivityRepository,
     dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-    /** Records receipt activity (PDF reports generated and shared); `null` records nothing. */
-    recordImpactEvent: RecordImpactEventUseCase? = null,
     organizationRepository: OrganizationRepository? = null,
     /** Keeps the selected map feature and submission across Android process death. */
     savedState: SavedStateHandle = SavedStateHandle(),
@@ -78,9 +66,6 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
         surveyRepository = surveyRepository,
         settingsRepository = settingsRepository,
         authRepository = authRepository,
-        reportExporter = RecordPdfReportExporter(pdfExportClient, clock),
-        connectivityRepository = connectivityRepository,
-        recordImpactEvent = recordImpactEvent,
         organizationRepository = organizationRepository,
         savedState = savedState,
       )
@@ -96,8 +81,7 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
             clock = clock,
           )
         val entityRef = DataCollectionEntityRefHandler(core)
-        val share = DataCollectionShareHandler(core)
-        DataCollectionParts(core, formMap, record, forms, entityRef, share)
+        DataCollectionParts(core, formMap, record, forms, entityRef)
       }
   )
 
@@ -148,31 +132,6 @@ class DataCollectionViewModel private constructor(private val parts: DataCollect
   /** Follows straight-line navigation starting toward [entityId] and / or [submissionId]. */
   fun onNavigationStarted(entityId: String?, submissionId: String?) =
     parts.record.onNavigationStarted(entityId, submissionId)
-
-  /**
-   * Generates a PDF report for the map feature [entityId] in the language selected when called, or
-   * returns `null` for unknown IDs. Offline, unless [ignoreOffline], only the signed-in collector's
-   * own submissions are included; see [entityForReport].
-   */
-  suspend fun generateEntityPdf(
-    entityId: String,
-    ignoreOffline: Boolean = false,
-  ): RecordReport? = parts.core.pdfExports.generateEntityReport(entityId, ignoreOffline)
-
-  /** Generates the submission [submissionId]'s PDF report, or `null` for unknown IDs. */
-  suspend fun generateSubmissionPdf(submissionId: String): RecordReport? =
-    parts.core.pdfExports.generateSubmissionReport(submissionId)
-
-  /**
-   * Like [downloadEntityPdf], but with [ignoreOffline] (the web console) the report lists every
-   * submission and the receipt is recorded as if online.
-   */
-  fun downloadEntityPdf(entityId: String, ignoreOffline: Boolean) =
-    parts.share.downloadEntityPdf(entityId, ignoreOffline)
-
-  /** Like [downloadSubmissionPdf], recording the receipt as if online with [ignoreOffline]. */
-  fun downloadSubmissionPdf(submissionId: String, ignoreOffline: Boolean) =
-    parts.share.downloadSubmissionPdf(submissionId, ignoreOffline)
 }
 
 /** [SavedStateHandle] key of the selected map feature. */

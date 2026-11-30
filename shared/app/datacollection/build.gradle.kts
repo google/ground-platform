@@ -13,8 +13,9 @@
  */
 
 // The data collection feature of shared/app (see docs/technical/client/modules.md): the
-// DataCollectionViewModel, its UI state, the form, record details, and searchable list views
-// (ui.datacollection), and the record PDF reports (client.pdf), on the survey map feature.
+// DataCollectionViewModel and RecordSharingViewModel, their UI state, the form, record details, and
+// searchable list views (ui.datacollection), and the record PDF reports (client.pdf), on the survey
+// map feature.
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")

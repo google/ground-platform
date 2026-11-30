@@ -692,6 +692,7 @@ internal fun WebDashboardDestination(
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
   val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
+  val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
   val hasGoogleEarthForms = exportsUiState.hasGoogleEarthForms
   WebDashboardPage(
     uiState =
@@ -700,6 +701,7 @@ internal fun WebDashboardDestination(
         exports = exportsUiState,
         uploads = records.uploads,
         dataCollection = records.dataCollection,
+        recordSharing = recordSharingUiState,
         map = records.map,
         mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
         timeSeries = timeSeriesUiState,
@@ -734,6 +736,7 @@ internal fun WebDashboardDestination(
       WebSubmissionDetailsCard(
         details = records.submissionDetailsUiState(submission, viewModels.surveyMap),
         dataCollection = viewModels.dataCollection,
+        recordSharing = viewModels.recordSharing,
         onCollapse = onCollapse,
         modifier = modifier,
       )
@@ -758,6 +761,7 @@ private fun DashboardEntityDetailsCard(
     dashboard = viewModels.dashboard,
     exports = viewModels.dashboardExports,
     dataCollection = viewModels.dataCollection,
+    recordSharing = viewModels.recordSharing,
     surveyId = records.dashboard.survey.activeSurveyId,
     onCollapse = onCollapse,
     modifier = modifier,
@@ -803,6 +807,7 @@ private fun rememberGuardedDashboardControllers(
         dashboard = viewModels.dashboard,
         exports = viewModels.dashboardExports,
         dataCollection = viewModels.dataCollection,
+        recordSharing = viewModels.recordSharing,
         map = GuardedSurveyMapActions(viewModels.surveyMap, exitGuard),
         mapImagery = viewModels.surveyMapImagery,
         timeSeries = timeSeries,

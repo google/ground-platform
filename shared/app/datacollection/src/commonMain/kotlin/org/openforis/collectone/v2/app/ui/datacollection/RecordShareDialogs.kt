@@ -98,7 +98,7 @@ internal const val ENTITY_QR_LINK_BASE_URL = "https://collect-one.example.org/fe
  */
 @Composable
 fun EntityQrCodeModalDialog(
-  actions: DataCollectionActions,
+  actions: RecordShareActions,
   entity: GeospatialEntityItem,
   isWeb: Boolean = false,
 ) {
@@ -117,80 +117,7 @@ fun EntityQrCodeModalDialog(
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
       )
     },
-    text = {
-      Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        // High-contrast ISO/IEC 18004 QR matrix surface for scanning
-        val qrDescription =
-          stringResource(Res.string.app_entity_qr_matrix_description, entity.label)
-        val qrPayload =
-          remember(entity.id, entity.geoId) {
-            "$ENTITY_QR_LINK_BASE_URL${entity.geoId.ifBlank { entity.id }}"
-          }
-        val qrMatrix = remember(qrPayload) { encodeQrMatrix(qrPayload) }
-        Surface(
-          modifier = Modifier.size(164.dp),
-          shape = MaterialTheme.shapes.medium,
-          color = Color.White,
-          border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-        ) {
-          Box(modifier = Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
-            Canvas(
-              modifier = Modifier.size(140.dp).semantics { contentDescription = qrDescription }
-            ) {
-              val n = qrMatrix.size
-              if (n > 0) {
-                val cellSize = size.width / n
-                val darkColor = Color(0xFF111827)
-                for (r in 0 until n) {
-                  for (c in 0 until n) {
-                    if (qrMatrix[r][c]) {
-                      drawRect(
-                        color = darkColor,
-                        topLeft = Offset(c * cellSize, r * cellSize),
-                        size = Size(cellSize + 0.5f, cellSize + 0.5f),
-                      )
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        Text(
-          text = entity.label,
-          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          TonalBadge(
-            text = stringResource(Res.string.app_geo_id_label, entity.geoId),
-            tone = BadgeTone.PRIMARY,
-            monospace = true,
-          )
-          if (entity.isGeoIdPendingSync) {
-            GeoIdPendingSyncIcon(tint = MaterialTheme.colorScheme.onSurfaceVariant)
-          }
-        }
-        Text(
-          text =
-            stringResource(
-              Res.string.app_entity_qr_code_hint,
-              entity.typeText.resolve().lowercase(),
-            ),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-        )
-      }
-    },
+    text = { EntityQrCodeDialogBody(entity) },
     confirmButton = {
       Button(
         onClick = {
@@ -215,20 +142,100 @@ fun EntityQrCodeModalDialog(
   )
 }
 
+/** The body of the GeoID QR code dialog: the code, and [entity]'s label and GeoID under it. */
+@Composable
+private fun EntityQrCodeDialogBody(entity: GeospatialEntityItem) {
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    EntityQrMatrix(entity)
+
+    Text(
+      text = entity.label,
+      style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      TonalBadge(
+        text = stringResource(Res.string.app_geo_id_label, entity.geoId),
+        tone = BadgeTone.PRIMARY,
+        monospace = true,
+      )
+      if (entity.isGeoIdPendingSync) {
+        GeoIdPendingSyncIcon(tint = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+    }
+    Text(
+      text =
+        stringResource(
+          Res.string.app_entity_qr_code_hint,
+          entity.typeText.resolve().lowercase(),
+        ),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+/** The scannable QR code that links to [entity] by its GeoID. */
+@Composable
+private fun EntityQrMatrix(entity: GeospatialEntityItem) {
+  // High-contrast ISO/IEC 18004 QR matrix surface for scanning
+  val qrDescription = stringResource(Res.string.app_entity_qr_matrix_description, entity.label)
+  val qrPayload =
+    remember(entity.id, entity.geoId) {
+      "$ENTITY_QR_LINK_BASE_URL${entity.geoId.ifBlank { entity.id }}"
+    }
+  val qrMatrix = remember(qrPayload) { encodeQrMatrix(qrPayload) }
+  Surface(
+    modifier = Modifier.size(164.dp),
+    shape = MaterialTheme.shapes.medium,
+    color = Color.White,
+    border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+  ) {
+    Box(modifier = Modifier.padding(12.dp), contentAlignment = Alignment.Center) {
+      Canvas(modifier = Modifier.size(140.dp).semantics { contentDescription = qrDescription }) {
+        val n = qrMatrix.size
+        if (n > 0) {
+          val cellSize = size.width / n
+          val darkColor = Color(0xFF111827)
+          for (r in 0 until n) {
+            for (c in 0 until n) {
+              if (qrMatrix[r][c]) {
+                drawRect(
+                  color = darkColor,
+                  topLeft = Offset(c * cellSize, r * cellSize),
+                  size = Size(cellSize + 0.5f, cellSize + 0.5f),
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 /**
  * Modal bottom sheet for a PDF report of a map feature or a submission
- * ([DataCollectionUiState.activeSharedPdfSheet]), generated on the device so it works offline.
+ * ([RecordSharingUiState.activeSharedPdfSheet]), generated on the device so it works offline.
  * **Share** opens the system share sheet (WhatsApp, Gmail, Drive, Bluetooth, ...) where the
- * platform supports sharing files ([DataCollectionUiState.canSharePdfFiles]); **Download** saves
- * the file; tapping the file card previews it. All actions go to [actions].
+ * platform supports sharing files ([RecordSharingUiState.canSharePdfFiles]); **Download** saves the
+ * file; tapping the file card previews it. All actions go to [actions].
  */
 @Composable
 fun SharePdfToAppModalDialog(
-  uiState: DataCollectionUiState,
-  actions: DataCollectionActions,
+  uiState: RecordSharingUiState,
+  actions: RecordShareActions,
   sheet: SharedPdfSheetState,
 ) {
-  val canShare = uiState.sharing.canSharePdfFiles
+  val canShare = uiState.canSharePdfFiles
   ModalBottomSheetOverlay(onDismissRequest = { actions.closeSharePdfSheet() }) {
     Column(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp),
@@ -253,59 +260,7 @@ fun SharePdfToAppModalDialog(
         }
       }
 
-      // The generated file. Tap to preview it.
-      OutlinedCard(
-        onClick = { actions.previewActivePdf() },
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.PictureAsPdf,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(32.dp),
-          )
-          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-              text = sheet.pdfFileName,
-              style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-              text = sheet.subtitle,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 2,
-              overflow = TextOverflow.Ellipsis,
-            )
-            if (sheet.pageCount > 0) {
-              Text(
-                text =
-                  pluralStringResource(
-                    Res.plurals.app_pdf_page_count,
-                    sheet.pageCount,
-                    sheet.pageCount,
-                  ) + " • " + sheet.fileSizeLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-          Icon(
-            imageVector = Icons.Outlined.Visibility,
-            contentDescription = stringResource(Res.string.app_preview_pdf),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-          )
-        }
-      }
+      SharedPdfFileCard(sheet, actions)
 
       Text(
         text =
@@ -318,64 +273,134 @@ fun SharePdfToAppModalDialog(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
 
-      if (canShare) {
-        val shareTitle = sheet.shareTitle.resolve()
-        Button(
-          onClick = { actions.shareActivePdf(shareTitle) },
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.Share,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
+      SharePdfButtons(canShare, sheet, actions)
+    }
+  }
+}
+
+/** The generated file of [sheet]: its name, subtitle, and size. Tapping it previews the PDF. */
+@Composable
+private fun SharedPdfFileCard(sheet: SharedPdfSheetState, actions: RecordShareActions) {
+  OutlinedCard(
+    onClick = { actions.previewActivePdf() },
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.PictureAsPdf,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.error,
+        modifier = Modifier.size(32.dp),
+      )
+      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+          text = sheet.pdfFileName,
+          style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text = sheet.subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        if (sheet.pageCount > 0) {
+          Text(
+            text =
+              pluralStringResource(
+                Res.plurals.app_pdf_page_count,
+                sheet.pageCount,
+                sheet.pageCount,
+              ) + " • " + sheet.fileSizeLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(stringResource(Res.string.app_share))
-        }
-        OutlinedButton(
-          onClick = { actions.saveActivePdf() },
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.Download,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(stringResource(Res.string.app_download))
-        }
-      } else {
-        Button(
-          onClick = { actions.saveActivePdf() },
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.Download,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(stringResource(Res.string.app_download))
         }
       }
+      Icon(
+        imageVector = Icons.Outlined.Visibility,
+        contentDescription = stringResource(Res.string.app_preview_pdf),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
     }
   }
 }
 
 /**
- * Confirmation or error after a PDF action ([DataCollectionUiState.pdfExportMessage]), shown as a
+ * The buttons of the Share PDF sheet: **Share** and **Download** where the platform can share files
+ * ([canShare]), otherwise **Download** alone.
+ */
+@Composable
+private fun SharePdfButtons(
+  canShare: Boolean,
+  sheet: SharedPdfSheetState,
+  actions: RecordShareActions,
+) {
+  if (canShare) {
+    val shareTitle = sheet.shareTitle.resolve()
+    Button(
+      onClick = { actions.shareActivePdf(shareTitle) },
+      modifier = Modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.medium,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Share,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(stringResource(Res.string.app_share))
+    }
+    OutlinedButton(
+      onClick = { actions.saveActivePdf() },
+      modifier = Modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.medium,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Download,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(stringResource(Res.string.app_download))
+    }
+  } else {
+    Button(
+      onClick = { actions.saveActivePdf() },
+      modifier = Modifier.fillMaxWidth(),
+      shape = MaterialTheme.shapes.medium,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Download,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(stringResource(Res.string.app_download))
+    }
+  }
+}
+
+/**
+ * Confirmation or error after a PDF action ([RecordSharingUiState.pdfExportMessage]), shown as a
  * snackbar that dismisses itself after a few seconds (through [actions]).
  */
 @Composable
 fun PdfExportMessageSnackbar(
-  uiState: DataCollectionUiState,
-  actions: DataCollectionActions,
+  uiState: RecordSharingUiState,
+  actions: RecordShareActions,
   modifier: Modifier = Modifier,
 ) {
-  val message = uiState.sharing.pdfExportMessage ?: return
+  val message = uiState.pdfExportMessage ?: return
   LaunchedEffect(message) {
     delay(4_000)
     actions.dismissPdfExportMessage()

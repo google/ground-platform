@@ -424,8 +424,8 @@ sync state behind it is kept on the device
     the editor after publishing or discarding is a `SurveyEditorEvent` the
     shell applies. `DataCollectionViewModel` (data collection: the selected
     record shown in the entity bottom sheet and the dashboard's details card,
-    the open Form and its `entityref` picker step, the web dashboard's
-    draw-on-map session, and the GeoID QR code and PDF export dialogs)
+    the open Form and its `entityref` picker step, and the web dashboard's
+    draw-on-map session)
     observes survey content through `SurveyRepository`, the collector through
     `AuthRepository`, units through `SettingsRepository`, and the GPS fix
     through `LocationRepository`; it opens Forms with `LaunchFormUseCase`
@@ -434,12 +434,18 @@ sync state behind it is kept on the device
     `CompleteFormSubmissionUseCase`. It is the one owner of record selection
     (`selectedEntityId` / `selectedSubmissionId`): `SurveyMapViewModel` keeps
     only the highlighted feature, updated from `DataCollectionEvent`s, and
-    selections made on the map flow back through the shell. Three pieces of UI
-    infrastructure are allowed in its state and dependencies by exception:
-    the shared `FormWizardController` (Compose snapshot state), the
-    `WebMapDrawingHost` (`ui/datacollection/`) that edits it while drawing, and
-    `PdfExportClient` (`client/pdf/`), the platform file delivery, which the
-    ViewModel wraps in the `RecordReportExporter` its parts work through.
+    selections made on the map flow back through the shell. Two pieces of UI
+    infrastructure are allowed in its state by exception: the shared
+    `FormWizardController` (Compose snapshot state) and the
+    `WebMapDrawingHost` (`ui/datacollection/`) that edits it while drawing.
+    `RecordSharingViewModel` (sharing records: the GeoID QR code dialog, the
+    Share PDF sheet, and the PDF export message) observes survey content
+    through `SurveyRepository`, the collector through `AuthRepository`, and
+    units through `SettingsRepository`; it builds reports with
+    `GenerateRecordReportUseCase` and records each as a receipt with
+    `RecordImpactEventUseCase`. One piece of UI infrastructure is allowed in
+    its dependencies by exception: `PdfExportClient` (`client/pdf/`), the
+    platform file delivery, which it wraps in the `RecordReportExporter`.
     `WorkbenchViewModel` (`mobileWebApp/workbench`, the workbench around the
     mobile app in the browser: simulated device form factor and orientation, the XForms `<h:html>` editor and example survey
     switcher, and debug/simulation tools such as cycling sync status and

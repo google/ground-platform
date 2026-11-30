@@ -80,8 +80,7 @@ sealed interface DataCollectionEvent {
 /**
  * Screen state of data collection: the selected record (map feature and / or submission) shown in
  * the entity bottom sheet and the dashboard's details card, the open form (its wizard controller,
- * target feature, and `entityref` picker), the web dashboard's draw-on-map session, and the QR code
- * and PDF export dialogs.
+ * target feature, and `entityref` picker), and the web dashboard's draw-on-map session.
  *
  * [OpenFormState.activeFormWizardController] and [WebFormMapState.webMapDrawing] are UI
  * infrastructure from `shared/ui`, the only non-domain values in the state: the controller drives
@@ -103,8 +102,6 @@ data class DataCollectionUiState(
    * The web dashboard's main map and form panel while a Form is open: drawing, framing, and focus.
    */
   val webMap: WebFormMapState = WebFormMapState(),
-  /** The GeoID QR code and PDF export dialogs of records. */
-  val sharing: RecordSharingState = RecordSharingState(),
 ) {
   /** Forms collectors can start from the mobile app's entry points. */
   val mobileForms: List<FormPreviewItem>
@@ -141,9 +138,6 @@ data class DataCollectionUiState(
   val activeDataCollectionForm: FormPreviewItem?
     get() =
       openForm.activeDataCollectionFormId?.let { id -> survey.forms.firstOrNull { it.id == id } }
-
-  val activeQrCodeEntity: GeospatialEntityItem?
-    get() = sharing.activeQrCodeEntityId?.let { id -> survey.entities.firstOrNull { it.id == id } }
 
   /**
    * The forms that request entities of [entity]'s dataset type and are available on the asking
@@ -316,18 +310,6 @@ data class WebFormMapState(
   val webMapFramingRequest: MapFramingRequest? = null,
   /** The question the web form panel should scroll to and highlight, or `null`. */
   val webFormFocusRequest: FormFocusRequest? = null,
-)
-
-/** The GeoID QR code and PDF export dialogs of records. */
-data class RecordSharingState(
-  /** Map feature whose GeoID QR code dialog is open, or `null`. */
-  val activeQrCodeEntityId: String? = null,
-  /** The open Share PDF sheet, or `null`. */
-  val activeSharedPdfSheet: SharedPdfSheetState? = null,
-  /** Short confirmation or error after a PDF action (e.g. `"Saved …pdf"`), or `null`. */
-  val pdfExportMessage: UiText? = null,
-  /** True when the platform can hand files to other apps via the system share sheet. */
-  val canSharePdfFiles: Boolean = false,
 )
 
 /**

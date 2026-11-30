@@ -114,6 +114,7 @@ class SessionCoordinator(
     dashboard.reset()
     uploads.reset()
     dataCollection.reset()
+    viewModels.recordSharing.reset()
     viewModels.listSearch.reset()
     notices.clear()
   }

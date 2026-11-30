@@ -242,8 +242,8 @@ internal fun WebDashboardPage(
 @Composable
 private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: WebDashboardActions) {
   val dataCollection = uiState.dataCollection
-  val activeQrEntity = dataCollection.activeQrCodeEntity
-  val activePdfSheet = dataCollection.sharing.activeSharedPdfSheet
+  val activeQrEntity = uiState.recordSharing.activeQrCodeEntity
+  val activePdfSheet = uiState.recordSharing.activeSharedPdfSheet
   if (uiState.map.isLayersSheetOpen) {
     LayersControlDialog(
       imagery = uiState.mapImagery,
@@ -253,15 +253,15 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
   }
   if (activeQrEntity != null) {
     EntityQrCodeModalDialog(
-      actions = actions.dataCollection,
+      actions = actions.recordSharing,
       entity = activeQrEntity,
       isWeb = true,
     )
   }
   if (activePdfSheet != null) {
     SharePdfToAppModalDialog(
-      uiState = dataCollection,
-      actions = actions.dataCollection,
+      uiState = uiState.recordSharing,
+      actions = actions.recordSharing,
       sheet = activePdfSheet,
     )
   }
@@ -273,8 +273,8 @@ private fun BoxScope.DashboardDialogs(uiState: WebDashboardUiState, actions: Web
     )
   }
   PdfExportMessageSnackbar(
-    uiState = dataCollection,
-    actions = actions.dataCollection,
+    uiState = uiState.recordSharing,
+    actions = actions.recordSharing,
     modifier = Modifier.align(Alignment.BottomCenter),
   )
   ImpactMessageSnackbar(

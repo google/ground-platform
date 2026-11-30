@@ -210,6 +210,20 @@ class SessionCoordinatorTest {
   }
 
   @Test
+  fun reset_closesTheRecordSharingDialogs() {
+    val coordinator =
+      SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), RecordingShell())
+    viewModels.recordSharing.openEntityQrCode(NYR_104)
+    check(viewModels.recordSharing.uiState.value.activeQrCodeEntity?.id == NYR_104) {
+      "The QR code dialog opens on a map feature of the active survey"
+    }
+
+    coordinator.reset()
+
+    assertNull(viewModels.recordSharing.uiState.value.activeQrCodeEntityId)
+  }
+
+  @Test
   fun reset_returnsTheDashboardLayoutAndTheUploadsFiltersToTheirDefaults() {
     val coordinator =
       SessionCoordinator(holder, viewModels, holder.koin.get<NoticeRepository>(), RecordingShell())

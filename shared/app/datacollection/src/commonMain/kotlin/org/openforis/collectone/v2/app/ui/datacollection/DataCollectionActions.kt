@@ -151,15 +151,11 @@ interface DataCollectionEntityRefActions {
 /** User intents of data collection. Implemented by [DataCollectionViewModel]. */
 interface DataCollectionActions :
   FormMapInteraction,
-  RecordShareActions,
   DataCollectionRecordActions,
   DataCollectionFormActions,
   DataCollectionEntityRefActions
 
-/**
- * The GeoID QR code and record PDF export intents of data collection: the subset of
- * [DataCollectionActions] the record share dialogs need.
- */
+/** Sharing records: the GeoID QR code and PDF reports. Implemented by [RecordSharingViewModel]. */
 interface RecordShareActions {
   fun openEntityQrCode(entityId: String)
 
