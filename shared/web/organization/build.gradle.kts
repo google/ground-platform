@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 // The organization feature of the web console (see docs/technical/client/modules.md): the
-// Organizations and Organization pages, their panes, the organization library's ViewModel and UI
-// state (ui.organization), and its Koin module.
+// Organizations and Organization pages, their panes, their ViewModels and UI states
+// (ui.organization), and its Koin module.
 plugins {
   id("collectone.kmp.library")
   id("collectone.kmp.compose")

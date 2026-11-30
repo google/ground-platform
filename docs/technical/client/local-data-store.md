@@ -389,13 +389,22 @@ sync state behind it is kept on the device
     `ImpactEventRepository`, and uploads with `SyncMutationsUseCase`. Showing
     the `Uploads` sub-screen and sync notices are `UploadsEvent`s the shell
     applies. `OrganizationViewModel` (the web organizations directory and the
-    organization page's details, surveys, members, and imagery sources)
-    observes organizations through `OrganizationRepository`, surveys through
-    `SurveyRepository`, and the signed-in user through `AuthRepository`; it
-    creates organizations with `CreateOrganizationUseCase`, invites people
-    with `InviteOrganizationMemberUseCase`, and edits imagery sources with
-    `ManageImagerySourcesUseCase`, while simple membership changes pass
-    straight to the repository. Page switches and turning a removed imagery
+    organization page's details, surveys, and members) observes organizations
+    through `OrganizationRepository`, surveys through `SurveyRepository`, and
+    the signed-in user through `AuthRepository`; it creates organizations
+    with `CreateOrganizationUseCase`, updates them with
+    `UpdateOrganizationUseCase`, invites people with
+    `InviteOrganizationMemberUseCase`, and changes memberships with
+    `ManageOrganizationMembersUseCase`. It keeps which organization is open
+    together with the page notice, and records the open organization in
+    `OpenOrganizationRepository` (in memory). `OrganizationImageryViewModel`
+    (the page's Imagery tab) edits imagery sources with
+    `ManageImagerySourcesUseCase`. `OrganizationLibraryViewModel` (the page's
+    Dictionary, Templates, and Purposes tabs) observes libraries through
+    `LibraryRepository` and the open organization through
+    `OpenOrganizationRepository`, lists them with
+    `ListOrganizationLibraryUseCase`, and edits them with
+    `ManageLibraryUseCase`. Page switches and turning a removed imagery
     source off on the map are `OrganizationEvent`s the shell applies; the
     resizable left panel's width stays with `DashboardViewModel`, shared with
     the dashboard. `SurveyEditorViewModel` (the Survey editor: the working

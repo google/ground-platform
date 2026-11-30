@@ -208,7 +208,11 @@ Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 `OrganizationImagerySourcesPane.kt` for the cost and imagery tabs, `OrganizationProfileFields.kt`
 for the Type and Country pickers, and `OrganizationPages.kt` for the page's
 tabs). Both pages are stateless `(uiState, actions)` screens
-driven by `OrganizationViewModel` (`ui/organization/`); the directory, relation,
+driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
+organization page's details and members); the page's Imagery tab is driven by
+`OrganizationImageryViewModel` and its library tabs by
+`OrganizationLibraryViewModel`, which follows the open organization through
+`OpenOrganizationRepository`. The directory, relation,
 and member-grouping rules live in `domain/model/OrganizationDirectory.kt`.
 
 The library model (`domain/model/LibraryModels.kt`: concepts, Form templates,
