@@ -37,7 +37,7 @@ import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
-import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftForms
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
@@ -188,11 +188,9 @@ class SurveyFormsViewModel(
                 boostedConceptIds = context.purposeConceptIds,
               )
               .map { match ->
-                ImportMatch(
+                ImportMatchState(
                   questionKey = match.question.key,
-                  questionLabel = match.question.label,
                   concept = match.concept,
-                  sourceLabel = context.sourceLabel(match.concept),
                   isStrong = match.isStrong,
                 )
               }

@@ -656,7 +656,7 @@ internal fun ImportMatchesCard(
 
 @Composable
 private fun ImportMatchRow(
-  match: org.openforis.collectone.v2.web.domain.model.editor.ImportMatch,
+  match: ImportMatch,
   language: String,
   actions: ConceptLinkActions,
 ) {

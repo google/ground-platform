@@ -48,12 +48,9 @@ data class ActiveSurveyDraft(
 )
 
 /** A question of a just-imported Form that matches a dictionary concept. */
-data class ImportMatch(
+data class ImportMatchState(
   val questionKey: String,
-  val questionLabel: String,
   val concept: LibraryConcept,
-  /** Where the concept comes from: its organization's name or its vocabulary. */
-  val sourceLabel: String,
   /** Whether the match is exact or near-exact (pre-checked). */
   val isStrong: Boolean,
   val isChecked: Boolean = isStrong,
@@ -73,7 +70,7 @@ data class FormEditingState(
   val previewTarget: FormPreviewTarget = FormPreviewTarget.MOBILE,
   val undoRedo: SurveyUndoRedoStack = SurveyUndoRedoStack(),
   /** Concepts suggested for the unlinked questions of the Form, after it was imported. */
-  val importMatches: List<ImportMatch> = emptyList(),
+  val importMatches: List<ImportMatchState> = emptyList(),
 )
 
 /** Why the sample plots of a layer couldn't be generated. */

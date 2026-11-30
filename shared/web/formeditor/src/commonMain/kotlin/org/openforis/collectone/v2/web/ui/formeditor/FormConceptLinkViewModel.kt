@@ -28,7 +28,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinking
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.BuildConceptFromQuestionUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
@@ -38,6 +38,18 @@ import org.openforis.collectone.v2.web.resources.formeditor_error_dictionary_man
 import org.openforis.collectone.v2.web.resources.formeditor_error_enter_label
 import org.openforis.collectone.v2.web.resources.formeditor_error_notes_cant_be_linked
 import org.openforis.collectone.v2.web.resources.formeditor_error_question_not_found
+
+/** A question of a just-imported Form matched to a dictionary concept, with UI labels. */
+data class ImportMatch(
+  val questionKey: String,
+  val questionLabel: String,
+  val concept: LibraryConcept,
+  /** Where the concept comes from: its organization's name or its vocabulary. */
+  val sourceLabel: String,
+  /** Whether the match is exact or near-exact (pre-checked). */
+  val isStrong: Boolean,
+  val isChecked: Boolean = isStrong,
+)
 
 /** State of dictionary concept suggestions and post-import matches for one Form. */
 data class FormConceptLinkUiState(
@@ -73,12 +85,36 @@ class FormConceptLinkViewModel(
         mutableSuggestions,
         draftEditing.session,
         draftEditing.activeSurvey,
-      ) { suggestions, session, active ->
+        libraryFlow,
+      ) { suggestions, session, active, context ->
         val readOnly = session.isReadOnly(active)
-        val matches = session.forms[formKey]?.importMatches.orEmpty()
+        val questionsByKey =
+          (session.draft ?: active.saved)
+            ?.forms
+            ?.firstOrNull { it.key == formKey }
+            ?.form
+            ?.questions
+            ?.associateBy { it.key }
+            .orEmpty()
+        val matches =
+          if (readOnly) {
+            emptyList()
+          } else {
+            session.forms[formKey]?.importMatches.orEmpty().map { match ->
+              val question = questionsByKey[match.questionKey]
+              ImportMatch(
+                questionKey = match.questionKey,
+                questionLabel = question?.label?.ifBlank { question.name }.orEmpty(),
+                concept = match.concept,
+                sourceLabel = context.sourceLabel(match.concept),
+                isStrong = match.isStrong,
+                isChecked = match.isChecked,
+              )
+            }
+          }
         FormConceptLinkUiState(
           conceptSuggestions = if (readOnly) null else suggestions,
-          importMatches = if (readOnly) emptyList() else matches,
+          importMatches = matches,
         )
       }
       .stateIn(coroutineScope, SharingStarted.Eagerly, FormConceptLinkUiState())
@@ -270,11 +306,9 @@ class FormConceptLinkViewModel(
           boostedConceptIds = context.purposeConceptIds,
         )
         .map { match ->
-          ImportMatch(
+          ImportMatchState(
             questionKey = match.question.key,
-            questionLabel = match.question.label,
             concept = match.concept,
-            sourceLabel = context.sourceLabel(match.concept),
             isStrong = match.isStrong,
           )
         }

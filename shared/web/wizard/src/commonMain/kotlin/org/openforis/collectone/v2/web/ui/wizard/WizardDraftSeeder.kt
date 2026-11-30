@@ -22,7 +22,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
-import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
@@ -131,11 +131,9 @@ internal class WizardDraftSeeder(
                 boostedConceptIds = emptySet(),
               )
               .map { match ->
-                ImportMatch(
+                ImportMatchState(
                   questionKey = match.question.key,
-                  questionLabel = match.question.label,
                   concept = match.concept,
-                  sourceLabel = "",
                   isStrong = match.isStrong,
                 )
               }
