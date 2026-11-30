@@ -85,7 +85,7 @@ val WebAppState.surveyEditor: SurveyEditorViewModels
 
 /** The session's Survey Creation Wizard. */
 val WebAppState.createSurveyWizard: CreateSurveyWizardViewModel
-  get() = sessionViewModelForTest(surveyEditor)
+  get() = sessionViewModelForTest()
 
 /** The session's Impact views. */
 val WebAppState.impact: ImpactViewModel

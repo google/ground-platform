@@ -19,21 +19,20 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.Organization
+import org.openforis.collectone.v2.app.domain.model.editor.withOrganization
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.ImportWizardFormUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_import_parse_failed
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 1 (Overview): title, description, organization, and how the survey starts. */
-internal class WizardOverviewHandler(
-  private val core: CreateSurveyWizardStore,
-  private val surveyEditor: SurveyEditorViewModels,
-) : WizardOverviewActions {
+internal class WizardOverviewHandler(private val core: CreateSurveyWizardStore) :
+  WizardOverviewActions {
   /** Applies the default organization once organizations load; cancelled when one is chosen. */
   private var defaultOrganizationJob: Job? = null
 
@@ -55,11 +54,11 @@ internal class WizardOverviewHandler(
 
   override fun updateTitle(title: String) {
     core.update { it.copy(title = title, showOverviewValidationErrors = true) }
-    surveyEditor.updateDetails { it.copy(title = title) }
+    core.editDraft { it.copy(details = it.details.copy(title = title)) }
   }
 
   override fun updateDescription(description: String) {
-    surveyEditor.updateDetails { it.copy(description = description) }
+    core.editDraft { it.copy(details = it.details.copy(description = description)) }
   }
 
   override fun selectOrganization(organizationId: String?) {
@@ -73,23 +72,26 @@ internal class WizardOverviewHandler(
    * not have it yet), moving its survey area along if it was the previous organization's default.
    */
   fun applyOrganization(organizationId: String?, known: Organization? = null) {
-    val previousOrgId = surveyEditor.uiState.value.draft.details.organizationId
-    val previousOrg = previousOrgId?.let { id ->
-      surveyEditor.uiState.value.organizations.firstOrNull { it.id == id }
+    val orgs = core.organizations.value
+    val previousOrgId = core.draft.details.organizationId
+    val previousOrg = previousOrgId?.let { id -> orgs.firstOrNull { it.id == id } }
+    core.editDraftWithSection { before ->
+      val updated = before.draft.withOrganization(organizationId)
+      val fellBack = updated.sharing.policy != before.draft.sharing.policy
+      val nextNotice =
+        if (fellBack) SurveyDraftNotice.AccessRestrictedWithoutOrganization else before.notice
+      before.copy(draft = updated, notice = nextNotice)
     }
-    surveyEditor.setOrganization(organizationId)
     val org =
       known?.takeIf { it.id == organizationId }
-        ?: organizationId?.let { id ->
-          surveyEditor.uiState.value.organizations.firstOrNull { it.id == id }
-        }
-    val currentArea = surveyEditor.uiState.value.draft.details.surveyArea
+        ?: organizationId?.let { id -> orgs.firstOrNull { it.id == id } }
+    val currentArea = core.draft.details.surveyArea
     if (WizardDraftEdits.followsOrganizationArea(currentArea, previousOrg)) {
-      surveyEditor.setSurveyArea(org?.defaultSurveyArea())
+      core.editDraft { it.copy(details = it.details.copy(surveyArea = org?.defaultSurveyArea())) }
     }
     if (org != null) {
-      surveyEditor.updateSharing {
-        WizardDraftEdits.organizationSharing(it, org.organizationType)
+      core.editDraft {
+        it.copy(sharing = WizardDraftEdits.organizationSharing(it.sharing, org.organizationType))
       }
     }
   }
@@ -133,7 +135,7 @@ internal class WizardOverviewHandler(
    * Keeps [imported], read from file [fileName], as the Form to start from, and takes its title.
    */
   private fun applyImportedForm(fileName: String, imported: ImportedForm) {
-    val shouldUpdateTitle = surveyEditor.uiState.value.draft.details.title.isBlank()
+    val shouldUpdateTitle = core.draft.details.title.isBlank()
     core.update {
       it.copy(
         title = if (shouldUpdateTitle) imported.form.title else it.title,
@@ -145,7 +147,7 @@ internal class WizardOverviewHandler(
       )
     }
     if (shouldUpdateTitle) {
-      surveyEditor.updateDetails { it.copy(title = imported.form.title) }
+      core.editDraft { it.copy(details = it.details.copy(title = imported.form.title)) }
     }
   }
 
@@ -178,7 +180,7 @@ internal class WizardOverviewHandler(
         appliedImportedXFormsFileName = null,
       )
     }
-    surveyEditor.updateDetails { WizardDraftEdits.withCepProject(it, project) }
+    core.editDraft { it.copy(details = WizardDraftEdits.withCepProject(it.details, project)) }
   }
 
   override fun clearImportedXForms() {

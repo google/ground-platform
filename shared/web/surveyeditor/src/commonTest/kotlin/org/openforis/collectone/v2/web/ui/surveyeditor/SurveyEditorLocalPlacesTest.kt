@@ -50,12 +50,20 @@ class SurveyEditorLocalPlacesTest {
   private class PlacesWithGeocoder(store: LocalStore, override val hasLiveGeocoder: Boolean) :
     PlaceRepository by PlaceRepositoryImpl(store)
 
-  private fun viewModel(store: LocalStore, places: PlaceRepository) =
-    SurveyEditorViewModel(
-      surveyRepository = SurveyRepositoryImpl(store),
-      surveyEditorRepository = SurveyEditorRepositoryImpl(store),
+  private fun viewModel(store: LocalStore, places: PlaceRepository): SurveyEditorViewModel {
+    val surveys = SurveyRepositoryImpl(store)
+    val editorRepo = SurveyEditorRepositoryImpl(store)
+    return SurveyEditorViewModel(
+      surveyRepository = surveys,
+      surveyEditorRepository = editorRepo,
       organizationRepository = OrganizationRepositoryImpl(store),
       authRepository = AuthRepositoryImpl(),
       placeRepository = places,
+      draftEditing =
+        org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository(
+          surveys,
+          editorRepo,
+        ),
     )
+  }
 }

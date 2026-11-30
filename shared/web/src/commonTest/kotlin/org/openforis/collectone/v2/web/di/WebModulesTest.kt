@@ -17,20 +17,12 @@ package org.openforis.collectone.v2.web.di
 import kotlin.test.Test
 import kotlin.test.assertIs
 import org.koin.dsl.koinApplication
-import org.koin.dsl.module
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.v2.app.di.AppConfig
-import org.openforis.collectone.v2.app.di.createAppDataHolder
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.testing.assertEveryDefinitionResolves
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsViewModel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsViewModel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyFormsViewModel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingViewModel
 
 /** The web console's Koin graph ([webModules]) can create every definition. */
 class WebModulesTest {
@@ -39,20 +31,10 @@ class WebModulesTest {
   fun everyDefinitionResolves() {
     val client = SeedUserDataService().client()
     val config = AppConfig(userDataClient = { client })
-    // The parameters the web session passes: its Survey editor and its survey map's scene callback.
-    val holder =
-      createAppDataHolder(overrides = module { includes(webDomainModule, webViewModelModule) })
-    val surveyEditor =
-      SurveyEditorViewModels(
-        editor = holder.newViewModel<SurveyEditorViewModel>(),
-        details = holder.newViewModel<SurveyDetailsViewModel>(),
-        sharing = holder.newViewModel<SurveySharingViewModel>(),
-        datasets = holder.newViewModel<SurveyDatasetsViewModel>(),
-        forms = holder.newViewModel<SurveyFormsViewModel>(),
-      )
+    // The parameter the web session passes: its survey map's scene callback.
     val showSceneOnMap: (ImagerySource?) -> Unit = {}
 
-    assertEveryDefinitionResolves(webModules(config), surveyEditor, showSceneOnMap)
+    assertEveryDefinitionResolves(webModules(config), showSceneOnMap)
   }
 
   @Test

@@ -55,16 +55,14 @@ val surveyEditorModule: Module
         organizationRepository = get(),
         authRepository = get(),
         placeRepository = get(),
+        draftEditing = get(),
         generateSamplePlots = get(),
-        inviteCollaboratorUseCase = get(),
         libraryRepository = get(),
         manageLibraryUseCase = get(),
         resolveLibraryUseCase = get(),
         surveyLifecycle = get(),
-        impactEventRepository = get(),
         entityTableRepository = getOrNull(),
         settingsRepository = get(),
-        draftEditing = get(),
         sampleGenerator = get(),
       )
     }

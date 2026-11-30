@@ -15,18 +15,17 @@ package org.openforis.collectone.v2.web.ui.wizard
 
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.withProgramToggled
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 2 (Mode and purpose): collection mode, purposes, programs, and starter template. */
 internal class WizardPurposeHandler(
   private val core: CreateSurveyWizardStore,
   private val mapFeaturesHandler: WizardMapFeaturesHandler,
   private val seederHandler: WizardDraftSeeder,
-  private val surveyEditor: SurveyEditorViewModels,
 ) : WizardPurposeActions {
   private val session
     get() = core.session
@@ -55,14 +54,16 @@ internal class WizardPurposeHandler(
   }
 
   override fun togglePurposePack(packId: String) {
-    val details = surveyEditor.uiState.value.draft.details
+    val details = core.draft.details
     // A new purpose starts with its default (first) starter template, which presets the programs.
     val selection =
       SurveyWizardRules.purposeSelection(packId, details.purposeIds, uiState.value.library)
     val newPurposeIds = selection.purposeIds
     val alreadySelected = newPurposeIds.isEmpty()
-    surveyEditor.updateDetails {
-      it.copy(purposeIds = newPurposeIds, programIds = selection.programIds)
+    core.editDraft {
+      it.copy(
+        details = it.details.copy(purposeIds = newPurposeIds, programIds = selection.programIds)
+      )
     }
     core.update {
       it.copy(pendingStarterTemplateId = null, starterTemplateId = selection.starterTemplateId)
@@ -88,17 +89,17 @@ internal class WizardPurposeHandler(
     ) {
       updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
-    if (surveyEditor.uiState.value.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
+    if (core.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
       ensurePrimaryLayerAndForm()
     }
   }
 
   override fun updateOtherPurpose(text: String) {
-    surveyEditor.updateOtherPurpose(text)
+    core.editDraft { it.copy(details = it.details.copy(otherPurpose = text)) }
   }
 
   override fun toggleProgram(programId: String) {
-    surveyEditor.toggleProgram(programId)
+    core.editDraft { it.copy(details = it.details.withProgramToggled(programId)) }
   }
 
   override fun selectStarterTemplate(starterTemplateId: String) {
@@ -121,10 +122,10 @@ internal class WizardPurposeHandler(
    * Forms from its templates ([replaceForms]) or keeps the current ones.
    */
   private fun applyStarterTemplate(starterTemplateId: String, replaceForms: Boolean) {
-    val details = surveyEditor.uiState.value.draft.details
+    val details = core.draft.details
     val pack = details.purposeIds.firstNotNullOfOrNull(uiState.value.library::purposePack) ?: return
     val starter = pack.starterTemplate(starterTemplateId)
-    surveyEditor.updateDetails { d -> d.copy(programIds = starter.programIds) }
+    core.editDraft { it.copy(details = it.details.copy(programIds = starter.programIds)) }
     core.update { it.copy(starterTemplateId = starterTemplateId) }
     if (!replaceForms) {
       // Treat the kept Forms as seeded for the new template, so they aren't replaced later.
@@ -139,7 +140,7 @@ internal class WizardPurposeHandler(
     ) {
       updatePrimaryLayerGeometryType(GeometryType.POLYGON)
     }
-    if (surveyEditor.uiState.value.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
+    if (core.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
       ensurePrimaryLayerAndForm()
     }
   }
@@ -150,7 +151,7 @@ internal class WizardPurposeHandler(
    */
   private fun haveSeededFormsBeenEdited(): Boolean =
     WizardDraftEdits.haveSeededFormsBeenEdited(
-      surveyEditor.uiState.value.draft,
+      core.draft,
       session.value.seededFormKeys,
     )
 }

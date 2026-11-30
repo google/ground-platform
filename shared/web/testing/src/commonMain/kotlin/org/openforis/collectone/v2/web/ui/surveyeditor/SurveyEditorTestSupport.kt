@@ -115,8 +115,13 @@ fun surveyEditorViewModel(
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = {
     EditorDefaultNames.ENGLISH
   },
-): SurveyEditorViewModels =
-  SurveyEditorViewModels.create(
+): SurveyEditorViewModels {
+  val draftEditing =
+    org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository(
+      surveyRepository,
+      editorRepository,
+    )
+  return SurveyEditorViewModels.create(
     surveyRepository = surveyRepository,
     surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
@@ -130,21 +135,32 @@ fun surveyEditorViewModel(
       ),
     settingsRepository = settingsRepository,
     loadDefaultNames = loadDefaultNames,
+    draftEditing = draftEditing,
   )
+}
 
 /** A Survey editor over the seeded store's active survey, through the real repositories. */
 fun seededSurveyEditorViewModel(
   store: LocalStore,
   libraryRepository: LibraryRepository? = null,
-): SurveyEditorViewModels =
-  SurveyEditorViewModels.create(
-    surveyRepository = SurveyRepositoryImpl(store),
-    surveyEditorRepository = SurveyEditorRepositoryImpl(store),
+): SurveyEditorViewModels {
+  val surveyRepository = SurveyRepositoryImpl(store)
+  val editorRepository = SurveyEditorRepositoryImpl(store)
+  val draftEditing =
+    org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository(
+      surveyRepository,
+      editorRepository,
+    )
+  return SurveyEditorViewModels.create(
+    surveyRepository = surveyRepository,
+    surveyEditorRepository = editorRepository,
     organizationRepository = OrganizationRepositoryImpl(store),
     authRepository = AuthRepositoryImpl(),
     placeRepository = PlaceRepositoryImpl(store),
     libraryRepository = libraryRepository,
+    draftEditing = draftEditing,
   )
+}
 
 /**
  * A standalone Form editor over [form] with [datasets], like the Form editor tests used to build.

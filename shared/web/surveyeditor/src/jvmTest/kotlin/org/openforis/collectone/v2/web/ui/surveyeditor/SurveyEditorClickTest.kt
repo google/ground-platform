@@ -51,6 +51,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.ui.session.BACKEND_ERROR_BANNER_TAG
 import org.openforis.collectone.v2.app.ui.session.BackendErrorBanner
+import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
@@ -256,15 +257,21 @@ class SurveyEditorClickTest {
       runNow {
         lifecycle.surveyRepository.setActiveSurveyId(SampleSurveysData.CLOSED_SURVEY_ID)
       }
+      val editorRepository = SurveyEditorRepositoryImpl(lifecycle.store)
       val state =
         SurveyEditorViewModels.create(
           surveyRepository = lifecycle.surveyRepository,
-          surveyEditorRepository = SurveyEditorRepositoryImpl(lifecycle.store),
+          surveyEditorRepository = editorRepository,
           organizationRepository = OrganizationRepositoryImpl(lifecycle.store),
           authRepository = lifecycle.authRepository,
           placeRepository = PlaceRepositoryImpl(lifecycle.store),
           surveyLifecycle = lifecycle.lifecycle,
-          impactEventRepository = lifecycle.impactEventRepository,
+          draftEditing =
+            InMemorySurveyDraftEditingRepository(
+              lifecycle.surveyRepository,
+              editorRepository,
+              lifecycle.impactEventRepository,
+            ),
         )
       setContent {
         MaterialTheme {

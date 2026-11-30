@@ -76,6 +76,11 @@ class CreateSurveyWizardViewModelUnitTest {
         LocalStoreTransactionRunner(store),
         libraryRepository = libraries,
       )
+    val draftEditing =
+      org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository(
+        surveys,
+        editorRepo,
+      )
     val surveyEditor =
       SurveyEditorViewModels.create(
         surveyRepository = surveys,
@@ -84,6 +89,7 @@ class CreateSurveyWizardViewModelUnitTest {
         authRepository = auth,
         placeRepository = PlaceRepositoryImpl(store),
         libraryRepository = libraries,
+        draftEditing = draftEditing,
       )
     val wizard =
       CreateSurveyWizardViewModel(
@@ -93,7 +99,7 @@ class CreateSurveyWizardViewModelUnitTest {
         authRepository = auth,
         libraryRepository = libraries,
         createSurveyUseCase = createSurvey,
-        surveyEditor = surveyEditor,
+        draftEditing = draftEditing,
         outboxSyncRepository = outbox,
       )
     val scope = CoroutineScope(Dispatchers.Unconfined + Job())
@@ -181,7 +187,7 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.updateCollectorConsentRequired(true)
 
     wizard.finishWizard()
-    assertIs<CreateSurveyWizardEvent.OpenSurveyEditor>(f.events.last())
+    assertIs<CreateSurveyWizardEvent.OpenSurveyDashboard>(f.events.last())
   }
 
   @Test
@@ -343,7 +349,12 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.finishWizard()
 
     // The server rejected a change: no navigation, the error is shown, and nothing is lost.
-    assertTrue(f.events.none { it is CreateSurveyWizardEvent.OpenSurveyEditor })
+    assertTrue(
+      f.events.none {
+        it is CreateSurveyWizardEvent.OpenSurveyEditor ||
+          it is CreateSurveyWizardEvent.OpenSurveyDashboard
+      }
+    )
     assertNotNull(wizard.uiState.value.importErrorMessage)
     assertFalse(wizard.uiState.value.isFinishing)
     assertEquals(workingId, wizard.uiState.value.workingSurveyId)
@@ -355,7 +366,7 @@ class CreateSurveyWizardViewModelUnitTest {
     wizard.finishWizard()
 
     assertEquals(listOf(workingId, workingId), outbox.retried)
-    val opened = assertIs<CreateSurveyWizardEvent.OpenSurveyEditor>(f.events.last())
+    val opened = assertIs<CreateSurveyWizardEvent.OpenSurveyDashboard>(f.events.last())
     assertEquals(workingId, opened.surveyId)
     assertNull(wizard.uiState.value.importErrorMessage)
   }

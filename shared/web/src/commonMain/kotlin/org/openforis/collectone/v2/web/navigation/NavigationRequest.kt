@@ -110,6 +110,8 @@ private fun createSurveyWizardRequest(
   current: WebRoute?,
 ): NavigationRequest =
   when (event) {
+    is CreateSurveyWizardEvent.OpenSurveyDashboard ->
+      NavigationRequest.LeaveTo(SurveyDashboardRoute(event.surveyId))
     is CreateSurveyWizardEvent.OpenSurveyEditor ->
       if (current is CreateSurveyRoute) {
         NavigationRequest.Replace(SurveyEditorRoute(event.surveyId))

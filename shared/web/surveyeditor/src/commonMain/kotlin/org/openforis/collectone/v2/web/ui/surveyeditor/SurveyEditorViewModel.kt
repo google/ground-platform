@@ -44,7 +44,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
-import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
@@ -54,7 +53,6 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
@@ -89,24 +87,16 @@ class SurveyEditorViewModel(
   authRepository: AuthRepository,
   private val placeRepository: PlaceRepository,
   generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
-  inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   libraryRepository: LibraryRepository? = null,
   private val manageLibraryUseCase: ManageLibraryUseCase? =
     libraryRepository?.let(::ManageLibraryUseCase),
   private val resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
   private val surveyLifecycle: SurveyLifecycleUseCase? = null,
-  impactEventRepository: ImpactEventRepository? = null,
   private val entityTableRepository: EntityTableRepository? = null,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = ::loadEditorDefaultNames,
-  private val draftEditing: SurveyDraftEditingRepository =
-    InMemorySurveyDraftEditingRepository(
-      surveyRepository,
-      surveyEditorRepository,
-      impactEventRepository,
-      CoroutineScope(SupervisorJob() + dispatcher),
-    ),
+  private val draftEditing: SurveyDraftEditingRepository,
   private val sampleGenerator: DraftSamplePlotGenerator =
     DraftSamplePlotGenerator(
       draftEditing,
@@ -122,11 +112,6 @@ class SurveyEditorViewModel(
   SurveyNavigationActions,
   SurveyLifecycleActions,
   SurveyOutcomeActions by outcomeCard {
-
-  init {
-    // Keep unused parameter referenced so signature stays binary-compatible until Step 3.3.
-    @Suppress("UNUSED_EXPRESSION") inviteCollaboratorUseCase
-  }
 
   private val saveSurveyDraft = SaveSurveyDraftUseCase(surveyEditorRepository)
   private val draftSession =
@@ -650,18 +635,11 @@ data class SurveyEditorViewModels(
       manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
       resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
       surveyLifecycle: SurveyLifecycleUseCase? = null,
-      impactEventRepository: ImpactEventRepository? = null,
       entityTableRepository: EntityTableRepository? = null,
       settingsRepository: SettingsRepository? = null,
       loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
         ::loadEditorDefaultNames,
-      draftEditing: SurveyDraftEditingRepository =
-        InMemorySurveyDraftEditingRepository(
-          surveyRepository,
-          surveyEditorRepository,
-          impactEventRepository,
-          CoroutineScope(SupervisorJob() + dispatcher),
-        ),
+      draftEditing: SurveyDraftEditingRepository,
       sampleGenerator: DraftSamplePlotGenerator =
         DraftSamplePlotGenerator(
           draftEditing,
@@ -679,18 +657,16 @@ data class SurveyEditorViewModels(
             organizationRepository = organizationRepository,
             authRepository = authRepository,
             placeRepository = placeRepository,
+            draftEditing = draftEditing,
             generateSamplePlots = generateSamplePlots,
-            inviteCollaboratorUseCase = inviteCollaboratorUseCase,
             dispatcher = dispatcher,
             libraryRepository = libraryRepository,
             manageLibraryUseCase = manageLibraryUseCase,
             resolveLibraryUseCase = resolveLibraryUseCase,
             surveyLifecycle = surveyLifecycle,
-            impactEventRepository = impactEventRepository,
             entityTableRepository = entityTableRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
-            draftEditing = draftEditing,
             sampleGenerator = sampleGenerator,
           ),
         details =

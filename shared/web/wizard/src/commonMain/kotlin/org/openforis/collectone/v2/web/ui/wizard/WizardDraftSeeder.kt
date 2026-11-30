@@ -13,49 +13,48 @@
  */
 package org.openforis.collectone.v2.web.ui.wizard
 
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
+import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
+import org.openforis.collectone.v2.web.domain.model.editor.ImportMatch
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
-import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.ConfigureWizardSurveyDraftUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.domain.usecase.ImportFormIntoDraftUseCase
+import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
+import org.openforis.collectone.v2.web.domain.usecase.SuggestImportConceptMatchesUseCase
 
 /**
- * Applies to the working draft what the wizard's choices call for: the Step 1 start method (copy or
- * import), the primary Map layer and the Forms of the selected purposes, and field validation of
- * sample plots.
+ * Seeds and synchronizes the working survey draft in [core.draftEditing] from the wizard's current
+ * choices (copying an existing survey, importing XForms/CEP, applying Purpose Pack templates, and
+ * adopting the primary Form for plot review).
  */
 internal class WizardDraftSeeder(
   private val core: CreateSurveyWizardStore,
   private val surveyEditorRepository: SurveyEditorRepository,
-  private val surveyEditor: SurveyEditorViewModels,
   private val configureWizardSurveyDraft: ConfigureWizardSurveyDraftUseCase,
 ) {
+  private val importFormIntoDraft = ImportFormIntoDraftUseCase()
+  private val suggestImportConceptMatches =
+    SuggestImportConceptMatchesUseCase(SearchConceptsUseCase())
+
+  private val viewModelScope
+    get() = core.scope
+
   private val session
     get() = core.session
 
   private val uiState
     get() = core.uiState
 
-  private val viewModelScope
-    get() = core.scope
-
-  /**
-   * Materializes the organizer's Step 1 start method (`FROM_SCRATCH`, `COPY_EXISTING`, or
-   * `IMPORT_XFORMS`) into the working draft once, tracking the applied source on [session] so
-   * navigating back to Step 1 and forward again does not overwrite later edits unless the chosen
-   * source survey or imported file actually changed.
-   */
   fun applyOverviewStartMethodIfNeeded() {
     val s = session.value
     when (s.startMethod) {
@@ -71,7 +70,7 @@ internal class WizardDraftSeeder(
         ) {
           viewModelScope.launch {
             val sourceDraft = surveyEditorRepository.getDraft(sourceId)
-            surveyEditor.replaceWorkingDraft({ current ->
+            core.replaceWorkingDraft({ current ->
               configureWizardSurveyDraft.copyStructureFromSource(current, sourceDraft)
             })
             core.update {
@@ -92,15 +91,14 @@ internal class WizardDraftSeeder(
             (s.appliedStartMethod != WizardStartMethod.IMPORT_XFORMS ||
               s.appliedImportedXFormsFileName != s.importedXFormsFileName)
         ) {
-          // Clear previously auto-seeded forms before importing the selected XForms or CEP file.
-          surveyEditor.replaceWorkingDraft(configureWizardSurveyDraft::clearedForImport)
-          val formKey = surveyEditor.importForm(imported)
+          core.replaceWorkingDraft(configureWizardSurveyDraft::clearedForImport)
+          val formKey = importFormIntoSession(imported)
           selectedCep?.plotDataset?.let { plotDataset ->
-            surveyEditor.replaceWorkingDraft({ current ->
+            core.replaceWorkingDraft({ current ->
               configureWizardSurveyDraft.withImportedPlots(current, plotDataset)
             })
           }
-          surveyEditor.select(SurveyEditorSection.Form(formKey))
+          core.selectSection(SurveyEditorSection.Form(formKey))
           core.update {
             it.copy(
               appliedStartMethod = WizardStartMethod.IMPORT_XFORMS,
@@ -112,19 +110,51 @@ internal class WizardDraftSeeder(
     }
   }
 
-  /**
-   * Ensures the working draft has a primary `MAP_LAYER` and a primary `EditorForm` configured
-   * according to the selected Purpose Packs and [WizardMapFeatureSource], plus one Form (with its
-   * own linked dataset) for each further template of the selected Purpose Packs.
-   *
-   * Field validation of sample plots (see [setPlotFieldValidation]) carries over: it's set up again
-   * on the primary Form when a purpose or starter template replaces it, and removed when the survey
-   * no longer uses sample plots for visual interpretation.
-   */
+  private fun importFormIntoSession(imported: ImportedForm): String {
+    val library = uiState.value.library
+    var formKey = ""
+    core.editDraftWithSection { before ->
+      val (updated, key) =
+        importFormIntoDraft(before.draft, imported) { library.concept(it) != null }
+      formKey = key
+      before.copy(draft = updated, section = SurveyEditorSection.Form(key))
+    }
+    if (formKey.isNotEmpty()) {
+      val form = core.draft.forms.firstOrNull { it.key == formKey }?.form
+      val matches =
+        form
+          ?.let {
+            suggestImportConceptMatches(
+                questions = it.questions,
+                concepts = library.concepts,
+                organizationId = library.organizationId,
+                boostedConceptIds = emptySet(),
+              )
+              .map { match ->
+                ImportMatch(
+                  questionKey = match.question.key,
+                  questionLabel = match.question.label,
+                  concept = match.concept,
+                  sourceLabel = "",
+                  isStrong = match.isStrong,
+                )
+              }
+          }
+          .orEmpty()
+      if (matches.isNotEmpty()) {
+        core.draftEditing.update { editing ->
+          val current = editing.forms[formKey] ?: FormEditingState()
+          editing.copy(forms = editing.forms + (formKey to current.copy(importMatches = matches)))
+        }
+      }
+    }
+    return formKey
+  }
+
   fun ensurePrimaryLayerAndForm() {
     val s = session.value
     val library = uiState.value.library
-    val currentPurposeIds = surveyEditor.uiState.value.draft.details.purposeIds
+    val currentPurposeIds = core.draft.details.purposeIds
     val effectiveMode = s.effectiveCollectionMode(currentPurposeIds)
     val hasPurposeSelectionChanged =
       currentPurposeIds.toSet() != s.seededPurposeIds ||
@@ -134,10 +164,10 @@ internal class WizardDraftSeeder(
     val review = activePlotReview()
     val keepsReview = SurveyWizardRules.offersPlotFieldValidation(s.mapFeatureSource, effectiveMode)
     if (review != null && !keepsReview) {
-      surveyEditor.replaceWorkingDraft({ removePlotReview(it, review.first, effectiveMode) })
+      core.replaceWorkingDraft({ removePlotReview(it, review.first, effectiveMode) })
     }
 
-    surveyEditor.replaceWorkingDraft({ current ->
+    core.replaceWorkingDraft({ current ->
       val syncResult =
         configureWizardSurveyDraft.synchronizePrimaryLayerAndForms(
           current = current,
@@ -167,21 +197,18 @@ internal class WizardDraftSeeder(
     if (review != null && keepsReview) applyPlotReview(review.second)
   }
 
-  /** The primary layer's key and review options while field validation is on, else `null`. */
   private fun activePlotReview(): Pair<String, PlotReviewOptions>? =
-    configureWizardSurveyDraft.activePlotReview(surveyEditor.uiState.value.draft)
+    configureWizardSurveyDraft.activePlotReview(core.draft)
 
-  /** Sets up the review for [options] with the primary Form as its desk check. */
   fun applyPlotReview(options: PlotReviewOptions) {
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
     val primaryFormKey = draft.forms.firstOrNull()?.key ?: return
-    surveyEditor.replaceWorkingDraft({ current ->
+    core.replaceWorkingDraft({ current ->
       PlotReviewWorkflow.apply(current, layer.key, options, deskFormKey = primaryFormKey)
     })
   }
 
-  /** Removes plot review from [layerKey] and restores the adopted desk Form's availability. */
   fun removePlotReview(
     draft: SurveyEditorDraft,
     layerKey: String,
@@ -189,7 +216,6 @@ internal class WizardDraftSeeder(
   ): SurveyEditorDraft =
     configureWizardSurveyDraft.withoutPlotReview(draft, layerKey, effectiveMode)
 
-  /** The chosen [starterTemplateId] keyed by the selected purpose in [purposeIds], if any. */
   fun starterTemplateIds(
     purposeIds: List<String>,
     starterTemplateId: String,

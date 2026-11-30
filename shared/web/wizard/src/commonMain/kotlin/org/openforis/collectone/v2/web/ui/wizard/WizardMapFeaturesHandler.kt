@@ -15,24 +15,27 @@ package org.openforis.collectone.v2.web.ui.wizard
 
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.withDataset
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan
+import org.openforis.collectone.v2.web.domain.model.editor.SamplePlotLayers
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftDatasets
+import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
+import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
-/** Step 4 (Map features): where map features come from and the primary Map layer. */
+/** Step 4 (Map features): primary layer source, geometry type, sample plots, and field review. */
 internal class WizardMapFeaturesHandler(
   private val core: CreateSurveyWizardStore,
   private val seederHandler: WizardDraftSeeder,
-  private val surveyEditor: SurveyEditorViewModels,
 ) : WizardMapFeaturesActions {
   private val session
     get() = core.session
@@ -52,16 +55,24 @@ internal class WizardMapFeaturesHandler(
     starterTemplateId: String,
   ): Map<String, String> = seederHandler.starterTemplateIds(purposeIds, starterTemplateId)
 
+  private fun updateDataset(key: String, transform: (EntityDataset) -> EntityDataset) {
+    core.editDraft { it.withDataset(key, transform) }
+  }
+
   override fun setPlotFieldValidation(enabled: Boolean) {
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val layer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
     if (enabled) {
-      val options = PlotReviewWorkflow.setup(draft, layer.key).options
+      val options =
+        org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow.setup(
+            draft,
+            layer.key,
+          )
+          .options
       applyPlotReview(options.copy(fieldValidation = true))
     } else {
       val effectiveMode = session.value.effectiveCollectionMode(draft.details.purposeIds)
-      surveyEditor.replaceWorkingDraft({ removePlotReview(it, layer.key, effectiveMode) })
-      // The primary Form goes back to the collection mode's availability and save-to.
+      core.replaceWorkingDraft({ removePlotReview(it, layer.key, effectiveMode) })
       ensurePrimaryLayerAndForm()
     }
   }
@@ -70,21 +81,19 @@ internal class WizardMapFeaturesHandler(
     if (options.fieldValidation) applyPlotReview(options) else setPlotFieldValidation(false)
   }
 
-  /** Adds the sample plots layer, with [defaultSubPlot] as its sub-plot mode. */
   private fun addSamplePlotsLayer(defaultSubPlot: SubPlotMode) {
-    surveyEditor.addSamplePlotsLayer()
-    if (defaultSubPlot == SampleDesignConfig().subPlot) return
-    val added =
-      surveyEditor.uiState.value.draft.datasets.firstOrNull {
-        it.kind == DatasetKind.MAP_LAYER && it.isGenerated
-      } ?: return
-    surveyEditor.updateDataset(added.key) { layer ->
-      WizardDraftEdits.withSubPlotMode(layer, defaultSubPlot)
+    var addedKey = ""
+    core.editDraftWithSection { before ->
+      val (updated, layerKey) = SamplePlotLayers.newLayer(before.draft)
+      addedKey = layerKey
+      before.copy(draft = updated, section = SurveyEditorSection.Dataset(layerKey))
     }
+    if (defaultSubPlot == SampleDesignConfig().subPlot || addedKey.isEmpty()) return
+    updateDataset(addedKey) { layer -> WizardDraftEdits.withSubPlotMode(layer, defaultSubPlot) }
   }
 
   override fun selectMapFeatureSource(source: WizardMapFeatureSource) {
-    val purposeIds = surveyEditor.uiState.value.draft.details.purposeIds
+    val purposeIds = core.draft.details.purposeIds
     val nextMode = SurveyWizardRules.defaultCollectionMode(purposeIds, source)
     core.update {
       it.copy(
@@ -93,7 +102,7 @@ internal class WizardMapFeaturesHandler(
         isMapFeatureSourceOverridden = true,
       )
     }
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val primaryLayer = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
     when (source) {
       WizardMapFeatureSource.SAMPLE_PLOTS -> {
@@ -101,7 +110,7 @@ internal class WizardMapFeaturesHandler(
         if (primaryLayer == null) {
           addSamplePlotsLayer(defaultSubPlot)
         } else if (!primaryLayer.isGenerated) {
-          surveyEditor.updateDataset(primaryLayer.key) { layer ->
+          updateDataset(primaryLayer.key) { layer ->
             WizardDraftEdits.asSamplePlotsLayer(layer, defaultSubPlot)
           }
         }
@@ -116,47 +125,43 @@ internal class WizardMapFeaturesHandler(
               starterTemplateIds =
                 starterTemplateIds(draft.details.purposeIds, session.value.starterTemplateId),
             )
-          surveyEditor.updateDataset(primaryLayer.key) { layer ->
+          updateDataset(primaryLayer.key) { layer ->
             WizardDraftEdits.asFieldFreeformLayer(layer, draft.details.title, geometryType)
           }
         } else if (primaryLayer != null) {
-          surveyEditor.updateDataset(primaryLayer.key) { it.copy(fieldCreationEnabled = true) }
+          updateDataset(primaryLayer.key) { it.copy(fieldCreationEnabled = true) }
         }
       }
       WizardMapFeatureSource.IMPORT_FILE -> {
         if (primaryLayer != null && primaryLayer.isGenerated) {
-          surveyEditor.updateDataset(primaryLayer.key) { WizardDraftEdits.asImportTarget(it) }
+          updateDataset(primaryLayer.key) { WizardDraftEdits.asImportTarget(it) }
         }
       }
     }
-    if (surveyEditor.uiState.value.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
+    if (core.draft.datasets.any { it.kind == DatasetKind.MAP_LAYER }) {
       ensurePrimaryLayerAndForm()
     }
   }
 
   override fun updatePrimaryLayerDisplayName(name: String) {
-    val primary =
-      surveyEditor.uiState.value.draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
-        ?: return
-    surveyEditor.updateDataset(primary.key) { it.copy(displayName = name) }
+    val primary = core.draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
+    updateDataset(primary.key) { it.copy(displayName = name) }
   }
 
   override fun updatePrimaryLayerGeometryType(kind: GeometryType) {
     core.update { it.copy(isGeometryTypeOverridden = true) }
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val primary = draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
-    surveyEditor.updateDataset(primary.key) { it.copy(geometryType = kind) }
+    updateDataset(primary.key) { it.copy(geometryType = kind) }
     val primaryForm = draft.forms.firstOrNull() ?: return
-    surveyEditor.updateForm(primaryForm.key) { form ->
+    core.updateForm(primaryForm.key) { form ->
       WizardDraftEdits.withPrimaryGeometryType(form, kind)
     }
   }
 
   override fun updatePrimaryLayerFieldCreation(enabled: Boolean) {
-    val primary =
-      surveyEditor.uiState.value.draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
-        ?: return
-    surveyEditor.updateDataset(primary.key) { it.copy(fieldCreationEnabled = enabled) }
+    val primary = core.draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER } ?: return
+    updateDataset(primary.key) { it.copy(fieldCreationEnabled = enabled) }
   }
 
   override fun confirmEudrPlotsUnderFourHa(confirmed: Boolean) {
@@ -164,11 +169,8 @@ internal class WizardMapFeaturesHandler(
     if (
       !confirmed &&
         SurveyWizardRules.requiresEudrPolygonGuardrail(
-          surveyEditor.uiState.value.draft.details.purposeIds,
-          starterTemplateIds(
-            surveyEditor.uiState.value.draft.details.purposeIds,
-            session.value.starterTemplateId,
-          ),
+          core.draft.details.purposeIds,
+          starterTemplateIds(core.draft.details.purposeIds, session.value.starterTemplateId),
         )
     ) {
       updatePrimaryLayerGeometryType(GeometryType.POLYGON)
@@ -176,17 +178,49 @@ internal class WizardMapFeaturesHandler(
   }
 
   override fun importPrimaryMapLayer(plan: MapLayerImportPlan) {
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val existingEmpty =
       draft.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER && it.rows.isEmpty() }
-    val importedKey = surveyEditor.importMapLayer(plan)
+    var importedKey = ""
+    core.editDraftWithSection { before ->
+      val (updated, key) = SurveyDraftDatasets.importMapLayer(before.draft, plan)
+      importedKey = key
+      before.copy(draft = updated, section = SurveyEditorSection.Dataset(key))
+    }
     if (existingEmpty != null && existingEmpty.key != importedKey) {
-      surveyEditor.deleteDataset(existingEmpty.key)
+      core.editDraft { SurveyDraftDatasets.delete(it, existingEmpty.key) }
     }
     core.update { it.copy(mapFeatureSource = WizardMapFeatureSource.IMPORT_FILE) }
   }
 
   override fun createDatasetForChoiceQuestion(questionIndex: Int, kind: DatasetKind) {
-    surveyEditor.createDatasetForChoiceQuestion(questionIndex, kind)
+    val formKey =
+      (core.draftEditing.session.value.section as? SurveyEditorSection.Form)?.key
+        ?: core.draft.forms.firstOrNull()?.key
+        ?: return
+    val names = EditorDefaultNames.ENGLISH
+    val before = core.draft
+    core.editDraft {
+      SurveyDraftDatasets.createForChoiceQuestion(
+        it,
+        formKey,
+        questionIndex,
+        kind,
+        names.dataset(kind),
+      )
+    }
+    val after = core.draft
+    val mutation =
+      org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorMutation.between(
+        before,
+        after,
+        formKey,
+      ) ?: return
+    core.draftEditing.update { s ->
+      val current = s.forms[formKey] ?: return@update s
+      s.copy(
+        forms = s.forms + (formKey to current.copy(undoRedo = current.undoRedo.record(mutation)))
+      )
+    }
   }
 }

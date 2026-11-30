@@ -17,12 +17,10 @@ import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardDraftEdits
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModels
 
 /** Step 6 (Sharing): collector consent and CARE data sovereignty defaults. */
 internal class WizardSharingStepHandler(
   private val core: CreateSurveyWizardStore,
-  private val surveyEditor: SurveyEditorViewModels,
   private val evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
 ) : WizardSharingActions {
   private val session
@@ -38,7 +36,7 @@ internal class WizardSharingStepHandler(
    */
   fun maybeApplyCareDefaultsOnSharingStep() {
     if (session.value.isCareSovereigntyApplied) return
-    val draft = surveyEditor.uiState.value.draft
+    val draft = core.draft
     val org = uiState.value.selectedOrganization
     val conceptIds = evaluateImpactReadiness.extractLinkedConceptIds(draft)
     val reason = SurveyWizardRules.careDefaultsReason(org?.organizationType, conceptIds) ?: return
@@ -52,18 +50,22 @@ internal class WizardSharingStepHandler(
     core.update {
       it.copy(isCollectorConsentRequired = required, collectorConsentText = defaultText)
     }
-    surveyEditor.updateSharing { WizardDraftEdits.withCollectorConsent(it, required, defaultText) }
+    core.editDraft {
+      it.copy(sharing = WizardDraftEdits.withCollectorConsent(it.sharing, required, defaultText))
+    }
   }
 
   override fun updateCollectorConsentText(text: String) {
     core.update { it.copy(collectorConsentText = text) }
-    surveyEditor.updateSharing { it.copy(collectorConsentText = text) }
+    core.editDraft { it.copy(sharing = it.sharing.copy(collectorConsentText = text)) }
   }
 
   override fun applyCareSovereigntyDefaults() {
     val nextConsentText =
       session.value.collectorConsentText.ifBlank { SurveyWizardRules.DEFAULT_FPIC_CONSENT_TEXT }
-    surveyEditor.updateSharing { WizardDraftEdits.careSovereigntySharing(it, nextConsentText) }
+    core.editDraft {
+      it.copy(sharing = WizardDraftEdits.careSovereigntySharing(it.sharing, nextConsentText))
+    }
     core.update {
       it.copy(
         isCareSovereigntyApplied = true,

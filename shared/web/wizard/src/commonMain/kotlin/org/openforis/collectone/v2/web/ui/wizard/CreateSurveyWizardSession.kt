@@ -34,7 +34,6 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.domain.model.editor.WizardStartMethod
 import org.openforis.collectone.v2.web.domain.usecase.EvaluateWizardImpactReadinessUseCase
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 
 /**
  * What the Survey Creation Wizard keeps beside the working draft: the current step, which
@@ -212,19 +211,21 @@ internal fun resumedWizardSession(
  */
 internal fun buildCreateSurveyWizardUiState(
   s: CreateSurveyWizardSession,
-  editorUi: SurveyEditorUiState,
+  draft: SurveyEditorDraft,
+  signedInUserEmail: String,
   surveys: List<SurveyPreviewItem>,
   organizations: List<Organization>,
   libraries: Map<String, OrganizationLibrary>,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
-  evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
+  resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
+  evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
+    EvaluateWizardImpactReadinessUseCase(),
 ): CreateSurveyWizardUiState {
-  val draft = editorUi.draft
   val details = draft.details
   val resolved =
     resolveWizardCatalogState(
       s = s,
-      editorUi = editorUi,
+      draft = draft,
+      signedInUserEmail = signedInUserEmail,
       surveys = surveys,
       organizations = organizations,
       libraries = libraries,
@@ -307,16 +308,17 @@ private class ResolvedWizardCatalogState(
 
 private fun resolveWizardCatalogState(
   s: CreateSurveyWizardSession,
-  editorUi: SurveyEditorUiState,
+  draft: SurveyEditorDraft,
+  signedInUserEmail: String,
   surveys: List<SurveyPreviewItem>,
   organizations: List<Organization>,
   libraries: Map<String, OrganizationLibrary>,
-  resolveLibraryUseCase: ResolveLibraryUseCase,
-  evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase,
+  resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
+  evaluateImpactReadiness: EvaluateWizardImpactReadinessUseCase =
+    EvaluateWizardImpactReadinessUseCase(),
 ): ResolvedWizardCatalogState {
-  val draft = editorUi.draft
   val details = draft.details
-  val email = editorUi.signedInUserEmail
+  val email = signedInUserEmail
   val memberOrgs = organizations.filter { !it.isSynthetic && it.isMember(email) }
   val selectedOrg = details.organizationId?.let { id -> organizations.firstOrNull { it.id == id } }
   val library = resolveLibraryUseCase.forOrganization(libraries, selectedOrg?.id)

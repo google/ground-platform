@@ -40,6 +40,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
+import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.v2.web.resources.Res
@@ -61,15 +62,21 @@ class SurveyEditorLifecycleTest {
       runNow { lifecycle.surveyRepository.setActiveSurveyId(activeSurveyId) }
     }
 
+    val editorRepository = SurveyEditorRepositoryImpl(store)
     val viewModel =
       SurveyEditorViewModels.create(
         surveyRepository = lifecycle.surveyRepository,
-        surveyEditorRepository = SurveyEditorRepositoryImpl(store),
+        surveyEditorRepository = editorRepository,
         organizationRepository = OrganizationRepositoryImpl(store),
         authRepository = lifecycle.authRepository,
         placeRepository = PlaceRepositoryImpl(store),
         surveyLifecycle = lifecycle.lifecycle,
-        impactEventRepository = lifecycle.impactEventRepository,
+        draftEditing =
+          InMemorySurveyDraftEditingRepository(
+            lifecycle.surveyRepository,
+            editorRepository,
+            lifecycle.impactEventRepository,
+          ),
       )
 
     val ui

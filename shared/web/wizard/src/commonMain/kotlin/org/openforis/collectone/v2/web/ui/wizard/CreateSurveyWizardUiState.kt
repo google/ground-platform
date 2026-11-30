@@ -237,7 +237,10 @@ data class CreateSurveyWizardUiState(
 
 /** One-off navigation outcomes emitted by `CreateSurveyWizardViewModel`. */
 sealed interface CreateSurveyWizardEvent {
-  /** Survey creation completed or handed off to the full `SurveyEditorPage`. */
+  /** Survey creation completed and should open the Survey Dashboard. */
+  data class OpenSurveyDashboard(val surveyId: String) : CreateSurveyWizardEvent
+
+  /** Survey creation handed off to the full `SurveyEditorPage`. */
   data class OpenSurveyEditor(val surveyId: String) : CreateSurveyWizardEvent
 
   /** Wizard was cancelled; return to the previous page. */
