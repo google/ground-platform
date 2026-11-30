@@ -261,7 +261,26 @@ data class EditorRelevance(
   val sourceQuestionKey: String,
   val operator: RelevanceOperator = RelevanceOperator.EQUALS,
   val value: String = "",
-)
+) {
+  companion object {
+    /**
+     * The display logic a designer starts from when a question or section is made to depend on
+     * [source]: the first operator for its type, compared against its first choice (from [datasets]
+     * for dataset choices), or against nothing when it has no choices or the operator takes no
+     * value.
+     */
+    fun defaultFor(source: EditorQuestion, datasets: List<EditorDataset>): EditorRelevance {
+      val operator = RelevanceOperator.availableFor(source.type).first()
+      val value =
+        if (operator.needsValue) {
+          source.resolvedChoices(datasets).firstOrNull()?.value.orEmpty()
+        } else {
+          ""
+        }
+      return EditorRelevance(source.key, operator, value)
+    }
+  }
+}
 
 /**
  * A section (group) of questions in the editor, either a singleton group or repeated group.

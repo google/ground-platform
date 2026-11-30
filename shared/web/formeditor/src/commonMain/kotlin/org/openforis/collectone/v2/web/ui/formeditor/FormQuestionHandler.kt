@@ -16,30 +16,33 @@ package org.openforis.collectone.v2.web.ui.formeditor
 
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
-import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
 import org.openforis.collectone.v2.app.domain.model.editor.QuestionKeyAllocator
-import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.assigningSection
 import org.openforis.collectone.v2.app.domain.model.editor.branchKeys
-import org.openforis.collectone.v2.app.domain.model.editor.copiesOf
 import org.openforis.collectone.v2.app.domain.model.editor.defaultChoices
+import org.openforis.collectone.v2.app.domain.model.editor.duplicateOf
+import org.openforis.collectone.v2.app.domain.model.editor.duplicatingBranch
 import org.openforis.collectone.v2.app.domain.model.editor.duplicatingSection
+import org.openforis.collectone.v2.app.domain.model.editor.insertIndexFor
 import org.openforis.collectone.v2.app.domain.model.editor.insertingQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.insertingSection
 import org.openforis.collectone.v2.app.domain.model.editor.movingQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.movingQuestionTo
 import org.openforis.collectone.v2.app.domain.model.editor.movingSection
-import org.openforis.collectone.v2.app.domain.model.editor.nameStem
+import org.openforis.collectone.v2.app.domain.model.editor.newQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.newSectionId
 import org.openforis.collectone.v2.app.domain.model.editor.questionsWithout
 import org.openforis.collectone.v2.app.domain.model.editor.removingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.removingSection
 import org.openforis.collectone.v2.app.domain.model.editor.retypingQuestion
-import org.openforis.collectone.v2.app.domain.model.editor.sectionIdForInsertAt
-import org.openforis.collectone.v2.app.domain.model.editor.uniqueName
+import org.openforis.collectone.v2.app.domain.model.editor.withDecimalPlaces
+import org.openforis.collectone.v2.app.domain.model.editor.withDefaultRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.withDefaultSectionRelevance
+import org.openforis.collectone.v2.app.domain.model.editor.withValidation
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 
 /**
@@ -66,25 +69,10 @@ internal class FormQuestionHandler(
     afterSectionId: String?,
   ) {
     val form = session.form
-    val key = newKey()
-    val question =
-      EditorQuestion(
-        key = key,
-        name = uniqueName(type.defaultNamePrefix),
-        type = type,
-        label = defaultNames().question(type),
-        choices = if (type.hasChoices) defaultChoices() else emptyList(),
-        decimalPlaces = if (type.isNumeric) EditorQuestion.DEFAULT_DECIMAL_PLACES else 0,
-        sectionId = sectionId ?: form.sectionIdForInsertAt(atIndex),
-      )
-    val selectedIndex = session.selectedKey?.let(form::indexOf) ?: -1
+    val question = form.newQuestion(type, defaultNames().question(type), keys, atIndex, sectionId)
+    val key = question.key
     // Without an explicit position, a new question goes right after the selected one.
-    val insertAt =
-      when {
-        atIndex != null -> atIndex.coerceIn(0, form.questions.size)
-        selectedIndex >= 0 -> selectedIndex + 1
-        else -> form.questions.size
-      }
+    val insertAt = form.insertIndexFor(atIndex, session.selectedKey)
     session.mutateForm(selectAfter = { key }) {
       it.insertingQuestion(question, insertAt, afterSectionId = afterSectionId)
     }
@@ -95,7 +83,7 @@ internal class FormQuestionHandler(
     val index = form.indexOf(key)
     if (index < 0) return
     val original = form.questions[index]
-    val copy = original.copy(key = newKey(), name = uniqueName(original.name))
+    val copy = form.duplicateOf(original, keys)
     session.mutateForm(selectAfter = { copy.key }) { it.insertingQuestion(copy, index + 1) }
   }
 
@@ -107,12 +95,9 @@ internal class FormQuestionHandler(
     }
     var firstCopyKey: String? = null
     session.mutateForm(selectAfter = { firstCopyKey }) { currentForm ->
-      val copies = currentForm.copiesOf(currentForm.questions.filter { it.key in branchKeys }, keys)
-      firstCopyKey = copies.firstOrNull()?.key
-      val insertAt = currentForm.questions.indexOfLast { it.key in branchKeys } + 1
-      currentForm.copy(
-        questions = currentForm.questions.toMutableList().apply { addAll(insertAt, copies) }
-      )
+      val (duplicated, firstKey) = currentForm.duplicatingBranch(branchKeys, keys)
+      firstCopyKey = firstKey
+      duplicated
     }
   }
 
@@ -167,27 +152,14 @@ internal class FormQuestionHandler(
   override fun updateMediaSource(key: String, source: MediaSource) =
     updateQuestion(key) { it.copy(mediaSource = source) }
 
-  override fun updateDecimalPlaces(key: String, decimalPlaces: Int) {
-    val coerced = decimalPlaces.coerceIn(0, EditorQuestion.MAX_DECIMAL_PLACES)
-    updateQuestion(key) { it.copy(decimalPlaces = coerced) }
-  }
+  override fun updateDecimalPlaces(key: String, decimalPlaces: Int) =
+    updateQuestion(key) { it.withDecimalPlaces(decimalPlaces) }
 
   override fun updateValidation(key: String, transform: (EditorValidation) -> EditorValidation) =
-    updateQuestion(key) { q ->
-      val updated = transform(q.validation ?: EditorValidation())
-      q.copy(validation = updated.takeIf { it != EditorValidation() })
-    }
+    updateQuestion(key) { it.withValidation(transform) }
 
-  override fun enableRelevance(key: String) {
-    val source = session.form.eligibleRelevanceSources(key).lastOrNull() ?: return
-    val operator = RelevanceOperator.availableFor(source.type).first()
-    val value =
-      if (operator.needsValue) {
-        source.resolvedChoices(session.datasets).firstOrNull()?.value.orEmpty()
-      } else {
-        ""
-      }
-    updateQuestion(key) { it.copy(relevance = EditorRelevance(source.key, operator, value)) }
+  override fun enableRelevance(key: String) = session.mutateForm {
+    it.withDefaultRelevance(key, session.datasets)
   }
 
   override fun disableRelevance(key: String) = updateQuestion(key) { it.copy(relevance = null) }
@@ -238,16 +210,8 @@ internal class FormQuestionHandler(
       form.copy(sections = form.sections.map { if (it.id == sectionId) transform(it) else it })
     }
 
-  override fun deleteSection(sectionId: String) = session.mutateForm { form ->
-    form.copy(
-      sections = form.sections.filterNot { it.id == sectionId },
-      questions =
-        form.questions.map { q -> if (q.sectionId == sectionId) q.copy(sectionId = "") else q },
-      deletedQuestions =
-        form.deletedQuestions.map { q ->
-          if (q.sectionId == sectionId) q.copy(sectionId = "") else q
-        },
-    )
+  override fun deleteSection(sectionId: String) = session.mutateForm {
+    it.removingSection(sectionId)
   }
 
   override fun setQuestionSection(questionIndex: Int, sectionId: String) {
@@ -263,28 +227,10 @@ internal class FormQuestionHandler(
     form.movingSection(sectionId, delta)
   }
 
-  override fun enableSectionRelevance(sectionId: String) {
-    val form = session.form
-    if (form.section(sectionId)?.relevance != null) return
-    // Like a question's, the default condition tests the closest question asked before it.
-    val source = form.eligibleSectionRelevanceSources(sectionId).lastOrNull() ?: return
-    val operator = RelevanceOperator.availableFor(source.type).first()
-    val value =
-      if (operator.needsValue) {
-        source.resolvedChoices(session.datasets).firstOrNull()?.value.orEmpty()
-      } else {
-        ""
-      }
-    updateSection(sectionId) { it.copy(relevance = EditorRelevance(source.key, operator, value)) }
+  override fun enableSectionRelevance(sectionId: String) = session.mutateForm {
+    it.withDefaultSectionRelevance(sectionId, session.datasets)
   }
 
   override fun disableSectionRelevance(sectionId: String) =
     updateSection(sectionId) { it.copy(relevance = null) }
-
-  private fun newKey(): String = keys.allocate { candidate ->
-    session.form.allQuestions.any { it.key == candidate }
-  }
-
-  private fun uniqueName(base: String): String =
-    uniqueName(nameStem(base), session.form.allQuestions.map { it.name }.toSet())
 }

@@ -654,3 +654,80 @@ fun EditorForm.withTemplateUpdate(
     templateOrigin = updatedOrigin,
   )
 }
+
+/**
+ * A new question of [type] labeled [label] for this Form, with the next key from [keys], a name
+ * unique in the Form made from the type's default prefix, the two placeholder choices for a select
+ * question, and the default decimal places for a number. It belongs to [sectionId], or when that is
+ * `null` to the section a question inserted at [atIndex] joins (see [sectionIdForInsertAt]). The
+ * key is allocated before the name is chosen.
+ */
+fun EditorForm.newQuestion(
+  type: EditorQuestionType,
+  label: String,
+  keys: QuestionKeyAllocator,
+  atIndex: Int?,
+  sectionId: String?,
+): EditorQuestion {
+  val key = keys.allocate { candidate -> allQuestions.any { it.key == candidate } }
+  return EditorQuestion(
+    key = key,
+    name = uniqueName(nameStem(type.defaultNamePrefix), allQuestions.map { it.name }.toSet()),
+    type = type,
+    label = label,
+    choices = if (type.hasChoices) defaultChoices() else emptyList(),
+    decimalPlaces = if (type.isNumeric) EditorQuestion.DEFAULT_DECIMAL_PLACES else 0,
+    sectionId = sectionId ?: sectionIdForInsertAt(atIndex),
+  )
+}
+
+/**
+ * Where a new question goes in [EditorForm.questions]: at [atIndex] (clamped to the list) when
+ * given, otherwise right after question [selectedKey], or at the end when none is selected.
+ */
+fun EditorForm.insertIndexFor(atIndex: Int?, selectedKey: String?): Int {
+  val selectedIndex = selectedKey?.let(::indexOf) ?: -1
+  return when {
+    atIndex != null -> atIndex.coerceIn(0, questions.size)
+    selectedIndex >= 0 -> selectedIndex + 1
+    else -> questions.size
+  }
+}
+
+/**
+ * A copy of [original] with the next key from [keys] and a name unique in this Form; everything
+ * else, including display logic, is kept. The key is allocated before the name is chosen.
+ */
+fun EditorForm.duplicateOf(original: EditorQuestion, keys: QuestionKeyAllocator): EditorQuestion {
+  val key = keys.allocate { candidate -> allQuestions.any { it.key == candidate } }
+  return original.copy(
+    key = key,
+    name = uniqueName(nameStem(original.name), allQuestions.map { it.name }.toSet()),
+  )
+}
+
+/**
+ * This Form with copies of the questions [branchKeys] (see [branchKeys] and [copiesOf]) inserted
+ * after the last of them, and the key of the first copy (`null` when no question was copied).
+ */
+fun EditorForm.duplicatingBranch(
+  branchKeys: Set<String>,
+  keys: QuestionKeyAllocator,
+): Pair<EditorForm, String?> {
+  val copies = copiesOf(questions.filter { it.key in branchKeys }, keys)
+  val insertAt = questions.indexOfLast { it.key in branchKeys } + 1
+  val updated = copy(questions = questions.toMutableList().apply { addAll(insertAt, copies) })
+  return updated to copies.firstOrNull()?.key
+}
+
+/**
+ * This Form without section [sectionId]. Its questions, including deleted ones, stay in the Form
+ * outside any section.
+ */
+fun EditorForm.removingSection(sectionId: String): EditorForm =
+  copy(
+    sections = sections.filterNot { it.id == sectionId },
+    questions = questions.map { q -> if (q.sectionId == sectionId) q.copy(sectionId = "") else q },
+    deletedQuestions =
+      deletedQuestions.map { q -> if (q.sectionId == sectionId) q.copy(sectionId = "") else q },
+  )
