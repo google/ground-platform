@@ -15,12 +15,13 @@ package org.openforis.collectone.v2.web.ui.organization
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.domain.model.Countries
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
+import org.openforis.collectone.v2.web.domain.model.withDetails
 import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
+import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed
 import org.openforis.collectone.v2.web.resources.org_notice_create_failed_country
@@ -36,6 +37,7 @@ internal class OrganizationLifecycleHandler(
   private val navigationHandler: OrganizationNavigationHandler,
   private val organizationRepository: OrganizationRepository,
   private val createOrganizationUseCase: CreateOrganizationUseCase,
+  private val updateOrganizationUseCase: UpdateOrganizationUseCase,
 ) : OrganizationLifecycleActions {
   private val data
     get() = core.data
@@ -76,14 +78,16 @@ internal class OrganizationLifecycleHandler(
         countryCode = countryCode,
       )
     launchSaving {
-      if (createOrganizationUseCase(organization, signedInEmail, signedInProfile) == null) {
-        val notice =
-          if (CreateOrganizationUseCase.countryCodeError(organization.countryCode) != null) {
+      val failure =
+        when (createOrganizationUseCase.create(organization, signedInEmail, signedInProfile)) {
+          is CreateOrganizationUseCase.Creation.Created -> null
+          CreateOrganizationUseCase.Creation.InvalidCountry ->
             organizationMessage(Res.string.org_notice_create_failed_country, organization.name)
-          } else {
+          CreateOrganizationUseCase.Creation.NotStored ->
             organizationMessage(Res.string.org_notice_create_failed, organization.name)
-          }
-        core.update { it.copy(notice = notice) }
+        }
+      if (failure != null) {
+        core.update { it.copy(notice = failure) }
         return@launchSaving
       }
       // Open it only once it's in the store, so the organization page never sees it missing.
@@ -97,7 +101,7 @@ internal class OrganizationLifecycleHandler(
 
   /** Applies [transform] to the stored organization with [organizationId]. */
   fun updateOrganization(organizationId: String, transform: (Organization) -> Organization) {
-    launchSaving { organizationRepository.updateOrganization(organizationId, transform) }
+    launchSaving { updateOrganizationUseCase(organizationId, transform) }
   }
 
   override fun updateOrganizationDetails(
@@ -110,33 +114,37 @@ internal class OrganizationLifecycleHandler(
     countryCode: String?,
     logoUrl: String?,
   ) {
-    if (CreateOrganizationUseCase.countryCodeError(countryCode) != null) {
+    if (updateOrganizationUseCase.detailsError(countryCode) != null) {
       core.update {
         it.copy(notice = organizationMessage(Res.string.org_notice_save_failed_country))
       }
       return
     }
     updateOrganization(organizationId) {
-      it.copy(
-        name = name.trim(),
-        description = description.trim(),
-        websiteUrl = websiteUrl.trim(),
+      it.withDetails(
+        name = name,
+        description = description,
+        websiteUrl = websiteUrl,
         isListed = isListed,
         organizationType = organizationType,
-        countryCode = Countries.normalizeCode(countryCode),
-        logoUrl = if (it.isSynthetic) null else logoUrl?.trim()?.takeIf { url -> url.isNotEmpty() },
+        countryCode = countryCode,
+        logoUrl = logoUrl,
       )
     }
   }
 
   override fun setExcludeFromPlatformAggregates(organizationId: String, exclude: Boolean) {
     val organization = organization(organizationId) ?: return
-    if (organization.isSynthetic || !organization.isManager(signedInEmail)) return
-    updateOrganization(organizationId) { it.copy(excludeFromPlatformAggregates = exclude) }
+    if (!updateOrganizationUseCase.canExcludeFromPlatformAggregates(organization, signedInEmail)) {
+      return
+    }
+    launchSaving {
+      updateOrganizationUseCase.setExcludeFromPlatformAggregates(organizationId, exclude)
+    }
   }
 
   override fun updateOrganizationQuotaLimits(organizationId: String, limits: QuotaLimitsConfig) {
-    updateOrganization(organizationId) { it.copy(quotaLimits = limits) }
+    launchSaving { updateOrganizationUseCase.setQuotaLimits(organizationId, limits) }
   }
 
   override fun deleteOrganization(organizationId: String) {

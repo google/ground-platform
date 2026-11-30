@@ -17,8 +17,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
-import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase.MemberRemoval
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase.RoleChangeRefusal
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_notice_last_manager_leave
 import org.openforis.collectone.v2.web.resources.org_notice_last_manager_role
@@ -31,7 +33,7 @@ import org.openforis.collectone.v2.web.ui.text.toOrganizationMessage
 /** An organization's members: invitations, requests to join, and roles. */
 internal class OrganizationMembershipHandler(
   private val core: OrganizationStore,
-  private val organizationRepository: OrganizationRepository,
+  private val manageMembersUseCase: ManageOrganizationMembersUseCase,
   private val inviteMemberUseCase: InviteOrganizationMemberUseCase,
 ) : OrganizationMembershipActions {
   private fun launchSaving(block: suspend () -> Unit): Job = core.launchSaving(block)
@@ -81,24 +83,25 @@ internal class OrganizationMembershipHandler(
 
   override fun requestToJoin(organizationId: String) {
     launchSaving {
-      organizationRepository.requestToJoin(organizationId, signedInEmail, signedInProfile)
+      manageMembersUseCase.requestToJoin(organizationId, signedInEmail, signedInProfile)
     }
   }
 
   override fun approveRequest(organizationId: String, email: String) {
-    launchSaving { organizationRepository.approveRequest(organizationId, email) }
+    launchSaving { manageMembersUseCase.approveRequest(organizationId, email) }
   }
 
   override fun setMemberRole(organizationId: String, email: String, role: OrganizationRole) {
     launchSaving {
-      val updated = organizationRepository.setMemberRole(organizationId, email, role)
+      val updated = manageMembersUseCase.setMemberRole(organizationId, email, role)
       if (updated == null) {
-        val organization = organization(organizationId)
+        val refusal = manageMembersUseCase.roleChangeRefusal(organization(organizationId), role)
         val notice =
-          if (organization?.isSynthetic == true && role != OrganizationRole.MANAGER) {
-            organizationMessage(Res.string.org_notice_role_all_users, organization.name)
-          } else {
-            organizationMessage(Res.string.org_notice_last_manager_role)
+          when (refusal) {
+            is RoleChangeRefusal.EveryoneIsMember ->
+              organizationMessage(Res.string.org_notice_role_all_users, refusal.organizationName)
+            RoleChangeRefusal.LastManager ->
+              organizationMessage(Res.string.org_notice_last_manager_role)
           }
         core.update { it.copy(notice = notice) }
       }
@@ -106,17 +109,19 @@ internal class OrganizationMembershipHandler(
   }
 
   override fun removeMember(organizationId: String, email: String) {
-    val isSelf = email.equals(signedInEmail, ignoreCase = true)
+    val remover = signedInEmail
     launchSaving {
-      val updated = organizationRepository.removeMember(organizationId, email)
-      if (updated == null) {
-        core.update {
-          it.copy(notice = organizationMessage(Res.string.org_notice_last_manager_leave))
-        }
-      } else if (isSelf) {
-        returnToOrganizations(
-          notice = organizationMessage(Res.string.org_notice_left, updated.name)
-        )
+      when (val removal = manageMembersUseCase.removeMember(organizationId, email, remover)) {
+        MemberRemoval.Refused ->
+          core.update {
+            it.copy(notice = organizationMessage(Res.string.org_notice_last_manager_leave))
+          }
+        is MemberRemoval.Removed ->
+          if (removal.wasSelf) {
+            returnToOrganizations(
+              notice = organizationMessage(Res.string.org_notice_left, removal.organization.name)
+            )
+          }
       }
     }
   }

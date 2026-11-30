@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.web.domain.usecase
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -156,5 +157,39 @@ class CreateOrganizationUseCaseTest {
       CreateOrganizationUseCase.INVALID_COUNTRY_ERROR,
       CreateOrganizationUseCase.countryCodeError("Kenya (KE)"),
     )
+  }
+
+  @Test
+  fun create_saysWhatBecameOfTheOrganization() {
+    val repository = OrganizationRepositoryImpl(seededStore())
+    val useCase = CreateOrganizationUseCase(repository)
+    val before = runNow { repository.getOrganizations() }.size
+    val org = Organization(id = "org-new", name = "New", countryCode = " pe ")
+
+    val created =
+      assertIs<CreateOrganizationUseCase.Creation.Created>(
+        runNow { useCase.create(org, "maya@example.org", CachedProfile("Maya Lin")) }
+      )
+    assertEquals("PE", created.organization.countryCode)
+    assertTrue(created.organization.isManager("maya@example.org"))
+    assertEquals(created.organization, runNow { repository.getOrganization("org-new") })
+
+    // The ID is now taken.
+    assertEquals(
+      CreateOrganizationUseCase.Creation.NotStored,
+      runNow { useCase.create(org, "maya@example.org", null) },
+    )
+    // An unknown country is reported as such, even when the ID is taken too.
+    assertEquals(
+      CreateOrganizationUseCase.Creation.InvalidCountry,
+      runNow { useCase.create(org.copy(countryCode = "Kenya"), "maya@example.org", null) },
+    )
+    assertEquals(
+      CreateOrganizationUseCase.Creation.InvalidCountry,
+      runNow {
+        useCase.create(Organization(id = "org-x", name = "X", countryCode = "XX"), "a@b.org", null)
+      },
+    )
+    assertEquals(before + 1, runNow { repository.getOrganizations() }.size)
   }
 }

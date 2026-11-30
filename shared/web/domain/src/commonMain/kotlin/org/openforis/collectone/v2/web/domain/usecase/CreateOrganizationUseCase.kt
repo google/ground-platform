@@ -26,7 +26,8 @@ import org.openforis.collectone.v2.core.ids.RecordIds
  * Building the organization ([newOrganization]) is pure, so callers can hand out its ID right away;
  * persisting it ([invoke]) stores it with the creator as its first Manager. The optional profile
  * fields (type and ISO 3166-1 alpha-2 country code) are stored as given; an unknown country code is
- * refused (see [countryCodeError]).
+ * refused (see [countryCodeError]). [create] says why nothing was stored; [invoke] only that it
+ * wasn't.
  */
 class CreateOrganizationUseCase(
   private val organizationRepository: OrganizationRepository,
@@ -67,11 +68,37 @@ class CreateOrganizationUseCase(
     organization: Organization,
     creatorEmail: String,
     creatorProfile: CachedProfile?,
-  ): Organization? {
-    if (countryCodeError(organization.countryCode) != null) return null
+  ): Organization? =
+    (create(organization, creatorEmail, creatorProfile) as? Creation.Created)?.organization
+
+  /**
+   * Stores [organization] like [invoke], and says what became of it: [Creation.InvalidCountry]
+   * without storing anything if [Organization.countryCode] isn't an ISO 3166-1 alpha-2 code,
+   * [Creation.NotStored] if the repository refused it (its ID is taken), otherwise
+   * [Creation.Created].
+   */
+  suspend fun create(
+    organization: Organization,
+    creatorEmail: String,
+    creatorProfile: CachedProfile?,
+  ): Creation {
+    if (countryCodeError(organization.countryCode) != null) return Creation.InvalidCountry
     val normalized =
       organization.copy(countryCode = Countries.normalizeCode(organization.countryCode))
-    return organizationRepository.createOrganization(normalized, creatorEmail, creatorProfile)
+    val stored = organizationRepository.createOrganization(normalized, creatorEmail, creatorProfile)
+    return if (stored == null) Creation.NotStored else Creation.Created(stored)
+  }
+
+  /** What became of storing a new organization. */
+  sealed interface Creation {
+    /** It was stored as [organization], with its creator as first Manager. */
+    data class Created(val organization: Organization) : Creation
+
+    /** Nothing was stored: its country code isn't on the ISO 3166-1 alpha-2 list. */
+    data object InvalidCountry : Creation
+
+    /** Nothing was stored: the repository refused it, which it does when the ID is taken. */
+    data object NotStored : Creation
   }
 
   companion object {

@@ -38,6 +38,7 @@ import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
+import org.openforis.collectone.v2.web.domain.model.toMemberProfile
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
@@ -188,12 +189,7 @@ internal class OrganizationStore(
 
   /** The signed-in user's cached profile, as recorded on memberships they create or request. */
   val signedInProfile: CachedProfile
-    get() =
-      CachedProfile(
-        data.value.profile.displayName,
-        data.value.profile.photoUrl ?: "avatar:2",
-        "",
-      )
+    get() = data.value.profile.toMemberProfile()
 
   /**
    * Clears the open organization, posts an optional feedback [notice] banner on the Organizations

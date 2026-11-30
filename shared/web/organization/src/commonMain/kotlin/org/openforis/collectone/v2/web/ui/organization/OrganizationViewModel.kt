@@ -33,7 +33,9 @@ import org.openforis.collectone.v2.web.domain.usecase.CreateOrganizationUseCase
 import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
+import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 /** Moving between the organizations directory and an organization's page, and its notices. */
@@ -185,11 +187,11 @@ interface OrganizationActions :
  * This class only assembles the pages' logic and exposes it. The screen state is
  * [OrganizationStore]'s; each group of user intents in [OrganizationActions] is implemented by its
  * own handler: [OrganizationNavigationHandler], [OrganizationLifecycleHandler] (through
- * [CreateOrganizationUseCase]), [OrganizationMembershipHandler] (invitations through
- * [InviteOrganizationMemberUseCase]), [OrganizationImageryHandler] (through
- * [ManageImagerySourcesUseCase]), and [OrganizationLibraryEditor] (library edits through
- * [OrganizationLibraryEditor]). Page navigation and map side effects are published as
- * [OrganizationEvent]s for the app shell.
+ * [CreateOrganizationUseCase] and [UpdateOrganizationUseCase]), [OrganizationMembershipHandler]
+ * (through [InviteOrganizationMemberUseCase] and [ManageOrganizationMembersUseCase]),
+ * [OrganizationImageryHandler] (through [ManageImagerySourcesUseCase]), and
+ * [OrganizationLibraryEditor] (library edits through [OrganizationLibraryEditor]). Page navigation
+ * and map side effects are published as [OrganizationEvent]s for the app shell.
  */
 class OrganizationViewModel private constructor(private val parts: OrganizationParts) :
   ViewModel(parts.core.scope),
@@ -231,11 +233,12 @@ class OrganizationViewModel private constructor(private val parts: OrganizationP
             navigationHandler = navigation,
             organizationRepository = organizationRepository,
             createOrganizationUseCase = createOrganizationUseCase,
+            updateOrganizationUseCase = UpdateOrganizationUseCase(organizationRepository),
           )
         val membership =
           OrganizationMembershipHandler(
             core,
-            organizationRepository = organizationRepository,
+            manageMembersUseCase = ManageOrganizationMembersUseCase(organizationRepository),
             inviteMemberUseCase = inviteMemberUseCase,
           )
         val imagery =
