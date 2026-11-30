@@ -28,9 +28,11 @@ val organizationModule: Module = module {
       organizationRepository = get(),
       surveyRepository = get(),
       authRepository = get(),
-      createOrganizationUseCase = get(),
-      inviteMemberUseCase = get(),
       openOrganizationRepository = get(),
+      createOrganizationUseCase = get(),
+      updateOrganizationUseCase = get(),
+      manageMembersUseCase = get(),
+      inviteMemberUseCase = get(),
     )
   }
   viewModel {

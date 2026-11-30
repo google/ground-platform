@@ -32,7 +32,9 @@ import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUs
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
+import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 
 /**
  * The organization pages' ViewModels over one seeded store, signed in, as a console session wires
@@ -52,10 +54,12 @@ internal class OrganizationTestFixture(newOrganizationId: () -> String = RecordI
       organizationRepository = organizationRepository,
       surveyRepository = SurveyRepositoryImpl(store),
       authRepository = authRepository,
+      openOrganizationRepository = openOrganizationRepository,
       createOrganizationUseCase =
         CreateOrganizationUseCase(organizationRepository, newOrganizationId),
+      updateOrganizationUseCase = UpdateOrganizationUseCase(organizationRepository),
+      manageMembersUseCase = ManageOrganizationMembersUseCase(organizationRepository),
       inviteMemberUseCase = InviteOrganizationMemberUseCase(organizationRepository),
-      openOrganizationRepository = openOrganizationRepository,
     )
   val imageryViewModel =
     OrganizationImageryViewModel(

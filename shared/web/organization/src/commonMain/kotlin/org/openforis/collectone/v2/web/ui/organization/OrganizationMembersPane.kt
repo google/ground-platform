@@ -89,7 +89,7 @@ import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 @Composable
 internal fun MembersPane(
   uiState: OrganizationUiState,
-  actions: OrganizationActions,
+  actions: OrganizationMembershipActions,
   organization: Organization,
   isManager: Boolean,
 ) {
@@ -311,7 +311,7 @@ private fun MembersCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun InviteMemberRow(actions: OrganizationActions, organization: Organization) {
+private fun InviteMemberRow(actions: OrganizationMembershipActions, organization: Organization) {
   // Everyone is implicitly a member of "All users", so only Managers are invited to it.
   val roles =
     if (organization.isSynthetic) listOf(OrganizationRole.MANAGER) else OrganizationRole.entries

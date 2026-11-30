@@ -113,4 +113,22 @@ class OrganizationOpenOrganizationTest {
     assertFalse(f.library.isSaving)
     assertFalse(f.uiState.isSaving)
   }
+
+  @Test
+  fun imageryWrites_leaveNoViewModelSaving() {
+    val f = OrganizationTestFixture()
+
+    assertNull(
+      f.imageryViewModel.addImagerySource(
+        kfs,
+        "Topo",
+        "https://tile.opentopomap.org/{z}/{x}/{y}.png",
+      )
+    )
+
+    assertTrue(f.organization(kfs).imagerySources.any { it.name == "Topo" })
+    assertFalse(f.imageryViewModel.uiState.value.isSaving)
+    assertFalse(f.uiState.isSaving)
+    assertFalse(f.library.isSaving)
+  }
 }

@@ -110,7 +110,7 @@ import org.openforis.collectone.v2.web.ui.text.resolve
 @Composable
 internal fun DetailsPane(
   uiState: OrganizationUiState,
-  actions: OrganizationActions,
+  actions: OrganizationLifecycleActions,
   organization: Organization,
   isManager: Boolean,
   onOpenImpact: (organizationId: String) -> Unit,
@@ -247,7 +247,7 @@ private data class EditableOrganizationDraft(
 
 @Composable
 private fun EditableDetailsCard(
-  actions: OrganizationActions,
+  actions: OrganizationLifecycleActions,
   organization: Organization,
   isSaving: Boolean = false,
   imageFilePicker: ImageFilePicker = ::openPlatformImageFilePicker,
@@ -538,7 +538,7 @@ private fun DetailRow(label: String, value: String) {
 
 @Composable
 private fun DangerZoneCard(
-  actions: OrganizationActions,
+  actions: OrganizationLifecycleActions,
   organization: Organization,
   surveyCount: Int,
 ) {

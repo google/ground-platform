@@ -115,6 +115,7 @@ import org.openforis.collectone.v2.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.v2.web.ui.common.openPlatformImageFilePicker
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyDialog
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyRequest
+import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 /** The organization's logo, name, and summary line in the web header. */
 @Composable
@@ -338,7 +339,7 @@ private fun OrganizationTabContent(
     titleTrailing =
       if (organizationTabShowsAdminBadge(tab, organization)) ({ AdminOnlyBadge() }) else null,
   ) {
-    NoticeSlot(uiState, actions)
+    NoticeSlot(uiState.notice, onDismiss = actions::dismissNotice)
     when (tab) {
       OrganizationTab.DETAILS ->
         DetailsPane(
@@ -464,10 +465,10 @@ private fun regularOrganizationTabSubtitle(
 
 /** Shows the pending organization notice, if any, at the top of a pane. */
 @Composable
-private fun NoticeSlot(uiState: OrganizationUiState, actions: OrganizationActions) {
-  uiState.notice?.let { notice ->
+private fun NoticeSlot(notice: OrganizationMessage?, onDismiss: () -> Unit) {
+  if (notice != null) {
     Box(modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth)) {
-      OrganizationNotice(notice, onDismiss = actions::dismissNotice)
+      OrganizationNotice(notice, onDismiss = onDismiss)
     }
   }
 }

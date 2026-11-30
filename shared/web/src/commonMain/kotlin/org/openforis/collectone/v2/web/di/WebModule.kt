@@ -27,8 +27,10 @@ import org.openforis.collectone.v2.web.domain.usecase.InviteOrganizationMemberUs
 import org.openforis.collectone.v2.web.domain.usecase.ListOrganizationLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
+import org.openforis.collectone.v2.web.domain.usecase.ManageOrganizationMembersUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SearchConceptsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
+import org.openforis.collectone.v2.web.domain.usecase.UpdateOrganizationUseCase
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
 
 /**
@@ -37,6 +39,8 @@ import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorViewModel
  */
 val webDomainModule: Module = module {
   factory { CreateOrganizationUseCase(get()) }
+  factory { UpdateOrganizationUseCase(get()) }
+  factory { ManageOrganizationMembersUseCase(get()) }
   factory { InviteOrganizationMemberUseCase(get()) }
   factory { ManageImagerySourcesUseCase(get()) }
   factory { ManageLibraryUseCase(get()) }

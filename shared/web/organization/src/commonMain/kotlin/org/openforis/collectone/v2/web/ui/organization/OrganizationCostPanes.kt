@@ -103,7 +103,7 @@ import org.openforis.collectone.v2.web.ui.common.SectionLabel
 internal fun CostControlsPane(
   organization: Organization,
   isManager: Boolean,
-  actions: OrganizationActions,
+  actions: OrganizationLifecycleActions,
 ) {
   var limits by
     remember(organization.id, organization.quotaLimits) {
