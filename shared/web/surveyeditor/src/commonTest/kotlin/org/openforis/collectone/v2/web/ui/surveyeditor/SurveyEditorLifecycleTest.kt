@@ -27,15 +27,18 @@ import org.openforis.collectone.v2.app.data.repository.PlaceRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
+import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.ImpactCoverage
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
+import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.v2.web.resources.Res
@@ -429,5 +432,31 @@ class SurveyEditorLifecycleTest {
     earthFixture.viewModel.setLifecycleState(SurveyLifecycleState.PUBLISHED)
     assertEquals(SurveyLifecycleState.PUBLISHED, earthFixture.ui.lifecycleState)
     assertFalse(earthFixture.ui.hasUnpublishedChanges)
+  }
+
+  @Test
+  fun closedSurvey_ignoresEdits_andReportsNothingAdded() {
+    val f = Fixture(activeSurveyId = SampleSurveysData.CLOSED_SURVEY_ID)
+    assertTrue(f.ui.isReadOnly)
+    val draft = f.ui.draft
+    val section = f.ui.section
+    val form = draft.forms.first()
+
+    f.viewModel.addForm()
+    f.viewModel.addDataset(DatasetKind.DATA_TABLE)
+    f.viewModel.updateDetails { it.copy(title = "Edited while closed") }
+    f.viewModel.updateSharing { it.copy(collaborators = emptyList()) }
+    f.viewModel.setFormSaveToMode(form.key, SaveToMode.UPDATE)
+    f.viewModel.deleteForm(form.key)
+    f.viewModel.formEditor(form.key).updateTitle("Edited while closed")
+    // Actions that return the key of what they add return an empty one.
+    assertEquals("", f.viewModel.importForm(ImportedForm(form.form)))
+    assertEquals("", f.viewModel.addSamplePlotsLayer())
+    assertEquals("", f.viewModel.addRow(draft.datasets.first().key, null, null))
+
+    assertEquals(draft, f.ui.draft)
+    assertEquals(section, f.ui.section)
+    assertFalse(f.ui.hasUnpublishedChanges)
+    assertFalse(f.ui.isDirty)
   }
 }
