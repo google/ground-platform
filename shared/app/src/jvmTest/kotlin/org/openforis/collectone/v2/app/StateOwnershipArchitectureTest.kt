@@ -31,10 +31,11 @@ import kotlin.test.assertTrue
  *   `mutableStateOf` and its relatives.
  * - **Views don't see wire types.** Nothing in a `ui` package imports a generated proto type: the
  *   data layer maps them to domain models, and what is left stops at the ViewModel.
+ * - **Only ViewModels take repositories or use cases.** Outside `…ViewModel.kt` files, nothing in a
+ *   `ui` package takes a `*Repository` or `*UseCase` as a constructor parameter.
  *
- * Each rule has an allowlist for the exceptions that exist today; only the last one has any. The
- * lists may only shrink: a test also fails on entries that no longer match, so a fixed exception
- * can't come back unnoticed.
+ * Each rule has an allowlist for the exceptions that exist today. The lists may only shrink: a test
+ * also fails on entries that no longer match, so a fixed exception can't come back unnoticed.
  */
 class StateOwnershipArchitectureTest {
   private fun stateTypeViolations(): Set<String> =
@@ -99,6 +100,21 @@ class StateOwnershipArchitectureTest {
       .map { it.nameWithExtension }
       .toSet()
 
+  private fun nonViewModelDomainDependencies(): Set<String> =
+    uiFiles
+      .filter { !it.name.endsWith("ViewModel") }
+      .flatMap { file ->
+        file.classes(includeNested = true).flatMap { declaration ->
+          val constructors =
+            listOfNotNull(declaration.primaryConstructor) + declaration.secondaryConstructors
+          constructors
+            .flatMap { it.parameters }
+            .filter { DOMAIN_DEPENDENCY.containsMatchIn(it.type.name) }
+            .map { "${file.nameWithExtension}: ${declaration.name}" }
+        }
+      }
+      .toSet()
+
   @Test
   fun scopeFindsViewModelsAndStateTypes() {
     SOURCE_ROOTS.forEach { root ->
@@ -146,12 +162,22 @@ class StateOwnershipArchitectureTest {
   }
 
   @Test
+  fun nonViewModelsDoNotTakeRepositoriesOrUseCases() {
+    assertNoneBeyond(
+      nonViewModelDomainDependencyAllowlist,
+      nonViewModelDomainDependencies(),
+      "ui/ classes outside ViewModels must not take repositories or use cases",
+    )
+  }
+
+  @Test
   fun allowlistsHaveNoStaleEntries() {
     val stale =
       (stateTypeAllowlist - stateTypeViolations()) +
         (exposedMutableFlowAllowlist - exposedMutableFlows()) +
         (composeStateViewModelAllowlist - viewModelsWithComposeState()) +
-        (protoImportAllowlist - filesImportingProtos())
+        (protoImportAllowlist - filesImportingProtos()) +
+        (nonViewModelDomainDependencyAllowlist - nonViewModelDomainDependencies())
     assertEquals(emptyList(), stale.sorted(), "Remove these entries from the allowlists")
   }
 
@@ -182,6 +208,22 @@ class StateOwnershipArchitectureTest {
       "RecordDetailsState.kt",
       "WebMapDrawingHost.kt",
       "WizardFormRunner.kt",
+    )
+
+  /** `ui` classes outside ViewModels that still take a repository or use case in a constructor. */
+  private val nonViewModelDomainDependencyAllowlist: Set<String> =
+    setOf(
+      // Session/state helpers intentionally kept outside ViewModels:
+      "OverlayTileUrlRefresher.kt: OverlayTileUrlRefresher",
+      "SessionCoordinator.kt: SessionCoordinator",
+      "SurveyDirectorySearch.kt: SurveyDirectorySearch",
+      "SurveyMapUiStateBuilder.kt: SurveyMapUiStateBuilder",
+      "SurveyOutcomeActions.kt: SurveyOutcomeCardHolder",
+      // Wizard internal store/handlers (remaining after decoupling from SurveyEditorViewModel):
+      "CreateSurveyWizardStore.kt: CreateSurveyWizardStore",
+      "WizardDraftSeeder.kt: WizardDraftSeeder",
+      "WizardSessionHandler.kt: WizardSessionHandler",
+      "WizardSharingStepHandler.kt: WizardSharingStepHandler",
     )
 
   private companion object {
@@ -233,5 +275,7 @@ class StateOwnershipArchitectureTest {
     val COMPOSE_STATE = Regex("""\bmutable(\w*StateOf|StateListOf|StateMapOf)\(""")
 
     val PROTO_PACKAGES = listOf("openforis.collectone.v1.", "google.earthengine.")
+
+    val DOMAIN_DEPENDENCY = Regex("""\b\w+(Repository|UseCase)\b""")
   }
 }
