@@ -13,22 +13,8 @@
  */
 package org.openforis.collectone.v2.server.app
 
-import kotlinx.coroutines.runBlocking
-import org.openforis.collectone.v2.server.data.SpannerConnection
-import org.openforis.collectone.v2.server.data.SpannerOperationRecorder
-import org.openforis.collectone.v2.server.data.SpannerSchema
 import org.openforis.collectone.v2.server.data.SpannerSettings
-import org.openforis.collectone.v2.server.debug.SpannerDebug
-import org.openforis.collectone.v2.server.geo.EarthEngineTileClient
-import org.openforis.collectone.v2.server.geo.EarthEngineValueClient
-import org.openforis.collectone.v2.server.geo.ImageryAnalytics
-import org.openforis.collectone.v2.server.messaging.EmailInviteNotifier
-import org.openforis.collectone.v2.server.messaging.InviteNotifier
-import org.openforis.collectone.v2.server.messaging.MessageLogRecorder
 import org.openforis.collectone.v2.server.service.UserDataBackend
-import org.slf4j.LoggerFactory
-
-private val logger = LoggerFactory.getLogger("org.openforis.collectone.v2.server.userdata.Main")
 
 /**
  * Starts the Collect One backend server.
@@ -76,107 +62,16 @@ private val logger = LoggerFactory.getLogger("org.openforis.collectone.v2.server
  *
  * With `DEBUG_RESET_ENABLED`, `POST /debug/reset` restores the initial data (see
  * [UserDataServer.create]).
+ *
+ * This function only strings the startup together: [ServerInputs.load] reads the settings,
+ * [ServerDatabase.openSpanner] opens the database, and [ServerApplication] assembles, starts, and
+ * stops the server.
  */
 fun main(args: Array<String>) {
-  val config = ServerConfig.from(System::getenv, loadLocalProperties())
-  val seed = loadSeed(config.seedPath)
-  val settings =
-    requireNotNull(SpannerSettings.fromEnv()) {
-      "The Collect One server stores its data in Cloud Spanner: set SPANNER_EMULATOR_HOST (e.g. " +
-        "localhost:9010, after starting scripts/spanner-emulator.sh) or SPANNER_INSTANCE_ID"
-    }
-  val topicNotifier = topicNotifier(config)
-  val messageLogRecorder = MessageLogRecorder()
-  val inviteNotifier: InviteNotifier =
-    EmailInviteNotifier(
-      emailSender = emailSender(config.email),
-      messageLogRecorder = messageLogRecorder,
-      publicWebUrl = config.email.publicWebUrl,
-      fromEmail = config.email.from,
-      fromName = config.email.fromName,
-    )
-  val recorder = if (config.debugUiEnabled) SpannerOperationRecorder() else null
-  val connection =
-    SpannerConnection.open(settings, recorder) { admin -> SpannerSchema.apply(admin, settings) }
-  val spannerDebug = recorder?.let { SpannerDebug(connection, it) }
-  val store = runBlocking {
-    spannerStore(connection, seed, syncSeedMutations = config.seedAreaBackfillEnabled)
-  }
-  val geoIdRegistrar = geoIdRegistrar(store, config.agStack, topicNotifier)
-  val earthEngineTileClient = EarthEngineTileClient.fromEnvironment()
-  val entityEnricher = entityEnricher(store, config.whisp, topicNotifier)
-  val backend =
-    UserDataBackend(
-      store,
-      topicNotifier = topicNotifier,
-      inviteNotifier = inviteNotifier,
-      earthEngineTileClient = earthEngineTileClient,
-      imageryAnalytics =
-        ImageryAnalytics(EarthEngineValueClient.fromEnvironment(), earthEngineTileClient),
-      entityEnricher = entityEnricher,
-      geoIdRegistrar = geoIdRegistrar,
-      defaultMobileClientVersionPolicy = config.mobileClientVersion,
-    )
-  runBlocking { backend.refreshMobileClientVersionPolicy() }
-  // Sample surveys loaded before the seed gave them survey areas get them now; surveys with an
-  // area are left alone, so this is a no-op on later starts. Staged revisions share the live
-  // database, so they set SEED_AREA_BACKFILL_ENABLED=false to leave it untouched until release.
-  if (config.seedAreaBackfillEnabled) {
-    runBlocking { backend.backfillSeedSurveyAreas(seed) }
-      .takeIf { it.isNotEmpty() }
-      ?.let { logger.info("Backfilled the survey area of sample surveys {}", it) }
-  }
-  val purgeScheduler = scheduleTrashPurge(backend)
-  val server =
-    UserDataServer.create(
-      backend,
-      config.port,
-      debugUiEnabled = config.debugUiEnabled,
-      messageLogRecorder = messageLogRecorder,
-      spannerDebug = spannerDebug,
-      authenticator = authenticator(config, parsePasslistArg(args)),
-      dataResetEnabled = config.debugResetEnabled,
-      rpcParallelism = config.rpcParallelism,
-      publicWebUrl = config.email.publicWebUrl,
-    )
-  Runtime.getRuntime()
-    .addShutdownHook(
-      Thread {
-        purgeScheduler.shutdownNow()
-        geoIdRegistrar.close()
-        topicNotifier.close()
-        inviteNotifier.close()
-        entityEnricher.close()
-        server.stop().join()
-        connection.close()
-      }
-    )
-  server.start().join()
-  logger.info(
-    "Collect One server listening on port {} ({} surveys, {} organizations)",
-    server.activeLocalPort(),
-    seed.surveys.size,
-    seed.organizations.size,
-  )
-  logger.info("Spanner: {}", settings.description)
-  logger.info("RPC parallelism: {}", config.rpcParallelism)
-  logger.info(
-    "Auth: {}; debug UI: {}; debug reset: {}",
-    config.authMode,
-    if (config.debugUiEnabled) "enabled" else "disabled",
-    if (config.debugResetEnabled) "enabled" else "disabled",
-  )
-  logger.info(
-    "Email: {} (from: {} <{}>, web: {})",
-    config.email.mode,
-    config.email.fromName,
-    config.email.from,
-    config.email.publicWebUrl,
-  )
-  logger.info(
-    "Whisp enrichment: {}",
-    if (config.whisp.enabled) "enabled (${config.whisp.apiUrl}, prefix=${config.whisp.prefix})"
-    else "disabled (WHISP_API_KEY unset)",
-  )
-  server.blockUntilShutdown()
+  val inputs = ServerInputs.load(args)
+  val database = ServerDatabase.openSpanner(inputs.requireSpanner(), inputs.config, inputs.seed)
+  val application = ServerApplication.create(inputs, database)
+  Runtime.getRuntime().addShutdownHook(Thread(application::close))
+  application.start()
+  application.blockUntilShutdown()
 }

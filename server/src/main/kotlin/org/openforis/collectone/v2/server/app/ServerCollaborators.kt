@@ -23,13 +23,19 @@ import org.openforis.collectone.v2.server.data.SpannerSchema
 import org.openforis.collectone.v2.server.data.SpannerUserDataStore
 import org.openforis.collectone.v2.server.data.StagedSeedOverlayUserDataStore
 import org.openforis.collectone.v2.server.data.UserDataStore
+import org.openforis.collectone.v2.server.geo.EarthEngineTileClient
+import org.openforis.collectone.v2.server.geo.EarthEngineValueClient
 import org.openforis.collectone.v2.server.geo.HttpAgStackRegistryClient
 import org.openforis.collectone.v2.server.geo.HttpWhispClient
+import org.openforis.collectone.v2.server.geo.ImageryAnalytics
 import org.openforis.collectone.v2.server.messaging.BrevoHttpEmailSender
 import org.openforis.collectone.v2.server.messaging.DebouncedSurveyTopicNotifier
+import org.openforis.collectone.v2.server.messaging.EmailInviteNotifier
 import org.openforis.collectone.v2.server.messaging.EmailSender
 import org.openforis.collectone.v2.server.messaging.FcmHttpV1TopicSender
+import org.openforis.collectone.v2.server.messaging.InviteNotifier
 import org.openforis.collectone.v2.server.messaging.LoggingEmailSender
+import org.openforis.collectone.v2.server.messaging.MessageLogRecorder
 import org.openforis.collectone.v2.server.messaging.NoopSurveyTopicNotifier
 import org.openforis.collectone.v2.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.v2.server.service.AgStackEntityRegistrar
@@ -40,7 +46,49 @@ import org.openforis.collectone.v2.server.service.NoopGeoIdRegistrar
 import org.openforis.collectone.v2.server.service.WhispEntityEnricher
 import org.slf4j.LoggerFactory
 
-// The collaborators the server is assembled from in main(), each chosen by the configuration.
+/**
+ * The collaborators the server works through, each chosen by the configuration: who it notifies,
+ * what it calls for imagery, GeoIDs, and enrichment, and how it authenticates callers.
+ * [ServerApplication] closes the ones that hold resources when the server stops.
+ */
+internal class ServerCollaborators(
+  val topicNotifier: SurveyTopicNotifier,
+  val messageLog: MessageLogRecorder,
+  val inviteNotifier: InviteNotifier,
+  val geoIdRegistrar: GeoIdRegistrar,
+  val entityEnricher: EntityEnricher,
+  val earthEngineTiles: EarthEngineTileClient,
+  val imageryAnalytics: ImageryAnalytics,
+  val authenticator: Authenticator,
+) {
+  companion object {
+    /** The collaborators [inputs] select, working on [store]. */
+    fun from(inputs: ServerInputs, store: UserDataStore): ServerCollaborators {
+      val config = inputs.config
+      val topicNotifier = topicNotifier(config)
+      val messageLog = MessageLogRecorder()
+      val earthEngineTiles = EarthEngineTileClient.fromEnvironment()
+      return ServerCollaborators(
+        topicNotifier = topicNotifier,
+        messageLog = messageLog,
+        inviteNotifier =
+          EmailInviteNotifier(
+            emailSender = emailSender(config.email),
+            messageLogRecorder = messageLog,
+            publicWebUrl = config.email.publicWebUrl,
+            fromEmail = config.email.from,
+            fromName = config.email.fromName,
+          ),
+        geoIdRegistrar = geoIdRegistrar(store, config.agStack, topicNotifier),
+        entityEnricher = entityEnricher(store, config.whisp, topicNotifier),
+        earthEngineTiles = earthEngineTiles,
+        imageryAnalytics =
+          ImageryAnalytics(EarthEngineValueClient.fromEnvironment(), earthEngineTiles),
+        authenticator = authenticator(config, inputs.passlist),
+      )
+    }
+  }
+}
 
 private val logger = LoggerFactory.getLogger("org.openforis.collectone.v2.server.userdata.Main")
 

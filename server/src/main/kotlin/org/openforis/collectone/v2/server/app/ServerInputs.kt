@@ -17,11 +17,48 @@ import java.io.File
 import java.util.Properties
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.v2.server.auth.EmailPasslist
+import org.openforis.collectone.v2.server.data.SpannerSettings
 import org.openforis.collectone.v2.server.data.userDataSeedJsonAdapter
 import org.openforis.collectone.v2.server.service.UserDataBackend
 
-// What the server is started with besides its environment: local properties, the seed, and the
-// passlist.
+/**
+ * What the server is started with: its settings, the seed, the sign-in passlist, and the database
+ * the environment names.
+ */
+internal class ServerInputs(
+  val config: ServerConfig,
+  val seed: UserDataSeed,
+  val passlist: EmailPasslist,
+  /** The Cloud Spanner database, or `null` when the environment names none. */
+  val spanner: SpannerSettings?,
+) {
+  /** [spanner], or an error that says how to configure it. */
+  fun requireSpanner(): SpannerSettings =
+    requireNotNull(spanner) {
+      "The Collect One server stores its data in Cloud Spanner: set SPANNER_EMULATOR_HOST (e.g. " +
+        "localhost:9010, after starting scripts/spanner-emulator.sh) or SPANNER_INSTANCE_ID"
+    }
+
+  companion object {
+    /**
+     * Reads the inputs from the command line [args], the environment [env], and the repository's
+     * [localProperties] (see `main` for the settings).
+     */
+    fun load(
+      args: Array<String>,
+      env: Map<String, String> = System.getenv(),
+      localProperties: Properties = loadLocalProperties(),
+    ): ServerInputs {
+      val config = ServerConfig.from(env::get, localProperties)
+      return ServerInputs(
+        config = config,
+        seed = loadSeed(config.seedPath),
+        passlist = parsePasslistArg(args, env["PASSLIST"]),
+        spanner = SpannerSettings.fromEnv(env),
+      )
+    }
+  }
+}
 
 /** Classpath location of the sample seed generated from the app's test fixtures. */
 const val SAMPLE_SEED_RESOURCE = "/seed/user_data_seed.json"
