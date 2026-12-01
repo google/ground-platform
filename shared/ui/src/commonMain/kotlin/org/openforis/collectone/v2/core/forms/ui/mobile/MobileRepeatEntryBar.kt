@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.mobile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,9 +39,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.core.forms.ui.RepeatEntryDeleteButton
+import org.openforis.collectone.v2.core.forms.ui.RepeatStepContext
+import org.openforis.collectone.v2.core.forms.ui.breadcrumbsWithinEntry
 import org.openforis.collectone.v2.core.forms.ui.controls.Card
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
+import org.openforis.collectone.v2.core.forms.ui.repeatEntrySummary
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_all_entries
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_repeat_entry_position

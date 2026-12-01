@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoEditState
 
 class GeoEditStateTest {
 

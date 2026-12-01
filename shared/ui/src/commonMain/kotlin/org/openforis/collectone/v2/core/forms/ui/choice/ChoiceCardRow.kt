@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.choice
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.core.forms.model.ResolvedChoiceOption
+import org.openforis.collectone.v2.core.forms.ui.BadgeTone
+import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 

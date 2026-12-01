@@ -40,10 +40,10 @@ import org.openforis.collectone.v2.app.ui.datacollection.form.PublicDataInFormBa
 import org.openforis.collectone.v2.app.ui.datacollection.isWizardStepEntityRef
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
-import org.openforis.collectone.v2.core.forms.ui.CompactFocusRequest
 import org.openforis.collectone.v2.core.forms.ui.CompactFormRunner
 import org.openforis.collectone.v2.core.forms.ui.CompactGeometryInput
 import org.openforis.collectone.v2.core.forms.ui.LocalMediaCaptureHandler
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFocusRequest
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_collapse_form

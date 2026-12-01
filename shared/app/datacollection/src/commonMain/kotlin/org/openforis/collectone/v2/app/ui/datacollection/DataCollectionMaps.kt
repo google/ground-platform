@@ -43,7 +43,7 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.app.ui.map.rememberSurveyMapCamera
-import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.v2.map.CameraPosition
 import org.openforis.collectone.v2.map.LatLng
 

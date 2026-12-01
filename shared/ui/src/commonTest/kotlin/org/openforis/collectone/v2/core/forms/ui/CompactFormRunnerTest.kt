@@ -21,6 +21,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormItem
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormLayoutState
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactQuestionStatus
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormBlocks
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormItems
+import org.openforis.collectone.v2.core.forms.ui.compact.compactFormProgress
+import org.openforis.collectone.v2.core.forms.ui.compact.compactQuestionNumbers
+import org.openforis.collectone.v2.core.forms.ui.compact.compactQuestionStatus
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_review_and_submit
 

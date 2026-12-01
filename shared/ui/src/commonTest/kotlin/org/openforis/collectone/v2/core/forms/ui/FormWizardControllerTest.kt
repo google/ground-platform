@@ -25,6 +25,10 @@ import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.choice.BooleanInputOptions
+import org.openforis.collectone.v2.core.forms.ui.geo.formatGeoPointAccuracy
+import org.openforis.collectone.v2.core.forms.ui.geo.formatGeoPointCoordinates
+import org.openforis.collectone.v2.core.forms.ui.geo.geoPointPrimaryTriggerLabel
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_add_point
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_blocker_location

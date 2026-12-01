@@ -37,8 +37,8 @@ import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.v2.app.ui.datacollection.propertySyncStatuses
 import org.openforis.collectone.v2.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.v2.app.ui.text.entityGeometrySummaryText
-import org.openforis.collectone.v2.core.forms.ui.ChoiceColorPillsRow
-import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 
 /**
  * Entity properties pane: all data associated with the entity (its current state), arranged

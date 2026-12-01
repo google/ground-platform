@@ -40,7 +40,7 @@ and **Web (`js`, `wasmJs`)**.
     building them in
     [`FormWizardSteps`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/FormWizardSteps.kt),
     cascading-select pruning in
-    [`CascadingSelects`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/CascadingSelects.kt),
+    [`CascadingSelects`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/choice/CascadingSelects.kt),
     and question lookup by path in
     [`FormQuestionLookup`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/FormQuestionLookup.kt).
 -   **Reactive Step Re-Evaluation**: Preserves the user's current question
@@ -104,7 +104,7 @@ and **Web (`js`, `wasmJs`)**.
     plain `OutlinedTextField` on mobile). Every other widget, card and chrome
     dimension is identical in both densities.
 -   **Media Capture Questions
-    ([`MediaCaptureWidget`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/MediaCaptureWidgets.kt))**:
+    ([`MediaCaptureWidget`](src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/media/MediaCaptureWidgets.kt))**:
     Photo, video, and audio questions (`<upload mediatype="image/*|video/*|audio/*">`)
     render one card on mobile and in the compact web layout. Capture is
     delegated to the host's `LocalMediaCaptureHandler`

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.compact
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

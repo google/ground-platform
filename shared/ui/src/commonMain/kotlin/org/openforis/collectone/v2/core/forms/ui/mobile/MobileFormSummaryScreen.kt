@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.mobile
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -38,10 +38,19 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.model.ValidationStatus
+import org.openforis.collectone.v2.core.forms.ui.BadgeTone
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
+import org.openforis.collectone.v2.core.forms.ui.TonalBadge
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.controls.Card
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
+import org.openforis.collectone.v2.core.forms.ui.fieldValueDisplayText
+import org.openforis.collectone.v2.core.forms.ui.questionLabel
+import org.openforis.collectone.v2.core.forms.ui.resolve
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_cannot_submit_errors
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_edit

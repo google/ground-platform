@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.choice
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -71,6 +71,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.model.ComponentState
+import org.openforis.collectone.v2.core.forms.ui.BadgeTone
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.interactivePointerIcon
@@ -83,6 +86,7 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_rank_move_up
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_select_parent_first
 
 private val RankItemSpacing = 8.dp
+
 private val DefaultRankItemHeight = 56.dp
 
 /**

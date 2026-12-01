@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.compact
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +21,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import org.openforis.collectone.v2.core.forms.model.ComponentState
 import org.openforis.collectone.v2.core.forms.model.ValidationStatus
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.core.forms.ui.FormVariant
+import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
+import org.openforis.collectone.v2.core.forms.ui.RepeatEntryStatus
+import org.openforis.collectone.v2.core.forms.ui.RepeatHub
+import org.openforis.collectone.v2.core.forms.ui.RepeatInstanceSummary
+import org.openforis.collectone.v2.core.forms.ui.RepeatStepContext
+import org.openforis.collectone.v2.core.forms.ui.incompatibleQuestionTypeForVariant
+import org.openforis.collectone.v2.core.forms.ui.repeatInstancePrefixes
+import org.openforis.collectone.v2.core.forms.ui.repeatSectionLabel
 
 /**
  * A host's request that [CompactFormRunner] bring the question at [path] into view (see its

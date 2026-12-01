@@ -45,6 +45,7 @@ import openforis.collectone.v1.forms.ViewComponent
 import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.v2.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.v2.core.forms.model.ResolvedLabel
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 
 class ChoiceOptionColorStyleTest {
 

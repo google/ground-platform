@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.v2.core.forms.ui.geo.roundGeoCoord6
 
 /** A location fix reported by the device's positioning hardware. */
 data class GeoLocationFix(

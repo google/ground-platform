@@ -19,6 +19,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormBlock
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormItem
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormLayoutState
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormBlocks
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormItems
 
 /**
  * Repeat entry statuses ([RepeatEntryStatus]) and the web runner's framing of repeat entries

@@ -61,9 +61,9 @@ import org.openforis.collectone.v2.app.ui.text.coordinatesText
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.app.ui.text.wayfindingBadge
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
-import org.openforis.collectone.v2.core.forms.ui.ChoiceColorPillsRow
-import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard

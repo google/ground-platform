@@ -24,6 +24,7 @@ import openforis.collectone.v1.forms.ControlType
 import org.openforis.collectone.v2.core.forms.engine.FormSession
 import org.openforis.collectone.v2.core.forms.media.ChoiceImages
 import org.openforis.collectone.v2.core.forms.model.ComponentState
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 
 class ExampleFormsCatalogTest {
 

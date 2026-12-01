@@ -24,6 +24,7 @@ import org.openforis.collectone.v2.core.forms.model.ComponentState
 import org.openforis.collectone.v2.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.v2.core.forms.model.ResolvedLabel
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.choice.CascadingSelects
 
 class CascadingSelectsTest {
 

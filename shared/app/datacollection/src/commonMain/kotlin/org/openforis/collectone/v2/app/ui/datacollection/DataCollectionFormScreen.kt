@@ -39,9 +39,9 @@ import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState
 import org.openforis.collectone.v2.core.forms.ui.MobileFormRunner
-import org.openforis.collectone.v2.core.forms.ui.MobileFormTopBar
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoPointMapViewportState
+import org.openforis.collectone.v2.core.forms.ui.mobile.MobileFormTopBar
 
 /**
  * Embedded Data Collection Form overlay rendered inside the mobile/tablet device frame when
@@ -161,7 +161,7 @@ fun DataCollectionFormScreen(
       // Shared MobileFormRunner component from org.openforis.collectone.v2.core.forms.ui
       val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
       androidx.compose.runtime.CompositionLocalProvider(
-        org.openforis.collectone.v2.core.forms.ui.LocalGeoPointMapViewport provides
+        org.openforis.collectone.v2.core.forms.ui.geo.LocalGeoPointMapViewport provides
           { viewportState ->
             geoPointMap(viewportState, Modifier.fillMaxSize())
           },

@@ -27,6 +27,13 @@ import org.openforis.collectone.v2.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.v2.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.media.captureActionLabel
+import org.openforis.collectone.v2.core.forms.ui.media.captureUnavailableMessage
+import org.openforis.collectone.v2.core.forms.ui.media.describeAttachment
+import org.openforis.collectone.v2.core.forms.ui.media.describeMediaConstraints
+import org.openforis.collectone.v2.core.forms.ui.media.formatByteSize
+import org.openforis.collectone.v2.core.forms.ui.media.formatMediaDuration
+import org.openforis.collectone.v2.core.forms.ui.media.mediaSourceModeLabel
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_media_capture_only
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_media_capture_or_upload

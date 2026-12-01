@@ -20,6 +20,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
+import org.openforis.collectone.v2.core.forms.ui.choice.RankReorderState
+import org.openforis.collectone.v2.core.forms.ui.choice.movedRankItem
+import org.openforis.collectone.v2.core.forms.ui.choice.rankDragShiftFor
+import org.openforis.collectone.v2.core.forms.ui.choice.rankDragTargetIndex
 
 class RankControlWidgetTest {
 

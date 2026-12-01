@@ -66,11 +66,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
-import org.openforis.collectone.v2.core.forms.ui.ChoiceColorPillsRow
-import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.CompactFormRunner
 import org.openforis.collectone.v2.core.forms.ui.FormVariant
 import org.openforis.collectone.v2.core.forms.ui.GoogleEarthTheme
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard

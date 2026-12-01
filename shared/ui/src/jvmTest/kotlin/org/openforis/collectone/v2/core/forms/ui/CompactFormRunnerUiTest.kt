@@ -51,6 +51,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactQuestionStatus
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactStatusIcon
 
 /** Submission and repeat hubs in the stacked (web) form runner. */
 @OptIn(ExperimentalTestApi::class)

@@ -60,7 +60,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.ui.common.FlatFilterChip
-import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton

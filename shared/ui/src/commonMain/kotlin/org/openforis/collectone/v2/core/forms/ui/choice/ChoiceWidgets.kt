@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.choice
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +46,9 @@ import org.openforis.collectone.v2.core.forms.model.ComponentState
 import org.openforis.collectone.v2.core.forms.model.FieldState
 import org.openforis.collectone.v2.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.v2.core.forms.model.ResolvedLabel
+import org.openforis.collectone.v2.core.forms.ui.FormOutlinedTextField
+import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.core.forms.ui.appearanceTokens
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard

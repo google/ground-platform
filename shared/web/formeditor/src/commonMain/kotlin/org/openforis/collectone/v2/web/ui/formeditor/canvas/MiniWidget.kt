@@ -66,7 +66,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.MediaSource
-import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
+import org.openforis.collectone.v2.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_add_new_feature

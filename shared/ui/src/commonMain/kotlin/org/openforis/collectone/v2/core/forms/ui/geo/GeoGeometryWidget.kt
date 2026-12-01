@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.geo
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -57,9 +57,13 @@ import kotlinx.coroutines.isActive
 import openforis.collectone.v1.forms.GeoPoint
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.core.forms.ui.BadgeTone
+import org.openforis.collectone.v2.core.forms.ui.LocalGeoLocationSource
+import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedIconButton
+import org.openforis.collectone.v2.core.forms.ui.geoCapturePoint
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_add_point
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_capture_vertex

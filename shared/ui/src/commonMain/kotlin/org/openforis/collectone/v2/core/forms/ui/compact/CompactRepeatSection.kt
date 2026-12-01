@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.compact
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +32,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.v2.core.forms.ui.RepeatAddButton
+import org.openforis.collectone.v2.core.forms.ui.RepeatEmptyState
+import org.openforis.collectone.v2.core.forms.ui.RepeatEntryDeleteButton
+import org.openforis.collectone.v2.core.forms.ui.RepeatEntryStatus
+import org.openforis.collectone.v2.core.forms.ui.RepeatEntryStatusIcon
+import org.openforis.collectone.v2.core.forms.ui.RepeatSectionHeader
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.core.forms.ui.repeatEntryStatusText
 
 /**
  * The web runner's frame around a repeat group ([CompactFormBlock.RepeatSection]): a header with

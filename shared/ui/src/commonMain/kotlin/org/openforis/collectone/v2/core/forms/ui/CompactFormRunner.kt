@@ -18,17 +18,11 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
@@ -50,24 +43,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
-import org.openforis.collectone.v2.core.forms.ui.controls.Button
-import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.v2.core.forms.ui.controls.Surface
-import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFocusRequest
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormBlock
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormFooter
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormHeader
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormItem
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormLayoutState
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactQuestionCard
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactRepeatSection
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormBlocks
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormItems
+import org.openforis.collectone.v2.core.forms.ui.compact.compactFormProgress
+import org.openforis.collectone.v2.core.forms.ui.compact.compactQuestionNumbers
+import org.openforis.collectone.v2.core.forms.ui.compact.compactQuestionStatus
+import org.openforis.collectone.v2.core.forms.ui.compact.rememberCompactFormLayoutState
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_cancel
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_collapse_all
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_expand_all
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_progress_answered_count
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_progress_answered_of_total
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_progress_pending_count
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_progress_skipped_count
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_questions_need_attention
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_review_and_submit
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_submit
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_untitled_form
 
 /** How long a card stays highlighted after a [CompactFocusRequest] brought it into view. */
@@ -280,79 +271,6 @@ fun CompactFormRunner(
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun CompactFormHeader(
-  title: String,
-  progress: CompactFormProgress,
-  languages: List<String>,
-  activeLanguage: String,
-  onLanguage: ((String) -> Unit)?,
-  onExpandAll: () -> Unit,
-  onCollapseAll: () -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      FormHeaderTitle(
-        title = title,
-        subtitle =
-          stringResource(
-            Res.string.forms_progress_answered_of_total,
-            progress.settled,
-            progress.total,
-          ),
-        titleColor = colors.onSurface,
-        subtitleColor = colors.onSurfaceVariant,
-        modifier = Modifier.weight(1f),
-      )
-      TextButton(onClick = onExpandAll, contentPadding = PaddingValues(horizontal = 8.dp)) {
-        Text(
-          stringResource(Res.string.forms_expand_all),
-          style = MaterialTheme.typography.labelSmall,
-          softWrap = false,
-        )
-      }
-      TextButton(onClick = onCollapseAll, contentPadding = PaddingValues(horizontal = 8.dp)) {
-        Text(
-          stringResource(Res.string.forms_collapse_all),
-          style = MaterialTheme.typography.labelSmall,
-          softWrap = false,
-        )
-      }
-    }
-    LinearProgressIndicator(
-      progress = { progress.fraction.coerceIn(0f, 1f) },
-      modifier = Modifier.fillMaxWidth().height(4.dp),
-      color = colors.primary,
-      trackColor = colors.surfaceContainerHighest,
-    )
-    if (languages.size > 1 && onLanguage != null) {
-      Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        languages.forEach { lang ->
-          val active = lang == activeLanguage
-          Surface(
-            onClick = { onLanguage(lang) },
-            shape = CircleShape,
-            color = if (active) colors.primary else colors.surfaceContainerHigh,
-            contentColor = if (active) colors.onPrimary else colors.onSurfaceVariant,
-          ) {
-            Text(
-              text = lang,
-              style = MaterialTheme.typography.labelSmall,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-          }
-        }
-      }
-    }
-  }
-}
-
 /**
  * Renders [blocks] in order: lone items through [renderItem], repeat groups as a
  * [CompactRepeatSection] whose entries recurse into their own blocks (nested repeats included).
@@ -423,74 +341,5 @@ private fun CompactSectionHeading(text: String, breadcrumbs: List<String>) {
       modifier = Modifier.semantics { heading() },
     )
     HorizontalDivider(color = colors.outlineVariant, modifier = Modifier.padding(top = 4.dp))
-  }
-}
-
-@Composable
-private fun CompactFormFooter(
-  progress: CompactFormProgress,
-  isValid: Boolean,
-  submissionResult: FinalizationResult?,
-  onCancel: (() -> Unit)?,
-  onSubmit: () -> Unit,
-) {
-  val colors = MaterialTheme.colorScheme
-  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    HorizontalDivider(color = colors.outlineVariant)
-    if (submissionResult is FinalizationResult.ValidationFailure) {
-      Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = colors.errorContainer,
-        contentColor = colors.onErrorContainer,
-      ) {
-        Text(
-          text =
-            pluralStringResource(
-              Res.plurals.forms_questions_need_attention,
-              submissionResult.errors.size,
-              submissionResult.errors.size,
-            ),
-          style = MaterialTheme.typography.labelMedium,
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
-      }
-    }
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Text(
-        text =
-          buildList {
-              add(stringResource(Res.string.forms_progress_answered_count, progress.answered))
-              if (progress.skipped > 0) {
-                add(stringResource(Res.string.forms_progress_skipped_count, progress.skipped))
-              }
-              if (progress.pending > 0) {
-                add(stringResource(Res.string.forms_progress_pending_count, progress.pending))
-              }
-            }
-            .joinToString(" • "),
-        style = MaterialTheme.typography.labelSmall,
-        color = colors.onSurfaceVariant,
-        modifier = Modifier.weight(1f),
-        maxLines = 2,
-      )
-      if (onCancel != null) {
-        OutlinedButton(onClick = onCancel, contentPadding = PaddingValues(horizontal = 14.dp)) {
-          Text(stringResource(Res.string.forms_cancel), softWrap = false)
-        }
-      }
-      Button(onClick = onSubmit, contentPadding = PaddingValues(horizontal = 18.dp)) {
-        Text(
-          stringResource(
-            if (isValid) Res.string.forms_submit else Res.string.forms_review_and_submit
-          ),
-          softWrap = false,
-        )
-      }
-    }
   }
 }

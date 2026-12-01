@@ -11,13 +11,10 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.geo
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,9 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,23 +39,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import openforis.collectone.v1.forms.GeoPoint
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.core.forms.ui.RedoIcon
+import org.openforis.collectone.v2.core.forms.ui.RemoveIcon
+import org.openforis.collectone.v2.core.forms.ui.UndoIcon
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedIconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
@@ -81,239 +69,11 @@ import org.openforis.collectone.v2.core.forms.ui.resources.forms_zoom_out
  * floating status chip and zoom buttons, and the undo / redo / capture buttons under the map.
  */
 
-/** Zoom level a geo map opens at. */
-internal const val DEFAULT_GEO_MAP_ZOOM: Float = 17.5f
-
-/**
- * Degrees of latitude / longitude spanned by a geo map's width or height at [zoomLevel]: 0.0016° at
- * [DEFAULT_GEO_MAP_ZOOM], shrinking as the map zooms in.
- */
-internal fun geoMapSpanDegrees(zoomLevel: Float): Float =
-  0.0016f * (DEFAULT_GEO_MAP_ZOOM / zoomLevel.coerceIn(13f, 20f))
-
-private val MapShape = RoundedCornerShape(12.dp)
 private val ChipShape = RoundedCornerShape(8.dp)
+
 private val ZoomButtonShape = RoundedCornerShape(6.dp)
+
 private const val OVERLAY_ALPHA = 0.88f
-
-/** The rounded, bordered, [height]-tall frame that stacks a geo map's layers. */
-@Composable
-internal fun GeoMapFrame(height: Dp, content: @Composable BoxScope.() -> Unit) {
-  Box(
-    modifier =
-      Modifier.fillMaxWidth()
-        .height(height)
-        .clip(MapShape)
-        .border(1.dp, GeoMapColors.Border, MapShape),
-    content = content,
-  )
-}
-
-/**
- * The drawn stand-in basemap: field parcels, a survey grid, an optional dashed stream
- * ([showStream]) and, with [hasLiveFix], the collector's GPS dot. Everything but the crosshair
- * moves with the pan offset. When [panAllowed], dragging reports pixel deltas and the map size to
- * [onPanDeltaPixels].
- */
-@Composable
-internal fun GeoMapBasemap(
-  panOffsetLat: Double,
-  panOffsetLon: Double,
-  zoomLevel: Float,
-  panAllowed: Boolean,
-  hasLiveFix: Boolean,
-  accuracyMeters: Double?,
-  showStream: Boolean,
-  gestureKey: Any?,
-  onPanDeltaPixels: (dxPx: Float, dyPx: Float, widthPx: Float, heightPx: Float) -> Unit,
-) {
-  Canvas(
-    modifier =
-      Modifier.fillMaxSize().background(GeoMapColors.Background).pointerInput(
-        gestureKey,
-        panAllowed,
-        zoomLevel,
-      ) {
-        if (panAllowed) {
-          detectDragGestures { change, dragAmount ->
-            change.consume()
-            onPanDeltaPixels(
-              dragAmount.x,
-              dragAmount.y,
-              size.width.toFloat(),
-              size.height.toFloat(),
-            )
-          }
-        }
-      }
-  ) {
-    val spanDeg = geoMapSpanDegrees(zoomLevel)
-    val shiftX = (-panOffsetLon.toFloat() / spanDeg) * size.width
-    val shiftY = (panOffsetLat.toFloat() / spanDeg) * size.height
-    drawFieldParcels(shiftX, shiftY)
-    drawSurveyGrid(shiftX, shiftY)
-    if (showStream) drawStream(shiftX, shiftY)
-    if (hasLiveFix) {
-      drawLiveGpsDot(
-        center = Offset(x = size.width / 2f + shiftX, y = size.height / 2f + shiftY),
-        accuracyMeters = accuracyMeters,
-      )
-    }
-  }
-}
-
-private fun DrawScope.drawFieldParcels(shiftX: Float, shiftY: Float) {
-  drawRect(
-    color = GeoMapColors.FieldParcelLight,
-    topLeft = Offset(size.width * 0.08f + shiftX, size.height * 0.10f + shiftY),
-    size = Size(size.width * 0.36f, size.height * 0.34f),
-  )
-  drawRect(
-    color = GeoMapColors.FieldParcelLighter,
-    topLeft = Offset(size.width * 0.52f + shiftX, size.height * 0.16f + shiftY),
-    size = Size(size.width * 0.38f, size.height * 0.42f),
-  )
-  drawRect(
-    color = GeoMapColors.FieldParcelDark,
-    topLeft = Offset(size.width * 0.18f + shiftX, size.height * 0.56f + shiftY),
-    size = Size(size.width * 0.44f, size.height * 0.32f),
-  )
-}
-
-private fun DrawScope.drawSurveyGrid(shiftX: Float, shiftY: Float) {
-  val gridStepX = size.width / 6f
-  val gridStepY = size.height / 4f
-  val offsetModX = ((shiftX % gridStepX) + gridStepX) % gridStepX
-  val offsetModY = ((shiftY % gridStepY) + gridStepY) % gridStepY
-  for (i in -1..6) {
-    val x = i * gridStepX + offsetModX
-    drawLine(
-      color = Color.White.copy(alpha = 0.08f),
-      start = Offset(x, 0f),
-      end = Offset(x, size.height),
-      strokeWidth = 1f,
-    )
-  }
-  for (j in -1..4) {
-    val y = j * gridStepY + offsetModY
-    drawLine(
-      color = Color.White.copy(alpha = 0.08f),
-      start = Offset(0f, y),
-      end = Offset(size.width, y),
-      strokeWidth = 1f,
-    )
-  }
-}
-
-private fun DrawScope.drawStream(shiftX: Float, shiftY: Float) {
-  val streamPath =
-    Path().apply {
-      moveTo(0f + shiftX * 0.5f, size.height * 0.78f + shiftY)
-      cubicTo(
-        size.width * 0.35f + shiftX,
-        size.height * 0.62f + shiftY,
-        size.width * 0.65f + shiftX,
-        size.height * 0.40f + shiftY,
-        size.width * 1.05f + shiftX * 0.5f,
-        size.height * 0.18f + shiftY,
-      )
-    }
-  drawPath(
-    path = streamPath,
-    color = GeoMapColors.Stream.copy(alpha = 0.28f),
-    style =
-      Stroke(width = 2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 6f))),
-  )
-}
-
-/** Draws the collector's live GPS position at [center] with a halo sized by [accuracyMeters]. */
-internal fun DrawScope.drawLiveGpsDot(center: Offset, accuracyMeters: Double?) {
-  val haloRadiusDp = ((accuracyMeters ?: 0.0).toFloat() * 3.2f).coerceIn(14f, 56f).dp
-  drawCircle(
-    color = GeoMapColors.GpsAccuracyHalo.copy(alpha = 0.22f),
-    radius = haloRadiusDp.toPx(),
-    center = center,
-  )
-  drawCircle(
-    color = GeoMapColors.GpsAccuracyRing.copy(alpha = 0.55f),
-    radius = haloRadiusDp.toPx(),
-    center = center,
-    style = Stroke(width = 1.2.dp.toPx()),
-  )
-  drawCircle(color = Color.White, radius = 7.dp.toPx(), center = center)
-  drawCircle(color = GeoMapColors.GpsDot, radius = 5.dp.toPx(), center = center)
-}
-
-/**
- * Screen position of [point] on a map centered on ([centerLat], [centerLon]) at [zoomLevel], where
- * the map's width and height each span [geoMapSpanDegrees].
- */
-internal fun DrawScope.geoMapOffset(
-  point: GeoPoint,
-  centerLat: Double,
-  centerLon: Double,
-  zoomLevel: Float,
-): Offset {
-  val spanDeg = geoMapSpanDegrees(zoomLevel)
-  val dLon = (point.longitude - centerLon).toFloat()
-  val dLat = (point.latitude - centerLat).toFloat()
-  return Offset(
-    x = center.x + (dLon / spanDeg) * size.width,
-    y = center.y - (dLat / spanDeg) * size.height,
-  )
-}
-
-/** Draws the crosshair reticle at the map center, in the panned accent when [isPanned]. */
-internal fun DrawScope.drawGeoReticle(isPanned: Boolean) {
-  val reticleColor = if (isPanned) GeoMapColors.PannedAccent else GeoMapColors.Accent
-  val ringRadius = 18.dp.toPx()
-  val tickInner = 7.dp.toPx()
-  val tickOuter = 25.dp.toPx()
-
-  drawCircle(
-    color = GeoMapColors.Shadow.copy(alpha = 0.65f),
-    radius = ringRadius,
-    center = center,
-    style = Stroke(width = 3.5.dp.toPx()),
-  )
-  drawCircle(
-    color = reticleColor,
-    radius = ringRadius,
-    center = center,
-    style = Stroke(width = 2.dp.toPx()),
-  )
-  // Crosshair ticks: W, E, N, S.
-  drawLine(
-    color = reticleColor,
-    start = Offset(center.x - tickOuter, center.y),
-    end = Offset(center.x - tickInner, center.y),
-    strokeWidth = 2.dp.toPx(),
-  )
-  drawLine(
-    color = reticleColor,
-    start = Offset(center.x + tickInner, center.y),
-    end = Offset(center.x + tickOuter, center.y),
-    strokeWidth = 2.dp.toPx(),
-  )
-  drawLine(
-    color = reticleColor,
-    start = Offset(center.x, center.y - tickOuter),
-    end = Offset(center.x, center.y - tickInner),
-    strokeWidth = 2.dp.toPx(),
-  )
-  drawLine(
-    color = reticleColor,
-    start = Offset(center.x, center.y + tickInner),
-    end = Offset(center.x, center.y + tickOuter),
-    strokeWidth = 2.dp.toPx(),
-  )
-  drawCircle(color = GeoMapColors.Shadow, radius = 4.5.dp.toPx(), center = center)
-  drawCircle(
-    color = if (isPanned) GeoMapColors.PannedCenterDot else GeoMapColors.CenterDot,
-    radius = 3.dp.toPx(),
-    center = center,
-  )
-}
 
 /**
  * The map's single status chip (top-left), combining what used to be separate mode, GPS accuracy,

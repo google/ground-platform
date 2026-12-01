@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Warning
@@ -42,10 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.GeoPoint
@@ -53,24 +49,25 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.model.ComponentState
 import org.openforis.collectone.v2.core.forms.model.FieldState
 import org.openforis.collectone.v2.core.forms.model.ValidationStatus
-import org.openforis.collectone.v2.core.forms.ui.controls.Button
+import org.openforis.collectone.v2.core.forms.ui.choice.BooleanInputWidget
+import org.openforis.collectone.v2.core.forms.ui.choice.RankControlWidget
+import org.openforis.collectone.v2.core.forms.ui.choice.SelectMultipleWidget
+import org.openforis.collectone.v2.core.forms.ui.choice.SelectOneWidget
 import org.openforis.collectone.v2.core.forms.ui.controls.Card
-import org.openforis.collectone.v2.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.v2.core.forms.ui.controls.Slider
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.core.forms.ui.datetime.DateInputWidget
+import org.openforis.collectone.v2.core.forms.ui.datetime.TimeInputWidget
+import org.openforis.collectone.v2.core.forms.ui.datetime.TimestampInputWidget
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoGeometryDrawingWidget
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoPointInputWidget
+import org.openforis.collectone.v2.core.forms.ui.media.MediaCaptureWidget
 import org.openforis.collectone.v2.core.forms.ui.resources.Res
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_badge_calculated
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_badge_read_only
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_hide_guidance
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_range_max
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_range_min
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_range_selected
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_required_label
 import org.openforis.collectone.v2.core.forms.ui.resources.forms_show_guidance
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_trigger_acknowledge
-import org.openforis.collectone.v2.core.forms.ui.resources.forms_trigger_acknowledged
 
 /** Renders a self-contained mobile question card for a single [ComponentState.ControlState]. */
 @Composable
@@ -371,113 +368,6 @@ private fun InputByDataTypeWidget(
         onVerticesChange = { points -> controller.updateGeoShape(path, points) },
       )
     else -> StringInputWidget(path, fieldState, isMultiline, controller)
-  }
-}
-
-@Composable
-private fun RangeControlWidget(
-  control: ComponentState.ControlState,
-  controller: FormRunnerViewModel,
-) {
-  val colors = MaterialTheme.colorScheme
-  val path = control.canonicalPath
-  val rangeCfg = control.controlDef.range_config
-  val min = rangeCfg?.start ?: 0.0
-  val max = (rangeCfg?.end ?: 100.0).let { if (it <= min) min + 10.0 else it }
-  val step = (rangeCfg?.step ?: 1.0).let { if (it <= 0.0) 1.0 else it }
-
-  val scalar = control.fieldState.value?.scalar_value
-  val currentVal =
-    scalar?.double_value
-      ?: scalar?.int64_value?.toDouble()
-      ?: scalar?.int32_value?.toDouble()
-      ?: min
-
-  fun applyRangeVal(nextVal: Double) {
-    val snapped = (min + ((nextVal - min) / step).roundToInt() * step).coerceIn(min, max)
-    if (
-      control.fieldState.dataType == DataType.TYPE_INT32 ||
-        control.fieldState.dataType == DataType.TYPE_INT64
-    ) {
-      controller.updateInt(path, snapped.roundToInt())
-    } else {
-      controller.updateDouble(path, (snapped * 1000.0).roundToInt() / 1000.0)
-    }
-  }
-
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text = stringResource(Res.string.forms_range_min, min.toString()),
-        style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
-      )
-      TonalBadge(
-        text = stringResource(Res.string.forms_range_selected, currentVal.toString()),
-        tone = BadgeTone.PRIMARY,
-      )
-      Text(
-        text = stringResource(Res.string.forms_range_max, max.toString()),
-        style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
-      )
-    }
-    Slider(
-      value = currentVal.toFloat().coerceIn(min.toFloat(), max.toFloat()),
-      onValueChange = { applyRangeVal(it.toDouble()) },
-      valueRange = min.toFloat()..max.toFloat(),
-    )
-    // Like the number fields, the compact web layout relies on the slider alone.
-    if (showNumericSteppers(LocalFormDensity.current)) {
-      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        OutlinedButton(onClick = { applyRangeVal(currentVal - step) }) {
-          Text("- $step", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-        }
-        OutlinedButton(onClick = { applyRangeVal(currentVal + step) }) {
-          Text("+ $step", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun TriggerControlWidget(
-  control: ComponentState.ControlState,
-  controller: FormRunnerViewModel,
-) {
-  val path = control.canonicalPath
-  val isAcknowledged = control.fieldState.value?.scalar_value?.string_value == "OK"
-
-  if (isAcknowledged) {
-    Button(onClick = { controller.clearField(path) }, modifier = Modifier.fillMaxWidth()) {
-      Icon(
-        imageVector = Icons.Default.Check,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-      Spacer(modifier = Modifier.width(6.dp))
-      Text(
-        stringResource(Res.string.forms_trigger_acknowledged),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        softWrap = false,
-      )
-    }
-  } else {
-    FilledTonalButton(
-      onClick = { controller.updateString(path, "OK") },
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Text(
-        stringResource(Res.string.forms_trigger_acknowledge),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        softWrap = false,
-      )
-    }
   }
 }
 

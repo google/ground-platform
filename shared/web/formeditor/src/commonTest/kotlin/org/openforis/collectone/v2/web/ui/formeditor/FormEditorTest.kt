@@ -59,11 +59,11 @@ import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.v2.core.forms.ui.CompactFormItem
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormUiText
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
-import org.openforis.collectone.v2.core.forms.ui.buildCompactFormItems
+import org.openforis.collectone.v2.core.forms.ui.compact.CompactFormItem
+import org.openforis.collectone.v2.core.forms.ui.compact.buildCompactFormItems
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 

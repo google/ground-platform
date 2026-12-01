@@ -32,8 +32,8 @@ import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.v2.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.v2.map.CameraPosition
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.LatLng

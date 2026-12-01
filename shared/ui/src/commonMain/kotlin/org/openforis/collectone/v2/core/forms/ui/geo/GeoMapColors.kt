@@ -11,9 +11,10 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.ui
+package org.openforis.collectone.v2.core.forms.ui.geo
 
 import androidx.compose.ui.graphics.Color
+import org.openforis.collectone.v2.core.forms.ui.AppFixedColors
 
 /**
  * Fixed dark palette for the built-in geo question maps ([GeoPointInputWidget] and
