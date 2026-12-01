@@ -1,0 +1,216 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.v2.core.forms.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.openforis.collectone.v2.core.forms.model.ResolvedChoiceOption
+import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+
+@Composable
+internal fun ChoiceCardRow(
+  option: ResolvedChoiceOption,
+  isSelected: Boolean,
+  @Suppress("UnusedParameter") isMultiSelect: Boolean,
+  onClick: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"])
+  val colorStyle = choiceColor?.let {
+    ChoiceImageRegistry.choiceOptionColorStyle(
+      choiceColor = it,
+      isSelected = isSelected,
+      surfaceColor = colors.surfaceContainerLow,
+      onSurfaceColor = colors.onSurface,
+      tintContainer = false,
+    )
+  }
+  val choiceBitmap =
+    ChoiceImageRegistry.rememberChoiceImageBitmap(
+      imageUri = option.label.media?.image_uri,
+      inlineImageDataUri = option.properties["collectone_image"],
+    )
+  OutlinedCard(
+    onClick = onClick,
+    modifier =
+      Modifier.fillMaxWidth()
+        .then(
+          if (colorStyle != null) {
+            Modifier.testTag("choice-color-card-${option.value}")
+          } else {
+            Modifier
+          }
+        ),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.outlinedCardColors(
+        containerColor =
+          colorStyle?.containerColor
+            ?: if (isSelected) colors.primaryContainer else colors.surfaceContainerLow,
+        contentColor =
+          colorStyle?.contentColor
+            ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+      ),
+    border =
+      BorderStroke(
+        width = colorStyle?.borderWidth ?: if (isSelected) 2.dp else 1.dp,
+        color =
+          colorStyle?.borderColor ?: if (isSelected) colors.primary else colors.outlineVariant,
+      ),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Row(
+        modifier =
+          Modifier.weight(1f)
+            .padding(
+              start = 14.dp,
+              end = 14.dp,
+              top = 12.dp,
+              bottom = 12.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        if (choiceBitmap != null) {
+          Image(
+            bitmap = choiceBitmap,
+            contentDescription = option.label.text,
+            contentScale = ContentScale.Crop,
+            modifier =
+              Modifier.size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)),
+          )
+        }
+        if (colorStyle != null) {
+          Surface(
+            modifier = Modifier.size(24.dp).testTag("choice-color-swatch-${option.value}"),
+            shape = RoundedCornerShape(7.dp),
+            color = colorStyle.swatchColor,
+            contentColor = colorStyle.onSwatchColor,
+            border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
+          ) {
+            if (isSelected) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(
+                  imageVector = Icons.Default.Check,
+                  contentDescription = null,
+                  tint = colorStyle.onSwatchColor,
+                  modifier = Modifier.size(16.dp),
+                )
+              }
+            }
+          }
+        }
+        Column(
+          modifier = Modifier.weight(1f),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Text(
+            text = option.label.text,
+            style =
+              MaterialTheme.typography.bodyMedium.copy(
+                fontWeight =
+                  when {
+                    isSelected -> FontWeight.Bold
+                    colorStyle != null -> FontWeight.SemiBold
+                    else -> FontWeight.Medium
+                  },
+                color =
+                  colorStyle?.contentColor
+                    ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+              ),
+          )
+          if (!option.label.guidanceText.isNullOrBlank()) {
+            Text(
+              text = option.label.guidanceText.orEmpty(),
+              style =
+                MaterialTheme.typography.bodySmall.copy(
+                  color =
+                    colorStyle?.secondaryContentColor
+                      ?: if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.8f)
+                      else colors.onSurfaceVariant
+                ),
+            )
+          }
+          val media = option.label.media
+          if (media != null) {
+            val showImageBadge = choiceBitmap == null && media.image_uri.isNotBlank()
+            val hasBadges =
+              showImageBadge ||
+                media.big_image_uri.isNotBlank() ||
+                media.audio_uri.isNotBlank() ||
+                media.video_uri.isNotBlank()
+            if (hasBadges) {
+              Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (showImageBadge) {
+                  TonalBadge(media.image_uri, BadgeTone.PRIMARY)
+                }
+                if (media.big_image_uri.isNotBlank()) {
+                  TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
+                }
+                if (media.audio_uri.isNotBlank()) {
+                  TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
+                }
+                if (media.video_uri.isNotBlank()) {
+                  TonalBadge(media.video_uri, BadgeTone.TERTIARY)
+                }
+              }
+            }
+          }
+        }
+        if (isSelected && colorStyle == null) {
+          Icon(
+            imageVector = Icons.Default.Check,
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(20.dp),
+          )
+        }
+      }
+    }
+  }
+}

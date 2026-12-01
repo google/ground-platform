@@ -209,7 +209,7 @@ window.AppMediaCaptureBridge = (function () {
     return node;
   }
 
-  // App Dark ColorScheme tokens (shared/ui/.../AppTheme.kt):
+  // App Dark ColorScheme tokens (shared/ui/.../AppColorSchemes.kt):
   // primary #9CD49F, onPrimary #003914, onSurface #E0E4DB, surfaceContainer #1C211C,
   // outline #8B9389, error #FFB4AB, onError #690005, scrim #000000.
   const THEME = {

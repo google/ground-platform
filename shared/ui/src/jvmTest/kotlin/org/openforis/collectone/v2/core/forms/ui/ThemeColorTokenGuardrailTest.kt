@@ -48,8 +48,16 @@ class ThemeColorTokenGuardrailTest {
       "shared/map",
       "mobileWebApp/workbench",
     )
-  private val themeFile =
-    "shared/ui/src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui/AppTheme.kt"
+  private val themeDirectory =
+    "shared/ui/src/commonMain/kotlin/org/openforis/collectone/v2/core/forms/ui"
+
+  /** The files that define the theme's colors, where the literals belong. */
+  private val themeFiles =
+    setOf(
+      "$themeDirectory/AppColorSchemes.kt",
+      "$themeDirectory/AppFixedColors.kt",
+      "$themeDirectory/EarthColorSchemes.kt",
+    )
   private val skippedDirectories = setOf("build", ".gradle", ".kotlin", "node_modules")
   private val neutralArgbs = setOf(0xFFFFFFFFL, 0xFF000000L)
   private val literal = Regex("""(?:Color|Argb)\(\s*0x([0-9A-Fa-f]{8})L?\s*\)""")
@@ -69,7 +77,10 @@ class ThemeColorTokenGuardrailTest {
 
   @Test
   fun themeColorsAreReferencedByTokenName() {
-    assertTrue(File(repoRoot, themeFile).isFile, "Run from the shared/ui project directory")
+    assertTrue(
+      themeFiles.all { File(repoRoot, it).isFile },
+      "Run from the shared/ui project directory",
+    )
     val roles = themeRolesByArgb()
     val violations =
       sourceFiles().flatMap { (path, file) ->
@@ -238,7 +249,7 @@ class ThemeColorTokenGuardrailTest {
       .onEnter { it.name !in skippedDirectories }
       .filter { it.isFile && it.extension == "kt" }
       .map { it.relativeTo(repoRoot).invariantSeparatorsPath to it }
-      .filter { (path, _) -> path != themeFile && isProductionSource(path) }
+      .filter { (path, _) -> path !in themeFiles && isProductionSource(path) }
       .toList()
   }
 
