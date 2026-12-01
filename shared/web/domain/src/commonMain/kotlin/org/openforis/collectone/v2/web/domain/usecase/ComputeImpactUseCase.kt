@@ -16,16 +16,13 @@
 package org.openforis.collectone.v2.web.domain.usecase
 
 import kotlin.math.roundToLong
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
 import org.openforis.collectone.v2.app.domain.model.Countries
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
-import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.core.impact.ImpactAggregateRow
 import org.openforis.collectone.v2.core.impact.ImpactAggregator
@@ -37,49 +34,20 @@ import org.openforis.collectone.v2.core.impact.ImpactRunResult
 import org.openforis.collectone.v2.core.impact.ImpactScopeType
 import org.openforis.collectone.v2.core.impact.ImpactSurvey
 import org.openforis.collectone.v2.core.impact.OUTCOME_UNANSWERED
-import org.openforis.collectone.v2.core.impact.SkippedLinkReason
-import org.openforis.collectone.v2.core.impact.UnnormalizableReason
 import org.openforis.collectone.v2.web.domain.model.ImpactActivityItem
 import org.openforis.collectone.v2.web.domain.model.ImpactAttributionLevel
 import org.openforis.collectone.v2.web.domain.model.ImpactAttributionSummary
-import org.openforis.collectone.v2.web.domain.model.ImpactBreakdownItem
 import org.openforis.collectone.v2.web.domain.model.ImpactCellSummary
-import org.openforis.collectone.v2.web.domain.model.ImpactCountedMessage
 import org.openforis.collectone.v2.web.domain.model.ImpactCountryTotals
-import org.openforis.collectone.v2.web.domain.model.ImpactDiagnosticNote
 import org.openforis.collectone.v2.web.domain.model.ImpactFeatureTotals
-import org.openforis.collectone.v2.web.domain.model.ImpactFormat
 import org.openforis.collectone.v2.web.domain.model.ImpactGoalSection
 import org.openforis.collectone.v2.web.domain.model.ImpactGoals
 import org.openforis.collectone.v2.web.domain.model.ImpactHint
 import org.openforis.collectone.v2.web.domain.model.ImpactIndicator
-import org.openforis.collectone.v2.web.domain.model.ImpactMessage
 import org.openforis.collectone.v2.web.domain.model.ImpactOutcomeSummary
 import org.openforis.collectone.v2.web.domain.model.ImpactSuggestedGroup
 import org.openforis.collectone.v2.web.domain.model.ImpactSummary
 import org.openforis.collectone.v2.web.domain.model.ImpactSummaryScope
-import org.openforis.collectone.v2.web.domain.model.ImpactText
-
-/** One aggregation run with what's needed to describe its rows in plain language. */
-data class ImpactSnapshot(
-  val input: ImpactInput,
-  val result: ImpactRunResult,
-  val surveys: List<SurveyPreviewItem>,
-  val organizations: List<Organization>,
-  /** Every concept of every library, by ID. */
-  val concepts: Map<String, LibraryConcept>,
-) {
-  companion object {
-    val EMPTY =
-      ImpactSnapshot(
-        input = ImpactInput(emptyList(), emptyList()),
-        result = ImpactRunResult(emptyList(), ImpactDiagnostics(), emptyMap()),
-        surveys = emptyList(),
-        organizations = emptyList(),
-        concepts = emptyMap(),
-      )
-  }
-}
 
 /**
  * Computes impact numbers with the shared aggregation job
@@ -266,7 +234,7 @@ class ComputeImpactUseCase(
             indicators =
               groupRows
                 .groupBy { it.conceptId }
-                .mapNotNull { (id, r) -> indicator(snapshot, id, r) },
+                .mapNotNull { (id, r) -> ImpactIndicators.indicator(snapshot, id, r) },
           )
         }
         .filter { it.indicators.isNotEmpty() }
@@ -390,7 +358,9 @@ class ComputeImpactUseCase(
     val features = rows.firstOrNull { it.metric == ImpactMetric.FEATURES }
     val conceptRows = rows.filter { it.metric == ImpactMetric.CONCEPT && !it.organizationSuggested }
     val indicators =
-      conceptRows.groupBy { it.conceptId }.mapNotNull { (id, r) -> indicator(snapshot, id, r) }
+      conceptRows
+        .groupBy { it.conceptId }
+        .mapNotNull { (id, r) -> ImpactIndicators.indicator(snapshot, id, r) }
     val (global, own) = indicators.partition { snapshot.concepts[it.conceptId]?.isGlobal ?: true }
     val goals =
       global
@@ -445,7 +415,7 @@ class ComputeImpactUseCase(
               }
               .toMap()
         ),
-      diagnostics = notes(snapshot, diagnostics),
+      diagnostics = ImpactDiagnosticNotes.notes(snapshot, diagnostics),
     )
   }
 
@@ -473,149 +443,6 @@ class ComputeImpactUseCase(
       notYetCount = notYet,
       unansweredCount = unanswered,
     )
-  }
-
-  /** A plain-language indicator for [conceptId]'s rows. */
-  private fun indicator(
-    snapshot: ImpactSnapshot,
-    conceptId: String,
-    rows: List<ImpactAggregateRow>,
-  ): ImpactIndicator? {
-    val concept = snapshot.concepts[conceptId]
-    val label = concept?.label?.text?.ifBlank { null } ?: conceptId
-    val first = rows.firstOrNull() ?: return null
-    val unit = concept?.unit.orEmpty().let(ImpactFormat::unit)
-    fun withUnit(value: String) = ImpactText.Plain(if (unit.isBlank()) value else "$value $unit")
-    fun features(n: Long) = ImpactText.count(ImpactCountedMessage.MAP_FEATURES, n)
-    return when (concept?.aggregation) {
-      ConceptAggregation.COUNT_BY_CODE -> {
-        val total = rows.sumOf { it.featureCount }
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = features(total),
-          detail = ImpactText.of(ImpactMessage.DETAIL_BY, label.lowercase()),
-          breakdown =
-            rows
-              .sortedByDescending { it.featureCount }
-              .map { row ->
-                ImpactBreakdownItem(
-                  label = codeLabel(concept, row.code),
-                  valueText =
-                    if (row.areaHa > 0) {
-                      ImpactText.of(
-                        ImpactMessage.VALUE_WITH_AREA,
-                        features(row.featureCount),
-                        ImpactText.Measured(ImpactFormat.hectares(row.areaHa)),
-                      )
-                    } else {
-                      features(row.featureCount)
-                    },
-                  fraction = if (total > 0) row.featureCount.toFloat() / total else 0f,
-                )
-              },
-        )
-      }
-      ConceptAggregation.SHARE_BY_CODE -> {
-        val answered =
-          rows.firstOrNull { it.value > 0 }?.let { (it.featureCount / it.value).roundToLong() } ?: 0
-        val top = rows.maxByOrNull { it.value } ?: first
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText =
-            ImpactText.of(
-              ImpactMessage.SHARE_VALUE,
-              ImpactFormat.percent(top.value),
-              codeLabel(concept, top.code),
-            ),
-          detail = ImpactText.of(ImpactMessage.DETAIL_OF_ANSWERED, features(answered)),
-          breakdown =
-            rows
-              .sortedByDescending { it.value }
-              .map {
-                ImpactBreakdownItem(
-                  label = codeLabel(concept, it.code),
-                  valueText = ImpactText.Plain(ImpactFormat.percent(it.value)),
-                  fraction = it.value.toFloat(),
-                )
-              },
-        )
-      }
-      ConceptAggregation.SUM ->
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = withUnit(ImpactFormat.number(first.value)),
-          detail = ImpactText.of(ImpactMessage.DETAIL_TOTAL_FROM, features(first.featureCount)),
-        )
-      ConceptAggregation.MEAN ->
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = withUnit(ImpactFormat.number(first.value)),
-          detail = ImpactText.of(ImpactMessage.DETAIL_AVERAGE_OF, features(first.featureCount)),
-        )
-      else ->
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = features(first.featureCount),
-          detail =
-            if (first.areaHa > 0) {
-              ImpactText.of(
-                ImpactMessage.DETAIL_COVERING,
-                ImpactText.Measured(ImpactFormat.hectares(first.areaHa)),
-              )
-            } else {
-              ImpactText.EMPTY
-            },
-        )
-    }
-  }
-
-  /** Display label for categorical [code] in [concept]'s code list, falling back to [code]. */
-  private fun codeLabel(concept: LibraryConcept?, code: String): String =
-    concept?.codeList?.firstOrNull { it.code == code }?.label?.text?.ifBlank { null } ?: code
-
-  /** What [diagnostics] couldn't count, in plain language. */
-  private fun notes(
-    snapshot: ImpactSnapshot,
-    diagnostics: ImpactDiagnostics,
-  ): List<ImpactDiagnosticNote> {
-    fun label(id: String) = snapshot.concepts[id]?.label?.text?.ifBlank { null } ?: id
-    val links =
-      diagnostics.skippedLinks
-        .distinctBy { it.conceptId to it.reason }
-        .map { link ->
-          val message =
-            when (link.reason) {
-              SkippedLinkReason.UNKNOWN -> ImpactMessage.NOTE_LINK_UNKNOWN
-              SkippedLinkReason.DEPRECATED -> ImpactMessage.NOTE_LINK_DEPRECATED
-              SkippedLinkReason.NOT_IN_LIBRARY -> ImpactMessage.NOTE_LINK_NOT_IN_LIBRARY
-            }
-          ImpactDiagnosticNote(ImpactText.of(message, label(link.conceptId)))
-        }
-    val values =
-      diagnostics.unnormalizableValues
-        .groupBy { it.conceptId to it.reason }
-        .map { (key, list) ->
-          val (conceptId, reason) = key
-          val examples = list.map { it.value }.distinct().take(2).joinToString(", ") { "\"$it\"" }
-          val message =
-            when (reason) {
-              UnnormalizableReason.NOT_A_NUMBER -> ImpactCountedMessage.NOTE_NOT_A_NUMBER
-              UnnormalizableReason.UNSUPPORTED_UNIT -> ImpactCountedMessage.NOTE_UNSUPPORTED_UNIT
-            }
-          ImpactDiagnosticNote(
-            ImpactText.Plural(
-              message,
-              list.size.toLong(),
-              listOf(label(conceptId), list.size.toString(), examples),
-            )
-          )
-        }
-    return links + values
   }
 
   /** Resolves an [ImpactAttributionLevel] by its serialized enum name, or `null` if unknown. */

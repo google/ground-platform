@@ -16,12 +16,8 @@ package org.openforis.collectone.v2.web.domain.usecase
 import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
-import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldMapping
-import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
-import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
@@ -192,32 +188,20 @@ class ConfigureWizardSurveyDraftUseCase {
       val layerKey = newKey("d")
       primaryLayer =
         if (mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS) {
-          val design = SampleDesignConfig(subPlot = defaultSubPlot)
-          EntityDataset(
-            key = layerKey,
-            kind = DatasetKind.MAP_LAYER,
-            id = DatasetIds.forName(layerTitle, datasets.map { it.id }),
-            displayName = layerTitle,
-            description = "Sample plots generated from a statistical sample design.",
-            geometryType = design.geometryType,
-            keyProperty = SamplePlotProperties.PLOT_ID,
-            labelProperty = SamplePlotProperties.PLOT_ID,
-            fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
-            properties = SamplePlotProperties.schema,
-            style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.15),
-            generator = design,
+          WizardStarterContent.samplePlotsLayer(
+            layerKey,
+            layerTitle,
+            datasets,
+            defaultSubPlot,
+            effectiveMode,
           )
         } else {
-          EntityDataset(
-            key = layerKey,
-            kind = DatasetKind.MAP_LAYER,
-            id = DatasetIds.forName(layerTitle, datasets.map { it.id }),
-            displayName = layerTitle,
-            geometryType = defaultGeomKind,
-            keyProperty = "id",
-            labelProperty = "id",
-            fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
-            properties = listOf(EntityProperty("id", "ID", PropertyType.TEXT, required = true)),
+          WizardStarterContent.surveySitesLayer(
+            layerKey,
+            layerTitle,
+            datasets,
+            defaultGeomKind,
+            effectiveMode,
           )
         }
       datasets = listOf(primaryLayer) + datasets.filter { it.kind == DatasetKind.MAP_LAYER }
@@ -281,32 +265,7 @@ class ConfigureWizardSurveyDraftUseCase {
           SurveyCollectionMode.VISUAL_CLASSIFICATION -> "Plot interpretation"
           else -> current.details.title.ifBlank { "Site assessment" }
         }
-      val baseForm =
-        if (effectiveMode == SurveyCollectionMode.VISUAL_CLASSIFICATION) {
-          EditorForm(
-            formId = formId,
-            title = formTitle,
-            availability = effectiveMode.formAvailability,
-            questions =
-              listOf(
-                EditorQuestion(
-                  key = "q1",
-                  name = "land_cover",
-                  type = EditorQuestionType.SELECT_ONE,
-                  label = "What is the primary land cover?",
-                  required = true,
-                  choices =
-                    listOf(
-                      EditorChoice("forest", "Forest", colorHex = "#3C8D40"),
-                      EditorChoice("non_forest", "Non-forest", colorHex = "#F37C22"),
-                    ),
-                )
-              ),
-          )
-        } else {
-          EditorFormTemplates.blank(formId, formTitle)
-            .copy(availability = effectiveMode.formAvailability)
-        }
+      val baseForm = WizardStarterContent.form(formId, formTitle, effectiveMode)
       forms = listOf(SurveyEditorForm(formKey, baseForm))
       newlySeededFormKeys = newlySeededFormKeys + formKey
     }

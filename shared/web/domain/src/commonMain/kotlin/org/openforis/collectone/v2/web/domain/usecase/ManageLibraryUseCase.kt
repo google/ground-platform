@@ -177,24 +177,6 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
   fun newPurposePackId(library: OrganizationLibrary, title: String): String =
     newEntryId(library, LibraryIds.nameFrom(title, "purpose"))
 
-  /** The first free entry ID of [library] for [name], `name`, `name_2`, `name_3`, …. */
-  private fun newEntryId(library: OrganizationLibrary, name: String): String {
-    val taken = (library.formTemplates.map { it.id } + library.purposePacks.map { it.id }).toSet()
-    fun idFor(candidate: String) =
-      if (library.isGlobal) candidate
-      else LibraryIds.organizationEntryId(library.organizationId, candidate)
-    var candidate = name
-    var n = 2
-    // "org" is reserved for organization IDs, so it can't be a global entry ID.
-    while (
-      idFor(candidate) in taken ||
-        LibraryIds.entryIdError(idFor(candidate), library.organizationId) != null
-    ) {
-      candidate = "${name}_${n++}"
-    }
-    return idFor(candidate)
-  }
-
   /**
    * A new English-only template for [organizationId] titled [title] (trimmed), with a fresh ID in
    * [library] and a Form holding [questions]. A blank [description] stays empty rather than
@@ -339,28 +321,6 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
       saved
     } else {
       setTemplatePurposePacks(template.organizationId, template.id, purposePackIds)
-    }
-  }
-
-  private fun OrganizationLibrary.withTemplate(template: FormTemplate): OrganizationLibrary =
-    if (formTemplate(template.id) == null) {
-      copy(formTemplates = formTemplates + template)
-    } else {
-      copy(formTemplates = formTemplates.map { if (it.id == template.id) template else it })
-    }
-
-  /** These packs with [templateId] listed in exactly those of [packIds]. */
-  private fun List<PurposePack>.withTemplateIn(
-    templateId: String,
-    packIds: Set<String>,
-  ): List<PurposePack> = map { pack ->
-    val hasTemplate = templateId in pack.formTemplateIds
-    when {
-      pack.id in packIds && !hasTemplate ->
-        pack.copy(formTemplateIds = pack.formTemplateIds + templateId)
-      pack.id !in packIds && hasTemplate ->
-        pack.copy(formTemplateIds = pack.formTemplateIds - templateId)
-      else -> pack
     }
   }
 
