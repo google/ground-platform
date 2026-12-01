@@ -16,11 +16,11 @@ package org.openforis.collectone.v2.app.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.openforis.collectone.v2.app.domain.model.CodeListItem
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.CodeListItem
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
 
 /** Unlinking questions from concepts, and linking several questions or a concept made from one. */
 class ConceptLinkingEditsTest {

@@ -34,10 +34,11 @@ import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SamplePlotDatasets
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
 
 /**
  * Keeps the local copy of synced records equal to their server base with pending outbox mutations
@@ -589,7 +590,7 @@ private fun SurveyEditorDraft.preservingGeneratedLayers(
     datasets =
       datasets.map { ds ->
         val (existingDs, existingGen) = existingById[ds.id] ?: return@map ds
-        val normalizedExisting = SurveyEditorDerivation.normalizeSamplePlotDataset(existingDs)
+        val normalizedExisting = SamplePlotDatasets.normalizeSamplePlotDataset(existingDs)
         val existingNames = normalizedExisting.properties.map { it.name }.toSet()
         val extraDsProps =
           ds.properties.filterNot {
@@ -608,7 +609,7 @@ private fun SurveyEditorDraft.preservingGeneratedLayers(
           } else {
             existingGen.copy(lastRun = dsGen?.lastRun ?: existingGen.lastRun)
           }
-        SurveyEditorDerivation.normalizeSamplePlotDataset(
+        SamplePlotDatasets.normalizeSamplePlotDataset(
           ds.copy(
             geometryType = normalizedExisting.geometryType,
             keyProperty = normalizedExisting.keyProperty,

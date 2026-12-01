@@ -15,8 +15,8 @@ package org.openforis.collectone.v2.web.ui.wizard
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
-import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
+import org.openforis.collectone.v2.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn

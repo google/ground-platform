@@ -28,12 +28,12 @@ import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.FormConceptLinkSync
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveFormDefForLaunchUseCase
 

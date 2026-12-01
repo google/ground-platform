@@ -15,15 +15,15 @@ package org.openforis.collectone.v2.app.client.pdf
 
 import kotlin.math.ceil
 import kotlin.math.max
-import org.openforis.collectone.v2.app.domain.model.WhispAnalysis
-import org.openforis.collectone.v2.app.domain.model.WhispBeforeAfterComparison
-import org.openforis.collectone.v2.app.domain.model.WhispIndicator
-import org.openforis.collectone.v2.app.domain.model.WhispMetric
-import org.openforis.collectone.v2.app.domain.model.WhispPlotContext
-import org.openforis.collectone.v2.app.domain.model.WhispRiskLevel
-import org.openforis.collectone.v2.app.domain.model.WhispRiskVerdict
-import org.openforis.collectone.v2.app.domain.model.WhispYearlyCategory
-import org.openforis.collectone.v2.app.domain.model.WhispYearlySeries
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispBeforeAfterComparison
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispIndicator
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispMetric
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispPlotContext
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispRiskLevel
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispRiskVerdict
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispYearlyCategory
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispYearlySeries
 
 private val PdfRiskHigh = PdfColor.fromArgb(0xFFC62828)
 private val PdfRiskMoreInfo = PdfColor.fromArgb(0xFFD97706)

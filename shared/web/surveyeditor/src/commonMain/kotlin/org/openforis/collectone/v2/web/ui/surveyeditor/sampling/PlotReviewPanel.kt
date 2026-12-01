@@ -48,9 +48,9 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaGeometry
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard

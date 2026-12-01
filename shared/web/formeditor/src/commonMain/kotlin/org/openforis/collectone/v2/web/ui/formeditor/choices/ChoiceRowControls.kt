@@ -54,10 +54,10 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoiceImage
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.app.ui.common.PlatformPickResult
 import org.openforis.collectone.v2.app.ui.common.isPlatformMediaPickerAvailable
 import org.openforis.collectone.v2.app.ui.common.openPlatformMediaPicker

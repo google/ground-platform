@@ -26,14 +26,14 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetIssue
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator

@@ -15,9 +15,7 @@ package org.openforis.collectone.v2.app.domain.usecase
 
 import kotlin.math.abs
 import kotlin.math.roundToLong
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
 import org.openforis.collectone.v2.app.domain.model.EntityPresentationPropertyKeys
-import org.openforis.collectone.v2.app.domain.model.ExportProfile
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImpactCoverage
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
@@ -27,6 +25,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.model.geometryType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ExportProfile
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng

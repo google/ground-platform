@@ -43,12 +43,12 @@ import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /**
  * [LocalStore] for local edits: every transaction records what it changed as fine-grained mutations

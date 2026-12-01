@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.exporter.publishedForm
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
@@ -35,8 +35,6 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
@@ -44,9 +42,11 @@ import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.v2.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 

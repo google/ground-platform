@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.importer.CollectEarthIdmParser
-import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.importer.FormImport
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
+import org.openforis.collectone.v2.app.domain.importer.idm.CollectEarthIdmParser
+import org.openforis.collectone.v2.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 
 /**

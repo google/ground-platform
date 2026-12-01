@@ -19,7 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetRow

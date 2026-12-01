@@ -33,12 +33,12 @@ import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcome
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.core.sampling.PlotLayout
 import org.openforis.collectone.v2.core.sampling.PlotShape
 import org.openforis.collectone.v2.core.sampling.SampleDesign

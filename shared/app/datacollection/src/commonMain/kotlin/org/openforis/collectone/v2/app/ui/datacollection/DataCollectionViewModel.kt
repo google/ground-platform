@@ -45,9 +45,9 @@ import org.openforis.collectone.v2.app.domain.repository.SelectionRepository
 import org.openforis.collectone.v2.app.domain.repository.SelectionState
 import org.openforis.collectone.v2.app.domain.repository.SettingsRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
-import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
-import org.openforis.collectone.v2.app.domain.usecase.FormSubmission
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.CompleteFormSubmissionUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.FormSubmission
 import org.openforis.collectone.v2.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher

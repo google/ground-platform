@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.message
 
 /** Shared rules for save-to logic, used by the UI, the validator, and the XForms generator. */

@@ -19,10 +19,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFormTemplates
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModel

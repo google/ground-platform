@@ -14,7 +14,7 @@
  */
 package org.openforis.collectone.v2.app.domain.repository
 
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
 
 /** Loads satellite map thumbnail imagery for survey cards. */
 interface SurveyMapThumbnailRepository {

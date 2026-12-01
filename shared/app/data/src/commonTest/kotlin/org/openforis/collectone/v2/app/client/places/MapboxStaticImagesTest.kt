@@ -20,10 +20,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailFeature
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailFeature
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds

@@ -18,6 +18,23 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.model.editor.structure.branchKeys
+import org.openforis.collectone.v2.app.domain.model.editor.structure.copiesOf
+import org.openforis.collectone.v2.app.domain.model.editor.structure.defaultChoices
+import org.openforis.collectone.v2.app.domain.model.editor.structure.duplicatingSection
+import org.openforis.collectone.v2.app.domain.model.editor.structure.insertingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.insertingSection
+import org.openforis.collectone.v2.app.domain.model.editor.structure.movingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.movingQuestionTo
+import org.openforis.collectone.v2.app.domain.model.editor.structure.nameStem
+import org.openforis.collectone.v2.app.domain.model.editor.structure.newSectionId
+import org.openforis.collectone.v2.app.domain.model.editor.structure.questionsWithout
+import org.openforis.collectone.v2.app.domain.model.editor.structure.removingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.retypingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.sectionAnchorIndex
+import org.openforis.collectone.v2.app.domain.model.editor.structure.sectionIdForInsertAt
+import org.openforis.collectone.v2.app.domain.model.editor.structure.uniqueName
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withTemplateUpdate
 
 class FormStructureEditsTest {
   private fun q(

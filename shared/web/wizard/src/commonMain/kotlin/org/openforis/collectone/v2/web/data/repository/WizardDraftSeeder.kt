@@ -16,9 +16,9 @@ package org.openforis.collectone.v2.web.data.repository
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.withDataset
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.map.GeometryType

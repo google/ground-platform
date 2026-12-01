@@ -13,10 +13,10 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.LibraryText
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryText
 
 /** How a [ConceptSearchResult] matched the query, strongest first. */
 enum class ConceptMatchKind {

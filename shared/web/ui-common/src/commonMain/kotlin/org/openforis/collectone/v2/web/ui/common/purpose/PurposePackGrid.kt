@@ -66,7 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge

@@ -13,11 +13,13 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.LibraryText
+import org.openforis.collectone.v2.app.domain.model.editor.structure.defaultChoices
+import org.openforis.collectone.v2.app.domain.model.editor.structure.uniqueName
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryText
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 
 /**

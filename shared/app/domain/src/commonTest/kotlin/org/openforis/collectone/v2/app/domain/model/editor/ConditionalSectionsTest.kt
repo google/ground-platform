@@ -19,9 +19,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.importer.FormImport
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator

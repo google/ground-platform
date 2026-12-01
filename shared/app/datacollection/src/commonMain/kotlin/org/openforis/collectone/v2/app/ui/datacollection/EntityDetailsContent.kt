@@ -92,8 +92,8 @@ import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.geometryType
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
-import org.openforis.collectone.v2.app.domain.model.regularDisplayProperties
-import org.openforis.collectone.v2.app.domain.model.whispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.regularDisplayProperties
+import org.openforis.collectone.v2.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_back_to_all_map_features
 import org.openforis.collectone.v2.app.resources.app_close_details

@@ -34,10 +34,10 @@ import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImp
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.backend.SampleFallbackForms
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
-import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.v2.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveFormDefForLaunchUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.app.testing.awaitItemMatching
 import org.openforis.collectone.v2.app.ui.text.UiText

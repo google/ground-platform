@@ -47,7 +47,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
@@ -91,7 +92,7 @@ private fun buildDatasetTableColumns(
       .filterNot { key ->
         key in SurveyEditorDerivation.NON_PROPERTY_KEYS ||
           key in covered ||
-          SurveyEditorDerivation.propertyName(key) in covered ||
+          RuntimeEntityRows.propertyName(key) in covered ||
           (dataset.keyProperty != SurveyEditorDerivation.ID_PROPERTY &&
             key == SurveyEditorDerivation.ID_PROPERTY)
       }

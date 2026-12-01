@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
-import org.openforis.collectone.v2.app.domain.model.editor.sectionAnchorIndex
+import org.openforis.collectone.v2.app.domain.model.editor.structure.sectionAnchorIndex
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface

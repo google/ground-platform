@@ -15,11 +15,11 @@ package org.openforis.collectone.v2.web.ui.dashboard.datatable
 
 import org.openforis.collectone.v2.app.domain.model.EntityPresentationPropertyKeys
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.WhispAnalysis
-import org.openforis.collectone.v2.app.domain.model.WhispRiskLevel
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
-import org.openforis.collectone.v2.app.domain.model.isWhispPropertyKey
-import org.openforis.collectone.v2.app.domain.model.whispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispRiskLevel
+import org.openforis.collectone.v2.app.domain.model.whisp.isWhispPropertyKey
+import org.openforis.collectone.v2.app.domain.model.whisp.whispAnalysis
 
 /** Kind of tabular view shown in the web dashboard's data table panel. */
 enum class DashboardDataTableKind {

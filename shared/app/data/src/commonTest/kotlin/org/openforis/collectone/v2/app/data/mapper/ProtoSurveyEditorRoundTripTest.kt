@@ -30,9 +30,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
 import org.openforis.collectone.v2.app.domain.model.editor.GenerationRecord
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.map.GeometryType

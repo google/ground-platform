@@ -22,7 +22,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 
 class ListOrganizationLibraryUseCaseTest {

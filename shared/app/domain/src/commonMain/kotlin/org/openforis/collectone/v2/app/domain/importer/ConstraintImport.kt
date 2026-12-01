@@ -15,6 +15,7 @@ package org.openforis.collectone.v2.app.domain.importer
 
 import org.openforis.collectone.v2.app.domain.importer.ImportXPath.stripOuterParens
 import org.openforis.collectone.v2.app.domain.importer.ImportXPath.unquote
+import org.openforis.collectone.v2.app.domain.importer.formdef.text
 import org.openforis.collectone.v2.app.domain.model.editor.ComparisonOperator
 import org.openforis.collectone.v2.app.domain.model.editor.DateRule
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldComparison
@@ -23,7 +24,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
 import org.openforis.collectone.v2.app.domain.model.editor.ValidationKind
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.core.forms.xpath.XPathEngine
 
 /**

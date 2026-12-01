@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.v2.web.domain.model.editor
 
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
@@ -23,16 +22,17 @@ import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.dataset
 import org.openforis.collectone.v2.app.domain.model.editor.datasetCatalog
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.form
 import org.openforis.collectone.v2.app.domain.model.editor.withDataset
 import org.openforis.collectone.v2.app.domain.model.editor.withForm
 import org.openforis.collectone.v2.app.domain.model.editor.withNewKey
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
 
 /**
  * Adding, deleting, and reordering the Forms of a survey draft, and switching what their

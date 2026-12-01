@@ -19,11 +19,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.GlobalLibrarySeedData
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.Organization
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
 import org.openforis.collectone.v2.map.GeometryType
 
 /** Copying templates into surveys and saving survey Forms as templates. */

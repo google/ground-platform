@@ -28,8 +28,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.AuthProfile
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository

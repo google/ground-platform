@@ -24,7 +24,6 @@ import openforis.collectone.v1.survey.GeometryStyle
 import openforis.collectone.v1.survey.LayerDef
 import openforis.collectone.v1.survey.SamplingDesign
 import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.editor.AllocationMode
@@ -41,9 +40,10 @@ import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SamplePlotDatasets
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
 import org.openforis.collectone.v2.app.domain.model.formatHexColorCss
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.parseHexColorOrDefault
 import org.openforis.collectone.v2.core.sampling.Allocation
 import org.openforis.collectone.v2.core.sampling.PlotLayout
@@ -274,7 +274,7 @@ internal object SurveyDatasetMapper {
           } ?: LayerStyle(),
         generator = generator,
       )
-    return SurveyEditorDerivation.normalizeSamplePlotDataset(raw)
+    return SamplePlotDatasets.normalizeSamplePlotDataset(raw)
   }
 
   private fun sampleDesignConfigFromProto(

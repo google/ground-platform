@@ -14,7 +14,7 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPlan

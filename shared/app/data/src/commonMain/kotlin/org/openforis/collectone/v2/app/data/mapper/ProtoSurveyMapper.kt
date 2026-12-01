@@ -36,19 +36,20 @@ import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.MapThumbnailTheme
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailFeature
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.FormConceptLinkSync
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
 import org.openforis.collectone.v2.app.domain.model.outline
 import org.openforis.collectone.v2.app.domain.model.parseHexColorOrDefault
-import org.openforis.collectone.v2.app.domain.model.sampleEvenly
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailFeature
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.v2.app.domain.model.thumbnail.sampleEvenly
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.mutation.SurveyMutations
 import org.openforis.collectone.v2.core.sampling.SamplingDesignProtos
@@ -740,7 +741,7 @@ object ProtoSurveyMapper {
         linkedFormKey = derived.linkedFormKey ?: stored.linkedFormKey,
         properties = mergedProps,
       )
-    val layer = SurveyEditorDerivation.runtimeLayerFor(baseMerged, mapLayers)
+    val layer = RuntimeEntityRows.runtimeLayerFor(baseMerged, mapLayers)
     val layerEntities =
       if (layer != null) entities.filter { it.layerId == layer.id } else emptyList()
     return if (layerEntities.isEmpty()) {

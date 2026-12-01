@@ -20,6 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.model.editor.structure.defaultChoices
 
 class ChoiceEditsTest {
   private fun dataset(

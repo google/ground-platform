@@ -17,6 +17,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import org.openforis.collectone.v2.app.domain.model.editor.structure.assigningSection
+import org.openforis.collectone.v2.app.domain.model.editor.structure.movingSection
+import org.openforis.collectone.v2.app.domain.model.editor.structure.retypingQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withChoiceValueRenamed
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withTemplateUpdate
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withoutQuestions
 
 /** Structural edits that keep sections, and their display logic, consistent. */
 class SectionStructureEditsTest {

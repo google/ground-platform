@@ -282,7 +282,7 @@ class OrganizationLogoUploadTest {
     override fun setDictionaryQuery(query: String) = Unit
 
     override fun saveConcept(
-      concept: org.openforis.collectone.v2.app.domain.model.LibraryConcept,
+      concept: org.openforis.collectone.v2.app.domain.model.library.LibraryConcept,
       isNew: Boolean,
     ) = null
 

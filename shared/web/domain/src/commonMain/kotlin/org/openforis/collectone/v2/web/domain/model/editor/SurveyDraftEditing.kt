@@ -15,11 +15,11 @@ package org.openforis.collectone.v2.web.domain.model.editor
 
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 
 /** The part of a survey the Survey editor shows: its details, its sharing, a Form, or a dataset. */
 sealed interface SurveyEditorSection {

@@ -42,9 +42,9 @@ import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.data.seed.SampleSubmissionsData
 import org.openforis.collectone.v2.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /**
  * Behavior every [LocalStore] backend must have. Each backend gets a subclass that implements

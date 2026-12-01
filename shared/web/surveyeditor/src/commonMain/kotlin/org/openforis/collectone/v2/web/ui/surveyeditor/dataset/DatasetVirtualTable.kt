@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.v2.core.ids.RecordIds
 import org.openforis.collectone.v2.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
@@ -53,7 +53,7 @@ internal fun rememberDatasetRowEntityIds(dataset: EntityDataset, surveyId: Strin
   remember(dataset.rows, dataset.keyProperty, dataset.id, dataset.kind, surveyId) {
     dataset.rows.map { row ->
       if (RecordIds.isUuid(row.key)) row.key
-      else SurveyEditorDerivation.entityIdOf(dataset, row, surveyId)
+      else RuntimeEntityRows.entityIdOf(dataset, row, surveyId)
     }
   }
 

@@ -23,6 +23,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.message
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 
 /** A problem that prevents the Form from generating valid, unambiguous XForms. */
 data class EditorIssue(

@@ -52,11 +52,11 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinking
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton

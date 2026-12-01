@@ -27,7 +27,6 @@ import org.openforis.collectone.v2.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -38,6 +37,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.map.Geometry

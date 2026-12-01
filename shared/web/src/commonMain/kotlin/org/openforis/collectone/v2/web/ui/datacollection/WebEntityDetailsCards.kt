@@ -48,10 +48,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.v2.app.domain.model.WhispAnalysis
 import org.openforis.collectone.v2.app.domain.model.geometryType
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
-import org.openforis.collectone.v2.app.domain.model.whispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardActions
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardTableActions

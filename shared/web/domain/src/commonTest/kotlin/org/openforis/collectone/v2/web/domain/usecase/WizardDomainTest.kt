@@ -31,11 +31,8 @@ import org.openforis.collectone.v2.app.data.repository.OrganizationRepositoryImp
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
@@ -60,6 +57,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.map.GeometryType

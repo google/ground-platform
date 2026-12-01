@@ -46,7 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.v2.core.forms.ui.controls.Button

@@ -29,7 +29,7 @@ import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng

@@ -15,9 +15,7 @@ package org.openforis.collectone.v2.app.data.seed.backend
 
 import org.openforis.collectone.v2.app.data.seed.SampleDataSeeder
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.InvitationStatus
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
 import org.openforis.collectone.v2.app.domain.model.editor.Collaborator
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -29,6 +27,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
 import org.openforis.collectone.v2.map.LatLng
 
 /**

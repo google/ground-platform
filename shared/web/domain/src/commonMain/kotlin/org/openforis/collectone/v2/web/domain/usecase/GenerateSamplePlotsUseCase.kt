@@ -23,7 +23,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.GenerationRecord
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SamplePlotDatasets
 import org.openforis.collectone.v2.app.domain.model.editor.isoUtc
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.core.sampling.GeneratedPlot
@@ -178,7 +178,7 @@ class GenerateSamplePlotsUseCase(
           config.copy(lastRun = GenerationRecord(isoUtc(clock.now()), inputHash, plots.size)),
       )
     return Result.Generated(
-      SurveyEditorDerivation.normalizeSamplePlotDataset(generated),
+      SamplePlotDatasets.normalizeSamplePlotDataset(generated),
       plots.size,
     )
   }

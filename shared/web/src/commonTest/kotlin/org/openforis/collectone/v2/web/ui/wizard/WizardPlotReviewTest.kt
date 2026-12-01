@@ -23,8 +23,8 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHol
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.data.seed.SampleSurveyEditorData
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource

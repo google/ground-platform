@@ -16,15 +16,11 @@ package org.openforis.collectone.v2.app.ui.text
 
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.v2.app.domain.model.BasemapType
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
-import org.openforis.collectone.v2.app.domain.model.ImpactPillar
 import org.openforis.collectone.v2.app.domain.model.InvitationStatus
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
 import org.openforis.collectone.v2.app.domain.model.LocationLockState
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.v2.app.domain.model.MembershipStatus
@@ -33,12 +29,16 @@ import org.openforis.collectone.v2.app.domain.model.MutationSyncState
 import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.QuotaTier
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.UploadStatusFilter
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ImpactPillar
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.domain_basemap_type_normal
 import org.openforis.collectone.v2.app.resources.domain_basemap_type_normal_description

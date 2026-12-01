@@ -43,9 +43,9 @@ import org.openforis.collectone.v2.app.domain.model.AuthSession
 import org.openforis.collectone.v2.app.domain.model.Countries
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.hasPlatformAdmin
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository

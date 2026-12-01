@@ -21,7 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlinx.coroutines.test.runTest
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 @OptIn(ExperimentalEncodingApi::class)

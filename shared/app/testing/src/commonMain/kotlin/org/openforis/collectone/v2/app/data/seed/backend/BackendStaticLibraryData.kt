@@ -13,21 +13,21 @@
  */
 package org.openforis.collectone.v2.app.data.seed.backend
 
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.ImpactPillar
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
-import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.ImpactPillar
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 
 /**
  * Sample organization libraries: a few Kenya Forest Service concepts, a template, and a Purpose

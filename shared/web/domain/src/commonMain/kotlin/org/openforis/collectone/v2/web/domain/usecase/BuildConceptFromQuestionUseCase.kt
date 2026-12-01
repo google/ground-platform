@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.CodeListItem
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinking
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.v2.app.domain.model.library.CodeListItem
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
 
 /**
  * Builds the draft dictionary concept an organization gets from one of its Form questions. Pure:

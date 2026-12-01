@@ -33,7 +33,7 @@ import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticSurveyEdit
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticSurveysData
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 
 /**
  * Builds the sample [UserDataSeed] loaded by the Collect One server (`server/`) from the Kotlin

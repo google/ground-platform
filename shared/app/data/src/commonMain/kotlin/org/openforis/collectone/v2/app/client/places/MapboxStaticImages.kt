@@ -16,12 +16,12 @@ package org.openforis.collectone.v2.app.client.places
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.round
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailFeature
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaGeometry
-import org.openforis.collectone.v2.app.domain.model.sampleEvenly
-import org.openforis.collectone.v2.app.domain.model.sanitizeThumbnailBounds
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailFeature
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.v2.app.domain.model.thumbnail.sampleEvenly
+import org.openforis.collectone.v2.app.domain.model.thumbnail.sanitizeThumbnailBounds
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds

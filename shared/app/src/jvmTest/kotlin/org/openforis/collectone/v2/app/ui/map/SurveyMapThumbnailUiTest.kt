@@ -33,7 +33,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 @OptIn(ExperimentalTestApi::class, ExperimentalEncodingApi::class)

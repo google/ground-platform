@@ -15,9 +15,9 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.core.impact.ImpactDiagnostics
 import org.openforis.collectone.v2.core.impact.ImpactInput
 import org.openforis.collectone.v2.core.impact.ImpactRunResult

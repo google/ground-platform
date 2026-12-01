@@ -19,15 +19,10 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
-import org.openforis.collectone.v2.app.domain.model.ImpactPillar
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
 import org.openforis.collectone.v2.app.domain.model.MutationOperationKind
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.QuotaTier
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
@@ -48,6 +43,11 @@ import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ImpactPillar
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.domain_entity_geometry_kind_none
 import org.openforis.collectone.v2.map.GeometryType

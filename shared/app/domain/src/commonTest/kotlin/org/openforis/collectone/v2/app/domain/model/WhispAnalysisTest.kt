@@ -19,6 +19,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispRiskLevel
+import org.openforis.collectone.v2.app.domain.model.whisp.WhispYearlyCategory
 
 class WhispAnalysisTest {
 

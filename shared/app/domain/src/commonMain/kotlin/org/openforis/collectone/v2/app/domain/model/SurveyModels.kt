@@ -20,6 +20,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 
 /** Visual color/feature theme for a survey's placeholder map thumbnail. */

@@ -22,8 +22,8 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.domain.model.CachedProfile
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_error_library_managers_only
 import org.openforis.collectone.v2.web.resources.org_error_not_found

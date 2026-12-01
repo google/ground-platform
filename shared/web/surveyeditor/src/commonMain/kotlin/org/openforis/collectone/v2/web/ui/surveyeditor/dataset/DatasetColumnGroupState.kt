@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.v2.web.domain.model.groupColumnsByCommonPrefix

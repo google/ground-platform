@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
@@ -34,9 +33,10 @@ import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withTemplateUpdate
 import org.openforis.collectone.v2.app.domain.model.editor.withAvailability
 import org.openforis.collectone.v2.app.domain.model.editor.withOpenInGoogleEarth
-import org.openforis.collectone.v2.app.domain.model.editor.withTemplateUpdate
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState

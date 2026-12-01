@@ -42,8 +42,8 @@ import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.PeerDataVisibility
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
 import org.openforis.collectone.v2.app.domain.model.editor.SharingPolicy
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
 import org.openforis.collectone.v2.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.map.GeometryType

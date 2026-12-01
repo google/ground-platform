@@ -45,11 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.ImpactPillar
-import org.openforis.collectone.v2.app.domain.model.LibraryPrograms
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.ImpactPillar
+import org.openforis.collectone.v2.app.domain.model.library.LibraryPrograms
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.core.forms.ui.controls.Checkbox

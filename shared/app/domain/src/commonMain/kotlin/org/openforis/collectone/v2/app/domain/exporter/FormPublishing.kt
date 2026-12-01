@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.exporter
 
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDatasetProperty
@@ -21,9 +22,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorPropertyKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.ids.RecordIds
@@ -65,7 +66,7 @@ fun EntityDataset.toEditorDataset(
         EditorDatasetRow(
           name =
             if (kind == DatasetKind.MAP_LAYER && RecordIds.isUuid(surveyId)) {
-              SurveyEditorDerivation.entityIdOf(this, row, surveyId)
+              RuntimeEntityRows.entityIdOf(this, row, surveyId)
             } else {
               row.values[keyProperty]?.takeIf { it.isNotBlank() } ?: row.key
             },

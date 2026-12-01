@@ -20,9 +20,9 @@ import org.openforis.collectone.v2.app.domain.model.Countries
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.core.impact.ImpactAggregateRow
 import org.openforis.collectone.v2.core.impact.ImpactAggregator

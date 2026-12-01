@@ -19,9 +19,9 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.library.LibraryStatus as LibraryStatusProto
 import org.openforis.collectone.v2.app.data.seed.GlobalLibrarySeedData
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrarySettings
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrarySettings
 
 class LibraryProtoMapperTest {
   private val global = GlobalLibrarySeedData.library()

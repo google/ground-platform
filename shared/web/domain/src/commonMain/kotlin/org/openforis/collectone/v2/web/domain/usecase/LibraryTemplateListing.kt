@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 
 /** This library with [template] added, or replacing the template with the same ID. */
 internal fun OrganizationLibrary.withTemplate(template: FormTemplate): OrganizationLibrary =

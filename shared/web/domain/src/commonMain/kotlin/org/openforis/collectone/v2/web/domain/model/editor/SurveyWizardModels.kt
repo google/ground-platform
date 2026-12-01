@@ -16,11 +16,11 @@ package org.openforis.collectone.v2.web.domain.model.editor
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
-import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 import org.openforis.collectone.v2.app.domain.usecase.ProfileExportPlan
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.map.GeometryType

@@ -26,7 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
 import org.openforis.collectone.v2.app.client.places.createThumbnailHttpClient
 import org.openforis.collectone.v2.app.client.places.resolveMapboxPublicToken
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 
 /**

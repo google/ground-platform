@@ -35,8 +35,8 @@ import org.openforis.collectone.v2.app.domain.model.PlaceFraming
 import org.openforis.collectone.v2.app.domain.model.PlaceSource
 import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailPlaceLabel
 import org.openforis.collectone.v2.app.domain.model.roundTo
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailPlaceLabel
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.LngLatBounds
 

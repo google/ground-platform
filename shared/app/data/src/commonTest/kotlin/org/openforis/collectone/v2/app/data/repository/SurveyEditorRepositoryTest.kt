@@ -23,7 +23,6 @@ import openforis.collectone.v1.library.ConceptRef
 import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.InvitationStatus
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
@@ -35,6 +34,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAccess
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.map.LatLng
 
 class SurveyEditorRepositoryTest {

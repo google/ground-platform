@@ -37,9 +37,9 @@ import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.Measurement
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnit
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcome
 import org.openforis.collectone.v2.app.domain.model.SurveyOutcomeKind
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.v2.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.v2.web.domain.model.ImpactAttributionLevel
 import org.openforis.collectone.v2.web.domain.model.ImpactCountedMessage

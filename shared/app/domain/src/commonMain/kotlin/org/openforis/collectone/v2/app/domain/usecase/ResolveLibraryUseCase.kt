@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.v2.app.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.ExportProfile
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.ExportProfile
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 
 /**
  * The library available to one survey: its organization's entries first, then global entries (see

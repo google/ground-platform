@@ -16,8 +16,8 @@
 package org.openforis.collectone.v2.web.domain.usecase
 
 import kotlin.math.roundToLong
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.core.impact.ImpactAggregateRow
 import org.openforis.collectone.v2.web.domain.model.ImpactBreakdownItem
 import org.openforis.collectone.v2.web.domain.model.ImpactCountedMessage

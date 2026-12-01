@@ -19,7 +19,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
 import org.openforis.collectone.v2.app.domain.model.editor.ValidationCondition
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.isoDateText
 import org.openforis.collectone.v2.app.ui.text.toUiText

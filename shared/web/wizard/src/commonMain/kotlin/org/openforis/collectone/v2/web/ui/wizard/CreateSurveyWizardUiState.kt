@@ -14,15 +14,15 @@
 package org.openforis.collectone.v2.web.ui.wizard
 
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.v2.app.domain.importer.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
+import org.openforis.collectone.v2.app.domain.importer.idm.CollectEarthProjectImport
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewSetup
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewSetup
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.web.domain.model.editor.CareDefaultsReason

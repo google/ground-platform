@@ -24,11 +24,11 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.seed.GlobalLibrarySeedData
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 class LibraryRepositoryTest {
   private val kfs = SampleOrganizationsData.KENYA_FOREST_SERVICE

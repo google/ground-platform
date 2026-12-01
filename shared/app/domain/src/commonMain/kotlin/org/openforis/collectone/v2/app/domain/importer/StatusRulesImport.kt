@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.importer
 
+import org.openforis.collectone.v2.app.domain.importer.formdef.text
 import org.openforis.collectone.v2.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusConfig

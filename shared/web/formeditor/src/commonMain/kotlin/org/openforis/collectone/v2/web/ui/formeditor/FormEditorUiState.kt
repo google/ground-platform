@@ -13,8 +13,7 @@
  */
 package org.openforis.collectone.v2.web.ui.formeditor
 
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.ConceptLinkValidator
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
@@ -34,6 +33,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.estimatedMinutes
 import org.openforis.collectone.v2.app.domain.model.editor.longestPathQuestionCount
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.v2.app.domain.validation.SaveToValidator

@@ -14,7 +14,6 @@
 package org.openforis.collectone.v2.web.domain.usecase
 
 import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldMapping
@@ -27,19 +26,20 @@ import org.openforis.collectone.v2.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.v2.app.domain.model.editor.FormIds
 import org.openforis.collectone.v2.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.v2.app.domain.model.editor.LayerStyle
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewOptions
-import org.openforis.collectone.v2.app.domain.model.editor.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
 import org.openforis.collectone.v2.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewOptions
+import org.openforis.collectone.v2.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyCollectionMode

@@ -27,22 +27,22 @@ import openforis.collectone.v1.library.OrganizationLibrarySettings as Organizati
 import openforis.collectone.v1.library.Pillar
 import openforis.collectone.v1.library.PrivacyClass as PrivacyClassProto
 import openforis.collectone.v1.library.PurposePackDef
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.importer.FormImport
-import org.openforis.collectone.v2.app.domain.model.CodeListItem
-import org.openforis.collectone.v2.app.domain.model.ConceptAggregation
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.ExportProfile
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.ImpactPillar
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
-import org.openforis.collectone.v2.app.domain.model.LibraryStatus
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrarySettings
-import org.openforis.collectone.v2.app.domain.model.PrivacyClass
-import org.openforis.collectone.v2.app.domain.model.PurposePack
-import org.openforis.collectone.v2.app.domain.model.StarterTemplate
+import org.openforis.collectone.v2.app.domain.model.library.CodeListItem
+import org.openforis.collectone.v2.app.domain.model.library.ConceptAggregation
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ExportProfile
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.ImpactPillar
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryStatus
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrarySettings
+import org.openforis.collectone.v2.app.domain.model.library.PrivacyClass
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.StarterTemplate
 
 /**
  * Maps organization library domain models to and from their `openforis.collectone.v1.library`

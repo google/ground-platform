@@ -17,7 +17,6 @@ package org.openforis.collectone.v2.app.di
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.EstimateDeviceStorageUseCase
@@ -30,6 +29,7 @@ import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SaveOfflineAreaUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SearchPlacesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.ui.datacollection.WizardAnswerDisplay
 
 /**

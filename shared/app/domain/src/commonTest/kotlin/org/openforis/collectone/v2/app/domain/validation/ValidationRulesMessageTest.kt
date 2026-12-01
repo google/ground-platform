@@ -21,6 +21,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.DateRule
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 
 /**
  * The default `jr:constraintMsg` exported for a question's validation when the organizer wrote no

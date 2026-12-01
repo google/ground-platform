@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
 
 /** [LibraryRepository] backed by the [LocalStore], one library per organization. */

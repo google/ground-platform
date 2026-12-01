@@ -30,8 +30,10 @@ import org.openforis.collectone.v2.app.domain.model.editor.LayerStyle
 import org.openforis.collectone.v2.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyDetails
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator
+import org.openforis.collectone.v2.app.domain.model.thumbnail.WebMercatorThumbnailProjection
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
@@ -282,7 +284,7 @@ class SurveyThumbnailTest {
 
     runNow { editorRepo.saveDraft(surveyId, updatedDraft) }
 
-    val expectedNewFeatureId = SurveyEditorDerivation.entityIdOf(newPointLayer, newRow, surveyId)
+    val expectedNewFeatureId = RuntimeEntityRows.entityIdOf(newPointLayer, newRow, surveyId)
     val updatedSurvey = runNow { surveyRepo.getSurveys() }.first { it.id == surveyId }
     assertEquals("Custom Conservation Block", updatedSurvey.thumbnail.areaName)
     assertEquals(1, updatedSurvey.thumbnail.areaParts.size)

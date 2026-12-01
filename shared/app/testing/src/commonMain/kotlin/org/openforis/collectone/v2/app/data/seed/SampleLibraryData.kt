@@ -14,7 +14,7 @@
 package org.openforis.collectone.v2.app.data.seed
 
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticLibraryData
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /**
  * Facade delegating to [BackendStaticLibraryData] (static sample data moved out of the client and

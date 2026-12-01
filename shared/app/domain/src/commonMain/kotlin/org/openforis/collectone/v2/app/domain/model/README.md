@@ -26,7 +26,7 @@ Domain models represent the canonical Collect One vocabulary (Surveys, Forms, Ma
   - `SurveyModels.kt`: `SurveyPreviewItem`, `SurveyConfig`, `SurveyContent`, and survey access/sync states.
   - `FormModels.kt`: `FormPreviewItem`, `FormAvailability`, and form metadata.
   - `MapLayerModels.kt`: `MapLayerItem`, `DatasetKind` (Map layer vs. Data table), geometry types, and styling metadata.
-  - `GeospatialEntityModels.kt`: `GeospatialEntityItem`, `EntitySubmissionItem` (Records), geometries, properties, and collection statuses.
+  - `GeospatialEntityModels.kt`: `GeospatialEntityItem`, `EntitySubmissionItem` (Records), and properties; `EntityGeometry.kt`: geometries; `EntityStatusFilterOption.kt`: collection statuses.
   - `MutationModels.kt`: `UploadMutationItem`, `MutationSyncStatus`, `SaveStatus` (the header's save indicator), and offline queue records.
   - `ImpactModels.kt`: `ImpactEvent`, `ImpactCoverage` (GeoID-deduplicated counts and area), survey lifecycle states, and `SurveyOutcome`.
   - `SurveyOutcomePrompt.kt`: When to ask "What happened with this data?" again (90 days after closing or the last "Not yet"), the outcome chips' "Not yet" exclusivity, and an ISO 8601 UTC parser.
@@ -34,12 +34,12 @@ Domain models represent the canonical Collect One vocabulary (Surveys, Forms, Ma
   - `Countries.kt`: `Country` and the static ISO 3166-1 alpha-2 list (`Countries.all`, 249 codes with English names) used for an organization's optional country, with code lookup/validation and accent-insensitive name-or-code search for the country picker.
   - `AuthModels.kt`, `SettingsModels.kt`, `LocationModels.kt`, `PlaceModels.kt`, `NavigationModels.kt`, `MapClusterModels.kt`: User profiles, app preferences, GNSS fixes, geocoded places, wayfinding metrics, and map cluster structures.
 - **Survey & Form Editor Domain (`editor/`)**:
-  - `SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `FormEditorModels.kt`, `FormSaveToModels.kt` & `SaveToRules.kt`: Authoring models for survey details, forms, questions, save-to bindings and status rules, datasets, sampling designs, and sharing rules.
+  - `SurveyEditorDraft.kt`, `SurveyEditorModels.kt`, `EditorForm.kt`, `EditorQuestion.kt`, `FormSaveToModels.kt` & `SaveToRules.kt`: Authoring models for survey details, forms, questions, save-to bindings and status rules, datasets, sampling designs, and sharing rules.
   - `EditorFormTemplates.kt`: The templates for new Forms.
-  - `SurveyEditorDerivation.kt`: Pure derivation of `SurveyEditorDraft` and `EditorForm` from runtime survey data.
+  - `derivation/SurveyEditorDerivation.kt`: Pure derivation of `SurveyEditorDraft` and `EditorForm` from runtime survey data.
   - `SurveyEditorProjection.kt`: Write-time projection from edited drafts back into runtime `FormPreviewItem`, `MapLayerItem`, and `GeospatialEntityItem`.
   - `FormDatasetLinks.kt`: Entity-to-form pre-population mapping logic.
-  - XForms import (`FormImport.kt`, `CollectEarthIdmParser.kt`), XForms generation and publishing (`EditorXFormsGenerator.kt`, `FormPublishing.kt`), and validation (`FormEditorValidator.kt`, `ValidationRules.kt`, `SaveToValidator.kt`) are in the sibling packages `importer/`, `exporter/`, and `validation/`.
+  - XForms import (`FormImport.kt`, `idm/CollectEarthIdmParser.kt`), XForms generation and publishing (`xforms/EditorXFormsGenerator.kt`, `FormPublishing.kt`), and validation (`FormEditorValidator.kt`, `rules/ValidationRules.kt`, `SaveToValidator.kt`) are in the sibling packages `importer/`, `exporter/`, and `validation/`.
   - `FormConceptLinks.kt`: Links between questions and dictionary concepts: `collectone:concept` bind attributes (`ConceptLinkAttributes`), survey-level links keyed by field path (`FormConceptLinkSync`), linking with default-state autofill and choice codes (`ConceptLinking`), and non-blocking link warnings (`ConceptLinkValidator`).
   - `SurveyFormTemplates.kt`: Copying a library Form template into a survey (new Form ID, unique title, linked dataset) and saving a survey Form as a template.
 

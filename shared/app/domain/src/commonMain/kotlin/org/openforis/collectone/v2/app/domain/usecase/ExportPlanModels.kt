@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.ExportProfile
+import org.openforis.collectone.v2.app.domain.model.library.ExportProfile
 
 /** A downloadable export. */
 data class ExportFile(val fileName: String, val mimeType: String, val content: String)

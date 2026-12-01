@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
 import org.openforis.collectone.v2.web.resources.Res

@@ -22,6 +22,15 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.LibraryText
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
+import org.openforis.collectone.v2.app.domain.model.library.StarterTemplate
 
 class LibraryModelsTest {
   private val global = Organization.ALL_USERS_ID

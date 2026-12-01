@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.LibraryPrograms
+import org.openforis.collectone.v2.app.domain.model.library.LibraryPrograms
 import org.openforis.collectone.v2.core.forms.ui.controls.InputChip
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.v2.web.resources.Res

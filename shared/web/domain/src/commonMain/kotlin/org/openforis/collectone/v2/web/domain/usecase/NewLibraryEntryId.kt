@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.v2.web.domain.usecase
 
-import org.openforis.collectone.v2.app.domain.model.LibraryIds
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.LibraryIds
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /** The first free entry ID of [library] for [name], `name`, `name_2`, `name_3`, …. */
 internal fun newEntryId(library: OrganizationLibrary, name: String): String {

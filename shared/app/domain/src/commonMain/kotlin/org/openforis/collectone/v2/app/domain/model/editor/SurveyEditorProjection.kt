@@ -21,6 +21,7 @@ import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.computeAgStackGeoId
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.v2.app.domain.model.matchesAgStackGeoId
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
@@ -113,7 +114,7 @@ object SurveyEditorProjection {
     return draft.datasets
       .filter { it.kind == DatasetKind.MAP_LAYER }
       .associate { dataset ->
-        val existing = SurveyEditorDerivation.runtimeLayerFor(dataset, mapLayers)
+        val existing = RuntimeEntityRows.runtimeLayerFor(dataset, mapLayers)
         val color = parseHexColor(dataset.style.colorHex)
         val sampleDesign = dataset.generator?.toSampleDesign()
         val layer =
@@ -157,15 +158,15 @@ object SurveyEditorProjection {
     val previousIds =
       previous.datasets.associate { dataset ->
         dataset.key to
-          dataset.rows.map { SurveyEditorDerivation.entityIdOf(dataset, it, surveyId) }.toSet()
+          dataset.rows.map { RuntimeEntityRows.entityIdOf(dataset, it, surveyId) }.toSet()
       }
     draft.datasets
       .filter { it.kind == DatasetKind.MAP_LAYER }
       .forEach { dataset ->
         val layer = layersByKey.getValue(dataset.key)
-        val previousLayer = SurveyEditorDerivation.runtimeLayerFor(dataset, mapLayers)
+        val previousLayer = RuntimeEntityRows.runtimeLayerFor(dataset, mapLayers)
         val layerEntities = entities.filter { it.layerId == (previousLayer?.id ?: layer.id) }
-        val runtimeKeys = SurveyEditorDerivation.runtimeKeysFor(dataset, layerEntities)
+        val runtimeKeys = RuntimeEntityRows.runtimeKeysFor(dataset, layerEntities)
         val dataProperties =
           dataset.properties.filterNot {
             it.name == dataset.keyProperty || it.name == dataset.labelProperty
@@ -207,8 +208,8 @@ object SurveyEditorProjection {
     ctx: LayerProjectionContext,
   ): GeospatialEntityItem {
     val dataset = ctx.dataset
-    val rawKey = SurveyEditorDerivation.rawKeyOf(dataset, row)
-    val id = SurveyEditorDerivation.entityIdOf(dataset, row, ctx.surveyId)
+    val rawKey = RuntimeEntityRows.rawKeyOf(dataset, row)
+    val id = RuntimeEntityRows.entityIdOf(dataset, row, ctx.surveyId)
     val existing = ctx.entitiesById[id]
     val label =
       row.values[dataset.labelProperty]?.takeIf { it.isNotBlank() }
@@ -297,8 +298,7 @@ object SurveyEditorProjection {
     anchor: SurveyMapAnchor,
   ): Geometry {
     val type = dataset.geometryType
-    val unchangedShape =
-      existing != null && row.geometry == SurveyEditorDerivation.rowGeometry(existing)
+    val unchangedShape = existing != null && row.geometry == RuntimeEntityRows.rowGeometry(existing)
     return existing?.geometry?.takeIf { unchangedShape && it.type == type }
       ?: geometryOf(row.geometry, type)
       ?: EntityShape.placeholder(

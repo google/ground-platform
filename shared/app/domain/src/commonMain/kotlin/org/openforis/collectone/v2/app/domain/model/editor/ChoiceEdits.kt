@@ -14,6 +14,9 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
+import org.openforis.collectone.v2.app.domain.model.editor.structure.defaultChoices
+import org.openforis.collectone.v2.app.domain.model.editor.structure.withChoiceValueRenamed
+
 // Edits to a select question's choices and to where they come from (a manual list, a Map layer, or
 // a Data table), as functions of the question, the choice, or the Form.
 

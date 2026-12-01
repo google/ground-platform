@@ -14,7 +14,7 @@
 package org.openforis.collectone.v2.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /**
  * Domain repository contract for organization libraries (concepts, Form templates, Purpose Packs,

@@ -17,10 +17,10 @@ import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.ForeignAttribute
 import openforis.collectone.v1.library.ConceptRef
 import openforis.collectone.v1.survey.FormConceptLinks
-import org.openforis.collectone.v2.app.domain.model.ConceptDataType
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
+import org.openforis.collectone.v2.app.domain.model.library.ConceptDataType
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE

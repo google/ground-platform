@@ -23,9 +23,9 @@ import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 
 class SurveyEditorDerivationTest {
   private fun derive(surveyId: String): SurveyEditorDraft {

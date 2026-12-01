@@ -36,7 +36,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.v2.app.domain.model.editor.TextPattern
 import org.openforis.collectone.v2.app.domain.model.editor.ValidationKind
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.v2.core.forms.ui.controls.Switch

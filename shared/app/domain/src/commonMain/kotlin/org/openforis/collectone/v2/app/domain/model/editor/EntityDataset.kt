@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 import org.openforis.collectone.v2.map.GeometryType
 
 /** Schema definition for one property (mirrors `EntityPropertyDefinition`). */

@@ -20,7 +20,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.FormEditorSamples
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.importer.FormImport
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
@@ -57,7 +57,7 @@ import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.model.message
 import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
+import org.openforis.collectone.v2.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.CompactFormItem
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel

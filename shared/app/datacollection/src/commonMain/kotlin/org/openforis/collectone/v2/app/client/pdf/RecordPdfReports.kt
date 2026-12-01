@@ -24,9 +24,9 @@ import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.geometryType
-import org.openforis.collectone.v2.app.domain.model.regularDisplayProperties
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
-import org.openforis.collectone.v2.app.domain.model.whispAnalysis
+import org.openforis.collectone.v2.app.domain.model.whisp.regularDisplayProperties
+import org.openforis.collectone.v2.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 

@@ -47,6 +47,8 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionNotice
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.repository.DeviceLocationSnapshot
+import org.openforis.collectone.v2.app.domain.usecase.submission.CompleteFormSubmissionUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.FormSubmission
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.core.forms.engine.FormSession
 import org.openforis.collectone.v2.core.forms.model.EntityState

@@ -18,6 +18,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import org.openforis.collectone.v2.app.domain.model.editor.structure.branchKeys
+import org.openforis.collectone.v2.app.domain.model.editor.structure.defaultChoices
+import org.openforis.collectone.v2.app.domain.model.editor.structure.duplicateOf
+import org.openforis.collectone.v2.app.domain.model.editor.structure.duplicatingBranch
+import org.openforis.collectone.v2.app.domain.model.editor.structure.insertIndexFor
+import org.openforis.collectone.v2.app.domain.model.editor.structure.newQuestion
+import org.openforis.collectone.v2.app.domain.model.editor.structure.removingSection
 
 /** Creating, copying, and removing questions and sections, and the defaults they start with. */
 class QuestionEditsTest {

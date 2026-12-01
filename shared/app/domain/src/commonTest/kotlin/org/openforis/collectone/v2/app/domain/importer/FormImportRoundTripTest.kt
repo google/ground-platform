@@ -22,9 +22,9 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.FormEditorSamples
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.exporter.publishedFormXml
 import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.DateRule
 import org.openforis.collectone.v2.app.domain.model.editor.EditorChoice

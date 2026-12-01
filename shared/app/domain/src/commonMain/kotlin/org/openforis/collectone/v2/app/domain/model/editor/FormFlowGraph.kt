@@ -13,43 +13,47 @@
  */
 package org.openforis.collectone.v2.app.domain.model.editor
 
-/**
- * Duration & fatigue estimation helpers on [FormFlowGraph].
- *
- * Computes the longest path (maximum number of question screens visited along any path from
- * [FormFlowGraph.startSlot] to [FormFlowGraph.endSlot]) in the form flow DAG, and estimates
- * completion time at ~2 minutes per question along that longest path.
- */
-fun FormFlowGraph.longestPathQuestionCount(
-  form: EditorForm,
-  edges: List<FlowEdge> = edges(form),
-): Int {
-  val n = form.questions.size
-  if (n == 0) return 0
-  val end = endSlot(form)
-  val dp = IntArray(end + 1) { Int.MIN_VALUE }
-  dp[startSlot()] = 0
-  for (edge in edges) {
-    val fromSlot = edge.from.coerceIn(0, end)
-    val toSlot = edge.to.coerceIn(0, end)
-    if (toSlot <= fromSlot) continue
-    val fromBest = dp[fromSlot]
-    if (fromBest == Int.MIN_VALUE) continue
-    val stepCost = if (toSlot in 1..n) 1 else 0
-    val candidate = fromBest + stepCost
-    if (candidate > dp[toSlot]) {
-      dp[toSlot] = candidate
-    }
-  }
-  val bestToEnd = dp[end]
-  return if (bestToEnd >= 0) bestToEnd else n
-}
+/** Derives the graph of potential screen-to-screen transitions from display logic. */
+object FormFlowGraph {
 
-/**
- * Estimated completion duration in minutes along the longest path through [form], assuming ~2
- * minutes per question.
- */
-fun FormFlowGraph.estimatedMinutes(
-  form: EditorForm,
-  edges: List<FlowEdge> = edges(form),
-): Int = longestPathQuestionCount(form, edges) * 2
+  fun startSlot(): Int = 0
+
+  fun endSlot(form: EditorForm): Int = form.questions.size + 1
+
+  fun questionSlot(index: Int): Int = index + 1
+
+  /**
+   * For every slot, walks forward: each conditional question (one with display logic of its own or
+   * in a section with display logic) may be shown (a [FlowEdgeKind.CONDITIONAL] edge) or skipped,
+   * so the walk continues until the first unconditional question or the end.
+   */
+  fun edges(form: EditorForm): List<FlowEdge> {
+    val questions = form.questions
+    val end = endSlot(form)
+    val result = mutableListOf<FlowEdge>()
+    for (from in 0 until end) {
+      var to = from + 1
+      while (to <= end) {
+        if (to == end || !form.isShownConditionally(questions[to - 1])) {
+          result += FlowEdge(from, to, if (to == from + 1) FlowEdgeKind.NEXT else FlowEdgeKind.SKIP)
+          break
+        }
+        result += FlowEdge(from, to, FlowEdgeKind.CONDITIONAL)
+        to++
+      }
+    }
+    return result
+  }
+
+  /** Number of distinct start → end screen sequences implied by [edges]. */
+  fun countPaths(form: EditorForm, edges: List<FlowEdge> = edges(form)): Long {
+    val end = endSlot(form)
+    val paths = LongArray(end + 1)
+    paths[end] = 1
+    val outgoing = edges.groupBy { it.from }
+    for (slot in end - 1 downTo 0) {
+      paths[slot] = outgoing[slot].orEmpty().sumOf { paths[it.to] }
+    }
+    return paths[0]
+  }
+}

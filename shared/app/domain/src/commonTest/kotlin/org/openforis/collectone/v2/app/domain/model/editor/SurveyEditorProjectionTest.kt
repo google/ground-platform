@@ -19,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.v2.core.geo.GeometryProtos
 import org.openforis.collectone.v2.core.geo.geoid.AgStackGeoId

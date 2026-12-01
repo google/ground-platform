@@ -20,7 +20,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.v2.app.domain.importer.ImportedForm
-import org.openforis.collectone.v2.app.domain.model.ConceptLink
 import org.openforis.collectone.v2.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.v2.app.domain.model.editor.EditorFieldMapping
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
@@ -31,6 +30,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.v2.app.domain.model.editor.dataset
 import org.openforis.collectone.v2.app.domain.model.editor.form
+import org.openforis.collectone.v2.app.domain.model.library.ConceptLink
 
 class ImportFormIntoDraftUseCaseTest {
   private val draft = SurveyEditorSamples.draft()

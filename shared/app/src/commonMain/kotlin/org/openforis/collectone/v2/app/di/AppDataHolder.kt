@@ -81,7 +81,6 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.repository.TransactionRunner
 import org.openforis.collectone.v2.app.domain.usecase.ClusterMapFeaturesUseCase
-import org.openforis.collectone.v2.app.domain.usecase.CompleteFormSubmissionUseCase
 import org.openforis.collectone.v2.app.domain.usecase.ComputeWayfindingNavigationUseCase
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.v2.app.domain.usecase.EstimateDeviceStorageUseCase
@@ -92,6 +91,7 @@ import org.openforis.collectone.v2.app.domain.usecase.ResolveFormDefForLaunchUse
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SearchPlacesUseCase
 import org.openforis.collectone.v2.app.domain.usecase.SyncMutationsUseCase
+import org.openforis.collectone.v2.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 
 /**
  * Snapshot of everything the UI reads from the local data store: all surveys, the active survey's

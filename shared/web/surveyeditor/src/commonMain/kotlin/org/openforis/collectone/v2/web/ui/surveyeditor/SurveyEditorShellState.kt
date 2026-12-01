@@ -14,9 +14,9 @@
 package org.openforis.collectone.v2.web.ui.surveyeditor
 
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.PlaceRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase

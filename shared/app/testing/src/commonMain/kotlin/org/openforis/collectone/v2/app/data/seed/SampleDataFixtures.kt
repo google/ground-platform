@@ -19,8 +19,8 @@ import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticTemplateSu
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.UserSettings
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
+import org.openforis.collectone.v2.app.domain.model.editor.derivation.SurveyEditorDerivation
 
 /**
  * Writes all sample data fixtures inside an existing transaction, matching what [SampleDataSeeder]

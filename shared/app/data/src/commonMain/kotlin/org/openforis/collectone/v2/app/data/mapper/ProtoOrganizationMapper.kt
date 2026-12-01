@@ -34,12 +34,12 @@ import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.MembershipStatus
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.OrganizationMember
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.model.OrganizationType
 import org.openforis.collectone.v2.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.v2.app.domain.model.QuotaTier
+import org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrary
 
 /**
  * Bidirectional mapper between Wire-generated organization and library Protocol Buffer messages
@@ -288,7 +288,7 @@ object ProtoOrganizationMapper {
         organizationId = proto.organization_id,
         settings =
           proto.settings?.let(LibraryProtoMapper::fromProto)
-            ?: org.openforis.collectone.v2.app.domain.model.OrganizationLibrarySettings(),
+            ?: org.openforis.collectone.v2.app.domain.model.library.OrganizationLibrarySettings(),
       )
     return parsed.copy(
       formTemplates =

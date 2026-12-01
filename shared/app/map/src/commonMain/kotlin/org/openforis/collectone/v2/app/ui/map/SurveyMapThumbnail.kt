@@ -65,10 +65,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnail
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailFeature
-import org.openforis.collectone.v2.app.domain.model.SurveyThumbnailPlaceLabel
-import org.openforis.collectone.v2.app.domain.model.WebMercatorThumbnailProjection
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnail
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailFeature
+import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailPlaceLabel
+import org.openforis.collectone.v2.app.domain.model.thumbnail.WebMercatorThumbnailProjection
 import org.openforis.collectone.v2.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_downloaded

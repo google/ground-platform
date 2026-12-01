@@ -20,8 +20,8 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.v2.app.data.seed.SurveyEditorSamples
-import org.openforis.collectone.v2.app.domain.exporter.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.exporter.publishedFormXml
+import org.openforis.collectone.v2.app.domain.exporter.xforms.EditorXFormsGenerator
 import org.openforis.collectone.v2.app.domain.importer.FormImport
 import org.openforis.collectone.v2.app.domain.model.messageKey
 import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
