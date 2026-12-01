@@ -317,7 +317,7 @@ describe('EditSurveyComponent', () => {
             job1,
             jobServiceSpy.getNextColor(survey.jobs)
           ),
-          true
+          job1
         );
       });
 

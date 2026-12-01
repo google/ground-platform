@@ -126,8 +126,4 @@ export class HeaderComponent implements OnChanges {
       true
     );
   }
-
-  isDraftSurveyDirtyAndValid(): boolean {
-    return this.draftSurveyService.dirty && this.isDraftSurveyValid();
-  }
 }

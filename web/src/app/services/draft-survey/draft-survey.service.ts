@@ -63,7 +63,15 @@ export class DraftSurveyService {
     return this.survey$.asObservable();
   }
 
-  addOrUpdateJob(job: Job, duplicate?: boolean): void {
+  /**
+   * Adds or updates a job in the draft survey.
+   *
+   * @param job The job to add or update.
+   * @param sourceJob When `job` is a duplicate, the job it was copied from:
+   *   the duplicate inherits its validity, so an invalid draft job doesn't
+   *   become publishable once copied.
+   */
+  addOrUpdateJob(job: Job, sourceJob?: Job): void {
     const currentSurvey = this.survey$.getValue();
 
     if (job.index === -1) {
@@ -72,7 +80,10 @@ export class DraftSurveyService {
 
       job = job.copyWith({ index });
 
-      if (!duplicate) this.valid = this.valid.set(job.id, false);
+      this.valid = this.valid.set(
+        job.id,
+        sourceJob ? (this.valid.get(sourceJob.id) ?? true) : false
+      );
     }
 
     if (job.tasks?.isEmpty() ?? true) {

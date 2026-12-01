@@ -122,7 +122,7 @@ export class EditSurveyComponent {
       this.jobService.getNextColor(this.survey?.jobs)
     );
 
-    this.draftSurveyService.addOrUpdateJob(newJob, true);
+    this.draftSurveyService.addOrUpdateJob(newJob, job);
 
     this.navigationService.navigateToEditJob(
       this.draftSurveyService.getSurvey().id,
