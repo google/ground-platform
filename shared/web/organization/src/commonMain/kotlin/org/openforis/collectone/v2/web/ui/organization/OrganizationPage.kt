@@ -18,30 +18,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Book
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Insights
-import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -65,54 +51,24 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.org_admin_panel
 import org.openforis.collectone.v2.web.resources.org_admin_panel_subtitle
 import org.openforis.collectone.v2.web.resources.org_back_to_organizations
-import org.openforis.collectone.v2.web.resources.org_cost_controls_subtitle_global
-import org.openforis.collectone.v2.web.resources.org_cost_controls_subtitle_manager
-import org.openforis.collectone.v2.web.resources.org_cost_controls_subtitle_member
-import org.openforis.collectone.v2.web.resources.org_cost_controls_title_global
-import org.openforis.collectone.v2.web.resources.org_cost_tracking_subtitle
-import org.openforis.collectone.v2.web.resources.org_cost_tracking_title
-import org.openforis.collectone.v2.web.resources.org_details_subtitle_manager
-import org.openforis.collectone.v2.web.resources.org_details_subtitle_member
-import org.openforis.collectone.v2.web.resources.org_dictionary_subtitle
-import org.openforis.collectone.v2.web.resources.org_dictionary_subtitle_admins
-import org.openforis.collectone.v2.web.resources.org_imagery_subtitle_admins
-import org.openforis.collectone.v2.web.resources.org_imagery_subtitle_manager
-import org.openforis.collectone.v2.web.resources.org_imagery_subtitle_member
-import org.openforis.collectone.v2.web.resources.org_members_subtitle
-import org.openforis.collectone.v2.web.resources.org_members_subtitle_admins
 import org.openforis.collectone.v2.web.resources.org_missing_body
 import org.openforis.collectone.v2.web.resources.org_missing_title
-import org.openforis.collectone.v2.web.resources.org_mobile_version_subtitle
-import org.openforis.collectone.v2.web.resources.org_mobile_version_title
-import org.openforis.collectone.v2.web.resources.org_nav_cost_quotas
-import org.openforis.collectone.v2.web.resources.org_nav_global_library
-import org.openforis.collectone.v2.web.resources.org_nav_governance
 import org.openforis.collectone.v2.web.resources.org_organization_label
-import org.openforis.collectone.v2.web.resources.org_platform_admins
-import org.openforis.collectone.v2.web.resources.org_purposes_subtitle
-import org.openforis.collectone.v2.web.resources.org_purposes_subtitle_admins
-import org.openforis.collectone.v2.web.resources.org_surveys_subtitle_manager
-import org.openforis.collectone.v2.web.resources.org_surveys_subtitle_member
-import org.openforis.collectone.v2.web.resources.org_tab_cost_controls
-import org.openforis.collectone.v2.web.resources.org_tab_details
-import org.openforis.collectone.v2.web.resources.org_tab_dictionary
-import org.openforis.collectone.v2.web.resources.org_tab_imagery
-import org.openforis.collectone.v2.web.resources.org_tab_members
-import org.openforis.collectone.v2.web.resources.org_tab_purposes
-import org.openforis.collectone.v2.web.resources.org_tab_surveys
-import org.openforis.collectone.v2.web.resources.org_tab_templates
-import org.openforis.collectone.v2.web.resources.org_templates_subtitle
-import org.openforis.collectone.v2.web.resources.org_templates_subtitle_admins
 import org.openforis.collectone.v2.web.ui.common.ImageFilePicker
-import org.openforis.collectone.v2.web.ui.common.NavItem
 import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.common.PaneScaffold
-import org.openforis.collectone.v2.web.ui.common.SectionLabel
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.v2.web.ui.common.WebHeaderContext
 import org.openforis.collectone.v2.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.v2.web.ui.common.openPlatformImageFilePicker
+import org.openforis.collectone.v2.web.ui.organization.cost.CostControlsPane
+import org.openforis.collectone.v2.web.ui.organization.cost.CostTrackingPane
+import org.openforis.collectone.v2.web.ui.organization.details.DetailsPane
+import org.openforis.collectone.v2.web.ui.organization.directory.organizationCountsText
+import org.openforis.collectone.v2.web.ui.organization.library.DictionaryPane
+import org.openforis.collectone.v2.web.ui.organization.library.PurposesPane
+import org.openforis.collectone.v2.web.ui.organization.library.TemplatesPane
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyDialog
 import org.openforis.collectone.v2.web.ui.surveys.CreateSurveyRequest
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
@@ -368,104 +324,6 @@ private fun OrganizationTabContent(
   }
 }
 
-private fun organizationTabShowsAdminBadge(
-  tab: OrganizationTab,
-  organization: Organization,
-): Boolean =
-  when (tab) {
-    OrganizationTab.COST_TRACKING,
-    OrganizationTab.MOBILE_APP -> true
-    OrganizationTab.DETAILS,
-    OrganizationTab.SURVEYS -> false
-    else -> organization.isSynthetic
-  }
-
-@Composable
-private fun organizationTabTitle(tab: OrganizationTab, organization: Organization): String =
-  when (tab) {
-    OrganizationTab.DETAILS -> stringResource(Res.string.org_tab_details)
-    OrganizationTab.SURVEYS -> stringResource(Res.string.org_tab_surveys)
-    OrganizationTab.MEMBERS ->
-      if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
-      else stringResource(Res.string.org_tab_members)
-    OrganizationTab.IMAGERY_SOURCES -> stringResource(Res.string.org_tab_imagery)
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_tab_purposes)
-    OrganizationTab.DICTIONARY -> stringResource(Res.string.org_tab_dictionary)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_tab_templates)
-    OrganizationTab.COST_CONTROLS ->
-      if (organization.isSynthetic) stringResource(Res.string.org_cost_controls_title_global)
-      else stringResource(Res.string.org_tab_cost_controls)
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_title)
-    OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_title)
-  }
-
-@Composable
-private fun organizationTabSubtitle(
-  tab: OrganizationTab,
-  organization: Organization,
-  isManager: Boolean,
-): String =
-  if (organization.isSynthetic) {
-    syntheticOrganizationTabSubtitle(tab)
-  } else {
-    regularOrganizationTabSubtitle(tab, organization.name, isManager)
-  }
-
-@Composable
-private fun syntheticOrganizationTabSubtitle(tab: OrganizationTab): String =
-  when (tab) {
-    OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle_admins)
-    OrganizationTab.IMAGERY_SOURCES -> stringResource(Res.string.org_imagery_subtitle_admins)
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle_admins)
-    OrganizationTab.DICTIONARY -> stringResource(Res.string.org_dictionary_subtitle_admins)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_templates_subtitle_admins)
-    OrganizationTab.COST_CONTROLS -> stringResource(Res.string.org_cost_controls_subtitle_global)
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
-    OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
-    OrganizationTab.DETAILS,
-    OrganizationTab.SURVEYS -> ""
-  }
-
-@Composable
-private fun regularOrganizationTabSubtitle(
-  tab: OrganizationTab,
-  organizationName: String,
-  isManager: Boolean,
-): String =
-  when (tab) {
-    OrganizationTab.DETAILS ->
-      stringResource(
-        if (isManager) Res.string.org_details_subtitle_manager
-        else Res.string.org_details_subtitle_member,
-        organizationName,
-      )
-    OrganizationTab.SURVEYS ->
-      stringResource(
-        if (isManager) Res.string.org_surveys_subtitle_manager
-        else Res.string.org_surveys_subtitle_member,
-        organizationName,
-      )
-    OrganizationTab.MEMBERS -> stringResource(Res.string.org_members_subtitle, organizationName)
-    OrganizationTab.IMAGERY_SOURCES ->
-      stringResource(
-        if (isManager) Res.string.org_imagery_subtitle_manager
-        else Res.string.org_imagery_subtitle_member,
-        organizationName,
-      )
-    OrganizationTab.PURPOSES -> stringResource(Res.string.org_purposes_subtitle, organizationName)
-    OrganizationTab.DICTIONARY ->
-      stringResource(Res.string.org_dictionary_subtitle, organizationName)
-    OrganizationTab.TEMPLATES -> stringResource(Res.string.org_templates_subtitle, organizationName)
-    OrganizationTab.COST_CONTROLS ->
-      stringResource(
-        if (isManager) Res.string.org_cost_controls_subtitle_manager
-        else Res.string.org_cost_controls_subtitle_member,
-        organizationName,
-      )
-    OrganizationTab.COST_TRACKING -> stringResource(Res.string.org_cost_tracking_subtitle)
-    OrganizationTab.MOBILE_APP -> stringResource(Res.string.org_mobile_version_subtitle)
-  }
-
 /** Shows the pending organization notice, if any, at the top of a pane. */
 @Composable
 private fun NoticeSlot(notice: OrganizationMessage?, onDismiss: () -> Unit) {
@@ -475,131 +333,6 @@ private fun NoticeSlot(notice: OrganizationMessage?, onDismiss: () -> Unit) {
     }
   }
 }
-
-/** Left panel listing the page's sections, styled like the survey editor's navigation. */
-@Composable
-private fun OrganizationNavigation(
-  organization: Organization,
-  surveyCount: Int,
-  library: OrganizationLibraryUiState,
-  isManager: Boolean,
-  selected: OrganizationTab,
-  onSelect: (OrganizationTab) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val memberCount =
-    organization.activeMembers.size + (if (isManager) organization.pendingRequests.size else 0)
-  Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
-    Column(
-      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-      if (!organization.isSynthetic) {
-        NavItem(
-          label = stringResource(OrganizationTab.DETAILS.label),
-          icon = Icons.Outlined.Info,
-          selected = selected == OrganizationTab.DETAILS,
-          onClick = { onSelect(OrganizationTab.DETAILS) },
-        )
-        NavItem(
-          label = stringResource(OrganizationTab.SURVEYS.label),
-          icon = Icons.Outlined.Map,
-          selected = selected == OrganizationTab.SURVEYS,
-          onClick = { onSelect(OrganizationTab.SURVEYS) },
-          trailing = "$surveyCount",
-        )
-      }
-      NavItem(
-        label =
-          if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
-          else stringResource(OrganizationTab.MEMBERS.label),
-        icon =
-          if (organization.isSynthetic) Icons.Outlined.AdminPanelSettings else Icons.Outlined.Group,
-        selected = selected == OrganizationTab.MEMBERS,
-        onClick = { onSelect(OrganizationTab.MEMBERS) },
-        trailing = "$memberCount",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.IMAGERY_SOURCES.label),
-        icon = Icons.Outlined.Layers,
-        selected = selected == OrganizationTab.IMAGERY_SOURCES,
-        onClick = { onSelect(OrganizationTab.IMAGERY_SOURCES) },
-        trailing = "${organization.imagerySources.size}",
-      )
-      if (organization.isSynthetic) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_global_library))
-      }
-      NavItem(
-        label = stringResource(OrganizationTab.PURPOSES.label),
-        icon = Icons.Outlined.Flag,
-        selected = selected == OrganizationTab.PURPOSES,
-        onClick = { onSelect(OrganizationTab.PURPOSES) },
-        trailing = "${library.purposePacks.size}",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.TEMPLATES.label),
-        icon = Icons.Outlined.Description,
-        selected = selected == OrganizationTab.TEMPLATES,
-        onClick = { onSelect(OrganizationTab.TEMPLATES) },
-        trailing = "${library.formTemplates.size}",
-      )
-      NavItem(
-        label = stringResource(OrganizationTab.DICTIONARY.label),
-        icon = Icons.Outlined.Book,
-        selected = selected == OrganizationTab.DICTIONARY,
-        onClick = { onSelect(OrganizationTab.DICTIONARY) },
-        trailing = "${library.totalConceptCount}",
-      )
-      if (organization.isSynthetic) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_cost_quotas))
-        NavItem(
-          label = stringResource(OrganizationTab.COST_CONTROLS.label),
-          icon = Icons.Outlined.Tune,
-          selected = selected == OrganizationTab.COST_CONTROLS,
-          onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-        )
-        NavItem(
-          label = stringResource(OrganizationTab.COST_TRACKING.label),
-          icon = Icons.Outlined.Insights,
-          selected = selected == OrganizationTab.COST_TRACKING,
-          onClick = { onSelect(OrganizationTab.COST_TRACKING) },
-        )
-        NavItem(
-          label = stringResource(OrganizationTab.MOBILE_APP.label),
-          icon = Icons.Outlined.SystemUpdate,
-          selected = selected == OrganizationTab.MOBILE_APP,
-          onClick = { onSelect(OrganizationTab.MOBILE_APP) },
-        )
-      } else if (isManager) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_governance))
-        NavItem(
-          label = stringResource(OrganizationTab.COST_CONTROLS.label),
-          icon = Icons.Outlined.Tune,
-          selected = selected == OrganizationTab.COST_CONTROLS,
-          onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-        )
-      }
-    }
-  }
-}
-
-/** Whether [OrganizationNavigation] offers this section for [organization]. */
-private fun OrganizationTab.isShownFor(organization: Organization, isManager: Boolean): Boolean =
-  when (this) {
-    OrganizationTab.DETAILS,
-    OrganizationTab.SURVEYS -> !organization.isSynthetic
-    OrganizationTab.COST_CONTROLS -> organization.isSynthetic || isManager
-    OrganizationTab.COST_TRACKING,
-    OrganizationTab.MOBILE_APP -> organization.isSynthetic
-    OrganizationTab.MEMBERS,
-    OrganizationTab.IMAGERY_SOURCES,
-    OrganizationTab.PURPOSES,
-    OrganizationTab.DICTIONARY,
-    OrganizationTab.TEMPLATES -> true
-  }
 
 @Composable
 private fun MissingOrganization(onBack: () -> Unit) {

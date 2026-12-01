@@ -204,8 +204,9 @@ surveys in it and find them in their list.
         Managers only.
 
 Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
-`OrganizationLibraryPanes.kt` for the library tabs, `OrganizationCostPanes.kt` and
-`OrganizationImagerySourcesPane.kt` for the cost and imagery tabs, `OrganizationProfileFields.kt`
+the `directory` subpackage for the directory's cards and its create dialog, `details` for the
+Details tab, `library` for the library tabs, `cost` for the cost tabs,
+`OrganizationImagerySourcesPane.kt` for the imagery tab, `OrganizationProfileFields.kt`
 for the Type and Country pickers, and `OrganizationPages.kt` for the page's
 tabs). Both pages are stateless `(uiState, actions)` screens
 driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the

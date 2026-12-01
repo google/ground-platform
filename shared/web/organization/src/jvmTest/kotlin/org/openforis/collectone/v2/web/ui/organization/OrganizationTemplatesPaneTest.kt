@@ -31,6 +31,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
+import org.openforis.collectone.v2.web.ui.organization.library.TEMPLATE_EDITOR_TAG
+import org.openforis.collectone.v2.web.ui.organization.library.TemplatesPane
 
 /**
  * The organization page's Templates tab opens **New template** and **Edit template** in the shared

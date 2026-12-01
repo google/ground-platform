@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.organization
+package org.openforis.collectone.v2.web.ui.organization.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,6 +66,8 @@ import org.openforis.collectone.v2.web.resources.org_template_edit_title
 import org.openforis.collectone.v2.web.resources.org_template_keep_editing
 import org.openforis.collectone.v2.web.resources.org_template_new_title
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorPage
+import org.openforis.collectone.v2.web.ui.organization.TemplateEditorSession
+import org.openforis.collectone.v2.web.ui.organization.asString
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 /**

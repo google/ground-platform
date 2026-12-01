@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.organization
+package org.openforis.collectone.v2.web.ui.organization.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,6 +74,12 @@ import org.openforis.collectone.v2.web.resources.org_templates_global_body_manag
 import org.openforis.collectone.v2.web.resources.org_templates_global_empty
 import org.openforis.collectone.v2.web.resources.org_templates_global_title
 import org.openforis.collectone.v2.web.resources.org_templates_org_title
+import org.openforis.collectone.v2.web.ui.organization.DetailsCard
+import org.openforis.collectone.v2.web.ui.organization.LibraryEntryRow
+import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryActions
+import org.openforis.collectone.v2.web.ui.organization.OrganizationLibraryUiState
+import org.openforis.collectone.v2.web.ui.organization.OrganizationPaneMaxWidth
+import org.openforis.collectone.v2.web.ui.organization.TemplateEditorSession
 
 /** The organization's Form templates, then global ones with a Hide toggle. */
 @Composable

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.organization
+package org.openforis.collectone.v2.web.ui.organization.library
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +63,8 @@ import org.openforis.collectone.v2.web.resources.org_field_title_english
 import org.openforis.collectone.v2.web.resources.org_hide
 import org.openforis.collectone.v2.web.resources.org_save
 import org.openforis.collectone.v2.web.resources.org_show
+import org.openforis.collectone.v2.web.ui.organization.LibraryEntryRow
+import org.openforis.collectone.v2.web.ui.organization.asString
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 // The organization page's library tabs: Purposes, Dictionary, and Templates. On "All users" they

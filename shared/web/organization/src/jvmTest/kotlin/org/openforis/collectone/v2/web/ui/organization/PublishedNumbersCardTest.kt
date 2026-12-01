@@ -21,6 +21,7 @@ import java.util.Locale
 import kotlin.test.Test
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.ui.common.ProvideAppLocale
+import org.openforis.collectone.v2.web.ui.organization.details.PublishedNumbersCard
 
 /** The organization page's "What's published" card states the publication rules in its language. */
 @OptIn(ExperimentalTestApi::class)
