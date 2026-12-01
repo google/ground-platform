@@ -64,9 +64,9 @@ import org.openforis.collectone.v2.web.resources.org_unsaved_changes
 import org.openforis.collectone.v2.web.ui.common.DEFAULT_LOGO_MAX_DIMENSION_PX
 import org.openforis.collectone.v2.web.ui.common.ImageFilePickResult
 import org.openforis.collectone.v2.web.ui.common.ImageFilePicker
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
-import org.openforis.collectone.v2.web.ui.common.effectiveOrganizationLogoUrl
 import org.openforis.collectone.v2.web.ui.common.openPlatformImageFilePicker
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
+import org.openforis.collectone.v2.web.ui.common.people.effectiveOrganizationLogoUrl
 import org.openforis.collectone.v2.web.ui.organization.CountryPicker
 import org.openforis.collectone.v2.web.ui.organization.DetailsCard
 import org.openforis.collectone.v2.web.ui.organization.OrganizationLifecycleActions

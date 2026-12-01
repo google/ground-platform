@@ -53,11 +53,11 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_column_geo
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_column_key
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_column_label
 import org.openforis.collectone.v2.web.resources.surveyeditor_delete
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupBodyCell
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupHeaderCell
-import org.openforis.collectone.v2.web.ui.common.ExpandedGroupAccentStrip
-import org.openforis.collectone.v2.web.ui.common.ExpandedGroupCollapseButton
-import org.openforis.collectone.v2.web.ui.common.VirtualTableLoadingCell
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupBodyCell
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupHeaderCell
+import org.openforis.collectone.v2.web.ui.common.table.ExpandedGroupAccentStrip
+import org.openforis.collectone.v2.web.ui.common.table.ExpandedGroupCollapseButton
+import org.openforis.collectone.v2.web.ui.common.table.VirtualTableLoadingCell
 import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsUiState
 

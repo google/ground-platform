@@ -54,7 +54,7 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_collapse_table
 import org.openforis.collectone.v2.web.resources.web_expand_table
 import org.openforis.collectone.v2.web.resources.web_table_tab_title
-import org.openforis.collectone.v2.web.ui.common.ColumnPrefixGroupChipsRow
+import org.openforis.collectone.v2.web.ui.common.table.ColumnPrefixGroupChipsRow
 import org.openforis.collectone.v2.web.ui.dashboard.DashboardExportButton
 import org.openforis.collectone.v2.web.ui.dashboard.DashboardTableTabsHeight
 

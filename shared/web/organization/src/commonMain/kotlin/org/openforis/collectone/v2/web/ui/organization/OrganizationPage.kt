@@ -55,13 +55,13 @@ import org.openforis.collectone.v2.web.resources.org_missing_body
 import org.openforis.collectone.v2.web.resources.org_missing_title
 import org.openforis.collectone.v2.web.resources.org_organization_label
 import org.openforis.collectone.v2.web.ui.common.ImageFilePicker
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.common.PaneScaffold
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.v2.web.ui.common.WebHeaderContext
 import org.openforis.collectone.v2.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.v2.web.ui.common.openPlatformImageFilePicker
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.organization.cost.CostControlsPane
 import org.openforis.collectone.v2.web.ui.organization.cost.CostTrackingPane
 import org.openforis.collectone.v2.web.ui.organization.details.DetailsPane

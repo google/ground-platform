@@ -15,6 +15,8 @@ package org.openforis.collectone.v2.web.ui.common
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.openforis.collectone.v2.web.ui.common.table.computeColumnOffsetsPx
+import org.openforis.collectone.v2.web.ui.common.table.visibleVariableColumnRange
 
 class VirtualDataTableTest {
   @Test

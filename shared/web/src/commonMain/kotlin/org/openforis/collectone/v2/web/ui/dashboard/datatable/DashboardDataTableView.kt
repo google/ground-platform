@@ -49,7 +49,7 @@ import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_no_rows_yet
-import org.openforis.collectone.v2.web.ui.common.VirtualDataTable
+import org.openforis.collectone.v2.web.ui.common.table.VirtualDataTable
 
 internal const val DASHBOARD_FIXED_COLUMN_COUNT = 4
 

@@ -82,12 +82,12 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_sharing_subtitle
 import org.openforis.collectone.v2.web.resources.wizard_consent_supporting
 import org.openforis.collectone.v2.web.resources.wizard_consent_terms_label
 import org.openforis.collectone.v2.web.resources.wizard_consent_title
-import org.openforis.collectone.v2.web.ui.common.AcceptInviteDialog
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.PaneScaffold
-import org.openforis.collectone.v2.web.ui.common.PendingInviteLinkRow
-import org.openforis.collectone.v2.web.ui.common.PersonRow
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.common.people.AcceptInviteDialog
+import org.openforis.collectone.v2.web.ui.common.people.PendingInviteLinkRow
+import org.openforis.collectone.v2.web.ui.common.people.PersonRow
 import org.openforis.collectone.v2.web.ui.surveyeditor.SharingActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveySharingUiState

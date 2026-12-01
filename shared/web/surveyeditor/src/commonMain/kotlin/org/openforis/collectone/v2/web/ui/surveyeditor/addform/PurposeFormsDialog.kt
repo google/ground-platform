@@ -40,9 +40,9 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_add_form_purpose_n
 import org.openforis.collectone.v2.web.resources.surveyeditor_add_form_purpose_title
 import org.openforis.collectone.v2.web.resources.surveyeditor_back
 import org.openforis.collectone.v2.web.resources.wizard_starter_template_title
-import org.openforis.collectone.v2.web.ui.common.ProgramPickerSection
-import org.openforis.collectone.v2.web.ui.common.PurposePackGrid
-import org.openforis.collectone.v2.web.ui.common.StarterTemplatePicker
+import org.openforis.collectone.v2.web.ui.common.purpose.ProgramPickerSection
+import org.openforis.collectone.v2.web.ui.common.purpose.PurposePackGrid
+import org.openforis.collectone.v2.web.ui.common.purpose.StarterTemplatePicker
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
 

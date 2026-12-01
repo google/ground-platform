@@ -59,8 +59,8 @@ import org.openforis.collectone.v2.web.resources.web_programs_optional
 import org.openforis.collectone.v2.web.resources.web_skip
 import org.openforis.collectone.v2.web.resources.web_survey_title_label
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
-import org.openforis.collectone.v2.web.ui.common.ProgramPicker
-import org.openforis.collectone.v2.web.ui.common.PurposePackGrid
+import org.openforis.collectone.v2.web.ui.common.purpose.ProgramPicker
+import org.openforis.collectone.v2.web.ui.common.purpose.PurposePackGrid
 
 /** What the Create survey dialog asks for. */
 data class CreateSurveyRequest(

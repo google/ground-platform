@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupWidth
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupWidth
 
 /** Width of the [DASHBOARD_STATUS_COLUMN], which holds a compact status chip. */
 private val DashboardStatusColumnWidth = 140.dp

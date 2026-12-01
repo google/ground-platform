@@ -40,8 +40,8 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_details_purpose_no
 import org.openforis.collectone.v2.web.resources.surveyeditor_details_purpose_title
 import org.openforis.collectone.v2.web.resources.surveyeditor_details_purpose_unavailable
 import org.openforis.collectone.v2.web.resources.surveyeditor_details_remove_item
-import org.openforis.collectone.v2.web.ui.common.ProgramPickerSection
-import org.openforis.collectone.v2.web.ui.common.PurposePackGrid
+import org.openforis.collectone.v2.web.ui.common.purpose.ProgramPickerSection
+import org.openforis.collectone.v2.web.ui.common.purpose.PurposePackGrid
 import org.openforis.collectone.v2.web.ui.surveyeditor.PurposeActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDetailsUiState
 

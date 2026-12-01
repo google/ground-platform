@@ -26,7 +26,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivatio
 import org.openforis.collectone.v2.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.v2.web.domain.model.groupColumnsByCommonPrefix
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupWidth
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupWidth
 
 internal class DatasetColumnGroupState(
   val groupedLayout: GroupedColumnsLayout<DatasetTableColumn>,

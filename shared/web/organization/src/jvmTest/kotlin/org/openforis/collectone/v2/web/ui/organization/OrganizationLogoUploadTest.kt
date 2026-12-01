@@ -33,7 +33,7 @@ import org.openforis.collectone.v2.app.domain.model.OrganizationMember
 import org.openforis.collectone.v2.app.domain.model.OrganizationRole
 import org.openforis.collectone.v2.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.v2.web.ui.common.ImageFilePickResult
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 
 @OptIn(ExperimentalTestApi::class)
 class OrganizationLogoUploadTest {

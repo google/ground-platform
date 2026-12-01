@@ -65,7 +65,7 @@ import org.openforis.collectone.v2.web.resources.wizard_impact_organization
 import org.openforis.collectone.v2.web.resources.wizard_impact_stop_following
 import org.openforis.collectone.v2.web.resources.wizard_impact_unique_hectares
 import org.openforis.collectone.v2.web.resources.wizard_impact_you_manage
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.impact.ImpactDashboardFocus
 import org.openforis.collectone.v2.web.ui.impact.ImpactDashboardOrganization
 import org.openforis.collectone.v2.web.ui.impact.ImpactUiState

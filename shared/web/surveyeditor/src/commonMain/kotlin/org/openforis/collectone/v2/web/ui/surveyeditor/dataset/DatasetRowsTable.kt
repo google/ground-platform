@@ -61,7 +61,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_add_row
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_features
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_more_issues
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_rows
-import org.openforis.collectone.v2.web.ui.common.ColumnPrefixGroupChipsRow
+import org.openforis.collectone.v2.web.ui.common.table.ColumnPrefixGroupChipsRow
 import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.area.text

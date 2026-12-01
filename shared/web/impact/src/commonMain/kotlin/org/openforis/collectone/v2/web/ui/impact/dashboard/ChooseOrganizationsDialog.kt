@@ -54,7 +54,7 @@ import org.openforis.collectone.v2.web.resources.wizard_impact_no_organizations_
 import org.openforis.collectone.v2.web.resources.wizard_impact_save
 import org.openforis.collectone.v2.web.resources.wizard_impact_search_organizations
 import org.openforis.collectone.v2.web.resources.wizard_impact_unlisted
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.impact.ImpactDashboardOrganization
 
 /**

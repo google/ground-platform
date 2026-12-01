@@ -79,11 +79,11 @@ import org.openforis.collectone.v2.web.resources.org_platform_admins
 import org.openforis.collectone.v2.web.resources.org_remove_member
 import org.openforis.collectone.v2.web.resources.org_revoke_invite
 import org.openforis.collectone.v2.web.resources.org_tab_members
-import org.openforis.collectone.v2.web.ui.common.AcceptInviteDialog
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
-import org.openforis.collectone.v2.web.ui.common.PendingInviteLinkRow
-import org.openforis.collectone.v2.web.ui.common.PersonRow
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.common.people.AcceptInviteDialog
+import org.openforis.collectone.v2.web.ui.common.people.PendingInviteLinkRow
+import org.openforis.collectone.v2.web.ui.common.people.PersonRow
 import org.openforis.collectone.v2.web.ui.text.OrganizationMessage
 
 @Composable

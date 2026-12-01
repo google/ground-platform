@@ -44,7 +44,7 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_empty_features
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_empty_rows
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_empty_sample_plots
-import org.openforis.collectone.v2.web.ui.common.VirtualDataTable
+import org.openforis.collectone.v2.web.ui.common.table.VirtualDataTable
 import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsUiState
 

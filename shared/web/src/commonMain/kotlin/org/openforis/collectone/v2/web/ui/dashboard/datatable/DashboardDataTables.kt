@@ -83,7 +83,7 @@ data class DashboardDataTable(
 /**
  * Lightweight descriptor of one entity dataset tab in the dashboard's bottom data table panel.
  * Avoids eagerly materializing a `rows × columns` cell matrix in memory so wide/enriched datasets
- * can render lazily via [org.openforis.collectone.v2.web.ui.common.VirtualDataTable] and
+ * can render lazily via [org.openforis.collectone.v2.web.ui.common.table.VirtualDataTable] and
  * [org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache].
  */
 internal data class DashboardDatasetTab(

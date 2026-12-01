@@ -46,7 +46,7 @@ import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache
-import org.openforis.collectone.v2.web.ui.common.VirtualDataTable
+import org.openforis.collectone.v2.web.ui.common.table.VirtualDataTable
 
 /** Test tag of the dashboard's bottom data table panel ([DashboardDataTablesPanel]). */
 internal const val DASHBOARD_DATA_TABLES_PANEL_TAG = "dashboard-data-tables-panel"

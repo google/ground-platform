@@ -98,8 +98,8 @@ import org.openforis.collectone.v2.web.resources.web_public_data
 import org.openforis.collectone.v2.web.resources.web_search_surveys
 import org.openforis.collectone.v2.web.resources.web_search_surveys_placeholder
 import org.openforis.collectone.v2.web.resources.web_survey_location_count
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.common.WizardOverviewHeroGraphic
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeDialog
 
 private val SurveyCardWidth = 320.dp

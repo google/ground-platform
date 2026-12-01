@@ -65,13 +65,13 @@ import org.openforis.collectone.v2.web.resources.web_column_geo_id
 import org.openforis.collectone.v2.web.resources.web_column_label
 import org.openforis.collectone.v2.web.resources.web_column_status
 import org.openforis.collectone.v2.web.resources.web_column_submissions
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupBodyCell
-import org.openforis.collectone.v2.web.ui.common.CollapsedColumnGroupHeaderCell
-import org.openforis.collectone.v2.web.ui.common.ExpandedGroupAccentStrip
-import org.openforis.collectone.v2.web.ui.common.ExpandedGroupCollapseButton
 import org.openforis.collectone.v2.web.ui.common.HorizontalResizePointerIcon
-import org.openforis.collectone.v2.web.ui.common.VirtualTableLoadingCell
 import org.openforis.collectone.v2.web.ui.common.showPlatformHorizontalResizeCursor
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupBodyCell
+import org.openforis.collectone.v2.web.ui.common.table.CollapsedColumnGroupHeaderCell
+import org.openforis.collectone.v2.web.ui.common.table.ExpandedGroupAccentStrip
+import org.openforis.collectone.v2.web.ui.common.table.ExpandedGroupCollapseButton
+import org.openforis.collectone.v2.web.ui.common.table.VirtualTableLoadingCell
 
 /**
  * Display labels of the fixed leading columns ([DASHBOARD_STATUS_COLUMN], [DASHBOARD_LABEL_COLUMN],

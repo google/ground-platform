@@ -53,7 +53,7 @@ import org.openforis.collectone.v2.web.resources.org_count_surveys
 import org.openforis.collectone.v2.web.resources.org_no_description
 import org.openforis.collectone.v2.web.resources.org_request_to_join
 import org.openforis.collectone.v2.web.resources.org_unlisted
-import org.openforis.collectone.v2.web.ui.common.OrganizationAvatar
+import org.openforis.collectone.v2.web.ui.common.people.OrganizationAvatar
 import org.openforis.collectone.v2.web.ui.organization.OrganizationActions
 import org.openforis.collectone.v2.web.ui.organization.OrganizationMembershipActions
 import org.openforis.collectone.v2.web.ui.organization.OrganizationUiState

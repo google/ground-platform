@@ -76,8 +76,8 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_property_l
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_property_required
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_property_type
 import org.openforis.collectone.v2.web.resources.surveyeditor_dataset_remove_property
-import org.openforis.collectone.v2.web.ui.common.CollapsiblePropertyGroupRow
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.common.table.CollapsiblePropertyGroupRow
 import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.area.text

@@ -45,9 +45,9 @@ import org.openforis.collectone.v2.web.resources.wizard_purpose_subtitle
 import org.openforis.collectone.v2.web.resources.wizard_starter_template_supporting
 import org.openforis.collectone.v2.web.resources.wizard_starter_template_title
 import org.openforis.collectone.v2.web.resources.wizard_step_purpose
-import org.openforis.collectone.v2.web.ui.common.ProgramPickerSection
-import org.openforis.collectone.v2.web.ui.common.PurposePackGrid
-import org.openforis.collectone.v2.web.ui.common.StarterTemplatePicker
+import org.openforis.collectone.v2.web.ui.common.purpose.ProgramPickerSection
+import org.openforis.collectone.v2.web.ui.common.purpose.PurposePackGrid
+import org.openforis.collectone.v2.web.ui.common.purpose.StarterTemplatePicker
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardActions
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardUiState

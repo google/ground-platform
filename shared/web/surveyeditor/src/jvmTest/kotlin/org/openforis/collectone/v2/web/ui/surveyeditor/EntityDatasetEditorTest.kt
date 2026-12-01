@@ -43,10 +43,10 @@ import org.openforis.collectone.v2.app.domain.repository.EntityTableSchema
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.v2.web.ui.common.VIRTUAL_TABLE_HORIZONTAL_SCROLLBAR_TAG
-import org.openforis.collectone.v2.web.ui.common.columnGroupChipTestTag
-import org.openforis.collectone.v2.web.ui.common.columnGroupCollapseButtonTestTag
-import org.openforis.collectone.v2.web.ui.common.columnGroupHeaderTestTag
+import org.openforis.collectone.v2.web.ui.common.table.VIRTUAL_TABLE_HORIZONTAL_SCROLLBAR_TAG
+import org.openforis.collectone.v2.web.ui.common.table.columnGroupChipTestTag
+import org.openforis.collectone.v2.web.ui.common.table.columnGroupCollapseButtonTestTag
+import org.openforis.collectone.v2.web.ui.common.table.columnGroupHeaderTestTag
 import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.visibleColumnRange
 
