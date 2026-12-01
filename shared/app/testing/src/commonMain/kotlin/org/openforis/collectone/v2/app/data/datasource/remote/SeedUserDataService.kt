@@ -112,7 +112,6 @@ import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
-import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
@@ -162,7 +161,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.survey!!.survey_id }
   private val places = seed.places
   private val mutationLogs = seed.mutation_logs
-  private var latestEpochSecond =
+  internal var latestEpochSecond =
     (seed.organizations.map { it.commit_timestamp } +
         seed.libraries.map { it.commit_timestamp } +
         seed.surveys.flatMap { s ->
@@ -180,7 +179,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   val listRequests: MutableList<Any> = mutableListOf()
 
   /** Data epoch embedded in sync tokens; bumping it makes the service reject older tokens. */
-  private var epoch = 1
+  internal var epoch = 1
 
   /** Makes every sync token issued so far fail with `FAILED_PRECONDITION`. */
   fun invalidateSyncTokens() {
@@ -311,70 +310,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   }
 
   /** One page of a `List*` response. */
-  private class Page<T>(val records: List<T>, val nextPageToken: String, val nextSyncToken: String)
-
-  /**
-   * Serves one `List*` page over [records] (every record in scope, including tombstones). Query
-   * mode returns the records matching [inQuery] in commit order with offset paging; delta mode
-   * returns the records committed after the token, including tombstones.
-   */
-  private fun <T> list(
-    scope: String,
-    records: List<T>,
-    timestamp: (T) -> Instant?,
-    id: (T) -> String,
-    pageSize: Int,
-    pageToken: String,
-    syncToken: String,
-    inQuery: (T) -> Boolean = { true },
-  ): Page<T> {
-    val size = if (pageSize <= 0) maxPageSize else minOf(pageSize, maxPageSize)
-    val ordered = records.sortedWith(compareBy({ secondsOf(timestamp(it)) }, { id(it) }))
-    if (syncToken.isNotEmpty()) {
-      val (second, afterId) = decode(pageToken.ifEmpty { syncToken }, scope, DELTA)
-      val changed = ordered.filter {
-        val ts = secondsOf(timestamp(it))
-        ts > second.toLong() || (ts == second.toLong() && afterId != ALL && id(it) > afterId)
-      }
-      val page = changed.take(size)
-      val last = page.lastOrNull()
-      val token =
-        if (last == null) encode(scope, DELTA, second, afterId)
-        else encode(scope, DELTA, secondsOf(timestamp(last)).toString(), id(last))
-      return if (changed.size > size) Page(page, token, "") else Page(page, "", token)
-    }
-    val (snapshot, offsetText) =
-      if (pageToken.isEmpty()) latestEpochSecond.toString() to "0"
-      else decode(pageToken, scope, QUERY)
-    val matching = ordered.filter(inQuery)
-    val offset = offsetText.toInt()
-    val page = matching.drop(offset).take(size)
-    return if (offset + page.size < matching.size) {
-      Page(page, encode(scope, QUERY, snapshot, (offset + page.size).toString()), "")
-    } else {
-      Page(page, "", encode(scope, DELTA, snapshot, ALL))
-    }
-  }
-
-  private fun secondsOf(timestamp: Instant?): Long = timestamp?.getEpochSecond() ?: 0L
-
-  private fun encode(scope: String, kind: String, first: String, second: String) =
-    listOf("seed", epoch.toString(), kind, scope, first, second).joinToString("|")
-
-  /** The two kind-specific fields of [token], after validating it like the real service does. */
-  private fun decode(token: String, scope: String, kind: String): Pair<String, String> {
-    val fields = token.split("|")
-    if (fields.size != 6 || fields[0] != "seed" || fields[2] != kind) {
-      throw GrpcWebException(GrpcWebTransport.INVALID_ARGUMENT, scope, "Malformed token")
-    }
-    if (fields[1] != epoch.toString()) {
-      throw GrpcWebException(GrpcWebTransport.FAILED_PRECONDITION, scope, "Token expired")
-    }
-    if (fields[3] != scope) {
-      throw GrpcWebException(GrpcWebTransport.INVALID_ARGUMENT, scope, "Token scope mismatch")
-    }
-    return fields[4] to fields[5]
-  }
+  internal class Page<T>(val records: List<T>, val nextPageToken: String, val nextSyncToken: String)
 
   // SurveyService
 
@@ -707,7 +643,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
     )
   }
 
-  private companion object {
+  internal companion object {
     const val DELTA = "D"
     const val QUERY = "Q"
     const val ALL = "*"
