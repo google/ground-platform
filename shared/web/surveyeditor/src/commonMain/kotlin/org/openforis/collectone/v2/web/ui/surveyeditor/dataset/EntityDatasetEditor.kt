@@ -1,0 +1,315 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.v2.web.ui.surveyeditor.dataset
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key as eventKey
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.v2.app.domain.model.editor.EntityProperty
+import org.openforis.collectone.v2.app.domain.model.editor.PropertyType
+import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDerivation
+import org.openforis.collectone.v2.app.ui.common.displayMessage
+import org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache
+import org.openforis.collectone.v2.web.ui.surveyeditor.DatasetActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.FormDatasetLinkActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.PlotReviewActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.SamplePlotActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyDatasetsUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyNavigationActions
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.InteractiveLayerMapCard
+import org.openforis.collectone.v2.web.ui.surveyeditor.toDatasetsUiState
+import org.openforis.collectone.v2.web.ui.text.resolve
+
+private fun buildDatasetTableColumns(
+  dataset: EntityDataset,
+  remotePropertyKeys: List<String>,
+): List<DatasetTableColumn> {
+  val remoteKeySet = remotePropertyKeys.toSet()
+  val declaredColumns =
+    dataset.properties.map { prop ->
+      val runtimeKey =
+        when {
+          prop.name in remoteKeySet -> prop.name
+          prop.label in remoteKeySet -> prop.label
+          else -> prop.name
+        }
+      DatasetTableColumn(property = prop, runtimeKey = runtimeKey, isRemoteOnly = false)
+    }
+  if (remotePropertyKeys.isEmpty()) return declaredColumns
+  val covered = HashSet<String>(declaredColumns.size * 2)
+  declaredColumns.forEach {
+    covered += it.property.name
+    covered += it.runtimeKey
+    covered += it.property.label
+  }
+  covered += dataset.keyProperty
+  covered += dataset.labelProperty
+  val extras =
+    remotePropertyKeys
+      .filterNot { key ->
+        key in SurveyEditorDerivation.NON_PROPERTY_KEYS ||
+          key in covered ||
+          SurveyEditorDerivation.propertyName(key) in covered ||
+          (dataset.keyProperty != SurveyEditorDerivation.ID_PROPERTY &&
+            key == SurveyEditorDerivation.ID_PROPERTY)
+      }
+      .map { key ->
+        DatasetTableColumn(
+          property = EntityProperty(name = key, label = key, type = PropertyType.TEXT),
+          runtimeKey = key,
+          isRemoteOnly = true,
+        )
+      }
+  return declaredColumns + extras
+}
+
+@Composable
+private fun rememberDatasetTableCache(
+  isMap: Boolean,
+  surveyId: String,
+  datasetId: String,
+  tableRepo: org.openforis.collectone.v2.app.domain.repository.EntityTableRepository?,
+): PagedEntityTableCache? {
+  val lazyRepo = tableRepo?.takeIf { isMap && it.isLazyLoadingEnabled }
+  val hasIds = surveyId.isNotBlank() && datasetId.isNotBlank()
+  val tableCache =
+    remember(surveyId, datasetId, lazyRepo, hasIds) {
+      if (lazyRepo != null && hasIds) {
+        PagedEntityTableCache(surveyId = surveyId, datasetId = datasetId, repository = lazyRepo)
+      } else {
+        null
+      }
+    }
+  DisposableEffect(tableCache) { onDispose { tableCache?.clear() } }
+  LaunchedEffect(tableCache) { tableCache?.ensureSchemaLoaded(this) }
+  return tableCache
+}
+
+/**
+ * Entity editor for a Map layer (map preview + feature table + style) or a Data table (spreadsheet
+ * of rows). Both share the schema (properties) and dataset settings panel.
+ */
+@Composable
+fun EntityDatasetEditor(
+  uiState: SurveyEditorUiState,
+  actions: SurveyEditorActions,
+  dataset: EntityDataset,
+) =
+  EntityDatasetEditor(
+    uiState = uiState.toDatasetsUiState(),
+    dataset = dataset,
+    datasetActions = actions,
+    samplePlotActions = actions,
+    plotReviewActions = actions,
+    formDatasetLinkActions = actions,
+    navigationActions = actions,
+  )
+
+@Composable
+fun EntityDatasetEditor(
+  uiState: SurveyDatasetsUiState,
+  dataset: EntityDataset,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
+) {
+  var selectedRow by remember { mutableStateOf<String?>(null) }
+  val generationError = uiState.generationError(dataset.key)?.resolve()
+  val issues =
+    uiState.datasetIssues(dataset).map { DatasetIssueText(it.displayMessage(), it.rowKey) } +
+      listOfNotNull(generationError?.let { DatasetIssueText(it, rowKey = null) })
+  val isMap = dataset.kind == DatasetKind.MAP_LAYER
+  val surveyId = uiState.surveyId.ifBlank { uiState.details.surveyId }
+  val tableCache =
+    rememberDatasetTableCache(
+      isMap = isMap,
+      surveyId = surveyId,
+      datasetId = dataset.id,
+      tableRepo = datasetActions.tableRepository(),
+    )
+  val remoteSchema by (tableCache?.schema?.collectAsState() ?: remember { mutableStateOf(null) })
+  val tableColumns =
+    remember(dataset.properties, dataset.keyProperty, dataset.labelProperty, remoteSchema) {
+      buildDatasetTableColumns(dataset, remoteSchema?.propertyKeys.orEmpty())
+    }
+  val extraRemoteColumns =
+    remember(tableColumns) { tableColumns.filter { it.isRemoteOnly }.map { it.property } }
+  val canUndo = uiState.canUndoDataset(dataset.key)
+  val canRedo = uiState.canRedoDataset(dataset.key)
+  val onUndo = {
+    if (canUndo) {
+      tableCache?.clearLocalOverrides()
+      datasetActions.undoDataset(dataset.key)
+    }
+  }
+  val onRedo = {
+    if (canRedo) {
+      tableCache?.clearLocalOverrides()
+      datasetActions.redoDataset(dataset.key)
+    }
+  }
+
+  NavigationBackHandler(
+    state = rememberNavigationEventState(NavigationEventInfo.None),
+    isBackEnabled = selectedRow != null,
+    onBackCompleted = { selectedRow = null },
+  )
+
+  Column(modifier = Modifier.fillMaxSize().datasetUndoRedoShortcuts(onUndo, onRedo)) {
+    DatasetHeader(
+      uiState = uiState,
+      actions = datasetActions,
+      dataset = dataset,
+      issueCount = issues.size,
+      totalPropertyCount = tableColumns.size,
+      canUndo = canUndo,
+      canRedo = canRedo,
+      onUndo = onUndo,
+      onRedo = onRedo,
+    )
+    DatasetEditorBody(
+      uiState = uiState,
+      datasetActions = datasetActions,
+      samplePlotActions = samplePlotActions,
+      plotReviewActions = plotReviewActions,
+      formDatasetLinkActions = formDatasetLinkActions,
+      navigationActions = navigationActions,
+      dataset = dataset,
+      isMap = isMap,
+      tableColumns = tableColumns,
+      extraRemoteColumns = extraRemoteColumns,
+      tableCache = tableCache,
+      issues = issues,
+      selectedRow = selectedRow,
+      onSelectRow = { selectedRow = it },
+    )
+  }
+}
+
+@Composable
+private fun DatasetEditorBody(
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  navigationActions: SurveyNavigationActions,
+  dataset: EntityDataset,
+  isMap: Boolean,
+  tableColumns: List<DatasetTableColumn>,
+  extraRemoteColumns: List<EntityProperty>,
+  tableCache: PagedEntityTableCache?,
+  issues: List<DatasetIssueText>,
+  selectedRow: String?,
+  onSelectRow: (String?) -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxSize().padding(16.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Column(
+      modifier = Modifier.weight(1f).fillMaxHeight(),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      if (isMap) {
+        InteractiveLayerMapCard(
+          editor = datasetActions,
+          dataset = dataset,
+          selectedRow = selectedRow,
+          onSelectRow = onSelectRow,
+          modifier = Modifier.fillMaxWidth().weight(1.4f),
+          backdropPolygons = uiState.details.surveyArea?.parts.orEmpty(),
+          geometryEditable = !dataset.isGenerated && !uiState.isReadOnly,
+        )
+      }
+      RowsTableCard(
+        uiState = uiState,
+        actions = datasetActions,
+        dataset = dataset,
+        tableColumns = tableColumns,
+        tableCache = tableCache,
+        issues = issues,
+        selectedRow = selectedRow,
+        onSelectRow = onSelectRow,
+        modifier = Modifier.fillMaxWidth().weight(1f),
+      )
+    }
+    DatasetSettingsPanel(
+      uiState = uiState,
+      datasetActions = datasetActions,
+      samplePlotActions = samplePlotActions,
+      plotReviewActions = plotReviewActions,
+      formDatasetLinkActions = formDatasetLinkActions,
+      navigationActions = navigationActions,
+      dataset = dataset,
+      extraRemoteProperties = extraRemoteColumns,
+      modifier = Modifier.width(380.dp).fillMaxHeight(),
+    )
+  }
+}
+
+private fun Modifier.datasetUndoRedoShortcuts(onUndo: () -> Unit, onRedo: () -> Unit): Modifier =
+  onPreviewKeyEvent { event ->
+    if (event.type != KeyEventType.KeyDown || (!event.isCtrlPressed && !event.isMetaPressed)) {
+      return@onPreviewKeyEvent false
+    }
+    when {
+      event.eventKey == Key.Z && event.isShiftPressed -> {
+        onRedo()
+        true
+      }
+      event.eventKey == Key.Z && !event.isShiftPressed -> {
+        onUndo()
+        true
+      }
+      event.eventKey == Key.Y && !event.isShiftPressed -> {
+        onRedo()
+        true
+      }
+      else -> false
+    }
+  }

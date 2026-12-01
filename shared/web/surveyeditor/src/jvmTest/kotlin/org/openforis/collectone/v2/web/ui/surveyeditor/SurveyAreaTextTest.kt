@@ -17,6 +17,8 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.surveyAreaText
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
 
 class SurveyAreaTextTest {
   private fun text(squareMeters: Double): String = runBlocking {

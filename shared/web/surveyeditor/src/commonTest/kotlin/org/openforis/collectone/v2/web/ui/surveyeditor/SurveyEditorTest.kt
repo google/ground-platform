@@ -54,6 +54,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_invite_already_joi
 import org.openforis.collectone.v2.web.resources.surveyeditor_invite_enter_name
 import org.openforis.collectone.v2.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.v2.web.ui.common.IsoLanguages
+import org.openforis.collectone.v2.web.ui.surveyeditor.addform.FormImportPreview
 
 class SurveyEditorTest {
 

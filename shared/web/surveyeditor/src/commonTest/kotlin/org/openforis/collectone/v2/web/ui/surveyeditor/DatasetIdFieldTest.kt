@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.web.ui.surveyeditor
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.showsDatasetIdField
 
 /** When the Survey editor's Advanced section shows a dataset's ID ([showsDatasetIdField]). */
 class DatasetIdFieldTest {

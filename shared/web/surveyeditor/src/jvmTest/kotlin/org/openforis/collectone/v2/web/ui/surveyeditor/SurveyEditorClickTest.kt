@@ -55,6 +55,8 @@ import org.openforis.collectone.v2.web.data.repository.InMemorySurveyDraftEditin
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleFixture
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
+import org.openforis.collectone.v2.web.ui.surveyeditor.addform.AddFormDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.sharing.SharingContent
 
 /** Every item in the survey editor's left-hand navigation must select on a single click. */
 @OptIn(ExperimentalTestApi::class)

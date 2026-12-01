@@ -59,10 +59,10 @@ import org.openforis.collectone.v2.web.resources.wizard_readiness_title
 import org.openforis.collectone.v2.web.resources.wizard_sharing_subtitle
 import org.openforis.collectone.v2.web.resources.wizard_step_sharing
 import org.openforis.collectone.v2.web.ui.common.ValidationErrorBanner
-import org.openforis.collectone.v2.web.ui.surveyeditor.SharingContent
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.v2.web.ui.surveyeditor.care.CareCardPosition
+import org.openforis.collectone.v2.web.ui.surveyeditor.sharing.SharingContent
 import org.openforis.collectone.v2.web.ui.text.labelRes
 import org.openforis.collectone.v2.web.ui.text.resolve
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardActions

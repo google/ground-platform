@@ -30,6 +30,13 @@ import org.openforis.collectone.v2.map.Geometry
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.MapContent
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.LAYER_EDITOR_BACKDROP_SOURCE
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.LAYER_EDITOR_SAMPLES_SOURCE
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.groundSquare
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.layerEditorContent
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.visiblePlotSamples
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.withBackdropPolygons
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.withSamplePointsOverlay
 
 /**
  * The overlays of [LayerEditorMapContent.kt]'s builders that [LayerEditorGeometryTest] doesn't

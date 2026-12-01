@@ -46,6 +46,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_area_tab_draw
 import org.openforis.collectone.v2.web.resources.surveyeditor_area_tab_search
 import org.openforis.collectone.v2.web.resources.surveyeditor_area_tab_upload
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
 
 /** Above this many vertices, uploaded or searched areas aren't loaded into the Draw tab. */
 internal const val MAX_DRAW_EDIT_VERTICES = 2_000

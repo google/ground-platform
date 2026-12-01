@@ -51,6 +51,8 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_read_only_archived
 import org.openforis.collectone.v2.web.resources.surveyeditor_read_only_closed
 import org.openforis.collectone.v2.web.resources.surveyeditor_republish
 import org.openforis.collectone.v2.web.resources.surveyeditor_save_changes
+import org.openforis.collectone.v2.web.ui.surveyeditor.details.lifecycleActionOptions
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 
 /** Closing, archiving, and reopening a survey from the Survey editor, and the outcome card. */
 class SurveyEditorLifecycleTest {

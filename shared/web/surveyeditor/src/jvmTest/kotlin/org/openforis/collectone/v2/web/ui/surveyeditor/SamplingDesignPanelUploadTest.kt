@@ -33,6 +33,9 @@ import org.openforis.collectone.v2.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.web_file_read_failed
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SamplingDesignPanel
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.StrataFileCheck
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.checkStrataFile
 
 /** The strata file upload of a stratified sample design: what it shows for unusable files. */
 @OptIn(ExperimentalTestApi::class)

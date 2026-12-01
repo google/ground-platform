@@ -34,6 +34,10 @@ import org.openforis.collectone.v2.core.forms.ui.controls.Button
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_done
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddDataTableDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddMapLayerDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.EntityDatasetEditor
 
 /** A request to create a map layer or data table for the choices of question [questionKey]. */
 data class ChoiceDatasetRequest(

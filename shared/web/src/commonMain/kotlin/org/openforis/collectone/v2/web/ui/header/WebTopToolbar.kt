@@ -90,7 +90,7 @@ import org.openforis.collectone.v2.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.v2.web.ui.common.openExternalUrl
 import org.openforis.collectone.v2.web.ui.common.platformMobileWebUrl
 import org.openforis.collectone.v2.web.ui.datacollection.WebCollectDataMenuButton
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyStatusBadge
+import org.openforis.collectone.v2.web.ui.surveyeditor.details.SurveyStatusBadge
 
 /**
  * Top navigation and context toolbar for the Collect One Web dashboard: the shared [WebAppHeader]

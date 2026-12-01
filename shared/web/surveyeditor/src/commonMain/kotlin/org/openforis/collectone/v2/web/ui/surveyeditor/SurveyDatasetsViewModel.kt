@@ -67,6 +67,8 @@ import org.openforis.collectone.v2.web.domain.model.editor.withoutRow
 import org.openforis.collectone.v2.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.v2.web.ui.text.EditorText
 import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames

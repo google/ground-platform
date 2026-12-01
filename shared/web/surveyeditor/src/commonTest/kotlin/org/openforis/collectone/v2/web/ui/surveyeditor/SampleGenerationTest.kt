@@ -62,6 +62,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_regenerate_blocked
 import org.openforis.collectone.v2.web.resources.surveyeditor_sampling_area_missing
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.text.EditorText
 
 class SampleGenerationTest {

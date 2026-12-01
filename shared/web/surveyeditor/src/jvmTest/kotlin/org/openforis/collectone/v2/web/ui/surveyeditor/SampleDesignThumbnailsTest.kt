@@ -43,6 +43,11 @@ import org.jetbrains.skia.Image
 import org.openforis.collectone.v2.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.v2.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.v2.app.domain.model.editor.SubPlotMode
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.ThumbnailSelector
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.cardLabel
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.drawPlotShapeThumbnail
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.drawSampleMethodThumbnail
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.drawSubPlotThumbnail
 
 /** The thumbnail pickers of the sample design panel select on click and draw every option. */
 @OptIn(ExperimentalTestApi::class)

@@ -88,9 +88,9 @@ import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
 import org.openforis.collectone.v2.web.ui.common.TextFilePicker
 import org.openforis.collectone.v2.web.ui.common.ValidationErrorBanner
 import org.openforis.collectone.v2.web.ui.common.WizardOverviewHeroGraphic
-import org.openforis.collectone.v2.web.ui.surveyeditor.LanguageSelectorSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.details.LanguageSelectorSection
 import org.openforis.collectone.v2.web.ui.text.descriptionRes
 import org.openforis.collectone.v2.web.ui.text.labelRes
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardActions

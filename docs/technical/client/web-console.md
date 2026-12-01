@@ -552,9 +552,10 @@ The editor's models are pure Kotlin in `domain/model/editor/`
 repositories and the local data store depend only on the domain. The page is
 driven by `SurveyEditorViewModel` (`ui/surveyeditor/`), which exposes a `StateFlow`
 of `SurveyEditorUiState` (same package) and implements `SurveyEditorActions`;
-the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`,
-`EntityDatasetEditor.kt`, `SamplingDesignPanel.kt`, `SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`),
-`InteractiveLayerMap.kt`, `LayerEditorGeometry.kt`) take `(uiState, actions)`
+the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`, and in its
+subpackages `dataset/EntityDatasetEditor.kt`, `sampling/SamplingDesignPanel.kt`,
+`area/SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`), `layermap/InteractiveLayerMap.kt`, and
+`layermap/LayerEditorGeometry.kt`) take `(uiState, actions)`
 and hold only transient UI state such as dialogs and the selected table row.
 `SurveyEditorDestination` (`WebConsoleDestinations.kt`) is the thin shell that
 collects the view model and renders the shared `WebAppHeader`. Drag-to-reorder for the

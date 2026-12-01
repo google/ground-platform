@@ -58,9 +58,9 @@ import org.openforis.collectone.v2.web.resources.wizard_purpose_source_organizat
 import org.openforis.collectone.v2.web.resources.wizard_step_survey_area
 import org.openforis.collectone.v2.web.resources.wizard_survey_area_subtitle_field
 import org.openforis.collectone.v2.web.resources.wizard_survey_area_subtitle_visual
-import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyAreaSection
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.SurveyAreaSection
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardUiState
 
 // ---------------------------------------------------------------------------------------------

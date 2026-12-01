@@ -61,8 +61,8 @@ import org.openforis.collectone.v2.web.resources.wizard_step_purpose
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.createSurveyWizard
 import org.openforis.collectone.v2.web.ui.surveyEditor
-import org.openforis.collectone.v2.web.ui.surveyeditor.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.surveyeditor.care.CareGovernanceRubric
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 import org.openforis.collectone.v2.web.ui.text.labelRes
 

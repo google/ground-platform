@@ -39,6 +39,9 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorPage
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.EntityDatasetEditor
+import org.openforis.collectone.v2.web.ui.surveyeditor.details.SurveyDetailsPane
+import org.openforis.collectone.v2.web.ui.surveyeditor.sharing.SharingPane
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCard
 

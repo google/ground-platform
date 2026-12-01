@@ -49,6 +49,7 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.surveyeditor_invite_invalid_email
 import org.openforis.collectone.v2.web.resources.surveyeditor_republish
 import org.openforis.collectone.v2.web.resources.surveyeditor_save_changes
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
 import org.openforis.collectone.v2.web.ui.text.EditorText
 
 /**

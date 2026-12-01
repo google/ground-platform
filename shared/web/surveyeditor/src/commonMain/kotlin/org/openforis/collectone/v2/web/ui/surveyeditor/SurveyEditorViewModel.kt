@@ -69,6 +69,7 @@ import org.openforis.collectone.v2.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState

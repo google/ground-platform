@@ -70,11 +70,11 @@ import org.openforis.collectone.v2.web.resources.wizard_untitled
 import org.openforis.collectone.v2.web.resources.wizard_untitled_form
 import org.openforis.collectone.v2.web.ui.common.NavItem
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorPage
-import org.openforis.collectone.v2.web.ui.surveyeditor.AddFormDialog
 import org.openforis.collectone.v2.web.ui.surveyeditor.ChoiceDatasetCreationDialogs
-import org.openforis.collectone.v2.web.ui.surveyeditor.EntityDatasetEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.addform.AddFormDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.EntityDatasetEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.rememberChoiceDatasetCreationState
 import org.openforis.collectone.v2.web.ui.wizard.CreateSurveyWizardUiState
 
@@ -125,7 +125,7 @@ internal fun FormQuestionsStepContent(
     )
   }
   if (showAddMapLayer) {
-    org.openforis.collectone.v2.web.ui.surveyeditor.AddMapLayerDialog(
+    org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddMapLayerDialog(
       uiState = editorUiState,
       actions = editorActions,
       onDismiss = { showAddMapLayer = false },
@@ -133,7 +133,7 @@ internal fun FormQuestionsStepContent(
     )
   }
   if (showAddDataTable) {
-    org.openforis.collectone.v2.web.ui.surveyeditor.AddDataTableDialog(
+    org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddDataTableDialog(
       actions = editorActions,
       onDismiss = { showAddDataTable = false },
       library = editorUiState.library,

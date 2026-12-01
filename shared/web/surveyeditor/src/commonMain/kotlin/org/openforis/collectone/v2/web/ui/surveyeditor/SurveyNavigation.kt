@@ -87,6 +87,10 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_untitled_form
 import org.openforis.collectone.v2.web.ui.common.NavItem
 import org.openforis.collectone.v2.web.ui.formeditor.canvas.DragReorderState
 import org.openforis.collectone.v2.web.ui.formeditor.canvas.dragToReorder
+import org.openforis.collectone.v2.web.ui.surveyeditor.addform.AddFormDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddDataTableDialog
+import org.openforis.collectone.v2.web.ui.surveyeditor.dataset.AddMapLayerDialog
 
 @Composable
 internal fun SurveyNavigation(

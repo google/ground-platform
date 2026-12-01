@@ -68,6 +68,8 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_working_copy_promp
 import org.openforis.collectone.v2.web.resources.surveyeditor_working_copy_prompt_title
 import org.openforis.collectone.v2.web.ui.common.WebHeaderContext
 import org.openforis.collectone.v2.web.ui.common.WebHeaderSupportingText
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.text
+import org.openforis.collectone.v2.web.ui.surveyeditor.details.SurveyStatusBadgeMenu
 
 /**
  * Close button, survey title, and clickable lifecycle status badge on the left; Discard and Save

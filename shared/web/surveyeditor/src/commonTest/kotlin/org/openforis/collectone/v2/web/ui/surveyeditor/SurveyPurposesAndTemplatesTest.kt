@@ -45,6 +45,7 @@ import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.SaveAsTemplateUnavailableReason
 import org.openforis.collectone.v2.web.ui.formeditor.canSaveAsTemplate
 import org.openforis.collectone.v2.web.ui.formeditor.saveAsTemplateUnavailableReason
+import org.openforis.collectone.v2.web.ui.surveyeditor.addform.templatesFeeding
 
 /** Survey purposes, adding Forms from templates, and saving Forms as templates. */
 class SurveyPurposesAndTemplatesTest {

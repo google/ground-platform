@@ -42,6 +42,20 @@ import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.map.MapContent
 import org.openforis.collectone.v2.map.MapLayer
 import org.openforis.collectone.v2.map.StyleValue
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.surveyAreaThumbnailContent
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.DEFAULT_SAMPLE_SIZE_M
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.LAYER_EDITOR_CENTROIDS_SOURCE
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.LAYER_EDITOR_SELECTED
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.LAYER_EDITOR_SOURCE
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.ScaleBar
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.ScreenPoint
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.hitTestFeature
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.layerEditorContent
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.midpoints
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.samplePointSizeM
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.selectedPlotSamples
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.toMapGeometry
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.withSamplePointsOverlay
 
 class LayerEditorGeometryTest {
   private val w = 800.0

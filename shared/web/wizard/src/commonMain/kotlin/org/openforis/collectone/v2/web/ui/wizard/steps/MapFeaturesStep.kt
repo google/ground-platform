@@ -100,13 +100,13 @@ import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.MapFeatureSourceCardGraphic
 import org.openforis.collectone.v2.web.ui.common.TextFilePickResult
 import org.openforis.collectone.v2.web.ui.common.TextFilePicker
-import org.openforis.collectone.v2.web.ui.surveyeditor.GEOMETRY_FILE_ACCEPT
-import org.openforis.collectone.v2.web.ui.surveyeditor.InteractiveLayerMapCard
 import org.openforis.collectone.v2.web.ui.surveyeditor.IssueList
-import org.openforis.collectone.v2.web.ui.surveyeditor.PlotFieldValidationPanel
-import org.openforis.collectone.v2.web.ui.surveyeditor.SamplingDesignPanel
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.v2.web.ui.surveyeditor.SurveyEditorUiState
+import org.openforis.collectone.v2.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
+import org.openforis.collectone.v2.web.ui.surveyeditor.layermap.InteractiveLayerMapCard
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.PlotFieldValidationPanel
+import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SamplingDesignPanel
 import org.openforis.collectone.v2.web.ui.surveyeditor.toIssueLine
 import org.openforis.collectone.v2.web.ui.text.descriptionRes
 import org.openforis.collectone.v2.web.ui.text.labelRes
