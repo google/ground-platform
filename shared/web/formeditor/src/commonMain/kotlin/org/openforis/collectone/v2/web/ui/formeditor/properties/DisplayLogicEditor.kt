@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.properties
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +67,11 @@ import org.openforis.collectone.v2.web.resources.formeditor_show_only_if
 import org.openforis.collectone.v2.web.resources.formeditor_value
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.FormSelectionActions
+import org.openforis.collectone.v2.web.ui.formeditor.QuestionActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 @Composable
 internal fun DisplayLogicEditor(

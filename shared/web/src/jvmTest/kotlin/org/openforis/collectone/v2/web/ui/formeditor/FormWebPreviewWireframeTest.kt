@@ -41,6 +41,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.v2.web.ui.ProvideWebSession
 import org.openforis.collectone.v2.web.ui.WebAppState
+import org.openforis.collectone.v2.web.ui.formeditor.webpreview.WEB_DASHBOARD_WIREFRAME_TAG
 import org.openforis.collectone.v2.web.ui.surveyEditor
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui

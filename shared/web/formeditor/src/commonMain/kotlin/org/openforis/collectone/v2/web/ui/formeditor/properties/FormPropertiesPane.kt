@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.properties
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,13 +25,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.HorizontalDivider
@@ -52,15 +48,11 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
-import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.domain.validation.EditorIssue
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.app.ui.text.pluralRes
-import org.openforis.collectone.v2.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.v2.core.forms.ui.controls.Button
-import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
@@ -70,10 +62,6 @@ import org.openforis.collectone.v2.web.resources.formeditor_availability
 import org.openforis.collectone.v2.web.resources.formeditor_button_label
 import org.openforis.collectone.v2.web.resources.formeditor_button_label_help
 import org.openforis.collectone.v2.web.resources.formeditor_collapse_section
-import org.openforis.collectone.v2.web.resources.formeditor_create_data_table_for_form
-import org.openforis.collectone.v2.web.resources.formeditor_create_map_layer_for_form
-import org.openforis.collectone.v2.web.resources.formeditor_edit_data_table
-import org.openforis.collectone.v2.web.resources.formeditor_edit_map_layer
 import org.openforis.collectone.v2.web.resources.formeditor_expand_section
 import org.openforis.collectone.v2.web.resources.formeditor_form_no_questions_yet
 import org.openforis.collectone.v2.web.resources.formeditor_form_properties
@@ -81,19 +69,19 @@ import org.openforis.collectone.v2.web.resources.formeditor_form_properties_coun
 import org.openforis.collectone.v2.web.resources.formeditor_form_properties_path_count
 import org.openforis.collectone.v2.web.resources.formeditor_form_properties_question_count
 import org.openforis.collectone.v2.web.resources.formeditor_form_title
-import org.openforis.collectone.v2.web.resources.formeditor_linked_data_table_description
-import org.openforis.collectone.v2.web.resources.formeditor_linked_map_layer_description
-import org.openforis.collectone.v2.web.resources.formeditor_linked_to_dataset
-import org.openforis.collectone.v2.web.resources.formeditor_open_dataset
-import org.openforis.collectone.v2.web.resources.formeditor_submissions
 import org.openforis.collectone.v2.web.resources.formeditor_template_adds_data_table
 import org.openforis.collectone.v2.web.resources.formeditor_template_adds_map_layer
 import org.openforis.collectone.v2.web.resources.formeditor_template_section
 import org.openforis.collectone.v2.web.resources.formeditor_template_title
-import org.openforis.collectone.v2.web.resources.formeditor_unlink_data_table
-import org.openforis.collectone.v2.web.resources.formeditor_unlink_map_layer
 import org.openforis.collectone.v2.web.resources.formeditor_untitled_form
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.formeditor.AvailabilityToggles
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.FormSettingsActions
+import org.openforis.collectone.v2.web.ui.formeditor.SaveToActions
+import org.openforis.collectone.v2.web.ui.formeditor.StatusRuleActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 /**
  * Whether "Advanced" sections are expanded, shared by every Advanced section in the editor.
@@ -213,189 +201,6 @@ private fun FormPropertiesHeader(questionCount: Int, pathCount: Long) {
         ),
       style = MaterialTheme.typography.labelSmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
-}
-
-@Composable
-private fun SurveySubmissionsSection(
-  uiState: FormEditorUiState,
-  saveToActions: SaveToActions,
-  statusRuleActions: StatusRuleActions,
-  onSaveToModeChange: (SaveToMode) -> Unit,
-  onOpenDataset: ((String) -> Unit)?,
-  onCreateDataset: (() -> Unit)?,
-  onUnlinkDataset: ((String) -> Unit)?,
-) {
-  val form = uiState.form
-  val target = uiState.saveTarget
-  val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
-  SectionLabel(stringResource(Res.string.formeditor_submissions))
-  when {
-    form.saveTo.mode == SaveToMode.CREATE && linkedDataset != null ->
-      LinkedDatasetCard(uiState.isReadOnly, linkedDataset, onOpenDataset, onUnlinkDataset)
-    !uiState.isReadOnly && form.saveTo.mode == SaveToMode.CREATE && onCreateDataset != null ->
-      CreateLinkedDatasetCard(
-        form.hasGeometry,
-        submissionDescription(form, target),
-        onCreateDataset,
-      )
-    else -> TargetDatasetSummary(submissionDescription(form, target), target, onOpenDataset)
-  }
-  AdvancedSection(
-    summary = saveToSummary(form, target),
-    autoExpand = form.saveTo.isCustomized || uiState.formIssues.isNotEmpty(),
-  ) {
-    SaveToEditor(uiState, saveToActions, statusRuleActions, onSaveToModeChange)
-  }
-}
-
-@Composable
-private fun LinkedDatasetCard(
-  isReadOnly: Boolean,
-  linkedDataset: EditorDataset,
-  onOpenDataset: ((String) -> Unit)?,
-  onUnlinkDataset: ((String) -> Unit)?,
-) {
-  val isMapLayer = linkedDataset.isMapLayer
-  val canUnlink = !isReadOnly && onUnlinkDataset != null && linkedDataset.key.isNotBlank()
-  // The same neutral surface as the card shown before a map layer or data table is linked: the
-  // link is ordinary form configuration, not a status to call out.
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    shape = MaterialTheme.shapes.small,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          Icons.Outlined.Link,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(
-          stringResource(Res.string.formeditor_linked_to_dataset, linkedDataset.displayName),
-          style = MaterialTheme.typography.titleSmall,
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-      }
-      Text(
-        stringResource(
-          if (isMapLayer) Res.string.formeditor_linked_map_layer_description
-          else Res.string.formeditor_linked_data_table_description
-        ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      if (onOpenDataset != null || canUnlink) {
-        LinkedDatasetActionsRow(
-          linkedDataset = linkedDataset,
-          onOpenDataset = onOpenDataset,
-          onUnlinkDataset = onUnlinkDataset.takeIf { canUnlink },
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun LinkedDatasetActionsRow(
-  linkedDataset: EditorDataset,
-  onOpenDataset: ((String) -> Unit)?,
-  onUnlinkDataset: ((String) -> Unit)?,
-) {
-  val isMapLayer = linkedDataset.isMapLayer
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    if (onOpenDataset != null) {
-      Button(onClick = { onOpenDataset(linkedDataset.id) }) {
-        Icon(datasetIcon(linkedDataset), contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (isMapLayer) Res.string.formeditor_edit_map_layer
-            else Res.string.formeditor_edit_data_table
-          )
-        )
-      }
-    }
-    if (onUnlinkDataset != null) {
-      OutlinedButton(onClick = { onUnlinkDataset(linkedDataset.key) }) {
-        Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (isMapLayer) Res.string.formeditor_unlink_map_layer
-            else Res.string.formeditor_unlink_data_table
-          )
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun CreateLinkedDatasetCard(
-  hasGeometry: Boolean,
-  description: String,
-  onCreateDataset: () -> Unit,
-) {
-  Surface(
-    color = MaterialTheme.colorScheme.surfaceContainerLow,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    shape = MaterialTheme.shapes.small,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(
-        description,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-      Button(onClick = onCreateDataset) {
-        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(
-          stringResource(
-            if (hasGeometry) Res.string.formeditor_create_map_layer_for_form
-            else Res.string.formeditor_create_data_table_for_form
-          )
-        )
-      }
-    }
-  }
-}
-
-@Composable
-private fun TargetDatasetSummary(
-  description: String,
-  target: EditorDataset?,
-  onOpenDataset: ((String) -> Unit)?,
-) {
-  Text(text = description, style = MaterialTheme.typography.bodyMedium)
-  if (target != null) {
-    AssistChip(
-      onClick = { onOpenDataset?.invoke(target.id) },
-      enabled = onOpenDataset != null,
-      label = { Text(target.displayName) },
-      leadingIcon = {
-        Icon(datasetIcon(target), contentDescription = null, modifier = Modifier.size(16.dp))
-      },
-      trailingIcon =
-        if (onOpenDataset != null) {
-          {
-            Icon(
-              Icons.AutoMirrored.Outlined.OpenInNew,
-              contentDescription =
-                stringResource(Res.string.formeditor_open_dataset, target.displayName),
-              modifier = Modifier.size(16.dp),
-            )
-          }
-        } else {
-          null
-        },
     )
   }
 }

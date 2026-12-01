@@ -17,6 +17,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.DragReorderState
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.dragShiftFor
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.dragTargetIndex
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.moved
 
 class DragReorderTest {
 

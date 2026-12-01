@@ -56,6 +56,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorSaveTo
 import org.openforis.collectone.v2.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.v2.app.domain.model.editor.friendlyDate
+import org.openforis.collectone.v2.web.ui.formeditor.properties.AdvancedDisclosure
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.canvas
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -86,6 +86,10 @@ import org.openforis.collectone.v2.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.v2.web.ui.common.GrabbingPointerIcon
 import org.openforis.collectone.v2.web.ui.common.showPlatformGrabCursor
 import org.openforis.collectone.v2.web.ui.common.showPlatformGrabbingCursor
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.FormSelectionActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 /**
  * Floating bottom-left status and legend pill overlaid on the Form editor canvas (Mobile and Web).

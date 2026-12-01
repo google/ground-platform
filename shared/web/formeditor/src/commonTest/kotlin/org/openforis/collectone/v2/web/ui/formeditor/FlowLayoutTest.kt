@@ -28,6 +28,8 @@ import org.openforis.collectone.v2.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.v2.app.domain.model.editor.EditorSection
 import org.openforis.collectone.v2.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.CardWidth
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.FlowLayout
 
 class FlowLayoutTest {
 

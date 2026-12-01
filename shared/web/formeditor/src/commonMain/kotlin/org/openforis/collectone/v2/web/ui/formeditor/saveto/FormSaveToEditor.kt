@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.saveto
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,6 +91,14 @@ import org.openforis.collectone.v2.web.resources.formeditor_updates
 import org.openforis.collectone.v2.web.resources.formeditor_when_form_submitted
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.HelperText
+import org.openforis.collectone.v2.web.ui.formeditor.SaveToActions
+import org.openforis.collectone.v2.web.ui.formeditor.StatusRuleActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.propertyText
+import org.openforis.collectone.v2.web.ui.formeditor.questionTypeIcon
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 /** Chooses between adding new features and updating existing ones, and how updates work. */
 @Composable

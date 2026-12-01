@@ -558,7 +558,7 @@ the Compose screens in `ui/surveyeditor/` (`SurveyEditorPage.kt`,
 and hold only transient UI state such as dialogs and the selected table row.
 `SurveyEditorDestination` (`WebConsoleDestinations.kt`) is the thin shell that
 collects the view model and renders the shared `WebAppHeader`. Drag-to-reorder for the
-navigation and the flow canvas shares `ui/formeditor/DragReorder.kt`.
+navigation and the flow canvas shares `ui/formeditor/canvas/DragReorder.kt`.
 
 The draft being edited lives outside the view model, in the web session's
 `SurveyDraftEditingRepository` (`shared/web/domain`, kept in memory by
@@ -594,9 +594,10 @@ containment and lines and points by a 12 dp tolerance. Without a Mapbox renderer
 ### Form Editor
 
 Selecting a Form opens the visual Form editor in `ui/formeditor/`
-(`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, `FormFlowCanvas.kt`,
-`QuestionPropertiesPanel.kt`, `SectionPropertiesPanel.kt`, `ChoicesEditor.kt` and
-`FormPreviewOverlay.kt`, plus `FormSaveToEditor.kt` and `FormWebPreview.kt`); its models
+(`FormEditorPage.kt`, which composes `FormEditorToolbar.kt`, the flow canvas in
+`canvas/`, the question, section, and Form properties in `properties/`, the
+choices editor in `choices/`, `FormPreviewOverlay.kt`, the save-to logic in
+`saveto/`, the Web layout in `webpreview/`, and concept linking in `concepts/`); its models
 are pure Kotlin in `domain/model/editor/` (`FormEditorModels.kt`, `FormIds.kt`), its validation
 rules in `domain/validation/` (`ValidationRules.kt`), and its XForms generator in
 `domain/exporter/` (`EditorXFormsGenerator.kt`). The screens
@@ -653,7 +654,7 @@ for tests:
     parses with the Collect One form engine.
 -   **Mobile / Web toggle**: The toolbar's segmented toggle switches the
     canvas between the mobile flow above and the **Web** layout
-    (`FormWebPreview.kt`): the Form as collectors see it in the web dashboard's
+    (`webpreview/WebLayoutCanvasPanel.kt`): the Form as collectors see it in the web dashboard's
     right-hand panel, i.e. a read-only stack of the compact question cards at
     the same compact density as the live web form (no numeric steppers,
     slightly shorter text fields), rebuilt from the generated XForms on every
@@ -686,7 +687,7 @@ for tests:
     the running survey's forms by form ID from the saved editor draft, like Map
     layer styles. The **Advanced**
     section at the bottom holds the Form's save-to logic
-    (`domain/model/editor/FormSaveToModels.kt`, `FormSaveToEditor.kt`). Advanced sections start
+    (`domain/model/editor/FormSaveToModels.kt`, `saveto/FormSaveToEditor.kt`). Advanced sections start
     collapsed (or open when customized or invalid). Expanding or collapsing one
     does the same to all of them for the rest of the session.
 -   **Save-to logic**: By default each submission adds a new map feature (if
@@ -743,4 +744,4 @@ for tests:
     to inherit their concepts (`SaveToRules.inheritConcepts`,
     `EntityProperty.conceptLink`). Code is in
     `domain/model/editor/FormConceptLinks.kt` and
-    `ui/formeditor/ConceptLinkingUi.kt`.
+    `ui/formeditor/concepts/`.

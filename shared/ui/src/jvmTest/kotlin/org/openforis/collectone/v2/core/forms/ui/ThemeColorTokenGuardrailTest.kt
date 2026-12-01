@@ -72,7 +72,7 @@ class ThemeColorTokenGuardrailTest {
       "shared/web/formeditor/src/commonMain/kotlin/org/openforis/collectone/v2/web/ui/formeditor/" +
         "ColorDot.kt: 0xFF181D18",
       "shared/web/formeditor/src/commonMain/kotlin/org/openforis/collectone/v2/web/ui/formeditor/" +
-        "FormStatusMarkerEditor.kt: 0xFF181D18",
+        "saveto/StatusBadgeEditor.kt: 0xFF181D18",
     )
 
   @Test

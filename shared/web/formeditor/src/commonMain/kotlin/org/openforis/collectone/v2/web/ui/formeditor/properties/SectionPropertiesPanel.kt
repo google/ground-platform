@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.properties
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,6 +79,10 @@ import org.openforis.collectone.v2.web.resources.formeditor_single_section
 import org.openforis.collectone.v2.web.resources.formeditor_single_section_description
 import org.openforis.collectone.v2.web.resources.formeditor_value
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.SectionActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 /**
  * Editor for configuring a selected [EditorSection]'s title, repeatability, count expression, and

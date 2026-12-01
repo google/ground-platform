@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.webpreview
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +65,10 @@ import org.openforis.collectone.v2.web.resources.formeditor_reset_map_view
 import org.openforis.collectone.v2.web.resources.formeditor_untitled_form
 import org.openforis.collectone.v2.web.ui.common.WebFormPanelChrome
 import org.openforis.collectone.v2.web.ui.common.WebFormPanelWidth
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.PreviewActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 /**
  * Interactive web preview shown by **Preview** in [FormPreviewTarget.WEB] mode: a browser-like

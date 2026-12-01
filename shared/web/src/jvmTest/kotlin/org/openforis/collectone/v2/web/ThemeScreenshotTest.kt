@@ -49,7 +49,7 @@ import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardSte
 import org.openforis.collectone.v2.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.createSurveyWizard
-import org.openforis.collectone.v2.web.ui.formeditor.StatusBadgeChip
+import org.openforis.collectone.v2.web.ui.formeditor.saveto.StatusBadgeChip
 import org.openforis.collectone.v2.web.ui.impact
 import org.openforis.collectone.v2.web.ui.organization
 import org.openforis.collectone.v2.web.ui.surveyEditor

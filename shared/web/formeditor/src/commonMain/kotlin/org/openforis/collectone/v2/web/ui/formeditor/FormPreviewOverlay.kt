@@ -86,6 +86,7 @@ import org.openforis.collectone.v2.web.resources.formeditor_restart
 import org.openforis.collectone.v2.web.resources.formeditor_submission_passed_validation
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
 import org.openforis.collectone.v2.web.ui.common.SectionLabel
+import org.openforis.collectone.v2.web.ui.formeditor.webpreview.WebPreviewBrowserFrame
 
 // ---------------------------------------------------------------------------------------------
 // Overlays: flow preview

@@ -125,7 +125,7 @@ import org.openforis.collectone.v2.web.resources.surveyeditor_map_undo
 import org.openforis.collectone.v2.web.resources.surveyeditor_map_zoom_in
 import org.openforis.collectone.v2.web.resources.surveyeditor_map_zoom_level
 import org.openforis.collectone.v2.web.resources.surveyeditor_map_zoom_out
-import org.openforis.collectone.v2.web.ui.formeditor.moved
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.moved
 
 private enum class MapTool {
   SELECT,

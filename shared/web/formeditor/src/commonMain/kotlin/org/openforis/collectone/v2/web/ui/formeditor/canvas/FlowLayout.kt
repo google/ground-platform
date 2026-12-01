@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.canvas
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.v2.app.domain.model.editor.FormFlowGraph
+import org.openforis.collectone.v2.web.ui.formeditor.form
 
 /** Canvas bounding box of a section's visual grouping frame in Dp. */
 data class SectionFrameBounds(

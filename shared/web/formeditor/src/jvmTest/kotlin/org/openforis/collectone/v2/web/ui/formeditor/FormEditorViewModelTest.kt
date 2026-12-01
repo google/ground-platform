@@ -325,7 +325,11 @@ class FormEditorViewModelTest {
     val edges = FormFlowGraph.edges(form)
 
     val layout =
-      org.openforis.collectone.v2.web.ui.formeditor.FlowLayout(form.questions.size, edges, form)
+      org.openforis.collectone.v2.web.ui.formeditor.canvas.FlowLayout(
+        form.questions.size,
+        edges,
+        form,
+      )
     // q1 is unconditional: slot 1, row 0
     assertEquals(0, layout.slotRow(1))
     // q2 is conditional on q1: slot 2, branches to row > 0

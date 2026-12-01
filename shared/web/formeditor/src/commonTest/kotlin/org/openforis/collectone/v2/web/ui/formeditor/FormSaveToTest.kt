@@ -45,6 +45,7 @@ import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.v2.web.ui.formeditor.properties.AdvancedDisclosure
 import org.openforis.collectone.v2.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.v2.web.ui.surveyeditor.ui
 

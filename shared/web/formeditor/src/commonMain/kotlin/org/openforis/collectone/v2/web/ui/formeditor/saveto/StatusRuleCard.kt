@@ -11,218 +11,71 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.formeditor
+package org.openforis.collectone.v2.web.ui.formeditor.saveto
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
-import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.v2.app.domain.model.editor.EditorStatusRule
 import org.openforis.collectone.v2.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.v2.app.domain.model.editor.StatusConditionSubject
-import org.openforis.collectone.v2.app.domain.model.editor.StatusMarkerSymbol
-import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.v2.core.forms.ui.controls.Surface
-import org.openforis.collectone.v2.core.forms.ui.controls.Switch
-import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
-import org.openforis.collectone.v2.core.forms.ui.controls.toggleable
 import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.formeditor_add_status_rule
 import org.openforis.collectone.v2.web.resources.formeditor_at_least_submissions
 import org.openforis.collectone.v2.web.resources.formeditor_choose
 import org.openforis.collectone.v2.web.resources.formeditor_condition
-import org.openforis.collectone.v2.web.resources.formeditor_default_status_color
 import org.openforis.collectone.v2.web.resources.formeditor_feature_property
-import org.openforis.collectone.v2.web.resources.formeditor_marker_color
 import org.openforis.collectone.v2.web.resources.formeditor_matches_min_submissions_feature
 import org.openforis.collectone.v2.web.resources.formeditor_matches_min_submissions_map_feature
 import org.openforis.collectone.v2.web.resources.formeditor_matches_min_submissions_table_row
 import org.openforis.collectone.v2.web.resources.formeditor_matches_when_submitted
 import org.openforis.collectone.v2.web.resources.formeditor_move_status_rule_down
 import org.openforis.collectone.v2.web.resources.formeditor_move_status_rule_up
-import org.openforis.collectone.v2.web.resources.formeditor_otherwise
-import org.openforis.collectone.v2.web.resources.formeditor_otherwise_help
 import org.openforis.collectone.v2.web.resources.formeditor_pick_a_choice
 import org.openforis.collectone.v2.web.resources.formeditor_question
 import org.openforis.collectone.v2.web.resources.formeditor_question_answer
 import org.openforis.collectone.v2.web.resources.formeditor_remove_status_rule
 import org.openforis.collectone.v2.web.resources.formeditor_row_property
-import org.openforis.collectone.v2.web.resources.formeditor_set_status_marker
 import org.openforis.collectone.v2.web.resources.formeditor_status_color_for_rule
-import org.openforis.collectone.v2.web.resources.formeditor_status_label
-import org.openforis.collectone.v2.web.resources.formeditor_status_marker
-import org.openforis.collectone.v2.web.resources.formeditor_status_marker_off_map_features
-import org.openforis.collectone.v2.web.resources.formeditor_status_marker_off_table_rows
-import org.openforis.collectone.v2.web.resources.formeditor_status_marker_on_map_feature
-import org.openforis.collectone.v2.web.resources.formeditor_status_marker_on_table_row
-import org.openforis.collectone.v2.web.resources.formeditor_status_placeholder
 import org.openforis.collectone.v2.web.resources.formeditor_status_rule_title
 import org.openforis.collectone.v2.web.resources.formeditor_status_rule_when
-import org.openforis.collectone.v2.web.resources.formeditor_status_rules_help
 import org.openforis.collectone.v2.web.resources.formeditor_submission_count
-import org.openforis.collectone.v2.web.resources.formeditor_symbol
 import org.openforis.collectone.v2.web.resources.formeditor_value
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
-import org.openforis.collectone.v2.web.ui.common.SectionLabel
-
-/**
- * Conditional status marker and label rules, configured in Form properties → Advanced.
- *
- * Off by default. When turned on, defaults to marking the feature as `✓ Surveyed` when this form is
- * submitted and `○ Pending` otherwise; organizers can add or reorder rules based on submission
- * count, question answers, or feature properties.
- */
-@Composable
-internal fun StatusMarkerEditor(uiState: FormEditorUiState, actions: StatusRuleActions) {
-  val form = uiState.form
-  val status = form.saveTo.status
-  val target = uiState.saveTarget
-  val isMapFeature = target?.isMapLayer ?: form.hasGeometry
-  val colors = MaterialTheme.colorScheme
-
-  SectionLabel(stringResource(Res.string.formeditor_status_marker))
-  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .toggleable(
-            value = status.enabled,
-            enabled = !uiState.isReadOnly,
-            role = Role.Switch,
-            onValueChange = actions::setStatusEnabled,
-          )
-          .padding(horizontal = 14.dp, vertical = 10.dp),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.Flag,
-        contentDescription = null,
-        tint = if (status.enabled) colors.primary else colors.onSurfaceVariant,
-        modifier = Modifier.size(20.dp),
-      )
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = stringResource(Res.string.formeditor_set_status_marker),
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = FontWeight.Medium,
-        )
-        Text(
-          text =
-            stringResource(
-              when {
-                status.enabled && isMapFeature -> Res.string.formeditor_status_marker_on_map_feature
-                status.enabled -> Res.string.formeditor_status_marker_on_table_row
-                isMapFeature -> Res.string.formeditor_status_marker_off_map_features
-                else -> Res.string.formeditor_status_marker_off_table_rows
-              }
-            ),
-          style = MaterialTheme.typography.bodySmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      Switch(checked = status.enabled, onCheckedChange = null, enabled = !uiState.isReadOnly)
-    }
-  }
-
-  if (!status.enabled) return
-
-  HelperText(stringResource(Res.string.formeditor_status_rules_help))
-
-  status.rules.forEachIndexed { index, rule ->
-    StatusRuleCard(
-      uiState = uiState,
-      actions = actions,
-      index = index,
-      totalRules = status.rules.size,
-      rule = rule,
-      target = target,
-    )
-  }
-
-  if (!uiState.isReadOnly) {
-    TextButton(onClick = actions::addStatusRule) {
-      Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-      Spacer(Modifier.width(4.dp))
-      Text(stringResource(Res.string.formeditor_add_status_rule))
-    }
-  }
-
-  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-    Column(
-      modifier = Modifier.padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = stringResource(Res.string.formeditor_otherwise),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-          )
-          Text(
-            text = stringResource(Res.string.formeditor_otherwise_help),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-          )
-        }
-        StatusBadgeChip(status.defaultBadge)
-      }
-      StatusBadgeEditor(
-        badge = status.defaultBadge,
-        colorDescription = stringResource(Res.string.formeditor_default_status_color),
-        onUpdate = actions::updateDefaultStatusBadge,
-        enabled = !uiState.isReadOnly,
-      )
-    }
-  }
-}
+import org.openforis.collectone.v2.web.ui.formeditor.FormEditorUiState
+import org.openforis.collectone.v2.web.ui.formeditor.StatusRuleActions
+import org.openforis.collectone.v2.web.ui.formeditor.form
+import org.openforis.collectone.v2.web.ui.formeditor.propertyText
+import org.openforis.collectone.v2.web.ui.formeditor.questionTypeIcon
+import org.openforis.collectone.v2.web.ui.formeditor.text
 
 @Composable
-private fun StatusRuleCard(
+internal fun StatusRuleCard(
   uiState: FormEditorUiState,
   actions: StatusRuleActions,
   index: Int,
@@ -498,123 +351,5 @@ private fun StatusRuleCard(
         enabled = !uiState.isReadOnly,
       )
     }
-  }
-}
-
-/** Edits a status outcome's color swatch, marker symbol, and status label. */
-@Composable
-private fun StatusBadgeEditor(
-  badge: EditorStatusBadge,
-  colorDescription: String,
-  onUpdate: ((EditorStatusBadge) -> EditorStatusBadge) -> Unit,
-  enabled: Boolean = true,
-) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    StatusColorButton(
-      colorHex = badge.colorHex,
-      contentDescription = colorDescription,
-      onSelect = { hex -> onUpdate { it.copy(colorHex = hex) } },
-      enabled = enabled,
-    )
-    DropdownSelector(
-      label = stringResource(Res.string.formeditor_symbol),
-      selectedText = "${badge.symbol.symbol} ${stringResource(badge.symbol.labelRes)}",
-      options = StatusMarkerSymbol.entries,
-      optionText = { "${it.symbol} ${stringResource(it.labelRes)}" },
-      onSelect = { sym -> onUpdate { it.copy(symbol = sym) } },
-      enabled = enabled,
-      modifier = Modifier.weight(0.45f),
-    )
-    OutlinedTextField(
-      value = badge.label,
-      onValueChange = { text -> onUpdate { it.copy(label = text) } },
-      enabled = enabled,
-      label = { Text(stringResource(Res.string.formeditor_status_label)) },
-      singleLine = true,
-      modifier = Modifier.weight(0.55f),
-    )
-  }
-}
-
-/** Color swatch button for a status badge; opens [ChoiceColors.palette]. */
-@Composable
-private fun StatusColorButton(
-  colorHex: String,
-  contentDescription: String,
-  onSelect: (String) -> Unit,
-  enabled: Boolean = true,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  val colors = MaterialTheme.colorScheme
-  Box {
-    IconButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.size(36.dp)) {
-      ColorDot(
-        colorHex = colorHex,
-        contentDescription = "$contentDescription: ${ChoiceColors.nameOf(colorHex) ?: colorHex}",
-        size = 24.dp,
-      )
-    }
-    DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
-      Text(
-        text = stringResource(Res.string.formeditor_marker_color),
-        style = MaterialTheme.typography.labelMedium,
-        color = colors.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-      )
-      ChoiceColors.palette.chunked(5).forEach { row ->
-        Row(
-          modifier = Modifier.padding(horizontal = 8.dp),
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-          row.forEach { (name, hex) ->
-            IconButton(
-              onClick = {
-                onSelect(hex)
-                expanded = false
-              },
-              modifier = Modifier.size(36.dp),
-            ) {
-              ColorDot(
-                colorHex = hex,
-                contentDescription = name,
-                isSelected = hex.equals(colorHex, ignoreCase = true),
-              )
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-/**
- * Live status pill preview matching `EntityStatusChip`: filled with [EditorStatusBadge.colorHex]
- * and showing `[symbol] [label]` in a contrasting foreground color.
- */
-@Composable
-fun StatusBadgeChip(badge: EditorStatusBadge, modifier: Modifier = Modifier) {
-  val bg = ChoiceColors.argb(badge.colorHex)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
-  val fg = if (bg.luminance() > 0.6f) Color(0xFF181D18) else Color.White
-  val placeholder = stringResource(Res.string.formeditor_status_placeholder)
-  val text =
-    listOf(badge.symbol.symbol, badge.label.trim().ifEmpty { placeholder }).joinToString(" ")
-  Surface(
-    shape = RoundedCornerShape(999.dp),
-    color = bg,
-    modifier = modifier,
-  ) {
-    Text(
-      text = text,
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.SemiBold,
-      color = fg,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-    )
   }
 }

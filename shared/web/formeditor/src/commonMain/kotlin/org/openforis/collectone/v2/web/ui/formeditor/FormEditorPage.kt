@@ -61,6 +61,13 @@ import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.formeditor_add_question
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparatorWidth
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.CanvasStatusOverlay
+import org.openforis.collectone.v2.web.ui.formeditor.canvas.FlowCanvasPanel
+import org.openforis.collectone.v2.web.ui.formeditor.concepts.ConceptSearchDialog
+import org.openforis.collectone.v2.web.ui.formeditor.concepts.ImportMatchesCard
+import org.openforis.collectone.v2.web.ui.formeditor.concepts.TemplateUpdateReviewCard
+import org.openforis.collectone.v2.web.ui.formeditor.properties.QuestionPropertiesPanel
+import org.openforis.collectone.v2.web.ui.formeditor.webpreview.WebLayoutCanvasPanel
 
 /**
  * Visual Form editor page: a flow canvas previewing every screen of the Form, connected by arrows
