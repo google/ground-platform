@@ -47,3 +47,22 @@
     width: 8px;
   }
 }
+
+@media (max-width: 599.98px) {
+  .page {
+    .page-content {
+      margin: 16px;
+      height: auto;
+    }
+
+    .terms-text-container {
+      padding: 16px;
+      overflow-y: visible;
+    }
+
+    .action-buttons {
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+  }
+}
