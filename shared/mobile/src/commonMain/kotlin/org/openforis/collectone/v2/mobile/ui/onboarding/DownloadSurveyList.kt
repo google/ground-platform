@@ -1,0 +1,252 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.v2.mobile.ui.onboarding
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.v2.app.ui.onboarding.OnboardingActions
+import org.openforis.collectone.v2.app.ui.onboarding.OnboardingUiState
+import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.core.forms.ui.controls.clickable
+import org.openforis.collectone.v2.mobile.resources.Res
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_directory_header
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_empty
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_empty_hint
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_no_match
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_no_match_hint
+import org.openforis.collectone.v2.mobile.resources.mobile_download_survey_public_section
+
+/**
+ * What the Download survey screen shows in place of the list: a progress indicator while the
+ * surveys load, or that there are no surveys (or none that match the search).
+ */
+@Composable
+internal fun DownloadSurveyEmptyState(uiState: OnboardingUiState, onSurfaceColor: Color) {
+  Box(
+    modifier = Modifier.fillMaxSize().padding(32.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    if (uiState.isLoadingSurveys && uiState.surveys.isEmpty() && uiState.searchQuery.isBlank()) {
+      CircularProgressIndicator()
+    } else {
+      val trimmedQuery = uiState.searchQuery.trim()
+      Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Map,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(36.dp),
+        )
+        Text(
+          text =
+            if (trimmedQuery.isEmpty()) {
+              stringResource(Res.string.mobile_download_survey_empty)
+            } else {
+              stringResource(Res.string.mobile_download_survey_no_match, trimmedQuery)
+            },
+          style = MaterialTheme.typography.titleSmall,
+          color = onSurfaceColor,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+        )
+        Text(
+          text =
+            stringResource(
+              if (trimmedQuery.isEmpty()) {
+                Res.string.mobile_download_survey_empty_hint
+              } else {
+                Res.string.mobile_download_survey_no_match_hint
+              }
+            ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+        if (uiState.isSearchingDirectory) {
+          CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        }
+      }
+    }
+  }
+}
+
+/**
+ * The survey list of the Download survey screen: one collapsible section per organization and the
+ * public surveys ([filtered]), then the directory results of the search.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun ColumnScope.DownloadSurveyList(
+  uiState: OnboardingUiState,
+  actions: OnboardingActions,
+  filtered: List<SurveyPreviewItem>,
+  listState: LazyListState,
+  isDarkTheme: Boolean,
+) {
+  val publicSectionLabel = stringResource(Res.string.mobile_download_survey_public_section)
+  val groupedSurveys =
+    remember(filtered, uiState.organizationNames, publicSectionLabel) {
+      downloadSurveySections(filtered, uiState.organizationNames, publicSectionLabel)
+    }
+  var collapsedGroups by remember { mutableStateOf(emptySet<String>()) }
+
+  LazyColumn(
+    state = listState,
+    modifier =
+      Modifier.weight(1f).fillMaxWidth().semantics {
+        isTraversalGroup = true
+        traversalIndex = 1f
+      },
+    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    groupedSurveys.forEach { (groupTitle, groupSurveys) ->
+      val isExpanded = groupTitle !in collapsedGroups
+      stickyHeader(key = "header-$groupTitle") {
+        Surface(
+          modifier =
+            Modifier.fillMaxWidth().clickable {
+              collapsedGroups =
+                if (isExpanded) collapsedGroups + groupTitle else collapsedGroups - groupTitle
+            },
+          color = MaterialTheme.colorScheme.surface,
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+              modifier = Modifier.weight(1f),
+            ) {
+              Icon(
+                imageVector = Icons.Outlined.Groups,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = "$groupTitle (${groupSurveys.size})",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+            Icon(
+              imageVector =
+                if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+        }
+      }
+      if (isExpanded) {
+        itemsIndexed(groupSurveys, key = { _, survey -> survey.id }) { index, survey ->
+          SurveyListItemCard(
+            survey = survey,
+            organizationName = null,
+            isDarkTheme = isDarkTheme,
+            onDownloadClick = { actions.downloadSurvey(survey.id) },
+            onRemoveClick = { actions.promptRemoveDownloadedSurvey(survey.id) },
+            onOpenSurveyClick = { actions.openSurvey(survey.id) },
+            traversalIndex = index.toFloat(),
+          )
+        }
+      }
+    }
+    if (uiState.directoryResults.isNotEmpty()) {
+      item(key = "directory-header") {
+        Text(
+          text =
+            stringResource(
+              Res.string.mobile_download_survey_directory_header,
+              uiState.directoryResults.size,
+            ),
+          style =
+            MaterialTheme.typography.labelSmall.copy(
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              letterSpacing = 0.6.sp,
+            ),
+          modifier = Modifier.padding(start = 2.dp, top = 8.dp),
+        )
+      }
+      itemsIndexed(
+        uiState.directoryResults,
+        key = { _, survey -> "dir-${survey.id}" },
+      ) { _, survey ->
+        SurveyListItemCard(
+          survey = survey,
+          organizationName = uiState.organizationNames[survey.organizationId],
+          isDarkTheme = isDarkTheme,
+          onDownloadClick = { actions.downloadDirectorySurvey(survey.id) },
+          onRemoveClick = {},
+          onOpenSurveyClick = { actions.downloadDirectorySurvey(survey.id) },
+        )
+      }
+    }
+    item(key = "bottom-spacer") { Spacer(modifier = Modifier.height(12.dp)) }
+  }
+}

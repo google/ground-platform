@@ -13,9 +13,7 @@
  */
 package org.openforis.collectone.v2.mobile.ui.navigation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.MyLocation
-import androidx.compose.material.icons.outlined.SatelliteAlt
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -88,11 +85,7 @@ import org.openforis.collectone.v2.app.ui.text.gnssAccuracyText
 import org.openforis.collectone.v2.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.v2.core.forms.ui.controls.ExtendedFloatingActionButton
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
-import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.mobile.resources.Res
-import org.openforis.collectone.v2.mobile.resources.mobile_gps_auto_center
-import org.openforis.collectone.v2.mobile.resources.mobile_gps_panned
-import org.openforis.collectone.v2.mobile.resources.mobile_gps_status
 import org.openforis.collectone.v2.mobile.resources.mobile_recenter
 import org.openforis.collectone.v2.mobile.resources.mobile_recenter_content_description
 import org.openforis.collectone.v2.mobile.ui.offlinemaps.OfflineAreaSelectionActions
@@ -474,61 +467,3 @@ private fun SheetState.offsetOrNull(): Float? =
   } catch (_: IllegalStateException) {
     null
   }
-
-/**
- * Combined GPS status / auto-center chip over the map: the GNSS fix ([gnssStatusLabel]) while the
- * camera follows the user, or "Panned" once the map was dragged away.
- */
-@Composable
-internal fun GnssStatusChip(isFollowingUser: Boolean, gnssStatusLabel: String) {
-  Surface(
-    shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.92f),
-    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-    border =
-      BorderStroke(
-        1.dp,
-        if (isFollowingUser) {
-          MaterialTheme.colorScheme.inversePrimary
-        } else {
-          MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.55f)
-        },
-      ),
-    shadowElevation = 2.dp,
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-      Icon(
-        imageVector =
-          if (isFollowingUser) Icons.Outlined.SatelliteAlt else Icons.Outlined.MyLocation,
-        contentDescription =
-          if (isFollowingUser) {
-            stringResource(Res.string.mobile_gps_auto_center)
-          } else {
-            stringResource(Res.string.mobile_gps_panned)
-          },
-        tint =
-          if (isFollowingUser) {
-            MaterialTheme.colorScheme.inversePrimary
-          } else {
-            MaterialTheme.colorScheme.inverseOnSurface
-          },
-        modifier = Modifier.size(14.dp),
-      )
-      Text(
-        text =
-          if (isFollowingUser) {
-            stringResource(Res.string.mobile_gps_status, gnssStatusLabel)
-          } else {
-            stringResource(Res.string.mobile_gps_panned)
-          },
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.inverseOnSurface,
-        fontWeight = FontWeight.Bold,
-      )
-    }
-  }
-}
