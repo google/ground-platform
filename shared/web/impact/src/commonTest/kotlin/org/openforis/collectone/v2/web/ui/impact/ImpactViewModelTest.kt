@@ -51,6 +51,7 @@ import org.openforis.collectone.v2.app.domain.model.SimulatedRole
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.testing.FakeClock
 import org.openforis.collectone.v2.app.ui.datacollection.RecordingPdfExportClient
+import org.openforis.collectone.v2.web.ui.impact.dashboard.matchesQuery
 
 class ImpactViewModelTest {
   internal class Fixture(

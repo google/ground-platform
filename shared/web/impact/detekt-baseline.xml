@@ -4,7 +4,7 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:ImpactPdfReports.kt$ImpactPdfReports$suspend fun summary( summary: ImpactSummary, generatedAt: Instant, filterLabel: String? = null, ): GeneratedPdf</ID>
     <ID>EmptyFunctionBlock:ImpactViewModelTest.kt$ImpactViewModelTest.FixedAuthRepository${}</ID>
-    <ID>LongMethod:ImpactPanes.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ImpactSummaryContent(summary: ImpactSummary)</ID>
     <ID>LongMethod:ImpactPdfReports.kt$ImpactPdfReports$suspend fun summary( summary: ImpactSummary, generatedAt: Instant, filterLabel: String? = null, ): GeneratedPdf</ID>
+    <ID>LongMethod:ImpactSummaryContent.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun ImpactSummaryContent(summary: ImpactSummary)</ID>
   </CurrentIssues>
 </SmellBaseline>
