@@ -21,8 +21,6 @@ import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.v2.core.access.SurveyRole
 import org.openforis.collectone.v2.core.geo.GeometryProtos
 import org.openforis.collectone.v2.core.geo.geoid.AgStackGeoId
@@ -39,24 +37,24 @@ import org.openforis.collectone.v2.server.data.UserDataWriter
  * this request changed are kept here, and [writeChanges] writes them once at the end.
  */
 internal class DataMutationApplier(
-  private val tx: UserDataWriter,
-  private val surveyId: String,
-  private val access: Access,
+  internal val tx: UserDataWriter,
+  internal val surveyId: String,
+  internal val access: Access,
   private val role: SurveyRole,
   /** The authenticated user changes are attributed to, or null for the default caller. */
-  private val creator: String?,
+  internal val creator: String?,
 ) {
   private val entities = LinkedHashMap<String, EntityRecord>()
   private val initialEntities = LinkedHashMap<String, EntityRecord?>()
-  private val submissions = LinkedHashMap<String, SubmissionRecord>()
-  private val isOrganizer = role.atLeast(SurveyRole.SURVEY_ORGANIZER)
-  private val ownRecordsOnly by lazy { access.seesOwnRecordsOnly(surveyId, role) }
+  internal val submissions = LinkedHashMap<String, SubmissionRecord>()
+  internal val isOrganizer = role.atLeast(SurveyRole.SURVEY_ORGANIZER)
+  internal val ownRecordsOnly by lazy { access.seesOwnRecordsOnly(surveyId, role) }
   private val stamp = AuditStamp(creator.orEmpty(), tx.now)
 
-  private fun storedEntity(entityId: String): EntityRecord? =
+  internal fun storedEntity(entityId: String): EntityRecord? =
     entities[entityId] ?: tx.entity(surveyId, entityId)
 
-  private fun storedSubmission(submissionId: String): SubmissionRecord? =
+  internal fun storedSubmission(submissionId: String): SubmissionRecord? =
     submissions[submissionId] ?: tx.submission(surveyId, submissionId)
 
   /** Result for a replayed mutation: the target record's current state, unchanged. */
@@ -146,69 +144,6 @@ internal class DataMutationApplier(
         provisionalGeoId = updated.geo_id,
       )
     }
-
-  /** Fails with `PERMISSION_DENIED` unless the caller may change [mutation]'s target record. */
-  private fun checkMayChange(mutation: DataMutation) {
-    val em = mutation.entity_mutation
-    val sm = mutation.submission_mutation
-    val existingCreator =
-      when {
-        em != null -> existingEntityCreator(em)
-        sm != null -> existingSubmissionCreator(sm)
-        else -> null
-      }
-    if (ownRecordsOnly && existingCreator != null && existingCreator != access.userId) {
-      throw Access.denied("records other collectors created in survey $surveyId")
-    }
-  }
-
-  /**
-   * Below organizer, collectors change only field-created entities (or patch properties on
-   * predefined entities when submitting a form), and delete only their own.
-   */
-  private fun existingEntityCreator(em: EntityMutation): String? {
-    val stored = storedEntity(em.entity_id) ?: return null
-    if (!isOrganizer) {
-      if (!stored.is_field_created) {
-        if (!isPropertiesOnlyPatch(em)) {
-          throw Access.denied("predefined entities in survey $surveyId")
-        }
-        return null
-      }
-      val isDelete = em.upsert?.is_deleted == true
-      val entCreator = stored.audit_info?.created_by.orEmpty()
-      if (isDelete && entCreator.isNotBlank() && entCreator != access.userId) {
-        throw Access.denied("entities created by another collector in survey $surveyId")
-      }
-    }
-    return stored.audit_info?.created_by.orEmpty()
-  }
-
-  /**
-   * True when [em] only sets or clears `properties` (such as workflow `status`, `marker-symbol`,
-   * `marker-color`, and `save_to` attributes updated when a collector submits a form on a
-   * predefined entity), without replacing, deleting, relabeling, or moving the entity.
-   */
-  private fun isPropertiesOnlyPatch(em: EntityMutation): Boolean {
-    val up = em.upsert
-    val del = em.delete
-    if (up == null && del == null) return false
-    val emptyUp = EntityRecord(properties = up?.properties.orEmpty())
-    val emptyDel = EntityRecord(properties = del?.properties.orEmpty())
-    return (up == null || up == emptyUp) && (del == null || del == emptyDel)
-  }
-
-  /** Below organizer, collectors change only their own submissions. */
-  private fun existingSubmissionCreator(sm: SubmissionMutation): String? {
-    val stored = storedSubmission(sm.submission_id) ?: return null
-    if (!isOrganizer) {
-      val subCreator = stored.audit_info?.created_by.orEmpty()
-      if (subCreator.isNotBlank() && subCreator != access.userId) {
-        throw Access.denied("submissions created by another collector in survey $surveyId")
-      }
-    }
-    return stored.audit_info?.created_by.orEmpty()
-  }
 
   private fun applyEntity(em: EntityMutation): DataMutationResult {
     val targetId = em.entity_id.ifBlank { em.upsert?.entity_id.orEmpty() }
@@ -393,91 +328,8 @@ internal class DataMutationApplier(
   }
 
   /** Every entity of the survey, with this request's changes. */
-  private fun allEntities(): Map<String, EntityRecord> =
+  internal fun allEntities(): Map<String, EntityRecord> =
     tx.entities(surveyId).associateBy { it.entity_id } + entities
-
-  /** Quotas on creating entity [upsert]: polygon vertices, and per-kind entity counts. */
-  private fun checkNewEntityQuotas(em: EntityMutation, upsert: EntityRecord) {
-    val survey = tx.survey(surveyId)
-    val limits = tx.resolveEffectiveQuota(survey, survey?.organization_id)
-    val shapeVertices = GeometryProtos.of(upsert)?.let(GeometryProtos::polygonVertexCount) ?: 0
-    if (limits.max_area_vertices > 0 && shapeVertices > limits.max_area_vertices) {
-      throw quotaExceeded(
-        "Polygon vertex quota exceeded: entity \"${upsert.entity_id}\" has $shapeVertices " +
-          "vertices, exceeding maximum of ${limits.max_area_vertices}"
-      )
-    }
-    if (upsert.is_field_created) {
-      checkFieldCreatedEntityQuota(limits)
-    } else {
-      checkDatasetEntityQuota(em.dataset_id.ifBlank { upsert.dataset_id }, survey, limits)
-    }
-  }
-
-  /** Field-created ("ad-hoc") entities are limited per user. */
-  private fun checkFieldCreatedEntityQuota(limits: QuotaLimits) {
-    val userId = creator.orEmpty()
-    val userAdhoc =
-      allEntities().values.count {
-        !it.is_deleted &&
-          it.is_field_created &&
-          (userId.isBlank() || it.audit_info?.created_by == userId)
-      }
-    if (limits.max_adhoc_entities_per_user > 0 && userAdhoc >= limits.max_adhoc_entities_per_user) {
-      throw quotaExceeded(
-        "Ad-hoc entity quota exceeded: maximum ad-hoc entities per user reached " +
-          "(${limits.max_adhoc_entities_per_user})"
-      )
-    }
-  }
-
-  /** Entities of generated (sampled) datasets and of predefined datasets have separate limits. */
-  private fun checkDatasetEntityQuota(datasetId: String, survey: SurveyDef?, limits: QuotaLimits) {
-    val generatedDatasetIds =
-      survey?.entity_datasets.orEmpty().filter { it.sampling != null }.map { it.id }.toSet()
-    val all = allEntities().values.filter { !it.is_deleted && !it.is_field_created }
-    if (datasetId in generatedDatasetIds) {
-      val generatedCount = all.count { it.dataset_id in generatedDatasetIds }
-      if (limits.max_generated_entities > 0 && generatedCount >= limits.max_generated_entities) {
-        throw quotaExceeded(
-          "Generated entity quota exceeded: maximum generated entities reached " +
-            "(${limits.max_generated_entities})"
-        )
-      }
-    } else {
-      val predefined = all.count { it.dataset_id !in generatedDatasetIds }
-      if (limits.max_predefined_entities > 0 && predefined >= limits.max_predefined_entities) {
-        throw quotaExceeded(
-          "Predefined entity quota exceeded: maximum predefined entities reached " +
-            "(${limits.max_predefined_entities})"
-        )
-      }
-    }
-  }
-
-  /** Submissions about one entity are limited per user. */
-  private fun checkNewSubmissionQuota(upsert: SubmissionRecord) {
-    if (upsert.entity_id.isBlank()) return
-    val survey = tx.survey(surveyId)
-    val limits = tx.resolveEffectiveQuota(survey, survey?.organization_id)
-    val userId = creator ?: upsert.collector_email
-    val allSubmissions = tx.submissions(surveyId).associateBy { it.submission_id } + submissions
-    val countForEntityAndUser =
-      allSubmissions.values.count {
-        !it.is_deleted &&
-          it.entity_id == upsert.entity_id &&
-          (userId.isBlank() || it.audit_info?.created_by == userId || it.collector_email == userId)
-      }
-    if (
-      limits.max_submissions_per_entity_per_user > 0 &&
-        countForEntityAndUser >= limits.max_submissions_per_entity_per_user
-    ) {
-      throw quotaExceeded(
-        "Submission quota exceeded: maximum submissions per entity per user reached " +
-          "(${limits.max_submissions_per_entity_per_user})"
-      )
-    }
-  }
 
   /**
    * Stamps the audit info of the entity [result] wrote, in the result and buffers: created when
