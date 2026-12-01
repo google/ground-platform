@@ -16,18 +16,14 @@ package org.openforis.collectone.v2.web.ui.formeditor.canvas
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -50,9 +45,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -60,8 +53,6 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -70,30 +61,13 @@ import org.openforis.collectone.v2.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.v2.app.domain.model.editor.FlowEdgeKind
 import org.openforis.collectone.v2.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToRules
-import org.openforis.collectone.v2.app.domain.model.editor.sectionAnchorIndex
 import org.openforis.collectone.v2.app.ui.common.DragAxis
 import org.openforis.collectone.v2.app.ui.common.awaitDragPastSlop
 import org.openforis.collectone.v2.app.ui.common.dragSlopFor
-import org.openforis.collectone.v2.app.ui.text.labelRes
-import org.openforis.collectone.v2.core.forms.ui.BadgeTone
-import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.backdropClickable
-import org.openforis.collectone.v2.core.forms.ui.controls.clickable
 import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.formeditor_add_question_inside_named_section
-import org.openforis.collectone.v2.web.resources.formeditor_add_question_inside_section
-import org.openforis.collectone.v2.web.resources.formeditor_add_to_named_section
-import org.openforis.collectone.v2.web.resources.formeditor_add_to_section
-import org.openforis.collectone.v2.web.resources.formeditor_append_question_in_section
-import org.openforis.collectone.v2.web.resources.formeditor_condition_pill
-import org.openforis.collectone.v2.web.resources.formeditor_conditional
-import org.openforis.collectone.v2.web.resources.formeditor_repeat_count_expression
-import org.openforis.collectone.v2.web.resources.formeditor_repeated_section_badge
-import org.openforis.collectone.v2.web.resources.formeditor_repeated_section_badge_untitled
 import org.openforis.collectone.v2.web.resources.formeditor_review_and_submit
-import org.openforis.collectone.v2.web.resources.formeditor_section_badge
-import org.openforis.collectone.v2.web.resources.formeditor_section_badge_untitled
 import org.openforis.collectone.v2.web.resources.formeditor_untitled_form
 import org.openforis.collectone.v2.web.ui.common.GrabPointerIcon
 import org.openforis.collectone.v2.web.ui.common.GrabbingPointerIcon
@@ -288,185 +262,17 @@ private fun FlowCanvas(
         }
 
         // Section visual grouping frames
-        form.sections.forEach { section ->
-          val bounds = layout.sectionFrameBounds(section.id)
-          val isSectionHovered = hoveredSectionId == section.id
-          val isSectionSelected = uiState.selectedSectionId == section.id
-          val hasSectionIssues = uiState.issuesForSection(section.id).isNotEmpty()
-
-          if (bounds != null) {
-            Surface(
-              onClick = { selectionActions.selectSection(section.id) },
-              modifier =
-                Modifier.offset(bounds.minX, bounds.minY).width(bounds.width).height(bounds.height),
-              shape = RoundedCornerShape(20.dp),
-              color =
-                if (isSectionHovered) colors.primaryContainer.copy(alpha = 0.28f)
-                else if (isSectionSelected) colors.primaryContainer.copy(alpha = 0.12f)
-                else colors.surfaceContainerLow.copy(alpha = 0.45f),
-              border =
-                BorderStroke(
-                  if (isSectionHovered || isSectionSelected) 2.5.dp else 1.5.dp,
-                  if (isSectionHovered) colors.primary
-                  else if (isSectionSelected) colors.primary
-                  else if (hasSectionIssues) colors.error
-                  else if (section.repeatable) colors.primary.copy(alpha = 0.6f)
-                  else colors.outlineVariant.copy(alpha = 0.8f),
-                ),
-            ) {
-              Box(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(8.dp),
-                  modifier = Modifier.align(Alignment.TopStart),
-                ) {
-                  TonalBadge(
-                    text =
-                      when {
-                        section.repeatable && section.title.isBlank() ->
-                          stringResource(Res.string.formeditor_repeated_section_badge_untitled)
-                        section.repeatable ->
-                          stringResource(
-                            Res.string.formeditor_repeated_section_badge,
-                            section.title,
-                          )
-                        section.title.isBlank() ->
-                          stringResource(Res.string.formeditor_section_badge_untitled)
-                        else -> stringResource(Res.string.formeditor_section_badge, section.title)
-                      },
-                    tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
-                    modifier =
-                      Modifier.clip(CircleShape).clickable {
-                        selectionActions.selectSection(section.id)
-                      },
-                  )
-                  if (section.relevance != null) {
-                    TonalBadge(
-                      text = stringResource(Res.string.formeditor_conditional),
-                      tone = BadgeTone.TERTIARY,
-                    )
-                  }
-                  if (section.repeatable && section.repeatCountExpression.isNotBlank()) {
-                    Text(
-                      text =
-                        stringResource(
-                          Res.string.formeditor_repeat_count_expression,
-                          section.repeatCountExpression,
-                        ),
-                      style = MaterialTheme.typography.labelSmall,
-                      color = colors.onSurfaceVariant,
-                    )
-                  }
-                }
-              }
-            }
-
-            if (layout.hasSectionGhost(section.id)) {
-              val lastSectionIdx = form.questions.indexOfLast { it.sectionId == section.id }
-              val sectionInsertIndex =
-                if (lastSectionIdx >= 0) lastSectionIdx + 1 else form.sectionAnchorIndex(section)
-              GhostQuestionCard(
-                atIndex = sectionInsertIndex,
-                onAdd = { type, idx ->
-                  questionActions.addQuestion(type, idx, sectionId = section.id)
-                },
-                title =
-                  if (section.title.isBlank()) stringResource(Res.string.formeditor_add_to_section)
-                  else stringResource(Res.string.formeditor_add_to_named_section, section.title),
-                subtitle = stringResource(Res.string.formeditor_append_question_in_section),
-                contentDescription =
-                  if (section.title.isBlank()) {
-                    stringResource(Res.string.formeditor_add_question_inside_section)
-                  } else {
-                    stringResource(
-                      Res.string.formeditor_add_question_inside_named_section,
-                      section.title,
-                    )
-                  },
-                modifier =
-                  Modifier.offset(
-                    layout.sectionGhostX(section.id),
-                    layout.sectionGhostY(section.id),
-                  ),
-              )
-              if (!uiState.isReadOnly) {
-                AddQuestionAffordance(
-                  centerX = layout.sectionGhostX(section.id) + CardWidth + SlotGap / 2,
-                  centerY = layout.sectionGhostY(section.id) + CardHeight / 2,
-                  atIndex = sectionInsertIndex,
-                  onAdd = { type, idx ->
-                    questionActions.addQuestion(
-                      type,
-                      idx,
-                      sectionId = "",
-                      afterSectionId = section.id,
-                    )
-                  },
-                  onAddSection = { idx ->
-                    val secId =
-                      sectionActions.addSection(
-                        "Section",
-                        repeatable = false,
-                        atIndex = idx,
-                        afterSectionId = section.id,
-                      )
-                    selectionActions.selectSection(secId)
-                  },
-                  onAddRepeatedSection = { idx ->
-                    val secId =
-                      sectionActions.addSection(
-                        "Section",
-                        repeatable = true,
-                        atIndex = idx,
-                        afterSectionId = section.id,
-                      )
-                    selectionActions.selectSection(secId)
-                  },
-                  alwaysVisible = false,
-                )
-              }
-            }
-          }
-        }
+        FlowSectionFrames(
+          uiState = uiState,
+          layout = layout,
+          hoveredSectionId = hoveredSectionId,
+          selectionActions = selectionActions,
+          questionActions = questionActions,
+          sectionActions = sectionActions,
+        )
 
         // Condition pills on conditional flow edges
-        edges
-          .filter { it.kind == FlowEdgeKind.CONDITIONAL }
-          .forEach { edge ->
-            val targetQ = form.questions.getOrNull(edge.to - 1)
-            val section = targetQ?.let { form.section(it.sectionId) }
-            val relevance = targetQ?.relevance ?: section?.relevance
-            if (relevance != null) {
-              val pillText =
-                if (relevance.value.isNotBlank()) {
-                  stringResource(
-                    Res.string.formeditor_condition_pill,
-                    stringResource(relevance.operator.labelRes),
-                    relevance.value,
-                  )
-                } else stringResource(relevance.operator.labelRes)
-              val pillX =
-                (layout.slotX(edge.from) + layout.width(edge.from) + layout.slotX(edge.to)) / 2 -
-                  32.dp
-              val pillY =
-                (layout.slotY(edge.from) + layout.slotY(edge.to)) / 2 + (CardHeight / 2) - 12.dp
-              Surface(
-                modifier = Modifier.offset(pillX, pillY),
-                shape = RoundedCornerShape(12.dp),
-                color = colors.surfaceContainerHighest,
-                border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.7f)),
-                shadowElevation = 2.dp,
-              ) {
-                Text(
-                  text = pillText,
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                  color = colors.primary,
-                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-              }
-            }
-          }
+        FlowConditionPills(uiState = uiState, edges = edges, layout = layout)
 
         LaunchButtonNode(
           text =
@@ -618,34 +424,7 @@ private fun FlowCanvas(
         }
 
         // Drop indicator between question cards while dragging
-        if (
-          drag.isDragging &&
-            drag.targetIndex in 0..form.questions.size &&
-            form.questions.isNotEmpty()
-        ) {
-          val dropSlot =
-            if (drag.targetIndex < form.questions.size) {
-              FormFlowGraph.questionSlot(drag.targetIndex)
-            } else {
-              FormFlowGraph.questionSlot(form.questions.size - 1)
-            }
-          val dropIndicatorX =
-            if (drag.targetIndex < form.questions.size) {
-              layout.x(dropSlot) - SlotGap / 2
-            } else {
-              layout.x(dropSlot) + CardWidth + SlotGap / 2
-            }
-          Surface(
-            modifier =
-              Modifier.offset(dropIndicatorX - 2.dp, layout.cardTop)
-                .width(4.dp)
-                .height(CardHeight)
-                .zIndex(10f),
-            color = colors.primary,
-            shape = RoundedCornerShape(2.dp),
-            shadowElevation = 4.dp,
-          ) {}
-        }
+        FlowDropIndicator(uiState = uiState, drag = drag, layout = layout)
 
         TerminalNode(
           text = stringResource(Res.string.formeditor_review_and_submit),
@@ -667,5 +446,42 @@ private fun FlowCanvas(
         )
       }
     }
+  }
+}
+
+/** Marks where the dragged question would be dropped. */
+@Composable
+private fun FlowDropIndicator(
+  uiState: FormEditorUiState,
+  drag: DragReorderState,
+  layout: FlowLayout,
+) {
+  val form = uiState.form
+  val colors = MaterialTheme.colorScheme
+  if (
+    drag.isDragging && drag.targetIndex in 0..form.questions.size && form.questions.isNotEmpty()
+  ) {
+    val dropSlot =
+      if (drag.targetIndex < form.questions.size) {
+        FormFlowGraph.questionSlot(drag.targetIndex)
+      } else {
+        FormFlowGraph.questionSlot(form.questions.size - 1)
+      }
+    val dropIndicatorX =
+      if (drag.targetIndex < form.questions.size) {
+        layout.x(dropSlot) - SlotGap / 2
+      } else {
+        layout.x(dropSlot) + CardWidth + SlotGap / 2
+      }
+    Surface(
+      modifier =
+        Modifier.offset(dropIndicatorX - 2.dp, layout.cardTop)
+          .width(4.dp)
+          .height(CardHeight)
+          .zIndex(10f),
+      color = colors.primary,
+      shape = RoundedCornerShape(2.dp),
+      shadowElevation = 4.dp,
+    ) {}
   }
 }

@@ -30,10 +30,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -43,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,38 +55,27 @@ import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.v2.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.v2.app.domain.validation.ValidationRules
 import org.openforis.collectone.v2.app.ui.common.displayMessage
 import org.openforis.collectone.v2.app.ui.text.labelRes
-import org.openforis.collectone.v2.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.v2.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.v2.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
-import org.openforis.collectone.v2.core.forms.ui.controls.clickable
 import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.formeditor_advanced
-import org.openforis.collectone.v2.web.resources.formeditor_advanced_has_errors
-import org.openforis.collectone.v2.web.resources.formeditor_collapse_advanced
 import org.openforis.collectone.v2.web.resources.formeditor_delete
 import org.openforis.collectone.v2.web.resources.formeditor_delete_question
 import org.openforis.collectone.v2.web.resources.formeditor_duplicate
 import org.openforis.collectone.v2.web.resources.formeditor_duplicate_branch
-import org.openforis.collectone.v2.web.resources.formeditor_expand_advanced
 import org.openforis.collectone.v2.web.resources.formeditor_hint_in_language_optional
 import org.openforis.collectone.v2.web.resources.formeditor_hint_optional
-import org.openforis.collectone.v2.web.resources.formeditor_name
-import org.openforis.collectone.v2.web.resources.formeditor_name_supporting_text
 import org.openforis.collectone.v2.web.resources.formeditor_next
 import org.openforis.collectone.v2.web.resources.formeditor_previous
 import org.openforis.collectone.v2.web.resources.formeditor_question_options
 import org.openforis.collectone.v2.web.resources.formeditor_question_position
 import org.openforis.collectone.v2.web.resources.formeditor_question_type
 import org.openforis.collectone.v2.web.ui.common.DropdownSelector
-import org.openforis.collectone.v2.web.ui.common.SectionLabel
 import org.openforis.collectone.v2.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.v2.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.v2.web.ui.formeditor.FormConceptLinkUiState
@@ -108,7 +92,6 @@ import org.openforis.collectone.v2.web.ui.formeditor.concepts.ConceptLabelField
 import org.openforis.collectone.v2.web.ui.formeditor.concepts.ConceptLinkChip
 import org.openforis.collectone.v2.web.ui.formeditor.concepts.ConceptWarnings
 import org.openforis.collectone.v2.web.ui.formeditor.concepts.DeleteQuestionDialog
-import org.openforis.collectone.v2.web.ui.formeditor.concepts.LinkToStandardFieldButton
 import org.openforis.collectone.v2.web.ui.formeditor.defaultLanguage
 import org.openforis.collectone.v2.web.ui.formeditor.form
 import org.openforis.collectone.v2.web.ui.formeditor.languageDisplayName
@@ -431,73 +414,6 @@ private fun QuestionProperties(
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.formeditor_delete_question))
       }
-    }
-  }
-}
-
-/**
- * Collapsible section for settings most form authors don't need: the data column name and
- * validation rules. Collapsed by default; expands automatically when it contains an error.
- */
-@Composable
-private fun AdvancedSection(
-  uiState: FormEditorUiState,
-  selectionActions: FormSelectionActions,
-  questionActions: QuestionActions,
-  conceptLinkActions: ConceptLinkActions,
-  question: EditorQuestion,
-) {
-  val key = question.key
-  val nameInvalid = !FormEditorValidator.isValidName(question.name)
-  val hasError = nameInvalid || ValidationRules.issues(question, uiState.form).isNotEmpty()
-  // Open/closed lives in the editor state so it persists across question selection.
-  val expanded = uiState.isAdvancedExpanded
-  LaunchedEffect(key, hasError) { if (hasError) selectionActions.setAdvancedExpanded(true) }
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .clip(MaterialTheme.shapes.small)
-          .clickable { selectionActions.setAdvancedExpanded(!expanded) }
-          .padding(vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      SectionLabel(stringResource(Res.string.formeditor_advanced))
-      if (hasError) {
-        Icon(
-          Icons.Outlined.Warning,
-          contentDescription = stringResource(Res.string.formeditor_advanced_has_errors),
-          tint = MaterialTheme.colorScheme.error,
-          modifier = Modifier.size(16.dp),
-        )
-      }
-      Spacer(Modifier.weight(1f))
-      Icon(
-        if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-        contentDescription =
-          if (expanded) stringResource(Res.string.formeditor_collapse_advanced)
-          else stringResource(Res.string.formeditor_expand_advanced),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    if (expanded) {
-      LinkToStandardFieldButton(conceptLinkActions, question, enabled = !uiState.isReadOnly)
-      OutlinedTextField(
-        value = question.name,
-        onValueChange = { v -> questionActions.updateQuestion(key) { it.copy(name = v.trim()) } },
-        enabled = !uiState.isReadOnly,
-        label = { Text(stringResource(Res.string.formeditor_name)) },
-        singleLine = true,
-        isError = !uiState.isReadOnly && nameInvalid,
-        supportingText = { Text(stringResource(Res.string.formeditor_name_supporting_text)) },
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = appMonospaceFontFamily()),
-        modifier = Modifier.fillMaxWidth(),
-      )
-      if (question.type.isNumeric) {
-        DecimalPlacesSelector(questionActions, question, enabled = !uiState.isReadOnly)
-      }
-      ValidationEditor(uiState, questionActions, question)
     }
   }
 }
