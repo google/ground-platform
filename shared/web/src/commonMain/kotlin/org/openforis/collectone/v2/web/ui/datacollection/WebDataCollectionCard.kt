@@ -13,90 +13,44 @@
  */
 package org.openforis.collectone.v2.web.ui.datacollection
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CollapseContent
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
-import org.openforis.collectone.v2.app.ui.common.GeoIdText
 import org.openforis.collectone.v2.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.v2.app.ui.datacollection.EntityGeometryIcon
 import org.openforis.collectone.v2.app.ui.datacollection.PublicDataInFormBanner
 import org.openforis.collectone.v2.app.ui.datacollection.isWizardStepEntityRef
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
-import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.CompactFocusRequest
 import org.openforis.collectone.v2.core.forms.ui.CompactFormRunner
 import org.openforis.collectone.v2.core.forms.ui.CompactGeometryInput
 import org.openforis.collectone.v2.core.forms.ui.LocalMediaCaptureHandler
-import org.openforis.collectone.v2.core.forms.ui.TonalBadge
-import org.openforis.collectone.v2.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
-import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.web_clear_search
 import org.openforis.collectone.v2.web.resources.web_collapse_form
 import org.openforis.collectone.v2.web.resources.web_collect_data
-import org.openforis.collectone.v2.web.resources.web_completed
-import org.openforis.collectone.v2.web.resources.web_download_survey_kml
-import org.openforis.collectone.v2.web.resources.web_entity_ref_empty
-import org.openforis.collectone.v2.web.resources.web_entity_ref_filter_placeholder
-import org.openforis.collectone.v2.web.resources.web_entity_ref_no_matches
-import org.openforis.collectone.v2.web.resources.web_entity_ref_picker_instructions
-import org.openforis.collectone.v2.web.resources.web_form_menu_summary_new_record
-import org.openforis.collectone.v2.web.resources.web_form_menu_summary_remaining
-import org.openforis.collectone.v2.web.resources.web_form_question_count
-import org.openforis.collectone.v2.web.resources.web_manage_survey
 import org.openforis.collectone.v2.web.resources.web_new_record_at_location
-import org.openforis.collectone.v2.web.resources.web_no_forms_available_on_web
-import org.openforis.collectone.v2.web.resources.web_search_map_features
 import org.openforis.collectone.v2.web.resources.web_select_target_to_begin
-import org.openforis.collectone.v2.web.resources.web_start_a_form
-import org.openforis.collectone.v2.web.resources.web_survey_has_no_forms
 import org.openforis.collectone.v2.web.ui.common.WebFormPanelChrome
-import org.openforis.collectone.v2.web.ui.common.WebHeaderButton
 
 /**
  * Web dashboard's data collection panel: the floating right-hand card that hosts the active form (
@@ -226,323 +180,4 @@ internal fun WebDataCollectionCard(
       }
     }
   }
-}
-
-/**
- * Web counterpart of the mobile `entityref` Map or List selector: an instruction to click a
- * matching feature on the map or in the left-hand list, plus a searchable list of candidates.
- */
-@Composable
-private fun WebEntityRefPicker(
-  uiState: DataCollectionUiState,
-  actions: DataCollectionActions,
-  form: FormPreviewItem,
-) {
-  val candidates = uiState.filteredEntityRefCandidates
-  val total = uiState.allDatasetEntitiesForForm(form).size
-  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Surface(
-      shape = MaterialTheme.shapes.small,
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.TouchApp,
-          contentDescription = null,
-          modifier = Modifier.size(20.dp),
-        )
-        Text(
-          text =
-            stringResource(
-              Res.string.web_entity_ref_picker_instructions,
-              form.targetTypeText.resolve().lowercase(),
-            ),
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
-    }
-    OutlinedTextField(
-      value = uiState.openForm.entityRefSearchQuery,
-      onValueChange = { actions.updateEntityRefSearchQuery(it) },
-      modifier = Modifier.fillMaxWidth(),
-      singleLine = true,
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.Search,
-          contentDescription = stringResource(Res.string.web_search_map_features),
-          modifier = Modifier.size(18.dp),
-        )
-      },
-      trailingIcon = {
-        if (uiState.openForm.entityRefSearchQuery.isNotEmpty()) {
-          IconButton(onClick = { actions.clearEntityRefSearchQuery() }) {
-            Icon(
-              imageVector = Icons.Outlined.Close,
-              contentDescription = stringResource(Res.string.web_clear_search),
-              modifier = Modifier.size(16.dp),
-            )
-          }
-        }
-      },
-      placeholder = {
-        Text(
-          text =
-            stringResource(
-              Res.string.web_entity_ref_filter_placeholder,
-              form.targetDatasetName.lowercase(),
-              total,
-            ),
-          style = MaterialTheme.typography.bodySmall,
-        )
-      },
-    )
-    if (candidates.isEmpty()) {
-      Text(
-        text =
-          stringResource(
-            if (uiState.openForm.entityRefSearchQuery.isBlank()) {
-              Res.string.web_entity_ref_empty
-            } else {
-              Res.string.web_entity_ref_no_matches
-            },
-            form.targetDatasetName.lowercase(),
-          ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    candidates.take(40).forEach { candidate ->
-      val isEligible = uiState.isFormButtonEnabled(candidate, form)
-      OutlinedCard(
-        onClick = { actions.selectEntityRefForActiveForm(candidate.id) },
-        enabled = isEligible,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors =
-          CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          EntityGeometryIcon(entity = candidate, size = 18.dp)
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = candidate.label,
-              style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            GeoIdText(
-              entity = candidate,
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          if (!isEligible || candidate.hasWorkflowStatus) {
-            TonalBadge(
-              text =
-                if (isEligible) candidate.mapStatusSummaryBadge
-                else stringResource(Res.string.web_completed),
-              tone =
-                when {
-                  !isEligible -> BadgeTone.NEUTRAL
-                  candidate.markerSymbol == "✓" -> BadgeTone.PRIMARY
-                  candidate.markerSymbol == "◐" -> BadgeTone.TERTIARY
-                  else -> BadgeTone.WARNING
-                },
-            )
-          }
-        }
-      }
-    }
-  }
-}
-
-/**
- * **Collect data** action for the web dashboard's toolbar: the counterpart of mobile's bottom FAB
- * and its Available Forms sheet. Opens a menu of the survey's forms; choosing one starts it in the
- * right-hand panel via [DataCollectionActions.launchFormFromFab]. Forms whose features are all
- * completed are listed but disabled. When [onDownloadSurveyKml] is provided, also offers
- * downloading the survey's KML balloon forms for Google Earth.
- */
-@Composable
-internal fun WebCollectDataMenuButton(
-  uiState: DataCollectionUiState,
-  actions: DataCollectionActions,
-  onManageForms: (() -> Unit)? = null,
-  onDownloadSurveyKml: (() -> Unit)? = null,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  Box {
-    WebHeaderButton(
-      text = stringResource(Res.string.web_collect_data),
-      icon = Icons.Outlined.Add,
-      onClick = { expanded = true },
-      tonal = true,
-    )
-    DropdownMenu(
-      expanded = expanded,
-      onDismissRequest = { expanded = false },
-      modifier = Modifier.widthIn(min = 280.dp, max = 360.dp),
-    ) {
-      Text(
-        text = stringResource(Res.string.web_start_a_form),
-        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-      )
-      uiState.webForms.forEach { form ->
-        CollectDataFormMenuItem(
-          form = form,
-          eligibleCount = uiState.eligibleEntitiesForForm(form).size,
-          onClick = {
-            expanded = false
-            actions.launchFormFromFab(form.id)
-          },
-        )
-      }
-      if (uiState.webForms.isEmpty()) {
-        CollectDataEmptyFormsSection(
-          hasAnyForms = uiState.survey.forms.isNotEmpty(),
-          onManageForms = onManageForms,
-          onDismiss = { expanded = false },
-        )
-      }
-      CollectDataGoogleEarthMenuItems(
-        onDownloadSurveyKml = onDownloadSurveyKml,
-        onDismiss = { expanded = false },
-      )
-    }
-  }
-}
-
-@Composable
-private fun CollectDataEmptyFormsSection(
-  hasAnyForms: Boolean,
-  onManageForms: (() -> Unit)?,
-  onDismiss: () -> Unit,
-) {
-  Text(
-    text =
-      stringResource(
-        if (hasAnyForms) Res.string.web_no_forms_available_on_web
-        else Res.string.web_survey_has_no_forms
-      ),
-    style = MaterialTheme.typography.bodySmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-  )
-  if (onManageForms != null) {
-    DropdownMenuItem(
-      text = {
-        Text(
-          text = stringResource(Res.string.web_manage_survey),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-      },
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.Edit,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-      },
-      onClick = {
-        onDismiss()
-        onManageForms()
-      },
-    )
-  }
-}
-
-@Composable
-private fun CollectDataFormMenuItem(
-  form: FormPreviewItem,
-  eligibleCount: Int,
-  onClick: () -> Unit,
-) {
-  val canLaunch = !form.requiresEntity || eligibleCount > 0
-  DropdownMenuItem(
-    enabled = canLaunch,
-    text = {
-      Column {
-        Text(
-          text = form.ctaLabel.ifBlank { form.title },
-          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text =
-            pluralStringResource(
-                Res.plurals.web_form_question_count,
-                form.questionCount,
-                form.questionCount,
-              )
-              .let { questions ->
-                if (form.requiresEntity) {
-                  stringResource(
-                    Res.string.web_form_menu_summary_remaining,
-                    questions,
-                    eligibleCount,
-                    form.targetDatasetName.lowercase(),
-                  )
-                } else {
-                  stringResource(Res.string.web_form_menu_summary_new_record, questions)
-                }
-              },
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-    },
-    leadingIcon = {
-      Icon(
-        imageVector = Icons.Outlined.Description,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-    },
-    onClick = onClick,
-  )
-}
-
-@Composable
-private fun CollectDataGoogleEarthMenuItems(
-  onDownloadSurveyKml: (() -> Unit)?,
-  onDismiss: () -> Unit,
-) {
-  if (onDownloadSurveyKml == null) return
-  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-  DropdownMenuItem(
-    text = {
-      Text(
-        text = stringResource(Res.string.web_download_survey_kml),
-        style = MaterialTheme.typography.bodyMedium,
-      )
-    },
-    leadingIcon = {
-      Icon(
-        imageVector = Icons.Outlined.Download,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-    },
-    onClick = {
-      onDismiss()
-      onDownloadSurveyKml()
-    },
-  )
 }

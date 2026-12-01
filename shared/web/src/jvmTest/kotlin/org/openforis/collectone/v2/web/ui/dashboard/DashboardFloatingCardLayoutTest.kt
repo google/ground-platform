@@ -42,11 +42,12 @@ import org.openforis.collectone.v2.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
 import org.openforis.collectone.v2.app.ui.common.EARTH_ENGINE_PANEL_BADGE_TAG
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
 import org.openforis.collectone.v2.map.GeometryType
-import org.openforis.collectone.v2.web.WebDashboardDestination
+import org.openforis.collectone.v2.web.destinations.WebDashboardDestination
 import org.openforis.collectone.v2.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.v2.web.ui.ProvideWebSession
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.common.WebFormPanelWidth
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DASHBOARD_DATA_TABLES_PANEL_TAG
 import org.openforis.collectone.v2.web.ui.timeSeries
 
 /**

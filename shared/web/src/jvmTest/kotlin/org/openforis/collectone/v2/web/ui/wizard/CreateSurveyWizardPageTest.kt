@@ -40,7 +40,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.v2.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.v2.app.data.seed.SampleSurveyEditorData
-import org.openforis.collectone.v2.web.CreateSurveyWizardDestination
+import org.openforis.collectone.v2.web.destinations.CreateSurveyWizardDestination
 import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardStep
 import org.openforis.collectone.v2.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.v2.web.navigation.CreateSurveyRoute

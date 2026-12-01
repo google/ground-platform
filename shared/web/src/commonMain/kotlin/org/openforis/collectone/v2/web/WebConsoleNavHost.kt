@@ -45,6 +45,15 @@ import kotlinx.coroutines.flow.map
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
+import org.openforis.collectone.v2.web.destinations.CreateSurveyWizardDestination
+import org.openforis.collectone.v2.web.destinations.ImpactDashboardDestination
+import org.openforis.collectone.v2.web.destinations.OrganizationDestination
+import org.openforis.collectone.v2.web.destinations.OrganizationsDestination
+import org.openforis.collectone.v2.web.destinations.SurveyEditorDestination
+import org.openforis.collectone.v2.web.destinations.WebDashboardDestination
+import org.openforis.collectone.v2.web.destinations.WebSignInDestination
+import org.openforis.collectone.v2.web.destinations.WebSurveysDestination
+import org.openforis.collectone.v2.web.destinations.WebTermsOfServiceDestination
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.AdminRoute
 import org.openforis.collectone.v2.web.navigation.CreateSurveyRoute

@@ -18,6 +18,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.buildDashboardDataTables
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.buildDashboardTableCsv
 
 class DashboardDataTablesWhispTest {
 

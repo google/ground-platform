@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.web.ui.dashboard
+package org.openforis.collectone.v2.web.ui.dashboard.datatable
 
 import org.openforis.collectone.v2.app.domain.model.EntityPresentationPropertyKeys
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem

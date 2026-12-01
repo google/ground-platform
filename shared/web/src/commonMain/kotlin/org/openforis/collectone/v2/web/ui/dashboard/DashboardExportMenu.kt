@@ -78,6 +78,9 @@ import org.openforis.collectone.v2.web.ui.common.downloadTextFile
 import org.openforis.collectone.v2.web.ui.common.openGoogleEarthDeepLink
 import org.openforis.collectone.v2.web.ui.common.platformBalloonAppUrl
 import org.openforis.collectone.v2.web.ui.common.platformServiceUrl
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTable
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.buildDashboardTableCsv
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.dashboardTableCsvFileName
 
 /**
  * **Download** menu of a dashboard data table: CSV, GeoJSON, KML / Open in Google Earth (Map

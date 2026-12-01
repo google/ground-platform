@@ -68,6 +68,7 @@ import org.openforis.collectone.v2.web.resources.web_expand_details
 import org.openforis.collectone.v2.web.resources.web_map_features
 import org.openforis.collectone.v2.web.resources.web_map_layer
 import org.openforis.collectone.v2.web.resources.web_show_in_table
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTableKind
 
 /** Number of map features in a layer sharing one status; [example] provides the chip styling. */
 internal data class DashboardLayerStatusCount(val example: GeospatialEntityItem, val count: Int) {

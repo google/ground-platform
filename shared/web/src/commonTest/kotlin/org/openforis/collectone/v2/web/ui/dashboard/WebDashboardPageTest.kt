@@ -25,6 +25,14 @@ import org.openforis.collectone.v2.app.domain.model.relatedEntityForPropertyValu
 import org.openforis.collectone.v2.app.ui.session.searchableListUiState
 import org.openforis.collectone.v2.map.LatLng
 import org.openforis.collectone.v2.web.ui.WebAppState
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DASHBOARD_LABEL_COLUMN
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DASHBOARD_STATUS_COLUMN
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTable
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTableKind
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTableRow
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.buildDashboardDataTables
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.buildDashboardTableCsv
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.dashboardTableCsvFileName
 import org.openforis.collectone.v2.web.ui.surveyRecords
 
 class WebDashboardPageTest {

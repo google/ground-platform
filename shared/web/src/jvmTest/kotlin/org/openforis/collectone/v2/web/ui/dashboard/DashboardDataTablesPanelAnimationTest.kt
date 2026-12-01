@@ -26,6 +26,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.v2.web.ui.WebAppState
+import org.openforis.collectone.v2.web.ui.dashboard.datatable.DashboardDataTablesPanel
 
 /**
  * Collapsing the web dashboard's data table panel must keep the table rows composed while the panel

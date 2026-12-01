@@ -417,7 +417,8 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     plots that share a GeoID once; see
     `docs/technical/model/data/04-impact-events.md`).
 
-Code lives in `ui/dashboard/WebDashboardPage.kt`.
+Code lives in `ui/dashboard`: `WebDashboardPage.kt` is the entry point, `DashboardMapArea.kt` lays out
+the map and its floating cards, and the `datatable` subpackage holds the data tables panel.
 
 ## Survey Editor Page (`/surveys/<id>/editor`)
 
@@ -557,7 +558,7 @@ subpackages `dataset/EntityDatasetEditor.kt`, `sampling/SamplingDesignPanel.kt`,
 `area/SurveyAreaEditor.kt` (`SurveyAreaEditorViewModel`), `layermap/InteractiveLayerMap.kt`, and
 `layermap/LayerEditorGeometry.kt`) take `(uiState, actions)`
 and hold only transient UI state such as dialogs and the selected table row.
-`SurveyEditorDestination` (`WebConsoleDestinations.kt`) is the thin shell that
+`SurveyEditorDestination` (`destinations/SurveyDestinations.kt`) is the thin shell that
 collects the view model and renders the shared `WebAppHeader`. Drag-to-reorder for the
 navigation and the flow canvas shares `ui/formeditor/canvas/DragReorder.kt`.
 

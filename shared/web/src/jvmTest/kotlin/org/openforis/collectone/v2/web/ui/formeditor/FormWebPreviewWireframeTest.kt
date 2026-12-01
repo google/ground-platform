@@ -36,7 +36,7 @@ import org.openforis.collectone.v2.app.data.seed.FormEditorSamples
 import org.openforis.collectone.v2.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
-import org.openforis.collectone.v2.web.SurveyEditorDestination
+import org.openforis.collectone.v2.web.destinations.SurveyEditorDestination
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.v2.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.v2.web.ui.ProvideWebSession
