@@ -1,0 +1,228 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.forms;
+
+import "google/protobuf/any.proto";
+import "shared/protos/forms/field_binding.proto";
+import "shared/protos/forms/record_instance.proto";
+import "shared/protos/forms/translation.proto";
+import "shared/protos/forms/types.proto";
+
+// Form lifecycle events triggering automated actions and calculations.
+enum EventType {
+  // Unspecified lifecycle event.
+  EVENT_TYPE_UNSPECIFIED = 0;
+
+  // Dispatched once when a new form record instance is first created and
+  // initialized.
+  EVENT_INSTANCE_FIRST_LOAD = 1;
+
+  // Dispatched every time a form record instance is loaded from storage or
+  // reopened for editing.
+  EVENT_INSTANCE_LOAD = 2;
+
+  // Dispatched whenever the value of the watched source field changes.
+  EVENT_VALUE_CHANGED = 3;
+
+  // Dispatched when a new repeat group instance is inserted into the record.
+  EVENT_REPEAT_INSERT = 4;
+}
+
+// Automated operations executed when a lifecycle event fires.
+enum ActionType {
+  // Unspecified action type.
+  ACTION_TYPE_UNSPECIFIED = 0;
+
+  // Evaluates an expression or literal value and assigns it to the target
+  // field.
+  ACTION_SET_VALUE = 1;
+
+  // Requests an asynchronous GPS location fix from the client hardware sensor
+  // and stores the resulting GeoPoint in the target field.
+  ACTION_SET_GEOPOINT = 2;
+}
+
+// Declarative rule executing an action in response to a form lifecycle event.
+//
+// Inherited from ODK XForms: see Events and Actions
+// (https://getodk.github.io/xforms-spec/#events-and-actions).
+message ActionDef {
+  // Lifecycle event(s) that trigger this action.
+  repeated EventType events = 1;
+
+  // Type of operation to execute.
+  ActionType type = 2;
+
+  // Path to the destination field where the action result will be written.
+  string target_field = 3;
+
+  oneof value_source {
+    // Expression evaluated dynamically to compute the value assigned to
+    // target_field.
+    string value_expression = 4;
+
+    // Static literal constant assigned to target_field when value_expression is
+    // not used.
+    TypedValue literal_value = 5;
+  }
+
+  // Stable identifier for sparse mutation addressing.
+  string id = 6;
+
+  // Execution/declaration order of this action (0-based).
+  int32 sort_order = 7;
+}
+
+// Offline synchronization and optimistic concurrency metadata for an entity.
+message EntitySyncMetadata {
+  // Expression evaluating to the base server version number of the entity
+  // being updated.
+  string base_version_expression = 1;
+
+  // Expression evaluating to whether this update builds upon a local offline
+  // branch rather than the latest server head.
+  string trunk_version_expression = 2;
+
+  // Expression evaluating to the local branch ID for offline entity updates.
+  string branch_id_expression = 3;
+}
+
+// Mapping between a form field and a property in an Entity Dataset.
+message EntityPropertyMapping {
+  // Destination property name in the Entity Dataset.
+  string entity_property = 1;
+
+  // Source field path in the form primary instance.
+  string source_field_path = 2;
+
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `entity_property` when unset).
+  string id = 3;
+}
+
+// Configuration declaring how a form submission creates or updates an entity
+// in a persistent server-side or offline Entity Dataset.
+//
+// Inherited from ODK XForms: see Entities
+// (https://getodk.github.io/xforms-spec/#entities).
+message EntityDeclaration {
+  // Name of the target Entity Dataset (e.g., "trees", "households").
+  string dataset = 1;
+
+  // Expression evaluating to the globally unique UUID of the entity being
+  // created or updated.
+  string entity_id_expression = 2;
+
+  // Expression evaluating to the human-readable label of the entity.
+  string label_expression = 3;
+
+  // Boolean expression determining whether a new entity should be created upon
+  // submission.
+  string create_condition = 4;
+
+  // Boolean expression determining whether an existing entity should be updated
+  // upon submission.
+  string update_condition = 5;
+
+  // Offline optimistic locking and multi-branch synchronization metadata.
+  EntitySyncMetadata sync_metadata = 6;
+
+  // Explicit mappings transferring form fields to entity dataset properties.
+  repeated EntityPropertyMapping property_mappings = 7;
+
+  // Stable identifier for sparse mutation addressing (defaults to `dataset`
+  // when unset).
+  string id = 8;
+}
+
+// Destination endpoint and transmission policies for sending finalized form
+// records.
+//
+// Clients and form editors are expected to preserve all submission metadata
+// (including base64_rsa_public_key) for round-trip compatibility with XForms.
+// Collect One does not encrypt submission payloads; it relies on
+// transport-layer security (TLS/HTTPS or gRPC).
+//
+// Inherited from ODK XForms: see Submission and Submission Attributes
+// (https://getodk.github.io/xforms-spec/#submission,
+// https://getodk.github.io/xforms-spec/#submission-attributes).
+message SubmissionConfig {
+  // Optional custom endpoint URL or gRPC service address to send submissions
+  // to.
+  string action_url = 1;
+
+  // Transmission method (e.g., "POST", "GRPC").
+  string method = 2;
+
+  // XForms `base64RsaPublicKey` submission attribute. Preserved for round-trip
+  // fidelity only; Collect One does not encrypt submissions with it.
+  string base64_rsa_public_key = 3;
+
+  // If true, finalized records are queued and transmitted automatically upon
+  // network connectivity.
+  bool auto_send = 4;
+
+  // If true, records and media attachments are immediately removed from client
+  // storage after successful submission.
+  bool auto_delete = 5;
+
+  // If true, clients allow enumerators to reopen and edit finalized records
+  // before dispatch.
+  bool client_editable = 6;
+}
+
+// Core data model containing record schemas, secondary lookup instances,
+// validation bindings, translations, lifecycle actions, entity declarations,
+// and submission parameters.
+//
+// Clients are expected to preserve all form model metadata and extension
+// payloads even if they do not support all features of the XForms specification.
+message ModelDef {
+  // Primary record schema and field structures captured by this form.
+  PrimaryInstance primary_instance = 1;
+
+  // Secondary lookup datasets used for choice lists and cascading queries.
+  repeated SecondaryInstance secondary_instances = 2;
+
+  // Validation rules, data types, reactive expressions, and field constraints.
+  repeated FieldBinding bindings = 3;
+
+  // Multi-lingual catalog containing localized labels, hints, and media.
+  TranslationCatalog translations = 4;
+
+  // Form-level lifecycle actions triggered on initialization or load.
+  repeated ActionDef actions = 5;
+
+  // Top-level entity declarations for creating or updating dataset entities.
+  repeated EntityDeclaration entities = 6;
+
+  // Standard form metadata header configuration, preloads, and audit
+  // parameters.
+  RecordMetadata metadata = 7;
+
+  // Destination endpoints and transmission policies.
+  SubmissionConfig submission = 8;
+
+  // Typed extension payloads for custom, vendor, or experimental model
+  // properties.
+  // Not yet supported by the client codecs: reading and writing `Any` payloads
+  // needs a type registry, so ProtoJSON and textproto drop them, and
+  // `ProtoFieldCoverageTest` excludes them from field coverage.
+  repeated google.protobuf.Any custom_extensions = 9;
+}

@@ -1,0 +1,202 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.survey;
+
+import "google/protobuf/timestamp.proto";
+import "shared/protos/data/geometry.proto";
+import "shared/protos/forms/types.proto";
+import "shared/protos/library/concept.proto";
+import "shared/protos/survey/sampling_design.proto";
+
+// Entity classification for preloaded and field-created Entity Datasets.
+enum EntityType {
+  // Unspecified entity type.
+  ENTITY_TYPE_UNSPECIFIED = 0;
+
+  // Relational, non-spatial records (e.g., registries of farmers, cooperative
+  // member rosters, species taxonomies). Queried using select_one_from_file and
+  // offline pulldata().
+  TABULAR = 1;
+
+  // Relational records tied to spatial geometries (points, polylines,
+  // polygons). Rendered directly on the web and mobile map as interactive
+  // vector features with searchable attribute cards.
+  GEOSPATIAL = 2;
+}
+
+// A single row inside a tabular or geospatial dataset definition (used for
+// embedded lookup tables such as `farmers` or `tree_species` and editor drafts).
+message DataTableRow {
+  // Stable row key (e.g., "r1").
+  string row_key = 1;
+
+  // Column key-value pairs for the row.
+  map<string, string> values = 2;
+
+  // Formerly the row's vertices as `repeated forms.GeoPoint`; replaced by
+  // `geometry` (field 5). The name is reused; clients read rows that still
+  // carry field 3 as described in `docs/technical/model/data/05-geometry.md`.
+  reserved 3;
+
+  // Display order of this row within the lookup table (0-based).
+  int32 sort_order = 4;
+
+  // Geometry of a Map layer row in WGS 84, of the dataset's geometry type;
+  // unset for Data table rows.
+  openforis.collectone.v1.data.Geometry geometry = 5;
+}
+
+// Definition of an Entity Dataset (tabular registry or geospatial entity
+// list).
+//
+// In XForms / ProtoForms XPath expressions (`instance('<id>')/root/item[...]`) and
+// entity bindings (`entity_saveto`), every entity automatically exposes the
+// following reserved system properties:
+//   - "name" / "__id": Entity UUID (`EntityRecord.entity_id`)
+//   - "label": Human-readable label (`EntityRecord.label`)
+//   - "__version": Revision number (`EntityRecord.revision`)
+//   - "geometry": Spatial feature geometry (`EntityRecord.geometry`, for
+//   GEOSPATIAL datasets)
+message EntityDatasetDef {
+  // Unique dataset identifier (e.g., "cooperatives", "plots", "trees").
+  string id = 1;
+
+  // Human-readable title or display name.
+  string display_name = 2;
+
+  // Detailed description of the entity dataset.
+  string description = 3;
+
+  // Classification: TABULAR (non-spatial) or GEOSPATIAL (spatial vector
+  // features).
+  EntityType type = 4;
+
+  // Property uniquely identifying each entity in external CSV/GeoJSON imports
+  // (e.g., "id" or "name").
+  string key_property = 5;
+
+  // Property used as the human-readable display label in selection lists and
+  // attribute cards.
+  string label_property = 6;
+
+  // Whether field enumerators are permitted to register new entities ad-hoc on
+  // mobile.
+  bool field_creation_enabled = 7;
+
+  // Schema definitions for entity properties.
+  repeated EntityPropertyDefinition properties = 8;
+
+  // Expected spatial geometry type for GEOSPATIAL datasets (TYPE_GEOPOINT,
+  // TYPE_GEOTRACE, or TYPE_GEOSHAPE). Exposed to XPath/ProtoForms under the
+  // reserved "geometry" property.
+  openforis.collectone.v1.forms.DataType geometry_type = 9;
+
+  // Provenance of the dataset's entities: how they were produced. Entities are
+  // always stored as ordinary `EntityRecord`s with real geometry; the generator
+  // is recorded so the dataset can be audited, and regenerated while no
+  // submissions reference it. Unset for datasets edited by hand.
+  oneof generator {
+    // Entities are sample plots produced by the sampling engine.
+    SamplingDesign sampling = 10;
+
+    // Entities were imported from an uploaded file.
+    ImportProvenance imported = 11;
+  }
+
+  // Stable editor key (e.g., "d1", "d3") used in the Survey Editor.
+  string editor_key = 12;
+
+  // Optional form key linked to this dataset in the Survey Editor.
+  string linked_form_key = 13;
+
+  // Default layer styling when this dataset is rendered as a map layer.
+  GeometryStyle default_style = 14;
+
+  // Whether this dataset layer is visible by default on the map.
+  bool visible_by_default = 15;
+
+  // Inline rows for lookup data tables (`type == TABULAR`) and editor drafts.
+  repeated DataTableRow rows = 16;
+
+  // Display order of this dataset within its parent survey (0-based).
+  int32 sort_order = 17;
+}
+
+// Provenance of entities imported from an uploaded file.
+message ImportProvenance {
+  // Name of the uploaded file (e.g. "plots.geojson").
+  string file_name = 1;
+
+  // File format: "geojson", "kml" or "csv".
+  string format = 2;
+
+  // When the file was imported.
+  google.protobuf.Timestamp imported_at = 3;
+
+  // Opaque hash of the file contents.
+  string input_hash = 4;
+
+  // Number of entities imported.
+  int64 feature_count = 5;
+}
+
+// Schema definition for an individual property in an Entity Dataset.
+message EntityPropertyDefinition {
+  // Property name matching CSV column header or GeoJSON property key
+  // (Guardrail: max 255 characters).
+  string name = 1;
+
+  // Data type of this property.
+  openforis.collectone.v1.forms.DataType type = 2;
+
+  // Human-readable property label.
+  string label = 3;
+
+  // Whether this property is mandatory during field entity registration.
+  bool required = 4;
+
+  // Dictionary concept of this property, copied from the linked question that
+  // saves to it (`FieldBinding.entity_saveto`), so aggregation can read the
+  // current state of map features.
+  openforis.collectone.v1.library.ConceptRef concept_ref = 5;
+
+  // Stable identifier for sparse mutation addressing (defaults to `name` when
+  // unset).
+  string id = 6;
+
+  // Display/column order of this property within the dataset (0-based).
+  int32 sort_order = 7;
+}
+
+// Visual styling attributes for map layers, form geometries, and geospatial
+// entities.
+message GeometryStyle {
+  // Hex color code (e.g., "#4285F4") for marker pins, polylines, and polygon
+  // perimeters.
+  string color = 1;
+
+  // Material or custom vector icon identifier for point markers.
+  string icon = 2;
+
+  // Stroke width in pixels for line traces and polygon boundaries.
+  double stroke_width = 3;
+
+  // Fill opacity (between 0.0 transparent and 1.0 opaque) for closed polygons.
+  double fill_opacity = 4;
+}

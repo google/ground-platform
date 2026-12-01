@@ -21,7 +21,7 @@ package openforis.collectone.v1.library;
 import "shared/protos/data/audit_record.proto";
 import "shared/protos/forms/form_def.proto";
 import "shared/protos/library/concept.proto";
-import "shared/protos/survey/survey_def.proto";
+import "shared/protos/survey/entity_dataset_def.proto";
 
 // A reusable form in an organization's library. Adding a template to a survey
 // copies it; later template edits do not change existing surveys.

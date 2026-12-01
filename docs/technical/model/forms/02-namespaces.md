@@ -25,9 +25,11 @@ The core ProtoForms schema is defined in the `openforis.collectone.v1.forms` pac
 and organized into modular protocol buffer files corresponding to each top-level
 entity:
 
-*   `form_def.proto`: Defines `FormDef` (the root form definition message) and
-    all nested schema, binding, translation, action, and UI presentation
-    structures (`ModelDef`, `ViewDef`, `ControlDef`, etc.).
+*   `form_def.proto`: Defines `FormDef` (the root form definition message). Its
+    nested structures are in files of their own: the schema and bindings in
+    `field_binding.proto`, translations in `translation.proto`, the model and
+    its actions in `model_def.proto` (`ModelDef`), and the UI presentation in
+    `view_def.proto` (`ViewDef`, `ControlDef`, etc.).
 *   `record_instance.proto`: Defines `RecordInstance` (the root submission
     record message), `RecordMetadata`, and the reflection-free hierarchical data
     nodes (`RecordNode`, `RecordNodeList`, `FieldValue`, `TypedValueList`).

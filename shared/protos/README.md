@@ -53,9 +53,15 @@ distinction between stateful master tables and immutable encounter logs:
 ## Packages
 
 -   **[`forms/`](forms/)** (`openforis.collectone.v1.forms`):
-    -   `form_def.proto`: `FormDef`, `RecordSchema`, `FieldBinding`, UI
-        control tree definitions (`ControlDef`, `GroupDef`, `RepeatDef`), and
-        the multilingual `TranslationCatalog`.
+    -   `form_def.proto`: `FormDef`, the root form definition.
+    -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,
+        `PrimaryInstance`, `SecondaryInstance`, `FieldBinding`).
+    -   `translation.proto`: The multilingual `TranslationCatalog`.
+    -   `model_def.proto`: `ModelDef` and its actions, entity declarations, and
+        submission settings (`ActionDef`, `EntityDeclaration`,
+        `SubmissionConfig`).
+    -   `view_def.proto`: `ViewDef` and the UI control tree (`ControlDef`,
+        `GroupDef`, `RepeatDef`, `LabelDef`, `ItemsetDef`).
     -   `record_instance.proto`: Reflection-free `RecordInstance` and
         hierarchical field/repeat values (`FieldValue`, `RecordNode`) for form
         submissions.
@@ -64,8 +70,15 @@ distinction between stateful master tables and immutable encounter logs:
     -   `audit_log.proto`: Client telemetry and question-level interaction audit
         events.
 -   **[`survey/`](survey/)** (`openforis.collectone.v1.survey`):
-    -   `survey_def.proto`: `SurveyDef` root container, `FormLaunchConfig`,
-        `EntityDatasetDef`, and `MapConfig` layer definitions.
+    -   `survey_def.proto`: `SurveyDef` root container, `SurveyOverview`,
+        `SurveyOutcome`, and `SurveyState`.
+    -   `form_launch_config.proto`: `FormLaunchConfig`, `FormAvailability`,
+        and a form's template origin and concept links.
+    -   `entity_dataset_def.proto`: `EntityDatasetDef`, its properties and
+        rows, and `GeometryStyle`.
+    -   `sampling_design.proto`: `SamplingDesign` and `SubPlotDesign`.
+    -   `map_config.proto`: `MapConfig`, `SurveyArea`, `LayerDef`, and offline
+        tile packages.
     -   `acl.proto`: Access control lists (`SurveyAcl`, `AclEntry`, `Role`),
         survey access policies (`SharingPolicy`, `PeerDataVisibility`), and
         organization quota definitions (`QuotaTier`, `QuotaLimits`).

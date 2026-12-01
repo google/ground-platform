@@ -1,0 +1,79 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.forms;
+
+// Media attachment references for prompt images, audio clips, and instructional
+// videos.
+message MediaRef {
+  // Standard display/thumbnail image URI (JPEG, PNG, GIF, SVG, WebP).
+  string image_uri = 1;
+
+  // High-resolution image URI opened in full-screen modal pan-and-zoom viewers.
+  string big_image_uri = 2;
+
+  // Audio prompt or question readout playback URI (MP3, AAC, OGG, WAV).
+  string audio_uri = 3;
+
+  // Instructional or demonstration video clip URI (MP4, WebM).
+  string video_uri = 4;
+}
+
+// Localized string variants providing translations, short labels, guidance
+// hints, and associated media for a question or choice option.
+message LocalizedString {
+  // Primary localized text content for labels, prompts, or messages.
+  string value = 1;
+
+  // Optional short label variant for compact displays, mobile navigation, or
+  // summary tables.
+  string short_value = 2;
+
+  // Optional secondary instructional guidance hint for enumerator training or
+  // expandable help panels.
+  string guidance_value = 3;
+
+  // Multi-modal media attachments (image, high-res image, audio prompt, video)
+  // for this translation.
+  MediaRef media = 4;
+}
+
+// Complete dictionary of translated strings and media for a single language.
+message LanguageTranslation {
+  // Language identifier or BCP-47 tag (e.g., "English", "es-MX", "Français",
+  // "sw").
+  string language = 1;
+
+  // Whether this is the default initial active language when the form is
+  // opened.
+  bool is_default = 2;
+
+  // Translation table mapping text identifier keys (text_id) to localized
+  // string definitions.
+  map<string, LocalizedString> strings = 3;
+
+  // Display order of this language in the translation catalog (0-based).
+  int32 sort_order = 4;
+}
+
+// Multi-lingual catalog containing all language translation dictionaries for
+// the form.
+message TranslationCatalog {
+  // List of language-specific translation tables.
+  repeated LanguageTranslation languages = 1;
+}

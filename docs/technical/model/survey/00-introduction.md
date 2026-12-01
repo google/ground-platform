@@ -40,10 +40,13 @@ definitions and records), `openforis.collectone.v1.survey` (survey definitions a
 metadata), and `openforis.collectone.v1.data` (user data records):
 
 *   **`survey/survey_def.proto`** (`openforis.collectone.v1.survey`): Defines
-    `SurveyDef` (the root survey container), form launch and multilingual CTA
-    configurations (`FormLaunchConfig`), Entity Dataset schemas
-    (`EntityDatasetDef`), and map visualization (`MapConfig`, `LayerDef`,
-    `GeometryStyle`).
+    `SurveyDef` (the root survey container). The messages it holds are in files
+    of the same package: form launch and multilingual CTA configurations
+    (`FormLaunchConfig`) in `survey/form_launch_config.proto`, Entity Dataset
+    schemas (`EntityDatasetDef`, `GeometryStyle`) in
+    `survey/entity_dataset_def.proto`, sampling designs in
+    `survey/sampling_design.proto`, and map visualization (`MapConfig`,
+    `LayerDef`) in `survey/map_config.proto`.
 *   **`survey/acl.proto`** (`openforis.collectone.v1.survey`): Defines standalone
     access control and quota models (`SurveyAcl`, `AclEntry`, `Role`,
     `QuotaTier`, `QuotaLimits`) using unique user identifiers (e.g., Firebase

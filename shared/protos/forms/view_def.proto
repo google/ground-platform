@@ -1,0 +1,349 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.forms;
+
+import "google/protobuf/any.proto";
+import "shared/protos/forms/model_def.proto";
+
+// Interactive UI widgets and question display types available in the form view.
+enum ControlType {
+  // Unspecified control type.
+  CONTROL_TYPE_UNSPECIFIED = 0;
+
+  // Free-form text, numeric, date/time, or geospatial coordinate input field.
+  CONTROL_INPUT = 1;
+
+  // Single-choice selection widget (radio buttons, dropdown menu, or
+  // autocomplete).
+  CONTROL_SELECT_ONE = 2;
+
+  // Multiple-choice selection widget (checkboxes or multi-select list).
+  CONTROL_SELECT_MULTIPLE = 3;
+
+  // Numeric slider or step-picker within a bounded min/max range.
+  CONTROL_RANGE = 4;
+
+  // Binary file attachment uploader (camera capture, audio recorder, signature
+  // pad, document picker).
+  CONTROL_UPLOAD = 5;
+
+  // Simple acknowledgement button or read-only informational note.
+  CONTROL_TRIGGER = 6;
+
+  // Interactive drag-and-drop ordering widget for ranking a list of choices.
+  CONTROL_RANK = 7;
+}
+
+// Dynamic output interpolation fragment embedded within a question label or
+// hint string (replacing XForms `<output value="..."/>`).
+message OutputFragment {
+  // Placeholder identifier within the label text (e.g., "${person_name}" or
+  // "{0}").
+  string placeholder_id = 1;
+
+  // Expression evaluated at runtime whose formatted string result replaces the
+  // placeholder.
+  string value_expression = 2;
+
+  // Stable identifier for sparse mutation addressing (defaults to
+  // `placeholder_id` when unset).
+  string id = 3;
+}
+
+// Question or group label/hint text supporting static strings, multi-lingual
+// translation IDs, and dynamic output expressions.
+message LabelDef {
+  // Direct static text content (used when multi-lingual translation tables are
+  // not required).
+  string text = 1;
+
+  // Translation dictionary lookup key referencing LocalizedString entries in
+  // ModelDef.translations.
+  string text_id = 2;
+
+  // Dynamic output expressions interpolated into the rendered text string.
+  repeated OutputFragment outputs = 3;
+}
+
+// Static choice item option within a select_one, select_multiple, or rank
+// control.
+//
+// Inherited from ODK XForms: see Body Elements (select1 / select)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ChoiceItem {
+  // Underlying machine-readable value stored in the data record when selected.
+  string value = 1;
+
+  // Human-readable label and/or media displayed for this option.
+  LabelDef label = 2;
+
+  // Optional custom properties attached to this choice option for cascading
+  // filters.
+  map<string, string> properties = 3;
+
+  // Optional parent choice value unlocking this option in a cascading select.
+  string parent_value = 4;
+
+  // Stable identifier for sparse mutation addressing (defaults to `value` when
+  // unset).
+  string id = 5;
+
+  // Display order of this choice item within its parent selection list
+  // (0-based).
+  int32 sort_order = 6;
+}
+
+// Dynamic choice itemset query populating options from a SecondaryInstance
+// dataset.
+//
+// Inherited from ODK XForms: see Body Elements (itemset)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ItemsetDef {
+  // Identifier of the SecondaryInstance dataset to query (e.g., "cities").
+  string instance_id = 1;
+
+  // Filter expression selecting a subset of rows from the dataset (e.g.,
+  // "country = /household/country").
+  string nodeset_filter = 2;
+
+  // Column/property name in the dataset row providing the option's stored
+  // value.
+  string value_ref = 3;
+
+  // Column/property name in the dataset row providing the option's displayed
+  // label or text_id.
+  string label_ref = 4;
+
+  // When true, choice options are shuffled into a random order each time the
+  // question is displayed to prevent order bias.
+  bool randomize = 5;
+
+  // Optional expression or field reference supplying a deterministic PRNG seed
+  // for reproducible randomization.
+  string random_seed_expression = 6;
+
+  // Optional custom element path inside the secondary instance when not using
+  // the default `root/item` hierarchy (e.g., `"counties/county"`).
+  string nodeset_path = 7;
+}
+
+// Configuration parameters for CONTROL_RANGE slider and picker widgets.
+//
+// Inherited from ODK XForms: see Body Elements (range)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message RangeConfig {
+  // Minimum bound of the range (inclusive).
+  double start = 1;
+
+  // Maximum bound of the range (inclusive).
+  double end = 2;
+
+  // Increment step size between selectable values.
+  double step = 3;
+
+  // Visual tick mark interval along the slider track.
+  double tick_interval = 4;
+}
+
+// Configuration parameters for geospatial capture controls (geopoint, geotrace,
+// geoshape).
+//
+// Matches XForms accuracy attributes on `<input>` and XLSForm parameters.
+// Inherited from ODK XForms: see Body Attributes and Bind Attributes
+// (https://getodk.github.io/xforms-spec/#body-attributes,
+// https://getodk.github.io/xforms-spec/#bind-attributes).
+message GeoConfig {
+  // Target horizontal accuracy threshold in meters for auto-acceptance.
+  // Once sensor accuracy meets or beats this threshold, the capture dialog
+  // automatically accepts the reading and closes.
+  // Corresponds to XForms `<input accuracyThreshold="...">` and XLSForm
+  // `capture-accuracy` / `body::accuracyThreshold`.
+  double accuracy_threshold_meters = 1;
+
+  // Horizontal accuracy threshold in meters above which the UI displays an
+  // uncertainty warning (e.g., red dialog in ODK Collect).
+  // Corresponds to XForms `<input unacceptableAccuracyThreshold="...">` and
+  // XLSForm `warning-accuracy` / `body::unacceptableAccuracyThreshold`.
+  double warning_threshold_meters = 2;
+
+  // Whether mock location provider readings from external GNSS apps or
+  // developer options are accepted.
+  // Corresponds to XLSForm parameter `allow-mock-accuracy=true`.
+  bool allow_mock_accuracy = 3;
+}
+
+// Configuration for launching an external Android/iOS application or custom URI
+// intent to capture data for a question or group.
+message IntentConfig {
+  // Platform intent URI or action string (e.g.,
+  // "org.opendatakit.sensors.PULSE_OXIMETER").
+  string intent_uri = 1;
+
+  // Key-value parameters passed as intent extras when launching the external
+  // application. Keyed by extra name, valued by XPath/expression or literal.
+  map<string, string> parameters = 2;
+
+  // Mapping from returned intent result keys to target field paths in the
+  // primary instance.
+  map<string, string> response_mappings = 3;
+}
+
+// Single interactive form control widget displayed in the user interface.
+//
+// Inherited from ODK XForms: see Body Elements
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message ControlDef {
+  // Target field path in the primary instance bound to this UI control.
+  string field_ref = 1;
+
+  // Type of UI widget to render.
+  ControlType type = 2;
+
+  // Primary prompt label displayed above the control.
+  LabelDef label = 3;
+
+  // Secondary helper hint displayed below the label.
+  LabelDef hint = 4;
+
+  // Space-separated appearance tokens customizing widget layout and behavior
+  // (e.g., "minimal", "quick", "likert", "multiline", "thousands-sep",
+  // "image-map").
+  string appearance = 5;
+
+  // Static list of selectable choice options (for SELECT_ONE, SELECT_MULTIPLE,
+  // RANK).
+  repeated ChoiceItem choices = 6;
+
+  // Dynamic itemset query populating choices from a secondary instance.
+  ItemsetDef itemset = 7;
+
+  // Range configuration parameters (when type is CONTROL_RANGE).
+  RangeConfig range_config = 8;
+
+  // Accepted MIME media types for upload controls (e.g., "image/*", "audio/*",
+  // "application/pdf").
+  string media_type = 9;
+
+  // External app intent launch configuration.
+  IntentConfig intent = 10;
+
+  // Lifecycle actions triggered specifically by UI interactions on this control
+  // (e.g., setvalue on xforms-value-changed).
+  repeated ActionDef actions = 11;
+
+  // Typed extension payloads for custom UI widget configurations.
+  // Not yet supported by the client codecs: reading and writing `Any` payloads
+  // needs a type registry, so ProtoJSON and textproto drop them, and
+  // `ProtoFieldCoverageTest` excludes them from field coverage.
+  repeated google.protobuf.Any custom_extensions = 12;
+
+  // Geospatial capture parameters (when bound to a GEOPOINT, GEOTRACE, or
+  // GEOSHAPE field).
+  GeoConfig geo_config = 13;
+
+  // Optional parent question key/name whose selection controls this question's
+  // choice options (cascading select).
+  string parent_question_key = 14;
+}
+
+// Logical and visual grouping of related form components.
+//
+// Inherited from ODK XForms: see Body Elements (group)
+// (https://getodk.github.io/xforms-spec/#body-elements).
+message GroupDef {
+  // Optional target field path if this group corresponds to a nested message
+  // node in the primary instance.
+  string field_ref = 1;
+
+  // Group section header label.
+  LabelDef label = 2;
+
+  // Visual layout appearance (e.g., "field-list" to display all children on a
+  // single screen, "collapsible", "compact").
+  string appearance = 3;
+
+  // External application intent capable of populating multiple fields within
+  // this group simultaneously.
+  IntentConfig intent = 4;
+
+  // Ordered sequence of child components (controls, subgroups, repeats) inside
+  // this group.
+  repeated ViewComponent components = 5;
+}
+
+// Repeatable section allowing enumerators to collect zero, one, or multiple
+// instances of a structured sub-record (e.g. household members, plot corners).
+//
+// Inherited from ODK XForms: see Body Elements (repeat) and The odk-new-repeat event
+// (https://getodk.github.io/xforms-spec/#body-elements,
+// https://getodk.github.io/xforms-spec/#the-odk-new-repeat-event).
+message RepeatDef {
+  // Target repeated field path in the primary instance (e.g.
+  // "/household/person").
+  string field_ref = 1;
+
+  // Header label displayed for each repeat instance card or screen.
+  LabelDef label = 2;
+
+  // Visual layout appearance (e.g. "field-list", "table-list").
+  string appearance = 3;
+
+  // Expression evaluating to the fixed or dynamic number of repeat instances to
+  // generate automatically (replaces `jr:count`).
+  string count_expression = 4;
+
+  // When true, prevents enumerators from manually adding or deleting repeat
+  // instances in the UI (replaces `jr:noAddRemove`).
+  bool no_add_remove = 5;
+
+  // Ordered sequence of child components rendered inside each repeat instance.
+  repeated ViewComponent components = 6;
+
+  // Lifecycle actions nested directly inside the repeat block (e.g.,
+  // `<setvalue event="odk-new-repeat"/>` or `<odk:setgeopoint event="odk-new-repeat"/>`).
+  repeated ActionDef actions = 7;
+}
+
+// Polymorphic UI element within the form view hierarchy.
+message ViewComponent {
+  // The specific UI component variant.
+  oneof component {
+    // Interactive question control widget.
+    ControlDef control = 1;
+
+    // Visual or logical group container.
+    GroupDef group = 2;
+
+    // Repeatable section container.
+    RepeatDef repeat = 3;
+  }
+
+  // Stable identifier for sparse mutation addressing (defaults to the nested
+  // component's `field_ref` when unset).
+  string id = 4;
+
+  // Display order of this component within its parent container (0-based).
+  int32 sort_order = 5;
+}
+
+// Complete user interface presentation definition for a form.
+message ViewDef {
+  // Top-level ordered sequence of controls, groups, and repeat sections.
+  repeated ViewComponent components = 1;
+}

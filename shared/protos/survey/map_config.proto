@@ -1,0 +1,248 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.survey;
+
+import "shared/protos/data/geometry.proto";
+import "shared/protos/survey/entity_dataset_def.proto";
+
+// Map visualization, default viewport, and layer stack configuration for the
+// survey.
+message MapConfig {
+  // Formerly the initial center as `forms.GeoPoint`; replaced by
+  // `initial_center` (6).
+  reserved 1;
+
+  // Default initial map zoom level. When unset, clients fit the bounding box
+  // of `survey_area`; an explicit value overrides it.
+  double initial_zoom = 2;
+
+  // Ordered stack of visual layers rendered on the survey map (bottom-to-top
+  // z-order).
+  repeated LayerDef layers = 3;
+
+  // Geographic extent of the survey: the default area for sample designs,
+  // the initial camera, and the mobile offline download area.
+  SurveyArea survey_area = 4;
+
+  // Available offline basemap tile packages for field use. Deprecated:
+  // clients ignore it, since collectors save map areas on their devices.
+  repeated OfflineTilePackageDef offline_tile_packages = 5;
+
+  // Default initial map center in WGS 84. When unset, clients derive it from
+  // the bounding box of `survey_area`; an explicit value overrides it.
+  openforis.collectone.v1.data.Position initial_center = 6;
+}
+
+// Geographic extent of a survey, made of one or more polygon parts (e.g. a
+// mainland and its islands).
+//
+// `boundary` is a MultiPolygon whose polygons each have only an exterior ring.
+// Holes are not supported:
+// importers drop interior rings with a visible warning. Parts should not
+// overlap. Vertex counts are bounded by the `QuotaLimits.max_area_vertices`
+// quota rather than by a schema rule, so country-scale boundaries fit.
+message SurveyArea {
+  // Human-readable name (e.g. a place name or the uploaded file name).
+  string name = 1;
+
+  // Formerly the polygon parts as `repeated forms.GeoShape`; replaced by
+  // `boundary`. Clients read rows that still carry them as described in
+  // `docs/technical/model/data/05-geometry.md`.
+  reserved 2;
+  reserved "parts";
+
+  // Formerly how the area was defined, as English text (e.g., "Drawn on map"
+  // or "Uploaded: plots.geojson"); replaced by `area_source` (8). Clients read
+  // rows that still carry it.
+  reserved 3;
+  reserved "source";
+
+  // Formerly the center as `forms.GeoPoint`; replaced by `center` (7), which
+  // took over the field name. Clients read rows that still carry it as
+  // described in `docs/technical/model/data/05-geometry.md`.
+  reserved 4;
+
+  // Explicit camera zoom level for framing the survey area.
+  double zoom = 5;
+
+  // The area's polygon parts in WGS 84: a MultiPolygon with one polygon per
+  // part, each an exterior ring only.
+  openforis.collectone.v1.data.Geometry boundary = 6;
+
+  // Explicit center point of the survey area, in WGS 84.
+  openforis.collectone.v1.data.Position center = 7;
+
+  // How the area was defined. Clients name it in the user's language.
+  SurveyAreaSource area_source = 8;
+}
+
+// How a survey area was defined.
+message SurveyAreaSource {
+  // Kind of source.
+  enum Kind {
+    // Unknown source; clients treat it as a selected boundary.
+    KIND_UNSPECIFIED = 0;
+
+    // A boundary chosen for the survey, such as its organization's country.
+    SELECTED_BOUNDARY = 1;
+
+    // Drawn on the map.
+    DRAWN = 2;
+
+    // Uploaded as a file named `file_name`.
+    UPLOADED = 3;
+
+    // A place found with the place search.
+    PLACE_SEARCH = 4;
+
+    // Coordinates typed into the place search.
+    COORDINATES = 5;
+
+    // The plot grid of a Collect Earth project with `plot_count` plots.
+    COLLECT_EARTH_GRID = 6;
+  }
+
+  Kind kind = 1;
+
+  // Name of the uploaded file, for `UPLOADED`.
+  string file_name = 2;
+
+  // Number of plots in the grid, for `COLLECT_EARTH_GRID`.
+  int32 plot_count = 3;
+}
+
+// Definition of a visual map layer in the survey map view.
+//
+// Layers decouple data schemas (`FormDef`, `EntityDatasetDef`) from map
+// presentation, ordering, visibility, and styling.
+message LayerDef {
+  // Unique identifier for this map layer within the survey.
+  string id = 1;
+
+  // Human-readable display label shown in the map legend and layer switcher.
+  string label = 2;
+
+  // Whether this layer is toggled visible on the map by default.
+  bool visible_by_default = 3;
+
+  // Baseline visual styling rules for vector geometries rendered in this
+  // layer. For Entity Dataset layers (`entity_dataset_id`), per-entity
+  // `simplestyle-spec` properties (`marker-color`, `stroke`, `fill`, etc. in
+  // `EntityRecord.properties`) override this default style.
+  GeometryStyle default_style = 4;
+
+  // Data source backing this map layer.
+  oneof source {
+    // ID of a GEOSPATIAL Entity Dataset (`EntityDatasetDef.id`).
+    string entity_dataset_id = 5;
+
+    // Specific geometry question field within a form (`FormDef`).
+    FormGeometrySource form_geometry = 6;
+  }
+
+  // Formerly a stored English description of the data source (e.g.,
+  // "Dataset: plots (Polygon)"), which no client showed. The source is
+  // `entity_dataset_id` or `form_geometry`, and its type is `geometry_type`.
+  reserved 7;
+  reserved "source_description";
+
+  // Formerly a stored geometry type label (e.g., "Polygon"); superseded by
+  // `geometry_type`.
+  reserved 8;
+  reserved "geometry_type_label";
+
+  // Singular domain noun for features in this layer (e.g., "parcel", "plot").
+  string singular_item_label = 9;
+
+  // Plural domain noun for features in this layer (e.g., "parcels", "plots").
+  string plural_item_label = 10;
+
+  // Optional form title when linked to a form geometry source.
+  string form_title = 11;
+
+  // Stack/z-order of this layer within `MapConfig.layers` (0-based,
+  // bottom-to-top).
+  int32 sort_order = 12;
+
+  // Type of the geometries this layer draws. Clients name it in the user's
+  // language.
+  openforis.collectone.v1.data.GeometryType geometry_type = 13;
+}
+
+// Identifies a specific geometry question within a form to render as a map
+// layer.
+message FormGeometrySource {
+  // ID of the form containing the geometry question (`FormDef.form_id`).
+  string form_id = 1;
+
+  // Field path of the geometry question within the form (e.g.,
+  // "plot/boundary").
+  string field_path = 2;
+}
+
+// Pre-cached vector/raster offline basemap tile package definition.
+//
+// Deprecated: clients no longer read it. Collectors now save the map areas
+// they need on their own devices; a separate server-side cleanup removes this
+// message.
+message OfflineTilePackageDef {
+  string id = 1;
+
+  // Human-readable region name chosen for the package.
+  string region_name = 2;
+
+  // Formerly the English name of the package's tile source (e.g., "Satellite
+  // Raster Tiles"); replaced by `tile_type` (8), which clients name in the
+  // user's language. Clients read rows that still carry it.
+  reserved 3;
+  reserved "tile_type_label";
+
+  // Display text for the package's zoom levels (e.g., "Zoom 10–18"), authored
+  // with the package.
+  string zoom_range_label = 4;
+
+  // Display text for the package's estimated download size (e.g., "84 MB").
+  string size_label = 5;
+
+  // Whether a new install starts with the package marked as downloaded.
+  // Mobile clients keep each device's downloaded packages in local storage and
+  // never write them back to the server.
+  bool is_downloaded = 6;
+
+  // Display order of this tile package (0-based).
+  int32 sort_order = 7;
+
+  // Kind of tiles in the package.
+  OfflineTileType tile_type = 8;
+}
+
+// Kind of tiles in an offline basemap package.
+enum OfflineTileType {
+  // Unknown kind of tiles.
+  OFFLINE_TILE_TYPE_UNSPECIFIED = 0;
+
+  // Vector tiles (e.g., contours and roads).
+  OFFLINE_TILE_TYPE_VECTOR = 1;
+
+  // Satellite raster tiles.
+  OFFLINE_TILE_TYPE_SATELLITE = 2;
+
+  // Vector tiles over satellite raster tiles.
+  OFFLINE_TILE_TYPE_HYBRID = 3;
+}

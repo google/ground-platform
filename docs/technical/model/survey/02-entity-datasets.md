@@ -16,7 +16,7 @@
 
 # Entity Datasets and Schemas
 
-Entity Datasets (`EntityDatasetDef` in `survey_def.proto`) define preloaded and
+Entity Datasets (`EntityDatasetDef` in `entity_dataset_def.proto`) define preloaded and
 field-created XForms Entity Lists (datasets) that data collectors can query,
 create, or update during data collection. Collect One manages Entity Datasets
 internally, which can be populated via CSV or GeoJSON imports.
