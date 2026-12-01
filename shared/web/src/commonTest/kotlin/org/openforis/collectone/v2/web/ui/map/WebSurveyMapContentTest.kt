@@ -22,8 +22,8 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHol
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.ui.map.SurveyMap
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.mainSurveyMap
 import org.openforis.collectone.v2.web.ui.WebAppState
 import org.openforis.collectone.v2.web.ui.organizationImagery

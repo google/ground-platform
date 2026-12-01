@@ -11,11 +11,14 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.ui.map
+package org.openforis.collectone.v2.app.ui.map.content
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.v2.app.ui.map.AppPin
+import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
+import org.openforis.collectone.v2.app.ui.map.SurveyMapScene
 import org.openforis.collectone.v2.map.FeatureFilter
 import org.openforis.collectone.v2.map.MapFeature
 import org.openforis.collectone.v2.map.MapLayer

@@ -24,10 +24,10 @@ import openforis.collectone.v1.forms.DataType
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.usecase.FormLaunch
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapDataState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.core.forms.engine.FormEnvironment
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.serialization.XFormsXmlSerializer

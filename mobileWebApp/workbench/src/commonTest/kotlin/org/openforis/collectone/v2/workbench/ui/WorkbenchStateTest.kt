@@ -23,7 +23,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.sampleDataHol
 import org.openforis.collectone.v2.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.v2.app.domain.model.DeviceOrientation
 import org.openforis.collectone.v2.app.ui.map.SurveyMap
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep
 import org.openforis.collectone.v2.core.forms.ui.WorkbenchExampleForm

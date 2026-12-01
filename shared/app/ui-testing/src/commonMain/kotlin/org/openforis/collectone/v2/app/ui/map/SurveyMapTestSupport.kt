@@ -16,6 +16,7 @@ package org.openforis.collectone.v2.app.ui.map
 
 import org.openforis.collectone.v2.app.ui.AppViewModels
 import org.openforis.collectone.v2.app.ui.datacollection.main
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 
 /**
  * The main survey map as the mobile map view and web dashboard draw it from [this] session's map,

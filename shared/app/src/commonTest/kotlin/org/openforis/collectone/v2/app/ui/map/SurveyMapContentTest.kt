@@ -29,6 +29,7 @@ import org.openforis.collectone.v2.app.domain.model.editor.toLatLng
 import org.openforis.collectone.v2.app.domain.model.formatHexColorCss
 import org.openforis.collectone.v2.app.domain.model.geometryType
 import org.openforis.collectone.v2.app.ui.datacollection.geoPointForm
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.session.TestAppSession
 import org.openforis.collectone.v2.map.Basemap
 import org.openforis.collectone.v2.map.CameraPosition

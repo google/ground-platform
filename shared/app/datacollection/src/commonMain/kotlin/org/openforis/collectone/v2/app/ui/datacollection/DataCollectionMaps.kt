@@ -37,10 +37,10 @@ import org.openforis.collectone.v2.app.ui.map.SurveyAppMap
 import org.openforis.collectone.v2.app.ui.map.SurveyMainMap
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapCameraController
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.v2.core.forms.ui.GeoPointMapViewportState

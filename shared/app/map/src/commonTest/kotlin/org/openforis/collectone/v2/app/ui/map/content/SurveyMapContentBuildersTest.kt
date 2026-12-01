@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.ui.map
+package org.openforis.collectone.v2.app.ui.map.content
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -25,6 +25,19 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.v2.app.domain.model.BasemapType
 import org.openforis.collectone.v2.app.domain.model.ImagerySource
 import org.openforis.collectone.v2.app.domain.model.ImagerySourceType
+import org.openforis.collectone.v2.app.ui.map.DraftGeometry
+import org.openforis.collectone.v2.app.ui.map.EntityGeometry
+import org.openforis.collectone.v2.app.ui.map.FormGeometryOverlay
+import org.openforis.collectone.v2.app.ui.map.MapViewModelFixture
+import org.openforis.collectone.v2.app.ui.map.SEEDED_ENTITY_ID
+import org.openforis.collectone.v2.app.ui.map.SEEDED_PLACE_ID
+import org.openforis.collectone.v2.app.ui.map.SavedImageryArea
+import org.openforis.collectone.v2.app.ui.map.SavedImageryOnMap
+import org.openforis.collectone.v2.app.ui.map.SurveyBasemaps
+import org.openforis.collectone.v2.app.ui.map.SurveyMap
+import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
+import org.openforis.collectone.v2.app.ui.map.SurveyMarker
+import org.openforis.collectone.v2.app.ui.map.framingInsets
 import org.openforis.collectone.v2.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.v2.map.Basemap
 import org.openforis.collectone.v2.map.Geometry

@@ -39,9 +39,9 @@ import org.openforis.collectone.v2.app.ui.datacollection.formGeometryBounds
 import org.openforis.collectone.v2.app.ui.datacollection.maxFramingZoom
 import org.openforis.collectone.v2.app.ui.map.EntityGeometry
 import org.openforis.collectone.v2.app.ui.map.SurveyMap
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapIds
 import org.openforis.collectone.v2.app.ui.map.SurveyMarker
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.mainSurveyMap
 import org.openforis.collectone.v2.app.ui.text.UiText
 import org.openforis.collectone.v2.app.ui.text.wayfindingBadgeText

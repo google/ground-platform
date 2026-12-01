@@ -15,9 +15,9 @@ package org.openforis.collectone.v2.app.ui.datacollection
 
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.ui.map.SurveyMap
-import org.openforis.collectone.v2.app.ui.map.SurveyMapContent
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.v2.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 
 // The survey maps of SurveyMapContent built from the open form's data collection state.
 

@@ -25,6 +25,7 @@ import org.openforis.collectone.v2.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.v2.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.v2.app.domain.model.editor.toGeoCoord
 import org.openforis.collectone.v2.app.domain.model.editor.toLatLng
+import org.openforis.collectone.v2.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.v2.core.geo.GeoCoord
 import org.openforis.collectone.v2.core.sampling.PlotGeometry
 import org.openforis.collectone.v2.core.sampling.PlotLayout
