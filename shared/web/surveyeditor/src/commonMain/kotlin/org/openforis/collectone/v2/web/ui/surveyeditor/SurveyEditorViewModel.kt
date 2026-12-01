@@ -31,17 +31,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.domain.model.DomainMessage
-import org.openforis.collectone.v2.app.domain.model.LibraryConcept
 import org.openforis.collectone.v2.app.domain.model.Organization
-import org.openforis.collectone.v2.app.domain.model.OrganizationLibrary
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
-import org.openforis.collectone.v2.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.v2.app.domain.model.editor.EditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.LibraryRepository
@@ -53,7 +49,6 @@ import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.v2.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.v2.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
@@ -62,17 +57,14 @@ import org.openforis.collectone.v2.web.domain.usecase.DeleteSurveyUseCase
 import org.openforis.collectone.v2.web.domain.usecase.DraftSamplePlotGenerator
 import org.openforis.collectone.v2.web.domain.usecase.GenerateSamplePlotsUseCase
 import org.openforis.collectone.v2.web.domain.usecase.GetRestorableWorkingCopyUseCase
-import org.openforis.collectone.v2.web.domain.usecase.InviteCollaboratorUseCase
 import org.openforis.collectone.v2.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SaveSurveyDraftUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyDraftSessionUseCase
 import org.openforis.collectone.v2.web.domain.usecase.SurveyLifecycleUseCase
 import org.openforis.collectone.v2.web.ui.formeditor.FormEditorViewModels
 import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.v2.web.ui.surveyeditor.sampling.SampleGenerationOutcome
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeActions
 import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardHolder
-import org.openforis.collectone.v2.web.ui.surveyoutcome.SurveyOutcomeCardState
 import org.openforis.collectone.v2.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.v2.web.ui.text.loadEditorDefaultNames
 
@@ -86,15 +78,14 @@ class SurveyEditorViewModel(
   private val surveyEditorRepository: SurveyEditorRepository,
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
-  private val placeRepository: PlaceRepository,
+  placeRepository: PlaceRepository,
   generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
   libraryRepository: LibraryRepository? = null,
-  private val manageLibraryUseCase: ManageLibraryUseCase? =
-    libraryRepository?.let(::ManageLibraryUseCase),
-  private val resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
+  manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
+  resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
   private val surveyLifecycle: SurveyLifecycleUseCase? = null,
-  private val entityTableRepository: EntityTableRepository? = null,
+  entityTableRepository: EntityTableRepository? = null,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = ::loadEditorDefaultNames,
   private val draftEditing: SurveyDraftEditingRepository,
@@ -135,6 +126,14 @@ class SurveyEditorViewModel(
   /** Outcomes of editor actions that the app shell applies outside this slice. */
   val events: Flow<SurveyEditorEvent> = _events.asSharedFlow()
 
+  private val shellState =
+    SurveyEditorShellState(
+      resolveLibraryUseCase,
+      manageLibraryUseCase,
+      placeRepository,
+      entityTableRepository,
+    )
+
   private val baseInputs =
     combine(
       draftEditing.activeSurvey,
@@ -161,7 +160,7 @@ class SurveyEditorViewModel(
         outcomeCard.card,
         sidePanelWidthDp,
       ) { base, libraries, outcome, panelWidth ->
-        buildShellUiState(base, libraries, outcome, panelWidth)
+        shellState.buildShellUiState(base, libraries, outcome, panelWidth)
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
@@ -171,14 +170,17 @@ class SurveyEditorViewModel(
       .distinctUntilChanged()
       .stateIn(scope, SharingStarted.Eagerly, FormLibraryContext())
 
+  private val libraryContributions =
+    FormLibraryContributions(manageLibraryUseCase, librariesState, libraryContext, scope)
+
   private val formEditors =
     SurveyFormEditors(scope) { formKey, formScope ->
       FormEditorViewModels.create(
         formKey = formKey,
         draftEditing = draftEditing,
         libraryFlow = libraryContext,
-        addOrganizationConcept = ::addOrganizationConcept,
-        saveTemplate = ::saveFormAsTemplate,
+        addOrganizationConcept = libraryContributions::addOrganizationConcept,
+        saveTemplate = libraryContributions::saveFormAsTemplate,
         createDatasetForChoiceQuestion = { qIdx, kind ->
           draftEditing.editForFormWith(formKey, defaultNames.value) {
             createDatasetForChoiceQuestion(formKey, qIdx, kind)
@@ -238,62 +240,6 @@ class SurveyEditorViewModel(
         prevHasDraft = hasDraft
       }
     }
-  }
-
-  private fun buildShellUiState(
-    base: BaseShellInputs,
-    libraries: Map<String, OrganizationLibrary>,
-    outcome: SurveyOutcomeCardState?,
-    panelWidth: Float,
-  ): SurveyEditorUiState {
-    val active = base.active
-    val editing = base.editing
-    val activeSurveyId = editing.surveyId?.takeIf { it.isNotBlank() } ?: active.surveyId
-    val dataMatchesSession = editing.surveyId == null || editing.surveyId == active.surveyId
-    val draft = editing.draft(active)
-    val opened = editing.opened(active)
-    val hasChanges = draft.copy(nextKeyId = 0) != opened.copy(nextKeyId = 0)
-    val lifecycleState =
-      if (dataMatchesSession) active.survey?.state ?: SurveyLifecycleState.PUBLISHED
-      else SurveyLifecycleState.DRAFT
-    val isReadOnly =
-      lifecycleState == SurveyLifecycleState.CLOSED ||
-        lifecycleState == SurveyLifecycleState.ARCHIVED
-    val libraryContext =
-      resolveLibraryContextFor(
-        details = draft.details,
-        organizations = base.organizations,
-        email = base.signedInUserEmail,
-        libraries = libraries,
-        resolveLibraryUseCase = resolveLibraryUseCase,
-        canManageLibrary = manageLibraryUseCase != null,
-      )
-    return SurveyEditorUiState(
-      surveyId = activeSurveyId,
-      opened = opened,
-      draft = draft,
-      organizations = base.organizations,
-      signedInUserEmail = base.signedInUserEmail,
-      localPlaces = base.localPlaces.takeUnless { placeRepository.hasLiveGeocoder }.orEmpty(),
-      submissionCountByDatasetId = active.submissionCounts.takeIf { dataMatchesSession }.orEmpty(),
-      library = libraryContext,
-      lifecycleState = lifecycleState,
-      closedAt = active.survey?.closedAt.takeIf { dataMatchesSession },
-      canManageSurvey =
-        canManageSurveyFor(active, editing, draft, base.signedInUserEmail, base.organizations),
-      activity = active.activity.takeIf { dataMatchesSession }.orEmpty(),
-      isDirty = editing.draft != null && draft != opened,
-      isPromptingWorkingCopy = editing.isPromptingWorkingCopy && hasChanges && !isReadOnly,
-      isSaving = editing.isSaving,
-      section = editing.section,
-      sidePanelWidthDp = panelWidth,
-      generation = editing.generation,
-      generationErrors = editing.generationErrors.mapValues { (_, err) -> err.toEditorText() },
-      organizationNotice = editing.notice?.toEditorText(),
-      outcomeCard = outcome?.takeIf { it.surveyId == activeSurveyId },
-      lazyLoadedProperties = entityTableRepository != null,
-      datasetUndoRedo = editing.datasetUndoRedo,
-    )
   }
 
   /** Drops the editing session of the active survey without discarding its stored working copy. */
@@ -441,58 +387,6 @@ class SurveyEditorViewModel(
     draftEditing.update { s -> s.copy(isPromptingWorkingCopy = false) }
   }
 
-  private fun addOrganizationConcept(concept: LibraryConcept): String? {
-    val manage = manageLibraryUseCase ?: return "This survey has no organization dictionary."
-    val organizationLibrary =
-      librariesState.value[concept.organizationId] ?: OrganizationLibrary(concept.organizationId)
-    manage.conceptError(concept, organizationLibrary, isNew = true)?.let {
-      return it
-    }
-    scope.launch { manage.saveConcept(concept) }
-    return null
-  }
-
-  private fun saveFormAsTemplate(
-    form: EditorForm,
-    title: String,
-    description: String,
-    toGlobal: Boolean,
-  ): String? {
-    val manage = manageLibraryUseCase ?: return "Templates can't be saved here."
-    val (organizationId, refusal) = templateLibrary(manage, title, toGlobal)
-    if (organizationId == null) return refusal
-    val library = librariesState.value[organizationId] ?: OrganizationLibrary(organizationId)
-    val template =
-      SurveyFormTemplates.templateFrom(
-        form = form,
-        id = manage.newTemplateId(library, title),
-        organizationId = organizationId,
-        title = title,
-        description = description,
-      )
-    scope.launch { manage.saveTemplate(template) }
-    return null
-  }
-
-  private fun templateLibrary(
-    manage: ManageLibraryUseCase,
-    title: String,
-    toGlobal: Boolean,
-  ): Pair<String?, String?> {
-    val context = libraryContext.value
-    val organizationId =
-      if (toGlobal) Organization.ALL_USERS_ID.takeIf { context.canSaveToGlobalLibrary }
-      else context.library.organizationId.takeIf { context.canAddToDictionary }
-    val refusal =
-      when {
-        organizationId == null && toGlobal ->
-          "Only Managers of All users can add to the global library."
-        organizationId == null -> "Only Managers of this survey's organization can save templates."
-        else -> manage.titleError(title)
-      }
-    return if (refusal == null) organizationId to null else null to refusal
-  }
-
   override fun setLifecycleState(state: SurveyLifecycleState) {
     val current = uiState.value
     val lifecycle = surveyLifecycle ?: return
@@ -554,162 +448,6 @@ class SurveyEditorViewModel(
       select(SurveyEditorSection.Sharing)
     } else if (current.detailsIssues.isNotEmpty()) {
       select(SurveyEditorSection.Details)
-    }
-  }
-
-  private data class BaseShellInputs(
-    val active: ActiveSurveyDraft,
-    val editing: SurveyDraftEditingSession,
-    val organizations: List<Organization>,
-    val signedInUserEmail: String,
-    val localPlaces: List<SurveyPlaceItem>,
-  )
-}
-
-/**
- * Bundles the Survey editor's split ViewModels over a shared [SurveyDraftEditingRepository] so
- * screens and tests can wire them together without a monolithic ViewModel.
- */
-data class SurveyEditorViewModels(
-  val editor: SurveyEditorViewModel,
-  val details: SurveyDetailsViewModel,
-  val sharing: SurveySharingViewModel,
-  val datasets: SurveyDatasetsViewModel,
-  val forms: SurveyFormsViewModel,
-) :
-  SurveyEditorActions,
-  SurveyNavigationActions by editor,
-  SurveyLifecycleActions by editor,
-  SurveyDetailsActions by details,
-  SharingActions by sharing,
-  FormCatalogActions by forms,
-  PurposeActions by details,
-  FormDatasetLinkActions by forms,
-  DatasetActions by datasets,
-  SamplePlotActions by datasets,
-  PlotReviewActions by datasets,
-  SurveyOutcomeActions by editor {
-  val uiState: StateFlow<SurveyEditorUiState>
-    get() = editor.uiState
-
-  val events: Flow<SurveyEditorEvent>
-    get() = editor.events
-
-  fun reset() = editor.reset()
-
-  fun openSurveyDraft(
-    surveyId: String,
-    initialDraft: SurveyEditorDraft,
-    opened: SurveyEditorDraft = initialDraft,
-  ) = editor.openSurveyDraft(surveyId, initialDraft, opened)
-
-  fun replaceWorkingDraft(
-    transform: (SurveyEditorDraft) -> SurveyEditorDraft,
-    section: SurveyEditorSection? = null,
-  ) = editor.replaceWorkingDraft(transform, section)
-
-  suspend fun saveWorkingDraftNow(): SurveyEditorDraft? = editor.saveWorkingDraftNow()
-
-  fun updateForm(formKey: String, transform: (EditorForm) -> EditorForm) =
-    editor.updateForm(formKey, transform)
-
-  fun syncDatasetsLinkedToForm(formKey: String) = editor.syncDatasetsLinkedToForm(formKey)
-
-  suspend fun generateSample(datasetKey: String): SampleGenerationOutcome =
-    datasets.generateSample(datasetKey)
-
-  suspend fun regenerateSample(datasetKey: String): SampleGenerationOutcome =
-    datasets.regenerateSample(datasetKey)
-
-  companion object {
-    /** Creates the full set of Survey editor ViewModels over one shared [draftEditing] holder. */
-    fun create(
-      surveyRepository: SurveyRepository,
-      surveyEditorRepository: SurveyEditorRepository,
-      organizationRepository: OrganizationRepository,
-      authRepository: AuthRepository,
-      placeRepository: PlaceRepository,
-      generateSamplePlots: GenerateSamplePlotsUseCase = GenerateSamplePlotsUseCase(),
-      inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
-      dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-      libraryRepository: LibraryRepository? = null,
-      manageLibraryUseCase: ManageLibraryUseCase? = libraryRepository?.let(::ManageLibraryUseCase),
-      resolveLibraryUseCase: ResolveLibraryUseCase = ResolveLibraryUseCase(),
-      surveyLifecycle: SurveyLifecycleUseCase? = null,
-      entityTableRepository: EntityTableRepository? = null,
-      settingsRepository: SettingsRepository? = null,
-      loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
-        ::loadEditorDefaultNames,
-      draftEditing: SurveyDraftEditingRepository,
-      sampleGenerator: DraftSamplePlotGenerator =
-        DraftSamplePlotGenerator(
-          draftEditing,
-          generateSamplePlots,
-          organizationRepository,
-          CoroutineScope(SupervisorJob() + dispatcher),
-        ),
-    ): SurveyEditorViewModels {
-      val scope = viewModelScopeOn(dispatcher)
-      return SurveyEditorViewModels(
-        editor =
-          SurveyEditorViewModel(
-            surveyRepository = surveyRepository,
-            surveyEditorRepository = surveyEditorRepository,
-            organizationRepository = organizationRepository,
-            authRepository = authRepository,
-            placeRepository = placeRepository,
-            draftEditing = draftEditing,
-            generateSamplePlots = generateSamplePlots,
-            dispatcher = dispatcher,
-            libraryRepository = libraryRepository,
-            manageLibraryUseCase = manageLibraryUseCase,
-            resolveLibraryUseCase = resolveLibraryUseCase,
-            surveyLifecycle = surveyLifecycle,
-            entityTableRepository = entityTableRepository,
-            settingsRepository = settingsRepository,
-            loadDefaultNames = loadDefaultNames,
-            sampleGenerator = sampleGenerator,
-          ),
-        details =
-          SurveyDetailsViewModel(
-            draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
-            authRepository = authRepository,
-            placeRepository = placeRepository,
-            libraryRepository = libraryRepository,
-            settingsRepository = settingsRepository,
-            loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
-          ),
-        sharing =
-          SurveySharingViewModel(
-            draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
-            authRepository = authRepository,
-            inviteCollaboratorUseCase = inviteCollaboratorUseCase,
-            coroutineScope = scope,
-          ),
-        datasets =
-          SurveyDatasetsViewModel(
-            draftEditing = draftEditing,
-            sampleGenerator = sampleGenerator,
-            generateSamplePlots = generateSamplePlots,
-            entityTableRepository = entityTableRepository,
-            settingsRepository = settingsRepository,
-            loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
-          ),
-        forms =
-          SurveyFormsViewModel(
-            draftEditing = draftEditing,
-            organizationRepository = organizationRepository,
-            authRepository = authRepository,
-            libraryRepository = libraryRepository,
-            settingsRepository = settingsRepository,
-            loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
-          ),
-      )
     }
   }
 }

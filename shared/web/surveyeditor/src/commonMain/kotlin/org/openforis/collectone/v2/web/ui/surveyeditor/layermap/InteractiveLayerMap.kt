@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor.layermap
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,31 +32,19 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.parseHexColor
 import org.openforis.collectone.v2.app.ui.map.SurveyBasemaps
-import org.openforis.collectone.v2.app.ui.map.contentColorOnArgb
 import org.openforis.collectone.v2.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.v2.map.AppMap
 import org.openforis.collectone.v2.map.Basemap
@@ -71,23 +58,13 @@ import org.openforis.collectone.v2.map.MapDragHandler
 import org.openforis.collectone.v2.map.MapEvent
 import org.openforis.collectone.v2.map.MapInsets
 import org.openforis.collectone.v2.web.resources.Res
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_continue_line
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_continue_polygon
 import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_locked
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_move_point
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_place_point
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_reshape
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_select
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_start_line
-import org.openforis.collectone.v2.web.resources.surveyeditor_map_hint_start_polygon
 import org.openforis.collectone.v2.web.ui.formeditor.canvas.moved
 import org.openforis.collectone.v2.web.ui.surveyeditor.MapFeatureEditor
 
 private const val VERTEX_HIT_PX = 12.0
 
 private const val MIDPOINT_HIT_PX = 10.0
-
-private const val LABEL_MIN_ZOOM = 13.0
 
 private const val MIN_ZOOM = 1.0
 
@@ -133,9 +110,6 @@ fun InteractiveLayerMapCard(
 ) {
   val colors = MaterialTheme.colorScheme
   val density = LocalDensity.current.density
-  val textMeasurer = rememberTextMeasurer()
-  val labelStyle =
-    MaterialTheme.typography.labelSmall.copy(color = colors.onSurface, fontWeight = FontWeight.Bold)
   val scope = rememberCoroutineScope()
 
   val cameraState = remember(dataset.key) { MapCameraState(emptyCamera) }
@@ -421,92 +395,17 @@ fun InteractiveLayerMapCard(
         )
 
         // Editing chrome. Draw-only (no pointer input), so gestures reach the map below.
-        Canvas(modifier = Modifier.fillMaxSize()) {
-          val zoom = cameraState.position.zoom // Redraw on every camera change.
-          fun proj(p: LatLng): Offset =
-            project(p).let { Offset((it.x * density).toFloat(), (it.y * density).toFloat()) }
-          fun ScreenPoint.toOffset() = Offset((x * density).toFloat(), (y * density).toFloat())
-
-          val casing = Color.Black.copy(alpha = 0.35f)
-          val selected = dataset.rows.firstOrNull { it.key == selectedRow }
-          if (geometryEditable && selected != null && dataset.geometryType != GeometryType.POINT) {
-            val screen = selected.geometry.map(::project)
-            midpoints(screen, closed = dataset.geometryType == GeometryType.POLYGON).forEach {
-              val m = it.toOffset()
-              drawCircle(Color.White.copy(alpha = 0.75f), radius = 4.5.dp.toPx(), center = m)
-              drawCircle(layerColor, radius = 4.5.dp.toPx(), center = m, style = Stroke(1.5f))
-            }
-            screen.forEach {
-              val v = it.toOffset()
-              drawCircle(Color.White, radius = 6.dp.toPx(), center = v)
-              drawCircle(colors.primary, radius = 6.dp.toPx(), center = v, style = Stroke(2.5f))
-            }
-          }
-
-          // Feature labels on pills of the layer color, like the survey map's feature chips.
-          if (showLabels && zoom >= LABEL_MIN_ZOOM) {
-            val onLayerColor =
-              Color(contentColorOnArgb(layerColor.toArgb().toLong() and 0xFFFFFFFFL))
-            dataset.rows.forEach { row ->
-              val pts = row.geometry.map(::proj)
-              if (pts.isEmpty()) return@forEach
-              val anchorX = pts.map { it.x }.average().toFloat()
-              val anchorY = pts.maxOf { it.y } + 10.dp.toPx()
-              // Skip off-screen features before the (comparatively costly) text measurement.
-              if (anchorX !in -200f..size.width + 200f || anchorY !in -50f..size.height + 50f) {
-                return@forEach
-              }
-              val label = dataset.labelOf(row)
-              if (label.isBlank()) return@forEach
-              val measured = textMeasurer.measure(label, labelStyle)
-              val padX = 6.dp.toPx()
-              val padY = 2.dp.toPx()
-              val topLeft = Offset(anchorX - measured.size.width / 2f, anchorY)
-              drawRoundRect(
-                color = layerColor,
-                topLeft = Offset(topLeft.x - padX, topLeft.y - padY),
-                size = Size(measured.size.width + 2 * padX, measured.size.height + 2 * padY),
-                cornerRadius = CornerRadius(8.dp.toPx()),
-              )
-              drawText(measured, color = onLayerColor, topLeft = topLeft)
-            }
-          }
-
-          // In-progress drawing.
-          if (tool == MapTool.DRAW) {
-            val hoverOffset = hover?.toOffset()
-            val pts = draft.map(::proj)
-            if (pts.isNotEmpty()) {
-              val preview = if (hoverOffset != null) pts + hoverOffset else pts
-              val closed = dataset.geometryType == GeometryType.POLYGON && preview.size >= 3
-              val path = polyline(preview, closed)
-              if (closed) drawPath(path, layerColor.copy(alpha = 0.2f))
-              drawPath(
-                path,
-                Color.White,
-                style =
-                  Stroke(
-                    2.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
-                  ),
-              )
-              pts.forEachIndexed { i, p ->
-                val r = if (i == 0 || i == pts.lastIndex) 7.dp.toPx() else 5.dp.toPx()
-                drawCircle(Color.White, radius = r, center = p)
-                drawCircle(layerColor, radius = r, center = p, style = Stroke(2.5f))
-              }
-            }
-            if (hoverOffset != null) {
-              drawCircle(
-                Color.White,
-                radius = 5.dp.toPx(),
-                center = hoverOffset,
-                style = Stroke(2f),
-              )
-              drawCircle(casing, radius = 7.dp.toPx(), center = hoverOffset, style = Stroke(1f))
-            }
-          }
-        }
+        LayerMapEditingChrome(
+          cameraState = cameraState,
+          dataset = dataset,
+          selectedRow = selectedRow,
+          geometryEditable = geometryEditable,
+          showLabels = showLabels,
+          layerColor = layerColor,
+          tool = tool,
+          draft = draft,
+          hover = hover,
+        )
 
         MapOverlays(
           camera = cameraState.position,
@@ -561,37 +460,10 @@ private suspend fun MapCameraState.zoomBy(delta: Double, focus: LatLng? = null) 
   )
 }
 
-private fun hintFor(
-  tool: MapTool,
-  kind: GeometryType,
-  hasSelection: Boolean,
-  draftSize: Int,
-): StringResource =
-  when {
-    tool == MapTool.DRAW && kind == GeometryType.POINT ->
-      Res.string.surveyeditor_map_hint_place_point
-    tool == MapTool.DRAW && kind == GeometryType.LINE_STRING ->
-      if (draftSize == 0) Res.string.surveyeditor_map_hint_start_line
-      else Res.string.surveyeditor_map_hint_continue_line
-    tool == MapTool.DRAW ->
-      if (draftSize == 0) Res.string.surveyeditor_map_hint_start_polygon
-      else Res.string.surveyeditor_map_hint_continue_polygon
-    hasSelection && kind == GeometryType.POINT -> Res.string.surveyeditor_map_hint_move_point
-    hasSelection -> Res.string.surveyeditor_map_hint_reshape
-    else -> Res.string.surveyeditor_map_hint_select
-  }
-
-private fun DpOffset.toScreenPoint() = ScreenPoint(x.value.toDouble(), y.value.toDouble())
+internal fun DpOffset.toScreenPoint() = ScreenPoint(x.value.toDouble(), y.value.toDouble())
 
 private fun ScreenPoint.isNear(o: ScreenPoint, tolerance: Double): Boolean {
   val dx = x - o.x
   val dy = y - o.y
   return dx * dx + dy * dy <= tolerance * tolerance
 }
-
-private fun polyline(pts: List<Offset>, closed: Boolean) =
-  Path().apply {
-    moveTo(pts.first().x, pts.first().y)
-    pts.drop(1).forEach { lineTo(it.x, it.y) }
-    if (closed) close()
-  }

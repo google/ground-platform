@@ -13,34 +13,21 @@
  */
 package org.openforis.collectone.v2.web.ui.surveyeditor.care
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Check
@@ -64,28 +51,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.core.forms.ui.AppStaticColors
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
-import org.openforis.collectone.v2.core.forms.ui.controls.TextButton
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
 import org.openforis.collectone.v2.web.resources.Res
 import org.openforis.collectone.v2.web.resources.wizard_care_applied_body
@@ -93,15 +75,11 @@ import org.openforis.collectone.v2.web.resources.wizard_care_apply_defaults
 import org.openforis.collectone.v2.web.resources.wizard_care_criterion_met
 import org.openforis.collectone.v2.web.resources.wizard_care_criterion_not_met
 import org.openforis.collectone.v2.web.resources.wizard_care_defaults_applied
-import org.openforis.collectone.v2.web.resources.wizard_care_excluded_from_aggregates
 import org.openforis.collectone.v2.web.resources.wizard_care_hide_details
-import org.openforis.collectone.v2.web.resources.wizard_care_learn_more
 import org.openforis.collectone.v2.web.resources.wizard_care_not_applied_body
 import org.openforis.collectone.v2.web.resources.wizard_care_show_details
 import org.openforis.collectone.v2.web.resources.wizard_care_state_collapsed
 import org.openforis.collectone.v2.web.resources.wizard_care_state_expanded
-import org.openforis.collectone.v2.web.resources.wizard_care_sticky_chip
-import org.openforis.collectone.v2.web.resources.wizard_care_sticky_chip_a11y
 import org.openforis.collectone.v2.web.resources.wizard_care_summary_count
 import org.openforis.collectone.v2.web.resources.wizard_care_summary_title
 
@@ -316,120 +294,6 @@ private fun CareAutoReasonRow(reason: String) {
   }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CareDetailsSection(
-  conformity: CareConformity,
-  expanded: Boolean,
-  rowRequesters: MutableMap<String, BringIntoViewRequester>,
-  onShowExplainer: () -> Unit,
-) {
-  AnimatedVisibility(
-    visible = expanded,
-    enter = expandVertically() + fadeIn(),
-    exit = shrinkVertically() + fadeOut(),
-  ) {
-    Column(
-      modifier = Modifier.padding(horizontal = 4.dp).padding(top = 4.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Column(
-        modifier = Modifier.padding(start = 34.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        conformity.excludedOrganizationName?.let { organizationName ->
-          Text(
-            text =
-              stringResource(
-                Res.string.wizard_care_excluded_from_aggregates,
-                organizationName,
-              ),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-          )
-        }
-        TextButton(
-          onClick = onShowExplainer,
-          contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
-        ) {
-          Icon(
-            Icons.AutoMirrored.Outlined.HelpOutline,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(Res.string.wizard_care_learn_more))
-        }
-      }
-      conformity.criteria.forEach { criterion ->
-        val requester = rowRequesters.getOrPut(criterion.code) { BringIntoViewRequester() }
-        CareCriterionRow(criterion, Modifier.bringIntoViewRequester(requester))
-      }
-    }
-  }
-}
-
-/**
- * Compact, always-visible status of the CARE card while its summary row is scrolled away. Clicking
- * it expands the card and scrolls back to it.
- */
-@Composable
-fun CareStickyChip(
-  conformity: CareConformity,
-  position: CareCardPosition,
-  scrollState: ScrollState,
-  onShowCard: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  val criteria = conformity.criteria
-  val metCount = conformity.metCount
-  val allMet = metCount == criteria.size
-  val scope = rememberCoroutineScope()
-  val topMarginPx = with(LocalDensity.current) { STICKY_SCROLL_MARGIN.toPx() }
-  val description = stringResource(Res.string.wizard_care_sticky_chip_a11y, metCount, criteria.size)
-
-  AnimatedVisibility(
-    visible = position.isSummaryScrolledAway,
-    enter = fadeIn() + slideInVertically { -it },
-    exit = fadeOut() + slideOutVertically { -it },
-    modifier = modifier,
-  ) {
-    Surface(
-      onClick = {
-        onShowCard()
-        val offset = position.cardTop - position.viewportTop - topMarginPx
-        if (!offset.isNaN()) {
-          scope.launch { scrollState.animateScrollTo(scrollState.value + offset.roundToInt()) }
-        }
-      },
-      shape = CircleShape,
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      shadowElevation = 4.dp,
-      modifier = Modifier.semantics { contentDescription = description },
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        Icon(Icons.Outlined.Shield, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(
-          text = stringResource(Res.string.wizard_care_sticky_chip, metCount, criteria.size),
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Icon(
-          if (allMet) Icons.Filled.CheckCircle else Icons.Outlined.Warning,
-          contentDescription = null,
-          tint = if (allMet) MaterialTheme.colorScheme.primary else AppStaticColors.Yellow,
-          modifier = Modifier.size(18.dp),
-        )
-      }
-    }
-  }
-}
-
 /** A criterion's code with a check (met) or warning (not met); its title shows on hover. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -500,63 +364,3 @@ private fun CareDefaultsAppliedBadge() {
     }
   }
 }
-
-/**
- * One CARE / FPIC criterion: a check when the survey meets it or a warning when it doesn't, its
- * code, title, and source standard, and what it means for this survey in its current state.
- */
-@Composable
-private fun CareCriterionRow(criterion: CareGovernanceCriterion, modifier: Modifier = Modifier) {
-  Surface(
-    shape = RoundedCornerShape(8.dp),
-    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    modifier = modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-      verticalAlignment = Alignment.Top,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      Icon(
-        imageVector =
-          if (criterion.isSatisfied) Icons.Filled.CheckCircle else Icons.Outlined.Warning,
-        contentDescription =
-          stringResource(
-            if (criterion.isSatisfied) Res.string.wizard_care_criterion_met
-            else Res.string.wizard_care_criterion_not_met
-          ),
-        tint =
-          if (criterion.isSatisfied) MaterialTheme.colorScheme.primary else AppStaticColors.Yellow,
-        modifier = Modifier.padding(top = 1.dp).size(18.dp),
-      )
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text = "${criterion.code} · ${stringResource(criterion.title)}",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-          )
-          Text(
-            text = stringResource(criterion.standard),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Text(
-          text = stringResource(criterion.description),
-          style = MaterialTheme.typography.bodySmall,
-          color =
-            if (criterion.isSatisfied) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurface,
-        )
-      }
-    }
-  }
-}
-
-/** Space left above the CARE card when the sticky chip scrolls back to it. */
-private val STICKY_SCROLL_MARGIN = 16.dp
