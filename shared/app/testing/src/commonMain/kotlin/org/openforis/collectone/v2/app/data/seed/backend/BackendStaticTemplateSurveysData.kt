@@ -17,11 +17,8 @@ import org.openforis.collectone.v2.app.data.seed.GlobalLibrarySeedData
 import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
-import org.openforis.collectone.v2.app.domain.model.FormTemplate
-import org.openforis.collectone.v2.app.domain.model.LocalizedText
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.MapThumbnailTheme
-import org.openforis.collectone.v2.app.domain.model.PurposePack
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetIds
 import org.openforis.collectone.v2.app.domain.model.editor.EditorQuestion
@@ -40,6 +37,9 @@ import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorProjection
 import org.openforis.collectone.v2.app.domain.model.editor.TemplateOrigin
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
+import org.openforis.collectone.v2.app.domain.model.library.FormTemplate
+import org.openforis.collectone.v2.app.domain.model.library.LocalizedText
+import org.openforis.collectone.v2.app.domain.model.library.PurposePack
 import org.openforis.collectone.v2.core.forms.model.FormDefinition
 import org.openforis.collectone.v2.core.ids.RecordIds
 
