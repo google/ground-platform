@@ -12,11 +12,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
 import openforis.collectone.v1.survey.SurveyAreaSource as SurveyAreaSourceProto
 import openforis.collectone.v1.survey.SurveyAreaSource.Kind
+import org.openforis.collectone.v2.app.data.mapper.ReservedFields
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaSource
 
 /**

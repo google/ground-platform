@@ -17,7 +17,7 @@ package org.openforis.collectone.v2.app.di
 import org.openforis.collectone.v2.app.client.auth.AuthClient
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
-import org.openforis.collectone.v2.app.client.grpc.remoteUserDataGrpcClient
+import org.openforis.collectone.v2.app.client.grpc.services.remoteUserDataGrpcClient
 import org.openforis.collectone.v2.app.domain.model.AppBuildConfig
 import org.openforis.collectone.v2.core.version.ClientVersionHeaders
 

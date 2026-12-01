@@ -22,6 +22,8 @@ import openforis.collectone.v1.data.ImpactEventType as ImpactEventTypeProto
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyOutcome as SurveyOutcomeProto
 import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.v2.app.domain.model.ImpactEvent
 import org.openforis.collectone.v2.app.domain.model.ImpactEventType
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState
@@ -96,7 +98,7 @@ class ProtoTimestampMappingTest {
         closed_at = ofEpochSecond(closedAtSeconds, 0L),
       )
 
-    val survey = ProtoSurveyMapper.surveyPreviewFromProto(surveyDef, acl = null)
+    val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 
     assertEquals(closedAtIso, survey.closedAt)
   }
@@ -105,7 +107,7 @@ class ProtoTimestampMappingTest {
   fun closedAt_isNullWithoutAClosedAtTimestamp() {
     val surveyDef = SurveyDef(survey_id = "survey-1", state = SurveyState.PUBLISHED)
 
-    val survey = ProtoSurveyMapper.surveyPreviewFromProto(surveyDef, acl = null)
+    val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 
     assertNull(survey.closedAt)
   }
@@ -138,7 +140,7 @@ class ProtoTimestampMappingTest {
           ),
       )
 
-    val survey = ProtoSurveyMapper.surveyPreviewFromProto(surveyDef, acl = null)
+    val survey = SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl = null)
 
     assertEquals(answeredAtIso, survey.outcome?.answeredAt)
   }

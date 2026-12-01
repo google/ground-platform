@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +20,7 @@ import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.ImportProvenance
 import openforis.collectone.v1.survey.SamplingDesign
 import openforis.collectone.v1.survey.SurveyDef
-import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
+import org.openforis.collectone.v2.app.client.places.staticimages.MapboxStaticImages
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
@@ -159,7 +159,7 @@ class ProtoSurveyMapperRoundTripTest {
 
     assertEquals(
       survey,
-      ProtoSurveyMapper.surveyPreviewFromProto(surveyDef, acl, mapLayers = mapLayers),
+      SurveyOverviewMapper.surveyPreviewFromProto(surveyDef, acl, mapLayers = mapLayers),
     )
   }
 
@@ -320,7 +320,7 @@ class ProtoSurveyMapperRoundTripTest {
       )
 
     val overview =
-      ProtoSurveyMapper.surveyOverviewFromDef(
+      SurveyOverviewMapper.surveyOverviewFromDef(
         surveyDef = surveyDef,
         acl = acl,
         mapLayers = listOf(visibleLayer),
@@ -333,9 +333,9 @@ class ProtoSurveyMapperRoundTripTest {
     assertTrue(overview.thumbnail_features.all { it.color_hex == 0xFF00897BL })
 
     // Non-downloaded catalog preview builds map features directly from overview.thumbnail_features.
-    val catalogPreview = ProtoSurveyMapper.surveyPreviewFromOverviewProto(overview)
+    val catalogPreview = SurveyOverviewMapper.surveyPreviewFromOverviewProto(overview)
     val downloadedPreview =
-      ProtoSurveyMapper.surveyPreviewFromProto(
+      SurveyOverviewMapper.surveyPreviewFromProto(
         surveyDef = surveyDef,
         acl = acl,
         mapLayers = listOf(visibleLayer),

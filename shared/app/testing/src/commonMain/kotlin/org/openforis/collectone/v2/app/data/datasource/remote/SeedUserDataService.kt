@@ -114,7 +114,8 @@ import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
 import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.v2.app.data.seed.UserDataSeedGenerator
 import org.openforis.collectone.v2.core.sync.ListBackedSyncService
 
@@ -697,7 +698,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
       seed.entities
         .filter { !it.is_deleted }
         .map { ProtoRecordMapper.entityFromProto(it, emptyList(), isGenerated = false) }
-    return ProtoSurveyMapper.surveyOverviewFromDef(
+    return SurveyOverviewMapper.surveyOverviewFromDef(
       surveyDef = surveyDef,
       acl = seed.acl,
       hasWorkingCopy = seed.working_copy != null,

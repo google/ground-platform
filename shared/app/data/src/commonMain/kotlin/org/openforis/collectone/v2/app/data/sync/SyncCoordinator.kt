@@ -38,28 +38,9 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.v2.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.v2.app.data.error.toDomainError
 import org.openforis.collectone.v2.app.data.mapper.toKotlinInstant
-import org.openforis.collectone.v2.app.domain.error.DomainError
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository
 
 private val log = Logger.withTag("SyncCoordinator")
-
-/** What the [SyncCoordinator] is doing, for status indicators. */
-data class SyncActivity(
-  val isSyncing: Boolean = false,
-  /**
-   * Whether this sync is sending outbox mutations: from its first send until its drain ends, or,
-   * when a send found a stale base, until the pull and the drain that resends it end. False for
-   * syncs (polls, catch-ups) that send nothing, even while mutations wait in the outbox.
-   */
-  val isSending: Boolean = false,
-  /**
-   * Why the last sync attempt failed, cleared by the next successful one. The raw detail is only
-   * logged.
-   */
-  val lastError: DomainError? = null,
-  /** When the last sync finished without an error, or null if none has. */
-  val lastSyncedAt: kotlin.time.Instant? = null,
-)
 
 /**
  * Schedules the sync engine (`docs/technical/sync-engine.md`): one single-flight loop that drains
@@ -96,40 +77,6 @@ class SyncCoordinator(
    */
   private val canSync: () -> Boolean = { true },
 ) {
-  private data class PendingSyncState(
-    /** A full pull that must run (an explicit request, a sign-in, or a download change). */
-    val fullSync: Boolean = false,
-    /** A full pull that can be skipped if one finished recently (online, foreground, idle poll). */
-    val catchUpSync: Boolean = false,
-    /** Surveys whose data a collaborative-view poll should catch up. */
-    val focusedSyncs: Set<String> = emptySet(),
-    val defSyncs: Map<String, Long?> = emptyMap(),
-    val entitySyncs: Set<String> = emptySet(),
-  ) {
-    fun withFullSync(): PendingSyncState = copy(fullSync = true)
-
-    fun withCatchUpSync(): PendingSyncState = copy(catchUpSync = true)
-
-    fun withFocusedSync(surveyId: String): PendingSyncState =
-      copy(focusedSyncs = focusedSyncs + surveyId)
-
-    fun withScopedSync(
-      surveyId: String,
-      scope: SurveySyncScope,
-      minRecordVersion: Long?,
-    ): PendingSyncState =
-      when (scope) {
-        SurveySyncScope.DEFINITION -> {
-          val existing = defSyncs[surveyId]
-          val merged =
-            if (existing != null && minRecordVersion != null) maxOf(existing, minRecordVersion)
-            else minRecordVersion ?: existing
-          copy(defSyncs = defSyncs + (surveyId to merged))
-        }
-        SurveySyncScope.ENTITIES -> copy(entitySyncs = entitySyncs + surveyId)
-      }
-  }
-
   private val mutex = Mutex()
   private val pendingSync = MutableStateFlow(PendingSyncState())
   private val triggers = Channel<Unit>(Channel.CONFLATED)

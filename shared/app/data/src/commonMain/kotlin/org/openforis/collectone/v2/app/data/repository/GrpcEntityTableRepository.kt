@@ -18,7 +18,7 @@ import openforis.collectone.v1.data.ListEntitiesRequest
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.v2.app.domain.repository.EntityTableSchema

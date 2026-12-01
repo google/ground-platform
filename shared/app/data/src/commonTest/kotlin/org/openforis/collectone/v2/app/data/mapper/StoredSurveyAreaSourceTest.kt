@@ -20,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import okio.Buffer
 import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyAreaSourceMapper
 import org.openforis.collectone.v2.app.domain.model.editor.SurveyAreaSource
 
 /** Survey areas store a typed source; areas stored with English source text still decode. */

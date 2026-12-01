@@ -19,7 +19,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
-import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
+import org.openforis.collectone.v2.app.client.places.staticimages.MapboxStaticImages
 import org.openforis.collectone.v2.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow

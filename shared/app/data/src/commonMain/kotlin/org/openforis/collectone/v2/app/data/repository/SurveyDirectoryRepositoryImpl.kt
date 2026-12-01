@@ -20,7 +20,7 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.v2.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.error.domainResultOf
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.v2.app.domain.error.DomainResult
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.v2.app.domain.repository.SurveyDirectoryRepository
@@ -63,7 +63,7 @@ class SurveyDirectoryRepositoryImpl(
   }
 
   private fun preview(overview: SurveyOverview): SurveyPreviewItem =
-    ProtoSurveyMapper.surveyPreviewFromOverviewProto(overview).copy(isDownloaded = false)
+    SurveyOverviewMapper.surveyPreviewFromOverviewProto(overview).copy(isDownloaded = false)
 
   private fun SurveyOverview.isListable(): Boolean =
     state != SurveyState.DELETED && trash_time == null

@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.map
 import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
-import org.openforis.collectone.v2.app.data.sync.WorkingCopyRecorder
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.sync.recording.WorkingCopyRecorder
 import org.openforis.collectone.v2.app.domain.exporter.publishedForm
 import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem

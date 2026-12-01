@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.app.data.sync
+package org.openforis.collectone.v2.app.data.sync.recording
 
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
@@ -21,6 +21,11 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.v2.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.v2.app.data.datasource.local.store.MutationTarget
+import org.openforis.collectone.v2.app.data.sync.OutboxRecorder
+import org.openforis.collectone.v2.app.data.sync.Rebaser
+import org.openforis.collectone.v2.app.data.sync.RecordFolds
+import org.openforis.collectone.v2.app.data.sync.diff.SurveyMutationDiffs
+import org.openforis.collectone.v2.app.data.sync.projectSurvey
 
 /**
  * Autosaves the survey editor's in-progress drafts to the server's working copy
@@ -63,7 +68,7 @@ class WorkingCopyRecorder(
   ) {
     val before = lastAutosaved[surveyId] ?: baseline
     if (before != null) {
-      MutationDiffs.survey(before, after).forEach { mutation ->
+      SurveyMutationDiffs.survey(before, after).forEach { mutation ->
         recorder.record(
           tx,
           MutationTarget.Survey(surveyId, workingCopy = true),

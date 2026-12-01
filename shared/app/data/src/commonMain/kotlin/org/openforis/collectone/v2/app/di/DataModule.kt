@@ -73,12 +73,12 @@ import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.sync.BackendErrorMonitor
 import org.openforis.collectone.v2.app.data.sync.OutboxDrainer
 import org.openforis.collectone.v2.app.data.sync.OutboxRecorder
-import org.openforis.collectone.v2.app.data.sync.RecordingLocalStore
 import org.openforis.collectone.v2.app.data.sync.SurveyTopicSubscriptionManager
 import org.openforis.collectone.v2.app.data.sync.SyncCoordinator
 import org.openforis.collectone.v2.app.data.sync.SyncStatePersistence
 import org.openforis.collectone.v2.app.data.sync.UserDataSynchronizer
-import org.openforis.collectone.v2.app.data.sync.WorkingCopyRecorder
+import org.openforis.collectone.v2.app.data.sync.recording.RecordingLocalStore
+import org.openforis.collectone.v2.app.data.sync.recording.WorkingCopyRecorder
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.ClientVersionRepository
 import org.openforis.collectone.v2.app.domain.repository.ConnectivityRepository

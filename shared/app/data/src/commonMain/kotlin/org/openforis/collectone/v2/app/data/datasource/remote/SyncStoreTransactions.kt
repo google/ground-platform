@@ -17,7 +17,7 @@ import openforis.collectone.v1.survey.SurveyOverview
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.v2.app.data.datasource.local.store.MutationTarget
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.v2.app.domain.model.SurveyPreviewItem
 
 // Store helpers shared by the sync steps of GrpcSyncDataSource. Each runs inside the caller's
@@ -60,7 +60,7 @@ internal fun LocalStoreTransaction.surveysWithPendingMutations(): Set<String> =
 
 /** The survey list entry of a survey that isn't downloaded, from its overview alone. */
 internal fun LocalStoreTransaction.catalogPreview(overview: SurveyOverview): SurveyPreviewItem =
-  ProtoSurveyMapper.surveyPreviewFromOverviewProto(
+  SurveyOverviewMapper.surveyPreviewFromOverviewProto(
       overview = overview,
       mapLayers = mapLayers(overview.survey_id),
     )

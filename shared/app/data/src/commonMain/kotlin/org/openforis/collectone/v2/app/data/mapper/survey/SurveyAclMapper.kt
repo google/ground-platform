@@ -11,12 +11,13 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.PeerDataVisibility as PeerDataVisibilityProto
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SharingPolicy as SharingPolicyProto
+import org.openforis.collectone.v2.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.v2.app.domain.model.InvitationStatus
 import org.openforis.collectone.v2.app.domain.model.editor.Collaborator
 import org.openforis.collectone.v2.app.domain.model.editor.CollaboratorRole

@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.GeometryType as GeometryTypeProto
@@ -20,6 +20,7 @@ import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.survey.DataTableRow
 import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
+import org.openforis.collectone.v2.app.data.mapper.ReservedFields
 import org.openforis.collectone.v2.core.geo.GeometryProtos
 import org.openforis.collectone.v2.map.GeometryType
 import org.openforis.collectone.v2.map.LatLng

@@ -148,7 +148,7 @@ and look the same on web and mobile.
 The app syncs `LocalStore` from the
 [Collect One server](../../server/README.md) through
 `GrpcSyncDataSource`, over gRPC-Web (`client/grpc/GrpcWebTransport.kt` and
-`RemoteUserDataServices.kt`) on every platform. `AppDataHolder` takes the
+`services/RemoteUserDataServices.kt`) on every platform. `AppDataHolder` takes the
 service's base URL as `userDataServiceUrl`; when it's null, nothing is synced
 (tests seed stores directly). The app entry points wrap the app in
 `RequireUserDataService`, which shows setup instructions instead of starting

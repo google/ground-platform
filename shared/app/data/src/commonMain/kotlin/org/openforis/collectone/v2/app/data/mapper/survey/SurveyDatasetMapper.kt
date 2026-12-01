@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.library.ConceptRef
@@ -24,6 +24,10 @@ import openforis.collectone.v1.survey.GeometryStyle
 import openforis.collectone.v1.survey.LayerDef
 import openforis.collectone.v1.survey.SamplingDesign
 import openforis.collectone.v1.survey.SurveyArea as SurveyAreaProto
+import org.openforis.collectone.v2.app.data.mapper.GeometryMapper
+import org.openforis.collectone.v2.app.data.mapper.LegacyEntityGeometry
+import org.openforis.collectone.v2.app.data.mapper.parseIsoToInstant
+import org.openforis.collectone.v2.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.editor.AllocationMode

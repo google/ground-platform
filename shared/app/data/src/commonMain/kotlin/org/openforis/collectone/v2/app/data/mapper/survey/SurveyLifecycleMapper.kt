@@ -11,11 +11,13 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import openforis.collectone.v1.survey.FormAvailability as FormAvailabilityProto
 import openforis.collectone.v1.survey.SurveyOutcome as SurveyOutcomeProto
 import openforis.collectone.v1.survey.SurveyState
+import org.openforis.collectone.v2.app.data.mapper.parseIsoToInstant
+import org.openforis.collectone.v2.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.v2.app.domain.model.EffortComparison
 import org.openforis.collectone.v2.app.domain.model.FormAvailability
 import org.openforis.collectone.v2.app.domain.model.SurveyLifecycleState

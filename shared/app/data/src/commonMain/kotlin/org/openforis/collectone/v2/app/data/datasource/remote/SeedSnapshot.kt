@@ -26,7 +26,9 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.StoredPrefere
 import org.openforis.collectone.v2.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.v2.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyEditorDraftMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.SurveyOverviewMapper
 import org.openforis.collectone.v2.app.data.sync.rebaseRecords
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
@@ -161,7 +163,7 @@ private fun LocalStoreTransaction.putSeededSurvey(
   }
 
   val preview =
-    ProtoSurveyMapper.surveyPreviewFromProto(
+    SurveyOverviewMapper.surveyPreviewFromProto(
       surveyDef = effectiveDefForPreview(surveyDef, fullSurvey.workingCopy),
       acl = fullSurvey.saved.acl,
       mapLayers = mapLayers,
@@ -179,7 +181,7 @@ private fun LocalStoreTransaction.putSeededSurvey(
   if (fullSurvey.workingCopy != null || surveyDef.entity_datasets.isNotEmpty()) {
     putSurveyEditorDraft(
       surveyId,
-      ProtoSurveyMapper.surveyEditorDraftFromProto(
+      SurveyEditorDraftMapper.surveyEditorDraftFromProto(
         surveyDef = surveyDef,
         acl = fullSurvey.saved.acl,
         surveyPreview = preview,
@@ -213,9 +215,9 @@ private fun LocalStoreTransaction.putSeededWorkingCopyDraft(
   putSurveyWorkingCopyDraft(
     surveyId,
     fullSurvey.workingCopy
-      ?.takeIf { ProtoSurveyMapper.differsFromSaved(it, surveyDef) }
+      ?.takeIf { SurveyEditorDraftMapper.differsFromSaved(it, surveyDef) }
       ?.let {
-        ProtoSurveyMapper.surveyEditorDraftFromWorkingCopyProto(
+        SurveyEditorDraftMapper.surveyEditorDraftFromWorkingCopyProto(
           workingCopy = it,
           acl = fullSurvey.saved.acl,
           entities = entities,

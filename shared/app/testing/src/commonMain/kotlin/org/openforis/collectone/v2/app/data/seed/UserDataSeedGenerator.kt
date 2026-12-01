@@ -21,7 +21,7 @@ import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.v2.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
-import org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper
+import org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticEntitiesData
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticLibraryData
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticMapLayersData

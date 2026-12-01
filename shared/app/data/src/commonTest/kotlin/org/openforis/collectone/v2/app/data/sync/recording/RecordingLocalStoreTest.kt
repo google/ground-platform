@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.app.data.sync
+package org.openforis.collectone.v2.app.data.sync.recording
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,6 +26,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.MutationTarge
 import org.openforis.collectone.v2.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.v2.app.data.datasource.local.store.runNow
 import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
+import org.openforis.collectone.v2.app.data.sync.Rebaser
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.map.GeometryType
 
@@ -392,7 +393,7 @@ class WorkingCopyRecorderTest {
     org.openforis.collectone.v2.app.data.datasource.local.store.SurveyBase = runNow {
     raw.transaction {
       val (def, acl) =
-        org.openforis.collectone.v2.app.data.mapper.ProtoSurveyMapper.surveyToProto(
+        org.openforis.collectone.v2.app.data.mapper.survey.ProtoSurveyMapper.surveyToProto(
           survey = survey(surveyId)!!,
           forms = forms(surveyId),
           mapLayers = mapLayers(surveyId),

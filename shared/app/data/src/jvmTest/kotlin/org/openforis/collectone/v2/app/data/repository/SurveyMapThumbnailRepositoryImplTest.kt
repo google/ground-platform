@@ -26,7 +26,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
-import org.openforis.collectone.v2.app.client.places.MapboxStaticImages
+import org.openforis.collectone.v2.app.client.places.staticimages.MapboxStaticImages
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.thumbnail.SurveyThumbnailGenerator

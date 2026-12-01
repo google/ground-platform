@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.mapper
+package org.openforis.collectone.v2.app.data.mapper.survey
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -124,7 +124,8 @@ class ProtoSurveyEditorRoundTripTest {
         config = config,
         editorDraft = null,
       )
-    val draft = ProtoSurveyMapper.surveyEditorDraftFromWorkingCopyProto(surveyDef, acl, emptyList())
+    val draft =
+      SurveyEditorDraftMapper.surveyEditorDraftFromWorkingCopyProto(surveyDef, acl, emptyList())
 
     val (savedDef, savedAcl) =
       ProtoSurveyMapper.surveyToProto(
@@ -137,7 +138,11 @@ class ProtoSurveyEditorRoundTripTest {
 
     assertEquals(
       draft,
-      ProtoSurveyMapper.surveyEditorDraftFromWorkingCopyProto(savedDef, savedAcl, emptyList()),
+      SurveyEditorDraftMapper.surveyEditorDraftFromWorkingCopyProto(
+        savedDef,
+        savedAcl,
+        emptyList(),
+      ),
     )
   }
 
@@ -166,7 +171,7 @@ class ProtoSurveyEditorRoundTripTest {
       )
 
     val restoredDraft =
-      ProtoSurveyMapper.surveyEditorDraftFromProto(
+      SurveyEditorDraftMapper.surveyEditorDraftFromProto(
         surveyDef = surveyDef,
         acl = acl,
         surveyPreview = survey.copy(id = surveyId),

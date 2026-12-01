@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.client.grpc
+package org.openforis.collectone.v2.app.client.grpc.services
 
 import com.squareup.wire.ProtoAdapter
 import com.squareup.wire.WireRpc
@@ -39,6 +39,8 @@ import openforis.collectone.v1.survey.OrganizationServiceServer
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyServiceServer
 import openforis.collectone.v1.userdata.ClientVersionServiceServer
+import org.openforis.collectone.v2.app.client.grpc.GrpcWebException
+import org.openforis.collectone.v2.app.client.grpc.GrpcWebTransport
 
 /**
  * Verifies that every remote adapter calls the path declared by the Wire `@WireRpc` annotation, and

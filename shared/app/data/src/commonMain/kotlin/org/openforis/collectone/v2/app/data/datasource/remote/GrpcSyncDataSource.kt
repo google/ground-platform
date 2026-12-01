@@ -13,20 +13,10 @@
  */
 package org.openforis.collectone.v2.app.data.datasource.remote
 
-import kotlin.coroutines.ContinuationInterceptor
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.TimeSource
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.ImpactEvent as ImpactEventProto
-import openforis.collectone.v1.data.ListPlacesRequest
 import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.survey.SurveyDef
-import openforis.collectone.v1.survey.SurveyOverview
 import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.sync.ScopeChanges
 import openforis.collectone.v1.sync.ScopeCursor
@@ -40,13 +30,11 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.v2.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.v2.app.data.datasource.local.store.SyncTokens
-import org.openforis.collectone.v2.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.v2.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.v2.app.data.sync.Rebaser
-import org.openforis.collectone.v2.core.sync.EntityFieldMask
 
 /** Builds, outside the transaction, the change that applies one page to the store. */
-private typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.() -> Unit)
+internal typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.() -> Unit)
 
 /**
  * Remote synchronization data source for clients that keep an offline copy (mobile). Syncs each
@@ -100,13 +88,13 @@ class GrpcSyncDataSource(
    * Whether entity syncs request only lightweight metadata + core/concept-linked properties,
    * leaving bulk tabular/enrichment columns to be lazy-loaded on scroll by the web console tables.
    */
-  private val lazyLoadEntityProperties: Boolean = false,
+  internal val lazyLoadEntityProperties: Boolean = false,
 ) {
   /** The tokens after the last applied page, mirrored from (and written through to) the store. */
   private var syncTokens = SyncTokens()
-  private val pages = SyncPageFetcher(grpcClient)
+  internal val pages = SyncPageFetcher(grpcClient)
   private val catalog = DownloadedSurveyCatalog(grpcClient, pages)
-  private val entityFieldMasksBySurvey = mutableMapOf<String, List<String>>()
+  internal val entityFieldMasksBySurvey = mutableMapOf<String, List<String>>()
 
   /** When the last seed or unscoped [pullIncrementalCatchUp] finished; null before the first. */
   private var lastFullPull: ComparableTimeMark? = null
@@ -135,26 +123,6 @@ class GrpcSyncDataSource(
     syncTokens = SyncTokens()
     entityFieldMasksBySurvey.clear()
     catalog.reset()
-  }
-
-  /**
-   * Computes the lightweight entity sync field mask for [surveyDef]: metadata, geometry, core
-   * workflow/sample-plot keys, plus key/label and concept-linked properties needed by Impact.
-   */
-  private fun entityFieldMaskFor(surveyDef: SurveyDef): List<String> {
-    val extras = buildList {
-      surveyDef.entity_datasets.forEach { ds ->
-        if (ds.key_property.isNotBlank()) add(ds.key_property)
-        if (ds.label_property.isNotBlank()) add(ds.label_property)
-        ds.properties.forEach { prop ->
-          if (prop.concept_ref != null && prop.name.isNotBlank()) {
-            add(prop.name)
-            if (prop.label.isNotBlank()) add(prop.label)
-          }
-        }
-      }
-    }
-    return EntityFieldMask.forLightweightSync(extras)
   }
 
   /**
@@ -200,103 +168,6 @@ class GrpcSyncDataSource(
   }
 
   /**
-   * Fetches everything a seed stores, concurrently: every scope in query mode, the full revisions
-   * of the synced surveys, places, and the mutation log. Only organizations and libraries are
-   * written as they arrive (see below); the rest waits for [applySeedSnapshot]. Runs on the
-   * caller's dispatcher (unconfined when it has none).
-   */
-  private suspend fun fetchSeed(store: LocalStore): SeedSnapshot {
-    val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: Dispatchers.Unconfined
-    return withContext(dispatcher) {
-      // Organizations and libraries are small and independent of survey data, so they're stored
-      // as soon as they arrive: the survey wizard's purposes don't wait for every survey's
-      // entities and submissions. The final transaction below stores them again with the rest.
-      val organizationsDeferred = async {
-        pages
-          .fullList { pages.organizationsPage(syncToken = "", pageToken = it) }
-          .also { orgs ->
-            store.transaction {
-              orgs.records.forEach {
-                putOrganizationBase(it.organization_id, it)
-                upsertOrganization(ProtoOrganizationMapper.organizationFromProto(it))
-              }
-            }
-          }
-      }
-      val librariesDeferred = async {
-        if (downloadedSurveysOnly) FullList(emptyList(), syncToken = "")
-        else
-          pages
-            .fullList { pages.librariesPage(syncToken = "", pageToken = it) }
-            .also { libs ->
-              store.transaction {
-                libs.records.forEach {
-                  putLibraryBase(it.organization_id, it)
-                  putLibrary(ProtoOrganizationMapper.libraryFromProto(it))
-                }
-              }
-            }
-      }
-      val overviewsDeferred = async {
-        pages.fullList { pages.overviewsPage(syncToken = "", pageToken = it) }
-      }
-      val placesDeferred = async { grpcClient.listPlaces(ListPlacesRequest()) }
-      val mutationLogsDeferred = async {
-        pages.fullList { pages.mutationLogsPage(syncToken = "", pageToken = it) }
-      }
-
-      val overviewsResult = overviewsDeferred.await()
-      val live = overviewsResult.records.filter { it.state != SurveyState.DELETED }
-      val downloaded = live.filter { it.is_downloaded }.map { it.survey_id }.toSet()
-      val synced = if (downloadedSurveysOnly) live.filter { it.survey_id in downloaded } else live
-      val surveyIds = synced.map { it.survey_id }
-
-      val fullSurveysDeferred = synced.map { overview ->
-        async { pages.fetchSurveyRevisions(overview) }
-      }
-      val submissionsDeferred = surveyIds.map { sid ->
-        sid to async { pages.fullList { pages.submissionsPage(sid, "", it) } }
-      }
-      val fullSurveys =
-        if (lazyLoadEntityProperties) {
-          fullSurveysDeferred.awaitAll().also(::cacheEntityFieldMasks)
-        } else {
-          null
-        }
-      val entitiesDeferred = surveyIds.map { sid ->
-        val mask = entityFieldMaskForSurvey(sid)
-        sid to async { pages.fullList { pages.entitiesPage(sid, "", it, fieldMask = mask) } }
-      }
-
-      SeedSnapshot(
-        organizations = organizationsDeferred.await(),
-        libraries = librariesDeferred.await(),
-        overviews = overviewsResult,
-        fullSurveys = fullSurveys ?: fullSurveysDeferred.awaitAll(),
-        entities = entitiesDeferred.associate { (sid, deferred) -> sid to deferred.await() },
-        submissions = submissionsDeferred.associate { (sid, deferred) -> sid to deferred.await() },
-        placesResponse = placesDeferred.await(),
-        mutationLogs = mutationLogsDeferred.await(),
-      )
-    }
-  }
-
-  private fun cacheEntityFieldMasks(revisions: List<SurveyRevisions>) {
-    revisions.forEach { rev ->
-      rev.saved.survey?.let { surveyDef ->
-        entityFieldMasksBySurvey[surveyDef.survey_id] = entityFieldMaskFor(surveyDef)
-      }
-    }
-  }
-
-  private fun entityFieldMaskForSurvey(surveyId: String): List<String> =
-    if (lazyLoadEntityProperties) {
-      entityFieldMasksBySurvey[surveyId] ?: EntityFieldMask.forLightweightSync()
-    } else {
-      emptyList()
-    }
-
-  /**
    * Catches up every scope from its stored sync token (or with a full sync when it has none):
    * organizations, libraries, survey overviews (with the saved revisions of changed surveys
    * inlined), the entities and submissions of every local survey (only [surveyId]'s when set), and
@@ -332,149 +203,6 @@ class GrpcSyncDataSource(
     if (downloadedSurveysOnly) catalog.removeUndownloadedSurveys(store)
     if (surveyId == null) lastFullPull = timeSource.markNow()
     return syncTokens
-  }
-
-  private fun organizationsScope() =
-    ScopeSync(
-      scope = SyncScope(organizations = SyncScope.All()),
-      token = { it.organizations },
-      withToken = { tokens, token -> tokens.copy(organizations = token) },
-      records = ScopeRecords::organizations,
-      applyDelta = { records -> { records.forEach(Rebaser(this)::acceptOrganization) } },
-      applyFull = { records ->
-        {
-          val rebaser = Rebaser(this)
-          records.forEach { rebaser.acceptOrganization(it, replace = true) }
-          val listed = records.map { it.organization_id }.toSet()
-          organizations()
-            .map { it.id }
-            .filter { it !in listed && organizationBase(it) != null }
-            .forEach(rebaser::forgetOrganization)
-        }
-      },
-    )
-
-  private fun librariesScope() =
-    ScopeSync(
-      scope = SyncScope(libraries = SyncScope.All()),
-      token = { it.libraries },
-      withToken = { tokens, token -> tokens.copy(libraries = token) },
-      records = ScopeRecords::libraries,
-      applyDelta = { records -> { records.forEach(Rebaser(this)::acceptLibrary) } },
-      applyFull = { records ->
-        {
-          val rebaser = Rebaser(this)
-          records.forEach { rebaser.acceptLibrary(it, replace = true) }
-          val listed = records.map { it.organization_id }.toSet()
-          libraries()
-            .keys
-            .filter { it !in listed && libraryBase(it) != null }
-            .forEach(rebaser::forgetLibrary)
-        }
-      },
-    )
-
-  /** Every survey the caller can list, with its stored `ListSurveyOverviews` token. */
-  private fun surveyOverviewsScope() =
-    ScopeSync(
-      scope = SyncScope(survey_overviews = SyncScope.All()),
-      token = { it.surveys },
-      withToken = { tokens, token -> tokens.copy(surveys = token) },
-      records = { records ->
-        pages.inlineSurveyDefinitions(records.survey_definitions)
-        records.survey_overviews
-      },
-      applyDelta = { overviews -> surveyApplier(overviews, replace = false) },
-      applyFull = { overviews ->
-        val apply = surveyApplier(overviews, replace = true)
-        val listed = overviews.map { it.survey_id }.toSet()
-        val block: LocalStoreTransaction.() -> Unit = {
-          apply()
-          val rebaser = Rebaser(this)
-          for (sid in surveys().map { it.id }) {
-            if (sid in listed || surveyBase(sid) == null) continue
-            rebaser.forgetSurvey(sid)
-            if (survey(sid) == null) forgetDataTokens(sid)
-          }
-        }
-        block
-      },
-    )
-
-  /** The entity and submission scopes of survey [sid]. */
-  private fun dataScopes(sid: String): List<ScopeSync<*>> =
-    listOf(entitiesScope(sid), submissionsScope(sid))
-
-  private fun entitiesScope(sid: String) =
-    ScopeSync(
-      scope = SyncScope(survey_entities = sid),
-      token = { it.entitiesBySurvey[sid].orEmpty() },
-      withToken = { tokens, token ->
-        tokens.copy(entitiesBySurvey = tokens.entitiesBySurvey.withToken(sid, token))
-      },
-      records = ScopeRecords::entities,
-      applyDelta = { records -> { Rebaser(this).acceptData(sid, records, emptyList()) } },
-      applyFull = { records ->
-        {
-          val rebaser = Rebaser(this)
-          rebaser.acceptData(sid, records, emptyList(), replace = true)
-          val listed = records.map { it.entity_id }.toSet()
-          rebaser.forgetData(sid, entityBases(sid).keys.filter { it !in listed }, emptyList())
-        }
-      },
-      surveyId = sid,
-      fieldMask = {
-        if (lazyLoadEntityProperties) {
-          entityFieldMasksBySurvey[sid] ?: EntityFieldMask.forLightweightSync()
-        } else {
-          emptyList()
-        }
-      },
-    )
-
-  private fun submissionsScope(sid: String) =
-    ScopeSync(
-      scope = SyncScope(survey_submissions = sid),
-      token = { it.submissionsBySurvey[sid].orEmpty() },
-      withToken = { tokens, token ->
-        tokens.copy(submissionsBySurvey = tokens.submissionsBySurvey.withToken(sid, token))
-      },
-      records = ScopeRecords::submissions,
-      applyDelta = { records -> { Rebaser(this).acceptData(sid, emptyList(), records) } },
-      applyFull = { records ->
-        {
-          val rebaser = Rebaser(this)
-          rebaser.acceptData(sid, emptyList(), records, replace = true)
-          val listed = records.map { it.submission_id }.toSet()
-          rebaser.forgetData(sid, emptyList(), submissionBases(sid).keys.filter { it !in listed })
-        }
-      },
-      surveyId = sid,
-    )
-
-  private fun impactEventsScope(): ScopeSync<ImpactEventProto> {
-    // Impact events are append-only, and events recorded on this device are kept until uploaded,
-    // so both modes merge by ID.
-    val mergeImpactEvents: PageApplier<ImpactEventProto> = { events ->
-      {
-        if (events.isNotEmpty()) {
-          val existingById = impactEvents().associateBy { it.id }.toMutableMap()
-          for (evProto in events) {
-            val domainEv = ProtoRecordMapper.impactEventFromProto(evProto)
-            existingById[domainEv.id] = domainEv
-          }
-          putImpactEvents(existingById.values.toList())
-        }
-      }
-    }
-    return ScopeSync(
-      scope = SyncScope(impact_events = SyncScope.All()),
-      token = { it.impactEvents },
-      withToken = { tokens, token -> tokens.copy(impactEvents = token) },
-      records = ScopeRecords::impact_events,
-      applyDelta = mergeImpactEvents,
-      applyFull = mergeImpactEvents,
-    )
   }
 
   /**
@@ -545,7 +273,7 @@ class GrpcSyncDataSource(
    * longer stored locally (for example when the overviews in the same batch deleted it), and a
    * survey the caller can no longer read is marked unavailable with [downloadedSurveysOnly].
    */
-  private inner class ScopeSync<T>(
+  internal inner class ScopeSync<T>(
     val scope: SyncScope,
     private val token: (SyncTokens) -> String,
     private val withToken: (SyncTokens, String) -> SyncTokens,
@@ -664,43 +392,6 @@ class GrpcSyncDataSource(
     syncTokens = store.transaction {
       apply()
       updateSyncState { it.copy(syncTokens = withToken(it.syncTokens, token)) }.syncTokens
-    }
-  }
-
-  /** Fetches the revisions of changed surveys, then accepts them (and deletions) as new bases. */
-  private suspend fun surveyApplier(
-    overviews: List<SurveyOverview>,
-    replace: Boolean,
-  ): LocalStoreTransaction.() -> Unit {
-    val revisionsById =
-      overviews
-        .filter { it.state != SurveyState.DELETED }
-        .associate { overview -> overview.survey_id to pages.fetchSurveyRevisions(overview) }
-    if (lazyLoadEntityProperties) {
-      revisionsById.forEach { (sid, rev) ->
-        rev.saved.survey?.let { surveyDef ->
-          entityFieldMasksBySurvey[sid] = entityFieldMaskFor(surveyDef)
-        }
-      }
-    }
-    return {
-      val rebaser = Rebaser(this)
-      for (overview in overviews) {
-        val sid = overview.survey_id
-        if (overview.state == SurveyState.DELETED) {
-          rebaser.acceptSurveyDeleted(sid)
-          forgetDataTokens(sid)
-          continue
-        }
-        val revisions = revisionsById[sid] ?: continue
-        val saved = revisions.saved.survey ?: continue
-        rebaser.acceptSurvey(
-          sid,
-          SurveyBase(saved = saved, workingCopy = revisions.workingCopy, acl = revisions.saved.acl),
-          overview,
-          replace = replace,
-        )
-      }
     }
   }
 

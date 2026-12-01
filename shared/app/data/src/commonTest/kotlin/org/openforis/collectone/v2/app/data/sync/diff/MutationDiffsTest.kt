@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.data.sync
+package org.openforis.collectone.v2.app.data.sync.diff
 
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
@@ -304,7 +304,7 @@ class MutationDiffsTest {
         members = listOf(OrganizationMember(email = "ana@example.org")),
       )
 
-    val diff = MutationDiffs.organization(organization, edited)
+    val diff = OrganizationMutationDiffs.organization(organization, edited)
 
     assertFalse(diff.requiresUpsert)
     assertEquals(6, diff.mutations.size)
@@ -322,17 +322,20 @@ class MutationDiffsTest {
 
     assertEquals(
       OrganizationDiffShape(0, false),
-      MutationDiffs.organization(organization, bumped).shape(),
+      OrganizationMutationDiffs.organization(organization, bumped).shape(),
     )
     assertTrue(
-      MutationDiffs.organization(organization, organization.copy(organization_id = "o2"))
+      OrganizationMutationDiffs.organization(
+          organization,
+          organization.copy(organization_id = "o2"),
+        )
         .requiresUpsert
     )
   }
 
   private data class OrganizationDiffShape(val mutations: Int, val requiresUpsert: Boolean)
 
-  private fun MutationDiffs.OrganizationDiff.shape() =
+  private fun OrganizationMutationDiffs.OrganizationDiff.shape() =
     OrganizationDiffShape(mutations.size, requiresUpsert)
 
   // Libraries
@@ -351,7 +354,7 @@ class MutationDiffsTest {
         bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c2"), ConceptDef(id = "c3"))),
       )
 
-    val mutations = MutationDiffs.library(old, new)
+    val mutations = OrganizationMutationDiffs.library(old, new)
 
     assertEquals(3, mutations.size)
     assertEquals(
@@ -369,7 +372,7 @@ class MutationDiffsTest {
   fun library_unchanged_hasNoMutations() {
     val record = OrganizationLibraryRecord(organization_id = "org")
 
-    assertEquals(emptyList(), MutationDiffs.library(record, record.copy()))
+    assertEquals(emptyList(), OrganizationMutationDiffs.library(record, record.copy()))
   }
 
   // Surveys
@@ -406,7 +409,7 @@ class MutationDiffsTest {
         forms = listOf(FormDef(form_id = "f2"), FormDef(form_id = "f3")),
       )
 
-    val mutations = MutationDiffs.survey(survey, edited)
+    val mutations = SurveyMutationDiffs.survey(survey, edited)
 
     assertEquals(SurveyDef(title = "Baseline 2026"), mutations.first().upsert)
     assertTrue(SurveyMutation(delete = SurveyDef(state = SurveyState.PUBLISHED)) in mutations)
@@ -429,7 +432,7 @@ class MutationDiffsTest {
           )
       )
 
-    val mutations = MutationDiffs.survey(survey, edited)
+    val mutations = SurveyMutationDiffs.survey(survey, edited)
 
     assertEquals(
       listOf(
@@ -451,7 +454,7 @@ class MutationDiffsTest {
 
     assertEquals(
       listOf(SurveyMutation(upsert = SurveyDef(map_config = edited.map_config))),
-      MutationDiffs.survey(survey, edited),
+      SurveyMutationDiffs.survey(survey, edited),
     )
   }
 
@@ -500,7 +503,7 @@ class MutationDiffsTest {
     val before = survey.copy(forms = listOf(initialForm))
     val after = survey.copy(forms = listOf(updatedForm))
 
-    val mutations = MutationDiffs.survey(before, after)
+    val mutations = SurveyMutationDiffs.survey(before, after)
     val merged = before.applying(mutations)
 
     assertEquals(updatedForm, merged.forms.single())
@@ -514,13 +517,13 @@ class MutationDiffsTest {
   fun survey_removedMapConfigAndArea_becomeDeletes() {
     assertEquals(
       listOf(SurveyMutation(delete = SurveyDef(map_config = MapConfig()))),
-      MutationDiffs.survey(survey, survey.copy(map_config = null)),
+      SurveyMutationDiffs.survey(survey, survey.copy(map_config = null)),
     )
     assertEquals(
       listOf(
         SurveyMutation(delete = SurveyDef(map_config = MapConfig(survey_area = SurveyArea())))
       ),
-      MutationDiffs.survey(
+      SurveyMutationDiffs.survey(
         survey,
         survey.copy(map_config = survey.map_config!!.copy(survey_area = null)),
       ),
@@ -531,11 +534,11 @@ class MutationDiffsTest {
   fun survey_entityCountAndLocationLabel_roundTripThroughApply() {
     val withFeatures =
       survey.copy(entity_count = 414, location_label = "Arusha, Tanzania", version = "2026111401")
-    val mutations = MutationDiffs.survey(survey, withFeatures)
+    val mutations = SurveyMutationDiffs.survey(survey, withFeatures)
     assertEquals(withFeatures, survey.applying(mutations))
 
     val cleared = withFeatures.copy(entity_count = 0, location_label = "")
-    val clearMutations = MutationDiffs.survey(withFeatures, cleared)
+    val clearMutations = SurveyMutationDiffs.survey(withFeatures, cleared)
     assertEquals(cleared, withFeatures.applying(clearMutations))
   }
 
@@ -559,7 +562,7 @@ class MutationDiffsTest {
   fun acl_removedCollaborator_isDeletedByItsIdentity() {
     val edited = acl.copy(entries = acl.entries.take(1))
 
-    val mutations = MutationDiffs.acl(acl, edited)
+    val mutations = SurveyMutationDiffs.acl(acl, edited)
 
     assertEquals(
       listOf(
@@ -583,7 +586,7 @@ class MutationDiffsTest {
         owner_id = "owner@example.org",
       )
 
-    val mutations = MutationDiffs.acl(acl, edited)
+    val mutations = SurveyMutationDiffs.acl(acl, edited)
 
     assertEquals(
       listOf(
@@ -614,7 +617,7 @@ class MutationDiffsTest {
           )
       )
 
-    val mutations = MutationDiffs.acl(acl, edited)
+    val mutations = SurveyMutationDiffs.acl(acl, edited)
 
     assertEquals(2, mutations.size)
     assertEquals(
