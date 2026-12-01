@@ -1,0 +1,158 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "shared/protos/data/entity_record.proto";
+import "shared/protos/data/geometry.proto";
+
+// Smart queue filter mode for CEO desk interpretation.
+enum QueueFilterMode {
+  QUEUE_FILTER_MODE_UNSPECIFIED = 0;
+  QUEUE_FILTER_MODE_ALL = 1;
+  QUEUE_FILTER_MODE_UNANALYZED = 2;
+  QUEUE_FILTER_MODE_ANALYZED_BY_ME = 3;
+  QUEUE_FILTER_MODE_FLAGGED = 4;
+  QUEUE_FILTER_MODE_LOW_CONFIDENCE = 5;
+  QUEUE_FILTER_MODE_HIGH_DISAGREEMENT = 6;
+  QUEUE_FILTER_MODE_HAS_CONFLICT = 7;
+}
+
+message GetEntityRequest {
+  string survey_id = 1;
+  string dataset_id = 2;
+  string entity_id = 3;
+}
+
+message GetEntityResponse {
+  EntityRecord entity = 1;
+}
+
+message ListEntitiesRequest {
+  // Scope: the survey whose entities to list.
+  string survey_id = 1;
+
+  // Query only: optional entity dataset.
+  string dataset_id = 2;
+
+  // Maximum number of entities to return. The server picks a default when
+  // unset and caps large values.
+  int32 page_size = 3;
+
+  // `next_page_token` from the previous page of the same call sequence.
+  string page_token = 4;
+
+  // Query only: whether to include soft-deleted entities. Delta mode always
+  // includes tombstones.
+  bool include_deleted = 5;
+
+  // Formerly the bounding box as `GeoBoundingBox` (latitude and longitude
+  // numbers); replaced by `bbox` (15).
+  reserved 6;
+
+  // Query only: optional property filters.
+  map<string, string> filter = 7;
+
+  // Optional fields to return. Allowed in both modes.
+  repeated string field_mask = 8;
+
+  reserved 9, 10;
+  reserved "since_timestamp", "until_timestamp";
+
+  // Query only: optional S2 cell token prefixes (for example, the map
+  // viewport). Delta sync always covers the whole survey.
+  repeated string s2_cell_tokens = 11;
+
+  // Query only: optional CEO smart queue filter mode.
+  QueueFilterMode queue_filter_mode = 12;
+
+  // Query only: optional sort order, e.g. `"label"` or
+  // `"commit_timestamp desc"`.
+  string order_by = 13;
+
+  // Opaque `next_sync_token` from an earlier call for the same scope. Selects
+  // delta mode.
+  string sync_token = 14;
+
+  // Query only: optional bounding box.
+  BoundingBox bbox = 15;
+
+  // Query only: optional 0-based row offset for random-access virtual table
+  // scrolling. Ignored when `entity_ids` is set.
+  int32 offset = 16;
+
+  // Query only: optional explicit entity IDs to fetch in a single batch
+  // lookup (returned in the requested order, omitting missing or invisible
+  // records). Used by virtualized tables to hydrate visible pages on scroll.
+  repeated string entity_ids = 17;
+
+  // Query only: when true, populates `ListEntitiesResponse.property_keys` with
+  // the distinct property keys across all matching entities so virtual tables
+  // know their full column schema without loading every row into memory.
+  bool include_property_keys = 18;
+}
+
+message ListEntitiesResponse {
+  repeated EntityRecord entities = 1;
+
+  // Token for the next page; empty on the last page.
+  string next_page_token = 2;
+
+  reserved 3;
+  reserved "server_watermark";
+
+  // Opaque token for the next delta call for the scope, set on the last page
+  // only.
+  string next_sync_token = 4;
+
+  // Total number of matching entities in query mode.
+  int32 total_size = 5;
+
+  // Distinct property keys across all matching entities in query mode,
+  // populated when `ListEntitiesRequest.include_property_keys` is true.
+  repeated string property_keys = 6;
+}
+
+message EntityCluster {
+  string s2_cell_token = 1;
+
+  // Formerly the centroid as `forms.GeoPoint`; replaced by `centroid` (7).
+  reserved 2;
+
+  int32 total_count = 3;
+  int32 completed_count = 4;
+  int32 in_progress_count = 5;
+  int32 pending_count = 6;
+
+  // Centroid of the cluster's features in WGS 84.
+  Position centroid = 7;
+}
+
+message ListEntityClustersRequest {
+  string survey_id = 1;
+  string dataset_id = 2;
+  // Formerly the bounding box as `GeoBoundingBox`; replaced by `bbox` (5).
+  reserved 3;
+
+  int32 s2_level = 4;
+  BoundingBox bbox = 5;
+}
+
+message ListEntityClustersResponse {
+  repeated EntityCluster clusters = 1;
+}

@@ -19,7 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.userdata;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/data/data_service.proto";
+import "shared/protos/data/data_mutation.proto";
 import "shared/protos/data/entity_record.proto";
 import "shared/protos/data/submission_record.proto";
 import "shared/protos/library/library_service.proto";

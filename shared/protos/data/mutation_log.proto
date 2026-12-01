@@ -1,0 +1,98 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "google/protobuf/timestamp.proto";
+
+// Mutation log entry for seeding and inspecting the unified Uploads queue.
+message MutationLogRecord {
+  string id = 1;
+  string survey_id = 2;
+  string operation_kind_key = 3;
+  string title = 4;
+  string target_label = 5;
+  string entity_id = 6;
+  optional string submission_id = 7;
+  string actor_name = 8;
+  string state_key = 9;
+  string state_detail = 10;
+  string operation_timestamp = 11;
+  optional string started_timestamp = 12;
+  optional string completed_timestamp = 13;
+  string payload_summary = 14;
+  google.protobuf.Timestamp commit_timestamp = 15;
+}
+
+message ListMutationLogsRequest {
+  // Scope: optional survey.
+  string survey_id = 1;
+
+  reserved 2;
+  reserved "since_timestamp";
+
+  // Maximum number of mutation logs to return. The server picks a default
+  // when unset and caps large values.
+  int32 page_size = 3;
+
+  // `next_page_token` from the previous page of the same call sequence.
+  string page_token = 4;
+
+  // Opaque `next_sync_token` from an earlier call for the same scope. Selects
+  // delta mode.
+  string sync_token = 5;
+}
+
+message ListMutationLogsResponse {
+  repeated MutationLogRecord mutation_logs = 1;
+
+  reserved 2;
+  reserved "server_watermark";
+
+  // Token for the next page; empty on the last page.
+  string next_page_token = 3;
+
+  // Opaque token for the next delta call, set on the last page only.
+  string next_sync_token = 4;
+}
+
+// Request for the mutations the server has applied for one client install.
+message GetAppliedMutationsRequest {
+  // Client install identifier (`*Mutation.client_id`).
+  string client_id = 1;
+
+  // Optional scopes to return. Empty returns every scope with applied
+  // mutations for `client_id`. Scopes are `"surveys/<survey_id>"`
+  // (`MutateSurvey`), `"surveys/<survey_id>/data"` (`MutateData`),
+  // `"organizations/<organization_id>"` (`MutateOrganization`), and
+  // `"libraries/<organization_id>"` (`MutateLibrary`).
+  repeated string scopes = 2;
+}
+
+// Highest `client_seq` applied for a client in one mutation scope.
+message AppliedMutationWatermark {
+  string scope = 1;
+  int64 client_seq = 2;
+
+  // Server commit timestamp of the mutation that set `client_seq`.
+  google.protobuf.Timestamp commit_timestamp = 3;
+}
+
+message GetAppliedMutationsResponse {
+  repeated AppliedMutationWatermark watermarks = 1;
+}

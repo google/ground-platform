@@ -1,0 +1,50 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "shared/protos/data/audit_record.proto";
+
+message ListAuditRecordsRequest {
+  // Scope: optional survey.
+  string survey_id = 1;
+
+  // Scope: optional target record.
+  string target_id = 2;
+
+  // Maximum number of records to return. The server picks a default when
+  // unset and caps large values.
+  int32 page_size = 3;
+
+  // `next_page_token` from the previous page of the same call sequence.
+  string page_token = 4;
+
+  // Opaque `next_sync_token` from an earlier call for the same scope. Selects
+  // delta mode.
+  string sync_token = 5;
+}
+
+message ListAuditRecordsResponse {
+  repeated AuditRecord audit_records = 1;
+
+  // Token for the next page; empty on the last page.
+  string next_page_token = 2;
+
+  // Opaque token for the next delta call, set on the last page only.
+  string next_sync_token = 3;
+}

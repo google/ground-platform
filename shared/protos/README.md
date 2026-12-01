@@ -105,6 +105,27 @@ distinction between stateful master tables and immutable encounter logs:
     -   `data_service.proto`: `DataService` gRPC definition for entity and
         submission retrieval (`GetEntity`, `ListEntities`, `GetSubmission`,
         `ListSubmissions`) and idempotent batched data mutations (`MutateData`).
+        Its request and response messages are in the files below, by topic.
+    -   `entity_queries.proto`: `GetEntity`, `ListEntities`, and
+        `ListEntityClusters` requests and responses, `EntityCluster`, and
+        `QueueFilterMode`.
+    -   `submission_queries.proto`: `GetSubmission` and `ListSubmissions`
+        requests and responses.
+    -   `data_mutation.proto`: `MutateData` request and response,
+        `DataMutation` and its `EntityMutation` and `SubmissionMutation` steps,
+        `DataMutationResult`, and `ConflictResolutionStatus`.
+    -   `plot_lock.proto`: `AcquirePlotLock` and `ReleasePlotLock` requests and
+        responses.
+    -   `media_transfer.proto`: `PrepareMediaUpload` and `GetMediaDownloadUrl`
+        requests and responses.
+    -   `impact_queries.proto`: `RecordImpactEvents`, `ListImpactEvents`, and
+        `GetImpactAggregates` requests and responses.
+    -   `audit_queries.proto`: `ListAuditRecords` request and response.
+    -   `place_record.proto`: `PlaceRecord`, `PlaceSource`, and the `ListPlaces`
+        request and response.
+    -   `mutation_log.proto`: `MutationLogRecord`, the `ListMutationLogs` and
+        `GetAppliedMutations` requests and responses, and
+        `AppliedMutationWatermark`.
 -   **[`library/`](library/)** (`openforis.collectone.v1.library`): Organization
     libraries (see
     [`docs/technical/model/library/`](../../docs/technical/model/library/)).

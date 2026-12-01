@@ -1,0 +1,87 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+syntax = "proto3";
+
+package openforis.collectone.v1.data;
+
+import "shared/protos/data/geometry.proto";
+
+// Geographic place or landmark returned by the backend place catalog.
+message PlaceRecord {
+  string id = 1;
+  string name = 2;
+  string category_label = 3;
+  string region_subtitle = 4;
+
+  // Was `coordinates_label`, a text copy of the position; clients format
+  // `latitude` and `longitude` themselves.
+  reserved 5;
+  reserved "coordinates_label";
+
+  float normalized_x = 6;
+  float normalized_y = 7;
+  float zoom_delta = 8;
+
+  // Formerly the position as separate `longitude` and `latitude` numbers;
+  // replaced by `position`. Clients read rows that still carry them as
+  // described in `docs/technical/model/data/05-geometry.md`.
+  reserved 9, 10;
+  reserved "longitude", "latitude";
+
+  // Formerly the bounding box as separate `bbox_min_lng`, `bbox_min_lat`,
+  // `bbox_max_lng`, and `bbox_max_lat` numbers; replaced by `bounds`. Clients
+  // read rows that still carry them as described in
+  // `docs/technical/model/data/05-geometry.md`.
+  reserved 11, 12, 13, 14;
+  reserved "bbox_min_lng", "bbox_min_lat", "bbox_max_lng", "bbox_max_lat";
+
+  float target_zoom = 15;
+  string mapbox_place_id = 16;
+
+  // Formerly `source_label`, the English name of the place's source
+  // ("Places API"); replaced by `source`. Clients read rows that still carry
+  // it as described in `docs/technical/model/data/05-geometry.md`.
+  reserved 17;
+  reserved "source_label";
+
+  // Position in WGS 84.
+  Position position = 18;
+
+  // The geocoder's bounding box of the place, when it has one.
+  BoundingBox bounds = 19;
+
+  // Where the place comes from. Clients name it in the user's language.
+  PlaceSource source = 20;
+}
+
+// The source of a `PlaceRecord`.
+enum PlaceSource {
+  PLACE_SOURCE_UNSPECIFIED = 0;
+
+  // The place search: the Mapbox Places API, or the backend place catalog,
+  // which serves records of the same kind.
+  PLACE_SOURCE_PLACES_API = 1;
+}
+
+message ListPlacesRequest {
+  string survey_id = 1;
+  string query = 2;
+}
+
+message ListPlacesResponse {
+  repeated PlaceRecord places = 1;
+}
