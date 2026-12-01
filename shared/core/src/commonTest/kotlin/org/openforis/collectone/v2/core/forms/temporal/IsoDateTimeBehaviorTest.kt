@@ -20,9 +20,9 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.openforis.collectone.v2.core.forms.serialization.FormDefXmlDeserializer
-import org.openforis.collectone.v2.core.forms.serialization.FormDefXmlSerializer
 import org.openforis.collectone.v2.core.forms.serialization.RecordInstanceXmlSerializer
+import org.openforis.collectone.v2.core.forms.serialization.XFormsLiteralFormatter
+import org.openforis.collectone.v2.core.forms.serialization.XFormsLiteralParser
 import org.openforis.collectone.v2.core.forms.xpath.model.TemporalUtils
 
 /**
@@ -164,7 +164,7 @@ class IsoDateTimeBehaviorTest {
       )) {
       assertEquals(
         TemporalUtils.formatTimestamp(instant),
-        FormDefXmlSerializer.formatInstantIso8601(instant),
+        XFormsLiteralFormatter.formatInstantIso8601(instant),
       )
     }
   }
@@ -218,7 +218,7 @@ class IsoDateTimeBehaviorTest {
   fun formDefLiteral_positiveOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709200800L, 0L),
-      FormDefXmlDeserializer.parseTimestampLiteral("2024-02-29T12:00:00+02:00"),
+      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00+02:00"),
     )
   }
 
@@ -226,7 +226,7 @@ class IsoDateTimeBehaviorTest {
   fun formDefLiteral_negativeOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709220600L, 0L),
-      FormDefXmlDeserializer.parseTimestampLiteral("2024-02-29T12:00:00-03:30"),
+      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00-03:30"),
     )
   }
 
@@ -236,7 +236,7 @@ class IsoDateTimeBehaviorTest {
 
     assertEquals(
       RecordInstanceXmlSerializer.parseIsoInstant(text),
-      FormDefXmlDeserializer.parseTimestampLiteral(text),
+      XFormsLiteralParser.parseTimestampLiteral(text),
     )
   }
 
@@ -244,18 +244,18 @@ class IsoDateTimeBehaviorTest {
   fun formDefLiteral_timestampWithFraction_keepsNanos() {
     assertEquals(
       ofEpochSecond(1709208000L, 120_000_000L),
-      FormDefXmlDeserializer.parseTimestampLiteral("2024-02-29T12:00:00.12Z"),
+      XFormsLiteralParser.parseTimestampLiteral("2024-02-29T12:00:00.12Z"),
     )
   }
 
   @Test
   fun formDefLiteral_dateOnlyTimestamp_returnsNull() {
-    assertNull(FormDefXmlDeserializer.parseTimestampLiteral("2024-02-29"))
+    assertNull(XFormsLiteralParser.parseTimestampLiteral("2024-02-29"))
   }
 
   @Test
   fun formDefLiteral_negativeYearTimestamp_returnsNull() {
-    assertNull(FormDefXmlDeserializer.parseTimestampLiteral("-0001-12-31T00:00:00Z"))
+    assertNull(XFormsLiteralParser.parseTimestampLiteral("-0001-12-31T00:00:00Z"))
   }
 
   @Test
