@@ -13,18 +13,11 @@
  */
 package org.openforis.collectone.v2.core.forms.engine
 
-import com.google.type.Date
-import com.squareup.wire.Instant
-import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.FieldDefinition
 import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.RecordSchema
-import openforis.collectone.v1.forms.TypedValue
-import org.openforis.collectone.v2.core.forms.xpath.model.TemporalUtils
 import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
 
 /**
@@ -32,190 +25,6 @@ import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
  * [FieldDefinition] hierarchies.
  */
 internal object RecordMutator {
-
-  /** A single step in a canonical or relative instance path (e.g., `person[2]` or `age`). */
-  data class PathSegment(
-    val name: String,
-    /** 1-based repeat index if explicitly specified (`[1]`), or `null` otherwise. */
-    val repeatIndex: Int? = null,
-  ) {
-    fun format(includeDefaultRepeatIndex: Boolean = true): String =
-      when {
-        repeatIndex != null && (repeatIndex > 1 || includeDefaultRepeatIndex) ->
-          "$name[$repeatIndex]"
-        else -> name
-      }
-  }
-
-  /**
-   * Determines the canonical root element name for a [FormDef] (e.g., `"household"` or `"data"`).
-   */
-  fun resolveRootName(formDef: FormDef): String =
-    formDef.model?.primary_instance?.record_schema?.name?.takeIf { it.isNotEmpty() }
-      ?: formDef.form_id.takeIf { it.isNotEmpty() }
-      ?: "data"
-
-  /** Returns all accepted root element aliases for a [FormDef]. */
-  fun resolveRootAliases(formDef: FormDef): Set<String> {
-    val rootName = resolveRootName(formDef)
-    return setOfNotNull(
-      rootName,
-      "data",
-      formDef.form_id.takeIf { it.isNotEmpty() },
-      formDef.model?.primary_instance?.record_schema?.name?.takeIf { it.isNotEmpty() },
-    )
-  }
-
-  /**
-   * Normalizes a raw binding or control path into a schema-relative path without leading `/` or
-   * root element prefix, and with repeat index predicates (`[1]`) stripped.
-   *
-   * Example: `"/household/person[2]/age"` -> `"person/age"`; `"orx:meta/instanceID"` ->
-   * `"meta/instanceID"`.
-   */
-  fun normalizeSchemaPath(rawPath: String, rootAliases: Set<String>): String {
-    val trimmed = rawPath.trim()
-    if (trimmed.isEmpty() || trimmed == "/" || trimmed == ".") return ""
-    val rawSegments =
-      trimmed
-        .trimStart('/')
-        .split('/')
-        .filter { it.isNotEmpty() && it != "." }
-        .map { stripPredicate(it) }
-    if (rawSegments.isEmpty()) return ""
-    val withoutRoot =
-      if (rawSegments.first() in rootAliases) {
-        rawSegments.drop(1)
-      } else {
-        rawSegments
-      }
-    return withoutRoot.map { seg -> if (seg == "orx:meta") "meta" else seg }.joinToString("/")
-  }
-
-  /**
-   * Resolves [rawPath] against [contextCanonicalPath] to produce a canonical path rooted at
-   * `/$rootName/...`.
-   *
-   * Preserves repeat indices inherited from [contextCanonicalPath] when [rawPath] references a
-   * descendant or sibling within the same repeat instance.
-   */
-  fun resolveCanonicalPath(
-    rawPath: String,
-    rootName: String,
-    rootAliases: Set<String>,
-    contextCanonicalPath: String = "/$rootName",
-  ): String {
-    val trimmed = rawPath.trim()
-    if (trimmed.isEmpty() || trimmed == ".") return contextCanonicalPath
-    if (trimmed == "/") return "/$rootName"
-
-    val contextSegments = parseSegments(contextCanonicalPath.trimStart('/'))
-    val rawParts = trimmed.split('/').filter { it.isNotEmpty() }
-
-    val resolvedSegments: MutableList<PathSegment>
-    if (trimmed.startsWith('/')) {
-      val firstName = stripPredicate(rawParts.firstOrNull() ?: rootName)
-      val tailParts = if (firstName in rootAliases) rawParts.drop(1) else rawParts
-      resolvedSegments = mutableListOf(PathSegment(rootName))
-      for (part in tailParts) {
-        applyRelativePart(resolvedSegments, part, contextSegments)
-      }
-    } else {
-      // Check if rawPath starts with rootName or is already a schema-root-relative path
-      val firstName = stripPredicate(rawParts.first())
-      if (firstName in rootAliases && rawParts.size > 1) {
-        resolvedSegments = mutableListOf(PathSegment(rootName))
-        for (part in rawParts.drop(1)) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      } else if (
-        !rawParts.first().startsWith(".") &&
-          contextSegments.size > 1 &&
-          rawParts.first().let { stripPredicate(it) } == contextSegments.getOrNull(1)?.name
-      ) {
-        // Path starts from top-level schema element (e.g. "person/age" inside context
-        // "/data/person[2]")
-        resolvedSegments = mutableListOf(PathSegment(rootName))
-        for (part in rawParts) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      } else {
-        resolvedSegments = contextSegments.toMutableList()
-        if (resolvedSegments.isEmpty()) {
-          resolvedSegments.add(PathSegment(rootName))
-        }
-        for (part in rawParts) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      }
-    }
-
-    return "/" + resolvedSegments.joinToString("/") { it.format() }
-  }
-
-  private fun applyRelativePart(
-    stack: MutableList<PathSegment>,
-    part: String,
-    contextSegments: List<PathSegment>,
-  ) {
-    when (part) {
-      "." -> {}
-      ".." -> {
-        if (stack.size > 1) {
-          stack.removeAt(stack.lastIndex)
-        }
-      }
-      else -> {
-        val parsed = parseSingleSegment(if (part == "orx:meta") "meta" else part)
-        val depthIndex = stack.size
-        // Inherit repeatIndex from contextSegments if matching the same ancestor step
-        val inheritedIndex =
-          if (
-            parsed.repeatIndex == null &&
-              depthIndex < contextSegments.size &&
-              contextSegments[depthIndex].name == parsed.name &&
-              prefixMatches(stack, contextSegments, depthIndex)
-          ) {
-            contextSegments[depthIndex].repeatIndex
-          } else {
-            parsed.repeatIndex
-          }
-        stack.add(PathSegment(parsed.name, inheritedIndex))
-      }
-    }
-  }
-
-  private fun prefixMatches(a: List<PathSegment>, b: List<PathSegment>, length: Int): Boolean {
-    for (i in 1 until length) {
-      if (a[i].name != b[i].name) return false
-      val idxA = a[i].repeatIndex ?: 1
-      val idxB = b[i].repeatIndex ?: 1
-      if (idxA != idxB) return false
-    }
-    return true
-  }
-
-  fun parseSegments(path: String): List<PathSegment> =
-    path.trim('/').split('/').filter { it.isNotEmpty() }.map { parseSingleSegment(it) }
-
-  fun parseSingleSegment(segment: String): PathSegment {
-    val bracketStart = segment.indexOf('[')
-    val bracketEnd = segment.indexOf(']')
-    if (bracketStart > 0 && bracketEnd > bracketStart) {
-      val rawName = segment.substring(0, bracketStart)
-      val name = if (rawName == "orx:meta") "meta" else rawName
-      val idx = segment.substring(bracketStart + 1, bracketEnd).trim().toIntOrNull()
-      return PathSegment(name, idx)
-    }
-    val name = if (segment == "orx:meta") "meta" else segment
-    return PathSegment(name, null)
-  }
-
-  private fun stripPredicate(segment: String): String {
-    val idx = segment.indexOf('[')
-    return if (idx > 0) segment.substring(0, idx) else segment
-  }
-
   /** Returns true if a [FieldValue] is null or contains an empty/unpopulated answer. */
   fun isFieldValueEmpty(fv: FieldValue?): Boolean {
     if (fv == null) return true
@@ -231,76 +40,6 @@ internal object RecordMutator {
   }
 
   /**
-   * Builds the initial [RecordNode] for a new form session by merging schema structure and default
-   * values from `FormDef.model.primary_instance`.
-   */
-  fun buildInitialRecordNode(
-    schema: RecordSchema?,
-    defaultValues: RecordNode?,
-    existingNode: RecordNode? = null,
-  ): RecordNode {
-    if (existingNode != null) {
-      return mergeNodes(
-        base = buildTemplateNode(schema?.fields ?: emptyList(), defaultValues),
-        override = existingNode,
-      )
-    }
-    return buildTemplateNode(schema?.fields ?: emptyList(), defaultValues)
-  }
-
-  /** Builds a default [RecordNode] for a newly inserted repeat instance. */
-  fun buildDefaultRepeatItemNode(
-    repeatFieldDef: FieldDefinition?,
-    defaultTemplateNode: RecordNode? = null,
-  ): RecordNode = buildTemplateNode(repeatFieldDef?.fields ?: emptyList(), defaultTemplateNode)
-
-  private fun buildTemplateNode(
-    schemaFields: List<FieldDefinition>,
-    defaults: RecordNode?,
-  ): RecordNode {
-    val map = linkedMapOf<String, FieldValue>()
-    val schemaByName = schemaFields.associateBy { it.name }
-
-    for (fieldDef in schemaFields) {
-      val defaultVal = defaults?.fields?.get(fieldDef.name)
-      if (fieldDef.is_repeated && fieldDef.type == DataType.TYPE_MESSAGE) {
-        val defaultRepeatItems = defaultVal?.repeat_value?.nodes ?: emptyList()
-        val mergedItems = defaultRepeatItems.map { itemNode ->
-          buildTemplateNode(fieldDef.fields, itemNode)
-        }
-        map[fieldDef.name] = FieldValue(repeat_value = RecordNodeList(nodes = mergedItems))
-      } else if (fieldDef.type == DataType.TYPE_MESSAGE) {
-        val childNode = buildTemplateNode(fieldDef.fields, defaultVal?.node_value)
-        map[fieldDef.name] = FieldValue(node_value = childNode)
-      } else if (defaultVal != null) {
-        map[fieldDef.name] = defaultVal
-      }
-    }
-
-    // Also include any default fields not explicitly listed in schemaFields
-    for ((k, v) in defaults?.fields ?: emptyMap()) {
-      if (!schemaByName.containsKey(k)) {
-        map[k] = v
-      }
-    }
-    return RecordNode(fields = map)
-  }
-
-  private fun mergeNodes(base: RecordNode, override: RecordNode): RecordNode {
-    val merged = linkedMapOf<String, FieldValue>()
-    merged.putAll(base.fields)
-    for ((key, overVal) in override.fields) {
-      val baseVal = merged[key]
-      if (baseVal?.node_value != null && overVal.node_value != null) {
-        merged[key] = FieldValue(node_value = mergeNodes(baseVal.node_value, overVal.node_value))
-      } else {
-        merged[key] = overVal
-      }
-    }
-    return RecordNode(fields = merged)
-  }
-
-  /**
    * Reads a [FieldValue] at [canonicalPath] from [rootNode] (or [metadata] if targeting
    * `meta/...`).
    */
@@ -310,7 +49,7 @@ internal object RecordMutator {
     rootAliases: Set<String>,
     canonicalPath: String,
   ): FieldValue? {
-    val segments = parseSegments(canonicalPath)
+    val segments = RecordPaths.parseSegments(canonicalPath)
     val steps =
       if (segments.isNotEmpty() && segments.first().name in rootAliases) {
         segments.drop(1)
@@ -322,7 +61,7 @@ internal object RecordMutator {
     // Check if targeting <meta>
     if (steps.first().name == "meta" && steps.size == 2) {
       val metaField = steps[1].name
-      readMetadataFieldValue(metadata, metaField)?.let {
+      RecordMetadataFields.readMetadataFieldValue(metadata, metaField)?.let {
         return it
       }
     }
@@ -332,7 +71,7 @@ internal object RecordMutator {
 
   private fun getFromRecordNode(
     node: RecordNode,
-    steps: List<PathSegment>,
+    steps: List<RecordPaths.PathSegment>,
     index: Int,
   ): FieldValue? {
     val seg = steps[index]
@@ -356,49 +95,6 @@ internal object RecordMutator {
     }
   }
 
-  private fun readMetadataFieldValue(metadata: RecordMetadata?, fieldName: String): FieldValue? {
-    if (metadata == null) return null
-    return when (fieldName) {
-      "instanceID",
-      "instance_id" ->
-        metadata.instance_id
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "timeStart",
-      "start_time" ->
-        metadata.start_time?.let { FieldValue(scalar_value = TypedValue(timestamp_value = it)) }
-      "timeEnd",
-      "end_time" ->
-        metadata.end_time?.let { FieldValue(scalar_value = TypedValue(timestamp_value = it)) }
-      "today" -> metadata.today?.let { FieldValue(scalar_value = TypedValue(date_value = it)) }
-      "deviceID",
-      "device_id" ->
-        metadata.device_id
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "subscriberID",
-      "subscriber_id" ->
-        metadata.subscriber_id
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "simSerial",
-      "sim_serial" ->
-        metadata.sim_serial
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "phoneNumber",
-      "phone_number" ->
-        metadata.phone_number
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      "audit" ->
-        metadata.audit_file_uri
-          .takeIf { it.isNotEmpty() }
-          ?.let { FieldValue(scalar_value = TypedValue(string_value = it)) }
-      else -> null
-    }
-  }
-
   /**
    * Writes [newValue] at [canonicalPath] into [rootNode] and/or [metadata], returning both updated
    * parts as a [RecordUpdate].
@@ -410,7 +106,7 @@ internal object RecordMutator {
     canonicalPath: String,
     newValue: FieldValue?,
   ): RecordUpdate {
-    val segments = parseSegments(canonicalPath)
+    val segments = RecordPaths.parseSegments(canonicalPath)
     val steps =
       if (segments.isNotEmpty() && segments.first().name in rootAliases) {
         segments.drop(1)
@@ -422,7 +118,8 @@ internal object RecordMutator {
     var updatedMetadata = metadata
     if (steps.first().name == "meta" && steps.size == 2) {
       val metaField = steps[1].name
-      val metaUpdated = updateMetadataField(metadata ?: RecordMetadata(), metaField, newValue)
+      val metaUpdated =
+        RecordMetadataFields.updateMetadataField(metadata ?: RecordMetadata(), metaField, newValue)
       if (metaUpdated != null) {
         updatedMetadata = metaUpdated
       }
@@ -432,49 +129,9 @@ internal object RecordMutator {
     return RecordUpdate(updatedRoot, updatedMetadata)
   }
 
-  private fun updateMetadataField(
-    meta: RecordMetadata,
-    fieldName: String,
-    fv: FieldValue?,
-  ): RecordMetadata? {
-    val strVal = fv?.scalar_value?.let { XPathValue.fromTypedValue(it).toXPathString() } ?: ""
-    val tsVal: Instant? =
-      fv?.scalar_value?.timestamp_value
-        ?: fv?.scalar_value?.date_value?.let {
-          TemporalUtils.epochDaysToInstant(TemporalUtils.dateToEpochDays(it))
-        }
-        ?: TemporalUtils.tryParseToEpochDays(strVal)?.let { TemporalUtils.epochDaysToInstant(it) }
-    val dateVal: Date? =
-      fv?.scalar_value?.date_value
-        ?: fv?.scalar_value?.timestamp_value?.let {
-          TemporalUtils.epochDaysToDate(TemporalUtils.timestampToEpochDays(it).toLong())
-        }
-        ?: TemporalUtils.tryParseDate(strVal)
-
-    return when (fieldName) {
-      "instanceID",
-      "instance_id" -> meta.copy(instance_id = strVal)
-      "timeStart",
-      "start_time" -> meta.copy(start_time = tsVal)
-      "timeEnd",
-      "end_time" -> meta.copy(end_time = tsVal)
-      "today" -> meta.copy(today = dateVal)
-      "deviceID",
-      "device_id" -> meta.copy(device_id = strVal)
-      "subscriberID",
-      "subscriber_id" -> meta.copy(subscriber_id = strVal)
-      "simSerial",
-      "sim_serial" -> meta.copy(sim_serial = strVal)
-      "phoneNumber",
-      "phone_number" -> meta.copy(phone_number = strVal)
-      "audit" -> meta.copy(audit_file_uri = strVal)
-      else -> null
-    }
-  }
-
   private fun setInRecordNode(
     node: RecordNode,
-    steps: List<PathSegment>,
+    steps: List<RecordPaths.PathSegment>,
     index: Int,
     newValue: FieldValue?,
   ): RecordNode {
@@ -513,7 +170,7 @@ internal object RecordMutator {
     rootAliases: Set<String>,
     repeatCanonicalPath: String,
   ): List<RecordNode> {
-    val segments = parseSegments(repeatCanonicalPath)
+    val segments = RecordPaths.parseSegments(repeatCanonicalPath)
     val steps =
       if (segments.isNotEmpty() && segments.first().name in rootAliases) {
         segments.drop(1)
@@ -532,7 +189,7 @@ internal object RecordMutator {
     repeatCanonicalPath: String,
     instances: List<RecordNode>,
   ): RecordNode {
-    val segments = parseSegments(repeatCanonicalPath)
+    val segments = RecordPaths.parseSegments(repeatCanonicalPath)
     val steps =
       if (segments.isNotEmpty() && segments.first().name in rootAliases) {
         segments.drop(1)
@@ -600,10 +257,3 @@ internal object RecordMutator {
     return RecordNode(fields = prunedFields)
   }
 }
-
-/**
- * A record's data tree and metadata after a write.
- *
- * [metadata] is `null` only when the record being written had no metadata to begin with.
- */
-internal data class RecordUpdate(val node: RecordNode, val metadata: RecordMetadata?)

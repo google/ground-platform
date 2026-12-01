@@ -7,10 +7,10 @@
     <ID>ComplexCondition:LabelResolver.kt$LabelResolver$rawPrimary.isEmpty() &amp;&amp; rawShort == null &amp;&amp; rawGuidance == null &amp;&amp; media == null &amp;&amp; labelDef.outputs.isEmpty()</ID>
     <ID>ComplexCondition:LookupFunctions.kt$LookupFunctions$controls.any { it.field_ref == s1 || it.field_ref.substringAfterLast('/') == s1 } &amp;&amp; controls.none { it.field_ref == s0 || it.field_ref.substringAfterLast('/') == s0 }</ID>
     <ID>ComplexCondition:NodeSetFunctions.kt$NodeSetFunctions$target is XPathNode.InstanceRootElementNode &amp;&amp; context.contextNode.parent === target &amp;&amp; (context.contextNode.siblingRepeatCount &gt; 1 || context.contextPosition &gt; 1)</ID>
-    <ID>ComplexCondition:ProtoJsonRecordDecoder.kt$ProtoJsonRecordDecoder$expectedType == DataType.TYPE_GEOSHAPE || (expectedType != DataType.TYPE_GEOTRACE &amp;&amp; pts.size &gt;= 4 &amp;&amp; pts.first() == pts.last())</ID>
-    <ID>ComplexCondition:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$instanceId.isNotEmpty() || startTimeStr.isNotEmpty() || endTimeStr.isNotEmpty() || todayStr.isNotEmpty() || deviceId.isNotEmpty() || subscriberId.isNotEmpty() || simSerial.isNotEmpty() || phoneNumber.isNotEmpty() || auditUri.isNotEmpty()</ID>
-    <ID>ComplexCondition:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$lat &lt; -90.0 || lat &gt; 90.0 || lon &lt; -180.0 || lon &gt; 180.0</ID>
-    <ID>ComplexCondition:RecordMutator.kt$RecordMutator$parsed.repeatIndex == null &amp;&amp; depthIndex &lt; contextSegments.size &amp;&amp; contextSegments[depthIndex].name == parsed.name &amp;&amp; prefixMatches(stack, contextSegments, depthIndex)</ID>
+    <ID>ComplexCondition:ProtoJsonTypedValueDecoder.kt$ProtoJsonTypedValueDecoder$expectedType == DataType.TYPE_GEOSHAPE || (expectedType != DataType.TYPE_GEOTRACE &amp;&amp; pts.size &gt;= 4 &amp;&amp; pts.first() == pts.last())</ID>
+    <ID>ComplexCondition:RecordInstanceScalarText.kt$RecordInstanceScalarText$lat &lt; -90.0 || lat &gt; 90.0 || lon &lt; -180.0 || lon &gt; 180.0</ID>
+    <ID>ComplexCondition:RecordInstanceXmlDeserializer.kt$RecordInstanceXmlDeserializer$instanceId.isNotEmpty() || startTimeStr.isNotEmpty() || endTimeStr.isNotEmpty() || todayStr.isNotEmpty() || deviceId.isNotEmpty() || subscriberId.isNotEmpty() || simSerial.isNotEmpty() || phoneNumber.isNotEmpty() || auditUri.isNotEmpty()</ID>
+    <ID>ComplexCondition:RecordPaths.kt$RecordPaths$parsed.repeatIndex == null &amp;&amp; depthIndex &lt; contextSegments.size &amp;&amp; contextSegments[depthIndex].name == parsed.name &amp;&amp; prefixMatches(stack, contextSegments, depthIndex)</ID>
     <ID>ComplexCondition:RingValidator.kt$RingValidator$((d1 &gt; 0 &amp;&amp; d2 &lt; 0) || (d1 &lt; 0 &amp;&amp; d2 &gt; 0)) &amp;&amp; ((d3 &gt; 0 &amp;&amp; d4 &lt; 0) || (d3 &lt; 0 &amp;&amp; d4 &gt; 0))</ID>
     <ID>ComplexCondition:TextProtoParser.kt$TextProtoParser$c.isLetterOrDigit() || c == '_' || c == '-' || c == '/' || c == '.'</ID>
     <ID>ComplexCondition:TextProtoParser.kt$TextProtoParser$c.isWhitespace() || c == '#' || c == '{' || c == '}' || c == '&lt;' || c == '&gt;' || c == '[' || c == ']' || c == ':' || c == ',' || c == ';'</ID>
@@ -32,7 +32,6 @@
     <ID>CyclomaticComplexMethod:DataMutations.kt$DataMutations$fun applySubmissionDelete(record: SubmissionRecord, delete: SubmissionRecord): SubmissionRecord</ID>
     <ID>CyclomaticComplexMethod:DataMutations.kt$DataMutations$fun mergeEntity(base: EntityRecord, upsert: EntityRecord): EntityRecord</ID>
     <ID>CyclomaticComplexMethod:DataMutations.kt$DataMutations$fun mergeSubmission(base: SubmissionRecord, upsert: SubmissionRecord): SubmissionRecord</ID>
-    <ID>CyclomaticComplexMethod:DefaultSamplingEngine.kt$DefaultSamplingEngine$private fun validate(area: SamplingArea, design: SampleDesign): String?</ID>
     <ID>CyclomaticComplexMethod:DependencyAnalyzer.kt$DependencyAnalyzer$private fun visit(expr: XPathExpr, out: MutableSet&lt;XPathDependency&gt;)</ID>
     <ID>CyclomaticComplexMethod:EntityStateEvaluator.kt$EntityStateEvaluator$fun evaluate( fieldStates: Map&lt;String, FieldState&gt;, rootEvalContext: EvaluationContext, ): List&lt;EntityState&gt;</ID>
     <ID>CyclomaticComplexMethod:FormDefXmlDeserializer.kt$FormDefXmlDeserializer$fun deserialize(xml: String): FormDef</ID>
@@ -43,21 +42,22 @@
     <ID>CyclomaticComplexMethod:LookupFunctions.kt$LookupFunctions$private fun evaluateChoiceName( arg0: XPathValue, arg1: XPathValue, context: EvaluationContext, ): XPathValue</ID>
     <ID>CyclomaticComplexMethod:OrganizationMutations.kt$OrganizationMutations$fun applyDelete(org: Organization, delete: Organization): Organization</ID>
     <ID>CyclomaticComplexMethod:OrganizationMutations.kt$OrganizationMutations$fun merge(base: Organization, upsert: Organization): Organization</ID>
+    <ID>CyclomaticComplexMethod:PlotPlacementStrategies.kt$PlotPlacementStrategies$private fun validate(area: SamplingArea, design: SampleDesign): String?</ID>
     <ID>CyclomaticComplexMethod:PreloadExecutor.kt$PreloadExecutor$fun execute( rawNode: RecordNode, metadata: RecordMetadata, isFirstLoad: Boolean, isFinalize: Boolean, ): Pair&lt;RecordNode, RecordMetadata&gt;</ID>
     <ID>CyclomaticComplexMethod:ProtoJsonRecordDecoder.kt$ProtoJsonRecordDecoder$private fun decodeFieldValueElement( element: JsonElement, fieldDef: FieldDefinition? = null, ): FieldValue?</ID>
-    <ID>CyclomaticComplexMethod:ProtoJsonRecordDecoder.kt$ProtoJsonRecordDecoder$private fun decodeObjectTypedValue(obj: JsonObject): TypedValue</ID>
-    <ID>CyclomaticComplexMethod:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$fun deserializeFromElement( root: XmlElement, schema: RecordSchema? = null, formDef: FormDef? = null, ): RecordInstance</ID>
+    <ID>CyclomaticComplexMethod:ProtoJsonTypedValueDecoder.kt$ProtoJsonTypedValueDecoder$private fun decodeObjectTypedValue(obj: JsonObject): TypedValue</ID>
+    <ID>CyclomaticComplexMethod:RecordInstanceScalarText.kt$RecordInstanceScalarText$internal fun parseScalarValue(text: String, explicitType: DataType?): TypedValue</ID>
+    <ID>CyclomaticComplexMethod:RecordInstanceXmlDeserializer.kt$RecordInstanceXmlDeserializer$fun deserializeFromElement( root: XmlElement, schema: RecordSchema? = null, formDef: FormDef? = null, ): RecordInstance</ID>
+    <ID>CyclomaticComplexMethod:RecordInstanceXmlDeserializer.kt$RecordInstanceXmlDeserializer$private fun parseRecordNode( parentElement: XmlElement, currentPath: String, fieldDefs: Map&lt;String, FieldDefinition&gt;, bindingTypes: Map&lt;String, DataType&gt;, isRoot: Boolean, ): RecordNode</ID>
     <ID>CyclomaticComplexMethod:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$fun serializeToElement(record: RecordInstance, rootElementName: String = "data"): XmlElement</ID>
-    <ID>CyclomaticComplexMethod:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$private fun parseRecordNode( parentElement: XmlElement, currentPath: String, fieldDefs: Map&lt;String, FieldDefinition&gt;, bindingTypes: Map&lt;String, DataType&gt;, isRoot: Boolean, ): RecordNode</ID>
-    <ID>CyclomaticComplexMethod:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$private fun parseScalarValue(text: String, explicitType: DataType?): TypedValue</ID>
-    <ID>CyclomaticComplexMethod:RecordMutator.kt$RecordMutator$fun resolveCanonicalPath( rawPath: String, rootName: String, rootAliases: Set&lt;String&gt;, contextCanonicalPath: String = "/$rootName", ): String</ID>
+    <ID>CyclomaticComplexMethod:RecordPaths.kt$RecordPaths$fun resolveCanonicalPath( rawPath: String, rootName: String, rootAliases: Set&lt;String&gt;, contextCanonicalPath: String = "/$rootName", ): String</ID>
     <ID>CyclomaticComplexMethod:RingValidator.kt$RingValidator$fun findSelfIntersection(ring: Ring): Pair&lt;Int, Int&gt;?</ID>
     <ID>CyclomaticComplexMethod:RingValidator.kt$RingValidator$internal fun segmentsIntersect(p1: GeoCoord, p2: GeoCoord, q1: GeoCoord, q2: GeoCoord): Boolean</ID>
     <ID>CyclomaticComplexMethod:SecondaryInstanceProvider.kt$InMemorySecondaryInstanceProvider.Companion$private fun formatGeoJsonGeometryToOdk(geomObj: JsonObject): String</ID>
-    <ID>CyclomaticComplexMethod:SurveyMutations.kt$SurveyMutations$fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl</ID>
+    <ID>CyclomaticComplexMethod:SurveyAclMutations.kt$SurveyAclMutations$fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl</ID>
+    <ID>CyclomaticComplexMethod:SurveyAclMutations.kt$SurveyAclMutations$fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl</ID>
     <ID>CyclomaticComplexMethod:SurveyMutations.kt$SurveyMutations$fun applyDelete(survey: SurveyDef, delete: SurveyDef): SurveyDef</ID>
     <ID>CyclomaticComplexMethod:SurveyMutations.kt$SurveyMutations$fun merge(base: SurveyDef, upsert: SurveyDef): SurveyDef</ID>
-    <ID>CyclomaticComplexMethod:SurveyMutations.kt$SurveyMutations$fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl</ID>
     <ID>CyclomaticComplexMethod:TextProtoParser.kt$TextProtoParser$private fun parseScalarValue(): TextProtoValue</ID>
     <ID>CyclomaticComplexMethod:XFormsBodyBuilder.kt$XFormsBodyBuilder$private fun buildControlElement( control: ControlDef, rootName: String, enclosingPath: String, ): XmlElement</ID>
     <ID>CyclomaticComplexMethod:XFormsBodyParser.kt$XFormsBodyParser$private fun parseControlDef( controlEl: XmlElement, rootName: String, enclosingPath: String, bindIdToNodeset: Map&lt;String, String&gt;, selectOnePaths: MutableSet&lt;String&gt;, selectMultiplePaths: MutableSet&lt;String&gt;, ): ControlDef</ID>
@@ -85,7 +85,7 @@
     <ID>LongMethod:ListBackedSyncService.kt$ListBackedSyncService$private suspend fun page( scope: SyncScope, cursor: ScopeCursor, request: SyncChangesRequest, ): ScopeChanges</ID>
     <ID>LongMethod:LookupFunctions.kt$LookupFunctions$private fun evaluateChoiceName( arg0: XPathValue, arg1: XPathValue, context: EvaluationContext, ): XPathValue</ID>
     <ID>LongMethod:PreloadExecutor.kt$PreloadExecutor$fun execute( rawNode: RecordNode, metadata: RecordMetadata, isFirstLoad: Boolean, isFinalize: Boolean, ): Pair&lt;RecordNode, RecordMetadata&gt;</ID>
-    <ID>LongMethod:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$fun deserializeFromElement( root: XmlElement, schema: RecordSchema? = null, formDef: FormDef? = null, ): RecordInstance</ID>
+    <ID>LongMethod:RecordInstanceXmlDeserializer.kt$RecordInstanceXmlDeserializer$fun deserializeFromElement( root: XmlElement, schema: RecordSchema? = null, formDef: FormDef? = null, ): RecordInstance</ID>
     <ID>LongMethod:RepeatCountReconciler.kt$RepeatCountReconciler$fun reconcile( rawNode: RecordNode, prunedNode: RecordNode, metadata: RecordMetadata, baseRecord: RecordInstance, ): RepeatReconciliationResult</ID>
     <ID>LongMethod:SurveyMutations.kt$SurveyMutations$fun applyDelete(survey: SurveyDef, delete: SurveyDef): SurveyDef</ID>
     <ID>LongMethod:SurveyMutations.kt$SurveyMutations$fun merge(base: SurveyDef, upsert: SurveyDef): SurveyDef</ID>
@@ -93,7 +93,7 @@
     <ID>LongMethod:XFormsBodyParser.kt$XFormsBodyParser$private fun parseViewComponents( containerEl: XmlElement, rootName: String, enclosingPath: String, bindIdToNodeset: Map&lt;String, String&gt;, repeatPaths: MutableSet&lt;String&gt;, selectOnePaths: MutableSet&lt;String&gt;, selectMultiplePaths: MutableSet&lt;String&gt;, ): List&lt;ViewComponent&gt;</ID>
     <ID>LongMethod:XPathLexer.kt$XPathLexer$fun tokenize(): List&lt;XPathToken&gt;</ID>
     <ID>LongMethod:XPathValue.kt$XPathValue$fun toTypedValue(targetType: DataType? = null): TypedValue?</ID>
-    <ID>LongParameterList:DefaultSamplingEngine.kt$DefaultSamplingEngine$( area: PreparedArea, bb: XyBounds, count: Int, rng: SplitMix64, hash: PointSpatialHash, minDistanceM: Double, isCancelled: () -&gt; Boolean, onPlaced: (placed: Int) -&gt; Unit, accept: (lat: Double, lng: Double) -&gt; Int, emit: (lat: Double, lng: Double, stratum: Int) -&gt; Unit, )</ID>
+    <ID>LongParameterList:PlotPlacementStrategies.kt$PlotPlacementStrategies$( area: PreparedArea, bb: XyBounds, count: Int, rng: SplitMix64, hash: PointSpatialHash, minDistanceM: Double, isCancelled: () -&gt; Boolean, onPlaced: (placed: Int) -&gt; Unit, accept: (lat: Double, lng: Double) -&gt; Int, emit: (lat: Double, lng: Double, stratum: Int) -&gt; Unit, )</ID>
     <ID>LongParameterList:XFormsBodyParser.kt$XFormsBodyParser$( repeatEl: XmlElement, wrapperLabel: LabelDef?, wrapperAppearance: String, wrapperRef: String, rootName: String, enclosingPath: String, bindIdToNodeset: Map&lt;String, String&gt;, repeatPaths: MutableSet&lt;String&gt;, selectOnePaths: MutableSet&lt;String&gt;, selectMultiplePaths: MutableSet&lt;String&gt;, )</ID>
     <ID>LoopWithTooManyJumpStatements:EntityStateEvaluator.kt$EntityStateEvaluator$for</ID>
     <ID>LoopWithTooManyJumpStatements:ImpactAggregator.kt$ImpactAggregator$for</ID>
@@ -108,9 +108,7 @@
     <ID>NestedBlockDepth:RepeatCountReconciler.kt$RepeatCountReconciler$fun reconcile( rawNode: RecordNode, prunedNode: RecordNode, metadata: RecordMetadata, baseRecord: RecordInstance, ): RepeatReconciliationResult</ID>
     <ID>NestedBlockDepth:XFormsModelParser.kt$XFormsModelParser$internal fun parsePrimaryInstanceTree( parentEl: XmlElement, parentPath: String, bindingTypeMap: Map&lt;String, DataType&gt;, repeatPaths: Set&lt;String&gt;, ): ParsedInstanceTree</ID>
     <ID>NestedBlockDepth:XPathLexer.kt$XPathLexer$fun tokenize(): List&lt;XPathToken&gt;</ID>
-    <ID>ReturnCount:CompiledForm.kt$CompiledForm$internal fun resolveComponentRelativePath(fieldRef: String, parentRelativePath: String): String</ID>
     <ID>ReturnCount:DefaultSamplingEngine.kt$DefaultSamplingEngine$override fun generate( area: SamplingArea, design: SampleDesign, onProgress: (Double) -&gt; Unit, isCancelled: () -&gt; Boolean, ): SamplingResult</ID>
-    <ID>ReturnCount:DefaultSamplingEngine.kt$DefaultSamplingEngine$private fun validate(area: SamplingArea, design: SampleDesign): String?</ID>
     <ID>ReturnCount:FieldStateEvaluator.kt$FieldStateEvaluator$private fun resolveBindingMessage( rawMessage: String, defaultMessage: String, relPath: String, messageTypeSuffix: String, evalContext: EvaluationContext, ): String</ID>
     <ID>ReturnCount:FormStateModels.kt$FormState$fun findFieldState(path: String): FieldState?</ID>
     <ID>ReturnCount:GeoUtils.kt$GeoUtils$private fun segmentsIntersect(a: GeoPoint, b: GeoPoint, c: GeoPoint, d: GeoPoint): Boolean</ID>
@@ -118,9 +116,10 @@
     <ID>ReturnCount:LookupFunctions.kt$LookupFunctions$private fun evaluateChoiceName( arg0: XPathValue, arg1: XPathValue, context: EvaluationContext, ): XPathValue</ID>
     <ID>ReturnCount:LookupFunctions.kt$LookupFunctions$private fun evaluatePullData( instanceId: String, returnField: String, keyField: String, keyVal: String, context: EvaluationContext, ): XPathValue</ID>
     <ID>ReturnCount:MediaCapture.kt$MediaCapture$fun visit(components: List&lt;ComponentState&gt;): ComponentState.ControlState?</ID>
-    <ID>ReturnCount:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$private fun parseScalarValue(text: String, explicitType: DataType?): TypedValue</ID>
-    <ID>ReturnCount:RecordInstanceXmlSerializer.kt$RecordInstanceXmlSerializer$private fun tryParseGeoPoint(text: String): GeoPoint?</ID>
-    <ID>ReturnCount:RecordMutator.kt$RecordMutator$private fun getFromRecordNode( node: RecordNode, steps: List&lt;PathSegment&gt;, index: Int, ): FieldValue?</ID>
+    <ID>ReturnCount:PlotPlacementStrategies.kt$PlotPlacementStrategies$private fun validate(area: SamplingArea, design: SampleDesign): String?</ID>
+    <ID>ReturnCount:RecordInstanceScalarText.kt$RecordInstanceScalarText$internal fun parseScalarValue(text: String, explicitType: DataType?): TypedValue</ID>
+    <ID>ReturnCount:RecordInstanceScalarText.kt$RecordInstanceScalarText$private fun tryParseGeoPoint(text: String): GeoPoint?</ID>
+    <ID>ReturnCount:RecordMutator.kt$RecordMutator$private fun getFromRecordNode( node: RecordNode, steps: List&lt;RecordPaths.PathSegment&gt;, index: Int, ): FieldValue?</ID>
     <ID>ReturnCount:RingValidator.kt$RingValidator$fun findSelfIntersection(ring: Ring): Pair&lt;Int, Int&gt;?</ID>
     <ID>ReturnCount:S2Geometry.kt$S2$fun remainderNear(x: Double, y: Double): Double</ID>
     <ID>ReturnCount:SampleEncoding.kt$SampleEncoding$fun decodeSamples(value: String): List&lt;GeoCoord&gt;?</ID>
@@ -128,7 +127,7 @@
     <ID>ReturnCount:TemporalUtils.kt$TemporalUtils$fun tryParseTime(str: String): TimeOfDay?</ID>
     <ID>ReturnCount:TemporalUtils.kt$TemporalUtils$fun tryParseToEpochDays(str: String): Double?</ID>
     <ID>ReturnCount:XFormsBodyBuilder.kt$XFormsBodyBuilder$private fun resolveFullPath(fieldRef: String, enclosingPath: String): String</ID>
-    <ID>ReturnCount:XFormsBodyParser.kt$XFormsBodyParser$private fun extractInstanceId(nodeset: String): String</ID>
+    <ID>ReturnCount:XFormsItemsetParser.kt$XFormsItemsetParser$private fun extractInstanceId(nodeset: String): String</ID>
     <ID>ReturnCount:XFormsLiteralParser.kt$XFormsLiteralParser$internal fun parseDateLiteral(text: String): Date?</ID>
     <ID>ReturnCount:XFormsLiteralParser.kt$XFormsLiteralParser$internal fun parseGeoPointString(text: String): GeoPoint?</ID>
     <ID>ReturnCount:XFormsLiteralParser.kt$XFormsLiteralParser$internal fun parseTimeLiteral(text: String): TimeOfDay?</ID>

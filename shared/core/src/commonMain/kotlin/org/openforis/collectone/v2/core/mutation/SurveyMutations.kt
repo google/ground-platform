@@ -16,17 +16,11 @@
 package org.openforis.collectone.v2.core.mutation
 
 import openforis.collectone.v1.forms.FormDef
-import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.FormLaunchConfig
-import openforis.collectone.v1.survey.LayerDef
 import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.OfflineTilePackageDef
-import openforis.collectone.v1.survey.PeerDataVisibility
 import openforis.collectone.v1.survey.QuotaLimits
-import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.Role
-import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyState
@@ -60,8 +54,8 @@ object SurveyMutations {
     delete: SurveyAcl? = null,
     upsert: SurveyAcl? = null,
   ): SurveyAcl {
-    val afterDelete = if (delete != null) applyAclDelete(acl, delete) else acl
-    return if (upsert != null) mergeAcl(afterDelete, upsert) else afterDelete
+    val afterDelete = if (delete != null) SurveyAclMutations.applyAclDelete(acl, delete) else acl
+    return if (upsert != null) SurveyAclMutations.mergeAcl(afterDelete, upsert) else afterDelete
   }
 
   /**
@@ -99,7 +93,10 @@ object SurveyMutations {
       val q = delete.quota_limits
       s =
         if (q == QuotaLimits()) s.copy(quota_limits = null)
-        else s.copy(quota_limits = s.quota_limits?.let { applyQuotaDelete(it, q) })
+        else
+          s.copy(
+            quota_limits = s.quota_limits?.let { QuotaLimitsMutations.applyQuotaDelete(it, q) }
+          )
     }
     if (delete.xforms_xml_by_form_id.isNotEmpty()) {
       s =
@@ -119,7 +116,10 @@ object SurveyMutations {
       val dm = delete.map_config
       s =
         if (dm == MapConfig()) s.copy(map_config = null)
-        else s.copy(map_config = s.map_config?.let { applyMapConfigDelete(it, dm) })
+        else
+          s.copy(
+            map_config = s.map_config?.let { SurveyMapConfigMutations.applyMapConfigDelete(it, dm) }
+          )
     }
     if (delete.forms.isNotEmpty()) {
       s =
@@ -229,7 +229,8 @@ object SurveyMutations {
       s =
         s.copy(
           quota_limits =
-            s.quota_limits?.let { mergeQuotaLimits(it, upsert.quota_limits) } ?: upsert.quota_limits
+            s.quota_limits?.let { QuotaLimitsMutations.mergeQuotaLimits(it, upsert.quota_limits) }
+              ?: upsert.quota_limits
         )
     }
     if (upsert.translations != null) {
@@ -245,7 +246,8 @@ object SurveyMutations {
       s =
         s.copy(
           map_config =
-            s.map_config?.let { mergeMapConfig(it, upsert.map_config) } ?: upsert.map_config
+            s.map_config?.let { SurveyMapConfigMutations.mergeMapConfig(it, upsert.map_config) }
+              ?: upsert.map_config
         )
     }
     if (upsert.forms.isNotEmpty()) {
@@ -298,233 +300,5 @@ object SurveyMutations {
         )
     }
     return s
-  }
-
-  private fun applyMapConfigDelete(base: MapConfig, del: MapConfig): MapConfig {
-    var mc = base
-    if (del.initial_center != null) mc = mc.copy(initial_center = null)
-    if (del.initial_zoom != 0.0) mc = mc.copy(initial_zoom = 0.0)
-    if (del.survey_area != null) mc = mc.copy(survey_area = null)
-    if (del.layers.isNotEmpty()) {
-      mc =
-        mc.copy(
-          layers =
-            mc.layers.applyKeyedDelete(
-              deleteItems = del.layers,
-              keyOf = { it.id },
-              isLeaf = { it == LayerDef(id = it.id) },
-              applyBranchDelete = { b, d ->
-                var l = b
-                if (d.label.isNotEmpty()) l = l.copy(label = "")
-                if (d.visible_by_default) l = l.copy(visible_by_default = false)
-                if (d.default_style != null) l = l.copy(default_style = null)
-                if (d.entity_dataset_id != null) l = l.copy(entity_dataset_id = null)
-                if (d.form_geometry != null) l = l.copy(form_geometry = null)
-                l
-              },
-            )
-        )
-    }
-    if (del.offline_tile_packages.isNotEmpty()) {
-      mc =
-        mc.copy(
-          offline_tile_packages =
-            mc.offline_tile_packages.applyKeyedDelete(
-              deleteItems = del.offline_tile_packages,
-              keyOf = { it.id },
-              isLeaf = { it == OfflineTilePackageDef(id = it.id) },
-              applyBranchDelete = { b, _ -> b },
-            )
-        )
-    }
-    return mc
-  }
-
-  private fun mergeMapConfig(base: MapConfig, up: MapConfig): MapConfig {
-    var mc = base
-    if (up.initial_center != null) mc = mc.copy(initial_center = up.initial_center)
-    if (up.initial_zoom != 0.0) mc = mc.copy(initial_zoom = up.initial_zoom)
-    if (up.survey_area != null) mc = mc.copy(survey_area = up.survey_area)
-    if (up.layers.isNotEmpty()) {
-      mc =
-        mc.copy(
-          layers =
-            mc.layers.mergeKeyedUpsert(
-              upsertItems = up.layers,
-              keyOf = { it.id },
-              mergeItem = { _, u -> u },
-              orderOf = { it.sort_order },
-            )
-        )
-    }
-    if (up.offline_tile_packages.isNotEmpty()) {
-      mc =
-        mc.copy(
-          offline_tile_packages =
-            mc.offline_tile_packages.mergeKeyedUpsert(
-              upsertItems = up.offline_tile_packages,
-              keyOf = { it.id },
-              mergeItem = { _, u -> u },
-              orderOf = { it.sort_order },
-            )
-        )
-    }
-    return mc
-  }
-
-  /**
-   * Clears what [delete] marks on [acl]. An entry mask with only its key removes the person; one
-   * that also sets a role, invite token, or profile clears just those.
-   */
-  fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl {
-    var a = acl
-    if (delete.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED) {
-      a = a.copy(sharing_policy = SharingPolicy.SHARING_POLICY_UNSPECIFIED)
-    }
-    if (delete.peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED) {
-      a = a.copy(peer_data_visibility = PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED)
-    }
-    if (delete.owner_id.isNotEmpty()) a = a.copy(owner_id = "")
-    if (delete.owner_profile != null) a = a.copy(owner_profile = null)
-    if (delete.collector_consent_required) a = a.copy(collector_consent_required = false)
-    if (delete.collector_consent_text.isNotEmpty()) a = a.copy(collector_consent_text = "")
-    if (delete.care_sovereignty_applied) a = a.copy(care_sovereignty_applied = false)
-    if (delete.quarantined_user_ids.isNotEmpty()) a = a.copy(quarantined_user_ids = emptyList())
-    if (delete.default_role != Role.ROLE_UNSPECIFIED) {
-      a = a.copy(default_role = Role.ROLE_UNSPECIFIED)
-    }
-    if (delete.entries.isNotEmpty()) {
-      a =
-        a.copy(
-          entries =
-            a.entries.applyKeyedDelete(
-              deleteItems = delete.entries,
-              keyOf = MutationKeys::aclEntryKey,
-              isLeaf = {
-                it.role == Role.ROLE_UNSPECIFIED &&
-                  it.invitation_status == AclEntry.InvitationStatus.INVITATION_STATUS_UNSPECIFIED &&
-                  it.invite_token.isEmpty() &&
-                  it.profile == null
-              },
-              applyBranchDelete = { b, d ->
-                var e = b
-                if (d.role != Role.ROLE_UNSPECIFIED) e = e.copy(role = Role.ROLE_UNSPECIFIED)
-                if (d.invite_token.isNotEmpty()) e = e.copy(invite_token = "")
-                if (d.profile != null) e = e.copy(profile = null)
-                e
-              },
-            )
-        )
-    }
-    return a
-  }
-
-  /**
-   * Merges [upsert] onto [base]. Entries merge field by field, so an upsert that only changes a
-   * role keeps the stored invite token and profile; `default_role` accepts only [SHARING_ROLES].
-   */
-  fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl {
-    var a = base
-    if (upsert.survey_id.isNotEmpty()) a = a.copy(survey_id = upsert.survey_id)
-    if (upsert.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED) {
-      a = a.copy(sharing_policy = upsert.sharing_policy)
-    }
-    if (upsert.peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED) {
-      a = a.copy(peer_data_visibility = upsert.peer_data_visibility)
-    }
-    if (upsert.owner_id.isNotEmpty()) a = a.copy(owner_id = upsert.owner_id)
-    if (upsert.owner_profile != null) a = a.copy(owner_profile = upsert.owner_profile)
-    if (upsert.collector_consent_required) a = a.copy(collector_consent_required = true)
-    if (upsert.collector_consent_text.isNotEmpty()) {
-      a = a.copy(collector_consent_text = upsert.collector_consent_text)
-    }
-    if (upsert.care_sovereignty_applied) a = a.copy(care_sovereignty_applied = true)
-    if (upsert.quarantined_user_ids.isNotEmpty()) {
-      a = a.copy(quarantined_user_ids = upsert.quarantined_user_ids)
-    }
-    if (upsert.default_role in SHARING_ROLES) {
-      a = a.copy(default_role = upsert.default_role)
-    }
-    if (upsert.entries.isNotEmpty()) {
-      a =
-        a.copy(
-          entries =
-            a.entries.mergeKeyedUpsert(
-              upsertItems = upsert.entries,
-              keyOf = MutationKeys::aclEntryKey,
-              mergeItem = { b, u ->
-                b.copy(
-                  user_id = u.user_id.ifBlank { b.user_id },
-                  email = u.email.ifBlank { b.email },
-                  role = if (u.role != Role.ROLE_UNSPECIFIED) u.role else b.role,
-                  invitation_status =
-                    if (
-                      u.invitation_status != AclEntry.InvitationStatus.INVITATION_STATUS_UNSPECIFIED
-                    ) {
-                      u.invitation_status
-                    } else {
-                      b.invitation_status
-                    },
-                  invite_token = u.invite_token.ifBlank { b.invite_token },
-                  profile = u.profile ?: b.profile,
-                  id = u.id.ifBlank { b.id },
-                  sort_order = if (u.sort_order != 0) u.sort_order else b.sort_order,
-                )
-              },
-              orderOf = { it.sort_order },
-            )
-        )
-    }
-    return a
-  }
-
-  internal fun applyQuotaDelete(base: QuotaLimits, del: QuotaLimits): QuotaLimits {
-    var q = base
-    if (del.tier != QuotaTier.QUOTA_TIER_UNSPECIFIED) {
-      q = q.copy(tier = QuotaTier.QUOTA_TIER_UNSPECIFIED)
-    }
-    if (del.max_surveys_per_owner != 0) q = q.copy(max_surveys_per_owner = 0)
-    if (del.max_forms_per_survey != 0) q = q.copy(max_forms_per_survey = 0)
-    if (del.max_questions_per_form != 0) q = q.copy(max_questions_per_form = 0)
-    if (del.max_photo_questions_per_form != 0) q = q.copy(max_photo_questions_per_form = 0)
-    if (del.max_predefined_entities != 0) q = q.copy(max_predefined_entities = 0)
-    if (del.max_acl_users != 0) q = q.copy(max_acl_users = 0)
-    if (del.max_surveys_per_user != 0) q = q.copy(max_surveys_per_user = 0)
-    if (del.max_adhoc_entities_per_user != 0) q = q.copy(max_adhoc_entities_per_user = 0)
-    if (del.max_submissions_per_entity_per_user != 0) {
-      q = q.copy(max_submissions_per_entity_per_user = 0)
-    }
-    if (del.max_generated_entities != 0) q = q.copy(max_generated_entities = 0)
-    if (del.max_area_vertices != 0) q = q.copy(max_area_vertices = 0)
-    return q
-  }
-
-  internal fun mergeQuotaLimits(base: QuotaLimits, up: QuotaLimits): QuotaLimits {
-    var q = base
-    if (up.tier != QuotaTier.QUOTA_TIER_UNSPECIFIED) q = q.copy(tier = up.tier)
-    if (up.max_surveys_per_owner != 0) q = q.copy(max_surveys_per_owner = up.max_surveys_per_owner)
-    if (up.max_forms_per_survey != 0) q = q.copy(max_forms_per_survey = up.max_forms_per_survey)
-    if (up.max_questions_per_form != 0) {
-      q = q.copy(max_questions_per_form = up.max_questions_per_form)
-    }
-    if (up.max_photo_questions_per_form != 0) {
-      q = q.copy(max_photo_questions_per_form = up.max_photo_questions_per_form)
-    }
-    if (up.max_predefined_entities != 0) {
-      q = q.copy(max_predefined_entities = up.max_predefined_entities)
-    }
-    if (up.max_acl_users != 0) q = q.copy(max_acl_users = up.max_acl_users)
-    if (up.max_surveys_per_user != 0) q = q.copy(max_surveys_per_user = up.max_surveys_per_user)
-    if (up.max_adhoc_entities_per_user != 0) {
-      q = q.copy(max_adhoc_entities_per_user = up.max_adhoc_entities_per_user)
-    }
-    if (up.max_submissions_per_entity_per_user != 0) {
-      q = q.copy(max_submissions_per_entity_per_user = up.max_submissions_per_entity_per_user)
-    }
-    if (up.max_generated_entities != 0) {
-      q = q.copy(max_generated_entities = up.max_generated_entities)
-    }
-    if (up.max_area_vertices != 0) q = q.copy(max_area_vertices = up.max_area_vertices)
-    return q
   }
 }

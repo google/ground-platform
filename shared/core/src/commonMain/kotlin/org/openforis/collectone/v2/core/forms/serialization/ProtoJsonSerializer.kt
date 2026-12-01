@@ -32,7 +32,11 @@ import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonCodec
 import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonFieldReader
+import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonRecordDecoder
+import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonRecordEncoder
+import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonTemporal
 import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonTypeMapping
+import org.openforis.collectone.v2.core.forms.serialization.json.ProtoJsonTypedValueDecoder
 import org.openforis.collectone.v2.core.forms.xpath.model.TemporalUtils
 import org.openforis.collectone.v2.core.proto.schema.CoreProtoSchema
 
@@ -145,13 +149,13 @@ object ProtoJsonSerializer {
         typeMapping(
           TypedValue.ADAPTER,
           toJson = ProtoJsonRecordEncoder::encodeTypedValueElement,
-          fromJson = { ProtoJsonRecordDecoder.decodeTypedValueElement(it) },
+          fromJson = { ProtoJsonTypedValueDecoder.decodeTypedValueElement(it) },
         ),
       "openforis.collectone.v1.forms.GeoPoint" to
         typeMapping(
           GeoPoint.ADAPTER,
           toJson = { point, _ -> ProtoJsonRecordEncoder.encodeGeoPointArray(point) },
-          fromJson = ProtoJsonRecordDecoder::decodeGeoPointElement,
+          fromJson = ProtoJsonTypedValueDecoder::decodeGeoPointElement,
         ),
       "google.protobuf.Timestamp" to
         typeMapping(
@@ -159,13 +163,13 @@ object ProtoJsonSerializer {
           toJson = { instant, _ ->
             JsonPrimitive(ProtoJsonTemporal.formatRfc3339Timestamp(instant))
           },
-          fromJson = ProtoJsonRecordDecoder::decodeTimestampElement,
+          fromJson = ProtoJsonTypedValueDecoder::decodeTimestampElement,
         ),
       "google.type.Date" to
         typeMapping(
           Date.ADAPTER,
           toJson = { date, _ -> JsonPrimitive(TemporalUtils.formatDate(date)) },
-          fromJson = ProtoJsonRecordDecoder::decodeDateElement,
+          fromJson = ProtoJsonTypedValueDecoder::decodeDateElement,
         ),
     )
 

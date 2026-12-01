@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.serialization
+package org.openforis.collectone.v2.core.forms.serialization.xforms
 
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
@@ -19,7 +19,6 @@ import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.GeoConfig
 import openforis.collectone.v1.forms.GroupDef
 import openforis.collectone.v1.forms.IntentConfig
-import openforis.collectone.v1.forms.ItemsetDef
 import openforis.collectone.v1.forms.LabelDef
 import openforis.collectone.v1.forms.OutputFragment
 import openforis.collectone.v1.forms.RangeConfig
@@ -310,7 +309,7 @@ internal object XFormsBodyParser {
 
     // Dynamic Itemset (<itemset>)
     val itemsetEl = controlEl.firstChildNamed("itemset")
-    val itemset = itemsetEl?.let { parseItemsetDef(it) }
+    val itemset = itemsetEl?.let { XFormsItemsetParser.parseItemsetDef(it) }
 
     // Range configuration
     val rangeConfig =
@@ -404,95 +403,6 @@ internal object XFormsBodyParser {
     }
 
     return LabelDef(text = textBuilder.toString().trim(), text_id = textId, outputs = outputs)
-  }
-
-  private fun parseItemsetDef(itemsetEl: XmlElement): ItemsetDef {
-    val rawNodeset = itemsetEl.attr("nodeset") ?: ""
-    val isRandomize = rawNodeset.startsWith("randomize(") && rawNodeset.endsWith(")")
-    val unwrapped =
-      if (isRandomize) {
-        rawNodeset.substring(10, rawNodeset.length - 1).trim()
-      } else {
-        rawNodeset
-      }
-    val commaIdx = if (isRandomize) findTopLevelComma(unwrapped) else -1
-    val nodeset = if (commaIdx != -1) unwrapped.substring(0, commaIdx).trim() else unwrapped
-    val seedExpr = if (commaIdx != -1) unwrapped.substring(commaIdx + 1).trim() else ""
-
-    val instanceId = extractInstanceId(nodeset)
-    val nodesetPath = extractInstanceNodesetPath(nodeset)
-    val bracketStart = nodeset.indexOf('[')
-    val bracketEnd = nodeset.lastIndexOf(']')
-    val filter =
-      if (bracketStart != -1 && bracketEnd > bracketStart) {
-        nodeset.substring(bracketStart + 1, bracketEnd).trim()
-      } else {
-        ""
-      }
-
-    val valueRef = itemsetEl.firstChildNamed("value")?.attr("ref") ?: ""
-    val labelRef = itemsetEl.firstChildNamed("label")?.attr("ref") ?: ""
-
-    return ItemsetDef(
-      instance_id = instanceId,
-      nodeset_filter = filter,
-      value_ref = valueRef,
-      label_ref = labelRef,
-      randomize = isRandomize,
-      random_seed_expression = seedExpr,
-      nodeset_path = nodesetPath,
-    )
-  }
-
-  private fun extractInstanceId(nodeset: String): String {
-    val instStart = nodeset.indexOf("instance(")
-    if (instStart == -1) return ""
-    val quoteStart = nodeset.indexOfAny(charArrayOf('\'', '"'), instStart + 9)
-    if (quoteStart == -1) return ""
-    val quoteChar = nodeset[quoteStart]
-    val quoteEnd = nodeset.indexOf(quoteChar, quoteStart + 1)
-    if (quoteEnd == -1) return ""
-    return nodeset.substring(quoteStart + 1, quoteEnd)
-  }
-
-  private fun extractInstanceNodesetPath(nodeset: String): String {
-    val instStart = nodeset.indexOf("instance(")
-    if (instStart == -1) return ""
-    val closeParen = nodeset.indexOf(')', instStart + 9)
-    if (closeParen == -1) return ""
-    val afterInstance = nodeset.substring(closeParen + 1).trim()
-    val bracketStart = afterInstance.indexOf('[')
-    val rawPath =
-      if (bracketStart != -1) {
-        afterInstance.substring(0, bracketStart).trim()
-      } else {
-        afterInstance
-      }
-    val cleaned = rawPath.removePrefix("/").removeSuffix("/")
-    return if (cleaned == "root/item" || cleaned.isEmpty()) "" else cleaned
-  }
-
-  private fun findTopLevelComma(input: String): Int {
-    var bracketDepth = 0
-    var parenDepth = 0
-    var inQuote: Char? = null
-    for (i in input.indices) {
-      val c = input[i]
-      if (inQuote != null) {
-        if (c == inQuote) inQuote = null
-      } else {
-        when (c) {
-          '\'',
-          '"' -> inQuote = c
-          '[' -> bracketDepth++
-          ']' -> bracketDepth--
-          '(' -> parenDepth++
-          ')' -> parenDepth--
-          ',' -> if (bracketDepth == 0 && parenDepth == 0) return i
-        }
-      }
-    }
-    return -1
   }
 
   private fun parseIntentString(intentStr: String): IntentConfig {

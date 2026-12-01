@@ -87,7 +87,7 @@ internal class EntityStateEvaluator(private val compiled: CompiledForm) {
       for (mapping in decl.property_mappings) {
         if (mapping.entity_property.isEmpty() || mapping.source_field_path.isEmpty()) continue
         val canonicalSource =
-          RecordMutator.resolveCanonicalPath(
+          RecordPaths.resolveCanonicalPath(
             rawPath = mapping.source_field_path,
             rootName = compiled.rootName,
             rootAliases = compiled.rootAliases,

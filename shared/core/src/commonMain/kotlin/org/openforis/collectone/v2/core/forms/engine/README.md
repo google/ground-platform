@@ -82,9 +82,13 @@ org.openforis.collectone.v2.core.forms
 └── engine/
     ├── CompiledForm.kt            # Pre-compiled XPath ASTs & topological dependency graph
     ├── FormEngine.kt              # Pure functional 5-stage evaluation & mutation engine
+    ├── FormEvaluationPipeline.kt  # The evaluation pass behind every FormEngine operation
     ├── FormEnvironment.kt         # Pluggable device/user/time preload & XPath context SPI
     ├── FormSession.kt             # Stateful session manager for UI / ViewModel integration
-    └── RecordMutator.kt           # Copy-on-write helpers for immutable Record trees
+    ├── RecordMutator.kt           # Copy-on-write helpers for immutable Record trees
+    ├── RecordPaths.kt             # Root names, schema paths, canonical paths, path segments
+    ├── RecordTemplates.kt         # Initial record and default repeat item nodes
+    └── RecordMetadataFields.kt    # Record metadata fields addressed as paths
 ```
 
 ### Runtime State Model (`org.openforis.collectone.v2.core.forms.model`)

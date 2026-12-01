@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.serialization
+package org.openforis.collectone.v2.core.forms.serialization.xforms
 
 import openforis.collectone.v1.forms.ActionDef
 import openforis.collectone.v1.forms.ActionType
@@ -33,6 +33,9 @@ import openforis.collectone.v1.forms.SubmissionConfig
 import openforis.collectone.v1.forms.TranslationCatalog
 import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.forms.TypedValueList
+import org.openforis.collectone.v2.core.forms.serialization.CONVENTIONAL_XFORMS_PREFIXES
+import org.openforis.collectone.v2.core.forms.serialization.MODELED_XFORMS_NAMESPACES
+import org.openforis.collectone.v2.core.forms.serialization.XML_NAMESPACE
 import org.openforis.collectone.v2.core.forms.serialization.xml.XmlElement
 
 /**

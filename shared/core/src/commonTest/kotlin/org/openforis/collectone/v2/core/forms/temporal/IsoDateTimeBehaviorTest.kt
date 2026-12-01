@@ -20,9 +20,9 @@ import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.openforis.collectone.v2.core.forms.serialization.RecordInstanceXmlSerializer
-import org.openforis.collectone.v2.core.forms.serialization.XFormsLiteralFormatter
-import org.openforis.collectone.v2.core.forms.serialization.XFormsLiteralParser
+import org.openforis.collectone.v2.core.forms.serialization.xforms.RecordInstanceScalarText
+import org.openforis.collectone.v2.core.forms.serialization.xforms.XFormsLiteralFormatter
+import org.openforis.collectone.v2.core.forms.serialization.xforms.XFormsLiteralParser
 import org.openforis.collectone.v2.core.forms.xpath.model.TemporalUtils
 
 /**
@@ -173,11 +173,11 @@ class IsoDateTimeBehaviorTest {
   fun recordSerializer_formatsInstantWithAlwaysPresentMillis() {
     assertEquals(
       "1969-12-31T23:59:59.000Z",
-      RecordInstanceXmlSerializer.formatIsoInstant(ofEpochSecond(-1L, 0L)),
+      RecordInstanceScalarText.formatIsoInstant(ofEpochSecond(-1L, 0L)),
     )
     assertEquals(
       "2024-02-29T12:00:00.005Z",
-      RecordInstanceXmlSerializer.formatIsoInstant(ofEpochSecond(1709208000L, 5_000_000L)),
+      RecordInstanceScalarText.formatIsoInstant(ofEpochSecond(1709208000L, 5_000_000L)),
     )
   }
 
@@ -235,7 +235,7 @@ class IsoDateTimeBehaviorTest {
     val text = "2024-02-29T23:30:00.250+05:45"
 
     assertEquals(
-      RecordInstanceXmlSerializer.parseIsoInstant(text),
+      RecordInstanceScalarText.parseIsoInstant(text),
       XFormsLiteralParser.parseTimestampLiteral(text),
     )
   }
@@ -262,7 +262,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_positiveOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709200800L, 0L),
-      RecordInstanceXmlSerializer.parseIsoInstant("2024-02-29T12:00:00+02:00"),
+      RecordInstanceScalarText.parseIsoInstant("2024-02-29T12:00:00+02:00"),
     )
   }
 
@@ -270,7 +270,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_negativeOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709220600L, 0L),
-      RecordInstanceXmlSerializer.parseIsoInstant("2024-02-29T12:00:00-03:30"),
+      RecordInstanceScalarText.parseIsoInstant("2024-02-29T12:00:00-03:30"),
     )
   }
 
@@ -278,7 +278,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_spaceSeparator_isAccepted() {
     assertEquals(
       ofEpochSecond(1709208000L, 0L),
-      RecordInstanceXmlSerializer.parseIsoInstant("2024-02-29 12:00:00Z"),
+      RecordInstanceScalarText.parseIsoInstant("2024-02-29 12:00:00Z"),
     )
   }
 
@@ -286,7 +286,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_dateOnly_isMidnightUtc() {
     assertEquals(
       ofEpochSecond(19782L * 86_400L, 0L),
-      RecordInstanceXmlSerializer.parseIsoInstant("2024-02-29"),
+      RecordInstanceScalarText.parseIsoInstant("2024-02-29"),
     )
   }
 
@@ -295,7 +295,7 @@ class IsoDateTimeBehaviorTest {
     // Quirk: unparseable fields default to 0, so garbage becomes 0000-00-00T00:00:00Z.
     assertEquals(
       ofEpochSecond(-719560L * 86_400L, 0L),
-      RecordInstanceXmlSerializer.parseIsoInstant("garbage"),
+      RecordInstanceScalarText.parseIsoInstant("garbage"),
     )
   }
 }

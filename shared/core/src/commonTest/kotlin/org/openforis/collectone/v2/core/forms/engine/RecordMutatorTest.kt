@@ -49,24 +49,24 @@ class RecordMutatorTest {
           ),
       )
 
-    assertEquals("household", RecordMutator.resolveRootName(formDef))
+    assertEquals("household", RecordPaths.resolveRootName(formDef))
   }
 
   @Test
   fun resolveRootName_withoutSchemaName_usesFormId() {
-    assertEquals("census", RecordMutator.resolveRootName(FormDef(form_id = "census")))
+    assertEquals("census", RecordPaths.resolveRootName(FormDef(form_id = "census")))
   }
 
   @Test
   fun resolveRootName_withoutSchemaNameOrFormId_usesData() {
-    assertEquals("data", RecordMutator.resolveRootName(FormDef()))
+    assertEquals("data", RecordPaths.resolveRootName(FormDef()))
   }
 
   @Test
   fun normalizeSchemaPath_stripsRootAndRepeatIndexes() {
     assertEquals(
       "person/age",
-      RecordMutator.normalizeSchemaPath("/household/person[2]/age", rootAliases),
+      RecordPaths.normalizeSchemaPath("/household/person[2]/age", rootAliases),
     )
   }
 
@@ -74,7 +74,7 @@ class RecordMutatorTest {
   fun normalizeSchemaPath_mapsOrxMetaToMeta() {
     assertEquals(
       "meta/instanceID",
-      RecordMutator.normalizeSchemaPath("orx:meta/instanceID", rootAliases),
+      RecordPaths.normalizeSchemaPath("orx:meta/instanceID", rootAliases),
     )
   }
 
@@ -82,7 +82,7 @@ class RecordMutatorTest {
   fun resolveCanonicalPath_absolutePathWithRootAlias_isRootedAtRootName() {
     assertEquals(
       "/household/person/age",
-      RecordMutator.resolveCanonicalPath("/data/person/age", "household", rootAliases),
+      RecordPaths.resolveCanonicalPath("/data/person/age", "household", rootAliases),
     )
   }
 
@@ -90,7 +90,7 @@ class RecordMutatorTest {
   fun resolveCanonicalPath_siblingOfRepeatChild_keepsRepeatIndex() {
     assertEquals(
       "/household/person[2]/name",
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = "../name",
         rootName = "household",
         rootAliases = rootAliases,
@@ -102,8 +102,8 @@ class RecordMutatorTest {
   @Test
   fun parseSingleSegment_withIndex_returnsNameAndIndex() {
     assertEquals(
-      RecordMutator.PathSegment("person", repeatIndex = 3),
-      RecordMutator.parseSingleSegment("person[3]"),
+      RecordPaths.PathSegment("person", repeatIndex = 3),
+      RecordPaths.parseSingleSegment("person[3]"),
     )
   }
 
@@ -134,7 +134,7 @@ class RecordMutatorTest {
       )
 
     val node =
-      RecordMutator.buildInitialRecordNode(
+      RecordTemplates.buildInitialRecordNode(
         schema = schema,
         defaultValues = buildRecordNode { string("country", "Kenya") },
       )
@@ -152,7 +152,7 @@ class RecordMutatorTest {
       )
 
     val node =
-      RecordMutator.buildInitialRecordNode(
+      RecordTemplates.buildInitialRecordNode(
         schema = schema,
         defaultValues = buildRecordNode { string("country", "Kenya") },
         existingNode = buildRecordNode { string("country", "Ghana") },

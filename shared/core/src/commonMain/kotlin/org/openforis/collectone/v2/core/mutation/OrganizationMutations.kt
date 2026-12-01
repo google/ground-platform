@@ -54,7 +54,10 @@ object OrganizationMutations {
       val q = delete.quota_limits
       o =
         if (q == QuotaLimits()) o.copy(quota_limits = null)
-        else o.copy(quota_limits = o.quota_limits?.let { SurveyMutations.applyQuotaDelete(it, q) })
+        else
+          o.copy(
+            quota_limits = o.quota_limits?.let { QuotaLimitsMutations.applyQuotaDelete(it, q) }
+          )
     }
     if (delete.imagery_sources.isNotEmpty()) {
       o =
@@ -126,7 +129,7 @@ object OrganizationMutations {
       o =
         o.copy(
           quota_limits =
-            o.quota_limits?.let { SurveyMutations.mergeQuotaLimits(it, upsert.quota_limits) }
+            o.quota_limits?.let { QuotaLimitsMutations.mergeQuotaLimits(it, upsert.quota_limits) }
               ?: upsert.quota_limits
         )
     }

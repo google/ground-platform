@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.serialization
+package org.openforis.collectone.v2.core.forms.serialization.json
 
 import com.google.type.Date
 import com.google.type.TimeOfDay
@@ -29,186 +29,14 @@ import kotlinx.serialization.json.longOrNull
 import okio.ByteString.Companion.decodeBase64
 import okio.ByteString.Companion.encodeUtf8
 import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.forms.FieldDefinition
-import openforis.collectone.v1.forms.FieldValue
-import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.forms.GeoTrace
-import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.RecordNodeList
-import openforis.collectone.v1.forms.RecordSchema
 import openforis.collectone.v1.forms.TypedValue
-import openforis.collectone.v1.forms.TypedValueList
-import org.openforis.collectone.v2.core.forms.serialization.json.getProtoElement
 import org.openforis.collectone.v2.core.forms.xpath.model.TemporalUtils
 
-/**
- * Decodes the JSON of a record instance into record nodes, field values, and typed values, guided
- * by the form's schema where the JSON is ambiguous.
- */
-internal object ProtoJsonRecordDecoder {
-  internal fun buildSchemaFieldMap(
-    formDef: FormDef?,
-    schema: RecordSchema?,
-  ): Map<String, FieldDefinition> {
-    val result = linkedMapOf<String, FieldDefinition>()
-    schema?.fields?.forEach { result[it.name] = it }
-    formDef?.model?.bindings?.forEach { binding ->
-      if (binding.type != DataType.DATA_TYPE_UNSPECIFIED) {
-        val leafName = binding.field_path.trim('/').substringAfterLast('/')
-        if (leafName.isNotEmpty() && !result.containsKey(leafName)) {
-          result[leafName] = FieldDefinition(name = leafName, type = binding.type)
-        }
-      }
-    }
-    return result
-  }
-
-  private fun isLegacyFieldValueObject(obj: JsonObject): Boolean =
-    obj.containsKey("scalarValue") ||
-      obj.containsKey("scalar_value") ||
-      obj.containsKey("listValue") ||
-      obj.containsKey("list_value") ||
-      obj.containsKey("nodeValue") ||
-      obj.containsKey("node_value") ||
-      obj.containsKey("repeatValue") ||
-      obj.containsKey("repeat_value")
-
-  private fun isLegacyFieldsContainer(obj: JsonObject): Boolean {
-    if (obj.size != 1 || !obj.containsKey("fields")) return false
-    return when (val raw = obj["fields"]) {
-      is JsonArray ->
-        raw.all { it is JsonObject && it.containsKey("key") && it.containsKey("value") }
-      is JsonObject -> raw.values.all { it is JsonObject && isLegacyFieldValueObject(it) }
-      else -> false
-    }
-  }
-
-  internal fun decodeRecordNode(
-    obj: JsonObject,
-    schemaFields: Map<String, FieldDefinition> = emptyMap(),
-  ): RecordNode {
-    val fieldsMap = linkedMapOf<String, FieldValue>()
-    if (isLegacyFieldsContainer(obj)) {
-      when (val rawFields = obj["fields"]) {
-        is JsonObject -> {
-          rawFields.forEach { (key, valueEl) ->
-            val fieldDef = schemaFields[key]
-            decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
-          }
-        }
-        is JsonArray -> {
-          rawFields.forEach { entryEl ->
-            val entry = entryEl as? JsonObject ?: return@forEach
-            val key = entry.getProtoString("key")
-            val valueEl = entry["value"] ?: return@forEach
-            val fieldDef = schemaFields[key]
-            decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
-          }
-        }
-        else -> {}
-      }
-      return RecordNode(fields = fieldsMap)
-    }
-
-    obj.forEach { (key, valueEl) ->
-      if (valueEl !is JsonNull) {
-        val fieldDef = schemaFields[key]
-        decodeFieldValueElement(valueEl, fieldDef)?.let { fieldsMap[key] = it }
-      }
-    }
-    return RecordNode(fields = fieldsMap)
-  }
-
-  private fun decodeFieldValueElement(
-    element: JsonElement,
-    fieldDef: FieldDefinition? = null,
-  ): FieldValue? {
-    val expectedType =
-      fieldDef?.type?.takeIf { it != DataType.DATA_TYPE_UNSPECIFIED && !fieldDef.is_repeated }
-    return when (element) {
-      is JsonPrimitive ->
-        decodeTypedValueElement(element, expectedType)?.let { FieldValue(scalar_value = it) }
-      is JsonObject -> {
-        if (isLegacyFieldValueObject(element)) {
-          decodeLegacyFieldValue(element, fieldDef)
-        } else if (isTypedScalarObject(element)) {
-          decodeTypedValueElement(element, expectedType)?.let { FieldValue(scalar_value = it) }
-        } else {
-          val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-          FieldValue(node_value = decodeRecordNode(element, childSchema))
-        }
-      }
-      is JsonArray -> {
-        if (element.isEmpty()) {
-          if (fieldDef?.is_repeated == true && fieldDef.type == DataType.TYPE_MESSAGE) {
-            FieldValue(repeat_value = RecordNodeList(nodes = emptyList()))
-          } else {
-            FieldValue(list_value = TypedValueList(values = emptyList()))
-          }
-        } else if (
-          expectedType == DataType.TYPE_GEOPOINT ||
-            (expectedType != DataType.TYPE_SELECT_MULTIPLE && isGeoPointCoordinateArray(element))
-        ) {
-          FieldValue(scalar_value = TypedValue(geopoint_value = decodeGeoPointArray(element)))
-        } else if (is2DCoordinateArray(element)) {
-          val pts = element.mapNotNull { (it as? JsonArray)?.let(::decodeGeoPointArray) }
-          when {
-            expectedType == DataType.TYPE_GEOTRACE ->
-              FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
-            expectedType == DataType.TYPE_GEOSHAPE ->
-              FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
-            pts.size >= 4 && pts.first() == pts.last() ->
-              FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
-            else -> FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
-          }
-        } else if (element.all { it is JsonObject && !isTypedScalarObject(it) }) {
-          val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-          FieldValue(
-            repeat_value =
-              RecordNodeList(
-                nodes =
-                  element.mapNotNull {
-                    (it as? JsonObject)?.let { o -> decodeRecordNode(o, childSchema) }
-                  }
-              )
-          )
-        } else {
-          FieldValue(
-            list_value = TypedValueList(values = element.mapNotNull { decodeTypedValueElement(it) })
-          )
-        }
-      }
-    }
-  }
-
-  private fun decodeLegacyFieldValue(
-    obj: JsonObject,
-    fieldDef: FieldDefinition? = null,
-  ): FieldValue {
-    val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-    return FieldValue(
-      scalar_value =
-        obj.getProtoElement("scalar_value")?.let { decodeTypedValueElement(it, fieldDef?.type) },
-      list_value = obj.getProtoObject("list_value")?.let { decodeTypedValueList(it) },
-      node_value = obj.getProtoObject("node_value")?.let { decodeRecordNode(it, childSchema) },
-      repeat_value =
-        obj.getProtoObject("repeat_value")?.let {
-          RecordNodeList(
-            nodes = it.getProtoObjects("nodes").map { n -> decodeRecordNode(n, childSchema) }
-          )
-        },
-    )
-  }
-
-  private fun decodeTypedValueList(obj: JsonObject): TypedValueList =
-    TypedValueList(
-      values =
-        (obj.getProtoElement("values") as? JsonArray)?.mapNotNull { decodeTypedValueElement(it) }
-          ?: emptyList()
-    )
-
+/** Decodes the JSON of typed values: scalars, dates, times of day, timestamps, and geometries. */
+internal object ProtoJsonTypedValueDecoder {
   private val TYPED_SCALAR_OBJECT_KEYS =
     setOf(
       "string",
@@ -250,17 +78,17 @@ internal object ProtoJsonRecordDecoder {
       "geoshape_value",
     )
 
-  private fun isTypedScalarObject(obj: JsonObject): Boolean {
+  internal fun isTypedScalarObject(obj: JsonObject): Boolean {
     if (obj.size == 1 && obj.keys.first() in TYPED_SCALAR_OBJECT_KEYS) return true
     if (obj.containsKey("latitude") && obj.containsKey("longitude") && obj.size in 2..4) return true
     return false
   }
 
-  private fun isGeoPointCoordinateArray(arr: JsonArray): Boolean =
+  internal fun isGeoPointCoordinateArray(arr: JsonArray): Boolean =
     arr.size in 2..4 &&
       arr.all { el -> el is JsonPrimitive && !el.isString && el.doubleOrNull != null }
 
-  private fun is2DCoordinateArray(arr: JsonArray): Boolean =
+  internal fun is2DCoordinateArray(arr: JsonArray): Boolean =
     arr.isNotEmpty() && arr.all { el -> el is JsonArray && isGeoPointCoordinateArray(el) }
 
   internal fun decodeTypedValueElement(
@@ -382,7 +210,7 @@ internal object ProtoJsonRecordDecoder {
       day = obj.getProtoInt("day"),
     )
 
-  private fun decodeTimeOfDay(obj: JsonObject): TimeOfDay =
+  internal fun decodeTimeOfDay(obj: JsonObject): TimeOfDay =
     TimeOfDay(
       hours = obj.getProtoInt("hours"),
       minutes = obj.getProtoInt("minutes"),
@@ -397,7 +225,7 @@ internal object ProtoJsonRecordDecoder {
       else -> null
     }
 
-  private fun decodeGeoPointArray(arr: JsonArray): GeoPoint {
+  internal fun decodeGeoPointArray(arr: JsonArray): GeoPoint {
     fun JsonElement?.asDoubleOrNull(): Double? =
       (this as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() }
     fun JsonElement?.asDouble(): Double = asDoubleOrNull() ?: 0.0
@@ -445,46 +273,6 @@ internal object ProtoJsonRecordDecoder {
           ?: emptyList()
     )
 
-  private fun JsonObject.getProtoStringOrNull(snakeName: String): String? =
-    (getProtoElement(snakeName) as? JsonPrimitive)?.content
-
-  private fun JsonObject.getProtoString(snakeName: String): String =
-    getProtoStringOrNull(snakeName) ?: ""
-
-  private fun JsonObject.getProtoIntOrNull(snakeName: String): Int? {
-    val prim = getProtoElement(snakeName) as? JsonPrimitive ?: return null
-    return prim.intOrNull ?: prim.content.toIntOrNull()
-  }
-
-  private fun JsonObject.getProtoInt(snakeName: String): Int = getProtoIntOrNull(snakeName) ?: 0
-
-  private fun JsonObject.getProtoLongOrNull(snakeName: String): Long? {
-    val prim = getProtoElement(snakeName) as? JsonPrimitive ?: return null
-    return prim.longOrNull ?: prim.content.toLongOrNull()
-  }
-
-  private fun JsonObject.getProtoDoubleOrNull(snakeName: String): Double? {
-    val prim = getProtoElement(snakeName) as? JsonPrimitive ?: return null
-    return prim.doubleOrNull ?: prim.content.toDoubleOrNull()
-  }
-
-  private fun JsonObject.getProtoDouble(snakeName: String): Double =
-    getProtoDoubleOrNull(snakeName) ?: 0.0
-
-  private fun JsonObject.getProtoBooleanOrNull(snakeName: String): Boolean? {
-    val prim = getProtoElement(snakeName) as? JsonPrimitive ?: return null
-    return prim.booleanOrNull ?: prim.content.toBooleanStrictOrNull()
-  }
-
-  private fun JsonObject.getProtoObject(snakeName: String): JsonObject? =
-    getProtoElement(snakeName) as? JsonObject
-
-  private fun JsonObject.getProtoObjects(snakeName: String): List<JsonObject> =
-    (getProtoElement(snakeName) as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
-
-  private fun JsonObject.getProtoTimestamp(snakeName: String): Instant? =
-    getProtoElement(snakeName)?.let(::decodeTimestampElement)
-
   internal fun decodeTimestampElement(element: JsonElement): Instant? {
     return when (val el = element) {
       is JsonPrimitive -> ProtoJsonTemporal.parseRfc3339Timestamp(el.content)
@@ -494,21 +282,10 @@ internal object ProtoJsonRecordDecoder {
     }
   }
 
-  private fun JsonObject.getProtoDate(snakeName: String): Date? =
-    getProtoElement(snakeName)?.let(::decodeDateElement)
-
   internal fun decodeDateElement(element: JsonElement): Date? {
     return when (val el = element) {
       is JsonObject -> decodeDate(el)
       is JsonPrimitive -> TemporalUtils.tryParseDate(el.content)
-      else -> null
-    }
-  }
-
-  private fun JsonObject.getProtoTimeOfDay(snakeName: String): TimeOfDay? {
-    return when (val el = getProtoElement(snakeName)) {
-      is JsonObject -> decodeTimeOfDay(el)
-      is JsonPrimitive -> TemporalUtils.tryParseTime(el.content)
       else -> null
     }
   }

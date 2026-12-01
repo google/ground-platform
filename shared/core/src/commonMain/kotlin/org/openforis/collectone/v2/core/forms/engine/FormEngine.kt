@@ -26,7 +26,6 @@ import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult
 import org.openforis.collectone.v2.core.forms.model.FormState
 import org.openforis.collectone.v2.core.forms.xpath.XPathException
-import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
 
 /**
  * Stateless evaluation engine for ProtoForms and XForms specifications.
@@ -36,7 +35,6 @@ import org.openforis.collectone.v2.core.forms.xpath.model.XPathValue
  * events/actions, and XForms Entities) in pure Kotlin Multiplatform.
  */
 object FormEngine {
-
   /** Pre-compiles a [FormDef] into a [CompiledForm] with cached ASTs and dependency ordering. */
   fun compile(formDef: FormDef): CompiledForm = CompiledForm(formDef)
 
@@ -92,13 +90,18 @@ object FormEngine {
     val defaultValues = formDef.model?.primary_instance?.default_values
 
     var rawNode =
-      RecordMutator.buildInitialRecordNode(
+      RecordTemplates.buildInitialRecordNode(
         schema = schema,
         defaultValues = defaultValues,
         existingNode = existingRecord?.data_,
       )
     var metadata = existingRecord?.metadata ?: formDef.model?.metadata ?: RecordMetadata()
-    val pass = EvaluationPass(compiled, resolveActiveLanguage(formDef, activeLanguage), environment)
+    val pass =
+      EvaluationPass(
+        compiled,
+        FormEvaluationPipeline.resolveActiveLanguage(formDef, activeLanguage),
+        environment,
+      )
 
     // 1. Run preloads for initialization
     val preloaded =
@@ -141,7 +144,11 @@ object FormEngine {
         audit_log = existingRecord?.audit_log,
       )
 
-    return evaluateInternal(pass = pass, baseRecord = initialRecord, rawRecordNode = rawNode)
+    return FormEvaluationPipeline.evaluateInternal(
+      pass = pass,
+      baseRecord = initialRecord,
+      rawRecordNode = rawNode,
+    )
   }
 
   /**
@@ -154,9 +161,17 @@ object FormEngine {
     environment: FormEnvironment = FormEnvironment.DEFAULT,
   ): FormState {
     val pass =
-      EvaluationPass(compile(formDef), resolveActiveLanguage(formDef, activeLanguage), environment)
+      EvaluationPass(
+        compile(formDef),
+        FormEvaluationPipeline.resolveActiveLanguage(formDef, activeLanguage),
+        environment,
+      )
     val rawNode = recordInstance.data_ ?: RecordNode()
-    return evaluateInternal(pass = pass, baseRecord = recordInstance, rawRecordNode = rawNode)
+    return FormEvaluationPipeline.evaluateInternal(
+      pass = pass,
+      baseRecord = recordInstance,
+      rawRecordNode = rawNode,
+    )
   }
 
   /**
@@ -181,16 +196,16 @@ object FormEngine {
   ): FormState {
     requireCompiledFrom(compiled, state)
     val resolvedPath =
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = canonicalPath,
         rootName = compiled.rootName,
         rootAliases = compiled.rootAliases,
       )
-    val relPath = RecordMutator.normalizeSchemaPath(resolvedPath, compiled.rootAliases)
+    val relPath = RecordPaths.normalizeSchemaPath(resolvedPath, compiled.rootAliases)
 
     // Coerce scalar value to target DataType if needed
     val targetType = compiled.resolveDataType(relPath)
-    val coercedValue = coerceFieldValueToType(newValue, targetType)
+    val coercedValue = FormEvaluationPipeline.coerceFieldValueToType(newValue, targetType)
 
     var (updatedRawNode, updatedMetadata) =
       RecordMutator.setFieldValue(
@@ -222,7 +237,11 @@ object FormEngine {
     val updatedRecord =
       state.recordInstance.copy(metadata = updatedMetadata, data_ = updatedRawNode)
 
-    return evaluateInternal(pass = pass, baseRecord = updatedRecord, rawRecordNode = updatedRawNode)
+    return FormEvaluationPipeline.evaluateInternal(
+      pass = pass,
+      baseRecord = updatedRecord,
+      rawRecordNode = updatedRawNode,
+    )
   }
 
   /**
@@ -244,12 +263,12 @@ object FormEngine {
   ): FormState {
     requireCompiledFrom(compiled, state)
     val resolvedRepeatPath =
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = repeatPath,
         rootName = compiled.rootName,
         rootAliases = compiled.rootAliases,
       )
-    val relRepeatPath = RecordMutator.normalizeSchemaPath(resolvedRepeatPath, compiled.rootAliases)
+    val relRepeatPath = RecordPaths.normalizeSchemaPath(resolvedRepeatPath, compiled.rootAliases)
     val repeatSchema = compiled.schemaByRelativePath[relRepeatPath]
 
     val existingInstances =
@@ -258,7 +277,7 @@ object FormEngine {
         rootAliases = compiled.rootAliases,
         repeatCanonicalPath = resolvedRepeatPath,
       )
-    val newInstanceNode = RecordMutator.buildDefaultRepeatItemNode(repeatSchema)
+    val newInstanceNode = RecordTemplates.buildDefaultRepeatItemNode(repeatSchema)
     val newIndex1Based = existingInstances.size + 1
     val updatedList = existingInstances + newInstanceNode
 
@@ -291,7 +310,11 @@ object FormEngine {
     val updatedRecord =
       state.recordInstance.copy(metadata = updatedMetadata, data_ = updatedRawNode)
 
-    return evaluateInternal(pass = pass, baseRecord = updatedRecord, rawRecordNode = updatedRawNode)
+    return FormEvaluationPipeline.evaluateInternal(
+      pass = pass,
+      baseRecord = updatedRecord,
+      rawRecordNode = updatedRawNode,
+    )
   }
 
   /**
@@ -318,7 +341,7 @@ object FormEngine {
   ): FormState {
     requireCompiledFrom(compiled, state)
     val resolvedRepeatPath =
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = repeatPath,
         rootName = compiled.rootName,
         rootAliases = compiled.rootAliases,
@@ -342,7 +365,7 @@ object FormEngine {
         instances = updatedList,
       )
     val updatedRecord = state.recordInstance.copy(data_ = updatedRawNode)
-    return evaluateInternal(
+    return FormEvaluationPipeline.evaluateInternal(
       pass = EvaluationPass(compiled, state.activeLanguage, environment),
       baseRecord = updatedRecord,
       rawRecordNode = updatedRawNode,
@@ -362,7 +385,7 @@ object FormEngine {
   ): FormState {
     var currentState = state
     val compiled = compile(state.formDef)
-    val relContext = RecordMutator.normalizeSchemaPath(contextCanonicalPath, compiled.rootAliases)
+    val relContext = RecordPaths.normalizeSchemaPath(contextCanonicalPath, compiled.rootAliases)
     val contextSchema = compiled.schemaByRelativePath[relContext]
     val containerCanonicalPath =
       if (contextSchema != null && contextSchema.type != DataType.TYPE_MESSAGE) {
@@ -373,7 +396,7 @@ object FormEngine {
     for ((resultKey, targetFieldRef) in responseMappings) {
       val resultValue = intentResults[resultKey] ?: continue
       val targetCanonical =
-        RecordMutator.resolveCanonicalPath(
+        RecordPaths.resolveCanonicalPath(
           rawPath = targetFieldRef,
           rootName = compiled.rootName,
           rootAliases = compiled.rootAliases,
@@ -406,7 +429,7 @@ object FormEngine {
     environment: FormEnvironment,
   ): FormState {
     requireCompiledFrom(compiled, state)
-    return evaluateInternal(
+    return FormEvaluationPipeline.evaluateInternal(
       pass = EvaluationPass(compiled, language, environment, state.pendingRequests),
       baseRecord = state.recordInstance,
       rawRecordNode = state.rawRecordNode,
@@ -442,7 +465,11 @@ object FormEngine {
     val updatedRecord =
       state.recordInstance.copy(metadata = updatedMetadata, data_ = updatedRawNode)
     val finalState =
-      evaluateInternal(pass = pass, baseRecord = updatedRecord, rawRecordNode = updatedRawNode)
+      FormEvaluationPipeline.evaluateInternal(
+        pass = pass,
+        baseRecord = updatedRecord,
+        rawRecordNode = updatedRawNode,
+      )
     return if (finalState.isValid) {
       FinalizationResult.Success(
         recordInstance = finalState.recordInstance,
@@ -468,77 +495,4 @@ object FormEngine {
   // ===============================================================================================
   // Internal Evaluation Pipeline
   // ===============================================================================================
-
-  private fun evaluateInternal(
-    pass: EvaluationPass,
-    baseRecord: RecordInstance,
-    rawRecordNode: RecordNode,
-  ): FormState {
-    val compiled = pass.compiled
-    val record = ConvergenceLoop(pass).converge(baseRecord, rawRecordNode)
-    val effectiveRecord =
-      baseRecord.copy(
-        form_id = baseRecord.form_id.ifEmpty { compiled.formDef.form_id },
-        form_version = baseRecord.form_version.ifEmpty { compiled.formDef.version },
-        metadata = record.metadata,
-        data_ = record.prunedNode,
-      )
-    val rootEvalContext = pass.evaluationContext(effectiveRecord)
-
-    val (fieldStates, validationErrors) =
-      FieldStateEvaluator(
-          pass = pass,
-          effectiveRecord = effectiveRecord,
-          rawNode = record.rawNode,
-          relevancyMap = record.relevancyMap,
-          rootEvalContext = rootEvalContext,
-        )
-        .evaluate()
-    val rootComponents =
-      ViewMaterializer(
-          pass = pass,
-          fieldStates = fieldStates,
-          relevancyMap = record.relevancyMap,
-          dynamicRepeatCounts = record.repeatCounts,
-          effectiveRecord = effectiveRecord,
-          rootEvalContext = rootEvalContext,
-        )
-        .materialize()
-    val entityStates =
-      EntityStateEvaluator(compiled)
-        .evaluate(fieldStates = fieldStates, rootEvalContext = rootEvalContext)
-
-    return FormState(
-      formDef = compiled.formDef,
-      recordInstance = effectiveRecord,
-      rawRecordNode = record.rawNode,
-      activeLanguage = pass.activeLanguage,
-      availableLanguages =
-        (compiled.formDef.model?.translations?.languages ?: emptyList()).map { it.language },
-      fieldStates = fieldStates,
-      rootComponents = rootComponents,
-      entityStates = entityStates,
-      validationErrors = validationErrors,
-      pendingRequests = pass.pendingRequests.toList(),
-      didNotConverge = !record.converged,
-    )
-  }
-
-  private fun resolveActiveLanguage(formDef: FormDef, requestedLanguage: String?): String {
-    if (!requestedLanguage.isNullOrBlank()) return requestedLanguage
-    if (formDef.default_language.isNotBlank()) return formDef.default_language
-    val catalog = formDef.model?.translations
-    return catalog?.languages?.find { it.is_default }?.language
-      ?: catalog?.languages?.firstOrNull()?.language
-      ?: "default"
-  }
-
-  private fun coerceFieldValueToType(fv: FieldValue?, targetType: DataType): FieldValue? {
-    if (fv == null) return null
-    if (fv.list_value != null || fv.node_value != null || fv.repeat_value != null) return fv
-    val scalar = fv.scalar_value ?: return fv
-    if (targetType == DataType.DATA_TYPE_UNSPECIFIED) return fv
-    val xpVal = XPathValue.fromTypedValue(scalar)
-    return xpVal.toFieldValue(targetType) ?: fv
-  }
 }

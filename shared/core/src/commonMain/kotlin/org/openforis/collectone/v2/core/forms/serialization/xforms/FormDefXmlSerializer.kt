@@ -11,9 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.serialization
+package org.openforis.collectone.v2.core.forms.serialization.xforms
 
 import openforis.collectone.v1.forms.FormDef
+import org.openforis.collectone.v2.core.forms.serialization.JAVAROSA_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.ODK_ENTITIES_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.ODK_XFORMS_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.OPENROSA_XFORMS_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.XFORMS_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.XHTML_NAMESPACE
+import org.openforis.collectone.v2.core.forms.serialization.XML_EVENTS_NAMESPACE
 import org.openforis.collectone.v2.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.v2.core.forms.serialization.xml.XmlWriter
 

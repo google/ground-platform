@@ -32,6 +32,7 @@ import org.openforis.collectone.v2.core.library.LibraryTextProtoSerializer
 import org.openforis.collectone.v2.core.mutation.DataMutations
 import org.openforis.collectone.v2.core.mutation.LibraryMutations
 import org.openforis.collectone.v2.core.mutation.OrganizationMutations
+import org.openforis.collectone.v2.core.mutation.SurveyAclMutations
 import org.openforis.collectone.v2.core.mutation.SurveyMutations
 
 /**
@@ -104,7 +105,7 @@ class ProtoFieldCoverageTest {
   @Test
   fun surveyAclUpsert_setsEveryField() =
     assertRoundTrips(SurveyAcl::class.java, SERVER_STAMPED) {
-      SurveyMutations.mergeAcl(SurveyAcl(), it)
+      SurveyAclMutations.mergeAcl(SurveyAcl(), it)
     }
 
   @Test
@@ -137,7 +138,7 @@ class ProtoFieldCoverageTest {
 
   @Test
   fun surveyAclDelete_clearsEveryClearableField() =
-    assertClears(SurveyAcl::class.java, NOT_CLEARED_BY_DELETE, SurveyMutations::applyAclDelete)
+    assertClears(SurveyAcl::class.java, NOT_CLEARED_BY_DELETE, SurveyAclMutations::applyAclDelete)
 
   @Test
   fun organizationDelete_clearsEveryClearableField() =

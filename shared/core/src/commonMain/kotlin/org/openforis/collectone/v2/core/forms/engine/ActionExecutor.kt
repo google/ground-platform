@@ -46,13 +46,13 @@ internal class ActionExecutor(private val pass: EvaluationPass) {
 
     for (action in actions) {
       val targetCanonical =
-        RecordMutator.resolveCanonicalPath(
+        RecordPaths.resolveCanonicalPath(
           rawPath = action.target_field,
           rootName = compiled.rootName,
           rootAliases = compiled.rootAliases,
           contextCanonicalPath = contextCanonicalPath,
         )
-      val targetRel = RecordMutator.normalizeSchemaPath(targetCanonical, compiled.rootAliases)
+      val targetRel = RecordPaths.normalizeSchemaPath(targetCanonical, compiled.rootAliases)
       val targetType = compiled.resolveDataType(targetRel)
 
       when {

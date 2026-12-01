@@ -11,7 +11,7 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.core.forms.serialization
+package org.openforis.collectone.v2.core.forms.serialization.xforms
 
 import com.google.type.Date
 import com.google.type.TimeOfDay
@@ -119,8 +119,8 @@ internal object XFormsLiteralParser {
   /**
    * Signed seconds of the zone designator ending [timeAndZone] (`Z`, `+HH:MM` or `-HH:MM`; XML
    * Schema 1.0 part 2, section 3.2.7), or 0 when it has none. Matches how record values are read
-   * (`RecordInstanceXmlSerializer.parseIsoInstant`), so a default and an answer written with the
-   * same offset name the same instant.
+   * (`RecordInstanceScalarText.parseIsoInstant`), so a default and an answer written with the same
+   * offset name the same instant.
    */
   private fun zoneOffsetSeconds(timeAndZone: String): Long {
     if (timeAndZone.endsWith("Z", ignoreCase = true)) return 0L

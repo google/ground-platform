@@ -138,19 +138,19 @@ class KmlBalloonWriterStatusTest {
 
   @Test
   fun resolvePlacemarkStatusSymbol_andStripLeadingPrefix_coverCanonicalAndCustomValues() {
-    assertEquals("", KmlBalloonWriter.resolvePlacemarkStatusSymbol("", ""))
-    assertEquals("○", KmlBalloonWriter.resolvePlacemarkStatusSymbol("Pending", ""))
-    assertEquals("◐", KmlBalloonWriter.resolvePlacemarkStatusSymbol("in_progress", ""))
-    assertEquals("✓", KmlBalloonWriter.resolvePlacemarkStatusSymbol("Surveyed", ""))
-    assertEquals("✓", KmlBalloonWriter.resolvePlacemarkStatusSymbol("Completed", ""))
-    assertEquals("!", KmlBalloonWriter.resolvePlacemarkStatusSymbol("Needs review", ""))
-    assertEquals("✕", KmlBalloonWriter.resolvePlacemarkStatusSymbol("Flagged", ""))
-    assertEquals("★", KmlBalloonWriter.resolvePlacemarkStatusSymbol("", "★"))
-    assertEquals("Plot 1", KmlBalloonWriter.stripLeadingStatusSymbol("○ Plot 1"))
-    assertEquals("Plot 1", KmlBalloonWriter.stripLeadingStatusSymbol("◐ Plot 1"))
-    assertEquals("Plot 1", KmlBalloonWriter.stripLeadingStatusSymbol("✓ Plot 1"))
-    assertEquals("Plot 1", KmlBalloonWriter.stripLeadingStatusSymbol("! Plot 1"))
-    assertEquals("Plot 1", KmlBalloonWriter.stripLeadingStatusSymbol("✕ Plot 1"))
+    assertEquals("", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("", ""))
+    assertEquals("○", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("Pending", ""))
+    assertEquals("◐", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("in_progress", ""))
+    assertEquals("✓", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("Surveyed", ""))
+    assertEquals("✓", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("Completed", ""))
+    assertEquals("!", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("Needs review", ""))
+    assertEquals("✕", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("Flagged", ""))
+    assertEquals("★", KmlPlacemarkStatus.resolvePlacemarkStatusSymbol("", "★"))
+    assertEquals("Plot 1", KmlPlacemarkStatus.stripLeadingStatusSymbol("○ Plot 1"))
+    assertEquals("Plot 1", KmlPlacemarkStatus.stripLeadingStatusSymbol("◐ Plot 1"))
+    assertEquals("Plot 1", KmlPlacemarkStatus.stripLeadingStatusSymbol("✓ Plot 1"))
+    assertEquals("Plot 1", KmlPlacemarkStatus.stripLeadingStatusSymbol("! Plot 1"))
+    assertEquals("Plot 1", KmlPlacemarkStatus.stripLeadingStatusSymbol("✕ Plot 1"))
   }
 
   private fun assertPlacemark(

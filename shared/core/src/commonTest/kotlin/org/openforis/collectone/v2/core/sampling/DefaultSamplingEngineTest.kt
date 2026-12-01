@@ -309,10 +309,10 @@ class DefaultSamplingEngineTest {
 
   @Test
   fun largestRemainder_sumsToTotal() {
-    val parts = DefaultSamplingEngine.largestRemainder(10, doubleArrayOf(1.0, 1.0, 1.0))
+    val parts = PlotPlacementStrategies.largestRemainder(10, doubleArrayOf(1.0, 1.0, 1.0))
     assertEquals(listOf(4, 3, 3), parts.toList())
     val weights = DoubleArray(500) { 1.0 + (it % 7) }
-    assertEquals(100_000, DefaultSamplingEngine.largestRemainder(100_000, weights).sum())
+    assertEquals(100_000, PlotPlacementStrategies.largestRemainder(100_000, weights).sum())
   }
 
   @Test

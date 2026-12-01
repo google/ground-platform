@@ -94,7 +94,7 @@ internal class ViewMaterializer(
     val relPath = compiled.resolveComponentRelativePath(control.field_ref, parent.relativePath)
     val canonicalPath =
       if (control.field_ref.isNotEmpty()) {
-        RecordMutator.resolveCanonicalPath(
+        RecordPaths.resolveCanonicalPath(
           rawPath = control.field_ref,
           rootName = compiled.rootName,
           rootAliases = compiled.rootAliases,
@@ -148,7 +148,7 @@ internal class ViewMaterializer(
     val hasOwnNode = group.field_ref.isNotEmpty()
     val canonicalPath =
       if (hasOwnNode) {
-        RecordMutator.resolveCanonicalPath(
+        RecordPaths.resolveCanonicalPath(
           rawPath = group.field_ref,
           rootName = compiled.rootName,
           rootAliases = compiled.rootAliases,
@@ -189,7 +189,7 @@ internal class ViewMaterializer(
   ): ComponentState.RepeatGroupState {
     val relPath = compiled.resolveComponentRelativePath(repeat.field_ref, parent.relativePath)
     val canonicalPath =
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = repeat.field_ref,
         rootName = compiled.rootName,
         rootAliases = compiled.rootAliases,

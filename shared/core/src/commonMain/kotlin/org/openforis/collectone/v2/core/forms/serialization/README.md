@@ -55,6 +55,14 @@ renamed to `<prefix>2`, `<prefix>3`, and so on. The namespace URI constants
 `docs/technical/model/forms/04-bindings.md` ("Foreign Attributes").
 
 
+### Package Layout
+
+The entry points (`XFormsXmlSerializer`, `ProtoJsonSerializer`,
+`TextProtoSerializer`) are in this package. Their parts are in subpackages:
+`xforms/` (the form definition and record instance XML parsers and builders),
+`json/` (the Proto3 JSON codec and the record encoder and decoders),
+`textproto/` (the text format codec), and `xml/` (the XML reader and writer).
+
 ## Supported Targets
 
 This library is written in pure Kotlin (`commonMain`) with zero

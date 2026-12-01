@@ -146,8 +146,8 @@ class LayerDependencyArchitectureTest {
     val XML_SERIALIZERS =
       listOf(
           "XFormsXmlSerializer",
-          "FormDefXmlSerializer",
-          "FormDefXmlDeserializer",
+          "xforms.FormDefXmlSerializer",
+          "xforms.FormDefXmlDeserializer",
           "InstanceXmlSerializer",
         )
         .map { "org.openforis.collectone.v2.core.forms.serialization.$it" }

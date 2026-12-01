@@ -99,7 +99,7 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
           val mutableList = existing.toMutableList()
           val startIndex = existing.size + 1
           for (newIdx in startIndex..targetCount) {
-            mutableList.add(RecordMutator.buildDefaultRepeatItemNode(repeatSchema))
+            mutableList.add(RecordTemplates.buildDefaultRepeatItemNode(repeatSchema))
           }
           currentRaw =
             RecordMutator.setRepeatInstances(

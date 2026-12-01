@@ -16,6 +16,10 @@ package org.openforis.collectone.v2.core.forms.serialization
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordSchema
+import org.openforis.collectone.v2.core.forms.serialization.xforms.FormDefXmlDeserializer
+import org.openforis.collectone.v2.core.forms.serialization.xforms.FormDefXmlSerializer
+import org.openforis.collectone.v2.core.forms.serialization.xforms.RecordInstanceXmlDeserializer
+import org.openforis.collectone.v2.core.forms.serialization.xforms.RecordInstanceXmlSerializer
 
 /**
  * Primary Kotlin Multiplatform serializer and deserializer for XForms XML documents to and from
@@ -53,7 +57,7 @@ object XFormsXmlSerializer {
     schema: RecordSchema? = null,
     formDef: FormDef? = null,
   ): RecordInstance =
-    RecordInstanceXmlSerializer.deserialize(xml = xml, schema = schema, formDef = formDef)
+    RecordInstanceXmlDeserializer.deserialize(xml = xml, schema = schema, formDef = formDef)
 
   /**
    * Serializes a [RecordInstance] protobuf model into an XForms submission instance XML string

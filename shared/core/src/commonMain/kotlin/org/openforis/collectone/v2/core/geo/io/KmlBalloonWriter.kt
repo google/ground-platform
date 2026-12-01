@@ -35,25 +35,20 @@ import org.openforis.collectone.v2.core.sampling.SampleDesign
  */
 object KmlBalloonWriter {
   const val KML_MIME = "application/vnd.google-earth.kml+xml;charset=utf-8"
-  const val DEFAULT_BALLOON_PATH = "/balloon/balloon-form.html"
-  const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
-  const val STATUS_IN_PROGRESS_COLOR_HEX: Long = 0xFFF9AB00L
-  const val STATUS_COMPLETED_COLOR_HEX: Long = 0xFF00C853L
-  const val STATUS_NEEDS_REVIEW_COLOR_HEX: Long = 0xFFF37C22L
-  const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
-  const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
 
-  private const val DEFAULT_ICON_HREF = "https://maps.google.com/mapfiles/kml/paddle/wht-circle.png"
-  private const val IN_PROGRESS_ICON_HREF =
-    "https://maps.google.com/mapfiles/kml/paddle/wht-diamond.png"
-  private const val COMPLETED_ICON_HREF =
-    "https://maps.google.com/mapfiles/kml/paddle/wht-stars.png"
-  private const val NEEDS_REVIEW_ICON_HREF =
-    "https://maps.google.com/mapfiles/kml/paddle/wht-square.png"
-  private const val FLAGGED_ICON_HREF = "https://maps.google.com/mapfiles/kml/paddle/wht-square.png"
-  private val PRESENTATION_PROPERTY_KEYS =
-    setOf("marker-symbol", "marker-color", "stroke", "fill", "status")
-  private val LEADING_STATUS_PREFIX_REGEX = Regex("""^[○◐✓!✕]\s+""")
+  const val DEFAULT_BALLOON_PATH = "/balloon/balloon-form.html"
+
+  const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
+
+  const val STATUS_IN_PROGRESS_COLOR_HEX: Long = 0xFFF9AB00L
+
+  const val STATUS_COMPLETED_COLOR_HEX: Long = 0xFF00C853L
+
+  const val STATUS_NEEDS_REVIEW_COLOR_HEX: Long = 0xFFF37C22L
+
+  const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
+
+  const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
 
   /** A web-enabled [FormDef] embedded in a KML layer's `<BalloonStyle>`. */
   data class EmbeddedForm(
@@ -278,7 +273,7 @@ object KmlBalloonWriter {
     appendLine("    </Folder>")
   }
 
-  private fun encodeFormsPayload(forms: List<EmbeddedForm>): String {
+  internal fun encodeFormsPayload(forms: List<EmbeddedForm>): String {
     if (forms.isEmpty()) return ""
     val jsonArray =
       forms.joinToString(",", prefix = "[", postfix = "]") { form ->
@@ -292,276 +287,6 @@ object KmlBalloonWriter {
       }
     return Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)
       .encode(jsonArray.encodeToByteArray())
-  }
-
-  private fun StringBuilder.appendStyle(
-    styleId: String,
-    colorHex: Long,
-    balloonHtml: String,
-    iconHref: String = DEFAULT_ICON_HREF,
-    iconScale: String = "1.1",
-    polyAlpha: Int = 0x4D,
-    lineWidth: String = "2.5",
-  ) {
-    val lineColor = kmlColor(colorHex, alpha = 0xFF)
-    val polyColor = kmlColor(colorHex, alpha = polyAlpha)
-    val safeCdata = balloonHtml.replace("]]>", "]]]]><![CDATA[>")
-    appendLine("""    <Style id="${escapeXml(styleId)}">""")
-    appendLine("      <IconStyle>")
-    appendLine("        <color>$lineColor</color>")
-    appendLine("        <scale>$iconScale</scale>")
-    appendLine("        <Icon>")
-    appendLine("          <href>${escapeXml(iconHref)}</href>")
-    appendLine("        </Icon>")
-    appendLine("      </IconStyle>")
-    appendLine("      <LineStyle>")
-    appendLine("        <color>$lineColor</color>")
-    appendLine("        <width>$lineWidth</width>")
-    appendLine("      </LineStyle>")
-    appendLine("      <PolyStyle>")
-    appendLine("        <color>$polyColor</color>")
-    appendLine("        <fill>1</fill>")
-    appendLine("        <outline>1</outline>")
-    appendLine("      </PolyStyle>")
-    appendLine("      <BalloonStyle>")
-    appendLine("        <bgColor>ffffffff</bgColor>")
-    appendLine("        <textColor>ff1f1f1f</textColor>")
-    appendLine("        <gx:displayMode>panel</gx:displayMode>")
-    appendLine("        <text><![CDATA[$safeCdata]]></text>")
-    appendLine("      </BalloonStyle>")
-    appendLine("    </Style>")
-  }
-
-  private fun StringBuilder.appendLayerStyles(
-    baseStyleId: String,
-    layer: LayerFolderSpec,
-    resolvedSubPlots: List<KmlSubPlots.ResolvedSubPlots>,
-    resolvedBalloonUrl: String,
-    surveyId: String,
-    surveyTitle: String,
-    session: SessionConfig,
-  ) {
-    val hasSubPlots = resolvedSubPlots.any { it.isNotEmpty }
-    val balloonHtml =
-      if (layer.forms.isNotEmpty()) {
-        KmlBalloonHtml.buildTemplateHtml(
-          balloonAppUrl = resolvedBalloonUrl,
-          surveyId = surveyId,
-          surveyTitle = surveyTitle,
-          datasetId = layer.datasetId,
-          datasetName = layer.name,
-          formsPayloadBase64 = encodeFormsPayload(layer.forms),
-          session = session,
-        )
-      } else {
-        KmlBalloonHtml.buildReadOnlyPropertiesHtml(
-          surveyTitle = surveyTitle,
-          datasetName = layer.name.ifBlank { layer.datasetId },
-          propertyKeys = collectReadOnlyPropertyKeys(layer.placemarks, resolvedSubPlots),
-        )
-      }
-    val lineWidth = if (hasSubPlots) "2.0" else "2.5"
-    appendStyle(
-      styleId = baseStyleId,
-      colorHex = layer.colorHex,
-      balloonHtml = balloonHtml,
-      iconHref = DEFAULT_ICON_HREF,
-      iconScale = "1.1",
-      polyAlpha = if (hasSubPlots) 0x14 else 0x4D,
-      lineWidth = lineWidth,
-    )
-    appendStyle(
-      styleId = "$baseStyleId-in-progress",
-      colorHex = STATUS_IN_PROGRESS_COLOR_HEX,
-      balloonHtml = balloonHtml,
-      iconHref = IN_PROGRESS_ICON_HREF,
-      iconScale = "1.15",
-      polyAlpha = if (hasSubPlots) 0x22 else 0x66,
-      lineWidth = lineWidth,
-    )
-    appendStyle(
-      styleId = "$baseStyleId-completed",
-      colorHex = STATUS_COMPLETED_COLOR_HEX,
-      balloonHtml = balloonHtml,
-      iconHref = COMPLETED_ICON_HREF,
-      iconScale = "1.2",
-      polyAlpha = if (hasSubPlots) 0x2E else 0x80,
-      lineWidth = lineWidth,
-    )
-    val usedStyles =
-      layer.placemarks.mapTo(mutableSetOf()) {
-        resolvePlacemarkStyleId(baseStyleId, it.status, it.markerSymbol)
-      }
-    if ("$baseStyleId-needs-review" in usedStyles) {
-      appendStyle(
-        styleId = "$baseStyleId-needs-review",
-        colorHex = STATUS_NEEDS_REVIEW_COLOR_HEX,
-        balloonHtml = balloonHtml,
-        iconHref = NEEDS_REVIEW_ICON_HREF,
-        iconScale = "1.15",
-        polyAlpha = if (hasSubPlots) 0x22 else 0x66,
-        lineWidth = lineWidth,
-      )
-    }
-    if ("$baseStyleId-flagged" in usedStyles) {
-      appendStyle(
-        styleId = "$baseStyleId-flagged",
-        colorHex = STATUS_FLAGGED_COLOR_HEX,
-        balloonHtml = balloonHtml,
-        iconHref = FLAGGED_ICON_HREF,
-        iconScale = "1.15",
-        polyAlpha = if (hasSubPlots) 0x22 else 0x66,
-        lineWidth = lineWidth,
-      )
-    }
-  }
-
-  internal fun resolvePlacemarkStyleId(
-    baseStyleId: String,
-    status: String,
-    markerSymbol: String,
-  ): String =
-    when (resolvePlacemarkStatusSymbol(status = status, markerSymbol = markerSymbol)) {
-      "✓" -> "$baseStyleId-completed"
-      "◐" -> "$baseStyleId-in-progress"
-      "!" -> "$baseStyleId-needs-review"
-      "✕" -> "$baseStyleId-flagged"
-      else -> baseStyleId
-    }
-
-  internal fun resolvePlacemarkStatusSymbol(
-    status: String,
-    markerSymbol: String,
-  ): String {
-    val cleanSymbol = markerSymbol.trim()
-    if (cleanSymbol.isNotEmpty()) return cleanSymbol
-    return when (status.trim().lowercase()) {
-      "completed",
-      "complete",
-      "surveyed" -> "✓"
-      "in progress",
-      "in_progress" -> "◐"
-      "needs review",
-      "needs_review" -> "!"
-      "flagged" -> "✕"
-      "pending" -> "○"
-      else -> ""
-    }
-  }
-
-  internal fun stripLeadingStatusSymbol(title: String): String =
-    title.trim().replaceFirst(LEADING_STATUS_PREFIX_REGEX, "").ifBlank { title.trim() }
-
-  internal fun formatPlacemarkName(cleanTitle: String, statusSymbol: String): String =
-    if (statusSymbol.isNotEmpty()) "$statusSymbol $cleanTitle" else cleanTitle
-
-  private fun StringBuilder.appendPlacemark(
-    indent: String,
-    placemark: PlacemarkSpec,
-    styleId: String,
-    subPlots: KmlSubPlots.ResolvedSubPlots,
-    sampleDesign: SampleDesign?,
-  ) {
-    val centroid =
-      placemark.geometry?.let(GeometryProtos::representativePosition)
-        ?: subPlots.rings.firstOrNull()?.center?.let {
-          GeometryProtos.position(it.lat, it.lng)
-        }
-    val rawTitle = placemark.title.ifBlank { placemark.geoId.ifBlank { placemark.id } }
-    val cleanTitle = stripLeadingStatusSymbol(rawTitle)
-    val statusSymbol =
-      resolvePlacemarkStatusSymbol(
-        status = placemark.status,
-        markerSymbol = placemark.markerSymbol,
-      )
-    val placemarkName = formatPlacemarkName(cleanTitle, statusSymbol)
-    val resolvedStyleId = resolvePlacemarkStyleId(styleId, placemark.status, placemark.markerSymbol)
-    val lookAtRange = if (subPlots.isNotEmpty) KmlSubPlots.lookAtRange(sampleDesign) else 450
-
-    appendLine("""$indent<Placemark id="${escapeXml(placemark.id)}">""")
-    appendLine("$indent  <name>${escapeXml(placemarkName)}</name>")
-    appendLine("$indent  <styleUrl>#${escapeXml(resolvedStyleId)}</styleUrl>")
-    if (centroid != null) {
-      appendLookAt(indent = "$indent  ", center = centroid, range = lookAtRange)
-    }
-    appendLine("$indent  <ExtendedData>")
-    appendExtendedData("$indent    ", "c1_entity_id", placemark.id)
-    appendExtendedData("$indent    ", "c1_entity_title", cleanTitle)
-    appendExtendedData("$indent    ", "c1_geo_id", placemark.geoId)
-    appendExtendedData(
-      "$indent    ",
-      "c1_latitude",
-      centroid?.let { formatDecimal(it.latitude, 6) }.orEmpty(),
-    )
-    appendExtendedData(
-      "$indent    ",
-      "c1_longitude",
-      centroid?.let { formatDecimal(it.longitude, 6) }.orEmpty(),
-    )
-    appendExtendedData("$indent    ", "c1_status", placemark.status)
-    appendExtendedData("$indent    ", "c1_marker_symbol", placemark.markerSymbol)
-    if (subPlots.isNotEmpty) {
-      appendExtendedData("$indent    ", "c1_subplot_count", subPlots.rings.size.toString())
-    }
-    visibleProperties(placemark, subPlots)
-      .entries
-      .sortedBy { it.key }
-      .forEach { (key, value) -> appendExtendedData("$indent    ", key, value) }
-    appendLine("$indent  </ExtendedData>")
-    KmlGeometryWriter.appendPlacemarkGeometry(
-      out = this,
-      indent = "$indent  ",
-      geometry = placemark.geometry,
-      subPlots = subPlots,
-    )
-    appendLine("$indent</Placemark>")
-  }
-
-  private fun visibleProperties(
-    placemark: PlacemarkSpec,
-    subPlots: KmlSubPlots.ResolvedSubPlots,
-  ): Map<String, String> {
-    val merged =
-      if (subPlots.synthesizedProperties.isEmpty()) {
-        placemark.properties
-      } else {
-        placemark.properties + subPlots.synthesizedProperties
-      }
-    return merged.filterKeys { it !in PRESENTATION_PROPERTY_KEYS && !it.startsWith("c1_") }
-  }
-
-  private fun collectReadOnlyPropertyKeys(
-    placemarks: List<PlacemarkSpec>,
-    resolvedSubPlots: List<KmlSubPlots.ResolvedSubPlots>,
-  ): List<String> =
-    placemarks.indices
-      .flatMap { index ->
-        visibleProperties(
-            placemarks[index],
-            resolvedSubPlots.getOrElse(index) { KmlSubPlots.ResolvedSubPlots.EMPTY },
-          )
-          .keys
-      }
-      .filter { key -> key.isNotBlank() && '$' !in key && '[' !in key && ']' !in key }
-      .distinct()
-      .sorted()
-
-  private fun StringBuilder.appendExtendedData(indent: String, name: String, value: String) {
-    appendLine(
-      """$indent<Data name="${escapeXml(name)}"><value>${escapeXml(value)}</value></Data>"""
-    )
-  }
-
-  private fun StringBuilder.appendLookAt(indent: String, center: Position, range: Int) {
-    appendLine("$indent<LookAt>")
-    appendLine("$indent  <longitude>${formatDecimal(center.longitude, 6)}</longitude>")
-    appendLine("$indent  <latitude>${formatDecimal(center.latitude, 6)}</latitude>")
-    appendLine("$indent  <altitude>0</altitude>")
-    appendLine("$indent  <range>$range</range>")
-    appendLine("$indent  <tilt>0</tilt>")
-    appendLine("$indent  <heading>0</heading>")
-    appendLine("$indent  <altitudeMode>relativeToGround</altitudeMode>")
-    appendLine("$indent</LookAt>")
   }
 
   /** KML 32-bit hex color in `aabbggrr` order from `0xAARRGGBB` [argb]. */

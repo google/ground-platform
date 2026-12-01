@@ -40,10 +40,10 @@ import org.openforis.collectone.v2.core.forms.xpath.ast.XPathDependency
 class CompiledForm internal constructor(val formDef: FormDef) {
 
   /** Canonical primary instance root element name (e.g., `"household"` or `"data"`). */
-  val rootName: String = RecordMutator.resolveRootName(formDef)
+  val rootName: String = RecordPaths.resolveRootName(formDef)
 
   /** All accepted root element aliases (`rootName`, `"data"`, `form_id`). */
-  val rootAliases: Set<String> = RecordMutator.resolveRootAliases(formDef)
+  val rootAliases: Set<String> = RecordPaths.resolveRootAliases(formDef)
 
   /** Default inline secondary dataset provider parsed from `FormDef.model.secondary_instances`. */
   val inlineSecondaryInstanceProvider: SecondaryInstanceProvider by lazy {
@@ -124,7 +124,7 @@ class CompiledForm internal constructor(val formDef: FormDef) {
   private fun buildBindingsIndex(): Map<String, CompiledFieldBinding> {
     val map = linkedMapOf<String, CompiledFieldBinding>()
     for (b in formDef.model?.bindings ?: emptyList()) {
-      val relPath = RecordMutator.normalizeSchemaPath(b.field_path, rootAliases)
+      val relPath = RecordPaths.normalizeSchemaPath(b.field_path, rootAliases)
       if (relPath.isNotEmpty()) {
         map[relPath] =
           CompiledFieldBinding(
@@ -217,20 +217,20 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     contextRelativePath: String,
   ): String {
     if (isAbsolute) {
-      return RecordMutator.normalizeSchemaPath(depPath, rootAliases)
+      return RecordPaths.normalizeSchemaPath(depPath, rootAliases)
     }
     // In XPath, relative paths inside a field binding (e.g. "../other" or "sibling") are evaluated
     // with `.` = the target field node itself (so `..` is the parent group/repeat).
     val contextCanonical =
       if (contextRelativePath.isEmpty()) "/$rootName" else "/$rootName/$contextRelativePath"
     val resolvedCanonical =
-      RecordMutator.resolveCanonicalPath(
+      RecordPaths.resolveCanonicalPath(
         rawPath = depPath,
         rootName = rootName,
         rootAliases = rootAliases,
         contextCanonicalPath = contextCanonical,
       )
-    return RecordMutator.normalizeSchemaPath(resolvedCanonical, rootAliases)
+    return RecordPaths.normalizeSchemaPath(resolvedCanonical, rootAliases)
   }
 
   private fun buildRepeatIndex(): Map<String, RepeatDef> {
@@ -294,7 +294,7 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     // 1. Model-level actions with EVENT_REPEAT_INSERT
     for (action in formDef.model?.actions ?: emptyList()) {
       if (EventType.EVENT_REPEAT_INSERT in action.events) {
-        val targetRel = RecordMutator.normalizeSchemaPath(action.target_field, rootAliases)
+        val targetRel = RecordPaths.normalizeSchemaPath(action.target_field, rootAliases)
         // Find matching repeat prefix
         val matchingRepeat =
           repeatDefsByRelativePath.keys
@@ -384,7 +384,7 @@ class CompiledForm internal constructor(val formDef: FormDef) {
   fun resolveComponentRelativePath(fieldRef: String, parentRelativePath: String): String {
     val trimmed = fieldRef.trim()
     if (trimmed.isEmpty()) return parentRelativePath
-    val normalized = RecordMutator.normalizeSchemaPath(trimmed, rootAliases)
+    val normalized = RecordPaths.normalizeSchemaPath(trimmed, rootAliases)
     val isDirectPath =
       trimmed.startsWith('/') ||
         parentRelativePath.isEmpty() ||

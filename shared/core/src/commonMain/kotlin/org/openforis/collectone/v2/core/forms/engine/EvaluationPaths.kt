@@ -25,11 +25,11 @@ internal fun positionContextAtPath(
   explicitPosition: Int? = null,
   explicitSize: Int? = null,
 ): EvaluationContext {
-  val segments = RecordMutator.parseSegments(canonicalPath)
+  val segments = RecordPaths.parseSegments(canonicalPath)
   val steps =
     if (
       segments.isNotEmpty() &&
-        segments.first().name in RecordMutator.resolveRootAliases(baseContext.formDef ?: FormDef())
+        segments.first().name in RecordPaths.resolveRootAliases(baseContext.formDef ?: FormDef())
     ) {
       segments.drop(1)
     } else {
