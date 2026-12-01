@@ -45,6 +45,8 @@ import org.openforis.collectone.v2.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.LayerSourceType
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityPropertiesPane
+import org.openforis.collectone.v2.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.v2.app.ui.navigation.EntityDetailsPane
 import org.openforis.collectone.v2.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.v2.app.ui.session.TestAppSession

@@ -26,6 +26,9 @@ import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionViewer
 import org.openforis.collectone.v2.app.domain.model.SyncStatus
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityPropertiesPane
+import org.openforis.collectone.v2.app.ui.datacollection.entity.FIELD_SYNC_STATUS_ICON_TAG
+import org.openforis.collectone.v2.app.ui.datacollection.form.SubmissionSuccessScreen
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
 
 /** The success screen after a submission, and the upload status icons on the saved feature. */

@@ -37,12 +37,12 @@ import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
-import org.openforis.collectone.v2.app.ui.datacollection.BottomSheetSearchableListContent
-import org.openforis.collectone.v2.app.ui.datacollection.CollectorConsentModalDialog
 import org.openforis.collectone.v2.app.ui.datacollection.EntityQrCodeModalDialog
 import org.openforis.collectone.v2.app.ui.datacollection.PdfExportMessageSnackbar
 import org.openforis.collectone.v2.app.ui.datacollection.SharePdfToAppModalDialog
 import org.openforis.collectone.v2.app.ui.datacollection.SurveyMainMap
+import org.openforis.collectone.v2.app.ui.datacollection.form.CollectorConsentModalDialog
+import org.openforis.collectone.v2.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.v2.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.v2.app.ui.map.LayersControlDialog
 import org.openforis.collectone.v2.web.ui.common.SidePanelSeparator

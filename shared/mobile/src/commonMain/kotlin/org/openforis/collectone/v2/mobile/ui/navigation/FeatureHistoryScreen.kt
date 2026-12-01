@@ -41,8 +41,8 @@ import org.openforis.collectone.v2.app.resources.app_back_to_submissions
 import org.openforis.collectone.v2.app.resources.app_history
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsUiState
-import org.openforis.collectone.v2.app.ui.datacollection.EntitySubmissionsPane
-import org.openforis.collectone.v2.app.ui.datacollection.SubmissionFullDetailsCard
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntitySubmissionsPane
+import org.openforis.collectone.v2.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 

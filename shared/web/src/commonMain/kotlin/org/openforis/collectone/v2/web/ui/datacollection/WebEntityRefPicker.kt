@@ -42,7 +42,7 @@ import org.openforis.collectone.v2.app.domain.model.FormPreviewItem
 import org.openforis.collectone.v2.app.ui.common.GeoIdText
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.v2.app.ui.datacollection.EntityGeometryIcon
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityGeometryIcon
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge

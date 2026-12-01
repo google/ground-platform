@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.v2.app.ui.common.UserProfileSidePanelOverlay
-import org.openforis.collectone.v2.app.ui.datacollection.CollectorConsentModalDialog
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsActions
@@ -37,6 +36,7 @@ import org.openforis.collectone.v2.app.ui.datacollection.RecordShareActions
 import org.openforis.collectone.v2.app.ui.datacollection.RecordSharingUiState
 import org.openforis.collectone.v2.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.v2.app.ui.datacollection.SharePdfToAppModalDialog
+import org.openforis.collectone.v2.app.ui.datacollection.form.CollectorConsentModalDialog
 import org.openforis.collectone.v2.app.ui.map.SurveyMapActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryActions
 import org.openforis.collectone.v2.app.ui.map.SurveyMapImageryUiState

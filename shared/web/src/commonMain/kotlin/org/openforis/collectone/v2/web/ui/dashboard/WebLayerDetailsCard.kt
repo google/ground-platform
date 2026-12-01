@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.MapLayerItem
 import org.openforis.collectone.v2.app.domain.model.hasGeometry
-import org.openforis.collectone.v2.app.ui.datacollection.EntityStatusChip
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityStatusChip
 import org.openforis.collectone.v2.app.ui.map.LayerIcons
 import org.openforis.collectone.v2.app.ui.map.contentColorOnArgb
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton

@@ -26,6 +26,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_back_to_searchable_list
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityBottomSheetCard
+import org.openforis.collectone.v2.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
+import org.openforis.collectone.v2.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 
 /**
  * Persistent bottom sheet content for the mobile map screen (`SurveyMapView`):

@@ -56,7 +56,7 @@ import org.openforis.collectone.v2.app.ui.common.appendGeoId
 import org.openforis.collectone.v2.app.ui.common.geoIdInlineContent
 import org.openforis.collectone.v2.app.ui.common.geoIdPendingSyncDescription
 import org.openforis.collectone.v2.app.ui.dashboard.DashboardUiState
-import org.openforis.collectone.v2.app.ui.datacollection.EntityStatusChip
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityStatusChip
 import org.openforis.collectone.v2.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.v2.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.v2.web.domain.model.TableCellLoadState

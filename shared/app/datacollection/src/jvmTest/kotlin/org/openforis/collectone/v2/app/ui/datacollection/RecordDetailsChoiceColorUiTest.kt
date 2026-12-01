@@ -23,6 +23,8 @@ import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionViewer
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityPropertiesPane
+import org.openforis.collectone.v2.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
 
 class RecordDetailsChoiceColorUiTest {

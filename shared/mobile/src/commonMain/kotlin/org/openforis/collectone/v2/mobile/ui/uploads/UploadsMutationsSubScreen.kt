@@ -61,7 +61,7 @@ import org.openforis.collectone.v2.app.ui.common.FlatFilterChip
 import org.openforis.collectone.v2.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsActions
 import org.openforis.collectone.v2.app.ui.dashboard.UploadsUiState
-import org.openforis.collectone.v2.app.ui.datacollection.EntityGeometryIcon
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityGeometryIcon
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.labelRes
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone

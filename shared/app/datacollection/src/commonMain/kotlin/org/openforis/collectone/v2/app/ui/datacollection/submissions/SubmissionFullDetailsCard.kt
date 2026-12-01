@@ -11,73 +11,52 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.v2.app.ui.datacollection
+package org.openforis.collectone.v2.app.ui.datacollection.submissions
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.CloudDone
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.v2.app.domain.model.FormSubmissionsGroup
-import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.v2.app.domain.model.SubmissionViewer
-import org.openforis.collectone.v2.app.domain.model.SyncStatus
 import org.openforis.collectone.v2.app.domain.model.updatedAtLabel
 import org.openforis.collectone.v2.app.resources.Res
 import org.openforis.collectone.v2.app.resources.app_collected_at
 import org.openforis.collectone.v2.app.resources.app_data_collector
-import org.openforis.collectone.v2.app.resources.app_form_action_subtitle
-import org.openforis.collectone.v2.app.resources.app_latest
 import org.openforis.collectone.v2.app.resources.app_more_submission_actions
 import org.openforis.collectone.v2.app.resources.app_schema_version
 import org.openforis.collectone.v2.app.resources.app_share_pdf
 import org.openforis.collectone.v2.app.resources.app_share_submission_pdf
-import org.openforis.collectone.v2.app.resources.app_submission_details
-import org.openforis.collectone.v2.app.resources.app_sync_all_changes_saved
-import org.openforis.collectone.v2.app.resources.app_sync_synced_description
-import org.openforis.collectone.v2.app.resources.app_sync_upload_failed_retry
-import org.openforis.collectone.v2.app.resources.app_sync_uploading_changes
-import org.openforis.collectone.v2.app.resources.app_sync_uploading_description
 import org.openforis.collectone.v2.app.resources.app_target_no_feature
 import org.openforis.collectone.v2.app.resources.app_target_no_feature_with_location
 import org.openforis.collectone.v2.app.resources.app_target_with_entity
 import org.openforis.collectone.v2.app.ui.common.collectorAttributionText
-import org.openforis.collectone.v2.app.ui.common.collectorNameText
+import org.openforis.collectone.v2.app.ui.datacollection.SubmissionDetailsUiState
+import org.openforis.collectone.v2.app.ui.datacollection.entity.DetailsOverflowMenu
+import org.openforis.collectone.v2.app.ui.datacollection.entity.downloadPdfMenuAction
 import org.openforis.collectone.v2.app.ui.text.coordinatesText
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.app.ui.text.wayfindingBadge
@@ -86,187 +65,15 @@ import org.openforis.collectone.v2.core.forms.ui.ChoiceColorPillsRow
 import org.openforis.collectone.v2.core.forms.ui.ChoiceImageRegistry
 import org.openforis.collectone.v2.core.forms.ui.TonalBadge
 import org.openforis.collectone.v2.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.v2.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
-import org.openforis.collectone.v2.core.forms.ui.controls.clickable
-
-/**
- * Shared component that renders chronological submissions grouped by form (`FormSubmissionGroup`),
- * used in both [EntityBottomSheetCard] (for a single entity's `1:N` submissions) and
- * [BottomSheetSearchableListContent] (for survey-wide submissions).
- */
-@Composable
-internal fun FormGroupedSubmissionsSection(
-  groups: List<FormSubmissionsGroup>,
-  viewer: SubmissionViewer,
-  showTargetEntityLabel: Boolean,
-  showFormActionSubtitle: Boolean,
-  onSelectSubmission: (SubmissionPreviewItem) -> Unit,
-  showSyncStatus: Boolean = true,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    groups.forEach { group ->
-      val form = group.form
-      Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        // Form Title Group Header
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-              Icon(
-                imageVector = Icons.Outlined.Description,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(13.dp),
-              )
-              Text(
-                text = form.title,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-            if (showFormActionSubtitle) {
-              Text(
-                text =
-                  stringResource(Res.string.app_form_action_subtitle, form.ctaLabel, form.version),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-              )
-            }
-          }
-        }
-
-        group.submissions.forEachIndexed { index, sub ->
-          OutlinedCard(
-            onClick = { onSelectSubmission(sub) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.small,
-            colors =
-              CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-          ) {
-            Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-              ) {
-                if (showTargetEntityLabel) {
-                  val location = sub.location
-                  val targetDisplayLabel =
-                    if (sub.hasAttachedEntity) {
-                      stringResource(
-                        Res.string.app_target_with_entity,
-                        sub.targetTypeText.resolve(),
-                        sub.entityLabel,
-                      )
-                    } else if (location != null) {
-                      stringResource(
-                        Res.string.app_target_no_feature_with_location,
-                        sub.targetTypeText.resolve(),
-                        coordinatesText(location).resolve(),
-                      )
-                    } else {
-                      stringResource(Res.string.app_target_no_feature, sub.targetTypeText.resolve())
-                    }
-                  Text(
-                    text = targetDisplayLabel,
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                  )
-                }
-                Row(
-                  horizontalArrangement = Arrangement.spacedBy(5.dp),
-                  verticalAlignment = Alignment.Top,
-                ) {
-                  Icon(
-                    imageVector = Icons.Outlined.Person,
-                    contentDescription = null,
-                    tint =
-                      if (showTargetEntityLabel) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                      } else {
-                        MaterialTheme.colorScheme.onSurface
-                      },
-                    modifier = Modifier.padding(top = MetadataIconTopInset).size(13.dp),
-                  )
-                  Text(
-                    text = collectorNameText(viewer, sub).resolve(),
-                    style =
-                      if (showTargetEntityLabel) {
-                        MaterialTheme.typography.labelSmall
-                      } else {
-                        MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-                      },
-                    color =
-                      if (showTargetEntityLabel) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                      } else {
-                        MaterialTheme.colorScheme.onSurface
-                      },
-                  )
-                  if (index == 0 && !showTargetEntityLabel) {
-                    TonalBadge(
-                      text = stringResource(Res.string.app_latest),
-                      tone = BadgeTone.SECONDARY,
-                    )
-                  }
-                }
-                Row(
-                  verticalAlignment = Alignment.Top,
-                  horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Icon(
-                    imageVector = Icons.Outlined.Schedule,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = MetadataIconTopInset).size(11.dp),
-                  )
-                  Text(
-                    text = "${sub.updatedAtLabel} • ${sub.formVersion}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-
-              IconButton(onClick = { onSelectSubmission(sub) }, modifier = Modifier.size(32.dp)) {
-                Icon(
-                  imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                  contentDescription = stringResource(Res.string.app_submission_details),
-                  tint = MaterialTheme.colorScheme.primary,
-                  modifier = Modifier.size(20.dp),
-                )
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
 
 /**
  * Nudges a small leading icon down so that, top-aligned, it sits on the first line of the label
  * beside it instead of floating at the middle of a label that wraps.
  */
-private val MetadataIconTopInset = 2.dp
+internal val MetadataIconTopInset = 2.dp
 
 /**
  * Full Submission Details Card shown when a submission in a 1:N list or List view is clicked.
@@ -496,126 +303,3 @@ fun SubmissionFullDetailsCard(
     }
   }
 }
-
-/**
- * Material Design 3 status icon indicating whether a map feature (`GeospatialEntityItem`) or form
- * submission (`SubmissionPreviewItem`) is [SyncStatus.UPLOADING], [SyncStatus.SYNCED], or
- * [SyncStatus.FAILED]. Modeled after Google apps (Drive/Docs/Photos): small subtle icon with tap
- * popup.
- */
-@Composable
-internal fun SyncStatusIndicatorBadge(
-  syncStatus: SyncStatus,
-  modifier: Modifier = Modifier,
-  countSuffix: String? = null,
-  isHighlighted: Boolean = false,
-  onClick: (() -> Unit)? = null,
-) {
-  var showPopup by remember { mutableStateOf(false) }
-
-  val (icon, tint, desc) =
-    when (syncStatus) {
-      SyncStatus.UPLOADING ->
-        Triple(
-          Icons.Outlined.CloudUpload,
-          MaterialTheme.colorScheme.primary,
-          stringResource(Res.string.app_sync_uploading_changes),
-        )
-      SyncStatus.SYNCED ->
-        Triple(
-          Icons.Outlined.CloudDone,
-          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-          stringResource(Res.string.app_sync_all_changes_saved),
-        )
-      SyncStatus.FAILED ->
-        Triple(
-          Icons.Outlined.CloudOff,
-          MaterialTheme.colorScheme.error,
-          stringResource(Res.string.app_sync_upload_failed_retry),
-        )
-    }
-
-  Box(modifier = modifier) {
-    Surface(
-      shape = CircleShape,
-      color =
-        if (isHighlighted) {
-          when (syncStatus) {
-            SyncStatus.UPLOADING -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-            SyncStatus.SYNCED -> MaterialTheme.colorScheme.surfaceContainerHigh
-            SyncStatus.FAILED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
-          }
-        } else {
-          Color.Transparent
-        },
-      contentColor = tint,
-      modifier =
-        Modifier.clip(CircleShape).clickable {
-          if (onClick != null) {
-            onClick()
-          } else {
-            showPopup = true
-          }
-        },
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Icon(
-          imageVector = icon,
-          contentDescription = desc,
-          tint = tint,
-          modifier = Modifier.size(16.dp),
-        )
-        if (countSuffix != null) {
-          Text(
-            text = countSuffix,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = tint,
-          )
-        }
-      }
-    }
-
-    if (showPopup) {
-      DropdownMenu(
-        expanded = showPopup,
-        onDismissRequest = { showPopup = false },
-      ) {
-        DropdownMenuItem(
-          text = {
-            Column(modifier = Modifier.padding(4.dp)) {
-              Text(
-                text = desc,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-              )
-              Text(
-                text = syncStatusDescription(syncStatus),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          },
-          onClick = {
-            showPopup = false
-            onClick?.invoke()
-          },
-        )
-      }
-    }
-  }
-}
-
-/** Localized longer description of [syncStatus], shown in the sync status popup. */
-@Composable
-private fun syncStatusDescription(syncStatus: SyncStatus): String =
-  stringResource(
-    when (syncStatus) {
-      SyncStatus.UPLOADING -> Res.string.app_sync_uploading_description
-      SyncStatus.SYNCED -> Res.string.app_sync_synced_description
-      SyncStatus.FAILED -> Res.string.app_sync_upload_failed_retry
-    }
-  )

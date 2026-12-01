@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.v2.app.ui.datacollection.PublicDataInFormBanner
+import org.openforis.collectone.v2.app.ui.datacollection.form.PublicDataInFormBanner
 import org.openforis.collectone.v2.app.ui.datacollection.isWizardStepEntityRef
 import org.openforis.collectone.v2.app.ui.text.targetTypeText
 import org.openforis.collectone.v2.core.forms.model.FinalizationResult

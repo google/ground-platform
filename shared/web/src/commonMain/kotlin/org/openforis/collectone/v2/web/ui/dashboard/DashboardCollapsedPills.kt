@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.v2.app.domain.model.SubmissionPreviewItem
-import org.openforis.collectone.v2.app.ui.datacollection.EntityGeometryIcon
+import org.openforis.collectone.v2.app.ui.datacollection.entity.EntityGeometryIcon
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface
 import org.openforis.collectone.v2.core.forms.ui.controls.clickable
