@@ -65,8 +65,8 @@ import org.openforis.collectone.v2.app.domain.model.hasGeometry
 import org.openforis.collectone.v2.app.resources.Res as AppRes
 import org.openforis.collectone.v2.app.resources.app_collapse_list_sheet
 import org.openforis.collectone.v2.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
-import org.openforis.collectone.v2.app.ui.common.LocalMobileTopInset
 import org.openforis.collectone.v2.app.ui.common.PoweredByEarthEngineBadge
+import org.openforis.collectone.v2.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.v2.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.v2.app.ui.datacollection.EntityDetailsActions

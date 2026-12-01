@@ -58,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.v2.app.domain.model.DeviceOrientation
 import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.v2.app.ui.common.DevicePreviewFrame
+import org.openforis.collectone.v2.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.v2.core.forms.ui.FormWizardStep

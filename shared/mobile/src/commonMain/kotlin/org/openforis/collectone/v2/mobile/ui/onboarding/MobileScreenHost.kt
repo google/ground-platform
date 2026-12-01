@@ -33,7 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import org.openforis.collectone.v2.app.ui.common.DemoBadge
-import org.openforis.collectone.v2.app.ui.common.LocalMobileTopInset
+import org.openforis.collectone.v2.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.v2.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.v2.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.v2.core.version.MobileUpdateStatus

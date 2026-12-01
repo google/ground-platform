@@ -44,8 +44,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import org.openforis.collectone.v2.app.ui.common.LocalMobileTopInset
 import org.openforis.collectone.v2.app.ui.common.ProvideAppLocale
+import org.openforis.collectone.v2.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
 import org.openforis.collectone.v2.core.forms.ui.LocalInteractivePointerIcon
 import org.openforis.collectone.v2.core.forms.ui.controls.Surface

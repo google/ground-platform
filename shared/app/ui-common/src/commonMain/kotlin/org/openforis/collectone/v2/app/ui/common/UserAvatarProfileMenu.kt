@@ -75,6 +75,7 @@ import org.openforis.collectone.v2.app.resources.app_admin_panel
 import org.openforis.collectone.v2.app.resources.app_close_account_menu
 import org.openforis.collectone.v2.app.resources.app_manage_organizations
 import org.openforis.collectone.v2.app.resources.app_sign_out
+import org.openforis.collectone.v2.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.v2.core.forms.ui.controls.Card
 import org.openforis.collectone.v2.core.forms.ui.controls.IconButton
 import org.openforis.collectone.v2.core.forms.ui.controls.OutlinedButton

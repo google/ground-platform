@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.resources.Res as AppRes
 import org.openforis.collectone.v2.app.resources.app_about
 import org.openforis.collectone.v2.app.ui.common.CloudAcaciaLogo
-import org.openforis.collectone.v2.app.ui.common.LocalMobileTopInset
+import org.openforis.collectone.v2.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.v2.app.ui.text.nameRes
 import org.openforis.collectone.v2.core.forms.ui.BadgeTone
 import org.openforis.collectone.v2.core.forms.ui.LocalAppBrandFontFamily

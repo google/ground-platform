@@ -34,7 +34,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import org.openforis.collectone.v2.app.ui.common.DevicePreviewFrame
+import org.openforis.collectone.v2.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.v2.app.ui.navigation.AppScreen
 import org.openforis.collectone.v2.core.forms.ui.AppTheme
 import org.openforis.collectone.v2.core.forms.ui.LocalGeoLocationSource

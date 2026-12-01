@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.v2.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.v2.app.ui.common.GoogleLogoIcon
-import org.openforis.collectone.v2.app.ui.common.MissionGraphic
+import org.openforis.collectone.v2.app.ui.common.missiongraphic.MissionGraphic
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.v2.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.v2.app.ui.session.DevSignInDialog
