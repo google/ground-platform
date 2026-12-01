@@ -25,23 +25,14 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openforis.collectone.v2.app.domain.exporter.toEditorDataset
-import org.openforis.collectone.v2.app.domain.model.DomainMessage
 import org.openforis.collectone.v2.app.domain.model.Organization
 import org.openforis.collectone.v2.app.domain.model.QuotaCheckResult
-import org.openforis.collectone.v2.app.domain.model.editor.EditorIssueMessage
-import org.openforis.collectone.v2.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorDraft
-import org.openforis.collectone.v2.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.v2.app.domain.repository.AuthRepository
 import org.openforis.collectone.v2.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.v2.app.domain.repository.OutboxSyncRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.v2.app.domain.repository.SurveyRepository
 import org.openforis.collectone.v2.app.domain.usecase.CreateSurveyUseCase
-import org.openforis.collectone.v2.app.domain.validation.EditorIssue
-import org.openforis.collectone.v2.app.domain.validation.FormEditorValidator
-import org.openforis.collectone.v2.app.domain.validation.SaveToValidator
 import org.openforis.collectone.v2.app.ui.text.ErrorMessages
 import org.openforis.collectone.v2.app.ui.text.toUiText
 import org.openforis.collectone.v2.app.ui.viewmodel.ViewModelDispatcher
@@ -98,6 +89,9 @@ internal constructor(
 
   /** Saves the working survey when the wizard finishes. */
   private val finishWizardSurvey = FinishWizardSurveyUseCase(surveyRepository, outboxSyncRepository)
+
+  /** Shows the organizer why a step can't be left yet. */
+  private val validationFeedback = WizardStepValidationFeedback(wizardSession)
 
   /** Deletes working surveys the organizer abandons. */
   private val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
@@ -282,7 +276,7 @@ internal constructor(
     val current = session.value.step
     if (step == current) return
     if (step.ordinal > current.ordinal && !uiState.value.canProceedFromCurrentStep) {
-      flagCurrentStepValidationErrors(current)
+      validationFeedback.flagCurrentStepValidationErrors(current)
       return
     }
     transitionToStep(step)
@@ -291,91 +285,12 @@ internal constructor(
   override fun nextStep() {
     val current = session.value.step
     if (!uiState.value.canProceedFromCurrentStep) {
-      flagCurrentStepValidationErrors(current)
+      validationFeedback.flagCurrentStepValidationErrors(current)
       return
     }
     val nextIndex = current.ordinal + 1
     val next = CreateSurveyWizardStep.entries.getOrNull(nextIndex) ?: return
     transitionToStep(next)
-  }
-
-  /**
-   * Reveals inline validation messages for [current] and increments
-   * [CreateSurveyWizardSession.validationAttemptCount] so the step UI can re-trigger focus or shake
-   * feedback on repeated blocked Next attempts.
-   */
-  private fun flagCurrentStepValidationErrors(current: CreateSurveyWizardStep) {
-    when (current) {
-      CreateSurveyWizardStep.OVERVIEW ->
-        wizardSession.update {
-          it.copy(
-            showOverviewValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.MODE_AND_PURPOSE ->
-        wizardSession.update {
-          it.copy(
-            showPurposeValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.SURVEY_AREA ->
-        wizardSession.update {
-          it.copy(
-            showSurveyAreaValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.FORM_QUESTIONS -> {
-        selectFirstFormVariantIssueQuestion()
-        wizardSession.update {
-          it.copy(
-            showFormQuestionsValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      }
-      else -> {}
-    }
-  }
-
-  /**
-   * Selects the first Form and question with a Form variant compatibility issue (`Web` or `Google
-   * Earth`) so the organizer immediately sees the offending question when Step 5 or survey saving
-   * is blocked.
-   */
-  private fun selectFirstFormVariantIssueQuestion() {
-    val draft = wizardSession.draft
-    for (formEntry in draft.forms) {
-      val issue = formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
-      if (issue != null) {
-        wizardSession.selectSection(SurveyEditorSection.Form(formEntry.key))
-        val selectedKey = issue.questionKey?.takeIf { k -> formEntry.form.indexOf(k) >= 0 }
-        wizardSession.draftEditing.update { s ->
-          val current = s.forms[formEntry.key] ?: FormEditingState()
-          val updated =
-            current.copy(
-              previewTarget = FormPreviewTarget.WEB,
-              selectedKey = selectedKey,
-              selectedSectionId = null,
-            )
-          s.copy(forms = s.forms + (formEntry.key to updated))
-        }
-        return
-      }
-    }
-  }
-
-  private fun formIssues(draft: SurveyEditorDraft, entry: SurveyEditorForm): List<EditorIssue> {
-    val catalog = draft.datasets.map { it.toEditorDataset(entry.key, draft.forms) }
-    return FormEditorValidator.validate(entry.form, catalog) +
-      SaveToValidator.validate(entry.form, catalog)
-  }
-
-  private fun EditorIssue.isVariantCompatibilityIssue(): Boolean {
-    val key = (message as? DomainMessage.Text)?.key
-    return key == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION
   }
 
   override fun previousStep() {
@@ -465,12 +380,9 @@ internal constructor(
     val draft = wizardSession.draft
     val organizations = wizardSession.organizations.value
     val email = wizardSession.signedInUserEmail.value
-    val firstVariantIssue =
-      draft.forms.firstNotNullOfOrNull { formEntry ->
-        formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
-      }
+    val firstVariantIssue = validationFeedback.firstFormVariantIssue(draft)
     if (firstVariantIssue != null) {
-      selectFirstFormVariantIssueQuestion()
+      validationFeedback.selectFirstFormVariantIssueQuestion()
       wizardSession.update {
         it.copy(
           showFormQuestionsValidationErrors = true,
