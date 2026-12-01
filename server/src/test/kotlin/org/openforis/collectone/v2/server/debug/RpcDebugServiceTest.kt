@@ -139,8 +139,8 @@ class RpcDebugServiceTest {
     assertEquals("ListSurveyOverviews", listQuery.method)
     assertFalse(listQuery.isDeltaPoll)
     assertFalse(listQuery.isEmptyDeltaPoll)
-    assertEquals(7, listQuery.itemCount)
-    assertTrue("7 items" in listQuery.summary, "summary: ${listQuery.summary}")
+    assertEquals(17, listQuery.itemCount)
+    assertTrue("17 items" in listQuery.summary, "summary: ${listQuery.summary}")
 
     val emptyDelta = entries[2]
     assertEquals("ListSurveyOverviews", emptyDelta.method)

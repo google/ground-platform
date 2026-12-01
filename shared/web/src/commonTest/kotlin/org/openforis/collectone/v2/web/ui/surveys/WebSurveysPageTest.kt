@@ -34,6 +34,10 @@ class WebSurveysPageTest {
     state.viewModels.dashboardSurveys.uiState.value.organization(
       SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE
     )!!
+  private val templateTesters =
+    state.viewModels.dashboardSurveys.uiState.value.organization(
+      SampleOrganizationsData.TEMPLATE_TESTERS
+    )!!
 
   @Test
   fun chips_areAllMineAndOnePerMembership() {
@@ -45,6 +49,7 @@ class WebSurveysPageTest {
         SurveyListFilter.Mine,
         SurveyListFilter.InOrganization(kfs),
         SurveyListFilter.InOrganization(mekong),
+        SurveyListFilter.InOrganization(templateTesters),
       ),
       chips,
     )
@@ -129,7 +134,7 @@ class WebSurveysPageTest {
         state.viewModels.dashboardSurveys.uiState.value.surveys,
         state.viewModels.dashboardSurveys.uiState.value.organizations,
       )
-    assertEquals(listOf(kfs, mekong, null), sections.map { it.organization })
+    assertEquals(listOf(kfs, mekong, templateTesters, null), sections.map { it.organization })
     assertEquals(
       state.viewModels.dashboardSurveys.uiState.value.surveys.size,
       sections.sumOf { it.surveys.size },

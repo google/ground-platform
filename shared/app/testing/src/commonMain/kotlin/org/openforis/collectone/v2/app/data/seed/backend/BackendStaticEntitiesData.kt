@@ -29,8 +29,9 @@ object BackendStaticEntitiesData {
   const val GOOGLE_EARTH_SURVEY_ID = "00000037-7e4a-5b2c-9d18-3f8a61c4e902"
 
   /** Returns the preloaded [GeospatialEntityItem] list for [surveyId]. */
-  fun entitiesForSurvey(surveyId: String): List<GeospatialEntityItem> =
-    when (surveyId) {
+  fun entitiesForSurvey(surveyId: String): List<GeospatialEntityItem> {
+    if (BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId)) return emptyList()
+    return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         MekongDeltaSampleData.relocateEntities(
           authored = authoredEntitiesForSurvey(surveyId),
@@ -56,6 +57,7 @@ object BackendStaticEntitiesData {
         MekongDeltaSampleData.entities()
       else -> defaultGeospatialEntities()
     }
+  }
 
   private fun googleEarthInterpretationPlots(): List<GeospatialEntityItem> {
     val anchor = SurveyMapAnchor.forSurvey(GOOGLE_EARTH_SURVEY_ID)

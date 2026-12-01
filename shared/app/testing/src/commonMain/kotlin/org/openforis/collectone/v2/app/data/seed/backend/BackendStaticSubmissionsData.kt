@@ -24,8 +24,9 @@ import org.openforis.collectone.v2.map.LatLng
 /** Hardcoded sample standalone submissions and submission geometries for the sample data. */
 object BackendStaticSubmissionsData {
   /** Returns the preloaded standalone [SubmissionPreviewItem] list for [surveyId]. */
-  fun standaloneSubmissionsForSurvey(surveyId: String): List<SubmissionPreviewItem> =
-    when (surveyId) {
+  fun standaloneSubmissionsForSurvey(surveyId: String): List<SubmissionPreviewItem> {
+    if (BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId)) return emptyList()
+    return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" -> emptyList()
       "00000031-ffc6-5c8e-934c-d14ec07533ad" -> emptyList()
       "00000034-c088-5ab9-8b98-e6bccb3dca71" -> emptyList()
@@ -35,10 +36,12 @@ object BackendStaticSubmissionsData {
         MekongDeltaSampleData.standaloneSubmissions()
       else -> defaultStandaloneSubmissions()
     }
+  }
 
   /** Returns the preloaded [SubmissionGeometryPolygon] list for [surveyId]. */
-  fun submissionGeometriesForSurvey(surveyId: String): List<SubmissionGeometryPolygon> =
-    when (surveyId) {
+  fun submissionGeometriesForSurvey(surveyId: String): List<SubmissionGeometryPolygon> {
+    if (BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId)) return emptyList()
+    return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         MekongDeltaSampleData.relocateSubmissionGeometries(
           authoredEntities = BackendStaticEntitiesData.authoredEntitiesForSurvey(surveyId),
@@ -68,6 +71,7 @@ object BackendStaticSubmissionsData {
         MekongDeltaSampleData.submissionGeometries()
       else -> defaultSubmissionGeometries()
     }
+  }
 
   private fun authoredSubmissionGeometriesForSurvey(
     surveyId: String

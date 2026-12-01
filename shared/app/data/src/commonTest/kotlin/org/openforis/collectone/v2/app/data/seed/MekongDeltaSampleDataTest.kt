@@ -20,6 +20,7 @@ import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticEntitiesDa
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticSubmissionsData
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticSurveyEditorData
 import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticSurveysData
+import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.v2.map.LngLatBounds
 
 /** The Mekong Delta survey's sample data lies inside its survey area in Cần Thơ. */
@@ -75,7 +76,10 @@ class MekongDeltaSampleDataTest {
 
   @Test
   fun allSampleSurveys_haveMapFeaturesInsideTheirSurveyAreasAndPopulatedThumbnails() {
-    for (survey in BackendStaticSurveysData.defaultSampleSurveys()) {
+    for (survey in
+      BackendStaticSurveysData.defaultSampleSurveys().filterNot {
+        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
+      }) {
       val surveyArea = checkNotNull(survey.surveyArea) { "Missing surveyArea on ${survey.id}" }
       val bounds = LngLatBounds.of(surveyArea.parts.flatten())
       val entities = BackendStaticEntitiesData.entitiesForSurvey(survey.id)

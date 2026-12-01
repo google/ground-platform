@@ -233,6 +233,21 @@ class SpannerUserDataStore(
   }
 
   /**
+   * Inserts any sample organizations from [seed] that have never been stored in Spanner without
+   * touching existing organizations.
+   */
+  suspend fun syncMissingOrganizationsFromSeed() {
+    val missingOrgs = read { reader ->
+      seed.organizations.filter { org ->
+        org.organization_id.isNotBlank() && reader.organization(org.organization_id) == null
+      }
+    }
+    for (org in missingOrgs) {
+      write { writer -> writer.putOrganization(org) }
+    }
+  }
+
+  /**
    * Inserts any sample surveys from [seed] that have never been stored in Spanner (and updates
    * `form_launch_configs` on unedited `record_version == 1` sample surveys when seed availability
    * flags change) without touching user-edited or trashed surveys.

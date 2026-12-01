@@ -25,6 +25,7 @@ object SampleOrganizationsData {
   const val KENYA_FOREST_SERVICE = BackendStaticOrganizationsData.KENYA_FOREST_SERVICE
   const val MEKONG_MANGROVE_ALLIANCE = BackendStaticOrganizationsData.MEKONG_MANGROVE_ALLIANCE
   const val OPEN_FORIS_COMMUNITY = BackendStaticOrganizationsData.OPEN_FORIS_COMMUNITY
+  const val TEMPLATE_TESTERS = BackendStaticOrganizationsData.TEMPLATE_TESTERS
   const val SIGNED_IN_EMAIL = BackendStaticOrganizationsData.SIGNED_IN_EMAIL
 
   fun defaultOrganizations(): List<Organization> =

@@ -203,6 +203,7 @@ suspend fun spannerStore(
     }
   } else if (syncSeedMutations) {
     store.syncGlobalLibraryFromSeed()
+    store.syncMissingOrganizationsFromSeed()
     store.syncMissingSurveysFromSeed()
   }
   return if (syncSeedMutations) {

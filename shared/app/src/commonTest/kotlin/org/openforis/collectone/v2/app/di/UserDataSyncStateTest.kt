@@ -92,7 +92,7 @@ class UserDataSyncStateTest {
     holder.retryUserDataSync()
 
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
-    assertEquals(7, runDirect { store.transaction { surveys().size } })
+    assertEquals(17, runDirect { store.transaction { surveys().size } })
   }
 
   @Test
@@ -176,7 +176,7 @@ class UserDataSyncStateTest {
 
     assertTrue(holder.hasCompletedInitialSync.value)
     assertEquals(UserDataSyncState.Synced, holder.userDataSyncState.value)
-    assertEquals(7, runDirect { store.transaction { surveys().size } })
+    assertEquals(17, runDirect { store.transaction { surveys().size } })
   }
 
   @Test

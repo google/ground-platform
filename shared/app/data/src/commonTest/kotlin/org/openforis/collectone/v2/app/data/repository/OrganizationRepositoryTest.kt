@@ -39,7 +39,11 @@ class OrganizationRepositoryTest {
     val repo = repo()
     val mine = repo.getOrganizationsFor(maya)
     assertEquals(
-      listOf(kfs, SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE),
+      listOf(
+        kfs,
+        SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE,
+        SampleOrganizationsData.TEMPLATE_TESTERS,
+      ),
       mine.map { it.id },
     )
     assertTrue(repo.getOrganization(kfs)!!.isManager(maya))

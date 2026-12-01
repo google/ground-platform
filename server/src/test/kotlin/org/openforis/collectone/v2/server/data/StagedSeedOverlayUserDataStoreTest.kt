@@ -111,4 +111,30 @@ class StagedSeedOverlayUserDataStoreTest {
     assertEquals(4, store.read { it.submissions(earthSurveyId, includeDeleted = false).size })
     assertNull(basePrimary.read { it.survey(earthSurveyId) })
   }
+
+  @Test
+  fun overlaysMissingSeedOrganizationAndItsSurveysWithoutMutatingPrimary() = runTest {
+    val templateOrgId = "00000016-5b7e-5c11-9f32-7a8c9d4e2b10"
+    val primarySeed =
+      fullSeed.copy(
+        organizations = fullSeed.organizations.filterNot { it.organization_id == templateOrgId },
+        surveys = fullSeed.surveys.filterNot { it.survey?.organization_id == templateOrgId },
+      )
+    val basePrimary = InMemoryUserDataStore(primarySeed)
+    val store = StagedSeedOverlayUserDataStore.create(primary = basePrimary, seed = fullSeed)
+
+    assertNull(basePrimary.read { it.organization(templateOrgId) })
+    val overlaidOrg = assertNotNull(store.read { it.organization(templateOrgId) })
+    assertEquals("Template testers", overlaidOrg.name)
+    assertTrue(store.read { it.organizations() }.any { it.organization_id == templateOrgId })
+    assertTrue(
+      store.read { it.searchOrganizations("Template") }.any { it.organization_id == templateOrgId }
+    )
+    assertTrue(
+      templateOrgId in
+        store.read { it.organizationIdsWithMemberEmail("maya.lin@collect-one.example.org") }
+    )
+    val orgSurveys = store.read { it.surveysInOrganization(templateOrgId) }
+    assertEquals(10, orgSurveys.size)
+  }
 }

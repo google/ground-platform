@@ -42,6 +42,7 @@ internal class StagedSeedOverlayUserDataStore
 private constructor(
   private val primary: UserDataStore,
   private val overlay: InMemoryUserDataStore,
+  private val overlayOrganizationIds: Set<String>,
   private val overlaySurveyIds: Set<String>,
   private val seedLaunchConfigsBySurveyId:
     Map<String, List<openforis.collectone.v1.survey.FormLaunchConfig>>,
@@ -105,17 +106,22 @@ private constructor(
     override val snapshotTimestamp: Instant = maxInstant(p.snapshotTimestamp, o.snapshotTimestamp)
 
     override fun organization(organizationId: String): Organization? =
-      p.organization(organizationId) ?: o.organization(organizationId)
+      if (organizationId in overlayOrganizationIds) o.organization(organizationId)
+      else p.organization(organizationId) ?: o.organization(organizationId)
 
-    override fun organizations(): List<Organization> = p.organizations()
+    override fun organizations(): List<Organization> =
+      p.organizations() + o.organizations().filter { it.organization_id in overlayOrganizationIds }
 
     override fun library(organizationId: String): OrganizationLibraryRecord? =
-      p.library(organizationId) ?: o.library(organizationId)
+      if (organizationId in overlayOrganizationIds) o.library(organizationId)
+      else p.library(organizationId) ?: o.library(organizationId)
 
-    override fun libraries(): List<OrganizationLibraryRecord> = p.libraries()
+    override fun libraries(): List<OrganizationLibraryRecord> =
+      p.libraries() + o.libraries().filter { it.organization_id in overlayOrganizationIds }
 
     override fun searchOrganizations(query: String): List<Organization> =
-      p.searchOrganizations(query)
+      p.searchOrganizations(query) +
+        o.searchOrganizations(query).filter { it.organization_id in overlayOrganizationIds }
 
     override fun searchPublicSurveys(query: String): List<SurveyDef> =
       p.searchPublicSurveys(query).mapNotNull(::patchUneditedSeedSurvey) +
@@ -141,13 +147,17 @@ private constructor(
       (p.surveyIdsWithAclEmail(email) + o.surveyIdsWithAclEmail(email)).distinct()
 
     override fun organizationIdsWithMemberEmail(email: String): List<String> =
-      p.organizationIdsWithMemberEmail(email)
+      (p.organizationIdsWithMemberEmail(email) +
+          o.organizationIdsWithMemberEmail(email).filter { it in overlayOrganizationIds })
+        .distinct()
 
     override fun surveyIdsWithAclUser(userId: String): List<String> =
       (p.surveyIdsWithAclUser(userId) + o.surveyIdsWithAclUser(userId)).distinct()
 
     override fun organizationIdsWithMemberUser(userId: String): List<String> =
-      p.organizationIdsWithMemberUser(userId)
+      (p.organizationIdsWithMemberUser(userId) +
+          o.organizationIdsWithMemberUser(userId).filter { it in overlayOrganizationIds })
+        .distinct()
 
     override fun appliedWatermarks(clientId: String): List<AppliedMutationWatermark> {
       val merged = LinkedHashMap<String, AppliedMutationWatermark>()
@@ -243,9 +253,15 @@ private constructor(
         o.surveysInOrganization(organizationId)
   }
 
-  private fun isOverlayScope(scope: String): Boolean = overlaySurveyIds.any { id ->
-    scope == "surveys/$id" || scope.startsWith("surveys/$id/") || scope == "data/$id"
-  }
+  private fun isOverlayScope(scope: String): Boolean =
+    overlaySurveyIds.any { id ->
+      scope == "surveys/$id" || scope.startsWith("surveys/$id/") || scope == "data/$id"
+    } ||
+      overlayOrganizationIds.any { id ->
+        scope == "organizations/$id" ||
+          scope.startsWith("organizations/$id/") ||
+          scope == "libraries/$id"
+      }
 
   private inner class ProbeDryRunWriter(
     p: UserDataReader,
@@ -254,9 +270,13 @@ private constructor(
   ) : MergedReader(p, o), UserDataWriter {
     override val now: Instant = snapshotTimestamp
 
-    override fun putOrganization(organization: Organization) = onPrimaryWrite()
+    override fun putOrganization(organization: Organization) {
+      if (organization.organization_id !in overlayOrganizationIds) onPrimaryWrite()
+    }
 
-    override fun putLibrary(library: OrganizationLibraryRecord) = onPrimaryWrite()
+    override fun putLibrary(library: OrganizationLibraryRecord) {
+      if (library.organization_id !in overlayOrganizationIds) onPrimaryWrite()
+    }
 
     override fun putSurvey(survey: SurveyDef) {
       if (survey.survey_id !in overlaySurveyIds) onPrimaryWrite()
@@ -308,9 +328,15 @@ private constructor(
   ) : MergedReader(p, oTx), UserDataWriter {
     override val now: Instant = oTx.now
 
-    override fun putOrganization(organization: Organization) = onPrimaryWrite()
+    override fun putOrganization(organization: Organization) {
+      if (organization.organization_id in overlayOrganizationIds) oTx.putOrganization(organization)
+      else onPrimaryWrite()
+    }
 
-    override fun putLibrary(library: OrganizationLibraryRecord) = onPrimaryWrite()
+    override fun putLibrary(library: OrganizationLibraryRecord) {
+      if (library.organization_id in overlayOrganizationIds) oTx.putLibrary(library)
+      else onPrimaryWrite()
+    }
 
     override fun putSurvey(survey: SurveyDef) {
       if (survey.survey_id in overlaySurveyIds) oTx.putSurvey(survey) else onPrimaryWrite()
@@ -364,9 +390,15 @@ private constructor(
   ) : MergedReader(pTx, oTx), UserDataWriter {
     override val now: Instant = pTx.now
 
-    override fun putOrganization(organization: Organization) = pTx.putOrganization(organization)
+    override fun putOrganization(organization: Organization) {
+      if (organization.organization_id in overlayOrganizationIds) oTx.putOrganization(organization)
+      else pTx.putOrganization(organization)
+    }
 
-    override fun putLibrary(library: OrganizationLibraryRecord) = pTx.putLibrary(library)
+    override fun putLibrary(library: OrganizationLibraryRecord) {
+      if (library.organization_id in overlayOrganizationIds) oTx.putLibrary(library)
+      else pTx.putLibrary(library)
+    }
 
     override fun putSurvey(survey: SurveyDef) {
       if (survey.survey_id in overlaySurveyIds) oTx.putSurvey(survey) else pTx.putSurvey(survey)
@@ -420,17 +452,26 @@ private constructor(
 
   companion object {
     suspend fun create(primary: UserDataStore, seed: UserDataSeed): UserDataStore {
-      val missingSeeds = primary.read { r ->
-        seed.surveys.filter { surveySeed ->
-          val id = surveySeed.survey?.survey_id
-          !id.isNullOrBlank() && r.survey(id) == null
+      val (missingOrgs, missingSeeds) =
+        primary.read { r ->
+          val orgs =
+            seed.organizations.filter { org ->
+              org.organization_id.isNotBlank() && r.organization(org.organization_id) == null
+            }
+          val surveys =
+            seed.surveys.filter { surveySeed ->
+              val id = surveySeed.survey?.survey_id
+              !id.isNullOrBlank() && r.survey(id) == null
+            }
+          orgs to surveys
         }
-      }
       val seedLaunchConfigs =
         seed.surveys
           .mapNotNull { s -> s.survey?.let { it.survey_id to it.form_launch_configs } }
           .toMap()
-      if (missingSeeds.isEmpty() && seedLaunchConfigs.isEmpty()) return primary
+      if (missingOrgs.isEmpty() && missingSeeds.isEmpty() && seedLaunchConfigs.isEmpty()) {
+        return primary
+      }
       val primaryWatermark = primary.watermark()
       val overlay =
         InMemoryUserDataStore(
@@ -444,6 +485,7 @@ private constructor(
       return StagedSeedOverlayUserDataStore(
         primary = primary,
         overlay = overlay,
+        overlayOrganizationIds = missingOrgs.map { it.organization_id }.toSet(),
         overlaySurveyIds = missingSeeds.mapNotNull { it.survey?.survey_id }.toSet(),
         seedLaunchConfigsBySurveyId = seedLaunchConfigs,
       )

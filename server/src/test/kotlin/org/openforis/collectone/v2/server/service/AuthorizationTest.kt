@@ -115,7 +115,7 @@ open class AuthorizationTest {
   fun surveyLists_followOwnershipAclEntriesAndOrganizationSharing() = runTest {
     assertEquals(setOf(KENYA), listedSurveys(COLLECTOR))
     assertEquals(setOf(MEKONG), listedSurveys(MEKONG_MEMBER))
-    assertEquals(7, listedSurveys(ADMIN).size)
+    assertEquals(17, listedSurveys(ADMIN).size)
   }
 
   @Test

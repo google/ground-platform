@@ -407,6 +407,9 @@ object SampleFallbackForms : FallbackFormProvider {
     }
 
   override fun fallbackFormFor(form: FormPreviewItem): FormDefinition {
+    BackendStaticTemplateSurveysData.compiledFormFor(form.id)?.let {
+      return it
+    }
     when (form.id) {
       "form-single-point-land-use" ->
         return WorkbenchExampleForm.SINGLE_POINT_LAND_USE.formDefinition

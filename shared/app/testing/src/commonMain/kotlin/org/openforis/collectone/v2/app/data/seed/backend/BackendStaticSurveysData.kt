@@ -41,7 +41,7 @@ object BackendStaticSurveysData {
   const val CLOSED_SURVEY_CLOSED_AT = "2026-05-29T14:00:00Z"
 
   fun defaultSampleSurveys(): List<SurveyPreviewItem> =
-    listOf(
+    (listOf(
         SurveyPreviewItem(
           id = "00000036-1a1c-5c51-997f-28b67d813aa3",
           title = "Simple Point & Land Use Survey",
@@ -131,7 +131,7 @@ object BackendStaticSurveysData {
           sharingPolicy = SharingPolicy.ORGANIZATION,
           peerDataVisibility = PeerDataVisibility.ALL,
         ),
-      )
+      ) + BackendStaticTemplateSurveysData.templateSurveys())
       .map { survey ->
         survey.copy(
           ownerEmail = BackendStaticOrganizationsData.ownerEmailForSurvey(survey.id),
@@ -174,29 +174,34 @@ object BackendStaticSurveysData {
 
   /** Returns the preloaded entity count for [surveyId] without allocating entity lists. */
   fun preloadedEntityCountForSurvey(surveyId: String): Int =
-    when (surveyId) {
-      "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
-      "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 5
-      "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
-      "00000032-8d62-5717-8074-f4917e0cd76d" -> 6
-      BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 5
+    when {
+      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> 0
+      surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
+      surveyId == "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 5
+      surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
+      surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> 6
+      surveyId == BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 5
       else -> 5
     }
 
   /** Returns the preloaded submission count for [surveyId] without allocating submission lists. */
   fun preloadedSubmissionCountForSurvey(surveyId: String): Int =
-    when (surveyId) {
-      "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
-      "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 3
-      "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
-      "00000032-8d62-5717-8074-f4917e0cd76d" -> 4
-      BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 3
+    when {
+      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> 0
+      surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" -> 3
+      surveyId == "00000034-c088-5ab9-8b98-e6bccb3dca71" -> 3
+      surveyId == "00000031-ffc6-5c8e-934c-d14ec07533ad" -> 3
+      surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> 4
+      surveyId == BackendStaticEntitiesData.GOOGLE_EARTH_SURVEY_ID -> 3
       else -> 9
     }
 
   /** Returns the preloaded [FormPreviewItem] list for [surveyId]. */
-  fun formsForSurvey(surveyId: String): List<FormPreviewItem> =
-    when (surveyId) {
+  fun formsForSurvey(surveyId: String): List<FormPreviewItem> {
+    BackendStaticTemplateSurveysData.formsForSurvey(surveyId)?.let {
+      return it
+    }
+    return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         listOf(
           FormPreviewItem(
@@ -287,6 +292,7 @@ object BackendStaticSurveysData {
         )
       else -> defaultForms()
     }
+  }
 
   /**
    * Sample forms configured in the active survey, including 5 entity-targeted forms and 1

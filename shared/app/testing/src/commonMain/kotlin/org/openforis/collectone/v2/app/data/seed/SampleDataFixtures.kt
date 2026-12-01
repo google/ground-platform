@@ -15,6 +15,7 @@ package org.openforis.collectone.v2.app.data.seed
 
 import org.openforis.collectone.v2.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.v2.app.data.datasource.local.store.StoredPreferences
+import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.v2.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.v2.app.domain.model.SurveyConfig
 import org.openforis.collectone.v2.app.domain.model.UserSettings
@@ -46,7 +47,9 @@ fun LocalStoreTransaction.writeSampleData() {
     putSurveyConfig(
       surveyId,
       SurveyConfig(
-        primaryForm = SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
+        primaryForm =
+          BackendStaticTemplateSurveysData.primaryFormForSurvey(surveyId)
+            ?: SampleSurveysData.exampleFormForSurveyId(surveyId).formDefinition,
         formsById = forms.associate { it.id to SampleSurveysData.builtInFallbackFormForForm(it) },
       ),
     )

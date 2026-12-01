@@ -20,8 +20,11 @@ import org.openforis.collectone.v2.map.GeometryType
 /** Hardcoded sample map layers and offline tile packages for the sample data. */
 object BackendStaticMapLayersData {
   /** Returns the preloaded [MapLayerItem] list for [surveyId]. */
-  fun mapLayersForSurvey(surveyId: String): List<MapLayerItem> =
-    when (surveyId) {
+  fun mapLayersForSurvey(surveyId: String): List<MapLayerItem> {
+    BackendStaticTemplateSurveysData.mapLayersForSurvey(surveyId)?.let {
+      return it
+    }
+    return when (surveyId) {
       "00000036-1a1c-5c51-997f-28b67d813aa3" ->
         listOf(
           MapLayerItem(
@@ -99,6 +102,7 @@ object BackendStaticMapLayersData {
         )
       else -> defaultMapLayers()
     }
+  }
 
   /**
    * Default map layer definitions (`LayerDef` inside `SurveyDef.map_config.layers`) backed by

@@ -22,6 +22,7 @@ import org.openforis.collectone.v2.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.v2.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.v2.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.v2.app.data.seed.SampleSurveysData
+import org.openforis.collectone.v2.app.data.seed.backend.BackendStaticTemplateSurveysData
 import org.openforis.collectone.v2.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.v2.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.v2.app.domain.model.editor.EntityRow
@@ -38,7 +39,10 @@ import org.openforis.collectone.v2.map.LatLng
 class SurveyThumbnailTest {
   @Test
   fun seededSurveys_frameDistinctSelectedAoisAndExcludeCrossContinentEntities() {
-    val surveys = SampleSurveysData.defaultSampleSurveys()
+    val surveys =
+      SampleSurveysData.defaultSampleSurveys().filterNot {
+        BackendStaticTemplateSurveysData.isTemplateSurvey(it.id)
+      }
     assertEquals(7, surveys.size)
 
     val expectedCentersById =

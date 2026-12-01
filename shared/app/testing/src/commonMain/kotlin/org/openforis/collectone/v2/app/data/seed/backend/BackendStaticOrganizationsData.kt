@@ -33,6 +33,7 @@ object BackendStaticOrganizationsData {
   const val KENYA_FOREST_SERVICE = "00000013-31cc-5c95-90ea-379f624a5c72"
   const val MEKONG_MANGROVE_ALLIANCE = "00000014-1894-5118-9a64-566bbe3875bf"
   const val OPEN_FORIS_COMMUNITY = "00000015-d5d3-5e48-aea5-de421811bc13"
+  const val TEMPLATE_TESTERS = "00000016-5b7e-5c11-9f32-7a8c9d4e2b10"
 
   /** Email of the sample signed-in user. */
   const val SIGNED_IN_EMAIL = "maya.lin@collect-one.example.org"
@@ -207,17 +208,43 @@ object BackendStaticOrganizationsData {
             )
           ),
       ),
+      Organization(
+        id = TEMPLATE_TESTERS,
+        name = "Template testers",
+        description =
+          "Sandbox organization preseeded with one survey for each global form template.",
+        isListed = true,
+        createdOn = "2026-03-01",
+        organizationType = OrganizationType.OTHER,
+        excludeFromPlatformAggregates = true,
+        members =
+          listOf(
+            OrganizationMember(
+              email = SIGNED_IN_EMAIL,
+              role = OrganizationRole.MANAGER,
+              profile = signedInProfile,
+              userId = "uid-maya-lin",
+            ),
+            OrganizationMember(
+              email = "ima.user@example.org",
+              role = OrganizationRole.MEMBER,
+              profile = CachedProfile("Ima User", "avatar:3", "2026-03-01"),
+              userId = "uid-ima-user",
+            ),
+          ),
+      ),
     )
 
   /**
    * Organization each sample survey belongs to, or `null` for personal surveys. Keyed by survey ID.
    */
   fun organizationIdForSurvey(surveyId: String): String? =
-    when (surveyId) {
-      "00000033-6b50-51cd-ac94-baea2ea06d65",
-      "00000036-1a1c-5c51-997f-28b67d813aa3",
-      "00000032-8d62-5717-8074-f4917e0cd76d" -> KENYA_FOREST_SERVICE
-      "00000035-caf4-571e-b907-f506f92666ab" -> MEKONG_MANGROVE_ALLIANCE
+    when {
+      BackendStaticTemplateSurveysData.isTemplateSurvey(surveyId) -> TEMPLATE_TESTERS
+      surveyId == "00000033-6b50-51cd-ac94-baea2ea06d65" ||
+        surveyId == "00000036-1a1c-5c51-997f-28b67d813aa3" ||
+        surveyId == "00000032-8d62-5717-8074-f4917e0cd76d" -> KENYA_FOREST_SERVICE
+      surveyId == "00000035-caf4-571e-b907-f506f92666ab" -> MEKONG_MANGROVE_ALLIANCE
       else -> null
     }
 
