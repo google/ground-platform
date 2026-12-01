@@ -126,14 +126,6 @@ class SurveyEditorViewModel(
   /** Outcomes of editor actions that the app shell applies outside this slice. */
   val events: Flow<SurveyEditorEvent> = _events.asSharedFlow()
 
-  private val shellState =
-    SurveyEditorShellState(
-      resolveLibraryUseCase,
-      manageLibraryUseCase,
-      placeRepository,
-      entityTableRepository,
-    )
-
   private val baseInputs =
     combine(
       draftEditing.activeSurvey,
@@ -160,7 +152,13 @@ class SurveyEditorViewModel(
         outcomeCard.card,
         sidePanelWidthDp,
       ) { base, libraries, outcome, panelWidth ->
-        shellState.buildShellUiState(base, libraries, outcome, panelWidth)
+        val capabilities =
+          SurveyEditorCapabilities(
+            canManageLibrary = manageLibraryUseCase != null,
+            hasLiveGeocoder = placeRepository.hasLiveGeocoder,
+            hasLazyLoadedProperties = entityTableRepository != null,
+          )
+        buildShellUiState(base, libraries, outcome, panelWidth, capabilities, resolveLibraryUseCase)
       }
       .stateIn(scope, SharingStarted.Eagerly, SurveyEditorUiState())
 
@@ -170,8 +168,7 @@ class SurveyEditorViewModel(
       .distinctUntilChanged()
       .stateIn(scope, SharingStarted.Eagerly, FormLibraryContext())
 
-  private val libraryContributions =
-    FormLibraryContributions(manageLibraryUseCase, librariesState, libraryContext, scope)
+  private val libraryContributions = FormLibraryContributions(librariesState, libraryContext, scope)
 
   private val formEditors =
     SurveyFormEditors(scope) { formKey, formScope ->
@@ -179,8 +176,18 @@ class SurveyEditorViewModel(
         formKey = formKey,
         draftEditing = draftEditing,
         libraryFlow = libraryContext,
-        addOrganizationConcept = libraryContributions::addOrganizationConcept,
-        saveTemplate = libraryContributions::saveFormAsTemplate,
+        addOrganizationConcept = { concept ->
+          libraryContributions.addOrganizationConcept(manageLibraryUseCase, concept)
+        },
+        saveTemplate = { form, title, description, toGlobal ->
+          libraryContributions.saveFormAsTemplate(
+            manageLibraryUseCase,
+            form,
+            title,
+            description,
+            toGlobal,
+          )
+        },
         createDatasetForChoiceQuestion = { qIdx, kind ->
           draftEditing.editForFormWith(formKey, defaultNames.value) {
             createDatasetForChoiceQuestion(formKey, qIdx, kind)

@@ -28,93 +28,92 @@ import org.openforis.collectone.v2.web.domain.model.editor.CreateSurveyWizardSte
 import org.openforis.collectone.v2.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.v2.web.domain.model.editor.SurveyEditorSection
 
+// What the wizard shows when a step can't be left yet: it reveals the step's validation messages
+// and selects the question a Form variant compatibility issue is about.
+
 /**
- * What the wizard shows when a step can't be left yet: it reveals the step's validation messages
- * and selects the question a Form variant compatibility issue is about.
+ * Reveals inline validation messages for [current] and increments
+ * [CreateSurveyWizardSession.validationAttemptCount] so the step UI can re-trigger focus or shake
+ * feedback on repeated blocked Next attempts.
  */
-internal class WizardStepValidationFeedback(private val wizardSession: WizardSessionRepository) {
-  /**
-   * Reveals inline validation messages for [current] and increments
-   * [CreateSurveyWizardSession.validationAttemptCount] so the step UI can re-trigger focus or shake
-   * feedback on repeated blocked Next attempts.
-   */
-  fun flagCurrentStepValidationErrors(current: CreateSurveyWizardStep) {
-    when (current) {
-      CreateSurveyWizardStep.OVERVIEW ->
-        wizardSession.update {
-          it.copy(
-            showOverviewValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.MODE_AND_PURPOSE ->
-        wizardSession.update {
-          it.copy(
-            showPurposeValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.SURVEY_AREA ->
-        wizardSession.update {
-          it.copy(
-            showSurveyAreaValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
-      CreateSurveyWizardStep.FORM_QUESTIONS -> {
-        selectFirstFormVariantIssueQuestion()
-        wizardSession.update {
-          it.copy(
-            showFormQuestionsValidationErrors = true,
-            validationAttemptCount = it.validationAttemptCount + 1,
-          )
-        }
+internal fun WizardSessionRepository.flagCurrentStepValidationErrors(
+  current: CreateSurveyWizardStep
+) {
+  when (current) {
+    CreateSurveyWizardStep.OVERVIEW ->
+      update {
+        it.copy(
+          showOverviewValidationErrors = true,
+          validationAttemptCount = it.validationAttemptCount + 1,
+        )
       }
-      else -> {}
-    }
-  }
-
-  /**
-   * Selects the first Form and question with a Form variant compatibility issue (`Web` or `Google
-   * Earth`) so the organizer immediately sees the offending question when Step 5 or survey saving
-   * is blocked.
-   */
-  fun selectFirstFormVariantIssueQuestion() {
-    val draft = wizardSession.draft
-    for (formEntry in draft.forms) {
-      val issue = formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
-      if (issue != null) {
-        wizardSession.selectSection(SurveyEditorSection.Form(formEntry.key))
-        val selectedKey = issue.questionKey?.takeIf { k -> formEntry.form.indexOf(k) >= 0 }
-        wizardSession.draftEditing.update { s ->
-          val current = s.forms[formEntry.key] ?: FormEditingState()
-          val updated =
-            current.copy(
-              previewTarget = FormPreviewTarget.WEB,
-              selectedKey = selectedKey,
-              selectedSectionId = null,
-            )
-          s.copy(forms = s.forms + (formEntry.key to updated))
-        }
-        return
+    CreateSurveyWizardStep.MODE_AND_PURPOSE ->
+      update {
+        it.copy(
+          showPurposeValidationErrors = true,
+          validationAttemptCount = it.validationAttemptCount + 1,
+        )
+      }
+    CreateSurveyWizardStep.SURVEY_AREA ->
+      update {
+        it.copy(
+          showSurveyAreaValidationErrors = true,
+          validationAttemptCount = it.validationAttemptCount + 1,
+        )
+      }
+    CreateSurveyWizardStep.FORM_QUESTIONS -> {
+      selectFirstFormVariantIssueQuestion()
+      update {
+        it.copy(
+          showFormQuestionsValidationErrors = true,
+          validationAttemptCount = it.validationAttemptCount + 1,
+        )
       }
     }
+    else -> {}
   }
+}
 
-  /** The first Form variant compatibility issue of [draft]'s Forms, if any. */
-  fun firstFormVariantIssue(draft: SurveyEditorDraft): EditorIssue? =
-    draft.forms.firstNotNullOfOrNull { formEntry ->
-      formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
+/**
+ * Selects the first Form and question with a Form variant compatibility issue (`Web` or `Google
+ * Earth`) so the organizer immediately sees the offending question when Step 5 or survey saving is
+ * blocked.
+ */
+internal fun WizardSessionRepository.selectFirstFormVariantIssueQuestion() {
+  val draft = this.draft
+  for (formEntry in draft.forms) {
+    val issue = formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
+    if (issue != null) {
+      selectSection(SurveyEditorSection.Form(formEntry.key))
+      val selectedKey = issue.questionKey?.takeIf { k -> formEntry.form.indexOf(k) >= 0 }
+      draftEditing.update { s ->
+        val current = s.forms[formEntry.key] ?: FormEditingState()
+        val updated =
+          current.copy(
+            previewTarget = FormPreviewTarget.WEB,
+            selectedKey = selectedKey,
+            selectedSectionId = null,
+          )
+        s.copy(forms = s.forms + (formEntry.key to updated))
+      }
+      return
     }
+  }
+}
 
-  private fun formIssues(draft: SurveyEditorDraft, entry: SurveyEditorForm): List<EditorIssue> {
-    val catalog = draft.datasets.map { it.toEditorDataset(entry.key, draft.forms) }
-    return FormEditorValidator.validate(entry.form, catalog) +
-      SaveToValidator.validate(entry.form, catalog)
+/** The first Form variant compatibility issue of [draft]'s Forms, if any. */
+internal fun firstFormVariantIssue(draft: SurveyEditorDraft): EditorIssue? =
+  draft.forms.firstNotNullOfOrNull { formEntry ->
+    formIssues(draft, formEntry).firstOrNull { it.isVariantCompatibilityIssue() }
   }
 
-  private fun EditorIssue.isVariantCompatibilityIssue(): Boolean {
-    val key = (message as? DomainMessage.Text)?.key
-    return key == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION
-  }
+private fun formIssues(draft: SurveyEditorDraft, entry: SurveyEditorForm): List<EditorIssue> {
+  val catalog = draft.datasets.map { it.toEditorDataset(entry.key, draft.forms) }
+  return FormEditorValidator.validate(entry.form, catalog) +
+    SaveToValidator.validate(entry.form, catalog)
+}
+
+private fun EditorIssue.isVariantCompatibilityIssue(): Boolean {
+  val key = (message as? DomainMessage.Text)?.key
+  return key == EditorIssueMessage.GOOGLE_EARTH_INCOMPATIBLE_QUESTION
 }

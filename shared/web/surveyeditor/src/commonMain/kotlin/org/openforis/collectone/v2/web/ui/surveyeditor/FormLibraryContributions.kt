@@ -26,15 +26,17 @@ import org.openforis.collectone.v2.web.ui.formeditor.FormLibraryContext
 
 /**
  * Saves what the Form editors add to a library: a new organization concept, or a Form as a
- * template.
+ * template. The ViewModel passes its [ManageLibraryUseCase] with each call.
  */
 internal class FormLibraryContributions(
-  private val manageLibraryUseCase: ManageLibraryUseCase?,
   private val librariesState: StateFlow<Map<String, OrganizationLibrary>>,
   private val libraryContext: StateFlow<FormLibraryContext>,
   private val scope: CoroutineScope,
 ) {
-  fun addOrganizationConcept(concept: LibraryConcept): String? {
+  fun addOrganizationConcept(
+    manageLibraryUseCase: ManageLibraryUseCase?,
+    concept: LibraryConcept,
+  ): String? {
     val manage = manageLibraryUseCase ?: return "This survey has no organization dictionary."
     val organizationLibrary =
       librariesState.value[concept.organizationId] ?: OrganizationLibrary(concept.organizationId)
@@ -46,6 +48,7 @@ internal class FormLibraryContributions(
   }
 
   fun saveFormAsTemplate(
+    manageLibraryUseCase: ManageLibraryUseCase?,
     form: EditorForm,
     title: String,
     description: String,

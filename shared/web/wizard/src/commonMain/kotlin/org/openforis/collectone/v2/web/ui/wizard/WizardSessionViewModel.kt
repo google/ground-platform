@@ -91,7 +91,6 @@ internal constructor(
   private val finishWizardSurvey = FinishWizardSurveyUseCase(surveyRepository, outboxSyncRepository)
 
   /** Shows the organizer why a step can't be left yet. */
-  private val validationFeedback = WizardStepValidationFeedback(wizardSession)
 
   /** Deletes working surveys the organizer abandons. */
   private val deleteSurvey = DeleteSurveyUseCase(surveyRepository, surveyEditorRepository)
@@ -276,7 +275,7 @@ internal constructor(
     val current = session.value.step
     if (step == current) return
     if (step.ordinal > current.ordinal && !uiState.value.canProceedFromCurrentStep) {
-      validationFeedback.flagCurrentStepValidationErrors(current)
+      wizardSession.flagCurrentStepValidationErrors(current)
       return
     }
     transitionToStep(step)
@@ -285,7 +284,7 @@ internal constructor(
   override fun nextStep() {
     val current = session.value.step
     if (!uiState.value.canProceedFromCurrentStep) {
-      validationFeedback.flagCurrentStepValidationErrors(current)
+      wizardSession.flagCurrentStepValidationErrors(current)
       return
     }
     val nextIndex = current.ordinal + 1
@@ -380,9 +379,9 @@ internal constructor(
     val draft = wizardSession.draft
     val organizations = wizardSession.organizations.value
     val email = wizardSession.signedInUserEmail.value
-    val firstVariantIssue = validationFeedback.firstFormVariantIssue(draft)
+    val firstVariantIssue = firstFormVariantIssue(draft)
     if (firstVariantIssue != null) {
-      validationFeedback.selectFirstFormVariantIssueQuestion()
+      wizardSession.selectFirstFormVariantIssueQuestion()
       wizardSession.update {
         it.copy(
           showFormQuestionsValidationErrors = true,
