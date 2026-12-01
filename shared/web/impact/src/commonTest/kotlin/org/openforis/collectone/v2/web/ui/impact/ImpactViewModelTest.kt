@@ -145,10 +145,18 @@ class ImpactViewModelTest {
 
     val dashboard = f.state.dashboard
     assertEquals(
-      listOf(KFS, MEKONG, SampleOrganizationsData.OPEN_FORIS_COMMUNITY),
+      listOf(
+        KFS,
+        MEKONG,
+        SampleOrganizationsData.OPEN_FORIS_COMMUNITY,
+        SampleOrganizationsData.TEMPLATE_TESTERS,
+      ),
       dashboard.available.map { it.id },
     )
-    assertEquals(listOf(KFS, MEKONG), dashboard.selectedIds)
+    assertEquals(
+      listOf(KFS, MEKONG, SampleOrganizationsData.TEMPLATE_TESTERS),
+      dashboard.selectedIds,
+    )
     assertTrue(dashboard.organization(KFS)!!.isManager)
     assertEquals(ImpactDashboardFocus.Overview, dashboard.focus)
   }

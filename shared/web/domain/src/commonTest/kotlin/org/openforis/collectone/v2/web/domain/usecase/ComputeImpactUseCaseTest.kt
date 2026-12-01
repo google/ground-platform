@@ -185,7 +185,7 @@ class ComputeImpactUseCaseTest {
     assertEquals(ImpactGoals.label("ecosystem_restoration"), suggested.goalTitle)
     assertEquals("Kenya Forest Service", suggested.organizationName)
     assertEquals(listOf("Shade trees"), suggested.indicators.map { it.label })
-    assertEquals(1, global.excludedOrganizationCount)
+    assertEquals(2, global.excludedOrganizationCount)
     // Shared plots count in the country of the copy that counts (Kenya), so Vietnam has none.
     assertEquals(listOf("KE"), global.countries.map { it.countryCode })
     assertEquals(14, global.countries.single().featureCount)
@@ -291,7 +291,7 @@ class ComputeImpactUseCaseTest {
     val after = snapshot(store)
 
     val global = compute.globalSummary(after)
-    assertEquals(2, global.excludedOrganizationCount)
+    assertEquals(3, global.excludedOrganizationCount)
     assertTrue(global.suggestedIndicators.isEmpty())
     assertTrue(global.countries.none { it.countryCode == "KE" })
     // The Mekong survey's five plots are too few to show Vietnam's numbers.
