@@ -16,6 +16,7 @@ package org.openforis.collectone.mobile.ui.onboarding
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 
@@ -103,5 +104,27 @@ class DownloadSurveySectionsTest {
   @Test
   fun noSurveys_noSections() {
     assertTrue(downloadSurveySections(emptyList(), mapOf("a" to "Acme"), "Public").isEmpty())
+  }
+
+  private fun isPinned(headerIndex: Int, firstVisibleIndex: Int, scrollOffset: Int) =
+    isSectionHeaderPinned(
+      headerIndex = headerIndex,
+      firstVisibleItemIndex = firstVisibleIndex,
+      firstVisibleItemScrollOffset = scrollOffset,
+    )
+
+  @Test
+  fun sectionHeader_atItsOwnPlace_isNotPinned() {
+    // The list hasn't scrolled, or has scrolled only within the items before the heading.
+    assertFalse(isPinned(headerIndex = 0, firstVisibleIndex = 0, scrollOffset = 0))
+    assertFalse(isPinned(headerIndex = 4, firstVisibleIndex = 2, scrollOffset = 30))
+    assertFalse(isPinned(headerIndex = 4, firstVisibleIndex = 4, scrollOffset = 0))
+  }
+
+  @Test
+  fun sectionHeader_scrolledPastItsOwnPlace_isPinned() {
+    assertTrue(isPinned(headerIndex = 0, firstVisibleIndex = 0, scrollOffset = 1))
+    assertTrue(isPinned(headerIndex = 0, firstVisibleIndex = 1, scrollOffset = 0))
+    assertTrue(isPinned(headerIndex = 4, firstVisibleIndex = 6, scrollOffset = 12))
   }
 }

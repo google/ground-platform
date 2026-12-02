@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -126,9 +128,14 @@ internal fun DownloadSurveyEmptyState(uiState: OnboardingUiState, onSurfaceColor
   }
 }
 
+/** Test tag of the expand/collapse control on a section heading of the Download survey list. */
+internal const val DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG = "download-survey-section-toggle"
+
 /**
  * The survey list of the Download survey screen: one collapsible section per organization and the
- * public surveys ([filtered]), then the directory results of the search.
+ * public surveys ([filtered]), then the directory results of the search. A section's heading stays
+ * at the top while its surveys scroll under it; it collapses the section only while it is at its
+ * own place in the list ([isSectionHeaderPinned]).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -156,12 +163,29 @@ internal fun ColumnScope.DownloadSurveyList(
     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
+    // Index in the list of the next section's heading.
+    var nextHeaderIndex = 0
     groupedSurveys.forEach { (groupTitle, groupSurveys) ->
       val isExpanded = groupTitle !in collapsedGroups
+      val headerIndex = nextHeaderIndex
+      nextHeaderIndex += 1 + if (isExpanded) groupSurveys.size else 0
       stickyHeader(key = "header-$groupTitle") {
+        // While the heading of an expanded section is pinned over its surveys, it can't collapse
+        // the section (which would remove the surveys on screen) and doesn't show the control.
+        val isPinned by
+          remember(listState, headerIndex, isExpanded) {
+            derivedStateOf {
+              isExpanded &&
+                isSectionHeaderPinned(
+                  headerIndex = headerIndex,
+                  firstVisibleItemIndex = listState.firstVisibleItemIndex,
+                  firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+                )
+            }
+          }
         Surface(
           modifier =
-            Modifier.fillMaxWidth().clickable {
+            Modifier.fillMaxWidth().clickable(enabled = !isPinned) {
               collapsedGroups =
                 if (isExpanded) collapsedGroups + groupTitle else collapsedGroups - groupTitle
             },
@@ -192,13 +216,15 @@ internal fun ColumnScope.DownloadSurveyList(
                 overflow = TextOverflow.Ellipsis,
               )
             }
-            Icon(
-              imageVector =
-                if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(20.dp),
-            )
+            if (!isPinned) {
+              Icon(
+                imageVector =
+                  if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp).testTag(DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG),
+              )
+            }
           }
         }
       }

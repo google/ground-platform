@@ -45,3 +45,16 @@ internal fun downloadSurveySections(
     organizationSections
   }
 }
+
+/**
+ * Whether the section heading at [headerIndex] of Download survey's list is pinned to the top of
+ * the list, over its section's surveys, rather than at its own place in the list:
+ * [firstVisibleItemIndex] and [firstVisibleItemScrollOffset] say how far the list has scrolled.
+ */
+internal fun isSectionHeaderPinned(
+  headerIndex: Int,
+  firstVisibleItemIndex: Int,
+  firstVisibleItemScrollOffset: Int,
+): Boolean =
+  firstVisibleItemIndex > headerIndex ||
+    (firstVisibleItemIndex == headerIndex && firstVisibleItemScrollOffset > 0)
