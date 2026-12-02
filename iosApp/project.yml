@@ -33,6 +33,9 @@ targets:
     sources:
       - iosApp
     settings:
+      # Set here rather than derived from bundleIdPrefix and the target name (which would end in
+      # "iosApp"), to match the Android application ID (org.openforis.collectone.android).
+      PRODUCT_BUNDLE_IDENTIFIER: org.openforis.collectone.ios
       INFOPLIST_FILE: iosApp/Info.plist
       ENABLE_USER_SCRIPT_SANDBOXING: NO
       DEBUG_INFORMATION_FORMAT: dwarf-with-dsym

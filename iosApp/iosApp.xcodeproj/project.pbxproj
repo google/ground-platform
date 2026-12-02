@@ -194,7 +194,7 @@
 					"-framework",
 					"AppMobile",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.openforis.collectone.iosApp;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openforis.collectone.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -226,7 +226,7 @@
 					"-framework",
 					"AppMobile",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.openforis.collectone.iosApp;
+				PRODUCT_BUNDLE_IDENTIFIER = org.openforis.collectone.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
