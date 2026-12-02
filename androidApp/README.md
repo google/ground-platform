@@ -107,21 +107,26 @@ Run deployment.
 ## Configuring Google Sign-In
 
 The app signs in with Google accounts through Firebase Authentication, and sends
-the signed-in user's Firebase ID token with every call to the server. It needs:
+the signed-in user's Firebase ID token with every call to the server.
 
--   **Firebase**: `FIREBASE_WEB_CONFIG` (see
-    [Configuring Firebase Cloud Messaging](#configuring-firebase-cloud-messaging-optional)),
-    or a local `androidApp/google-services.json`. Use the configuration of an
-    Android app registered in the Firebase project (its `appId` contains
-    `:android:`) with the application ID `org.openforis.collectone.android`
-    and the SHA-1 fingerprint of the key that signs the build. Sign in with
-    Google rejects builds whose application ID and signing key aren't
-    registered.
--   **`GOOGLE_WEB_CLIENT_ID`**: the OAuth 2.0 web client ID of the same project
-    (Google Cloud console → APIs & Services → Credentials → "Web client (auto
-    created by Google Service)"), the audience of the Google ID tokens. Set it
-    like the service URL: a `-PGOOGLE_WEB_CLIENT_ID=…` Gradle property, the
-    `GOOGLE_WEB_CLIENT_ID` environment variable, or `local.properties`.
+Register an Android app in the Firebase project with the application ID
+`org.openforis.collectone.android` and the SHA-1 fingerprint of the key that
+signs the build: Sign in with Google rejects builds whose application ID and
+signing key aren't registered. Then give the build that app's configuration in
+one of two ways:
+
+-   **`androidApp/google-services.json`** (simplest): download it from the
+    Firebase console and place it there. It is gitignored, and provides both
+    the Firebase configuration and the OAuth web client ID.
+-   **Build properties**: `FIREBASE_WEB_CONFIG` (see
+    [Configuring Firebase Cloud Messaging](#configuring-firebase-cloud-messaging-optional))
+    with the Android app's `appId` and `apiKey`, plus `GOOGLE_WEB_CLIENT_ID`,
+    the OAuth 2.0 web client ID of the same project (Google Cloud console →
+    APIs & Services → Credentials → "Web client (auto created by Google
+    Service)"), the audience of the Google ID tokens. Set it like the service
+    URL: a `-PGOOGLE_WEB_CLIENT_ID=…` Gradle property, the
+    `GOOGLE_WEB_CLIENT_ID` environment variable, or `local.properties`. When
+    set, it takes precedence over the one in `google-services.json`.
 
 ```properties
 GOOGLE_WEB_CLIENT_ID=1234567890-abcdefghijklmnop.apps.googleusercontent.com
@@ -134,8 +139,8 @@ bundles until there's a production keystore:
 ./gradlew :androidApp:signingReport
 ```
 
-Without Firebase or `GOOGLE_WEB_CLIENT_ID`, the app simulates sign-in as a
-sample user and sends no ID token. That only works against a server that
+Without either, the app simulates sign-in as a sample user and sends no ID
+token. That only works against a server that
 doesn't require accounts (`AUTH_MODE=dev` without a passlist); any other server
 rejects the calls and the app reports "Your session has expired. Sign in
 again."

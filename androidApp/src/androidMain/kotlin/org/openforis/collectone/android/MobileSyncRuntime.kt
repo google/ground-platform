@@ -170,9 +170,9 @@ object MobileSyncRuntime {
     firebaseAndroidAuthClientOrNull(appContext)
       ?: defaultAuthClient().also {
         Logger.withTag("Auth").w {
-          "Google sign-in isn't configured (GOOGLE_WEB_CLIENT_ID and FIREBASE_WEB_CONFIG), so " +
-            "sign-in is simulated as a sample user. A user data service that requires accounts " +
-            "rejects its calls as unauthenticated."
+          "Google sign-in isn't configured (google-services.json, or GOOGLE_WEB_CLIENT_ID and " +
+            "FIREBASE_WEB_CONFIG), so sign-in is simulated as a sample user. A user data " +
+            "service that requires accounts rejects its calls as unauthenticated."
         }
       }
 

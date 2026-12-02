@@ -14,6 +14,7 @@
  */
 package org.openforis.collectone.android
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import androidx.credentials.ClearCredentialStateRequest
@@ -67,11 +68,11 @@ internal object SignInHost {
 /**
  * The Android app's [AuthClient] when Google sign-in is configured: a default [FirebaseApp] (from
  * `FIREBASE_WEB_CONFIG` or `google-services.json`) and the OAuth web client ID
- * (`GOOGLE_WEB_CLIENT_ID`). Null otherwise, and the app then simulates sign-in as a sample user,
- * which only a user data service that doesn't require accounts accepts.
+ * ([googleWebClientId]). Null otherwise, and the app then simulates sign-in as a sample user, which
+ * only a user data service that doesn't require accounts accepts.
  */
 internal fun firebaseAndroidAuthClientOrNull(context: Context): AuthClient? {
-  val webClientId = context.getString(R.string.google_web_client_id).trim()
+  val webClientId = googleWebClientId(context)
   if (webClientId.isEmpty() || FirebaseApp.getApps(context).isEmpty()) return null
   return FirebaseAndroidAuthClient(
     auth = FirebaseAuth.getInstance(),
@@ -79,6 +80,21 @@ internal fun firebaseAndroidAuthClientOrNull(context: Context): AuthClient? {
     credentialManager = CredentialManager.create(context),
     signInActivity = SignInHost::current,
   )
+}
+
+/**
+ * The OAuth web client ID Google ID tokens are issued for: `GOOGLE_WEB_CLIENT_ID` when the build
+ * sets it, or else the web client of `google-services.json`, which the Google Services plugin
+ * provides as the `default_web_client_id` string. Empty when the build has neither.
+ */
+// The string exists only in builds with a google-services.json, so it can't be referenced as R.
+@SuppressLint("DiscouragedApi")
+private fun googleWebClientId(context: Context): String {
+  val configured = context.getString(R.string.google_web_client_id).trim()
+  if (configured.isNotEmpty()) return configured
+  val generated =
+    context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+  return if (generated != 0) context.getString(generated).trim() else ""
 }
 
 /**

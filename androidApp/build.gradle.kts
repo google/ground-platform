@@ -96,8 +96,9 @@ val firebaseWebConfig =
     .let { if (it == "none") "" else it }
 
 // OAuth 2.0 web client ID of the Firebase project (`GOOGLE_WEB_CLIENT_ID`), the audience of the
-// Google ID tokens Sign in with Google issues. With it and `FIREBASE_WEB_CONFIG`, the app signs in
-// with Firebase Authentication; without either, it simulates sign-in as a sample user.
+// Google ID tokens Sign in with Google issues. With it and `FIREBASE_WEB_CONFIG`, or with a local
+// `google-services.json` (which provides both), the app signs in with Firebase Authentication;
+// otherwise it simulates sign-in as a sample user.
 val googleWebClientId =
   (providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull
       ?: providers.environmentVariable("GOOGLE_WEB_CLIENT_ID").orNull
