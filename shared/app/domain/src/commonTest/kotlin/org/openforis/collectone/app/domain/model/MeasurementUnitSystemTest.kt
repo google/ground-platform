@@ -18,17 +18,25 @@ import kotlin.test.assertEquals
 
 class MeasurementUnitSystemTest {
   @Test
-  fun metricGnssAccuracy_isMetersAsMeasured() {
+  fun metricGnssAccuracy_isMetersRoundedToTenths() {
     assertEquals(
-      Measurement(2.1, MeasurementUnit.METER, decimals = null),
+      Measurement(2.1, MeasurementUnit.METER, decimals = 1),
       MeasurementUnitSystem.METRIC.gnssAccuracy(2.1),
+    )
+    assertEquals(
+      Measurement(3.5, MeasurementUnit.METER, decimals = 1),
+      MeasurementUnitSystem.METRIC.gnssAccuracy(3.4567),
+    )
+    assertEquals(
+      Measurement(4.0, MeasurementUnit.METER, decimals = 1),
+      MeasurementUnitSystem.METRIC.gnssAccuracy(3.96),
     )
   }
 
   @Test
-  fun imperialGnssAccuracy_isFeetCutToTenths() {
+  fun imperialGnssAccuracy_isFeetRoundedToTenths() {
     assertEquals(
-      Measurement(6.8, MeasurementUnit.FOOT, decimals = 1),
+      Measurement(6.9, MeasurementUnit.FOOT, decimals = 1),
       MeasurementUnitSystem.IMPERIAL.gnssAccuracy(2.1),
     )
   }

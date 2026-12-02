@@ -80,9 +80,9 @@ class MainSurveySheetHandleTest {
       it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
       it.waitForIdle()
 
-      // Peeking: the handle, and Close after the feature's name instead of a Back arrow.
+      // Half-docked: the handle, and no Close button while the sheet can be dragged.
       it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
-      it.onNodeWithContentDescription(CLOSE_FEATURE).assertExists()
+      it.onAllNodesWithContentDescription(CLOSE_FEATURE).assertCountEquals(0)
 
       it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
       it.waitForIdle()
@@ -96,7 +96,10 @@ class MainSurveySheetHandleTest {
       it.onNodeWithContentDescription(CLOSE_FEATURE).performClick()
       it.waitForIdle()
 
+      // Back at the list, which covers the screen as the feature's details did.
       assertTrue(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId == null)
+      assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+      it.onNodeWithContentDescription(COLLAPSE_LIST).assertExists()
     }
 
   private companion object {

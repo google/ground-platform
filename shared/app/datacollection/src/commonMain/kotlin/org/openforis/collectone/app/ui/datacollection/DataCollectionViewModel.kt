@@ -270,7 +270,6 @@ class DataCollectionViewModel(
   override fun returnToBottomSheetList() {
     selectionRepository.update { it.copy(entityId = null, submissionId = null) }
     emit(DataCollectionEvent.DetailsReturnedToProperties)
-    emit(DataCollectionEvent.EntityBottomSheetExpanded(true))
     emit(DataCollectionEvent.ListShown)
     emit(DataCollectionEvent.LayersSheetClosed)
   }

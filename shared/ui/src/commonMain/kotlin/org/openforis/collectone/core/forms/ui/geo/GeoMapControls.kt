@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,7 +30,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,8 +53,6 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_gps_accuracy_zoom
-import org.openforis.collectone.core.forms.ui.resources.forms_map_panned_recenter
-import org.openforis.collectone.core.forms.ui.resources.forms_recenter_on_gps
 import org.openforis.collectone.core.forms.ui.resources.forms_redo
 import org.openforis.collectone.core.forms.ui.resources.forms_undo
 import org.openforis.collectone.core.forms.ui.resources.forms_zoom_in
@@ -69,15 +64,13 @@ import org.openforis.collectone.core.forms.ui.resources.forms_zoom_out
  * floating status chip and zoom buttons, and the undo / redo / capture buttons under the map.
  */
 
-private val ChipShape = RoundedCornerShape(8.dp)
-
 private val ZoomButtonShape = RoundedCornerShape(6.dp)
 
 private const val OVERLAY_ALPHA = 0.88f
 
 /**
- * The map's single status chip (top-left), combining what used to be separate mode, GPS accuracy,
- * and recenter chips:
+ * The map's single status chip (top-left, a [MapStatusChip]), combining what used to be separate
+ * mode, GPS accuracy, and recenter chips:
  * - while the map is panned away from GPS, it says so and tapping it centers the map again
  *   ([onRecenter]);
  * - while a line or polygon records the collector's walk, it shows [walkingText];
@@ -93,73 +86,26 @@ internal fun BoxScope.GeoMapStatusChip(
   lockedDescription: String? = null,
   walkingText: String? = null,
 ) {
-  val icon: ImageVector
-  val text: String
-  when {
-    isPanned -> {
-      icon = Icons.Default.Refresh
-      text = stringResource(Res.string.forms_map_panned_recenter)
-    }
-    walkingText != null -> {
-      icon = Icons.Default.LocationOn
-      text = walkingText
-    }
-    else -> {
-      icon = if (lockedDescription != null) Icons.Default.Lock else Icons.Default.LocationOn
-      text =
-        stringResource(
+  MapStatusChip(
+    isPanned = isPanned,
+    statusText =
+      walkingText
+        ?: stringResource(
           Res.string.forms_gps_accuracy_zoom,
           formatGeoPointAccuracy(accuracyMeters),
           ((zoomLevel * 10f).roundToInt() / 10f).toString(),
-        )
-    }
-  }
-  val highlighted = isPanned || walkingText != null
-  val recenterLabel = stringResource(Res.string.forms_recenter_on_gps)
-  Surface(
-    modifier =
-      Modifier.align(Alignment.TopStart)
-        .padding(8.dp)
-        .clip(ChipShape)
-        .then(
-          if (isPanned) {
-            Modifier.clickable(
-              onClickLabel = recenterLabel,
-              role = Role.Button,
-              onClick = onRecenter,
-            )
-          } else {
-            Modifier
-          }
         ),
-    shape = ChipShape,
-    color = GeoMapColors.OverlaySurface.copy(alpha = OVERLAY_ALPHA),
-    border = BorderStroke(1.dp, GeoMapColors.Border),
-  ) {
-    val textColor = if (highlighted) GeoMapColors.ActiveStatusText else GeoMapColors.StatusText
-    Row(
-      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = lockedDescription.takeIf { !highlighted },
-        tint = textColor,
-        modifier = Modifier.size(13.dp),
-      )
-      Text(
-        text = text,
-        style =
-          MaterialTheme.typography.labelSmall.copy(
-            color = textColor,
-            fontWeight = FontWeight.SemiBold,
-          ),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
-  }
+    onRecenter = onRecenter,
+    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+    statusIcon =
+      if (walkingText == null && lockedDescription != null) {
+        Icons.Default.Lock
+      } else {
+        Icons.Default.LocationOn
+      },
+    statusIconDescription = lockedDescription,
+    isStatusHighlighted = walkingText != null,
+  )
 }
 
 /** Top-right zoom in / out buttons, each reporting a zoom step to [onZoomDelta]. */

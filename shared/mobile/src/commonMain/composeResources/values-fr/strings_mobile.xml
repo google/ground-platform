@@ -143,11 +143,6 @@
   <!-- Notice when selecting the Places list tab offline. %1$s: plural noun of the survey's map features. -->
 
   <!-- Main survey screen: map controls -->
-  <string name="mobile_recenter_content_description">Recentrer la carte sur la position GPS</string>
-  <!-- Button that recenters the map on the user's GPS location. -->
-  <string name="mobile_recenter">Recentrer</string>
-  <!-- Accessibility description of the map chip when the camera follows the user's GPS location. -->
-  <string name="mobile_gps_auto_center">Centrage GPS auto</string>
   <!-- Map chip. %1$s: GPS signal status (e.g. "High accuracy"). -->
   <string name="mobile_gps_status">GPS : %1$s</string>
   <!-- Accessibility description of the floating button that opens the list of forms. -->

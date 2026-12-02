@@ -21,8 +21,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -43,12 +45,16 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
  * Material 3 Modal Bottom Sheet rendered strictly within its parent container bounds (rather than a
  * root Window Popup), ensuring sheets stay inside `DevicePreviewFrame` when running in the Web UX
  * Workbench.
+ *
+ * The sheet can't be dragged; a sheet whose own Close button makes that clear leaves the drag
+ * handle out ([showDragHandle] false).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModalBottomSheetOverlay(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
+  showDragHandle: Boolean = true,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
@@ -77,7 +83,11 @@ fun ModalBottomSheetOverlay(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        BottomSheetDefaults.DragHandle()
+        if (showDragHandle) {
+          BottomSheetDefaults.DragHandle()
+        } else {
+          Spacer(modifier = Modifier.height(12.dp))
+        }
         content()
       }
     }

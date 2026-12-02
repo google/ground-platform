@@ -13,71 +13,36 @@
  */
 package org.openforis.collectone.app.ui.datacollection.entity
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_qr_code
 import org.openforis.collectone.app.resources.app_share
-import org.openforis.collectone.app.resources.app_share_pdf
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.OutlinedIconButton
+import org.openforis.collectone.core.forms.ui.controls.AssistChip
 
 /**
- * Mobile Share action of a map feature: a square button, as tall as the `Navigate` chip it sits
- * next to and outlined like it, that opens the ways to share the feature: its QR code
- * ([onShowQrCode]) and its PDF ([onSharePdf]).
+ * Mobile Share action of a map feature: a chip labeled Share next to the `Navigate` chip, which
+ * opens the feature's QR code ([onShowQrCode]). The QR code dialog offers the feature's PDF too, so
+ * the chip needs no menu.
  */
 @Composable
-internal fun EntityShareButton(
-  onShowQrCode: () -> Unit,
-  onSharePdf: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  var isMenuExpanded by remember { mutableStateOf(false) }
-  Box(modifier = modifier) {
-    OutlinedIconButton(
-      onClick = { isMenuExpanded = true },
-      modifier = Modifier.size(AssistChipDefaults.Height),
-      shape = AssistChipDefaults.shape,
-      border = AssistChipDefaults.assistChipBorder(enabled = true),
-    ) {
+internal fun EntityShareButton(onShowQrCode: () -> Unit, modifier: Modifier = Modifier) {
+  AssistChip(
+    onClick = onShowQrCode,
+    label = { Text(stringResource(Res.string.app_share)) },
+    leadingIcon = {
       Icon(
         imageVector = Icons.Outlined.Share,
-        contentDescription = stringResource(Res.string.app_share),
+        contentDescription = null,
         modifier = Modifier.size(AssistChipDefaults.IconSize),
       )
-    }
-    DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
-      DropdownMenuItem(
-        text = { Text(stringResource(Res.string.app_qr_code)) },
-        leadingIcon = { Icon(imageVector = Icons.Outlined.QrCode, contentDescription = null) },
-        onClick = {
-          isMenuExpanded = false
-          onShowQrCode()
-        },
-      )
-      DropdownMenuItem(
-        text = { Text(stringResource(Res.string.app_share_pdf)) },
-        leadingIcon = { Icon(imageVector = Icons.Outlined.Share, contentDescription = null) },
-        onClick = {
-          isMenuExpanded = false
-          onSharePdf()
-        },
-      )
-    }
-  }
+    },
+    modifier = modifier,
+  )
 }

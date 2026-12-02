@@ -14,6 +14,7 @@
 package org.openforis.collectone.app.domain.model
 
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /**
  * Measurement unit preference (per `docs/design/00-index.md` and `ground-android`
@@ -63,14 +64,15 @@ enum class MeasurementUnitSystem(
       }
     }
 
-  /** A horizontal GNSS accuracy of [meters]: meters as measured, or feet cut to tenths. */
+  /** A horizontal GNSS accuracy of [meters], in meters or feet rounded to one decimal place. */
   fun gnssAccuracy(meters: Double): Measurement =
     if (this == METRIC) {
-      Measurement(meters, MeasurementUnit.METER, decimals = null)
+      Measurement(roundToTenths(meters), MeasurementUnit.METER, decimals = 1)
     } else {
-      val feet = ((meters * FEET_PER_METER) * 10.0).toInt() / 10.0
-      Measurement(feet, MeasurementUnit.FOOT, decimals = 1)
+      Measurement(roundToTenths(meters * FEET_PER_METER), MeasurementUnit.FOOT, decimals = 1)
     }
+
+  private fun roundToTenths(value: Double): Double = (value * 10.0).roundToLong() / 10.0
 }
 
 /**

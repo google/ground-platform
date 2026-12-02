@@ -25,23 +25,20 @@ import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
  */
 class MainSurveySheetLayoutTest {
   @Test
-  fun peekHeight_withNothingSelected_showsTheListHeading() {
-    assertEquals(
-      104.dp,
-      mainSurveySheetPeekHeight(800.dp, isSelectingArea = false, hasSelectedRecord = false),
-    )
+  fun peekHeight_collapsed_showsTheHeading() {
+    assertEquals(104.dp, mainSurveySheetPeekHeight(800.dp, isSelectingArea = false))
   }
 
   @Test
-  fun peekHeight_withARecordSelected_isAboutHalfTheScreen_butNeverTooLow() {
-    assertEquals(
-      360.dp,
-      mainSurveySheetPeekHeight(800.dp, isSelectingArea = false, hasSelectedRecord = true),
-    )
-    // 45% of 300 dp is 135 dp, below the 152 dp the record's heading needs.
+  fun peekHeight_halfDocked_isNeverTooLow() {
+    // 45% of 300 dp is 135 dp, below the 152 dp a record's heading needs.
     assertEquals(
       152.dp,
-      mainSurveySheetPeekHeight(300.dp, isSelectingArea = false, hasSelectedRecord = true),
+      mainSurveySheetPeekHeight(
+        300.dp,
+        isSelectingArea = false,
+        listDetent = ListSheetDetent.HALF,
+      ),
     )
   }
 
@@ -52,7 +49,6 @@ class MainSurveySheetLayoutTest {
       mainSurveySheetPeekHeight(
         800.dp,
         isSelectingArea = false,
-        hasSelectedRecord = false,
         listDetent = ListSheetDetent.HALF,
       ),
     )
@@ -150,7 +146,7 @@ class MainSurveySheetLayoutTest {
   fun peekHeight_whileSelectingAnArea_hidesTheSheet() {
     assertEquals(
       0.dp,
-      mainSurveySheetPeekHeight(800.dp, isSelectingArea = true, hasSelectedRecord = true),
+      mainSurveySheetPeekHeight(800.dp, isSelectingArea = true, listDetent = ListSheetDetent.HALF),
     )
   }
 

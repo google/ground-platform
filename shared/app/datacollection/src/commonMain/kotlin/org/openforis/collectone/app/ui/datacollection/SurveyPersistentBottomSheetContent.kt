@@ -46,7 +46,8 @@ import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFull
  * [onReturnToList]. The web dashboard shows the list in its left-hand panel
  * ([BottomSheetSearchableListContent]) and details in a floating card instead. When
  * [onCollapseList] is set (the list covers the screen), the list's heading shows a Close button to
- * the right of the survey title that calls it.
+ * the right of the survey title that calls it. A map feature's Close button shows only while
+ * [showsRecordClose] (on mobile, once its details cover the screen too).
  */
 @Composable
 fun SurveyPersistentBottomSheetContent(
@@ -56,13 +57,14 @@ fun SurveyPersistentBottomSheetContent(
   onReturnToList: () -> Unit,
   modifier: Modifier = Modifier,
   onCollapseList: (() -> Unit)? = null,
+  showsRecordClose: Boolean = true,
 ) {
   when (uiState) {
     is SurveyBottomSheetUiState.EntityDetails ->
       EntityBottomSheetCard(
         uiState = uiState.details,
         actions = detailsActions,
-        onReturnToList = onReturnToList,
+        onReturnToList = onReturnToList.takeIf { showsRecordClose },
         modifier = modifier,
       )
     is SurveyBottomSheetUiState.SubmissionDetails -> {

@@ -63,7 +63,10 @@ internal fun LayersControlSheet(
   imageryActions: SurveyMapImageryActions,
   onSaveArea: () -> Unit,
 ) {
-  ModalBottomSheetOverlay(onDismissRequest = { actions.updateLayersSheetOpen(false) }) {
+  ModalBottomSheetOverlay(
+    onDismissRequest = { actions.updateLayersSheetOpen(false) },
+    showDragHandle = false,
+  ) {
     Column(
       modifier =
         Modifier.fillMaxWidth()

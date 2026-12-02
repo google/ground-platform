@@ -420,26 +420,24 @@ class SurveyBottomSheetContentUiTest {
   }
 
   @Test
-  fun selectedEntity_shareIsASquareButtonNextToNavigate_notInTheHeader() = runComposeUiTest {
+  fun selectedEntity_shareIsALabeledChipNextToNavigate_thatOpensTheQrCode() = runComposeUiTest {
     session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    onAllNodesWithContentDescription("Share").assertCountEquals(1)
-    val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
+    onAllNodesWithText("Share").assertCountEquals(1)
+    val share = onNodeWithText("Share").getUnclippedBoundsInRoot()
     val navigate = onNodeWithText("Navigate").getUnclippedBoundsInRoot()
     val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
-    assertEquals(share.width, share.height, "square")
     assertTrue(share.left >= navigate.right, "Share ($share) follows Navigate ($navigate)")
     assertTrue(share.top < navigate.bottom && share.bottom > navigate.top, "on Navigate's row")
     assertTrue(share.top >= title.bottom, "Share ($share) is below the header ($title)")
 
-    onNodeWithContentDescription("Share").performClick()
+    // Straight to the QR code, which offers the PDF: no menu in between.
+    onNodeWithText("Share").performClick()
     waitForIdle()
-    onNodeWithText("Share PDF").assertExists()
-    onNodeWithText("QR code").performClick()
-    waitForIdle()
+    onNodeWithText("QR code").assertDoesNotExist()
 
     assertEquals(
       entity.id,

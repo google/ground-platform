@@ -233,16 +233,28 @@ class MobileEntitiesTest {
   }
 
   @Test
-  fun returnToBottomSheetList_clearsTheSelectionAndShowsTheExpandedList() {
+  fun returnToBottomSheetList_clearsTheSelectionAndKeepsTheSheetHalfDocked() {
     state.setMainSurveyViewMode(MainSurveyViewMode.LIST)
     state.searchableListActions.selectEntityFromList(NYR_104)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
 
     state.viewModels.dataCollection.returnToBottomSheetList()
 
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId)
-    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
     assertEquals(MainSurveyViewMode.LIST, state.mainViewMode)
+  }
+
+  @Test
+  fun returnToBottomSheetList_keepsTheSheetExpanded_whenTheDetailsWere() {
+    state.searchableListActions.selectEntityFromList(NYR_104)
+    state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
+
+    state.viewModels.dataCollection.returnToBottomSheetList()
+
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   // --- Entity details and submissions ---
@@ -474,7 +486,7 @@ class MobileEntitiesTest {
       accuracyMeters = 2.1,
     )
     assertEquals(
-      Measurement(2.1, MeasurementUnit.METER, decimals = null),
+      Measurement(2.1, MeasurementUnit.METER, decimals = 1),
       state.viewModels.surveyMap.uiState.value.gnssAccuracy,
     )
   }

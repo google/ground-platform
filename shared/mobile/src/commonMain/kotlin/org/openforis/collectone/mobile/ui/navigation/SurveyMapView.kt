@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
@@ -79,6 +80,10 @@ import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.app.ui.text.gnssAccuracyText
 import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
+import org.openforis.collectone.core.forms.ui.geo.MapStatusChip
+import org.openforis.collectone.core.forms.ui.geo.MapStatusChipSize
+import org.openforis.collectone.mobile.resources.Res
+import org.openforis.collectone.mobile.resources.mobile_gps_status
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionActions
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionOverlay
 
@@ -119,9 +124,24 @@ internal fun SurveyMapView(
 
   val hasSelectedRecord = selectedEntity != null || selectedSubmission != null
 
-  // The list sheet has three positions: collapsed, half-docked, and covering the screen. The
-  // Material sheet has two, so the lower one is its peek height, which follows `listDocking`.
+  // The sheet, which shows the list or the selected record's details, has three positions:
+  // collapsed, half-docked, and covering the screen. The Material sheet has two, so the lower one
+  // is its peek height, which follows `listDocking`. The list and the details share the position,
+  // so returning from a record to the list leaves the sheet where it was.
   val listDocking = rememberSaveable(saver = ListSheetDockingSaver) { ListSheetDocking() }
+  // A newly selected record shows half-docked, with the map above framing it, wherever the list
+  // was. Saved so a record the user then collapsed stays collapsed across configuration changes.
+  val selectedRecordKey =
+    (selectedEntity?.id ?: selectedSubmission?.id)?.let {
+      "$it#${mapUiState.selection.entitySelectionEpoch}"
+    }
+  var dockedRecordKey by rememberSaveable { mutableStateOf<String?>(null) }
+  LaunchedEffect(selectedRecordKey) {
+    if (selectedRecordKey != dockedRecordKey) {
+      dockedRecordKey = selectedRecordKey
+      if (selectedRecordKey != null) listDocking.detent = ListSheetDetent.HALF
+    }
+  }
   // Where the list returns to when it is collapsed without being dragged: where it was before it
   // was expanded for the user (by a search), else collapsed.
   var listDetentOnCollapse by rememberSaveable { mutableStateOf(ListSheetDetent.COLLAPSED) }
@@ -149,8 +169,8 @@ internal fun SurveyMapView(
 
   LaunchedEffect(sheetState.currentValue) {
     val expanded = sheetState.currentValue == SheetValue.Expanded
-    if (expanded && !hasSelectedRecord) {
-      // Dragged down again, the list stops half-docked before it collapses.
+    if (expanded) {
+      // Dragged down again, the sheet stops half-docked before it collapses.
       listDocking.detent = ListSheetDetent.HALF
     }
     if (mapUiState.selection.isEntityBottomSheetExpanded != expanded) {
@@ -202,21 +222,15 @@ internal fun SurveyMapView(
   val topSearchBarReservedHeight = 66.dp + topInset
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val peekHeight =
-      mainSurveySheetPeekHeight(maxHeight, isSelectingArea, hasSelectedRecord, listDocking.detent)
+    val peekHeight = mainSurveySheetPeekHeight(maxHeight, isSelectingArea, listDocking.detent)
     val density = LocalDensity.current
     val listPeekHeights =
       ListSheetDetent.entries.associateWith {
-        mainSurveySheetPeekHeight(
-          maxHeight,
-          isSelectingArea = false,
-          hasSelectedRecord = false,
-          listDetent = it,
-        )
+        mainSurveySheetPeekHeight(maxHeight, isSelectingArea = false, listDetent = it)
       }
     SideEffect {
       with(density) {
-        listDocking.isEnabled = !hasSelectedRecord && !isSelectingArea
+        listDocking.isEnabled = !isSelectingArea
         listDocking.collapsedTopPx =
           (maxHeight - listPeekHeights.getValue(ListSheetDetent.COLLAPSED)).toPx()
         listDocking.halfTopPx = (maxHeight - listPeekHeights.getValue(ListSheetDetent.HALF)).toPx()
@@ -238,17 +252,21 @@ internal fun SurveyMapView(
         }
       }
 
-    // Fit a newly selected map feature into the map area above the sheet. Records without geometry
-    // replace the sheet's contents without moving the map.
+    // Fit a newly selected map feature into the map area above the sheet, which shows it
+    // half-docked. Records without geometry replace the sheet's contents without moving the map.
+    val halfDockedPeekHeight = listPeekHeights.getValue(ListSheetDetent.HALF)
     LaunchedEffect(selectedEntity?.id, mapUiState.selection.entitySelectionEpoch) {
       val entity = selectedEntity ?: return@LaunchedEffect
       if (!entity.hasGeometry) return@LaunchedEffect
-      mapActions.recenterMapOnEntity(entity, selectedFeatureScreenY(maxHeight, peekHeight))
+      mapActions.recenterMapOnEntity(
+        entity,
+        selectedFeatureScreenY(maxHeight, halfDockedPeekHeight),
+      )
       val bounds = uiState.selectedEntityBounds ?: return@LaunchedEffect
       mapCamera.run {
         it.fitBounds(
           bounds,
-          framingInsets(it.viewportSize, bottom = peekHeight),
+          framingInsets(it.viewportSize, bottom = halfDockedPeekHeight),
           maxZoom = mapUiState.maxFramingZoom(entity),
         )
       }
@@ -276,8 +294,8 @@ internal fun SurveyMapView(
               BottomSheetDefaults.DragHandle(
                 modifier = Modifier.align(Alignment.Center).testTag(SHEET_DRAG_HANDLE_TAG)
               )
-            // A sheet covering the screen has its Close button to the right of its title (the
-            // survey's, or the record's), so nothing goes above it.
+            // Only a sheet covering the screen has a Close button, to the right of its title
+            // (the survey's, or the record's), so nothing goes above it.
             else -> Spacer(modifier = Modifier.height(8.dp))
           }
         }
@@ -291,6 +309,9 @@ internal fun SurveyMapView(
             detailsActions = detailsActions,
             onReturnToList = dataCollectionActions::returnToBottomSheetList,
             modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+            // A record's Close button takes the place of the handle once the sheet covers the
+            // screen; lower down, the sheet is dragged, and Back or a tap on the map closes it.
+            showsRecordClose = isSheetAtTop,
             // The list covering the screen collapses to the map again from its Close button.
             onCollapseList =
               if (isSheetAtTop && !hasSelectedRecord) {
@@ -348,15 +369,24 @@ internal fun SurveyMapView(
               verticalAlignment = Alignment.Top,
             ) {
               Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // GPS accuracy and Recenter in one chip over the map (only when panned or when an
-                // actual GNSS accuracy reading is available).
+                // GPS accuracy chip over the map, which offers Recenter instead while the map is
+                // panned (shown only when panned or when there is a GNSS accuracy reading).
                 val gnssAccuracy = mapUiState.gnssAccuracy
                 if (!mapUiState.camera.isCameraFollowingUser || gnssAccuracy != null) {
-                  GnssStatusChip(
-                    isFollowingUser = mapUiState.camera.isCameraFollowingUser,
-                    gnssStatusLabel =
-                      gnssAccuracy?.let { gnssAccuracyText(it).resolve() }.orEmpty(),
+                  MapStatusChip(
+                    isPanned = !mapUiState.camera.isCameraFollowingUser,
+                    statusText =
+                      gnssAccuracy
+                        ?.let {
+                          stringResource(
+                            Res.string.mobile_gps_status,
+                            gnssAccuracyText(it).resolve(),
+                          )
+                        }
+                        .orEmpty(),
                     onRecenter = mapActions::recenterMapOnUser,
+                    modifier = Modifier.testTag(GNSS_STATUS_CHIP_TAG),
+                    size = MapStatusChipSize.LARGE,
                   )
                 }
                 if (mapImageryUiState.isEarthEngineLayerShown) {
@@ -454,6 +484,9 @@ internal fun SurveyMapView(
     }
   }
 }
+
+/** Test tag of the GPS chip at the top left of the Main Survey's map. */
+internal const val GNSS_STATUS_CHIP_TAG = "mainSurveyGnssStatusChip"
 
 /** Test tag of the drag handle of the Main Survey's bottom sheet. */
 internal const val SHEET_DRAG_HANDLE_TAG = "mainSurveySheetDragHandle"

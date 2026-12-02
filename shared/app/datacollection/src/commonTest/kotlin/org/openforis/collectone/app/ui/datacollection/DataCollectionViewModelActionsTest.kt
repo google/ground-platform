@@ -156,7 +156,6 @@ class DataCollectionViewModelActionsTest {
       assertEquals(
         listOf(
           DataCollectionEvent.DetailsReturnedToProperties,
-          DataCollectionEvent.EntityBottomSheetExpanded(true),
           DataCollectionEvent.ListShown,
           DataCollectionEvent.LayersSheetClosed,
         ),

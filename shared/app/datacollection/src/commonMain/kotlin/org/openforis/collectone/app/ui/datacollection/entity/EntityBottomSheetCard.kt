@@ -32,7 +32,7 @@ import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndi
 /**
  * Mobile details surface for the selected entity, replacing the bottom sheet's list:
  * - Header with the entity's label, a tappable sync status icon right after it, its status, and a
- *   Close button at the end that returns to the list ([onReturnToList]).
+ *   Close button at the end that returns to the list ([onReturnToList]; none when null).
  * - The properties pane, which starts with the entity's actions (Navigate, Share). The entity's
  *   history (its submissions) opens from the pane's History link and is shown by the host as a
  *   screen of its own, not in the sheet.
@@ -41,7 +41,7 @@ import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndi
 internal fun EntityBottomSheetCard(
   uiState: EntityDetailsUiState,
   actions: EntityDetailsActions,
-  onReturnToList: () -> Unit,
+  onReturnToList: (() -> Unit)?,
   modifier: Modifier = Modifier,
 ) {
   val entity = uiState.entity

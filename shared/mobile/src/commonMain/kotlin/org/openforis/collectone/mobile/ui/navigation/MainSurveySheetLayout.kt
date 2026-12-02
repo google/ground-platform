@@ -55,29 +55,32 @@ internal fun selectedRecordBack(
     else -> SelectedRecordBack.RETURN_TO_LIST
   }
 
-/** Where the list sheet rests below the fully expanded state while no record is selected. */
+/**
+ * Where the sheet (the list, or the selected record's details) rests below the fully expanded
+ * state.
+ */
 internal enum class ListSheetDetent {
-  /** Peeking at the bottom of the map with the survey's title. */
+  /** Peeking at the bottom of the map with the survey's title, or the selected record's. */
   COLLAPSED,
-  /** Half-docked: the top of the list shows while the map above stays visible and usable. */
+  /** Half-docked: the top of the sheet shows while the map above stays visible and usable. */
   HALF,
 }
 
 /**
- * How high the sheet peeks over a map [maxHeight] tall. Half-docked (with a record selected, or the
- * list at [ListSheetDetent.HALF]) it peeks at about half the screen (never less than
- * [MIN_HALF_DOCKED_PEEK]): enough to show a record's details or the top of the list while the map
- * above frames the feature or shows the layers being toggled. The area selection mode hides it.
+ * How high the sheet peeks over a map [maxHeight] tall. Half-docked ([ListSheetDetent.HALF]) it
+ * peeks at about half the screen (never less than [MIN_HALF_DOCKED_PEEK]): enough to show a
+ * record's details or the top of the list while the map above frames the feature or shows the
+ * layers being toggled. Collapsed, it shows the heading of the list or of the selected record. The
+ * area selection mode hides it.
  */
 internal fun mainSurveySheetPeekHeight(
   maxHeight: Dp,
   isSelectingArea: Boolean,
-  hasSelectedRecord: Boolean,
   listDetent: ListSheetDetent = ListSheetDetent.COLLAPSED,
 ): Dp =
   when {
     isSelectingArea -> 0.dp
-    hasSelectedRecord || listDetent == ListSheetDetent.HALF ->
+    listDetent == ListSheetDetent.HALF ->
       (maxHeight * HALF_DOCKED_PEEK_FRACTION).coerceAtLeast(MIN_HALF_DOCKED_PEEK)
     else -> LIST_PEEK
   }
@@ -119,7 +122,7 @@ internal fun listSheetDetentOnRelease(
  * sheet has: the lower one is the sheet's peek height, which follows [detent].
  *
  * The host reports each move of the sheet's top edge to [onSheetMoved] and each time the sheet is
- * let go below its peek height to [onReleasedBelowPeek], and keeps [isEnabled] (the list shows and
+ * let go below its peek height to [onReleasedBelowPeek], and keeps [isEnabled] (the sheet shows and
  * can be dragged) and the positions up to date.
  */
 @Stable
@@ -127,7 +130,7 @@ internal class ListSheetDocking(initialDetent: ListSheetDetent = ListSheetDetent
   /** Where the list sheet rests below the fully expanded state. */
   var detent by mutableStateOf(initialDetent)
 
-  /** Whether the list shows in the sheet; a selected record's sheet is always half-docked. */
+  /** Whether the sheet shows and can be dragged. */
   var isEnabled = false
 
   /** The sheet's top edge while collapsed and while half-docked, in pixels from the top. */

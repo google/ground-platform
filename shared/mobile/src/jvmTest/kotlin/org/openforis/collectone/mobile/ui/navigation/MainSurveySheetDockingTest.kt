@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -156,7 +158,59 @@ class MainSurveySheetDockingTest {
     it.assertCollapsed()
   }
 
+  @Test
+  fun selectedFeature_showsHalfDocked_andCollapsesLikeTheList() = runMobileNavigationTest {
+    val state = show()
+    it.assertCollapsed()
+
+    it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
+    it.waitForIdle()
+    it.assertHalfDocked()
+
+    it.dragHandle(120f)
+
+    it.assertCollapsed()
+    assertNotNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+  }
+
+  @Test
+  fun returningToTheList_leavesTheSheetWhereTheFeatureDetailsWere() = runMobileNavigationTest {
+    val state = show()
+    it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
+    it.waitForIdle()
+    it.assertHalfDocked()
+
+    it.runOnIdle { state.viewModels.dataCollection.returnToBottomSheetList() }
+    it.waitForIdle()
+
+    assertNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+    it.assertHalfDocked()
+
+    // Collapsed details return to a collapsed list.
+    it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
+    it.waitForIdle()
+    it.dragHandle(120f)
+    it.assertCollapsed()
+    it.runOnIdle { state.viewModels.dataCollection.returnToBottomSheetList() }
+    it.waitForIdle()
+    it.assertCollapsed()
+  }
+
+  @Test
+  fun featureSelectedFromTheExpandedList_showsHalfDocked() = runMobileNavigationTest {
+    val state = show()
+    it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
+    it.waitForIdle()
+
+    it.runOnIdle { state.searchableListActions.selectEntityFromList(NYR_104) }
+    it.waitForIdle()
+
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+    it.assertHalfDocked()
+  }
+
   private companion object {
+    const val NYR_104 = "00000007-640e-5ed7-9874-4d6b6717f21d"
     const val HIDE_LAYER = "Hide layer"
     const val SHOW_LAYER = "Show layer"
     const val COLLAPSE_LIST = "Collapse list sheet to map"

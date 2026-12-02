@@ -56,7 +56,10 @@ interface DataCollectionRecordActions {
    */
   fun selectSubmissionGeometry(geometryId: String)
 
-  /** Clears the selected record and returns to the expanded searchable list (mobile). */
+  /**
+   * Clears the selected record and returns to the searchable list (mobile). The bottom sheet stays
+   * as far open as the record's details were.
+   */
   fun returnToBottomSheetList()
 
   /** Returns the selected feature's details surface to its properties, closing any submission. */

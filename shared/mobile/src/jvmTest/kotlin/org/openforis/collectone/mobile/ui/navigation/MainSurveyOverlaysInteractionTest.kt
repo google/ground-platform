@@ -17,7 +17,6 @@ package org.openforis.collectone.mobile.ui.navigation
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -26,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -118,56 +118,62 @@ class MainSurveyOverlaysInteractionTest {
   fun gpsChip_offersRecenterOnlyWhilePanned_andRecentersTheMap() = runMobileNavigationTest { test ->
     val state = show()
     val surveyMap = state.viewModels.surveyMap
-    test.onNodeWithContentDescription(RECENTER).assertDoesNotExist()
+    test.onNodeWithText(PANNED).assertDoesNotExist()
 
     test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
     test.waitForIdle()
     assertFalse(surveyMap.uiState.value.camera.isCameraFollowingUser)
 
     // Recenter is part of the GPS chip at the top left, not a button of its own at the bottom.
-    test.onAllNodesWithContentDescription(RECENTER).assertCountEquals(1)
+    test.onAllNodesWithText(PANNED).assertCountEquals(1)
     val chip = test.onNodeWithTag(GNSS_STATUS_CHIP_TAG).getUnclippedBoundsInRoot()
     val screen = test.onRoot().getUnclippedBoundsInRoot()
     assertTrue(chip.left < screen.right / 2, "chip ($chip) at the left")
     assertTrue(chip.bottom < screen.bottom / 2, "chip ($chip) at the top")
-    test.onNodeWithText("Recenter", useUnmergedTree = true).assertExists()
 
-    test.onNodeWithContentDescription(RECENTER).performClick()
+    test.onNodeWithText(PANNED).performClick()
     test.waitForIdle()
 
     assertTrue(surveyMap.uiState.value.camera.isCameraFollowingUser)
-    test.onNodeWithContentDescription(RECENTER).assertDoesNotExist()
-    test.onNodeWithText("Recenter", useUnmergedTree = true).assertDoesNotExist()
+    test.onNodeWithText(PANNED).assertDoesNotExist()
   }
 
   @Test
-  fun gpsChip_showsTheAccuracyNextToRecenter_inOneControl() = runMobileNavigationTest { test ->
+  fun gpsChip_showsTheAccuracyToOneDecimal_andPannedInsteadWhilePanned() =
+    runMobileNavigationTest { test ->
+      val state = show()
+      val surveyMap = state.viewModels.surveyMap
+      test.runOnIdle {
+        state.viewModels.surveyMapWayfinding.updateDeviceLocation(
+          40.0,
+          -74.0,
+          accuracyMeters = 3.14159,
+        )
+      }
+      test.waitForIdle()
+
+      // Following the user: the accuracy alone.
+      test.onNodeWithText("GPS: ±3.1 m").assertExists()
+      test.onNodeWithText(PANNED).assertDoesNotExist()
+
+      test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
+      test.waitForIdle()
+
+      // Panned: the chip says so instead of showing the accuracy, as on the geo question maps.
+      test.onNodeWithText(PANNED).assertExists()
+      test.onNodeWithText("GPS:", substring = true).assertDoesNotExist()
+    }
+
+  @Test
+  fun gpsChip_isAsTallAsATouchTarget() = runMobileNavigationTest { test ->
     val state = show()
-    val surveyMap = state.viewModels.surveyMap
     test.runOnIdle {
       state.viewModels.surveyMapWayfinding.updateDeviceLocation(40.0, -74.0, accuracyMeters = 3.0)
     }
     test.waitForIdle()
 
-    // Following the user: the accuracy alone.
-    test.onNodeWithText("GPS:", substring = true, useUnmergedTree = true).assertExists()
-    test.onNodeWithText("Recenter", useUnmergedTree = true).assertDoesNotExist()
-
-    test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
-    test.waitForIdle()
-
-    // Panned: the same chip holds the accuracy and Recenter.
     val chip = test.onNodeWithTag(GNSS_STATUS_CHIP_TAG).getUnclippedBoundsInRoot()
-    for (text in listOf("GPS:", "Recenter")) {
-      val part =
-        test
-          .onNodeWithText(text, substring = true, useUnmergedTree = true)
-          .getUnclippedBoundsInRoot()
-      assertTrue(
-        part.left >= chip.left && part.right <= chip.right && part.top >= chip.top,
-        "$text ($part) inside the chip ($chip)",
-      )
-    }
+    assertTrue(chip.bottom - chip.top >= 48.dp, "chip ($chip) at least 48 dp tall")
   }
 
   @Test
@@ -203,6 +209,6 @@ class MainSurveyOverlaysInteractionTest {
   }
 
   private companion object {
-    const val RECENTER = "Recenter map on GPS location"
+    const val PANNED = "Panned • Recenter"
   }
 }
