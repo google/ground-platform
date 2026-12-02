@@ -52,10 +52,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.ui.common.UserAvatarButton
 import org.openforis.collectone.app.ui.common.UserProfileSidePanelOverlay
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
+import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.mobile.resources.Res
@@ -75,6 +77,10 @@ import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
  * the user (public surveys, or the survey a pasted share link points to). Offline, it shows its own
  * banner rather than the app's offline notice.
  *
+ * A failed sync ([syncState], retried with [onRetrySync]) shows in the screen rather than in the
+ * app's floating banner, which would cover the search field: in place of the list when there are no
+ * surveys to show, since that is why, and above the list otherwise.
+ *
  * [notice] (the outcome of downloading or removing a survey) shows in a snackbar; [onNoticeShown]
  * is called once it has gone, so the same notice isn't shown again. The survey with
  * [currentSurveyId] (the one the user has open, if any) is marked "Current survey".
@@ -88,9 +94,13 @@ fun DownloadSurveyScreen(
   isDarkTheme: Boolean,
   currentSurveyId: String = "",
   onNoticeShown: () -> Unit = {},
+  syncState: UserDataSyncState = UserDataSyncState.Synced,
+  onRetrySync: () -> Unit = {},
 ) {
   val onSurfaceColor = MaterialTheme.colorScheme.onSurface
   val filtered = uiState.filteredSurveys
+  val syncFailure = downloadSurveySyncFailure(syncState, uiState.isOnline)
+  val showsLoadError = showsDownloadSurveyLoadError(uiState, syncFailure)
   var isUserProfileOpen by remember { mutableStateOf(false) }
   val searchBarState = remember { CollapsingSearchBarState() }
   val listState = rememberLazyListState()
@@ -175,6 +185,14 @@ fun DownloadSurveyScreen(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
           )
         }
+        // The empty state reports the failure itself when it is why there are no surveys.
+        if (syncFailure != null && !showsLoadError) {
+          UserDataSyncErrorBanner(
+            state = syncFailure,
+            onRetry = onRetrySync,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+          )
+        }
         // Search by survey name or location. Scrolling the list down hides the field and
         // scrolling back up returns it; a query keeps it in view.
         DownloadSurveySearchField(
@@ -223,7 +241,7 @@ fun DownloadSurveyScreen(
 
         // Survey Items List
         if (filtered.isEmpty() && uiState.directoryResults.isEmpty()) {
-          DownloadSurveyEmptyState(uiState, onSurfaceColor)
+          DownloadSurveyEmptyState(uiState, onSurfaceColor, syncFailure, onRetrySync)
         } else {
           DownloadSurveyList(uiState, actions, filtered, listState, isDarkTheme, currentSurveyId)
         }

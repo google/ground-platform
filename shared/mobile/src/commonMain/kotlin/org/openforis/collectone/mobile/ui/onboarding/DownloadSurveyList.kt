@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Groups
@@ -59,9 +60,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
+import org.openforis.collectone.app.domain.model.UserDataSyncState
+import org.openforis.collectone.app.resources.Res as AppRes
+import org.openforis.collectone.app.resources.app_retry
+import org.openforis.collectone.app.resources.app_user_data_sync_error_title
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
+import org.openforis.collectone.app.ui.text.ErrorMessages
 import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_download_survey_directory_header
@@ -71,18 +78,48 @@ import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match
 import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match_hint
 import org.openforis.collectone.mobile.resources.mobile_download_survey_public_section
 
+/** Test tag of [DownloadSurveyLoadError]. */
+internal const val DOWNLOAD_SURVEY_LOAD_ERROR_TAG = "download-survey-load-error"
+
+/**
+ * The failed sync Download survey reports, or null when [syncState] isn't a failure or the device
+ * is offline: the screen's offline banner already explains why surveys can't load then.
+ */
+internal fun downloadSurveySyncFailure(
+  syncState: UserDataSyncState,
+  isOnline: Boolean,
+): UserDataSyncState.Failed? = (syncState as? UserDataSyncState.Failed)?.takeIf { isOnline }
+
+/**
+ * Whether [DownloadSurveyEmptyState] shows the sync failure ([syncFailure]) in place of "No surveys
+ * shared with you yet": the list is empty because it couldn't load, not because nothing is shared.
+ * A search that matches nothing keeps its own message.
+ */
+internal fun showsDownloadSurveyLoadError(
+  uiState: OnboardingUiState,
+  syncFailure: UserDataSyncState.Failed?,
+): Boolean = syncFailure != null && uiState.surveys.isEmpty() && uiState.searchQuery.isBlank()
+
 /**
  * What the Download survey screen shows in place of the list: a progress indicator while the
- * surveys load, or that there are no surveys (or none that match the search).
+ * surveys load, why they couldn't load ([syncFailure], with [onRetrySync]), or that there are no
+ * surveys (or none that match the search).
  */
 @Composable
-internal fun DownloadSurveyEmptyState(uiState: OnboardingUiState, onSurfaceColor: Color) {
+internal fun DownloadSurveyEmptyState(
+  uiState: OnboardingUiState,
+  onSurfaceColor: Color,
+  syncFailure: UserDataSyncState.Failed? = null,
+  onRetrySync: () -> Unit = {},
+) {
   Box(
     modifier = Modifier.fillMaxSize().padding(32.dp),
     contentAlignment = Alignment.Center,
   ) {
     if (uiState.isLoadingSurveys && uiState.surveys.isEmpty() && uiState.searchQuery.isBlank()) {
       CircularProgressIndicator()
+    } else if (syncFailure != null && showsDownloadSurveyLoadError(uiState, syncFailure)) {
+      DownloadSurveyLoadError(syncFailure, onRetrySync)
     } else {
       val trimmedQuery = uiState.searchQuery.trim()
       Column(
@@ -130,6 +167,37 @@ internal fun DownloadSurveyEmptyState(uiState: OnboardingUiState, onSurfaceColor
 
 /** Test tag of the expand/collapse control on a section heading of the Download survey list. */
 internal const val DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG = "download-survey-section-toggle"
+
+/** Why the surveys couldn't load ([failure]), with a Retry action, in place of the list. */
+@Composable
+private fun DownloadSurveyLoadError(failure: UserDataSyncState.Failed, onRetry: () -> Unit) {
+  Column(
+    modifier = Modifier.testTag(DOWNLOAD_SURVEY_LOAD_ERROR_TAG),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Icon(
+      imageVector = Icons.Outlined.ErrorOutline,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.error,
+      modifier = Modifier.size(36.dp),
+    )
+    Text(
+      text = stringResource(AppRes.string.app_user_data_sync_error_title),
+      style = MaterialTheme.typography.titleSmall,
+      color = MaterialTheme.colorScheme.onSurface,
+      fontWeight = FontWeight.Bold,
+      textAlign = TextAlign.Center,
+    )
+    Text(
+      text = ErrorMessages.reason(failure.error).resolve(),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    TextButton(onClick = onRetry) { Text(stringResource(AppRes.string.app_retry)) }
+  }
+}
 
 /**
  * The survey list of the Download survey screen: one collapsible section per organization and the

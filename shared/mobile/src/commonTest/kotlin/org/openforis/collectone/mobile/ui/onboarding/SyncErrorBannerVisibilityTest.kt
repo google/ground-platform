@@ -20,17 +20,12 @@ import kotlin.test.assertTrue
 
 class SyncErrorBannerVisibilityTest {
   @Test
-  fun offlineOnDownloadSurvey_hidesTheSyncErrorBanner() {
-    assertFalse(showsUserDataSyncErrorBanner(isOnline = false, onDownloadSurvey = true))
+  fun onDownloadSurvey_hidesTheFloatingSyncErrorBanner() {
+    assertFalse(showsUserDataSyncErrorBanner(onDownloadSurvey = true))
   }
 
   @Test
-  fun onlineOnDownloadSurvey_showsTheSyncErrorBanner() {
-    assertTrue(showsUserDataSyncErrorBanner(isOnline = true, onDownloadSurvey = true))
-  }
-
-  @Test
-  fun offlineElsewhere_showsTheSyncErrorBanner() {
-    assertTrue(showsUserDataSyncErrorBanner(isOnline = false, onDownloadSurvey = false))
+  fun elsewhere_showsTheFloatingSyncErrorBanner() {
+    assertTrue(showsUserDataSyncErrorBanner(onDownloadSurvey = false))
   }
 }

@@ -62,12 +62,11 @@ import org.openforis.collectone.mobile.resources.mobile_sign_in_signing_in
 import org.openforis.collectone.mobile.resources.mobile_sign_in_tagline
 
 /**
- * Whether the sync error banner may show. Download survey shows its own offline banner, which
- * already explains why surveys can't sync, so the sync error banner stays hidden there while the
- * device is offline.
+ * Whether the app's floating sync error banner may show. Download survey reports a failed sync
+ * itself (in place of or above its survey list, or with its offline banner), so the floating banner
+ * stays hidden there.
  */
-internal fun showsUserDataSyncErrorBanner(isOnline: Boolean, onDownloadSurvey: Boolean): Boolean =
-  isOnline || !onDownloadSurvey
+internal fun showsUserDataSyncErrorBanner(onDownloadSurvey: Boolean): Boolean = !onDownloadSurvey
 
 /** Test tag of the error/offline notice shown on [SignInScreen]. */
 internal const val SIGN_IN_NOTICE_TAG = "signInNotice"

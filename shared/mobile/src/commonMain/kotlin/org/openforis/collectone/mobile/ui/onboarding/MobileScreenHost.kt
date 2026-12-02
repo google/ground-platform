@@ -73,7 +73,6 @@ fun MobileScreenHost(
     MobileNavHost(state, navController)
     val syncState by state.dataHolder.userDataSyncState.collectAsState()
     val backendError by state.dataHolder.backendError.collectAsState()
-    val isOnline by state.dataHolder.connectivityRepository.observeIsOnline().collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val onDownloadSurvey =
       backStackEntry?.destination?.hasRoute(MobileRoute.DownloadSurvey::class) == true
@@ -90,9 +89,7 @@ fun MobileScreenHost(
             onDismiss = clientVersionRepository::dismissSuggestion,
           )
         }
-        if (
-          showsUserDataSyncErrorBanner(isOnline = isOnline, onDownloadSurvey = onDownloadSurvey)
-        ) {
+        if (showsUserDataSyncErrorBanner(onDownloadSurvey = onDownloadSurvey)) {
           UserDataSyncErrorBanner(
             state = syncState,
             onRetry = state.dataHolder::retryUserDataSync,

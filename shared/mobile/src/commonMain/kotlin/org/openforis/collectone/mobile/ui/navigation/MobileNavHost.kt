@@ -175,6 +175,7 @@ private fun DownloadSurveyDestination(state: MobileAppState) {
   val notice by state.notices.notice.collectAsState()
   val appData by state.dataHolder.appData.collectAsState()
   val isOverMainSurvey = MobileRoute.MainSurvey in state.navigator.backStack
+  val syncState by state.dataHolder.userDataSyncState.collectAsState()
   MobileBackHandler(onBack = onboarding::navigateBackFromDownloadSurvey)
   DownloadSurveyScreen(
     uiState = onboardingUiState,
@@ -183,6 +184,8 @@ private fun DownloadSurveyDestination(state: MobileAppState) {
     isDarkTheme = settingsUiState.isDarkTheme,
     currentSurveyId = if (isOverMainSurvey) appData.activeSurveyId else "",
     onNoticeShown = state.notices::clear,
+    syncState = syncState,
+    onRetrySync = state.dataHolder::retryUserDataSync,
   )
 }
 
