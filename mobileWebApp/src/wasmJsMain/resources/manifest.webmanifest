@@ -1,0 +1,16 @@
+{
+  "name": "Collect One",
+  "short_name": "Collect One",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1259B8",
+  "theme_color": "#1259B8",
+  "icons": [
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

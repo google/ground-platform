@@ -246,8 +246,8 @@ fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
     fun sx(x: Float) = x * s
     fun sy(y: Float) = y * s
 
-    val outerLensRing = Color(0xFF2C536E)
-    val innerSageSky = Color(0xFFAEC66B)
+    val outerLensRing = Color(0xFF1259B8)
+    val innerSageSky = Color(0xFF93C62D)
     val savannaSunAmber = Color(0xFFFFE082)
     val darkSilhouette = Color(0xFF14261E)
 
@@ -255,8 +255,11 @@ fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
       Path().apply {
         moveTo(sx(0f), sy(0f))
         lineTo(sx(512f), sy(0f))
-        lineTo(sx(512f), sy(436f))
-        cubicTo(sx(340f), sy(398f), sx(172f), sy(402f), sx(0f), sy(444f))
+        // Cut hidden under the base arch: right ring end, across the lens, left ring end.
+        lineTo(sx(512f), sy(445.8f))
+        lineTo(sx(394.81f), sy(421.49f))
+        cubicTo(sx(307.21f), sy(395.01f), sx(208.62f), sy(396.31f), sx(121.83f), sy(425.28f))
+        lineTo(sx(0f), sy(452.02f))
         close()
       }
 
@@ -273,7 +276,7 @@ fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
       }
 
     clipPath(aboveGroundClipPath) {
-      // 1. Outer World Lens Ring (#2C536E, cx=256, cy=256, r=236)
+      // 1. Outer World Lens Ring (#1259B8, cx=256, cy=256, r=236)
       drawCircle(
         color = outerLensRing,
         radius = sx(236f),
@@ -281,7 +284,7 @@ fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
       )
 
       clipPath(lensClipPath) {
-        // 2. Inner Green Sky Lens (#AEC66B, cx=256, cy=256, r=216)
+        // 2. Inner Green Sky Lens (#93C62D, cx=256, cy=256, r=216)
         drawCircle(
           color = innerSageSky,
           radius = sx(216f),
@@ -340,25 +343,25 @@ fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
       }
     }
 
-    // 7. Silhouette (#14261E): Tapered-Wingtip Wide Savanna Base Arch (x=16..496)
+    // 7. Silhouette (#14261E): Tapered-Wingtip Savanna Base Arch (x=94..423)
     val baseArchPath =
       Path().apply {
-        moveTo(sx(16f), sy(458f))
-        cubicTo(sx(16f), sy(442f), sx(156f), sy(384f), sx(256f), sy(382f))
-        cubicTo(sx(356f), sy(380f), sx(496f), sy(434f), sx(496f), sy(450f))
-        cubicTo(sx(496f), sy(464f), sx(472f), sy(468f), sx(436f), sy(462f))
-        cubicTo(sx(340f), sy(444f), sx(172f), sy(448f), sx(76f), sy(468f))
-        cubicTo(sx(40f), sy(474f), sx(16f), sy(470f), sx(16f), sy(458f))
+        moveTo(sx(93.93f), sy(427.6f))
+        cubicTo(sx(93.93f), sy(418f), sx(188.47f), sy(383.2f), sx(256f), sy(382f))
+        cubicTo(sx(325.43f), sy(380.8f), sx(422.63f), sy(413.2f), sx(422.63f), sy(422.8f))
+        cubicTo(sx(422.63f), sy(431.2f), sx(405.97f), sy(433.6f), sx(380.97f), sy(430f))
+        cubicTo(sx(314.32f), sy(419.2f), sx(199.27f), sy(421.6f), sx(134.45f), sy(433.6f))
+        cubicTo(sx(110.14f), sy(437.2f), sx(93.93f), sy(434.8f), sx(93.93f), sy(427.6f))
         close()
       }
     drawPath(path = baseArchPath, color = darkSilhouette)
 
-    // 8. Inner Green Tone (#AEC66B): Tapered Horizontal Accent Line
+    // 8. Inner Green Tone (#93C62D): Tapered Horizontal Accent Line
     val horizonAccentPath =
       Path().apply {
-        moveTo(sx(96f), sy(446f))
-        cubicTo(sx(186f), sy(408f), sx(322f), sy(404f), sx(412f), sy(438f))
-        cubicTo(sx(322f), sy(420f), sx(188f), sy(424f), sx(96f), sy(446f))
+        moveTo(sx(147.95f), sy(420.4f))
+        cubicTo(sx(208.73f), sy(397.6f), sx(301.82f), sy(395.2f), sx(364.31f), sy(415.6f))
+        cubicTo(sx(301.82f), sy(404.8f), sx(210.08f), sy(407.2f), sx(147.95f), sy(420.4f))
         close()
       }
     drawPath(path = horizonAccentPath, color = innerSageSky)
