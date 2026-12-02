@@ -37,10 +37,13 @@ import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import java.lang.ref.WeakReference
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.AuthException
 import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
@@ -103,12 +106,18 @@ private fun googleWebClientId(context: Context): String {
  * in the system's Sign in with Google sheet (Credential Manager), exchanges its Google ID token
  * (issued for [webClientId]) for a Firebase session, which Firebase keeps between launches, and
  * returns the user's Firebase ID token, which the user data service verifies.
+ *
+ * Firebase and Credential Manager complete their calls on their own threads, and callers such as
+ * the ViewModels run unconfined, continuing on whichever thread resumed them. Every call here
+ * therefore runs on [mainDispatcher], so its caller continues on the main thread, where it may
+ * navigate.
  */
 internal class FirebaseAndroidAuthClient(
   private val auth: FirebaseAuth,
   private val webClientId: String,
   private val credentialManager: CredentialManager,
   private val signInActivity: () -> Activity?,
+  private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
 ) : AuthClient {
   private val user = MutableStateFlow(auth.currentUser?.profile())
 
@@ -122,7 +131,10 @@ internal class FirebaseAndroidAuthClient(
   override val usesRealAccounts: Boolean
     get() = true
 
-  override suspend fun signInWithGoogle(): AuthenticatedCollectorProfile {
+  override suspend fun signInWithGoogle(): AuthenticatedCollectorProfile =
+    withContext(mainDispatcher) { signInOnMainThread() }
+
+  private suspend fun signInOnMainThread(): AuthenticatedCollectorProfile {
     val activity = signInActivity() ?: throw AuthException(NO_ACTIVITY)
     val request =
       GetCredentialRequest.Builder()
@@ -147,25 +159,27 @@ internal class FirebaseAndroidAuthClient(
     return (signedIn ?: throw AuthException(SIGN_IN_FAILED)).profile().also { user.value = it }
   }
 
-  override suspend fun signOut() {
-    auth.signOut()
-    try {
-      // So the next sign-in asks which account to use instead of reusing this one.
-      credentialManager.clearCredentialState(ClearCredentialStateRequest())
-    } catch (_: ClearCredentialException) {
-      // The Firebase session is over either way.
+  override suspend fun signOut() =
+    withContext(mainDispatcher) {
+      auth.signOut()
+      try {
+        // So the next sign-in asks which account to use instead of reusing this one.
+        credentialManager.clearCredentialState(ClearCredentialStateRequest())
+      } catch (_: ClearCredentialException) {
+        // The Firebase session is over either way.
+      }
+      user.value = null
     }
-    user.value = null
-  }
 
-  override suspend fun idToken(forceRefresh: Boolean): String? {
-    val current = auth.currentUser ?: return null
-    return try {
-      current.getIdToken(forceRefresh).await().token
-    } catch (e: FirebaseException) {
-      throw e.toAuthException()
+  override suspend fun idToken(forceRefresh: Boolean): String? =
+    withContext(mainDispatcher) {
+      val current = auth.currentUser ?: return@withContext null
+      try {
+        current.getIdToken(forceRefresh).await().token
+      } catch (e: FirebaseException) {
+        throw e.toAuthException()
+      }
     }
-  }
 
   private fun googleIdTokenOf(credential: Credential): String {
     if (
