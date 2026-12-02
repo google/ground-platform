@@ -14,6 +14,7 @@
 package org.openforis.collectone.app.ui.datacollection
 
 import org.openforis.collectone.app.domain.model.FormPreviewItem
+import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
@@ -70,7 +71,7 @@ fun SurveyMapContent.entityRefForm(
 
 /**
  * The map behind a GeoPoint question, highlighting the open form's target feature from its
- * [dataCollection] state.
+ * [dataCollection] state and drawing the question's answer ([capturedPoint], if any).
  *
  * @param pendingIds entities with pending uploads, drawn in the pending style.
  */
@@ -80,6 +81,7 @@ fun SurveyMapContent.geoPointForm(
   dataCollection: DataCollectionUiState,
   pendingIds: Set<String>,
   isFollowingUser: Boolean,
+  capturedPoint: FormGeometryOverlay? = null,
 ): SurveyMap =
   geoPointForm(
     uiState = uiState,
@@ -87,4 +89,5 @@ fun SurveyMapContent.geoPointForm(
     selectedEntityId = dataCollection.openForm.activeDataCollectionEntityId,
     pendingIds = pendingIds,
     isFollowingUser = isFollowingUser,
+    capturedPoint = capturedPoint,
   )

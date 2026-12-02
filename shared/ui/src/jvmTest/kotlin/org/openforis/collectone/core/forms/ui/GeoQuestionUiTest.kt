@@ -40,7 +40,7 @@ import openforis.collectone.v1.forms.GeoPoint
 @OptIn(ExperimentalTestApi::class)
 class GeoQuestionUiTest {
 
-  private fun geoForm(type: String, appearance: String = "") =
+  private fun geoForm(type: String, appearance: String = "", attributes: String = "") =
     formController(
       title = "Plot Survey",
       model =
@@ -48,7 +48,8 @@ class GeoQuestionUiTest {
         <instance><data id="plots" version="1"><plot/></data></instance>
         <bind nodeset="/data/plot" type="$type"/>
         """,
-      body = """<input ref="/data/plot" appearance="$appearance"><label>Plot</label></input>""",
+      body =
+        """<input ref="/data/plot" appearance="$appearance" $attributes><label>Plot</label></input>""",
     )
 
   private fun ComposeUiTest.showQuestion(controller: FormRunnerViewModel) = setContent {
@@ -81,6 +82,58 @@ class GeoQuestionUiTest {
     onNodeWithText("Capture location").performClick()
 
     assertEquals(parisPoint, controller.point())
+  }
+
+  @Test
+  fun geopoint_captureIsDisabledOnceAPointIsCaptured_untilItIsUndone() = runComposeUiTest {
+    val controller = geoForm("geopoint")
+    showQuestion(controller)
+    onNodeWithText("Capture location").assertIsEnabled()
+
+    onNodeWithText("Capture location").performClick()
+    onNodeWithText("Capture location").assertIsNotEnabled()
+
+    onNodeWithContentDescription("Undo").performClick()
+    onNodeWithText("Capture location").assertIsEnabled()
+  }
+
+  @Test
+  fun pannableGeopoint_addPointIsDisabledOnceAPointIsAdded() = runComposeUiTest {
+    val controller = geoForm("geopoint", appearance = "placement-map")
+    showQuestion(controller)
+    onRoot().performTouchInput {
+      swipe(start = Offset(centerX, 120f), end = Offset(centerX - 120f, 120f))
+    }
+
+    onNodeWithText("Add point").performClick()
+    val added = controller.point()
+
+    onNodeWithText("Add point").assertIsNotEnabled()
+    onRoot().performTouchInput {
+      swipe(start = Offset(centerX, 120f), end = Offset(centerX - 60f, 120f))
+    }
+    onNodeWithText("Add point").assertIsNotEnabled()
+    assertEquals(added, controller.point())
+  }
+
+  @Test
+  fun lockedGeopoint_showsTheRequiredAccuracy() = runComposeUiTest {
+    showQuestion(geoForm("geopoint", attributes = """accuracyThreshold="2.0""""))
+
+    onNodeWithText("Required ≤ 2.0 m").assertExists()
+  }
+
+  @Test
+  fun pannableGeopoint_hasNoRequiredAccuracy() = runComposeUiTest {
+    showQuestion(
+      geoForm(
+        "geopoint",
+        appearance = "placement-map",
+        attributes = """accuracyThreshold="2.0"""",
+      )
+    )
+
+    onNodeWithText("Required ≤ 2.0 m").assertDoesNotExist()
   }
 
   @Test

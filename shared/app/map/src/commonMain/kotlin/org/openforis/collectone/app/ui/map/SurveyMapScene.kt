@@ -41,13 +41,15 @@ data class DraftGeometry(val kind: MapDrawingKind, val vertices: List<LatLng>) {
  * A geometry answer held by the form open in the web dashboard panel (any `geopoint`, `geotrace`,
  * or `geoshape` field with a value): the question's canonical [path] and [title], the geometry
  * [kind], and its [vertices]. Drawn above the entities in the "in-flow" style, between them and the
- * draft being drawn; clicking one jumps to its question. See [SurveyMapContent.build].
+ * draft being drawn; clicking one jumps to its question. See [SurveyMapContent.build]. The
+ * question's title labels the geometry unless [showsLabel] is false.
  */
 data class FormGeometryOverlay(
   val path: String,
   val title: String,
   val kind: MapDrawingKind,
   val vertices: List<LatLng>,
+  val showsLabel: Boolean = true,
 )
 
 /**

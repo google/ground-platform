@@ -70,7 +70,8 @@ import org.openforis.collectone.core.forms.ui.resources.forms_recenter_on_gps
 /**
  * State passed to an optional host-provided map viewport ([LocalGeoPointMapViewport]) inside
  * [GeoPointInputWidget] so host apps (such as the mobile app and the web console) can render a live
- * Mapbox GL JS basemap synchronized with the question's pan/zoom and GPS state.
+ * Mapbox GL JS basemap synchronized with the question's pan/zoom and GPS state. The host map draws
+ * [capturedPoint] too.
  */
 data class GeoPointMapViewportState(
   val path: String,
@@ -144,6 +145,10 @@ internal fun GeoLocationWaitingText() {
  * Map-based input for a `geopoint` question answered with [point]. Captures the GPS fix, or the
  * crosshair when [panAllowed] and the collector panned the map; [editState] holds the map's pan,
  * zoom, and undo / redo history. Reports every new answer (`null` when cleared) to [onPointChange].
+ *
+ * A question holds one point: once it has one, the capture button is disabled until the point is
+ * undone. [accuracyThreshold] is the GPS accuracy the question asks for; it doesn't apply when
+ * [panAllowed], since a point the collector may place by hand isn't bound to the GPS fix.
  */
 @Composable
 internal fun GeoPointInputWidget(
@@ -173,8 +178,9 @@ internal fun GeoPointInputWidget(
     if (isPanned) geoCapturePoint(liveFix, panOffsetLat, panOffsetLon) else geoCapturePoint(liveFix)
 
   val displayAcc = if (isPanned) liveGpsAcc else (point?.accuracy_meters ?: liveGpsAcc)
+  val requiredAccuracy = accuracyThreshold.takeIf { !panAllowed }
   val meetsAccuracy =
-    accuracyThreshold == null || (displayAcc != null && displayAcc <= accuracyThreshold)
+    requiredAccuracy == null || (displayAcc != null && displayAcc <= requiredAccuracy)
   val triggerLabel = stringResource(geoPointPrimaryTriggerLabel(isPanned))
 
   val viewportState =
@@ -202,16 +208,16 @@ internal fun GeoPointInputWidget(
     modifier = geoQuestionModifier(),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    if (accuracyThreshold != null || point != null) {
+    if (requiredAccuracy != null || point != null) {
       @OptIn(ExperimentalLayoutApi::class)
       FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        if (accuracyThreshold != null) {
+        if (requiredAccuracy != null) {
           TonalBadge(
-            text = stringResource(Res.string.forms_accuracy_required, accuracyThreshold.toString()),
+            text = stringResource(Res.string.forms_accuracy_required, requiredAccuracy.toString()),
             icon = Icons.Default.Info,
             tone = if (meetsAccuracy) BadgeTone.SECONDARY else BadgeTone.ERROR,
           )
@@ -291,7 +297,7 @@ internal fun GeoPointInputWidget(
       GeoCaptureButton(
         label = triggerLabel,
         isPanned = isPanned,
-        enabled = capturePoint != null,
+        enabled = capturePoint != null && point == null,
         onClick = {
           val captured = capturePoint ?: return@GeoCaptureButton
           editState.recordEdit(vertices)
@@ -343,9 +349,11 @@ private fun ColumnScope.GeoPointInteractiveMapBox(viewportState: GeoPointMapView
       )
     }
 
-    // Captured pin (relative to the current map center) under the crosshair reticle.
+    // Under the crosshair reticle, the captured pin relative to the current map center. A host map
+    // draws the pin itself, as a feature of the map, so it stays on its location while the map
+    // moves.
     Canvas(modifier = Modifier.fillMaxSize()) {
-      val captured = viewportState.capturedPoint
+      val captured = viewportState.capturedPoint.takeIf { hostMapViewport == null }
       if (captured != null) {
         val saved =
           geoMapOffset(

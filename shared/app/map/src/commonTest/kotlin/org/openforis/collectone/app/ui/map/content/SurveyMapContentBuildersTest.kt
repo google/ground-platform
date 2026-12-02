@@ -252,6 +252,41 @@ class SurveyMapContentBuildersTest {
   }
 
   @Test
+  fun geoPointForm_drawsTheCapturedPointAsAnUnlabeledMapFeature() {
+    val f = MapViewModelFixture()
+    val captured =
+      FormGeometryOverlay("/data/p", "", MapDrawingKind.POINT, listOf(a), showsLabel = false)
+    val shapeId = SurveyMapIds.formGeometry("/data/p")
+
+    val withPoint =
+      SurveyMapContent.geoPointForm(
+        f.uiState,
+        f.imageryUiState,
+        null,
+        emptySet(),
+        isFollowingUser = false,
+        capturedPoint = captured,
+      )
+    val point = withPoint.features(SurveyMapContent.OVERLAY_SOURCE).single { it.id == shapeId }
+    assertEquals(Geometry.Point(a), point.geometry)
+    assertEquals(
+      SurveyMapContent.KIND_FORM_POINT,
+      point.properties[SurveyMapContent.PROP_KIND],
+    )
+    assertTrue(withPoint.content.markers.none { it.id == shapeId })
+
+    val withoutPoint =
+      SurveyMapContent.geoPointForm(
+        f.uiState,
+        f.imageryUiState,
+        null,
+        emptySet(),
+        isFollowingUser = false,
+      )
+    assertTrue(withoutPoint.features(SurveyMapContent.OVERLAY_SOURCE).none { it.id == shapeId })
+  }
+
+  @Test
   fun draftFeatures_closeAPolygonOnlyOnceComplete() {
     val twoVertices =
       SurveyMapContent.draftFeatures(DraftGeometry(MapDrawingKind.POLYGON, listOf(a, b)))

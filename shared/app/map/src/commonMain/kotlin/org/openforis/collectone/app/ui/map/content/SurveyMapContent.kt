@@ -107,22 +107,29 @@ object SurveyMapContent {
       )
     )
 
-  /** The map behind a GeoPoint question, highlighting the form's [selectedEntityId]. */
+  /**
+   * The map behind a GeoPoint question, highlighting the form's [selectedEntityId] and drawing the
+   * question's answer ([capturedPoint], if any) as a feature of the map, so it stays on its
+   * location however the map moves.
+   */
   fun geoPointForm(
     uiState: SurveyMapUiState,
     imagery: SurveyMapImageryUiState,
     selectedEntityId: String?,
     pendingIds: Set<String>,
     isFollowingUser: Boolean,
+    capturedPoint: FormGeometryOverlay? = null,
   ): SurveyMap =
     build(
-      uiState.scene(
-        imagery = imagery,
-        entities = uiState.survey.visibleMapEntities,
-        selectedEntityId = selectedEntityId,
-        pendingIds = pendingIds,
-        isFollowingUser = isFollowingUser,
-      )
+      uiState
+        .scene(
+          imagery = imagery,
+          entities = uiState.survey.visibleMapEntities,
+          selectedEntityId = selectedEntityId,
+          pendingIds = pendingIds,
+          isFollowingUser = isFollowingUser,
+        )
+        .copy(formGeometries = listOfNotNull(capturedPoint))
     )
 
   /** A scene of [entities] over the basemap, layers, and imagery of the map viewport. */
@@ -323,11 +330,11 @@ object SurveyMapContent {
 
   /**
    * The question-title label of a form geometry answer: under a point, at the vertex centroid of a
-   * line or polygon. `null` for an empty answer.
+   * line or polygon. `null` for an empty answer, or one that shows no label.
    */
   internal fun formGeometryMarker(overlay: FormGeometryOverlay): Pair<MapMarker, SurveyMarker>? {
     val vertices = overlay.vertices
-    if (vertices.isEmpty()) return null
+    if (vertices.isEmpty() || !overlay.showsLabel) return null
     val id = SurveyMapIds.formGeometry(overlay.path)
     val label = SurveyMarker.FormQuestion(overlay.title.ifBlank { overlay.path }, overlay.kind)
     val marker =

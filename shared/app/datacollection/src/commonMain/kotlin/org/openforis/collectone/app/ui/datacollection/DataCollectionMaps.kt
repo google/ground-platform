@@ -33,6 +33,7 @@ import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.map.BasemapToggleButton
 import org.openforis.collectone.app.ui.map.EntityGeometry
+import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.map.SurveyAppMap
 import org.openforis.collectone.app.ui.map.SurveyMainMap
 import org.openforis.collectone.app.ui.map.SurveyMapActions
@@ -43,6 +44,7 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
+import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.LatLng
@@ -148,6 +150,7 @@ internal fun GeoPointFormMap(
           dataCollection = uiState,
           pendingIds = pendingIds,
           isFollowingUser = !viewportState.isPanned,
+          capturedPoint = viewportState.capturedPointOverlay(),
         ),
       camera = camera,
       modifier = Modifier.fillMaxSize(),
@@ -156,6 +159,18 @@ internal fun GeoPointFormMap(
     FormMapBasemapToggle(imagery = imagery, onToggle = onToggleBasemap)
   }
 }
+
+/** The GeoPoint question's answer as an unlabeled point of the map, or `null` without one. */
+internal fun GeoPointMapViewportState.capturedPointOverlay(): FormGeometryOverlay? =
+  capturedPoint?.let {
+    FormGeometryOverlay(
+      path = path,
+      title = "",
+      kind = MapDrawingKind.POINT,
+      vertices = listOf(LatLng(it.latitude, it.longitude)),
+      showsLabel = false,
+    )
+  }
 
 /** The basemap toggle in the bottom-right corner of a data collection form's map. */
 @Composable
