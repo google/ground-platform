@@ -319,7 +319,7 @@ the network directly.
 
 All app data lives in a local data store, the single source of truth
 (`shared/app/data`'s `data/datasource/local/store/`; paths below are relative to
-`org/openforis/collectone/v2/app/` in the common source set of `shared/app`
+`org/openforis/collectone/app/` in the common source set of `shared/app`
 or, for `data/` and `client/`, `shared/app/data`, unless noted). In the web console it is an in-memory cache that starts
 fresh on every page load; on mobile, and in the mobile app in the browser, the
 sync state behind it is kept on the device

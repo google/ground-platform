@@ -1,0 +1,224 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+@file:OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+
+package org.openforis.collectone.balloon
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.GeoPoint
+import openforis.collectone.v1.forms.RecordNode
+import openforis.collectone.v1.forms.TypedValue
+
+internal val balloonJson = Json { ignoreUnknownKeys = true }
+
+internal val ENTITY_REF_PATHS =
+  setOf(
+    "/data/target_entity",
+    "target_entity",
+    "/data/sample_plot_entity",
+    "sample_plot_entity",
+    "/data/past_individual_id",
+    "past_individual_id",
+    "/data/primary_respondent_id",
+    "primary_respondent_id",
+  )
+
+/** Parses an HTTP JSON response from `GET /balloon/state/:surveyId/:entityId`. */
+fun parseBalloonEntityStateResponse(
+  httpStatus: Int,
+  responseBody: String,
+  networkError: String = "",
+): BalloonEntityLiveState? {
+  if (networkError.isNotBlank() || httpStatus != 200 || responseBody.isBlank()) return null
+  val obj =
+    runCatching { balloonJson.parseToJsonElement(responseBody) as? JsonObject }.getOrNull()
+      ?: return null
+  fun field(name: String): String =
+    obj[name]?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }.orEmpty()
+  return BalloonEntityLiveState(
+    status = field("status"),
+    markerSymbol = field("markerSymbol"),
+    markerColor = field("markerColor"),
+    entityLabel = field("entityLabel"),
+    draftFormId = field("draftFormId"),
+    draftRecordBase64 = field("draftRecordBase64"),
+  )
+}
+
+/**
+ * Resolves a [BalloonConfig] from key-value [params] (merged from query string, URL hash, and any
+ * `postMessage` initialization payload). Falls back to [defaultDemoBalloonForm] when opened
+ * standalone without an embedded form payload.
+ */
+fun decodeBalloonConfig(
+  params: Map<String, String>,
+  defaultServiceUrl: String = "",
+): BalloonConfig {
+  val decodedForms = mutableListOf<BalloonFormEntry>()
+  var hadEncodedForms = false
+
+  params["forms"]
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rawForms ->
+      val jsonText =
+        if (rawForms.trimStart().startsWith("[")) {
+          rawForms
+        } else {
+          runCatching { decodeFlexibleBase64(rawForms).decodeToString() }.getOrNull().orEmpty()
+        }
+      runCatching { balloonJson.decodeFromString<List<EncodedBalloonForm>>(jsonText) }
+        .getOrNull()
+        ?.also { hadEncodedForms = true }
+        ?.filter { it.openInGoogleEarth }
+        ?.forEach { entry ->
+          runCatching { FormDef.ADAPTER.decode(decodeFlexibleBase64(entry.protoBase64)) }
+            .getOrNull()
+            ?.let { proto ->
+              decodedForms +=
+                BalloonFormEntry(
+                  id = entry.id.ifBlank { proto.form_id.ifBlank { "form" } },
+                  title = entry.title.ifBlank { proto.title.ifBlank { "Data Collection Form" } },
+                  version = entry.version.ifBlank { proto.version.ifBlank { "1" } },
+                  formDef = proto,
+                )
+            }
+        }
+    }
+
+  if (decodedForms.isEmpty() && !hadEncodedForms) {
+    params["form"]
+      ?.takeIf { it.isNotBlank() }
+      ?.let { rawForm ->
+        hadEncodedForms = true
+        if (params["openInGoogleEarth"]?.trim()?.lowercase() != "false") {
+          runCatching { FormDef.ADAPTER.decode(decodeFlexibleBase64(rawForm)) }
+            .getOrNull()
+            ?.let { proto ->
+              val formId =
+                params["formId"]?.takeIf { it.isNotBlank() } ?: proto.form_id.ifBlank { "form" }
+              val formTitle =
+                params["formTitle"]?.takeIf { it.isNotBlank() }
+                  ?: proto.title.ifBlank { "Data Collection Form" }
+              val formVersion =
+                params["formVersion"]?.takeIf { it.isNotBlank() } ?: proto.version.ifBlank { "1" }
+              decodedForms +=
+                BalloonFormEntry(
+                  id = formId,
+                  title = formTitle,
+                  version = formVersion,
+                  formDef = proto,
+                )
+            }
+        }
+      }
+  }
+
+  val surveyId = params["surveyId"].orEmpty()
+  val entityId = params["entityId"].orEmpty()
+  val latitude = params["lat"] ?: params["latitude"].orEmpty()
+  val longitude = params["lng"] ?: params["longitude"].orEmpty()
+
+  val rawForms =
+    when {
+      decodedForms.isNotEmpty() -> decodedForms
+      hadEncodedForms || surveyId.isNotBlank() -> emptyList()
+      else -> listOf(defaultDemoBalloonForm())
+    }
+  val preparedForms = rawForms.map { entry ->
+    entry.copy(
+      formDef =
+        prepareFormDefForEntity(
+          formDef = entry.formDef,
+          entityId = entityId,
+          latitude = latitude,
+          longitude = longitude,
+        )
+    )
+  }
+
+  val resolvedServiceUrl =
+    (params["serviceUrl"]?.takeIf { it.isNotBlank() } ?: defaultServiceUrl).trimEnd('/')
+
+  return BalloonConfig(
+    surveyId = surveyId,
+    surveyTitle = params["surveyTitle"].orEmpty(),
+    datasetId = params["datasetId"].orEmpty(),
+    datasetName = params["datasetName"].orEmpty(),
+    entityId = entityId,
+    entityName = params["entityLabel"] ?: params["entityName"].orEmpty(),
+    geoId = params["geoId"].orEmpty(),
+    latitude = latitude,
+    longitude = longitude,
+    status = params["status"].orEmpty(),
+    markerSymbol = params["markerSymbol"].orEmpty(),
+    forms = preparedForms,
+    serviceUrl = resolvedServiceUrl,
+    authToken = params["token"]?.takeIf { it.isNotBlank() },
+    devRole = params["devRole"]?.takeIf { it.isNotBlank() },
+    collectorName = params["collectorName"].orEmpty(),
+    collectorEmail = params["collectorEmail"].orEmpty(),
+  )
+}
+
+/**
+ * Pre-populates the entity-reference defaults in [formDef] with [entityId] (so required
+ * `target_entity` bindings pass automatically while hidden in the balloon), and seeds blank
+ * top-level `geopoint` defaults from the placemark's [latitude]/[longitude] when present.
+ */
+fun prepareFormDefForEntity(
+  formDef: FormDef,
+  entityId: String,
+  latitude: String = "",
+  longitude: String = "",
+): FormDef {
+  val model = formDef.model ?: return formDef
+  val primary = model.primary_instance ?: return formDef
+  val schema = primary.record_schema ?: return formDef
+  val defaults = primary.default_values ?: RecordNode()
+  val updatedFields = defaults.fields.toMutableMap()
+
+  if (entityId.isNotBlank()) {
+    schema.fields
+      .filter { "/data/${it.name}" in ENTITY_REF_PATHS || it.name in ENTITY_REF_PATHS }
+      .forEach { field ->
+        updatedFields[field.name] = FieldValue(scalar_value = TypedValue(string_value = entityId))
+      }
+  }
+
+  val lat = latitude.toDoubleOrNull()
+  val lng = longitude.toDoubleOrNull()
+  if (lat != null && lng != null && lat.isFinite() && lng.isFinite()) {
+    schema.fields
+      .filter { it.type == DataType.TYPE_GEOPOINT && it.name !in updatedFields }
+      .forEach { field ->
+        updatedFields[field.name] =
+          FieldValue(
+            scalar_value = TypedValue(geopoint_value = GeoPoint(latitude = lat, longitude = lng))
+          )
+      }
+  }
+
+  if (updatedFields == defaults.fields) return formDef
+  return formDef.copy(
+    model =
+      model.copy(
+        primary_instance = primary.copy(default_values = defaults.copy(fields = updatedFields))
+      )
+  )
+}

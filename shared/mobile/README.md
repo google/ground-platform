@@ -137,7 +137,7 @@ targets of its own.
         (`AboutScreen`: the product name and app version, what Collect One is
         for, and the link to the project's contributors), and **Sign out**.
 
-## Internal Package Structure (`org.openforis.collectone.v2.mobile`)
+## Internal Package Structure (`org.openforis.collectone.mobile`)
 
 -   **`data/`**: Reserved for mobile-only local persistence; it holds only a
     README today. The local store, outbox and sync engine live in `shared/app`
@@ -166,7 +166,7 @@ Run these from the repository root (the repository is a single Gradle build).
 
 ### Golden Screenshot Tests
 
-The shared mobile module includes Compose golden-screenshot tests in `src/jvmTest/kotlin/org/openforis/collectone/v2/mobile/ThemeScreenshotTest.kt` that render 15 key screens in both light and dark themes and compare them against checked-in golden images in [`src/jvmTest/resources/goldens/`](src/jvmTest/resources/goldens/).
+The shared mobile module includes Compose golden-screenshot tests in `src/jvmTest/kotlin/org/openforis/collectone/mobile/ThemeScreenshotTest.kt` that render 15 key screens in both light and dark themes and compare them against checked-in golden images in [`src/jvmTest/resources/goldens/`](src/jvmTest/resources/goldens/).
 
 To run and verify the goldens:
 
@@ -175,20 +175,20 @@ To run and verify the goldens:
 ./gradlew :shared:mobile:jvmTest
 
 # Run only the golden screenshot test:
-./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.v2.mobile.ThemeScreenshotTest
+./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
 ```
 
 When an intentional UI change alters how screens look, regenerate the golden images before committing:
 
 ```bash
 # Regenerate all mobile golden images:
-UPDATE_GOLDENS=true ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.v2.mobile.ThemeScreenshotTest
+UPDATE_GOLDENS=true ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
 ```
 
 To export clean PNG copies to an arbitrary directory for visual inspection or design reviews:
 
 ```bash
-THEME_SCREENSHOT_DIR=/tmp/mobile-screenshots ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.v2.mobile.ThemeScreenshotTest
+THEME_SCREENSHOT_DIR=/tmp/mobile-screenshots ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
 ```
 
 ## Dependencies

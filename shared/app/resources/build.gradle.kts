@@ -38,10 +38,10 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.app.resources" }
+android { namespace = "org.openforis.collectone.app.resources" }
 
 // Generated `Res` accessors in the package the presentation code already imports.
 compose.resources {
   publicResClass = true
-  packageOfResClass = "org.openforis.collectone.v2.app.resources"
+  packageOfResClass = "org.openforis.collectone.app.resources"
 }

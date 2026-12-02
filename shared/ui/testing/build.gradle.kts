@@ -32,4 +32,4 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.ui.testing" }
+android { namespace = "org.openforis.collectone.ui.testing" }

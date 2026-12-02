@@ -29,7 +29,7 @@ MAPBOX_TOKEN=""
 STAGE_BASE_URL=""
 MANIFEST_ONLY=""
 OUTPUT_DIR="${IOS_DIR}/build/outputs/ipa"
-BUNDLE_ID="org.openforis.collectone.v2.iosApp"
+BUNDLE_ID="org.openforis.collectone.iosApp"
 APP_TITLE="Collect One"
 APP_VERSION="2.0"
 

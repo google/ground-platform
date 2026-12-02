@@ -32,4 +32,4 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.map.geometry" }
+android { namespace = "org.openforis.collectone.map.geometry" }

@@ -115,9 +115,9 @@ val crashlyticsEnabled =
     .trim()
 
 android {
-  namespace = "org.openforis.collectone.v2.android"
+  namespace = "org.openforis.collectone.android"
   defaultConfig {
-    applicationId = "org.openforis.collectone.v2.android"
+    applicationId = "org.openforis.collectone.android"
     versionCode = 1
     versionName = appVersionName
     resValue("string", "mapbox_access_token", mapboxAccessToken)

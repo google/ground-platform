@@ -80,7 +80,7 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 
 ## Modules
 
-| Module | Packages (`org.openforis.collectone.v2.app.…`) | Builds on | Compose |
+| Module | Packages (`org.openforis.collectone.app.…`) | Builds on | Compose |
 | :--- | :--- | :--- | :--- |
 | `:shared:app:domain` | `domain.*`: models, repository interfaces (`SelectionRepository`, `NavigationRepository`, ...), use cases, `DomainError`, `DomainMessage`, the editor models and XForms generation | `:shared:core`, `:shared:map:geometry` (geometry types, no Compose) | No |
 | `:shared:app:data` | `data.*` (repository implementations, local store and SQLDelight database, sync engine, gRPC remote, mappers, seeds), `client.*` (device and platform clients), `logging` (the client logger's setup, `configureAppLogging`), and the data-layer graph in `di` (`AppConfig`, `platformModule`, `dataModule`, `UserDataSynchronizer`, `BackendErrorMonitor`); the SQLDelight database and its browser worker (`web/sqlite-worker/`) | `:shared:app:domain` | No |
@@ -93,7 +93,7 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 | `:shared:app:settings` | `ui.settings`: `SettingsViewModel`, `SettingsUiState`, `LanguageSelection.kt`; `di.settingsModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app:listsearch` | `ui.listsearch`: `ListSearchViewModel`, `ListSearchUiState`; `di.listSearchModule` | `:shared:app:ui-common` | Yes (no views) |
 | `:shared:app` | The session shell (`ui.session`: `SessionCoordinator`, `SurveyRecordsUiStates`, the backend and sync banners, the developer sign-in dialog), `ui.AppViewModels`, and the rest of `di` (`domainModule`, `appModules`, and the `AppDataHolder` facade, which creates ViewModels) | all of the above | Yes |
-| `:shared:web:domain` | `org.openforis.collectone.v2.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
+| `:shared:web:domain` | `org.openforis.collectone.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
 | `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | App-level test fixtures (`sampleDataHolder`, `TestAppSession`, ViewModel builders and fakes, the Koin graph assertions) | `:shared:app`, `:shared:app:testing` | — |
 
@@ -143,7 +143,7 @@ between modules, so imports don't change when code moves down a module.
 -   **One resources module.** Compose resources are generated per module, so
     the strings (all 9 locales) live in `:shared:app:resources`, which every
     presentation module depends on. It generates the same public `Res` class in
-    the same package (`org.openforis.collectone.v2.app.resources`) as before,
+    the same package (`org.openforis.collectone.app.resources`) as before,
     so no import changed, and the web bundles package the strings under the
     same path. The other presentation modules generate no `Res` of their own
     (`generateResClass = never`).
@@ -208,7 +208,7 @@ flowchart TD
   webtesting[":shared:web:testing"] -.->|editor fixtures| surveyeditor
 ```
 
-| Module | Packages (`org.openforis.collectone.v2.web.…`) | Builds on |
+| Module | Packages (`org.openforis.collectone.web.…`) | Builds on |
 | :--- | :--- | :--- |
 | `:shared:web:domain` | `domain.*`: the web console's own editor models, importers, and use cases (no Compose) | `:shared:app:domain` |
 | `:shared:web:resources` | The web console's strings in all 9 locales and their generated `Res` accessors (`resources`); no Kotlin code | — |
@@ -225,7 +225,7 @@ flowchart TD
 
 -   **One resources module.** As in `shared/app`, `:shared:web:resources`
     generates the one public `Res` class
-    (`org.openforis.collectone.v2.web.resources`); every other web module
+    (`org.openforis.collectone.web.resources`); every other web module
     sets `generateResClass = never`.
 -   **Koin modules per feature.** Each feature module owns the Koin module that
     builds its ViewModel, in the `di` package; the shell's

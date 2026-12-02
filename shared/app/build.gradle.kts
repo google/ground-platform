@@ -77,7 +77,7 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.app" }
+android { namespace = "org.openforis.collectone.app" }
 
 // The UI strings and their `Res` accessors live in :shared:app:resources; this module generates
 // none, so its `Res` doesn't clash with that module's.

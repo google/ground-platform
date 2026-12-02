@@ -1,0 +1,48 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openforis.collectone.web.di
+
+import kotlin.test.Test
+import kotlin.test.assertIs
+import org.koin.dsl.koinApplication
+import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
+import org.openforis.collectone.app.data.datasource.local.store.LocalStore
+import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.app.di.AppConfig
+import org.openforis.collectone.app.domain.model.ImagerySource
+import org.openforis.collectone.app.testing.assertEveryDefinitionResolves
+
+/** The web console's Koin graph ([webModules]) can create every definition. */
+class WebModulesTest {
+
+  @Test
+  fun everyDefinitionResolves() {
+    val client = SeedUserDataService().client()
+    val config = AppConfig(userDataClient = { client })
+    // The parameter the web session passes: its survey map's scene callback.
+    val showSceneOnMap: (ImagerySource?) -> Unit = {}
+
+    assertEveryDefinitionResolves(webModules(config), showSceneOnMap)
+  }
+
+  @Test
+  fun webConsole_keepsTheStoreInMemory() {
+    // The web console passes no local database: its outbox lives only as long as the page.
+    val client = SeedUserDataService().client()
+    val koin = koinApplication { modules(webModules(AppConfig(userDataClient = { client }))) }.koin
+
+    assertIs<InMemoryLocalStore>(koin.get<LocalStore>())
+  }
+}

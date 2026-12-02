@@ -14,7 +14,7 @@
 
 name: iosApp
 options:
-  bundleIdPrefix: org.openforis.collectone.v2
+  bundleIdPrefix: org.openforis.collectone
 packages:
   # Renders AppMap (shared/map); keep in step with the Android SDK in shared/map.
   MapboxMaps:

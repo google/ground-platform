@@ -1,0 +1,276 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.core.forms.ui.datetime
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.core.forms.ui.DateInput
+import org.openforis.collectone.core.forms.ui.FormDensity
+import org.openforis.collectone.core.forms.ui.LocalFormDensity
+import org.openforis.collectone.core.forms.ui.MAX_PICKER_YEAR
+import org.openforis.collectone.core.forms.ui.MIN_PICKER_YEAR
+import org.openforis.collectone.core.forms.ui.WEEKDAY_HEADERS
+import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.core.forms.ui.formatShortMonthDayYear
+import org.openforis.collectone.core.forms.ui.monthWeeks
+import org.openforis.collectone.core.forms.ui.resources.Res
+import org.openforis.collectone.core.forms.ui.resources.forms_cancel
+import org.openforis.collectone.core.forms.ui.resources.forms_ok
+import org.openforis.collectone.core.forms.ui.resources.forms_select_date
+import org.openforis.collectone.core.forms.ui.shiftYearMonth
+
+/**
+ * Responsive calendar dialog for [DateInputWidget] that adapts its header, row heights, and touch
+ * target minimums to compact viewports (such as Google Earth KML balloons) so calendar weeks never
+ * overlap the weekday header or the action buttons.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FormDatePickerDialog(
+  initialSelectedDate: DateInput.Valid?,
+  today: DateInput.Valid,
+  onDismissRequest: () -> Unit,
+  onDateSelected: (DateInput.Valid) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  var selectedDate by remember(initialSelectedDate) { mutableStateOf(initialSelectedDate) }
+  var displayedYear by
+    remember(initialSelectedDate, today) {
+      mutableStateOf((initialSelectedDate ?: today).year.coerceIn(MIN_PICKER_YEAR, MAX_PICKER_YEAR))
+    }
+  var displayedMonth by
+    remember(initialSelectedDate, today) {
+      mutableStateOf((initialSelectedDate ?: today).month.coerceIn(1, 12))
+    }
+  var showYearPicker by remember { mutableStateOf(false) }
+  val weeks = remember(displayedYear, displayedMonth) { monthWeeks(displayedYear, displayedMonth) }
+
+  BasicAlertDialog(
+    onDismissRequest = onDismissRequest,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    BoxWithConstraints(
+      modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp),
+      contentAlignment = Alignment.Center,
+    ) {
+      val isCompact =
+        LocalFormDensity.current == FormDensity.COMPACT || maxHeight < 480.dp || maxWidth < 360.dp
+      val navHeight = if (isCompact) 34.dp else 42.dp
+      val weekdayHeight = if (isCompact) 22.dp else 30.dp
+      val footerHeight = if (isCompact) 34.dp else 42.dp
+      val chromeHeight =
+        if (isCompact) {
+          12.dp + navHeight + weekdayHeight + footerHeight
+        } else {
+          96.dp + navHeight + weekdayHeight + footerHeight
+        }
+      val availableGridHeight = (maxHeight - chromeHeight).coerceAtLeast(96.dp)
+      val rowHeight =
+        (availableGridHeight / weeks.size).coerceIn(24.dp, if (isCompact) 32.dp else 40.dp)
+
+      CompositionLocalProvider(
+        LocalMinimumInteractiveComponentSize provides if (isCompact) 0.dp else 48.dp
+      ) {
+        Surface(
+          modifier =
+            Modifier.widthIn(max = if (isCompact) 316.dp else 336.dp)
+              .fillMaxWidth()
+              .heightIn(max = maxHeight),
+          shape = if (isCompact) MaterialTheme.shapes.large else MaterialTheme.shapes.extraLarge,
+          color = colors.surfaceContainerHigh,
+          tonalElevation = 6.dp,
+        ) {
+          Column(
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = if (isCompact) 6.dp else 12.dp)
+          ) {
+            if (!isCompact) {
+              Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                Text(
+                  text = stringResource(Res.string.forms_select_date),
+                  style = MaterialTheme.typography.labelMedium,
+                  color = colors.onSurfaceVariant,
+                )
+                Text(
+                  text =
+                    selectedDate?.let { formatShortMonthDayYear(it.year, it.month, it.day) }
+                      ?: stringResource(Res.string.forms_select_date),
+                  style = MaterialTheme.typography.headlineSmall,
+                  fontWeight = FontWeight.Medium,
+                  color = colors.onSurface,
+                )
+              }
+              HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            }
+
+            DatePickerMonthBar(
+              displayedYear = displayedYear,
+              displayedMonth = displayedMonth,
+              showYearPicker = showYearPicker,
+              isCompact = isCompact,
+              height = navHeight,
+              onToggleYearPicker = { showYearPicker = !showYearPicker },
+              onShiftMonth = { delta ->
+                val (y, m) = shiftYearMonth(displayedYear, displayedMonth, delta)
+                displayedYear = y
+                displayedMonth = m
+              },
+            )
+
+            if (showYearPicker) {
+              DatePickerYearGrid(
+                displayedYear = displayedYear,
+                isCompact = isCompact,
+                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                onYearSelected = { year ->
+                  displayedYear = year
+                  showYearPicker = false
+                },
+              )
+            } else {
+              Row(
+                modifier = Modifier.fillMaxWidth().height(weekdayHeight),
+                verticalAlignment = Alignment.CenterVertically,
+              ) {
+                WEEKDAY_HEADERS.forEach { dayInitial ->
+                  Box(
+                    modifier = Modifier.weight(1f).height(weekdayHeight),
+                    contentAlignment = Alignment.Center,
+                  ) {
+                    Text(
+                      text = dayInitial,
+                      style =
+                        if (isCompact) MaterialTheme.typography.labelSmall
+                        else MaterialTheme.typography.bodySmall,
+                      color = colors.onSurfaceVariant,
+                      textAlign = TextAlign.Center,
+                    )
+                  }
+                }
+              }
+
+              Column(
+                modifier =
+                  Modifier.weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+              ) {
+                weeks.forEach { week ->
+                  Row(
+                    modifier = Modifier.fillMaxWidth().height(rowHeight),
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    week.forEach { day ->
+                      Box(
+                        modifier = Modifier.weight(1f).height(rowHeight),
+                        contentAlignment = Alignment.Center,
+                      ) {
+                        if (day != null) {
+                          val isSelected =
+                            selectedDate?.let {
+                              it.year == displayedYear &&
+                                it.month == displayedMonth &&
+                                it.day == day
+                            } == true
+                          val isToday =
+                            today.year == displayedYear &&
+                              today.month == displayedMonth &&
+                              today.day == day
+                          CalendarDayCell(
+                            year = displayedYear,
+                            month = displayedMonth,
+                            day = day,
+                            isSelected = isSelected,
+                            isToday = isToday,
+                            isCompact = isCompact,
+                            rowHeight = rowHeight,
+                            onClick = {
+                              selectedDate = DateInput.Valid(displayedYear, displayedMonth, day)
+                            },
+                          )
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            Row(
+              modifier = Modifier.fillMaxWidth().height(footerHeight),
+              horizontalArrangement = Arrangement.End,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              val buttonPadding =
+                if (isCompact) PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+                else ButtonDefaults.TextButtonContentPadding
+              val buttonTextStyle =
+                if (isCompact) MaterialTheme.typography.labelMedium
+                else MaterialTheme.typography.labelLarge
+              TextButton(onClick = onDismissRequest, contentPadding = buttonPadding) {
+                Text(stringResource(Res.string.forms_cancel), style = buttonTextStyle)
+              }
+              TextButton(
+                onClick = { selectedDate?.let(onDateSelected) },
+                enabled = selectedDate != null,
+                contentPadding = buttonPadding,
+              ) {
+                Text(stringResource(Res.string.forms_ok), style = buttonTextStyle)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

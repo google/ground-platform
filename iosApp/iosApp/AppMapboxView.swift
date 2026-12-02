@@ -17,7 +17,7 @@ import MapboxMaps
 import UIKit
 import os
 
-private let log = Logger(subsystem: "org.openforis.collectone.v2", category: "AppMap")
+private let log = Logger(subsystem: "org.openforis.collectone", category: "AppMap")
 
 /// Creates the Mapbox maps behind `AppMap` (shared/map). Registered in `iOSApp`.
 ///

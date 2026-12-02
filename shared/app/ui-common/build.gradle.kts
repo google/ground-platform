@@ -59,7 +59,7 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.app.uicommon" }
+android { namespace = "org.openforis.collectone.app.uicommon" }
 
 // The strings and their `Res` accessors come from :shared:app:resources.
 compose.resources { generateResClass = never }

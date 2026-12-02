@@ -98,7 +98,7 @@ message EntityDatasetDef {
 
 *   **`sampling`**: the entities are sample plots produced by the
     deterministic sampling engine in `shared/core`
-    (`org.openforis.collectone.v2.core.sampling`).
+    (`org.openforis.collectone.core.sampling`).
 *   **`imported`**: the entities came from an uploaded file (`file_name`,
     `format`, `imported_at`, `input_hash`, `feature_count`).
 

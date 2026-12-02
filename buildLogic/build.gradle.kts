@@ -39,35 +39,35 @@ gradlePlugin {
   plugins {
     register("kmpLibrary") {
       id = "collectone.kmp.library"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.KmpLibraryConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.KmpLibraryConventionPlugin"
     }
     register("kmpAndroid") {
       id = "collectone.kmp.android"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.KmpAndroidConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.KmpAndroidConventionPlugin"
     }
     register("kmpCompose") {
       id = "collectone.kmp.compose"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.KmpComposeConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.KmpComposeConventionPlugin"
     }
     register("wasmApp") {
       id = "collectone.wasm.app"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.WasmAppConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.WasmAppConventionPlugin"
     }
     register("androidApp") {
       id = "collectone.android.app"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.AndroidAppConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.AndroidAppConventionPlugin"
     }
     register("jvmServer") {
       id = "collectone.jvm.server"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.JvmServerConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.JvmServerConventionPlugin"
     }
     register("detekt") {
       id = "collectone.detekt"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.DetektConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.DetektConventionPlugin"
     }
     register("kover") {
       id = "collectone.kover"
-      implementationClass = "org.openforis.collectone.v2.buildlogic.KoverConventionPlugin"
+      implementationClass = "org.openforis.collectone.buildlogic.KoverConventionPlugin"
     }
   }
 }

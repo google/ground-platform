@@ -38,8 +38,8 @@ This design builds on [sync-engine.md](../sync-engine.md),
 [survey_service.proto](../../../shared/protos/survey/survey_service.proto),
 [organization_service.proto](../../../shared/protos/survey/organization_service.proto),
 [library_service.proto](../../../shared/protos/library/library_service.proto),
-[service/](../../../server/src/main/kotlin/org/openforis/collectone/v2/server/service/),
-[SyncLists.kt](../../../server/src/main/kotlin/org/openforis/collectone/v2/server/data/SyncLists.kt).
+[service/](../../../server/src/main/kotlin/org/openforis/collectone/server/service/),
+[SyncLists.kt](../../../server/src/main/kotlin/org/openforis/collectone/server/data/SyncLists.kt).
 
 ## Decisions
 
@@ -72,7 +72,7 @@ This design builds on [sync-engine.md](../sync-engine.md),
 | Tombstones for deleted records; lost access detected                                                                | Permanent tombstone rows with pruned payloads, per-user `AccessEpoch` for list tokens, and `BatchGetSurveyOverviews` for downloaded surveys |     
 | Each mutation applied at most once; highest applied `client_seq` per `(client_id, scope)` for `GetAppliedMutations` | One `ClientMutationWatermarks` row per client and scope, updated in the same transaction as the mutation                                         |
 | Strictly increasing versions (`revision`, `version`, `record_version`)                                              | Proto fields incremented inside each read-write transaction                                                                                      |
-| Last-writer-wins field patches using the shared `org.openforis.collectone.v2.core.mutation` functions                     | Read the proto, apply the patches, write it back, all in one read-write transaction (no patch logic in SQL)                                      |
+| Last-writer-wins field patches using the shared `org.openforis.collectone.core.mutation` functions                     | Read the proto, apply the patches, write it back, all in one read-write transaction (no patch logic in SQL)                                      |
 | `FAILED_PRECONDITION` when a token can't be served                                                                  | Data epoch and per-user / per-survey access epochs, carried in the token; tombstones are permanent, so tokens never expire                       |
 | Stateless, any instance serves any request (Cloud Run)                                                              | No in-process state; drop `--max-instances 1`                                                                                                    |
 

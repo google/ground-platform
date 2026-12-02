@@ -98,7 +98,7 @@ kotlin {
 sqldelight {
   databases {
     create("LocalDatabase") {
-      packageName.set("org.openforis.collectone.v2.app.data.datasource.local.db")
+      packageName.set("org.openforis.collectone.app.data.datasource.local.db")
       generateAsync.set(true)
       // The schema of every version, so verifySqlDelightMigration checks each migration (.sqm).
       schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
@@ -121,4 +121,4 @@ tasks.withType<Test>().configureEach {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.app.data" }
+android { namespace = "org.openforis.collectone.app.data" }

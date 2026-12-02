@@ -21,7 +21,7 @@ import UIKit
 /// push notifications (survey change tickles) and opportunistic background refreshes.
 final class AppDelegate: NSObject, UIApplicationDelegate {
   /// Must match `BGTaskSchedulerPermittedIdentifiers` in Info.plist, or submitting the request fails.
-  static let refreshTaskIdentifier = "org.openforis.collectone.v2.sync.refresh"
+  static let refreshTaskIdentifier = "org.openforis.collectone.sync.refresh"
 
   func application(
     _ application: UIApplication,

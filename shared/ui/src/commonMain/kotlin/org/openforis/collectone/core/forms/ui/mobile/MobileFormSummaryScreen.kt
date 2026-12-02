@@ -1,0 +1,281 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.core.forms.ui.mobile
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.core.forms.ui.FormWizardStep
+import org.openforis.collectone.core.forms.ui.TonalBadge
+import org.openforis.collectone.core.forms.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
+import org.openforis.collectone.core.forms.ui.controls.Card
+import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.core.forms.ui.fieldValueDisplayText
+import org.openforis.collectone.core.forms.ui.questionLabel
+import org.openforis.collectone.core.forms.ui.resolve
+import org.openforis.collectone.core.forms.ui.resources.Res
+import org.openforis.collectone.core.forms.ui.resources.forms_cannot_submit_errors
+import org.openforis.collectone.core.forms.ui.resources.forms_edit
+import org.openforis.collectone.core.forms.ui.resources.forms_form_finalized
+import org.openforis.collectone.core.forms.ui.resources.forms_invalid_badge
+import org.openforis.collectone.core.forms.ui.resources.forms_issue_count
+import org.openforis.collectone.core.forms.ui.resources.forms_ready_to_submit
+import org.openforis.collectone.core.forms.ui.resources.forms_review_answers
+import org.openforis.collectone.core.forms.ui.resources.forms_review_answers_hint
+import org.openforis.collectone.core.forms.ui.resources.forms_validation_error_item
+
+@Composable
+internal fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
+  val colors = MaterialTheme.colorScheme
+  val uiState by controller.uiState.collectAsState()
+  val state = uiState.formState
+  val questionSteps = uiState.steps.filterIsInstance<FormWizardStep.QuestionStep>()
+  val subResult = uiState.submissionResult
+
+  // The review sits directly on the page background, without a container of its own.
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = stringResource(Res.string.forms_review_answers),
+          style =
+            MaterialTheme.typography.titleMedium.copy(
+              fontWeight = FontWeight.Bold,
+              color = colors.onSurface,
+            ),
+        )
+        Text(
+          text = stringResource(Res.string.forms_review_answers_hint),
+          style = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant),
+        )
+      }
+      TonalBadge(
+        text =
+          if (state.isValid) {
+            stringResource(Res.string.forms_ready_to_submit)
+          } else {
+            pluralStringResource(
+              Res.plurals.forms_issue_count,
+              state.validationErrors.size,
+              state.validationErrors.size,
+            )
+          },
+        tone = if (state.isValid) BadgeTone.PRIMARY else BadgeTone.ERROR,
+      )
+    }
+
+    // Submission Result Feedback Banner
+    if (subResult != null) {
+      when (subResult) {
+        is FinalizationResult.Success -> {
+          Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors =
+              CardDefaults.cardColors(
+                containerColor = colors.primaryContainer,
+                contentColor = colors.onPrimaryContainer,
+              ),
+          ) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(12.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Text(
+                text = stringResource(Res.string.forms_form_finalized),
+                style =
+                  MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onPrimaryContainer,
+                  ),
+              )
+            }
+          }
+        }
+        is FinalizationResult.ValidationFailure -> {
+          Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            colors =
+              CardDefaults.cardColors(
+                containerColor = colors.errorContainer,
+                contentColor = colors.onErrorContainer,
+              ),
+          ) {
+            Column(
+              modifier = Modifier.fillMaxWidth().padding(12.dp),
+              verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+              Text(
+                text =
+                  pluralStringResource(
+                    Res.plurals.forms_cannot_submit_errors,
+                    subResult.errors.size,
+                    subResult.errors.size,
+                  ),
+                style =
+                  MaterialTheme.typography.bodySmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = colors.onErrorContainer,
+                  ),
+              )
+              subResult.errors.forEach { err ->
+                Text(
+                  text =
+                    stringResource(
+                      Res.string.forms_validation_error_item,
+                      controller.questionTitleFor(err.fieldPath).resolve(),
+                      err.message,
+                    ),
+                  style = MaterialTheme.typography.labelSmall.copy(color = colors.onErrorContainer),
+                  modifier = Modifier.clickable { controller.jumpToField(err.fieldPath) },
+                )
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // All Relevant Questions Summary List
+    questionSteps.forEach { qStep ->
+      val control = qStep.control
+      val fieldState = control.fieldState
+      val isInvalid = fieldState.validationStatus is ValidationStatus.Invalid
+      OutlinedCard(
+        onClick = { controller.jumpToField(control.canonicalPath) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors =
+          CardDefaults.outlinedCardColors(
+            containerColor = if (isInvalid) colors.errorContainer else colors.surfaceContainerLow,
+            contentColor = if (isInvalid) colors.onErrorContainer else colors.onSurface,
+          ),
+        border =
+          BorderStroke(
+            width = 1.dp,
+            color = if (isInvalid) colors.error else colors.outlineVariant,
+          ),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Column(modifier = Modifier.weight(1f)) {
+            if (qStep.breadcrumbs.isNotEmpty()) {
+              Text(
+                text = qStep.breadcrumbs.joinToString(" › "),
+                style =
+                  MaterialTheme.typography.labelSmall.copy(
+                    color =
+                      if (isInvalid) colors.onErrorContainer.copy(alpha = 0.85f)
+                      else colors.onSurfaceVariant
+                  ),
+              )
+            }
+            Text(
+              text = qStep.questionLabel,
+              style =
+                MaterialTheme.typography.bodyMedium.copy(
+                  fontWeight = FontWeight.SemiBold,
+                  color = if (isInvalid) colors.onErrorContainer else colors.onSurface,
+                ),
+            )
+            val selectedValues =
+              fieldState.value
+                ?.list_value
+                ?.values
+                ?.mapNotNull { it.string_value }
+                ?.filter { it.isNotBlank() }
+                ?: fieldState.value?.scalar_value?.string_value?.split(' ')?.filter {
+                  it.isNotBlank()
+                }
+                ?: emptyList()
+            val coloredSelections =
+              if (!isInvalid && !fieldState.isEmpty) {
+                ChoiceImageRegistry.resolveSelectedOptionColors(control.options, selectedValues)
+              } else {
+                emptyList()
+              }
+            if (coloredSelections.isNotEmpty()) {
+              ChoiceColorPillsRow(
+                items = coloredSelections,
+                compact = true,
+                modifier = Modifier.padding(top = 4.dp),
+              )
+            } else {
+              Text(
+                text = fieldValueDisplayText(fieldState.value, fieldState.dataType),
+                style =
+                  MaterialTheme.typography.bodySmall.copy(
+                    color =
+                      when {
+                        isInvalid -> colors.onErrorContainer.copy(alpha = 0.85f)
+                        fieldState.isEmpty -> colors.onSurfaceVariant
+                        else -> colors.primary
+                      }
+                  ),
+              )
+            }
+          }
+          if (isInvalid) {
+            TonalBadge(
+              text = stringResource(Res.string.forms_invalid_badge),
+              tone = BadgeTone.ERROR,
+            )
+          }
+          IconButton(onClick = { controller.jumpToField(control.canonicalPath) }) {
+            Icon(
+              imageVector = Icons.Outlined.Edit,
+              contentDescription = stringResource(Res.string.forms_edit),
+              tint = if (isInvalid) colors.onErrorContainer else colors.primary,
+            )
+          }
+        }
+      }
+    }
+  }
+}

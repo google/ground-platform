@@ -63,24 +63,24 @@ for **Collect One**.
     library (`:shared:core`) targeting JVM, iOS, JS
     (IR), and WasmJS:
     -   **XForms XML, TextProto & JSON Serialization**
-        (`org.openforis.collectone.v2.core.forms.serialization`): Bidirectional
+        (`org.openforis.collectone.core.forms.serialization`): Bidirectional
         conversion between XForms XML (`<h:html>` and `<data>`),
         `openforis.collectone.v1.forms` Protocol Buffer messages, Protocol Buffer Text
         Format (`textproto`), and Canonical Proto3 JSON (`ProtoJsonSerializer`).
     -   **XPath 1.0 + XForms Engine**
-        (`org.openforis.collectone.v2.core.forms.xpath`): Full AST compiler and
+        (`org.openforis.collectone.core.forms.xpath`): Full AST compiler and
         evaluator for XForms expressions against strongly-typed
         `RecordInstance` and `FormDef` models.
     -   **Dynamic Form State Model & Evaluation Engine**
-        (`org.openforis.collectone.v2.core.forms.engine` &
-        `org.openforis.collectone.v2.core.forms.model`): Immutable runtime UI state
+        (`org.openforis.collectone.core.forms.engine` &
+        `org.openforis.collectone.core.forms.model`): Immutable runtime UI state
         model (`FormState`, `ComponentState`) and reactive 5-stage evaluation
         engine (`FormEngine`, `FormSession`, `CompiledForm`) for dynamic
         repeats, calculations, relevance, constraints, cascading `itemset`s,
         translations, and XForms Entities.
 -   **[`shared/ui/`](shared/ui/)**: Compose Multiplatform UI library
     (`:shared:ui`, package
-    `org.openforis.collectone.v2.core.forms.ui`) targeting Web (`js` / `wasmJs`),
+    `org.openforis.collectone.core.forms.ui`) targeting Web (`js` / `wasmJs`),
     Android/JVM (`jvm`), and iOS (`iosArm64` / `iosSimulatorArm64`). Provides
     shared Material 3 theming (`AppTheme`) and the single-question-per-screen
     form experience (`MobileFormRunner`, `FormRunnerViewModel`,
@@ -304,12 +304,12 @@ The web console (`shared/web`) and mobile app (`shared/mobile`) include headless
 
 ```bash
 # Run web console golden tests:
-./gradlew :shared:web:jvmTest --tests org.openforis.collectone.v2.web.ThemeScreenshotTest
+./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
 
 # Run mobile app golden tests:
-./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.v2.mobile.ThemeScreenshotTest
+./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
 
 # Regenerate golden images when UI changes intentionally:
-UPDATE_GOLDENS=true ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.v2.web.ThemeScreenshotTest
-UPDATE_GOLDENS=true ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.v2.mobile.ThemeScreenshotTest
+UPDATE_GOLDENS=true ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
+UPDATE_GOLDENS=true ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
 ```

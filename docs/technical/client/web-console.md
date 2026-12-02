@@ -18,10 +18,10 @@
 
 The pages of the Open Foris Collect One web console ([`shared/web`](../../../shared/web/),
 hosted by [`webApp`](../../../webApp/)). Paths in this document are relative to
-`org/openforis/collectone/v2/web/` in the common source sets of the web modules (the
+`org/openforis/collectone/web/` in the common source sets of the web modules (the
 shell in `shared/web` and the feature modules under it, such as
 `shared/web/surveyeditor`; see [modules.md](modules.md#web-console-modules)) for
-web-only code and to `org/openforis/collectone/v2/app/` in the common source sets of `shared/app`
+web-only code and to `org/openforis/collectone/app/` in the common source sets of `shared/app`
 (map, data collection), `shared/app/domain` (domain), and `shared/app/data` (data
 and clients) for code both apps share.
 
@@ -231,7 +231,7 @@ repository root rewrites the files from the Kotlin copy.
 ## Impact Views
 
 What survey data adds up to, computed in the browser by the shared impact
-aggregation job (`shared/core` `org.openforis.collectone.v2.core.impact`, see
+aggregation job (`shared/core` `org.openforis.collectone.core.impact`, see
 `docs/technical/backend/impact-aggregation.md`), so the web console and the
 backend agree. `ComputeImpactUseCase` (`domain/usecase/`) maps every survey's
 map features, editor draft (layer columns and form questions linked to

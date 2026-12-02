@@ -84,7 +84,7 @@ Output: `iosApp/build/outputs/ipa/collect-one.ipa` (staged automatically by the 
 
 -   **Topic subscriptions (`IosPushTopicBridge`)**: When `FirebaseMessaging` is configured in the host app, assign an `IosPushTopicBridge` implementation to `AppMobileSyncIos.shared.topicBridge` at startup. `SurveyTopicSubscriptionManager` automatically subscribes downloaded surveys to `survey_<survey_id>_def` and `survey_<survey_id>_entities` and suppresses idle 3-second foreground polling. Without a bridge, the app automatically falls back to foreground polling.
 -   **Silent push wakeups (`content-available: 1`)**: `AppDelegate.application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` forwards the data payload (`survey_id`, `scope`, `record_version`) to `AppMobileSyncIos.shared.handleRemoteNotification`, which runs a scoped delta sync before invoking the UIKit completion handler.
--   **Opportunistic background refresh (`BGAppRefreshTask`)**: Registered for `org.openforis.collectone.v2.sync.refresh` and forwarded to `AppMobileSyncIos.shared.runBackgroundCatchUp`.
+-   **Opportunistic background refresh (`BGAppRefreshTask`)**: Registered for `org.openforis.collectone.sync.refresh` and forwarded to `AppMobileSyncIos.shared.runBackgroundCatchUp`.
 
 ## Firebase Crashlytics (Optional)
 

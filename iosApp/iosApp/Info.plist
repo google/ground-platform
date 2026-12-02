@@ -44,7 +44,7 @@
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>org.openforis.collectone.v2.sync.refresh</string>
+		<string>org.openforis.collectone.sync.refresh</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

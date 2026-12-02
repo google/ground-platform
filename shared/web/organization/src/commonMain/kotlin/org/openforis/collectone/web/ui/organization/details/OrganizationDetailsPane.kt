@@ -1,0 +1,212 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.web.ui.organization.details
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.core.forms.ui.controls.Button
+import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_cancel
+import org.openforis.collectone.web.resources.org_danger_zone
+import org.openforis.collectone.web.resources.org_danger_zone_body
+import org.openforis.collectone.web.resources.org_delete_body_no_surveys
+import org.openforis.collectone.web.resources.org_delete_body_surveys
+import org.openforis.collectone.web.resources.org_delete_item_title
+import org.openforis.collectone.web.resources.org_delete_organization
+import org.openforis.collectone.web.resources.org_directory_listed
+import org.openforis.collectone.web.resources.org_directory_unlisted
+import org.openforis.collectone.web.resources.org_field_country
+import org.openforis.collectone.web.resources.org_field_description
+import org.openforis.collectone.web.resources.org_field_directory
+import org.openforis.collectone.web.resources.org_field_name_short
+import org.openforis.collectone.web.resources.org_field_type
+import org.openforis.collectone.web.resources.org_field_website
+import org.openforis.collectone.web.resources.org_no_description
+import org.openforis.collectone.web.resources.org_not_provided
+import org.openforis.collectone.web.resources.org_profile_title
+import org.openforis.collectone.web.ui.common.ImageFilePicker
+import org.openforis.collectone.web.ui.common.openPlatformImageFilePicker
+import org.openforis.collectone.web.ui.organization.DetailsCard
+import org.openforis.collectone.web.ui.organization.OrganizationLifecycleActions
+import org.openforis.collectone.web.ui.organization.OrganizationPaneMaxWidth
+import org.openforis.collectone.web.ui.organization.OrganizationUiState
+import org.openforis.collectone.web.ui.organization.countryText
+import org.openforis.collectone.web.ui.organization.organizationTypeText
+
+/**
+ * Name, description, website, type, country, and directory listing (the synthetic `"All users"`
+ * organization has no type or country). Managers edit them in place and **Save** (or **Discard**)
+ * their changes, and can delete the organization; everyone else sees them read-only.
+ */
+@Composable
+internal fun DetailsPane(
+  uiState: OrganizationUiState,
+  actions: OrganizationLifecycleActions,
+  organization: Organization,
+  isManager: Boolean,
+  onOpenImpact: (organizationId: String) -> Unit,
+  imageFilePicker: ImageFilePicker = ::openPlatformImageFilePicker,
+  isSaving: Boolean = uiState.isSaving,
+) {
+  Column(
+    modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
+    verticalArrangement = Arrangement.spacedBy(20.dp),
+  ) {
+    if (isManager) {
+      EditableDetailsCard(
+        actions = actions,
+        organization = organization,
+        isSaving = isSaving,
+        imageFilePicker = imageFilePicker,
+      )
+      if (!organization.isSynthetic) {
+        DangerZoneCard(
+          actions = actions,
+          organization = organization,
+          surveyCount = uiState.surveyCountInOrganization(organization.id),
+        )
+      }
+    } else {
+      ReadOnlyDetailsCard(organization)
+    }
+    if (!organization.isSynthetic) {
+      PublishedNumbersCard(
+        organization = organization,
+        isManager = isManager,
+        onOpenImpact = { onOpenImpact(organization.id) },
+      )
+      PlatformNumbersCard(
+        organization = organization,
+        isManager = isManager,
+        onExcludeChange = { actions.setExcludeFromPlatformAggregates(organization.id, it) },
+      )
+    }
+  }
+}
+
+@Composable
+private fun ReadOnlyDetailsCard(organization: Organization) {
+  DetailsCard(stringResource(Res.string.org_profile_title)) {
+    DetailRow(stringResource(Res.string.org_field_name_short), organization.name)
+    DetailRow(
+      stringResource(Res.string.org_field_description),
+      organization.description.ifBlank { stringResource(Res.string.org_no_description) },
+    )
+    DetailRow(
+      stringResource(Res.string.org_field_website),
+      organization.websiteUrl.ifBlank { stringResource(Res.string.org_not_provided) },
+    )
+    if (organization.hasTypeAndCountry) {
+      DetailRow(
+        stringResource(Res.string.org_field_type),
+        organizationTypeText(organization.organizationType),
+      )
+      DetailRow(stringResource(Res.string.org_field_country), countryText(organization.countryCode))
+    }
+    DetailRow(
+      stringResource(Res.string.org_field_directory),
+      if (organization.isListed) stringResource(Res.string.org_directory_listed)
+      else stringResource(Res.string.org_directory_unlisted),
+    )
+  }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Text(
+      label,
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(value, style = MaterialTheme.typography.bodyMedium)
+  }
+}
+
+@Composable
+private fun DangerZoneCard(
+  actions: OrganizationLifecycleActions,
+  organization: Organization,
+  surveyCount: Int,
+) {
+  var confirmingDelete by remember { mutableStateOf(false) }
+
+  if (confirmingDelete) {
+    AlertDialog(
+      onDismissRequest = { confirmingDelete = false },
+      title = { Text(stringResource(Res.string.org_delete_item_title, organization.name)) },
+      text = {
+        Text(
+          if (surveyCount > 0) {
+            pluralStringResource(Res.plurals.org_delete_body_surveys, surveyCount, surveyCount)
+          } else {
+            stringResource(Res.string.org_delete_body_no_surveys)
+          }
+        )
+      },
+      confirmButton = {
+        Button(
+          onClick = {
+            confirmingDelete = false
+            actions.deleteOrganization(organization.id)
+          },
+          colors =
+            ButtonDefaults.buttonColors(
+              containerColor = MaterialTheme.colorScheme.error,
+              contentColor = MaterialTheme.colorScheme.onError,
+            ),
+        ) {
+          Text(stringResource(Res.string.org_delete_organization))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { confirmingDelete = false }) {
+          Text(stringResource(Res.string.org_cancel))
+        }
+      },
+    )
+  }
+
+  DetailsCard(stringResource(Res.string.org_danger_zone)) {
+    Text(
+      stringResource(Res.string.org_danger_zone_body),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedButton(
+      onClick = { confirmingDelete = true },
+      colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    ) {
+      Text(stringResource(Res.string.org_delete_organization), fontWeight = FontWeight.SemiBold)
+    }
+  }
+}

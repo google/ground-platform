@@ -52,7 +52,7 @@ what it uses. The exceptions are the data layer (one local store shared by
 both apps, which only this module may import) and the small hooks the
 workbench sets on any session (`SampleDataRepository`, `SyncStatusSimulator`).
 
-## Package Structure (`org.openforis.collectone.v2.app`)
+## Package Structure (`org.openforis.collectone.app`)
 
 -   **`domain/`** (`:shared:app:domain`): Domain models, repository
     interfaces, and use cases. Pure Kotlin with no Compose, data, or platform

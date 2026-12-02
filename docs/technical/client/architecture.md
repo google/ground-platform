@@ -408,7 +408,7 @@ module graph and why the boundaries are where they are.
 │   ├── ui/               # Shared CMP theme (AppTheme), question cards, form wizard
 │   ├── map/              # Shared map rendering (Mapbox)
 │   │   └── geometry/     # :shared:map:geometry: LatLng, LngLatBounds, Geometry (no Compose)
-│   ├── app/              # Code both clients use (org.openforis.collectone.v2.app), by module:
+│   ├── app/              # Code both clients use (org.openforis.collectone.app), by module:
 │   │   ├── domain/       # :shared:app:domain (pure Kotlin)
 │   │   │   └── domain/   # Use cases, domain models, repository contracts
 │   │   │       ├── model/

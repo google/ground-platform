@@ -34,5 +34,5 @@ kotlin {
 // Generated `Res` accessors in the package the presentation code already imports.
 compose.resources {
   publicResClass = true
-  packageOfResClass = "org.openforis.collectone.v2.web.resources"
+  packageOfResClass = "org.openforis.collectone.web.resources"
 }

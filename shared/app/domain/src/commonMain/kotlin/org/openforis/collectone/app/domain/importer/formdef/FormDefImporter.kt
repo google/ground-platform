@@ -1,0 +1,474 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.app.domain.importer.formdef
+
+import openforis.collectone.v1.forms.ControlDef
+import openforis.collectone.v1.forms.ControlType
+import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.FieldBinding
+import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.MediaRef
+import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
+import org.openforis.collectone.app.domain.importer.ImportXPath.REF
+import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
+import org.openforis.collectone.app.domain.importer.ImportedForm
+import org.openforis.collectone.app.domain.importer.StatusRulesImport
+import org.openforis.collectone.app.domain.model.FormAvailability
+import org.openforis.collectone.app.domain.model.editor.ConceptLinkAttributes
+import org.openforis.collectone.app.domain.model.editor.EditorChoice
+import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
+import org.openforis.collectone.app.domain.model.editor.EditorForm
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
+import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
+import org.openforis.collectone.app.domain.model.editor.EditorSection
+import org.openforis.collectone.app.domain.model.editor.EditorStatusConfig
+import org.openforis.collectone.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.app.domain.model.editor.FormIds
+import org.openforis.collectone.app.domain.model.editor.GeometryCapture
+import org.openforis.collectone.app.domain.model.editor.MediaSource
+import org.openforis.collectone.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.app.domain.model.editor.slugify
+import org.openforis.collectone.app.domain.validation.FormEditorValidator
+
+/**
+ * One import of [formDef]. It accumulates questions, sections, and path ↔ key maps while walking
+ * the body, and resolves display logic only after the walk, when every question it may refer to is
+ * known; so an instance is used for a single [run].
+ */
+internal class FormDefImporter(private val formDef: FormDef) {
+  private val model = formDef.model
+  internal val rootName: String =
+    model?.primary_instance?.record_schema?.name?.ifBlank { "data" } ?: "data"
+  private val bindings: Map<String, FieldBinding> =
+    model?.bindings.orEmpty().associateBy { rootRelative(it.field_path) }
+  internal val instances = model?.secondary_instances.orEmpty().associateBy { it.id }
+  private val orderedLanguages =
+    model?.translations?.languages.orEmpty().let { languages ->
+      languages.filter { it.is_default } + languages.filterNot { it.is_default }
+    }
+  internal val nonDefaultLanguages = orderedLanguages.drop(1)
+  internal val strings: Map<String, String> = buildMap {
+    // Later languages don't override the default one.
+    orderedLanguages.forEach { lang ->
+      lang.strings.forEach { (id, text) -> if (id !in this) put(id, text.value_) }
+    }
+  }
+  internal val mediaByTextId: Map<String, MediaRef> = buildMap {
+    orderedLanguages.forEach { lang ->
+      lang.strings.forEach { (id, text) ->
+        val media = text.media
+        if (id !in this && media != null && media.image_uri.isNotBlank()) {
+          put(id, media)
+        }
+      }
+    }
+  }
+  internal val notes = mutableListOf<String>()
+  internal val questions = mutableListOf<EditorQuestion>()
+  private val sections = mutableListOf<EditorSection>()
+  internal val keyByPath = mutableMapOf<String, String>()
+  internal val pathByKey = mutableMapOf<String, String>()
+  private val usedNames = mutableSetOf<String>()
+  internal val relevanceByKey = mutableMapOf<String, String>()
+  internal val relevanceContextByKey = mutableMapOf<String, String>()
+  private val bindingByKey = mutableMapOf<String, FieldBinding>()
+
+  fun run(formId: String, fallbackTitle: String, availability: FormAvailability): ImportedForm {
+    walk(formDef.view?.components.orEmpty(), enclosing = "", enclosingRelevance = null)
+    val resolved = questions.map { q ->
+      val parentKey =
+        if (q.parentQuestionKey.isNotBlank()) {
+          questions
+            .firstOrNull { it.key == q.parentQuestionKey || it.name == q.parentQuestionKey }
+            ?.key ?: q.parentQuestionKey
+        } else {
+          ""
+        }
+      val binding = bindingByKey[q.key]
+      val path = pathByKey[q.key].orEmpty()
+      q.copy(
+        relevance = relevanceOf(q),
+        requiredCondition = requiredConditionOf(q, binding),
+        validation = validationOf(q, binding, path),
+        parentQuestionKey = parentKey,
+      )
+    }
+    val entity = model?.entities?.firstOrNull()
+    val isUpdate = entity != null && entity.update_condition.isNotBlank()
+    val status = importStatus()
+    var idMatchColumn: String? = null
+    var idSource = EntityIdSource.SELECTED_FEATURE
+    var idQuestionKey: String? = null
+    if (isUpdate) {
+      val idExpr = entity.entity_id_expression.trim()
+      val byQuestion = ID_BY_QUESTION.matchEntire(idExpr)
+      val direct = REF.matchEntire(idExpr)
+      val byQuestionPath = byQuestion?.let { resolvePath(it.groupValues[3], "") }
+      val directPath = direct?.let { resolvePath(it.groupValues[1], "") }
+      when {
+        idExpr.contains(SaveToRules.TARGET_ENTITY_FIELD) -> Unit
+        byQuestion != null && byQuestionPath != null && keyByPath.containsKey(byQuestionPath) -> {
+          idSource = EntityIdSource.QUESTION
+          idQuestionKey = keyByPath[byQuestionPath]
+          idMatchColumn = byQuestion.groupValues[2]
+        }
+        directPath != null && keyByPath.containsKey(directPath) -> {
+          idSource = EntityIdSource.QUESTION
+          idQuestionKey = keyByPath[directPath]
+          idMatchColumn = "name"
+        }
+        else ->
+          notes += "Feature ID expression \"$idExpr\" isn't supported; using the selected feature."
+      }
+    }
+    val mappings =
+      if (isUpdate) {
+        bindings.values
+          .filter {
+            it.entity_saveto.isNotBlank() && it.entity_saveto !in SaveToRules.STATUS_PROPERTIES
+          }
+          .mapNotNull { binding ->
+            keyByPath[rootRelative(binding.field_path)]?.let {
+              EditorFieldMapping(it, binding.entity_saveto)
+            }
+          }
+      } else {
+        emptyList()
+      }
+    val effectiveFormId = formId.ifBlank { FormIds.newFormId() }
+    val resolvedSections = sections.map { sec ->
+      sec.copy(relevance = relevanceOfSection(sec))
+    }
+    val deletedQuestions = importDeletedQuestions()
+    val form =
+      EditorForm(
+        formId = effectiveFormId,
+        title = formDef.title.ifBlank { fallbackTitle }.ifBlank { effectiveFormId },
+        questions = resolved,
+        saveTo =
+          EditorSaveTo(
+            mode = if (isUpdate) SaveToMode.UPDATE else SaveToMode.CREATE,
+            targetDatasetId = if (isUpdate) entity.dataset.ifBlank { null } else null,
+            idSource = idSource,
+            idQuestionKey = idQuestionKey,
+            mappings = mappings,
+            status = status,
+          ),
+        availability = availability,
+        sections = resolvedSections,
+        deletedQuestions = deletedQuestions,
+      )
+    return ImportedForm(
+      form = form,
+      createDatasetId = if (!isUpdate) entity?.dataset?.ifBlank { null } else null,
+      idMatchColumn = idMatchColumn,
+      notes = notes.toList(),
+    )
+  }
+
+  /**
+   * Status marker rules read back from the status `calculate` binds the editor writes, or the
+   * default rules (with a note) when the binds are in another shape.
+   */
+  private fun importStatus(): EditorStatusConfig {
+    fun calculate(field: String) =
+      (bindings[field] ?: bindings["/$rootName/$field"])?.calculate_expression
+    val label = calculate(SaveToRules.STATUS_FIELD) ?: return EditorStatusConfig()
+    val imported =
+      StatusRulesImport.parse(
+        label = label,
+        symbol = calculate(SaveToRules.MARKER_SYMBOL_FIELD).orEmpty(),
+        color = calculate(SaveToRules.MARKER_COLOR_FIELD).orEmpty(),
+        questionKey = { name -> questions.firstOrNull { it.name == name }?.key },
+      )
+    if (imported == null) notes += "Status marker rules were reset to the default rules."
+    return imported ?: EditorStatusConfig(enabled = true)
+  }
+
+  private data class RelevanceContext(val expression: String, val contextPath: String)
+
+  private fun walk(
+    components: List<ViewComponent>,
+    enclosing: String,
+    enclosingRelevance: RelevanceContext?,
+    currentSectionId: String = "",
+  ) {
+    components.forEach { component ->
+      component.control?.let {
+        importControl(it, enclosing, enclosingRelevance, currentSectionId)
+      }
+      component.group?.let { group ->
+        val groupPath = join(enclosing, group.field_ref)
+        val groupRel = bindings[groupPath]?.relevant_expression?.trim().orEmpty()
+        val rawSectionId = group.field_ref.trim().removePrefix("/").substringAfterLast('/')
+        val sectionId = uniqueSectionId(rawSectionId, fallbackPrefix = "section")
+        val sectionTitle = text(group.label) ?: rawSectionId.ifEmpty { sectionId }
+        val sec =
+          EditorSection(
+            id = sectionId,
+            title = sectionTitle,
+            repeatable = false,
+            relevance = null,
+          )
+        sections += sec
+        if (groupRel.isNotEmpty() && !isTrue(groupRel)) {
+          relevanceByKey[sectionId] = groupRel
+          relevanceContextByKey[sectionId] = groupPath
+        }
+        val nextRel =
+          if (groupRel.isNotEmpty() && !isTrue(groupRel)) {
+            RelevanceContext(groupRel, groupPath)
+          } else {
+            enclosingRelevance
+          }
+        walk(group.components, groupPath, nextRel, currentSectionId = sectionId)
+      }
+      component.repeat?.let { repeat ->
+        val repeatPath = join(enclosing, repeat.field_ref)
+        val repeatRel = bindings[repeatPath]?.relevant_expression?.trim().orEmpty()
+        val rawSectionId = repeat.field_ref.trim().removePrefix("/").substringAfterLast('/')
+        val sectionId = uniqueSectionId(rawSectionId, fallbackPrefix = "repeat")
+        val sectionTitle = text(repeat.label) ?: rawSectionId.ifEmpty { sectionId }
+        val sec =
+          EditorSection(
+            id = sectionId,
+            title = sectionTitle,
+            repeatable = true,
+            repeatCountExpression = repeat.count_expression,
+            relevance = null,
+          )
+        sections += sec
+        if (repeatRel.isNotEmpty() && !isTrue(repeatRel)) {
+          relevanceByKey[sectionId] = repeatRel
+          relevanceContextByKey[sectionId] = repeatPath
+        }
+        val nextRel =
+          if (repeatRel.isNotEmpty() && !isTrue(repeatRel)) {
+            RelevanceContext(repeatRel, repeatPath)
+          } else {
+            enclosingRelevance
+          }
+        walk(repeat.components, repeatPath, nextRel, currentSectionId = sectionId)
+      }
+    }
+  }
+
+  private fun importControl(
+    control: ControlDef,
+    enclosing: String,
+    enclosingRelevance: RelevanceContext?,
+    currentSectionId: String = "",
+  ) {
+    val path = join(enclosing, control.field_ref)
+    if (path.isEmpty()) {
+      notes += "A control without a field reference was skipped."
+      return
+    }
+    val rawName = path.substringAfterLast('/')
+    if (rawName == SaveToRules.TARGET_ENTITY_FIELD) {
+      // The feature picker is regenerated from the Form's save-to logic.
+      return
+    }
+    val binding = bindings[path]
+    val label = text(control.label)
+    val name = uniqueName(rawName, path)
+    val key = "q${questions.size + 1}"
+    val appearance = control.appearance.split(' ').map { it.trim() }.filter { it.isNotEmpty() }
+    var choices =
+      control.choices.map { choice ->
+        val parentVal =
+          choice.parent_value.ifEmpty {
+            choice.properties["parent_value"] ?: choice.properties["parent"] ?: ""
+          }
+        EditorChoice(
+          value = choice.value_,
+          label = text(choice.label) ?: choice.value_,
+          colorHex = choice.properties[EditorXFormsGenerator.CHOICE_COLOR_COLUMN],
+          code =
+            choice.properties[EditorXFormsGenerator.CHOICE_CODE_COLUMN]
+              ?: choice.properties[EditorXFormsGenerator.LEGACY_CHOICE_CODE_COLUMN],
+          labelTranslations = translations(choice.label),
+          parentValue = parentVal,
+        )
+      }
+    var choiceDatasetId: String? = null
+    var inferredParentRef = ""
+    if (choices.isEmpty()) {
+      control.itemset?.let { itemset ->
+        val filterInfo = parseItemsetParentFilter(itemset.nodeset_filter, path)
+        inferredParentRef = filterInfo?.second.orEmpty()
+        choices = choicesFromInstance(itemset, filterInfo?.first)
+        val instance = instances[itemset.instance_id]
+        if (itemset.instance_id.isNotBlank() && (instance == null || instance.uri.isNotBlank())) {
+          choiceDatasetId = itemset.instance_id
+        }
+      }
+    }
+    var type = typeOf(control, binding, appearance, label ?: name)
+    if (type.hasChoices && choices.isEmpty() && choiceDatasetId == null) {
+      when {
+        control.type == ControlType.CONTROL_TRIGGER -> choices = listOf(EditorChoice("OK", "OK"))
+        binding?.type == DataType.TYPE_BOOLEAN ->
+          choices = listOf(EditorChoice("yes", "Yes"), EditorChoice("no", "No"))
+        else -> {
+          notes += "\"${label ?: name}\" picks from a list the editor can't read; imported as Text."
+          type = EditorQuestionType.TEXT
+        }
+      }
+    }
+    val ownRelevant = binding?.relevant_expression.orEmpty().trim()
+    when {
+      ownRelevant.isNotEmpty() && !isTrue(ownRelevant) -> {
+        relevanceByKey[key] = ownRelevant
+        relevanceContextByKey[key] = path
+      }
+      enclosingRelevance != null && currentSectionId.isEmpty() -> {
+        relevanceByKey[key] = enclosingRelevance.expression
+        relevanceContextByKey[key] = enclosingRelevance.contextPath
+      }
+    }
+    if (binding != null) {
+      bindingByKey[key] = binding
+    }
+    val decimalPlaces =
+      if (type == EditorQuestionType.NUMBER && binding?.type == DataType.TYPE_DOUBLE) {
+        EditorQuestion.DEFAULT_DECIMAL_PLACES
+      } else {
+        0
+      }
+    // `collectone:concept` becomes the question's concept link (checked against the survey's
+    // library
+    // later); other foreign attributes are kept as they are.
+    val (conceptLink, foreignAttributes) = ConceptLinkAttributes.fromBinding(binding)
+    questions +=
+      EditorQuestion(
+        key = key,
+        name = name,
+        type = type,
+        label = label ?: name,
+        hint = text(control.hint).orEmpty(),
+        required = isTrue(binding?.required_expression),
+        choices = if (type.hasChoices) choices else emptyList(),
+        choiceDatasetId = if (type.hasChoices) choiceDatasetId else null,
+        allowAddEntity =
+          type.hasChoices &&
+            choiceDatasetId != null &&
+            EditorXFormsGenerator.ADD_ENTITY_APPEARANCE in appearance,
+        decimalPlaces = decimalPlaces,
+        capture =
+          if (type.isGeometry && GeometryCapture.GPS_OR_MAP.appearance in appearance) {
+            GeometryCapture.GPS_OR_MAP
+          } else {
+            GeometryCapture.GPS_ONLY
+          },
+        mediaSource =
+          if (type.isMedia && MediaSource.CAPTURE_ONLY.appearance in appearance) {
+            MediaSource.CAPTURE_ONLY
+          } else {
+            MediaSource.CAPTURE_OR_UPLOAD
+          },
+        conceptLink = conceptLink,
+        foreignAttributes = foreignAttributes,
+        labelTranslations = translations(control.label),
+        hintTranslations = translations(control.hint),
+        parentQuestionKey = control.parent_question_key.ifBlank { inferredParentRef },
+        sectionId = currentSectionId,
+      )
+    keyByPath[path] = key
+    pathByKey[key] = path
+  }
+
+  private fun importDeletedQuestions(): List<EditorQuestion> {
+    var nextIndex = questions.size + 1
+    return model?.bindings.orEmpty().mapNotNull { binding ->
+      val path = rootRelative(binding.field_path)
+      if (path.isEmpty() || path in keyByPath || !ConceptLinkAttributes.isDeleted(binding)) {
+        return@mapNotNull null
+      }
+      val rawName = path.substringAfterLast('/')
+      val parentSectionId =
+        path
+          .substringBeforeLast('/', "")
+          .substringAfterLast('/')
+          .takeIf { secId -> sections.any { it.id == secId } }
+          .orEmpty()
+      val name =
+        if (FormEditorValidator.isValidName(rawName) && rawName !in usedNames) {
+          usedNames += rawName
+          rawName
+        } else {
+          uniqueName(rawName, path)
+        }
+      val key = "q${nextIndex++}"
+      val type = deletedTypeOf(binding)
+      val decimalPlaces =
+        if (type == EditorQuestionType.NUMBER && binding.type == DataType.TYPE_DOUBLE) {
+          EditorQuestion.DEFAULT_DECIMAL_PLACES
+        } else {
+          0
+        }
+      val (conceptLink, foreignAttributes) = ConceptLinkAttributes.fromBinding(binding)
+      val label = ConceptLinkAttributes.deletedLabel(binding) ?: name
+      EditorQuestion(
+        key = key,
+        name = name,
+        type = type,
+        label = label,
+        decimalPlaces = decimalPlaces,
+        conceptLink = conceptLink,
+        foreignAttributes = foreignAttributes,
+        sectionId = parentSectionId,
+        isDeleted = true,
+      )
+    }
+  }
+
+  private fun uniqueSectionId(rawId: String, fallbackPrefix: String): String {
+    val fallback = "${fallbackPrefix}_${sections.size + 1}"
+    val base =
+      if (rawId.isNotEmpty() && FormEditorValidator.isValidName(rawId)) rawId
+      else if (rawId.isNotEmpty()) slugify(rawId, fallback) else fallback
+    var id = base
+    var n = 2
+    while (id in usedNames) id = "${base}_${n++}"
+    usedNames += id
+    return id
+  }
+
+  private fun uniqueName(rawName: String, path: String): String {
+    var name =
+      if (FormEditorValidator.isValidName(rawName)) rawName else slugify(rawName, "question")
+    if (name in usedNames) {
+      val parent = path.substringBeforeLast('/', "").substringAfterLast('/')
+      val prefixed = if (parent.isNotEmpty()) slugify("${parent}_$name") else name
+      name = prefixed
+      var n = 2
+      while (name in usedNames) name = "${prefixed}_${n++}"
+      notes += "Question \"$rawName\" was renamed to \"$name\" to keep names unique."
+    }
+    usedNames += name
+    return name
+  }
+
+  internal companion object {
+    val PARENTHESIZED_LANG_CODE = Regex("""^.*\(([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*)\)$""")
+    val ID_BY_QUESTION =
+      Regex(
+        """^instance\('([^']+)'\)/root/item\[([A-Za-z_][A-Za-z0-9_.\-]*)\s*=\s*([^\]]+)\]/name$"""
+      )
+  }
+}

@@ -67,7 +67,7 @@ final class IosFirebaseCrashlyticsBridge: NSObject, IosCrashReporterBridge {
       "kotlin_stack_trace": String(stackTrace.prefix(4096)),
     ]
     let error = NSError(
-      domain: "org.openforis.collectone.v2.kotlin",
+      domain: "org.openforis.collectone.kotlin",
       code: typeName.hashValue,
       userInfo: userInfo
     )

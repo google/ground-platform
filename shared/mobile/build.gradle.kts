@@ -76,10 +76,10 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.mobile" }
+android { namespace = "org.openforis.collectone.mobile" }
 
 // Generated `Res` accessors for this module's UI strings (src/commonMain/composeResources).
 compose.resources {
   publicResClass = false
-  packageOfResClass = "org.openforis.collectone.v2.mobile.resources"
+  packageOfResClass = "org.openforis.collectone.mobile.resources"
 }

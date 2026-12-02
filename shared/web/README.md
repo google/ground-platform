@@ -28,7 +28,7 @@ no Android target: nothing that builds for Android depends on it.
 The pages and their behavior are described in
 [`docs/technical/client/web-console.md`](../../docs/technical/client/web-console.md).
 
-## Modules and Packages (`org.openforis.collectone.v2.web`)
+## Modules and Packages (`org.openforis.collectone.web`)
 
 The console is split into Gradle modules (see
 [`docs/technical/client/modules.md`](../../docs/technical/client/modules.md#web-console-modules)).
@@ -85,7 +85,7 @@ Run these from the repository root (the repository is a single Gradle build).
 
 ### Golden Screenshot Tests
 
-The web console includes Compose golden-screenshot tests in `src/jvmTest/kotlin/org/openforis/collectone/v2/web/ThemeScreenshotTest.kt` that render 15 key screens (plus component sheets) in both light and dark themes and compare them against checked-in golden images in [`src/jvmTest/resources/goldens/`](src/jvmTest/resources/goldens/).
+The web console includes Compose golden-screenshot tests in `src/jvmTest/kotlin/org/openforis/collectone/web/ThemeScreenshotTest.kt` that render 15 key screens (plus component sheets) in both light and dark themes and compare them against checked-in golden images in [`src/jvmTest/resources/goldens/`](src/jvmTest/resources/goldens/).
 
 To run and verify the goldens:
 
@@ -94,20 +94,20 @@ To run and verify the goldens:
 ./gradlew :shared:web:jvmTest
 
 # Run only the golden screenshot test:
-./gradlew :shared:web:jvmTest --tests org.openforis.collectone.v2.web.ThemeScreenshotTest
+./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
 ```
 
 When an intentional UI change alters how screens look, regenerate the golden images before committing:
 
 ```bash
 # Regenerate all web golden images:
-UPDATE_GOLDENS=true ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.v2.web.ThemeScreenshotTest
+UPDATE_GOLDENS=true ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
 ```
 
 To export clean PNG copies to an arbitrary directory for visual inspection or design reviews:
 
 ```bash
-THEME_SCREENSHOT_DIR=/tmp/web-screenshots ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.v2.web.ThemeScreenshotTest
+THEME_SCREENSHOT_DIR=/tmp/web-screenshots ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
 ```
 
 ## Dependencies

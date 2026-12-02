@@ -81,7 +81,7 @@ representative point:
 
 The token is the hex cell ID with trailing zeros removed (`S2CellId::ToToken`).
 `shared/core` computes it with `s2CellToken(lat, lng)` in
-`org.openforis.collectone.v2.core.geo.s2`. Writers set it alongside every geometry
+`org.openforis.collectone.core.geo.s2`. Writers set it alongside every geometry
 change, and servers recompute it rather than trusting clients. Because S2 cell
 IDs order cells along a space-filling curve, the backend can answer
 bounding-box queries (`ListEntitiesRequest.bbox`) with cell-range scans on any

@@ -32,10 +32,10 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
 -   **`src/androidMain/AndroidManifest.xml`**: Android application manifest,
     permissions (`INTERNET`), theme (`Theme.Material.Light.NoActionBar`), and
     adaptive launcher icon configuration.
--   **`src/androidMain/kotlin/org/openforis/collectone/v2/android/MainActivity.kt`**:
+-   **`src/androidMain/kotlin/org/openforis/collectone/android/MainActivity.kt`**:
     Android `ComponentActivity` that enables edge-to-edge rendering, wires
     system back navigation, and mounts `MobileScreenHost` inside `AppTheme`.
--   **`src/androidMain/kotlin/org/openforis/collectone/v2/android/AndroidGeoLocationSource.kt`**:
+-   **`src/androidMain/kotlin/org/openforis/collectone/android/AndroidGeoLocationSource.kt`**:
     the device location for location questions, from the platform
     `LocationManager` without Google Play Services: GPS for precise fixes and
     the network provider for a quick rough fix, keeping the better and fresher
@@ -46,7 +46,7 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
     if the user denied it before. Google's fused location provider would be
     faster but needs Play Services; it could be added later as an optional
     build variant behind the same `GeoLocationSource` interface.
--   **`src/androidMain/kotlin/org/openforis/collectone/v2/android/MobileSyncRuntime.kt`**,
+-   **`src/androidMain/kotlin/org/openforis/collectone/android/MobileSyncRuntime.kt`**,
     **`CollectOneFirebaseMessagingService.kt`**, and **`ScopedSyncWorker.kt`**:
     Process-wide `AppDataHolder` wiring, Firebase Cloud Messaging (FCM) topic
     subscription delegate (`survey_<survey_id>_def` and

@@ -30,20 +30,20 @@ console and the mobile apps sync from it as described in
     `$PORT`, plus `GET /healthz` and `GET /health`. The apps use gRPC-Web on
     every platform (`GrpcWebTransport` in `shared/app`).
 -   **No extra code generation.** Wire generates the `*Server` interfaces in
-    `shared/core`; [`WireGrpcBindings`](src/main/kotlin/org/openforis/collectone/v2/server/app/WireGrpcBindings.kt)
+    `shared/core`; [`WireGrpcBindings`](src/main/kotlin/org/openforis/collectone/server/app/WireGrpcBindings.kt)
     turns their `@WireRpc` annotations into grpc-java service definitions at
     startup.
 -   **Services and store.** One class per gRPC service in
-    [`service/`](src/main/kotlin/org/openforis/collectone/v2/server/service/) (`SurveyServiceImpl`,
+    [`service/`](src/main/kotlin/org/openforis/collectone/server/service/) (`SurveyServiceImpl`,
     `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl`,
     `GeoDataServiceImpl`; `DataServiceImpl` hands plot locks to `PlotLocks` and
     the reporting RPCs to `DataReports`), composed by
-    [`UserDataBackend`](src/main/kotlin/org/openforis/collectone/v2/server/service/UserDataBackend.kt),
+    [`UserDataBackend`](src/main/kotlin/org/openforis/collectone/server/service/UserDataBackend.kt),
     implements the RPCs' rules on top of a
-    [`UserDataStore`](src/main/kotlin/org/openforis/collectone/v2/server/data/UserDataStore.kt),
+    [`UserDataStore`](src/main/kotlin/org/openforis/collectone/server/data/UserDataStore.kt),
     which reads and writes records in atomic transactions with
     store-assigned commit timestamps: a
-    [`SpannerUserDataStore`](src/main/kotlin/org/openforis/collectone/v2/server/data/SpannerUserDataStore.kt)
+    [`SpannerUserDataStore`](src/main/kotlin/org/openforis/collectone/server/data/SpannerUserDataStore.kt)
     on Cloud Spanner (its reads in `SpannerUserDataReader`, buffered writes in
     `SpannerUserDataWriter`, and row encoding in `SpannerRows.kt`), or the
     Spanner emulator in development and tests (see
@@ -67,7 +67,7 @@ console and the mobile apps sync from it as described in
     its clock) and `SurveyDef.saved_revision_number` (a new survey starts at 1;
     each save increments it). `MutateSurvey` and `MutateData` ignore any value
     a mutation carries for them (`ServerOwnedFieldsTest`).
--   **Packages.** Under `org.openforis.collectone.v2.server`, each package
+-   **Packages.** Under `org.openforis.collectone.server`, each package
     depends only on the ones after it:
     -   `app`: `main`, the Armeria server and its routes, and the Wire to
         grpc-java bindings.

@@ -11,8 +11,8 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-import org.openforis.collectone.v2.buildlogic.ProtoSchemaDescriptorsFactory
-import org.openforis.collectone.v2.buildlogic.isServerOnly
+import org.openforis.collectone.buildlogic.ProtoSchemaDescriptorsFactory
+import org.openforis.collectone.buildlogic.isServerOnly
 
 plugins {
   id("collectone.kmp.library")
@@ -112,7 +112,7 @@ wire {
               "openforis.collectone.v1.library.OrganizationLibrarySettings",
             )
             .joinToString(","),
-        "package" to "org.openforis.collectone.v2.core.proto.schema",
+        "package" to "org.openforis.collectone.core.proto.schema",
         "name" to "CoreProtoSchema",
       )
   }

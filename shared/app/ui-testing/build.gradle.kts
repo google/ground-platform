@@ -37,4 +37,4 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.app.uitesting" }
+android { namespace = "org.openforis.collectone.app.uitesting" }

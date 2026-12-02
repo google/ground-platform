@@ -1,0 +1,320 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openforis.collectone.app.ui.datacollection.searchablelist
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.TableRows
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_device_offline
+import org.openforis.collectone.app.resources.app_map_layers_heading
+import org.openforis.collectone.app.resources.app_no_layers_or_places_match
+import org.openforis.collectone.app.resources.app_no_local_layers_match
+import org.openforis.collectone.app.resources.app_no_map_features_yet
+import org.openforis.collectone.app.resources.app_no_map_layers_yet
+import org.openforis.collectone.app.resources.app_offline_search_local_only
+import org.openforis.collectone.app.resources.app_offline_searching_local
+import org.openforis.collectone.app.resources.domain_dataset_kind_data_table_plural
+import org.openforis.collectone.app.ui.datacollection.SearchableListActions
+import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
+import org.openforis.collectone.app.ui.map.MapFeatureNoun
+import org.openforis.collectone.app.ui.map.pluralText
+import org.openforis.collectone.core.forms.ui.controls.Surface
+
+/**
+ * Searchable List content embedded inside the unified persistent bottom sheet (
+ * [SurveyPersistentBottomSheetContent]) when no specific entity or submission is selected:
+ * - On mobile, peeks at the bottom of the map with the active survey title and area name in the
+ *   bottom card heading alongside an Expand/Collapse sheet button.
+ * - Expands to display **Map layers** (grouped by spatial layer with un-nested entity records,
+ *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]), **Data tables** (tabular
+ *   datasets), and **Places** (geographic places, landmarks, and coordinates in the survey region).
+ *
+ * When [isSidePanel] is `true` (the web dashboard's left-hand panel), the header displays the
+ * compact search field ([ListSearchField]), the Expand/Collapse sheet button is hidden, and the
+ * list uses a denser, mouse-oriented layout: dataset header rows and map feature rows share one
+ * compact [SidePanelListRowHeight], each dataset header has a chevron left of its name that
+ * collapses or expands its map features ([SearchableListActions.toggleListDatasetCollapsed]; all
+ * datasets show expanded while searching), and the layer visibility toggle appears only while the
+ * header row is hovered or focused, or while the layer is hidden.
+ */
+@Composable
+fun BottomSheetSearchableListContent(
+  uiState: SearchableListUiState,
+  actions: SearchableListActions,
+  modifier: Modifier = Modifier,
+  isSidePanel: Boolean = false,
+) {
+  val matchedPlaces = uiState.places
+  val groupedEntities = uiState.entityGroups
+  val mapLayerGroups = groupedEntities.filter { it.isMapLayer }
+  val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
+
+  Column(modifier = modifier) {
+    SearchableListHeader(uiState = uiState, actions = actions, isSidePanel = isSidePanel)
+
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+    // Scrollable Searchable List of Map features (grouped by dataset), Data tables, and Places.
+    // The web side panel uses a denser layout (mouse pointer) than the touch-first mobile sheet.
+    Column(
+      modifier =
+        Modifier.weight(1f)
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+          .padding(
+            horizontal = if (isSidePanel) 8.dp else 14.dp,
+            vertical = if (isSidePanel) 8.dp else 10.dp,
+          ),
+      verticalArrangement = Arrangement.spacedBy(if (isSidePanel) 8.dp else 12.dp),
+    ) {
+      if (mapLayerGroups.isNotEmpty()) {
+        DatasetGroupsSection(
+          icon = Icons.Outlined.Layers,
+          heading = stringResource(Res.string.app_map_layers_heading),
+          groups = mapLayerGroups,
+          uiState = uiState,
+          actions = actions,
+          isSidePanel = isSidePanel,
+        )
+      }
+
+      if (dataTableGroups.isNotEmpty()) {
+        if (mapLayerGroups.isNotEmpty()) {
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        DatasetGroupsSection(
+          icon = Icons.Outlined.TableRows,
+          heading = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
+          groups = dataTableGroups,
+          uiState = uiState,
+          actions = actions,
+          isSidePanel = isSidePanel,
+        )
+      }
+
+      // Places are only available online.
+      val visiblePlaces = if (uiState.isOnline) matchedPlaces else emptyList()
+      if (visiblePlaces.isNotEmpty()) {
+        if (groupedEntities.isNotEmpty()) {
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        PlacesSection(places = visiblePlaces, actions = actions, isSidePanel = isSidePanel)
+      }
+
+      if (visiblePlaces.isEmpty() && groupedEntities.all { it.entities.isEmpty() }) {
+        EmptySearchableListMessage(
+          query =
+            uiState.query.ifBlank { uiState.activeStatusFilters.values.firstOrNull().orEmpty() },
+          isOnline = uiState.isOnline,
+          hasMapLayers = uiState.hasMapLayers,
+        )
+      }
+    }
+  }
+}
+
+/**
+ * Sticky top of the searchable list: the compact search field in the web side panel, or the
+ * survey's title and area on mobile, followed by the mobile offline banner while the sheet is
+ * expanded.
+ */
+@Composable
+private fun SearchableListHeader(
+  uiState: SearchableListUiState,
+  actions: SearchableListActions,
+  isSidePanel: Boolean,
+) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    if (isSidePanel) {
+      ListSearchField(
+        query = uiState.query,
+        onQueryChange = {
+          actions.updateListSearchQuery(it)
+          if (it.isNotEmpty() && !uiState.isSheetExpanded) {
+            actions.updateEntityBottomSheetExpanded(true)
+          }
+        },
+        onClear = { actions.clearListSearchQuery() },
+        compact = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    } else {
+      SurveyPeekHeading(title = uiState.surveyTitle, location = uiState.surveyLocation)
+    }
+
+    if (!uiState.isOnline && !isSidePanel && uiState.isSheetExpanded) {
+      OfflineSearchBanner(entitiesCountNoun = uiState.entitiesCountNoun)
+    }
+  }
+}
+
+/** The mobile sheet's peek heading: the survey [title] and, when known, its area [location]. */
+@Composable
+private fun SurveyPeekHeading(title: String, location: String) {
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Text(
+      text = title,
+      style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+      color = MaterialTheme.colorScheme.onSurface,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    if (location.isNotBlank()) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.LocationOn,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(13.dp),
+        )
+        Text(
+          text = location,
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+  }
+}
+
+/**
+ * Mobile offline banner explaining that search only covers local map features (named by
+ * [entitiesCountNoun]) and that Places search is not available offline.
+ */
+@Composable
+private fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun) {
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.CloudOff,
+        contentDescription = stringResource(Res.string.app_device_offline),
+        tint = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier.size(16.dp),
+      )
+      val countNoun = entitiesCountNoun.pluralText.resolve()
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = stringResource(Res.string.app_offline_searching_local, countNoun),
+          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+          color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        Text(
+          text = stringResource(Res.string.app_offline_search_local_only, countNoun),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f),
+        )
+      }
+    }
+  }
+}
+
+/** Heading of a section of the searchable list (`MAP LAYERS`, `PLACES`). */
+@Composable
+internal fun ListSectionHeading(icon: ImageVector, text: String) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(15.dp),
+    )
+    Text(
+      text = text,
+      style =
+        MaterialTheme.typography.labelSmall.copy(
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.primary,
+          letterSpacing = 0.6.sp,
+        ),
+    )
+  }
+}
+
+/**
+ * Shown when the searchable list has no visible items:
+ * - When [query] is blank (no active filter), shows that the survey has no map features yet (when
+ *   [hasMapLayers] is `true`) or no map layers yet.
+ * - When a non-blank [query] filters out all items, shows the filtered empty state (online: map
+ *   layers and places; offline: local map layers only).
+ */
+@Composable
+private fun EmptySearchableListMessage(query: String, isOnline: Boolean, hasMapLayers: Boolean) {
+  val trimmedQuery = query.trim()
+  Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+    Text(
+      text =
+        when {
+          trimmedQuery.isEmpty() && hasMapLayers ->
+            stringResource(Res.string.app_no_map_features_yet)
+          trimmedQuery.isEmpty() -> stringResource(Res.string.app_no_map_layers_yet)
+          isOnline -> stringResource(Res.string.app_no_layers_or_places_match, trimmedQuery)
+          else -> stringResource(Res.string.app_no_local_layers_match, trimmedQuery)
+        },
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}

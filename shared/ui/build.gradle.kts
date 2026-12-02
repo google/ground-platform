@@ -58,9 +58,9 @@ kotlin {
   }
 }
 
-android { namespace = "org.openforis.collectone.v2.ui" }
+android { namespace = "org.openforis.collectone.ui" }
 
 compose.resources {
   publicResClass = true
-  packageOfResClass = "org.openforis.collectone.v2.core.forms.ui.resources"
+  packageOfResClass = "org.openforis.collectone.core.forms.ui.resources"
 }
