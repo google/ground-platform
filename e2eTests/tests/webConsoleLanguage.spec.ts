@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import { acceptTermsOfService, expect, tap, test } from './fixtures';
+import { acceptTermsOfService, expect, tap, test, waitForServiceIdle } from './fixtures';
 
 // Compose mirrors the semantics of the page and of each open popup into the browser's
 // accessibility tree. Closing the language menu must hand that tree back to the page, now in the
@@ -24,6 +24,9 @@ test('the header language menu switches the page and its accessibility tree', as
   await tap(page, page.getByRole('button', { name: 'Sign in with Google' }));
   await acceptTermsOfService(page);
   await expect(page.getByRole('button', { name: 'Create survey' })).toBeVisible();
+  // The first sync after sign-in resets the user settings when it's stored, so a language chosen
+  // while it's still running would go back to English.
+  await waitForServiceIdle(page);
 
   await tap(page, page.getByRole('button', { name: 'Language: English' }));
   await tap(page, page.getByRole('button', { name: 'Français', exact: true }));
