@@ -29,10 +29,14 @@ kotlin {
     val androidMain by getting {
       dependencies {
         implementation(libs.androidx.activity.compose)
+        implementation(libs.androidx.credentials)
+        implementation(libs.androidx.credentials.play.services.auth)
         implementation(libs.androidx.lifecycle.process)
         implementation(libs.androidx.work.runtime.ktx)
+        implementation(libs.firebase.auth)
         implementation(libs.firebase.crashlytics)
         implementation(libs.firebase.messaging)
+        implementation(libs.google.identity.googleid)
         implementation(libs.kotlinx.coroutines.play.services)
       }
     }
@@ -91,6 +95,16 @@ val firebaseWebConfig =
     .trim()
     .let { if (it == "none") "" else it }
 
+// OAuth 2.0 web client ID of the Firebase project (`GOOGLE_WEB_CLIENT_ID`), the audience of the
+// Google ID tokens Sign in with Google issues. With it and `FIREBASE_WEB_CONFIG`, the app signs in
+// with Firebase Authentication; without either, it simulates sign-in as a sample user.
+val googleWebClientId =
+  (providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull
+      ?: providers.environmentVariable("GOOGLE_WEB_CLIENT_ID").orNull
+      ?: localProperties.getProperty("GOOGLE_WEB_CLIENT_ID")
+      ?: "")
+    .trim()
+
 val appEnvironment =
   (providers.gradleProperty("APP_ENV").orNull
       ?: providers.gradleProperty("COLLECT_ONE_ENV").orNull
@@ -125,6 +139,7 @@ android {
     resValue("string", "app_environment", appEnvironment)
     resValue("string", "app_version_name", appVersionName)
     resValue("string", "crashlytics_enabled", crashlyticsEnabled)
+    resValue("string", "google_web_client_id", googleWebClientId)
     resValue(
       "string",
       "firebase_web_config",

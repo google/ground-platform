@@ -17,6 +17,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import co.touchlab.kermit.Logger
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.messaging.FirebaseMessaging
@@ -25,6 +26,8 @@ import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.openforis.collectone.app.client.auth.AuthClient
+import org.openforis.collectone.app.client.auth.defaultAuthClient
 import org.openforis.collectone.app.client.push.AndroidPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.PushSubscriptionClient
 import org.openforis.collectone.app.client.storage.AndroidSqlDriverFactory
@@ -145,6 +148,7 @@ object MobileSyncRuntime {
       val appContext = context.applicationContext
       val platform =
         platformModule(
+          authClient = { authClient(appContext) },
           pushSubscriptionClient = {
             AndroidPushSubscriptionRegistry(FirebasePushSubscriptionClient(appContext))
           },
@@ -156,6 +160,21 @@ object MobileSyncRuntime {
         .also { appDataHolder = it }
     }
   }
+
+  /**
+   * Google sign-in through Firebase Authentication when the build configures it
+   * ([firebaseAndroidAuthClientOrNull]); otherwise sign-in is simulated as a sample user, which a
+   * user data service that requires accounts rejects as unauthenticated.
+   */
+  private fun authClient(appContext: Context): AuthClient =
+    firebaseAndroidAuthClientOrNull(appContext)
+      ?: defaultAuthClient().also {
+        Logger.withTag("Auth").w {
+          "Google sign-in isn't configured (GOOGLE_WEB_CLIENT_ID and FIREBASE_WEB_CONFIG), so " +
+            "sign-in is simulated as a sample user. A user data service that requires accounts " +
+            "rejects its calls as unauthenticated."
+        }
+      }
 
   /** Whether the application process currently has any Activity in the `STARTED` state. */
   fun isAppInForeground(): Boolean = runCatching {

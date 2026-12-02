@@ -13,7 +13,11 @@
  */
 package org.openforis.collectone.app.client.auth
 
-/** Firebase isn't wired up on this platform yet, so it uses [FakeAuthClient]. */
+/**
+ * None in this module: Google sign-in needs an activity and the host's Firebase configuration, so
+ * the Android app passes its own Firebase client to `platformModule` when sign-in is configured.
+ * Everything else (JVM tests of Android code, unconfigured builds) uses [FakeAuthClient].
+ */
 actual fun platformAuthClient(): AuthClient? = null
 
 /** Development sign-in with simulated roles is offered in the web apps only for now. */

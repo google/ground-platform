@@ -104,6 +104,42 @@ On a physical device, use your machine's LAN address, or forward the port with
 allow plain `http://` URLs; release builds require `https://`, such as a Cloud
 Run deployment.
 
+## Configuring Google Sign-In
+
+The app signs in with Google accounts through Firebase Authentication, and sends
+the signed-in user's Firebase ID token with every call to the server. It needs:
+
+-   **Firebase**: `FIREBASE_WEB_CONFIG` (see
+    [Configuring Firebase Cloud Messaging](#configuring-firebase-cloud-messaging-optional)),
+    or a local `androidApp/google-services.json`. Use the configuration of an
+    Android app registered in the Firebase project (its `appId` contains
+    `:android:`) with the application ID `org.openforis.collectone.android`
+    and the SHA-1 fingerprint of the key that signs the build. Sign in with
+    Google rejects builds whose application ID and signing key aren't
+    registered.
+-   **`GOOGLE_WEB_CLIENT_ID`**: the OAuth 2.0 web client ID of the same project
+    (Google Cloud console → APIs & Services → Credentials → "Web client (auto
+    created by Google Service)"), the audience of the Google ID tokens. Set it
+    like the service URL: a `-PGOOGLE_WEB_CLIENT_ID=…` Gradle property, the
+    `GOOGLE_WEB_CLIENT_ID` environment variable, or `local.properties`.
+
+```properties
+GOOGLE_WEB_CLIENT_ID=1234567890-abcdefghijklmnop.apps.googleusercontent.com
+```
+
+To print the SHA-1 fingerprint of the debug key, which also signs release
+bundles until there's a production keystore:
+
+```sh
+./gradlew :androidApp:signingReport
+```
+
+Without Firebase or `GOOGLE_WEB_CLIENT_ID`, the app simulates sign-in as a
+sample user and sends no ID token. That only works against a server that
+doesn't require accounts (`AUTH_MODE=dev` without a passlist); any other server
+rejects the calls and the app reports "Your session has expired. Sign in
+again."
+
 ## Configuring Firebase Cloud Messaging (Optional)
 
 When Firebase is configured, the mobile app subscribes to two FCM topics per

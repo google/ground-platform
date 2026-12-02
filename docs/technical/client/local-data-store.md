@@ -109,7 +109,8 @@ the app instead of asking to sign in and accept the Terms of Service again.
 -   **What's stored**: the account's email, display name, organization, and
     photo URL, and the email of the account that accepted the Terms of Service
     since signing in (`terms_accepted_email`). No ID tokens, refresh tokens, or other credentials: the auth client
-    keeps those as it always has (Firebase in the browser's storage), and
+    keeps those as it always has (Firebase in the browser's storage, or in the
+    Android app's), and
     `FakeAuthClient` has none.
 -   **Restoring**: `AuthRepositoryImpl.restoreSession` runs once per graph,
     before the initial sync. The auth client's own session wins. When the

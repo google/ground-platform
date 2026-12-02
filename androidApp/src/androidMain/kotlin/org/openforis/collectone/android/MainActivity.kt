@@ -41,8 +41,9 @@ import org.openforis.collectone.mobile.ui.permissions.LocationPermissionRational
 /**
  * The Android app's only activity. Hosts the shared mobile app ([MobileAppSession] over the
  * process-wide graph of [MobileSyncRuntime]) and owns what needs an activity: the location
- * permission, asked when the first location question opens rather than at launch, and the GNSS
- * updates, which run only while a location question is on screen and the app is visible.
+ * permission, asked when the first location question opens rather than at launch, the GNSS updates,
+ * which run only while a location question is on screen and the app is visible, and the account
+ * picker of Google sign-in ([SignInHost]).
  */
 class MainActivity : ComponentActivity() {
   private val geoLocationSource by lazy { AndroidGeoLocationSource(this, lifecycleScope) }
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     MobileSyncRuntime.initialize(this)
+    SignInHost.attach(this)
     enableEdgeToEdge()
     hasAskedForLocation = savedInstanceState?.getBoolean(HAS_ASKED_FOR_LOCATION) ?: false
     followLocationQuestions()
@@ -87,6 +89,11 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  override fun onDestroy() {
+    SignInHost.detach(this)
+    super.onDestroy()
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
