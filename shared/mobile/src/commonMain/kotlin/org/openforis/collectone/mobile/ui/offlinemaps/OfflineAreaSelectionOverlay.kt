@@ -104,8 +104,7 @@ private val FrameMargin = 24.dp
  *
  * The frame is drawn on a `Canvas` that takes no input, so the map below still pans and zooms.
  * Whenever [camera] moves, the frame's corners are unprojected into the bounds the actions get
- * ([OfflineAreaSelectionActions.onFrameSettled]); while the user drags, they hear only that the
- * frame moves.
+ * ([OfflineAreaSelectionActions.onFrameSettled]), which debounces until the frame settles.
  *
  * @param topInset the status bar height the top bar keeps clear of.
  */
@@ -172,12 +171,10 @@ private fun ReportFrameBounds(
   val currentActions by rememberUpdatedState(actions)
   LaunchedEffect(camera, frame) {
     if (frame.isEmpty) return@LaunchedEffect
-    snapshotFlow { Triple(camera.position, camera.isMovingByGesture, camera.viewportSize) }
-      .collectLatest { (position, isMoving, viewport) ->
-        when {
-          viewport == DpSize.Zero -> Unit
-          isMoving -> currentActions.onFrameMoving()
-          else -> currentActions.onFrameSettled(camera.boundsOf(frame), position.zoom)
+    snapshotFlow { camera.position to camera.viewportSize }
+      .collectLatest { (position, viewport) ->
+        if (viewport != DpSize.Zero) {
+          currentActions.onFrameSettled(camera.boundsOf(frame), position.zoom)
         }
       }
   }
