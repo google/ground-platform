@@ -207,6 +207,15 @@ fi
 if [[ -n "${MAPBOX_TOKEN}" ]]; then
   XCODE_ARGS+=("MAPBOX_ACCESS_TOKEN=${MAPBOX_TOKEN}")
 fi
+# Google Sign-In returns to the app through the URL scheme named by a local, gitignored
+# GoogleService-Info.plist (REVERSED_CLIENT_ID). Without the file, sign-in is simulated.
+GOOGLE_SERVICE_PLIST="${IOS_DIR}/iosApp/GoogleService-Info.plist"
+if [[ -f "${GOOGLE_SERVICE_PLIST}" ]]; then
+  REVERSED_CLIENT_ID="$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" "${GOOGLE_SERVICE_PLIST}" 2>/dev/null || true)"
+  if [[ -n "${REVERSED_CLIENT_ID}" ]]; then
+    XCODE_ARGS+=("GOOGLE_REVERSED_CLIENT_ID=${REVERSED_CLIENT_ID}")
+  fi
+fi
 
 IPA_OUT="${OUTPUT_DIR}/collect-one.ipa"
 

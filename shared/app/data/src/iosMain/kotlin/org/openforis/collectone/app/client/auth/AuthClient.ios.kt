@@ -13,8 +13,12 @@
  */
 package org.openforis.collectone.app.client.auth
 
-/** Firebase Authentication isn't wired up on iOS yet, so it uses [FakeAuthClient]. */
-actual fun platformAuthClient(): AuthClient? = null
+/**
+ * Firebase Authentication through the Swift host's [IosAuthBridge] when the host registered one and
+ * Firebase is configured; otherwise none, and sign-in is simulated with [FakeAuthClient].
+ */
+actual fun platformAuthClient(): AuthClient? =
+  IosAuthRegistry.bridge?.takeIf { it.isAvailable }?.let(::IosBridgedAuthClient)
 
 /** Development sign-in with simulated roles is offered in the web apps only for now. */
 actual fun platformDevSignIn(): Boolean = false

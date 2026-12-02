@@ -101,6 +101,9 @@ struct iOSApp: App {
       isDevelopmentBuild: isDevelopmentBuild
     )
     AppMobileSyncIos.shared.configureLogging(isDevelopmentBuild: isDevelopmentBuild)
+    // After the Crashlytics bridge, which configures Firebase. Without GoogleService-Info.plist the
+    // bridge reports itself unavailable and the app simulates sign-in.
+    AppMobileSyncIos.shared.authBridge = IosFirebaseAuthBridge()
     // Lets AppMap (shared/map) render with the Mapbox Maps SDK for iOS.
     AppMapIos.shared.viewFactory = AppMapboxViewFactory()
   }
@@ -108,6 +111,8 @@ struct iOSApp: App {
   var body: some Scene {
     WindowGroup {
       ContentView()
+        // Google Sign-In returns to the app through its REVERSED_CLIENT_ID URL scheme.
+        .onOpenURL { url in IosFirebaseAuthBridge.handle(url: url) }
     }
   }
 }

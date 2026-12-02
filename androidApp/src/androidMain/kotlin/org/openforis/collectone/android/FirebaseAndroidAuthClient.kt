@@ -44,6 +44,7 @@ import kotlinx.coroutines.tasks.await
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.AuthException
 import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
+import org.openforis.collectone.app.client.auth.firebaseAuthProfile
 
 /**
  * The activity Google sign-in opens its account picker over. [MainActivity] attaches itself while
@@ -180,7 +181,7 @@ internal class FirebaseAndroidAuthClient(
     }
   }
 
-  private fun FirebaseUser.profile() = firebaseUserProfile(displayName, email, photoUrl?.toString())
+  private fun FirebaseUser.profile() = firebaseAuthProfile(displayName, email, photoUrl?.toString())
 
   private fun FirebaseException.toAuthException() =
     AuthException(
@@ -200,21 +201,6 @@ internal class FirebaseAndroidAuthClient(
     const val SIGN_IN_FAILED = "Sign-in failed"
     const val NO_ACTIVITY = "$SIGN_IN_FAILED: the app isn't open"
   }
-}
-
-/** The app's profile of a Firebase user, named after the email address when it has no name. */
-internal fun firebaseUserProfile(
-  displayName: String?,
-  email: String?,
-  photoUrl: String?,
-): AuthenticatedCollectorProfile {
-  val address = email.orEmpty()
-  return AuthenticatedCollectorProfile(
-    displayName = displayName.orEmpty().ifBlank { address.substringBefore('@') },
-    email = address,
-    organization = "",
-    photoUrl = photoUrl?.takeIf { it.isNotBlank() },
-  )
 }
 
 /**

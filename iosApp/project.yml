@@ -20,11 +20,15 @@ packages:
   MapboxMaps:
     url: https://github.com/mapbox/mapbox-maps-ios.git
     exactVersion: 11.31.1
-  # Firebase Crashlytics for crash and non-fatal error reporting (activates when
-  # GoogleService-Info.plist is supplied at build time).
+  # Firebase Crashlytics for crash and non-fatal error reporting, and Firebase Authentication for
+  # sign-in (both activate when GoogleService-Info.plist is supplied at build time).
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk.git
     from: 11.10.0
+  # The Google account picker of sign-in; its ID token signs in to Firebase Authentication.
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS.git
+    from: 8.0.0
 targets:
   iosApp:
     type: application
@@ -44,11 +48,18 @@ targets:
       MAPBOX_ACCESS_TOKEN: ""
       # Base URL of the Collect One server (server/), read through Info.plist.
       USER_DATA_SERVICE_URL: ""
+      # REVERSED_CLIENT_ID of GoogleService-Info.plist, the URL scheme Google Sign-In returns to
+      # the app through (Info.plist). Supply it locally like the Mapbox token; never commit it.
+      GOOGLE_REVERSED_CLIENT_ID: ""
       FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/mobile/build/binaries/$(PLATFORM_NAME)/framework/"
     dependencies:
       - package: MapboxMaps
       - package: Firebase
         product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseAuth
+      - package: GoogleSignIn
+        product: GoogleSignIn
       - framework: ../shared/mobile/build/binaries/iosSimulatorArm64/framework/AppMobile.framework
         implicit: true
     postBuildScripts:

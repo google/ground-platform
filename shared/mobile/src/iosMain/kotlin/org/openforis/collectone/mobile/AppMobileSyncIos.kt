@@ -19,6 +19,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
+import org.openforis.collectone.app.client.auth.IosAuthBridge
+import org.openforis.collectone.app.client.auth.IosAuthRegistry
 import org.openforis.collectone.app.client.push.IosPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.IosPushTopicBridge
 import org.openforis.collectone.app.client.storage.NativeSqlDriverFactory
@@ -39,6 +41,7 @@ import org.openforis.collectone.mobile.di.mobileModules
  * on Android and `AppMapIos` in `shared/map`.
  *
  * The Swift host (`iOSApp.swift`) can:
+ * - Register a Firebase Authentication bridge via [authBridge], for Google sign-in.
  * - Register a Firebase Cloud Messaging topic bridge via [topicBridge].
  * - Forward silent APNs/FCM data notifications (`content-available: 1`) to
  *   [handleRemoteNotification] so `SyncCoordinator` executes a scoped delta pull before invoking
@@ -54,6 +57,16 @@ object AppMobileSyncIos {
     get() = IosPushSubscriptionRegistry.bridge
     set(value) {
       IosPushSubscriptionRegistry.bridge = value
+    }
+
+  /**
+   * Optional Swift bridge backed by `FirebaseAuth` and Google Sign-In. Register it at launch,
+   * before the app's UI is shown: the sign-in client is chosen when the app's graph starts.
+   */
+  var authBridge: IosAuthBridge?
+    get() = IosAuthRegistry.bridge
+    set(value) {
+      IosAuthRegistry.bridge = value
     }
 
   /** Optional Swift bridge backed by `FirebaseCrashlytics` for breadcrumbs and non-fatal errors. */

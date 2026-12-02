@@ -36,6 +36,9 @@ view (`ContentView.swift`).
 -   **`iosApp/AppMapboxView.swift`**: the Mapbox map behind `AppMap`
     (`shared/map`). Implements the Kotlin `MapboxIosView` interface on the
     Mapbox Maps SDK for iOS; registered in `iOSApp.swift`.
+-   **`iosApp/IosFirebaseAuthBridge.swift`**: Google sign-in. Implements the
+    Kotlin `IosAuthBridge` interface on Google Sign-In and Firebase
+    Authentication; registered in `iOSApp.swift`.
 -   **`iosApp/Info.plist`**: iOS bundle metadata, background modes
     (`remote-notification`, `fetch`), `BGTaskSchedulerPermittedIdentifiers`,
     `USER_DATA_SERVICE_URL`, and the Mapbox access token (`MBXAccessToken`).
@@ -85,6 +88,44 @@ Output: `iosApp/build/outputs/ipa/collect-one.ipa` (staged automatically by the 
 -   **Topic subscriptions (`IosPushTopicBridge`)**: When `FirebaseMessaging` is configured in the host app, assign an `IosPushTopicBridge` implementation to `AppMobileSyncIos.shared.topicBridge` at startup. `SurveyTopicSubscriptionManager` automatically subscribes downloaded surveys to `survey_<survey_id>_def` and `survey_<survey_id>_entities` and suppresses idle 3-second foreground polling. Without a bridge, the app automatically falls back to foreground polling.
 -   **Silent push wakeups (`content-available: 1`)**: `AppDelegate.application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` forwards the data payload (`survey_id`, `scope`, `record_version`) to `AppMobileSyncIos.shared.handleRemoteNotification`, which runs a scoped delta sync before invoking the UIKit completion handler.
 -   **Opportunistic background refresh (`BGAppRefreshTask`)**: Registered for `org.openforis.collectone.sync.refresh` and forwarded to `AppMobileSyncIos.shared.runBackgroundCatchUp`.
+
+## Google Sign-In
+
+The app signs in with Google accounts through Firebase Authentication and sends
+the signed-in user's Firebase ID token with every call to the server.
+
+-   **Kotlin** (`shared/app/data/src/iosMain/`, `IosAuthBridge.kt`):
+    `IosBridgedAuthClient` is the app's sign-in client. It calls the small
+    `IosAuthBridge` interface, because the Firebase and Google Sign-In SDKs are
+    Swift packages that Kotlin/Native can't call directly.
+-   **Swift** (`iosApp/IosFirebaseAuthBridge.swift`): implements that interface
+    with `GoogleSignIn` (the account picker) and `FirebaseAuth` (the session,
+    kept between launches, and its ID tokens). `iOSApp.swift` registers it on
+    `AppMobileSyncIos.shared.authBridge` at launch and passes the URL Google
+    Sign-In returns through to it.
+
+To turn it on:
+
+1.  Register an iOS app in the Firebase project with the bundle ID
+    `org.openforis.collectone.ios` and enable the Google sign-in provider.
+2.  Supply its `GoogleService-Info.plist` as a local, gitignored
+    `iosApp/iosApp/GoogleService-Info.plist`, and run `xcodegen generate` so
+    the file is bundled with the app.
+3.  Set the `GOOGLE_REVERSED_CLIENT_ID` build setting to the plist's
+    `REVERSED_CLIENT_ID`, the URL scheme Google Sign-In returns to the app
+    through. `scripts/build-ipa.sh` reads it from the plist; in Xcode, set it
+    under the target's Build Settings or pass it to `xcodebuild` like the
+    Mapbox token. Never commit it.
+
+Without the plist, the app simulates sign-in as a sample user and sends no ID
+token. That only works against a server that doesn't require accounts
+(`AUTH_MODE=dev` without a passlist); any other server rejects the calls and
+the app reports "Your session has expired. Sign in again."
+
+The Kotlin side compiles for both iOS targets (see
+[Checking the Kotlin side on Linux](#checking-the-kotlin-side-on-linux)).
+`IosFirebaseAuthBridge.swift` hasn't been built yet: compile it on a Mac and
+test a sign-in on a device or simulator before relying on it.
 
 ## Firebase Crashlytics (Optional)
 

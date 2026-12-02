@@ -37,6 +37,17 @@
 	<string>$(MAPBOX_ACCESS_TOKEN)</string>
 	<key>USER_DATA_SERVICE_URL</key>
 	<string>$(USER_DATA_SERVICE_URL)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

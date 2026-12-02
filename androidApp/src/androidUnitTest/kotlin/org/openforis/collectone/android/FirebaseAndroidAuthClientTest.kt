@@ -16,40 +16,8 @@ package org.openforis.collectone.android
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class FirebaseAndroidAuthClientTest {
-  @Test
-  fun profile_usesTheAccountsNameEmailAndPhoto() {
-    val profile =
-      firebaseUserProfile(
-        displayName = "Ada Okafor",
-        email = "ada@example.org",
-        photoUrl = "https://example.org/ada.png",
-      )
-
-    assertEquals("Ada Okafor", profile.displayName)
-    assertEquals("ada@example.org", profile.email)
-    assertEquals("https://example.org/ada.png", profile.photoUrl)
-    assertEquals("", profile.organization)
-  }
-
-  @Test
-  fun profile_withoutAName_isNamedAfterTheEmailAddress() {
-    val profile = firebaseUserProfile(displayName = " ", email = "ada@example.org", photoUrl = "")
-
-    assertEquals("ada", profile.displayName)
-    assertNull(profile.photoUrl)
-  }
-
-  @Test
-  fun profile_withoutAnything_isBlankRatherThanFailing() {
-    val profile = firebaseUserProfile(displayName = null, email = null, photoUrl = null)
-
-    assertEquals("", profile.displayName)
-    assertEquals("", profile.email)
-  }
-
   @Test
   fun firebaseError_readsAsTheWebSdksCode() {
     assertEquals(
