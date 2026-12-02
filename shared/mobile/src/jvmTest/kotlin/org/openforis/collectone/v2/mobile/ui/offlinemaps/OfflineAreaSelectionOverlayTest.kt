@@ -17,6 +17,9 @@ package org.openforis.collectone.v2.mobile.ui.offlinemaps
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -29,7 +32,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import org.openforis.collectone.v2.app.domain.model.DataSize
+import org.openforis.collectone.v2.app.domain.model.OfflineAreaEstimate
+import org.openforis.collectone.v2.app.domain.model.OfflineAreaVerdict
 import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
+import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
 import org.openforis.collectone.v2.map.AppMap
 import org.openforis.collectone.v2.map.CameraPosition
 import org.openforis.collectone.v2.map.LatLng
@@ -99,5 +106,75 @@ class OfflineAreaSelectionOverlayTest {
     )
     assertNotEquals(initialBounds, settledBounds.last())
     assertEquals(12.0, camera.position.zoom)
+  }
+
+  @Test
+  fun reportFrameBounds_doesNotRefire_whenCardHeightGrowsWithSimulatedNotice() = runComposeUiTest {
+    val start = CameraPosition(LatLng(-0.4, 36.9), zoom = 12.0)
+    val camera = MapCameraState(start)
+    var settledCount = 0
+    var uiState by
+      mutableStateOf(
+        OfflineAreaSelectionUiState(
+          isActive = true,
+          regionMode = OfflineRegionMode.SIMULATED,
+        )
+      )
+    val actions =
+      object : OfflineAreaSelectionActions {
+        override fun onFrameMoving() = Unit
+
+        override fun onFrameSettled(bounds: LngLatBounds, zoom: Double) {
+          settledCount++
+        }
+
+        override fun toggleType(type: OfflineImageryType) = Unit
+
+        override fun save() = Unit
+
+        override fun tryAgain() = Unit
+
+        override fun cancelSave() = Unit
+      }
+
+    setContent {
+      MaterialTheme {
+        Box(modifier = Modifier.size(400.dp, 800.dp)) {
+          AppMap(
+            content = MapContent(),
+            cameraState = camera,
+            onEvent = {},
+            modifier = Modifier.matchParentSize(),
+          )
+          OfflineAreaSelectionOverlay(
+            uiState = uiState,
+            actions = actions,
+            camera = camera,
+            onClose = {},
+            topInset = 0.dp,
+          )
+        }
+      }
+    }
+
+    waitForIdle()
+    val countBeforeEstimate = settledCount
+    assertTrue(countBeforeEstimate > 0, "Expected initial onFrameSettled call")
+
+    // SimulatedNotice appears when verdict becomes Ready, growing the card height.
+    // ReportFrameBounds must not re-fire and trigger an estimate/card-height oscillation loop.
+    uiState =
+      uiState.copy(
+        estimate =
+          OfflineAreaEstimate(
+            areaKm2 = 1.0,
+            types = OfflineImageryType.entries.toSet(),
+            verdict = OfflineAreaVerdict.Ready,
+            sizes = mapOf(OfflineImageryType.SATELLITE to DataSize(1024)),
+          )
+      )
+    waitForIdle()
+
+    assertEquals(countBeforeEstimate, settledCount)
   }
 }

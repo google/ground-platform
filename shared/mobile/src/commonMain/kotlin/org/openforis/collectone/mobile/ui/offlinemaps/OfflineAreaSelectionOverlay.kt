@@ -128,7 +128,8 @@ internal fun OfflineAreaSelectionOverlay(
         right = maxWidth - FrameMargin,
         bottom = (maxHeight - cardHeight - FrameMargin).coerceAtLeast(topBarHeight + FrameMargin),
       )
-    ReportFrameBounds(camera, frame, actions)
+    val isFrameMeasured = topBarHeight > 0.dp && cardHeight > 0.dp && !frame.isEmpty
+    ReportFrameBounds(camera, frame, isFrameMeasured, actions)
     FrameScrim(frame = frame, isTooLarge = uiState.isTooLarge)
 
     Column(
@@ -166,15 +167,19 @@ private data class FrameRect(val left: Dp, val top: Dp, val right: Dp, val botto
 private fun ReportFrameBounds(
   camera: MapCameraState,
   frame: FrameRect,
+  isFrameMeasured: Boolean,
   actions: OfflineAreaSelectionActions,
 ) {
   val currentActions by rememberUpdatedState(actions)
-  LaunchedEffect(camera, frame) {
-    if (frame.isEmpty) return@LaunchedEffect
+  val currentFrame by rememberUpdatedState(frame)
+  // Key on isFrameMeasured (not frame) so card-height changes from notices or wrapping text
+  // don't restart the effect, re-estimate, and oscillate the card's height.
+  LaunchedEffect(camera, isFrameMeasured) {
+    if (!isFrameMeasured) return@LaunchedEffect
     snapshotFlow { camera.position to camera.viewportSize }
       .collectLatest { (position, viewport) ->
         if (viewport != DpSize.Zero) {
-          currentActions.onFrameSettled(camera.boundsOf(frame), position.zoom)
+          currentActions.onFrameSettled(camera.boundsOf(currentFrame), position.zoom)
         }
       }
   }
