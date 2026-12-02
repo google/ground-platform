@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -40,6 +41,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.openforis.collectone.core.forms.ui.choice.RANK_ITEM_TAG_PREFIX
 import org.openforis.collectone.core.forms.ui.choice.SELECTED_CHOICE_CHECK_TAG
+import org.openforis.collectone.core.forms.ui.controls.SLIDER_THUMB_TAG
 import org.openforis.collectone.core.forms.ui.datetime.TIME_FIELD_TAG
 import org.openforis.collectone.core.forms.ui.datetime.TIME_PICKER_CONFIRM_TAG
 import org.openforis.collectone.core.forms.ui.datetime.TIME_PICKER_DIALOG_TAG
@@ -134,7 +136,7 @@ class FormInputWidgetsUiTest {
     assertEquals(0, assertNotNull(controller.time()).seconds)
   }
 
-  private fun textForm(constraint: String?) =
+  private fun textForm(constraint: String?, isMultiline: Boolean = false) =
     formController(
       title = "Notes",
       model =
@@ -142,11 +144,12 @@ class FormInputWidgetsUiTest {
         <instance><data id="field_notes" version="1"><notes/></data></instance>
         <bind nodeset="/data/notes" type="string"${constraint?.let { " constraint=\"$it\"" }.orEmpty()}/>
         """,
-      body = """<input ref="/data/notes"><label>Notes</label></input>""",
+      body =
+        """<input ref="/data/notes"${if (isMultiline) " appearance=\"multiline\"" else ""}><label>Notes</label></input>""",
     )
 
   @Test
-  fun textQuestion_countsCharactersAgainstALimitOfUpTo255() = runComposeUiTest {
+  fun textQuestion_countsCharactersAgainstTheLimitOfItsValidationRule() = runComposeUiTest {
     val controller = textForm("string-length(.) &lt;= 10")
     setContent { Questions(controller) }
 
@@ -156,31 +159,59 @@ class FormInputWidgetsUiTest {
     onAllNodes(hasSetTextAction())[0].performTextInput("Acer")
     onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("4 / 10")
 
-    // Typing past the limit isn't blocked; the count shows by how much.
+    // Typing past the rule's limit isn't blocked (the rule reports it); the count shows by how
+    // much.
     onAllNodes(hasSetTextAction())[0].performTextInput(" rubrum L.")
     onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("14 / 10")
   }
 
   @Test
-  fun textQuestion_withoutALimitShowsThePlainCountOnceThereIsText() = runComposeUiTest {
-    val controller = textForm(constraint = null)
+  fun textQuestion_countsAgainstAValidationRuleLimitOfAnySize() = runComposeUiTest {
+    val controller = textForm("string-length(.) &lt;= 5000")
     setContent { Questions(controller) }
 
-    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertDoesNotExist()
-
-    onAllNodes(hasSetTextAction())[0].performTextInput("Acer")
-    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("4 chars")
+    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("0 / 5000")
   }
 
   @Test
-  fun textQuestion_withALimitOver255ShowsThePlainCount() = runComposeUiTest {
-    val controller = textForm("string-length(.) &lt;= 2000")
+  fun textQuestion_withoutARuleCountsAgainst255AndTakesNoMore() = runComposeUiTest {
+    val controller = textForm(constraint = null)
     setContent { Questions(controller) }
 
-    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertDoesNotExist()
+    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("0 / 255")
 
     onAllNodes(hasSetTextAction())[0].performTextInput("Acer")
-    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("4 chars")
+    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("4 / 255")
+
+    onAllNodes(hasSetTextAction())[0].performTextInput("x".repeat(300))
+    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("255 / 255")
+    onNodeWithText("Acer" + "x".repeat(251)).assertExists()
+  }
+
+  @Test
+  fun longTextQuestion_withoutARuleCountsAgainst2000() = runComposeUiTest {
+    val controller = textForm(constraint = null, isMultiline = true)
+    setContent { Questions(controller) }
+
+    onNodeWithTag(TEXT_CHAR_COUNT_TAG).assertTextEquals("0 / 2000")
+  }
+
+  @Test
+  fun rangeQuestion_hasAWideHandle() = runComposeUiTest {
+    val controller =
+      formController(
+        title = "Canopy",
+        model =
+          """
+          <instance><data id="canopy" version="1"><cover/></data></instance>
+          <bind nodeset="/data/cover" type="int"/>
+          """,
+        body =
+          """<range ref="/data/cover" start="0" end="100" step="5"><label>Cover</label></range>""",
+      )
+    setContent { Questions(controller) }
+
+    onNodeWithTag(SLIDER_THUMB_TAG, useUnmergedTree = true).assertWidthIsEqualTo(12.dp)
   }
 
   @Test

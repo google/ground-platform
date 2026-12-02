@@ -58,14 +58,63 @@ class TextLengthLimitTest {
   }
 
   @Test
-  fun countedTextLimit_countsAgainstLimitsUpTo255Characters() {
-    assertEquals(1, countedTextLimit("string-length(.) <= 1"))
-    assertEquals(255, countedTextLimit("string-length(.) <= 255"))
-    assertEquals(MAX_COUNTED_TEXT_LENGTH, countedTextLimit("string-length(.) < 256"))
-    assertNull(countedTextLimit("string-length(.) <= 256"))
-    assertNull(countedTextLimit("string-length(.) <= 2000"))
-    assertNull(countedTextLimit("string-length(.) <= 0"))
-    assertNull(countedTextLimit(null))
+  fun textLengthLimit_isTheLimitOfTheValidationRuleWhateverItsSize() {
+    assertEquals(
+      TextLengthLimit(10, isFromConstraint = true),
+      textLengthLimit("string-length(.) <= 10", isMultiline = false),
+    )
+    assertEquals(
+      TextLengthLimit(5000, isFromConstraint = true),
+      textLengthLimit("string-length(.) <= 5000", isMultiline = false),
+    )
+    assertEquals(
+      TextLengthLimit(40, isFromConstraint = true),
+      textLengthLimit("string-length(.) <= 40", isMultiline = true),
+    )
+  }
+
+  @Test
+  fun textLengthLimit_withoutARuleIsTheDefaultOfTheQuestionType() {
+    val shortText = TextLengthLimit(DEFAULT_TEXT_MAX_LENGTH, isFromConstraint = false)
+    val longText = TextLengthLimit(DEFAULT_LONG_TEXT_MAX_LENGTH, isFromConstraint = false)
+    assertEquals(255, DEFAULT_TEXT_MAX_LENGTH)
+    assertEquals(shortText, textLengthLimit(null, isMultiline = false))
+    assertEquals(longText, textLengthLimit(null, isMultiline = true))
+    assertEquals(shortText, textLengthLimit("regex(., '[0-9]+')", isMultiline = false))
+    // A limit of no characters isn't one.
+    assertEquals(shortText, textLengthLimit("string-length(.) <= 0", isMultiline = false))
+  }
+
+  @Test
+  fun textWithinDefaultLimit_keepsEditsThatFit() {
+    assertEquals("Acer", textWithinDefaultLimit(previous = "Ace", typed = "Acer", max = 5))
+    assertEquals("Acers", textWithinDefaultLimit(previous = "Acer", typed = "Acers", max = 5))
+    assertEquals("", textWithinDefaultLimit(previous = "Acer", typed = "", max = 5))
+  }
+
+  @Test
+  fun textWithinDefaultLimit_keepsThePartOfAddedTextThatFits() {
+    assertEquals("Acer ", textWithinDefaultLimit(previous = "Acer", typed = "Acer rubrum", max = 5))
+    assertEquals("Acer ", textWithinDefaultLimit(previous = "", typed = "Acer rubrum", max = 5))
+    // A surrogate pair is one character and is never split.
+    assertEquals(
+      "ab\uD83C\uDF33",
+      textWithinDefaultLimit(previous = "ab", typed = "ab\uD83C\uDF33\uD83C\uDF33", max = 3),
+    )
+  }
+
+  @Test
+  fun textWithinDefaultLimit_refusesOtherEditsThatGoPastTheLimit() {
+    // Full already: nothing more goes in.
+    assertEquals("Acers", textWithinDefaultLimit(previous = "Acers", typed = "Acers!", max = 5))
+    // Text put in the middle would push the end out, so it's refused whole.
+    assertEquals("Acer", textWithinDefaultLimit(previous = "Acer", typed = "Ac--er", max = 5))
+  }
+
+  @Test
+  fun textWithinDefaultLimit_letsAnAnswerAlreadyPastTheLimitGetShorter() {
+    assertEquals("Acer rubr", textWithinDefaultLimit("Acer rubru", "Acer rubr", max = 5))
+    assertEquals("Acer rubru", textWithinDefaultLimit("Acer rubru", "Acer rubrum", max = 5))
   }
 
   @Test

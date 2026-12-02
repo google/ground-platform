@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.DataType
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
@@ -43,7 +42,6 @@ import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_clear
 import org.openforis.collectone.core.forms.ui.resources.forms_decimal_invalid
-import org.openforis.collectone.core.forms.ui.resources.forms_text_char_count
 import org.openforis.collectone.core.forms.ui.resources.forms_text_char_limit_count
 import org.openforis.collectone.core.forms.ui.resources.forms_text_placeholder
 
@@ -70,50 +68,45 @@ internal fun StringInputWidget(
     }
   }
 
+  // Every text question counts its characters against a limit: the one its validation rule sets
+  // (the form engine reports longer answers) or the default of its type (the field takes no more).
+  val limit = textLengthLimit(fieldState.binding?.constraint_expression, isMultiline)
+  val length = xpathStringLength(text)
+
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     FormOutlinedTextField(
       value = text,
-      onValueChange = { newText ->
-        text = newText
-        controller.updateString(path, newText)
+      onValueChange = { typed ->
+        val newText =
+          if (limit.isFromConstraint) typed else textWithinDefaultLimit(text, typed, limit.max)
+        if (newText != text) {
+          text = newText
+          controller.updateString(path, newText)
+        }
       },
       modifier = Modifier.fillMaxWidth().let { if (isMultiline) it.height(120.dp) else it },
       singleLine = !isMultiline,
       placeholder = { Text(stringResource(Res.string.forms_text_placeholder)) },
     )
-    // A limit of up to MAX_COUNTED_TEXT_LENGTH characters shows "typed / limit" from the start, so
-    // collectors see how much room they have; other questions show the count once there is text.
-    val limit = countedTextLimit(fieldState.binding?.constraint_expression)
-    val length = xpathStringLength(text)
-    if (limit != null || text.isNotEmpty()) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text =
-            if (limit != null) {
-              stringResource(Res.string.forms_text_char_limit_count, length, limit)
-            } else {
-              pluralStringResource(Res.plurals.forms_text_char_count, length, length)
-            },
-          style = MaterialTheme.typography.labelSmall,
-          color = if (limit != null && length > limit) colors.error else colors.onSurfaceVariant,
-          modifier = Modifier.testTag(TEXT_CHAR_COUNT_TAG),
-        )
-        if (text.isNotEmpty()) {
-          TextButton(
-            onClick = {
-              text = ""
-              controller.clearField(path)
-            }
-          ) {
-            Text(
-              stringResource(Res.string.forms_clear),
-              style = MaterialTheme.typography.labelSmall,
-            )
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.forms_text_char_limit_count, length, limit.max),
+        style = MaterialTheme.typography.labelSmall,
+        color = if (length > limit.max) colors.error else colors.onSurfaceVariant,
+        modifier = Modifier.testTag(TEXT_CHAR_COUNT_TAG),
+      )
+      if (text.isNotEmpty()) {
+        TextButton(
+          onClick = {
+            text = ""
+            controller.clearField(path)
           }
+        ) {
+          Text(stringResource(Res.string.forms_clear), style = MaterialTheme.typography.labelSmall)
         }
       }
     }

@@ -199,7 +199,7 @@
   <!-- Navigation drawer -->
   <string name="mobile_close_drawer">Funga droo</string>
   <!-- Label above the title of the currently open survey. -->
-  <string name="mobile_drawer_active_survey">UTAFITI AMILIFU</string>
+  <string name="mobile_drawer_current_survey">UTAFITI WA SASA</string>
   <!-- Drawer item that lists downloaded surveys. -->
   <string name="mobile_drawer_surveys">Tafiti</string>
   <!-- Drawer item subtitle. %1$d: number of surveys downloaded on the device. -->
@@ -255,7 +255,7 @@
     <item quantity="one">Utafiti %1$d ulio tayari nje ya mtandao kwenye kifaa hiki</item>
     <item quantity="other">Tafiti %1$d zilizo tayari nje ya mtandao kwenye kifaa hiki</item>
   </plurals>
-  <!-- Badge on the survey the user currently has open, in the downloaded surveys list. -->
+  <!-- Badge on the survey the user currently has open, in the survey lists. -->
   <string name="mobile_survey_badge_current">Utafiti wa sasa</string>
   <!-- Survey card details. %1$s: survey location (e.g. "Kenya"); %2$d: number of map locations. -->
   <plurals name="mobile_survey_location_entity_count">

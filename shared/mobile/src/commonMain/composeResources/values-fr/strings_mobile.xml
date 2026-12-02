@@ -199,7 +199,7 @@
   <!-- Navigation drawer -->
   <string name="mobile_close_drawer">Fermer le panneau</string>
   <!-- Label above the title of the currently open survey. -->
-  <string name="mobile_drawer_active_survey">ENQUÊTE ACTIVE</string>
+  <string name="mobile_drawer_current_survey">ENQUÊTE ACTUELLE</string>
   <!-- Drawer item that lists downloaded surveys. -->
   <string name="mobile_drawer_surveys">Enquêtes</string>
   <!-- Drawer item subtitle. %1$d: number of surveys downloaded on the device. -->
@@ -255,7 +255,7 @@
     <item quantity="one">%1$d enquête disponible hors ligne sur cet appareil</item>
     <item quantity="other">%1$d enquêtes disponibles hors ligne sur cet appareil</item>
   </plurals>
-  <!-- Badge on the survey the user currently has open, in the downloaded surveys list. -->
+  <!-- Badge on the survey the user currently has open, in the survey lists. -->
   <string name="mobile_survey_badge_current">Enquête actuelle</string>
   <!-- Survey card details. %1$s: survey location (e.g. "Kenya"); %2$d: number of map locations. -->
   <plurals name="mobile_survey_location_entity_count">

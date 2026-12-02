@@ -13,12 +13,17 @@
  */
 package org.openforis.collectone.mobile.ui.onboarding
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -187,6 +192,39 @@ class MobileSurveyCardLayoutTest {
       it.waitForIdle()
       assertEquals(MobileRoute.MainSurvey, state.navigator.backStack.last())
       assertEquals(mekongId, state.dataHolder.appData.value.activeSurveyId)
+    }
+
+  @Test
+  fun downloadSurveyScreen_marksOnlyTheSurveyTheUserHasOpenAsCurrent() =
+    runDesktopComposeUiTest(width = 412, height = 915) {
+      val sample = SampleSurveysData.defaultSampleSurveys().first()
+      val current = sample.copy(id = "open", title = "Open survey", isDownloaded = true)
+      val other = sample.copy(id = "other", title = "Other survey", isDownloaded = true)
+
+      setContent {
+        AppTheme(darkTheme = false) {
+          Column {
+            listOf(current, other).forEach { survey ->
+              SurveyListItemCard(
+                survey = survey,
+                organizationName = null,
+                isDarkTheme = false,
+                onDownloadClick = {},
+                onRemoveClick = {},
+                onOpenSurveyClick = {},
+                isCurrent = survey.id == current.id,
+              )
+            }
+          }
+        }
+      }
+
+      onAllNodesWithText("Current survey", useUnmergedTree = true).assertCountEquals(1)
+      onNode(
+          hasText("Current survey") and hasAnyAncestor(hasContentDescription("Open Open survey")),
+          useUnmergedTree = true,
+        )
+        .assertIsDisplayed()
     }
 
   @Test

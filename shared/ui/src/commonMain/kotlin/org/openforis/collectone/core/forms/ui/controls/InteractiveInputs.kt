@@ -26,6 +26,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ChipColors
 import androidx.compose.material3.ChipElevation
 import androidx.compose.material3.DropdownMenuItem as M3DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip as M3FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.InputChip as M3InputChip
@@ -58,6 +59,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 
 /** Theme-backed [M3AssistChip] applying [interactivePointerIcon] when [enabled]. */
 @Composable
@@ -397,7 +402,11 @@ fun NavigationDrawerItem(
   )
 }
 
-/** Theme-backed [M3Slider] applying [interactivePointerIcon] when [enabled]. */
+/**
+ * Theme-backed [M3Slider] applying [interactivePointerIcon] when [enabled]. [thumbWidth] widens the
+ * handle from the Material default, for sliders operated by thumb in the field.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Slider(
   value: Float,
@@ -409,19 +418,49 @@ fun Slider(
   onValueChangeFinished: (() -> Unit)? = null,
   colors: SliderColors = SliderDefaults.colors(),
   interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+  thumbWidth: Dp? = null,
 ) {
-  M3Slider(
-    value = value,
-    onValueChange = onValueChange,
-    modifier = modifier.interactivePointerIcon(enabled),
-    enabled = enabled,
-    valueRange = valueRange,
-    steps = steps,
-    onValueChangeFinished = onValueChangeFinished,
-    colors = colors,
-    interactionSource = interactionSource,
-  )
+  if (thumbWidth == null) {
+    M3Slider(
+      value = value,
+      onValueChange = onValueChange,
+      modifier = modifier.interactivePointerIcon(enabled),
+      enabled = enabled,
+      valueRange = valueRange,
+      steps = steps,
+      onValueChangeFinished = onValueChangeFinished,
+      colors = colors,
+      interactionSource = interactionSource,
+    )
+  } else {
+    M3Slider(
+      value = value,
+      onValueChange = onValueChange,
+      modifier = modifier.interactivePointerIcon(enabled),
+      enabled = enabled,
+      valueRange = valueRange,
+      steps = steps,
+      onValueChangeFinished = onValueChangeFinished,
+      colors = colors,
+      interactionSource = interactionSource,
+      thumb = {
+        SliderDefaults.Thumb(
+          interactionSource = interactionSource,
+          modifier = Modifier.testTag(SLIDER_THUMB_TAG),
+          colors = colors,
+          enabled = enabled,
+          thumbSize = DpSize(thumbWidth, SliderThumbHeight),
+        )
+      },
+    )
+  }
 }
+
+/** Test tag of the handle of a [Slider] with a set `thumbWidth`. */
+const val SLIDER_THUMB_TAG = "slider-thumb"
+
+/** The Material slider handle's height, kept when its width is set. */
+private val SliderThumbHeight = 44.dp
 
 private fun SegmentedButtonColors.resolvedBorderColor(enabled: Boolean, active: Boolean): Color =
   when {

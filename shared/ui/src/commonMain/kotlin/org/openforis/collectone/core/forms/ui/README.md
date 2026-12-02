@@ -126,8 +126,9 @@ embedded inside web previews and the mobile workbench.
 :                           :                        : badges                  :
 | `CONTROL_INPUT` +         | `StringInputWidget`    | Single-line and         |
 : `TYPE_STRING`             :                        : `multiline` text entry  :
-:                           :                        : with character count    :
-:                           :                        : and quick clear         :
+:                           :                        : with a character count  :
+:                           :                        : against the limit and   :
+:                           :                        : quick clear             :
 | `CONTROL_INPUT` +         | `IntegerInputWidget`   | Numeric validation with |
 : `TYPE_INT32` /            :                        : `-1` / `+1` stepper     :
 : `TYPE_INT64`              :                        : buttons                 :

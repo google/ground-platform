@@ -73,6 +73,7 @@ import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_available_offline
 import org.openforis.collectone.mobile.resources.mobile_download
 import org.openforis.collectone.mobile.resources.mobile_remove_from_device
+import org.openforis.collectone.mobile.resources.mobile_survey_badge_current
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_private_submissions
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_public_data
 import org.openforis.collectone.mobile.resources.mobile_survey_download_content_description
@@ -103,6 +104,7 @@ internal fun SurveyListItemCard(
   onRemoveClick: () -> Unit,
   onOpenSurveyClick: () -> Unit,
   traversalIndex: Float = 0f,
+  isCurrent: Boolean = false,
 ) {
   val cardBg =
     if (survey.isDownloaded) {
@@ -142,13 +144,26 @@ internal fun SurveyListItemCard(
         if (survey.isClosed) {
           ClosedSurveyThumbnailScrim()
         }
-        if (survey.isUnavailable) {
-          Box(modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
-            TonalBadge(
-              text = stringResource(Res.string.mobile_unavailable),
-              tone = BadgeTone.ERROR,
-              outlined = true,
-            )
+        if (isCurrent || survey.isUnavailable) {
+          Row(
+            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            if (isCurrent) {
+              TonalBadge(
+                text = stringResource(Res.string.mobile_survey_badge_current),
+                tone = BadgeTone.PRIMARY,
+                outlined = true,
+              )
+            }
+            if (survey.isUnavailable) {
+              TonalBadge(
+                text = stringResource(Res.string.mobile_unavailable),
+                tone = BadgeTone.ERROR,
+                outlined = true,
+              )
+            }
           }
         }
         if (survey.isDownloaded) {

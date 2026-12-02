@@ -69,7 +69,7 @@ import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_brand_organization
 import org.openforis.collectone.mobile.resources.mobile_brand_product
 import org.openforis.collectone.mobile.resources.mobile_close_drawer
-import org.openforis.collectone.mobile.resources.mobile_drawer_active_survey
+import org.openforis.collectone.mobile.resources.mobile_drawer_current_survey
 import org.openforis.collectone.mobile.resources.mobile_drawer_offline_maps
 import org.openforis.collectone.mobile.resources.mobile_drawer_offline_maps_subtitle
 import org.openforis.collectone.mobile.resources.mobile_drawer_settings
@@ -196,7 +196,7 @@ internal fun MainSurveyNavigationDrawerOverlay(
               verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
               Text(
-                text = stringResource(Res.string.mobile_drawer_active_survey),
+                text = stringResource(Res.string.mobile_drawer_current_survey),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
               )

@@ -173,12 +173,15 @@ private fun DownloadSurveyDestination(state: MobileAppState) {
   val onboardingUiState by onboarding.uiState.collectAsState()
   val settingsUiState by koinSessionViewModel<SettingsViewModel>().uiState.collectAsState()
   val notice by state.notices.notice.collectAsState()
+  val appData by state.dataHolder.appData.collectAsState()
+  val isOverMainSurvey = MobileRoute.MainSurvey in state.navigator.backStack
   MobileBackHandler(onBack = onboarding::navigateBackFromDownloadSurvey)
   DownloadSurveyScreen(
     uiState = onboardingUiState,
     actions = onboarding,
     notice = notice,
     isDarkTheme = settingsUiState.isDarkTheme,
+    currentSurveyId = if (isOverMainSurvey) appData.activeSurveyId else "",
     onNoticeShown = state.notices::clear,
   )
 }

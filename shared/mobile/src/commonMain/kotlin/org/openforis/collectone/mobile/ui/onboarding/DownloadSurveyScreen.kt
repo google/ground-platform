@@ -76,7 +76,8 @@ import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
  * banner rather than the app's offline notice.
  *
  * [notice] (the outcome of downloading or removing a survey) shows in a snackbar; [onNoticeShown]
- * is called once it has gone, so the same notice isn't shown again.
+ * is called once it has gone, so the same notice isn't shown again. The survey with
+ * [currentSurveyId] (the one the user has open, if any) is marked "Current survey".
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -85,6 +86,7 @@ fun DownloadSurveyScreen(
   actions: OnboardingActions,
   notice: String?,
   isDarkTheme: Boolean,
+  currentSurveyId: String = "",
   onNoticeShown: () -> Unit = {},
 ) {
   val onSurfaceColor = MaterialTheme.colorScheme.onSurface
@@ -223,7 +225,7 @@ fun DownloadSurveyScreen(
         if (filtered.isEmpty() && uiState.directoryResults.isEmpty()) {
           DownloadSurveyEmptyState(uiState, onSurfaceColor)
         } else {
-          DownloadSurveyList(uiState, actions, filtered, listState, isDarkTheme)
+          DownloadSurveyList(uiState, actions, filtered, listState, isDarkTheme, currentSurveyId)
         }
       }
     }

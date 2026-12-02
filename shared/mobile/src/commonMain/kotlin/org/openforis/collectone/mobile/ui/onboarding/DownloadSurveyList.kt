@@ -145,6 +145,7 @@ internal fun ColumnScope.DownloadSurveyList(
   filtered: List<SurveyPreviewItem>,
   listState: LazyListState,
   isDarkTheme: Boolean,
+  currentSurveyId: String,
 ) {
   val publicSectionLabel = stringResource(Res.string.mobile_download_survey_public_section)
   val groupedSurveys =
@@ -238,6 +239,7 @@ internal fun ColumnScope.DownloadSurveyList(
             onRemoveClick = { actions.promptRemoveDownloadedSurvey(survey.id) },
             onOpenSurveyClick = { actions.openSurvey(survey.id) },
             traversalIndex = index.toFloat(),
+            isCurrent = survey.id == currentSurveyId,
           )
         }
       }

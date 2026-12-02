@@ -92,6 +92,7 @@ internal fun RangeControlWidget(
       value = currentVal.toFloat().coerceIn(min.toFloat(), max.toFloat()),
       onValueChange = { applyRangeVal(it.toDouble()) },
       valueRange = min.toFloat()..max.toFloat(),
+      thumbWidth = RangeThumbWidth,
     )
     // Like the number fields, the compact web layout relies on the slider alone.
     if (showNumericSteppers(LocalFormDensity.current)) {
@@ -106,3 +107,9 @@ internal fun RangeControlWidget(
     }
   }
 }
+
+/**
+ * Width of the handle collectors drag on a range question: three times the Material default, so it
+ * is easier to see and grab with a thumb.
+ */
+internal val RangeThumbWidth = 12.dp

@@ -192,10 +192,6 @@
 
   <!-- Text, number, date, and time inputs -->
   <string name="forms_text_placeholder">กรอกคำตอบ...</string>
-  <!-- Character count of a text answer. %1$d = number of characters. -->
-  <plurals name="forms_text_char_count">
-    <item quantity="other">%1$d ตัวอักษร</item>
-  </plurals>
   <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
   <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">กรอกตัวเลขทศนิยมที่ถูกต้อง</string>
