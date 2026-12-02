@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.v2.mobile.ui.offlinemaps
+package org.openforis.collectone.mobile.ui.offlinemaps
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -32,17 +32,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.v2.app.domain.model.DataSize
-import org.openforis.collectone.v2.app.domain.model.OfflineAreaEstimate
-import org.openforis.collectone.v2.app.domain.model.OfflineAreaVerdict
-import org.openforis.collectone.v2.app.domain.model.OfflineImageryType
-import org.openforis.collectone.v2.app.domain.model.OfflineRegionMode
-import org.openforis.collectone.v2.map.AppMap
-import org.openforis.collectone.v2.map.CameraPosition
-import org.openforis.collectone.v2.map.LatLng
-import org.openforis.collectone.v2.map.LngLatBounds
-import org.openforis.collectone.v2.map.MapCameraState
-import org.openforis.collectone.v2.map.MapContent
+import org.openforis.collectone.app.domain.model.DataSize
+import org.openforis.collectone.app.domain.model.OfflineAreaEstimate
+import org.openforis.collectone.app.domain.model.OfflineAreaVerdict
+import org.openforis.collectone.app.domain.model.OfflineImageryType
+import org.openforis.collectone.app.domain.model.OfflineRegionMode
+import org.openforis.collectone.map.AppMap
+import org.openforis.collectone.map.CameraPosition
+import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.map.MapCameraState
+import org.openforis.collectone.map.MapContent
 
 /** Tests that [OfflineAreaSelectionOverlay] reports settled frame bounds even after a gesture. */
 @OptIn(ExperimentalTestApi::class)
