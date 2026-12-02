@@ -69,7 +69,13 @@ import org.openforis.collectone.core.forms.ui.resources.forms_hide_guidance
 import org.openforis.collectone.core.forms.ui.resources.forms_required_label
 import org.openforis.collectone.core.forms.ui.resources.forms_show_guidance
 
-/** Renders a self-contained mobile question card for a single [ComponentState.ControlState]. */
+/**
+ * Renders a single [ComponentState.ControlState] as a mobile question: its label, hint, guidance,
+ * input, and errors, directly on the page (no container of its own) and as wide as the page allows.
+ *
+ * Under a [LocalImmersiveQuestionLayout], the caller bounds the question's height through
+ * [modifier] and the input takes all the height the rest of the question leaves.
+ */
 @Composable
 fun QuestionControlCard(
   control: ComponentState.ControlState,
@@ -230,6 +236,10 @@ fun QuestionControlCard(
         variant = variant,
         fieldPath = control.canonicalPath,
       )
+    } else if (LocalImmersiveQuestionLayout.current != null) {
+      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        ControlWidget(control = control, controller = controller)
+      }
     } else {
       ControlWidget(control = control, controller = controller)
     }

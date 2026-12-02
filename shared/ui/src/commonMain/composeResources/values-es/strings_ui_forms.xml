@@ -81,7 +81,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Capture una ubicación o coloque un marcador antes de continuar.</string>
-  <string name="forms_blocker_optional">Corrija los errores de validación anteriores u omita la pregunta para continuar.</string>
   <string name="forms_blocker_required">Corrija los errores de validación anteriores para continuar.</string>
 
   <!-- Question cards -->
@@ -206,6 +205,8 @@
     <item quantity="one">%1$d carácter</item>
     <item quantity="other">%1$d caracteres</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">Ingrese un número decimal válido</string>
   <string name="forms_integer_invalid">Ingrese un número entero</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -215,8 +216,10 @@
   <string name="forms_date_invalid">Ingrese una fecha válida con el formato AAAA-MM-DD</string>
   <string name="forms_clear_date">Borrar fecha</string>
   <string name="forms_select_date">Seleccionar fecha</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Seleccionar hora</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Borrar hora</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">Ahora</string>
   <string name="forms_no_timestamp">(No se registró la marca de tiempo)</string>
@@ -381,8 +384,6 @@
   <string name="forms_media_record_again">Volver a grabar</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Solo captura</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">Capturar o subir</string>
   <string name="forms_media_live_unavailable_photo">Esta pregunta requiere una foto en vivo, que este dispositivo/navegador no puede capturar.</string>
   <string name="forms_media_live_unavailable_video">Esta pregunta requiere un video en vivo, que este dispositivo/navegador no puede capturar.</string>
   <string name="forms_media_live_unavailable_audio">Esta pregunta requiere una grabación de audio en vivo, que este dispositivo/navegador no puede capturar.</string>

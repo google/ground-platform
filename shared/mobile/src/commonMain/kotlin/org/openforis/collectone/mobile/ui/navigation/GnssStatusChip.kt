@@ -14,9 +14,9 @@
 package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -25,55 +25,100 @@ import androidx.compose.material.icons.outlined.SatelliteAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_gps_auto_center
-import org.openforis.collectone.mobile.resources.mobile_gps_panned
 import org.openforis.collectone.mobile.resources.mobile_gps_status
+import org.openforis.collectone.mobile.resources.mobile_recenter
+import org.openforis.collectone.mobile.resources.mobile_recenter_content_description
+
+/** Test tag of the GPS chip at the top left of the Main Survey's map. */
+internal const val GNSS_STATUS_CHIP_TAG = "mainSurveyGnssStatusChip"
 
 /**
- * Combined GPS status / auto-center chip over the map: the GNSS fix ([gnssStatusLabel]) while the
- * camera follows the user, or "Panned" once the map was dragged away.
+ * The GPS chip at the top left of the map: the accuracy of the GNSS fix ([gnssStatusLabel], blank
+ * while there is no fix) and, once the map was dragged away from the user's location
+ * ([isFollowingUser] is false), Recenter. While it offers Recenter the whole chip is a button that
+ * calls [onRecenter]; while the camera follows the user it only shows the accuracy.
  */
 @Composable
-internal fun GnssStatusChip(isFollowingUser: Boolean, gnssStatusLabel: String) {
-  Surface(
-    shape = MaterialTheme.shapes.large,
-    color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.92f),
-    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-    border =
-      BorderStroke(
-        1.dp,
-        if (isFollowingUser) {
-          MaterialTheme.colorScheme.inversePrimary
-        } else {
-          MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.55f)
+internal fun GnssStatusChip(
+  isFollowingUser: Boolean,
+  gnssStatusLabel: String,
+  onRecenter: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val shape = MaterialTheme.shapes.large
+  val color = MaterialTheme.colorScheme.inverseSurface.copy(alpha = 0.92f)
+  val contentColor = MaterialTheme.colorScheme.inverseOnSurface
+  val border =
+    BorderStroke(
+      1.dp,
+      if (isFollowingUser) {
+        MaterialTheme.colorScheme.inversePrimary
+      } else {
+        MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.55f)
+      },
+    )
+  val content =
+    @Composable {
+      GnssStatusChipContent(isFollowingUser = isFollowingUser, gnssStatusLabel = gnssStatusLabel)
+    }
+  if (isFollowingUser) {
+    Surface(
+      modifier = modifier.testTag(GNSS_STATUS_CHIP_TAG),
+      shape = shape,
+      color = color,
+      contentColor = contentColor,
+      border = border,
+      shadowElevation = 2.dp,
+      content = content,
+    )
+  } else {
+    val recenterDescription = stringResource(Res.string.mobile_recenter_content_description)
+    Surface(
+      onClick = onRecenter,
+      modifier =
+        modifier.testTag(GNSS_STATUS_CHIP_TAG).semantics {
+          contentDescription = recenterDescription
+          role = Role.Button
         },
-      ),
-    shadowElevation = 2.dp,
+      shape = shape,
+      color = color,
+      contentColor = contentColor,
+      border = border,
+      shadowElevation = 2.dp,
+      content = content,
+    )
+  }
+}
+
+/** The accuracy of the fix, when there is one, then Recenter while the map is panned away. */
+@Composable
+private fun GnssStatusChipContent(isFollowingUser: Boolean, gnssStatusLabel: String) {
+  Row(
+    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(5.dp),
   ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
+    val hasFix = gnssStatusLabel.isNotEmpty()
+    if (hasFix) {
       Icon(
-        imageVector =
-          if (isFollowingUser) Icons.Outlined.SatelliteAlt else Icons.Outlined.MyLocation,
+        imageVector = Icons.Outlined.SatelliteAlt,
         contentDescription =
-          if (isFollowingUser) {
-            stringResource(Res.string.mobile_gps_auto_center)
-          } else {
-            stringResource(Res.string.mobile_gps_panned)
-          },
+          if (isFollowingUser) stringResource(Res.string.mobile_gps_auto_center) else null,
         tint =
           if (isFollowingUser) {
             MaterialTheme.colorScheme.inversePrimary
@@ -83,14 +128,28 @@ internal fun GnssStatusChip(isFollowingUser: Boolean, gnssStatusLabel: String) {
         modifier = Modifier.size(14.dp),
       )
       Text(
-        text =
-          if (isFollowingUser) {
-            stringResource(Res.string.mobile_gps_status, gnssStatusLabel)
-          } else {
-            stringResource(Res.string.mobile_gps_panned)
-          },
+        text = stringResource(Res.string.mobile_gps_status, gnssStatusLabel),
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.inverseOnSurface,
+        fontWeight = FontWeight.Bold,
+      )
+    }
+    if (!isFollowingUser) {
+      if (hasFix) {
+        VerticalDivider(
+          modifier = Modifier.height(14.dp),
+          color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.55f),
+        )
+      }
+      Icon(
+        imageVector = Icons.Outlined.MyLocation,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.inversePrimary,
+        modifier = Modifier.size(14.dp),
+      )
+      Text(
+        text = stringResource(Res.string.mobile_recenter),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.inversePrimary,
         fontWeight = FontWeight.Bold,
       )
     }

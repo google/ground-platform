@@ -109,7 +109,8 @@ fun EntityDetailsActionButton(
 
 /**
  * Row of mobile entity actions: the `Navigate` button with the distance and heading to the entity
- * ([NavigateAction]) and pending `Uploads`.
+ * ([NavigateAction]), the square Share button next to it ([EntityShareButton]), and pending
+ * `Uploads`.
  */
 @Composable
 internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDetailsActions) {
@@ -127,6 +128,10 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
         onToggle = { actions.toggleNavigationToEntity(entity.id) },
       )
     }
+    EntityShareButton(
+      onShowQrCode = { actions.openEntityQrCode(entity.id) },
+      onSharePdf = { actions.shareEntityPdf(entity.id) },
+    )
     val pendingCount = uiState.pendingUploadCount
     if (pendingCount > 0) {
       AssistChip(

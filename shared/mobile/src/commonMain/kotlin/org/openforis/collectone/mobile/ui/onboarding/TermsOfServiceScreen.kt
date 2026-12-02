@@ -172,12 +172,9 @@ private fun TermsOfServiceBottomBar(
   onDecline: () -> Unit,
   onContinue: () -> Unit,
 ) {
-  Surface(
-    modifier = Modifier.fillMaxWidth(),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-    tonalElevation = 3.dp,
-    shadowElevation = 4.dp,
-  ) {
+  // Same surface as the rest of the screen, with no elevation, so the buttons sit on the screen
+  // rather than on a bar of another color.
+  Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surface) {
     Row(
       modifier =
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).semantics {

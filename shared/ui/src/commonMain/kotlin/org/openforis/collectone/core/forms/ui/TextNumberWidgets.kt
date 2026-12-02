@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_clear
 import org.openforis.collectone.core.forms.ui.resources.forms_decimal_invalid
 import org.openforis.collectone.core.forms.ui.resources.forms_text_char_count
+import org.openforis.collectone.core.forms.ui.resources.forms_text_char_limit_count
 import org.openforis.collectone.core.forms.ui.resources.forms_text_placeholder
 
 @Composable
@@ -79,28 +81,47 @@ internal fun StringInputWidget(
       singleLine = !isMultiline,
       placeholder = { Text(stringResource(Res.string.forms_text_placeholder)) },
     )
-    if (text.isNotEmpty()) {
+    // A limit of up to MAX_COUNTED_TEXT_LENGTH characters shows "typed / limit" from the start, so
+    // collectors see how much room they have; other questions show the count once there is text.
+    val limit = countedTextLimit(fieldState.binding?.constraint_expression)
+    val length = xpathStringLength(text)
+    if (limit != null || text.isNotEmpty()) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = pluralStringResource(Res.plurals.forms_text_char_count, text.length, text.length),
-          style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
+          text =
+            if (limit != null) {
+              stringResource(Res.string.forms_text_char_limit_count, length, limit)
+            } else {
+              pluralStringResource(Res.plurals.forms_text_char_count, length, length)
+            },
+          style = MaterialTheme.typography.labelSmall,
+          color = if (limit != null && length > limit) colors.error else colors.onSurfaceVariant,
+          modifier = Modifier.testTag(TEXT_CHAR_COUNT_TAG),
         )
-        TextButton(
-          onClick = {
-            text = ""
-            controller.clearField(path)
+        if (text.isNotEmpty()) {
+          TextButton(
+            onClick = {
+              text = ""
+              controller.clearField(path)
+            }
+          ) {
+            Text(
+              stringResource(Res.string.forms_clear),
+              style = MaterialTheme.typography.labelSmall,
+            )
           }
-        ) {
-          Text(stringResource(Res.string.forms_clear), style = MaterialTheme.typography.labelSmall)
         }
       }
     }
   }
 }
+
+/** Test tag of a text question's character count. */
+internal const val TEXT_CHAR_COUNT_TAG = "form-text-char-count"
 
 /**
  * Shared layout of the integer and decimal inputs: a single-line text field

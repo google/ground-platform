@@ -81,7 +81,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Veuillez capturer une position ou placer une épingle avant de continuer.</string>
-  <string name="forms_blocker_optional">Veuillez corriger les erreurs de validation ci-dessus ou ignorer la question pour continuer.</string>
   <string name="forms_blocker_required">Veuillez corriger les erreurs de validation ci-dessus pour continuer.</string>
 
   <!-- Question cards -->
@@ -206,6 +205,8 @@
     <item quantity="one">%1$d caractère</item>
     <item quantity="other">%1$d caractères</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">Saisissez un nombre décimal valide</string>
   <string name="forms_integer_invalid">Saisissez un nombre entier</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -215,8 +216,10 @@
   <string name="forms_date_invalid">Saisissez une date valide au format AAAA-MM-JJ</string>
   <string name="forms_clear_date">Effacer la date</string>
   <string name="forms_select_date">Sélectionner une date</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Sélectionner une heure</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Effacer l’heure</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">Maintenant</string>
   <string name="forms_no_timestamp">(Aucun horodatage enregistré)</string>
@@ -381,8 +384,6 @@
   <string name="forms_media_record_again">Enregistrer à nouveau</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Capture uniquement</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">Capture ou téléversement</string>
   <string name="forms_media_live_unavailable_photo">Cette question nécessite une photo prise en direct, que cet appareil ou ce navigateur ne peut pas capturer.</string>
   <string name="forms_media_live_unavailable_video">Cette question nécessite une vidéo prise en direct, que cet appareil ou ce navigateur ne peut pas capturer.</string>
   <string name="forms_media_live_unavailable_audio">Cette question nécessite un enregistrement audio en direct, que cet appareil ou ce navigateur ne peut pas capturer.</string>

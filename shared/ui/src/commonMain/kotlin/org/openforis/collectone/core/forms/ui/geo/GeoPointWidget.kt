@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.ui.geo
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -198,7 +199,7 @@ internal fun GeoPointInputWidget(
     )
 
   Column(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = geoQuestionModifier(),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     if (accuracyThreshold != null || point != null) {
@@ -322,7 +323,7 @@ internal fun GeoPointInputWidget(
  * status chip ([GeoMapStatusChip]).
  */
 @Composable
-private fun GeoPointInteractiveMapBox(viewportState: GeoPointMapViewportState) {
+private fun ColumnScope.GeoPointInteractiveMapBox(viewportState: GeoPointMapViewportState) {
   val hostMapViewport = LocalGeoPointMapViewport.current
 
   GeoMapFrame(height = 216.dp) {

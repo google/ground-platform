@@ -80,7 +80,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">ກະລຸນາບັນທຶກຕຳແໜ່ງ ຫຼື ປັກໝຸດກ່ອນດຳເນີນການຕໍ່.</string>
-  <string name="forms_blocker_optional">ກະລຸນາແກ້ໄຂຂໍ້ຜິດພາດການກວດສອບຂ້າງເທິງ ຫຼື ຂ້າມເພື່ອສືບຕໍ່.</string>
   <string name="forms_blocker_required">ກະລຸນາແກ້ໄຂຂໍ້ຜິດພາດການກວດສອບຂ້າງເທິງເພື່ອສືບຕໍ່.</string>
 
   <!-- Question cards -->
@@ -197,6 +196,8 @@
   <plurals name="forms_text_char_count">
     <item quantity="other">%1$d ຕົວອັກສອນ</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">ປ້ອນຕົວເລກທົດສະນິຍົມທີ່ຖືກຕ້ອງ</string>
   <string name="forms_integer_invalid">ປ້ອນຕົວເລກຈຳນວນເຕັມ</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -206,8 +207,10 @@
   <string name="forms_date_invalid">ປ້ອນວັນທີທີ່ຖືກຕ້ອງໃນຮູບແບບ YYYY-MM-DD</string>
   <string name="forms_clear_date">ລ້າງວັນທີ</string>
   <string name="forms_select_date">ເລືອກວັນທີ</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">ເລືອກເວລາ</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">ລ້າງເວລາ</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">ດຽວນີ້</string>
   <string name="forms_no_timestamp">(ບໍ່ມີການບັນທຶກເວລາ)</string>
@@ -365,8 +368,6 @@
   <string name="forms_media_record_again">ບັນທຶກໃໝ່</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">ບັນທຶກສົດເທົ່ານັ້ນ</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">ບັນທຶກ ຫຼື ອັບໂຫຼດ</string>
   <string name="forms_media_live_unavailable_photo">ຄຳຖາມນີ້ຕ້ອງການຮູບພາບທີ່ຖ່າຍສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດຖ່າຍໄດ້.</string>
   <string name="forms_media_live_unavailable_video">ຄຳຖາມນີ້ຕ້ອງການວິດີໂອທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>
   <string name="forms_media_live_unavailable_audio">ຄຳຖາມນີ້ຕ້ອງການສຽງທີ່ບັນທຶກສົດ ເຊິ່ງອຸປະກອນ/ບຣາວເຊີນີ້ບໍ່ສາມາດບັນທຶກໄດ້.</string>

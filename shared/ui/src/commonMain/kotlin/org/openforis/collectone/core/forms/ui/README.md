@@ -81,13 +81,17 @@ embedded inside web previews and the mobile workbench.
         first question. Deleting an entry that holds answers asks for
         confirmation first. Inside an entry, the mobile runner's header names
         the entry ("Entry #2 of 3"), lets collectors step directly to the
-        previous or next entry, and offers **All entries** and Delete; the
+        previous or next entry, and offers **All entries** and Delete; it
+        spans the screen and stays pinned under the banner while the step
+        scrolls. The
         web runner (`CompactFormRunner`) instead frames each entry's question
         cards inline under the entry's header (`buildCompactFormBlocks`).
     -   **`FormWizardStep.SummaryStep`**: The final review screen listing all
         relevant questions and their current answers (with tap-to-edit jump
         links), evaluated XForms Entities (`EntityState`), and whole-form
-        validation status.
+        validation status. Each repeat entry and each `field-list` group is
+        one card holding its questions; other questions are a card each
+        (`buildReviewSections`).
 
 2.  **Anchor-Preserving Dynamic Relevance**: Whenever the user edits an answer,
     downstream `relevant` and `jr:count` expressions are immediately
@@ -102,8 +106,9 @@ embedded inside web previews and the mobile workbench.
     -   Tapping **`Next →`** validates only the controls on the current screen.
         If a required field is empty or a `constraint` fails, an inline error
         banner is displayed requiring the user to resolve the validation errors
-        to continue (or, for optional questions, offering an explicit **`Skip
-        →`** action).
+        to continue. There is no Skip action: an optional question left empty
+        has no error, so **`Next →`** moves past it (including an optional
+        location question that was not captured).
     -   Tapping **`Submit`** on the `SummaryStep` invokes
         `FormSession.finalize()`, which updates `end` timestamp preloads
         (`RecordMetadata.end_time`), re-evaluates any dependent calculations,
@@ -136,8 +141,9 @@ embedded inside web previews and the mobile workbench.
 : `TYPE_DATE`               :                        : Material 3              :
 :                           :                        : `DatePickerDialog`      :
 :                           :                        : calendar widget         :
-| `CONTROL_INPUT` +         | `TimeInputWidget`      | `HH:MM:SS` input with   |
-: `TYPE_TIME`               :                        : `Now` shortcut          :
+| `CONTROL_INPUT` +         | `TimeInputWidget`      | Material 3 time picker  |
+: `TYPE_TIME`               :                        : (hours and minutes)     :
+:                           :                        : with `Now` shortcut     :
 | `CONTROL_INPUT` +         | `TimestampInputWidget` | ISO/Epoch timestamp     |
 : `TYPE_DATETIME`           :                        : display with `Capture   :
 :                           :                        : Timestamp` button       :

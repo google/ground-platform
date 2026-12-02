@@ -29,10 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -118,6 +117,72 @@ internal fun LikertScaleColumn(
   }
 }
 
+/**
+ * The colors of one Likert option, so its label, hint and step number read the same way in every
+ * state and theme.
+ *
+ * @property container the option card's background.
+ * @property label the option label, on [container].
+ * @property supporting the option's hint text, on [container].
+ * @property badgeContainer the step number badge's background.
+ * @property badgeContent the step number, on [badgeContainer].
+ * @property badgeBorder the badge's outline, or `null` when its fill already stands out.
+ */
+internal data class LikertOptionColors(
+  val container: Color,
+  val label: Color,
+  val supporting: Color,
+  val badgeContainer: Color,
+  val badgeContent: Color,
+  val badgeBorder: Color?,
+)
+
+/**
+ * The [LikertOptionColors] of an option in [scheme]. Every text color is the Material "on" role of
+ * the surface it sits on, at full opacity:
+ * - Unselected: `onSurface` label and `onSurfaceVariant` hint on `surfaceContainerLow`, with an
+ *   `onSecondaryContainer` number on a `secondaryContainer` badge.
+ * - Selected: `onPrimaryContainer` label and hint on `primaryContainer`, with an `onPrimary` number
+ *   on a `primary` badge.
+ * - With a choice color ([colorStyle]): the card stays on the plain surface in both states, the
+ *   label and hint are `onSurface` and `onSurfaceVariant`, and the badge is the choice color with
+ *   whichever of black or white contrasts more with it.
+ */
+internal fun likertOptionColors(
+  scheme: ColorScheme,
+  isSelected: Boolean,
+  colorStyle: ChoiceOptionColorStyle?,
+): LikertOptionColors =
+  when {
+    colorStyle != null ->
+      LikertOptionColors(
+        container = colorStyle.containerColor,
+        label = colorStyle.contentColor,
+        supporting = scheme.onSurfaceVariant,
+        badgeContainer = colorStyle.swatchColor,
+        badgeContent = colorStyle.onSwatchColor,
+        badgeBorder = colorStyle.swatchBorderColor,
+      )
+    isSelected ->
+      LikertOptionColors(
+        container = scheme.primaryContainer,
+        label = scheme.onPrimaryContainer,
+        supporting = scheme.onPrimaryContainer,
+        badgeContainer = scheme.primary,
+        badgeContent = scheme.onPrimary,
+        badgeBorder = null,
+      )
+    else ->
+      LikertOptionColors(
+        container = scheme.surfaceContainerLow,
+        label = scheme.onSurface,
+        supporting = scheme.onSurfaceVariant,
+        badgeContainer = scheme.secondaryContainer,
+        badgeContent = scheme.onSecondaryContainer,
+        badgeBorder = scheme.outlineVariant,
+      )
+  }
+
 @Composable
 private fun LikertChoiceCardRow(
   stepNumber: Int,
@@ -142,6 +207,7 @@ private fun LikertChoiceCardRow(
       inlineImageDataUri = option.properties["collectone_image"],
     )
   val displayLabel = formatLikertOptionLabel(option.label.text, stepNumber)
+  val optionColors = likertOptionColors(colors, isSelected, colorStyle)
 
   OutlinedCard(
     onClick = onClick,
@@ -157,12 +223,8 @@ private fun LikertChoiceCardRow(
     shape = MaterialTheme.shapes.medium,
     colors =
       CardDefaults.outlinedCardColors(
-        containerColor =
-          colorStyle?.containerColor
-            ?: if (isSelected) colors.primaryContainer else colors.surfaceContainerLow,
-        contentColor =
-          colorStyle?.contentColor
-            ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+        containerColor = optionColors.container,
+        contentColor = optionColors.label,
       ),
     border =
       BorderStroke(
@@ -198,23 +260,15 @@ private fun LikertChoiceCardRow(
                 }
               ),
           shape = CircleShape,
-          color =
-            colorStyle?.swatchColor
-              ?: if (isSelected) colors.primary else colors.secondaryContainer,
-          contentColor =
-            colorStyle?.onSwatchColor
-              ?: if (isSelected) colors.onPrimary else colors.onSecondaryContainer,
-          border =
-            when {
-              colorStyle != null -> BorderStroke(1.dp, colorStyle.swatchBorderColor)
-              isSelected -> null
-              else -> BorderStroke(1.dp, colors.outlineVariant)
-            },
+          color = optionColors.badgeContainer,
+          contentColor = optionColors.badgeContent,
+          border = optionColors.badgeBorder?.let { BorderStroke(1.dp, it) },
         ) {
           Box(contentAlignment = Alignment.Center) {
             Text(
               text = stepNumber.toString(),
               style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+              color = optionColors.badgeContent,
               maxLines = 1,
               softWrap = false,
             )
@@ -240,21 +294,14 @@ private fun LikertChoiceCardRow(
             style =
               MaterialTheme.typography.bodyMedium.copy(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                color =
-                  colorStyle?.contentColor
-                    ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+                color = optionColors.label,
               ),
           )
           if (!option.label.guidanceText.isNullOrBlank()) {
             Text(
               text = option.label.guidanceText.orEmpty(),
-              style =
-                MaterialTheme.typography.bodySmall.copy(
-                  color =
-                    colorStyle?.secondaryContentColor
-                      ?: if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.8f)
-                      else colors.onSurfaceVariant
-                ),
+              style = MaterialTheme.typography.bodySmall,
+              color = optionColors.supporting,
             )
           }
           val media = option.label.media
@@ -283,33 +330,7 @@ private fun LikertChoiceCardRow(
             }
           }
         }
-        if (isSelected) {
-          if (colorStyle != null) {
-            Surface(
-              modifier = Modifier.size(24.dp),
-              shape = CircleShape,
-              color = colorStyle.swatchColor,
-              contentColor = colorStyle.onSwatchColor,
-              border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
-            ) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(
-                  imageVector = Icons.Default.Check,
-                  contentDescription = null,
-                  tint = colorStyle.onSwatchColor,
-                  modifier = Modifier.size(16.dp),
-                )
-              }
-            }
-          } else {
-            Icon(
-              imageVector = Icons.Default.Check,
-              contentDescription = null,
-              tint = colors.primary,
-              modifier = Modifier.size(20.dp),
-            )
-          }
-        }
+        if (isSelected) SelectedChoiceCheckMark()
       }
     }
   }

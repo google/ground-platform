@@ -13,6 +13,8 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
+import org.openforis.collectone.app.domain.model.ESTIMATED_MINUTES_PER_QUESTION
+
 /**
  * Duration & fatigue estimation helpers on [FormFlowGraph].
  *
@@ -52,4 +54,4 @@ fun FormFlowGraph.longestPathQuestionCount(
 fun FormFlowGraph.estimatedMinutes(
   form: EditorForm,
   edges: List<FlowEdge> = edges(form),
-): Int = longestPathQuestionCount(form, edges) * 2
+): Int = longestPathQuestionCount(form, edges) * ESTIMATED_MINUTES_PER_QUESTION

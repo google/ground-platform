@@ -16,8 +16,12 @@ package org.openforis.collectone.app.ui.session
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.app.domain.model.MutationLogItem
+import org.openforis.collectone.app.domain.model.MutationOperationKind
+import org.openforis.collectone.app.domain.model.MutationSyncState
 import org.openforis.collectone.app.ui.AppViewModels
 
 /** The record surfaces' state derived from the session's ViewModels ([SurveyRecordsUiStates]). */
@@ -78,5 +82,37 @@ class SurveyRecordsUiStatesTest {
       readOnly.entityDetailsUiState(entity, onWeb = true, badges = viewModels.surveyMapWayfinding)
 
     assertEquals(emptyList(), details.formLaunchers)
+  }
+
+  @Test
+  fun aSubmissionThisDeviceCreatedAndUploaded_isMarkedAsUploadedFromThisDevice() {
+    val submission = entityWithSubmissions.submissions.first()
+    val states = states()
+    val creation =
+      MutationLogItem(
+        id = "mut-sub-${submission.id}",
+        surveyId = "survey",
+        operationKind = MutationOperationKind.CREATE_SUBMISSION,
+        title = "Form submitted",
+        targetLabel = submission.entityLabel,
+        entityId = submission.entityId,
+        submissionId = submission.id,
+        actorName = submission.collectorName,
+        state = MutationSyncState.UPLOADED,
+        stateDetail = "",
+        operationTimestamp = "2026-01-01 10:00:00 UTC",
+      )
+    fun detailsWith(log: List<MutationLogItem>) =
+      states
+        .copy(uploads = states.uploads.copy(mutations = log))
+        .submissionDetailsUiState(submission, viewModels.surveyMapWayfinding)
+
+    assertTrue(detailsWith(listOf(creation)).isUploadedFromThisDevice)
+    // Still in the outbox: not uploaded yet.
+    assertFalse(
+      detailsWith(listOf(creation.copy(state = MutationSyncState.QUEUED))).isUploadedFromThisDevice
+    )
+    // Nothing in this device's log: the submission came from another device.
+    assertFalse(detailsWith(emptyList()).isUploadedFromThisDevice)
   }
 }

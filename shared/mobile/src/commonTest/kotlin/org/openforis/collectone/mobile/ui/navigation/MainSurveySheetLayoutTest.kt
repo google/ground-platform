@@ -46,6 +46,107 @@ class MainSurveySheetLayoutTest {
   }
 
   @Test
+  fun peekHeight_withTheListHalfDocked_isAboutHalfTheScreen_soTheMapStaysVisible() {
+    assertEquals(
+      360.dp,
+      mainSurveySheetPeekHeight(
+        800.dp,
+        isSelectingArea = false,
+        hasSelectedRecord = false,
+        listDetent = ListSheetDetent.HALF,
+      ),
+    )
+  }
+
+  @Test
+  fun listDetent_draggedUpPastTheSwitchDistance_becomesHalfDocked() {
+    // Collapsed, the sheet's top is 696 px down an 800 px screen.
+    assertEquals(
+      ListSheetDetent.COLLAPSED,
+      listSheetDetentAfterMovingUp(ListSheetDetent.COLLAPSED, 650f, 696f, switchDistancePx = 56f),
+    )
+    assertEquals(
+      ListSheetDetent.HALF,
+      listSheetDetentAfterMovingUp(ListSheetDetent.COLLAPSED, 639f, 696f, switchDistancePx = 56f),
+    )
+    assertEquals(
+      ListSheetDetent.HALF,
+      listSheetDetentAfterMovingUp(ListSheetDetent.HALF, 690f, 696f, switchDistancePx = 56f),
+    )
+  }
+
+  @Test
+  fun listDetent_letGoBelowHalf_collapsesWhenMovingDown_elseGoesToTheNearerPosition() {
+    // Half-docked at 440 px, collapsed at 696 px: the middle is 568 px.
+    fun onRelease(wasMovingDown: Boolean, topPx: Float) =
+      listSheetDetentOnRelease(wasMovingDown, topPx, collapsedTopPx = 696f, halfTopPx = 440f)
+
+    assertEquals(ListSheetDetent.COLLAPSED, onRelease(wasMovingDown = true, topPx = 500f))
+    assertEquals(ListSheetDetent.HALF, onRelease(wasMovingDown = false, topPx = 500f))
+    assertEquals(ListSheetDetent.COLLAPSED, onRelease(wasMovingDown = false, topPx = 600f))
+  }
+
+  private fun docking(detent: ListSheetDetent = ListSheetDetent.COLLAPSED) =
+    ListSheetDocking(detent).apply {
+      isEnabled = true
+      collapsedTopPx = 696f
+      halfTopPx = 440f
+      switchDistancePx = 56f
+    }
+
+  @Test
+  fun docking_draggingTheCollapsedListUp_halfDocksIt() {
+    val docking = docking()
+
+    listOf(696f, 680f, 650f).forEach(docking::onSheetMoved)
+    assertEquals(ListSheetDetent.COLLAPSED, docking.detent)
+
+    docking.onSheetMoved(630f)
+    assertEquals(ListSheetDetent.HALF, docking.detent)
+  }
+
+  @Test
+  fun docking_flingingTheHalfDockedListDown_collapsesIt() {
+    val docking = docking(ListSheetDetent.HALF)
+
+    listOf(440f, 460f, 480f).forEach(docking::onSheetMoved)
+    docking.onReleasedBelowPeek()
+
+    assertEquals(ListSheetDetent.COLLAPSED, docking.detent)
+  }
+
+  @Test
+  fun docking_lettingGoAfterDraggingUpNearHalf_staysHalfDocked_despiteTheFingersJitter() {
+    val docking = docking()
+
+    // Up to 500 px, then 3 px back as the finger lifts: still an upward drag.
+    listOf(696f, 600f, 500f, 503f).forEach(docking::onSheetMoved)
+    docking.onReleasedBelowPeek()
+
+    assertEquals(ListSheetDetent.HALF, docking.detent)
+  }
+
+  @Test
+  fun docking_withARecordSelected_leavesTheListWhereItWas() {
+    val docking = docking().apply { isEnabled = false }
+
+    listOf(696f, 440f, 200f).forEach(docking::onSheetMoved)
+    docking.onReleasedBelowPeek()
+
+    assertEquals(ListSheetDetent.COLLAPSED, docking.detent)
+  }
+
+  @Test
+  fun docking_beforeTheSheetIsLaidOut_doesNothing() {
+    val docking = docking(ListSheetDetent.HALF)
+
+    docking.onSheetMoved(null)
+    docking.onReleasedBelowPeek()
+
+    assertEquals(ListSheetDetent.HALF, docking.detent)
+  }
+
+  @Test
   fun peekHeight_whileSelectingAnArea_hidesTheSheet() {
     assertEquals(
       0.dp,

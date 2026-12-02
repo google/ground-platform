@@ -67,11 +67,11 @@ import org.openforis.collectone.core.forms.ui.resources.forms_media_upload
  * Capture itself is delegated to the host's [LocalMediaCaptureHandler]; this widget renders the
  * question's constraints, the capture / choose-file actions, and a preview of the current answer.
  *
- * The organizer's source mode is made explicit: with the ODK `new` appearance
- * ([MediaCaptureSpec.requireNewCapture]) the card is badged **Capture only**, offers only live
- * capture (and only live retakes), and shows an error when the host can't capture; otherwise it is
- * badged **Capture or upload** and offers both the primary capture action and a secondary "Choose
- * from device" upload. The same widget serves the mobile runner and the compact web layout.
+ * Only a restriction is called out: with the ODK `new` appearance
+ * ([MediaCaptureSpec.requireNewCapture]) the card has a **Capture only** chip, offers only live
+ * capture (and only live retakes), and shows an error when the host can't capture. Otherwise there
+ * is no chip: the primary capture action and the secondary "Choose from device" upload already show
+ * both sources. The same widget serves the mobile runner and the compact web layout.
  */
 @Composable
 internal fun MediaCaptureWidget(
@@ -119,7 +119,7 @@ internal fun MediaCaptureWidget(
 
   // "Capture only" (ODK `new` appearance) locks the question to live camera / microphone capture;
   // otherwise collectors may capture or upload an existing file. Generic file questions only pick.
-  val captureOnly = spec.requireNewCapture && spec.kind != MediaCaptureKind.FILE
+  val captureOnly = isCaptureOnly(spec)
   val canCapture =
     spec.kind != MediaCaptureKind.FILE && handler.supports(spec.kind, MediaCaptureSource.CAPTURE)
   val canPick =

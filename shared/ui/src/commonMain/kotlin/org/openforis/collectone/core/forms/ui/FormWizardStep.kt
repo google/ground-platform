@@ -182,23 +182,28 @@ fun isControlWaitingForGeometryCapture(control: ComponentState.ControlState): Bo
 
 /**
  * Returns `true` if [step] contains a geometry question (`TYPE_GEOPOINT`, `TYPE_GEOTRACE`, or
- * `TYPE_GEOSHAPE`) that has not yet had sufficient coordinates captured.
+ * `TYPE_GEOSHAPE`) that still has to be captured before Next moves on: a required one without
+ * sufficient coordinates, or an optional one left half drawn. An optional geometry question without
+ * any answer doesn't hold the step back.
  */
 fun isWaitingForGeometryCapture(
   step: FormWizardStep,
   variant: FormVariant = FormVariant.MOBILE,
 ): Boolean =
   when (step) {
-    is FormWizardStep.QuestionStep ->
-      incompatibleQuestionTypeForVariant(step.control, variant) == null &&
-        isControlWaitingForGeometryCapture(step.control)
+    is FormWizardStep.QuestionStep -> blocksNextUntilGeometryCaptured(step.control, variant)
     is FormWizardStep.FieldListGroupStep ->
-      step.controls.any {
-        incompatibleQuestionTypeForVariant(it, variant) == null &&
-          isControlWaitingForGeometryCapture(it)
-      }
+      step.controls.any { blocksNextUntilGeometryCaptured(it, variant) }
     else -> false
   }
+
+private fun blocksNextUntilGeometryCaptured(
+  control: ComponentState.ControlState,
+  variant: FormVariant,
+): Boolean =
+  incompatibleQuestionTypeForVariant(control, variant) == null &&
+    isControlWaitingForGeometryCapture(control) &&
+    (control.fieldState.isRequired || !control.fieldState.isEmpty)
 
 /**
  * Returns `true` if [step] represents an optional question (all its input controls are not

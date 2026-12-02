@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.LocationOn
@@ -68,13 +67,11 @@ import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_available_offline
 import org.openforis.collectone.mobile.resources.mobile_download
-import org.openforis.collectone.mobile.resources.mobile_open
 import org.openforis.collectone.mobile.resources.mobile_remove_from_device
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_private_submissions
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_public_data
@@ -91,9 +88,10 @@ import org.openforis.collectone.mobile.resources.mobile_unavailable
  * - Survey location & coordinates
  * - Organization the survey belongs to, if any
  * - Survey description
- * - `Available offline` next to the action to open the survey in the Main Survey UI (`Open`) on
- *   downloaded surveys, or a Download CTA
+ * - `Available offline` on downloaded surveys, or a Download CTA
  *
+ * Tapping the card of a downloaded survey opens it in the Main Survey UI ([onOpenSurveyClick]);
+ * tapping any other card, or its Download button, only downloads the survey ([onDownloadClick]).
  * Downloaded and other surveys share one outline; the action row tells them apart.
  */
 @Composable
@@ -113,12 +111,20 @@ internal fun SurveyListItemCard(
       MaterialTheme.colorScheme.surface
     }
 
+  // The card is the only way to open a downloaded survey, so its description says so.
+  val cardDescription =
+    if (survey.isDownloaded) {
+      stringResource(Res.string.mobile_survey_open_content_description, survey.title)
+    } else {
+      survey.title
+    }
+
   OutlinedCard(
     onClick = if (survey.isDownloaded) onOpenSurveyClick else onDownloadClick,
     modifier =
       Modifier.fillMaxWidth().height(308.dp).semantics(mergeDescendants = true) {
         role = Role.Button
-        contentDescription = survey.title
+        contentDescription = cardDescription
         this.traversalIndex = traversalIndex
       },
     shape = MaterialTheme.shapes.large,
@@ -221,28 +227,18 @@ internal fun SurveyListItemCard(
           )
         }
 
-        SurveyCardActionRow(
-          survey = survey,
-          onDownloadClick = onDownloadClick,
-          onOpenSurveyClick = onOpenSurveyClick,
-        )
+        SurveyCardActionRow(survey = survey, onDownloadClick = onDownloadClick)
       }
     }
   }
 }
 
 /**
- * Bottom row of a survey card: `Available offline` and the `Open` button on a downloaded survey,
- * the `Download` button otherwise.
+ * Bottom row of a survey card: `Available offline` on a downloaded survey (tapping the card opens
+ * it), the `Download` button otherwise.
  */
 @Composable
-private fun SurveyCardActionRow(
-  survey: SurveyPreviewItem,
-  onDownloadClick: () -> Unit,
-  onOpenSurveyClick: () -> Unit,
-) {
-  val openDescription =
-    stringResource(Res.string.mobile_survey_open_content_description, survey.title)
+private fun SurveyCardActionRow(survey: SurveyPreviewItem, onDownloadClick: () -> Unit) {
   val downloadDescription =
     stringResource(Res.string.mobile_survey_download_content_description, survey.title)
   Row(
@@ -268,30 +264,6 @@ private fun SurveyCardActionRow(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
-        )
-      }
-      FilledTonalButton(
-        onClick = onOpenSurveyClick,
-        modifier =
-          Modifier.height(40.dp).semantics(mergeDescendants = true) {
-            role = Role.Button
-            contentDescription = openDescription
-          },
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-      ) {
-        Text(
-          text = stringResource(Res.string.mobile_open),
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.Bold,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          softWrap = false,
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
         )
       }
     } else {

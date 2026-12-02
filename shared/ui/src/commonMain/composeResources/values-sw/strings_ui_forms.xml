@@ -81,7 +81,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Tafadhali rekodi mahali au weka pini kabla ya kuendelea.</string>
-  <string name="forms_blocker_optional">Tafadhali rekebisha makosa ya uthibitishaji yaliyo hapo juu au ruka ili kuendelea.</string>
   <string name="forms_blocker_required">Tafadhali rekebisha makosa ya uthibitishaji yaliyo hapo juu ili kuendelea.</string>
 
   <!-- Question cards -->
@@ -206,6 +205,8 @@
     <item quantity="one">Herufi %1$d</item>
     <item quantity="other">Herufi %1$d</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">Weka nambari sahihi ya desimali</string>
   <string name="forms_integer_invalid">Weka nambari kamili</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -215,8 +216,10 @@
   <string name="forms_date_invalid">Weka tarehe sahihi katika muundo wa YYYY-MM-DD</string>
   <string name="forms_clear_date">Futa tarehe</string>
   <string name="forms_select_date">Chagua tarehe</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Chagua saa</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Futa saa</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">Sasa</string>
   <string name="forms_no_timestamp">(Hakuna muhuri wa muda uliorekodiwa)</string>
@@ -381,8 +384,6 @@
   <string name="forms_media_record_again">Rekodi tena</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Kurekodi pekee</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">Rekodi au pakia</string>
   <string name="forms_media_live_unavailable_photo">Swali hili linahitaji picha ya moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kupiga.</string>
   <string name="forms_media_live_unavailable_video">Swali hili linahitaji video ya moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kurekodi.</string>
   <string name="forms_media_live_unavailable_audio">Swali hili linahitaji sauti iliyorekodiwa moja kwa moja, ambayo kifaa/kivinjari hiki hakiwezi kurekodi.</string>

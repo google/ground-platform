@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -54,12 +55,16 @@ class MainSurveySheetHandleTest {
       it.waitForIdle()
 
       // Expanded: no handle; the Close button sits right under the floating search bar, which
-      // reserves 66 dp.
+      // reserves 66 dp, to the right of the survey's title.
       it.onAllNodesWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertCountEquals(0)
       val close = it.onNodeWithContentDescription(COLLAPSE_LIST)
-      val closeTop = close.getUnclippedBoundsInRoot().top
-      assertTrue(closeTop >= 66.dp, "close button at $closeTop")
-      assertTrue(closeTop < 66.dp + 40.dp, "close button at $closeTop")
+      val closeBounds = close.getUnclippedBoundsInRoot()
+      assertTrue(closeBounds.top >= 66.dp, "close button at ${closeBounds.top}")
+      assertTrue(closeBounds.top < 66.dp + 40.dp, "close button at ${closeBounds.top}")
+      val title =
+        it.onNodeWithText(state.activeSurveyAccess.activeSurvey.title).getUnclippedBoundsInRoot()
+      assertTrue(closeBounds.left >= title.right, "close ($closeBounds) right of title ($title)")
+      assertTrue(closeBounds.top < title.bottom && closeBounds.bottom > title.top, "same line")
 
       close.performClick()
       it.waitForIdle()
@@ -69,26 +74,26 @@ class MainSurveySheetHandleTest {
     }
 
   @Test
-  fun selectedFeature_hasNoHandleOnceExpanded_andItsBackArrowIsInItsHeader() =
+  fun selectedFeature_hasNoHandleOnceExpanded_andItsCloseButtonIsInItsHeader() =
     runMobileNavigationTest {
       val state = show()
       it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
       it.waitForIdle()
 
-      // Peeking: the handle, and Back next to the feature's name.
+      // Peeking: the handle, and Close after the feature's name instead of a Back arrow.
       it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
-      it.onNodeWithContentDescription(BACK_TO_FEATURES).assertExists()
+      it.onNodeWithContentDescription(CLOSE_FEATURE).assertExists()
 
       it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
       it.waitForIdle()
 
       it.onAllNodesWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertCountEquals(0)
-      // No Close button either: Back returns to the list.
+      // The list's Close button doesn't show: the feature's own returns to the list.
       it.onAllNodesWithContentDescription(COLLAPSE_LIST).assertCountEquals(0)
-      val backTop = it.onNodeWithContentDescription(BACK_TO_FEATURES).getUnclippedBoundsInRoot().top
-      assertTrue(backTop >= 66.dp, "back arrow at $backTop")
+      val closeTop = it.onNodeWithContentDescription(CLOSE_FEATURE).getUnclippedBoundsInRoot().top
+      assertTrue(closeTop >= 66.dp, "close button at $closeTop")
 
-      it.onNodeWithContentDescription(BACK_TO_FEATURES).performClick()
+      it.onNodeWithContentDescription(CLOSE_FEATURE).performClick()
       it.waitForIdle()
 
       assertTrue(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId == null)
@@ -97,6 +102,6 @@ class MainSurveySheetHandleTest {
   private companion object {
     const val NYR_104 = "00000007-640e-5ed7-9874-4d6b6717f21d"
     const val COLLAPSE_LIST = "Collapse list sheet to map"
-    const val BACK_TO_FEATURES = "Back to all map features"
+    const val CLOSE_FEATURE = "Close details"
   }
 }

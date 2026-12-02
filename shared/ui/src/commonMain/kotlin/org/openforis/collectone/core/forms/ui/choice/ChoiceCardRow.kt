@@ -17,7 +17,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -134,18 +133,7 @@ internal fun ChoiceCardRow(
             color = colorStyle.swatchColor,
             contentColor = colorStyle.onSwatchColor,
             border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
-          ) {
-            if (isSelected) {
-              Box(contentAlignment = Alignment.Center) {
-                Icon(
-                  imageVector = Icons.Default.Check,
-                  contentDescription = null,
-                  tint = colorStyle.onSwatchColor,
-                  modifier = Modifier.size(16.dp),
-                )
-              }
-            }
-          }
+          ) {}
         }
         Column(
           modifier = Modifier.weight(1f),
@@ -204,15 +192,26 @@ internal fun ChoiceCardRow(
             }
           }
         }
-        if (isSelected && colorStyle == null) {
-          Icon(
-            imageVector = Icons.Default.Check,
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.size(20.dp),
-          )
-        }
+        if (isSelected) SelectedChoiceCheckMark()
       }
     }
   }
+}
+
+/** Test tag of the check mark of a selected answer option. */
+internal const val SELECTED_CHOICE_CHECK_TAG = "choice-selected-check"
+
+/**
+ * The mark of a selected answer option in multiple-choice and Likert questions: a check on its own
+ * at the end of the row, in the theme's `primary` (green in the Collect One palette), with no
+ * circle or swatch around it. Options with and without a choice color use the same mark.
+ */
+@Composable
+internal fun SelectedChoiceCheckMark() {
+  Icon(
+    imageVector = Icons.Default.Check,
+    contentDescription = null,
+    tint = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.size(20.dp).testTag(SELECTED_CHOICE_CHECK_TAG),
+  )
 }

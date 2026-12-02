@@ -27,7 +27,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,8 +43,8 @@ import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.RepeatEntryDeleteButton
 import org.openforis.collectone.core.forms.ui.RepeatStepContext
 import org.openforis.collectone.core.forms.ui.breadcrumbsWithinEntry
-import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.repeatEntrySummary
 import org.openforis.collectone.core.forms.ui.resources.Res
@@ -53,6 +53,9 @@ import org.openforis.collectone.core.forms.ui.resources.forms_repeat_entry_posit
 import org.openforis.collectone.core.forms.ui.resources.forms_repeat_next_entry
 import org.openforis.collectone.core.forms.ui.resources.forms_repeat_previous_entry
 
+/** Test tag of the [RepeatEntryBar]. */
+const val REPEAT_ENTRY_BAR_TAG = "repeat-entry-bar"
+
 /**
  * Header of a step inside a repeat entry: a top row with the groups above the entry, the entry's
  * full-width title, and Delete; and a bottom row with previous/next entry arrows (when more than
@@ -60,6 +63,9 @@ import org.openforis.collectone.core.forms.ui.resources.forms_repeat_previous_en
  * entries** back to the repeat's list. Delete asks for confirmation when the entry holds answers
  * and then returns to the list, since the entry's screens are gone. Repeats whose entry count is
  * fixed by the form have no list or Delete, but still keep previous/next entry navigation.
+ *
+ * The header is a square-cornered band as wide as the screen: the runner keeps it right under the
+ * form's banner, outside the scrolling step, so the collector always sees which entry they are in.
  */
 @Composable
 internal fun RepeatEntryBar(
@@ -75,18 +81,14 @@ internal fun RepeatEntryBar(
   val prevPath = controller.previousRepeatInstancePath(repeatContext)
   val nextPath = controller.nextRepeatInstancePath(repeatContext)
   val showEntryStepper = repeatContext.totalInstances > 1 || prevPath != null || nextPath != null
-  Card(
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    colors =
-      CardDefaults.cardColors(
-        containerColor = colors.secondaryContainer,
-        contentColor = colors.onSecondaryContainer,
-      ),
+  Surface(
+    modifier = Modifier.fillMaxWidth().testTag(REPEAT_ENTRY_BAR_TAG),
+    color = colors.secondaryContainer,
+    contentColor = colors.onSecondaryContainer,
   ) {
     Column(
       modifier =
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
       verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
       Row(

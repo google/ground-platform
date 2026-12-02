@@ -21,8 +21,6 @@
   <string name="mobile_cancel">Ghairi</string>
   <!-- Confirm button of dialogs that remove offline data from the device. -->
   <string name="mobile_remove">Ondoa</string>
-  <!-- Button that opens a downloaded survey. -->
-  <string name="mobile_open">Fungua</string>
   <!-- Button that downloads a survey or offline map to the device. -->
   <string name="mobile_download">Pakua</string>
   <!-- Status text on the card of a survey stored on the device. -->
@@ -90,7 +88,7 @@
   <string name="mobile_survey_badge_private_submissions">Mawasilisho ya faragha</string>
   <!-- Accessibility description of a survey card's overflow menu button. %1$s: survey title. -->
   <string name="mobile_survey_more_options_content_description">Chaguo zaidi za %1$s</string>
-  <!-- Accessibility description of the Open button. %1$s: survey title. -->
+  <!-- Accessibility description of a downloaded survey's card, which opens the survey. %1$s: survey title. -->
   <string name="mobile_survey_open_content_description">Fungua %1$s</string>
   <!-- Accessibility description of the Download button. %1$s: survey title. -->
   <string name="mobile_survey_download_content_description">Pakua %1$s</string>
@@ -150,8 +148,6 @@
   <string name="mobile_recenter">Rudisha katikati</string>
   <!-- Accessibility description of the map chip when the camera follows the user's GPS location. -->
   <string name="mobile_gps_auto_center">GPS katikati kiotomatiki</string>
-  <!-- Map chip shown when the user has panned the map away from their GPS location. -->
-  <string name="mobile_gps_panned">Imesogezwa</string>
   <!-- Map chip. %1$s: GPS signal status (e.g. "High accuracy"). -->
   <string name="mobile_gps_status">GPS: %1$s</string>
   <!-- Accessibility description of the floating button that opens the list of forms. -->
@@ -159,10 +155,15 @@
   <string name="mobile_available_forms_title">Fomu za ukusanyaji data zinazopatikana</string>
   <string name="mobile_available_forms_subtitle">Chagua fomu ili kuanza kukusanya data.</string>
   <string name="mobile_available_forms_close">Funga fomu zinazopatikana</string>
-  <!-- Badge on a form. %1$d: number of questions in the form. -->
+  <!-- Details line of a form in the form selector. %1$d: number of questions in the form. -->
   <plurals name="mobile_form_question_count">
     <item quantity="one">Swali %1$d</item>
     <item quantity="other">Maswali %1$d</item>
+  </plurals>
+  <!-- Estimated time to fill in a form, shown after its question count. %1$d: number of minutes. -->
+  <plurals name="mobile_form_estimated_minutes">
+    <item quantity="one">Takriban dakika %1$d</item>
+    <item quantity="other">Takriban dakika %1$d</item>
   </plurals>
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
@@ -254,15 +255,13 @@
     <item quantity="one">Utafiti %1$d ulio tayari nje ya mtandao kwenye kifaa hiki</item>
     <item quantity="other">Tafiti %1$d zilizo tayari nje ya mtandao kwenye kifaa hiki</item>
   </plurals>
-  <!-- Badge on the currently open survey. -->
-  <string name="mobile_survey_badge_active">AMILIFU</string>
+  <!-- Badge on the survey the user currently has open, in the downloaded surveys list. -->
+  <string name="mobile_survey_badge_current">Utafiti wa sasa</string>
   <!-- Survey card details. %1$s: survey location (e.g. "Kenya"); %2$d: number of map locations. -->
   <plurals name="mobile_survey_location_entity_count">
     <item quantity="one">%1$s • mahali %2$d</item>
     <item quantity="other">%1$s • maeneo %2$d</item>
   </plurals>
-  <!-- Button that switches to another downloaded survey. -->
-  <string name="mobile_switch">Badilisha</string>
   <string name="mobile_browse_more_surveys">Vinjari na upakue tafiti zaidi</string>
 
   <!-- Offline maps screen -->

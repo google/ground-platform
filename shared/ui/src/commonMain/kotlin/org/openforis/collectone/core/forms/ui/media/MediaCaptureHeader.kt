@@ -29,13 +29,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.resolve
+import org.openforis.collectone.core.forms.ui.resources.Res
+import org.openforis.collectone.core.forms.ui.resources.forms_media_capture_only
 
 @Composable
 internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
@@ -76,37 +78,41 @@ internal fun MediaCaptureHeader(spec: MediaCaptureSpec) {
         )
       }
     }
-    if (spec.kind != MediaCaptureKind.FILE) MediaSourceBadge(spec.requireNewCapture)
+    // Capture or upload is what collectors expect, so only the capture-only restriction is called
+    // out; the actions below already show both sources otherwise.
+    if (isCaptureOnly(spec)) CaptureOnlyBadge()
   }
 }
 
-/** "Capture only" (locked) or "Capture or upload" badge, so collectors see the mode up front. */
+/** Test tag of the "Capture only" chip of a media question restricted to live capture. */
+internal const val MEDIA_CAPTURE_ONLY_BADGE_TAG = "media-capture-only-badge"
+
+/** "Capture only" (locked) chip, so collectors see up front that they can't upload a file. */
 @Composable
-private fun MediaSourceBadge(captureOnly: Boolean) {
+private fun CaptureOnlyBadge() {
   val colors = MaterialTheme.colorScheme
   Surface(
+    modifier = Modifier.testTag(MEDIA_CAPTURE_ONLY_BADGE_TAG),
     shape = MaterialTheme.shapes.small,
-    color = if (captureOnly) colors.tertiaryContainer else colors.surfaceContainerHigh,
-    contentColor = if (captureOnly) colors.onTertiaryContainer else colors.onSurfaceVariant,
+    color = colors.tertiaryContainer,
+    contentColor = colors.onTertiaryContainer,
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-      if (captureOnly) {
-        Icon(
-          imageVector = LockIcon,
-          contentDescription = null,
-          tint = colors.onTertiaryContainer,
-          modifier = Modifier.size(12.dp),
-        )
-      }
+      Icon(
+        imageVector = LockIcon,
+        contentDescription = null,
+        tint = colors.onTertiaryContainer,
+        modifier = Modifier.size(12.dp),
+      )
       Text(
-        text = stringResource(mediaSourceModeLabel(captureOnly)),
+        text = stringResource(Res.string.forms_media_capture_only),
         style =
           MaterialTheme.typography.labelSmall.copy(
-            color = if (captureOnly) colors.onTertiaryContainer else colors.onSurfaceVariant,
+            color = colors.onTertiaryContainer,
             fontWeight = FontWeight.Medium,
           ),
         maxLines = 1,

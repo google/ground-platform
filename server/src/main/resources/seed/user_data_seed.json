@@ -19943,6 +19943,36 @@
                           "type": "TYPE_DOUBLE"
                         }
                       ]
+                    },
+                    {
+                      "name": "species_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_species_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_subspecies",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_subspecies_other",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -20284,6 +20314,281 @@
                       }
                     }
                   ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_subspecies",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_australis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. australis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_borealis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. borealis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra_minor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra subsp. minor"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana_pallida"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana subsp. pallida"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_montana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. montana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_riparia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. riparia"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ],
               "bindings": [
@@ -20400,6 +20705,41 @@
                   "fieldPath": "sampled_trees/stem_dbh_cm",
                   "type": "TYPE_DOUBLE",
                   "requiredExpression": "true()"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
                 }
               ]
             },
@@ -20746,6 +21086,106 @@
                           "type": "CONTROL_INPUT",
                           "label": {
                             "text": "Measured Stem DBH (cm)"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "species_taxonomy",
+                    "label": {
+                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other genus"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other species"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Subspecies"
+                          },
+                          "hint": {
+                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_subspecies",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other subspecies"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
                           }
                         }
                       }
@@ -23322,6 +23762,36 @@
                           "type": "TYPE_DOUBLE"
                         }
                       ]
+                    },
+                    {
+                      "name": "species_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_species_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_subspecies",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_subspecies_other",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -23663,6 +24133,281 @@
                       }
                     }
                   ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_subspecies",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_australis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. australis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_borealis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. borealis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra_minor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra subsp. minor"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana_pallida"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana subsp. pallida"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_montana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. montana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_riparia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. riparia"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ],
               "bindings": [
@@ -23779,6 +24524,41 @@
                   "fieldPath": "sampled_trees/stem_dbh_cm",
                   "type": "TYPE_DOUBLE",
                   "requiredExpression": "true()"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
                 }
               ]
             },
@@ -24125,6 +24905,106 @@
                           "type": "CONTROL_INPUT",
                           "label": {
                             "text": "Measured Stem DBH (cm)"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "species_taxonomy",
+                    "label": {
+                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other genus"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other species"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Subspecies"
+                          },
+                          "hint": {
+                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_subspecies",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other subspecies"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
                           }
                         }
                       }
@@ -29747,6 +30627,36 @@
                           "type": "TYPE_DOUBLE"
                         }
                       ]
+                    },
+                    {
+                      "name": "species_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_species_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_subspecies",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_subspecies_other",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -30088,6 +30998,281 @@
                       }
                     }
                   ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_subspecies",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_australis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. australis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_borealis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. borealis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra_minor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra subsp. minor"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana_pallida"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana subsp. pallida"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_montana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. montana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_riparia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. riparia"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ],
               "bindings": [
@@ -30204,6 +31389,41 @@
                   "fieldPath": "sampled_trees/stem_dbh_cm",
                   "type": "TYPE_DOUBLE",
                   "requiredExpression": "true()"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
                 }
               ]
             },
@@ -30550,6 +31770,106 @@
                           "type": "CONTROL_INPUT",
                           "label": {
                             "text": "Measured Stem DBH (cm)"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "species_taxonomy",
+                    "label": {
+                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other genus"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other species"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Subspecies"
+                          },
+                          "hint": {
+                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_subspecies",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other subspecies"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
                           }
                         }
                       }
@@ -32668,6 +33988,36 @@
                           "type": "TYPE_DOUBLE"
                         }
                       ]
+                    },
+                    {
+                      "name": "species_taxonomy",
+                      "type": "TYPE_MESSAGE",
+                      "fields": [
+                        {
+                          "name": "taxon_genus",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_genus_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_species",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_species_other",
+                          "type": "TYPE_STRING"
+                        },
+                        {
+                          "name": "taxon_subspecies",
+                          "type": "TYPE_SELECT_MULTIPLE"
+                        },
+                        {
+                          "name": "taxon_subspecies_other",
+                          "type": "TYPE_STRING"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -33009,6 +34359,281 @@
                       }
                     }
                   ]
+                },
+                {
+                  "id": "taxon_genus",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_species",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "taxon_subspecies",
+                  "rows": [
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_australis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. australis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta_borealis"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea alta subsp. borealis"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_alta"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra_minor"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Arborea rubra subsp. minor"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "arborea_rubra"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana_pallida"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia nana subsp. pallida"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_nana"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_montana"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. montana"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera_riparia"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Lumifolia vera subsp. riparia"
+                          }
+                        },
+                        "parent_value": {
+                          "scalarValue": {
+                            "stringValue": "lumifolia_vera"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fields": {
+                        "name": {
+                          "scalarValue": {
+                            "stringValue": "other"
+                          }
+                        },
+                        "label": {
+                          "scalarValue": {
+                            "stringValue": "Other"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               ],
               "bindings": [
@@ -33125,6 +34750,41 @@
                   "fieldPath": "sampled_trees/stem_dbh_cm",
                   "type": "TYPE_DOUBLE",
                   "requiredExpression": "true()"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus",
+                  "type": "TYPE_SELECT_MULTIPLE"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_genus_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_genus, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_genus) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_species_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_species, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies",
+                  "type": "TYPE_SELECT_MULTIPLE",
+                  "relevantExpression": "string-length(/data/species_taxonomy/taxon_species) > 0"
+                },
+                {
+                  "fieldPath": "species_taxonomy/taxon_subspecies_other",
+                  "type": "TYPE_STRING",
+                  "relevantExpression": "selected(/data/species_taxonomy/taxon_subspecies, 'other')",
+                  "constraintExpression": "string-length(.) <= 60",
+                  "constraintMessage": "Enter a name of up to 60 characters."
                 }
               ]
             },
@@ -33471,6 +35131,106 @@
                           "type": "CONTROL_INPUT",
                           "label": {
                             "text": "Measured Stem DBH (cm)"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "group": {
+                    "fieldRef": "species_taxonomy",
+                    "label": {
+                      "text": "Species Observed (Cascading Multi-Select with Other)"
+                    },
+                    "appearance": "field-list",
+                    "components": [
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Genus"
+                          },
+                          "hint": {
+                            "text": "Select every genus you observed. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_genus",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_genus_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other genus"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Species"
+                          },
+                          "hint": {
+                            "text": "Lists the species of the genera you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_species",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_species_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other species"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies",
+                          "type": "CONTROL_SELECT_MULTIPLE",
+                          "label": {
+                            "text": "Subspecies"
+                          },
+                          "hint": {
+                            "text": "Lists the subspecies of the species you selected. Select Other to type one that isn't listed."
+                          },
+                          "itemset": {
+                            "instanceId": "taxon_subspecies",
+                            "nodesetFilter": "string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)",
+                            "valueRef": "name",
+                            "labelRef": "label"
+                          }
+                        }
+                      },
+                      {
+                        "control": {
+                          "fieldRef": "taxon_subspecies_other",
+                          "type": "CONTROL_INPUT",
+                          "label": {
+                            "text": "Other subspecies"
+                          },
+                          "hint": {
+                            "text": "Type the name as you would record it in your field notes."
                           }
                         }
                       }

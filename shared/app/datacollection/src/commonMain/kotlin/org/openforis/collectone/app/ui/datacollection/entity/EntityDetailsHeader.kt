@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CollapseContent
 import androidx.compose.material3.Icon
@@ -38,55 +37,56 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.resources.Res
-import org.openforis.collectone.app.resources.app_back_to_all_map_features
 import org.openforis.collectone.app.resources.app_close_details
 import org.openforis.collectone.app.resources.app_collapse_details
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 
 /**
- * Header of an entity's details surface: optional back button, layer marker (the entity's [layer]
- * color and icon, or its geometry icon when [layer] is `null`), label, status chip with an optional
- * [statusAccessory] next to it, optional [trailingActions], an optional collapse button, and an
- * optional close button (rendered only when [onClose] is non-null).
- * - [showStatus]: whether to show the status row (status chip and [statusAccessory]) under the
- *   label. The web details card turns it off and shows a compact status chip in its `Data` tab
- *   body.
+ * Header of an entity's details surface: layer marker (the entity's [layer] color and icon, or its
+ * geometry icon when [layer] is `null`), label with an optional [statusAccessory] right after it,
+ * status chip, optional [trailingActions], an optional collapse button, and an optional close
+ * button (rendered only when [onClose] is non-null) at the end.
+ * - [showStatus]: whether to show the [statusAccessory] after the label and the status chip under
+ *   it. The web details card turns it off and shows a compact status chip in its `Data` tab body.
  */
 @Composable
 fun EntityDetailsHeader(
   entity: GeospatialEntityItem,
   onClose: (() -> Unit)?,
   modifier: Modifier = Modifier,
-  onBack: (() -> Unit)? = null,
-  backContentDescription: String = stringResource(Res.string.app_back_to_all_map_features),
   onCollapse: (() -> Unit)? = null,
   showStatus: Boolean = true,
   statusAccessory: @Composable () -> Unit = {},
   trailingActions: @Composable () -> Unit = {},
   layer: MapLayerItem? = null,
 ) {
+  // With the status under the label, everything lines up on the label's first line instead of on
+  // the middle of the header: the marker, the status accessory, and the buttons at the end.
+  val firstLineInset = if (showStatus) FirstLineInset else 0.dp
   Row(
     modifier = modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = if (showStatus) Alignment.Top else Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    if (onBack != null) {
-      IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-          contentDescription = backContentDescription,
-          modifier = Modifier.size(20.dp),
-        )
-      }
-    }
     if (layer != null) {
-      EntityLayerMarker(entity = entity, layer = layer, size = 24.dp)
+      EntityLayerMarker(
+        entity = entity,
+        layer = layer,
+        size = 24.dp,
+        modifier = Modifier.padding(top = firstLineInset),
+      )
     } else {
-      EntityGeometryIcon(entity = entity, size = 22.dp)
+      EntityGeometryIcon(
+        entity = entity,
+        size = 22.dp,
+        modifier = Modifier.padding(top = firstLineInset),
+      )
     }
-    Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+    Column(
+      modifier = Modifier.weight(1f).padding(horizontal = 4.dp).padding(top = firstLineInset)
+    ) {
       Row(
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (showStatus) Alignment.Top else Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         Text(
@@ -134,3 +134,9 @@ fun EntityDetailsHeader(
     }
   }
 }
+
+/**
+ * How far the label's first line sits below the top of the header, so its middle is level with the
+ * middle of the 32 dp buttons at the end.
+ */
+private val FirstLineInset = 4.dp

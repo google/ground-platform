@@ -124,9 +124,7 @@
   <!-- Badge: a map feature is selected and the form can continue. -->
   <string name="app_ready">Prêt</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
-  <string name="app_entity_ref_map_hint">Appuyez sur une entité (%1$s) sur la carte ou ci-dessous pour la sélectionner</string>
-  <!-- Heading of the list of map features shown on the map. %1$s = map layer name. -->
-  <string name="app_dataset_on_map">%1$s sur la carte</string>
+  <string name="app_entity_ref_map_hint">Appuyez sur une entité (%1$s) sur la carte pour la sélectionner</string>
   <!-- Accessibility label of the search icon. -->
   <string name="app_search_map_features">Rechercher des entités cartographiques</string>
   <!-- Accessibility label of the button that clears the search field. -->
@@ -168,8 +166,6 @@
   <string name="app_consent_organizer_terms">Conditions de l’organisateur de l’enquête</string>
   <!-- Button accepting the consent terms. -->
   <string name="app_consent_accept">J’ai compris, continuer</string>
-  <!-- Accessibility label of the back button in map feature details. -->
-  <string name="app_back_to_all_map_features">Retour à toutes les entités cartographiques</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_details">Réduire les détails</string>
   <!-- Accessibility label. -->

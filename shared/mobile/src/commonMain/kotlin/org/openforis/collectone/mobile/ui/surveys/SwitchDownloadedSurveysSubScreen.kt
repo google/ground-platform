@@ -37,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +54,6 @@ import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.mobile.resources.Res
@@ -61,12 +61,10 @@ import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_browse_more_surveys
 import org.openforis.collectone.mobile.resources.mobile_downloaded_surveys_count
 import org.openforis.collectone.mobile.resources.mobile_downloaded_surveys_title
-import org.openforis.collectone.mobile.resources.mobile_open
-import org.openforis.collectone.mobile.resources.mobile_survey_badge_active
+import org.openforis.collectone.mobile.resources.mobile_survey_badge_current
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_private_submissions
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_public_data
 import org.openforis.collectone.mobile.resources.mobile_survey_location_entity_count
-import org.openforis.collectone.mobile.resources.mobile_switch
 import org.openforis.collectone.mobile.resources.mobile_unavailable
 
 /**
@@ -74,7 +72,10 @@ import org.openforis.collectone.mobile.resources.mobile_unavailable
  * which have already been downloaded to the device, plus a primary action button (`"Browse &
  * download more surveys"`) which navigates to the full `Download surveys` screen.
  *
- * @param downloadedSurveys the surveys downloaded to the device; [activeSurveyId] is highlighted.
+ * Tapping a survey's card opens it (or switches to it); the cards have no buttons of their own.
+ *
+ * @param downloadedSurveys the surveys downloaded to the device. The one with [activeSurveyId] (the
+ *   survey the user has open) is listed first, highlighted, and marked `Current survey`.
  * @param onOpenSurvey opens a survey in the Main Survey UI.
  * @param onBrowseMoreSurveys opens the full `Download surveys` screen.
  * @param onBack closes the sub-screen from the Back arrow at the top left; null hides the arrow
@@ -88,7 +89,10 @@ internal fun SwitchDownloadedSurveysSubScreen(
   onBrowseMoreSurveys: () -> Unit,
   onBack: (() -> Unit)?,
 ) {
-  val downloadedList = downloadedSurveys
+  val downloadedList =
+    remember(downloadedSurveys, activeSurveyId) {
+      currentSurveyFirst(downloadedSurveys, activeSurveyId)
+    }
 
   Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -145,7 +149,7 @@ internal fun SwitchDownloadedSurveysSubScreen(
         onClick = { onOpenSurvey(survey.id) },
         modifier = Modifier.fillMaxWidth().height(260.dp),
         shape = MaterialTheme.shapes.medium,
-        // Every card has the same outline; the active survey is marked by its badge and its tint.
+        // Every card has the same outline; the current survey is marked by its badge and its tint.
         border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
         colors =
           CardDefaults.outlinedCardColors(
@@ -182,7 +186,7 @@ internal fun SwitchDownloadedSurveysSubScreen(
               ) {
                 if (isActive) {
                   TonalBadge(
-                    text = stringResource(Res.string.mobile_survey_badge_active),
+                    text = stringResource(Res.string.mobile_survey_badge_current),
                     tone = BadgeTone.PRIMARY,
                     outlined = true,
                   )
@@ -205,7 +209,8 @@ internal fun SwitchDownloadedSurveysSubScreen(
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Column(
-                modifier = Modifier.weight(1f).grayscale(survey.isClosed),
+                // Leaves room for the visibility icon at the top end of the card.
+                modifier = Modifier.weight(1f).padding(end = 32.dp).grayscale(survey.isClosed),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
               ) {
                 Text(
@@ -254,25 +259,6 @@ internal fun SwitchDownloadedSurveysSubScreen(
                   overflow = TextOverflow.Ellipsis,
                 )
               }
-              Spacer(modifier = Modifier.width(8.dp))
-              if (isActive) {
-                FilledTonalButton(
-                  onClick = { onOpenSurvey(survey.id) },
-                  shape = MaterialTheme.shapes.small,
-                ) {
-                  Text(
-                    text = stringResource(Res.string.mobile_open),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                  )
-                }
-              } else {
-                Button(onClick = { onOpenSurvey(survey.id) }, shape = MaterialTheme.shapes.small) {
-                  Text(
-                    text = stringResource(Res.string.mobile_switch),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                  )
-                }
-              }
             }
             SurveyVisibilityIcon(
               survey = survey,
@@ -311,4 +297,16 @@ internal fun SwitchDownloadedSurveysSubScreen(
       )
     }
   }
+}
+
+/**
+ * [surveys] with the survey the user has open ([currentSurveyId]) moved to the top; the others keep
+ * their order. Unchanged when no survey in the list has that ID.
+ */
+internal fun currentSurveyFirst(
+  surveys: List<SurveyPreviewItem>,
+  currentSurveyId: String,
+): List<SurveyPreviewItem> {
+  val (current, others) = surveys.partition { it.id == currentSurveyId }
+  return current + others
 }

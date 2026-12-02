@@ -14,6 +14,7 @@
 package org.openforis.collectone.mobile.ui.onboarding
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SampleSurveysData
@@ -69,12 +71,14 @@ class MobileSurveyCardLayoutTest {
 
       it.onNodeWithContentDescription("Search surveys").performTextReplacement("Kenya Coffee")
       it.waitForIdle()
+      // A downloaded survey has no Open button: its card opens it, and is described that way.
       it
-        .onNodeWithContentDescription(kenya.title, useUnmergedTree = true)
+        .onNodeWithContentDescription("Open ${kenya.title}", useUnmergedTree = true)
         .assertHeightIsEqualTo(308.dp)
+        .assertHasClickAction()
       it.onNodeWithText("Available offline", useUnmergedTree = true).assertIsDisplayed()
       it.onNodeWithContentDescription("More options for ${kenya.title}").assertIsDisplayed()
-      it.onNodeWithContentDescription("Open ${kenya.title}").assertIsDisplayed()
+      it.onNodeWithText("Open", useUnmergedTree = true).assertDoesNotExist()
 
       // Public survey shows a visibility icon instead of a thumbnail chip. On mobile the icon has
       // no tooltip; its label is only its accessibility description.
@@ -156,6 +160,36 @@ class MobileSurveyCardLayoutTest {
     }
 
   @Test
+  fun downloadSurveyScreen_downloadOnlyDownloads_andTheCardThenOpensTheSurvey() =
+    runMobileNavigationTest {
+      val state = show(MobileRoute.DownloadSurvey)
+      val mekongId = "00000035-caf4-571e-b907-f506f92666ab"
+      fun mekong() =
+        state.viewModels.dashboardSurveys.uiState.value.surveys.first { survey ->
+          survey.id == mekongId
+        }
+      val title = mekong().title
+      assertFalse(mekong().isDownloaded)
+      it.onNodeWithContentDescription("Search surveys").performTextReplacement("Mekong")
+      it.waitForIdle()
+
+      it.onNodeWithContentDescription("Download $title").performClick()
+      it.waitForIdle()
+
+      // Downloaded, but still on Download survey: the survey wasn't opened.
+      assertTrue(mekong().isDownloaded)
+      assertEquals(MobileRoute.DownloadSurvey, state.navigator.backStack.last())
+      it.onNodeWithContentDescription("Search surveys").assertIsDisplayed()
+      it.onNodeWithText("Available offline", useUnmergedTree = true).assertIsDisplayed()
+
+      // Tapping the downloaded survey's card opens it.
+      it.onNodeWithContentDescription("Open $title").performClick()
+      it.waitForIdle()
+      assertEquals(MobileRoute.MainSurvey, state.navigator.backStack.last())
+      assertEquals(mekongId, state.dataHolder.appData.value.activeSurveyId)
+    }
+
+  @Test
   fun switchDownloadedSurveysSubScreen_cardsKeepExact260DpHeightAcrossStates() =
     runDesktopComposeUiTest(width = 412, height = 915) {
       val sample = SampleSurveysData.defaultSampleSurveys().first()
@@ -176,12 +210,14 @@ class MobileSurveyCardLayoutTest {
           state = SurveyLifecycleState.CLOSED,
         )
 
+      val opened = mutableListOf<String>()
+
       setContent {
         AppTheme(darkTheme = false) {
           SwitchDownloadedSurveysSubScreen(
-            downloadedSurveys = listOf(activeCard, inactiveUnavailableCard),
+            downloadedSurveys = listOf(inactiveUnavailableCard, activeCard),
             activeSurveyId = activeCard.id,
-            onOpenSurvey = {},
+            onOpenSurvey = { opened += it },
             onBrowseMoreSurveys = {},
             onBack = {},
           )
@@ -189,12 +225,25 @@ class MobileSurveyCardLayoutTest {
       }
       waitForIdle()
 
-      onNode(hasClickAction() and hasText(activeCard.title, substring = true))
-        .assertHeightIsEqualTo(260.dp)
-      onNode(hasClickAction() and hasText("Extended two-line mangrove", substring = true))
-        .performScrollTo()
-        .assertHeightIsEqualTo(260.dp)
-      onNodeWithText("Open").assertIsDisplayed()
-      onNodeWithText("Switch").assertIsDisplayed()
+      val currentCard = onNode(hasClickAction() and hasText(activeCard.title, substring = true))
+      val otherCard =
+        onNode(hasClickAction() and hasText("Extended two-line mangrove", substring = true))
+      currentCard.assertHeightIsEqualTo(260.dp)
+
+      // The survey the user has open is listed first, though it came second, and is labelled.
+      assertTrue(
+        currentCard.fetchSemanticsNode().positionInRoot.y <
+          otherCard.fetchSemanticsNode().positionInRoot.y
+      )
+      onNodeWithText("Current survey", useUnmergedTree = true).assertIsDisplayed()
+      onNodeWithText("ACTIVE", useUnmergedTree = true).assertDoesNotExist()
+
+      // The cards have no Open or Switch buttons; tapping a card opens its survey.
+      onNodeWithText("Open", useUnmergedTree = true).assertDoesNotExist()
+      onNodeWithText("Switch", useUnmergedTree = true).assertDoesNotExist()
+      otherCard.performScrollTo().assertHeightIsEqualTo(260.dp).performClick()
+      currentCard.performScrollTo().performClick()
+      waitForIdle()
+      assertEquals(listOf(inactiveUnavailableCard.id, activeCard.id), opened)
     }
 }

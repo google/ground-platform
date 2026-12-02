@@ -80,7 +80,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">Vui lòng ghi lại vị trí hoặc ghim điểm trước khi tiếp tục.</string>
-  <string name="forms_blocker_optional">Vui lòng sửa các lỗi xác thực ở trên hoặc bỏ qua để tiếp tục.</string>
   <string name="forms_blocker_required">Vui lòng sửa các lỗi xác thực ở trên để tiếp tục.</string>
 
   <!-- Question cards -->
@@ -197,6 +196,8 @@
   <plurals name="forms_text_char_count">
     <item quantity="other">%1$d ký tự</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">Nhập số thập phân hợp lệ</string>
   <string name="forms_integer_invalid">Nhập số nguyên</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -206,8 +207,10 @@
   <string name="forms_date_invalid">Nhập ngày hợp lệ theo định dạng YYYY-MM-DD</string>
   <string name="forms_clear_date">Xóa ngày</string>
   <string name="forms_select_date">Chọn ngày</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">Chọn giờ</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">Xóa giờ</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">Bây giờ</string>
   <string name="forms_no_timestamp">(Chưa ghi lại dấu thời gian)</string>
@@ -365,8 +368,6 @@
   <string name="forms_media_record_again">Ghi lại lần nữa</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">Chỉ ghi trực tiếp</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">Ghi trực tiếp hoặc tải lên</string>
   <string name="forms_media_live_unavailable_photo">Câu hỏi này cần ảnh chụp trực tiếp, nhưng thiết bị/trình duyệt này không thể chụp.</string>
   <string name="forms_media_live_unavailable_video">Câu hỏi này cần video quay trực tiếp, nhưng thiết bị/trình duyệt này không thể quay.</string>
   <string name="forms_media_live_unavailable_audio">Câu hỏi này cần bản ghi âm trực tiếp, nhưng thiết bị/trình duyệt này không thể ghi âm.</string>

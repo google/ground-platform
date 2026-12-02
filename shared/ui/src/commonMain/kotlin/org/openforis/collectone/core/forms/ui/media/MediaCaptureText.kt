@@ -23,8 +23,6 @@ import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
 import org.openforis.collectone.core.forms.ui.FormUiText
 import org.openforis.collectone.core.forms.ui.resources.Res
-import org.openforis.collectone.core.forms.ui.resources.forms_media_capture_only
-import org.openforis.collectone.core.forms.ui.resources.forms_media_capture_or_upload
 import org.openforis.collectone.core.forms.ui.resources.forms_media_choose_file
 import org.openforis.collectone.core.forms.ui.resources.forms_media_front_camera
 import org.openforis.collectone.core.forms.ui.resources.forms_media_kind_audio
@@ -71,9 +69,12 @@ internal fun retakeActionLabel(kind: MediaCaptureKind): StringResource =
     MediaCaptureKind.FILE -> Res.string.forms_media_replace_file
   }
 
-/** Badge label for a media question's source mode (ODK `new` appearance ⇒ capture only). */
-internal fun mediaSourceModeLabel(captureOnly: Boolean): StringResource =
-  if (captureOnly) Res.string.forms_media_capture_only else Res.string.forms_media_capture_or_upload
+/**
+ * Whether the question at [spec] is restricted to live capture (the ODK `new` appearance), so
+ * collectors can't upload an existing file. Generic file questions only ever pick a file.
+ */
+internal fun isCaptureOnly(spec: MediaCaptureSpec): Boolean =
+  spec.requireNewCapture && spec.kind != MediaCaptureKind.FILE
 
 /**
  * Error shown on a capture-only question when the host can't capture live media, so collectors
@@ -100,12 +101,11 @@ internal fun captureUnavailableMessage(
   }
 
 /**
- * A question's capture constraints, shown joined with ` · ` on one line (e.g. `Max 1024 px ·
- * Capture only`).
+ * A question's capture constraints, shown joined with ` · ` on one line (e.g. `Max 1024 px · Front
+ * camera`). The capture-only restriction isn't among them: it has its own chip in the header.
  */
 internal fun describeMediaConstraints(spec: MediaCaptureSpec): List<FormUiText> = buildList {
   spec.maxPixels?.let { add(FormUiText.Resource(Res.string.forms_media_max_pixels, it)) }
-  if (spec.requireNewCapture) add(FormUiText.Resource(Res.string.forms_media_capture_only))
   if (spec.preferFrontCamera) add(FormUiText.Resource(Res.string.forms_media_front_camera))
 }
 

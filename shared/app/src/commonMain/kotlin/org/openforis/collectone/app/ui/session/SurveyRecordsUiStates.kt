@@ -26,6 +26,7 @@ import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.displayProperties
+import org.openforis.collectone.app.domain.model.hasUploadedCreationOfSubmission
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.ui.AppViewModels
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
@@ -169,6 +170,7 @@ fun SurveyRecordsUiStates.submissionDetailsUiState(
         }
         .toMap(),
     formDefs = dataCollection.survey.formDefs,
+    isUploadedFromThisDevice = uploads.mutations.hasUploadedCreationOfSubmission(submission.id),
   )
 
 /** What the mobile survey's bottom sheet shows: the selected record, or the searchable list. */

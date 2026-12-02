@@ -152,7 +152,7 @@ internal fun GeoGeometryDrawingWidget(
     stringResource(if (isPanned) Res.string.forms_add_point else Res.string.forms_capture_vertex)
 
   Column(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = geoQuestionModifier(),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     // Concise status badge row (vertex count & walking state)

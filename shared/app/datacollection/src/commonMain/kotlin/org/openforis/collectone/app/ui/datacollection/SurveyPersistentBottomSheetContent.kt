@@ -32,9 +32,9 @@ import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFull
 
 /**
  * Persistent bottom sheet content for the mobile map screen (`SurveyMapView`):
- * - [SurveyBottomSheetUiState.EntityDetails]: renders [EntityBottomSheetCard] with an `"All map
- *   features"` back pill, `simplestyle-spec` marker, baseline attributes, form launchers, and `1:N`
- *   submissions.
+ * - [SurveyBottomSheetUiState.EntityDetails]: renders [EntityBottomSheetCard] with a Close button
+ *   that returns to the list, `simplestyle-spec` marker, baseline attributes, form launchers, and
+ *   `1:N` submissions.
  * - [SurveyBottomSheetUiState.SubmissionDetails]: renders [SubmissionFullDetailsCard] for a
  *   standalone [SubmissionPreviewItem] with a back button calling [onReturnToList].
  * - [SurveyBottomSheetUiState.SearchableList]: renders [BottomSheetSearchableListContent], peeking
@@ -44,7 +44,9 @@ import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFull
  * The sheet shows what [uiState] holds; the list and the details send their intents to
  * [listActions] and [detailsActions], and a standalone submission's back button calls
  * [onReturnToList]. The web dashboard shows the list in its left-hand panel
- * ([BottomSheetSearchableListContent]) and details in a floating card instead.
+ * ([BottomSheetSearchableListContent]) and details in a floating card instead. When
+ * [onCollapseList] is set (the list covers the screen), the list's heading shows a Close button to
+ * the right of the survey title that calls it.
  */
 @Composable
 fun SurveyPersistentBottomSheetContent(
@@ -53,6 +55,7 @@ fun SurveyPersistentBottomSheetContent(
   detailsActions: EntityDetailsActions,
   onReturnToList: () -> Unit,
   modifier: Modifier = Modifier,
+  onCollapseList: (() -> Unit)? = null,
 ) {
   when (uiState) {
     is SurveyBottomSheetUiState.EntityDetails ->
@@ -84,6 +87,7 @@ fun SurveyPersistentBottomSheetContent(
         uiState = uiState.list,
         actions = listActions,
         modifier = modifier,
+        onCollapse = onCollapseList,
       )
   }
 }

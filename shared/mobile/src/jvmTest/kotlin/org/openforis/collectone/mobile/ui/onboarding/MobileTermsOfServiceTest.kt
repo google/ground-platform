@@ -16,6 +16,8 @@ package org.openforis.collectone.mobile.ui.onboarding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -23,8 +25,10 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -33,6 +37,7 @@ import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
+import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.core.forms.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
@@ -169,5 +174,35 @@ class MobileTermsOfServiceTest {
       onNodeWithContentDescription(declineButton).assertIsEnabled().performClick()
       waitForIdle()
       assertEquals(1, actions.declineCount)
+    }
+
+  @Test
+  fun buttonArea_hasTheSameBackgroundAsTheRestOfTheScreen() =
+    runDesktopComposeUiTest(width = 412, height = 860) {
+      setContent {
+        AppTheme(darkTheme = false) {
+          TermsOfServiceScreen(
+            uiState =
+              OnboardingUiState(
+                isSignedIn = true,
+                profile = AuthProfile("Maya Lin", "maya.lin@collect-one.example.org", "ML"),
+              ),
+            actions = RecordingActions {},
+          )
+        }
+      }
+      waitForIdle()
+
+      val bitmap = onRoot().captureToImage().asSkiaBitmap()
+      val surface = AppLightColorScheme.surface.toArgb()
+      // The screen's start margin, beside the terms and beside the buttons, and just above the
+      // buttons, where a bar of its own would show an edge or a shadow.
+      val buttonsTop = onNodeWithContentDescription(declineButton).fetchSemanticsNode().boundsInRoot
+      val margin = bitmap.width * 4 / 412
+      assertEquals(surface, bitmap.getColor(margin, bitmap.height / 2), "beside the terms")
+      assertEquals(surface, bitmap.getColor(margin, bitmap.height - margin - 1), "beside buttons")
+      val scale = bitmap.height / 860f
+      val aboveButtons = (buttonsTop.top * scale).toInt() - (14 * scale).toInt()
+      assertEquals(surface, bitmap.getColor(margin, aboveButtons), "above the buttons")
     }
 }

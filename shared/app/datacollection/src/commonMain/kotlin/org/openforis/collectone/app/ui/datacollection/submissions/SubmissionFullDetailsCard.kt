@@ -80,6 +80,8 @@ internal val MetadataIconTopInset = 2.dp
  * - [onSharePdf]: shares the submission's PDF on mobile; downloads it from the web side panel's
  *   overflow menu.
  * - [onCycleSyncStatus]: tapping the mobile sync status badge (simulated uploads in the workbench).
+ *   The badge shows only for this device's own uploads
+ *   ([SubmissionDetailsUiState.showsSyncStatus]).
  * - [isSidePanel]: the web layout, with an overflow menu instead of the mobile sync status and
  *   Share PDF chips, and distance and bearing badges on geometry answers.
  */
@@ -153,10 +155,13 @@ fun SubmissionFullDetailsCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            SyncStatusIndicatorBadge(
-              syncStatus = submission.syncStatus,
-              onClick = onCycleSyncStatus,
-            )
+            // The cloud icon is for this device's own uploads, not for what others uploaded.
+            if (uiState.showsSyncStatus) {
+              SyncStatusIndicatorBadge(
+                syncStatus = submission.syncStatus,
+                onClick = onCycleSyncStatus,
+              )
+            }
 
             AssistChip(
               onClick = { onSharePdf() },

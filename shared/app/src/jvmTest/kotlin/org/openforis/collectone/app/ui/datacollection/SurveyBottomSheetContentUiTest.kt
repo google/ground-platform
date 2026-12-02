@@ -16,14 +16,20 @@ package org.openforis.collectone.app.ui.datacollection
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -32,6 +38,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -45,6 +54,7 @@ import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
+import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
 import org.openforis.collectone.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
@@ -376,6 +386,130 @@ class SurveyBottomSheetContentUiTest {
   }
 
   @Test
+  fun selectedEntity_closesWithACloseButtonAfterItsTitle_notABackArrow() = runComposeUiTest {
+    val entity = entityWithSubmissions
+    session.viewModels.surveyMap.selectEntity(entity.id)
+    showSheet()
+
+    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
+    assertTrue(close.left >= title.right, "Close ($close) is to the right of the title ($title)")
+    onAllNodesWithContentDescription("Back", substring = true).assertCountEquals(0)
+
+    onNodeWithContentDescription("Close details").performClick()
+    waitForIdle()
+
+    assertEquals(null, session.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+    onNodeWithText("MAP LAYERS").assertExists()
+  }
+
+  @Test
+  fun selectedEntity_syncIndicatorIsInlineRightAfterItsTitle() = runComposeUiTest {
+    val entity = entityWithSubmissions
+    session.viewModels.surveyMap.selectEntity(entity.id)
+    showSheet()
+
+    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    val sync =
+      onNodeWithContentDescription(syncDescriptionOf(entity.syncStatus), useUnmergedTree = true)
+        .getUnclippedBoundsInRoot()
+    // Right after the title, on its line: nothing but the gap between them.
+    assertTrue(sync.left >= title.right, "sync icon ($sync) follows the title ($title)")
+    assertTrue(sync.left - title.right <= 16.dp, "sync icon ($sync) is next to the title ($title)")
+    assertTrue(sync.top < title.bottom && sync.bottom > title.top, "on the title's line")
+  }
+
+  @Test
+  fun selectedEntity_shareIsASquareButtonNextToNavigate_notInTheHeader() = runComposeUiTest {
+    session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
+    val entity = entityWithSubmissions
+    session.viewModels.surveyMap.selectEntity(entity.id)
+    showSheet()
+
+    onAllNodesWithContentDescription("Share").assertCountEquals(1)
+    val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
+    val navigate = onNodeWithText("Navigate").getUnclippedBoundsInRoot()
+    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    assertEquals(share.width, share.height, "square")
+    assertTrue(share.left >= navigate.right, "Share ($share) follows Navigate ($navigate)")
+    assertTrue(share.top < navigate.bottom && share.bottom > navigate.top, "on Navigate's row")
+    assertTrue(share.top >= title.bottom, "Share ($share) is below the header ($title)")
+
+    onNodeWithContentDescription("Share").performClick()
+    waitForIdle()
+    onNodeWithText("Share PDF").assertExists()
+    onNodeWithText("QR code").performClick()
+    waitForIdle()
+
+    assertEquals(
+      entity.id,
+      session.viewModels.recordSharing.uiState.value.activeQrCodeEntity?.id,
+    )
+  }
+
+  @Test
+  fun mobileList_longSurveyTitleTakesTwoLinesAtMost() = runComposeUiTest {
+    var title by mutableStateOf("Short")
+    setContent {
+      AppTheme {
+        val list = collectRecords().searchableListUiState(session.viewModels.surveyMapWayfinding)
+        BottomSheetSearchableListContent(
+          uiState = list.copy(surveyTitle = title),
+          actions = session.searchableListActions,
+          modifier = Modifier.width(360.dp),
+        )
+      }
+    }
+    val oneLine = onNodeWithText("Short").getUnclippedBoundsInRoot().height
+
+    val longTitle =
+      "A survey of the cocoa and coffee parcels of the northern cooperatives ".repeat(6)
+    title = longTitle
+    waitForIdle()
+
+    val long = onNodeWithText(longTitle).getUnclippedBoundsInRoot()
+    assertTrue(long.height > oneLine, "wraps to a second line (${long.height} > $oneLine)")
+    assertTrue(long.height <= oneLine * 2 + 1.dp, "two lines at most (${long.height})")
+    assertTrue(long.width <= 360.dp, "truncated within the sheet (${long.width})")
+  }
+
+  @Test
+  fun mobileList_coveringTheScreen_hasItsCloseButtonToTheRightOfTheTitle() = runComposeUiTest {
+    var collapses = 0
+    val title = session.activeSurveyAccess.activeSurvey.title
+    setContent {
+      AppTheme {
+        SurveyPersistentBottomSheetContent(
+          uiState =
+            collectRecords().surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding),
+          listActions = session.searchableListActions,
+          detailsActions = session.entityDetailsActions,
+          onReturnToList = session.viewModels.dataCollection::returnToBottomSheetList,
+          modifier = Modifier.fillMaxSize(),
+          onCollapseList = { collapses++ },
+        )
+      }
+    }
+
+    val titleBounds = onNodeWithText(title).getUnclippedBoundsInRoot()
+    val close = onNodeWithContentDescription(COLLAPSE_LIST).getUnclippedBoundsInRoot()
+    assertTrue(close.left >= titleBounds.right, "Close ($close) right of the title ($titleBounds)")
+    assertTrue(close.top < titleBounds.bottom && close.bottom > titleBounds.top, "on its line")
+
+    onNodeWithContentDescription(COLLAPSE_LIST).performClick()
+    waitForIdle()
+
+    assertEquals(1, collapses)
+  }
+
+  @Test
+  fun mobileList_peeking_hasNoCloseButton() = runComposeUiTest {
+    showSheet()
+
+    onAllNodesWithContentDescription(COLLAPSE_LIST).assertCountEquals(0)
+  }
+
+  @Test
   fun standaloneSubmission_backReturnsToTheList() = runComposeUiTest {
     val submission =
       session.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.first()
@@ -570,4 +704,15 @@ class SurveyBottomSheetContentUiTest {
       notices = session.notices,
       isAlwaysOnline = false,
     )
+
+  private fun syncDescriptionOf(status: SyncStatus): String =
+    when (status) {
+      SyncStatus.UPLOADING -> "Uploading changes"
+      SyncStatus.SYNCED -> "All changes saved"
+      SyncStatus.FAILED -> "Upload failed — tap to retry"
+    }
+
+  private companion object {
+    const val COLLAPSE_LIST = "Collapse list sheet to map"
+  }
 }

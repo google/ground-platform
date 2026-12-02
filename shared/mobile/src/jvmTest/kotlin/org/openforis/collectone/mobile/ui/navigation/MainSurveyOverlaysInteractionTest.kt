@@ -15,10 +15,15 @@
 package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import kotlin.test.Test
@@ -49,6 +54,21 @@ class MainSurveyOverlaysInteractionTest {
     test.waitForIdle()
     assertFalse(state.viewModels.dataCollection.uiState.value.openForm.isAvailableFormsSheetOpen)
     test.onNodeWithText("Available data collection forms").assertDoesNotExist()
+  }
+
+  @Test
+  fun formsSheet_showsEachFormsLengthAsPlainText() = runMobileNavigationTest { test ->
+    val state = show()
+    test.runOnIdle { state.viewModels.dataCollection.openAvailableFormsSheet() }
+    test.waitForIdle()
+    val forms = state.viewModels.dataCollection.uiState.value.mobileForms
+    val form = assertNotNull(forms.firstOrNull { it.questionCount > 1 }, "a form with questions")
+
+    // Question count and estimated minutes (2 per question) share one descriptive line.
+    val length = "${form.questionCount} questions • About ${form.questionCount * 2} min"
+    test.onAllNodesWithText(length).onFirst().assertExists()
+    // The count alone, as the badge showed it, is gone.
+    test.onNodeWithText("${form.questionCount} questions").assertDoesNotExist()
   }
 
   @Test
@@ -95,21 +115,59 @@ class MainSurveyOverlaysInteractionTest {
     }
 
   @Test
-  fun recenterButton_showsOnlyWhilePanned_andRecentersTheMap() = runMobileNavigationTest { test ->
+  fun gpsChip_offersRecenterOnlyWhilePanned_andRecentersTheMap() = runMobileNavigationTest { test ->
     val state = show()
     val surveyMap = state.viewModels.surveyMap
-    test.onNodeWithContentDescription("Recenter map on GPS location").assertDoesNotExist()
+    test.onNodeWithContentDescription(RECENTER).assertDoesNotExist()
 
     test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
     test.waitForIdle()
     assertFalse(surveyMap.uiState.value.camera.isCameraFollowingUser)
-    test.onNodeWithText("Panned").assertExists()
 
-    test.onNodeWithContentDescription("Recenter map on GPS location").performClick()
+    // Recenter is part of the GPS chip at the top left, not a button of its own at the bottom.
+    test.onAllNodesWithContentDescription(RECENTER).assertCountEquals(1)
+    val chip = test.onNodeWithTag(GNSS_STATUS_CHIP_TAG).getUnclippedBoundsInRoot()
+    val screen = test.onRoot().getUnclippedBoundsInRoot()
+    assertTrue(chip.left < screen.right / 2, "chip ($chip) at the left")
+    assertTrue(chip.bottom < screen.bottom / 2, "chip ($chip) at the top")
+    test.onNodeWithText("Recenter", useUnmergedTree = true).assertExists()
+
+    test.onNodeWithContentDescription(RECENTER).performClick()
     test.waitForIdle()
 
     assertTrue(surveyMap.uiState.value.camera.isCameraFollowingUser)
-    test.onNodeWithContentDescription("Recenter map on GPS location").assertDoesNotExist()
+    test.onNodeWithContentDescription(RECENTER).assertDoesNotExist()
+    test.onNodeWithText("Recenter", useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test
+  fun gpsChip_showsTheAccuracyNextToRecenter_inOneControl() = runMobileNavigationTest { test ->
+    val state = show()
+    val surveyMap = state.viewModels.surveyMap
+    test.runOnIdle {
+      state.viewModels.surveyMapWayfinding.updateDeviceLocation(40.0, -74.0, accuracyMeters = 3.0)
+    }
+    test.waitForIdle()
+
+    // Following the user: the accuracy alone.
+    test.onNodeWithText("GPS:", substring = true, useUnmergedTree = true).assertExists()
+    test.onNodeWithText("Recenter", useUnmergedTree = true).assertDoesNotExist()
+
+    test.runOnIdle { surveyMap.panMap(deltaNormalizedX = 0.12f, deltaNormalizedY = -0.09f) }
+    test.waitForIdle()
+
+    // Panned: the same chip holds the accuracy and Recenter.
+    val chip = test.onNodeWithTag(GNSS_STATUS_CHIP_TAG).getUnclippedBoundsInRoot()
+    for (text in listOf("GPS:", "Recenter")) {
+      val part =
+        test
+          .onNodeWithText(text, substring = true, useUnmergedTree = true)
+          .getUnclippedBoundsInRoot()
+      assertTrue(
+        part.left >= chip.left && part.right <= chip.right && part.top >= chip.top,
+        "$text ($part) inside the chip ($chip)",
+      )
+    }
   }
 
   @Test
@@ -142,5 +200,9 @@ class MainSurveyOverlaysInteractionTest {
 
     assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
+  }
+
+  private companion object {
+    const val RECENTER = "Recenter map on GPS location"
   }
 }

@@ -32,7 +32,6 @@ import org.openforis.collectone.core.forms.ui.geo.geoPointPrimaryTriggerLabel
 import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_add_point
 import org.openforis.collectone.core.forms.ui.resources.forms_blocker_location
-import org.openforis.collectone.core.forms.ui.resources.forms_blocker_optional
 import org.openforis.collectone.core.forms.ui.resources.forms_blocker_required
 import org.openforis.collectone.core.forms.ui.resources.forms_capture_location
 import org.openforis.collectone.core.forms.ui.resources.forms_no
@@ -194,8 +193,8 @@ class FormRunnerViewModelTest {
     assertEquals("±14.2 m", formatGeoPointAccuracy(14.2))
   }
 
-  @Test
-  fun geoPointCaptureGating_disablesNextUntilCaptured_andSkipWorksForOptionalQuestions() {
+  private fun plotSurveyController(locationRequired: Boolean): FormRunnerViewModel {
+    val requiredAttribute = if (locationRequired) """ required="true()"""" else ""
     val geoFormXml =
       """
       <h:html xmlns="http://www.w3.org/2002/xforms"
@@ -209,7 +208,7 @@ class FormRunnerViewModelTest {
                 <optional_notes/>
               </data>
             </instance>
-            <bind nodeset="/data/plot_location" type="geopoint"/>
+            <bind nodeset="/data/plot_location" type="geopoint"$requiredAttribute/>
             <bind nodeset="/data/optional_notes" type="string"/>
           </model>
         </h:head>
@@ -223,32 +222,23 @@ class FormRunnerViewModelTest {
         </h:body>
       </h:html>
       """
-    val formDef = XFormsXmlSerializer.deserializeFormDef(geoFormXml)
-    val controller = FormRunnerViewModel(formDef = formDef)
+    return FormRunnerViewModel(formDef = XFormsXmlSerializer.deserializeFormDef(geoFormXml))
+  }
 
-    // Step 0: /data/plot_location (geopoint, optional)
+  @Test
+  fun geoPointCaptureGating_requiredQuestion_blocksNextUntilCaptured() {
+    val controller = plotSurveyController(locationRequired = true)
+
+    // Step 0: /data/plot_location (geopoint, required)
     val step0 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
     assertEquals("/data/plot_location", step0.control.canonicalPath)
     assertTrue(controller.isCurrentStepWaitingForLocationCapture)
-    assertTrue(controller.isCurrentStepOptional)
+    assertFalse(controller.isCurrentStepOptional)
 
     // "Next" is disabled / blocked while location capture is pending
     assertFalse(controller.nextStep(enforceValidation = true))
     assertEquals(0, controller.currentStepIndex)
     assertTrue(controller.showCurrentStepValidationWarning)
-
-    // "Skip" button action advances without enforcing validation
-    assertTrue(controller.nextStep(enforceValidation = false))
-    assertEquals(1, controller.currentStepIndex)
-    val step1 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
-    assertEquals("/data/optional_notes", step1.control.canonicalPath)
-    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
-    assertTrue(controller.isCurrentStepOptional)
-
-    // Go back to geopoint step
-    controller.previousStep()
-    assertEquals(0, controller.currentStepIndex)
-    assertTrue(controller.isCurrentStepWaitingForLocationCapture)
 
     // Capture location -> now Next is unblocked!
     controller.updateGeoPoint(
@@ -274,6 +264,37 @@ class FormRunnerViewModelTest {
   }
 
   @Test
+  fun geoPointCaptureGating_optionalQuestionLeftEmpty_letsNextMoveOn() {
+    val controller = plotSurveyController(locationRequired = false)
+
+    // Step 0: /data/plot_location (geopoint, optional) has no answer: nothing to wait for.
+    val step0 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
+    assertEquals("/data/plot_location", step0.control.canonicalPath)
+    assertTrue(controller.isCurrentStepOptional)
+    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
+
+    // "Next" moves past it without a warning.
+    assertTrue(controller.nextStep(enforceValidation = true))
+    assertEquals(1, controller.currentStepIndex)
+    assertFalse(controller.showCurrentStepValidationWarning)
+    val step1 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
+    assertEquals("/data/optional_notes", step1.control.canonicalPath)
+
+    // Capturing and then clearing the point leaves the question empty again.
+    controller.previousStep()
+    controller.updateGeoPoint(
+      path = "/data/plot_location",
+      latitude = -1.292066,
+      longitude = 36.821946,
+      altitudeMeters = 1680.0,
+      accuracyMeters = 3.2,
+    )
+    controller.clearField("/data/plot_location")
+    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
+    assertTrue(controller.nextStep(enforceValidation = true))
+  }
+
+  @Test
   fun geoTraceAndGeoShapeCaptureGating_requiresMinimumVertices_andSupportsUndoAndSkip() {
     val geometryFormXml =
       """
@@ -289,7 +310,7 @@ class FormRunnerViewModelTest {
                 <notes/>
               </data>
             </instance>
-            <bind nodeset="/data/trail_path" type="geotrace"/>
+            <bind nodeset="/data/trail_path" type="geotrace" required="true()"/>
             <bind nodeset="/data/field_boundary" type="geoshape"/>
             <bind nodeset="/data/notes" type="string"/>
           </model>
@@ -350,7 +371,8 @@ class FormRunnerViewModelTest {
     // 2. Step 1: /data/field_boundary (geoshape) requires at least 3 vertices
     val step1 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
     assertEquals("/data/field_boundary", step1.control.canonicalPath)
-    assertTrue(controller.isCurrentStepWaitingForLocationCapture)
+    // Optional and still empty: nothing to wait for.
+    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
 
     // Adding 2 vertices is not enough for closed polygon (needs >= 3)
     controller.updateGeoShape("/data/field_boundary", listOf(p1, p2))
@@ -366,9 +388,11 @@ class FormRunnerViewModelTest {
     assertTrue(controller.isCurrentStepWaitingForLocationCapture)
     assertFalse(controller.nextStep(enforceValidation = true))
 
-    // Skip allows advancing optional question even when incomplete
+    // Clearing the half-drawn shape leaves the optional question empty, and Next moves on
     assertTrue(controller.isCurrentStepOptional)
-    assertTrue(controller.nextStep(enforceValidation = false))
+    controller.updateGeoShape("/data/field_boundary", emptyList())
+    assertFalse(controller.isCurrentStepWaitingForLocationCapture)
+    assertTrue(controller.nextStep(enforceValidation = true))
     assertEquals(2, controller.currentStepIndex)
     val step2 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
     assertEquals("/data/notes", step2.control.canonicalPath)
@@ -398,19 +422,18 @@ class FormRunnerViewModelTest {
   }
 
   @Test
-  fun stepValidationBlockerMessage_omitsSkipPromptForRequiredQuestions() {
+  fun stepValidationBlockerMessage_asksToResolveErrors_orToCaptureTheLocation() {
     val formDef = XFormsXmlSerializer.deserializeFormDef(sampleFormXml)
     val controller = FormRunnerViewModel(formDef = formDef)
 
-    // Step 0 (/data/species) is required -> cannot skip, message must not mention skipping
+    // Step 0 (/data/species) is required and empty: Next stays and asks to resolve the error
     assertFalse(controller.isCurrentStepOptional)
     assertFalse(controller.nextStep(enforceValidation = true))
     assertTrue(controller.showCurrentStepValidationWarning)
     assertEquals(
       Res.string.forms_blocker_required,
       stepValidationBlockerMessage(
-        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture,
-        isStepOptional = controller.isCurrentStepOptional,
+        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture
       ),
     )
 
@@ -419,26 +442,25 @@ class FormRunnerViewModelTest {
     assertTrue(controller.nextStep(enforceValidation = true))
     assertTrue(controller.isCurrentStepOptional)
 
-    // Enter invalid value (-5.0 violates . > 0) -> optional question mentions skipping
+    // An invalid answer (-5.0 violates . > 0) holds an optional question back too
     controller.updateDouble("/data/height_m", -5.0)
     assertFalse(controller.nextStep(enforceValidation = true))
     assertTrue(controller.showCurrentStepValidationWarning)
     assertEquals(
-      Res.string.forms_blocker_optional,
+      Res.string.forms_blocker_required,
       stepValidationBlockerMessage(
-        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture,
-        isStepOptional = controller.isCurrentStepOptional,
+        isWaitingForLocationCapture = controller.isCurrentStepWaitingForLocationCapture
       ),
     )
+
+    // Clearing the answer leaves the optional question empty, so Next moves on
+    controller.clearField("/data/height_m")
+    assertTrue(controller.nextStep(enforceValidation = true))
 
     // Waiting for location capture takes precedence
     assertEquals(
       Res.string.forms_blocker_location,
-      stepValidationBlockerMessage(isWaitingForLocationCapture = true, isStepOptional = false),
-    )
-    assertEquals(
-      Res.string.forms_blocker_location,
-      stepValidationBlockerMessage(isWaitingForLocationCapture = true, isStepOptional = true),
+      stepValidationBlockerMessage(isWaitingForLocationCapture = true),
     )
   }
 

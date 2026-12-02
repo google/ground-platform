@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -33,10 +34,8 @@ import org.openforis.collectone.core.forms.ui.media.describeAttachment
 import org.openforis.collectone.core.forms.ui.media.describeMediaConstraints
 import org.openforis.collectone.core.forms.ui.media.formatByteSize
 import org.openforis.collectone.core.forms.ui.media.formatMediaDuration
-import org.openforis.collectone.core.forms.ui.media.mediaSourceModeLabel
+import org.openforis.collectone.core.forms.ui.media.isCaptureOnly
 import org.openforis.collectone.core.forms.ui.resources.Res
-import org.openforis.collectone.core.forms.ui.resources.forms_media_capture_only
-import org.openforis.collectone.core.forms.ui.resources.forms_media_capture_or_upload
 import org.openforis.collectone.core.forms.ui.resources.forms_media_front_camera
 import org.openforis.collectone.core.forms.ui.resources.forms_media_live_unavailable_audio
 import org.openforis.collectone.core.forms.ui.resources.forms_media_max_pixels
@@ -146,7 +145,6 @@ class MediaCaptureWidgetsTest {
     assertEquals(
       listOf(
         FormUiText.Resource(Res.string.forms_media_max_pixels, 1024),
-        FormUiText.Resource(Res.string.forms_media_capture_only),
         FormUiText.Resource(Res.string.forms_media_front_camera),
       ),
       describeMediaConstraints(
@@ -163,10 +161,13 @@ class MediaCaptureWidgetsTest {
       emptyList(),
       describeMediaConstraints(MediaCaptureSpec(MediaCaptureKind.VIDEO, "video/*")),
     )
-    assertEquals(Res.string.forms_media_capture_only, mediaSourceModeLabel(captureOnly = true))
-    assertEquals(
-      Res.string.forms_media_capture_or_upload,
-      mediaSourceModeLabel(captureOnly = false),
+    // Only a question restricted to live capture is called out as such; file questions never are.
+    assertTrue(
+      isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.PHOTO, "image/*", requireNewCapture = true))
+    )
+    assertFalse(isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.PHOTO, "image/*")))
+    assertFalse(
+      isCaptureOnly(MediaCaptureSpec(MediaCaptureKind.FILE, "*/*", requireNewCapture = true))
     )
     assertEquals(
       Res.string.forms_media_live_unavailable_audio,

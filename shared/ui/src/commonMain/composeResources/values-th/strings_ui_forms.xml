@@ -80,7 +80,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">กรุณาบันทึกตำแหน่งหรือปักหมุดก่อนดำเนินการต่อ</string>
-  <string name="forms_blocker_optional">กรุณาแก้ไขข้อผิดพลาดในการตรวจสอบด้านบน หรือข้ามเพื่อดำเนินการต่อ</string>
   <string name="forms_blocker_required">กรุณาแก้ไขข้อผิดพลาดในการตรวจสอบด้านบนเพื่อดำเนินการต่อ</string>
 
   <!-- Question cards -->
@@ -197,6 +196,8 @@
   <plurals name="forms_text_char_count">
     <item quantity="other">%1$d ตัวอักษร</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">กรอกตัวเลขทศนิยมที่ถูกต้อง</string>
   <string name="forms_integer_invalid">กรอกจำนวนเต็ม</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -206,8 +207,10 @@
   <string name="forms_date_invalid">กรอกวันที่ที่ถูกต้องในรูปแบบ YYYY-MM-DD</string>
   <string name="forms_clear_date">ล้างวันที่</string>
   <string name="forms_select_date">เลือกวันที่</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">เลือกเวลา</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">ล้างเวลา</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">ตอนนี้</string>
   <string name="forms_no_timestamp">(ไม่มีการบันทึกเวลา)</string>
@@ -365,8 +368,6 @@
   <string name="forms_media_record_again">บันทึกอีกครั้ง</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">บันทึกสดเท่านั้น</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">บันทึกหรืออัปโหลด</string>
   <string name="forms_media_live_unavailable_photo">คำถามนี้ต้องใช้รูปภาพที่ถ่ายสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถถ่ายได้</string>
   <string name="forms_media_live_unavailable_video">คำถามนี้ต้องใช้วิดีโอที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>
   <string name="forms_media_live_unavailable_audio">คำถามนี้ต้องใช้เสียงที่บันทึกสด ซึ่งอุปกรณ์/เบราว์เซอร์นี้ไม่สามารถบันทึกได้</string>

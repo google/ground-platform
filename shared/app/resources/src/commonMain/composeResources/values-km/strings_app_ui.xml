@@ -124,9 +124,7 @@
   <!-- Badge: a map feature is selected and the form can continue. -->
   <string name="app_ready">រួចរាល់</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
-  <string name="app_entity_ref_map_hint">ចុច %1$s លើផែនទី ឬខាងក្រោម ដើម្បីជ្រើសរើស</string>
-  <!-- Heading of the list of map features shown on the map. %1$s = map layer name. -->
-  <string name="app_dataset_on_map">%1$s លើផែនទី</string>
+  <string name="app_entity_ref_map_hint">ចុច %1$s លើផែនទី ដើម្បីជ្រើសរើស</string>
   <!-- Accessibility label of the search icon. -->
   <string name="app_search_map_features">ស្វែងរកធាតុផែនទី</string>
   <!-- Accessibility label of the button that clears the search field. -->
@@ -167,8 +165,6 @@
   <string name="app_consent_organizer_terms">លក្ខខណ្ឌរបស់អ្នករៀបចំការស្ទង់មតិ</string>
   <!-- Button accepting the consent terms. -->
   <string name="app_consent_accept">ខ្ញុំយល់ហើយ បន្ត</string>
-  <!-- Accessibility label of the back button in map feature details. -->
-  <string name="app_back_to_all_map_features">ត្រឡប់ទៅធាតុផែនទីទាំងអស់</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_details">បង្រួមព័ត៌មានលម្អិត</string>
   <!-- Accessibility label. -->

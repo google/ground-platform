@@ -60,10 +60,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlin.coroutines.cancellation.CancellationException
@@ -87,7 +89,20 @@ import org.openforis.collectone.core.forms.ui.resources.forms_select_parent_firs
 
 private val RankItemSpacing = 8.dp
 
-private val DefaultRankItemHeight = 56.dp
+/** Lines of label text every rank row has room for; longer labels end in an ellipsis. */
+internal const val RANK_LABEL_MAX_LINES = 2
+
+/** Vertical padding above and below a rank row's content. */
+private val RankItemVerticalPadding = 12.dp
+
+/**
+ * Height of a rank row before it is measured: [RANK_LABEL_MAX_LINES] lines of `bodyMedium` (20.sp
+ * line height at the default font scale) plus [RankItemVerticalPadding] twice and the card border.
+ */
+private val DefaultRankItemHeight = 66.dp
+
+/** Test tag prefix of a rank row; the choice value follows it. */
+internal const val RANK_ITEM_TAG_PREFIX = "rank-item-"
 
 /**
  * Renders an ordered `<rank>` question (`ControlType.CONTROL_RANK`) where items can be reordered
@@ -132,6 +147,14 @@ internal fun RankControlWidget(
       options.filter { opt -> opt.value !in currentRankedValues }
 
   val drag = remember { RankReorderState() }
+  // Every row is as tall as two lines of label text, whatever the label's length, so the list
+  // keeps one pitch for dragging and a long label can't push the rows below it around.
+  val labelStyle = MaterialTheme.typography.bodyMedium
+  val labelAreaHeight =
+    with(density) {
+      if (labelStyle.lineHeight.isSp) (labelStyle.lineHeight * RANK_LABEL_MAX_LINES).toDp()
+      else 40.dp
+    }
   val defaultHeightPx = with(density) { DefaultRankItemHeight.toPx() }
   val spacingPx = with(density) { RankItemSpacing.toPx() }
   var itemHeightPx by remember { mutableFloatStateOf(defaultHeightPx) }
@@ -178,6 +201,7 @@ internal fun RankControlWidget(
         OutlinedCard(
           modifier =
             Modifier.fillMaxWidth()
+              .testTag(RANK_ITEM_TAG_PREFIX + option.value)
               .onSizeChanged { size ->
                 if (size.height > 0) {
                   itemHeightPx = size.height.toFloat()
@@ -240,7 +264,10 @@ internal fun RankControlWidget(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Row(
-              modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 12.dp),
+              modifier =
+                Modifier.weight(1f)
+                  .padding(horizontal = 12.dp, vertical = RankItemVerticalPadding)
+                  .height(labelAreaHeight),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -267,10 +294,12 @@ internal fun RankControlWidget(
               Text(
                 text = option.label.text,
                 style =
-                  MaterialTheme.typography.bodyMedium.copy(
+                  labelStyle.copy(
                     fontWeight = if (colorStyle != null) FontWeight.SemiBold else FontWeight.Medium,
                     color = colorStyle?.contentColor ?: colors.onSurface,
                   ),
+                maxLines = RANK_LABEL_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
               )
             }

@@ -18,8 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +41,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -82,6 +82,10 @@ import org.openforis.collectone.core.forms.ui.controls.TextButton
  * Interactive **Map or List** selector presented at the `entityref` step (`/data/target_entity`) of
  * a data collection form when the form was launched without a pre-selected geospatial entity from
  * the map (e.g., via the bottom-centered FAB).
+ *
+ * The step uses the full screen under the form's banner: its header sits directly on the screen,
+ * the map of Map mode fills the space down to the bottom bar, and List mode scrolls its candidates
+ * in that space.
  */
 @Composable
 internal fun EntityRefStepMapOrListSelector(
@@ -99,17 +103,16 @@ internal fun EntityRefStepMapOrListSelector(
   val currentStepNum = controller.currentStepIndex + 1
   val totalSteps = controller.steps.size.coerceAtLeast(1)
 
-  Column(
-    modifier = modifier.background(MaterialTheme.colorScheme.surface),
-    verticalArrangement = Arrangement.SpaceBetween,
-  ) {
+  Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
+    // What to select, the Map or List toggle, and the current selection sit directly on the
+    // screen (no container of their own) and stay in place above the map or the list.
     Column(
       modifier =
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(14.dp),
+        Modifier.fillMaxWidth()
+          .padding(start = ScreenMargin, end = ScreenMargin, top = 12.dp, bottom = 10.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      // Step Header Card: shares the selector's background so only its outline sets it apart.
-      EntityRefStepHeaderCard(
+      EntityRefStepHeader(
         uiState = uiState,
         actions = actions,
         form = form,
@@ -126,21 +129,25 @@ internal fun EntityRefStepMapOrListSelector(
           distanceAndBearingToEntity = distanceAndBearingToEntity,
         )
       }
+    }
 
-      // MAP MODE vs LIST MODE
-      if (uiState.openForm.entityRefSelectorViewMode == MainSurveyViewMode.MAP) {
-        // Interactive Map Picker Canvas + Tappable Feature Chips for the Target Dataset
-        EntityRefMapPicker(
-          uiState = uiState,
-          actions = actions,
-          form = form,
-          selectedEntity = selectedEntity,
-          allDatasetCandidates = allDatasetCandidates,
-          distanceAndBearingToEntity = distanceAndBearingToEntity,
-          entityRefMap = entityRefMap,
-        )
-      } else {
-        // LIST MODE: Searchable list of candidate entities for the target dataset
+    if (uiState.openForm.entityRefSelectorViewMode == MainSurveyViewMode.MAP) {
+      // MAP MODE: the map takes everything between the header and the bottom bar, edge to edge.
+      EntityRefMapPicker(
+        form = form,
+        entityRefMap = entityRefMap,
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+      )
+    } else {
+      // LIST MODE: a search field over the scrolling candidates of the target dataset.
+      Column(
+        modifier =
+          Modifier.weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = ScreenMargin, end = ScreenMargin, bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
         EntityRefListPicker(
           uiState = uiState,
           actions = actions,
@@ -162,12 +169,14 @@ internal fun EntityRefStepMapOrListSelector(
   }
 }
 
+private val ScreenMargin = 16.dp
+
 /**
- * The `entityref` step's header: its step and dataset badges, what to select, and the Map or List
- * toggle.
+ * The `entityref` step's header, as plain text on the screen: the step and the dataset (tertiary),
+ * what to select, and the Map or List toggle.
  */
 @Composable
-private fun EntityRefStepHeaderCard(
+private fun EntityRefStepHeader(
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
   form: FormPreviewItem,
@@ -175,50 +184,42 @@ private fun EntityRefStepHeaderCard(
   totalSteps: Int,
   allDatasetCandidates: List<GeospatialEntityItem>,
 ) {
-  OutlinedCard(
-    modifier = Modifier.fillMaxWidth(),
-    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      @OptIn(ExperimentalLayoutApi::class)
-      FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        TonalBadge(
-          text = stringResource(Res.string.app_entity_ref_step_badge, currentStepNum, totalSteps),
-          tone = BadgeTone.PRIMARY,
-        )
-        TonalBadge(text = form.targetDatasetName, tone = BadgeTone.SECONDARY)
-      }
-      Text(
-        text = stringResource(Res.string.app_select_target_type, form.targetTypeText.resolve()),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
-      Text(
-        text =
-          stringResource(
-            Res.string.app_entity_ref_no_preselection,
-            form.targetTypeText.resolve().lowercase(),
-          ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-
-      // Segmented Toggle: Map vs List selector
-      EntityRefViewModeToggle(
-        uiState = uiState,
-        actions = actions,
-        allDatasetCandidates = allDatasetCandidates,
-      )
-    }
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(
+      text =
+        listOf(
+            stringResource(Res.string.app_entity_ref_step_badge, currentStepNum, totalSteps),
+            form.targetDatasetName,
+          )
+          .filter { it.isNotBlank() }
+          .joinToString(" • "),
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Text(
+      text = stringResource(Res.string.app_select_target_type, form.targetTypeText.resolve()),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+      color = MaterialTheme.colorScheme.onSurface,
+      modifier = Modifier.semantics { heading() },
+    )
+    Text(
+      text =
+        stringResource(
+          Res.string.app_entity_ref_no_preselection,
+          form.targetTypeText.resolve().lowercase(),
+        ),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
+
+  // Segmented Toggle: Map vs List selector
+  EntityRefViewModeToggle(
+    uiState = uiState,
+    actions = actions,
+    allDatasetCandidates = allDatasetCandidates,
+  )
 }
 
 /** The segmented toggle between picking the target on the map and from the list. */

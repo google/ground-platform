@@ -21,8 +21,6 @@
   <string name="mobile_cancel">Annuler</string>
   <!-- Confirm button of dialogs that remove offline data from the device. -->
   <string name="mobile_remove">Retirer</string>
-  <!-- Button that opens a downloaded survey. -->
-  <string name="mobile_open">Ouvrir</string>
   <!-- Button that downloads a survey or offline map to the device. -->
   <string name="mobile_download">Télécharger</string>
   <!-- Status text on the card of a survey stored on the device. -->
@@ -90,7 +88,7 @@
   <string name="mobile_survey_badge_private_submissions">Soumissions privées</string>
   <!-- Accessibility description of a survey card's overflow menu button. %1$s: survey title. -->
   <string name="mobile_survey_more_options_content_description">Plus d’options pour %1$s</string>
-  <!-- Accessibility description of the Open button. %1$s: survey title. -->
+  <!-- Accessibility description of a downloaded survey's card, which opens the survey. %1$s: survey title. -->
   <string name="mobile_survey_open_content_description">Ouvrir %1$s</string>
   <!-- Accessibility description of the Download button. %1$s: survey title. -->
   <string name="mobile_survey_download_content_description">Télécharger %1$s</string>
@@ -150,8 +148,6 @@
   <string name="mobile_recenter">Recentrer</string>
   <!-- Accessibility description of the map chip when the camera follows the user's GPS location. -->
   <string name="mobile_gps_auto_center">Centrage GPS auto</string>
-  <!-- Map chip shown when the user has panned the map away from their GPS location. -->
-  <string name="mobile_gps_panned">Déplacée</string>
   <!-- Map chip. %1$s: GPS signal status (e.g. "High accuracy"). -->
   <string name="mobile_gps_status">GPS : %1$s</string>
   <!-- Accessibility description of the floating button that opens the list of forms. -->
@@ -159,10 +155,15 @@
   <string name="mobile_available_forms_title">Formulaires de collecte disponibles</string>
   <string name="mobile_available_forms_subtitle">Sélectionnez un formulaire pour commencer la collecte de données.</string>
   <string name="mobile_available_forms_close">Fermer les formulaires disponibles</string>
-  <!-- Badge on a form. %1$d: number of questions in the form. -->
+  <!-- Details line of a form in the form selector. %1$d: number of questions in the form. -->
   <plurals name="mobile_form_question_count">
     <item quantity="one">%1$d question</item>
     <item quantity="other">%1$d questions</item>
+  </plurals>
+  <!-- Estimated time to fill in a form, shown after its question count. %1$d: number of minutes. -->
+  <plurals name="mobile_form_estimated_minutes">
+    <item quantity="one">Environ %1$d min</item>
+    <item quantity="other">Environ %1$d min</item>
   </plurals>
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
@@ -254,15 +255,13 @@
     <item quantity="one">%1$d enquête disponible hors ligne sur cet appareil</item>
     <item quantity="other">%1$d enquêtes disponibles hors ligne sur cet appareil</item>
   </plurals>
-  <!-- Badge on the currently open survey. -->
-  <string name="mobile_survey_badge_active">ACTIVE</string>
+  <!-- Badge on the survey the user currently has open, in the downloaded surveys list. -->
+  <string name="mobile_survey_badge_current">Enquête actuelle</string>
   <!-- Survey card details. %1$s: survey location (e.g. "Kenya"); %2$d: number of map locations. -->
   <plurals name="mobile_survey_location_entity_count">
     <item quantity="one">%1$s • %2$d emplacement</item>
     <item quantity="other">%1$s • %2$d emplacements</item>
   </plurals>
-  <!-- Button that switches to another downloaded survey. -->
-  <string name="mobile_switch">Changer</string>
   <string name="mobile_browse_more_surveys">Parcourir et télécharger d’autres enquêtes</string>
 
   <!-- Offline maps screen -->

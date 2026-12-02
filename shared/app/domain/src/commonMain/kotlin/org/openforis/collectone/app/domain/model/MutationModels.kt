@@ -164,6 +164,19 @@ fun List<MutationLogItem>.uploadedNewestFirst(): List<MutationLogItem> = filter 
   )
 
 /**
+ * Whether the submission with [submissionId] was created on this device and uploaded from it: this
+ * mutation log, which only holds the changes made on this device, has its creation
+ * ([MutationOperationKind.CREATE_SUBMISSION]) as uploaded. Submissions that came from another
+ * device, or whose log entry is gone (the survey was removed from the device and downloaded again),
+ * don't count.
+ */
+fun List<MutationLogItem>.hasUploadedCreationOfSubmission(submissionId: String): Boolean = any {
+  it.operationKind == MutationOperationKind.CREATE_SUBMISSION &&
+    it.submissionId == submissionId &&
+    it.isUploaded
+}
+
+/**
  * Whether this mutation passes the `Uploads` screen filters: its status chip is [statusFilter] (or
  * [statusFilter] is `null`) and, when [entityId] is set, it targets that map feature.
  */

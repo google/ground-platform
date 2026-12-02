@@ -42,11 +42,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.FormPreviewItem
+import org.openforis.collectone.app.domain.model.estimatedMinutes
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
-import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.FloatingActionButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -56,6 +56,7 @@ import org.openforis.collectone.mobile.resources.mobile_available_forms_close
 import org.openforis.collectone.mobile.resources.mobile_available_forms_subtitle
 import org.openforis.collectone.mobile.resources.mobile_available_forms_title
 import org.openforis.collectone.mobile.resources.mobile_collect_data
+import org.openforis.collectone.mobile.resources.mobile_form_estimated_minutes
 import org.openforis.collectone.mobile.resources.mobile_form_question_count
 
 /**
@@ -159,33 +160,25 @@ internal fun AvailableFormsModalSheet(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Text(
+              text = form.title,
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            if (form.description.isNotBlank()) {
               Text(
-                text = form.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-              )
-              Spacer(modifier = Modifier.width(8.dp))
-              TonalBadge(
-                text =
-                  pluralStringResource(
-                    Res.plurals.mobile_form_question_count,
-                    form.questionCount,
-                    form.questionCount,
-                  ),
-                tone = BadgeTone.PRIMARY,
+                text = form.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
 
+            // Tertiary details as plain text on the card: how long the form is.
             Text(
-              text = form.description,
-              style = MaterialTheme.typography.bodySmall,
+              text = formLengthText(form),
+              style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -214,4 +207,22 @@ internal fun AvailableFormsModalSheet(
       }
     }
   }
+}
+
+/**
+ * How long [form] is, as one line: its number of questions and, when it has any, the estimated
+ * minutes to fill it in (for example, "12 questions • About 24 min").
+ */
+@Composable
+internal fun formLengthText(form: FormPreviewItem): String {
+  val questions =
+    pluralStringResource(
+      Res.plurals.mobile_form_question_count,
+      form.questionCount,
+      form.questionCount,
+    )
+  val minutes = form.estimatedMinutes
+  if (minutes <= 0) return questions
+  val duration = pluralStringResource(Res.plurals.mobile_form_estimated_minutes, minutes, minutes)
+  return "$questions • $duration"
 }

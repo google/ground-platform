@@ -42,7 +42,10 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.core.forms.ui.AppFixedColorScheme
 import org.openforis.collectone.core.forms.ui.FormHeaderTitle
+import org.openforis.collectone.core.forms.ui.LocalAppFixedColors
+import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -53,7 +56,8 @@ import org.openforis.collectone.core.forms.ui.resources.forms_close_form
  * The primary-colored banner at the top of the mobile form: the form [title] (at most two lines, so
  * a long title can't push the rest of the screen around), a [subtitle] line, a single close button
  * ([onClose], hidden when `null`), any [extraContent] (the language selector), and the [progress]
- * through the form.
+ * through the form. The progress indicator is drawn in `onPrimary` over a track from the primary
+ * fixed roles ([appBarProgressTrackColor]), so it stands out from the bar.
  *
  * [subtitle] and [extraContent] are drawn on `primary`: their default text style is `labelSmall` in
  * a de-emphasized `onPrimary`.
@@ -75,7 +79,8 @@ fun MobileFormTopBar(
   // and dark schemes.
   val onAppBar = colors.onPrimary
   val onAppBarSecondary = colors.onPrimary.copy(alpha = 0.80f)
-  val appBarTrack = colors.onPrimary.copy(alpha = 0.24f)
+  val appBarTrack =
+    appBarProgressTrackColor(indicator = onAppBar, fixed = LocalAppFixedColors.current)
   Surface(
     modifier = modifier,
     color = colors.primary,
@@ -129,6 +134,18 @@ fun MobileFormTopBar(
 }
 
 private val MobileFormTopBarHeight = 72.dp
+
+/**
+ * Track of the progress line on the `primary` banner, behind an [indicator] drawn in `onPrimary`:
+ * the darker green `onPrimaryFixedVariant` or `primaryFixed`, whichever of the two contrasts more
+ * with the indicator in the active scheme. (Under a light indicator that is the darker green; the
+ * dark and the raised-contrast schemes, whose `onPrimaryFixedVariant` nears their indicator, get
+ * `primaryFixed`.)
+ */
+internal fun appBarProgressTrackColor(indicator: Color, fixed: AppFixedColorScheme): Color =
+  listOf(fixed.onPrimaryFixedVariant, fixed.primaryFixed).maxBy {
+    ChoiceImageRegistry.contrastRatio(it, indicator)
+  }
 
 /** The groups enclosing a step outside any repeat entry. */
 @Composable

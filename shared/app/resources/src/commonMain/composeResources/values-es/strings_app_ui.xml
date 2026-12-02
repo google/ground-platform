@@ -124,9 +124,7 @@
   <!-- Badge: a map feature is selected and the form can continue. -->
   <string name="app_ready">Listo</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
-  <string name="app_entity_ref_map_hint">Toque en el mapa o abajo para seleccionar: %1$s</string>
-  <!-- Heading of the list of map features shown on the map. %1$s = map layer name. -->
-  <string name="app_dataset_on_map">%1$s en el mapa</string>
+  <string name="app_entity_ref_map_hint">Toque en el mapa para seleccionar: %1$s</string>
   <!-- Accessibility label of the search icon. -->
   <string name="app_search_map_features">Buscar elementos del mapa</string>
   <!-- Accessibility label of the button that clears the search field. -->
@@ -168,8 +166,6 @@
   <string name="app_consent_organizer_terms">Términos del organizador de la encuesta</string>
   <!-- Button accepting the consent terms. -->
   <string name="app_consent_accept">Entiendo, continuar</string>
-  <!-- Accessibility label of the back button in map feature details. -->
-  <string name="app_back_to_all_map_features">Volver a todos los elementos del mapa</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_details">Contraer detalles</string>
   <!-- Accessibility label. -->

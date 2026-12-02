@@ -109,9 +109,7 @@ private fun formatFieldValue(
         }
       } ?: unanswered
     DataType.TYPE_TIME ->
-      scalar.time_value?.let { t ->
-        "${t.hours.toString().padStart(2, '0')}:${t.minutes.toString().padStart(2, '0')}:${t.seconds.toString().padStart(2, '0')}"
-      } ?: unanswered
+      scalar.time_value?.let { t -> formatTimeOfDay(t.hours, t.minutes, t.seconds) } ?: unanswered
     DataType.TYPE_DATETIME -> scalar.timestamp_value?.let(::formatIsoInstant) ?: unanswered
     DataType.TYPE_GEOPOINT ->
       scalar.geopoint_value?.let { gp ->
@@ -130,4 +128,14 @@ private fun formatFieldValue(
         ?: scalar.bool_value?.let { if (it) words.yes else words.no }
         ?: unanswered
   }
+}
+
+/**
+ * A time of day as collectors read it: 24-hour `HH:MM`, or `HH:MM:SS` when [seconds] isn't zero.
+ * Time questions are answered to the minute, so seconds only appear on answers recorded elsewhere.
+ */
+internal fun formatTimeOfDay(hours: Int, minutes: Int, seconds: Int = 0): String {
+  fun two(value: Int) = value.toString().padStart(2, '0')
+  return if (seconds == 0) "${two(hours)}:${two(minutes)}"
+  else "${two(hours)}:${two(minutes)}:${two(seconds)}"
 }

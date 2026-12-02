@@ -124,9 +124,7 @@
   <!-- Badge: a map feature is selected and the form can continue. -->
   <string name="app_ready">Sẵn sàng</string>
   <!-- %1$s = map feature type in lowercase (e.g. coffee parcel). -->
-  <string name="app_entity_ref_map_hint">Nhấn vào một %1$s trên bản đồ hoặc bên dưới để chọn</string>
-  <!-- Heading of the list of map features shown on the map. %1$s = map layer name. -->
-  <string name="app_dataset_on_map">%1$s trên bản đồ</string>
+  <string name="app_entity_ref_map_hint">Nhấn vào một %1$s trên bản đồ để chọn</string>
   <!-- Accessibility label of the search icon. -->
   <string name="app_search_map_features">Tìm kiếm đối tượng bản đồ</string>
   <!-- Accessibility label of the button that clears the search field. -->
@@ -167,8 +165,6 @@
   <string name="app_consent_organizer_terms">Điều khoản của người tổ chức khảo sát</string>
   <!-- Button accepting the consent terms. -->
   <string name="app_consent_accept">Tôi hiểu, tiếp tục</string>
-  <!-- Accessibility label of the back button in map feature details. -->
-  <string name="app_back_to_all_map_features">Quay lại tất cả đối tượng bản đồ</string>
   <!-- Accessibility label. -->
   <string name="app_collapse_details">Thu gọn chi tiết</string>
   <!-- Accessibility label. -->

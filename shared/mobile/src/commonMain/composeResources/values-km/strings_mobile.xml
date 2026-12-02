@@ -21,8 +21,6 @@
   <string name="mobile_cancel">បោះបង់</string>
   <!-- Confirm button of dialogs that remove offline data from the device. -->
   <string name="mobile_remove">លុបចេញ</string>
-  <!-- Button that opens a downloaded survey. -->
-  <string name="mobile_open">បើក</string>
   <!-- Button that downloads a survey or offline map to the device. -->
   <string name="mobile_download">ទាញយក</string>
   <!-- Status text on the card of a survey stored on the device. -->
@@ -89,7 +87,7 @@
   <string name="mobile_survey_badge_private_submissions">ការដាក់ស្នើឯកជន</string>
   <!-- Accessibility description of a survey card's overflow menu button. %1$s: survey title. -->
   <string name="mobile_survey_more_options_content_description">ជម្រើសច្រើនទៀតសម្រាប់ %1$s</string>
-  <!-- Accessibility description of the Open button. %1$s: survey title. -->
+  <!-- Accessibility description of a downloaded survey's card, which opens the survey. %1$s: survey title. -->
   <string name="mobile_survey_open_content_description">បើក %1$s</string>
   <!-- Accessibility description of the Download button. %1$s: survey title. -->
   <string name="mobile_survey_download_content_description">ទាញយក %1$s</string>
@@ -144,8 +142,6 @@
   <string name="mobile_recenter">កំណត់ទីតាំងឡើងវិញ</string>
   <!-- Accessibility description of the map chip when the camera follows the user's GPS location. -->
   <string name="mobile_gps_auto_center">GPS កំណត់កណ្ដាលស្វ័យប្រវត្តិ</string>
-  <!-- Map chip shown when the user has panned the map away from their GPS location. -->
-  <string name="mobile_gps_panned">បានរំកិល</string>
   <!-- Map chip. %1$s: GPS signal status (e.g. "High accuracy"). -->
   <string name="mobile_gps_status">GPS៖ %1$s</string>
   <!-- Accessibility description of the floating button that opens the list of forms. -->
@@ -153,9 +149,13 @@
   <string name="mobile_available_forms_title">សំណុំបែបបទប្រមូលទិន្នន័យដែលមាន</string>
   <string name="mobile_available_forms_subtitle">ជ្រើសរើសសំណុំបែបបទ ដើម្បីចាប់ផ្តើមប្រមូលទិន្នន័យ។</string>
   <string name="mobile_available_forms_close">បិទសំណុំបែបបទដែលមាន</string>
-  <!-- Badge on a form. %1$d: number of questions in the form. -->
+  <!-- Details line of a form in the form selector. %1$d: number of questions in the form. -->
   <plurals name="mobile_form_question_count">
     <item quantity="other">%1$d សំណួរ</item>
+  </plurals>
+  <!-- Estimated time to fill in a form, shown after its question count. %1$d: number of minutes. -->
+  <plurals name="mobile_form_estimated_minutes">
+    <item quantity="other">ប្រហែល %1$d នាទី</item>
   </plurals>
 
   <!-- Main survey screen: straight-line navigation (wayfinding) banner -->
@@ -243,14 +243,12 @@
   <plurals name="mobile_downloaded_surveys_count">
     <item quantity="other">%1$d ការស្ទង់មតិរួចរាល់សម្រាប់ក្រៅបណ្ដាញនៅលើឧបករណ៍នេះ</item>
   </plurals>
-  <!-- Badge on the currently open survey. -->
-  <string name="mobile_survey_badge_active">សកម្ម</string>
+  <!-- Badge on the survey the user currently has open, in the downloaded surveys list. -->
+  <string name="mobile_survey_badge_current">ការស្ទង់មតិបច្ចុប្បន្ន</string>
   <!-- Survey card details. %1$s: survey location (e.g. "Kenya"); %2$d: number of map locations. -->
   <plurals name="mobile_survey_location_entity_count">
     <item quantity="other">%1$s • %2$d ទីតាំង</item>
   </plurals>
-  <!-- Button that switches to another downloaded survey. -->
-  <string name="mobile_switch">ប្តូរ</string>
   <string name="mobile_browse_more_surveys">រុករក និងទាញយកការស្ទង់មតិបន្ថែម</string>
 
   <!-- Offline maps screen -->

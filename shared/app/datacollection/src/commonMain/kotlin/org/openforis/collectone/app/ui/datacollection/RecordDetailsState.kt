@@ -32,13 +32,24 @@ import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
  * - [viewer]: the signed-in user, deciding what they see of the submission's contributor.
  * - [fieldWayfinding]: the distance and bearing (shown as a badge, e.g. `452 m • 321° NW`) to the
  *   submission's geometry answers, by field. Fields without a geometry have no entry.
+ * - [isUploadedFromThisDevice]: whether the submission was created on this device and uploaded from
+ *   it, as opposed to downloaded after another device uploaded it.
  */
 data class SubmissionDetailsUiState(
   val submission: SubmissionPreviewItem,
   val viewer: SubmissionViewer,
   val fieldWayfinding: Map<SubmissionFieldEntry, StraightLineVector> = emptyMap(),
   val formDefs: List<FormDef> = emptyList(),
-)
+  val isUploadedFromThisDevice: Boolean = false,
+) {
+  /**
+   * Whether the mobile details show the submission's sync status: always while it is uploading or
+   * failed to upload (only this device's changes do), and once synced only for a submission this
+   * device created and uploaded, not for one that came from another device.
+   */
+  val showsSyncStatus: Boolean
+    get() = submission.syncStatus != SyncStatus.SYNCED || isUploadedFromThisDevice
+}
 
 /**
  * An organizer-defined data collection button for [form] on a map feature. Forms are `1:N` with

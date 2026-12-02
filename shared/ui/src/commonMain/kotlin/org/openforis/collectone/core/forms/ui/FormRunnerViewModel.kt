@@ -187,7 +187,8 @@ class FormRunnerViewModel(
   /**
    * Advances to the next screen. If [enforceValidation] is true and the current question has
    * validation errors (`REQUIRED_MISSING` or `CONSTRAINT_VIOLATED`) or is waiting for a location
-   * capture, stays on the current step and highlights the validation warning banner.
+   * capture, stays on the current step and highlights the validation warning banner. An optional
+   * question without an answer has neither, so Next moves past it.
    */
   fun nextStep(enforceValidation: Boolean = true): Boolean {
     if (
@@ -236,11 +237,23 @@ class FormRunnerViewModel(
     }
   }
 
-  /** Jumps to the step containing the control with [canonicalPath]. */
+  /**
+   * Jumps to the step containing the control with [canonicalPath]. A step holding exactly that path
+   * wins (so a question in a repeat opens in its own entry); otherwise the first step matching it
+   * loosely does (see [FormQuestionLookup.matchesPath]).
+   */
   fun jumpToField(canonicalPath: String) {
-    val idx = steps.indexOfFirst { step ->
-      FormQuestionLookup.stepContainsField(step, canonicalPath)
+    val exact = steps.indexOfFirst { step ->
+      when (step) {
+        is FormWizardStep.QuestionStep -> step.control.canonicalPath == canonicalPath
+        is FormWizardStep.FieldListGroupStep ->
+          step.controls.any { it.canonicalPath == canonicalPath }
+        else -> false
+      }
     }
+    val idx =
+      if (exact >= 0) exact
+      else steps.indexOfFirst { step -> FormQuestionLookup.stepContainsField(step, canonicalPath) }
     if (idx >= 0) {
       jumpToStep(idx)
     }

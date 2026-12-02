@@ -35,7 +35,9 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
  * 5. [ALL_FIELD_TYPES]: Comprehensive showcase of all XForms / ProtoForms field types (`string`,
  *    `multiline`, `int`, `decimal`, `boolean`, `date`, `time`, `dateTime`, `select1`, `likert`,
  *    `select`, `range`, `rank`, `geopoint`, `geotrace`, `geoshape`, photo / video / audio `upload`,
- *    `trigger`, `calculate`, `field-list` group, and `repeat`).
+ *    `trigger`, `calculate`, `field-list` group, and `repeat`), ending with a species question
+ *    built from cascading multi-selects over a made-up taxonomy (genus, then species, then
+ *    subspecies), each with an "Other" choice that reveals a text question.
  */
 enum class WorkbenchExampleForm(
   val id: String,
@@ -1003,6 +1005,14 @@ enum class WorkbenchExampleForm(
                   <tree_tag/>
                   <stem_dbh_cm/>
                 </sampled_trees>
+                <species_taxonomy>
+                  <taxon_genus/>
+                  <taxon_genus_other/>
+                  <taxon_species/>
+                  <taxon_species_other/>
+                  <taxon_subspecies/>
+                  <taxon_subspecies_other/>
+                </species_taxonomy>
                 <orx:meta>
                   <orx:instanceID/>
                 </orx:meta>
@@ -1096,6 +1106,89 @@ enum class WorkbenchExampleForm(
                 </item>
               </root>
             </instance>
+            <!-- A made-up taxonomy (no real genera) for the cascading species questions. -->
+            <instance id="taxon_genus">
+              <root>
+                <item>
+                  <name>arborea</name>
+                  <label>Arborea</label>
+                </item>
+                <item>
+                  <name>lumifolia</name>
+                  <label>Lumifolia</label>
+                </item>
+                <item>
+                  <name>other</name>
+                  <label>Other</label>
+                </item>
+              </root>
+            </instance>
+            <instance id="taxon_species">
+              <root>
+                <item>
+                  <name>arborea_alta</name>
+                  <label>Arborea alta</label>
+                  <parent_value>arborea</parent_value>
+                </item>
+                <item>
+                  <name>arborea_rubra</name>
+                  <label>Arborea rubra</label>
+                  <parent_value>arborea</parent_value>
+                </item>
+                <item>
+                  <name>lumifolia_nana</name>
+                  <label>Lumifolia nana</label>
+                  <parent_value>lumifolia</parent_value>
+                </item>
+                <item>
+                  <name>lumifolia_vera</name>
+                  <label>Lumifolia vera</label>
+                  <parent_value>lumifolia</parent_value>
+                </item>
+                <item>
+                  <name>other</name>
+                  <label>Other</label>
+                </item>
+              </root>
+            </instance>
+            <instance id="taxon_subspecies">
+              <root>
+                <item>
+                  <name>arborea_alta_australis</name>
+                  <label>Arborea alta subsp. australis</label>
+                  <parent_value>arborea_alta</parent_value>
+                </item>
+                <item>
+                  <name>arborea_alta_borealis</name>
+                  <label>Arborea alta subsp. borealis</label>
+                  <parent_value>arborea_alta</parent_value>
+                </item>
+                <item>
+                  <name>arborea_rubra_minor</name>
+                  <label>Arborea rubra subsp. minor</label>
+                  <parent_value>arborea_rubra</parent_value>
+                </item>
+                <item>
+                  <name>lumifolia_nana_pallida</name>
+                  <label>Lumifolia nana subsp. pallida</label>
+                  <parent_value>lumifolia_nana</parent_value>
+                </item>
+                <item>
+                  <name>lumifolia_vera_montana</name>
+                  <label>Lumifolia vera subsp. montana</label>
+                  <parent_value>lumifolia_vera</parent_value>
+                </item>
+                <item>
+                  <name>lumifolia_vera_riparia</name>
+                  <label>Lumifolia vera subsp. riparia</label>
+                  <parent_value>lumifolia_vera</parent_value>
+                </item>
+                <item>
+                  <name>other</name>
+                  <label>Other</label>
+                </item>
+              </root>
+            </instance>
             <itext>
               <translation lang="English (en)" default="true()">
                 <text id="/data/dominant_shade_species:label">
@@ -1160,6 +1253,12 @@ enum class WorkbenchExampleForm(
             <bind nodeset="/data/site_conditions_group/field_notes" type="string"/>
             <bind nodeset="/data/sampled_trees/tree_tag" type="string" required="true()"/>
             <bind nodeset="/data/sampled_trees/stem_dbh_cm" type="decimal" required="true()"/>
+            <bind nodeset="/data/species_taxonomy/taxon_genus" type="select"/>
+            <bind nodeset="/data/species_taxonomy/taxon_genus_other" type="string" relevant="selected(/data/species_taxonomy/taxon_genus, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
+            <bind nodeset="/data/species_taxonomy/taxon_species" type="select" relevant="string-length(/data/species_taxonomy/taxon_genus) &gt; 0"/>
+            <bind nodeset="/data/species_taxonomy/taxon_species_other" type="string" relevant="selected(/data/species_taxonomy/taxon_species, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
+            <bind nodeset="/data/species_taxonomy/taxon_subspecies" type="select" relevant="string-length(/data/species_taxonomy/taxon_species) &gt; 0"/>
+            <bind nodeset="/data/species_taxonomy/taxon_subspecies_other" type="string" relevant="selected(/data/species_taxonomy/taxon_subspecies, 'other')" constraint="string-length(.) &lt;= 60" jr:constraintMsg="Enter a name of up to 60 characters."/>
           </model>
         </h:head>
         <h:body>
@@ -1288,6 +1387,45 @@ enum class WorkbenchExampleForm(
               </input>
             </repeat>
           </group>
+          <group ref="/data/species_taxonomy" appearance="field-list">
+            <label>Species Observed (Cascading Multi-Select with Other)</label>
+            <select ref="/data/species_taxonomy/taxon_genus">
+              <label>Genus</label>
+              <hint>Select every genus you observed. Select Other to type one that isn't listed.</hint>
+              <itemset nodeset="instance('taxon_genus')/root/item">
+                <value ref="name"/>
+                <label ref="label"/>
+              </itemset>
+            </select>
+            <input ref="/data/species_taxonomy/taxon_genus_other">
+              <label>Other genus</label>
+              <hint>Type the name as you would record it in your field notes.</hint>
+            </input>
+            <select ref="/data/species_taxonomy/taxon_species">
+              <label>Species</label>
+              <hint>Lists the species of the genera you selected. Select Other to type one that isn't listed.</hint>
+              <itemset nodeset="instance('taxon_species')/root/item[string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_genus, parent_value)]">
+                <value ref="name"/>
+                <label ref="label"/>
+              </itemset>
+            </select>
+            <input ref="/data/species_taxonomy/taxon_species_other">
+              <label>Other species</label>
+              <hint>Type the name as you would record it in your field notes.</hint>
+            </input>
+            <select ref="/data/species_taxonomy/taxon_subspecies">
+              <label>Subspecies</label>
+              <hint>Lists the subspecies of the species you selected. Select Other to type one that isn't listed.</hint>
+              <itemset nodeset="instance('taxon_subspecies')/root/item[string-length(parent_value) = 0 or selected(/data/species_taxonomy/taxon_species, parent_value)]">
+                <value ref="name"/>
+                <label ref="label"/>
+              </itemset>
+            </select>
+            <input ref="/data/species_taxonomy/taxon_subspecies_other">
+              <label>Other subspecies</label>
+              <hint>Type the name as you would record it in your field notes.</hint>
+            </input>
+          </group>
         </h:body>
       </h:html>
       """
@@ -1321,6 +1459,14 @@ enum class WorkbenchExampleForm(
           <tree_tag>T-001</tree_tag>
           <stem_dbh_cm>31.5</stem_dbh_cm>
         </sampled_trees>
+        <species_taxonomy>
+          <taxon_genus>arborea other</taxon_genus>
+          <taxon_genus_other>Silvestra</taxon_genus_other>
+          <taxon_species>arborea_alta arborea_rubra</taxon_species>
+          <taxon_species_other/>
+          <taxon_subspecies>arborea_alta_borealis</taxon_subspecies>
+          <taxon_subspecies_other/>
+        </species_taxonomy>
       </data>
       """
         .trimIndent(),

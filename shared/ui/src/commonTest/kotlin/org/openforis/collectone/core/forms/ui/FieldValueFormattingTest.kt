@@ -92,6 +92,19 @@ class FieldValueFormattingTest {
   }
 
   @Test
+  fun times_withoutSeconds_showHoursAndMinutesOnly() {
+    assertEquals(
+      "07:05",
+      format(
+        scalar(TypedValue(time_value = TimeOfDay(hours = 7, minutes = 5))),
+        DataType.TYPE_TIME,
+      ),
+    )
+    assertEquals("23:59", formatTimeOfDay(hours = 23, minutes = 59))
+    assertEquals("00:00:01", formatTimeOfDay(hours = 0, minutes = 0, seconds = 1))
+  }
+
+  @Test
   fun timestamps_areIsoUtcOnEveryPlatform() {
     // Wire's Instant has no ISO toString() off the JVM, so the web showed "Instant@…" instead.
     assertEquals(

@@ -80,7 +80,6 @@
   <string name="forms_step_list_item">%1$d. %2$s</string>
   <!-- Banner shown when Next is tapped before capturing a required location. -->
   <string name="forms_blocker_location">សូមកត់ត្រាទីតាំង ឬកំណត់ទីតាំងលើផែនទី មុនពេលបន្ត។</string>
-  <string name="forms_blocker_optional">សូមដោះស្រាយកំហុសផ្ទៀងផ្ទាត់ខាងលើ ឬរំលងដើម្បីបន្ត។</string>
   <string name="forms_blocker_required">សូមដោះស្រាយកំហុសផ្ទៀងផ្ទាត់ខាងលើ ដើម្បីបន្ត។</string>
 
   <!-- Question cards -->
@@ -197,6 +196,8 @@
   <plurals name="forms_text_char_count">
     <item quantity="other">%1$d តួអក្សរ</item>
   </plurals>
+  <!-- Character count of a text answer against its limit. %1$d = characters entered, %2$d = most characters allowed. -->
+  <string name="forms_text_char_limit_count">%1$d / %2$d</string>
   <string name="forms_decimal_invalid">បញ្ចូលលេខទសភាគត្រឹមត្រូវ</string>
   <string name="forms_integer_invalid">បញ្ចូលចំនួនគត់</string>
   <!-- %1$d = smallest allowed value, %2$d = largest allowed value. -->
@@ -206,8 +207,10 @@
   <string name="forms_date_invalid">បញ្ចូលកាលបរិច្ឆេទត្រឹមត្រូវតាមទម្រង់ YYYY-MM-DD</string>
   <string name="forms_clear_date">សម្អាតកាលបរិច្ឆេទ</string>
   <string name="forms_select_date">ជ្រើសរើសកាលបរិច្ឆេទ</string>
-  <!-- Placeholder showing the required 24-hour time format (hours:minutes:seconds). -->
-  <string name="forms_time_placeholder">HH:MM:SS</string>
+  <!-- Opens the time picker. Also shown in a time question that has no answer yet. -->
+  <string name="forms_select_time">ជ្រើសរើសម៉ោង</string>
+  <!-- Clears the answer of a time question. -->
+  <string name="forms_clear_time">សម្អាតម៉ោង</string>
   <!-- Button that fills a time question with the current time. -->
   <string name="forms_now">ឥឡូវនេះ</string>
   <string name="forms_no_timestamp">(មិនបានកត់ត្រាត្រាពេលវេលា)</string>
@@ -365,8 +368,6 @@
   <string name="forms_media_record_again">ថតម្តងទៀត</string>
   <!-- Badge: the question only accepts media captured live, not uploaded files. -->
   <string name="forms_media_capture_only">ថតផ្ទាល់តែប៉ុណ្ណោះ</string>
-  <!-- Badge: the question accepts live capture or an uploaded file. -->
-  <string name="forms_media_capture_or_upload">ថត ឬផ្ទុកឡើង</string>
   <string name="forms_media_live_unavailable_photo">សំណួរនេះត្រូវការរូបថតផ្ទាល់ ដែលឧបករណ៍/កម្មវិធីរុករកនេះមិនអាចថតបាន។</string>
   <string name="forms_media_live_unavailable_video">សំណួរនេះត្រូវការវីដេអូផ្ទាល់ ដែលឧបករណ៍/កម្មវិធីរុករកនេះមិនអាចថតបាន។</string>
   <string name="forms_media_live_unavailable_audio">សំណួរនេះត្រូវការការថតសំឡេងផ្ទាល់ ដែលឧបករណ៍/កម្មវិធីរុករកនេះមិនអាចថតបាន។</string>

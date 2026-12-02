@@ -25,42 +25,38 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
-import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.resources.Res as AppRes
-import org.openforis.collectone.app.resources.app_collapse_list_sheet
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
 import org.openforis.collectone.app.ui.common.PoweredByEarthEngineBadge
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
@@ -83,11 +79,6 @@ import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.app.ui.text.gnssAccuracyText
 import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
-import org.openforis.collectone.core.forms.ui.controls.ExtendedFloatingActionButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.mobile.resources.Res
-import org.openforis.collectone.mobile.resources.mobile_recenter
-import org.openforis.collectone.mobile.resources.mobile_recenter_content_description
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionActions
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionOverlay
 
@@ -126,6 +117,23 @@ internal fun SurveyMapView(
   val selectedEntity = mapUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
 
+  val hasSelectedRecord = selectedEntity != null || selectedSubmission != null
+
+  // The list sheet has three positions: collapsed, half-docked, and covering the screen. The
+  // Material sheet has two, so the lower one is its peek height, which follows `listDocking`.
+  val listDocking = rememberSaveable(saver = ListSheetDockingSaver) { ListSheetDocking() }
+  // Where the list returns to when it is collapsed without being dragged: where it was before it
+  // was expanded for the user (by a search), else collapsed.
+  var listDetentOnCollapse by rememberSaveable { mutableStateOf(ListSheetDetent.COLLAPSED) }
+  // The sheet never hides. Letting go of it below its peek height, which the Hidden state allows,
+  // is how a half-docked list is dragged down to collapse.
+  val confirmSheetValueChange =
+    remember(listDocking) {
+      { value: SheetValue ->
+        if (value == SheetValue.Hidden) listDocking.onReleasedBelowPeek()
+        value != SheetValue.Hidden
+      }
+    }
   val sheetState =
     rememberStandardBottomSheetState(
       initialValue =
@@ -134,13 +142,24 @@ internal fun SurveyMapView(
         } else {
           SheetValue.PartiallyExpanded
         },
-      skipHiddenState = true,
+      confirmValueChange = confirmSheetValueChange,
+      skipHiddenState = false,
     )
   val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
 
   LaunchedEffect(sheetState.currentValue) {
     val expanded = sheetState.currentValue == SheetValue.Expanded
+    if (expanded && !hasSelectedRecord) {
+      // Dragged down again, the list stops half-docked before it collapses.
+      listDocking.detent = ListSheetDetent.HALF
+    }
     if (mapUiState.selection.isEntityBottomSheetExpanded != expanded) {
+      // The user dragged the sheet. A list dragged open collapses all the way when it is closed;
+      // closing a record leaves the list where it was.
+      if (expanded) {
+        listDetentOnCollapse =
+          if (hasSelectedRecord) listDocking.detent else ListSheetDetent.COLLAPSED
+      }
       mapActions.updateEntityBottomSheetExpanded(expanded)
     }
   }
@@ -148,18 +167,26 @@ internal fun SurveyMapView(
   LaunchedEffect(
     mapUiState.selection.selectedEntityId,
     mapUiState.selection.isEntityBottomSheetExpanded,
+    sheetState.currentValue == SheetValue.Hidden,
   ) {
     if (
       mapUiState.selection.isEntityBottomSheetExpanded &&
         sheetState.currentValue != SheetValue.Expanded
     ) {
+      listDetentOnCollapse = listDocking.detent
       sheetState.expand()
     } else if (
       !mapUiState.selection.isEntityBottomSheetExpanded &&
         sheetState.currentValue != SheetValue.PartiallyExpanded
     ) {
+      if (!hasSelectedRecord && sheetState.currentValue == SheetValue.Expanded) {
+        listDocking.detent = listDetentOnCollapse
+      }
       sheetState.partialExpand()
     }
+  }
+  LaunchedEffect(sheetState, listDocking) {
+    snapshotFlow { sheetState.offsetOrNull() }.collect(listDocking::onSheetMoved)
   }
 
   val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = mapActions)
@@ -175,8 +202,27 @@ internal fun SurveyMapView(
   val topSearchBarReservedHeight = 66.dp + topInset
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val hasSelectedRecord = selectedEntity != null || selectedSubmission != null
-    val peekHeight = mainSurveySheetPeekHeight(maxHeight, isSelectingArea, hasSelectedRecord)
+    val peekHeight =
+      mainSurveySheetPeekHeight(maxHeight, isSelectingArea, hasSelectedRecord, listDocking.detent)
+    val density = LocalDensity.current
+    val listPeekHeights =
+      ListSheetDetent.entries.associateWith {
+        mainSurveySheetPeekHeight(
+          maxHeight,
+          isSelectingArea = false,
+          hasSelectedRecord = false,
+          listDetent = it,
+        )
+      }
+    SideEffect {
+      with(density) {
+        listDocking.isEnabled = !hasSelectedRecord && !isSelectingArea
+        listDocking.collapsedTopPx =
+          (maxHeight - listPeekHeights.getValue(ListSheetDetent.COLLAPSED)).toPx()
+        listDocking.halfTopPx = (maxHeight - listPeekHeights.getValue(ListSheetDetent.HALF)).toPx()
+        listDocking.switchDistancePx = ListDetentSwitchDistance.toPx()
+      }
+    }
     val isSheetExpanded =
       mapUiState.selection.isEntityBottomSheetExpanded ||
         sheetState.targetValue == SheetValue.Expanded
@@ -230,19 +276,9 @@ internal fun SurveyMapView(
               BottomSheetDefaults.DragHandle(
                 modifier = Modifier.align(Alignment.Center).testTag(SHEET_DRAG_HANDLE_TAG)
               )
-            // A record's header has its own Back arrow, so nothing goes above it.
-            hasSelectedRecord -> Spacer(modifier = Modifier.height(8.dp))
-            // The list covering the screen collapses again from a Close button.
-            else ->
-              IconButton(
-                onClick = { mapActions.updateEntityBottomSheetExpanded(false) },
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Outlined.Close,
-                  contentDescription = stringResource(AppRes.string.app_collapse_list_sheet),
-                )
-              }
+            // A sheet covering the screen has its Close button to the right of its title (the
+            // survey's, or the record's), so nothing goes above it.
+            else -> Spacer(modifier = Modifier.height(8.dp))
           }
         }
       },
@@ -255,6 +291,16 @@ internal fun SurveyMapView(
             detailsActions = detailsActions,
             onReturnToList = dataCollectionActions::returnToBottomSheetList,
             modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+            // The list covering the screen collapses to the map again from its Close button.
+            onCollapseList =
+              if (isSheetAtTop && !hasSelectedRecord) {
+                {
+                  listDetentOnCollapse = ListSheetDetent.COLLAPSED
+                  mapActions.updateEntityBottomSheetExpanded(false)
+                }
+              } else {
+                null
+              },
           )
         }
       },
@@ -302,7 +348,7 @@ internal fun SurveyMapView(
               verticalAlignment = Alignment.Top,
             ) {
               Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // Combined GPS Status / Auto-Center Chip over the map (only when panned or when an
+                // GPS accuracy and Recenter in one chip over the map (only when panned or when an
                 // actual GNSS accuracy reading is available).
                 val gnssAccuracy = mapUiState.gnssAccuracy
                 if (!mapUiState.camera.isCameraFollowingUser || gnssAccuracy != null) {
@@ -310,6 +356,7 @@ internal fun SurveyMapView(
                     isFollowingUser = mapUiState.camera.isCameraFollowingUser,
                     gnssStatusLabel =
                       gnssAccuracy?.let { gnssAccuracyText(it).resolve() }.orEmpty(),
+                    onRecenter = mapActions::recenterMapOnUser,
                   )
                 }
                 if (mapImageryUiState.isEarthEngineLayerShown) {
@@ -336,8 +383,8 @@ internal fun SurveyMapView(
           }
         }
 
-        // Bottom overlay stack: Google Maps-style Horizontal Scale Widget in bottom-left,
-        //    bottom-center data collection FAB, and optional "Recenter" button in bottom-right
+        // Bottom overlay stack: Google Maps-style Horizontal Scale Widget in bottom-left and
+        //    bottom-center data collection FAB
         // Scale bar in bottom-left
         Box(
           modifier =
@@ -347,34 +394,6 @@ internal fun SurveyMapView(
           GoogleMapsScaleBarWidget(
             scaleSpec = mapUiState.camera.mapScaleBarSpec,
             isSatellite = mapImageryUiState.selectedBasemapType == BasemapType.SATELLITE,
-          )
-        }
-
-        // Optional "Recenter" button in bottom-right when panned away from user
-        if (!isSheetExpanded && !mapUiState.camera.isCameraFollowingUser) {
-          ExtendedFloatingActionButton(
-            onClick = { mapActions.recenterMapOnUser() },
-            icon = {
-              Icon(
-                imageVector = Icons.Outlined.MyLocation,
-                contentDescription = stringResource(Res.string.mobile_recenter_content_description),
-                modifier = Modifier.size(18.dp),
-              )
-            },
-            text = {
-              Text(
-                text = stringResource(Res.string.mobile_recenter),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-              )
-            },
-            // The same container as the bottom sheet it floats above.
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            modifier =
-              Modifier.align(Alignment.BottomEnd)
-                .padding(end = 14.dp, bottom = peekHeight + 10.dp)
-                .height(40.dp),
           )
         }
 
@@ -438,6 +457,21 @@ internal fun SurveyMapView(
 
 /** Test tag of the drag handle of the Main Survey's bottom sheet. */
 internal const val SHEET_DRAG_HANDLE_TAG = "mainSurveySheetDragHandle"
+
+/**
+ * How far up a collapsed list sheet is dragged before it becomes half-docked: the distance after
+ * which the Material sheet itself settles on its next position.
+ */
+private val ListDetentSwitchDistance = 56.dp
+
+/** Saves where the list sheet rests across configuration changes and process death. */
+private val ListSheetDockingSaver =
+  Saver<ListSheetDocking, Boolean>(
+    save = { it.detent == ListSheetDetent.HALF },
+    restore = {
+      ListSheetDocking(if (it) ListSheetDetent.HALF else ListSheetDetent.COLLAPSED)
+    },
+  )
 
 /**
  * Lays this element (the sheet's drag handle row) out lower inside the sheet by

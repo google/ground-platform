@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_collapse_list_sheet
 import org.openforis.collectone.app.resources.app_device_offline
 import org.openforis.collectone.app.resources.app_map_layers_heading
 import org.openforis.collectone.app.resources.app_no_layers_or_places_match
@@ -59,13 +61,15 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.map.pluralText
+import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
  * Searchable List content embedded inside the unified persistent bottom sheet (
  * [SurveyPersistentBottomSheetContent]) when no specific entity or submission is selected:
  * - On mobile, peeks at the bottom of the map with the active survey title and area name in the
- *   bottom card heading alongside an Expand/Collapse sheet button.
+ *   bottom card heading; once the sheet covers the screen, the host sets [onCollapse] and a Close
+ *   button shows to the right of the title.
  * - Expands to display **Map layers** (grouped by spatial layer with un-nested entity records,
  *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]), **Data tables** (tabular
  *   datasets), and **Places** (geographic places, landmarks, and coordinates in the survey region).
@@ -84,6 +88,7 @@ fun BottomSheetSearchableListContent(
   actions: SearchableListActions,
   modifier: Modifier = Modifier,
   isSidePanel: Boolean = false,
+  onCollapse: (() -> Unit)? = null,
 ) {
   val matchedPlaces = uiState.places
   val groupedEntities = uiState.entityGroups
@@ -91,7 +96,12 @@ fun BottomSheetSearchableListContent(
   val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
 
   Column(modifier = modifier) {
-    SearchableListHeader(uiState = uiState, actions = actions, isSidePanel = isSidePanel)
+    SearchableListHeader(
+      uiState = uiState,
+      actions = actions,
+      isSidePanel = isSidePanel,
+      onCollapse = onCollapse,
+    )
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -156,14 +166,15 @@ fun BottomSheetSearchableListContent(
 
 /**
  * Sticky top of the searchable list: the compact search field in the web side panel, or the
- * survey's title and area on mobile, followed by the mobile offline banner while the sheet is
- * expanded.
+ * survey's title and area on mobile (with a Close button to their right when [onCollapse] is set),
+ * followed by the mobile offline banner while the sheet is expanded.
  */
 @Composable
 private fun SearchableListHeader(
   uiState: SearchableListUiState,
   actions: SearchableListActions,
   isSidePanel: Boolean,
+  onCollapse: (() -> Unit)?,
 ) {
   Column(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
@@ -183,7 +194,11 @@ private fun SearchableListHeader(
         modifier = Modifier.fillMaxWidth(),
       )
     } else {
-      SurveyPeekHeading(title = uiState.surveyTitle, location = uiState.surveyLocation)
+      SurveyPeekHeading(
+        title = uiState.surveyTitle,
+        location = uiState.surveyLocation,
+        onCollapse = onCollapse,
+      )
     }
 
     if (!uiState.isOnline && !isSidePanel && uiState.isSheetExpanded) {
@@ -192,34 +207,54 @@ private fun SearchableListHeader(
   }
 }
 
-/** The mobile sheet's peek heading: the survey [title] and, when known, its area [location]. */
+/**
+ * The mobile sheet's heading: the survey [title], on two lines at most, and, when known, its area
+ * [location]. While the sheet covers the screen ([onCollapse] is set), a Close button to the right
+ * of the title collapses it back to the map.
+ */
 @Composable
-private fun SurveyPeekHeading(title: String, location: String) {
-  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    Text(
-      text = title,
-      style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-      color = MaterialTheme.colorScheme.onSurface,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
-    if (location.isNotBlank()) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-      ) {
+private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -> Unit)?) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.Top,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (location.isNotBlank()) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.LocationOn,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(13.dp),
+          )
+          Text(
+            text = location,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    }
+    if (onCollapse != null) {
+      IconButton(onClick = onCollapse, modifier = Modifier.size(32.dp)) {
         Icon(
-          imageVector = Icons.Outlined.LocationOn,
-          contentDescription = null,
+          imageVector = Icons.Outlined.Close,
+          contentDescription = stringResource(Res.string.app_collapse_list_sheet),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(13.dp),
-        )
-        Text(
-          text = location,
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
+          modifier = Modifier.size(20.dp),
         )
       }
     }

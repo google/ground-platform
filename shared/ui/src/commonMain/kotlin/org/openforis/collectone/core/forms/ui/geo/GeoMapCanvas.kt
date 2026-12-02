@@ -16,6 +16,8 @@ package org.openforis.collectone.core.forms.ui.geo
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -24,12 +26,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import openforis.collectone.v1.forms.GeoPoint
+import org.openforis.collectone.core.forms.ui.LocalImmersiveQuestionLayout
+import org.openforis.collectone.core.forms.ui.horizontalBleed
 
 /*
  * Building blocks of the built-in geo question maps shared by [GeoPointInputWidget] and
@@ -49,15 +55,40 @@ internal fun geoMapSpanDegrees(zoomLevel: Float): Float =
 
 private val MapShape = RoundedCornerShape(12.dp)
 
-/** The rounded, bordered, [height]-tall frame that stacks a geo map's layers. */
+/** Test tag of a geo question's map ([GeoMapFrame]). */
+const val GEO_MAP_FRAME_TAG = "geo-map-frame"
+
+/**
+ * Size of a geo question's column: as wide as the question, and under a
+ * [LocalImmersiveQuestionLayout] also as tall, so its [GeoMapFrame] can take the height left over.
+ */
 @Composable
-internal fun GeoMapFrame(height: Dp, content: @Composable BoxScope.() -> Unit) {
+internal fun geoQuestionModifier(): Modifier =
+  if (LocalImmersiveQuestionLayout.current != null) Modifier.fillMaxSize()
+  else Modifier.fillMaxWidth()
+
+/**
+ * The frame that stacks a geo map's layers: rounded, bordered, and [height] tall in a scrolling
+ * question. Under a [LocalImmersiveQuestionLayout] it instead takes all the height its column has
+ * left and reaches both screen edges, without corners or a border.
+ */
+@Composable
+internal fun ColumnScope.GeoMapFrame(height: Dp, content: @Composable BoxScope.() -> Unit) {
+  val immersive = LocalImmersiveQuestionLayout.current
   Box(
     modifier =
-      Modifier.fillMaxWidth()
-        .height(height)
-        .clip(MapShape)
-        .border(1.dp, GeoMapColors.Border, MapShape),
+      if (immersive != null) {
+          Modifier.weight(1f)
+            .fillMaxWidth()
+            .horizontalBleed(immersive.horizontalBleed)
+            .clipToBounds()
+        } else {
+          Modifier.fillMaxWidth()
+            .height(height)
+            .clip(MapShape)
+            .border(1.dp, GeoMapColors.Border, MapShape)
+        }
+        .testTag(GEO_MAP_FRAME_TAG),
     content = content,
   )
 }
