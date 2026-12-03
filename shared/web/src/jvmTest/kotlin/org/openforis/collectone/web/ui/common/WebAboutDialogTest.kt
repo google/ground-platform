@@ -59,7 +59,7 @@ class WebAboutDialogTest {
       onNodeWithTag(WEB_ABOUT_DIALOG_TAG).assertDoesNotExist()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertDoesNotExist()
 
-      onNode(hasContentDescription("Account menu", substring = true)).performClick()
+      onNode(hasContentDescription("More options")).performClick()
       waitForIdle()
       onNodeWithText("About").performClick()
       waitForIdle()

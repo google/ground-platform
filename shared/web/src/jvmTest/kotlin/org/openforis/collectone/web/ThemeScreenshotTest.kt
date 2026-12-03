@@ -278,9 +278,9 @@ class ThemeScreenshotTest {
           val state = makeState(dark, signedIn = true)
           state to MemoryBrowserHistory(initialPath = "/surveys")
         },
-        // The About dialog, opened from the account menu.
+        // The About dialog, opened from the header overflow menu.
         afterCompose = {
-          onNode(hasContentDescription("Account menu", substring = true)).performClick()
+          onNode(hasContentDescription("More options")).performClick()
           waitForIdle()
           onNodeWithText("About").performClick()
           waitForIdle()

@@ -46,6 +46,8 @@
   <string name="web_back">Voltar</string>
   <string name="web_skip">Pular</string>
   <string name="web_download">Baixar</string>
+  <string name="web_download_section_all_layers">Todas as camadas</string>
+  <string name="web_download_section_selected_layer">Somente camada selecionada</string>
   <string name="web_download_csv">Baixar CSV</string>
   <string name="web_download_geojson">Baixar GeoJSON</string>
   <string name="web_download_kml">Baixar KML (Google Earth)</string>

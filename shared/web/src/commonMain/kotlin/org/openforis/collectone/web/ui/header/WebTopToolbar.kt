@@ -24,11 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,12 +45,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.resources.web_all_surveys_menu_item
-import org.openforis.collectone.web.resources.web_download_survey_kml
 import org.openforis.collectone.web.resources.web_manage_survey
 import org.openforis.collectone.web.resources.web_recent_surveys
 import org.openforis.collectone.web.resources.web_switch_survey
@@ -63,9 +58,8 @@ import org.openforis.collectone.web.ui.surveyeditor.details.SurveyStatusBadge
 /**
  * Top navigation and context toolbar for the Collect One Web dashboard: the shared [WebAppHeader]
  * showing the active survey (a [WebSurveySwitcher] dropdown) with its organization, location, and
- * status ([SurveyStatusBadge], read-only), and an overflow menu with "Manage survey" and "Download
- * survey KML" actions. The survey's status is changed in the Survey editor that "Manage survey"
- * opens.
+ * status ([SurveyStatusBadge], read-only), and the "Manage survey" action inside the header's
+ * overflow menu. The survey's status is changed in the Survey editor that "Manage survey" opens.
  */
 @Composable
 internal fun WebTopToolbar(
@@ -76,9 +70,7 @@ internal fun WebTopToolbar(
   onOpenSurveyEditor: () -> Unit,
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
-  onDownloadSurveyKml: (() -> Unit)? = null,
 ) {
-  val hasOverflowActions = survey.canManageSurvey || onDownloadSurveyKml != null
   WebAppHeader(
     uiState = header,
     headerActions = headerActions,
@@ -110,70 +102,28 @@ internal fun WebTopToolbar(
         SurveyStatusBadge(lifecycleState = survey.activeSurvey.state)
       }
     },
-    actions =
-      if (hasOverflowActions) {
-        {
-          WebTopToolbarOverflowMenu(
-            canManageSurvey = survey.canManageSurvey,
-            onOpenSurveyEditor = onOpenSurveyEditor,
-            onDownloadSurveyKml = onDownloadSurveyKml,
+    overflowActions =
+      if (survey.canManageSurvey) {
+        { dismiss ->
+          DropdownMenuItem(
+            text = { Text(stringResource(Res.string.web_manage_survey)) },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Outlined.Edit,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+              )
+            },
+            onClick = {
+              dismiss()
+              onOpenSurveyEditor()
+            },
           )
         }
       } else {
         null
       },
   )
-}
-
-@Composable
-private fun WebTopToolbarOverflowMenu(
-  canManageSurvey: Boolean,
-  onOpenSurveyEditor: () -> Unit,
-  onDownloadSurveyKml: (() -> Unit)?,
-) {
-  var expanded by remember { mutableStateOf(false) }
-  Box {
-    IconButton(onClick = { expanded = true }) {
-      Icon(
-        imageVector = Icons.Outlined.MoreVert,
-        contentDescription = stringResource(Res.string.formeditor_more_options),
-      )
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      if (canManageSurvey) {
-        DropdownMenuItem(
-          text = { Text(stringResource(Res.string.web_manage_survey)) },
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Outlined.Edit,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-          onClick = {
-            expanded = false
-            onOpenSurveyEditor()
-          },
-        )
-      }
-      if (onDownloadSurveyKml != null) {
-        DropdownMenuItem(
-          text = { Text(stringResource(Res.string.web_download_survey_kml)) },
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Outlined.Download,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-          onClick = {
-            expanded = false
-            onDownloadSurveyKml()
-          },
-        )
-      }
-    }
-  }
 }
 
 /**

@@ -46,6 +46,8 @@
   <string name="web_back">Rudi</string>
   <string name="web_skip">Ruka</string>
   <string name="web_download">Pakua</string>
+  <string name="web_download_section_all_layers">Tabaka zote</string>
+  <string name="web_download_section_selected_layer">Tabaka iliyochaguliwa pekee</string>
   <string name="web_download_csv">Pakua CSV</string>
   <string name="web_download_geojson">Pakua GeoJSON</string>
   <string name="web_download_kml">Pakua KML (Google Earth)</string>

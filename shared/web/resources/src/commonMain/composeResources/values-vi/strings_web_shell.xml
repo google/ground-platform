@@ -46,6 +46,8 @@
   <string name="web_back">Quay lại</string>
   <string name="web_skip">Bỏ qua</string>
   <string name="web_download">Tải xuống</string>
+  <string name="web_download_section_all_layers">Tất cả lớp</string>
+  <string name="web_download_section_selected_layer">Chỉ lớp đã chọn</string>
   <string name="web_download_csv">Tải xuống CSV</string>
   <string name="web_download_geojson">Tải xuống GeoJSON</string>
   <string name="web_download_kml">Tải xuống KML (Google Earth)</string>

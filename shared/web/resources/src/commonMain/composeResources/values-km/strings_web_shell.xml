@@ -46,6 +46,8 @@
   <string name="web_back">ថយក្រោយ</string>
   <string name="web_skip">រំលង</string>
   <string name="web_download">ទាញយក</string>
+  <string name="web_download_section_all_layers">ស្រទាប់ទាំងអស់</string>
+  <string name="web_download_section_selected_layer">តែស្រទាប់ដែលបានជ្រើស</string>
   <string name="web_download_csv">ទាញយក CSV</string>
   <string name="web_download_geojson">ទាញយក GeoJSON</string>
   <string name="web_download_kml">ទាញយក KML (Google Earth)</string>

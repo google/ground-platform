@@ -47,6 +47,8 @@
   <string name="web_back">Back</string>
   <string name="web_skip">Skip</string>
   <string name="web_download">Download</string>
+  <string name="web_download_section_all_layers">All layers</string>
+  <string name="web_download_section_selected_layer">Selected layer only</string>
   <string name="web_download_csv">Download CSV</string>
   <string name="web_download_geojson">Download GeoJSON</string>
   <!-- Download menu item exporting a map layer as KML with embedded web forms for Google Earth. -->

@@ -141,7 +141,7 @@ class WebConsoleHeaderTest {
       onNodeWithText("Manage survey").assertDoesNotExist()
       onNodeWithContentDescription("More options").performClick()
       waitForIdle()
-      onNodeWithText("Download survey KML (all layers)").assertExists()
+      onNodeWithText("Download survey KML (all layers)").assertDoesNotExist()
       onNodeWithText("Manage survey").performClick()
       waitForIdle()
 

@@ -107,7 +107,6 @@ internal fun WebDashboardDestination(
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
   val hasGoogleEarthForms = uiState.exports.hasGoogleEarthForms
-  val hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty()
   WebDashboardPage(
     uiState = uiState,
     actions = guarded.actions,
@@ -119,8 +118,6 @@ internal fun WebDashboardDestination(
         navigation = guarded.navigation,
         surveyToolbar = surveyToolbar,
         onSignOut = { guarded.exitGuard.guardNavigation(onSignOut) },
-        onDownloadSurveyKml =
-          if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null,
       )
     },
     featureList = { modifier ->
@@ -279,7 +276,6 @@ private fun DashboardTopToolbar(
   navigation: WebPageNavigation,
   surveyToolbar: WebSurveyToolbarUiState,
   onSignOut: () -> Unit,
-  onDownloadSurveyKml: (() -> Unit)? = null,
 ) {
   WebTopToolbar(
     header = rememberWebAppHeaderUiState(web),
@@ -290,7 +286,6 @@ private fun DashboardTopToolbar(
       navigation.open(SurveyEditorRoute(web.dataHolder.appData.value.activeSurveyId))
     },
     onSignOut = onSignOut,
-    onDownloadSurveyKml = onDownloadSurveyKml,
   )
 }
 
@@ -304,22 +299,5 @@ private fun openSurveyInGoogleEarth(
     )
     ?.let { url ->
       org.openforis.collectone.web.ui.common.openGoogleEarthDeepLink(earthUrl = url)
-    }
-}
-
-private fun downloadAllLayersKml(
-  exports: org.openforis.collectone.app.ui.dashboard.DashboardExportActions
-) {
-  exports
-    .exportSurveyKml(
-      balloonAppUrl = org.openforis.collectone.web.ui.common.platformBalloonAppUrl(),
-      serviceUrl = org.openforis.collectone.web.ui.common.platformServiceUrl(),
-    )
-    ?.let { file ->
-      org.openforis.collectone.web.ui.common.downloadTextFile(
-        fileName = file.fileName,
-        mimeType = file.mimeType,
-        content = file.content,
-      )
     }
 }

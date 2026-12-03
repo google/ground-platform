@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -49,12 +48,10 @@ import org.openforis.collectone.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Tab
-import org.openforis.collectone.web.domain.model.ColumnPrefixGroup
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collapse_table
 import org.openforis.collectone.web.resources.web_expand_table
 import org.openforis.collectone.web.resources.web_table_tab_title
-import org.openforis.collectone.web.ui.common.table.ColumnPrefixGroupChipsRow
 import org.openforis.collectone.web.ui.dashboard.DashboardExportButton
 import org.openforis.collectone.web.ui.dashboard.DashboardTableTabsHeight
 
@@ -66,9 +63,6 @@ internal fun DashboardDataTablesHeader(
   uiState: DashboardUiState,
   selectedEntityId: String?,
   isExpanded: Boolean,
-  columnGroups: List<ColumnPrefixGroup<String>>,
-  expandedGroupIds: Set<String>,
-  onToggleGroup: (ColumnPrefixGroup<String>) -> Unit,
   exportOptions: DatasetExportOptions?,
   actions: DashboardTableActions,
   exportActions: DashboardExportActions,
@@ -91,14 +85,6 @@ internal fun DashboardDataTablesHeader(
       actions = actions,
       modifier = Modifier.weight(1f),
     )
-    if (isExpanded && columnGroups.isNotEmpty()) {
-      ColumnPrefixGroupChipsRow(
-        groups = columnGroups,
-        expandedGroupIds = expandedGroupIds,
-        onToggle = onToggleGroup,
-        modifier = Modifier.widthIn(max = 360.dp).padding(horizontal = 8.dp),
-      )
-    }
     DashboardExportButton(
       datasetId = activeTab.datasetId,
       buildLocalCsvTable = {

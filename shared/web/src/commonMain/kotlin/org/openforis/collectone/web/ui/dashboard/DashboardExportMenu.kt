@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -47,6 +48,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -66,6 +68,8 @@ import org.openforis.collectone.web.resources.web_download
 import org.openforis.collectone.web.resources.web_download_csv
 import org.openforis.collectone.web.resources.web_download_geojson
 import org.openforis.collectone.web.resources.web_download_kml
+import org.openforis.collectone.web.resources.web_download_section_all_layers
+import org.openforis.collectone.web.resources.web_download_section_selected_layer
 import org.openforis.collectone.web.resources.web_download_survey_kml
 import org.openforis.collectone.web.resources.web_export_anyway
 import org.openforis.collectone.web.resources.web_export_profile_for_survey_purposes
@@ -148,38 +152,19 @@ internal fun DashboardExportButton(
       )
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      DropdownMenuItem(
-        text = { Text(stringResource(Res.string.web_download_csv)) },
-        leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
-        onClick = {
-          expanded = false
-          exportCsv()
+      DashboardExportMenuItems(
+        datasetId = datasetId,
+        options = options,
+        actions = actions,
+        lazyEnabled = lazyEnabled,
+        scope = scope,
+        download = download,
+        onExportCsv = ::exportCsv,
+        onSelectProfile = { plan ->
+          if (plan.warnings.isEmpty()) exportProfile(plan) else confirming = plan
         },
+        onDismiss = { expanded = false },
       )
-      if (options?.hasGeometry == true) {
-        DashboardGeospatialExportItems(
-          datasetId = datasetId,
-          showOpenInGoogleEarth = options.hasGoogleEarthForms,
-          actions = actions,
-          lazyEnabled = lazyEnabled,
-          scope = scope,
-          download = download,
-          onDismiss = { expanded = false },
-        )
-      }
-      val plans = options?.profilePlans.orEmpty().filter { plan -> plan.fields.any { it.isMapped } }
-      if (plans.isNotEmpty()) {
-        HorizontalDivider()
-        plans.forEach { plan ->
-          ProfileExportMenuItem(
-            plan = plan,
-            onClick = {
-              expanded = false
-              if (plan.warnings.isEmpty()) exportProfile(plan) else confirming = plan
-            },
-          )
-        }
-      }
     }
   }
 
@@ -212,8 +197,76 @@ private fun downloadCsvTable(
 }
 
 @Composable
-private fun DashboardGeospatialExportItems(
+private fun DashboardExportMenuItems(
   datasetId: String,
+  options: DatasetExportOptions?,
+  actions: DashboardExportActions,
+  lazyEnabled: Boolean,
+  scope: CoroutineScope,
+  download: (ExportFile) -> Unit,
+  onExportCsv: () -> Unit,
+  onSelectProfile: (ProfileExportPlan) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val hasGeometry = options?.hasGeometry == true
+  if (hasGeometry) {
+    ExportMenuSectionHeader(stringResource(Res.string.web_download_section_all_layers))
+    DashboardAllLayersExportItems(
+      showOpenInGoogleEarth = options.hasGoogleEarthForms,
+      actions = actions,
+      lazyEnabled = lazyEnabled,
+      scope = scope,
+      download = download,
+      onDismiss = onDismiss,
+    )
+    HorizontalDivider()
+  }
+  ExportMenuSectionHeader(stringResource(Res.string.web_download_section_selected_layer))
+  DropdownMenuItem(
+    text = { Text(stringResource(Res.string.web_download_csv)) },
+    leadingIcon = { Icon(Icons.Outlined.TableChart, contentDescription = null) },
+    onClick = {
+      onDismiss()
+      onExportCsv()
+    },
+  )
+  if (hasGeometry) {
+    DashboardSelectedLayerGeospatialExportItems(
+      datasetId = datasetId,
+      actions = actions,
+      lazyEnabled = lazyEnabled,
+      scope = scope,
+      download = download,
+      onDismiss = onDismiss,
+    )
+  }
+  val plans = options?.profilePlans.orEmpty().filter { plan -> plan.fields.any { it.isMapped } }
+  if (plans.isNotEmpty()) {
+    HorizontalDivider()
+    plans.forEach { plan ->
+      ProfileExportMenuItem(
+        plan = plan,
+        onClick = {
+          onDismiss()
+          onSelectProfile(plan)
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun ExportMenuSectionHeader(title: String) {
+  Text(
+    text = title,
+    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+  )
+}
+
+@Composable
+private fun DashboardAllLayersExportItems(
   showOpenInGoogleEarth: Boolean,
   actions: DashboardExportActions,
   lazyEnabled: Boolean,
@@ -222,14 +275,16 @@ private fun DashboardGeospatialExportItems(
   onDismiss: () -> Unit,
 ) {
   DropdownMenuItem(
-    text = { Text(stringResource(Res.string.web_download_geojson)) },
-    leadingIcon = { Icon(Icons.Outlined.Map, contentDescription = null) },
+    text = { Text(stringResource(Res.string.web_download_survey_kml)) },
+    leadingIcon = { Icon(Icons.Outlined.Layers, contentDescription = null) },
     onClick = {
       onDismiss()
+      val balloon = platformBalloonAppUrl()
+      val service = platformServiceUrl()
       if (lazyEnabled) {
-        scope.launch { actions.exportGeoJsonAsync(datasetId)?.let(download) }
+        scope.launch { actions.exportSurveyKmlAsync(balloon, service)?.let(download) }
       } else {
-        actions.exportGeoJson(datasetId)?.let(download)
+        actions.exportSurveyKml(balloonAppUrl = balloon, serviceUrl = service)?.let(download)
       }
     },
   )
@@ -255,6 +310,29 @@ private fun DashboardGeospatialExportItems(
       },
     )
   }
+}
+
+@Composable
+private fun DashboardSelectedLayerGeospatialExportItems(
+  datasetId: String,
+  actions: DashboardExportActions,
+  lazyEnabled: Boolean,
+  scope: CoroutineScope,
+  download: (ExportFile) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  DropdownMenuItem(
+    text = { Text(stringResource(Res.string.web_download_geojson)) },
+    leadingIcon = { Icon(Icons.Outlined.Map, contentDescription = null) },
+    onClick = {
+      onDismiss()
+      if (lazyEnabled) {
+        scope.launch { actions.exportGeoJsonAsync(datasetId)?.let(download) }
+      } else {
+        actions.exportGeoJson(datasetId)?.let(download)
+      }
+    },
+  )
   DropdownMenuItem(
     text = { Text(stringResource(Res.string.web_download_kml)) },
     leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
@@ -268,20 +346,6 @@ private fun DashboardGeospatialExportItems(
         actions
           .exportKml(datasetId = datasetId, balloonAppUrl = balloon, serviceUrl = service)
           ?.let(download)
-      }
-    },
-  )
-  DropdownMenuItem(
-    text = { Text(stringResource(Res.string.web_download_survey_kml)) },
-    leadingIcon = { Icon(Icons.Outlined.Layers, contentDescription = null) },
-    onClick = {
-      onDismiss()
-      val balloon = platformBalloonAppUrl()
-      val service = platformServiceUrl()
-      if (lazyEnabled) {
-        scope.launch { actions.exportSurveyKmlAsync(balloon, service)?.let(download) }
-      } else {
-        actions.exportSurveyKml(balloonAppUrl = balloon, serviceUrl = service)?.let(download)
       }
     },
   )

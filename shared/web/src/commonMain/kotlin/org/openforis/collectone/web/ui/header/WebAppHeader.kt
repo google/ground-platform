@@ -16,6 +16,7 @@ package org.openforis.collectone.web.ui.header
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -24,6 +25,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -44,12 +53,21 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.resources.Res as AppRes
+import org.openforis.collectone.app.resources.app_about
+import org.openforis.collectone.app.resources.app_admin_panel
+import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.UserAvatarProfileMenu
 import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
+import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.ui.common.WebAboutDialog
 import org.openforis.collectone.web.ui.common.WebCompactLanguageSelector
 import org.openforis.collectone.web.ui.common.WebHeaderContext
@@ -60,6 +78,15 @@ private val HeaderShadowOffsetY = 4.dp
 private val HeaderShadowBlurRadius = 12.dp
 
 private const val HEADER_SHADOW_ALPHA = 0.1f
+
+private val HeaderShadow =
+  Shadow(
+    radius = HeaderShadowBlurRadius,
+    spread = 0.dp,
+    color = Color.Black,
+    offset = DpOffset(x = 0.dp, y = HeaderShadowOffsetY),
+    alpha = HEADER_SHADOW_ALPHA,
+  )
 
 /**
  * Header shared by every page of the Collect One Web application.
@@ -87,25 +114,11 @@ internal fun WebAppHeader(
   navigationIcon: (@Composable () -> Unit)? = null,
   context: @Composable () -> Unit = {},
   actions: (@Composable RowScope.() -> Unit)? = null,
+  overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)? = null,
 ) {
-  val brandFont = LocalAppBrandFontFamily.current
-
   Surface(
     modifier =
-      modifier
-        .fillMaxWidth()
-        .zIndex(1f)
-        .dropShadow(
-          shape = RectangleShape,
-          shadow =
-            Shadow(
-              radius = HeaderShadowBlurRadius,
-              spread = 0.dp,
-              color = Color.Black,
-              offset = DpOffset(x = 0.dp, y = HeaderShadowOffsetY),
-              alpha = HEADER_SHADOW_ALPHA,
-            ),
-        ),
+      modifier.fillMaxWidth().zIndex(1f).dropShadow(shape = RectangleShape, shadow = HeaderShadow),
     color = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     Box(modifier = Modifier.fillMaxWidth().height(60.dp)) {
@@ -124,45 +137,7 @@ internal fun WebAppHeader(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           navigationIcon?.invoke()
-          val brandModifier =
-            if (onLogoClick != null) {
-              Modifier.clip(MaterialTheme.shapes.small)
-                .clickable(onClick = onLogoClick)
-                .padding(horizontal = 4.dp, vertical = 2.dp)
-            } else {
-              Modifier
-            }
-          Row(
-            modifier = brandModifier,
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            CloudAcaciaLogo(modifier = Modifier.size(32.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-              Text(
-                text = "OPEN FORIS",
-                style =
-                  MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 9.sp,
-                    lineHeight = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.1.sp,
-                  ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              Text(
-                text = "Collect One",
-                style =
-                  MaterialTheme.typography.titleMedium.copy(
-                    fontFamily = brandFont,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.4.sp,
-                    lineHeight = 20.sp,
-                  ),
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-          }
+          WebAppHeaderBrand(onLogoClick = onLogoClick)
           VerticalDivider(
             modifier = Modifier.height(28.dp).padding(horizontal = 4.dp),
             color = MaterialTheme.colorScheme.outlineVariant,
@@ -200,10 +175,15 @@ internal fun WebAppHeader(
           }
 
           if (onSignOut != null) {
-            WebUserAvatarProfileWidget(
+            WebUserAvatarProfileWidget(uiState = uiState, onSignOut = onSignOut)
+          }
+
+          if (onSignOut != null || overflowActions != null) {
+            WebHeaderOverflowMenu(
               uiState = uiState,
               headerActions = headerActions,
-              onSignOut = onSignOut,
+              showAppItems = onSignOut != null,
+              overflowActions = overflowActions,
             )
           }
         }
@@ -214,18 +194,141 @@ internal fun WebAppHeader(
   }
 }
 
+@Composable
+private fun WebAppHeaderBrand(onLogoClick: (() -> Unit)?) {
+  val brandFont = LocalAppBrandFontFamily.current
+  val brandModifier =
+    if (onLogoClick != null) {
+      Modifier.clip(MaterialTheme.shapes.small)
+        .clickable(onClick = onLogoClick)
+        .padding(horizontal = 4.dp, vertical = 2.dp)
+    } else {
+      Modifier
+    }
+  Row(
+    modifier = brandModifier,
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    CloudAcaciaLogo(modifier = Modifier.size(32.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+      Text(
+        text = "OPEN FORIS",
+        style =
+          MaterialTheme.typography.labelSmall.copy(
+            fontSize = 9.sp,
+            lineHeight = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.1.sp,
+          ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = "Collect One",
+        style =
+          MaterialTheme.typography.titleMedium.copy(
+            fontFamily = brandFont,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 0.4.sp,
+            lineHeight = 20.sp,
+          ),
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
+}
+
 /**
- * Clickable user avatar icon that anchors and toggles the standard user profile card popup, whose
- * About item opens the [WebAboutDialog].
+ * Overflow menu (`⋮`) in the top-right of [WebAppHeader] holding page-specific [overflowActions]
+ * (e.g. Manage survey), Manage organizations, Admin panel (for platform admins), and About.
+ */
+@Composable
+private fun WebHeaderOverflowMenu(
+  uiState: WebAppHeaderUiState,
+  headerActions: WebAppHeaderActions,
+  showAppItems: Boolean,
+  overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
+) {
+  var expanded by remember { mutableStateOf(false) }
+  var isAboutOpen by remember { mutableStateOf(false) }
+  Box {
+    IconButton(onClick = { expanded = true }) {
+      Icon(
+        imageVector = Icons.Outlined.MoreVert,
+        contentDescription = stringResource(Res.string.formeditor_more_options),
+      )
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      if (overflowActions != null) {
+        overflowActions { expanded = false }
+        if (showAppItems) {
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+      }
+      if (showAppItems) {
+        DropdownMenuItem(
+          text = { Text(stringResource(AppRes.string.app_manage_organizations)) },
+          leadingIcon = {
+            Icon(
+              imageVector = Icons.Outlined.Groups,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
+            expanded = false
+            headerActions.openOrganizations()
+          },
+        )
+        if (uiState.isPlatformAdmin) {
+          DropdownMenuItem(
+            text = { Text(stringResource(AppRes.string.app_admin_panel)) },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Outlined.AdminPanelSettings,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+              )
+            },
+            onClick = {
+              expanded = false
+              headerActions.openAdminPanel()
+            },
+          )
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        DropdownMenuItem(
+          text = { Text(stringResource(AppRes.string.app_about)) },
+          leadingIcon = {
+            Icon(
+              imageVector = Icons.Outlined.Info,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
+            expanded = false
+            isAboutOpen = true
+          },
+        )
+      }
+    }
+  }
+  if (isAboutOpen) {
+    WebAboutDialog(onDismiss = { isAboutOpen = false })
+  }
+}
+
+/**
+ * Clickable user avatar icon that anchors and toggles the standard user profile card popup (user
+ * info and sign out).
  */
 @Composable
 internal fun WebUserAvatarProfileWidget(
   uiState: WebAppHeaderUiState,
-  headerActions: WebAppHeaderActions,
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var isAboutOpen by remember { mutableStateOf(false) }
   UserAvatarProfileMenu(
     userName = uiState.userName,
     userEmail = uiState.userEmail,
@@ -236,11 +339,5 @@ internal fun WebUserAvatarProfileWidget(
     userPhotoUrl = uiState.userPhotoUrl,
     avatarSize = 36.dp,
     dropdownWidth = 320.dp,
-    onOpenOrganizations = headerActions::openOrganizations,
-    onOpenAdminPanel = if (uiState.isPlatformAdmin) headerActions::openAdminPanel else null,
-    onOpenAbout = { isAboutOpen = true },
   )
-  if (isAboutOpen) {
-    WebAboutDialog(onDismiss = { isAboutOpen = false })
-  }
 }

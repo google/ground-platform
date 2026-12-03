@@ -83,6 +83,8 @@ class DashboardGoogleEarthGatingTest {
       onNodeWithText("Download").performClick()
       waitForIdle()
       onNodeWithText("Open in Google Earth").assertDoesNotExist()
+      onNodeWithText("All layers").assertExists()
+      onNodeWithText("Selected layer only").assertExists()
       onNodeWithText("Download GeoJSON").assertExists()
       onNodeWithText("Download KML (Google Earth)").assertExists()
       onNodeWithText("Download survey KML (all layers)").assertExists()

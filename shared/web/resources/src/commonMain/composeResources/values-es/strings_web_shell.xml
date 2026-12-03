@@ -46,6 +46,8 @@
   <string name="web_back">Volver</string>
   <string name="web_skip">Omitir</string>
   <string name="web_download">Descargar</string>
+  <string name="web_download_section_all_layers">Todas las capas</string>
+  <string name="web_download_section_selected_layer">Solo capa seleccionada</string>
   <string name="web_download_csv">Descargar CSV</string>
   <string name="web_download_geojson">Descargar GeoJSON</string>
   <string name="web_download_kml">Descargar KML (Google Earth)</string>
