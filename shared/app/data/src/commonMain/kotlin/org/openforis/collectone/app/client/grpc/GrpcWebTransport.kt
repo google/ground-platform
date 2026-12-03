@@ -30,6 +30,7 @@ import io.ktor.utils.io.readByte
 import io.ktor.utils.io.readByteArray
 import io.ktor.utils.io.readInt
 import kotlin.coroutines.cancellation.CancellationException
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 /**
  * A call failed with a non-OK gRPC status (see `google.rpc.Code`); [description] is the server's
@@ -111,7 +112,9 @@ class GrpcWebTransport(
           header(HttpHeaders.Accept, GRPC_WEB_PROTO)
           headers().forEach { (name, value) -> header(name, value) }
           if (token != null) header(HttpHeaders.Authorization, "Bearer $token")
-          setBody(ByteArrayContent(frame(requestAdapter.encode(request)), CONTENT_TYPE))
+          setBody(
+            ByteArrayContent(GrpcWebFraming.frame(requestAdapter.encode(request)), CONTENT_TYPE)
+          )
         }
         .execute { response -> readResponse(path, response, responseAdapter, onMessage) }
     }
@@ -167,7 +170,7 @@ class GrpcWebTransport(
       checkStatus(
         path,
         status.toIntOrNull() ?: UNKNOWN,
-        response.headers[GRPC_MESSAGE]?.let(::percentDecode),
+        response.headers[GRPC_MESSAGE]?.let(GrpcWebFraming::percentDecode),
       )
       return
     }
@@ -178,11 +181,11 @@ class GrpcWebTransport(
       val flags = body.readByte().toInt()
       val length = body.readInt()
       val payload = if (length > 0) body.readByteArray(length) else ByteArray(0)
-      if (flags and TRAILER_FLAG != 0) {
+      if (flags and GrpcWebFraming.TRAILER_FLAG != 0) {
         val trailers = parseTrailers(payload.decodeToString())
         onResponseMetadata(trailers)
         status = trailers[GRPC_STATUS]?.toIntOrNull() ?: UNKNOWN
-        message = trailers[GRPC_MESSAGE]?.let(::percentDecode)
+        message = trailers[GRPC_MESSAGE]?.let(GrpcWebFraming::percentDecode)
       } else {
         onMessage(responseAdapter.decode(payload))
       }
@@ -199,7 +202,6 @@ class GrpcWebTransport(
     private val CONTENT_TYPE = ContentType.parse(GRPC_WEB_PROTO)
     private const val GRPC_STATUS = "grpc-status"
     private const val GRPC_MESSAGE = "grpc-message"
-    private const val TRAILER_FLAG = 0x80
 
     const val OK = 0
     const val UNKNOWN = 2
@@ -226,41 +228,6 @@ class GrpcWebTransport(
         requestTimeoutMillis = DEFAULT_REQUEST_TIMEOUT_MS
         socketTimeoutMillis = DEFAULT_REQUEST_TIMEOUT_MS
       }
-    }
-
-    /** Prefixes [message] with the 5-byte gRPC frame header (uncompressed, big-endian length). */
-    fun frame(message: ByteArray, flags: Int = 0): ByteArray {
-      val framed = ByteArray(5 + message.size)
-      framed[0] = flags.toByte()
-      framed[1] = (message.size ushr 24).toByte()
-      framed[2] = (message.size ushr 16).toByte()
-      framed[3] = (message.size ushr 8).toByte()
-      framed[4] = message.size.toByte()
-      message.copyInto(framed, destinationOffset = 5)
-      return framed
-    }
-
-    /** Decodes a percent-encoded `grpc-message` (UTF-8), as the gRPC protocol specifies. */
-    internal fun percentDecode(value: String): String {
-      if ('%' !in value) return value
-      val bytes = ArrayList<Byte>(value.length)
-      var i = 0
-      while (i < value.length) {
-        val hex =
-          if (value[i] == '%' && i + 2 < value.length) {
-            value.substring(i + 1, i + 3).toIntOrNull(16)
-          } else {
-            null
-          }
-        if (hex != null) {
-          bytes += hex.toByte()
-          i += 3
-        } else {
-          bytes += value[i].toString().encodeToByteArray().toList()
-          i++
-        }
-      }
-      return bytes.toByteArray().decodeToString()
     }
 
     private fun parseTrailers(text: String): Map<String, String> =

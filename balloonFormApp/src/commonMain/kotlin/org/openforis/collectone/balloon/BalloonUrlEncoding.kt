@@ -18,6 +18,7 @@ package org.openforis.collectone.balloon
 import kotlin.io.encoding.Base64
 import kotlinx.serialization.json.put
 import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 /** Encodes [bytes] as unpadded URL-safe Base64. */
 fun encodeBase64Url(bytes: ByteArray): String =
@@ -63,25 +64,9 @@ fun parseUrlParams(raw: String): Map<String, String> {
   }
 }
 
-internal fun percentDecodeUrlComponent(value: String): String {
-  val withSpaces = value.replace('+', ' ')
-  if ('%' !in withSpaces) return withSpaces
-  val bytes = ArrayList<Byte>(withSpaces.length)
-  var i = 0
-  while (i < withSpaces.length) {
-    val hex =
-      if (withSpaces[i] == '%' && i + 2 < withSpaces.length) {
-        withSpaces.substring(i + 1, i + 3).toIntOrNull(16)
-      } else {
-        null
-      }
-    if (hex != null) {
-      bytes += hex.toByte()
-      i += 3
-    } else {
-      bytes += withSpaces[i].toString().encodeToByteArray().toList()
-      i++
-    }
-  }
-  return bytes.toByteArray().decodeToString()
-}
+/**
+ * Decodes a URL query or fragment component as `URLSearchParams` does: a `+` is a space
+ * (`application/x-www-form-urlencoded`), and `%XX` escapes are UTF-8 bytes.
+ */
+internal fun percentDecodeUrlComponent(value: String): String =
+  GrpcWebFraming.percentDecode(value.replace('+', ' '))

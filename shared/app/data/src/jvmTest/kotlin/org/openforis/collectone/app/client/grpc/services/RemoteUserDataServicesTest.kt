@@ -41,13 +41,14 @@ import openforis.collectone.v1.survey.SurveyServiceServer
 import openforis.collectone.v1.userdata.ClientVersionServiceServer
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 /**
  * Verifies that every remote adapter calls the path declared by the Wire `@WireRpc` annotation, and
  * that [GrpcWebTransport] frames requests and parses responses and trailers.
  */
 class RemoteUserDataServicesTest {
-  private val trailerOk = GrpcWebTransport.frame("grpc-status:0\r\n".encodeToByteArray(), 0x80)
+  private val trailerOk = GrpcWebFraming.frame("grpc-status:0\r\n".encodeToByteArray(), 0x80)
 
   @Test
   fun everyRpc_callsItsWireRpcPath() = runBlocking {
@@ -58,7 +59,7 @@ class RemoteUserDataServicesTest {
       assertEquals("1", request.headers["X-Grpc-Web"])
       val body = responseAdapter!!.encode(responseAdapter!!.newBuilderDefault())
       respond(
-        content = GrpcWebTransport.frame(body) + trailerOk,
+        content = GrpcWebFraming.frame(body) + trailerOk,
         status = HttpStatusCode.OK,
         headers = headersOf(HttpHeaders.ContentType, "application/grpc-web+proto"),
       )
@@ -99,7 +100,7 @@ class RemoteUserDataServicesTest {
         GetSurveyRequest.ADAPTER.decode(body.copyOfRange(5, body.size)),
       )
       respond(
-        GrpcWebTransport.frame(GetSurveyResponse.ADAPTER.encode(expected)) + trailerOk,
+        GrpcWebFraming.frame(GetSurveyResponse.ADAPTER.encode(expected)) + trailerOk,
         headers = grpcWebHeaders,
       )
     }
@@ -126,7 +127,7 @@ class RemoteUserDataServicesTest {
           )
         } else {
           respond(
-            GrpcWebTransport.frame(GetSurveyResponse.ADAPTER.encode(response)) + trailerOk,
+            GrpcWebFraming.frame(GetSurveyResponse.ADAPTER.encode(response)) + trailerOk,
             headers = grpcWebHeaders,
           )
         }
@@ -150,7 +151,7 @@ class RemoteUserDataServicesTest {
       val engine = MockEngine { request ->
         authorization = request.headers[HttpHeaders.Authorization]
         respond(
-          GrpcWebTransport.frame(GetSurveyResponse.ADAPTER.encode(GetSurveyResponse())) + trailerOk,
+          GrpcWebFraming.frame(GetSurveyResponse.ADAPTER.encode(GetSurveyResponse())) + trailerOk,
           headers = grpcWebHeaders,
         )
       }
@@ -164,7 +165,7 @@ class RemoteUserDataServicesTest {
   fun errorStatus_inTrailersOrHeaders_throws() = runBlocking {
     val inTrailers = MockEngine {
       respond(
-        GrpcWebTransport.frame(
+        GrpcWebFraming.frame(
           "grpc-status:5\r\ngrpc-message:can%27t%20find%20it\r\n".encodeToByteArray(),
           0x80,
         ),

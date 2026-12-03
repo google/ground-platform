@@ -21,6 +21,7 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 @JsFun("() => Math.floor(Date.now() / 1000)") private external fun jsEpochSeconds(): Double
 
@@ -188,7 +189,7 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
       entityProps["status"]?.string_value?.takeIf { it.isNotBlank() }
         ?: if (nextSymbol == "◐") "In progress" else "Completed"
     val nextColor = entityProps["marker-color"]?.string_value.orEmpty()
-    val framedBytes = frameGrpcWebRequest(MutateDataRequest.ADAPTER.encode(request))
+    val framedBytes = GrpcWebFraming.frame(MutateDataRequest.ADAPTER.encode(request))
     val endpoint = "${config.serviceUrl}/openforis.collectone.v1.data.DataService/MutateData"
 
     return suspendCancellableCoroutine { continuation ->

@@ -46,6 +46,7 @@ import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
 import org.openforis.collectone.core.forms.ui.earthColorScheme
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.mutation.DataMutations
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 class BalloonPayloadTest {
   @Test
@@ -226,7 +227,7 @@ class BalloonPayloadTest {
   @Test
   fun grpcWebFrameAndResponseRoundTrip() {
     val responseBytes = MutateDataResponse.ADAPTER.encode(MutateDataResponse())
-    val dataFrame = frameGrpcWebRequest(responseBytes)
+    val dataFrame = GrpcWebFraming.frame(responseBytes)
     val trailerPayload = "grpc-status: 0\r\n".encodeToByteArray()
     val trailerFrame = ByteArray(5 + trailerPayload.size)
     trailerFrame[0] = 0x80.toByte()

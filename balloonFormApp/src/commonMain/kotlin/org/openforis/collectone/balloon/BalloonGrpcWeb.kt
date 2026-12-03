@@ -25,18 +25,6 @@ sealed interface GrpcWebCallOutcome<out T> {
     GrpcWebCallOutcome<Nothing>
 }
 
-/** Frames a serialized protobuf payload with the 5-byte uncompressed gRPC-Web header. */
-fun frameGrpcWebRequest(messageBytes: ByteArray): ByteArray {
-  val framed = ByteArray(5 + messageBytes.size)
-  framed[0] = 0
-  framed[1] = (messageBytes.size ushr 24).toByte()
-  framed[2] = (messageBytes.size ushr 16).toByte()
-  framed[3] = (messageBytes.size ushr 8).toByte()
-  framed[4] = messageBytes.size.toByte()
-  messageBytes.copyInto(framed, destinationOffset = 5)
-  return framed
-}
-
 /** Parses a binary `application/grpc-web+proto` response body for `MutateData`. */
 fun parseMutateDataGrpcWebResponse(
   bodyBytes: ByteArray,
