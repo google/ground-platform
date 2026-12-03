@@ -120,8 +120,8 @@ Rather than polling on a 60-second timer while idle in the foreground or relying
 1. **Client-managed topic lifecycle:** Whenever the local downloaded set (`ClientSyncState.downloaded_survey_ids`) changes—on survey download, download removal, or when a survey is trashed or marked unavailable—the client calls `subscribeToTopic` or `unsubscribeFromTopic` for both `survey_<survey_id>_def` and `survey_<survey_id>_entities`.
 2. **Data-only silent push with collapse keys:** Messages carry only the lightweight `data` payload above (no `notification` block and no sensitive survey content), with `collapse_key` set to the topic name (`survey_<survey_id>_def` or `survey_<survey_id>_entities`) on Android and `apns-collapse-id` + `content-available: 1` on iOS so burst writes while a device is offline collapse into a single pending wakeup per scope.
 3. **Server-side debouncing for entities:** Because batch imports or rapid field edits can produce many entity commits in a short window, the backend coalesces `survey_<survey_id>_entities` publishes over a short trailing window (for example, 2 seconds per survey) while publishing `survey_<survey_id>_def` immediately on save.
-4. **Foreground vs. background handling:** If the app is in the foreground when a topic message arrives, `SyncCoordinator.requestScopedSync(surveyId, scope, minRecordVersion)` runs the targeted delta pull immediately through the single-flight sync mutex. If the app is in the background, the push handler schedules a one-off expedited/connected `WorkManager` job (`BGAppRefreshTask` on iOS) for `(survey_id, scope)`.
-5. **Hybrid resilience:** Because mobile OSes throttle silent background pushes when battery is low or the app is rarely opened, the client retains full incremental catch-up (`pullIncrementalCatchUp`) on app foreground (`ON_START` / `sceneWillEnterForeground`), network reconnect, and post-outbox drain. Sync tokens guarantee that whether a pull is triggered by an FCM tickle, a foreground transition, or a fallback poll, the exact same idempotent delta logic runs.
+4. **Foreground vs. background handling:** If the app is in the foreground when a topic message arrives, `SyncCoordinator.requestScopedSync(surveyId, scope, minRecordVersion)` runs the targeted delta pull immediately through the single-flight sync mutex. If the app is in the background, the Android push handler enqueues a one-off `WorkManager` job (`ScopedSyncWorker`, constrained to a connected network) for `(survey_id, scope)`; on iOS, the silent notification's handler runs the scoped pull itself (`AppMobileSyncIos.handleRemoteNotification`).
+5. **Hybrid resilience:** Because mobile OSes throttle silent background pushes when battery is low or the app is rarely opened, the client retains full incremental catch-up (`pullIncrementalCatchUp`) on app foreground (Android `ON_START`, iOS `UIApplicationDidBecomeActiveNotification`), network reconnect, and post-outbox drain. Sync tokens guarantee that whether a pull is triggered by an FCM tickle, a foreground transition, or a fallback poll, the exact same idempotent delta logic runs.
 
 ### Foreground Polling
 While the Web Console is in the foreground and online—or on mobile when the Download survey catalog is open, a collaborative view is active, or push subscriptions are unavailable (for example, on devices without Google Play Services)—the client repeats the [Online Flow](#the-online-flow-re-establishing-connection--catch-up) on a timer for each active sync scope:
@@ -185,45 +185,33 @@ Browsers reach the gRPC service through gRPC-Web. Every call the sync engine mak
 To enforce strict code reuse and maintain a single location for synchronization logic, the implementation splits the *execution engine* from the *scheduling primitives*.
 
 ### Shared Business Core (`commonMain`)
-All gRPC stubs, schema parsing, delta tracking, and transactional local operations are written once in the shared core. The same function serves catch-up, background sweeps, and foreground polling.
+The outbox, the delta pulls, the rebase, and their scheduling are written once, in `shared/app/data` (`org.openforis.collectone.app.data`). The same single-flight run serves catch-up, background wakeups, and foreground polling:
 
-```kotlin
-class SyncEngine(
-    private val localDb: AppDatabase,
-    private val dataService: DataServiceClient
-) {
-    suspend fun executeCatchUpSync(surveyId: String): SyncResult {
-        return try {
-            var syncToken = localDb.syncDao().getSyncToken(surveyId) // null: full sync
-            var pageToken = ""
-            do {
-                val page = dataService.ListEntities(
-                    ListEntitiesRequest(survey_id = surveyId, sync_token = syncToken.orEmpty(), page_token = pageToken)
-                )
-                localDb.withTransaction {
-                    page.entities.forEach { localDb.dataDao().upsert(it.toLocalEntity()) }
-                    if (page.next_sync_token.isNotEmpty()) {
-                        localDb.syncDao().setSyncToken(surveyId, page.next_sync_token)
-                    }
-                }
-                pageToken = page.next_page_token
-            } while (pageToken.isNotEmpty())
-            SyncResult.Success
-        } catch (e: Exception) {
-            SyncResult.Failure(e)
-        }
-    }
+| Class | Role |
+| :--- | :--- |
+| `SyncCoordinator` (`sync`) | Schedules the engine. One loop consumes sync requests (`requestSync`, `requestScopedSync`, `retryNow`, the foreground poll timer, and the outbox watcher) and runs them one at a time under a mutex. |
+| `OutboxDrainer` (`sync`) | Sends the queued outbox mutations with the `Mutate*` RPCs and reports whether a pull is needed. |
+| `GrpcSyncDataSource` (`datasource.remote`) | Pulls remote changes into the `LocalStore`: `pullIncrementalCatchUp` (every scope, or one survey's), `pullSurveyDefinitionCatchUp`, and `pullSurveyEntitiesCatchUp` (the two FCM tickle scopes). |
+| `Rebaser` (`sync`) | Replaces bases with the server's copies and re-applies the pending mutations on top. |
+| `LocalStore` (`datasource.local.store`) | The local source of truth: bases, the outbox, and the sync tokens, changed in transactions. |
+| `UserDataSynchronizer` (`sync`) | Runs the initial sync, then starts the coordinator and connects it to sign-in, the downloaded set, the open survey, and the platform's foreground signal (`observeAppForeground`). |
 
-    /** Polls while [isForeground] is true; cancelled with the calling scope. */
-    suspend fun pollWhileForeground(isForeground: StateFlow<Boolean>, interval: () -> Duration) {
-        isForeground.collectLatest { foreground ->
-            while (foreground) {
-                executeCatchUpSync()
-                delay(interval())
-            }
-        }
-    }
-}
+One run of the coordinator, in outline (`SyncCoordinator.executePendingSync`; pseudocode, not the source):
+
+```text
+if offline or signed out: return
+under the sync mutex:
+  take the pending requests (full, catch-up, per-survey definition / entities / focused)
+  drainer.drain()                        # send the outbox first
+  if a full sync was requested, the drain sent something or needs a pull,
+     or a catch-up is due (no full pull in the last 5 seconds):
+    syncDataSource.pullIncrementalCatchUp(store)
+  else:
+    pullSurveyDefinitionCatchUp(store, surveyId, minRecordVersion)   # per `def` tickle
+    pullSurveyEntitiesCatchUp(store, surveyId)                       # per `entities` tickle
+    pullIncrementalCatchUp(store, surveyId)                          # per focused survey
+  if the drain needed the pull (a stale base): drainer.drain() again
+  schedule a wakeup for the next mutation that becomes sendable
 ```
 
 ### Platform Schedulers (`androidMain`, `iosMain`, and `jsMain` / `wasmJsMain`)
@@ -233,13 +221,14 @@ Because Android, iOS, and browsers enforce conflicting lifecycle paradigms, sche
 * **Push Wakeups & Topic Subscriptions:** Observes `downloaded_survey_ids` and subscribes/unsubscribes `survey_<survey_id>_def` and `survey_<survey_id>_entities` via `FirebaseMessaging`. When a data-only FCM message arrives in `CollectOneFirebaseMessagingService`:
   * If the app is in the foreground, it calls `SyncCoordinator.requestScopedSync(surveyId, scope, minRecordVersion)` directly.
   * If the app is in the background, it enqueues a unique `ScopedSyncWorker` (`ExistingWorkPolicy.REPLACE`) constrained to `NetworkType.CONNECTED` to run the targeted delta pull (`pullSurveyDefinitionCatchUp` or `pullSurveyEntitiesCatchUp`).
-* **Background Sweep Fallback:** Utilizes **Jetpack WorkManager** for deterministic periodic sweeps when network connectivity is verified by the OS. If a network drops mid-sync, the worker returns `Result.retry()` to automatically invoke an exponential backoff routine.
-* **Foreground:** Observes `ProcessLifecycleOwner`. On `ON_START` (and on connectivity regained while started), it runs a full catch-up and starts `pollWhileForeground` (which suppresses the 60s idle poll when FCM topic subscriptions are active) in a scope that is cancelled on `ON_STOP`.
+* **Background Sweep Fallback:** Not implemented yet: no periodic `WorkManager` sweep is scheduled. In the background, only FCM tickles start a sync, through `ScopedSyncWorker`. If a network drops mid-sync, the worker returns `Result.retry()` to automatically invoke an exponential backoff routine.
+* **Foreground:** `observeAppForeground` follows `ProcessLifecycleOwner` and reports to `SyncCoordinator.setForeground`. On `ON_START` (and on connectivity regained), the coordinator syncs right away (`retryNow`); its poll timer (`pollWhileForeground`, which suppresses the 60s idle poll when FCM topic subscriptions are active) runs until `ON_STOP`.
 
 #### iOS Setup (`iosMain` / Swift Linkage)
 * **Push Wakeups & BGTaskScheduler:** Bridges FCM topic subscriptions (`survey_<survey_id>_def` and `survey_<survey_id>_entities`) to APNs silent notifications (`content-available: 1`) alongside **BGTaskScheduler** for opportunistic background processing.
 * Because iOS strictly throttles silent pushes and background execution slots to roughly 30-second windows depending on on-device power heuristics, the architecture pairs silent push wakeups with the **Foreground Lifecycle Hook**.
-* The moment the iOS app transitions to `sceneWillEnterForeground`, it executes the shared catch-up sync asynchronously, wiping out any stale gaps immediately before the user can trigger missing interface states.
+* The moment the iOS app becomes active (`UIApplicationDidBecomeActiveNotification`, observed by `observeAppForeground`), it executes the shared catch-up sync asynchronously, wiping out any stale gaps immediately before the user can trigger missing interface states.
+* The `BGAppRefreshTask` handler (`AppMobileSyncIos.runBackgroundCatchUp`) is registered, but nothing submits the first refresh request yet, so the opportunistic background refresh doesn't run today. The iOS host hasn't been built in CI (see [`iosApp/README.md`](../../iosApp/README.md)).
 
 #### Web Setup (`jsMain` / `wasmJsMain`)
 * There is no background sync or FCM topic subscription. Loading and polling are started and stopped by the views that need them (survey list, active survey), as described in [Web Client](#web-client).
