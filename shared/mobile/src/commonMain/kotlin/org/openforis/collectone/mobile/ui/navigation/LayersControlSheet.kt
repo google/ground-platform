@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,7 +47,7 @@ import org.openforis.collectone.app.ui.map.SurveyMapLayerActions
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlayDefaultMaxHeight
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_basemap_subtitle
 import org.openforis.collectone.mobile.resources.mobile_basemap_title
@@ -104,10 +105,12 @@ internal fun LayersControlSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        IconButton(onClick = { actions.updateLayersSheetOpen(false) }) {
+        SheetCircleIconButton(onClick = { actions.updateLayersSheetOpen(false) }) {
           Icon(
             imageVector = Icons.Outlined.Close,
             contentDescription = stringResource(Res.string.mobile_close_layers),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp),
           )
         }
       }

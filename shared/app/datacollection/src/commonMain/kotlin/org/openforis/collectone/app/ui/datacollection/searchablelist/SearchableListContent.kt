@@ -61,18 +61,19 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.map.pluralText
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
  * Searchable List content embedded inside the unified persistent bottom sheet (
  * [SurveyPersistentBottomSheetContent]) when no specific entity or submission is selected:
  * - On mobile, peeks at the bottom of the map with the active survey title and area name in the
- *   bottom card heading; once the sheet covers the screen, the host sets [onCollapse] and a Close
- *   button shows to the right of the title.
+ *   bottom card heading; whenever the sheet is raised above collapsed, the host sets [onCollapse]
+ *   and a circular Close button shows to the right of the title. Places results are shown in the
+ *   full-screen search overlay rather than in the normal mobile bottom sheet.
  * - Expands to display **Map layers** (grouped by spatial layer with un-nested entity records,
  *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]), **Data tables** (tabular
- *   datasets), and **Places** (geographic places, landmarks, and coordinates in the survey region).
+ *   datasets), and (when [showPlaces] is `true`, e.g. in the web side panel) **Places**.
  *
  * When [isSidePanel] is `true` (the web dashboard's left-hand panel), the header displays the
  * compact search field ([ListSearchField]), the Expand/Collapse sheet button is hidden, and the
@@ -88,13 +89,9 @@ fun BottomSheetSearchableListContent(
   actions: SearchableListActions,
   modifier: Modifier = Modifier,
   isSidePanel: Boolean = false,
+  showPlaces: Boolean = isSidePanel,
   onCollapse: (() -> Unit)? = null,
 ) {
-  val matchedPlaces = uiState.places
-  val groupedEntities = uiState.entityGroups
-  val mapLayerGroups = groupedEntities.filter { it.isMapLayer }
-  val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
-
   Column(modifier = modifier) {
     SearchableListHeader(
       uiState = uiState,
@@ -105,69 +102,95 @@ fun BottomSheetSearchableListContent(
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    // Scrollable Searchable List of Map features (grouped by dataset), Data tables, and Places.
-    // The web side panel uses a denser layout (mouse pointer) than the touch-first mobile sheet.
-    Column(
-      modifier =
-        Modifier.weight(1f)
-          .fillMaxWidth()
-          .verticalScroll(rememberScrollState())
-          .padding(
-            horizontal = if (isSidePanel) 8.dp else 14.dp,
-            vertical = if (isSidePanel) 8.dp else 10.dp,
-          ),
-      verticalArrangement = Arrangement.spacedBy(if (isSidePanel) 8.dp else 12.dp),
-    ) {
+    SearchableListResultsBody(
+      uiState = uiState,
+      actions = actions,
+      isSidePanel = isSidePanel,
+      showPlaces = showPlaces,
+      modifier = Modifier.weight(1f).fillMaxWidth(),
+    )
+  }
+}
+
+/**
+ * Scrollable list of **Map layers**, **Data tables**, and (when [showPlaces] is `true` and the
+ * device is online) **Places**, shared by [BottomSheetSearchableListContent] and the mobile
+ * full-screen search overlay.
+ */
+@Composable
+fun SearchableListResultsBody(
+  uiState: SearchableListUiState,
+  actions: SearchableListActions,
+  modifier: Modifier = Modifier,
+  isSidePanel: Boolean = false,
+  showPlaces: Boolean = true,
+) {
+  val matchedPlaces = uiState.places
+  val groupedEntities = uiState.entityGroups
+  val mapLayerGroups = groupedEntities.filter { it.isMapLayer }
+  val dataTableGroups = groupedEntities.filterNot { it.isMapLayer }
+
+  // The web side panel uses a denser layout (mouse pointer) than the touch-first mobile sheet.
+  Column(
+    modifier =
+      modifier
+        .verticalScroll(rememberScrollState())
+        .padding(
+          horizontal = if (isSidePanel) 8.dp else 14.dp,
+          vertical = if (isSidePanel) 8.dp else 10.dp,
+        ),
+    verticalArrangement = Arrangement.spacedBy(if (isSidePanel) 8.dp else 12.dp),
+  ) {
+    if (mapLayerGroups.isNotEmpty()) {
+      DatasetGroupsSection(
+        icon = Icons.Outlined.Layers,
+        heading = stringResource(Res.string.app_map_layers_heading),
+        groups = mapLayerGroups,
+        uiState = uiState,
+        actions = actions,
+        isSidePanel = isSidePanel,
+      )
+    }
+
+    if (dataTableGroups.isNotEmpty()) {
       if (mapLayerGroups.isNotEmpty()) {
-        DatasetGroupsSection(
-          icon = Icons.Outlined.Layers,
-          heading = stringResource(Res.string.app_map_layers_heading),
-          groups = mapLayerGroups,
-          uiState = uiState,
-          actions = actions,
-          isSidePanel = isSidePanel,
-        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       }
+      DatasetGroupsSection(
+        icon = Icons.Outlined.TableRows,
+        heading = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
+        groups = dataTableGroups,
+        uiState = uiState,
+        actions = actions,
+        isSidePanel = isSidePanel,
+      )
+    }
 
-      if (dataTableGroups.isNotEmpty()) {
-        if (mapLayerGroups.isNotEmpty()) {
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        DatasetGroupsSection(
-          icon = Icons.Outlined.TableRows,
-          heading = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
-          groups = dataTableGroups,
-          uiState = uiState,
-          actions = actions,
-          isSidePanel = isSidePanel,
-        )
+    // Places are only available online, and only shown where requested (web side panel and mobile
+    // full-screen search, never the normal mobile bottom sheet).
+    val visiblePlaces = if (showPlaces && uiState.isOnline) matchedPlaces else emptyList()
+    if (visiblePlaces.isNotEmpty()) {
+      if (groupedEntities.isNotEmpty()) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       }
+      PlacesSection(places = visiblePlaces, actions = actions, isSidePanel = isSidePanel)
+    }
 
-      // Places are only available online.
-      val visiblePlaces = if (uiState.isOnline) matchedPlaces else emptyList()
-      if (visiblePlaces.isNotEmpty()) {
-        if (groupedEntities.isNotEmpty()) {
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        }
-        PlacesSection(places = visiblePlaces, actions = actions, isSidePanel = isSidePanel)
-      }
-
-      if (visiblePlaces.isEmpty() && groupedEntities.all { it.entities.isEmpty() }) {
-        EmptySearchableListMessage(
-          query =
-            uiState.query.ifBlank { uiState.activeStatusFilters.values.firstOrNull().orEmpty() },
-          isOnline = uiState.isOnline,
-          hasMapLayers = uiState.hasMapLayers,
-        )
-      }
+    if (visiblePlaces.isEmpty() && groupedEntities.all { it.entities.isEmpty() }) {
+      EmptySearchableListMessage(
+        query =
+          uiState.query.ifBlank { uiState.activeStatusFilters.values.firstOrNull().orEmpty() },
+        isOnline = uiState.isOnline,
+        hasMapLayers = uiState.hasMapLayers,
+      )
     }
   }
 }
 
 /**
  * Sticky top of the searchable list: the compact search field in the web side panel, or the
- * survey's title and area on mobile (with a Close button to their right when [onCollapse] is set),
- * followed by the mobile offline banner while the sheet is expanded.
+ * survey's title and area on mobile (with a circular Close button to their right when [onCollapse]
+ * is set).
  */
 @Composable
 private fun SearchableListHeader(
@@ -200,24 +223,20 @@ private fun SearchableListHeader(
         onCollapse = onCollapse,
       )
     }
-
-    if (!uiState.isOnline && !isSidePanel && uiState.isSheetExpanded) {
-      OfflineSearchBanner(entitiesCountNoun = uiState.entitiesCountNoun)
-    }
   }
 }
 
 /**
  * The mobile sheet's heading: the survey [title], on two lines at most, and, when known, its area
- * [location]. While the sheet covers the screen ([onCollapse] is set), a Close button to the right
- * of the title collapses it back to the map.
+ * [location]. Whenever the sheet is raised above collapsed ([onCollapse] is set), a circular Close
+ * button to the right of the title collapses it back to the map.
  */
 @Composable
 private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -> Unit)?) {
   Row(
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.Top,
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(
@@ -249,12 +268,12 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
       }
     }
     if (onCollapse != null) {
-      IconButton(onClick = onCollapse, modifier = Modifier.size(32.dp)) {
+      SheetCircleIconButton(onClick = onCollapse) {
         Icon(
           imageVector = Icons.Outlined.Close,
           contentDescription = stringResource(Res.string.app_collapse_list_sheet),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(20.dp),
+          tint = MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.size(18.dp),
         )
       }
     }
@@ -266,13 +285,13 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
  * [entitiesCountNoun]) and that Places search is not available offline.
  */
 @Composable
-private fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun) {
+fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun, modifier: Modifier = Modifier) {
   Surface(
     shape = MaterialTheme.shapes.small,
     color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
     contentColor = MaterialTheme.colorScheme.onErrorContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
-    modifier = Modifier.fillMaxWidth(),
+    modifier = modifier.fillMaxWidth(),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),

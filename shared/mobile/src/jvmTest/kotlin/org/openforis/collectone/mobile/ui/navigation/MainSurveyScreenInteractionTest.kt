@@ -73,35 +73,44 @@ class MainSurveyScreenInteractionTest {
   }
 
   @Test
-  fun typingASearch_expandsTheListSheetWithTheQuery() = runMobileNavigationTest { test ->
+  fun typingASearch_opensFullScreenSearchWithTheQuery() = runMobileNavigationTest { test ->
     val state = show()
 
+    test.onNodeWithText("Search...").performClick()
+    test.waitForIdle()
     test.onNode(hasSetTextAction()).performTextInput("Parcel")
     test.waitForIdle()
 
     assertEquals("Parcel", state.viewModels.listSearch.uiState.value.query)
-    assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
   }
 
   @Test
-  fun typingASearch_withAMapFeatureSelected_returnsToTheList() = runMobileNavigationTest { test ->
-    val state = show()
-    test.runOnIdle {
-      state.viewModels.surveyMap.selectEntity(
-        state.viewModels.dataCollection.uiState.value.survey.entities.first().id
-      )
+  fun searchingWithAMapFeatureSelected_keepsSelectionWhenClosedWithBack() =
+    runMobileNavigationTest { test ->
+      val state = show()
+      val selectedId = state.viewModels.dataCollection.uiState.value.survey.entities.first().id
+      test.runOnIdle { state.viewModels.surveyMap.selectEntity(selectedId) }
+      test.waitForIdle()
+
+      test.onNodeWithText("Search...").performClick()
+      test.waitForIdle()
+      test.onNode(hasSetTextAction()).performTextInput("Parcel")
+      test.waitForIdle()
+
+      assertEquals("Parcel", state.viewModels.listSearch.uiState.value.query)
+      test.onNodeWithContentDescription("Back").performClick()
+      test.waitForIdle()
+
+      assertEquals("", state.viewModels.listSearch.uiState.value.query)
+      assertEquals(selectedId, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     }
-    test.waitForIdle()
-
-    test.onNode(hasSetTextAction()).performTextInput("Parcel")
-    test.waitForIdle()
-
-    assertEquals(null, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
-  }
 
   @Test
   fun clearingTheSearch_emptiesTheQuery() = runMobileNavigationTest { test ->
     val state = show()
+    test.onNodeWithText("Search...").performClick()
+    test.waitForIdle()
     test.onNode(hasSetTextAction()).performTextInput("Parcel")
     test.waitForIdle()
 

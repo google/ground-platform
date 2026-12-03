@@ -20,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 
 // How the Main Survey's persistent bottom sheet sits over the map (collapsed, half-docked, or
@@ -195,30 +194,18 @@ internal fun selectedFeatureScreenY(maxHeight: Dp, peekHeight: Dp): Float {
 }
 
 /**
- * How far below the top edge of the sheet its drag handle sits, in pixels, so that the handle and
- * the content under it never slide behind the floating search bar, whose bottom edge is
- * [searchBarBottomPx] below the top of the screen. The sheet's top edge is [sheetTopPx] below the
- * top of the screen: while it is under the search bar the handle sits right on the edge, and once
- * it rises behind the bar the handle is pushed down by exactly as much, so it comes to rest under
- * the bar and moves with the finger all the way, without jumping when the sheet settles.
- *
- * Before the sheet has been laid out ([sheetTopPx] is `null`), the handle goes where it will rest:
- * under the search bar when the sheet [isExpanded], on the edge otherwise.
+ * Maximum height of the expanded bottom sheet over a screen [maxHeight] tall with status bar inset
+ * [topInset]. The sheet rises high enough to cover the floating search bar (whose top sits at
+ * `topInset + 10.dp`) while leaving a small sliver of map visible above its rounded top corners so
+ * it never fills 100% of the screen.
  */
-internal fun sheetHandleTopInsetPx(
-  searchBarBottomPx: Int,
-  sheetTopPx: Float?,
-  isExpanded: Boolean,
-): Int =
-  if (sheetTopPx == null || sheetTopPx.isNaN()) {
-    if (isExpanded) searchBarBottomPx else 0
-  } else {
-    (searchBarBottomPx - sheetTopPx).roundToInt().coerceIn(0, searchBarBottomPx)
-  }
+internal fun mainSurveySheetExpandedHeight(maxHeight: Dp, topInset: Dp = 0.dp): Dp =
+  (maxHeight - topInset - EXPANDED_TOP_GAP).coerceAtLeast(MIN_HALF_DOCKED_PEEK)
 
 private const val HALF_DOCKED_PEEK_FRACTION = 0.45f
 private val MIN_HALF_DOCKED_PEEK = 152.dp
 private const val DIRECTION_SLOP_FRACTION = 0.15f
 private val LIST_PEEK = 104.dp
+private val EXPANDED_TOP_GAP = 8.dp
 private const val MIN_FEATURE_SCREEN_Y = 0.10f
 private const val MAX_FEATURE_SCREEN_Y = 0.50f

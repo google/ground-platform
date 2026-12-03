@@ -27,9 +27,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,12 +40,58 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.backdropClickable
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
 /** The tallest a [ModalBottomSheetOverlay] gets unless its caller asks for another cap. */
 val ModalBottomSheetOverlayDefaultMaxHeight = 560.dp
+
+/** Total height of [CompactSheetDragHandle] (8 dp top + 4 dp pill + 4 dp bottom). */
+val CompactSheetDragHandleHeight: Dp = 16.dp
+
+/**
+ * Compact bottom sheet drag affordance with reduced vertical padding compared to Material's
+ * 48 dp default [BottomSheetDefaults.DragHandle].
+ */
+@Composable
+fun CompactSheetDragHandle(modifier: Modifier = Modifier) {
+  Box(
+    modifier = modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Box(
+      modifier =
+        Modifier.size(width = 32.dp, height = 4.dp)
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+    )
+  }
+}
+
+/**
+ * Compact circular icon button with a subtle theme-backed tonal background
+ * (`surfaceContainerHighest`), used for bottom sheet header actions such as Close and Share.
+ */
+@Composable
+fun SheetCircleIconButton(
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
+) {
+  IconButton(
+    onClick = onClick,
+    modifier = modifier.size(32.dp),
+    shape = CircleShape,
+    colors =
+      IconButtonDefaults.iconButtonColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+    content = content,
+  )
+}
 
 /**
  * Material 3 Modal Bottom Sheet rendered strictly within its parent container bounds (rather than a
@@ -94,7 +143,7 @@ fun ModalBottomSheetOverlay(
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         if (showDragHandle) {
-          BottomSheetDefaults.DragHandle()
+          CompactSheetDragHandle()
         } else {
           Spacer(modifier = Modifier.height(12.dp))
         }

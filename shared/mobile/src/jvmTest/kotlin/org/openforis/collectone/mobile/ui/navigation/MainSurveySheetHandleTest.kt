@@ -30,37 +30,41 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * What tops the Main Survey's bottom sheet once it has settled: the drag handle while it peeks, and
- * a way back down instead of the handle once it covers the screen.
+ * What tops the Main Survey's bottom sheet: the compact drag handle stays visible in every state
+ * (peeking, half-docked, and expanded), the expanded sheet covers the floating search bar instead
+ * of docking under it, and the Close button is shown whenever a record is selected or the list
+ * sheet is raised above collapsed.
  */
 @OptIn(ExperimentalTestApi::class)
 class MainSurveySheetHandleTest {
   @Test
-  fun list_showsTheHandleWhilePeekingAndACloseButtonUnderTheSearchBarOnceExpanded() =
+  fun list_keepsTheHandleWhenExpanded_coversTheSearchBar_andShowsCloseButton() =
     runMobileNavigationTest {
       val state = show()
       val screenHeight = it.onRoot().getUnclippedBoundsInRoot().bottom
-      fun handleTop() =
-        it
-          .onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true)
-          .getUnclippedBoundsInRoot()
-          .top
+      fun handleBounds() =
+        it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-      // Peeking: on the sheet's edge at the bottom of the screen, not pushed down inside it.
-      val peekingTop = handleTop()
-      assertTrue(peekingTop >= screenHeight - 104.dp, "peeking handle at $peekingTop")
-      assertTrue(peekingTop < screenHeight - 60.dp, "peeking handle at $peekingTop")
+      // Peeking: compact handle (16 dp tall) sits on the sheet's edge at the bottom of the screen.
+      val peekingBounds = handleBounds()
+      assertTrue(peekingBounds.top >= screenHeight - 104.dp, "peeking handle at $peekingBounds")
+      assertTrue(peekingBounds.top < screenHeight - 60.dp, "peeking handle at $peekingBounds")
+      assertTrue(
+        peekingBounds.bottom - peekingBounds.top <= 20.dp,
+        "compact handle height: ${peekingBounds.bottom - peekingBounds.top}",
+      )
 
       it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
       it.waitForIdle()
 
-      // Expanded: no handle; the Close button sits right under the floating search bar, which
-      // reserves 66 dp, to the right of the survey's title.
-      it.onAllNodesWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertCountEquals(0)
+      // Expanded: handle stays visible and covers the floating search bar (top near 8 dp, well
+      // above the search bar's 66 dp bottom), without filling 100% of the screen.
+      val expandedHandle = handleBounds()
+      assertTrue(expandedHandle.top > 0.dp, "sheet leaves a top sliver: ${expandedHandle.top}")
+      assertTrue(expandedHandle.top < 24.dp, "sheet covers search bar: ${expandedHandle.top}")
       val close = it.onNodeWithContentDescription(COLLAPSE_LIST)
       val closeBounds = close.getUnclippedBoundsInRoot()
-      assertTrue(closeBounds.top >= 66.dp, "close button at ${closeBounds.top}")
-      assertTrue(closeBounds.top < 66.dp + 40.dp, "close button at ${closeBounds.top}")
+      assertTrue(closeBounds.top < 66.dp, "close button covers search bar area: ${closeBounds.top}")
       val title =
         it.onNodeWithText(state.activeSurveyAccess.activeSurvey.title).getUnclippedBoundsInRoot()
       assertTrue(closeBounds.left >= title.right, "close ($closeBounds) right of title ($title)")
@@ -70,33 +74,37 @@ class MainSurveySheetHandleTest {
       it.waitForIdle()
 
       assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-      assertTrue(handleTop() >= screenHeight - 104.dp, "handle after collapsing at ${handleTop()}")
+      assertTrue(
+        handleBounds().top >= screenHeight - 104.dp,
+        "handle after collapsing at ${handleBounds().top}",
+      )
     }
 
   @Test
-  fun selectedFeature_hasNoHandleOnceExpanded_andItsCloseButtonIsInItsHeader() =
+  fun selectedFeature_alwaysShowsHandleAndCloseButton_evenWhenHalfDocked() =
     runMobileNavigationTest {
       val state = show()
       it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
       it.waitForIdle()
 
-      // Half-docked: the handle, and no Close button while the sheet can be dragged.
+      // Half-docked: both the drag handle and the Close button are visible.
       it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
-      it.onAllNodesWithContentDescription(CLOSE_FEATURE).assertCountEquals(0)
+      it.onNodeWithContentDescription(CLOSE_FEATURE).assertExists()
 
       it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
       it.waitForIdle()
 
-      it.onAllNodesWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertCountEquals(0)
+      // Expanded: drag handle stays visible; sheet covers the search bar area.
+      it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
       // The list's Close button doesn't show: the feature's own returns to the list.
       it.onAllNodesWithContentDescription(COLLAPSE_LIST).assertCountEquals(0)
       val closeTop = it.onNodeWithContentDescription(CLOSE_FEATURE).getUnclippedBoundsInRoot().top
-      assertTrue(closeTop >= 66.dp, "close button at $closeTop")
+      assertTrue(closeTop < 66.dp, "close button at $closeTop covers search bar")
 
       it.onNodeWithContentDescription(CLOSE_FEATURE).performClick()
       it.waitForIdle()
 
-      // Back at the list, which covers the screen as the feature's details did.
+      // Back at the list, which stays expanded as the feature's details did.
       assertTrue(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId == null)
       assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
       it.onNodeWithContentDescription(COLLAPSE_LIST).assertExists()

@@ -19,14 +19,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,12 +45,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.model.hasGeometry
@@ -79,6 +72,8 @@ import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.app.ui.text.gnssAccuracyText
+import org.openforis.collectone.core.forms.ui.CompactSheetDragHandle
+import org.openforis.collectone.core.forms.ui.CompactSheetDragHandleHeight
 import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.core.forms.ui.geo.MapStatusChip
 import org.openforis.collectone.core.forms.ui.geo.MapStatusChipSize
@@ -220,9 +215,13 @@ internal fun SurveyMapView(
   }
   val topInset = LocalMobileTopInset.current
   val topSearchBarReservedHeight = 66.dp + topInset
+  var isSearchScreenOpen by rememberSaveable { mutableStateOf(false) }
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
     val peekHeight = mainSurveySheetPeekHeight(maxHeight, isSelectingArea, listDocking.detent)
+    val expandedSheetHeight = mainSurveySheetExpandedHeight(maxHeight, topInset)
+    val expandedContentHeight =
+      (expandedSheetHeight - CompactSheetDragHandleHeight).coerceAtLeast(peekHeight)
     val density = LocalDensity.current
     val listPeekHeights =
       ListSheetDetent.entries.associateWith {
@@ -240,17 +239,6 @@ internal fun SurveyMapView(
     val isSheetExpanded =
       mapUiState.selection.isEntityBottomSheetExpanded ||
         sheetState.targetValue == SheetValue.Expanded
-    // The handle follows the sheet's position continuously, so it tracks the finger while the
-    // sheet is dragged and doesn't jump when the sheet settles.
-    val handleBelowSearchBar = Modifier.keptBelowSearchBar(sheetState, topSearchBarReservedHeight)
-    // Square corners only once the sheet covers the whole screen.
-    val isSheetAtTop by
-      remember(sheetState) {
-        derivedStateOf {
-          sheetState.offsetOrNull()?.let { it < 1f }
-            ?: (sheetState.currentValue == SheetValue.Expanded)
-        }
-      }
 
     // Fit a newly selected map feature into the map area above the sheet, which shows it
     // half-docked. Records without geometry replace the sheet's contents without moving the map.
@@ -275,29 +263,14 @@ internal fun SurveyMapView(
     BottomSheetScaffold(
       scaffoldState = scaffoldState,
       sheetPeekHeight = peekHeight,
-      sheetShape =
-        if (isSheetAtTop) {
-          RoundedCornerShape(0.dp)
-        } else {
-          RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        },
+      sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
       sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
       sheetTonalElevation = 0.dp,
       sheetShadowElevation = 8.dp,
       sheetSwipeEnabled = !isSelectingArea,
       sheetDragHandle = {
-        if (isSelectingArea) return@BottomSheetScaffold
-        Box(modifier = Modifier.fillMaxWidth().then(handleBelowSearchBar)) {
-          when {
-            // The handle shows while the sheet can still be dragged further up.
-            !isSheetAtTop ->
-              BottomSheetDefaults.DragHandle(
-                modifier = Modifier.align(Alignment.Center).testTag(SHEET_DRAG_HANDLE_TAG)
-              )
-            // Only a sheet covering the screen has a Close button, to the right of its title
-            // (the survey's, or the record's), so nothing goes above it.
-            else -> Spacer(modifier = Modifier.height(8.dp))
-          }
+        if (!isSelectingArea) {
+          CompactSheetDragHandle(modifier = Modifier.testTag(SHEET_DRAG_HANDLE_TAG))
         }
       },
       containerColor = Color.Transparent,
@@ -308,15 +281,17 @@ internal fun SurveyMapView(
             listActions = listActions,
             detailsActions = detailsActions,
             onReturnToList = dataCollectionActions::returnToBottomSheetList,
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(),
-            // A record's Close button takes the place of the handle once the sheet covers the
-            // screen; lower down, the sheet is dragged, and Back or a tap on the map closes it.
-            showsRecordClose = isSheetAtTop,
-            // The list covering the screen collapses to the map again from its Close button.
+            modifier = Modifier.fillMaxWidth().height(expandedContentHeight),
+            showsRecordClose = true,
+            // The list shows a Close button whenever it is raised above collapsed (half-docked or
+            // expanded), collapsing it back to the peeking bar at the bottom of the map.
             onCollapseList =
-              if (isSheetAtTop && !hasSelectedRecord) {
+              if (
+                !hasSelectedRecord && (isSheetExpanded || listDocking.detent == ListSheetDetent.HALF)
+              ) {
                 {
                   listDetentOnCollapse = ListSheetDetent.COLLAPSED
+                  listDocking.detent = ListSheetDetent.COLLAPSED
                   mapActions.updateEntityBottomSheetExpanded(false)
                 }
               } else {
@@ -441,6 +416,18 @@ internal fun SurveyMapView(
             )
           }
         }
+        // Floating Search Bar pinned to the top of the map, behind the expanding bottom sheet.
+        if (!isSearchScreenOpen) {
+          MobileMapSearchBar(
+            uiState = uiState,
+            actions = actions,
+            listActions = listActions,
+            onOpenSearch = { isSearchScreenOpen = true },
+            modifier =
+              Modifier.align(Alignment.TopCenter)
+                .padding(start = 12.dp, top = topInset + 10.dp, end = 12.dp),
+          )
+        }
       }
     }
 
@@ -455,19 +442,19 @@ internal fun SurveyMapView(
       return@BoxWithConstraints
     }
 
-    // Floating Search Bar pinned to the top of the mobile screen above the map and bottom sheet
-    MobileMapSearchBar(
-      uiState = uiState,
-      hasSelectedRecord =
-        dataCollectionUiState.selectedEntity != null || selectedSubmission != null,
-      isSheetExpanded = mapUiState.selection.isEntityBottomSheetExpanded,
-      actions = actions,
-      listActions = listActions,
-      dataCollectionActions = dataCollectionActions,
-      modifier =
-        Modifier.align(Alignment.TopCenter)
-          .padding(start = 12.dp, top = topInset + 10.dp, end = 12.dp),
-    )
+    // Full-screen Google Maps-style search overlay opened when the user taps or types in the bar.
+    if (isSearchScreenOpen) {
+      MobileFullScreenSearchOverlay(
+        searchList = uiState.searchList,
+        listActions = listActions,
+        topInset = topInset,
+        onClose = {
+          listActions.clearListSearchQuery()
+          isSearchScreenOpen = false
+        },
+        modifier = Modifier.fillMaxSize(),
+      )
+    }
 
     // A map feature's history takes the whole screen, over the map, the sheet, and the search bar.
     val history =
@@ -505,26 +492,6 @@ private val ListSheetDockingSaver =
       ListSheetDocking(if (it) ListSheetDetent.HALF else ListSheetDetent.COLLAPSED)
     },
   )
-
-/**
- * Lays this element (the sheet's drag handle row) out lower inside the sheet by
- * [sheetHandleTopInsetPx], read from [sheetState] while laying out, so the handle follows every
- * frame of a drag or a settle animation: it stays on the sheet's top edge until the edge reaches
- * the floating search bar ([searchBarBottom] below the top of the screen), then stays under the
- * bar.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.keptBelowSearchBar(sheetState: SheetState, searchBarBottom: Dp): Modifier =
-  layout { measurable, constraints ->
-    val inset =
-      sheetHandleTopInsetPx(
-        searchBarBottomPx = searchBarBottom.roundToPx(),
-        sheetTopPx = sheetState.offsetOrNull(),
-        isExpanded = sheetState.currentValue == SheetValue.Expanded,
-      )
-    val placeable = measurable.measure(constraints.offset(vertical = -inset))
-    layout(placeable.width, placeable.height + inset) { placeable.place(0, inset) }
-  }
 
 /** The distance of the sheet's top edge from the top of its scaffold, once it has been laid out. */
 @OptIn(ExperimentalMaterial3Api::class)

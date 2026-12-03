@@ -26,6 +26,7 @@ import org.openforis.collectone.app.ui.session.ActiveSurveyAccess
 import org.openforis.collectone.app.ui.session.SurveyRecordsUiStates
 import org.openforis.collectone.app.ui.session.collectActiveSurveyAccess
 import org.openforis.collectone.app.ui.session.collectSurveyRecordsUiStates
+import org.openforis.collectone.app.ui.session.searchableListUiState
 import org.openforis.collectone.app.ui.session.surveyBottomSheetUiState
 import org.openforis.collectone.app.ui.settings.SettingsUiState
 import org.openforis.collectone.mobile.ui.drawer.MobileDrawerUiState
@@ -97,6 +98,7 @@ internal fun MobileAppState.mainSurveyUiState(
     uploadStatusCounts = UploadStatusCounts.fromMutations(records.uploads.mutations),
     lastSyncedAt = lastSyncedAt,
     listSearchQuery = records.listSearch.query,
+    searchList = records.searchableListUiState(badges),
     bottomSheet = records.surveyBottomSheetUiState(badges),
     entityDetailsPane = records.dashboard.layout.entityDetailsPane,
     pendingUploadEntityIds = records.uploads.pendingUploadEntityIds,

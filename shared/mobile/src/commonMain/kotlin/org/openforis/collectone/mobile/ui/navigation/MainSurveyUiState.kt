@@ -16,6 +16,7 @@ package org.openforis.collectone.mobile.ui.navigation
 
 import kotlin.time.Instant
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
+import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.SurveyBottomSheetUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
@@ -46,8 +47,10 @@ data class MainSurveyUiState(
   val uploadStatusCounts: UploadStatusCounts,
   /** When the app last synced with the server, or null when it hasn't. */
   val lastSyncedAt: Instant?,
-  /** The query in the floating search bar, which filters the searchable list. */
+  /** The query in the floating search bar, which filters the full-screen search overlay. */
   val listSearchQuery: String,
+  /** Live search results (map features, data tables, and places) for the full-screen search. */
+  val searchList: SearchableListUiState = SearchableListUiState(),
   val bottomSheet: SurveyBottomSheetUiState,
   /** Which pane of the selected map feature's details shows. */
   val entityDetailsPane: EntityDetailsPane,

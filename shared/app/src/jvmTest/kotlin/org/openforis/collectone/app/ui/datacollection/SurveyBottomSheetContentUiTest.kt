@@ -279,12 +279,31 @@ class SurveyBottomSheetContentUiTest {
   }
 
   @Test
-  fun mobileList_placeCard_showsCoordinatesOnTheirOwnLine_andASingleNavigateButton() =
+  fun mobileList_omitsPlacesSectionInNormalBottomSheet() = runComposeUiTest {
+    session.searchableListActions.updateListSearchQuery("-0.421, 36.9505")
+    showSheet()
+    waitForIdle()
+
+    onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertDoesNotExist()
+  }
+
+  @Test
+  fun mobileSearchResults_placeCard_showsCoordinatesOnTheirOwnLine_andASingleNavigateButton() =
     runComposeUiTest {
       session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
       val surveyLocation = session.activeSurveyAccess.activeSurvey.location
       session.searchableListActions.updateListSearchQuery("-0.421, 36.9505")
-      showSheet()
+      setContent {
+        AppTheme {
+          BottomSheetSearchableListContent(
+            uiState =
+              collectRecords().searchableListUiState(session.viewModels.surveyMapWayfinding),
+            actions = session.searchableListActions,
+            isSidePanel = false,
+            showPlaces = true,
+          )
+        }
+      }
       waitForIdle()
 
       onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
@@ -420,22 +439,23 @@ class SurveyBottomSheetContentUiTest {
   }
 
   @Test
-  fun selectedEntity_shareIsALabeledChipNextToNavigate_thatOpensTheQrCode() = runComposeUiTest {
+  fun selectedEntity_shareIsACircleIconButtonLeftOfClose_thatOpensTheQrCode() = runComposeUiTest {
     session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    onAllNodesWithText("Share").assertCountEquals(1)
-    val share = onNodeWithText("Share").getUnclippedBoundsInRoot()
-    val navigate = onNodeWithText("Navigate").getUnclippedBoundsInRoot()
+    // No labeled Share chip in the body anymore; Share is a circular icon button left of Close.
+    onNodeWithText("Share").assertDoesNotExist()
+    val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
+    val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
     val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
-    assertTrue(share.left >= navigate.right, "Share ($share) follows Navigate ($navigate)")
-    assertTrue(share.top < navigate.bottom && share.bottom > navigate.top, "on Navigate's row")
-    assertTrue(share.top >= title.bottom, "Share ($share) is below the header ($title)")
+    assertTrue(share.right <= close.left, "Share ($share) is left of Close ($close)")
+    assertTrue(share.top < close.bottom && share.bottom > close.top, "on Close's row")
+    assertTrue(share.top < title.bottom && share.bottom > title.top, "on header's row")
 
     // Straight to the QR code, which offers the PDF: no menu in between.
-    onNodeWithText("Share").performClick()
+    onNodeWithContentDescription("Share").performClick()
     waitForIdle()
     onNodeWithText("QR code").assertDoesNotExist()
 

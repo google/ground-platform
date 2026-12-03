@@ -14,24 +14,26 @@
 package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,26 +42,33 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.UserAvatarButton
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
+import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
+import org.openforis.collectone.app.ui.datacollection.searchablelist.OfflineSearchBanner
+import org.openforis.collectone.app.ui.datacollection.searchablelist.SearchableListResultsBody
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
+import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_clear_search_content_description
 import org.openforis.collectone.mobile.resources.mobile_open_navigation_drawer
 import org.openforis.collectone.mobile.resources.mobile_retry_failed_uploads
@@ -77,35 +86,29 @@ import org.openforis.collectone.mobile.resources.mobile_view_uploads
 import org.openforis.collectone.mobile.ui.LocalClock
 import org.openforis.collectone.mobile.ui.uploads.UploadStatusCounts
 
+/** Test tag of the full-screen mobile search overlay. */
+internal const val FULL_SCREEN_SEARCH_TAG = "mobileFullScreenSearchOverlay"
+
+/** Test tag of the search text input inside [MobileFullScreenSearchOverlay]. */
+internal const val FULL_SCREEN_SEARCH_INPUT_TAG = "mobileFullScreenSearchInput"
+
 /**
  * Floating search bar at the top of the mobile map screen containing the Hamburger navigation
- * drawer button on the left, the live search input in the center, and the user avatar account menu
- * on the right.
+ * drawer button on the left, the search input in the center, and the upload status and user avatar
+ * account menu on the right.
  *
- * Typing a query expands the bottom sheet to show the matches. The bar remembers that it did, so
- * clearing the query (with the clear button or by deleting the text) collapses the sheet again.
+ * Focusing or typing into the search input opens [MobileFullScreenSearchOverlay] rather than
+ * showing search results inside the persistent bottom sheet.
  */
 @Composable
 internal fun MobileMapSearchBar(
   uiState: MainSurveyUiState,
-  hasSelectedRecord: Boolean,
-  isSheetExpanded: Boolean,
   actions: MainSurveyActions,
   listActions: SearchableListActions,
-  dataCollectionActions: DataCollectionActions,
+  onOpenSearch: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val query = uiState.listSearchQuery
-  // Whether typing a query expanded the sheet, so that clearing the query collapses it again. A
-  // sheet the user expanded themselves, or collapsed while searching, stays as they left it.
-  var isSheetAutoExpanded by rememberSaveable { mutableStateOf(false) }
-  LaunchedEffect(isSheetExpanded) { if (!isSheetExpanded) isSheetAutoExpanded = false }
-  val collapseAutoExpandedSheet = {
-    if (isSheetAutoExpanded) {
-      isSheetAutoExpanded = false
-      listActions.updateEntityBottomSheetExpanded(false)
-    }
-  }
   Surface(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.extraLarge,
@@ -131,49 +134,29 @@ internal fun MobileMapSearchBar(
       }
 
       Box(
-        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+        modifier =
+          Modifier.weight(1f)
+            .height(40.dp)
+            .clickable(onClick = onOpenSearch)
+            .padding(horizontal = 4.dp),
         contentAlignment = Alignment.CenterStart,
       ) {
-        if (query.isEmpty()) {
-          Text(
-            text = stringResource(Res.string.mobile_search_placeholder),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-        @Suppress("DEPRECATION")
-        BasicTextField(
-          value = query,
-          onValueChange = {
-            listActions.updateListSearchQuery(it)
-            if (it.isNotEmpty()) {
-              if (hasSelectedRecord) {
-                dataCollectionActions.returnToBottomSheetList()
-              }
-              if (!isSheetExpanded) {
-                isSheetAutoExpanded = true
-                listActions.updateEntityBottomSheetExpanded(true)
-              }
-            } else {
-              collapseAutoExpandedSheet()
-            }
-          },
-          singleLine = true,
-          textStyle =
-            MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-          cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-          modifier = Modifier.fillMaxWidth(),
+        Text(
+          text = query.ifEmpty { stringResource(Res.string.mobile_search_placeholder) },
+          style =
+            if (query.isEmpty()) MaterialTheme.typography.bodyMedium
+            else MaterialTheme.typography.bodyLarge,
+          color =
+            if (query.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
+            else MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
 
       if (query.isNotEmpty()) {
         IconButton(
-          onClick = {
-            listActions.clearListSearchQuery()
-            collapseAutoExpandedSheet()
-          },
+          onClick = { listActions.clearListSearchQuery() },
           modifier = Modifier.size(36.dp),
         ) {
           Icon(
@@ -201,6 +184,147 @@ internal fun MobileMapSearchBar(
         avatarSize = 32.dp,
         modifier = Modifier.padding(start = 2.dp),
       )
+    }
+  }
+}
+
+/**
+ * Full-screen Google Maps-style search overlay shown when the user taps or types into
+ * [MobileMapSearchBar]. Displays matching map layers, data tables, and (while online) places, and
+ * closes back to the map when a result is chosen or Back is tapped.
+ */
+@Composable
+internal fun MobileFullScreenSearchOverlay(
+  searchList: SearchableListUiState,
+  listActions: SearchableListActions,
+  topInset: Dp,
+  onClose: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val focusRequester = remember { FocusRequester() }
+  LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+  val searchActions =
+    remember(listActions, onClose) {
+      object : SearchableListActions by listActions {
+        override fun selectEntityFromList(entityId: String) {
+          listActions.selectEntityFromList(entityId)
+          onClose()
+        }
+
+        override fun selectPlace(placeId: String) {
+          listActions.selectPlace(placeId)
+          onClose()
+        }
+
+        override fun toggleNavigationToPlace(placeId: String) {
+          listActions.toggleNavigationToPlace(placeId)
+          onClose()
+        }
+      }
+    }
+
+  Surface(
+    modifier = modifier.fillMaxSize().testTag(FULL_SCREEN_SEARCH_TAG),
+    color = MaterialTheme.colorScheme.surface,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+  ) {
+    Column(modifier = Modifier.fillMaxSize().padding(top = topInset)) {
+      FullScreenSearchTopBar(
+        query = searchList.query,
+        onQueryChange = listActions::updateListSearchQuery,
+        onClear = listActions::clearListSearchQuery,
+        onClose = onClose,
+        focusRequester = focusRequester,
+      )
+
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+      if (!searchList.isOnline) {
+        OfflineSearchBanner(
+          entitiesCountNoun = searchList.entitiesCountNoun,
+          modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+      }
+
+      SearchableListResultsBody(
+        uiState = searchList,
+        actions = searchActions,
+        isSidePanel = false,
+        showPlaces = true,
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+      )
+    }
+  }
+}
+
+@Composable
+private fun FullScreenSearchTopBar(
+  query: String,
+  onQueryChange: (String) -> Unit,
+  onClear: () -> Unit,
+  onClose: () -> Unit,
+  focusRequester: FocusRequester,
+) {
+  Surface(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+    shape = MaterialTheme.shapes.extraLarge,
+    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 4.dp, end = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = stringResource(Res.string.mobile_back),
+          tint = MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.size(22.dp),
+        )
+      }
+
+      Box(
+        modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+        contentAlignment = Alignment.CenterStart,
+      ) {
+        if (query.isEmpty()) {
+          Text(
+            text = stringResource(Res.string.mobile_search_placeholder),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        @Suppress("DEPRECATION")
+        BasicTextField(
+          value = query,
+          onValueChange = onQueryChange,
+          singleLine = true,
+          textStyle =
+            MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+          cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+          modifier =
+            Modifier.fillMaxWidth()
+              .focusRequester(focusRequester)
+              .testTag(FULL_SCREEN_SEARCH_INPUT_TAG),
+        )
+      }
+
+      if (query.isNotEmpty()) {
+        IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
+          Icon(
+            imageVector = Icons.Outlined.Close,
+            contentDescription =
+              stringResource(Res.string.mobile_clear_search_content_description),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      }
     }
   }
 }

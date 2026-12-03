@@ -13,21 +13,25 @@
  */
 package org.openforis.collectone.mobile.ui.navigation
 
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.collectMainSurveyUiState
@@ -53,11 +57,9 @@ class MainSurveySearchBarTest {
           val uiState = state.collectMainSurveyUiState()
           MobileMapSearchBar(
             uiState = uiState.copy(uploadStatusCounts = UploadStatusCounts()),
-            hasSelectedRecord = false,
-            isSheetExpanded = false,
             actions = actions,
             listActions = state.searchableListActions,
-            dataCollectionActions = state.viewModels.dataCollection,
+            onOpenSearch = {},
           )
         }
       }
@@ -72,100 +74,52 @@ class MainSurveySearchBarTest {
       assertEquals(1, openedUploadsCount)
     }
 
-  /** Hosts the search bar over [state], recording the sheet expansions it asks for. */
-  private fun DesktopComposeUiTest.showSearchBar(
-    state: MobileAppState,
-    isSheetExpanded: MutableState<Boolean>,
-    requestedExpansions: MutableList<Boolean>,
-  ) {
-    val listActions =
-      object : SearchableListActions by state.searchableListActions {
-        override fun updateEntityBottomSheetExpanded(expanded: Boolean) {
-          requestedExpansions += expanded
-          isSheetExpanded.value = expanded
-        }
-      }
-    setContent {
-      AppTheme {
-        MobileMapSearchBar(
-          uiState = state.collectMainSurveyUiState(),
-          hasSelectedRecord = false,
-          isSheetExpanded = isSheetExpanded.value,
-          actions = state,
-          listActions = listActions,
-          dataCollectionActions = state.viewModels.dataCollection,
-        )
-      }
+  @Test
+  fun tappingSearchBar_opensFullScreenSearch_insteadOfExpandingBottomSheet() =
+    runMobileNavigationTest {
+      val state = show()
+
+      it.onNodeWithText("Search...").performClick()
+      it.waitForIdle()
+      it.onNode(hasSetTextAction()).performTextInput("-0.421, 36.9505")
+      it.waitForIdle()
+
+      // Full-screen search overlay opens and shows Places; the bottom sheet was NOT auto-expanded.
+      it.onNodeWithTag(FULL_SCREEN_SEARCH_TAG).assertExists()
+      assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+      it.onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
+
+      // Tapping Back closes full-screen search and clears the query.
+      it.onNodeWithContentDescription("Back").performClick()
+      it.waitForIdle()
+
+      it.onAllNodesWithTag(FULL_SCREEN_SEARCH_TAG).assertCountEquals(0)
+      assertEquals("", state.viewModels.listSearch.uiState.value.query)
     }
-    waitForIdle()
+
+  @Test
+  fun selectingEntityInFullScreenSearch_selectsItAndClosesOverlay() = runMobileNavigationTest {
+    val state = show()
+
+    // Open full-screen search by tapping the search placeholder.
+    it.onNodeWithText("Search...").performClick()
+    it.waitForIdle()
+    it.onNodeWithTag(FULL_SCREEN_SEARCH_TAG).assertExists()
+
+    it.onNodeWithTag(FULL_SCREEN_SEARCH_INPUT_TAG).performTextInput("NYR-104")
+    it.waitForIdle()
+
+    it
+      .onNode(
+        hasAnyAncestor(hasTestTag(FULL_SCREEN_SEARCH_TAG)) and
+          hasClickAction() and
+          hasText("Kamau Family Parcel", substring = true)
+      )
+      .performClick()
+    it.waitForIdle()
+
+    it.onAllNodesWithTag(FULL_SCREEN_SEARCH_TAG).assertCountEquals(0)
+    assertNotNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+    assertEquals("", state.viewModels.listSearch.uiState.value.query)
   }
-
-  @Test
-  fun clearingTheQuery_collapsesTheSheetThatTypingExpanded() =
-    runDesktopComposeUiTest(width = 404, height = 840) {
-      val state =
-        MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-      val requestedExpansions = mutableListOf<Boolean>()
-      showSearchBar(state, mutableStateOf(false), requestedExpansions)
-
-      onNode(hasSetTextAction()).performTextInput("plot")
-      waitForIdle()
-      assertEquals(listOf(true), requestedExpansions)
-
-      onNodeWithContentDescription("Clear Search").performClick()
-      waitForIdle()
-      assertEquals(listOf(true, false), requestedExpansions)
-    }
-
-  @Test
-  fun deletingTheQuery_collapsesTheSheetThatTypingExpanded() =
-    runDesktopComposeUiTest(width = 404, height = 840) {
-      val state =
-        MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-      val requestedExpansions = mutableListOf<Boolean>()
-      showSearchBar(state, mutableStateOf(false), requestedExpansions)
-
-      onNode(hasSetTextAction()).performTextInput("p")
-      waitForIdle()
-      onNode(hasSetTextAction()).performTextClearance()
-      waitForIdle()
-
-      assertEquals(listOf(true, false), requestedExpansions)
-    }
-
-  @Test
-  fun clearingTheQuery_leavesASheetTheUserExpandedThemselves() =
-    runDesktopComposeUiTest(width = 404, height = 840) {
-      val state =
-        MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-      val requestedExpansions = mutableListOf<Boolean>()
-      showSearchBar(state, mutableStateOf(true), requestedExpansions)
-
-      onNode(hasSetTextAction()).performTextInput("plot")
-      waitForIdle()
-      onNodeWithContentDescription("Clear Search").performClick()
-      waitForIdle()
-
-      assertEquals(emptyList(), requestedExpansions)
-    }
-
-  @Test
-  fun clearingTheQuery_leavesASheetTheUserCollapsedWhileSearching() =
-    runDesktopComposeUiTest(width = 404, height = 840) {
-      val state =
-        MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
-      val requestedExpansions = mutableListOf<Boolean>()
-      val isSheetExpanded = mutableStateOf(false)
-      showSearchBar(state, isSheetExpanded, requestedExpansions)
-
-      onNode(hasSetTextAction()).performTextInput("plot")
-      waitForIdle()
-      // The user drags the sheet back down.
-      runOnIdle { isSheetExpanded.value = false }
-      waitForIdle()
-      onNodeWithContentDescription("Clear Search").performClick()
-      waitForIdle()
-
-      assertEquals(listOf(true), requestedExpansions)
-    }
 }

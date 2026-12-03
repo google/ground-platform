@@ -99,16 +99,18 @@ class MainSurveySheetDockingTest {
   }
 
   @Test
-  fun halfDockedList_draggedUp_coversTheScreen_andItsCloseButtonCollapsesIt() =
+  fun halfDockedList_draggedUp_expandsWithHandleVisible_andItsCloseButtonCollapsesIt() =
     runMobileNavigationTest {
       val state = show()
       it.dragHandle(-160f)
       it.assertHalfDocked()
+      // Close button is already shown while half-docked too.
+      it.onNodeWithContentDescription(COLLAPSE_LIST).assertExists()
 
       it.dragHandle(-200f)
 
       assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-      it.onAllNodesWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertCountEquals(0)
+      it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
 
       it.onNodeWithContentDescription(COLLAPSE_LIST).performClick()
       it.waitForIdle()
@@ -116,6 +118,19 @@ class MainSurveySheetDockingTest {
       assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
       it.assertCollapsed()
     }
+
+  @Test
+  fun halfDockedList_closeButton_collapsesIt() = runMobileNavigationTest {
+    val state = show()
+    it.dragHandle(-160f)
+    it.assertHalfDocked()
+
+    it.onNodeWithContentDescription(COLLAPSE_LIST).performClick()
+    it.waitForIdle()
+
+    it.assertCollapsed()
+    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+  }
 
   @Test
   fun halfDockedList_draggedDown_collapses() = runMobileNavigationTest {
@@ -136,11 +151,7 @@ class MainSurveySheetDockingTest {
       it.runOnIdle { state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true) }
       it.waitForIdle()
 
-      // Covering the screen the sheet has no handle: drag its heading instead.
-      it.onAllNodes(isRoot()).onFirst().performTouchInput {
-        swipe(Offset(width / 2f, 90f), Offset(width / 2f, 290f), durationMillis = 300)
-      }
-      it.waitForIdle()
+      it.dragHandle(200f)
 
       it.assertHalfDocked()
       assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)

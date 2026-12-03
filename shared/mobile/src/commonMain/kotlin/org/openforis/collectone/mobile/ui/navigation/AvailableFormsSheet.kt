@@ -47,9 +47,9 @@ import org.openforis.collectone.app.domain.model.estimatedMinutes
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
+import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.FloatingActionButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_available_forms_close
@@ -132,10 +132,12 @@ internal fun AvailableFormsModalSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        IconButton(onClick = { actions.closeAvailableFormsSheet() }) {
+        SheetCircleIconButton(onClick = { actions.closeAvailableFormsSheet() }) {
           Icon(
             imageVector = Icons.Outlined.Close,
             contentDescription = stringResource(Res.string.mobile_available_forms_close),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp),
           )
         }
       }

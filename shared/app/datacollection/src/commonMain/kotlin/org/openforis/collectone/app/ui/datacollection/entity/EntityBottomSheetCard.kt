@@ -54,11 +54,15 @@ internal fun EntityBottomSheetCard(
       entity = entity,
       onClose = onReturnToList,
       layer = uiState.layer,
+      circularCloseButton = true,
       statusAccessory = {
         SyncStatusIndicatorBadge(
           syncStatus = entity.syncStatus,
           onClick = { actions.cycleEntitySyncStatus(entity.id) },
         )
+      },
+      trailingActions = {
+        EntityShareButton(onShowQrCode = { actions.openEntityQrCode(entity.id) })
       },
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

@@ -39,6 +39,7 @@ import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_close_details
 import org.openforis.collectone.app.resources.app_collapse_details
+import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 
 /**
@@ -48,6 +49,8 @@ import org.openforis.collectone.core.forms.ui.controls.IconButton
  * button (rendered only when [onClose] is non-null) at the end.
  * - [showStatus]: whether to show the [statusAccessory] after the label and the status chip under
  *   it. The web details card turns it off and shows a compact status chip in its `Data` tab body.
+ * - [circularCloseButton]: renders the close button inside a subtle tonal circle
+ *   ([SheetCircleIconButton]) with spacing suitable for mobile bottom sheets.
  */
 @Composable
 fun EntityDetailsHeader(
@@ -56,6 +59,7 @@ fun EntityDetailsHeader(
   modifier: Modifier = Modifier,
   onCollapse: (() -> Unit)? = null,
   showStatus: Boolean = true,
+  circularCloseButton: Boolean = false,
   statusAccessory: @Composable () -> Unit = {},
   trailingActions: @Composable () -> Unit = {},
   layer: MapLayerItem? = null,
@@ -111,6 +115,26 @@ fun EntityDetailsHeader(
         }
       }
     }
+    EntityDetailsHeaderTrailingActions(
+      circularCloseButton = circularCloseButton,
+      trailingActions = trailingActions,
+      onCollapse = onCollapse,
+      onClose = onClose,
+    )
+  }
+}
+
+@Composable
+private fun EntityDetailsHeaderTrailingActions(
+  circularCloseButton: Boolean,
+  trailingActions: @Composable () -> Unit,
+  onCollapse: (() -> Unit)?,
+  onClose: (() -> Unit)?,
+) {
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(if (circularCloseButton) 8.dp else 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
     trailingActions()
     if (onCollapse != null) {
       IconButton(onClick = onCollapse, modifier = Modifier.size(32.dp)) {
@@ -123,13 +147,24 @@ fun EntityDetailsHeader(
       }
     }
     if (onClose != null) {
-      IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-        Icon(
-          imageVector = Icons.Outlined.Close,
-          contentDescription = stringResource(Res.string.app_close_details),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(20.dp),
-        )
+      if (circularCloseButton) {
+        SheetCircleIconButton(onClick = onClose) {
+          Icon(
+            imageVector = Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.app_close_details),
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      } else {
+        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+          Icon(
+            imageVector = Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.app_close_details),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+          )
+        }
       }
     }
   }
