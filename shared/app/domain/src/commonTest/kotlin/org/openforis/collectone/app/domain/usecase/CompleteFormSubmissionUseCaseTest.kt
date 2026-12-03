@@ -370,6 +370,9 @@ class CompleteFormSubmissionUseCaseTest {
     assertEquals("layer-plots", entity.layerId)
     assertEquals(0xFF112233, entity.colorHex)
     assertEquals(GeometryType.POINT, entity.geometry?.type)
+    // A point has no area or perimeter.
+    assertEquals(0.0, entity.areaHectares)
+    assertEquals(0, entity.perimeterMeters)
     // Only `save_to` properties are written to the feature; temporal values are ISO-8601 and
     // blank/unanswered values are dropped.
     assertEquals(
@@ -409,6 +412,60 @@ class CompleteFormSubmissionUseCaseTest {
     assertEquals(mapOf("notes" to "windy"), entity.properties)
     // No geometry was saved: a placeholder point at the collector's position.
     assertEquals(GeometryType.POINT, entity.geometry?.type)
+    assertEquals(0.0, entity.areaHectares)
+    assertEquals(0, entity.perimeterMeters)
+  }
+
+  /** Completes a submission whose form saves [geometry] to a new map feature, and returns it. */
+  private fun createdFeature(geometry: String): GeospatialEntityItem {
+    surveys.forms = listOf(form(targetDatasetId = "plots", requiresEntity = false))
+    val create =
+      EntityState(
+        dataset = "plots",
+        declaration = EntityDeclaration(),
+        shouldCreate = true,
+        shouldUpdate = false,
+        entityId = "plot-uuid",
+        label = "Plot 7",
+        properties = mapOf("geometry" to TypedValue(string_value = geometry)),
+      )
+    complete(entityStates = listOf(create))
+    return surveys.entities.single()
+  }
+
+  @Test
+  fun newFeature_savedPolygon_storesItsGeodesicAreaAndPerimeter() {
+    // A 100 m square at the equator (0.000904° of latitude by 0.000898° of longitude), as a
+    // closed geoshape.
+    val entity =
+      createdFeature(
+        "0.0 36.0 0 0;0.0 36.000898 0 0;0.000904 36.000898 0 0;0.000904 36.0 0 0;0.0 36.0 0 0"
+      )
+
+    assertEquals(GeometryType.POLYGON, entity.geometry?.type)
+    assertEquals(1.0, entity.areaHectares, 0.01)
+    assertEquals(400, entity.perimeterMeters)
+  }
+
+  @Test
+  fun newFeature_savedLine_storesItsLengthAndNoArea() {
+    // 0.0009° (about 100 m) along the equator, as a geotrace.
+    val entity = createdFeature("0.0 36.0 0 0;0.0 36.0009 0 0")
+
+    assertEquals(GeometryType.LINE_STRING, entity.geometry?.type)
+    assertEquals(0.0, entity.areaHectares)
+    assertEquals(100, entity.perimeterMeters)
+  }
+
+  @Test
+  fun newFeature_placeholderPolygon_storesNoMeasures() {
+    // The saved value reads as a shape but has no valid point, so the feature gets the placeholder
+    // polygon, which wasn't surveyed.
+    val entity = createdFeature("not a point;nor this")
+
+    assertEquals(GeometryType.POLYGON, entity.geometry?.type)
+    assertEquals(0.0, entity.areaHectares)
+    assertEquals(0, entity.perimeterMeters)
   }
 
   @Test

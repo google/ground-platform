@@ -20,6 +20,7 @@ import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.EntityShape
 import org.openforis.collectone.app.domain.model.FormRunner
+import org.openforis.collectone.app.domain.model.GeometryMeasures
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.Measurement
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
@@ -35,6 +36,7 @@ import org.openforis.collectone.app.domain.model.computeAgStackGeoId
 import org.openforis.collectone.app.domain.model.deriveEntitySyncStatus
 import org.openforis.collectone.app.domain.model.formatMutationTime
 import org.openforis.collectone.app.domain.model.matchesAgStackGeoId
+import org.openforis.collectone.app.domain.model.measures
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.odkGeometry
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
@@ -347,13 +349,17 @@ class CompleteFormSubmissionUseCase(
           geomWkt?.startsWith("POLYGON", ignoreCase = true) == true ||
           extractedFields.any { it.questionName.contains("perimeter") }
       // The geometry the form saved, else the shape drawn at the collector's position.
+      val savedGeometry = geomWkt?.let(::odkGeometry)
       val newGeometry =
-        geomWkt?.let(::odkGeometry)
+        savedGeometry
           ?: EntityShape.placeholder(
             type = if (isPolygonGeom) GeometryType.POLYGON else GeometryType.POINT,
             center = userLocation,
           )
       val newGeoId = newGeometry.computeAgStackGeoId()
+      // Measured from the geometry the form saved. A placeholder shape wasn't surveyed, so it
+      // has no area or perimeter to record.
+      val newMeasures = savedGeometry?.measures() ?: GeometryMeasures.NONE
 
       // Workflow status (`status`, `marker-symbol`, `marker-color`) comes only from the form's
       // `save_to` bindings; entities created without them show no status rather than a default.
@@ -368,8 +374,8 @@ class CompleteFormSubmissionUseCase(
           layerId = layerId,
           geoId = newGeoId,
           geometry = newGeometry,
-          areaHectares = if (isPolygonGeom) 1.2 else 0.05,
-          perimeterMeters = if (isPolygonGeom) 480 else 25,
+          areaHectares = newMeasures.areaHectares,
+          perimeterMeters = newMeasures.perimeterMeters,
           colorHex = layerColorHex,
           properties = entityProps,
           submissions = listOf(newSubmission),
