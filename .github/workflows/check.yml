@@ -44,6 +44,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash buildLogic/scripts/license-check.sh --check
 
+      # Fails when a detekt-baseline.xml lists more findings than its committed count in
+      # buildLogic/detekt-baseline-counts.txt.
+      - name: Check detekt baselines did not grow
+        if: ${{ !cancelled() }}
+        run: bash buildLogic/scripts/detekt-baseline-guard.sh --check
+
   # The server tests that need the Spanner emulator. Its unit tests (in-memory fake store) run with
   # the coverage report in kmp-tests.
   server:
@@ -87,8 +93,8 @@ jobs:
 
   # JVM unit tests (including the golden-screenshot tests) of every Kotlin Multiplatform module and
   # the server's unit tests, with their merged coverage report (Kover), and detekt on the modules
-  # that apply it (shared/core, the shared/app modules, shared/web, server). The Playwright goldens
-  # run in goldens.yml.
+  # that apply it (every module with production code; see the collectone.detekt convention plugin).
+  # The Playwright goldens run in goldens.yml.
   kmp-tests:
     name: jvm tests, coverage, and detekt
     runs-on: ubuntu-latest
