@@ -90,7 +90,10 @@ class SimulatedGeoLocationSourceTest {
 
   @Test
   fun recenter_movesFixAndRestartsTheWalkFromTheNewLocation() {
-    val source = SimulatedGeoLocationSource(GeoLocationFix(0.0, 0.0, altitudeMeters = 100.0, accuracyMeters = 3.2))
+    val source =
+      SimulatedGeoLocationSource(
+        GeoLocationFix(0.0, 0.0, altitudeMeters = 100.0, accuracyMeters = 3.2)
+      )
     source.step()
     source.recenter(-0.4201234, 36.9505678)
 

@@ -103,7 +103,10 @@ class MainSurveyScreenInteractionTest {
       test.waitForIdle()
 
       assertEquals("", state.viewModels.listSearch.uiState.value.query)
-      assertEquals(selectedId, state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
+      assertEquals(
+        selectedId,
+        state.viewModels.dataCollection.uiState.value.selection.selectedEntityId,
+      )
     }
 
   @Test

@@ -52,8 +52,8 @@ val ModalBottomSheetOverlayDefaultMaxHeight = 560.dp
 val CompactSheetDragHandleHeight: Dp = 16.dp
 
 /**
- * Compact bottom sheet drag affordance with reduced vertical padding compared to Material's
- * 48 dp default [BottomSheetDefaults.DragHandle].
+ * Compact bottom sheet drag affordance with reduced vertical padding compared to Material's 48 dp
+ * default [BottomSheetDefaults.DragHandle].
  */
 @Composable
 fun CompactSheetDragHandle(modifier: Modifier = Modifier) {

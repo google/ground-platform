@@ -318,8 +318,7 @@ private fun FullScreenSearchTopBar(
         IconButton(onClick = onClear, modifier = Modifier.size(36.dp)) {
           Icon(
             imageVector = Icons.Outlined.Close,
-            contentDescription =
-              stringResource(Res.string.mobile_clear_search_content_description),
+            contentDescription = stringResource(Res.string.mobile_clear_search_content_description),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
           )
