@@ -68,6 +68,9 @@ done < <(
       -o -name '*.yaml' \
       -o -name '*.xml' \
       -o -name '*.html' \
+      -o -name '*.md' \
+      -o -name '*.toml' \
+      -o -name '*.swift' \
     \) \
     -not -name 'detekt-baseline.xml' \
     -print0 | sort -z
