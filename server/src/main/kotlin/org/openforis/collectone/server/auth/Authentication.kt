@@ -60,8 +60,8 @@ class CallerElement(val caller: Caller?) : AbstractCoroutineContextElement(Key) 
  * Supported entry formats (case-insensitive, comma- or whitespace-separated):
  * - Exact email address: `user@example.com`
  * - Domain wildcard: `*@example.org` or `@example.org` (matches `<user>@example.org`)
- * - Domain and subdomain wildcard: `*.partner.org` or `*@*.partner.org` (matches
- *   `<user>@partner.org` and `<user>@<sub>.partner.org`)
+ * - Domain and subdomain wildcard: `*.partner.example` or `*@*.partner.example` (matches
+ *   `<user>@partner.example` and `<user>@<sub>.partner.example`)
  */
 class EmailPasslist(entries: Iterable<String>) {
   private val patterns: List<String> =
