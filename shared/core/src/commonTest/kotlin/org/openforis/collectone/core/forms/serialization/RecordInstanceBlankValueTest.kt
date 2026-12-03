@@ -1,0 +1,207 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.core.forms.serialization
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.FieldDefinition
+import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.RecordSchema
+import openforis.collectone.v1.forms.TypedValue
+import openforis.collectone.v1.forms.TypedValueList
+
+/**
+ * An empty element in submission XML is an unanswered question. For a typed (non-string) field it
+ * must read as an unset [TypedValue], not as `0`, `false`, a zero date, or the point `0 0`, and it
+ * must be written back as an empty element.
+ */
+class RecordInstanceBlankValueTest {
+
+  @Test
+  fun testEmptyElementOfEachTypedFieldReadsAsUnsetValue() {
+    for (type in TYPED_FIELD_TYPES) {
+      for (element in BLANK_ELEMENTS) {
+        assertEquals(
+          expected = FieldValue(scalar_value = TypedValue()),
+          actual = parseAnswer(element, type),
+          message = "$type from $element",
+        )
+      }
+    }
+  }
+
+  @Test
+  fun testEmptyElementOfEachTypedFieldIsWrittenBackAsEmptyElement() {
+    for (type in TYPED_FIELD_TYPES) {
+      val record =
+        XFormsXmlSerializer.deserializeRecordInstance(submission("<answer/>"), schemaOf(type))
+
+      val xml = XFormsXmlSerializer.serialize(record)
+
+      assertTrue(xml.contains("<answer/>"), "$type: $xml")
+      assertEquals(
+        expected = record,
+        actual = XFormsXmlSerializer.deserializeRecordInstance(xml, schemaOf(type)),
+        message = "$type",
+      )
+    }
+  }
+
+  @Test
+  fun testEmptyElementIsDistinctFromZeroAnswer() {
+    val zeroAnswers =
+      mapOf(
+        DataType.TYPE_INT32 to "0",
+        DataType.TYPE_INT64 to "0",
+        DataType.TYPE_DOUBLE to "0",
+        DataType.TYPE_BOOLEAN to "false",
+        DataType.TYPE_GEOPOINT to "0 0 0 0",
+      )
+    for ((type, text) in zeroAnswers) {
+      val answered = parseAnswer("<answer>$text</answer>", type)
+      val unanswered = parseAnswer("<answer/>", type)
+
+      assertTrue(answered != unanswered, "$type: '$text' and an empty element read the same")
+    }
+    assertEquals(
+      FieldValue(scalar_value = TypedValue(int32_value = 0)),
+      parseAnswer("<answer>0</answer>", DataType.TYPE_INT32),
+    )
+    assertEquals(
+      FieldValue(scalar_value = TypedValue(bool_value = false)),
+      parseAnswer("<answer>false</answer>", DataType.TYPE_BOOLEAN),
+    )
+  }
+
+  @Test
+  fun testEmptyElementOfStringBackedFieldStaysEmptyString() {
+    for (type in listOf(DataType.TYPE_STRING, DataType.TYPE_SELECT_ONE)) {
+      assertEquals(
+        expected = FieldValue(scalar_value = TypedValue(string_value = "")),
+        actual = parseAnswer("<answer/>", type),
+        message = "$type",
+      )
+    }
+  }
+
+  @Test
+  fun testEmptyElementOfMultiSelectStaysEmptyList() {
+    assertEquals(
+      FieldValue(list_value = TypedValueList()),
+      parseAnswer("<answer/>", DataType.TYPE_SELECT_MULTIPLE),
+    )
+  }
+
+  @Test
+  fun testEmptyElementWithoutSchemaStaysEmptyString() {
+    val record = XFormsXmlSerializer.deserializeRecordInstance(submission("<answer/>"))
+
+    assertEquals(
+      FieldValue(scalar_value = TypedValue(string_value = "")),
+      record.data_?.fields?.get("answer"),
+    )
+  }
+
+  @Test
+  fun testEmptyElementTypedByFormBindingReadsAsUnsetValue() {
+    val formDef = XFormsXmlSerializer.deserializeFormDef(FORM_WITH_TYPED_BINDS)
+    val submissionXml =
+      """
+      <data id="blank_answers">
+        <age/>
+        <visit_date></visit_date>
+        <location> </location>
+        <name/>
+      </data>
+      """
+        .trimIndent()
+
+    val record = XFormsXmlSerializer.deserializeRecordInstance(submissionXml, formDef = formDef)
+
+    val fields = assertNotNull(record.data_).fields
+    assertEquals(FieldValue(scalar_value = TypedValue()), fields["age"])
+    assertEquals(FieldValue(scalar_value = TypedValue()), fields["visit_date"])
+    assertEquals(FieldValue(scalar_value = TypedValue()), fields["location"])
+    assertEquals(FieldValue(scalar_value = TypedValue(string_value = "")), fields["name"])
+    val xml = XFormsXmlSerializer.serialize(record)
+    for (name in listOf("age", "visit_date", "location", "name")) {
+      assertTrue(xml.contains("<$name/>"), "$name: $xml")
+    }
+  }
+
+  private fun parseAnswer(answerElement: String, type: DataType): FieldValue? =
+    XFormsXmlSerializer.deserializeRecordInstance(submission(answerElement), schemaOf(type))
+      .data_
+      ?.fields
+      ?.get("answer")
+
+  private fun submission(answerElement: String): String =
+    "<data id=\"blank_answers\">$answerElement</data>"
+
+  private fun schemaOf(type: DataType): RecordSchema =
+    RecordSchema(name = "data", fields = listOf(FieldDefinition(name = "answer", type = type)))
+
+  private companion object {
+    val TYPED_FIELD_TYPES =
+      listOf(
+        DataType.TYPE_INT32,
+        DataType.TYPE_INT64,
+        DataType.TYPE_DOUBLE,
+        DataType.TYPE_BOOLEAN,
+        DataType.TYPE_DATE,
+        DataType.TYPE_TIME,
+        DataType.TYPE_DATETIME,
+        DataType.TYPE_GEOPOINT,
+        DataType.TYPE_GEOTRACE,
+        DataType.TYPE_GEOSHAPE,
+        DataType.TYPE_BINARY,
+      )
+
+    val BLANK_ELEMENTS = listOf("<answer/>", "<answer></answer>", "<answer>   </answer>")
+
+    val FORM_WITH_TYPED_BINDS =
+      """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Blank answers</h:title>
+          <model>
+            <instance>
+              <data id="blank_answers">
+                <age/>
+                <visit_date/>
+                <location/>
+                <name/>
+              </data>
+            </instance>
+            <bind nodeset="/data/age" type="int"/>
+            <bind nodeset="/data/visit_date" type="date"/>
+            <bind nodeset="/data/location" type="geopoint"/>
+            <bind nodeset="/data/name" type="string"/>
+          </model>
+        </h:head>
+        <h:body>
+          <input ref="/data/age"><label>Age</label></input>
+          <input ref="/data/visit_date"><label>Visit date</label></input>
+          <input ref="/data/location"><label>Location</label></input>
+          <input ref="/data/name"><label>Name</label></input>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+  }
+}

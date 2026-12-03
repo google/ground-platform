@@ -37,8 +37,23 @@ import org.openforis.collectone.core.forms.temporal.toCivilDate
 internal object RecordInstanceScalarText {
   private data class ParsedTimeAndOffset(val timePart: String, val offsetSeconds: Long)
 
+  /**
+   * Parses the text of one instance node into a [TypedValue] of [explicitType], or of a type
+   * inferred from the text when [explicitType] is `null`.
+   *
+   * Blank text for a typed (non-string) field gives an unset [TypedValue] (no member of the `value`
+   * oneof set), so an unanswered question stays distinguishable from an answer of `0`, `false`, or
+   * `0 0`. ODK XForms spec, "Bind Attributes": `required` asks for a non-empty value, so an empty
+   * node is how an instance represents "no answer". An unset value formats back to empty text
+   * ([formatScalarValue]), so the empty element survives XML -> proto -> XML.
+   *
+   * Non-blank text that does not parse as [explicitType] still falls back to a zero value.
+   */
   internal fun parseScalarValue(text: String, explicitType: DataType?): TypedValue {
     if (explicitType != null) {
+      if (text.isBlank() && explicitType !in STRING_BACKED_TYPES) {
+        return TypedValue()
+      }
       return when (explicitType) {
         DataType.TYPE_STRING,
         DataType.TYPE_SELECT_ONE -> TypedValue(string_value = text)
@@ -324,6 +339,20 @@ internal object RecordInstanceScalarText {
   }
 
   internal val WHITESPACE_REGEX = Regex("\\s+")
+
+  /**
+   * Types whose values are kept as `string_value`, where blank text is a valid (empty) string
+   * rather than a missing typed value. Every type [parseScalarValue] has no typed parser for is
+   * here, because it also stores those as strings.
+   */
+  private val STRING_BACKED_TYPES =
+    setOf(
+      DataType.DATA_TYPE_UNSPECIFIED,
+      DataType.TYPE_STRING,
+      DataType.TYPE_SELECT_ONE,
+      DataType.TYPE_SELECT_MULTIPLE,
+      DataType.TYPE_MESSAGE,
+    )
 
   private val ISO_INSTANT_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}.*$")
 
