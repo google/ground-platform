@@ -155,7 +155,6 @@ private fun collectWebDashboardUiState(
   val viewModels = web.viewModels
   val timeSeriesUiState by timeSeries.uiState.collectAsState()
   val impactUiState by impact.uiState.collectAsState()
-  val settingsUiState by viewModels.settings.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
   val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
@@ -171,7 +170,6 @@ private fun collectWebDashboardUiState(
     impactMessage = impactUiState.message,
     hasCompletedInitialSync = hasCompletedInitialSync,
     canCollectData = canCollectData,
-    isDarkTheme = settingsUiState.isDarkTheme,
   )
 }
 

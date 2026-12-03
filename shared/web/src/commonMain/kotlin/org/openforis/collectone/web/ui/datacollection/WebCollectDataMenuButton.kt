@@ -23,15 +23,10 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +43,7 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.FloatingActionButton
+import org.openforis.collectone.core.forms.ui.controls.ExtendedFloatingActionButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collect_data
 import org.openforis.collectone.web.resources.web_form_menu_summary_new_record
@@ -59,38 +54,23 @@ import org.openforis.collectone.web.resources.web_no_forms_available_on_web
 import org.openforis.collectone.web.resources.web_start_a_form
 import org.openforis.collectone.web.resources.web_survey_has_no_forms
 
-/** Test tag of the web dashboard's floating Collect data `+` button. */
+/** Test tag of the web dashboard's floating Collect data Extended FAB. */
 internal const val WEB_COLLECT_DATA_FAB_TAG = "web-collect-data-fab"
 
 /**
- * Floating Action Button (`+`) in the bottom-right corner of the web dashboard map: the counterpart
- * of mobile's bottom FAB and its Available Forms sheet. Uses the same Material 3 squircle FAB shape
- * and accent colors (`primaryContainer` / `onPrimaryContainer` in light theme, `primary` /
- * `onPrimary` in dark theme) as mobile. Opens a menu of the survey's forms; choosing one starts it
- * in the right-hand panel via [DataCollectionActions.launchFormFromFab]. Forms whose features are
- * all completed are listed but disabled.
+ * Extended Floating Action Button (`+ Collect data`) in the bottom-right corner of the web
+ * dashboard map: the desktop counterpart of mobile's bottom FAB and its Available Forms sheet. Uses
+ * solid `primary` / `onPrimary` fill with elevated shadow so it stands out over satellite and
+ * terrain basemaps. Launches directly when only one web-available form is launchable; otherwise
+ * opens a menu of the survey's forms ([DataCollectionActions.launchFormFromFab]).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WebCollectDataMenuButton(
   uiState: DataCollectionUiState,
   actions: DataCollectionActions,
-  isDarkTheme: Boolean = false,
   onManageForms: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
-  val containerColor =
-    if (isDarkTheme) {
-      MaterialTheme.colorScheme.primary
-    } else {
-      MaterialTheme.colorScheme.primaryContainer
-    }
-  val contentColor =
-    if (isDarkTheme) {
-      MaterialTheme.colorScheme.onPrimary
-    } else {
-      MaterialTheme.colorScheme.onPrimaryContainer
-    }
   val label = stringResource(Res.string.web_collect_data)
   val singleForm = uiState.webForms.singleOrNull()
   val canLaunchSingleForm =
@@ -98,27 +78,26 @@ internal fun WebCollectDataMenuButton(
       (!singleForm.requiresEntity || uiState.eligibleEntitiesForForm(singleForm).isNotEmpty())
   var expanded by remember { mutableStateOf(false) }
   Box(modifier = modifier) {
-    TooltipBox(
-      positionProvider =
-        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-      tooltip = { PlainTooltip { Text(label) } },
-      state = rememberTooltipState(),
-    ) {
-      FloatingActionButton(
-        onClick = {
-          if (canLaunchSingleForm) {
-            actions.launchFormFromFab(singleForm.id)
-          } else {
-            expanded = true
-          }
-        },
-        modifier = Modifier.testTag(WEB_COLLECT_DATA_FAB_TAG),
-        containerColor = containerColor,
-        contentColor = contentColor,
-      ) {
-        Icon(imageVector = Icons.Outlined.Add, contentDescription = label)
-      }
-    }
+    ExtendedFloatingActionButton(
+      text = { Text(text = label, fontWeight = FontWeight.SemiBold) },
+      icon = { Icon(imageVector = Icons.Outlined.Add, contentDescription = null) },
+      onClick = {
+        if (canLaunchSingleForm) {
+          actions.launchFormFromFab(singleForm.id)
+        } else {
+          expanded = true
+        }
+      },
+      modifier = Modifier.testTag(WEB_COLLECT_DATA_FAB_TAG),
+      containerColor = MaterialTheme.colorScheme.primary,
+      contentColor = MaterialTheme.colorScheme.onPrimary,
+      elevation =
+        FloatingActionButtonDefaults.elevation(
+          defaultElevation = 6.dp,
+          hoveredElevation = 8.dp,
+          pressedElevation = 6.dp,
+        ),
+    )
     DropdownMenu(
       expanded = expanded,
       onDismissRequest = { expanded = false },

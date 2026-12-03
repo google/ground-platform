@@ -436,7 +436,6 @@ private fun DashboardMapBottomOverlays(
         WebCollectDataMenuButton(
           uiState = uiState.dataCollection,
           actions = actions.dataCollection,
-          isDarkTheme = uiState.isDarkTheme,
           onManageForms = actions.onManageForms,
         )
       }

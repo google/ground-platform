@@ -18,12 +18,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -88,8 +88,7 @@ class WebCollectDataMenuTest {
 
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val history = showDashboard(state)
-      onNodeWithText("Collect data").assertDoesNotExist()
-      onNodeWithContentDescription("Collect data").performClick()
+      onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).performClick()
       waitForIdle()
 
       onNodeWithText("No forms in this survey are available on web.").assertExists()
@@ -113,10 +112,10 @@ class WebCollectDataMenuTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       showDashboard(state)
 
-      // No header "Collect data" text button; squircle "+" FAB sits towards the bottom right.
-      onNodeWithText("Collect data").assertDoesNotExist()
+      // Extended FAB ("Collect data") sits towards the bottom right of the map (not in the header).
       val root = onRoot().getUnclippedBoundsInRoot()
       val fab = onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).getUnclippedBoundsInRoot()
+      assertTrue(fab.right - fab.left > 100.dp, "Extended FAB shows icon + label ($fab)")
       assertTrue(fab.left > (root.left + root.right) / 2, "FAB sits on the right half of the map")
       assertTrue(fab.top > (root.top + root.bottom) / 2, "FAB sits on the bottom half of the map")
 
@@ -189,7 +188,7 @@ class WebCollectDataMenuTest {
       waitForIdle()
 
       // Only one web-available form: clicking the "+" FAB skips the menu and launches directly.
-      onNodeWithContentDescription("Collect data").performClick()
+      onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).performClick()
       waitForIdle()
 
       onNodeWithText("Field GPS Check", substring = true).assertDoesNotExist()
@@ -261,7 +260,7 @@ class WebCollectDataMenuTest {
       }
       waitForIdle()
 
-      onNodeWithContentDescription("Collect data").performClick()
+      onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).performClick()
       waitForIdle()
 
       onNodeWithText("Field GPS Check", substring = true).assertDoesNotExist()
