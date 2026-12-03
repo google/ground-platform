@@ -21,6 +21,7 @@ import co.touchlab.kermit.Logger
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.mapbox.common.MapboxOptions
 import java.io.File
 import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
@@ -28,6 +29,8 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.defaultAuthClient
+import org.openforis.collectone.app.client.offline.OfflineRegionClient
+import org.openforis.collectone.app.client.offline.UnavailableOfflineRegionClient
 import org.openforis.collectone.app.client.push.AndroidPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.PushSubscriptionClient
 import org.openforis.collectone.app.client.storage.AndroidSqlDriverFactory
@@ -61,6 +64,7 @@ object MobileSyncRuntime {
     val token = appContext.getString(R.string.mapbox_access_token).trim()
     if (token.isNotEmpty()) {
       System.setProperty("collectone.mapbox.accessToken", token)
+      runCatching { MapboxOptions.accessToken = token }
     }
     val userDataServiceUrl = appContext.getString(R.string.user_data_service_url).trim()
     if (userDataServiceUrl.isNotEmpty()) {
@@ -152,6 +156,7 @@ object MobileSyncRuntime {
           pushSubscriptionClient = {
             AndroidPushSubscriptionRegistry(FirebasePushSubscriptionClient(appContext))
           },
+          offlineRegionClient = { isOnline -> offlineRegionClient(appContext, isOnline) },
           localDatabase = { AndroidSqlDriverFactory(appContext) },
         )
       return startKoin { modules(mobileModules(resolvedUrl, platform)) }
@@ -175,6 +180,22 @@ object MobileSyncRuntime {
             "service that requires accounts rejects its calls as unauthenticated."
         }
       }
+
+  /**
+   * Native Mapbox `TileStore` offline downloads when a Mapbox access token is configured; otherwise
+   * unavailable (matching `PlatformMap`'s preview fallback).
+   */
+  private fun offlineRegionClient(
+    appContext: Context,
+    isOnline: () -> Boolean,
+  ): OfflineRegionClient {
+    val token = appContext.getString(R.string.mapbox_access_token).trim()
+    return if (token.isNotEmpty()) {
+      MapboxAndroidOfflineRegionClient(isOnline = isOnline)
+    } else {
+      UnavailableOfflineRegionClient()
+    }
+  }
 
   /** Whether the application process currently has any Activity in the `STARTED` state. */
   fun isAppInForeground(): Boolean = runCatching {

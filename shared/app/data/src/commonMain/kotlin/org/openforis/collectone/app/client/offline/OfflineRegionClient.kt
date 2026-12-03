@@ -73,8 +73,10 @@ data class OfflineRegionProgress(
  * `platformModule(offlineRegionClient = …)`:
  * - [SimulatedOfflineRegionClient] in the mobile app in the browser (its map has no offline
  *   storage) and tests;
- * - [UnavailableOfflineRegionClient] on Android and iOS until their native clients land;
- * - a native client (Mapbox TileStore) later, with [OfflineRegionMode.NATIVE].
+ * - native Mapbox `TileStore` clients on Android (`MapboxAndroidOfflineRegionClient`) and iOS
+ *   (`IosBridgedOfflineRegionClient` via `IosMapboxOfflineRegionBridge`), with
+ *   [OfflineRegionMode.NATIVE], when a Mapbox access token is configured;
+ * - [UnavailableOfflineRegionClient] when no Mapbox token or native backend is available.
  *
  * Failures are thrown as [OfflineRegionException]s carrying a [DomainError].
  */

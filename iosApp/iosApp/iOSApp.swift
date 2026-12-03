@@ -104,8 +104,10 @@ struct iOSApp: App {
     // After the Crashlytics bridge, which configures Firebase. Without GoogleService-Info.plist the
     // bridge reports itself unavailable and the app simulates sign-in.
     AppMobileSyncIos.shared.authBridge = IosFirebaseAuthBridge()
-    // Lets AppMap (shared/map) render with the Mapbox Maps SDK for iOS.
+    // Lets AppMap (shared/map) render with the Mapbox Maps SDK for iOS, and OfflineMaps save
+    // map areas to the shared Mapbox TileStore.
     AppMapIos.shared.viewFactory = AppMapboxViewFactory()
+    AppMobileSyncIos.shared.offlineRegionBridge = IosMapboxOfflineRegionBridge()
   }
 
   var body: some Scene {

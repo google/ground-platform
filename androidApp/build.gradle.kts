@@ -38,6 +38,7 @@ kotlin {
         implementation(libs.firebase.messaging)
         implementation(libs.google.identity.googleid)
         implementation(libs.kotlinx.coroutines.play.services)
+        implementation(libs.mapbox.android)
       }
     }
     // JVM unit tests of the app's own logic (./gradlew :androidApp:testDebugUnitTest).

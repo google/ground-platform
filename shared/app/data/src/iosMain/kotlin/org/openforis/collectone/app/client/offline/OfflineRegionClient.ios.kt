@@ -14,6 +14,11 @@
  */
 package org.openforis.collectone.app.client.offline
 
-/** Native downloads (Mapbox TileStore) aren't wired yet, so this build can't save map areas. */
+/**
+ * Mapbox `TileStore` downloads through the Swift host's [IosOfflineRegionBridge] when registered
+ * and configured with a Mapbox access token; otherwise unavailable.
+ */
 actual fun defaultOfflineRegionClient(isOnline: () -> Boolean): OfflineRegionClient =
-  UnavailableOfflineRegionClient()
+  IosOfflineRegionRegistry.bridge
+    ?.takeIf { it.isAvailable }
+    ?.let { IosBridgedOfflineRegionClient(it, isOnline) } ?: UnavailableOfflineRegionClient()

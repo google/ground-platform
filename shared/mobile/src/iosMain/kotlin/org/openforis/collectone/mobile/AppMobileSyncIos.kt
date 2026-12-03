@@ -21,6 +21,8 @@ import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.openforis.collectone.app.client.auth.IosAuthBridge
 import org.openforis.collectone.app.client.auth.IosAuthRegistry
+import org.openforis.collectone.app.client.offline.IosOfflineRegionBridge
+import org.openforis.collectone.app.client.offline.IosOfflineRegionRegistry
 import org.openforis.collectone.app.client.push.IosPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.IosPushTopicBridge
 import org.openforis.collectone.app.client.storage.NativeSqlDriverFactory
@@ -74,6 +76,16 @@ object AppMobileSyncIos {
     get() = IosCrashReporterRegistry.bridge
     set(value) {
       IosCrashReporterRegistry.bridge = value
+    }
+
+  /**
+   * Optional Swift bridge backed by Mapbox `TileStore` and `OfflineManager` for saving map areas
+   * offline. Register at launch before the app's graph starts.
+   */
+  var offlineRegionBridge: IosOfflineRegionBridge?
+    get() = IosOfflineRegionRegistry.bridge
+    set(value) {
+      IosOfflineRegionRegistry.bridge = value
     }
 
   /**
