@@ -29,6 +29,7 @@ import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
+import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.client.grpc.diagnosticMessage
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
@@ -218,7 +219,7 @@ class OutboxDrainer(
       val status = (e as? GrpcWebException)?.status
       log.w { "Couldn't send ${batch.size} outbox mutation(s) to ${batch.first().target}: $e" }
       val isPermanentPrecondition =
-        status == FAILED_PRECONDITION_STATUS && batch.any { it.attempts >= 2 }
+        status == GrpcWebTransport.FAILED_PRECONDITION && batch.any { it.attempts >= 2 }
       // A precondition that still fails after a pull is a business rule (e.g. a closed survey).
       val error =
         if (isPermanentPrecondition) DomainError.NotEditable else e.toDomainError().withoutCause()
@@ -447,23 +448,17 @@ class OutboxDrainer(
     /** gRPC status codes that reject a mutation for good. */
     val PERMANENT_STATUSES =
       setOf(
-        3, // INVALID_ARGUMENT
-        5, // NOT_FOUND
-        6, // ALREADY_EXISTS
-        7, // PERMISSION_DENIED
-        8, // RESOURCE_EXHAUSTED
-        12, // UNIMPLEMENTED
-        16, // UNAUTHENTICATED
+        GrpcWebTransport.INVALID_ARGUMENT,
+        GrpcWebTransport.NOT_FOUND,
+        GrpcWebTransport.ALREADY_EXISTS,
+        GrpcWebTransport.PERMISSION_DENIED,
+        GrpcWebTransport.RESOURCE_EXHAUSTED,
+        GrpcWebTransport.UNIMPLEMENTED,
+        GrpcWebTransport.UNAUTHENTICATED,
       )
-
-    private const val FAILED_PRECONDITION_STATUS = 9
 
     /** gRPC status codes that mean a base was stale: pull, rebase, and retry. */
-    val STALE_BASE_STATUSES =
-      setOf(
-        FAILED_PRECONDITION_STATUS, // FAILED_PRECONDITION
-        10, // ABORTED
-      )
+    val STALE_BASE_STATUSES = setOf(GrpcWebTransport.FAILED_PRECONDITION, GrpcWebTransport.ABORTED)
   }
 }
 
