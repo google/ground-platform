@@ -106,7 +106,7 @@ internal fun EntityDatasetHeaderRow(
           .clickable { actions.selectLayer(datasetId) }
           .padding(start = 2.dp, end = 2.dp)
       } else {
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+        Modifier.fillMaxWidth().padding(vertical = 2.dp)
       },
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
@@ -236,7 +236,12 @@ private fun LayerVisibilityControl(
   isSidePanel: Boolean,
 ) {
   if (!isSidePanel) {
-    LayerVisibilityToggle(isVisible = isVisible, onToggle = onToggle)
+    LayerVisibilityToggle(
+      isVisible = isVisible,
+      onToggle = onToggle,
+      buttonSize = 24.dp,
+      iconSize = 20.dp,
+    )
     return
   }
   Box(

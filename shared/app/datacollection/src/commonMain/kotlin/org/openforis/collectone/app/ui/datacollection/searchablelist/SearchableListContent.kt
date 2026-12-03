@@ -100,7 +100,9 @@ fun BottomSheetSearchableListContent(
       onCollapse = onCollapse,
     )
 
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    if (isSidePanel) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
 
     SearchableListResultsBody(
       uiState = uiState,

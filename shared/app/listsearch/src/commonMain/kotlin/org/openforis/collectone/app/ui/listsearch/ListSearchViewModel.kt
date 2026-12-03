@@ -366,7 +366,7 @@ class ListSearchViewModel(
   /** Looks [query] up with the live geocoder while online, or drops the previous results. */
   private fun searchGeocoder(query: String) {
     val data = data.value
-    if (!data.isOnline || query.isEmpty()) {
+    if (!data.isOnline || !SearchPlacesUseCase.hasMinQueryLength(query)) {
       clearGeocoderResults()
       return
     }

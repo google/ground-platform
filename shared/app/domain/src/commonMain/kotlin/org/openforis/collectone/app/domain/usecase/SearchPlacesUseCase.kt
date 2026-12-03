@@ -36,7 +36,7 @@ class SearchPlacesUseCase {
       return emptyList()
     }
     val q = query.trim()
-    if (q.isEmpty()) return emptyList()
+    if (!hasMinQueryLength(q)) return emptyList()
     val tokens = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
     val localMatched = localPlaces.filter { place ->
       place.matches(q) || (tokens.size > 1 && tokens.all { place.matches(it) })
@@ -91,4 +91,13 @@ class SearchPlacesUseCase {
   /** Whether this place and [other] show the same coordinates once rounded for display. */
   private fun SurveyPlaceItem.hasSameDisplayedPosition(other: SurveyPlaceItem): Boolean =
     plainCoordinatesLabel(position) == plainCoordinatesLabel(other.position)
+
+  companion object {
+    /** Minimum number of non-whitespace characters required before triggering a place search. */
+    const val MIN_QUERY_NON_WHITESPACE_CHARS = 3
+
+    /** Whether [query] has enough non-whitespace characters to search places. */
+    fun hasMinQueryLength(query: String): Boolean =
+      query.count { !it.isWhitespace() } >= MIN_QUERY_NON_WHITESPACE_CHARS
+  }
 }

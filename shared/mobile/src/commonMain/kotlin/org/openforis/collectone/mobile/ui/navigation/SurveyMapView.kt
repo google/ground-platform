@@ -283,20 +283,7 @@ internal fun SurveyMapView(
             onReturnToList = dataCollectionActions::returnToBottomSheetList,
             modifier = Modifier.fillMaxWidth().height(expandedContentHeight),
             showsRecordClose = true,
-            // The list shows a Close button whenever it is raised above collapsed (half-docked or
-            // expanded), collapsing it back to the peeking bar at the bottom of the map.
-            onCollapseList =
-              if (
-                !hasSelectedRecord && (isSheetExpanded || listDocking.detent == ListSheetDetent.HALF)
-              ) {
-                {
-                  listDetentOnCollapse = ListSheetDetent.COLLAPSED
-                  listDocking.detent = ListSheetDetent.COLLAPSED
-                  mapActions.updateEntityBottomSheetExpanded(false)
-                }
-              } else {
-                null
-              },
+            onCollapseList = null,
           )
         }
       },

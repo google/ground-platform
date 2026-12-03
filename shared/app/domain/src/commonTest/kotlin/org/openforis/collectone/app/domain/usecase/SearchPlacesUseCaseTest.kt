@@ -118,4 +118,34 @@ class SearchPlacesUseCaseTest {
 
     assertEquals(listOf("place-at-query"), matches.map { it.id })
   }
+
+  @Test
+  fun invoke_requiresAtLeastThreeNonWhitespaceCharacters() = runNow {
+    val placeRepo = PlaceRepositoryImpl(seededStore())
+    val localPlaces = placeRepo.getLocalPlaces()
+    for (shortQuery in listOf("", "   ", "k", "ka", " k a ")) {
+      val matches =
+        useCase(
+          query = shortQuery,
+          isOnline = true,
+          localPlaces = localPlaces,
+          remoteApiPlaces = emptyList(),
+          surveyLocationLabel = "Nyeri County, Kenya",
+          surveyBaseLng = 36.9512,
+          surveyBaseLat = -0.4198,
+        )
+      assertTrue(matches.isEmpty(), "expected no places for '$shortQuery'")
+    }
+    val matches =
+      useCase(
+        query = "kar",
+        isOnline = true,
+        localPlaces = localPlaces,
+        remoteApiPlaces = emptyList(),
+        surveyLocationLabel = "Nyeri County, Kenya",
+        surveyBaseLng = 36.9512,
+        surveyBaseLat = -0.4198,
+      )
+    assertTrue(matches.isNotEmpty(), "expected places for 3+ non-whitespace chars")
+  }
 }

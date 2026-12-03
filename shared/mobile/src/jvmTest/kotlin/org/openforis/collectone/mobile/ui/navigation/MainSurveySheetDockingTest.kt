@@ -99,38 +99,19 @@ class MainSurveySheetDockingTest {
   }
 
   @Test
-  fun halfDockedList_draggedUp_expandsWithHandleVisible_andItsCloseButtonCollapsesIt() =
+  fun halfDockedList_draggedUp_expandsWithHandleVisible_andHasNoCloseButton() =
     runMobileNavigationTest {
       val state = show()
       it.dragHandle(-160f)
       it.assertHalfDocked()
-      // Close button is already shown while half-docked too.
-      it.onNodeWithContentDescription(COLLAPSE_LIST).assertExists()
+      it.onAllNodesWithContentDescription(COLLAPSE_LIST).assertCountEquals(0)
 
       it.dragHandle(-200f)
 
       assertTrue(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
       it.onNodeWithTag(SHEET_DRAG_HANDLE_TAG, useUnmergedTree = true).assertExists()
-
-      it.onNodeWithContentDescription(COLLAPSE_LIST).performClick()
-      it.waitForIdle()
-
-      assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-      it.assertCollapsed()
+      it.onAllNodesWithContentDescription(COLLAPSE_LIST).assertCountEquals(0)
     }
-
-  @Test
-  fun halfDockedList_closeButton_collapsesIt() = runMobileNavigationTest {
-    val state = show()
-    it.dragHandle(-160f)
-    it.assertHalfDocked()
-
-    it.onNodeWithContentDescription(COLLAPSE_LIST).performClick()
-    it.waitForIdle()
-
-    it.assertCollapsed()
-    assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
-  }
 
   @Test
   fun halfDockedList_draggedDown_collapses() = runMobileNavigationTest {

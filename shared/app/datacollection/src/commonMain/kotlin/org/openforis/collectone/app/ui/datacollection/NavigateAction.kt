@@ -14,11 +14,13 @@
 package org.openforis.collectone.app.ui.datacollection
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Navigation
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,13 +33,12 @@ import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_navigate
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
+import org.openforis.collectone.core.forms.ui.controls.Button
 
 /**
  * Mobile wayfinding action of a map feature or place: the distance and heading to it ([wayfinding])
- * in the theme's green (the primary color), followed by one chip, about the size of that text, that
- * starts straight-line navigation to it (`Navigate`) or stops it ([stopLabel] while
- * [isNavigating]).
+ * in the theme's green (the primary color), followed by a filled pill button that starts
+ * straight-line navigation to it (`Navigate`) or stops it ([stopLabel] while [isNavigating]).
  */
 @Composable
 internal fun NavigateAction(
@@ -62,21 +63,21 @@ internal fun NavigateAction(
         softWrap = false,
       )
     }
-    AssistChip(
+    Button(
       onClick = onToggle,
-      label = {
-        Text(
-          text = if (isNavigating) stopLabel else stringResource(Res.string.app_navigate),
-          maxLines = 1,
-        )
-      },
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.Navigation,
-          contentDescription = null,
-          modifier = Modifier.size(AssistChipDefaults.IconSize),
-        )
-      },
-    )
+      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Navigation,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(modifier = Modifier.width(6.dp))
+      Text(
+        text = if (isNavigating) stopLabel else stringResource(Res.string.app_navigate),
+        style = MaterialTheme.typography.labelLarge,
+        maxLines = 1,
+      )
+    }
   }
 }

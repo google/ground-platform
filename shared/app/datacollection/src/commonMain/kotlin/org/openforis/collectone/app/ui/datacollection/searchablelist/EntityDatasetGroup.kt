@@ -97,7 +97,7 @@ private fun EntityStatusFilterRow(
     modifier =
       Modifier.fillMaxWidth()
         .padding(
-          start = if (isSidePanel) 6.dp else 4.dp,
+          start = if (isSidePanel) 6.dp else 0.dp,
           top = if (isSidePanel) 2.dp else 0.dp,
           bottom = if (isSidePanel) 4.dp else 0.dp,
         )
