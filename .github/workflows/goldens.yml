@@ -17,7 +17,7 @@
 # on every push to a draft:
 #   - on pull requests that are not drafts (opened, pushed to, reopened, or marked ready for review);
 #   - on draft pull requests labeled `run-goldens` (when labeled, and on every push while labeled);
-#   - on pushes to main;
+#   - on pushes to c1 or wip/baobab;
 #   - on demand, from the Actions tab (workflow_dispatch).
 # The JVM golden-screenshot tests run with the unit tests in check.yml, drafts included.
 name: Goldens

@@ -207,7 +207,7 @@ Code lives in `ui/organization/` (`OrganizationsPage.kt`, `OrganizationPage.kt`,
 the `directory` subpackage for the directory's cards and its create dialog, `details` for the
 Details tab, `library` for the library tabs, `cost` for the cost tabs,
 `OrganizationImagerySourcesPane.kt` for the imagery tab, `OrganizationProfileFields.kt`
-for the Type and Country pickers, and `OrganizationPages.kt` for the page's
+for the Type and Country pickers, and `OrganizationTab.kt` for the page's
 tabs). Both pages are stateless `(uiState, actions)` screens
 driven by `OrganizationViewModel` (`ui/organization/`: the directory, and the
 organization page's details and surveys) and `OrganizationMembersViewModel` (members, roles, and invitations); the page's Imagery tab is driven by
