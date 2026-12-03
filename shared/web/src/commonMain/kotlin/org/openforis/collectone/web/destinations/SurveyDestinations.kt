@@ -17,7 +17,6 @@ package org.openforis.collectone.web.destinations
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,13 +27,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.openforis.collectone.web.navigation.CreateSurveyRoute
-import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_create_survey
-import org.openforis.collectone.web.resources.web_impact
 import org.openforis.collectone.web.resources.web_organization_count
 import org.openforis.collectone.web.resources.web_survey_count
 import org.openforis.collectone.web.resources.web_surveys
@@ -107,11 +104,6 @@ internal fun WebSurveysDestination(
           }
         },
         actions = {
-          WebHeaderButton(
-            text = stringResource(Res.string.web_impact),
-            icon = Icons.Outlined.Insights,
-            onClick = { navigation.open(ImpactRoute()) },
-          )
           WebHeaderButton(
             text = stringResource(Res.string.web_create_survey),
             icon = Icons.Outlined.Add,

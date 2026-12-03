@@ -74,6 +74,9 @@ internal interface WebAppHeaderActions {
 
   /** Opens the platform admin panel; only offered when [WebAppHeaderUiState.isPlatformAdmin]. */
   fun openAdminPanel()
+
+  /** Opens the global Live metrics dashboard (linked from the About dialog). */
+  fun openImpact() = Unit
 }
 
 /**

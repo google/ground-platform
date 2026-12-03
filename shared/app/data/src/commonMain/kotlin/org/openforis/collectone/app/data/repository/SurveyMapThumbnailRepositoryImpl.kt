@@ -59,6 +59,7 @@ class SurveyMapThumbnailRepositoryImpl(
           accessToken = token,
           widthPx = widthPx,
           heightPx = heightPx,
+          includeFeatureOverlay = false,
         )
       }
 

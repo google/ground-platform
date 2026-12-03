@@ -315,7 +315,10 @@ private fun WebHeaderOverflowMenu(
     }
   }
   if (isAboutOpen) {
-    WebAboutDialog(onDismiss = { isAboutOpen = false })
+    WebAboutDialog(
+      onDismiss = { isAboutOpen = false },
+      onOpenLiveMetrics = headerActions::openImpact,
+    )
   }
 }
 

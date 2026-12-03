@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -69,6 +71,7 @@ import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailFeature
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailPlaceLabel
 import org.openforis.collectone.app.domain.model.thumbnail.WebMercatorThumbnailProjection
+import org.openforis.collectone.app.domain.model.thumbnail.sanitizeThumbnailBounds
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_downloaded
@@ -158,6 +161,17 @@ private val LabelHaloDark = Color(0xD90A1912)
 private val LabelTextLight = Color(0xFFF5F7F6)
 
 /**
+ * Desaturates and slightly darkens the satellite basemap so busy green canopy and bright rooftops
+ * recede cleanly behind the survey's vector features.
+ */
+private val SatelliteBasemapColorFilter: ColorFilter = run {
+  val saturation = ColorMatrix().apply { setToSaturation(0.55f) }
+  val darken = ColorMatrix().apply { setToScale(0.80f, 0.80f, 0.80f, 1f) }
+  darken.timesAssign(saturation)
+  ColorFilter.colorMatrix(darken)
+}
+
+/**
  * Survey hero map thumbnail driven by [modifier] dimensions.
  *
  * When a public Mapbox access token is configured and reachable, fetches and LRU-caches a real
@@ -209,8 +223,23 @@ fun SurveyMapThumbnail(
         bitmap = bitmap,
         contentDescription = null,
         contentScale = ContentScale.Crop,
+        colorFilter = SatelliteBasemapColorFilter,
         modifier = Modifier.fillMaxSize(),
       )
+      if (thumbnail.features.isNotEmpty()) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+          val projection =
+            ThumbnailViewportProjection.fromBoundsForCroppedBitmap(
+              bounds = sanitizeThumbnailBounds(thumbnail.bounds),
+              canvasSize = size,
+              bitmapWidth = bitmap.width,
+              bitmapHeight = bitmap.height,
+            )
+          drawPolygonFeatures(thumbnail.features, projection)
+          drawLineFeatures(thumbnail.features, projection)
+          drawPointFeatures(thumbnail.features, projection)
+        }
+      }
     } else {
       OfflineSurveyThumbnailCanvas(thumbnail = thumbnail, modifier = Modifier.fillMaxSize())
     }
@@ -294,7 +323,24 @@ private class ThumbnailViewportProjection(
   }
 
   companion object {
-    fun fromBounds(bounds: LngLatBounds, canvasSize: Size): ThumbnailViewportProjection {
+    fun fromBounds(bounds: LngLatBounds, canvasSize: Size): ThumbnailViewportProjection =
+      fromBoundsForCroppedBitmap(
+        bounds = bounds,
+        canvasSize = canvasSize,
+        bitmapWidth = canvasSize.width.roundToInt().coerceAtLeast(1),
+        bitmapHeight = canvasSize.height.roundToInt().coerceAtLeast(1),
+      )
+
+    /**
+     * Aligns Web Mercator projection with a Mapbox Static Images bitmap of [bitmapWidth] ×
+     * [bitmapHeight] rendered with [ContentScale.Crop] into [canvasSize].
+     */
+    fun fromBoundsForCroppedBitmap(
+      bounds: LngLatBounds,
+      canvasSize: Size,
+      bitmapWidth: Int,
+      bitmapHeight: Int,
+    ): ThumbnailViewportProjection {
       val westX = WebMercatorThumbnailProjection.lngToNormX(bounds.west)
       val eastX = WebMercatorThumbnailProjection.lngToNormX(bounds.east)
       val northY = WebMercatorThumbnailProjection.latToNormY(bounds.north)
@@ -305,14 +351,16 @@ private class ThumbnailViewportProjection(
       val maxNormY = max(northY, southY)
       val spanNormX = max(maxNormX - minNormX, 1e-7)
       val spanNormY = max(maxNormY - minNormY, 1e-7)
-      val scaleX = canvasSize.width.toDouble() / spanNormX
-      val scaleY = canvasSize.height.toDouble() / spanNormY
+      val bw = bitmapWidth.coerceAtLeast(1).toDouble()
+      val bh = bitmapHeight.coerceAtLeast(1).toDouble()
+      val worldBitmapPx = min(bw / spanNormX, bh / spanNormY)
+      val cropScale = max(canvasSize.width.toDouble() / bw, canvasSize.height.toDouble() / bh)
       return ThumbnailViewportProjection(
         canvasWidth = canvasSize.width,
         canvasHeight = canvasSize.height,
         centerNormX = (minNormX + maxNormX) / 2.0,
         centerNormY = (minNormY + maxNormY) / 2.0,
-        worldCanvasPx = min(scaleX, scaleY),
+        worldCanvasPx = worldBitmapPx * cropScale,
       )
     }
   }
@@ -348,22 +396,27 @@ private fun DrawScope.drawPolygonFeatures(
   features: List<SurveyThumbnailFeature>,
   projection: ThumbnailViewportProjection,
 ) {
-  val minSpanPx = 7.dp.toPx()
+  val minSpanPx = 11.dp.toPx()
   for (feature in features) {
     if (feature.type != GeometryType.POLYGON || feature.vertices.size < 3) continue
     val pts = ensureMinSpan(feature.vertices.map(projection::toOffset), minSpanPx)
     val featureColor = opaqueFeatureColor(feature.colorHex)
     val path = buildClosedPath(pts)
-    drawPath(path = path, color = featureColor.copy(alpha = 0.48f))
+    drawPath(path = path, color = featureColor.copy(alpha = 0.36f))
     drawPath(
       path = path,
-      color = Color.White.copy(alpha = 0.90f),
-      style = Stroke(width = 2.0.dp.toPx(), join = StrokeJoin.Round),
+      color = Color.Black.copy(alpha = 0.50f),
+      style = Stroke(width = 4.2.dp.toPx(), join = StrokeJoin.Round),
+    )
+    drawPath(
+      path = path,
+      color = Color.White.copy(alpha = 0.95f),
+      style = Stroke(width = 2.8.dp.toPx(), join = StrokeJoin.Round),
     )
     drawPath(
       path = path,
       color = featureColor,
-      style = Stroke(width = 1.2.dp.toPx(), join = StrokeJoin.Round),
+      style = Stroke(width = 1.6.dp.toPx(), join = StrokeJoin.Round),
     )
   }
 }
@@ -372,7 +425,7 @@ private fun DrawScope.drawLineFeatures(
   features: List<SurveyThumbnailFeature>,
   projection: ThumbnailViewportProjection,
 ) {
-  val minSpanPx = 8.dp.toPx()
+  val minSpanPx = 12.dp.toPx()
   for (feature in features) {
     if (feature.type != GeometryType.LINE_STRING || feature.vertices.size < 2) continue
     val pts = ensureMinSpan(feature.vertices.map(projection::toOffset), minSpanPx)
@@ -386,13 +439,18 @@ private fun DrawScope.drawLineFeatures(
       }
     drawPath(
       path = path,
-      color = Color.White.copy(alpha = 0.90f),
-      style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+      color = Color.Black.copy(alpha = 0.50f),
+      style = Stroke(width = 4.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+    drawPath(
+      path = path,
+      color = Color.White.copy(alpha = 0.95f),
+      style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
     drawPath(
       path = path,
       color = featureColor,
-      style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+      style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
   }
 }
@@ -406,12 +464,12 @@ private fun DrawScope.drawPointFeatures(
     val pt = projection.toOffset(feature.vertices.first())
     val featureColor = opaqueFeatureColor(feature.colorHex)
     drawCircle(
-      color = Color.Black.copy(alpha = 0.35f),
-      radius = 4.0.dp.toPx(),
-      center = Offset(pt.x, pt.y + 0.6.dp.toPx()),
+      color = Color.Black.copy(alpha = 0.50f),
+      radius = 5.2.dp.toPx(),
+      center = Offset(pt.x, pt.y + 0.8.dp.toPx()),
     )
-    drawCircle(color = Color.White, radius = 3.5.dp.toPx(), center = pt)
-    drawCircle(color = featureColor, radius = 2.3.dp.toPx(), center = pt)
+    drawCircle(color = Color.White, radius = 4.6.dp.toPx(), center = pt)
+    drawCircle(color = featureColor, radius = 3.2.dp.toPx(), center = pt)
   }
 }
 

@@ -47,6 +47,7 @@ object MapboxStaticImages {
     widthPx: Int = SurveyThumbnail.DEFAULT_STATIC_WIDTH_PX,
     heightPx: Int = SurveyThumbnail.DEFAULT_STATIC_HEIGHT_PX,
     highDpi: Boolean = true,
+    includeFeatureOverlay: Boolean = true,
   ): String {
     val width = widthPx.coerceIn(1, MAX_IMAGE_PX)
     val height = heightPx.coerceIn(1, MAX_IMAGE_PX)
@@ -61,7 +62,7 @@ object MapboxStaticImages {
     val north = MapboxStaticGeoJson.formatCoord(safeBounds.north, decimals = 6)
     val viewportSuffix = "[$west,$south,$east,$north]/${width}x${height}$retina?$query"
 
-    if (thumbnail.features.isNotEmpty()) {
+    if (includeFeatureOverlay && thumbnail.features.isNotEmpty()) {
       val geoJsonUrl =
         MapboxStaticUrlEncoder.buildGreedyFeatureCollectionUrl(
           baseUrl = STYLE_BASE_URL,

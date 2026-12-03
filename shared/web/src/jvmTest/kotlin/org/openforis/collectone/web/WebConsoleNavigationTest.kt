@@ -107,6 +107,10 @@ class WebConsoleNavigationTest {
       val history = MemoryBrowserHistory("/surveys")
       showConsole(signedInState(), history)
 
+      onNodeWithContentDescription("More options").performClick()
+      waitForIdle()
+      onNodeWithText("About").performClick()
+      waitForIdle()
       onNodeWithText("Live metrics").performClick()
       waitForIdle()
       assertEquals(listOf("/surveys", "/impact"), history.paths)
@@ -130,6 +134,10 @@ class WebConsoleNavigationTest {
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val history = MemoryBrowserHistory("/surveys")
       showConsole(signedInState(), history)
+      onNodeWithContentDescription("More options").performClick()
+      waitForIdle()
+      onNodeWithText("About").performClick()
+      waitForIdle()
       onNodeWithText("Live metrics").performClick()
       waitForIdle()
 

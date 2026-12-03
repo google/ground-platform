@@ -42,7 +42,6 @@ import org.openforis.collectone.web.resources.org_back_to_surveys
 import org.openforis.collectone.web.resources.org_create_organization
 import org.openforis.collectone.web.resources.org_create_survey
 import org.openforis.collectone.web.resources.org_directory_summary
-import org.openforis.collectone.web.resources.org_impact
 import org.openforis.collectone.web.resources.org_organization_label
 import org.openforis.collectone.web.resources.org_organizations_title
 import org.openforis.collectone.web.resources.org_view_impact
@@ -111,11 +110,6 @@ internal fun OrganizationsDestination(
           }
         },
         actions = {
-          WebHeaderButton(
-            text = stringResource(Res.string.org_impact),
-            icon = Icons.Outlined.Insights,
-            onClick = { navigation.open(ImpactRoute()) },
-          )
           WebHeaderButton(
             text = stringResource(Res.string.org_create_organization),
             icon = Icons.Outlined.Add,

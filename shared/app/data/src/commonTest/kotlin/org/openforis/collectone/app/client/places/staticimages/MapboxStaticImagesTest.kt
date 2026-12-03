@@ -108,6 +108,25 @@ class MapboxStaticImagesTest {
     assertSimplifiedPolygonAndLinePrecision(decodedJson)
   }
 
+  @Test
+  fun url_omitsGeoJsonOverlayWhenIncludeFeatureOverlayIsFalse() {
+    val thumb = buildParaFeatureThumbnail()
+    val url =
+      MapboxStaticImages.url(
+        thumb,
+        accessToken = "pk.test_123",
+        widthPx = 640,
+        heightPx = 280,
+        highDpi = true,
+        includeFeatureOverlay = false,
+      )
+    assertFalse(url.contains("/geojson("), "Basemap-only URL must omit geojson(...)")
+    assertTrue(
+      url.startsWith("https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/[")
+    )
+    assertTrue(url.endsWith("]/640x280@2x?attribution=false&logo=false&access_token=pk.test_123"))
+  }
+
   private fun buildParaFeatureThumbnail(): SurveyThumbnail {
     val aoiRing =
       listOf(
