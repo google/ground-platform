@@ -38,7 +38,7 @@ instead to reuse the last builds.
 
 CI runs the same `npm test` in the `e2e` job of
 [`.github/workflows/goldens.yml`](../.github/workflows/goldens.yml) and uploads the report when it
-fails. It runs on pushes to `main` and on pull requests that are ready for review, but not on
+fails. It runs on pushes to `c1` or `wip/baobab` and on pull requests that are ready for review, but not on
 drafts: add the `run-goldens` label to run it on a draft (on that push and every later one), or
 start the workflow from the Actions tab to run it on any branch.
 

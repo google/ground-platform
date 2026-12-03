@@ -18,7 +18,7 @@
 
 This directory contains the Kotlin Multiplatform (KMP) and Compose Multiplatform
 (CMP) shared modules, Protocol Buffer data models, platform applications
-(`androidApp`, `iosApp`, `webApp`, `mobileWebApp`), developer tools, and technical documentation
+(`androidApp`, `iosApp`, `webApp`, `mobileWebApp`, `balloonFormApp`), developer tools, and technical documentation
 for **Collect One**.
 
 > [!NOTE]
@@ -40,12 +40,13 @@ for **Collect One**.
 │       └── src/commonMain/.../mobile/
 │           ├── ui/              # Mobile screens, ViewModels & navigation
 │           ├── data/            # Reserved for mobile-only persistence (README only; storage lives in shared/app data/)
-│           └── services/        # Reserved for mobile-only services (README only; sync lives in shared/app data/sync/)
+│           └── services/        # Mobile-only host services (ConnectivityMonitor; sync lives in shared/app data/sync/)
 ├── androidApp/                  # Runnable Android app wrapper (APK/AAB) -> depends on shared/mobile
 ├── iosApp/                      # Runnable iOS Xcode app wrapper (IPA)   -> embeds shared/mobile
 ├── webApp/                      # Runnable Web Console app (Wasm)        -> depends on shared/web
 ├── mobileWebApp/                # Runnable mobile app for the browser (Wasm) -> depends on shared/mobile
 │   └── workbench/               # Simulated device, XForms editor & sample data tools around the mobile app
+├── balloonFormApp/              # Standalone form runner for KML placemark balloons (Wasm) -> depends on shared/core & shared/ui
 ├── server/                      # Backend server (Kotlin/JVM; gRPC + gRPC-Web, invite emails, FCM, Cloud Run)
 ├── devTools/
 │   └── launchpad/               # Browser page for starting, stopping & watching local services
@@ -95,11 +96,12 @@ for **Collect One**.
     (`:shared:app:testing`).
 -   **[`shared/mobile/`](shared/mobile/)**: Shared Mobile application module
     (`:shared:mobile`) targeting Android/JVM and WasmJS, with iOS
-    opt-in (`-Pcollectone.ios=true`) until `shared/app` gets iOS targets.
-    Contains mobile-specific local persistence (`data/`), domain services such
-    as offline sync and GPS tracking (`services/`), and mobile Compose screens &
-    ViewModels (`ui/`) shared identically by `androidApp` and `iosApp`. Exports
-    the `AppMobile` XCFramework for Xcode.
+    opt-in (`-Pcollectone.ios=true`). Contains the mobile Compose screens &
+    ViewModels (`ui/`) shared identically by `androidApp` and `iosApp`, and the
+    `ConnectivityMonitor` interface each host implements (`services/`).
+    Local persistence and offline sync live in `shared/app/data`; `data/` is
+    reserved for mobile-only persistence and holds only a README. Exports the
+    `AppMobile` XCFramework for Xcode.
 
 ### Platform Applications & Tools
 
@@ -119,6 +121,11 @@ for **Collect One**.
     an Android or iOS build. The workbench lives in its `workbench/` library.
     The web console and the mobile app are independent Wasm apps, even when
     they're hosted on the same site.
+-   **[`balloonFormApp/`](balloonFormApp/)**: Standalone Kotlin/Wasm form
+    runner (`:balloonFormApp`) embedded in KML placemark balloons, such as
+    those of Google Earth Web. It depends only on `:shared:core` and
+    `:shared:ui`, so the local database and the map stay out of its binary.
+    The `webApp` build bundles it under `/balloon/`.
 -   **[`server/`](server/)**: Kotlin/JVM backend server serving the Collect One
     survey, organization, library, data, geo-data, and sync RPCs over native
     gRPC and gRPC-Web, plus in-process transactional invitation emails and FCM
@@ -263,26 +270,26 @@ in one module. Shared build configuration lives in the convention plugins in
 ## Test Coverage
 
 Kover measures the coverage of the JVM tests. `./gradlew :koverHtmlReportJvmTests`
-runs the tests and writes one report merging every covered module (listed in the
-root [`build.gradle.kts`](build.gradle.kts)) to `build/reports/kover/htmlJvmTests/`;
+runs the tests and writes one report merging every covered module (each module
+that applies the `collectone.kover` convention plugin) to `build/reports/kover/htmlJvmTests/`;
 `./gradlew :<module>:koverHtmlReportJvmTests` reports one module. (The tasks
 without the `JvmTests` suffix also run the Android unit tests.) Generated code (Wire
 messages, the SQLDelight database, Compose resource accessors) is left out.
 `./gradlew :koverVerifyJvmTests` fails when the merged line coverage drops below the
-minimum set in the root `build.gradle.kts`; raise the minimum when coverage goes
+minimum set in the root [`build.gradle.kts`](build.gradle.kts); raise the minimum when coverage goes
 up.
 
 ## Continuous Integration
 
 [`.github/workflows/check.yml`](.github/workflows/check.yml) runs on every push
-to `main` and every pull request, drafts included: formatting and license
+to `c1` or `wip/baobab` and every pull request, drafts included: formatting and license
 checks, the JVM tests with the merged coverage report and `:koverVerifyJvmTests`,
 detekt, and the server's Spanner tests. Each run uploads the coverage report as
 the `coverage-report` artifact and shows the totals in the run summary.
 
 [`.github/workflows/goldens.yml`](.github/workflows/goldens.yml) runs the
 Playwright golden-screenshot tests in [`e2eTests/`](e2eTests/), which take
-longer: on pushes to `main`, and on pull requests once they are ready for
+longer: on pushes to `c1` or `wip/baobab`, and on pull requests once they are ready for
 review (marked ready, and on every later push). To run them on a draft, add the
 `run-goldens` label; to run them on any branch, start the workflow from the
 Actions tab.

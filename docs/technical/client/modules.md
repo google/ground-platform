@@ -67,13 +67,37 @@ flowchart TD
   domain --> geometry[":shared:map:geometry"]
   map --> geometry
   ui --> core
+  webApp -.->|bundles under /balloon/| balloon[":balloonFormApp"]
+  balloon --> core
+  balloon --> ui
+  workbench --> examples[":shared:ui:testing"]
   testing[":shared:app:testing"] -.->|data-level fixtures| data
+  testing -.-> examples
   uitesting[":shared:app:ui-testing"] -.->|app-level fixtures| app
   uitesting -.-> testing
 ```
 
-Every solid edge is an `api` dependency: each module re-exports what it builds
-on, so the modules above `:shared:app` keep compiling against the same classes.
+The graph shows what each module is built on, not every Gradle dependency: a
+module may also declare a module it already reaches through another one
+(`:shared:app` and `:shared:mobile` name `:shared:core`, `:shared:ui`, and
+`:shared:map` directly, for example). The solid edges between the `shared/`
+modules are `api` dependencies, so each module re-exports what it builds on and
+the modules above `:shared:app` keep compiling against the same classes. Three
+are not: `:shared:app:onboarding` depends on `:shared:app:data` with
+`implementation` (only its Koin module reads the initial sync state), in the web
+graph `:shared:web:organization` depends on `:shared:web:formeditor` with
+`implementation`, and the hosts and `:balloonFormApp` use `implementation`
+because nothing builds on them.
+
+`:balloonFormApp` is the standalone Kotlin/Wasm form runner embedded in KML
+placemark balloons. It builds only on `:shared:core` and `:shared:ui`, which
+keeps the local database and the map out of its binary; `webApp` doesn't depend
+on its code, its build copies the balloon's bundle under `/balloon/`.
+`:shared:ui:testing` holds the example forms (`WorkbenchExampleForm`, in `ExampleFormsCatalog.kt`).
+The workbench's production code uses it for its XForms presets; everywhere else
+it is a test dependency. `devTools/launchpad/` (the local development launchpad)
+is a Node script, not a Gradle module, so it isn't in the graph.
+
 `:shared:app:ui-common` doesn't build on `:shared:app:data`: the profile
 pictures it shows load through the domain's `ProfileImageLoader`, which the
 data layer implements and the app session provides (`LocalProfileImageLoader`).
@@ -96,6 +120,8 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 | `:shared:web:domain` | `org.openforis.collectone.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
 | `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | App-level test fixtures (`sampleDataHolder`, `TestAppSession`, ViewModel builders and fakes, the Koin graph assertions) | `:shared:app`, `:shared:app:testing` | — |
+| `:shared:ui:testing` | The example forms (`WorkbenchExampleForm`, package `org.openforis.collectone.core.forms.ui`), used by tests and by the workbench's XForms presets | — | — |
+| `:balloonFormApp` | `org.openforis.collectone.balloon`: the form runner for KML placemark balloons (Kotlin/Wasm app, with a JVM target for its tests) | `:shared:core`, `:shared:ui` | Yes |
 
 Packages keep their names across modules: `di` and `client.pdf` are split
 between modules, so imports don't change when code moves down a module.
@@ -233,8 +259,10 @@ flowchart TD
 -   **Feature tests use the shared fixtures.** The Form editor's, the Survey
     editor's, and the surveys list's tests depend on `:shared:web:testing` from
     `commonTest` only; it builds on the Survey editor, so this test-only edge
-    points up the graph without making a cycle. No production source set
-    depends on a fixture module (`ModuleGraphTest` checks it).
+    points up the graph without making a cycle. No production source set of a
+    `shared/app` or `shared/web` module depends on `:shared:app:testing`,
+    `:shared:app:ui-testing`, or `:shared:web:testing` (the `ModuleGraphTest`s
+    check it).
 -   **Visibility.** Declarations another module uses (a page the shell shows,
     a Survey editor pane the wizard reuses) are `public`; everything else
     stays `internal`.
@@ -255,7 +283,7 @@ flowchart TD
     and data, `:shared:app:dashboard`, `:shared:app:settings`, and
     `:shared:app:listsearch` on `:shared:app:ui-common` only,
     `:shared:app:onboarding` on `:shared:app:ui-common` and data, and
-    `:shared:app:testing` on data only. `shared/web`'s
+    `:shared:app:testing` on data and `:shared:ui:testing` only. `shared/web`'s
     `ModuleGraphTest` pins the web modules the same way: `:shared:web:domain`
     only on `:shared:app:domain` (without Compose), `:shared:web:resources` on
     nothing, `:shared:web:ui-common` on the domain and strings but not data,
@@ -263,7 +291,10 @@ flowchart TD
     on the shell (`:shared:web`). Both read the dependencies by source set and
     fail when a production source set (not `*Test`) depends on a test fixture
     module (`:shared:app:testing`, `:shared:app:ui-testing`,
-    `:shared:web:testing`).
+    `:shared:web:testing`). Neither test reads the build scripts outside
+    `shared/app` and `shared/web`, so `:shared:ui:testing` isn't in that list:
+    `:mobileWebApp:workbench` depends on it from `commonMain`, and nothing pins
+    what `:balloonFormApp`, `:shared:mobile`, or the hosts build on.
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
     inside a module: no Compose imports in `domain` or `data`, no `di` in
     `data/`, only `di/` imports `data/` in the presentation modules, views

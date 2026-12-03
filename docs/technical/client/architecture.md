@@ -62,7 +62,7 @@ flowchart TD
     end
 
     subgraph Framework["System & Framework Layer (Outermost Ring)"]
-        CLIENT["Device Clients / Hardware APIs (e.g., LocationClient, CameraClient)"]
+        CLIENT["Device Clients / Hardware APIs (e.g., LocationClient, NetworkClient)"]
         DB["Local DB (SQLDelight / SQLite)"]
         NET["Remote Endpoint (Ktor / gRPC)"]
     end
@@ -110,9 +110,9 @@ To keep the architecture lean and avoid redundant boilerplate forwarding classes
 
 - **Simple CRUD Operations**: A ViewModel can call Repository interfaces directly for basic reads, writes, updates, and deletes (e.g., `surveyRepository.getSurvey(id)`, `draftRepository.deleteDraft(id)`, or observing `surveyRepository.surveyFlow`). Creating a Use Case that merely forwards a single method call to a repository adds no architectural value.
 - **Complex Operations (Use Cases Required)**: Anything more complicated than simple CRUD **must** be encapsulated in a dedicated **Use Case** class in the Domain Layer. Examples include:
-  - Combining or orchestrating multiple repositories (e.g., `SubmitSurveyResponseUseCase` coordinating validation, local entity mutations, and offline sync queueing).
-  - Business rules, geometric computations, or algorithmic transformations (e.g., `ValidatePolygonBoundaryUseCase`, `ComputeWalkedAreaUseCase`).
-  - Complex lifecycle or hardware stream coordination (e.g., `StartPolygonTrackingUseCase`).
+  - Combining or orchestrating multiple repositories (e.g., `CompleteFormSubmissionUseCase` coordinating the submission's answered fields, local entity mutations, and offline sync queueing).
+  - Business rules, geometric computations, or algorithmic transformations (e.g., `ClusterMapFeaturesUseCase`, `ComputeWayfindingNavigationUseCase`).
+  - Complex lifecycle or hardware stream coordination (e.g., `SaveOfflineAreaUseCase`, which checks connectivity, validates the framed area, and starts its downloads).
 
 ```mermaid
 flowchart TD
@@ -159,7 +159,7 @@ sequenceDiagram
 ```
 
 ### MVVM Rules
-1. **Views are Declarative and Passive**: Compose screens observe state via `collectAsStateWithLifecycle()` (or CMP equivalent) and dispatch user intents to ViewModel functions. Views contain no business decisions or algorithmic calculations.
+1. **Views are Declarative and Passive**: Compose screens observe state via `collectAsState()` and dispatch user intents to ViewModel functions. Views contain no business decisions or algorithmic calculations.
 2. **ViewModels Orchestrate Screen State**: ViewModels manage UI state and handle events. They delegate business rules to Use Cases and simple data storage/retrieval to Repositories. ViewModels never talk directly to Data Sources, Databases, or Device Clients.
 3. **State Flows Down, Events Flow Up**: ViewModels expose immutable `StateFlow<ScreenUiState>` representations of screen state. Side effects (e.g., snackbars, navigation) use shared channels or single-event flows.
 
@@ -321,7 +321,7 @@ A central architectural question in mobile engineering is: **Who can talk direct
 ### Standard Rule: Only a Data Source Talks to Device Service Wrappers
 
 In Clean Architecture, a device service wrapper represents an external framework dependency on the outermost ring. Therefore:
-> **The only component that should talk directly to a device service client (e.g., `LocationClient`, `GnssHardwareClient`) is a specialized Data Source in the Data Layer.**
+> **The only component that should talk directly to a device service client (e.g., `LocationClient`, `NetworkClient`) is a specialized Data Source in the Data Layer.**
 
 ```mermaid
 flowchart LR
@@ -329,7 +329,7 @@ flowchart LR
     REPO["Data Layer<br/><b>LocationRepositoryImpl</b>"]
     DS["Data Source Layer<br/><b>DeviceLocationDataSource</b>"]
     CLIENT["System Framework Wrapper<br/><b>LocationClient</b>"]
-    OS["OS Native API<br/><i>(Android FusedLocation / iOS CoreLocation)</i>"]
+    OS["OS Native API<br/><i>(Android LocationManager / iOS CoreLocation)</i>"]
 
     UC -->|"1. Invokes repository contract"| REPO
     REPO -->|"2. Coordinates source"| DS
@@ -348,10 +348,10 @@ flowchart LR
 ### Why We Standardize on Data Sources (and Avoid "Providers")
 
 1. **Avoid "Provider" Ambiguity**: We intentionally avoid the term `Provider` (e.g., `LocationProvider`) because it is overloaded with design pattern baggage (the Provider pattern, ContentProvider, dependency injection provider factories). We prefer concrete, descriptive names:
-   - System/Hardware Wrapper: `LocationClient`, `GnssClient`, `CameraClient`.
-   - Data Source Adapter: `DeviceLocationDataSource`, `GnssLocationDataSource`.
+   - System/Hardware Wrapper: `LocationClient`, `NetworkClient`, `DeviceStorageClient`.
+   - Data Source Adapter: `DeviceLocationDataSource`, `DeviceNetworkDataSource`.
 2. **Data Mapping & Boundary Isolation**: System services return platform-specific data types (e.g., `android.location.Location` on Android or `CLLocation` on iOS). The presentation and domain layers must never import or observe these types. The **Data Source** acts as the isolation boundary, transforming platform objects into clean Kotlin domain value objects (e.g., `LocationFix(latitude, longitude, altitude, accuracy)`).
-3. **Seamless Platform Swapping (KMP)**: In Kotlin Multiplatform, `LocationClient` defines a pure common interface in `commonMain`, while `androidMain` and `iosMain` provide native implementations using Android FusedLocationProvider and Apple CoreLocation respectively. Swapping platform implementations or providing test fakes requires touching only the framework/data source layer, leaving domain and presentation untouched.
+3. **Seamless Platform Swapping (KMP)**: The platform location readers implement one common interface, `GeoLocationSource` (in `shared/ui`): `AndroidGeoLocationSource` uses the platform's `LocationManager` (not Google's fused location provider, which needs Google Play Services), `IosGeoLocationSource` uses Apple CoreLocation, `BrowserGeoLocationSource` uses the browser's geolocation API, and the workbench simulates fixes with `SimulatedGeoLocationSource`. `LocationClient` holds the latest reading for the data layer in `commonMain`. Swapping platform implementations or providing test fakes requires touching only the framework/data source layer, leaving domain and presentation untouched.
 
 
 ## Architectural Variations & Scope Boundaries
@@ -459,6 +459,7 @@ module graph and why the boundaries are where they are.
 ├── webApp/               # Wasm host of the web console (WebConsoleApp)
 ├── mobileWebApp/         # Wasm host of the mobile app in the browser, for testing
 │   └── workbench/        # Simulated device, XForms editor, and sample data tools around it
+├── balloonFormApp/       # Standalone Wasm form runner for KML placemark balloons (on shared/core and shared/ui only)
 └── devTools/
     └── launchpad/        # Local dev launchpad for the server, web console, mobile app, and Spanner emulator
 ```
