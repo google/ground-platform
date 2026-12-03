@@ -179,22 +179,16 @@ internal class OrganizationServiceImpl(
         scope = "organizations/${current.organization_id}",
         identities = toApply.map { MutationIdentity(it.client_id, it.client_seq) },
       )
-      val previousInviteTokensByEmail =
-        stored
-          ?.members
-          .orEmpty()
-          .filter { it.email.isNotBlank() }
-          .associate { it.email.trim().lowercase() to it.invite_token }
+      val previousInviteTokens =
+        PreviousInviteTokens.of(stored?.members, { it.email }, { it.invite_token })
       val newInvites =
         current.members
           .filter { member ->
             member.status == MembershipStatus.INVITED &&
-              member.email.isNotBlank() &&
-              member.invite_token.isNotBlank() &&
-              previousInviteTokensByEmail[member.email.trim().lowercase()] != member.invite_token
+              previousInviteTokens.isNewInvite(member.email, member.invite_token)
           }
           .map { member ->
-            val normalizedEmail = member.email.trim().lowercase()
+            val normalizedEmail = normalizedInviteEmail(member.email)
             OrganizationInviteNotification(
               idempotencyKey =
                 "org:${current.organization_id}:$normalizedEmail:${member.invite_token}",

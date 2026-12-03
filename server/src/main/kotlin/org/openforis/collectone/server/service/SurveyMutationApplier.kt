@@ -374,12 +374,8 @@ internal class SurveyMutationApplier(
     effectiveDef: SurveyDef,
     finalSaved: SurveyDef,
   ): List<SurveyInviteNotification> {
-    val previousInviteTokensByEmail =
-      beforeAcl
-        ?.entries
-        .orEmpty()
-        .filter { it.email.isNotBlank() }
-        .associate { it.email.trim().lowercase() to it.invite_token }
+    val previousInviteTokens =
+      PreviousInviteTokens.of(beforeAcl?.entries, { it.email }, { it.invite_token })
     val orgName =
       effectiveDef.organization_id
         .takeIf { it.isNotBlank() }
@@ -388,12 +384,10 @@ internal class SurveyMutationApplier(
     return writtenAcl.entries
       .filter { entry ->
         entry.invitation_status == AclEntry.InvitationStatus.PENDING &&
-          entry.email.isNotBlank() &&
-          entry.invite_token.isNotBlank() &&
-          previousInviteTokensByEmail[entry.email.trim().lowercase()] != entry.invite_token
+          previousInviteTokens.isNewInvite(entry.email, entry.invite_token)
       }
       .map { entry ->
-        val normalizedEmail = entry.email.trim().lowercase()
+        val normalizedEmail = normalizedInviteEmail(entry.email)
         SurveyInviteNotification(
           idempotencyKey = "survey:$surveyId:$normalizedEmail:${entry.invite_token}",
           surveyId = surveyId,
