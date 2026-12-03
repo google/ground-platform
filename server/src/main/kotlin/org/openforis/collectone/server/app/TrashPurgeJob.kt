@@ -21,6 +21,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.server.service.UserDataBackend
+import org.slf4j.LoggerFactory
 
 /** How long a trashed survey stays restorable before the daily purge job removes its data. */
 const val SURVEY_TRASH_RETENTION_DAYS = 30L
@@ -28,11 +29,13 @@ const val SURVEY_TRASH_RETENTION_DAYS = 30L
 /**
  * Purges surveys trashed longer ago than [retention]: once [schedule]d, an hour later and then
  * daily, until closed. The cutoff comes from the store's clock (its watermark), not this machine's,
- * so it agrees with the trash times the store stamped. A failed run is retried the next day.
+ * so it agrees with the trash times the store stamped. A failed run is reported to [onFailure]
+ * (which logs it by default) and retried the next day.
  */
 internal class TrashPurgeJob(
   private val backend: UserDataBackend,
   private val retention: Duration = SURVEY_TRASH_RETENTION_DAYS.days,
+  private val onFailure: (Throwable) -> Unit = ::logPurgeFailure,
 ) : AutoCloseable {
   private val executor: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { r ->
     Thread(r, "survey-trash-purge").apply { isDaemon = true }
@@ -45,14 +48,23 @@ internal class TrashPurgeJob(
     return backend.purgeTrashedSurveys(cutoff)
   }
 
-  /** Runs [purgeNow] in an hour and then every day. */
+  /** Runs [runScheduledPurge] in an hour and then every day. */
   fun schedule() {
     executor.scheduleAtFixedRate(
-      { runCatching { runBlocking { purgeNow() } } },
+      ::runScheduledPurge,
       FIRST_RUN_DELAY_HOURS,
       RUN_INTERVAL_HOURS,
       TimeUnit.HOURS,
     )
+  }
+
+  /**
+   * One scheduled run: [purgeNow], with a failure reported to [onFailure] instead of thrown, since
+   * the executor would cancel the schedule if a run threw. A run that [close] interrupts isn't
+   * reported.
+   */
+  internal fun runScheduledPurge() {
+    runCatching { runBlocking { purgeNow() } }.onFailure { if (!executor.isShutdown) onFailure(it) }
   }
 
   override fun close() {
@@ -63,4 +75,10 @@ internal class TrashPurgeJob(
     const val FIRST_RUN_DELAY_HOURS = 1L
     const val RUN_INTERVAL_HOURS = 24L
   }
+}
+
+private val logger = LoggerFactory.getLogger(TrashPurgeJob::class.java)
+
+private fun logPurgeFailure(failure: Throwable) {
+  logger.warn("The purge of trashed surveys failed; it runs again in a day", failure)
 }

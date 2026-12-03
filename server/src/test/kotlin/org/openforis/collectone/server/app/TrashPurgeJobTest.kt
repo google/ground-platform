@@ -13,14 +13,18 @@
  */
 package org.openforis.collectone.server.app
 
+import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
+import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.service.UserDataBackend
 import org.openforis.collectone.server.service.sampleBackend
 
@@ -61,6 +65,38 @@ class TrashPurgeJobTest {
     val purged = TrashPurgeJob(backend, retention = (-1).days).use { it.purgeNow() }
 
     assertEquals(emptyList(), purged)
+  }
+
+  @Test
+  fun aScheduledRun_thatFails_reportsTheFailure_andDoesNotThrow() {
+    val failure = IllegalStateException("The store is unavailable")
+    val failingStore =
+      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
+        override suspend fun watermark(): Instant = throw failure
+      }
+    val reported = mutableListOf<Throwable>()
+
+    TrashPurgeJob(UserDataBackend(failingStore), onFailure = { reported += it }).use {
+      it.runScheduledPurge()
+    }
+
+    assertEquals(listOf<Throwable>(failure), reported)
+  }
+
+  @Test
+  fun aScheduledRun_thatSucceeds_purges_andReportsNothing() {
+    runBlocking { backend.trash(KENYA) }
+    val reported = mutableListOf<Throwable>()
+
+    TrashPurgeJob(backend, retention = (-1).days, onFailure = { reported += it }).use {
+      it.runScheduledPurge()
+    }
+
+    assertEquals(emptyList(), reported)
+    // Nothing is left for a second purge.
+    val purgedAgain =
+      TrashPurgeJob(backend, retention = (-1).days).use { runBlocking { it.purgeNow() } }
+    assertEquals(emptyList(), purgedAgain)
   }
 
   private companion object {
