@@ -24,16 +24,20 @@ import openforis.collectone.v1.forms.RecordInstance
  * Data-driven round-trip tests verifying that simple and complex XForms XML documents can be
  * deserialized into ProtoForms models, serialized back into canonical XML, and re-deserialized
  * without any loss of semantic structure or metadata.
+ *
+ * These tests check stability: the second proto equals the first, and the second XML equals the
+ * first. They cannot see what the first parse drops, because a dropped construct is missing from
+ * both sides. [XFormsInputFidelityTest] compares the first XML with the input for the same cases.
  */
 class XFormsDataDrivenRoundTripTest {
 
-  private data class FormRoundTripCase(
+  internal data class FormRoundTripCase(
     val name: String,
     val inputXml: String,
     val verify: (FormDef) -> Unit,
   )
 
-  private data class RecordRoundTripCase(
+  internal data class RecordRoundTripCase(
     val name: String,
     val formXml: String?,
     val submissionXml: String,
@@ -121,7 +125,7 @@ class XFormsDataDrivenRoundTripTest {
   }
 
   companion object {
-    private val FORM_ROUND_TRIP_CASES =
+    internal val FORM_ROUND_TRIP_CASES =
       listOf(
         FormRoundTripCase(
           name = "1. Simple Household Registration Form",
@@ -520,9 +524,19 @@ class XFormsDataDrivenRoundTripTest {
             )
           },
         ),
+        FormRoundTripCase(
+          name = "7. Constructs ProtoForms Does Not Model",
+          inputXml = UNMODELED_CONSTRUCTS_FORM_XML,
+          verify = { form ->
+            assertEquals("asset_check", form.form_id)
+            assertEquals(3, form.model?.bindings?.size)
+            // <secret> is not a modeled control, so only two of the three controls are read.
+            assertEquals(2, form.view?.components?.size)
+          },
+        ),
       )
 
-    private val RECORD_ROUND_TRIP_CASES =
+    internal val RECORD_ROUND_TRIP_CASES =
       listOf(
         RecordRoundTripCase(
           name = "Record 1: Simple Household Registration Submission",
