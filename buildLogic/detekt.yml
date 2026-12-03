@@ -53,6 +53,17 @@ exceptions:
 style:
   ForbiddenComment:
     active: true
+    # Setting `comments` replaces detekt's defaults, so the three default markers are repeated.
+    # Values are regular expressions matched anywhere in a comment.
+    comments:
+      - reason: 'Forbidden FIXME todo marker in comment, please fix the problem.'
+        value: 'FIXME:'
+      - reason: 'Forbidden STOPSHIP todo marker in comment, please address the problem before shipping the code.'
+        value: 'STOPSHIP:'
+      - reason: 'Forbidden TODO todo marker in comment, please do the changes.'
+        value: 'TODO:'
+      - reason: 'Unfinished work needs a tracked issue, not a comment.'
+        value: '(?i)not implemented yet'
   # Overlaps with ktfmt, which owns line layout.
   MaxLineLength:
     active: false
