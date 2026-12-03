@@ -260,15 +260,12 @@ private fun DataTableImportPreviewDialog(
               FlatFilterChip(
                 selected = selected,
                 onClick = { if (!selected) onDateOrderChange(order) },
-                label = {
-                  Text(
-                    stringResource(
-                      Res.string.surveyeditor_add_table_date_order_option,
-                      stringResource(order.labelRes),
-                      order.example,
-                    )
-                  )
-                },
+                label =
+                  stringResource(
+                    Res.string.surveyeditor_add_table_date_order_option,
+                    stringResource(order.labelRes),
+                    order.example,
+                  ),
               )
             }
           }

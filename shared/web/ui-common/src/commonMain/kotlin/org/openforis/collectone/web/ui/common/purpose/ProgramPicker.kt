@@ -72,7 +72,7 @@ fun ProgramPicker(
           selected = selected,
           onClick = { onToggle(id) },
           enabled = enabled,
-          label = { Text(LibraryPrograms.label(id)) },
+          label = LibraryPrograms.label(id),
           leadingIcon =
             if (selected) {
               {

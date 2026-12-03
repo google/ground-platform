@@ -16,7 +16,8 @@ package org.openforis.collectone.web.ui.surveys
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,11 +34,13 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -198,6 +201,7 @@ fun WebSurveysPage(
   if (card != null && outcomeActions != null) SurveyOutcomeDialog(card, outcomeActions)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SurveysToolbar(
   query: String,
@@ -248,31 +252,37 @@ private fun SurveysToolbar(
           traversalIndex = 0f
         },
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      chips.forEachIndexed { index, chip ->
-        val chipLabel = chip.label
-        FlatFilterChip(
-          selected = chip == selected,
-          onClick = { onSelect(chip) },
-          label = { Text(chipLabel) },
-          containerColor = Color.Transparent,
-          modifier =
-            Modifier.semantics(mergeDescendants = true) {
-              role = Role.Button
-              contentDescription = chipLabel
-              traversalIndex = (index + 1).toFloat()
-            },
-          leadingIcon =
-            (chip as? SurveyListFilter.InOrganization)?.let { org ->
-              {
-                OrganizationAvatar(
-                  name = org.organization.name,
-                  logoUrl = org.organization.logoUrl,
-                  size = 18.dp,
-                )
-              }
-            },
-        )
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        chips.forEachIndexed { index, chip ->
+          val chipLabel = chip.label
+          FlatFilterChip(
+            selected = chip == selected,
+            onClick = { onSelect(chip) },
+            label = chipLabel,
+            containerColor = Color.Transparent,
+            modifier =
+              Modifier.semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = chipLabel
+                traversalIndex = (index + 1).toFloat()
+              },
+            leadingIcon =
+              (chip as? SurveyListFilter.InOrganization)?.let { org ->
+                {
+                  OrganizationAvatar(
+                    name = org.organization.name,
+                    logoUrl = org.organization.logoUrl,
+                    size = 18.dp,
+                  )
+                }
+              },
+          )
+        }
       }
     }
   }

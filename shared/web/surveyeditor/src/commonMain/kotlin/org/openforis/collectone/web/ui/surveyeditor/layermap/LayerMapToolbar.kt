@@ -143,7 +143,7 @@ internal fun MapToolbar(
       FlatFilterChip(
         selected = false,
         onClick = onStartDrawing,
-        label = { Text(stringResource(addLabel)) },
+        label = stringResource(addLabel),
         leadingIcon = {
           Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         },

@@ -97,7 +97,15 @@ internal fun MapOverlays(
           FlatFilterChip(
             selected = basemap == option,
             onClick = { onBasemap(option) },
-            label = { Text(option.displayLabel, style = MaterialTheme.typography.labelSmall) },
+            label = {
+              Text(
+                text = option.displayLabel,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+              )
+            },
             modifier = Modifier.height(28.dp),
           )
         }

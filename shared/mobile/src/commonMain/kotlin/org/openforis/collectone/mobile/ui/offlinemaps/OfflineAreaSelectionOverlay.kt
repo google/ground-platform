@@ -18,6 +18,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -296,19 +298,23 @@ internal fun OfflineAreaSelectionCard(
   }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FramingContent(
   uiState: OfflineAreaSelectionUiState,
   actions: OfflineAreaSelectionActions,
   onClose: () -> Unit,
 ) {
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(0.dp),
+  ) {
     OfflineImageryType.entries.forEach { type ->
       val selected = type in uiState.selectedTypes
       FlatFilterChip(
         selected = selected,
         onClick = { actions.toggleType(type) },
-        label = { Text(stringResource(type.labelRes)) },
+        label = stringResource(type.labelRes),
         leadingIcon =
           if (selected) {
             {

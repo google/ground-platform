@@ -143,7 +143,7 @@ private fun SurveyOutcomeChoices(card: SurveyOutcomeCardState, actions: SurveyOu
         FlatFilterChip(
           selected = selected,
           onClick = { actions.toggleOutcome(kind) },
-          label = { Text(stringResource(kind.labelRes)) },
+          label = stringResource(kind.labelRes),
           leadingIcon = if (selected) ({ CheckIcon() }) else null,
         )
       }
@@ -158,7 +158,7 @@ private fun SurveyOutcomeChoices(card: SurveyOutcomeCardState, actions: SurveyOu
         FlatFilterChip(
           selected = selected,
           onClick = { actions.setEffortComparison(if (selected) null else comparison) },
-          label = { Text(stringResource(comparison.chipLabel)) },
+          label = stringResource(comparison.chipLabel),
           leadingIcon = if (selected) ({ CheckIcon() }) else null,
         )
       }

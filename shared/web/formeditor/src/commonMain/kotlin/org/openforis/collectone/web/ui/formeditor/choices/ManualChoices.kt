@@ -228,7 +228,7 @@ internal fun ManualChoices(
         FlatFilterChip(
           selected = parentChoiceFilter == null,
           onClick = { parentChoiceFilter = null },
-          label = { Text(stringResource(Res.string.formeditor_filter_all)) },
+          label = stringResource(Res.string.formeditor_filter_all),
         )
         parentChoices.forEach { pChoice ->
           FlatFilterChip(
@@ -236,7 +236,7 @@ internal fun ManualChoices(
             onClick = {
               parentChoiceFilter = if (parentChoiceFilter == pChoice.value) null else pChoice.value
             },
-            label = { Text(pChoice.label.ifBlank { pChoice.value }) },
+            label = pChoice.label.ifBlank { pChoice.value },
           )
         }
       }

@@ -150,23 +150,21 @@ internal fun CostTrackingPane(uiState: OrganizationUiState, isLoading: Boolean =
       }
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       FlatFilterChip(
         selected = selectedTab == 0,
         onClick = { selectedTab = 0 },
-        label = {
-          Text(stringResource(Res.string.org_cost_by_organization, report.organizations.size))
-        },
+        label = stringResource(Res.string.org_cost_by_organization, report.organizations.size),
       )
       FlatFilterChip(
         selected = selectedTab == 1,
         onClick = { selectedTab = 1 },
-        label = { Text(stringResource(Res.string.org_cost_by_survey, report.surveys.size)) },
+        label = stringResource(Res.string.org_cost_by_survey, report.surveys.size),
       )
       FlatFilterChip(
         selected = selectedTab == 2,
         onClick = { selectedTab = 2 },
-        label = { Text(stringResource(Res.string.org_cost_by_collector, report.users.size)) },
+        label = stringResource(Res.string.org_cost_by_collector, report.users.size),
       )
     }
 

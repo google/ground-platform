@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -31,10 +32,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openforis.collectone.core.forms.ui.controls.FilterChip
 import org.openforis.collectone.core.forms.ui.controls.Surface
+
+/**
+ * Default maximum width of a [FlatFilterChip] before its label truncates with an ellipsis. Wide
+ * enough for typical organization names while preventing very long labels from dominating a row.
+ */
+val FlatFilterChipMaxWidth: Dp = 280.dp
+
+/** Default maximum width of a [CompactFilterChip] before its label truncates with an ellipsis. */
+val CompactFilterChipMaxWidth: Dp = 200.dp
 
 /**
  * A [FilterChip] tuned for the web and desktop targets.
@@ -44,6 +55,8 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
  * pill, hiding the outline and clashing with the translucent hover state layer. This wrapper keeps
  * the chip flat in every interaction state and defaults unselected chips to [containerColor] so
  * hover feedback is limited to the standard state layer on all platforms.
+ *
+ * Chips are bounded by [maxWidth] so excessively long labels truncate rather than stretching a row.
  */
 @Composable
 fun FlatFilterChip(
@@ -55,19 +68,60 @@ fun FlatFilterChip(
   containerColor: Color = MaterialTheme.colorScheme.surface,
   leadingIcon: @Composable (() -> Unit)? = null,
   trailingIcon: @Composable (() -> Unit)? = null,
+  maxWidth: Dp = FlatFilterChipMaxWidth,
   interactionSource: MutableInteractionSource? = null,
 ) {
+  val constrainedModifier =
+    if (maxWidth != Dp.Unspecified) modifier.widthIn(max = maxWidth) else modifier
   FilterChip(
     selected = selected,
     onClick = onClick,
     label = label,
-    modifier = modifier,
+    modifier = constrainedModifier,
     enabled = enabled,
     leadingIcon = leadingIcon,
     trailingIcon = trailingIcon,
     colors = FilterChipDefaults.filterChipColors(containerColor = containerColor),
     elevation = flatChipElevation(),
     border = FilterChipDefaults.filterChipBorder(enabled = enabled, selected = selected),
+    interactionSource = interactionSource,
+  )
+}
+
+/**
+ * Convenience overload of [FlatFilterChip] for text labels that always stay on a single line and
+ * truncate cleanly with an ellipsis when wider than [maxWidth].
+ */
+@Composable
+fun FlatFilterChip(
+  selected: Boolean,
+  onClick: () -> Unit,
+  label: String,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+  containerColor: Color = MaterialTheme.colorScheme.surface,
+  leadingIcon: @Composable (() -> Unit)? = null,
+  trailingIcon: @Composable (() -> Unit)? = null,
+  maxWidth: Dp = FlatFilterChipMaxWidth,
+  interactionSource: MutableInteractionSource? = null,
+) {
+  FlatFilterChip(
+    selected = selected,
+    onClick = onClick,
+    label = {
+      Text(
+        text = label,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+      )
+    },
+    modifier = modifier,
+    enabled = enabled,
+    containerColor = containerColor,
+    leadingIcon = leadingIcon,
+    trailingIcon = trailingIcon,
+    maxWidth = maxWidth,
     interactionSource = interactionSource,
   )
 }
@@ -98,8 +152,11 @@ fun CompactFilterChip(
   label: String,
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
+  maxWidth: Dp = CompactFilterChipMaxWidth,
   interactionSource: MutableInteractionSource? = null,
 ) {
+  val constrainedModifier =
+    if (maxWidth != Dp.Unspecified) modifier.widthIn(max = maxWidth) else modifier
   val containerColor =
     if (selected) {
       MaterialTheme.colorScheme.secondaryContainer
@@ -126,7 +183,7 @@ fun CompactFilterChip(
     Surface(
       selected = selected,
       onClick = onClick,
-      modifier = modifier,
+      modifier = constrainedModifier,
       enabled = enabled,
       shape = RoundedCornerShape(6.dp),
       color = containerColor,

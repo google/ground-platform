@@ -111,7 +111,7 @@ fun PinnedSceneBanner(
             FlatFilterChip(
               selected = stretch == pinnedScene.stretch,
               onClick = { actions.selectStretch(stretch) },
-              label = { Text(stringResource(stretchLabel(stretch))) },
+              label = stringResource(stretchLabel(stretch)),
             )
           }
         }

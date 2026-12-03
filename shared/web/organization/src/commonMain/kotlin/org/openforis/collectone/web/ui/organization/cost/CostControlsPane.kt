@@ -16,6 +16,7 @@ package org.openforis.collectone.web.ui.organization.cost
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -106,17 +107,14 @@ internal fun CostControlsPane(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
           if (!organization.isSynthetic) {
             FlatFilterChip(
               selected = limits.tier == QuotaTier.UNSPECIFIED,
               onClick = {
                 if (isManager) limits = limits.copy(tier = QuotaTier.UNSPECIFIED)
               },
-              label = { Text(stringResource(Res.string.org_quota_tier_inherit)) },
+              label = stringResource(Res.string.org_quota_tier_inherit),
             )
           }
           FlatFilterChip(
@@ -126,7 +124,7 @@ internal fun CostControlsPane(
                 limits = QuotaLimitsConfig.BASIC
               }
             },
-            label = { Text(stringResource(Res.string.org_quota_tier_basic)) },
+            label = stringResource(Res.string.org_quota_tier_basic),
           )
           FlatFilterChip(
             selected = limits.tier == QuotaTier.SPONSORED,
@@ -135,7 +133,7 @@ internal fun CostControlsPane(
                 limits = QuotaLimitsConfig.SPONSORED
               }
             },
-            label = { Text(stringResource(Res.string.org_quota_tier_sponsored)) },
+            label = stringResource(Res.string.org_quota_tier_sponsored),
           )
         }
       }

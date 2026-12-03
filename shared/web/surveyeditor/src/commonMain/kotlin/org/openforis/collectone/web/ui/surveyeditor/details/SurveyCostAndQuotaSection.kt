@@ -15,6 +15,8 @@ package org.openforis.collectone.web.ui.surveyeditor.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -114,10 +116,11 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        Row(
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(12.dp),
-          verticalAlignment = Alignment.CenterVertically,
+          itemVerticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
             stringResource(Res.string.surveyeditor_details_cost_tier_override),
@@ -128,19 +131,19 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
             selected = limits.tier == QuotaTier.UNSPECIFIED,
             onClick = { actions.updateQuotaLimits { it.copy(tier = QuotaTier.UNSPECIFIED) } },
             enabled = !uiState.isReadOnly,
-            label = { Text(stringResource(Res.string.surveyeditor_details_cost_tier_inherit)) },
+            label = stringResource(Res.string.surveyeditor_details_cost_tier_inherit),
           )
           FlatFilterChip(
             selected = limits.tier == QuotaTier.BASIC,
             onClick = { actions.updateQuotaLimits { QuotaLimitsConfig.BASIC } },
             enabled = !uiState.isReadOnly,
-            label = { Text(stringResource(Res.string.surveyeditor_details_cost_tier_basic)) },
+            label = stringResource(Res.string.surveyeditor_details_cost_tier_basic),
           )
           FlatFilterChip(
             selected = limits.tier == QuotaTier.SPONSORED,
             onClick = { actions.updateQuotaLimits { QuotaLimitsConfig.SPONSORED } },
             enabled = !uiState.isReadOnly,
-            label = { Text(stringResource(Res.string.surveyeditor_details_cost_tier_sponsored)) },
+            label = stringResource(Res.string.surveyeditor_details_cost_tier_sponsored),
           )
         }
 
