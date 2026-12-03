@@ -459,11 +459,23 @@ class SyncCoordinator(
     }
   }
 
-  /** Sends impact events recorded on this device, then marks them uploaded. */
+  /**
+   * Sends impact events recorded on this device, then marks them uploaded. Best effort: when the
+   * upload fails, the events stay as they are and the next sync sends them again, so a failure here
+   * never keeps the sync from pulling remote changes. An outage or a sign-in problem fails the pull
+   * that follows too, which reports it and backs off as usual.
+   */
   private suspend fun uploadImpactEvents() {
     val pending = store.transaction { impactEvents().filter { !it.isUploaded } }
     if (pending.isEmpty()) return
-    syncDataSource.pushImpactEvents(pending)
+    try {
+      syncDataSource.pushImpactEvents(pending)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      log.w(e) { "Couldn't upload ${pending.size} impact event(s); retrying on the next sync" }
+      return
+    }
     val ids = pending.map { it.id }.toSet()
     store.transaction {
       putImpactEvents(impactEvents().map { if (it.id in ids) it.copy(isUploaded = true) else it })

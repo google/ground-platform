@@ -34,10 +34,14 @@ import openforis.collectone.v1.data.ListEntitiesRequest
 import openforis.collectone.v1.data.ListSubmissionsRequest
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.MutateDataResponse
+import openforis.collectone.v1.data.RecordImpactEventsRequest
+import openforis.collectone.v1.data.RecordImpactEventsResponse
 import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
+import org.openforis.collectone.app.client.grpc.GrpcWebException
+import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.client.push.PushSubscriptionClient
 import org.openforis.collectone.app.client.push.surveyDefTopic
 import org.openforis.collectone.app.client.push.surveyEntitiesTopic
@@ -47,6 +51,8 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.app.domain.model.ImpactEvent
+import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 
 /** The sync loop: drain then pull, and nothing while offline. */
@@ -124,6 +130,93 @@ class SyncCoordinatorTest {
     // The pull ran: the seed's surveys are in the store.
     assertTrue(runNow { store.transaction { surveys() } }.isNotEmpty())
     assertNull(coordinator.activity.value.lastError)
+    scope.cancel()
+  }
+
+  /** A coordinator whose service answers `RecordImpactEvents` with [recordImpactEvents]. */
+  private fun coordinatorWithImpactUpload(
+    recordImpactEvents: (RecordImpactEventsRequest) -> RecordImpactEventsResponse
+  ): SyncCoordinator {
+    val impactDataService =
+      object : DataServiceServer by dataService {
+        override suspend fun RecordImpactEvents(request: RecordImpactEventsRequest) =
+          recordImpactEvents(request)
+      }
+    val impactClient = CollectOneGrpcClient(seed, seed, seed, impactDataService)
+    return SyncCoordinator(
+      store = store,
+      syncDataSource = GrpcSyncDataSource(impactClient),
+      drainer = OutboxDrainer(store, impactClient),
+      connectivity = connectivity,
+      scope = scope,
+    )
+  }
+
+  private fun recordImpactEvent() = runNow {
+    store.transaction {
+      putImpactEvents(
+        listOf(
+          ImpactEvent(
+            id = "ie1",
+            type = ImpactEventType.entries.first(),
+            surveyId = "s1",
+            organizationId = null,
+            occurredAt = "2026-01-01T00:00:00Z",
+            actorUserId = "u1",
+          )
+        )
+      )
+    }
+  }
+
+  private fun impactEvents() = runNow { store.transaction { impactEvents() } }
+
+  @Test
+  fun impactEventUpload_marksEventsUploaded() {
+    val uploaded = mutableListOf<RecordImpactEventsRequest>()
+    val impactCoordinator = coordinatorWithImpactUpload {
+      uploaded += it
+      RecordImpactEventsResponse()
+    }
+    recordImpactEvent()
+    connectivity.setOnline(true)
+
+    runNow { impactCoordinator.syncNow() }
+
+    assertEquals(1, uploaded.single().events.size)
+    assertTrue(impactEvents().single().isUploaded)
+    scope.cancel()
+  }
+
+  @Test
+  fun failingImpactEventUpload_stillPulls_andLeavesEventsForTheNextSync() {
+    var uploadAttempts = 0
+    var failUpload = true
+    val impactCoordinator = coordinatorWithImpactUpload {
+      uploadAttempts++
+      if (failUpload) throw GrpcWebException(GrpcWebTransport.INTERNAL, "/RecordImpactEvents", "x")
+      RecordImpactEventsResponse()
+    }
+    recordEdit()
+    recordImpactEvent()
+    connectivity.setOnline(true)
+
+    runNow { impactCoordinator.syncNow() }
+
+    // The edit was sent and the pull ran (the seed's surveys are in the store), without an error.
+    assertEquals(1, sent.size)
+    assertTrue(runNow { store.transaction { surveys() } }.isNotEmpty())
+    assertNull(impactCoordinator.activity.value.lastError)
+    assertFalse(impactCoordinator.activity.value.isSyncing)
+    assertEquals(1, uploadAttempts)
+    assertFalse(impactEvents().single().isUploaded)
+
+    // The next sync sends the events again.
+    failUpload = false
+    runNow { impactCoordinator.syncNow() }
+
+    assertEquals(2, uploadAttempts)
+    assertTrue(impactEvents().single().isUploaded)
     scope.cancel()
   }
 
