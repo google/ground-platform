@@ -189,7 +189,10 @@ private class ProtoSchemaDescriptorsSource(
     message.fieldsAndOneOfFields
       .sortedWith(compareBy({ it.location.line }, { it.location.column }))
       .map { field ->
-        val type = field.type!!
+        val type =
+          requireNotNull(field.type) {
+            "${message.type}.${field.name} has no resolved type; link the schema first"
+          }
         if (type.isMap) {
           val entryName = "${message.type}.${entryTypeName(field.name)}"
           visitMapEntry(entryName, type)
@@ -210,8 +213,8 @@ private class ProtoSchemaDescriptorsSource(
   private fun visitMapEntry(entryName: String, mapType: ProtoType) {
     if (entryName in messages) return
     mapEntries += entryName
-    val key = mapType.keyType!!
-    val value = mapType.valueType!!
+    val key = requireNotNull(mapType.keyType) { "$entryName: $mapType is not a map type" }
+    val value = requireNotNull(mapType.valueType) { "$entryName: $mapType is not a map type" }
     visit(value)
     // Entry fields are always written, like protoc's map entries.
     messages[entryName] =

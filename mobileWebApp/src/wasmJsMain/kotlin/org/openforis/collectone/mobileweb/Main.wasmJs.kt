@@ -71,7 +71,10 @@ fun main() {
     isDevelopmentBuild = true,
     crashReporter = BrowserCrashReporter(client = "mobile-web"),
   )
-  val container = document.getElementById("ComposeTarget") ?: document.body!!
+  val container =
+    checkNotNull(document.getElementById("ComposeTarget") ?: document.body) {
+      "The page has neither a ComposeTarget element nor a <body> to host the app in"
+    }
   val authClient = defaultAuthClient()
   MainScope().launch {
     authClient.awaitInitialState()

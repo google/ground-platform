@@ -243,7 +243,9 @@ internal object ValidationConstraintParts {
         )
       lo != null ->
         listOf(Part("$distCall >= $lo", ValidationCondition.DistanceAtLeast(lo, refName)))
-      else -> listOf(Part("$distCall <= $hi", ValidationCondition.DistanceAtMost(hi!!, refName)))
+      hi != null ->
+        listOf(Part("$distCall <= $hi", ValidationCondition.DistanceAtMost(hi, refName)))
+      else -> emptyList()
     }
   }
 

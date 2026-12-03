@@ -311,9 +311,9 @@ object EditorXFormsGenerator {
       when {
         dataset == null -> "parent_value"
         dataset.columnFor("parent_value") != null -> "parent_value"
-        dataset.columnFor(parent.name) != null -> dataset.columnFor(parent.name)!!
-        dataset.columnFor("parent") != null -> "parent"
-        else -> "parent_value"
+        else ->
+          dataset.columnFor(parent.name)
+            ?: if (dataset.columnFor("parent") != null) "parent" else "parent_value"
       }
     return "(string-length($column) = 0 or selected($parentRef, $column))"
   }

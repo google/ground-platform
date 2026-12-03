@@ -23,31 +23,29 @@ import androidx.compose.ui.graphics.vector.ImageVector
  * in material-icons-extended; paths converted from the 960×960 Material Symbols viewport to 24×24.
  */
 public val Icons.Outlined.CollapseContent: ImageVector
-  get() {
-    if (_collapseContent != null) return _collapseContent!!
-    _collapseContent =
-      materialIcon(name = "Outlined.CollapseContent") {
-        materialPath {
-          moveTo(11.0f, 13.0f)
-          verticalLineToRelative(6.0f)
-          horizontalLineToRelative(-2.0f)
-          verticalLineToRelative(-4.0f)
-          horizontalLineTo(5.0f)
-          verticalLineToRelative(-2.0f)
-          horizontalLineToRelative(6.0f)
-          close()
-          moveTo(15.0f, 5.0f)
-          verticalLineToRelative(4.0f)
-          horizontalLineToRelative(4.0f)
-          verticalLineToRelative(2.0f)
-          horizontalLineTo(13.0f)
-          verticalLineToRelative(-6.0f)
-          horizontalLineToRelative(2.0f)
-          close()
+  get() =
+    _collapseContent
+      ?: materialIcon(name = "Outlined.CollapseContent") {
+          materialPath {
+            moveTo(11.0f, 13.0f)
+            verticalLineToRelative(6.0f)
+            horizontalLineToRelative(-2.0f)
+            verticalLineToRelative(-4.0f)
+            horizontalLineTo(5.0f)
+            verticalLineToRelative(-2.0f)
+            horizontalLineToRelative(6.0f)
+            close()
+            moveTo(15.0f, 5.0f)
+            verticalLineToRelative(4.0f)
+            horizontalLineToRelative(4.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineTo(13.0f)
+            verticalLineToRelative(-6.0f)
+            horizontalLineToRelative(2.0f)
+            close()
+          }
         }
-      }
-    return _collapseContent!!
-  }
+        .also { _collapseContent = it }
 
 private var _collapseContent: ImageVector? = null
 
@@ -56,30 +54,28 @@ private var _collapseContent: ImageVector? = null
  * in material-icons-extended; paths converted from the 960×960 Material Symbols viewport to 24×24.
  */
 public val Icons.Outlined.ExpandContent: ImageVector
-  get() {
-    if (_expandContent != null) return _expandContent!!
-    _expandContent =
-      materialIcon(name = "Outlined.ExpandContent") {
-        materialPath {
-          moveTo(5.0f, 19.0f)
-          verticalLineToRelative(-6.0f)
-          horizontalLineToRelative(2.0f)
-          verticalLineToRelative(4.0f)
-          horizontalLineToRelative(4.0f)
-          verticalLineToRelative(2.0f)
-          horizontalLineTo(5.0f)
-          close()
-          moveTo(17.0f, 11.0f)
-          verticalLineToRelative(-4.0f)
-          horizontalLineTo(13.0f)
-          verticalLineToRelative(-2.0f)
-          horizontalLineToRelative(6.0f)
-          verticalLineToRelative(6.0f)
-          horizontalLineToRelative(-2.0f)
-          close()
+  get() =
+    _expandContent
+      ?: materialIcon(name = "Outlined.ExpandContent") {
+          materialPath {
+            moveTo(5.0f, 19.0f)
+            verticalLineToRelative(-6.0f)
+            horizontalLineToRelative(2.0f)
+            verticalLineToRelative(4.0f)
+            horizontalLineToRelative(4.0f)
+            verticalLineToRelative(2.0f)
+            horizontalLineTo(5.0f)
+            close()
+            moveTo(17.0f, 11.0f)
+            verticalLineToRelative(-4.0f)
+            horizontalLineTo(13.0f)
+            verticalLineToRelative(-2.0f)
+            horizontalLineToRelative(6.0f)
+            verticalLineToRelative(6.0f)
+            horizontalLineToRelative(-2.0f)
+            close()
+          }
         }
-      }
-    return _expandContent!!
-  }
+        .also { _expandContent = it }
 
 private var _expandContent: ImageVector? = null
