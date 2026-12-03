@@ -18,7 +18,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { By } from '@angular/platform-browser';
+import { By, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { List, Map } from 'immutable';
 import { Observable, ReplaySubject, Subject, of } from 'rxjs';
@@ -298,6 +298,50 @@ describe('CreateSurveyComponent', () => {
     it('falls back when the title being typed is blank', () => {
       component.onSurveyTitleChange('   ');
       expect(component.headerSurveyTitle).toBe('Untitled survey');
+    });
+  });
+
+  describe('page title', () => {
+    let pageTitle: Title;
+
+    beforeEach(() => {
+      pageTitle = TestBed.inject(Title);
+      pageTitle.setTitle('Ground');
+    });
+
+    it('shows "New survey" for a new survey', () => {
+      surveyId$.next(SURVEY_ID_NEW);
+      createComponent();
+      expect(pageTitle.getTitle()).toBe('New survey - Ground');
+    });
+
+    it('shows the title of an existing survey', () => {
+      surveyId$.next(surveyId);
+      activeSurvey$.next(surveyWithJob);
+      createComponent();
+      expect(pageTitle.getTitle()).toBe('title - Ground');
+    });
+
+    it('shows "New survey" when an existing survey has no title', () => {
+      surveyId$.next(surveyId);
+      activeSurvey$.next(surveyWithoutTitle);
+      createComponent();
+      expect(pageTitle.getTitle()).toBe('New survey - Ground');
+    });
+
+    it('follows the title being typed', () => {
+      surveyId$.next(SURVEY_ID_NEW);
+      createComponent();
+      component.onSurveyTitleChange('My draft');
+      expect(pageTitle.getTitle()).toBe('My draft - Ground');
+    });
+
+    it('restores the default title on destroy', () => {
+      surveyId$.next(surveyId);
+      activeSurvey$.next(surveyWithJob);
+      createComponent();
+      fixture.destroy();
+      expect(pageTitle.getTitle()).toBe('Ground');
     });
   });
 
