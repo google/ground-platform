@@ -191,6 +191,27 @@ class MainSurveyOverlaysInteractionTest {
   }
 
   @Test
+  fun layersSheet_capsHeightAtReducedMaxHeight_andScrollsToAllImageryLayers() =
+    runMobileNavigationTest { test ->
+      val state = show()
+      test.runOnIdle { state.viewModels.surveyMap.updateLayersSheetOpen(true) }
+      test.waitForIdle()
+
+      val sheetBounds = test.onNodeWithTag(LAYERS_CONTROL_SHEET_TAG).getUnclippedBoundsInRoot()
+      val sheetHeight = sheetBounds.bottom - sheetBounds.top
+      assertTrue(
+        sheetHeight <= LayersControlSheetMaxHeight + 1.dp,
+        "layers sheet height ($sheetHeight) should not exceed $LayersControlSheetMaxHeight",
+      )
+
+      val lastImagery =
+        state.viewModels.surveyMapImagery.uiState.value.availableImagerySources.lastOrNull()
+      if (lastImagery != null) {
+        test.onNodeWithText(lastImagery.name).performScrollTo().assertExists()
+      }
+    }
+
+  @Test
   fun wayfindingBanner_showsWhileNavigating_andEndStopsIt() = runMobileNavigationTest { test ->
     val state = show()
     test.runOnIdle {

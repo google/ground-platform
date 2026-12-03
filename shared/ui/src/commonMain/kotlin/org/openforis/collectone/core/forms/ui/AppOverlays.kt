@@ -41,6 +41,9 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.backdropClickable
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
+/** The tallest a [ModalBottomSheetOverlay] gets unless its caller asks for another cap. */
+val ModalBottomSheetOverlayDefaultMaxHeight = 560.dp
+
 /**
  * Material 3 Modal Bottom Sheet rendered strictly within its parent container bounds (rather than a
  * root Window Popup), ensuring sheets stay inside `DevicePreviewFrame` when running in the Web UX
@@ -48,6 +51,10 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
  *
  * The sheet can't be dragged; a sheet whose own Close button makes that clear leaves the drag
  * handle out ([showDragHandle] false).
+ *
+ * @param maxHeight the tallest the sheet gets; callers whose content should leave more of the
+ *   underlying screen visible can pass a lower cap.
+ * @param sheetModifier modifier applied to the sheet's [Surface] container.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +62,8 @@ fun ModalBottomSheetOverlay(
   onDismissRequest: () -> Unit,
   modifier: Modifier = Modifier,
   showDragHandle: Boolean = true,
+  maxHeight: Dp = ModalBottomSheetOverlayDefaultMaxHeight,
+  sheetModifier: Modifier = Modifier,
   content: @Composable ColumnScope.() -> Unit,
 ) {
   Box(modifier = modifier.fillMaxSize()) {
@@ -68,9 +77,10 @@ fun ModalBottomSheetOverlay(
     // M3 Bottom Sheet Container
     Surface(
       modifier =
-        Modifier.align(Alignment.BottomCenter)
+        sheetModifier
+          .align(Alignment.BottomCenter)
           .fillMaxWidth()
-          .heightIn(max = 560.dp)
+          .heightIn(max = maxHeight)
           .clip(BottomSheetDefaults.ExpandedShape)
           .clickable(enabled = false) {},
       shape = BottomSheetDefaults.ExpandedShape,

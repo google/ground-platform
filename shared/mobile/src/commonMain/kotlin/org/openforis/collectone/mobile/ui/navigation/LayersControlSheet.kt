@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -44,11 +45,21 @@ import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapLayerActions
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
+import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlayDefaultMaxHeight
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_basemap_subtitle
 import org.openforis.collectone.mobile.resources.mobile_basemap_title
 import org.openforis.collectone.mobile.resources.mobile_close_layers
+
+/**
+ * Maximum height of [LayersControlSheet]: 25% shorter than
+ * [ModalBottomSheetOverlayDefaultMaxHeight] so more of the map stays visible while switching
+ * basemaps and imagery layers.
+ */
+internal val LayersControlSheetMaxHeight = ModalBottomSheetOverlayDefaultMaxHeight * 0.75f
+
+internal const val LAYERS_CONTROL_SHEET_TAG = "layers_control_sheet"
 
 /**
  * Material 3 modal bottom sheet opened by the mobile map's [BasemapPreviewCard] to select the
@@ -66,6 +77,8 @@ internal fun LayersControlSheet(
   ModalBottomSheetOverlay(
     onDismissRequest = { actions.updateLayersSheetOpen(false) },
     showDragHandle = false,
+    maxHeight = LayersControlSheetMaxHeight,
+    sheetModifier = Modifier.testTag(LAYERS_CONTROL_SHEET_TAG),
   ) {
     Column(
       modifier =
@@ -79,7 +92,7 @@ internal fun LayersControlSheet(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
             text = stringResource(Res.string.mobile_basemap_title),
             style = MaterialTheme.typography.titleMedium,
