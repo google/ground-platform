@@ -20,14 +20,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.ui.map.SurveyMap
-import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 
 class WebAppStateTest {
-  private fun SurveyMap.overlayIds() =
-    content.sources.first { it.id == SurveyMapContent.OVERLAY_SOURCE }.features.map { it.id }
-
   @Test
   fun webEntityDetailsTabs_openingSubmissionSelectsHistoryAndSwitchingTabsKeepsIt() {
     val state = WebAppState(dataHolder = sampleDataHolder())

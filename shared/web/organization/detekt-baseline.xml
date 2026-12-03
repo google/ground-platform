@@ -21,6 +21,5 @@
     <ID>LongMethod:OrganizationPurposesPane.kt$@Composable private fun PurposeDialog( title: String, initialTitle: String, initialDescription: String, initialPillar: ImpactPillar?, initialTemplateIds: List&lt;String&gt;, availableTemplates: List&lt;FormTemplate&gt;, onSave: ( title: String, description: String, pillar: ImpactPillar?, templateIds: List&lt;String&gt;, ) -&gt; OrganizationMessage?, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:OrganizationTemplatesPane.kt$@Composable internal fun TemplatesPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
     <ID>SpreadOperator:OrganizationNotice.kt$(resource, *args.toTypedArray())</ID>
-    <ID>UnusedPrivateMember:OrganizationLibraryPanes.kt$@Composable private fun RenameEntryDialog( title: String, initialTitle: String, initialDescription: String, onSave: (title: String, description: String) -&gt; OrganizationMessage?, onDismiss: () -&gt; Unit, )</ID>
   </CurrentIssues>
 </SmellBaseline>

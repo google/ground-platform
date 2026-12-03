@@ -48,6 +48,5 @@
     <ID>NestedBlockDepth:InteractiveLayerMap.kt$@Composable fun InteractiveLayerMapCard( editor: MapFeatureEditor, dataset: EntityDataset, selectedRow: String?, onSelectRow: (String?) -&gt; Unit, modifier: Modifier = Modifier, geometryEditable: Boolean = !dataset.isGenerated, featureNoun: MapFeatureNoun? = null, showLabels: Boolean = true, emptyCamera: CameraPosition = DEFAULT_EDITOR_CAMERA, startInDrawMode: Boolean = false, showAddButtonInHeader: Boolean = true, drawRequestToken: Int = 0, onDrawStateChange: ((isDrawing: Boolean, draftVertexCount: Int) -&gt; Unit)? = null, backdropPolygons: List&lt;List&lt;LatLng&gt;&gt; = emptyList(), )</ID>
     <ID>ReturnCount:InteractiveLayerMap.kt$fun pickDrag(p: ScreenPoint): MapDrag?</ID>
     <ID>ReturnCount:SurveyShareLinkCard.kt$fun isFinderModule(r: Int, c: Int, topR: Int, topC: Int): Boolean?</ID>
-    <ID>UnusedPrivateMember:SurveySharingPane.kt$@Composable private fun CheckboxOption( title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
   </CurrentIssues>
 </SmellBaseline>

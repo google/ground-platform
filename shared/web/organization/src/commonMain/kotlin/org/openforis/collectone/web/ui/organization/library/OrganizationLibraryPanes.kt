@@ -33,12 +33,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,14 +55,9 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_cancel
 import org.openforis.collectone.web.resources.org_delete_item
 import org.openforis.collectone.web.resources.org_edit_item
-import org.openforis.collectone.web.resources.org_field_description_english
-import org.openforis.collectone.web.resources.org_field_title_english
 import org.openforis.collectone.web.resources.org_hide
-import org.openforis.collectone.web.resources.org_save
 import org.openforis.collectone.web.resources.org_show
 import org.openforis.collectone.web.ui.organization.LibraryEntryRow
-import org.openforis.collectone.web.ui.organization.asString
-import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 // The organization page's library tabs: Purposes, Dictionary, and Templates. On "All users" they
 // edit the global library; elsewhere the organization's entries come first and global entries are
@@ -193,58 +185,6 @@ internal fun MonospaceId(id: String) {
     id,
     style = MaterialTheme.typography.labelSmall.copy(fontFamily = appMonospaceFontFamily()),
     color = MaterialTheme.colorScheme.onSurfaceVariant,
-  )
-}
-
-/** Edits the English title and description of a template or Purpose Pack. */
-@Composable
-private fun RenameEntryDialog(
-  title: String,
-  initialTitle: String,
-  initialDescription: String,
-  onSave: (title: String, description: String) -> OrganizationMessage?,
-  onDismiss: () -> Unit,
-) {
-  var entryTitle by remember { mutableStateOf(initialTitle) }
-  var description by remember { mutableStateOf(initialDescription) }
-  var error by remember { mutableStateOf<OrganizationMessage?>(null) }
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    title = { Text(title) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
-          value = entryTitle,
-          onValueChange = {
-            entryTitle = it
-            error = null
-          },
-          label = { Text(stringResource(Res.string.org_field_title_english)) },
-          singleLine = true,
-          isError = error != null,
-          supportingText = error?.let { { Text(it.asString()) } },
-          modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-          value = description,
-          onValueChange = { description = it },
-          label = { Text(stringResource(Res.string.org_field_description_english)) },
-          minLines = 2,
-          modifier = Modifier.fillMaxWidth(),
-        )
-      }
-    },
-    confirmButton = {
-      Button(
-        onClick = { error = onSave(entryTitle, description) },
-        enabled = entryTitle.isNotBlank(),
-      ) {
-        Text(stringResource(Res.string.org_save))
-      }
-    },
-    dismissButton = {
-      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.org_cancel)) }
-    },
   )
 }
 

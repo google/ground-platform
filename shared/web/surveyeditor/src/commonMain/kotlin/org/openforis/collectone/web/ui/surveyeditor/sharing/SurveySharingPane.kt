@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +43,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
@@ -55,11 +53,9 @@ import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_details_remove_item
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing
@@ -414,39 +410,6 @@ private fun InviteRow(actions: SharingActions) {
       modifier = Modifier.padding(top = 10.dp),
     ) {
       Text(stringResource(Res.string.surveyeditor_sharing_invite))
-    }
-  }
-}
-
-@Composable
-private fun CheckboxOption(
-  title: String,
-  description: String,
-  checked: Boolean,
-  onCheckedChange: (Boolean) -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .clickable(role = Role.Checkbox) { onCheckedChange(!checked) }
-        .padding(vertical = 6.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Checkbox(checked = checked, onCheckedChange = null)
-    Spacer(Modifier.width(12.dp))
-    Column {
-      Text(
-        title,
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
-      Text(
-        description,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
     }
   }
 }

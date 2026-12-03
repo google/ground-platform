@@ -14,6 +14,5 @@
     <ID>LongMethod:WebEntityRefPicker.kt$@Composable internal fun WebEntityRefPicker( uiState: DataCollectionUiState, actions: DataCollectionActions, form: FormPreviewItem, )</ID>
     <ID>LongMethod:WebLayerDetailsCard.kt$@Composable internal fun WebLayerDetailsCard( summary: DashboardLayerSummary, layer: MapLayerItem?, onClose: () -&gt; Unit, onShowInTable: () -&gt; Unit, modifier: Modifier = Modifier, onCollapse: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:WebSignInPage.kt$@Composable internal fun WebSignInPage( uiState: OnboardingUiState, actions: OnboardingActions, languageCode: String, notice: String?, onSignIn: () -&gt; Unit, onLanguageChange: (String) -&gt; Unit, header: @Composable (headerActions: @Composable RowScope.() -&gt; Unit) -&gt; Unit, )</ID>
-    <ID>UnusedPrivateMember:WebAppStateTest.kt$WebAppStateTest$private fun SurveyMap.overlayIds()</ID>
   </CurrentIssues>
 </SmellBaseline>
