@@ -19,15 +19,18 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.MapConfig
+import openforis.collectone.v1.survey.SceneStretch
 import openforis.collectone.v1.survey.SurveyArea
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.userdata.SurveySeed
@@ -209,6 +212,30 @@ class ServerApplicationTest {
       closed,
     )
     assertFalse(isListening(port))
+  }
+
+  @Test
+  fun close_cancelsTheImageryComputations() {
+    val inputs = inputs()
+    val store = InMemoryUserDataStore(inputs.seed)
+    val collaborators = ServerCollaborators.from(inputs, store)
+    val application =
+      ServerApplication(inputs, ServerDatabase(store, "in memory"), collaborators).also {
+        application = it
+      }
+    application.start()
+
+    application.close()
+
+    assertFailsWith<CancellationException> {
+      runBlocking {
+        collaborators.imageryAnalytics.sceneTileUrl(
+          "caller",
+          "LANDSAT/LC08/C02/T1_TOA/LC08_227065_20170413",
+          SceneStretch.SCENE_STRETCH_UNSPECIFIED,
+        )
+      }
+    }
   }
 
   @Test

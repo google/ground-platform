@@ -30,6 +30,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import openforis.collectone.v1.data.EntityRecord
@@ -60,7 +61,7 @@ class ImageryAnalytics(
   private val clock: () -> Instant = { Instant.now() },
   maxConcurrentComputations: Int = 8,
   requestsPerMinute: Int = 60,
-) {
+) : AutoCloseable {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val computations = Semaphore(maxConcurrentComputations)
   private val rateLimiter = RateLimiter(requestsPerMinute, clock)
@@ -81,6 +82,14 @@ class ImageryAnalytics(
       clock = clock,
       scope = scope,
     )
+
+  /**
+   * Cancels the computations in progress and those waiting to start. Calls waiting for one, and
+   * calls made afterwards, fail with a `CancellationException`.
+   */
+  override fun close() {
+    scope.cancel()
+  }
 
   /** Elevation and population of [plot], for the caller identified by [callerKey]. */
   suspend fun statistics(callerKey: String, plot: PlotGeometry): GetPlotStatisticsResponse {

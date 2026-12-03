@@ -21,6 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -86,6 +87,26 @@ class ImageryAnalyticsTest {
         "v" to mapOf("NDVI" to 0.32, "NDFI" to null, "SWIR1" to 0.27),
       ),
     )
+
+  @Test
+  fun close_failsLaterCalls_withoutComputingAnything() = runTest {
+    val analytics = analytics()
+
+    analytics.close()
+
+    assertFailsWith<CancellationException> {
+      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, window = null)
+    }
+    assertFailsWith<CancellationException> {
+      analytics.sceneTileUrl(
+        "user",
+        "LANDSAT/LC08/C02/T1_TOA/LC08_227065_20170413",
+        SceneStretch.SCENE_STRETCH_UNSPECIFIED,
+      )
+    }
+    assertEquals(emptyList(), computed)
+    assertEquals(emptyList(), tiles)
+  }
 
   @Test
   fun templates_allLoadAsFunctionsWithTheExpectedArguments() {

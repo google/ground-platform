@@ -17,12 +17,14 @@ import com.linecorp.armeria.common.HttpMethod
 import com.linecorp.armeria.common.grpc.GrpcSerializationFormats
 import com.linecorp.armeria.server.Server
 import com.linecorp.armeria.server.ServerBuilder
+import com.linecorp.armeria.server.ServerListener
 import com.linecorp.armeria.server.cors.CorsService
 import com.linecorp.armeria.server.grpc.GrpcService
 import com.linecorp.armeria.server.healthcheck.HealthCheckService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import openforis.collectone.v1.data.DataServiceServer
 import openforis.collectone.v1.library.LibraryServiceServer
 import openforis.collectone.v1.survey.GeoDataServiceServer
@@ -71,7 +73,8 @@ const val MAX_RPC_PARALLELISM = 64
  * With [dataResetEnabled] (development only, independent of [debugUiEnabled]), `POST /debug/reset`
  * also restores the store's initial data, as tests that change data need between runs.
  *
- * Up to `rpcParallelism` RPC handlers run at once in this instance (`RPC_PARALLELISM`).
+ * Up to `rpcParallelism` RPC handlers run at once in this instance (`RPC_PARALLELISM`). Stopping
+ * the server cancels the handlers that are still running.
  */
 object UserDataServer {
   fun create(
@@ -92,7 +95,8 @@ object UserDataServer {
     // Up to [rpcParallelism] RPC handlers run at once on this dispatcher between store calls; store
     // I/O runs on the store's own threads, so other RPCs proceed while one waits for it.
     // Correctness doesn't depend on the limit: each Mutate* RPC checks replays and versions in its
-    // write transaction.
+    // write transaction. The scope is the server's: it is cancelled once the server has stopped,
+    // which ends the handlers still running then.
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val scope =
       CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(rpcParallelism))
@@ -152,6 +156,7 @@ object UserDataServer {
         .service("/healthz", HealthCheckService.of())
         .service("/health", HealthCheckService.of())
         .service("/client-errors", ClientErrorWebService.decoratedService())
+        .serverListener(ServerListener.builder().whenStopped { scope.cancel() }.build())
     registerBalloonServices(server, backend, authenticator, scope, publicWebUrl)
     if (debugUiEnabled) {
       server

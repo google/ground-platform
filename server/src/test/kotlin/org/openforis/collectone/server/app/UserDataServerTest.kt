@@ -31,9 +31,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.GetSurveyResponse
@@ -41,6 +46,10 @@ import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
 import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.server.auth.Authenticator
+import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.service.UserDataBackend
 import org.openforis.collectone.server.service.sampleBackend
 
 /** Calls a running server over gRPC-Web (as browsers and the app do) and over native gRPC. */
@@ -240,6 +249,48 @@ class UserDataServerTest {
   /** Response messages and grpc-status (from the headers or the trailers) of a gRPC-Web call. */
   private class GrpcWebResponse(val messages: List<ByteArray>, val status: Int?)
 
+  @Test
+  fun stop_cancelsTheCallsStillRunning() {
+    val reading = CompletableDeferred<Unit>()
+    val cancelled = CompletableDeferred<Unit>()
+    val stuckStore =
+      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
+        override suspend fun <T> read(block: (UserDataReader) -> T): T {
+          reading.complete(Unit)
+          try {
+            awaitCancellation()
+          } finally {
+            cancelled.complete(Unit)
+          }
+        }
+      }
+    val stuckServer = UserDataServer.create(UserDataBackend(stuckStore), port = 0)
+    stuckServer.start().join()
+    val request = GetSurveyRequest.ADAPTER.encode(GetSurveyRequest(survey_id = KENYA))
+    HttpClient.newHttpClient()
+      .sendAsync(
+        HttpRequest.newBuilder(
+            URI(
+              "http://127.0.0.1:${stuckServer.activeLocalPort()}" +
+                "/openforis.collectone.v1.survey.SurveyService/GetSurvey"
+            )
+          )
+          .header("content-type", "application/grpc-web+proto")
+          .header("x-grpc-web", "1")
+          .POST(HttpRequest.BodyPublishers.ofByteArray(grpcWebFrame(request)))
+          .build(),
+        HttpResponse.BodyHandlers.discarding(),
+      )
+    runBlocking { withTimeout(STUCK_CALL_TIMEOUT) { reading.await() } }
+
+    stuckServer.stop().join()
+
+    runBlocking { withTimeout(STUCK_CALL_TIMEOUT) { cancelled.await() } }
+  }
+
+  private fun grpcWebFrame(message: ByteArray): ByteArray =
+    ByteBuffer.allocate(5 + message.size).put(0).putInt(message.size).put(message).array()
+
   /** Sends one gRPC-Web request and returns its messages and status. */
   private fun grpcWeb(
     path: String,
@@ -247,7 +298,6 @@ class UserDataServerTest {
     base: String = baseUrl,
     headers: Map<String, String> = emptyMap(),
   ): GrpcWebResponse {
-    val body = ByteBuffer.allocate(5 + request.size).put(0).putInt(request.size).put(request)
     val response =
       HttpClient.newHttpClient()
         .send(
@@ -255,7 +305,7 @@ class UserDataServerTest {
             .header("content-type", "application/grpc-web+proto")
             .header("x-grpc-web", "1")
             .apply { headers.forEach { (name, value) -> header(name, value) } }
-            .POST(HttpRequest.BodyPublishers.ofByteArray(body.array()))
+            .POST(HttpRequest.BodyPublishers.ofByteArray(grpcWebFrame(request)))
             .build(),
           HttpResponse.BodyHandlers.ofByteArray(),
         )
@@ -287,6 +337,7 @@ class UserDataServerTest {
   }
 
   companion object {
+    val STUCK_CALL_TIMEOUT = 10.seconds
     const val KENYA = "00000033-6b50-51cd-ac94-baea2ea06d65"
     const val LIST_SURVEY_OVERVIEWS =
       "/openforis.collectone.v1.survey.SurveyService/ListSurveyOverviews"

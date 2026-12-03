@@ -119,7 +119,8 @@ constructor(
 
   /**
    * Stops the server and releases what it holds: the trash purge and the collaborators first, then
-   * the HTTP server once its calls have drained, and the database last.
+   * the HTTP server once its calls have drained (which also cancels the handlers still running),
+   * then the imagery computations nobody waits for any more, and the database last.
    */
   override fun close() {
     trashPurge.close()
@@ -128,6 +129,7 @@ constructor(
     collaborators.inviteNotifier.close()
     collaborators.entityEnricher.close()
     server.stop().join()
+    collaborators.imageryAnalytics.close()
     database.close()
   }
 
