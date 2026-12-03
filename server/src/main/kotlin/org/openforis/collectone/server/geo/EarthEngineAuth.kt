@@ -61,35 +61,70 @@ internal class EarthEngineAuth(
       "Earth Engine credentials are not configured (set EE_SERVICE_ACCOUNT_FILE or EE_SERVICE_ACCOUNT_JSON)"
 
     /**
-     * Reads the key from `EE_SERVICE_ACCOUNT_JSON`, or the file named by `EE_SERVICE_ACCOUNT_FILE`
-     * (environment, system property, or server build config), and the project from `EE_PROJECT_ID`.
-     * Returns `null` when no readable key is configured.
+     * The credentials [settings] name: the key in [EarthEngineSettings.serviceAccountJson], or else
+     * the file at [EarthEngineSettings.serviceAccountFile]. Returns `null` when no readable key is
+     * configured.
      */
-    fun fromEnvironment(): EarthEngineAuth? {
-      val jsonEnv = System.getenv("EE_SERVICE_ACCOUNT_JSON")?.takeIf { it.isNotBlank() }
-      val fileEnv =
-        System.getenv("EE_SERVICE_ACCOUNT_FILE")?.takeIf { it.isNotBlank() }
-          ?: System.getProperty("EE_SERVICE_ACCOUNT_FILE")?.takeIf { it.isNotBlank() }
-          ?: ServerBuildConfig.eeServiceAccountFile?.takeIf { it.isNotBlank() }
-
-      val projectIdOverride =
-        System.getenv("EE_PROJECT_ID")?.takeIf { it.isNotBlank() }
-          ?: System.getProperty("EE_PROJECT_ID")?.takeIf { it.isNotBlank() }
-          ?: ServerBuildConfig.eeProjectId?.takeIf { it.isNotBlank() }
-
+    fun from(settings: EarthEngineSettings): EarthEngineAuth? {
+      val json = settings.serviceAccountJson
+      val path = settings.serviceAccountFile
       val streamProvider: (() -> InputStream) =
         when {
-          jsonEnv != null -> {
-            { ByteArrayInputStream(jsonEnv.toByteArray(Charsets.UTF_8)) }
+          json != null -> {
+            { ByteArrayInputStream(json.toByteArray(Charsets.UTF_8)) }
           }
-          fileEnv != null -> {
-            val file = File(fileEnv)
+          path != null -> {
+            val file = File(path)
             if (!file.isFile || !file.canRead()) return null
             { file.inputStream() }
           }
           else -> return null
         }
-      return EarthEngineAuth(streamProvider, projectIdOverride)
+      return EarthEngineAuth(streamProvider, settings.projectId)
+    }
+  }
+}
+
+/**
+ * Where the Earth Engine service account key and Cloud project come from: the key itself
+ * (`EE_SERVICE_ACCOUNT_JSON`) or the path of its file (`EE_SERVICE_ACCOUNT_FILE`), and the project
+ * that overrides the key's own (`EE_PROJECT_ID`). Unset or blank settings are `null`.
+ */
+data class EarthEngineSettings(
+  val serviceAccountJson: String? = null,
+  val serviceAccountFile: String? = null,
+  val projectId: String? = null,
+) {
+  // Keeps the service account key out of logs and test failure messages.
+  override fun toString(): String =
+    "EarthEngineSettings(serviceAccountJson=${if (serviceAccountJson == null) "null" else "***"}, " +
+      "serviceAccountFile=$serviceAccountFile, projectId=$projectId)"
+
+  companion object {
+    /**
+     * The settings in [env]. The key file and the project fall back to the [systemProperty] of the
+     * same name and then to the value the server was built with ([buildConfigFile],
+     * [buildConfigProjectId]: `local.properties` at build time), so a local server needs no
+     * environment.
+     */
+    fun fromEnv(
+      env: (String) -> String?,
+      systemProperty: (String) -> String? = System::getProperty,
+      buildConfigFile: String? = ServerBuildConfig.eeServiceAccountFile,
+      buildConfigProjectId: String? = ServerBuildConfig.eeProjectId,
+    ): EarthEngineSettings {
+      fun String?.orNullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
+      return EarthEngineSettings(
+        serviceAccountJson = env("EE_SERVICE_ACCOUNT_JSON").orNullIfBlank(),
+        serviceAccountFile =
+          env("EE_SERVICE_ACCOUNT_FILE").orNullIfBlank()
+            ?: systemProperty("EE_SERVICE_ACCOUNT_FILE").orNullIfBlank()
+            ?: buildConfigFile.orNullIfBlank(),
+        projectId =
+          env("EE_PROJECT_ID").orNullIfBlank()
+            ?: systemProperty("EE_PROJECT_ID").orNullIfBlank()
+            ?: buildConfigProjectId.orNullIfBlank(),
+      )
     }
   }
 }

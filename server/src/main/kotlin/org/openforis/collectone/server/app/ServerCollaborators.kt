@@ -67,7 +67,7 @@ internal class ServerCollaborators(
       val config = inputs.config
       val topicNotifier = topicNotifier(config)
       val messageLog = MessageLogRecorder()
-      val earthEngineTiles = EarthEngineTileClient.fromEnvironment()
+      val earthEngineTiles = EarthEngineTileClient.fromSettings(config.earthEngine)
       return ServerCollaborators(
         topicNotifier = topicNotifier,
         messageLog = messageLog,
@@ -83,7 +83,10 @@ internal class ServerCollaborators(
         entityEnricher = entityEnricher(store, config.whisp, topicNotifier),
         earthEngineTiles = earthEngineTiles,
         imageryAnalytics =
-          ImageryAnalytics(EarthEngineValueClient.fromEnvironment(), earthEngineTiles),
+          ImageryAnalytics(
+            EarthEngineValueClient.fromSettings(config.earthEngine),
+            earthEngineTiles,
+          ),
         authenticator = authenticator(config, inputs.passlist),
       )
     }
@@ -148,7 +151,7 @@ internal fun geoIdRegistrar(
 /** The sender of [email]'s mode; `brevo` without an API key falls back to logging the emails. */
 internal fun emailSender(email: EmailConfig): EmailSender =
   when (email.mode) {
-    "brevo" -> {
+    EmailMode.BREVO -> {
       if (email.brevoApiKey.isBlank()) {
         logger.warn(
           "EMAIL_MODE=brevo but BREVO_API_KEY is unset; falling back to LoggingEmailSender"
@@ -162,13 +165,12 @@ internal fun emailSender(email: EmailConfig): EmailSender =
         )
       }
     }
-    "log" -> LoggingEmailSender
-    else -> error("Unknown EMAIL_MODE \"${email.mode}\" (expected brevo or log)")
+    EmailMode.LOG -> LoggingEmailSender
   }
 
 internal fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authenticator =
   when (config.authMode) {
-    "dev" ->
+    AuthMode.DEV ->
       Authenticator.dev(
         firebase =
           Authenticator.firebase(
@@ -179,13 +181,12 @@ internal fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authe
         passlist = passlist,
         adminEmails = config.adminEmails,
       )
-    "firebase" ->
+    AuthMode.FIREBASE ->
       Authenticator.firebase(
         config.firebaseProjectId,
         adminEmails = config.adminEmails,
         passlist = passlist,
       )
-    else -> error("Unknown AUTH_MODE \"${config.authMode}\" (expected dev or firebase)")
   }
 
 /**

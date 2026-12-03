@@ -46,8 +46,9 @@ class ImageryAnalyticsLiveTest {
   @Test
   fun computesStatisticsSeriesAndScenesWithEarthEngine() = runTest {
     if (!enabled) return@runTest
-    val tiles = EarthEngineTileClient.fromEnvironment()
-    val analytics = ImageryAnalytics(EarthEngineValueClient.fromEnvironment(), tiles)
+    val settings = EarthEngineSettings.fromEnv(System::getenv)
+    val tiles = EarthEngineTileClient.fromSettings(settings)
+    val analytics = ImageryAnalytics(EarthEngineValueClient.fromSettings(settings), tiles)
 
     val statistics = analytics.statistics("live-test", plot)
     println("Statistics: $statistics")

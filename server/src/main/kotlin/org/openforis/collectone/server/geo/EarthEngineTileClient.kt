@@ -71,15 +71,16 @@ interface EarthEngineTileClient {
     }
 
     /**
-     * Initializes an [EarthEngineTileClient] from environment variables, system properties, or the
-     * server build config.
+     * A client that calls Earth Engine with the credentials [settings] name, or one that fails
+     * every call with `UNAVAILABLE` when they name none.
      */
-    fun fromEnvironment(
+    fun fromSettings(
+      settings: EarthEngineSettings,
       clock: () -> Instant = { Instant.now() },
       httpClient: HttpClient = HttpClient.newHttpClient(),
     ): EarthEngineTileClient {
       val auth =
-        EarthEngineAuth.fromEnvironment()
+        EarthEngineAuth.from(settings)
           ?: return object : EarthEngineTileClient {
             override fun resolve(expression: Expression): ResolvedTileUrl {
               throw Status.UNAVAILABLE.withDescription(EarthEngineAuth.NOT_CONFIGURED)

@@ -16,6 +16,7 @@ package org.openforis.collectone.server.app
 import java.util.Properties
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -32,7 +33,7 @@ class ServerConfigTest {
     val config = config()
 
     assertEquals(8080, config.port)
-    assertEquals("dev", config.authMode)
+    assertEquals(AuthMode.DEV, config.authMode)
     assertEquals("collect-one-dev", config.firebaseProjectId)
     assertTrue(config.debugUiEnabled)
     assertTrue(config.debugResetEnabled)
@@ -43,7 +44,7 @@ class ServerConfigTest {
     assertNull(config.seedPath)
     assertEquals(
       EmailConfig(
-        mode = "log",
+        mode = EmailMode.LOG,
         brevoApiKey = "",
         from = OutboundEmail.DEFAULT_FROM_EMAIL,
         fromName = OutboundEmail.DEFAULT_FROM_NAME,
@@ -94,8 +95,37 @@ class ServerConfigTest {
   fun blankModesAndProjects_fallBackToTheDefaults() {
     val config = config("AUTH_MODE" to " ", "FIREBASE_PROJECT_ID" to "")
 
-    assertEquals("dev", config.authMode)
+    assertEquals(AuthMode.DEV, config.authMode)
     assertEquals("collect-one-dev", config.firebaseProjectId)
+  }
+
+  @Test
+  fun firebaseMode_isSelectedByItsExactName() {
+    assertEquals(AuthMode.FIREBASE, config("AUTH_MODE" to "firebase").authMode)
+  }
+
+  @Test
+  fun anUnknownAuthMode_failsWithTheValidValues() {
+    for (unknown in listOf("ldap", "Firebase", " dev")) {
+      val error = assertFailsWith<IllegalArgumentException> { config("AUTH_MODE" to unknown) }
+
+      assertEquals("Unknown AUTH_MODE \"$unknown\" (expected one of: dev, firebase)", error.message)
+    }
+  }
+
+  @Test
+  fun anUnknownEmailMode_failsWithTheValidValues() {
+    val error = assertFailsWith<IllegalArgumentException> { config("EMAIL_MODE" to "smtp") }
+
+    assertEquals("Unknown EMAIL_MODE \"smtp\" (expected one of: brevo, log)", error.message)
+  }
+
+  @Test
+  fun earthEngineSettings_comeFromTheEnvironment() {
+    val config = config("EE_SERVICE_ACCOUNT_JSON" to "{}", "EE_PROJECT_ID" to "my-ee-project")
+
+    assertEquals("{}", config.earthEngine.serviceAccountJson)
+    assertEquals("my-ee-project", config.earthEngine.projectId)
   }
 
   @Test
@@ -122,8 +152,11 @@ class ServerConfigTest {
 
   @Test
   fun aBrevoKey_selectsBrevo_unlessTheModeSaysOtherwise() {
-    assertEquals("brevo", config("BREVO_API_KEY" to "xkeysib-test").email.mode)
-    assertEquals("log", config("BREVO_API_KEY" to "xkeysib-test", "EMAIL_MODE" to "LOG").email.mode)
+    assertEquals(EmailMode.BREVO, config("BREVO_API_KEY" to "xkeysib-test").email.mode)
+    assertEquals(
+      EmailMode.LOG,
+      config("BREVO_API_KEY" to "xkeysib-test", "EMAIL_MODE" to "LOG").email.mode,
+    )
   }
 
   @Test
@@ -139,11 +172,11 @@ class ServerConfigTest {
 
     val config = config("EMAIL_FROM" to "env@example.org", properties = properties)
 
-    assertEquals("brevo", config.email.mode)
+    assertEquals(EmailMode.BREVO, config.email.mode)
     assertEquals("xkeysib-local", config.email.brevoApiKey)
     assertEquals("env@example.org", config.email.from)
     assertEquals("http://localhost:8092", config.email.publicWebUrl)
-    assertEquals("dev", config.authMode)
+    assertEquals(AuthMode.DEV, config.authMode)
   }
 
   @Test

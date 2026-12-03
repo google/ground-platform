@@ -14,7 +14,6 @@
 package org.openforis.collectone.server.app
 
 import kotlin.test.Test
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import org.openforis.collectone.server.auth.EmailPasslist
@@ -70,13 +69,5 @@ class ServerCollaboratorsTest {
   @Test
   fun emailSender_brevoWithoutAKey_logsTheEmailsInstead() {
     assertSame(LoggingEmailSender, emailSender(config("EMAIL_MODE" to "brevo").email))
-  }
-
-  @Test
-  fun unknownModes_failTheStartup() {
-    assertFailsWith<IllegalStateException> { emailSender(config("EMAIL_MODE" to "smtp").email) }
-    assertFailsWith<IllegalStateException> {
-      authenticator(config("AUTH_MODE" to "ldap"), EmailPasslist.parse(null))
-    }
   }
 }

@@ -23,35 +23,35 @@ class DebugResetSettingTest {
 
   @Test
   fun localDevRun_servesReset() {
-    assertTrue(debugResetEnabled(env(), authMode = "dev"))
+    assertTrue(debugResetEnabled(env(), authMode = AuthMode.DEV))
   }
 
   @Test
   fun devModeOnCloudRun_doesNotServeReset() {
-    assertFalse(debugResetEnabled(env("K_SERVICE" to "c1-server"), authMode = "dev"))
+    assertFalse(debugResetEnabled(env("K_SERVICE" to "c1-server"), authMode = AuthMode.DEV))
   }
 
   @Test
   fun firebaseMode_doesNotServeReset() {
-    assertFalse(debugResetEnabled(env(), authMode = "firebase"))
+    assertFalse(debugResetEnabled(env(), authMode = AuthMode.FIREBASE))
   }
 
   @Test
   fun explicitTrue_servesResetOnCloudRun() {
     val env = env("K_SERVICE" to "c1-server", "DEBUG_RESET_ENABLED" to "true")
 
-    assertTrue(debugResetEnabled(env, authMode = "dev"))
+    assertTrue(debugResetEnabled(env, authMode = AuthMode.DEV))
   }
 
   @Test
   fun explicitFalse_turnsResetOffForALocalDevRun() {
-    assertFalse(debugResetEnabled(env("DEBUG_RESET_ENABLED" to "FALSE"), authMode = "dev"))
+    assertFalse(debugResetEnabled(env("DEBUG_RESET_ENABLED" to "FALSE"), authMode = AuthMode.DEV))
   }
 
   @Test
   fun unrecognizedValue_fallsBackToTheDefault() {
     val env = env("K_SERVICE" to "c1-server", "DEBUG_RESET_ENABLED" to "yes")
 
-    assertFalse(debugResetEnabled(env, authMode = "dev"))
+    assertFalse(debugResetEnabled(env, authMode = AuthMode.DEV))
   }
 }

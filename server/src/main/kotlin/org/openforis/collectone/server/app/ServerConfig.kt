@@ -15,6 +15,7 @@ package org.openforis.collectone.server.app
 
 import java.util.Properties
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
+import org.openforis.collectone.server.geo.EarthEngineSettings
 import org.openforis.collectone.server.geo.HttpWhispClient
 import org.openforis.collectone.server.messaging.InviteEmailTemplates
 import org.openforis.collectone.server.messaging.OutboundEmail
@@ -23,13 +24,12 @@ import org.openforis.collectone.server.service.WhispEntityEnricher
 /**
  * The server's settings, read once at startup from the environment variables documented on [main].
  * Reading them is kept apart from building the server so the defaults and fallbacks can be tested
- * without starting it. Values are kept as given: [main] rejects an unknown [authMode] or
- * [EmailConfig.mode] when it builds the authenticator or the email sender.
+ * without starting it. An unknown [authMode] or [EmailConfig.mode] fails the read, and so the
+ * startup, with a message that lists the valid values.
  */
 internal data class ServerConfig(
   val port: Int,
-  /** `dev` or `firebase`. */
-  val authMode: String,
+  val authMode: AuthMode,
   val firebaseProjectId: String,
   val debugUiEnabled: Boolean,
   val debugResetEnabled: Boolean,
@@ -47,6 +47,7 @@ internal data class ServerConfig(
   val email: EmailConfig,
   val whisp: WhispConfig = WhispConfig(),
   val agStack: AgStackConfig = AgStackConfig(),
+  val earthEngine: EarthEngineSettings = EarthEngineSettings(),
   val mobileClientVersion: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
 ) {
   companion object {
@@ -68,17 +69,18 @@ internal data class ServerConfig(
           ?: default
       fun flag(name: String): Boolean? = env(name)?.lowercase()?.toBooleanStrictOrNull()
 
-      val authMode = env("AUTH_MODE")?.takeIf { it.isNotBlank() } ?: "dev"
+      val authMode =
+        env("AUTH_MODE")?.takeIf { it.isNotBlank() }?.let(AuthMode::parse) ?: AuthMode.DEV
       val brevoApiKey = setting("BREVO_API_KEY")
       return ServerConfig(
         port = env("PORT")?.toIntOrNull() ?: DEFAULT_PORT,
         authMode = authMode,
         firebaseProjectId =
           env("FIREBASE_PROJECT_ID")?.takeIf { it.isNotBlank() } ?: DEFAULT_FIREBASE_PROJECT_ID,
-        debugUiEnabled = flag("DEBUG_UI_ENABLED") ?: (authMode == "dev"),
+        debugUiEnabled = flag("DEBUG_UI_ENABLED") ?: (authMode == AuthMode.DEV),
         debugResetEnabled = debugResetEnabled(env, authMode),
         rpcParallelism = rpcParallelism(env),
-        fcmEnabled = flag("FCM_ENABLED") ?: (authMode == "firebase"),
+        fcmEnabled = flag("FCM_ENABLED") ?: (authMode == AuthMode.FIREBASE),
         adminEmails =
           (builtInAdminEmails + "," + env("ADMIN_EMAILS").orEmpty())
             .split(',')
@@ -90,7 +92,8 @@ internal data class ServerConfig(
         email =
           EmailConfig(
             mode =
-              setting("EMAIL_MODE", if (brevoApiKey.isNotEmpty()) "brevo" else "log").lowercase(),
+              setting("EMAIL_MODE").takeIf { it.isNotEmpty() }?.let(EmailMode::parse)
+                ?: if (brevoApiKey.isNotEmpty()) EmailMode.BREVO else EmailMode.LOG,
             brevoApiKey = brevoApiKey,
             from = setting("EMAIL_FROM", OutboundEmail.DEFAULT_FROM_EMAIL),
             fromName = setting("EMAIL_FROM_NAME", OutboundEmail.DEFAULT_FROM_NAME),
@@ -108,6 +111,7 @@ internal data class ServerConfig(
             apiKey = setting("AGSTACK_API_KEY"),
             authToken = setting("AGSTACK_AUTH_TOKEN"),
           ),
+        earthEngine = EarthEngineSettings.fromEnv(env),
         mobileClientVersion =
           MobileClientVersionPolicy(
             latestVersion = setting("LATEST_MOBILE_VERSION"),
@@ -122,9 +126,47 @@ internal data class ServerConfig(
   }
 }
 
-/** How invitation emails are sent: [mode] `brevo` (with [brevoApiKey]) or `log`. */
+/**
+ * How callers are authenticated (`AUTH_MODE`): [DEV] trusts development headers, and [FIREBASE]
+ * requires a Firebase Authentication ID token. [setting] is the value that selects the mode.
+ */
+internal enum class AuthMode(val setting: String) {
+  DEV("dev"),
+  FIREBASE("firebase");
+
+  override fun toString(): String = setting
+
+  companion object {
+    /** The mode whose [setting] is exactly [value]; any other value is an error. */
+    fun parse(value: String): AuthMode =
+      requireNotNull(entries.firstOrNull { it.setting == value }) {
+        "Unknown AUTH_MODE \"$value\" (expected one of: ${entries.joinToString()})"
+      }
+  }
+}
+
+/**
+ * How invitation emails are sent (`EMAIL_MODE`): [BREVO] through the Brevo HTTP API, or [LOG] to
+ * record them in memory only. [setting] is the value that selects the mode.
+ */
+internal enum class EmailMode(val setting: String) {
+  BREVO("brevo"),
+  LOG("log");
+
+  override fun toString(): String = setting
+
+  companion object {
+    /** The mode whose [setting] is [value], ignoring case; any other value is an error. */
+    fun parse(value: String): EmailMode =
+      requireNotNull(entries.firstOrNull { it.setting == value.lowercase() }) {
+        "Unknown EMAIL_MODE \"$value\" (expected one of: ${entries.joinToString()})"
+      }
+  }
+}
+
+/** How invitation emails are sent: [mode], with [brevoApiKey] for [EmailMode.BREVO]. */
 internal data class EmailConfig(
-  val mode: String,
+  val mode: EmailMode,
   val brevoApiKey: String,
   val from: String,
   val fromName: String,

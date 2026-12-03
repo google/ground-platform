@@ -40,11 +40,15 @@ fun interface EarthEngineValueClient {
       throw Status.UNAVAILABLE.withDescription(EarthEngineAuth.NOT_CONFIGURED).asRuntimeException()
     }
 
-    /** Calls Earth Engine with the credentials from [EarthEngineAuth.fromEnvironment]. */
-    fun fromEnvironment(
-      httpClient: HttpClient = HttpClient.newHttpClient()
+    /**
+     * Calls Earth Engine with the credentials [settings] name, or is [unavailable] when they name
+     * none.
+     */
+    fun fromSettings(
+      settings: EarthEngineSettings,
+      httpClient: HttpClient = HttpClient.newHttpClient(),
     ): EarthEngineValueClient =
-      EarthEngineAuth.fromEnvironment()?.let { GoogleEarthEngineValueFetcher(it, httpClient) }
+      EarthEngineAuth.from(settings)?.let { GoogleEarthEngineValueFetcher(it, httpClient) }
         ?: unavailable()
   }
 }

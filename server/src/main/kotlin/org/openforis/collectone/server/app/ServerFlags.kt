@@ -22,9 +22,9 @@ package org.openforis.collectone.server.app
  * default, even in `dev` mode: a demo deployment has to opt in, and a forgotten setting fails safe.
  * Local servers, tests, and end-to-end scripts that reset between runs keep it without setup.
  */
-internal fun debugResetEnabled(env: (String) -> String?, authMode: String): Boolean =
+internal fun debugResetEnabled(env: (String) -> String?, authMode: AuthMode): Boolean =
   env("DEBUG_RESET_ENABLED")?.trim()?.lowercase()?.toBooleanStrictOrNull()
-    ?: (authMode == "dev" && env("K_SERVICE").isNullOrBlank())
+    ?: (authMode == AuthMode.DEV && env("K_SERVICE").isNullOrBlank())
 
 /**
  * How many RPC handlers may run at once in this instance: `RPC_PARALLELISM` from [env] when it's a
