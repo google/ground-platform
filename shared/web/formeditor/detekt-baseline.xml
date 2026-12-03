@@ -38,8 +38,6 @@
     <ID>LongMethod:TemplateUpdateReviewCard.kt$@Composable internal fun TemplateUpdateReviewCard( uiState: FormEditorUiState, actions: TemplateActions, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ValidationEditor.kt$@Composable internal fun ValidationEditor( uiState: FormEditorUiState, actions: QuestionActions, question: EditorQuestion, )</ID>
     <ID>LongMethod:WebLayoutCanvasPanel.kt$@Composable internal fun WebLayoutCanvasPanel( uiState: FormEditorUiState, selectionActions: FormSelectionActions, settingsActions: FormSettingsActions, questionActions: QuestionActions, sectionActions: SectionActions, modifier: Modifier = Modifier, )</ID>
-    <ID>MatchingDeclarationName:DragReorder.kt$DragReorderState</ID>
-    <ID>MatchingDeclarationName:FormPropertiesPane.kt$AdvancedDisclosure</ID>
     <ID>VariableNaming:FlowLayout.kt$FlowLayout$val BranchGap: Dp = 48.dp</ID>
   </CurrentIssues>
 </SmellBaseline>

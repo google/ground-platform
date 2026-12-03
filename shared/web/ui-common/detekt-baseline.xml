@@ -14,7 +14,6 @@
     <ID>LongMethod:WizardIllustrations.kt$private fun DrawScope.drawFieldSurveyGraphic()</ID>
     <ID>LoopWithTooManyJumpStatements:DropdownFieldClickTarget.kt$while</ID>
     <ID>LoopWithTooManyJumpStatements:IsoLanguages.kt$IsoLanguages$for</ID>
-    <ID>MatchingDeclarationName:PlatformTextFilePicker.kt$TextFilePickResult</ID>
     <ID>SpreadOperator:EditorTextResolve.kt$(res, *args.map { resolveArg(it) }.toTypedArray())</ID>
     <ID>SpreadOperator:EditorTextResolve.kt$(res, quantity, *args.map { resolveArg(it) }.toTypedArray())</ID>
     <ID>SpreadOperator:ImpactTextResolve.kt$(key.resource, *resolveArgs(args))</ID>

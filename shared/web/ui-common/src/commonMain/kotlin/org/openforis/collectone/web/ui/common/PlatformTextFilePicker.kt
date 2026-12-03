@@ -13,18 +13,6 @@
  */
 package org.openforis.collectone.web.ui.common
 
-import org.openforis.collectone.app.ui.text.UiText
-
-/** Outcome of picking a text file (e.g. GeoJSON or KML) with [openPlatformTextFilePicker]. */
-sealed interface TextFilePickResult {
-  data class Picked(val fileName: String, val text: String) : TextFilePickResult
-
-  data object Cancelled : TextFilePickResult
-
-  /** The file couldn't be picked or read; [message] says why, in the user's language. */
-  data class Failed(val message: UiText) : TextFilePickResult
-}
-
 /**
  * Picks a file and reads it as text: [accept] lists file extensions or MIME types, as in an HTML
  * `<input type="file" accept>`. Callers should take a picker function as a parameter (defaulting to

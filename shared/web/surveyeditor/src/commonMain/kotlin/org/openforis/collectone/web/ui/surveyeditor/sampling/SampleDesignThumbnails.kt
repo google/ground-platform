@@ -60,18 +60,6 @@ import org.openforis.collectone.web.resources.surveyeditor_thumbnail_random
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_stratified
 import org.openforis.collectone.web.ui.surveyeditor.area.text
 
-/** Colors used to draw a sample design thumbnail. */
-internal data class ThumbnailColors(
-  /** Fill of the area being sampled. */
-  val area: Color,
-  /** Outline of the area being sampled. */
-  val areaOutline: Color,
-  /** Sample plots. */
-  val plot: Color,
-  /** Sample points inside a plot. */
-  val sample: Color,
-)
-
 /**
  * A single-choice picker that shows each option as a selectable card with a drawn thumbnail above
  * its label, in place of a dropdown.

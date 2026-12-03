@@ -45,7 +45,6 @@
     <ID>LongMethod:SurveyLifecycleMenu.kt$@Composable fun SurveyStatusBadgeMenu( lifecycleState: SurveyLifecycleState, canManageSurvey: Boolean, hasUnpublishedChanges: Boolean = false, onSelectState: (SurveyLifecycleState) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SurveyShareLinkCard.kt$@Composable internal fun SurveyShareLinkAndQrCard( surveyId: String, surveyTitle: String, isUnlisted: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SurveySharingPane.kt$@Composable fun SharingContent( uiState: SurveySharingUiState, actions: SharingActions, modifier: Modifier = Modifier, )</ID>
-    <ID>MatchingDeclarationName:SampleDesignThumbnails.kt$ThumbnailColors</ID>
     <ID>NestedBlockDepth:InteractiveLayerMap.kt$@Composable fun InteractiveLayerMapCard( editor: MapFeatureEditor, dataset: EntityDataset, selectedRow: String?, onSelectRow: (String?) -&gt; Unit, modifier: Modifier = Modifier, geometryEditable: Boolean = !dataset.isGenerated, featureNoun: MapFeatureNoun? = null, showLabels: Boolean = true, emptyCamera: CameraPosition = DEFAULT_EDITOR_CAMERA, startInDrawMode: Boolean = false, showAddButtonInHeader: Boolean = true, drawRequestToken: Int = 0, onDrawStateChange: ((isDrawing: Boolean, draftVertexCount: Int) -&gt; Unit)? = null, backdropPolygons: List&lt;List&lt;LatLng&gt;&gt; = emptyList(), )</ID>
     <ID>ReturnCount:InteractiveLayerMap.kt$fun pickDrag(p: ScreenPoint): MapDrag?</ID>
     <ID>ReturnCount:SurveyShareLinkCard.kt$fun isFinderModule(r: Int, c: Int, topR: Int, topC: Int): Boolean?</ID>

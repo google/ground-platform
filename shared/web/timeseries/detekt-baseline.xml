@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MatchingDeclarationName:TimeSeriesPicker.kt$PickerOption&lt;T&gt;</ID>
     <ID>TooGenericExceptionCaught:TimeSeriesViewModel.kt$TimeSeriesViewModel$e: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

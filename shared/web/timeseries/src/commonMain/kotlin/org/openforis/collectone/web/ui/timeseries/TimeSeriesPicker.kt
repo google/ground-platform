@@ -62,17 +62,6 @@ import org.openforis.collectone.core.forms.ui.controls.selectable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_time_series_picker_selection
 
-/** One choice of a [TimeSeriesPicker]. */
-internal data class PickerOption<T>(
-  val value: T,
-  val label: String,
-  val detail: String,
-  val icon: ImageVector,
-  val color: Color,
-  /** Heading of the menu section this option starts, if any. */
-  val sectionHeading: String? = null,
-)
-
 /**
  * A compact dropdown of the time series panel: an outlined button with the selected option's
  * colored icon and name, which opens a menu of every option with its icon, name, and a one-line

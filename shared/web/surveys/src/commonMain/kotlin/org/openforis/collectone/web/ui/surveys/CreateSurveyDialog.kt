@@ -62,16 +62,6 @@ import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.purpose.ProgramPicker
 import org.openforis.collectone.web.ui.common.purpose.PurposePackGrid
 
-/** What the Create survey dialog asks for. */
-data class CreateSurveyRequest(
-  val title: String,
-  val organizationId: String?,
-  /** Purpose Packs chosen in "What will this data be used for?" (empty when skipped). */
-  val purposeIds: List<String> = emptyList(),
-  /** Programs chosen among those the purposes offer. */
-  val programIds: List<String> = emptyList(),
-)
-
 private enum class CreateSurveyStep {
   DETAILS,
   PURPOSES,

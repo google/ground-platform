@@ -37,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,24 +81,6 @@ import org.openforis.collectone.web.ui.formeditor.SaveToActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
 import org.openforis.collectone.web.ui.formeditor.form
 import org.openforis.collectone.web.ui.formeditor.text
-
-/**
- * Whether "Advanced" sections are expanded, shared by every Advanced section in the editor.
- *
- * Sections start collapsed (unless their settings are customized or have issues). Expanding or
- * collapsing one does the same to all of them for the rest of the session.
- */
-object AdvancedDisclosure {
-  /** Explicit choice, or `null` if the user hasn't toggled any Advanced section yet. */
-  var expanded: Boolean? by mutableStateOf(null)
-
-  /** Whether a section is expanded; [autoExpand] applies until the user toggles one. */
-  fun isExpanded(autoExpand: Boolean): Boolean = expanded ?: autoExpand
-
-  fun toggle(autoExpand: Boolean) {
-    expanded = !isExpanded(autoExpand)
-  }
-}
 
 /** Form-level properties, shown when the Form itself (or no question) is selected. */
 @Composable
