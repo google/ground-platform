@@ -382,7 +382,7 @@ class SurveyBottomSheetContentUiTest {
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    onNodeWithText(entity.displayTitle).assertExists()
+    onNodeWithText(entity.displayTitle, substring = true).assertExists()
     onNodeWithText("Details").assertExists()
     onNodeWithText("History (${entity.submissionCount})").assertExists()
   }
@@ -410,7 +410,7 @@ class SurveyBottomSheetContentUiTest {
     session.viewModels.surveyMap.selectEntity(entity.id)
     showSheet()
 
-    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
     val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
     assertTrue(close.left >= title.right, "Close ($close) is to the right of the title ($title)")
     onAllNodesWithContentDescription("Back", substring = true).assertCountEquals(0)
@@ -426,17 +426,57 @@ class SurveyBottomSheetContentUiTest {
   fun selectedEntity_syncIndicatorIsInlineRightAfterItsTitle() = runComposeUiTest {
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
-    showSheet()
+    setContent {
+      AppTheme {
+        SurveyPersistentBottomSheetContent(
+          uiState =
+            collectRecords().surveyBottomSheetUiState(session.viewModels.surveyMapWayfinding),
+          listActions = session.searchableListActions,
+          detailsActions = session.entityDetailsActions,
+          onReturnToList = session.viewModels.dataCollection::returnToBottomSheetList,
+          modifier = Modifier.width(320.dp),
+        )
+      }
+    }
 
-    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
     val sync =
       onNodeWithContentDescription(syncDescriptionOf(entity.syncStatus), useUnmergedTree = true)
         .getUnclippedBoundsInRoot()
-    // Right after the title, on its line: nothing but the gap between them.
-    assertTrue(sync.left >= title.right, "sync icon ($sync) follows the title ($title)")
-    assertTrue(sync.left - title.right <= 16.dp, "sync icon ($sync) is next to the title ($title)")
-    assertTrue(sync.top < title.bottom && sync.bottom > title.top, "on the title's line")
+    val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
+    // Embedded inline inside the title text (not floating on the trailing action row).
+    assertTrue(sync.left >= title.left && sync.right <= title.right + 1.dp, "inside title ($title)")
+    assertTrue(sync.top >= title.top - 1.dp && sync.bottom <= title.bottom + 1.dp, "on title line")
+    assertTrue(sync.right <= share.left, "sync ($sync) sits left of Share ($share)")
   }
+
+  @Test
+  fun selectedEntity_actionPillsAreInlineWithoutCollectDataHeadingOrSurveyNotice() =
+    runComposeUiTest {
+      val entity = entityWithSubmissions
+      session.notices.show("Loaded survey \"Test Survey\" (5 entities, 3 preloaded submissions).")
+      session.viewModels.surveyMap.selectEntity(entity.id)
+      showSheet()
+
+      onNodeWithText("Collect data").assertDoesNotExist()
+      onNodeWithText("Loaded survey", substring = true).assertDoesNotExist()
+
+      val navigate = onNodeWithText("Navigate").getUnclippedBoundsInRoot()
+      val formCta =
+        session.viewModels.dataCollection.uiState.value
+          .formsForEntity(entity, onWeb = false)
+          .first()
+          .ctaLabel
+      val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
+      assertTrue(
+        formButton.left >= navigate.right,
+        "form trigger ($formButton) sits inline next to Navigate ($navigate)",
+      )
+      assertTrue(
+        formButton.top < navigate.bottom && formButton.bottom > navigate.top,
+        "form trigger ($formButton) shares Navigate's row ($navigate)",
+      )
+    }
 
   @Test
   fun selectedEntity_shareIsACircleIconButtonLeftOfClose_thatOpensTheQrCode() = runComposeUiTest {
@@ -449,7 +489,7 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText("Share").assertDoesNotExist()
     val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
     val close = onNodeWithContentDescription("Close details").getUnclippedBoundsInRoot()
-    val title = onNodeWithText(entity.displayTitle).getUnclippedBoundsInRoot()
+    val title = onNodeWithText(entity.displayTitle, substring = true).getUnclippedBoundsInRoot()
     assertTrue(share.right <= close.left, "Share ($share) is left of Close ($close)")
     assertTrue(share.top < close.bottom && share.bottom > close.top, "on Close's row")
     assertTrue(share.top < title.bottom && share.bottom > title.top, "on header's row")

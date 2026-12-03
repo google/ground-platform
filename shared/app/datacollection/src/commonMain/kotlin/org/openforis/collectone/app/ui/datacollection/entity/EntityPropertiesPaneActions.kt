@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -108,19 +109,22 @@ fun EntityDetailsActionButton(
 }
 
 /**
- * Row of mobile entity actions: the `Navigate` button with the distance and heading to the entity
- * ([NavigateAction]) and pending `Uploads`. The Share action lives in the sheet header next to the
- * Close button.
+ * Wrapping row of mobile entity actions: the `Navigate` pill button with distance and heading
+ * ([NavigateAction]), inline form trigger pill buttons matching `Navigate`, and pending `Uploads`.
+ * The Share action lives in the sheet header next to the Close button.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDetailsActions) {
   val entity = uiState.entity
   val pendingCount = uiState.pendingUploadCount
-  if (!entity.hasGeometry && pendingCount == 0) return
-  Row(
-    modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
+  val launchers = uiState.formLaunchers
+  if (!entity.hasGeometry && launchers.isEmpty() && pendingCount == 0) return
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     if (entity.hasGeometry) {
       NavigateAction(
@@ -129,6 +133,29 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
         stopLabel = stringResource(Res.string.app_stop_navigation_short),
         onToggle = { actions.toggleNavigationToEntity(entity.id) },
       )
+    }
+    launchers.forEach { (form, isEnabled) ->
+      Button(
+        onClick = { actions.launchFormForEntity(entity.id, form.id) },
+        enabled = isEnabled,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+      ) {
+        Icon(
+          // Filled check marks the completed state; outlined form icon marks actionable.
+          imageVector = if (isEnabled) Icons.Outlined.Description else Icons.Filled.CheckCircle,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+          text =
+            if (isEnabled) form.ctaLabel
+            else stringResource(Res.string.app_form_action_completed, form.ctaLabel),
+          style = MaterialTheme.typography.labelLarge,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
     }
     if (pendingCount > 0) {
       AssistChip(

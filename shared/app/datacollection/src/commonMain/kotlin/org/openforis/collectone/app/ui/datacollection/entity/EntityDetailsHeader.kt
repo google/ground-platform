@@ -14,11 +14,15 @@
 package org.openforis.collectone.app.ui.datacollection.entity
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CollapseContent
@@ -30,9 +34,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -60,7 +68,7 @@ fun EntityDetailsHeader(
   onCollapse: (() -> Unit)? = null,
   showStatus: Boolean = true,
   circularCloseButton: Boolean = false,
-  statusAccessory: @Composable () -> Unit = {},
+  statusAccessory: (@Composable () -> Unit)? = null,
   trailingActions: @Composable () -> Unit = {},
   layer: MapLayerItem? = null,
 ) {
@@ -89,22 +97,10 @@ fun EntityDetailsHeader(
     Column(
       modifier = Modifier.weight(1f).padding(horizontal = 4.dp).padding(top = firstLineInset)
     ) {
-      Row(
-        verticalAlignment = if (showStatus) Alignment.Top else Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        Text(
-          text = entity.displayTitle,
-          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false),
-        )
-        if (showStatus) {
-          statusAccessory()
-        }
-      }
+      EntityDetailsTitle(
+        title = entity.displayTitle,
+        statusAccessory = if (showStatus) statusAccessory else null,
+      )
       if (showStatus && entity.hasWorkflowStatus) {
         Row(
           modifier = Modifier.padding(top = 4.dp),
@@ -120,6 +116,48 @@ fun EntityDetailsHeader(
       trailingActions = trailingActions,
       onCollapse = onCollapse,
       onClose = onClose,
+    )
+  }
+}
+
+@Composable
+private fun EntityDetailsTitle(title: String, statusAccessory: (@Composable () -> Unit)?) {
+  val titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+  if (statusAccessory != null) {
+    Text(
+      text =
+        buildAnnotatedString {
+          append(title)
+          append('\u00A0')
+          appendInlineContent(STATUS_ACCESSORY_INLINE_ID, "\uFFFD")
+        },
+      inlineContent =
+        mapOf(
+          STATUS_ACCESSORY_INLINE_ID to
+            InlineTextContent(
+              Placeholder(
+                width = 24.sp,
+                height = 20.sp,
+                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+              )
+            ) {
+              Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                statusAccessory()
+              }
+            }
+        ),
+      style = titleStyle,
+      color = MaterialTheme.colorScheme.onSurface,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+    )
+  } else {
+    Text(
+      text = title,
+      style = titleStyle,
+      color = MaterialTheme.colorScheme.onSurface,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
     )
   }
 }
@@ -175,3 +213,5 @@ private fun EntityDetailsHeaderTrailingActions(
  * middle of the 32 dp buttons at the end.
  */
 private val FirstLineInset = 4.dp
+
+private const val STATUS_ACCESSORY_INLINE_ID = "statusAccessory"

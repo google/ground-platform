@@ -62,15 +62,15 @@ fun EntityPropertiesPane(
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     if (isWeb) {
       EntityStatusChip(entity = entity, compact = true)
+      EntityDataCollectionLaunchers(
+        entityId = entity.id,
+        launchers = uiState.formLaunchers,
+        onLaunchForm = actions::launchFormForEntity,
+        notice = uiState.notice,
+      )
     } else {
       EntityActionsRow(uiState = uiState, actions = actions)
     }
-    EntityDataCollectionLaunchers(
-      entityId = entity.id,
-      launchers = uiState.formLaunchers,
-      onLaunchForm = actions::launchFormForEntity,
-      notice = uiState.notice,
-    )
 
     DetailsSectionHeading(stringResource(Res.string.app_details_heading))
     DetailsFieldRow(
