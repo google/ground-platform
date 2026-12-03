@@ -21,6 +21,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.usecase.FormLaunch
@@ -385,5 +386,53 @@ class FormWizardAndMapsTest {
       ),
     )
     assertEquals(1, panCalls.size)
+  }
+
+  @Test
+  fun geoPointCamera_anchorsOnLiveFixOverMapUiState_andFallsBackToCapturedPointOrSurveyGps() {
+    val mapUi = SurveyMapUiState()
+    val surveyGps = gpsLatLng(mapUi)
+    val liveLat = -1.292066
+    val liveLon = 36.821946
+    val captured = GeoPoint(latitude = -0.420100, longitude = 36.950200)
+
+    fun viewport(
+      liveLatVal: Double? = null,
+      liveLonVal: Double? = null,
+      capturedPoint: GeoPoint? = null,
+    ) =
+      GeoPointMapViewportState(
+        path = "/data/location",
+        panAllowed = true,
+        isPanned = true,
+        liveGpsLatitude = liveLatVal,
+        liveGpsLongitude = liveLonVal,
+        targetLatitude = liveLatVal ?: capturedPoint?.latitude ?: surveyGps.latitude,
+        targetLongitude = liveLonVal ?: capturedPoint?.longitude ?: surveyGps.longitude,
+        accuracyMeters = 3.2,
+        capturedPoint = capturedPoint,
+        panOffsetLat = 0.001,
+        panOffsetLon = -0.002,
+        zoomLevel = 17.5f,
+        onPanDeltaPixels = { _, _, _, _ -> },
+        onZoomDelta = {},
+        onRecenterGps = {},
+      )
+
+    // When a live GPS fix is present, the camera anchors on it (not mapUi's GPS), so a captured
+    // point computed from the live fix lands directly under the crosshair.
+    val fromLive = geoPointCamera(mapUi, viewport(liveLatVal = liveLat, liveLonVal = liveLon))
+    assertTrue(abs(fromLive.center.latitude - (liveLat + 0.001)) < 1e-9)
+    assertTrue(abs(fromLive.center.longitude - (liveLon - 0.002)) < 1e-9)
+
+    // Without a live fix, falls back to the captured point when present.
+    val fromCaptured = geoPointCamera(mapUi, viewport(capturedPoint = captured))
+    assertTrue(abs(fromCaptured.center.latitude - (captured.latitude + 0.001)) < 1e-9)
+    assertTrue(abs(fromCaptured.center.longitude - (captured.longitude - 0.002)) < 1e-9)
+
+    // Without either, falls back to mapUi's survey GPS.
+    val fromSurvey = geoPointCamera(mapUi, viewport())
+    assertTrue(abs(fromSurvey.center.latitude - (surveyGps.latitude + 0.001)) < 1e-9)
+    assertTrue(abs(fromSurvey.center.longitude - (surveyGps.longitude - 0.002)) < 1e-9)
   }
 }

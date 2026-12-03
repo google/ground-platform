@@ -151,6 +151,7 @@ internal fun GeoPointFormMap(
           pendingIds = pendingIds,
           isFollowingUser = !viewportState.isPanned,
           capturedPoint = viewportState.capturedPointOverlay(),
+          userLatLng = viewportState.liveGpsLatLng(),
         ),
       camera = camera,
       modifier = Modifier.fillMaxSize(),
@@ -158,6 +159,13 @@ internal fun GeoPointFormMap(
     }
     FormMapBasemapToggle(imagery = imagery, onToggle = onToggleBasemap)
   }
+}
+
+/** The question's live GPS fix as a [LatLng], or `null` while the device has no fix. */
+internal fun GeoPointMapViewportState.liveGpsLatLng(): LatLng? {
+  val lat = liveGpsLatitude ?: return null
+  val lon = liveGpsLongitude ?: return null
+  return LatLng(lat, lon)
 }
 
 /** The GeoPoint question's answer as an unlabeled point of the map, or `null` without one. */
@@ -244,14 +252,19 @@ internal fun EntityRefFormMap(
 }
 
 /**
- * Where the GeoPoint map looks: the user's GPS location shifted by the question's pan offset (in
- * degrees), at the question's zoom.
+ * Where the GeoPoint map looks: the question's live GPS fix (or its captured point when there is no
+ * live fix, falling back to [gpsLatLng]) shifted by the question's pan offset (in degrees), at the
+ * question's zoom. Using the same anchor as `GeoPointInputWidget` ensures a captured point lands
+ * directly under the crosshair even when [mapUiState]'s GPS differs from `LocalGeoLocationSource`.
  */
 internal fun geoPointCamera(
   mapUiState: SurveyMapUiState,
   viewport: GeoPointMapViewportState,
 ): CameraPosition {
-  val gps = gpsLatLng(mapUiState)
+  val gps =
+    viewport.liveGpsLatLng()
+      ?: viewport.capturedPoint?.let { LatLng(it.latitude, it.longitude) }
+      ?: gpsLatLng(mapUiState)
   return CameraPosition(
     center = LatLng(gps.latitude + viewport.panOffsetLat, gps.longitude + viewport.panOffsetLon),
     zoom = viewport.zoomLevel.toDouble(),

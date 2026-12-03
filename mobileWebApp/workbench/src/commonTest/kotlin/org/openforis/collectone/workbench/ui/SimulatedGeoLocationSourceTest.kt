@@ -87,4 +87,27 @@ class SimulatedGeoLocationSourceTest {
     assertEquals(start.latitude, end.latitude, absoluteTolerance = 0.000005)
     assertEquals(start.longitude, end.longitude, absoluteTolerance = 0.000005)
   }
+
+  @Test
+  fun recenter_movesFixAndRestartsTheWalkFromTheNewLocation() {
+    val source = SimulatedGeoLocationSource(GeoLocationFix(0.0, 0.0, altitudeMeters = 100.0, accuracyMeters = 3.2))
+    source.step()
+    source.recenter(-0.4201234, 36.9505678)
+
+    assertEquals(
+      GeoLocationFix(
+        latitude = -0.420123,
+        longitude = 36.950568,
+        altitudeMeters = 100.0,
+        accuracyMeters = 3.2,
+      ),
+      source.currentFix.value,
+    )
+
+    // First step after recenter heads 45° NE (step 1), matching a fresh source.
+    val fresh = SimulatedGeoLocationSource(source.currentFix.value!!)
+    source.step()
+    fresh.step()
+    assertEquals(fresh.currentFix.value, source.currentFix.value)
+  }
 }

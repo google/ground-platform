@@ -266,6 +266,7 @@ class SurveyMapContentBuildersTest {
         emptySet(),
         isFollowingUser = false,
         capturedPoint = captured,
+        userLatLng = b,
       )
     val point = withPoint.features(SurveyMapContent.OVERLAY_SOURCE).single { it.id == shapeId }
     assertEquals(Geometry.Point(a), point.geometry)
@@ -274,6 +275,7 @@ class SurveyMapContentBuildersTest {
       point.properties[SurveyMapContent.PROP_KIND],
     )
     assertTrue(withPoint.content.markers.none { it.id == shapeId })
+    assertEquals(b, withPoint.content.userLocation)
 
     val withoutPoint =
       SurveyMapContent.geoPointForm(

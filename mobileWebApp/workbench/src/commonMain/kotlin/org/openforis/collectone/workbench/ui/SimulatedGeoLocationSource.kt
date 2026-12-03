@@ -39,6 +39,12 @@ class SimulatedGeoLocationSource(
 
   override val currentFix: StateFlow<GeoLocationFix?> = fix.asStateFlow()
 
+  /** Moves the simulated collector to [latitude], [longitude] and restarts the walk there. */
+  fun recenter(latitude: Double, longitude: Double) {
+    stepCount = 0
+    fix.value = fix.value.copy(latitude = roundTo6(latitude), longitude = roundTo6(longitude))
+  }
+
   /** Moves the simulated collector one step along their walk. */
   fun step() {
     stepCount += 1

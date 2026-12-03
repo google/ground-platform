@@ -119,6 +119,7 @@ object SurveyMapContent {
     pendingIds: Set<String>,
     isFollowingUser: Boolean,
     capturedPoint: FormGeometryOverlay? = null,
+    userLatLng: LatLng? = null,
   ): SurveyMap =
     build(
       uiState
@@ -129,7 +130,12 @@ object SurveyMapContent {
           pendingIds = pendingIds,
           isFollowingUser = isFollowingUser,
         )
-        .copy(formGeometries = listOfNotNull(capturedPoint))
+        .let { scene ->
+          scene.copy(
+            formGeometries = listOfNotNull(capturedPoint),
+            userLatLng = userLatLng ?: scene.userLatLng,
+          )
+        }
     )
 
   /** A scene of [entities] over the basemap, layers, and imagery of the map viewport. */

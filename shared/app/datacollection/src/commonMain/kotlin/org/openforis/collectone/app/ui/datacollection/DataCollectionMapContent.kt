@@ -19,6 +19,7 @@ import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
+import org.openforis.collectone.map.LatLng
 
 // The survey maps of SurveyMapContent built from the open form's data collection state.
 
@@ -82,6 +83,7 @@ fun SurveyMapContent.geoPointForm(
   pendingIds: Set<String>,
   isFollowingUser: Boolean,
   capturedPoint: FormGeometryOverlay? = null,
+  userLatLng: LatLng? = null,
 ): SurveyMap =
   geoPointForm(
     uiState = uiState,
@@ -90,4 +92,5 @@ fun SurveyMapContent.geoPointForm(
     pendingIds = pendingIds,
     isFollowingUser = isFollowingUser,
     capturedPoint = capturedPoint,
+    userLatLng = userLatLng,
   )

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.app.ui.navigation.AppScreen
 import org.openforis.collectone.core.forms.ui.AppTheme
@@ -110,7 +111,29 @@ fun MobileWorkbenchApp(
     MobileApp(state.mobile, navController = navController)
     return
   }
-  val geoLocationSource = remember { SimulatedGeoLocationSource() }
+  val surveyMapUiState by state.mobile.viewModels.surveyMap.uiState.collectAsState()
+  val anchor = surveyMapUiState.survey.anchor
+  val geoLocationSource = remember {
+    val start =
+      anchor.toLatLng(
+        surveyMapUiState.camera.userGpsNormalizedX.toDouble(),
+        surveyMapUiState.camera.userGpsNormalizedY.toDouble(),
+      )
+    SimulatedGeoLocationSource(
+      SimulatedGeoLocationSource.DEFAULT_START.copy(
+        latitude = start.latitude,
+        longitude = start.longitude,
+      )
+    )
+  }
+  LaunchedEffect(geoLocationSource, anchor) {
+    val gps =
+      anchor.toLatLng(
+        surveyMapUiState.camera.userGpsNormalizedX.toDouble(),
+        surveyMapUiState.camera.userGpsNormalizedY.toDouble(),
+      )
+    geoLocationSource.recenter(gps.latitude, gps.longitude)
+  }
   LaunchedEffect(geoLocationSource) { geoLocationSource.walk() }
   CompositionLocalProvider(LocalGeoLocationSource provides geoLocationSource) {
     MobileWorkbenchContent(
