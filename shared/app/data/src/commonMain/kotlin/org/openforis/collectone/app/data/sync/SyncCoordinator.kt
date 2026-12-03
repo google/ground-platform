@@ -311,6 +311,7 @@ class SyncCoordinator(
             (drainedPending.catchUpSync && !pulledRecently())
         if (runFull) {
           syncDataSource.pullIncrementalCatchUp(store)
+          drainer.pullCompleted()
         } else {
           for ((sid, minVersion) in defTargets) {
             syncDataSource.pullSurveyDefinitionCatchUp(store, sid, minVersion)

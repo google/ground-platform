@@ -60,7 +60,10 @@ data class DrainResult(
   val sent: Int = 0,
   /** Number of mutations the server rejected permanently. */
   val rejected: Int = 0,
-  /** True when a send failed because a base was stale; pull and rebase before retrying. */
+  /**
+   * True when a send failed because a base was stale: pull and rebase, report the pull with
+   * [OutboxDrainer.pullCompleted], and drain again.
+   */
   val needsPull: Boolean = false,
   /** Earliest time a waiting (debounced or backing off) mutation becomes sendable. */
   val nextAttemptAt: Instant? = null,
@@ -76,7 +79,10 @@ data class DrainResult(
  *    debounced or backing off waits, so order is preserved.
  * 3. On success, removes the batch and accepts the returned records as new bases ([Rebaser]). On
  *    failure, retries transient errors with exponential backoff, asks for a pull on stale bases,
- *    and rejects mutations the server refuses.
+ *    and rejects mutations the server refuses. A `FAILED_PRECONDITION` gets one pull and one retry:
+ *    when it fails the same way after the pull ([pullCompleted]), it's a business rule (for example
+ *    a closed survey), and the mutation is rejected as not editable. Other failures in between (an
+ *    outage, a cancelled send) don't use up that retry.
  */
 class OutboxDrainer(
   private val store: LocalStore,
@@ -86,6 +92,28 @@ class OutboxDrainer(
   /** How long a batch waits after its attempt number `n` failed with a transient error. */
   private val backoff: RetryBackoff = RetryBackoff(),
 ) {
+  /**
+   * IDs of mutations whose last send failed with `FAILED_PRECONDITION` and that still wait for a
+   * pull. Kept in memory: after a restart, such a mutation gets one more pull and retry.
+   */
+  private val awaitingPull = mutableSetOf<String>()
+
+  /**
+   * IDs of mutations that failed with `FAILED_PRECONDITION` and have had a pull since. The same
+   * failure again rejects them.
+   */
+  private val retryingAfterPull = mutableSetOf<String>()
+
+  /**
+   * Tells the drainer that a full pull finished after a drain reported [DrainResult.needsPull]:
+   * mutations that failed with `FAILED_PRECONDITION` before it are now on fresh bases, so failing
+   * that way again rejects them. Call it under the same lock as [drain].
+   */
+  fun pullCompleted() {
+    retryingAfterPull += awaitingPull
+    awaitingPull.clear()
+  }
+
   /**
    * Sends everything sendable now and returns what happened. Mutations left `IN_FLIGHT` by an
    * interrupted drain (app killed mid-send) are made sendable again first; the server's applied-
@@ -99,6 +127,7 @@ class OutboxDrainer(
   suspend fun drain(onSend: () -> Unit = {}): DrainResult {
     resetInterruptedSends()
     confirmApplied()
+    forgetPreconditionFailuresOfGoneMutations()
     var result = DrainResult()
     val blockedScopes = mutableSetOf<String>()
     while (true) {
@@ -126,6 +155,19 @@ class OutboxDrainer(
         }
       )
     }
+  }
+
+  /**
+   * Forgets the precondition failures of mutations that are no longer waiting to be sent
+   * (confirmed, discarded, or rejected), so a mutation the user retries later starts over.
+   */
+  private suspend fun forgetPreconditionFailuresOfGoneMutations() {
+    if (awaitingPull.isEmpty() && retryingAfterPull.isEmpty()) return
+    val waiting = store.transaction {
+      outbox().filter { it.state != OutboxState.REJECTED }.map { it.mutationId }.toSet()
+    }
+    awaitingPull.retainAll(waiting)
+    retryingAfterPull.retainAll(waiting)
   }
 
   /** Drops pending mutations the server reports as applied and rebases their records. */
@@ -199,14 +241,16 @@ class OutboxDrainer(
 
   private suspend fun send(batch: List<PendingMutation>): SendOutcome {
     val clientId = store.transaction { syncState().clientId }
+    val batchIds = batch.map { it.mutationId }.toSet()
     return try {
       val accept = call(batch, clientId)
       store.transaction {
-        val ids = batch.map { it.mutationId }.toSet()
-        putOutbox(outbox().filterNot { it.mutationId in ids })
+        putOutbox(outbox().filterNot { it.mutationId in batchIds })
         accept(this)
         rebaseRecords(batch)
       }
+      awaitingPull -= batchIds
+      retryingAfterPull -= batchIds
       SendOutcome(sent = batch.size)
     } catch (e: CancellationException) {
       // A transaction suspends, and a cancelled coroutine can't: without NonCancellable the batch
@@ -216,48 +260,64 @@ class OutboxDrainer(
       }
       throw e
     } catch (e: Exception) {
-      val status = (e as? GrpcWebException)?.status
-      log.w { "Couldn't send ${batch.size} outbox mutation(s) to ${batch.first().target}: $e" }
-      val isPermanentPrecondition =
-        status == GrpcWebTransport.FAILED_PRECONDITION && batch.any { it.attempts >= 2 }
-      // A precondition that still fails after a pull is a business rule (e.g. a closed survey).
-      val error =
-        if (isPermanentPrecondition) DomainError.NotEditable else e.toDomainError().withoutCause()
-      val failure = OutboxFailure(error = error, detail = e.diagnosticMessage())
-      when {
-        status in PERMANENT_STATUSES || isPermanentPrecondition -> {
-          val rejectedCount = store.transaction {
-            val headTarget = batch.first().target
-            val toReject =
-              if (headTarget is MutationTarget.Survey && surveyBase(headTarget.surveyId) == null) {
-                outbox().filter {
-                  it.target.scope == headTarget.scope && it.state != OutboxState.REJECTED
-                }
-              } else {
-                batch
-              }
-            markBatch(toReject, OutboxState.REJECTED, failure = failure, notBefore = null)
+      onSendFailed(batch, batchIds, e)
+    }
+  }
+
+  /**
+   * Records why sending [batch] failed with [e]: rejects it for good, asks for a pull on a stale
+   * base, or retries it with backoff.
+   */
+  private suspend fun onSendFailed(
+    batch: List<PendingMutation>,
+    batchIds: Set<String>,
+    e: Exception,
+  ): SendOutcome {
+    val status = (e as? GrpcWebException)?.status
+    log.w { "Couldn't send ${batch.size} outbox mutation(s) to ${batch.first().target}: $e" }
+    val isPrecondition = status == GrpcWebTransport.FAILED_PRECONDITION
+    // A precondition that still fails after a pull is a business rule (e.g. a closed survey).
+    // The batch is sent as one request, so one such mutation fails all of it.
+    val isPermanentPrecondition = isPrecondition && batchIds.any { it in retryingAfterPull }
+    val error =
+      if (isPermanentPrecondition) DomainError.NotEditable else e.toDomainError().withoutCause()
+    val failure = OutboxFailure(error = error, detail = e.diagnosticMessage())
+    return when {
+      status in PERMANENT_STATUSES || isPermanentPrecondition -> {
+        val rejectedCount = store.transaction {
+          val headTarget = batch.first().target
+          val toReject =
             if (headTarget is MutationTarget.Survey && surveyBase(headTarget.surveyId) == null) {
-              deleteSurvey(headTarget.surveyId)
+              outbox().filter {
+                it.target.scope == headTarget.scope && it.state != OutboxState.REJECTED
+              }
             } else {
-              rebaseRecords(toReject)
+              batch
             }
-            toReject.size
+          markBatch(toReject, OutboxState.REJECTED, failure = failure, notBefore = null)
+          if (headTarget is MutationTarget.Survey && surveyBase(headTarget.surveyId) == null) {
+            deleteSurvey(headTarget.surveyId)
+          } else {
+            rebaseRecords(toReject)
           }
-          SendOutcome(rejected = rejectedCount)
+          toReject.size
         }
-        status in STALE_BASE_STATUSES -> {
-          store.transaction {
-            markBatch(batch, OutboxState.RETRYING, failure = failure, notBefore = backoff(batch))
-          }
-          SendOutcome(needsPull = true, blocked = true)
+        awaitingPull -= batchIds
+        retryingAfterPull -= batchIds
+        SendOutcome(rejected = rejectedCount)
+      }
+      status in STALE_BASE_STATUSES -> {
+        store.transaction {
+          markBatch(batch, OutboxState.RETRYING, failure = failure, notBefore = backoff(batch))
         }
-        else -> {
-          store.transaction {
-            markBatch(batch, OutboxState.RETRYING, failure = failure, notBefore = backoff(batch))
-          }
-          SendOutcome(blocked = true)
+        if (isPrecondition) awaitingPull += batchIds
+        SendOutcome(needsPull = true, blocked = true)
+      }
+      else -> {
+        store.transaction {
+          markBatch(batch, OutboxState.RETRYING, failure = failure, notBefore = backoff(batch))
         }
+        SendOutcome(blocked = true)
       }
     }
   }

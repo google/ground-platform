@@ -48,9 +48,11 @@ import org.openforis.collectone.app.client.push.surveyEntitiesTopic
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
+import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
+import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
@@ -60,6 +62,7 @@ class SyncCoordinatorTest {
   private val store = InMemoryLocalStore()
   private val seed = SeedUserDataService()
   private val sent = mutableListOf<MutateDataRequest>()
+  private var sendAttempts = 0
   private val dataService =
     object : DataServiceServer by seed {
       override suspend fun MutateData(request: MutateDataRequest) =
@@ -130,6 +133,104 @@ class SyncCoordinatorTest {
     // The pull ran: the seed's surveys are in the store.
     assertTrue(runNow { store.transaction { surveys() } }.isNotEmpty())
     assertNull(coordinator.activity.value.lastError)
+    scope.cancel()
+  }
+
+  /** A coordinator whose service answers each `MutateData` call with the next of [failures]. */
+  private fun coordinatorWithSendFailures(
+    failures: MutableList<GrpcWebException?>
+  ): SyncCoordinator {
+    val failingDataService =
+      object : DataServiceServer by dataService {
+        override suspend fun MutateData(request: MutateDataRequest): MutateDataResponse {
+          sendAttempts++
+          failures.removeFirstOrNull()?.let { throw it }
+          return dataService.MutateData(request)
+        }
+      }
+    val failingClient = CollectOneGrpcClient(seed, seed, seed, failingDataService)
+    return SyncCoordinator(
+      store = store,
+      syncDataSource = GrpcSyncDataSource(failingClient),
+      drainer = OutboxDrainer(store, failingClient),
+      connectivity = connectivity,
+      scope = scope,
+    )
+  }
+
+  private fun clearSendBackoff() = runNow {
+    store.transaction { putOutbox(outbox().map { it.copy(notBefore = null) }) }
+  }
+
+  @Test
+  fun transientFailureThenStaleBase_pullsAndRetriesInOneSync() {
+    val staleBase =
+      GrpcWebException(GrpcWebTransport.FAILED_PRECONDITION, "/MutateData", "Stale base version")
+    val failingCoordinator =
+      coordinatorWithSendFailures(
+        mutableListOf(GrpcWebException(GrpcWebTransport.UNAVAILABLE, "/MutateData", "x"), staleBase)
+      )
+    recordEdit()
+    connectivity.setOnline(true)
+
+    // The outage: the mutation waits out its backoff.
+    runNow { failingCoordinator.syncNow() }
+    assertEquals(OutboxState.RETRYING, runNow { store.transaction { outbox() } }.single().state)
+
+    // The stale base on the second attempt: the sync pulls and resends, and the resend succeeds.
+    clearSendBackoff()
+    runNow { failingCoordinator.syncNow() }
+
+    assertEquals(3, sendAttempts)
+    assertEquals(1, sent.size)
+    assertEquals(emptyList(), runNow { store.transaction { outbox() } })
+    assertNull(failingCoordinator.activity.value.lastError)
+    scope.cancel()
+  }
+
+  @Test
+  fun preconditionThatPersistsAfterThePull_rejectsTheMutationAsNotEditable() {
+    val closed =
+      GrpcWebException(GrpcWebTransport.FAILED_PRECONDITION, "/MutateData", "This survey is closed")
+    val failingCoordinator = coordinatorWithSendFailures(mutableListOf(closed, closed, closed))
+    recordEdit()
+    connectivity.setOnline(true)
+
+    runNow { failingCoordinator.syncNow() }
+
+    // One send, the pull, and one resend.
+    assertEquals(2, sendAttempts)
+    val rejected = runNow { store.transaction { outbox() } }.single()
+    assertEquals(OutboxState.REJECTED, rejected.state)
+    assertEquals(DomainError.NotEditable, rejected.lastError)
+    assertTrue(runNow { store.transaction { surveys() } }.isNotEmpty())
+    scope.cancel()
+  }
+
+  @Test
+  fun closedSurvey_afterATransientFailure_stillEndsNotEditable() {
+    val closed =
+      GrpcWebException(GrpcWebTransport.FAILED_PRECONDITION, "/MutateData", "This survey is closed")
+    val failingCoordinator =
+      coordinatorWithSendFailures(
+        mutableListOf(
+          GrpcWebException(GrpcWebTransport.UNAVAILABLE, "/MutateData", "x"),
+          closed,
+          closed,
+          closed,
+        )
+      )
+    recordEdit()
+    connectivity.setOnline(true)
+
+    runNow { failingCoordinator.syncNow() }
+    clearSendBackoff()
+    runNow { failingCoordinator.syncNow() }
+
+    assertEquals(3, sendAttempts)
+    val rejected = runNow { store.transaction { outbox() } }.single()
+    assertEquals(OutboxState.REJECTED, rejected.state)
+    assertEquals(DomainError.NotEditable, rejected.lastError)
     scope.cancel()
   }
 

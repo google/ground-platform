@@ -135,6 +135,11 @@ class OutboxDrainerTest {
 
   private fun outbox() = runNow { store.transaction { outbox() } }
 
+  /** Makes mutations waiting out a backoff sendable, as `SyncCoordinator` does after a pull. */
+  private fun clearBackoff() = runNow {
+    store.transaction { putOutbox(outbox().map { it.copy(notBefore = null) }) }
+  }
+
   @Test
   fun drain_sendsOneBatchPerTarget_withIdentity_andAcceptsResultsAsBases() {
     runNow {
@@ -259,13 +264,11 @@ class OutboxDrainerTest {
     assertEquals(OutboxState.RETRYING, outbox().single().state)
     assertEquals(1, outbox().single().attempts)
 
-    // Clear backoff (as SyncCoordinator does right after pullIncrementalCatchUp) and drain again:
-    // permanent business-rule FAILED_PRECONDITION rejects and reverts optimistic local state.
-    runNow {
-      store.transaction {
-        putOutbox(outbox().map { it.copy(notBefore = null) })
-      }
-    }
+    // Report the pull and clear backoff (as SyncCoordinator does right after
+    // pullIncrementalCatchUp) and drain again: permanent business-rule FAILED_PRECONDITION rejects
+    // and reverts optimistic local state.
+    drainer.pullCompleted()
+    clearBackoff()
     val second = runNow { drainer.drain() }
     assertEquals(1, second.rejected)
     val rejected = outbox().single()
@@ -273,6 +276,88 @@ class OutboxDrainerTest {
     assertEquals(DomainError.NotEditable, rejected.lastError)
     assertEquals("This survey is closed and read-only.", rejected.lastErrorDetail)
     assertEquals("Server", runNow { store.transaction { entity(SURVEY, "e1") } }!!.label)
+  }
+
+  @Test
+  fun transientFailureThenStaleBase_pullsAndRetries_insteadOfRejecting() {
+    recordLabel("e1", "A")
+
+    // Attempt 1 fails with an outage: retried with backoff, no pull.
+    dataFailure = GrpcWebException(14, "/MutateData", "unavailable")
+    val first = runNow { drainer.drain() }
+    assertFalse(first.needsPull)
+    assertEquals(OutboxState.RETRYING, outbox().single().state)
+
+    // Attempt 2 is the first to reach the server, which finds the base stale: this asks for a
+    // pull instead of rejecting, even though it's the second attempt.
+    clearBackoff()
+    dataFailure = GrpcWebException(9, "/MutateData", "Stale base version")
+    val second = runNow { drainer.drain() }
+    assertTrue(second.needsPull)
+    assertEquals(0, second.rejected)
+    assertEquals(OutboxState.RETRYING, outbox().single().state)
+    assertEquals(DomainError.Conflict, outbox().single().lastError)
+
+    // After the pull, the retry succeeds.
+    drainer.pullCompleted()
+    clearBackoff()
+    dataFailure = null
+    val third = runNow { drainer.drain() }
+    assertEquals(1, third.sent)
+    assertTrue(outbox().isEmpty())
+  }
+
+  @Test
+  fun staleBase_isNotRejected_untilAPullHasCompleted() {
+    recordLabel("e1", "A")
+    dataFailure = GrpcWebException(9, "/MutateData", "Stale base version")
+    assertTrue(runNow { drainer.drain() }.needsPull)
+
+    // The pull failed (no pullCompleted): the next send asks for a pull again.
+    clearBackoff()
+    val second = runNow { drainer.drain() }
+    assertTrue(second.needsPull)
+    assertEquals(0, second.rejected)
+    assertEquals(OutboxState.RETRYING, outbox().single().state)
+
+    // An outage after the pull doesn't use up the retry either.
+    drainer.pullCompleted()
+    clearBackoff()
+    dataFailure = GrpcWebException(14, "/MutateData", "unavailable")
+    assertEquals(0, runNow { drainer.drain() }.rejected)
+    assertEquals(OutboxState.RETRYING, outbox().single().state)
+
+    // The same precondition failure after the pull rejects.
+    clearBackoff()
+    dataFailure = GrpcWebException(9, "/MutateData", "Stale base version")
+    assertEquals(1, runNow { drainer.drain() }.rejected)
+    assertEquals(DomainError.NotEditable, outbox().single().lastError)
+  }
+
+  @Test
+  fun rejectedPrecondition_retriedByTheUser_getsAPullAndARetryAgain() {
+    recordLabel("e1", "A")
+    dataFailure = GrpcWebException(9, "/MutateData", "This survey is closed and read-only.")
+    runNow { drainer.drain() }
+    drainer.pullCompleted()
+    clearBackoff()
+    assertEquals(1, runNow { drainer.drain() }.rejected)
+
+    // The user retries the upload after the survey was reopened.
+    runNow {
+      store.transaction {
+        putOutbox(
+          outbox().map { it.copy(state = OutboxState.QUEUED, lastError = null, attempts = 0) }
+        )
+      }
+    }
+    val retried = runNow { drainer.drain() }
+    assertTrue(retried.needsPull)
+    assertEquals(OutboxState.RETRYING, outbox().single().state)
+    drainer.pullCompleted()
+    clearBackoff()
+    dataFailure = null
+    assertEquals(1, runNow { drainer.drain() }.sent)
   }
 
   @Test
