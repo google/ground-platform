@@ -248,6 +248,26 @@ class DataCollectionViewModelActionsTest {
   }
 
   @Test
+  fun openAvailableFormsSheet_withSingleMobileForm_skipsSheetAndLaunchesDirectly() {
+    val f = DataCollectionFixture()
+    val surveyId = f.uiState.survey.activeSurveyId
+    val editorRepo =
+      org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl(f.store)
+    runNow {
+      val draft = editorRepo.getDraft(surveyId)
+      editorRepo.saveDraft(surveyId, draft.copy(forms = draft.forms.take(1)))
+    }
+    f.viewModel.onSurveyActivated()
+    assertEquals(1, f.uiState.mobileForms.size)
+
+    f.viewModel.openAvailableFormsSheet()
+
+    assertFalse(f.uiState.openForm.isAvailableFormsSheetOpen)
+    assertTrue(f.uiState.isDataCollectionFormOpen)
+    assertEquals(f.uiState.mobileForms.single().id, f.uiState.openForm.activeDataCollectionFormId)
+  }
+
+  @Test
   fun submissionsAndQuota_recordEntityAndStandaloneFormsAndEnforcePerEntityCap() = runTest {
     val f = DataCollectionFixture()
     val activeId = f.uiState.survey.activeSurveyId

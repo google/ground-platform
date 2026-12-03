@@ -287,6 +287,14 @@ class DataCollectionViewModel(
 
   override fun openAvailableFormsSheet() {
     if (!ui.survey.canCollectData) return
+    val singleForm = ui.mobileForms.singleOrNull()
+    if (
+      singleForm != null &&
+        (!singleForm.requiresEntity || ui.eligibleEntitiesForForm(singleForm).isNotEmpty())
+    ) {
+      launchFormFromFab(singleForm.id)
+      return
+    }
     session.update { it.copy(isAvailableFormsSheetOpen = true) }
     emit(DataCollectionEvent.LayersSheetClosed)
     emit(DataCollectionEvent.FormsSheetOpened)

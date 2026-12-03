@@ -96,7 +96,6 @@ internal fun WebDashboardDestination(
       timeSeries = timeSeries,
       impact = impact,
       canManageSurvey = surveyToolbar.canManageSurvey,
-      hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty(),
       surveyEditor = sessionViewModel<SurveyEditorViewModel>(),
     )
   PlatformBeforeUnloadEffect(enabled = records.dataCollection.isActivelyFillingForm)
@@ -108,6 +107,7 @@ internal fun WebDashboardDestination(
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
   val hasGoogleEarthForms = uiState.exports.hasGoogleEarthForms
+  val hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty()
   WebDashboardPage(
     uiState = uiState,
     actions = guarded.actions,
@@ -119,6 +119,8 @@ internal fun WebDashboardDestination(
         navigation = guarded.navigation,
         surveyToolbar = surveyToolbar,
         onSignOut = { guarded.exitGuard.guardNavigation(onSignOut) },
+        onDownloadSurveyKml =
+          if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null,
       )
     },
     featureList = { modifier ->
@@ -191,7 +193,6 @@ private fun DashboardEntityDetailsCard(
     actions = web.entityDetailsActions,
     dashboard = viewModels.dashboard,
     exports = viewModels.dashboardExports,
-    dataCollection = viewModels.dataCollection,
     recordSharing = viewModels.recordSharing,
     surveyId = records.dataCollection.survey.activeSurveyId,
     onCollapse = onCollapse,
@@ -213,7 +214,6 @@ private fun rememberGuardedDashboardControllers(
   timeSeries: TimeSeriesActions,
   impact: ImpactViewModel,
   canManageSurvey: Boolean,
-  hasMapLayers: Boolean,
   surveyEditor: SurveyEditorViewModel,
 ): GuardedDashboardControllers {
   val viewModels = web.viewModels
@@ -248,10 +248,8 @@ private fun rememberGuardedDashboardControllers(
     } else {
       null
     }
-  val onDownloadSurveyKml: (() -> Unit)? =
-    if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null
   val actions =
-    remember(web, timeSeries, impact, exitGuard, canManageSurvey, hasMapLayers, surveyEditor) {
+    remember(web, timeSeries, impact, exitGuard, canManageSurvey, surveyEditor) {
       WebDashboardActions(
         dashboard = viewModels.dashboard,
         exports = viewModels.dashboardExports,
@@ -263,7 +261,6 @@ private fun rememberGuardedDashboardControllers(
         dismissImpactMessage = impact::dismissMessage,
         requestCloseForm = exitGuard::requestCloseForm,
         onManageForms = onManageForms,
-        onDownloadSurveyKml = onDownloadSurveyKml,
       )
     }
   return remember(exitGuard, guardedNavigation, guardedSearchableListActions, actions) {
@@ -282,6 +279,7 @@ private fun DashboardTopToolbar(
   navigation: WebPageNavigation,
   surveyToolbar: WebSurveyToolbarUiState,
   onSignOut: () -> Unit,
+  onDownloadSurveyKml: (() -> Unit)? = null,
 ) {
   WebTopToolbar(
     header = rememberWebAppHeaderUiState(web),
@@ -292,6 +290,7 @@ private fun DashboardTopToolbar(
       navigation.open(SurveyEditorRoute(web.dataHolder.appData.value.activeSurveyId))
     },
     onSignOut = onSignOut,
+    onDownloadSurveyKml = onDownloadSurveyKml,
   )
 }
 

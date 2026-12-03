@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -41,31 +39,20 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.UserAvatarProfileMenu
-import org.openforis.collectone.app.ui.common.platformAppEnvironment
 import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.web_open_mobile_app
 import org.openforis.collectone.web.ui.common.WebAboutDialog
 import org.openforis.collectone.web.ui.common.WebCompactLanguageSelector
-import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
-import org.openforis.collectone.web.ui.common.openExternalUrl
-import org.openforis.collectone.web.ui.common.platformMobileWebUrl
-
-/** Test tag on the non-production header button that opens the mobile web app. */
-internal const val WEB_HEADER_MOBILE_LINK_TAG = "web_header_mobile_link"
 
 /** Drop shadow of [WebAppHeader]: X=0, Y=4, Blur=12, Spread=0, #000000 at 10% alpha. */
 private val HeaderShadowOffsetY = 4.dp
@@ -102,7 +89,6 @@ internal fun WebAppHeader(
   actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
   val brandFont = LocalAppBrandFontFamily.current
-  val mobileWebUrl = platformMobileWebUrl(platformAppEnvironment())
 
   Surface(
     modifier =
@@ -198,21 +184,12 @@ internal fun WebAppHeader(
           if (actions != null) {
             actions()
 
-            if (mobileWebUrl != null || onSignOut != null || showLanguageSelector) {
+            if (onSignOut != null || showLanguageSelector) {
               VerticalDivider(
                 modifier = Modifier.height(24.dp),
                 color = MaterialTheme.colorScheme.outlineVariant,
               )
             }
-          }
-
-          if (mobileWebUrl != null) {
-            WebHeaderButton(
-              text = stringResource(Res.string.web_open_mobile_app),
-              icon = Icons.Outlined.Smartphone,
-              onClick = { openExternalUrl(mobileWebUrl) },
-              modifier = Modifier.testTag(WEB_HEADER_MOBILE_LINK_TAG),
-            )
           }
 
           if (showLanguageSelector) {

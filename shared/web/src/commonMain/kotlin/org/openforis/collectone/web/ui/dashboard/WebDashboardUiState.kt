@@ -75,5 +75,4 @@ internal class WebDashboardActions(
   val dismissImpactMessage: () -> Unit,
   val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },
   val onManageForms: (() -> Unit)? = null,
-  val onDownloadSurveyKml: (() -> Unit)? = null,
 )

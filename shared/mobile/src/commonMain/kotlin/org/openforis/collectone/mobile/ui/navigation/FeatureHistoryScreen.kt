@@ -42,7 +42,6 @@ import org.openforis.collectone.app.resources.app_history
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntitySubmissionsPane
-import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
@@ -106,20 +105,7 @@ internal fun FeatureHistoryScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        if (openSubmission != null) {
-          SubmissionFullDetailsCard(
-            uiState = openSubmission,
-            backLabel = stringResource(AppRes.string.app_back_to_submissions),
-            onBack = onBack,
-            onSharePdf = { actions.shareSubmissionPdf(openSubmission.submission.id) },
-            onCycleSyncStatus = {
-              actions.cycleSubmissionSyncStatus(openSubmission.submission.id)
-            },
-            showBackButton = false,
-          )
-        } else {
-          EntitySubmissionsPane(uiState = uiState, actions = actions, isWeb = false)
-        }
+        EntitySubmissionsPane(uiState = uiState, actions = actions, isWeb = false)
       }
     }
   }

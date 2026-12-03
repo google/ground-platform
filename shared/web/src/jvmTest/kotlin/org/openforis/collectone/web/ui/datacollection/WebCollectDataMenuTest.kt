@@ -138,7 +138,7 @@ class WebCollectDataMenuTest {
   }
 
   @Test
-  fun collectDataMenu_listsOnlyWebAvailableFormsAndLaunchesOnClick() =
+  fun collectDataFab_withSingleWebForm_skipsMenuAndLaunchesDirectly() =
     runDesktopComposeUiTest(width = 640, height = 480) {
       val state = WebAppState(dataHolder = sampleDataHolder())
       val webForm =
@@ -181,6 +181,79 @@ class WebCollectDataMenuTest {
             uiState =
               DataCollectionUiState(
                 survey = DataCollectionSurveyState(forms = listOf(webForm, mobileOnlyForm))
+              ),
+            actions = actions,
+          )
+        }
+      }
+      waitForIdle()
+
+      // Only one web-available form: clicking the "+" FAB skips the menu and launches directly.
+      onNodeWithContentDescription("Collect data").performClick()
+      waitForIdle()
+
+      onNodeWithText("Field GPS Check", substring = true).assertDoesNotExist()
+      assertEquals("form-whisp-test", launchedFormId)
+    }
+
+  @Test
+  fun collectDataMenu_withMultipleWebForms_listsOnlyWebAvailableFormsAndLaunchesOnClick() =
+    runDesktopComposeUiTest(width = 640, height = 480) {
+      val state = WebAppState(dataHolder = sampleDataHolder())
+      val webForm =
+        FormPreviewItem(
+          id = "form-whisp-test",
+          title = "Whisp test",
+          description = "",
+          version = "1",
+          targetDatasetId = "whisp_test",
+          targetDatasetName = "Whisp test",
+          questionCount = 2,
+          ctaLabel = "Whisp test",
+          requiresEntity = false,
+          availability = FormAvailability.BOTH,
+        )
+      val secondWebForm =
+        FormPreviewItem(
+          id = "form-canopy-audit",
+          title = "Canopy audit",
+          description = "",
+          version = "1",
+          targetDatasetId = "canopy",
+          targetDatasetName = "Canopy",
+          questionCount = 4,
+          ctaLabel = "Canopy audit",
+          requiresEntity = false,
+          availability = FormAvailability.WEB,
+        )
+      val mobileOnlyForm =
+        FormPreviewItem(
+          id = "form-mobile-only",
+          title = "Field GPS Check",
+          description = "",
+          version = "1",
+          targetDatasetId = "gps_sites",
+          targetDatasetName = "GPS sites",
+          questionCount = 3,
+          ctaLabel = "Field GPS Check",
+          requiresEntity = false,
+          availability = FormAvailability.MOBILE,
+        )
+      var launchedFormId: String? = null
+      val actions =
+        object : DataCollectionActions by state.viewModels.dataCollection {
+          override fun launchFormFromFab(formId: String, pickerMode: MainSurveyViewMode) {
+            launchedFormId = formId
+          }
+        }
+
+      setContent {
+        AppTheme {
+          WebCollectDataMenuButton(
+            uiState =
+              DataCollectionUiState(
+                survey =
+                  DataCollectionSurveyState(forms = listOf(webForm, secondWebForm, mobileOnlyForm))
               ),
             actions = actions,
           )

@@ -19,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -179,21 +180,24 @@ fun ContributorsAttributionText(
 }
 
 /**
- * Slim bottom footer bar of the web console with the [onOpenDevTools] trigger (a bug icon and
- * [DEV_TOOLS_FOOTER_LABEL]).
+ * Slim bottom footer bar of the web console with the [onOpenDevTools] trigger (a bug icon and the
+ * formatted [appVersion] badge) plus optional [extraActions] links (such as the mobile web link).
  *
  * Only rendered in non-production builds ([AppEnvironment.DEV] and [AppEnvironment.STAGING]);
- * hidden in [AppEnvironment.PROD]. The app's version and attribution are on the About screen
- * ([AboutContent]).
+ * hidden in [AppEnvironment.PROD]. The app's full version and attribution are also on the About
+ * screen ([AboutContent]).
  */
 @Composable
 fun DevToolsFooterBar(
   onOpenDevTools: () -> Unit,
   modifier: Modifier = Modifier,
   environment: AppEnvironment = currentAppEnvironment(),
+  appVersion: String = org.openforis.collectone.app.domain.model.AppBuildConfig.APP_VERSION,
+  extraActions: @Composable RowScope.() -> Unit = {},
 ) {
   if (!environment.isNonProduction) return
   val tint = MaterialTheme.colorScheme.primary
+  val versionLabel = formatAppVersionBadge(appVersion).ifEmpty { DEV_TOOLS_FOOTER_LABEL }
   Surface(
     modifier = modifier.fillMaxWidth(),
     color = MaterialTheme.colorScheme.surfaceContainer,
@@ -202,6 +206,7 @@ fun DevToolsFooterBar(
     Row(
       modifier =
         Modifier.fillMaxWidth().heightIn(min = 18.dp).padding(horizontal = 12.dp, vertical = 2.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
@@ -214,12 +219,12 @@ fun DevToolsFooterBar(
       ) {
         Icon(
           imageVector = Icons.Outlined.BugReport,
-          contentDescription = null,
+          contentDescription = DEV_TOOLS_FOOTER_LABEL,
           tint = tint,
           modifier = Modifier.size(14.dp),
         )
         Text(
-          text = DEV_TOOLS_FOOTER_LABEL,
+          text = versionLabel,
           style =
             MaterialTheme.typography.labelSmall.copy(
               fontSize = 10.sp,
@@ -231,6 +236,7 @@ fun DevToolsFooterBar(
           overflow = TextOverflow.Ellipsis,
         )
       }
+      extraActions()
     }
   }
 }

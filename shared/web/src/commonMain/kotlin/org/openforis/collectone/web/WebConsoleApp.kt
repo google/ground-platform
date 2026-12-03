@@ -14,11 +14,18 @@
  */
 package org.openforis.collectone.web
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,7 +35,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.channels.Channel
@@ -46,6 +60,7 @@ import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.navigation.BrowserHistory
 import org.openforis.collectone.web.navigation.BrowserHistoryBinding
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
@@ -61,11 +76,15 @@ import org.openforis.collectone.web.navigation.WebUrls
 import org.openforis.collectone.web.navigation.navigate
 import org.openforis.collectone.web.navigation.toWebRoute
 import org.openforis.collectone.web.navigation.webNavigationRequests
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.web_open_mobile_app
 import org.openforis.collectone.web.ui.InviteDeepLink
 import org.openforis.collectone.web.ui.ProvideWebSession
 import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.WebDevToolsDialog
+import org.openforis.collectone.web.ui.common.openExternalUrl
 import org.openforis.collectone.web.ui.common.platformBackendDebugUrl
+import org.openforis.collectone.web.ui.common.platformMobileWebUrl
 import org.openforis.collectone.web.ui.dashboard.ImpactMessageSnackbar
 import org.openforis.collectone.web.ui.organization.OrganizationEvent
 import org.openforis.collectone.web.ui.organization.OrganizationImageryViewModel
@@ -195,15 +214,54 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
   }
 }
 
+/** Test tag on the non-production debug footer link that opens the mobile web app. */
+internal const val WEB_FOOTER_MOBILE_LINK_TAG = "web_footer_mobile_link"
+
 /**
- * Non-production footer bar with the Developer Tools trigger, and its dialog, for the web console.
- * Hidden in production builds ([AppEnvironment.PROD]).
+ * Non-production footer bar with the Developer Tools trigger, optional mobile web link, and its
+ * dialog, for the web console. Hidden in production builds ([AppEnvironment.PROD]).
  */
 @Composable
 private fun WebFooterWithDevTools(state: WebAppState, isDarkTheme: Boolean) {
   val environment = currentAppEnvironment()
+  val mobileWebUrl = platformMobileWebUrl(environment)
   var isDevToolsOpen by remember { mutableStateOf(false) }
-  DevToolsFooterBar(onOpenDevTools = { isDevToolsOpen = true }, environment = environment)
+  DevToolsFooterBar(
+    onOpenDevTools = { isDevToolsOpen = true },
+    environment = environment,
+    extraActions = {
+      if (mobileWebUrl != null) {
+        val tint = MaterialTheme.colorScheme.primary
+        Row(
+          modifier =
+            Modifier.testTag(WEB_FOOTER_MOBILE_LINK_TAG)
+              .clip(MaterialTheme.shapes.extraSmall)
+              .clickable(role = Role.Button) { openExternalUrl(mobileWebUrl) },
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Icon(
+            imageVector = Icons.Outlined.Smartphone,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(14.dp),
+          )
+          Text(
+            text = stringResource(Res.string.web_open_mobile_app),
+            style =
+              MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                fontWeight = FontWeight.Medium,
+              ),
+            color = tint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
+    },
+  )
   if (isDevToolsOpen && environment.isNonProduction) {
     WebDevToolsDialog(
       environment = environment,

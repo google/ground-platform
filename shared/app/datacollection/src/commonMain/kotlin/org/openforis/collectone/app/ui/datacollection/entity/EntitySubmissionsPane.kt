@@ -111,8 +111,14 @@ fun EntitySubmissionsPane(
         viewer = uiState.viewer,
         showTargetEntityLabel = false,
         showFormActionSubtitle = false,
-        onSelectSubmission = { actions.selectSubmissionDetail(it.id) },
-        showSyncStatus = !isWeb,
+        onSelectSubmission = { sub ->
+          val nextId = if (uiState.openSubmission?.submission?.id == sub.id) null else sub.id
+          actions.selectSubmissionDetail(nextId)
+        },
+        expandedSubmission = uiState.openSubmission,
+        onSharePdf = actions::shareSubmissionPdf,
+        onCycleSyncStatus = actions::cycleSubmissionSyncStatus,
+        isSidePanel = isWeb,
       )
     }
   }

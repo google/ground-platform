@@ -21,11 +21,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -53,7 +51,6 @@ import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.FloatingActionButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collect_data
-import org.openforis.collectone.web.resources.web_download_survey_kml
 import org.openforis.collectone.web.resources.web_form_menu_summary_new_record
 import org.openforis.collectone.web.resources.web_form_menu_summary_remaining
 import org.openforis.collectone.web.resources.web_form_question_count
@@ -71,8 +68,7 @@ internal const val WEB_COLLECT_DATA_FAB_TAG = "web-collect-data-fab"
  * and accent colors (`primaryContainer` / `onPrimaryContainer` in light theme, `primary` /
  * `onPrimary` in dark theme) as mobile. Opens a menu of the survey's forms; choosing one starts it
  * in the right-hand panel via [DataCollectionActions.launchFormFromFab]. Forms whose features are
- * all completed are listed but disabled. When [onDownloadSurveyKml] is provided, also offers
- * downloading the survey's KML balloon forms for Google Earth.
+ * all completed are listed but disabled.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,7 +77,6 @@ internal fun WebCollectDataMenuButton(
   actions: DataCollectionActions,
   isDarkTheme: Boolean = false,
   onManageForms: (() -> Unit)? = null,
-  onDownloadSurveyKml: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   val containerColor =
@@ -97,6 +92,10 @@ internal fun WebCollectDataMenuButton(
       MaterialTheme.colorScheme.onPrimaryContainer
     }
   val label = stringResource(Res.string.web_collect_data)
+  val singleForm = uiState.webForms.singleOrNull()
+  val canLaunchSingleForm =
+    singleForm != null &&
+      (!singleForm.requiresEntity || uiState.eligibleEntitiesForForm(singleForm).isNotEmpty())
   var expanded by remember { mutableStateOf(false) }
   Box(modifier = modifier) {
     TooltipBox(
@@ -106,7 +105,13 @@ internal fun WebCollectDataMenuButton(
       state = rememberTooltipState(),
     ) {
       FloatingActionButton(
-        onClick = { expanded = true },
+        onClick = {
+          if (canLaunchSingleForm) {
+            actions.launchFormFromFab(singleForm.id)
+          } else {
+            expanded = true
+          }
+        },
         modifier = Modifier.testTag(WEB_COLLECT_DATA_FAB_TAG),
         containerColor = containerColor,
         contentColor = contentColor,
@@ -142,10 +147,6 @@ internal fun WebCollectDataMenuButton(
           onDismiss = { expanded = false },
         )
       }
-      CollectDataGoogleEarthMenuItems(
-        onDownloadSurveyKml = onDownloadSurveyKml,
-        onDismiss = { expanded = false },
-      )
     }
   }
 }
@@ -240,33 +241,5 @@ private fun CollectDataFormMenuItem(
       )
     },
     onClick = onClick,
-  )
-}
-
-@Composable
-private fun CollectDataGoogleEarthMenuItems(
-  onDownloadSurveyKml: (() -> Unit)?,
-  onDismiss: () -> Unit,
-) {
-  if (onDownloadSurveyKml == null) return
-  HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-  DropdownMenuItem(
-    text = {
-      Text(
-        text = stringResource(Res.string.web_download_survey_kml),
-        style = MaterialTheme.typography.bodyMedium,
-      )
-    },
-    leadingIcon = {
-      Icon(
-        imageVector = Icons.Outlined.Download,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-    },
-    onClick = {
-      onDismiss()
-      onDownloadSurveyKml()
-    },
   )
 }

@@ -71,26 +71,29 @@ class DemoBrandingTest {
     onNodeWithText("DEMO").assertExists()
     onNodeWithContentDescription("Admin only").assertExists()
     onNodeWithText("Dev tools").assertDoesNotExist()
-    onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertExists()
+    onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
+    onNodeWithText(formatAppVersionBadge(AppBuildConfig.APP_VERSION)).assertExists()
     onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertExists().performClick()
     assertEquals(1, devToolsClicks)
   }
 
-  /** The version and the attribution moved from the footer to the About screen. */
+  /** The debug footer shows the client version badge next to the bug icon, not the attribution. */
   @Test
-  fun devToolsFooterShowsNoVersionOrAttribution() = runDesktopComposeUiTest {
+  fun devToolsFooterShowsVersionAndNoAttribution() = runDesktopComposeUiTest {
     val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION)
     setContent {
       MaterialTheme { DevToolsFooterBar(onOpenDevTools = {}, environment = AppEnvironment.DEV) }
     }
 
     onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertExists()
-    onNodeWithText(version, substring = true).assertDoesNotExist()
+    onNodeWithText(version).assertExists()
+    onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
     onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertDoesNotExist()
   }
 
   @Test
   fun devToolsFooterIsHiddenInProdEnvironment() = runDesktopComposeUiTest {
+    val version = formatAppVersionBadge(AppBuildConfig.APP_VERSION)
     setContent {
       CompositionLocalProvider(LocalAppEnvironment provides AppEnvironment.PROD) {
         MaterialTheme {
@@ -102,7 +105,7 @@ class DemoBrandingTest {
     }
 
     onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertDoesNotExist()
-    onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
+    onNodeWithText(version).assertDoesNotExist()
   }
 
   @Test

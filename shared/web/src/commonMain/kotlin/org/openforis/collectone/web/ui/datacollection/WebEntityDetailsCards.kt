@@ -77,7 +77,6 @@ import org.openforis.collectone.core.forms.ui.controls.Tab
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_back
-import org.openforis.collectone.web.resources.web_back_to_submissions
 import org.openforis.collectone.web.resources.web_collapse_details
 import org.openforis.collectone.web.resources.web_entity_tab_data
 import org.openforis.collectone.web.resources.web_entity_tab_history
@@ -148,7 +147,6 @@ internal fun WebEntityDetailsCard(
   actions: EntityDetailsActions,
   dashboard: DashboardActions,
   exports: DashboardExportActions,
-  dataCollection: DataCollectionRecordActions,
   recordSharing: RecordShareActions,
   modifier: Modifier = Modifier,
   surveyId: String = "",
@@ -161,7 +159,6 @@ internal fun WebEntityDetailsCard(
       tableRepo = exports.tableRepository(),
     )
   val entity = effectiveDetails.entity
-  val submission = effectiveDetails.openSubmission
   val whispAnalysis = remember(entity.properties) { entity.whispAnalysis }
   val visiblePanes =
     remember(whispAnalysis != null) {
@@ -174,9 +171,8 @@ internal fun WebEntityDetailsCard(
   val pane =
     if (effectiveDetails.pane in visiblePanes) effectiveDetails.pane
     else EntityDetailsPane.PROPERTIES
-  // Each tab (and an opened submission) starts scrolled to the top.
-  val scrollState =
-    remember(entity.id, pane, submission?.submission?.id) { ScrollState(initial = 0) }
+  // Each tab starts scrolled to the top; expanding a submission inline keeps the scroll position.
+  val scrollState = remember(entity.id, pane) { ScrollState(initial = 0) }
 
   Surface(
     modifier = modifier,
@@ -224,8 +220,6 @@ internal fun WebEntityDetailsCard(
           whispAnalysis = whispAnalysis,
           actions = actions,
           dashboard = dashboard,
-          dataCollection = dataCollection,
-          recordSharing = recordSharing,
         )
       }
     }
@@ -272,11 +266,8 @@ private fun EntityDetailsTabBody(
   whispAnalysis: WhispAnalysis?,
   actions: EntityDetailsActions,
   dashboard: DashboardTableActions,
-  dataCollection: DataCollectionRecordActions,
-  recordSharing: RecordShareActions,
 ) {
   val entity = effectiveDetails.entity
-  val submission = effectiveDetails.openSubmission
   when {
     pane == EntityDetailsPane.RISK_ANALYSIS && whispAnalysis != null ->
       WhispRiskAnalysisPane(analysis = whispAnalysis)
@@ -296,14 +287,6 @@ private fun EntityDetailsTabBody(
             )
           }
         },
-      )
-    submission != null ->
-      SubmissionFullDetailsCard(
-        uiState = submission,
-        backLabel = stringResource(Res.string.web_back_to_submissions),
-        onBack = { dataCollection.selectSubmissionDetail(null) },
-        onSharePdf = { recordSharing.downloadSubmissionPdf(submission.submission.id) },
-        isSidePanel = true,
       )
     else -> EntitySubmissionsPane(uiState = effectiveDetails, actions = actions, isWeb = true)
   }

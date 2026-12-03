@@ -438,7 +438,6 @@ private fun DashboardMapBottomOverlays(
           actions = actions.dataCollection,
           isDarkTheme = uiState.isDarkTheme,
           onManageForms = actions.onManageForms,
-          onDownloadSurveyKml = actions.onDownloadSurveyKml,
         )
       }
       if (

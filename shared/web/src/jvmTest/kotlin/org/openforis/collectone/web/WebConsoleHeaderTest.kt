@@ -30,7 +30,6 @@ import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.canManageActiveSurvey
 import org.openforis.collectone.web.ui.common.WEB_COMPACT_LANGUAGE_SELECTOR_TAG
 import org.openforis.collectone.web.ui.common.lastOpenedExternalUrlForTest
-import org.openforis.collectone.web.ui.header.WEB_HEADER_MOBILE_LINK_TAG
 
 /**
  * The header every web console page shares (logo, language selector) and the survey toolbar on the
@@ -139,6 +138,10 @@ class WebConsoleHeaderTest {
           "/surveys/${state.viewModels.dashboardSurveys.uiState.value.activeSurveyId}/dashboard",
         )
 
+      onNodeWithText("Manage survey").assertDoesNotExist()
+      onNodeWithContentDescription("More options").performClick()
+      waitForIdle()
+      onNodeWithText("Download survey KML (all layers)").assertExists()
       onNodeWithText("Manage survey").performClick()
       waitForIdle()
 
@@ -159,7 +162,7 @@ class WebConsoleHeaderTest {
         System.setProperty("collectone.mobileWebUrl", "https://mobile.example.org/")
         showConsole(signedInState(), "/surveys")
 
-        onNodeWithTag(WEB_HEADER_MOBILE_LINK_TAG).performClick()
+        onNodeWithTag(WEB_FOOTER_MOBILE_LINK_TAG).performClick()
         waitForIdle()
 
         assertEquals("https://mobile.example.org", lastOpenedExternalUrlForTest)
@@ -181,7 +184,7 @@ class WebConsoleHeaderTest {
         System.setProperty("collectone.mobileWebUrl", "https://mobile.example.org")
         showConsole(signedInState(), "/surveys")
 
-        onNodeWithTag(WEB_HEADER_MOBILE_LINK_TAG).assertDoesNotExist()
+        onNodeWithTag(WEB_FOOTER_MOBILE_LINK_TAG).assertDoesNotExist()
       } finally {
         if (prevEnv == null) System.clearProperty("collectone.environment")
         else System.setProperty("collectone.environment", prevEnv)

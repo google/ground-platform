@@ -81,23 +81,22 @@ class WebDevToolsFooterTest {
       }
       waitForIdle()
 
-      // The footer holds only the debugging tools trigger: the version and the attribution are
-      // in the About dialog.
+      // The footer shows the client version next to the bug icon (no attribution or "Debugging
+      // tools" text).
       onNodeWithText("Dev tools").assertDoesNotExist()
-      onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertExists()
+      onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
       onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertExists()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertDoesNotExist()
-      onNodeWithText(expectedVersionLabel, substring = true).assertDoesNotExist()
+      onNodeWithText(expectedVersionLabel).assertExists()
 
       runOnIdle { environment = AppEnvironment.STAGING }
       waitForIdle()
-      onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertExists()
+      onNodeWithText(expectedVersionLabel).assertExists()
       onNodeWithText(DEMO_ATTRIBUTION_FOOTER_TEXT).assertDoesNotExist()
-      onNodeWithText(expectedVersionLabel, substring = true).assertDoesNotExist()
 
       runOnIdle { environment = AppEnvironment.PROD }
       waitForIdle()
-      onNodeWithText(DEV_TOOLS_FOOTER_LABEL).assertDoesNotExist()
+      onNodeWithText(expectedVersionLabel).assertDoesNotExist()
       onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).assertDoesNotExist()
     }
 
@@ -174,7 +173,7 @@ class WebDevToolsFooterTest {
       }
       waitForIdle()
 
-      onNodeWithText(DEV_TOOLS_FOOTER_LABEL).performClick()
+      onNodeWithTag(DEV_TOOLS_FOOTER_BUTTON_TAG).performClick()
       waitForIdle()
 
       onNodeWithText("No backend server URL configured (USER_DATA_SERVICE_URL)").assertExists()

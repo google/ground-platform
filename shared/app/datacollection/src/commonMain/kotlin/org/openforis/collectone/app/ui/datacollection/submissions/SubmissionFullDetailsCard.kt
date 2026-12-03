@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.ui.datacollection.submissions
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -67,7 +66,6 @@ import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
  * Nudges a small leading icon down so that, top-aligned, it sits on the first line of the label
@@ -258,51 +256,59 @@ fun SubmissionFullDetailsCard(
 
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-      submission.fields.forEach { field ->
-        val fieldWayfindingBadge = wayfindingBadge(uiState.fieldWayfinding[field])
-        val coloredAnswers =
-          remember(field.questionName, field.answerValue, uiState.formDefs) {
-            ChoiceImageRegistry.resolveChoiceAnswerColors(
-              questionName = field.questionName,
-              answerValue = field.answerValue,
-              formDefs = uiState.formDefs,
-            )
-          }
-        Surface(
+      SubmissionFieldsList(uiState = uiState, isSidePanel = isSidePanel)
+    }
+  }
+}
+
+/**
+ * Compact question-and-answer list for a submission, shared by [SubmissionFullDetailsCard] and the
+ * inline expanded submission cards in [FormGroupedSubmissionsSection].
+ */
+@Composable
+internal fun SubmissionFieldsList(
+  uiState: SubmissionDetailsUiState,
+  isSidePanel: Boolean = false,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    uiState.submission.fields.forEach { field ->
+      val fieldWayfindingBadge = wayfindingBadge(uiState.fieldWayfinding[field])
+      val coloredAnswers =
+        remember(field.questionName, field.answerValue, uiState.formDefs) {
+          ChoiceImageRegistry.resolveChoiceAnswerColors(
+            questionName = field.questionName,
+            answerValue = field.answerValue,
+            formDefs = uiState.formDefs,
+          )
+        }
+      Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(
+          text = field.questionLabel,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.small,
-          color = MaterialTheme.colorScheme.surface,
-          contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-          Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            Text(
-              text = field.questionLabel,
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.fillMaxWidth(),
-            )
-            if (coloredAnswers.isNotEmpty()) {
-              ChoiceColorPillsRow(items = coloredAnswers)
-            } else {
-              Text(
-                text = field.answerValue,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-              )
-            }
-            // Distance and bearing to a geometry answer go below the label and value, so every
-            // answer keeps the same label-over-value layout at the full width of the card.
-            if (isSidePanel && fieldWayfindingBadge.isNotEmpty()) {
-              TonalBadge(
-                text = "➤ $fieldWayfindingBadge",
-                tone = BadgeTone.WARNING,
-                monospace = true,
-              )
-            }
-          }
+        )
+        if (coloredAnswers.isNotEmpty()) {
+          ChoiceColorPillsRow(items = coloredAnswers)
+        } else {
+          Text(
+            text = field.answerValue,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+        }
+        // Distance and bearing to a geometry answer go below the label and value, so every
+        // answer keeps the same label-over-value layout at the full width of the card.
+        if (isSidePanel && fieldWayfindingBadge.isNotEmpty()) {
+          TonalBadge(
+            text = "➤ $fieldWayfindingBadge",
+            tone = BadgeTone.WARNING,
+            monospace = true,
+          )
         }
       }
     }
