@@ -521,5 +521,6 @@ class WorkbenchStateTest {
     assertEquals("https://example.com/collect-one-ios.html", iosDownloadUrl("https://example.com/"))
     assertEquals("", apkDownloadUrl(""))
     assertEquals("", iosDownloadUrl(""))
+    assertEquals("", iosDownloadUrl("https://mobile.example.org", isIosIpaAvailable = false))
   }
 }

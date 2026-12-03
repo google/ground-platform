@@ -210,22 +210,44 @@
 
       hostLabel.textContent = window.location.host || '';
 
-      async function isHostedBinary(path, expectedContentType) {
+      async function isHostedBinary(path, kind) {
         try {
-          const response = await fetch(path, { method: 'HEAD', cache: 'no-store' });
+          const response = await fetch(path, {
+            method: 'GET',
+            cache: 'no-store',
+            headers: { Range: 'bytes=0-63' },
+          });
           if (!response.ok) return false;
           const contentType = (response.headers.get('content-type') || '').toLowerCase();
-          // Firebase Hosting rewrites missing paths to /index.html.
-          if (contentType.includes('text/html')) return false;
-          return !expectedContentType || contentType.includes(expectedContentType);
+          // Reject SPA HTML fallbacks even if a host overrides Content-Type on the URL.
+          if (contentType.includes('text/html')) {
+            if (response.body) response.body.cancel().catch(function () {});
+            return false;
+          }
+          if (!response.body) return false;
+          const reader = response.body.getReader();
+          const result = await reader.read();
+          reader.cancel().catch(function () {});
+          const bytes = result && result.value;
+          if (!bytes || bytes.length < 4) return false;
+          if (kind === 'ipa') {
+            // An .ipa is a ZIP archive starting with the local file header signature (PK\x03\x04).
+            return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+          }
+          if (kind === 'plist') {
+            if (!contentType.includes('xml')) return false;
+            const head = new TextDecoder().decode(bytes.subarray(0, 64)).trimStart().toLowerCase();
+            return head.startsWith('<?xml') || head.startsWith('<plist');
+          }
+          return true;
         } catch (e) {
           return false;
         }
       }
 
       const [hasIpa, hasManifest] = await Promise.all([
-        isHostedBinary('./collect-one.ipa', null),
-        isHostedBinary('./collect-one-ios.plist', 'xml'),
+        isHostedBinary('./collect-one.ipa', 'ipa'),
+        isHostedBinary('./collect-one-ios.plist', 'plist'),
       ]);
 
       const isHttps = window.location.protocol === 'https:';

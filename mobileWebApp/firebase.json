@@ -84,7 +84,7 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "**/!(*.ipa|*.plist|*.apk)",
         "destination": "/index.html"
       }
     ]

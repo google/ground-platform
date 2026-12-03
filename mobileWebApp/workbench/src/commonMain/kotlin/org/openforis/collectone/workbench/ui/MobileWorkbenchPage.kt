@@ -103,6 +103,7 @@ fun MobileWorkbenchApp(
   state: WorkbenchState,
   showChrome: Boolean = true,
   hostOrigin: String = "",
+  isIosIpaAvailable: Boolean = false,
   navController: NavHostController = rememberNavController(),
 ) {
   if (!showChrome) {
@@ -112,12 +113,20 @@ fun MobileWorkbenchApp(
   val geoLocationSource = remember { SimulatedGeoLocationSource() }
   LaunchedEffect(geoLocationSource) { geoLocationSource.walk() }
   CompositionLocalProvider(LocalGeoLocationSource provides geoLocationSource) {
-    MobileWorkbenchContent(state = state, hostOrigin = hostOrigin)
+    MobileWorkbenchContent(
+      state = state,
+      hostOrigin = hostOrigin,
+      isIosIpaAvailable = isIosIpaAvailable,
+    )
   }
 }
 
 @Composable
-private fun MobileWorkbenchContent(state: WorkbenchState, hostOrigin: String) {
+private fun MobileWorkbenchContent(
+  state: WorkbenchState,
+  hostOrigin: String,
+  isIosIpaAvailable: Boolean,
+) {
   val mobile = state.mobile
   val settingsUiState by mobile.viewModels.settings.uiState.collectAsState()
   val dataCollectionUiState by mobile.viewModels.dataCollection.uiState.collectAsState()
@@ -135,6 +144,7 @@ private fun MobileWorkbenchContent(state: WorkbenchState, hostOrigin: String) {
         workbench = state,
         isMapShowing = isMapShowing,
         hostOrigin = hostOrigin,
+        isIosIpaAvailable = isIosIpaAvailable,
       )
     }
   }
@@ -146,10 +156,14 @@ internal fun apkDownloadUrl(hostOrigin: String): String =
 
 /**
  * URL of the hosted iOS development install page served alongside the mobile web workbench, or
- * empty if unset.
+ * empty if unset or when no iOS `.ipa` binary is hosted ([isIosIpaAvailable] is `false`).
  */
-internal fun iosDownloadUrl(hostOrigin: String): String =
-  hostOrigin.trimEnd('/').takeIf { it.isNotEmpty() }?.let { "$it/collect-one-ios.html" } ?: ""
+internal fun iosDownloadUrl(hostOrigin: String, isIosIpaAvailable: Boolean = true): String =
+  if (isIosIpaAvailable) {
+    hostOrigin.trimEnd('/').takeIf { it.isNotEmpty() }?.let { "$it/collect-one-ios.html" } ?: ""
+  } else {
+    ""
+  }
 
 /**
  * Mobile and tablet device preview stage: the workbench's simulated device around the mobile app.
@@ -159,6 +173,7 @@ fun MobileWorkbenchPage(
   workbench: WorkbenchState,
   hostOrigin: String = "",
   isMapShowing: Boolean,
+  isIosIpaAvailable: Boolean = false,
 ) {
   val verticalScrollState = rememberScrollState()
   val horizontalScrollState = rememberScrollState()
@@ -172,7 +187,7 @@ fun MobileWorkbenchPage(
   // LocalClipboard has no commonMain ClipEntry factory yet.
   @Suppress("DEPRECATION") val clipboardManager = LocalClipboardManager.current
   val apkUrl = apkDownloadUrl(hostOrigin)
-  val iosUrl = iosDownloadUrl(hostOrigin)
+  val iosUrl = iosDownloadUrl(hostOrigin, isIosIpaAvailable = isIosIpaAvailable)
   // The device frame draws the system bars, in the colors the mobile app paints behind real ones.
   val systemBarColors = mobileSystemBarColors(mobile)
 
