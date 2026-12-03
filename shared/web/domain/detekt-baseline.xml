@@ -20,7 +20,6 @@
     <ID>ReturnCount:InviteCollaboratorUseCase.kt$InviteCollaboratorUseCase$fun acceptInvite( sharing: SharingSettings, email: String, displayName: String, photoUrl: String?, cachedOn: String = "", ): Outcome</ID>
     <ID>ReturnCount:InviteOrganizationMemberUseCase.kt$InviteOrganizationMemberUseCase$fun inviteError( organization: Organization?, email: String, role: OrganizationRole = OrganizationRole.MEMBER, ): DomainMessage?</ID>
     <ID>ReturnCount:ManageLibraryUseCase.kt$ManageLibraryUseCase$fun conceptError(concept: LibraryConcept, library: OrganizationLibrary, isNew: Boolean): String?</ID>
-    <ID>SwallowedException:GenerateSamplePlotsUseCase.kt$GenerateSamplePlotsUseCase$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:GenerateSamplePlotsUseCase.kt$GenerateSamplePlotsUseCase$e: Throwable</ID>
   </CurrentIssues>
 </SmellBaseline>

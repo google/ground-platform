@@ -15,6 +15,7 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -36,6 +37,10 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.app.testing.FakeClock
 import org.openforis.collectone.app.testing.testScope
+import org.openforis.collectone.core.sampling.SampleDesign
+import org.openforis.collectone.core.sampling.SampleEstimate
+import org.openforis.collectone.core.sampling.SamplingArea
+import org.openforis.collectone.core.sampling.SamplingEngine
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SamplingMessage
@@ -151,4 +156,58 @@ class GenerateSamplePlotsUseCaseTest {
     assertTrue(job.isCancelled)
     assertEquals(2, yields)
   }
+
+  @Test
+  fun estimate_isNullWhenTheEngineRejectsTheParameters_butDoesNotHideOtherErrors() {
+    val rejecting = useCaseWithEstimate { throw IllegalArgumentException("bad spacing") }
+    assertNull(rejecting.estimate(layer, draft.details.surveyArea, draft.datasets))
+
+    val broken = useCaseWithEstimate { error("boom") }
+    assertFailsWith<IllegalStateException> {
+      broken.estimate(layer, draft.details.surveyArea, draft.datasets)
+    }
+  }
+
+  @Test
+  fun generate_runsWithoutAnExpectedCountWhenTheEngineRejectsTheEstimateParameters() {
+    val progress = mutableListOf<Pair<Int, Int>>()
+    val rejecting = useCaseWithEstimate { throw IllegalArgumentException("bad spacing") }
+
+    val result =
+      assertIs<Result.Generated>(
+        runDirect {
+          rejecting(
+            layer,
+            draft.details.surveyArea,
+            draft.datasets,
+            onProgress = { n, e -> progress += n to e },
+          )
+        }
+      )
+
+    assertEquals(0 to 0, progress.first())
+    assertEquals(result.plotCount to 0, progress.last())
+  }
+
+  @Test
+  fun generate_reportsAnEstimateErrorAsAFailure() {
+    val broken = useCaseWithEstimate { error("boom") }
+
+    val result =
+      assertIs<Result.Failed>(runDirect { broken(layer, draft.details.surveyArea, draft.datasets) })
+
+    assertEquals(SamplingMessage.GENERATE_FAILED_WITH_REASON.message("boom"), result.message)
+  }
+
+  /** A use case on the default engine, except that estimating runs [estimate]. */
+  private fun useCaseWithEstimate(estimate: () -> SampleEstimate) =
+    GenerateSamplePlotsUseCase(
+      samplingEngine =
+        object : SamplingEngine by SamplingEngine.Default {
+          override fun estimate(area: SamplingArea, design: SampleDesign): SampleEstimate =
+            estimate()
+        },
+      yieldBetweenChunks = {},
+      clock = FakeClock(Instant.parse(now)),
+    )
 }

@@ -77,7 +77,7 @@ class GenerateSamplePlotsUseCase(
 
   /**
    * Live estimate (area and approximate plot count) for generated layer [dataset], or `null` if the
-   * area isn't available or the engine can't estimate.
+   * area isn't available or the engine rejects the design's parameters.
    */
   fun estimate(
     dataset: EntityDataset,
@@ -88,10 +88,8 @@ class GenerateSamplePlotsUseCase(
     val area = readyArea(config, surveyArea, datasets) ?: return null
     return try {
       engine.estimate(area, config.toSampleDesign())
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Throwable) {
-      // NotImplementedError while the default engine is being built, or bad parameters.
+    } catch (ignored: IllegalArgumentException) {
+      // The engine rejected the parameters: there is no estimate to show.
       null
     }
   }
@@ -128,17 +126,16 @@ class GenerateSamplePlotsUseCase(
       }
     val design = config.toSampleDesign()
     val inputHash = SampleDesignInputs.hash(area, config)
-    val expected =
-      try {
-        engine.estimate(area, design).estimatedPlotCount
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: Throwable) {
-        0
-      }
     val plots = ArrayList<GeneratedPlot>()
-    onProgress(0, expected)
     try {
+      // Any other failure of the estimate is reported like a failure to generate, below.
+      val expected =
+        try {
+          engine.estimate(area, design).estimatedPlotCount
+        } catch (ignored: IllegalArgumentException) {
+          0
+        }
+      onProgress(0, expected)
       yieldBetweenChunks()
       val chunks = engine.generateChunks(area, design).iterator()
       while (true) {
