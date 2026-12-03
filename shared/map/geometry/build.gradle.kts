@@ -16,6 +16,7 @@
 // layer can use them without Compose. Only Compose's stability annotations come along.
 plugins {
   id("collectone.kmp.android")
+  id("collectone.detekt")
   id("collectone.kover")
 }
 

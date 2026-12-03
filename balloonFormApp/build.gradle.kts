@@ -17,6 +17,7 @@
 // runs cleanly inside sandboxed iframes (such as Google Earth Web's KML balloons).
 plugins {
   id("collectone.wasm.app")
+  id("collectone.detekt")
   alias(libs.plugins.kotlin.serialization)
 }
 

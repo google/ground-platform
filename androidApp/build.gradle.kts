@@ -14,7 +14,10 @@
 // Placeholder Android application build script wrapping `:shared:mobile`.
 import java.util.Properties
 
-plugins { id("collectone.android.app") }
+plugins {
+  id("collectone.android.app")
+  id("collectone.detekt")
+}
 
 // Apply Google Services and Crashlytics Gradle plugins (for ProGuard/R8 mapping uploads) only when
 // a local or CI-supplied google-services.json is present, keeping the public repository buildable

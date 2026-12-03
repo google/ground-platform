@@ -17,6 +17,7 @@
 plugins {
   id("collectone.kmp.library")
   id("collectone.kmp.compose")
+  id("collectone.detekt")
   id("collectone.kover")
 }
 

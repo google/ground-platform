@@ -17,7 +17,10 @@
 // FIREBASE_WEB_CONFIG, ...) are configured by the collectone.wasm.app convention in buildLogic/.
 import org.gradle.api.tasks.Sync
 
-plugins { id("collectone.wasm.app") }
+plugins {
+  id("collectone.wasm.app")
+  id("collectone.detekt")
+}
 
 // `./gradlew :webApp:wasmJsBrowserDevelopmentRun -Pport=8095` overrides the dev server port.
 wasmApp { devServerPort = 8092 }

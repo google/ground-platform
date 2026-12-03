@@ -14,6 +14,7 @@
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")
+  id("collectone.detekt")
   id("collectone.kover")
 }
 

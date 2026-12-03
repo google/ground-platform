@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:MapContentDiff.kt$fun diffMapContent(old: MapContent?, new: MapContent): List&lt;MapOp&gt;</ID>
+    <ID>CyclomaticComplexMethod:MapGestures.kt$internal fun Modifier.mapGestures( cameraState: MapCameraState, options: MapGestureOptions = MapGestureOptions(), onHover: ((DpOffset?) -&gt; Unit)? = null, onTap: (DpOffset) -&gt; Unit, ): Modifier</ID>
+    <ID>CyclomaticComplexMethod:PreviewMap.kt$private fun DrawScope.drawFeature( layer: MapLayer, feature: MapFeature, cameraState: MapCameraState, textMeasurer: androidx.compose.ui.text.TextMeasurer, )</ID>
+    <ID>EmptyFunctionBlock:AppMap.kt$SharePointerInputElement${}</ID>
+    <ID>EmptyFunctionBlock:AppMap.kt$SharePointerInputNode${}</ID>
+    <ID>LongMethod:MapGestures.kt$internal fun Modifier.mapGestures( cameraState: MapCameraState, options: MapGestureOptions = MapGestureOptions(), onHover: ((DpOffset?) -&gt; Unit)? = null, onTap: (DpOffset) -&gt; Unit, ): Modifier</ID>
+    <ID>LongParameterList:MapboxGlJs.kt$( host: MapboxHost, visible: Boolean, clipLeft: Double, clipTop: Double, clipWidth: Double, clipHeight: Double, left: Double, top: Double, width: Double, height: Double, )</ID>
+    <ID>LoopWithTooManyJumpStatements:MapGestures.kt$while</ID>
+    <ID>MatchingDeclarationName:MapContentDiff.kt$MapOp</ID>
+    <ID>MatchingDeclarationName:MapboxGlJs.kt$MapboxHost : JsAny</ID>
+    <ID>TooGenericExceptionCaught:PlatformMap.android.kt$MapboxAndroidRenderer$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlatformMap.wasmJs.kt$MapboxWebRenderer$e: Throwable</ID>
+  </CurrentIssues>
+</SmellBaseline>

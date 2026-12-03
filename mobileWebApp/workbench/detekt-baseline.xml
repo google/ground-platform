@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:WorkbenchMobileStateTest.kt$WorkbenchMobileStateTest$@Test fun listViewSearch_filtersPlacesAndEntitiesAndRemovesFormSubmissionSearch()</ID>
+    <ID>LongMethod:WorkbenchMobileStateTest.kt$WorkbenchMobileStateTest$@Test fun syncStatusIndicators_showUploadingSyncedAndFailedOnEntitiesAndSubmissionsInLists()</ID>
+    <ID>LongMethod:WorkbenchStateTest.kt$WorkbenchStateTest$@Test fun selectWorkbenchExampleForm_swapsAndValidatesAllFiveExampleForms()</ID>
+    <ID>TooGenericExceptionCaught:WorkbenchViewModel.kt$WorkbenchViewModel$e: Exception</ID>
+    <ID>UnusedPrivateMember:WorkbenchStateTest.kt$WorkbenchStateTest$private fun SurveyMap.entityFeatures()</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -15,6 +15,7 @@
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")
+  id("collectone.detekt")
   id("collectone.kover")
   // @Serializable navigation routes.
   alias(libs.plugins.kotlin.serialization)
