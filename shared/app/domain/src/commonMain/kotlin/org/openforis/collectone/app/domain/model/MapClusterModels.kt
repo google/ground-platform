@@ -153,7 +153,7 @@ data class MapFeatureCluster(
     get() = features.filter { it.kind == MapFeatureKind.SUBMISSION_GEOMETRY }
 
   /** Count of map features (`MapFeatureKind.ENTITY`) in this cluster. */
-  val siteCount: Int
+  val entityFeatureCount: Int
     get() = entityFeatures.size
 
   /** Count of form submission geometries (`MapFeatureKind.SUBMISSION_GEOMETRY`) in this cluster. */
@@ -161,16 +161,16 @@ data class MapFeatureCluster(
     get() = submissionGeometryFeatures.size
 
   /** Marker-symbol groups for **map features** (`MapFeatureKind.ENTITY`) only. */
-  val siteSymbolGroups: List<ClusterMarkerSymbolGroup>
+  val entityFeatureSymbolGroups: List<ClusterMarkerSymbolGroup>
     get() = groupClusterFeaturesByMarkerSymbol(entityFeatures)
 
   /**
-   * [siteSymbolGroups] shown as status chips in the cluster balloon: the no-marker-symbol group is
-   * left out, since features without a workflow status show no status marker. They are still
-   * counted in the balloon header's total ([siteCount]).
+   * [entityFeatureSymbolGroups] shown as status chips in the cluster balloon: the no-marker-symbol
+   * group is left out, since features without a workflow status show no status marker. They are
+   * still counted in the balloon header's total ([entityFeatureCount]).
    */
-  val siteStatusChipGroups: List<ClusterMarkerSymbolGroup>
-    get() = siteSymbolGroups.filterNot { it.isNoSymbolGroup }
+  val entityFeatureStatusChipGroups: List<ClusterMarkerSymbolGroup>
+    get() = entityFeatureSymbolGroups.filterNot { it.isNoSymbolGroup }
 
   /**
    * Map from `marker-symbol` (with `""` representing the no-marker-symbol group) to the count of

@@ -92,11 +92,11 @@ class GeospatialEntityStatusTest {
         symbolGroups = groupClusterFeaturesByMarkerSymbol(features),
       )
 
-    assertEquals(4, cluster.siteCount)
-    assertEquals(listOf("✓", "○"), cluster.siteStatusChipGroups.map { it.markerSymbol })
+    assertEquals(4, cluster.entityFeatureCount)
+    assertEquals(listOf("✓", "○"), cluster.entityFeatureStatusChipGroups.map { it.markerSymbol })
     assertEquals(
       listOf(ClusterMarkerStatus.COMPLETED, ClusterMarkerStatus.PENDING),
-      cluster.siteStatusChipGroups.map { it.status },
+      cluster.entityFeatureStatusChipGroups.map { it.status },
     )
     assertEquals(2, cluster.noMarkerSymbolCount)
   }

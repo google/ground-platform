@@ -52,7 +52,7 @@ class ClusterMapFeaturesUseCaseTest {
     val clusters = useCase(features, radiusNormalized = 0.10f)
     assertEquals(1, clusters.size)
     val cluster = clusters.first()
-    assertEquals(2, cluster.siteCount)
+    assertEquals(2, cluster.entityFeatureCount)
     assertEquals(0.305f, cluster.normalizedX, 1e-4f)
     assertEquals(0.305f, cluster.normalizedY, 1e-4f)
     assertEquals(0.30f, cluster.minNormalizedX, 1e-4f)

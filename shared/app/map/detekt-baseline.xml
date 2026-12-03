@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:MapOverlays.kt$@Composable internal fun SelectedClusterBalloonDetailCard( sitesCountLabel: String, cluster: MapFeatureCluster, onZoomIn: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>LongMethod:MapOverlays.kt$@Composable internal fun SelectedClusterBalloonDetailCard( featureCountLabel: String, cluster: MapFeatureCluster, onZoomIn: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
   </CurrentIssues>
 </SmellBaseline>

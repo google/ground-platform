@@ -129,7 +129,8 @@ data class SurveyMapUiState(
    * A cluster's feature count with [SurveyMapDataState.activeEntitiesCountNoun], e.g. `"5 coffee
    * parcels"`.
    */
-  fun clusterCountText(siteCount: Int): UiText = survey.activeEntitiesCountNoun.countText(siteCount)
+  fun clusterCountText(featureCount: Int): UiText =
+    survey.activeEntitiesCountNoun.countText(featureCount)
 
   /** Type of the map feature with [entityId] (e.g. `"Coffee Parcel"`). */
   fun entityTypeText(entityId: String?): UiText =

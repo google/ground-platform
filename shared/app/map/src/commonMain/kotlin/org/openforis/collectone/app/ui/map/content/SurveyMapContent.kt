@@ -80,7 +80,7 @@ object SurveyMapContent {
         .copy(
           clusters = if (uiState.isMapClusteringActive) uiState.survey.mapFeatureClusters else null,
           selectedClusterId = uiState.selection.selectedClusterId,
-          clusterHeader = { uiState.clusterCountText(it.siteCount) },
+          clusterHeader = { uiState.clusterCountText(it.entityFeatureCount) },
           navigation = if (showNavigation) uiState.wayfinding.activeNavigation else null,
           place = uiState.selection.selectedPlace,
           draftGeometry = draftGeometry,
@@ -225,7 +225,7 @@ object SurveyMapContent {
           SurveyMarker.ClusterBalloon(
             header = scene.clusterHeader(cluster),
             chips =
-              cluster.siteSymbolGroups.map { group ->
+              cluster.entityFeatureSymbolGroups.map { group ->
                 SurveyMarker.ClusterChip(
                   symbol = if (group.isNoSymbolGroup) "" else group.markerSymbol,
                   color = Color(0xFF000000 or (group.colorHex and 0xFFFFFF)),

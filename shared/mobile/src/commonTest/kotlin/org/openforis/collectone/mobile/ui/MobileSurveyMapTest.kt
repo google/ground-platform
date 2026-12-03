@@ -487,14 +487,17 @@ class MobileSurveyMapTest {
     assertEquals(1, customGrouped.first { it.isNoSymbolGroup }.count)
 
     // 5. Verify feature count + feature states with 0 form submission geometries
-    assertEquals(5, allCluster.siteCount)
+    assertEquals(5, allCluster.entityFeatureCount)
     assertEquals(
       UiText.Plural(Res.plurals.app_map_features_count, 5, listOf(5)),
-      state.viewModels.surveyMap.uiState.value.clusterCountText(allCluster.siteCount),
+      state.viewModels.surveyMap.uiState.value.clusterCountText(allCluster.entityFeatureCount),
     )
     assertEquals(0, allCluster.submissionGeometryCount)
-    assertEquals(listOf("✓", "◐", "○"), allCluster.siteSymbolGroups.map { it.markerSymbol })
-    assertEquals(listOf(2, 2, 1), allCluster.siteStatusChipGroups.map { it.count })
+    assertEquals(
+      listOf("✓", "◐", "○"),
+      allCluster.entityFeatureSymbolGroups.map { it.markerSymbol },
+    )
+    assertEquals(listOf(2, 2, 1), allCluster.entityFeatureStatusChipGroups.map { it.count })
 
     // When clustering is active, individual entities are omitted from the map
     val clusteredMap = state.viewModels.mainSurveyMap(showNavigation = true)

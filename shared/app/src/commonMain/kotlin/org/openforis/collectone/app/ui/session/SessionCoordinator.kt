@@ -183,7 +183,7 @@ class SessionCoordinator(
       is SurveyMapEvent.ClusterSelected -> {
         dataCollection.onEntitySelected(null)
         dashboard.closeTimeSeries()
-        notices.show(surveyMap.uiState.value.clusterCountText(event.cluster.siteCount))
+        notices.show(surveyMap.uiState.value.clusterCountText(event.cluster.entityFeatureCount))
       }
       SurveyMapEvent.SelectionCleared -> {
         dataCollection.onEntitySelected(null)

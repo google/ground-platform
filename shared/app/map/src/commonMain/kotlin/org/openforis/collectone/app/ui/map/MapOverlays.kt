@@ -73,7 +73,7 @@ import org.openforis.collectone.core.forms.ui.controls.TextButton
 fun MapClusterBalloonsOverlay(uiState: SurveyMapUiState, actions: SurveyMapActions) {
   val selectedCluster = uiState.selectedCluster ?: return
   SelectedClusterBalloonDetailCard(
-    sitesCountLabel = uiState.clusterCountText(selectedCluster.siteCount).resolve(),
+    featureCountLabel = uiState.clusterCountText(selectedCluster.entityFeatureCount).resolve(),
     cluster = selectedCluster,
     onZoomIn = { actions.zoomIntoCluster(selectedCluster.id) },
     onDismiss = { actions.selectCluster(null) },
@@ -86,7 +86,7 @@ fun MapClusterBalloonsOverlay(uiState: SurveyMapUiState, actions: SurveyMapActio
  */
 @Composable
 internal fun SelectedClusterBalloonDetailCard(
-  sitesCountLabel: String,
+  featureCountLabel: String,
   cluster: MapFeatureCluster,
   onZoomIn: () -> Unit,
   onDismiss: () -> Unit,
@@ -109,7 +109,7 @@ internal fun SelectedClusterBalloonDetailCard(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = sitesCountLabel,
+          text = featureCountLabel,
           style = MaterialTheme.typography.labelMedium,
           color = MaterialTheme.colorScheme.inversePrimary,
           fontWeight = FontWeight.Bold,
@@ -152,13 +152,13 @@ internal fun SelectedClusterBalloonDetailCard(
       }
 
       // Features without a marker symbol get no status chip; they're counted in the header total.
-      if (cluster.siteStatusChipGroups.isNotEmpty()) {
+      if (cluster.entityFeatureStatusChipGroups.isNotEmpty()) {
         Row(
           modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          cluster.siteStatusChipGroups.forEach { group ->
+          cluster.entityFeatureStatusChipGroups.forEach { group ->
             val groupColor = Color(group.colorHex)
             Surface(
               shape = RoundedCornerShape(10.dp),
