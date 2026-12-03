@@ -26,6 +26,7 @@ import openforis.collectone.v1.data.GetImpactAggregatesRequest
 import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
 import openforis.collectone.v1.data.ImpactAggregate
 import openforis.collectone.v1.data.ImpactEvent
+import openforis.collectone.v1.data.ListEntityClustersRequest
 import openforis.collectone.v1.data.ListImpactEventsRequest
 import openforis.collectone.v1.data.ListMutationLogsRequest
 import openforis.collectone.v1.data.ListPlacesRequest
@@ -43,11 +44,13 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.web.StatusMapper
 
 /**
- * The reporting RPCs of `DataService` ([DataReports]) and its media URLs: who sees impact events
- * and mutation logs, how impact aggregates add up, and place search. Calls without a caller run as
- * the development caller, which has administrator access.
+ * The reporting RPCs of `DataService` ([DataReports]) and the RPCs it doesn't implement yet (media
+ * transfer and entity clusters): who sees impact events and mutation logs, how impact aggregates
+ * add up, and place search. Calls without a caller run as the development caller, which has
+ * administrator access.
  */
 class DataReportsTest {
   private val backend = UserDataBackend(InMemoryUserDataStore(seed))
@@ -61,6 +64,12 @@ class DataReportsTest {
   private suspend fun assertDenied(block: suspend () -> Unit) {
     val error = assertFailsWith<StatusException> { block() }
     assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
+  }
+
+  /** Fails unless [block] ends the way the server reports `UNIMPLEMENTED`. */
+  private suspend fun assertNotImplemented(block: suspend () -> Unit) {
+    val error = assertFailsWith<UnsupportedOperationException> { block() }
+    assertEquals(Status.Code.UNIMPLEMENTED, StatusMapper.toStatusException(error).status.code)
   }
 
   @Test
@@ -157,32 +166,37 @@ class DataReportsTest {
   }
 
   @Test
-  fun mediaUploads_needADataCollector_andDownloadsAViewer() = runTest {
+  fun mediaUploads_needADataCollector_andAreNotImplementedYet() = runTest {
+    val request = PrepareMediaUploadRequest(survey_id = SURVEY, sha256_hash = "ab")
+
+    assertDenied { asCaller(VIEWER) { backend.PrepareMediaUpload(request) } }
+    assertNotImplemented { asCaller(COLLECTOR) { backend.PrepareMediaUpload(request) } }
+  }
+
+  @Test
+  fun mediaDownloads_needAViewer_andAreNotImplementedYet() = runTest {
     assertDenied {
       asCaller(VIEWER) {
-        backend.PrepareMediaUpload(
-          PrepareMediaUploadRequest(survey_id = SURVEY, sha256_hash = "ab")
-        )
+        backend.GetMediaDownloadUrl(GetMediaDownloadUrlRequest(survey_id = OTHER_SURVEY))
       }
     }
-    val upload =
-      asCaller(COLLECTOR) {
-        backend.PrepareMediaUpload(
-          PrepareMediaUploadRequest(survey_id = SURVEY, sha256_hash = "ab")
-        )
-      }
-    val download =
+    assertNotImplemented {
       asCaller(VIEWER) {
-        backend.GetMediaDownloadUrl(
-          GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = upload.media_uri)
-        )
+        backend.GetMediaDownloadUrl(GetMediaDownloadUrlRequest(survey_id = SURVEY))
       }
+    }
+  }
 
-    assertEquals("gs://collect-one-media/$SURVEY/ab", upload.media_uri)
-    assertEquals(
-      "https://storage.collect-one.example.org/download/$SURVEY/${upload.media_uri}",
-      download.download_url,
-    )
+  @Test
+  fun entityClusters_needAViewer_andAreNotImplementedYet() = runTest {
+    assertDenied {
+      asCaller(VIEWER) {
+        backend.ListEntityClusters(ListEntityClustersRequest(survey_id = OTHER_SURVEY))
+      }
+    }
+    assertNotImplemented {
+      asCaller(VIEWER) { backend.ListEntityClusters(ListEntityClustersRequest(survey_id = SURVEY)) }
+    }
   }
 
   private companion object {

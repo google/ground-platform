@@ -16,7 +16,6 @@ package org.openforis.collectone.server.service
 import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutationResult
 import openforis.collectone.v1.data.DataServiceServer
-import openforis.collectone.v1.data.EntityCluster
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.GetAppliedMutationsRequest
 import openforis.collectone.v1.data.GetAppliedMutationsResponse
@@ -39,7 +38,6 @@ import openforis.collectone.v1.data.ListSubmissionsRequest
 import openforis.collectone.v1.data.ListSubmissionsResponse
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.MutateDataResponse
-import openforis.collectone.v1.data.Position
 import openforis.collectone.v1.data.PrepareMediaUploadRequest
 import openforis.collectone.v1.data.PrepareMediaUploadResponse
 import openforis.collectone.v1.data.QueueFilterMode
@@ -216,55 +214,15 @@ internal class DataServiceImpl(
     return keys.toList()
   }
 
-  // Placeholder until entities are indexed by S2 cell: one fixed cluster holding every visible
-  // entity of the dataset, or none.
+  // Not implemented until entities are indexed by S2 cell (the request's `s2_level` and `bbox`
+  // need that index). The caller's access is still checked first, so a caller who can't view the
+  // survey gets the same answer as from the other entity queries.
   override suspend fun ListEntityClusters(
     request: ListEntityClustersRequest
   ): ListEntityClustersResponse {
     val caller = currentCaller()
-    val entities = store.read { r ->
-      val visible = Access(r, caller).dataVisibility(request.survey_id)
-      r.entities(request.survey_id, request.dataset_id, includeDeleted = false).filter {
-        visible(it.audit_info?.created_by.orEmpty())
-      }
-    }
-    if (entities.isEmpty()) return ListEntityClustersResponse()
-    val positions = entities.mapNotNull(::entityRepresentativePosition)
-    val centroid =
-      if (positions.isNotEmpty()) {
-        Position(
-          longitude = positions.map { it.longitude }.average(),
-          latitude = positions.map { it.latitude }.average(),
-        )
-      } else {
-        Position(longitude = 0.0, latitude = 0.0)
-      }
-    val cellToken =
-      entities.firstNotNullOfOrNull { it.s2_cell_token.takeIf(String::isNotBlank) } ?: ""
-    val cluster =
-      EntityCluster(
-        s2_cell_token = cellToken,
-        centroid = centroid,
-        total_count = entities.size,
-      )
-    return ListEntityClustersResponse(clusters = listOf(cluster))
-  }
-
-  private fun entityRepresentativePosition(entity: EntityRecord): Position? {
-    val g = entity.geometry
-    return g?.point
-      ?: g?.line_string?.positions?.firstOrNull()
-      ?: g?.polygon?.rings?.firstOrNull()?.positions?.firstOrNull()
-      ?: g?.multi_point?.positions?.firstOrNull()
-      ?: g?.multi_line_string?.lines?.firstOrNull()?.positions?.firstOrNull()
-      ?: g?.multi_polygon?.polygons?.firstOrNull()?.rings?.firstOrNull()?.positions?.firstOrNull()
-      ?: entity.point?.let { Position(longitude = it.longitude, latitude = it.latitude) }
-      ?: entity.trace?.points?.firstOrNull()?.let {
-        Position(longitude = it.longitude, latitude = it.latitude)
-      }
-      ?: entity.shape?.points?.firstOrNull()?.let {
-        Position(longitude = it.longitude, latitude = it.latitude)
-      }
+    store.read { r -> Access(r, caller).dataVisibility(request.survey_id) }
+    throw UnsupportedOperationException("Map feature clusters aren't available yet")
   }
 
   override suspend fun GetSubmission(request: GetSubmissionRequest): GetSubmissionResponse {
@@ -416,28 +374,20 @@ internal class DataServiceImpl(
 
   override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest) = plotLocks.release(request)
 
-  // Media storage isn't implemented yet: these URLs follow the planned layout (one object per
-  // survey and content hash) on a placeholder host.
+  // Media storage isn't implemented yet. Both RPCs check the caller's role and then answer
+  // `UNIMPLEMENTED`, so a client learns that at the call instead of from a URL that can't work.
   override suspend fun PrepareMediaUpload(
     request: PrepareMediaUploadRequest
   ): PrepareMediaUploadResponse {
     store.requireSurveyRole(request.survey_id, SurveyRole.DATA_COLLECTOR)
-    return PrepareMediaUploadResponse(
-      upload_url =
-        "https://storage.collect-one.example.org/upload/${request.survey_id}/${request.sha256_hash}",
-      media_uri = "gs://collect-one-media/${request.survey_id}/${request.sha256_hash}",
-      already_exists = false,
-    )
+    throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
   }
 
   override suspend fun GetMediaDownloadUrl(
     request: GetMediaDownloadUrlRequest
   ): GetMediaDownloadUrlResponse {
     store.requireSurveyRole(request.survey_id, SurveyRole.VIEWER)
-    return GetMediaDownloadUrlResponse(
-      download_url =
-        "https://storage.collect-one.example.org/download/${request.survey_id}/${request.media_uri}"
-    )
+    throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
   }
 
   override suspend fun RecordImpactEvents(request: RecordImpactEventsRequest) =
@@ -470,6 +420,8 @@ internal class DataServiceImpl(
     )
   }
 }
+
+private const val MEDIA_STORAGE_UNAVAILABLE = "Media storage isn't available yet"
 
 private data class AppliedDataMutations(
   val results: List<Pair<DataMutationResult, Boolean>>,
