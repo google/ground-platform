@@ -25,6 +25,12 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.app.client.places.staticimages.MapboxStaticImages
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -35,6 +41,40 @@ import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
 class SurveyMapThumbnailRepositoryImplTest {
+  @Test
+  fun fetchTile_cancelledMidFetch_releasesWaitersAndFetchesAgainNextTime() = runBlocking {
+    var requestCount = 0
+    val firstRequestStarted = CompletableDeferred<Unit>()
+    val pngBytes = byteArrayOf(1, 2, 3)
+    val engine = MockEngine {
+      requestCount++
+      if (requestCount == 1) {
+        firstRequestStarted.complete(Unit)
+        awaitCancellation()
+      }
+      respond(
+        content = pngBytes,
+        status = HttpStatusCode.OK,
+        headers = headersOf(HttpHeaders.ContentType, ContentType.Image.PNG.toString()),
+      )
+    }
+    val repo =
+      SurveyMapThumbnailRepositoryImpl(
+        httpClientProvider = { HttpClient(engine) },
+        tokenProvider = { null },
+      )
+    val url = "https://api.mapbox.com/test.png"
+
+    val leader = launch { repo.fetchTile(url) }
+    firstRequestStarted.await()
+    val waiter = async(start = CoroutineStart.UNDISPATCHED) { repo.fetchTile(url) }
+    leader.cancelAndJoin()
+
+    assertNull(waiter.await())
+    assertContentEquals(pngBytes, repo.fetchTile(url))
+    assertEquals(2, requestCount)
+  }
+
   @Test
   fun fetchTile_returnsImageBytesAndEncodesBoundingBoxPathBrackets() = runBlocking {
     val requestedPaths = mutableListOf<String>()

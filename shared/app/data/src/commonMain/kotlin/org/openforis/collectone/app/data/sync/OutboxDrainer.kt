@@ -20,6 +20,8 @@ import com.squareup.wire.Instant
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.GetAppliedMutationsRequest
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.library.MutateLibraryRequest
@@ -206,7 +208,11 @@ class OutboxDrainer(
       }
       SendOutcome(sent = batch.size)
     } catch (e: CancellationException) {
-      store.transaction { markBatch(batch, OutboxState.QUEUED, failure = null, notBefore = null) }
+      // A transaction suspends, and a cancelled coroutine can't: without NonCancellable the batch
+      // would stay IN_FLIGHT (and hold back its scope) until the next drain resets it.
+      withContext(NonCancellable) {
+        store.transaction { markBatch(batch, OutboxState.QUEUED, failure = null, notBefore = null) }
+      }
       throw e
     } catch (e: Exception) {
       val status = (e as? GrpcWebException)?.status

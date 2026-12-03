@@ -20,8 +20,10 @@ import io.ktor.client.request.get
 import io.ktor.http.isSuccess
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.app.client.places.createThumbnailHttpClient
 import org.openforis.collectone.app.client.places.resolveMapboxPublicToken
@@ -95,14 +97,23 @@ class SurveyMapThumbnailRepositoryImpl(
       deferred.complete(fetched)
       fetched
     } catch (e: CancellationException) {
-      cacheMutex.withLock { inFlight.remove(requestUrl) }
-      deferred.complete(null)
+      abandon(requestUrl, deferred)
       throw e
     } catch (_: Throwable) {
-      cacheMutex.withLock { inFlight.remove(requestUrl) }
-      deferred.complete(null)
+      abandon(requestUrl, deferred)
       null
     }
+  }
+
+  /**
+   * Gives up the fetch of [requestUrl] this caller was leading: callers waiting on [deferred] get
+   * `null` and the next caller fetches again. Runs to the end even when the caller was cancelled:
+   * waiting for a contended [cacheMutex] would otherwise throw and leave [deferred] in [inFlight]
+   * forever, with nobody left to complete it.
+   */
+  private suspend fun abandon(requestUrl: String, deferred: CompletableDeferred<ByteArray?>) {
+    withContext(NonCancellable) { cacheMutex.withLock { inFlight.remove(requestUrl) } }
+    deferred.complete(null)
   }
 
   suspend fun clearCache() {
