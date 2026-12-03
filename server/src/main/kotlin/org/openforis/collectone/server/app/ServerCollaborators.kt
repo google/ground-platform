@@ -93,7 +93,7 @@ internal class ServerCollaborators(
   }
 }
 
-private val logger = LoggerFactory.getLogger("org.openforis.collectone.server.userdata.Main")
+private val logger = LoggerFactory.getLogger(ServerCollaborators::class.java)
 
 internal fun entityEnricher(
   store: UserDataStore,

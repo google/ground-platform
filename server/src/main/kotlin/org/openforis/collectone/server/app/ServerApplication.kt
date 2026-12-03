@@ -18,7 +18,7 @@ import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.server.service.UserDataBackend
 import org.slf4j.LoggerFactory
 
-private val logger = LoggerFactory.getLogger("org.openforis.collectone.server.userdata.Main")
+private val logger = LoggerFactory.getLogger(ServerApplication::class.java)
 
 /**
  * The Collect One server, assembled from its [inputs], [database], and [collaborators]: the
