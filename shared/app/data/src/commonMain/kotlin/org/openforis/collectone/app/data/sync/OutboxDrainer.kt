@@ -331,136 +331,158 @@ class OutboxDrainer(
     clientId: String,
   ): (LocalStoreTransaction) -> Unit =
     when (val target = batch.first().target) {
-      is MutationTarget.Data -> {
-        val response =
-          grpcClient.mutateData(
-            MutateDataRequest(
-              survey_id = target.surveyId,
-              mutations =
-                batch.map { m ->
-                  val mutation = (m.payload as MutationPayload.Data).mutation
-                  mutation.copy(
-                    mutation_id = m.mutationId,
-                    client_id = clientId,
-                    client_seq = m.clientSeq,
-                    client_timestamp = m.clientTimestamp,
-                    entity_mutation =
-                      mutation.entity_mutation?.copy(base_revision = m.baseRevision),
-                    submission_mutation =
-                      mutation.submission_mutation?.copy(base_revision = m.baseRevision),
-                  )
-                },
-            )
-          )
-        val handler: (LocalStoreTransaction) -> Unit = { tx ->
-          Rebaser(tx)
-            .acceptData(
-              target.surveyId,
-              response.results.mapNotNull { it.entity },
-              response.results.mapNotNull { it.submission },
-            )
-        }
-        handler
-      }
-      is MutationTarget.Survey -> {
-        val response =
-          grpcClient.mutateSurvey(
-            MutateSurveyRequest(
-              survey_id = target.surveyId,
-              working_copy = target.workingCopy,
-              mutations =
-                batch.map { m ->
-                  (m.payload as MutationPayload.Survey)
-                    .mutation
-                    .copy(
-                      mutation_id = m.mutationId,
-                      client_id = clientId,
-                      client_seq = m.clientSeq,
-                      client_timestamp = m.clientTimestamp,
-                    )
-                },
-            )
-          )
-        val endsWorkingCopy = batch.any {
-          val sm = (it.payload as MutationPayload.Survey).mutation
-          sm.save_working_copy == true || sm.discard_working_copy == true
-        }
-        val handler: (LocalStoreTransaction) -> Unit = { tx ->
-          val storedBase = tx.surveyBase(target.surveyId)
-          val stored = storedBase ?: SurveyBase()
-          val returned = response.survey
-          // A poll may already have stored a newer copy than this response (or this is a replay,
-          // which returns the current copy): keep the stored base then.
-          val responseVersion =
-            maxOf(returned?.record_version ?: 0L, response.acl?.record_version ?: 0L)
-          val isStale =
-            storedBase != null &&
-              !Rebaser.isNewer(responseVersion, Rebaser.recordVersionOf(storedBase))
-          val updated =
-            when {
-              isStale -> stored
-              returned == null -> stored.copy(acl = response.acl ?: stored.acl)
-              target.workingCopy && !endsWorkingCopy ->
-                stored.copy(workingCopy = returned, acl = response.acl ?: stored.acl)
-              else ->
-                stored.copy(
-                  saved = returned,
-                  workingCopy = if (endsWorkingCopy) null else stored.workingCopy,
-                  acl = response.acl ?: stored.acl,
-                )
-            }
-          tx.putSurveyBase(target.surveyId, updated)
-          Rebaser(tx).rebaseSurvey(target.surveyId)
-        }
-        handler
-      }
-      is MutationTarget.Organization -> {
-        val response =
-          grpcClient.mutateOrganization(
-            MutateOrganizationRequest(
-              organization_id = target.organizationId,
-              mutations =
-                batch.map { m ->
-                  (m.payload as MutationPayload.Organization)
-                    .mutation
-                    .copy(
-                      mutation_id = m.mutationId,
-                      client_id = clientId,
-                      client_seq = m.clientSeq,
-                      client_timestamp = m.clientTimestamp,
-                    )
-                },
-            )
-          )
-        val handler: (LocalStoreTransaction) -> Unit = { tx ->
-          response.organization?.let { Rebaser(tx).acceptOrganization(it) }
-        }
-        handler
-      }
-      is MutationTarget.Library -> {
-        val response =
-          grpcClient.mutateLibrary(
-            MutateLibraryRequest(
-              organization_id = target.organizationId,
-              mutations =
-                batch.map { m ->
-                  (m.payload as MutationPayload.Library)
-                    .mutation
-                    .copy(
-                      mutation_id = m.mutationId,
-                      client_id = clientId,
-                      client_seq = m.clientSeq,
-                      client_timestamp = m.clientTimestamp,
-                    )
-                },
-            )
-          )
-        val handler: (LocalStoreTransaction) -> Unit = { tx ->
-          response.library?.let { Rebaser(tx).acceptLibrary(it) }
-        }
-        handler
-      }
+      is MutationTarget.Data -> sendData(target, batch, clientId)
+      is MutationTarget.Survey -> sendSurvey(target, batch, clientId)
+      is MutationTarget.Organization -> sendOrganization(target, batch, clientId)
+      is MutationTarget.Library -> sendLibrary(target, batch, clientId)
     }
+
+  private suspend fun sendData(
+    target: MutationTarget.Data,
+    batch: List<PendingMutation>,
+    clientId: String,
+  ): (LocalStoreTransaction) -> Unit {
+    val response =
+      grpcClient.mutateData(
+        MutateDataRequest(
+          survey_id = target.surveyId,
+          mutations =
+            batch.map { m ->
+              val mutation = (m.payload as MutationPayload.Data).mutation
+              mutation.copy(
+                mutation_id = m.mutationId,
+                client_id = clientId,
+                client_seq = m.clientSeq,
+                client_timestamp = m.clientTimestamp,
+                entity_mutation = mutation.entity_mutation?.copy(base_revision = m.baseRevision),
+                submission_mutation =
+                  mutation.submission_mutation?.copy(base_revision = m.baseRevision),
+              )
+            },
+        )
+      )
+    val handler: (LocalStoreTransaction) -> Unit = { tx ->
+      Rebaser(tx)
+        .acceptData(
+          target.surveyId,
+          response.results.mapNotNull { it.entity },
+          response.results.mapNotNull { it.submission },
+        )
+    }
+    return handler
+  }
+
+  private suspend fun sendSurvey(
+    target: MutationTarget.Survey,
+    batch: List<PendingMutation>,
+    clientId: String,
+  ): (LocalStoreTransaction) -> Unit {
+    val response =
+      grpcClient.mutateSurvey(
+        MutateSurveyRequest(
+          survey_id = target.surveyId,
+          working_copy = target.workingCopy,
+          mutations =
+            batch.map { m ->
+              (m.payload as MutationPayload.Survey)
+                .mutation
+                .copy(
+                  mutation_id = m.mutationId,
+                  client_id = clientId,
+                  client_seq = m.clientSeq,
+                  client_timestamp = m.clientTimestamp,
+                )
+            },
+        )
+      )
+    val endsWorkingCopy = batch.any {
+      val sm = (it.payload as MutationPayload.Survey).mutation
+      sm.save_working_copy == true || sm.discard_working_copy == true
+    }
+    val handler: (LocalStoreTransaction) -> Unit = { tx ->
+      val storedBase = tx.surveyBase(target.surveyId)
+      val stored = storedBase ?: SurveyBase()
+      val returned = response.survey
+      // A poll may already have stored a newer copy than this response (or this is a replay,
+      // which returns the current copy): keep the stored base then.
+      val responseVersion =
+        maxOf(returned?.record_version ?: 0L, response.acl?.record_version ?: 0L)
+      val isStale =
+        storedBase != null && !Rebaser.isNewer(responseVersion, Rebaser.recordVersionOf(storedBase))
+      val updated =
+        when {
+          isStale -> stored
+          returned == null -> stored.copy(acl = response.acl ?: stored.acl)
+          target.workingCopy && !endsWorkingCopy ->
+            stored.copy(workingCopy = returned, acl = response.acl ?: stored.acl)
+          else ->
+            stored.copy(
+              saved = returned,
+              workingCopy = if (endsWorkingCopy) null else stored.workingCopy,
+              acl = response.acl ?: stored.acl,
+            )
+        }
+      tx.putSurveyBase(target.surveyId, updated)
+      Rebaser(tx).rebaseSurvey(target.surveyId)
+    }
+    return handler
+  }
+
+  private suspend fun sendOrganization(
+    target: MutationTarget.Organization,
+    batch: List<PendingMutation>,
+    clientId: String,
+  ): (LocalStoreTransaction) -> Unit {
+    val response =
+      grpcClient.mutateOrganization(
+        MutateOrganizationRequest(
+          organization_id = target.organizationId,
+          mutations =
+            batch.map { m ->
+              (m.payload as MutationPayload.Organization)
+                .mutation
+                .copy(
+                  mutation_id = m.mutationId,
+                  client_id = clientId,
+                  client_seq = m.clientSeq,
+                  client_timestamp = m.clientTimestamp,
+                )
+            },
+        )
+      )
+    val handler: (LocalStoreTransaction) -> Unit = { tx ->
+      response.organization?.let { Rebaser(tx).acceptOrganization(it) }
+    }
+    return handler
+  }
+
+  private suspend fun sendLibrary(
+    target: MutationTarget.Library,
+    batch: List<PendingMutation>,
+    clientId: String,
+  ): (LocalStoreTransaction) -> Unit {
+    val response =
+      grpcClient.mutateLibrary(
+        MutateLibraryRequest(
+          organization_id = target.organizationId,
+          mutations =
+            batch.map { m ->
+              (m.payload as MutationPayload.Library)
+                .mutation
+                .copy(
+                  mutation_id = m.mutationId,
+                  client_id = clientId,
+                  client_seq = m.clientSeq,
+                  client_timestamp = m.clientTimestamp,
+                )
+            },
+        )
+      )
+    val handler: (LocalStoreTransaction) -> Unit = { tx ->
+      response.library?.let { Rebaser(tx).acceptLibrary(it) }
+    }
+    return handler
+  }
 
   private fun LocalStoreTransaction.markBatch(
     batch: List<PendingMutation>,

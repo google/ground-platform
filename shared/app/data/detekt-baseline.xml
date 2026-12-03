@@ -8,7 +8,6 @@
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun dataKeys(m: DataMutation): Set&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun surveyKeys(m: SurveyMutation): Set&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun withoutKeys(mutation: PendingMutation, newKeys: Set&lt;String&gt;): PendingMutation?</ID>
-    <ID>CyclomaticComplexMethod:OutboxDrainer.kt$OutboxDrainer$private suspend fun call( batch: List&lt;PendingMutation&gt;, clientId: String, ): (LocalStoreTransaction) -&gt; Unit</ID>
     <ID>CyclomaticComplexMethod:PlacesGeocoder.kt$PlacesResponseMapper$private fun toPlace( feature: JsonObject, index: Int, query: String, near: SurveyMapAnchor, defaultSubtitle: String, ): SurveyPlaceItem</ID>
     <ID>CyclomaticComplexMethod:RecordFolds.kt$RecordFolds$fun entity( base: EntityRecord?, entityId: String, pending: List&lt;PendingMutation&gt;, ): Folded&lt;EntityRecord&gt;</ID>
     <ID>CyclomaticComplexMethod:RecordFolds.kt$RecordFolds$fun library( base: OrganizationLibraryRecord?, organizationId: String, pending: List&lt;PendingMutation&gt;, ): Folded&lt;OrganizationLibraryRecord&gt;</ID>
@@ -20,7 +19,6 @@
     <ID>CyclomaticComplexMethod:SyncCoordinator.kt$SyncCoordinator$private suspend fun executePendingSync()</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:PlacesGeocoder.kt$PlacesResponseMapper$(w, s, e, n)</ID>
     <ID>EmptyFunctionBlock:PushSubscriptionClient.kt$NoopPushSubscriptionClient${}</ID>
-    <ID>LongMethod:OutboxDrainer.kt$OutboxDrainer$private suspend fun call( batch: List&lt;PendingMutation&gt;, clientId: String, ): (LocalStoreTransaction) -&gt; Unit</ID>
     <ID>LongMethod:RecordedMutations.kt$internal fun RecordingTransaction.recordData( recorder: OutboxRecorder, surveyId: String, before: DataSnapshot, )</ID>
     <ID>LongMethod:RecordingLocalStoreTest.kt$WorkingCopyRecorderTest$@Test fun saveDraft_afterWorkingCopySyncedToServer_preservesFormsLayersAndPurposes()</ID>
     <ID>LongMethod:SurveyMutationDiffs.kt$SurveyMutationDiffs$fun acl(old: SurveyAcl, new: SurveyAcl): List&lt;SurveyMutation&gt;</ID>
@@ -39,6 +37,5 @@
     <ID>TooManyFunctions:InMemoryLocalStore.kt$InMemoryLocalStore$Transaction : LocalStoreTransaction</ID>
     <ID>TooManyFunctions:LocalStore.kt$LocalStoreTransaction</ID>
     <ID>TooManyFunctions:SurveyRepositoryImpl.kt$SurveyRepositoryImpl : SurveyRepository</ID>
-    <ID>UnusedPrivateProperty:SyncCoordinator.kt$SyncCoordinator$trigger</ID>
   </CurrentIssues>
 </SmellBaseline>

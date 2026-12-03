@@ -125,7 +125,7 @@ class SyncCoordinator(
     if (jobs.isNotEmpty()) return
     jobs =
       listOf(
-        scope.launch { for (trigger in triggers) runSync() },
+        scope.launch { for (ignored in triggers) runSync() },
         scope.launch { watchOutbox() },
         scope.launch {
           connectivity.observeIsOnline().collectLatest { online -> if (online) retryNow() }
