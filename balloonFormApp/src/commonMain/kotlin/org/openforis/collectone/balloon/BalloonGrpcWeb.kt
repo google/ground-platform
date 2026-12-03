@@ -16,6 +16,7 @@
 package org.openforis.collectone.balloon
 
 import openforis.collectone.v1.data.MutateDataResponse
+import org.openforis.collectone.core.sync.GrpcWebFraming
 
 /** Outcome of decoding a binary `application/grpc-web+proto` response payload. */
 sealed interface GrpcWebCallOutcome<out T> {
@@ -36,7 +37,7 @@ fun parseMutateDataGrpcWebResponse(
     if (code != 0) {
       return GrpcWebCallOutcome.GrpcFailure(
         code,
-        headerGrpcMessage?.let(::percentDecodeUrlComponent),
+        headerGrpcMessage?.let(GrpcWebFraming::percentDecode),
       )
     }
   }
@@ -44,7 +45,7 @@ fun parseMutateDataGrpcWebResponse(
   var offset = 0
   var decodedMessage: MutateDataResponse? = null
   var trailerStatus: Int? = headerGrpcStatus?.toIntOrNull()
-  var trailerMessage: String? = headerGrpcMessage?.let(::percentDecodeUrlComponent)
+  var trailerMessage: String? = headerGrpcMessage?.let(GrpcWebFraming::percentDecode)
 
   while (offset + 5 <= bodyBytes.size) {
     val flags = bodyBytes[offset].toInt() and 0xFF
@@ -67,7 +68,7 @@ fun parseMutateDataGrpcWebResponse(
             line.substringBefore(':').trim().lowercase() to line.substringAfter(':').trim()
           }
       trailerStatus = trailers["grpc-status"]?.toIntOrNull() ?: 2
-      trailerMessage = trailers["grpc-message"]?.let(::percentDecodeUrlComponent)
+      trailerMessage = trailers["grpc-message"]?.let(GrpcWebFraming::percentDecode)
     } else {
       decodedMessage = MutateDataResponse.ADAPTER.decode(payload)
     }

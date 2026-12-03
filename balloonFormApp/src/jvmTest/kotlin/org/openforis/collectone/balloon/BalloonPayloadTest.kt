@@ -256,6 +256,29 @@ class BalloonPayloadTest {
   }
 
   @Test
+  fun grpcMessageKeepsPlusSignsWhileUrlParamsReadThemAsSpaces() {
+    val failed =
+      parseMutateDataGrpcWebResponse(
+        ByteArray(0),
+        headerGrpcStatus = "3",
+        headerGrpcMessage = "revision%201+1%20expected",
+      )
+    assertIs<GrpcWebCallOutcome.GrpcFailure>(failed)
+    assertEquals("revision 1+1 expected", failed.grpcMessage)
+
+    val trailers = "grpc-status: 9\r\ngrpc-message: a+b%20stale\r\n".encodeToByteArray()
+    val failedInTrailers =
+      parseMutateDataGrpcWebResponse(GrpcWebFraming.frame(trailers, GrpcWebFraming.TRAILER_FLAG))
+    assertIs<GrpcWebCallOutcome.GrpcFailure>(failedInTrailers)
+    assertEquals("a+b stale", failedInTrailers.grpcMessage)
+
+    assertEquals(
+      mapOf("entityLabel" to "Parcel 1 #2", "q" to "a+b"),
+      parseUrlParams("?entityLabel=Parcel+1%20%232&q=a%2Bb"),
+    )
+  }
+
+  @Test
   fun pkceChallengeMatchesRfc7636VectorAndBuildsFragmentBridgeUrl() {
     val sessionId = "11111111-2222-4333-8444-555555555555"
     val pkce =
