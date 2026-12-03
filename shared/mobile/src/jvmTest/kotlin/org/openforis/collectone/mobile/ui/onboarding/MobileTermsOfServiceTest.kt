@@ -28,6 +28,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -37,6 +38,7 @@ import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
+import org.openforis.collectone.app.ui.onboarding.TermsOfServiceParagraphs
 import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.core.forms.ui.AppTheme
 
@@ -204,5 +206,65 @@ class MobileTermsOfServiceTest {
       val scale = bitmap.height / 860f
       val aboveButtons = (buttonsTop.top * scale).toInt() - (14 * scale).toInt()
       assertEquals(surface, bitmap.getColor(margin, aboveButtons), "above the buttons")
+    }
+
+  @Test
+  fun readOnly_hidesAcceptanceControlsAndBackDoesNotDecline() =
+    runDesktopComposeUiTest(width = 412, height = 860) {
+      val actions = RecordingActions {}
+      var backCount = 0
+      setContent {
+        AppTheme {
+          TermsOfServiceScreen(
+            uiState =
+              OnboardingUiState(
+                isSignedIn = true,
+                hasAcceptedTerms = true,
+                profile = AuthProfile("Maya Lin", "maya.lin@collect-one.example.org", "ML"),
+              ),
+            actions = actions,
+            readOnly = true,
+            onBack = { backCount++ },
+          )
+        }
+      }
+      waitForIdle()
+
+      onNodeWithText(TermsOfServiceParagraphs.first()).assertIsDisplayed()
+      onNodeWithContentDescription(checkbox).assertDoesNotExist()
+      onNodeWithContentDescription(declineButton).assertDoesNotExist()
+      onNodeWithContentDescription(continueButton).assertDoesNotExist()
+
+      onNodeWithContentDescription("Back").assertIsDisplayed().performClick()
+      waitForIdle()
+
+      assertEquals(1, backCount)
+      assertEquals(0, actions.declineCount)
+      assertEquals(0, actions.acceptCount)
+    }
+
+  @Test
+  fun whenTermsAlreadyAccepted_defaultsToReadOnly() =
+    runDesktopComposeUiTest(width = 412, height = 860) {
+      val actions = RecordingActions {}
+      setContent {
+        AppTheme {
+          TermsOfServiceScreen(
+            uiState =
+              OnboardingUiState(
+                isSignedIn = true,
+                hasAcceptedTerms = true,
+                profile = AuthProfile("Maya Lin", "maya.lin@collect-one.example.org", "ML"),
+              ),
+            actions = actions,
+          )
+        }
+      }
+      waitForIdle()
+
+      onNodeWithText(TermsOfServiceParagraphs.first()).assertIsDisplayed()
+      onNodeWithContentDescription(checkbox).assertDoesNotExist()
+      onNodeWithContentDescription(declineButton).assertDoesNotExist()
+      onNodeWithContentDescription(continueButton).assertDoesNotExist()
     }
 }

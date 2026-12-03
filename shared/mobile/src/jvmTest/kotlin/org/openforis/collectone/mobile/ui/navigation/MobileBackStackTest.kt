@@ -17,6 +17,8 @@ package org.openforis.collectone.mobile.ui.navigation
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -105,6 +107,62 @@ class MobileBackStackTest {
     assertFalse(state.viewModels.onboarding.uiState.value.isSignedIn)
     assertEquals(0, systemBackCount)
   }
+
+  @Test
+  fun onTermsOfServiceFromDrawer_showsReadOnlyAndBackReturnsToMainSurveyWithoutSigningOut() =
+    runMobileNavigationTest {
+      val state = show(MobileRoute.SignIn)
+      it.runOnIdle {
+        state.viewModels.onboarding.signInWithGoogle()
+        state.viewModels.onboarding.acceptTermsOfService()
+        state.viewModels.onboarding.openSurvey(
+          state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.isDownloaded }.id
+        )
+        state.drawerViewTermsOfService()
+      }
+      it.waitForIdle()
+
+      assertEquals(
+        listOf(MobileRoute.MainSurvey, MobileRoute.TermsOfService),
+        state.navigator.backStack,
+      )
+      it.onAllNodesWithContentDescription("Decline").assertCountEquals(0)
+      it.onAllNodesWithContentDescription("Continue").assertCountEquals(0)
+      it
+        .onAllNodesWithContentDescription(
+          "I have read and agree to the Collect One Terms of Service."
+        )
+        .assertCountEquals(0)
+
+      pressBack()
+
+      assertEquals(listOf<MobileRoute>(MobileRoute.MainSurvey), state.navigator.backStack)
+      assertTrue(state.viewModels.onboarding.uiState.value.isSignedIn)
+      assertTrue(state.viewModels.onboarding.uiState.value.hasAcceptedTerms)
+      assertEquals(0, systemBackCount)
+    }
+
+  @Test
+  fun onTermsOfServiceFromDrawer_topBarBackReturnsToMainSurveyWithoutSigningOut() =
+    runMobileNavigationTest {
+      val state = show(MobileRoute.SignIn)
+      it.runOnIdle {
+        state.viewModels.onboarding.signInWithGoogle()
+        state.viewModels.onboarding.acceptTermsOfService()
+        state.viewModels.onboarding.openSurvey(
+          state.viewModels.dashboardSurveys.uiState.value.surveys.first { it.isDownloaded }.id
+        )
+        state.drawerViewTermsOfService()
+      }
+      it.waitForIdle()
+
+      it.onNodeWithContentDescription("Back").performClick()
+      it.waitForIdle()
+
+      assertEquals(listOf<MobileRoute>(MobileRoute.MainSurvey), state.navigator.backStack)
+      assertTrue(state.viewModels.onboarding.uiState.value.isSignedIn)
+      assertTrue(state.viewModels.onboarding.uiState.value.hasAcceptedTerms)
+    }
 
   @Test
   fun onDownloadSurveyAfterTerms_backAsksBeforeSigningOut() = runMobileNavigationTest {

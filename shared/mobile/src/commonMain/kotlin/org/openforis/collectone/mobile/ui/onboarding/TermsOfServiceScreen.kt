@@ -74,15 +74,23 @@ import org.openforis.collectone.mobile.resources.mobile_tos_signed_in_as
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 
 /**
- * Terms of Service, shown after the first sign-in. The agreement checkbox starts unchecked and
- * disabled until the user scrolls to the bottom of the terms, and Continue stays disabled until the
- * checkbox is ticked; declining (or closing) signs the user out and returns to Sign in.
+ * Terms of Service.
+ *
+ * During onboarding ([readOnly] false), the agreement checkbox starts unchecked and disabled until
+ * the user scrolls to the bottom of the terms, and Continue stays disabled until the checkbox is
+ * ticked; declining (or closing) signs the user out and returns to Sign in.
+ *
+ * When already accepted or opened from the navigation drawer ([readOnly] true), the terms are
+ * displayed in read-only mode without the agreement checkbox or Accept/Decline buttons, and
+ * navigating back calls [onBack] to return to the previous screen without signing out.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TermsOfServiceScreen(
   uiState: OnboardingUiState,
   actions: OnboardingActions,
+  readOnly: Boolean = uiState.hasAcceptedTerms,
+  onBack: () -> Unit = actions::declineTermsOfService,
 ) {
   val onSurfaceColor = MaterialTheme.colorScheme.onSurface
   val declineLabel = stringResource(Res.string.mobile_tos_decline)
@@ -103,15 +111,17 @@ fun TermsOfServiceScreen(
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
             )
-            Text(
-              text = stringResource(Res.string.mobile_tos_signed_in_as, uiState.profile.email),
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (uiState.profile.email.isNotBlank()) {
+              Text(
+                text = stringResource(Res.string.mobile_tos_signed_in_as, uiState.profile.email),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
           }
         },
         navigationIcon = {
-          IconButton(onClick = { actions.declineTermsOfService() }) {
+          IconButton(onClick = onBack) {
             Icon(
               imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
               contentDescription = stringResource(Res.string.mobile_back),
@@ -127,13 +137,15 @@ fun TermsOfServiceScreen(
       )
     },
     bottomBar = {
-      TermsOfServiceBottomBar(
-        declineLabel = declineLabel,
-        continueLabel = continueLabel,
-        continueEnabled = hasScrolledToBottom && uiState.termsCheckboxChecked,
-        onDecline = actions::declineTermsOfService,
-        onContinue = actions::acceptTermsOfService,
-      )
+      if (!readOnly) {
+        TermsOfServiceBottomBar(
+          declineLabel = declineLabel,
+          continueLabel = continueLabel,
+          continueEnabled = hasScrolledToBottom && uiState.termsCheckboxChecked,
+          onDecline = actions::declineTermsOfService,
+          onContinue = actions::acceptTermsOfService,
+        )
+      }
     },
     containerColor = MaterialTheme.colorScheme.surface,
   ) { innerPadding ->
@@ -142,24 +154,28 @@ fun TermsOfServiceScreen(
         Modifier.fillMaxSize().padding(innerPadding).padding(horizontal = 18.dp, vertical = 12.dp),
       verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-      Text(
-        text = stringResource(Res.string.mobile_tos_intro),
-        style = MaterialTheme.typography.bodyMedium,
-        color = onSurfaceColor,
-        fontWeight = FontWeight.SemiBold,
-      )
+      if (!readOnly) {
+        Text(
+          text = stringResource(Res.string.mobile_tos_intro),
+          style = MaterialTheme.typography.bodyMedium,
+          color = onSurfaceColor,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
 
       TermsOfServiceCard(
         scrollState = termsScrollState,
         modifier = Modifier.fillMaxWidth().weight(1f),
       )
 
-      TermsOfServiceAgreeCheckbox(
-        checked = uiState.termsCheckboxChecked,
-        enabled = hasScrolledToBottom,
-        label = agreeCheckboxLabel,
-        onCheckedChange = actions::setTermsChecked,
-      )
+      if (!readOnly) {
+        TermsOfServiceAgreeCheckbox(
+          checked = uiState.termsCheckboxChecked,
+          enabled = hasScrolledToBottom,
+          label = agreeCheckboxLabel,
+          onCheckedChange = actions::setTermsChecked,
+        )
+      }
     }
   }
 }

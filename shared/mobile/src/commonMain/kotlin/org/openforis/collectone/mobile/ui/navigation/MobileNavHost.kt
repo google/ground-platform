@@ -106,7 +106,7 @@ private fun MobileNavGraph(
     sizeTransform = null,
   ) {
     composable<MobileRoute.SignIn> { SignInDestination(state) }
-    composable<MobileRoute.TermsOfService> { TermsOfServiceDestination() }
+    composable<MobileRoute.TermsOfService> { TermsOfServiceDestination(state) }
     composable<MobileRoute.DownloadSurvey> { DownloadSurveyDestination(state) }
     composable<MobileRoute.MainSurvey> { MainSurveyDestination(state) }
     composable<MobileRoute.DataCollection> { DataCollectionDestination(state) }
@@ -157,13 +157,40 @@ private fun SignInDestination(state: MobileAppState) {
   }
 }
 
-/** Back declines the Terms of Service, which signs out. */
+/**
+ * Terms of Service. Before acceptance (during onboarding), Back declines the terms and signs out;
+ * once accepted or opened from the navigation drawer over the Main Survey, the terms are shown
+ * read-only and Back returns to the previous screen without signing out.
+ */
 @Composable
-private fun TermsOfServiceDestination() {
+private fun TermsOfServiceDestination(state: MobileAppState) {
   val onboarding = koinSessionViewModel<OnboardingViewModel>()
   val onboardingUiState by onboarding.uiState.collectAsState()
-  MobileBackHandler(onBack = onboarding::declineTermsOfService)
-  TermsOfServiceScreen(uiState = onboardingUiState, actions = onboarding)
+  val isReadOnly =
+    onboardingUiState.hasAcceptedTerms || MobileRoute.MainSurvey in state.navigator.backStack
+  val onBack: () -> Unit =
+    if (isReadOnly) {
+      {
+        if (!state.navigator.back()) {
+          val fallback =
+            if (state.dataHolder.appData.value.activeSurveyId.isNotEmpty()) {
+              MobileRoute.MainSurvey
+            } else {
+              MobileRoute.DownloadedSurveys
+            }
+          state.navigator.resetTo(fallback)
+        }
+      }
+    } else {
+      onboarding::declineTermsOfService
+    }
+  MobileBackHandler(onBack = onBack)
+  TermsOfServiceScreen(
+    uiState = onboardingUiState,
+    actions = onboarding,
+    readOnly = isReadOnly,
+    onBack = onBack,
+  )
 }
 
 /** Back returns to the survey list, or asks before signing out when reached after the terms. */
