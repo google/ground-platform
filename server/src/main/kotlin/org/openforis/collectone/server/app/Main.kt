@@ -14,12 +14,14 @@
 package org.openforis.collectone.server.app
 
 import org.openforis.collectone.server.data.SpannerSettings
+import org.openforis.collectone.server.geo.EarthEngineSettings
 import org.openforis.collectone.server.service.UserDataBackend
 
 /**
  * Starts the Collect One backend server.
  *
- * Environment variables (with fallback to `local.properties` for email settings):
+ * Environment variables ([ServerConfig.from]; the email, Whisp, AgStack, and mobile version
+ * settings fall back to `local.properties`):
  * - `PORT`: port to listen on (default 8080; set by Cloud Run).
  * - `SPANNER_EMULATOR_HOST`, `SPANNER_PROJECT_ID`, `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`
  *   (required: `SPANNER_EMULATOR_HOST` or `SPANNER_INSTANCE_ID`): the Cloud Spanner database that
@@ -31,7 +33,7 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   Staged revisions set it so they don't write to the shared live database before release.
  * - `USER_DATA_SEED`: path to a `UserDataSeed` in proto JSON to load into an empty database (and on
  *   `POST /debug/reset`) instead of the bundled sample seed.
- * - `AUTH_MODE`: `firebase` requires a Firebase Authentication ID token for project
+ * - `AUTH_MODE` ([AuthMode]): `firebase` requires a Firebase Authentication ID token for project
  *   `FIREBASE_PROJECT_ID` (default `collect-one-dev`); `dev` (default) verifies the token when a
  *   call sends one (signed-in users are administrators there), and otherwise trusts `x-dev-user-*`
  *   headers or serves the call as the sample user.
@@ -46,12 +48,12 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   runs: `false` in `firebase` mode and on Cloud Run (where `K_SERVICE` is set).
  * - `PASSLIST` (or `--passlist=<list>` CLI argument): comma-separated passlist of emails and domain
  *   patterns (`*@domain`, `*.domain`, or exact email) allowed to sign in, besides administrators.
- * - `FCM_ENABLED`: when `true` (default in `firebase` mode when Application Default Credentials are
- *   available), publishes `survey_<id>_def` and `survey_<id>_entities` topic tickles to FCM for
- *   project `FIREBASE_PROJECT_ID`.
- * - `EMAIL_MODE`: `brevo` to send transactional invitation emails via the Brevo HTTP API, or `log`
- *   to record emails in-memory only (`/debug/messages`). Defaults to `brevo` when `BREVO_API_KEY`
- *   is configured, and `log` otherwise.
+ * - `FCM_ENABLED`: when `true` (default in `firebase` mode), publishes `survey_<id>_def` and
+ *   `survey_<id>_entities` topic tickles to FCM for project `FIREBASE_PROJECT_ID`. Publishing needs
+ *   Application Default Credentials: without them the server starts and sends no tickles.
+ * - `EMAIL_MODE` ([EmailMode]): `brevo` to send transactional invitation emails via the Brevo HTTP
+ *   API, or `log` to record emails in-memory only (`/debug/messages`). Defaults to `brevo` when
+ *   `BREVO_API_KEY` is configured, and `log` otherwise.
  * - `BREVO_API_KEY`: Brevo transactional email HTTP API key (`xkeysib-...`).
  * - `EMAIL_FROM`: sender email address (default `noreply@example.org`).
  * - `EMAIL_FROM_NAME`: sender display name (default `Collect One`).
@@ -60,6 +62,18 @@ import org.openforis.collectone.server.service.UserDataBackend
  * - `WHISP_API_KEY`: Open Foris Whisp API key (`X-API-KEY`) for asynchronous geospatial entity
  *   enrichment (`WHISP_API_URL` and `WHISP_PREFIX` override the default endpoint and `whisp_`
  *   property prefix).
+ * - `AGSTACK_REGISTRY_URL`: base URL of the AgStack Asset Registry; when set, map features with a
+ *   new or changed geometry are registered there for a GeoID (`AGSTACK_API_KEY` and
+ *   `AGSTACK_AUTH_TOKEN` authenticate the calls).
+ * - `EE_SERVICE_ACCOUNT_JSON`, or `EE_SERVICE_ACCOUNT_FILE` (the path of the file): the Google
+ *   Earth Engine service account key for imagery overlays, plot statistics, and time series
+ *   ([EarthEngineSettings.fromEnv]). `EE_PROJECT_ID` overrides the key's Cloud project. The file
+ *   and the project fall back to the system property of the same name, then to the value in
+ *   `local.properties` when the server was built. Without a key, the Earth Engine RPCs fail with
+ *   `UNAVAILABLE`.
+ * - `LATEST_MOBILE_VERSION`, `MIN_REQUIRED_MOBILE_VERSION`, `MOBILE_UPDATE_URL`: the mobile client
+ *   version policy served until an administrator saves one: the newest version, the oldest one
+ *   still accepted, and where to get an update.
  * - `RPC_PARALLELISM`: how many RPC handlers run at once in this instance ([rpcParallelism]).
  *
  * With `DEBUG_RESET_ENABLED`, `POST /debug/reset` restores the initial data (see
