@@ -15,13 +15,18 @@ package org.openforis.collectone.web.ui.datacollection
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.FormAvailability
@@ -39,8 +44,9 @@ import org.openforis.collectone.web.ui.canManageActiveSurvey
 import org.openforis.collectone.web.ui.surveyEditor
 
 /**
- * Verifies the dashboard's **Collect data** toolbar menu when forms are available on web and when
- * all forms in a survey are configured as mobile-only.
+ * Verifies the dashboard's bottom-right **Collect data** `+` FAB when forms are available on web,
+ * when all forms in a survey are configured as mobile-only, and when entering/exiting data
+ * collection mode.
  */
 @OptIn(ExperimentalTestApi::class)
 class WebCollectDataMenuTest {
@@ -82,7 +88,8 @@ class WebCollectDataMenuTest {
 
     runDesktopComposeUiTest(width = 1440, height = 900) {
       val history = showDashboard(state)
-      onNodeWithText("Collect data").performClick()
+      onNodeWithText("Collect data").assertDoesNotExist()
+      onNodeWithContentDescription("Collect data").performClick()
       waitForIdle()
 
       onNodeWithText("No forms in this survey are available on web.").assertExists()
@@ -96,6 +103,37 @@ class WebCollectDataMenuTest {
         state.surveyEditor.formEditor(firstFormKey).editor.uiState.value.previewTarget,
       )
       onNodeWithText("Not available on web").assertExists()
+    }
+  }
+
+  @Test
+  fun collectDataFab_appearsAtBottomRightOfMap_andHidesInDataCollectionMode() {
+    val state = signedInDashboardState()
+
+    runDesktopComposeUiTest(width = 1440, height = 900) {
+      showDashboard(state)
+
+      // No header "Collect data" text button; squircle "+" FAB sits towards the bottom right.
+      onNodeWithText("Collect data").assertDoesNotExist()
+      val root = onRoot().getUnclippedBoundsInRoot()
+      val fab = onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).getUnclippedBoundsInRoot()
+      assertTrue(fab.left > (root.left + root.right) / 2, "FAB sits on the right half of the map")
+      assertTrue(fab.top > (root.top + root.bottom) / 2, "FAB sits on the bottom half of the map")
+
+      // Entering data collection mode hides the "+" FAB.
+      val form = state.viewModels.dataCollection.uiState.value.webForms.first()
+      state.viewModels.dataCollection.launchFormFromFab(form.id)
+      if (state.viewModels.dataCollection.uiState.value.survey.pendingCollectorConsent != null) {
+        state.viewModels.dataCollection.acceptCollectorConsent()
+      }
+      waitForIdle()
+      assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
+      onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).assertDoesNotExist()
+
+      // Exiting data collection mode shows the "+" FAB again.
+      state.viewModels.dataCollection.closeActiveFormRunner()
+      waitForIdle()
+      onNodeWithTag(WEB_COLLECT_DATA_FAB_TAG).assertExists()
     }
   }
 
@@ -150,7 +188,7 @@ class WebCollectDataMenuTest {
       }
       waitForIdle()
 
-      onNodeWithText("Collect data").performClick()
+      onNodeWithContentDescription("Collect data").performClick()
       waitForIdle()
 
       onNodeWithText("Field GPS Check", substring = true).assertDoesNotExist()

@@ -35,7 +35,6 @@ import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.web.WebConsoleApp
 import org.openforis.collectone.web.navigation.AdminRoute
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
@@ -65,7 +64,7 @@ class WebSaveStatusIndicatorTest {
 
   /** The survey map page's toolbar showing [saveStatus]. */
   @Composable
-  private fun MapToolbar(state: WebAppState, saveStatus: SaveStatus) {
+  private fun MapToolbar(saveStatus: SaveStatus) {
     WebTopToolbar(
       header = WebAppHeaderUiState(saveStatus = saveStatus),
       headerActions = NoHeaderActions,
@@ -82,8 +81,6 @@ class WebSaveStatusIndicatorTest {
               entityCount = 0,
             ),
         ),
-      dataCollection = DataCollectionUiState(),
-      dataCollectionActions = state.viewModels.dataCollection,
       onOpenSurvey = {},
       onOpenSurveyEditor = {},
       onSignOut = {},
@@ -169,8 +166,7 @@ class WebSaveStatusIndicatorTest {
   @Test
   fun mapToolbar_showsIdleSavingErrorAndCompletion() =
     runDesktopComposeUiTest(width = 1440, height = 900) {
-      val state = WebAppState(dataHolder = sampleDataHolder())
-      checkSaveStatusTransitions { MapToolbar(state, it) }
+      checkSaveStatusTransitions { MapToolbar(it) }
     }
 
   @Test

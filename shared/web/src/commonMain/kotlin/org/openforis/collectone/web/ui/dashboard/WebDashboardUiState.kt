@@ -49,6 +49,11 @@ internal data class WebDashboardUiState(
   /** Confirmation of an impact summary download, shown in a snackbar until dismissed. */
   val impactMessage: String? = null,
   val hasCompletedInitialSync: Boolean = true,
+  /**
+   * Whether the signed-in user can collect data on the active survey (controls the map `+` FAB).
+   */
+  val canCollectData: Boolean = false,
+  val isDarkTheme: Boolean = false,
 ) {
   /** Whether the survey's map features are still loading, so tables show a spinner. */
   val isLoading: Boolean
@@ -69,4 +74,6 @@ internal class WebDashboardActions(
   val timeSeries: TimeSeriesActions,
   val dismissImpactMessage: () -> Unit,
   val requestCloseForm: () -> Unit = { dataCollection.closeActiveFormRunner() },
+  val onManageForms: (() -> Unit)? = null,
+  val onDownloadSurveyKml: (() -> Unit)? = null,
 )

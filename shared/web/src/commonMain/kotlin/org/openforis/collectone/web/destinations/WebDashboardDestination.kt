@@ -40,7 +40,6 @@ import org.openforis.collectone.web.ui.WebAppState
 import org.openforis.collectone.web.ui.common.PlatformBeforeUnloadEffect
 import org.openforis.collectone.web.ui.dashboard.DataCollectionExitGuard
 import org.openforis.collectone.web.ui.dashboard.DiscardDataCollectionFormDialog
-import org.openforis.collectone.web.ui.dashboard.GuardedDataCollectionActions
 import org.openforis.collectone.web.ui.dashboard.GuardedSearchableListActions
 import org.openforis.collectone.web.ui.dashboard.GuardedSurveyMapActions
 import org.openforis.collectone.web.ui.dashboard.GuardedWebPageNavigation
@@ -50,6 +49,7 @@ import org.openforis.collectone.web.ui.dashboard.WebDashboardUiState
 import org.openforis.collectone.web.ui.dashboard.isActivelyFillingForm
 import org.openforis.collectone.web.ui.datacollection.WebEntityDetailsCard
 import org.openforis.collectone.web.ui.datacollection.WebSubmissionDetailsCard
+import org.openforis.collectone.web.ui.header.WebSurveyToolbarUiState
 import org.openforis.collectone.web.ui.header.WebTopToolbar
 import org.openforis.collectone.web.ui.impact.ImpactViewModel
 import org.openforis.collectone.web.ui.sessionTimeSeriesViewModel
@@ -80,10 +80,25 @@ internal fun WebDashboardDestination(
       notices = web.notices,
       isAlwaysOnline = true,
     )
-  val timeSeriesUiState by timeSeries.uiState.collectAsState()
-  val impactUiState by impact.uiState.collectAsState()
-  val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
-  val guarded = rememberGuardedDashboardControllers(web, navigation, timeSeries, impact)
+  val surveyToolbar = rememberWebSurveyToolbarUiState(web)
+  val uiState =
+    collectWebDashboardUiState(
+      web = web,
+      records = records,
+      timeSeries = timeSeries,
+      impact = impact,
+      canCollectData = surveyToolbar.canCollectData,
+    )
+  val guarded =
+    rememberGuardedDashboardControllers(
+      web = web,
+      navigation = navigation,
+      timeSeries = timeSeries,
+      impact = impact,
+      canManageSurvey = surveyToolbar.canManageSurvey,
+      hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty(),
+      surveyEditor = sessionViewModel<SurveyEditorViewModel>(),
+    )
   PlatformBeforeUnloadEffect(enabled = records.dataCollection.isActivelyFillingForm)
   NavigationBackHandler(
     state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -92,23 +107,9 @@ internal fun WebDashboardDestination(
         records.map.selection.selectedEntityId != null,
     onBackCompleted = { viewModels.surveyMap.selectEntity(null) },
   )
-  val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
-  val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
-  val hasGoogleEarthForms = exportsUiState.hasGoogleEarthForms
+  val hasGoogleEarthForms = uiState.exports.hasGoogleEarthForms
   WebDashboardPage(
-    uiState =
-      WebDashboardUiState(
-        dashboard = records.dashboard,
-        exports = exportsUiState,
-        uploads = records.uploads,
-        dataCollection = records.dataCollection,
-        recordSharing = recordSharingUiState,
-        map = records.map,
-        mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
-        timeSeries = timeSeriesUiState,
-        impactMessage = impactUiState.message,
-        hasCompletedInitialSync = hasCompletedInitialSync,
-      ),
+    uiState = uiState,
     actions = guarded.actions,
     onOpenInGoogleEarth =
       if (hasGoogleEarthForms) ({ openSurveyInGoogleEarth(viewModels.dashboardExports) }) else null,
@@ -116,9 +117,7 @@ internal fun WebDashboardDestination(
       DashboardTopToolbar(
         web = web,
         navigation = guarded.navigation,
-        dataCollection = records.dataCollection,
-        dataCollectionActions = guarded.toolbarDataCollection,
-        hasMapLayers = records.dashboard.survey.mapLayers.isNotEmpty(),
+        surveyToolbar = surveyToolbar,
         onSignOut = { guarded.exitGuard.guardNavigation(onSignOut) },
       )
     },
@@ -144,6 +143,37 @@ internal fun WebDashboardDestination(
     },
   )
   DiscardDataCollectionFormDialog(guard = guarded.exitGuard)
+}
+
+@Composable
+private fun collectWebDashboardUiState(
+  web: WebAppState,
+  records: SurveyRecordsUiStates,
+  timeSeries: org.openforis.collectone.web.ui.timeseries.TimeSeriesViewModel,
+  impact: ImpactViewModel,
+  canCollectData: Boolean,
+): WebDashboardUiState {
+  val viewModels = web.viewModels
+  val timeSeriesUiState by timeSeries.uiState.collectAsState()
+  val impactUiState by impact.uiState.collectAsState()
+  val settingsUiState by viewModels.settings.uiState.collectAsState()
+  val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
+  val exportsUiState by viewModels.dashboardExports.uiState.collectAsState()
+  val recordSharingUiState by viewModels.recordSharing.uiState.collectAsState()
+  return WebDashboardUiState(
+    dashboard = records.dashboard,
+    exports = exportsUiState,
+    uploads = records.uploads,
+    dataCollection = records.dataCollection,
+    recordSharing = recordSharingUiState,
+    map = records.map,
+    mapImagery = viewModels.surveyMapImagery.uiState.collectAsState().value,
+    timeSeries = timeSeriesUiState,
+    impactMessage = impactUiState.message,
+    hasCompletedInitialSync = hasCompletedInitialSync,
+    canCollectData = canCollectData,
+    isDarkTheme = settingsUiState.isDarkTheme,
+  )
 }
 
 /** The dashboard's details card of [entity], with its state from [records]. */
@@ -173,7 +203,6 @@ private class GuardedDashboardControllers(
   val exitGuard: DataCollectionExitGuard,
   val navigation: WebPageNavigation,
   val searchableListActions: GuardedSearchableListActions,
-  val toolbarDataCollection: GuardedDataCollectionActions,
   val actions: WebDashboardActions,
 )
 
@@ -183,6 +212,9 @@ private fun rememberGuardedDashboardControllers(
   navigation: WebPageNavigation,
   timeSeries: TimeSeriesActions,
   impact: ImpactViewModel,
+  canManageSurvey: Boolean,
+  hasMapLayers: Boolean,
+  surveyEditor: SurveyEditorViewModel,
 ): GuardedDashboardControllers {
   val viewModels = web.viewModels
   val exitGuard =
@@ -198,12 +230,28 @@ private fun rememberGuardedDashboardControllers(
     remember(web.searchableListActions, exitGuard) {
       GuardedSearchableListActions(web.searchableListActions, exitGuard)
     }
-  val guardedToolbarDataCollection =
-    remember(viewModels.dataCollection, exitGuard) {
-      GuardedDataCollectionActions(viewModels.dataCollection, exitGuard)
+  val onManageForms: (() -> Unit)? =
+    if (canManageSurvey) {
+      {
+        val surveyId = web.dataHolder.appData.value.activeSurveyId
+        val firstFormKey = surveyEditor.uiState.value.forms.firstOrNull()?.key
+        if (firstFormKey != null) {
+          surveyEditor.formEditor(firstFormKey).editor.selectPreviewTarget(FormPreviewTarget.WEB)
+        }
+        guardedNavigation.open(
+          SurveyEditorRoute(
+            surveyId = surveyId,
+            section = firstFormKey?.let { RouteSegments.of(SurveyEditorSection.Form(it)) },
+          )
+        )
+      }
+    } else {
+      null
     }
+  val onDownloadSurveyKml: (() -> Unit)? =
+    if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null
   val actions =
-    remember(web, timeSeries, impact, exitGuard) {
+    remember(web, timeSeries, impact, exitGuard, canManageSurvey, hasMapLayers, surveyEditor) {
       WebDashboardActions(
         dashboard = viewModels.dashboard,
         exports = viewModels.dashboardExports,
@@ -214,20 +262,15 @@ private fun rememberGuardedDashboardControllers(
         timeSeries = timeSeries,
         dismissImpactMessage = impact::dismissMessage,
         requestCloseForm = exitGuard::requestCloseForm,
+        onManageForms = onManageForms,
+        onDownloadSurveyKml = onDownloadSurveyKml,
       )
     }
-  return remember(
-    exitGuard,
-    guardedNavigation,
-    guardedSearchableListActions,
-    guardedToolbarDataCollection,
-    actions,
-  ) {
+  return remember(exitGuard, guardedNavigation, guardedSearchableListActions, actions) {
     GuardedDashboardControllers(
       exitGuard = exitGuard,
       navigation = guardedNavigation,
       searchableListActions = guardedSearchableListActions,
-      toolbarDataCollection = guardedToolbarDataCollection,
       actions = actions,
     )
   }
@@ -237,41 +280,18 @@ private fun rememberGuardedDashboardControllers(
 private fun DashboardTopToolbar(
   web: WebAppState,
   navigation: WebPageNavigation,
-  dataCollection: org.openforis.collectone.app.ui.datacollection.DataCollectionUiState,
-  dataCollectionActions: org.openforis.collectone.app.ui.datacollection.DataCollectionActions =
-    web.viewModels.dataCollection,
-  hasMapLayers: Boolean,
+  surveyToolbar: WebSurveyToolbarUiState,
   onSignOut: () -> Unit,
 ) {
-  val viewModels = web.viewModels
-  val surveyEditor = sessionViewModel<SurveyEditorViewModel>()
-  val surveyToolbar = rememberWebSurveyToolbarUiState(web)
   WebTopToolbar(
     header = rememberWebAppHeaderUiState(web),
     headerActions = rememberWebAppHeaderActions(web, navigation),
     survey = surveyToolbar,
-    dataCollection = dataCollection,
-    dataCollectionActions = dataCollectionActions,
     onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
     onOpenSurveyEditor = {
       navigation.open(SurveyEditorRoute(web.dataHolder.appData.value.activeSurveyId))
     },
     onSignOut = onSignOut,
-    onOpenFormsInSurveyEditor = {
-      val surveyId = web.dataHolder.appData.value.activeSurveyId
-      val firstFormKey = surveyEditor.uiState.value.forms.firstOrNull()?.key
-      if (firstFormKey != null) {
-        surveyEditor.formEditor(firstFormKey).editor.selectPreviewTarget(FormPreviewTarget.WEB)
-      }
-      navigation.open(
-        SurveyEditorRoute(
-          surveyId = surveyId,
-          section = firstFormKey?.let { RouteSegments.of(SurveyEditorSection.Form(it)) },
-        )
-      )
-    },
-    onDownloadSurveyKml =
-      if (hasMapLayers) ({ downloadAllLayersKml(viewModels.dashboardExports) }) else null,
   )
 }
 

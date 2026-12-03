@@ -59,6 +59,7 @@ import org.openforis.collectone.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
+import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
 import org.openforis.collectone.web.ui.datacollection.WebDataCollectionCard
 import org.openforis.collectone.web.ui.datacollection.webDataCollectionFormTitle
 import org.openforis.collectone.web.ui.timeseries.PinnedSceneBanner
@@ -306,35 +307,18 @@ internal fun DashboardMapArea(
         }
       }
 
-      // The scale bar (and Earth Engine attribution when an EE layer is shown) sit on top of the
-      // bottom sheet (data tables or dedicated time series sheet) so they stay visible when open.
+      // The scale bar, the Collect data `+` FAB (outside data collection mode), and Earth Engine
+      // attribution (when an EE layer is shown) sit on top of the bottom sheet (data tables or
+      // dedicated time series sheet) so they stay visible when open.
       Column(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        Row(
-          modifier =
-            Modifier.fillMaxWidth()
-              .padding(
-                start = 12.dp,
-                end = 12.dp,
-                top = 8.dp,
-                bottom = if (hasTables || isTimeSeriesOpen) 8.dp else 28.dp,
-              ),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.Bottom,
-        ) {
-          GoogleMapsScaleBarWidget(
-            scaleSpec = mapUiState.camera.mapScaleBarSpec,
-            isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
-          )
-          if (
-            uiState.mapImagery.isEarthEngineLayerShown &&
-              !(isTimeSeriesOpen && isTimeSeriesExpanded)
-          ) {
-            PoweredByEarthEngineBadge(
-              isMapOverlay = true,
-              modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),
-            )
-          }
-        }
+        DashboardMapBottomOverlays(
+          uiState = uiState,
+          actions = actions,
+          hasTables = hasTables,
+          isFormOpen = isFormOpen,
+          isTimeSeriesOpen = isTimeSeriesOpen,
+          isTimeSeriesExpanded = isTimeSeriesExpanded,
+        )
         DashboardBottomSheetSlot(
           hasTables = hasTables,
           isFormOpen = isFormOpen,
@@ -409,6 +393,61 @@ internal fun DashboardMapArea(
             onCollapse = { actions.dashboard.collapseDetailsPanel() },
             modifier = cardModifier,
           )
+      }
+    }
+  }
+}
+
+/**
+ * Bottom map overlays resting above the docked/expanded bottom sheet: the scale bar on the left,
+ * and on the right the Collect data `+` FAB (hidden in data collection mode) stacked above the
+ * Earth Engine attribution badge when an Earth Engine layer is shown.
+ */
+@Composable
+private fun DashboardMapBottomOverlays(
+  uiState: WebDashboardUiState,
+  actions: WebDashboardActions,
+  hasTables: Boolean,
+  isFormOpen: Boolean,
+  isTimeSeriesOpen: Boolean,
+  isTimeSeriesExpanded: Boolean,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .padding(
+          start = 12.dp,
+          end = DashboardOverlayMargin,
+          top = 8.dp,
+          bottom = if (hasTables || isTimeSeriesOpen) 12.dp else 28.dp,
+        ),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.Bottom,
+  ) {
+    GoogleMapsScaleBarWidget(
+      scaleSpec = uiState.map.camera.mapScaleBarSpec,
+      isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
+    )
+    Column(
+      horizontalAlignment = Alignment.End,
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      if (uiState.canCollectData && !isFormOpen) {
+        WebCollectDataMenuButton(
+          uiState = uiState.dataCollection,
+          actions = actions.dataCollection,
+          isDarkTheme = uiState.isDarkTheme,
+          onManageForms = actions.onManageForms,
+          onDownloadSurveyKml = actions.onDownloadSurveyKml,
+        )
+      }
+      if (
+        uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)
+      ) {
+        PoweredByEarthEngineBadge(
+          isMapOverlay = true,
+          modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),
+        )
       }
     }
   }

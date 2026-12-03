@@ -58,7 +58,7 @@ import org.openforis.collectone.web.ui.common.WebFormPanelChrome
  * ([CompactFormRunner]) instead of mobile's one-question-per-screen runner.
  *
  * Web adaptation of the mobile entry points:
- * - Forms opened from the **Collect data** toolbar menu ([WebCollectDataMenuButton], the
+ * - Forms opened from the bottom-right **Collect data** `+` FAB ([WebCollectDataMenuButton], the
  *   counterpart of mobile's bottom FAB) with no target feature first show a picker
  *   ([WebEntityRefPicker]): clicking a matching feature on the map, in the left-hand list, or in
  *   the picker's list fills the form's `entityref` and reveals the questions. That step is then

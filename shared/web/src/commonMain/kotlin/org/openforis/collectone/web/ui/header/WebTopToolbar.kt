@@ -44,8 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
-import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
@@ -56,29 +54,23 @@ import org.openforis.collectone.web.resources.web_switch_survey
 import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
-import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyStatusBadge
 
 /**
  * Top navigation and context toolbar for the Collect One Web dashboard: the shared [WebAppHeader]
  * showing the active survey (a [WebSurveySwitcher] dropdown) with its organization, location, and
- * status ([SurveyStatusBadge], read-only), and "Manage survey" and "Collect data"
- * ([WebCollectDataMenuButton]) actions. The survey's status is changed in the Survey editor that
- * "Manage survey" opens.
+ * status ([SurveyStatusBadge], read-only), and the "Manage survey" action. The survey's status is
+ * changed in the Survey editor that "Manage survey" opens.
  */
 @Composable
 internal fun WebTopToolbar(
   header: WebAppHeaderUiState,
   headerActions: WebAppHeaderActions,
   survey: WebSurveyToolbarUiState,
-  dataCollection: DataCollectionUiState,
-  dataCollectionActions: DataCollectionActions,
   onOpenSurvey: (surveyId: String) -> Unit,
   onOpenSurveyEditor: () -> Unit,
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
-  onOpenFormsInSurveyEditor: () -> Unit = onOpenSurveyEditor,
-  onDownloadSurveyKml: (() -> Unit)? = null,
 ) {
   WebAppHeader(
     uiState = header,
@@ -117,16 +109,6 @@ internal fun WebTopToolbar(
           text = stringResource(Res.string.web_manage_survey),
           icon = Icons.Outlined.Edit,
           onClick = onOpenSurveyEditor,
-        )
-      }
-      // Closed and archived surveys, and surveys where the user is only a viewer, don't collect
-      // data.
-      if (survey.canCollectData) {
-        WebCollectDataMenuButton(
-          uiState = dataCollection,
-          actions = dataCollectionActions,
-          onManageForms = onOpenFormsInSurveyEditor.takeIf { survey.canManageSurvey },
-          onDownloadSurveyKml = onDownloadSurveyKml,
         )
       }
     },
