@@ -18,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class XmlParserAndWriterTest {
 
@@ -139,5 +140,59 @@ class XmlParserAndWriterTest {
   fun testUnrecognizedEntityIsPreservedLiterally() {
     val root = XmlParser.parse("<note>5 &nbsp; 10 &notanentity; done</note>")
     assertEquals("5 &nbsp; 10 &notanentity; done", root.textContent)
+  }
+
+  @Test
+  fun testDocumentEndingInsideAnElementIsRejected() {
+    val truncated =
+      listOf(
+        "<data><name>Alice</name>",
+        "<data><name>Alice",
+        "<data><name>Alice</name><age>",
+        "<data>",
+        "<data>text only",
+      )
+    for (xml in truncated) {
+      val error = assertFailsWith<IllegalArgumentException>(xml) { XmlParser.parse(xml) }
+      assertTrue(error.message.orEmpty().contains("is not closed"), "$xml: ${error.message}")
+    }
+  }
+
+  @Test
+  fun testUnclosedElementErrorNamesTheInnermostOpenElement() {
+    val error =
+      assertFailsWith<IllegalArgumentException> { XmlParser.parse("<data><group><name>Alice") }
+    assertEquals(
+      "Unexpected end of XML document: element <name> is not closed (missing </name>)",
+      error.message,
+    )
+  }
+
+  @Test
+  fun testDocumentEndingInsideCommentCdataOrProcessingInstructionIsRejected() {
+    val truncated =
+      mapOf(
+        "<data><a>1</a><!-- cut off" to "unterminated comment in element <data>",
+        "<data><a><![CDATA[cut off" to "unterminated CDATA section in element <a>",
+        "<data><?pi cut off" to "unterminated processing instruction in element <data>",
+      )
+    for ((xml, expected) in truncated) {
+      val error = assertFailsWith<IllegalArgumentException>(xml) { XmlParser.parse(xml) }
+      assertTrue(error.message.orEmpty().contains(expected), "$xml: ${error.message}")
+    }
+  }
+
+  @Test
+  fun testDocumentEndingInsideAStartTagIsRejected() {
+    for (xml in listOf("<data", "<data id=\"1\"", "<data><name", "<data><name/")) {
+      assertFailsWith<IllegalArgumentException>(xml) { XmlParser.parse(xml) }
+    }
+  }
+
+  @Test
+  fun testCompleteDocumentWithCommentCdataAndProcessingInstructionStillParses() {
+    val root = XmlParser.parse("<data><!-- c --><?pi x?><a><![CDATA[1 < 2]]></a></data>")
+
+    assertEquals("1 < 2", root.firstChildNamed("a")?.textContent)
   }
 }

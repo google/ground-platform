@@ -163,6 +163,7 @@ private class XmlTokenizer(private val src: String) {
     expect('>')
 
     val rawChildren = mutableListOf<XmlNode>()
+    var closed = false
     while (pos < len) {
       if (startsWith("</")) {
         pos += 2
@@ -174,23 +175,23 @@ private class XmlTokenizer(private val src: String) {
             "Mismatched XML closing tag: expected </$name> but found </$closeName>"
           )
         }
+        closed = true
         break
       } else if (startsWith("<!--")) {
-        val end = src.indexOf("-->", pos + 4)
-        pos = if (end != -1) end + 3 else len
+        pos = endOfMarkup(terminator = "-->", from = pos + 4, what = "comment", inElement = name)
       } else if (startsWith("<![CDATA[")) {
-        val end = src.indexOf("]]>", pos + 9)
-        if (end != -1) {
-          val cdata = src.substring(pos + 9, end)
-          rawChildren.add(XmlText(cdata))
-          pos = end + 3
-        } else {
-          rawChildren.add(XmlText(src.substring(pos + 9)))
-          pos = len
-        }
+        val end =
+          endOfMarkup(terminator = "]]>", from = pos + 9, what = "CDATA section", inElement = name)
+        rawChildren.add(XmlText(src.substring(pos + 9, end - 3)))
+        pos = end
       } else if (startsWith("<?")) {
-        val end = src.indexOf("?>", pos + 2)
-        pos = if (end != -1) end + 2 else len
+        pos =
+          endOfMarkup(
+            terminator = "?>",
+            from = pos + 2,
+            what = "processing instruction",
+            inElement = name,
+          )
       } else if (src[pos] == '<') {
         rawChildren.add(parseElement())
       } else {
@@ -199,6 +200,13 @@ private class XmlTokenizer(private val src: String) {
           rawChildren.add(XmlText(text))
         }
       }
+    }
+
+    // XML 1.0 section 3 (well-formedness constraint "Element Type Match"): every start-tag needs an
+    // end-tag. Input that ends inside an element is a truncated document, and returning the
+    // elements read so far would pass it off as a smaller, valid one.
+    require(closed) {
+      "Unexpected end of XML document: element <$name> is not closed (missing </$name>)"
     }
 
     // Normalize children:
@@ -219,6 +227,20 @@ private class XmlTokenizer(private val src: String) {
       }
 
     return XmlElement(name = name, attributes = attributes, children = finalChildren)
+  }
+
+  /**
+   * Returns the position just past [terminator], searching from [from], for a comment, CDATA
+   * section, or processing instruction inside the element [inElement]. Fails when the input ends
+   * first: the markup, and so the element around it, is cut off.
+   */
+  private fun endOfMarkup(terminator: String, from: Int, what: String, inElement: String): Int {
+    val end = src.indexOf(terminator, from)
+    require(end != -1) {
+      "Unexpected end of XML document: unterminated $what in element <$inElement> " +
+        "(missing '$terminator')"
+    }
+    return end + terminator.length
   }
 
   private fun readName(): String {
