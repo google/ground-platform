@@ -79,7 +79,7 @@ object BackendStaticOrganizationsData {
         description =
           "National forest monitoring, agroforestry extension, and EUDR traceability programs " +
             "across Kenya's highland counties.",
-        websiteUrl = "https://www.kenyaforestservice.org",
+        websiteUrl = "https://forestry.example.org",
         isListed = true,
         createdOn = "2026-01-12",
         organizationType = OrganizationType.GOVERNMENT_AGENCY,

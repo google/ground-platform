@@ -629,7 +629,7 @@
       "organizationId": "00000013-31cc-5c95-90ea-379f624a5c72",
       "name": "Kenya Forest Service",
       "description": "National forest monitoring, agroforestry extension, and EUDR traceability programs across Kenya's highland counties.",
-      "websiteUrl": "https://www.kenyaforestservice.org",
+      "websiteUrl": "https://forestry.example.org",
       "listed": true,
       "createdAt": "2026-01-12T00:00:00Z",
       "organizationType": "GOVERNMENT_AGENCY",
@@ -13748,13 +13748,13 @@
           "entityId": "00000005-1b8a-5b6c-a70f-2ad85e5e50fd",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "d.kamau@nyericoop.ke"
+            "createdBy": "d.kamau@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:12Z",
           "entityLabel": "Agroforestry • -0.4209°, 36.9524°",
           "formTitle": "Simple Point & Land Use Observation",
           "collectorName": "David Kamau",
-          "collectorEmail": "d.kamau@nyericoop.ke",
+          "collectorEmail": "d.kamau@coop.example.org",
           "targetTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-24T09:05:00Z",
@@ -13839,13 +13839,13 @@
           "entityId": "00000006-4ef1-5ef5-a180-ebabd6f0f7a8",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@nyericoop.ke"
+            "createdBy": "g.wanjiku@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:14Z",
           "entityLabel": "Wetland Riparian • -0.4168°, 36.9538°",
           "formTitle": "Simple Point & Land Use Observation",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@nyericoop.ke",
+          "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Land Use Observation",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-24T09:42:00Z",
@@ -15791,13 +15791,13 @@
           "entityId": "00000017-d1a0-51d3-a686-e6ca450c23b2",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@nyericoop.ke"
+            "createdBy": "s.kariuki@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:19Z",
           "entityLabel": "Plot SP-02 • Riparian Gallery Transect",
           "formTitle": "Sample Plot Entity & Forest Stand Assessment",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@nyericoop.ke",
+          "collectorEmail": "s.kariuki@coop.example.org",
           "targetTypeLabel": "Sample Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-23T11:05:00Z",
@@ -17392,13 +17392,13 @@
           "entityId": "00000002-4805-5b4b-9807-85db6e524462",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@nyericoop.ke"
+            "createdBy": "s.kariuki@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:28Z",
           "entityLabel": "Coffee • EUDR-GH-0422",
           "formTitle": "Commodity Plot Perimeter & Center Mapping",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@nyericoop.ke",
+          "collectorEmail": "s.kariuki@coop.example.org",
           "targetTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-24T09:25:00Z",
@@ -17493,13 +17493,13 @@
           "entityId": "00000003-1a57-598a-80a0-e238b897e00a",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "d.kamau@nyericoop.ke"
+            "createdBy": "d.kamau@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:30Z",
           "entityLabel": "Rubber • EUDR-GH-0428",
           "formTitle": "Commodity Plot Perimeter & Center Mapping",
           "collectorName": "David Kamau",
-          "collectorEmail": "d.kamau@nyericoop.ke",
+          "collectorEmail": "d.kamau@coop.example.org",
           "targetTypeLabel": "Commodity Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-24T10:12:00Z",
@@ -19438,13 +19438,13 @@
           "entityId": "0000000c-a9ae-59f6-ac51-7f5a8777598f",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@nyericoop.ke"
+            "createdBy": "g.wanjiku@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:33Z",
           "entityLabel": "IND-101 • Amina Wanjiku (HH-KAK-014, Head)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@nyericoop.ke",
+          "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Past Individual",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-23T14:10:00Z",
@@ -19540,13 +19540,13 @@
           "entityId": "0000000d-2972-591c-b23d-4918d3e3b7b1",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@nyericoop.ke"
+            "createdBy": "g.wanjiku@coop.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:35Z",
           "entityLabel": "IND-102 • Samuel Ochieng (HH-KAK-014, Spouse)",
           "formTitle": "Household Follow-Up Survey (Past Individuals)",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@nyericoop.ke",
+          "collectorEmail": "g.wanjiku@coop.example.org",
           "targetTypeLabel": "Past Individual",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-09-23T14:28:00Z",
@@ -27883,13 +27883,13 @@
           "entityId": "0000000a-56d7-5c1d-9457-7457267120a3",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:47Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-06-14T14:20:00Z",
@@ -27920,13 +27920,13 @@
           "entityId": "0000000a-56d7-5c1d-9457-7457267120a3",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@kenyaforestry.org"
+            "createdBy": "g.wanjiku@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:48Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "GLAD Canopy Disturbance Alert Verification",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@kenyaforestry.org",
+          "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-03-08T11:05:00Z",
@@ -27952,13 +27952,13 @@
           "entityId": "00000008-15d0-51f2-84eb-a72dfea5a747",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:50Z",
           "entityLabel": "Plot NYR-108 • Njeri Cooperative Block B",
           "formTitle": "Smallholder Household Socio-Economic Survey",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "clientUpdatedAt": "2026-09-17T16:02:00Z",
@@ -28127,13 +28127,13 @@
           "entityId": "0000000b-7633-5116-9d6d-50581002d8cf",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@kenyaforestry.org"
+            "createdBy": "g.wanjiku@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:54Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@kenyaforestry.org",
+          "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-08-22T09:50:00Z",
@@ -28256,12 +28256,12 @@
           "formVersion": "v2026.09.1",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:40:56Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "syncStatusKey": "UPLOADING",
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",
@@ -37699,13 +37699,13 @@
           "entityId": "0000000a-56d7-5c1d-9457-7457267120a3",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:41:11Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "Seasonal Shade Tree & Canopy Audit",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-06-14T14:20:00Z",
@@ -37736,13 +37736,13 @@
           "entityId": "0000000a-56d7-5c1d-9457-7457267120a3",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@kenyaforestry.org"
+            "createdBy": "g.wanjiku@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:41:12Z",
           "entityLabel": "Transect SHD-201 • Chinga North Agroforestry",
           "formTitle": "GLAD Canopy Disturbance Alert Verification",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@kenyaforestry.org",
+          "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Shade Tree Monitoring Plot",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-03-08T11:05:00Z",
@@ -37768,13 +37768,13 @@
           "entityId": "00000008-15d0-51f2-84eb-a72dfea5a747",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:41:14Z",
           "entityLabel": "Plot NYR-108 • Njeri Cooperative Block B",
           "formTitle": "Smallholder Household Socio-Economic Survey",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "targetTypeLabel": "Coffee Parcel",
           "syncStatusKey": "UPLOADING",
           "clientUpdatedAt": "2026-09-17T16:02:00Z",
@@ -37943,13 +37943,13 @@
           "entityId": "0000000b-7633-5116-9d6d-50581002d8cf",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "g.wanjiku@kenyaforestry.org"
+            "createdBy": "g.wanjiku@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:41:18Z",
           "entityLabel": "Station WSH-01 • Gura River Wet Mill",
           "formTitle": "Washing Station Effluent & Water Check",
           "collectorName": "Grace Wanjiku",
-          "collectorEmail": "g.wanjiku@kenyaforestry.org",
+          "collectorEmail": "g.wanjiku@forestry.example.org",
           "targetTypeLabel": "Cooperative Washing Station",
           "syncStatusKey": "SYNCED",
           "clientUpdatedAt": "2026-08-22T09:50:00Z",
@@ -38072,12 +38072,12 @@
           "formVersion": "v2026.09.1",
           "revision": "1",
           "auditInfo": {
-            "createdBy": "s.kariuki@kenyaforestry.org"
+            "createdBy": "s.kariuki@forestry.example.org"
           },
           "commitTimestamp": "2026-02-02T02:41:20Z",
           "formTitle": "Opportunistic Berry Borer & Rust Sighting",
           "collectorName": "Samuel Kariuki",
-          "collectorEmail": "s.kariuki@kenyaforestry.org",
+          "collectorEmail": "s.kariuki@forestry.example.org",
           "syncStatusKey": "UPLOADING",
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",

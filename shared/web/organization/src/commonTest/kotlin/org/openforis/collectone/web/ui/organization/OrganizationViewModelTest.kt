@@ -158,7 +158,7 @@ class OrganizationViewModelTest {
       f.kfs.id,
       " KFS ",
       " Forests ",
-      " https://kfs.go.ke ",
+      " https://forestry.example.org ",
       false,
       OrganizationType.GOVERNMENT_AGENCY,
       "KE",
@@ -166,7 +166,7 @@ class OrganizationViewModelTest {
     val updated = f.kfs
     assertEquals("KFS", updated.name)
     assertEquals("Forests", updated.description)
-    assertEquals("https://kfs.go.ke", updated.websiteUrl)
+    assertEquals("https://forestry.example.org", updated.websiteUrl)
     assertFalse(updated.isListed)
   }
 
@@ -352,7 +352,7 @@ class OrganizationViewModelTest {
     assertNotNull(f.membersViewModel.inviteMember(orgId, f.me, OrganizationRole.MEMBER))
     assertEquals(
       organizationMessage(Res.string.org_error_not_found),
-      f.membersViewModel.inviteMember("org-missing", "a@b.co", OrganizationRole.MEMBER),
+      f.membersViewModel.inviteMember("org-missing", "a@example.org", OrganizationRole.MEMBER),
     )
 
     assertNull(

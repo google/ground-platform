@@ -29,7 +29,7 @@ class BrevoHttpEmailSenderTest {
     val receivedApiKey = AtomicReference<String>()
     val receivedBody = AtomicReference<String>()
     val statusCode = AtomicInteger(201)
-    val responseBody = AtomicReference("""{"messageId":"<20261030.1234@smtp-relay.mailin.fr>"}""")
+    val responseBody = AtomicReference("""{"messageId":"<20261030.1234@smtp-relay.example.com>"}""")
 
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     server.createContext("/v3/smtp/email") { exchange ->
@@ -63,7 +63,7 @@ class BrevoHttpEmailSenderTest {
 
       val outcome = sender.send(email)
       assertEquals(DeliveryStatus.SENT, outcome.status)
-      assertEquals("<20261030.1234@smtp-relay.mailin.fr>", outcome.providerMessageId)
+      assertEquals("<20261030.1234@smtp-relay.example.com>", outcome.providerMessageId)
       assertEquals("test-brevo-key", receivedApiKey.get())
       val json = receivedBody.get()
       assertTrue(json.contains("\"email\":\"noreply@example.org\""))

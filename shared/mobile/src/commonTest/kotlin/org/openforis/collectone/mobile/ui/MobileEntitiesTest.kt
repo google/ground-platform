@@ -710,6 +710,6 @@ class MobileEntitiesTest {
     /** A survey where the signed-in user (Maya Lin) is a member, not an organizer. */
     const val MEMBER_SURVEY = "00000035-caf4-571e-b907-f506f92666ab"
     const val MAYA_EMAIL = "maya.lin@collect-one.example.org"
-    const val SAMUEL_EMAIL = "s.kariuki@kenyaforestry.org"
+    const val SAMUEL_EMAIL = "s.kariuki@forestry.example.org"
   }
 }

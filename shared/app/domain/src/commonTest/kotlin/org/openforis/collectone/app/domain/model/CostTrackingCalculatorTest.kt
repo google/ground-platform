@@ -94,7 +94,8 @@ class CostTrackingCalculatorTest {
                 entity("g2", isGenerated = true),
               )
           ),
-        aclsBySurvey = mapOf("s1" to listOf(collaborator("a@x.org"), collaborator("b@x.org"))),
+        aclsBySurvey =
+          mapOf("s1" to listOf(collaborator("a@example.org"), collaborator("b@example.org"))),
       )
 
     assertEquals(
@@ -176,31 +177,32 @@ class CostTrackingCalculatorTest {
       Organization(
         id = "org-1",
         name = "Forest Watch",
-        members = listOf(OrganizationMember(email = "member@x.org")),
+        members = listOf(OrganizationMember(email = "member@example.org")),
       )
     val report =
       CostTrackingCalculator.calculatePlatformReport(
         organizations = listOf(org),
-        surveys = listOf(survey("s1", ownerEmail = "jane.doe@x.org")),
-        submissionsBySurvey = mapOf("s1" to listOf(submission("a.jpg", collector = "COL@x.org"))),
-        aclsBySurvey = mapOf("s1" to listOf(collaborator("editor@x.org"))),
+        surveys = listOf(survey("s1", ownerEmail = "jane.doe@example.org")),
+        submissionsBySurvey =
+          mapOf("s1" to listOf(submission("a.jpg", collector = "COL@example.org"))),
+        aclsBySurvey = mapOf("s1" to listOf(collaborator("editor@example.org"))),
       )
 
     assertEquals(
-      setOf("jane.doe@x.org", "editor@x.org", "COL@x.org", "member@x.org"),
+      setOf("jane.doe@example.org", "editor@example.org", "COL@example.org", "member@example.org"),
       report.users.map { it.userEmail }.toSet(),
     )
-    val owner = report.users.single { it.userEmail == "jane.doe@x.org" }
+    val owner = report.users.single { it.userEmail == "jane.doe@example.org" }
     assertEquals("Jane Doe", owner.displayName)
     assertEquals(1, owner.ownedSurveyCount)
     assertEquals(1, owner.activeSurveyCount)
-    val collector = report.users.single { it.userEmail == "COL@x.org" }
+    val collector = report.users.single { it.userEmail == "COL@example.org" }
     assertEquals(1, collector.submissionCount)
     assertEquals(1, collector.photoCount)
     assertEquals(1, collector.activeSurveyCount)
     // Users are ranked by their submissions and ad hoc features.
-    assertEquals("COL@x.org", report.users.first().userEmail)
-    val member = report.users.single { it.userEmail == "member@x.org" }
+    assertEquals("COL@example.org", report.users.first().userEmail)
+    val member = report.users.single { it.userEmail == "member@example.org" }
     assertEquals(0, member.activeSurveyCount)
   }
 
@@ -208,7 +210,7 @@ class CostTrackingCalculatorTest {
   fun userOverTheirQuotas_reportsViolationsAgainstTheGlobalLimits() {
     val limits =
       QuotaLimitsConfig(maxSurveysPerOwner = 1, maxSurveysPerUser = 1, maxAdhocEntitiesPerUser = 1)
-    val owner = "owner@x.org"
+    val owner = "owner@example.org"
     val adhoc =
       listOf("a1", "a2").map {
         entity(it, isFieldCreated = true, submissions = listOf(submission(collector = owner)))

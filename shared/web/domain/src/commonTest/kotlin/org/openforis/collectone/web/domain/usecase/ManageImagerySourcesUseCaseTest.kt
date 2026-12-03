@@ -147,12 +147,16 @@ class ManageImagerySourcesUseCaseTest {
         name = "Mangrove Watch",
         imagerySources =
           listOf(
-            ImagerySource(id = "xyz", name = "Topo", urlTemplate = "https://t.org/{z}/{x}/{y}.png"),
+            ImagerySource(
+              id = "xyz",
+              name = "Topo",
+              urlTemplate = "https://tiles.example.org/{z}/{x}/{y}.png",
+            ),
             ImagerySource(id = "ee", name = "Canopy", type = ImagerySourceType.EARTH_ENGINE),
           ),
       )
     val xyzError = "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."
-    val url = " https://t.org/{z}/{x}/{y}.png "
+    val url = " https://tiles.example.org/{z}/{x}/{y}.png "
 
     assertNull(useCase.updateError(organization, "xyz", "Topo 2", url))
     assertEquals(xyzError, useCase.updateError(organization, "xyz", "Topo 2", ""))

@@ -123,7 +123,7 @@ class SpannerRowsTest {
     val acl =
       SurveyAcl(
         survey_id = SURVEY,
-        entries = listOf(AclEntry(email = "a@b.c")),
+        entries = listOf(AclEntry(email = "a@example.org")),
         commit_timestamp = seedTime,
       )
 

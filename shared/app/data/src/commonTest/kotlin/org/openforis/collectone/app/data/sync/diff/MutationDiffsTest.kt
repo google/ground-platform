@@ -284,7 +284,7 @@ class MutationDiffsTest {
       members =
         listOf(
           OrganizationMember(email = "ana@example.org"),
-          OrganizationMember(email = "bo@x.org"),
+          OrganizationMember(email = "bo@example.org"),
         ),
     )
 
@@ -310,7 +310,7 @@ class MutationDiffsTest {
     assertEquals(6, diff.mutations.size)
     assertEquals(Organization(name = "Forest Watch Intl"), diff.mutations.first().upsert)
     assertEquals(
-      Organization(members = listOf(OrganizationMember(email = "bo@x.org"))),
+      Organization(members = listOf(OrganizationMember(email = "bo@example.org"))),
       diff.mutations.last().delete,
     )
     assertEquals(edited, organization.applying(diff.mutations))

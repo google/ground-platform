@@ -122,7 +122,7 @@ class CreateOrganizationUseCaseTest {
     val stored =
       assertNotNull(
         runNow {
-          useCase(Organization(id = "org-x", name = "X", countryCode = " "), "a@b.org", null)
+          useCase(Organization(id = "org-x", name = "X", countryCode = " "), "a@example.org", null)
         }
       )
     assertNull(stored.countryCode)
@@ -137,7 +137,7 @@ class CreateOrganizationUseCaseTest {
 
     for (code in listOf("XX", "Kenya", "KEN", "UK")) {
       val org = Organization(id = "org-$code", name = code, countryCode = code)
-      assertNull(runNow { useCase(org, "a@b.org", null) }, code)
+      assertNull(runNow { useCase(org, "a@example.org", null) }, code)
     }
     assertEquals(before, runNow { repository.getOrganizations() }.size)
   }
@@ -187,7 +187,11 @@ class CreateOrganizationUseCaseTest {
     assertEquals(
       CreateOrganizationUseCase.Creation.InvalidCountry,
       runNow {
-        useCase.create(Organization(id = "org-x", name = "X", countryCode = "XX"), "a@b.org", null)
+        useCase.create(
+          Organization(id = "org-x", name = "X", countryCode = "XX"),
+          "a@example.org",
+          null,
+        )
       },
     )
     assertEquals(before + 1, runNow { repository.getOrganizations() }.size)

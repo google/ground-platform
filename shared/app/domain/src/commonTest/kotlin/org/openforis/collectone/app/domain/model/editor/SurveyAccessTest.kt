@@ -62,14 +62,17 @@ class SurveyAccessTest {
   @Test
   fun surveyIdFromLink_acceptsLinksFromAnyHostAndBareIds() {
     assertEquals(uuid, SurveyAccess.surveyIdFromLink(SurveyAccess.surveyUrl(uuid)))
-    assertEquals(uuid, SurveyAccess.surveyIdFromLink(" https://other.host/surveys/$uuid/?x=1#top "))
+    assertEquals(
+      uuid,
+      SurveyAccess.surveyIdFromLink(" https://other.example.org/surveys/$uuid/?x=1#top "),
+    )
     assertEquals(uuid, SurveyAccess.surveyIdFromLink(uuid))
   }
 
   @Test
   fun surveyIdFromLink_rejectsOtherText() {
-    assertNull(SurveyAccess.surveyIdFromLink("https://other.host/surveys/not-a-uuid"))
-    assertNull(SurveyAccess.surveyIdFromLink("https://other.host/forms/$uuid"))
+    assertNull(SurveyAccess.surveyIdFromLink("https://other.example.org/surveys/not-a-uuid"))
+    assertNull(SurveyAccess.surveyIdFromLink("https://other.example.org/forms/$uuid"))
     assertNull(SurveyAccess.surveyIdFromLink("hello"))
   }
 

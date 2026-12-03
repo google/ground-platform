@@ -426,7 +426,7 @@ object BackendStaticSubmissionsData {
         formTitle = "Opportunistic Berry Borer & Rust Sighting",
         formVersion = "v2026.09.1",
         collectorName = "Samuel Kariuki",
-        collectorEmail = "s.kariuki@kenyaforestry.org",
+        collectorEmail = "s.kariuki@forestry.example.org",
         clientUpdatedAt = Instant.parse("2026-09-18T15:05:00Z"),
         serverUpdatedAt = Instant.parse("2026-09-18T15:07:00Z"),
         syncStatus = SyncStatus.UPLOADING,

@@ -217,7 +217,7 @@ class BalloonFormViewModelTest {
         claimResults.addLast(BalloonClaimPollResult.Pending)
         claimResults.addLast(
           BalloonClaimPollResult.Authenticated(
-            BalloonViewerSession(authToken = "tok-123", collectorEmail = "user@fao.org")
+            BalloonViewerSession(authToken = "tok-123", collectorEmail = "user@example.org")
           )
         )
       }

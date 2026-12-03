@@ -65,10 +65,10 @@ class InviteEmailTemplatesTest {
       OrganizationInviteNotification(
         organizationId = "org-42",
         organizationName = "Kenya Forest Service",
-        recipientEmail = "lead@kfs.go.ke",
+        recipientEmail = "lead@forestry.example.org",
         role = OrganizationRole.MANAGER,
         inviteToken = "org-tok-999",
-        inviterEmail = "admin@kfs.go.ke",
+        inviterEmail = "admin@forestry.example.org",
         inviterDisplayName = "Wanjiku Mwangi",
       )
 
@@ -78,9 +78,9 @@ class InviteEmailTemplatesTest {
         publicWebUrl = "https://collectone.example.org",
       )
 
-    assertEquals("org:org-42:lead@kfs.go.ke:org-tok-999", email.idempotencyKey)
+    assertEquals("org:org-42:lead@forestry.example.org:org-tok-999", email.idempotencyKey)
     assertEquals("organization_invite", email.kind)
-    assertEquals("lead@kfs.go.ke", email.recipientEmail)
+    assertEquals("lead@forestry.example.org", email.recipientEmail)
     assertEquals("https://collectone.example.org/#org-join/org-42/org-tok-999", email.ctaUrl)
     assertEquals("You're invited to join Kenya Forest Service on Collect One", email.subject)
     assertTrue(email.htmlBody.contains("Kenya Forest Service"))

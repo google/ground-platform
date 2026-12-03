@@ -77,7 +77,12 @@ class OrganizationEditsTest {
   @Test
   fun withDetails_clearsABlankCountryAndLogo() {
     val organization =
-      Organization(id = "org-1", name = "Old", countryCode = "KE", logoUrl = "https://x.org/l.png")
+      Organization(
+        id = "org-1",
+        name = "Old",
+        countryCode = "KE",
+        logoUrl = "https://example.org/l.png",
+      )
 
     val blank = organization.withDetails("Old", "", "", true, null, "  ", "  ")
     assertNull(blank.countryCode)
@@ -94,7 +99,8 @@ class OrganizationEditsTest {
     val allUsers =
       Organization(id = Organization.ALL_USERS_ID, name = "All users", isSynthetic = true)
 
-    val edited = allUsers.withDetails("Everyone", "", "", false, null, null, "https://x.org/l.png")
+    val edited =
+      allUsers.withDetails("Everyone", "", "", false, null, null, "https://example.org/l.png")
 
     assertEquals("Everyone", edited.name)
     assertNull(edited.logoUrl)

@@ -312,11 +312,11 @@ class BalloonPayloadTest {
     val claimed =
       parseBalloonClaimResponse(
         200,
-        """{"status":"authenticated","token":"viewer-jwt","collectorName":"Gino","collectorEmail":"gino@example.org"}""",
+        """{"status":"authenticated","token":"viewer-jwt","collectorName":"Sam","collectorEmail":"sam@example.org"}""",
       )
     assertIs<BalloonClaimPollResult.Authenticated>(claimed)
     assertEquals("viewer-jwt", claimed.session.authToken)
-    assertEquals("gino@example.org", claimed.session.collectorEmail)
+    assertEquals("sam@example.org", claimed.session.collectorEmail)
     assertTrue(config.withViewerSession(claimed.session).canSyncToServer)
   }
 

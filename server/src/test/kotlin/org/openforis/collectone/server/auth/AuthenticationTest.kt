@@ -161,18 +161,20 @@ class AuthenticationTest {
   fun passlist_matchesExactEmailsDomainWildcardsAndSubdomainWildcards() {
     val passlist =
       parsePasslistArg(
-        arrayOf("--passlist=*@example.com, *.partner.org, *@agency.int, reviewer@personal.test"),
+        arrayOf(
+          "--passlist=*@example.com, *.partner.example, *@agency.example, reviewer@personal.test"
+        ),
         envPasslist = null,
       )
 
     assertTrue(passlist.isAllowed("alice@example.com"))
     assertTrue(passlist.isAllowed("Reviewer@Personal.test"))
-    assertTrue(passlist.isAllowed("analyst@agency.int"))
-    assertTrue(passlist.isAllowed("user@partner.org"))
-    assertTrue(passlist.isAllowed("user@maps.partner.org"))
+    assertTrue(passlist.isAllowed("analyst@agency.example"))
+    assertTrue(passlist.isAllowed("user@partner.example"))
+    assertTrue(passlist.isAllowed("user@maps.partner.example"))
     assertFalse(passlist.isAllowed("someone.else@personal.test"))
-    assertFalse(passlist.isAllowed("user@notexample.com"))
-    assertFalse(passlist.isAllowed("user@fakepartner.org"))
+    assertFalse(passlist.isAllowed("user@notagency.example"))
+    assertFalse(passlist.isAllowed("user@fakepartner.example"))
     assertFalse(passlist.isAllowed("alice@example.com", emailVerified = false))
   }
 
