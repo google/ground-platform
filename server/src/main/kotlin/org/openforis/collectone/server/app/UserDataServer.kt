@@ -159,15 +159,7 @@ object UserDataServer {
         .serverListener(ServerListener.builder().whenStopped { scope.cancel() }.build())
     registerBalloonServices(server, backend, authenticator, scope, publicWebUrl)
     if (debugUiEnabled) {
-      server
-        .service("/", DebugWebService.indexService())
-        .service("/debug", DebugWebService.indexService())
-        .service("/debug/", DebugWebService.indexService())
-        .service("/debug/rpcs", DebugWebService.listRpcsService(rpcRecorder))
-        .service("/debug/rpcs/stream", DebugWebService.streamRpcsService(rpcRecorder))
-        .service("/debug/rpcs/clear", DebugWebService.clearRpcsService(rpcRecorder))
-      MessagesDebugWebService.register(server, messageLogRecorder)
-      SpannerDebugWebService.register(server, spannerDebug)
+      registerDebugUiServices(server, rpcRecorder, messageLogRecorder, spannerDebug)
     }
     if (dataResetEnabled) {
       server.service(
@@ -176,6 +168,23 @@ object UserDataServer {
       )
     }
     return server.build()
+  }
+
+  private fun registerDebugUiServices(
+    server: ServerBuilder,
+    rpcRecorder: RpcCallRecorder,
+    messageLogRecorder: MessageLogRecorder,
+    spannerDebug: SpannerDebug?,
+  ) {
+    server
+      .service("/", DebugWebService.indexService())
+      .service("/debug", DebugWebService.indexService())
+      .service("/debug/", DebugWebService.indexService())
+      .service("/debug/rpcs", DebugWebService.listRpcsService(rpcRecorder))
+      .service("/debug/rpcs/stream", DebugWebService.streamRpcsService(rpcRecorder))
+      .service("/debug/rpcs/clear", DebugWebService.clearRpcsService(rpcRecorder))
+    MessagesDebugWebService.register(server, messageLogRecorder)
+    SpannerDebugWebService.register(server, spannerDebug)
   }
 
   private fun registerBalloonServices(
