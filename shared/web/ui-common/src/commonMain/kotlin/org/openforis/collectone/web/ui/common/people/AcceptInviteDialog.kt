@@ -164,7 +164,7 @@ private fun AcceptInviteDialogContent(
           style = MaterialTheme.typography.labelLarge,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          (0 until PortraitCount).forEach { i ->
+          for (i in 0 until PortraitCount) {
             val url = AVATAR_SCHEME + i
             PhotoChoice(selected = photo == url, onClick = { photo = url }) {
               ProfileAvatar(nameOrEmail = name, photoUrl = url, size = 36.dp)

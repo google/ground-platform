@@ -51,6 +51,8 @@ internal val SlotGap = 72.dp
 
 private val CanvasPadding = 32.dp
 
+private val BranchGap = 48.dp
+
 internal val ArcInset = 22.dp
 
 internal fun arcRise(span: Int): Dp = 36.dp + 24.dp * (span - 2).coerceIn(0, 6)
@@ -226,8 +228,6 @@ class FlowLayout(
     } else {
       CanvasPadding + StartButtonWidth + SlotGap + (CardWidth + SlotGap) * (col - 1)
     }
-
-  val BranchGap: Dp = 48.dp
 
   private fun rowY(row: Int): Dp = cardTop + (CardHeight + BranchGap) * row
 

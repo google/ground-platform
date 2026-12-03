@@ -22,8 +22,9 @@ actual val GrabPointerIcon: PointerIcon = PointerIcon(Cursor(Cursor.MOVE_CURSOR)
 
 actual val GrabbingPointerIcon: PointerIcon = PointerIcon(Cursor(Cursor.MOVE_CURSOR))
 
-actual fun showPlatformHorizontalResizeCursor(show: Boolean) {}
+// No-ops: the JVM pointer icons above already are the real cursors, so there is nothing to force.
+actual fun showPlatformHorizontalResizeCursor(show: Boolean) = Unit
 
-actual fun showPlatformGrabCursor(show: Boolean) {}
+actual fun showPlatformGrabCursor(show: Boolean) = Unit
 
-actual fun showPlatformGrabbingCursor(show: Boolean) {}
+actual fun showPlatformGrabbingCursor(show: Boolean) = Unit

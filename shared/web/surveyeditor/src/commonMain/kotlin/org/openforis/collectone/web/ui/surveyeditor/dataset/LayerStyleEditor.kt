@@ -63,11 +63,12 @@ internal fun LayerStyleEditor(
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
       PresetColors.forEach { hex ->
         val selected = hex.equals(style.colorHex, ignoreCase = true)
+        val color = parseHexColor(hex)?.let { Color(it) } ?: MaterialTheme.colorScheme.primary
         Box(
           modifier =
             Modifier.size(28.dp)
               .clip(CircleShape)
-              .background(Color(parseHexColor(hex)!!))
+              .background(color)
               .border(
                 if (selected) 3.dp else 0.dp,
                 if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,

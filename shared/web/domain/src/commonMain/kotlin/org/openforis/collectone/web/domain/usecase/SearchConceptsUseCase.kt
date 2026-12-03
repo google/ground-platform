@@ -136,7 +136,8 @@ class SearchConceptsUseCase {
     var best: Triple<ConceptMatchKind, Double, String>? = null
     fun consider(kind: ConceptMatchKind, score: Double, field: Field) {
       val weighted = score * field.weight
-      if (best == null || weighted > best!!.second) best = Triple(kind, weighted, field.text)
+      val current = best
+      if (current == null || weighted > current.second) best = Triple(kind, weighted, field.text)
     }
     for (field in fields) {
       when {

@@ -98,7 +98,7 @@ class ImpactViewModelTest {
         lastRole = SimulatedRole.ADMINISTRATOR,
       )
 
-    override suspend fun signOut() {}
+    override suspend fun signOut() = Unit
   }
 
   @Test

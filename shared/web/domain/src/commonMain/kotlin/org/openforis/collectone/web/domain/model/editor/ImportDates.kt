@@ -114,11 +114,16 @@ object ImportDates {
 
   private fun shape(v: String): Shape? {
     YEAR_FIRST.matchEntire(v)?.let { m ->
-      val (y, _, mo, d) = m.destructured
-      return exact(y.toInt(), mo.toInt(), d.toInt())
+      // Group 2 is the separator.
+      val groups = m.groupValues
+      return exact(groups[1].toInt(), groups[3].toInt(), groups[4].toInt())
     }
     YEAR_LAST.matchEntire(v)?.let { m ->
-      val (a, sep, b, y) = m.destructured
+      val groups = m.groupValues
+      val a = groups[1]
+      val sep = groups[2]
+      val b = groups[3]
+      val y = groups[4]
       if (y.length == 2 && sep == ".") return null // Too much like a version number.
       val year = if (y.length == 2) expandYear(y.toInt()) else y.toInt()
       return Shape.Numeric(a.toInt(), b.toInt(), year)
