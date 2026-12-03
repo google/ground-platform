@@ -93,9 +93,7 @@ internal fun WebSignInPage(
     color = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
-      header {
-        WebLanguageSelector(currentLanguageCode = languageCode, onLanguageChange = onLanguageChange)
-      }
+      header {}
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       WebOnboardingScrollContainer(
         modifier = Modifier.weight(1f),
@@ -148,6 +146,10 @@ internal fun WebSignInPage(
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,
+            )
+            WebLanguageSelector(
+              currentLanguageCode = languageCode,
+              onLanguageChange = onLanguageChange,
             )
             notice
               ?.takeIf { it.isNotBlank() }

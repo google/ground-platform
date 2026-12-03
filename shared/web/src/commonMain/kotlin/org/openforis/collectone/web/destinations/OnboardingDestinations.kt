@@ -49,7 +49,7 @@ internal fun WebSignInDestination(web: WebAppState, navigation: WebPageNavigatio
     // The web console is always online.
     onSignIn = { onboarding.signInWithGoogle(ignoreOffline = true) },
     onLanguageChange = web.viewModels.settings::updateLanguage,
-    header = { headerActions ->
+    header = { _ ->
       WebConsoleHeader(
         web = web,
         navigation = navigation,
@@ -57,7 +57,6 @@ internal fun WebSignInDestination(web: WebAppState, navigation: WebPageNavigatio
         showLanguageSelector = false,
         showSaveStatus = false,
         context = { WebHeaderContext(title = stringResource(Res.string.web_sign_in)) },
-        actions = headerActions,
       )
     },
   )
