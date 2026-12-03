@@ -45,7 +45,9 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.core.forms.model.EntityState
+import org.openforis.collectone.core.forms.model.EntityWorkflowStep
 import org.openforis.collectone.core.forms.model.FinalizationResult
+import org.openforis.collectone.core.forms.model.formatSaveToValue
 import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
@@ -507,11 +509,7 @@ class CompleteFormSubmissionUseCase(
 
     val previousMarkerSymbol = entity.markerSymbol
     val (fallbackMarkerSymbol, fallbackMarkerColor, fallbackStatus) =
-      when (previousMarkerSymbol) {
-        "○" -> Triple("◐", "#F9AB00", "In progress")
-        "◐" -> Triple("✓", "#1E8E3E", "Completed")
-        else -> Triple("✓", "#1E8E3E", "Completed")
-      }
+      EntityWorkflowStep.after(previousMarkerSymbol)
     val nextStatus = saveToProps["status"] ?: fallbackStatus
     val nextMarkerSymbol = saveToProps["marker-symbol"] ?: fallbackMarkerSymbol
     val nextMarkerColor = saveToProps["marker-color"] ?: fallbackMarkerColor

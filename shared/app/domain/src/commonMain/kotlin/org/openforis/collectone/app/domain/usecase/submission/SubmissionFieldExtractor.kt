@@ -24,6 +24,8 @@ import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.FormState
+import org.openforis.collectone.core.forms.model.fallbackQuestionLabel
+import org.openforis.collectone.core.forms.model.isAnsweredQuestion
 
 /** Reads the answered questions of a finalized record as the fields of its submission. */
 internal class SubmissionFieldExtractor(
@@ -75,15 +77,10 @@ internal class SubmissionFieldExtractor(
 
     val entries = mutableListOf<SubmissionFieldEntry>()
     orderedFieldStates.forEach { fs ->
-      val isContainerNode = fs.dataType == openforis.collectone.v1.forms.DataType.TYPE_MESSAGE
-      val isMetaOrEntityRefField =
-        fs.relativePath == "meta/instanceID" ||
-          fs.relativePath.startsWith("meta/") ||
-          fs.relativePath.startsWith("__") ||
-          fs.canonicalPath.endsWith("/meta/instanceID") ||
-          fs.canonicalPath == CompleteFormSubmissionUseCase.ENTITY_REF_FIELD_PATH ||
+      val isEntityRefField =
+        fs.canonicalPath == CompleteFormSubmissionUseCase.ENTITY_REF_FIELD_PATH ||
           fs.relativePath == "target_entity"
-      if (!isContainerNode && fs.isRelevant && !fs.isEmpty && !isMetaOrEntityRefField) {
+      if (fs.isAnsweredQuestion && !isEntityRefField) {
         val canonicalWithoutRoot =
           fs.canonicalPath.trimStart('/').substringAfter('/', missingDelimiterValue = "")
         val questionName =
@@ -92,9 +89,7 @@ internal class SubmissionFieldExtractor(
           } else {
             fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
           }
-        val questionLabel =
-          controlLabelsByPath[fs.canonicalPath]
-            ?: fs.canonicalPath.substringAfterLast('/').replace('_', ' ')
+        val questionLabel = controlLabelsByPath[fs.canonicalPath] ?: fs.fallbackQuestionLabel
         val formattedValue = answerDisplay.displayValue(fs.value, fs.dataType)
         entries.add(
           SubmissionFieldEntry(

@@ -26,14 +26,15 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
-import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.forms.model.ComponentState
+import org.openforis.collectone.core.forms.model.EntityWorkflowStep
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
-import org.openforis.collectone.core.forms.temporal.formatIsoInstant
-import org.openforis.collectone.core.forms.temporal.formatIsoTime
+import org.openforis.collectone.core.forms.model.fallbackQuestionLabel
+import org.openforis.collectone.core.forms.model.formatSaveToValue
+import org.openforis.collectone.core.forms.model.isAnsweredQuestion
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.FormWizardStep
 import org.openforis.collectone.core.forms.ui.formatFieldValueForDisplay
@@ -68,19 +69,10 @@ fun extractAnsweredEntries(formState: FormState): List<SubmissionFieldEntryDef> 
   return buildList {
     for (path in orderedPaths) {
       val fs = formState.fieldStates[path] ?: continue
-      val isMetaOrEntityRef =
-        fs.dataType == DataType.TYPE_MESSAGE ||
-          fs.relativePath == "meta/instanceID" ||
-          fs.relativePath.startsWith("meta/") ||
-          fs.relativePath.startsWith("__") ||
-          fs.canonicalPath.endsWith("/meta/instanceID") ||
-          fs.canonicalPath in ENTITY_REF_PATHS ||
-          fs.relativePath in ENTITY_REF_PATHS
-      if (fs.isRelevant && !fs.isEmpty && !isMetaOrEntityRef) {
+      val isEntityRef = fs.canonicalPath in ENTITY_REF_PATHS || fs.relativePath in ENTITY_REF_PATHS
+      if (fs.isAnsweredQuestion && !isEntityRef) {
         val questionName = fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
-        val questionLabel =
-          labelsByPath[fs.canonicalPath]
-            ?: fs.canonicalPath.substringAfterLast('/').replace('_', ' ')
+        val questionLabel = labelsByPath[fs.canonicalPath] ?: fs.fallbackQuestionLabel
         add(
           SubmissionFieldEntryDef(
             question_name = questionName,
@@ -164,7 +156,7 @@ fun buildBalloonMutateDataRequest(
   val saveToProps = mutableMapOf<String, String>()
   result.entityStates.forEach { entityState ->
     entityState.properties.forEach { (key, value) ->
-      val formatted = formatTypedSaveToValue(value)
+      val formatted = formatSaveToValue(value)
       if (formatted.isNotBlank()) saveToProps[key] = formatted
     }
   }
@@ -172,14 +164,10 @@ fun buildBalloonMutateDataRequest(
     entries.forEach { entry -> saveToProps[entry.question_name] = entry.answer_value }
   }
 
-  val (fallbackSymbol, fallbackColor, fallbackStatus) =
-    when (config.markerSymbol) {
-      "○" -> Triple("◐", "#F9AB00", "In progress")
-      else -> Triple("✓", "#1E8E3E", "Completed")
-    }
-  val nextSymbol = saveToProps["marker-symbol"] ?: fallbackSymbol
-  val nextColor = saveToProps["marker-color"] ?: fallbackColor
-  val nextStatus = saveToProps["status"] ?: fallbackStatus
+  val fallbackStep = EntityWorkflowStep.after(config.markerSymbol)
+  val nextSymbol = saveToProps["marker-symbol"] ?: fallbackStep.markerSymbol
+  val nextColor = saveToProps["marker-color"] ?: fallbackStep.markerColor
+  val nextStatus = saveToProps["status"] ?: fallbackStep.status
 
   val mutations = buildList {
     add(submissionMutation)
@@ -215,30 +203,3 @@ fun buildBalloonMutateDataRequest(
 
   return MutateDataRequest(survey_id = config.surveyId, mutations = mutations) to nextSymbol
 }
-
-private fun formatTypedSaveToValue(v: TypedValue): String =
-  when {
-    v.string_value != null -> v.string_value.orEmpty()
-    v.double_value != null -> v.double_value.toString()
-    v.int64_value != null -> v.int64_value.toString()
-    v.int32_value != null -> v.int32_value.toString()
-    v.bool_value != null -> v.bool_value.toString()
-    v.date_value != null -> {
-      val d = v.date_value!!
-      if (d.year > 0) {
-        "${d.year.toString().padStart(4, '0')}-" +
-          "${d.month.toString().padStart(2, '0')}-" +
-          d.day.toString().padStart(2, '0')
-      } else {
-        ""
-      }
-    }
-    v.time_value != null -> formatIsoTime(v.time_value!!)
-    v.timestamp_value != null -> formatIsoInstant(v.timestamp_value!!)
-    v.geopoint_value != null -> "${v.geopoint_value!!.latitude} ${v.geopoint_value!!.longitude}"
-    v.geoshape_value != null ->
-      v.geoshape_value!!.points.joinToString("; ") { "${it.latitude} ${it.longitude}" }
-    v.geotrace_value != null ->
-      v.geotrace_value!!.points.joinToString("; ") { "${it.latitude} ${it.longitude}" }
-    else -> ""
-  }
