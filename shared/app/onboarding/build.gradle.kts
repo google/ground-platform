@@ -50,7 +50,6 @@ kotlin {
         implementation(projects.shared.app.testing)
       }
     }
-    val jvmTest by getting { dependencies { implementation(kotlin("test-junit5")) } }
   }
 }
 

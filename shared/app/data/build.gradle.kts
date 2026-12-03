@@ -82,7 +82,6 @@ kotlin {
     }
     val jvmTest by getting {
       dependencies {
-        implementation(kotlin("test-junit5"))
         implementation(libs.ktor.client.mock)
         implementation(libs.koin.test)
         // Writes the user data service's proto JSON seed (see UserDataSeedSnapshotTest).

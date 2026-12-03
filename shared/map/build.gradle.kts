@@ -42,7 +42,6 @@ kotlin {
     val commonTest by getting { dependencies { implementation(kotlin("test")) } }
     val jvmTest by getting {
       dependencies {
-        implementation(kotlin("test-junit5"))
         implementation(libs.compose.ui.test)
       }
     }

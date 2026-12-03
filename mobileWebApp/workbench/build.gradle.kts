@@ -43,7 +43,6 @@ kotlin {
     }
     val jvmTest by getting {
       dependencies {
-        implementation(kotlin("test-junit5"))
         implementation(libs.konsist)
       }
     }

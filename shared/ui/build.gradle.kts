@@ -51,7 +51,6 @@ kotlin {
     }
     val jvmTest by getting {
       dependencies {
-        implementation(kotlin("test-junit5"))
         // Headless Compose UI tests (runComposeUiTest) for the form widgets and runners.
         implementation(libs.compose.ui.test)
       }

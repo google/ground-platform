@@ -47,7 +47,6 @@ kotlin {
         implementation(projects.shared.app.uiTesting)
       }
     }
-    val jvmTest by getting { dependencies { implementation(kotlin("test-junit5")) } }
   }
 }
 

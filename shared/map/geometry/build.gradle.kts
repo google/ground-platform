@@ -29,7 +29,6 @@ kotlin {
       dependencies { api(libs.androidx.compose.runtime.annotation) }
     }
     val commonTest by getting { dependencies { implementation(kotlin("test")) } }
-    val jvmTest by getting { dependencies { implementation(kotlin("test-junit5")) } }
   }
 }
 

@@ -59,7 +59,6 @@ kotlin {
     }
     val jvmTest by getting {
       dependencies {
-        implementation(kotlin("test-junit5"))
         implementation(libs.konsist)
         // Headless Compose UI tests (runComposeUiTest) for interaction regressions.
         implementation(libs.compose.ui.test)

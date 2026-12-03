@@ -42,6 +42,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
           compilerOptions { jvmTarget.set(AndroidConfig.jvmTarget) }
           testRuns.named("test") { executionTask.configure { useJUnitPlatform() } }
         }
+        // kotlin.test's JUnit 5 bindings, for the JUnit Platform the JVM tests run on.
+        sourceSets.named("jvmTest") { dependencies { implementation(kotlin("test-junit5")) } }
         if (!serverOnly) {
           @OptIn(ExperimentalWasmDsl::class) wasmJs { browser() }
           targets.withType<KotlinJsIrTarget>().configureEach {
