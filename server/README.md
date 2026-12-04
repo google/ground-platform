@@ -164,8 +164,8 @@ don't touch a development database on the same emulator.
 CI ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) runs both
 on every pull request.
 
-On startup it prints `Collect One server listening on port 8080 (6 surveys, 4
-organizations)`. Check it with `curl http://localhost:8080/health`, which
+On startup it prints `Collect One server listening on port 8080 (<n> surveys,
+<m> organizations)`, counting the surveys and organizations in the seed. Check it with `curl http://localhost:8080/health`, which
 returns 200 (`/healthz` works locally too, but Cloud Run's front end answers
 some paths ending in `z` itself, so deployed checks use `/health`). If another
 process already uses the port (for example another dev server on 8080), start

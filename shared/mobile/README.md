@@ -28,9 +28,9 @@ reactions to device connectivity. Screens read the feature ViewModels' state
 from `app` directly; `app`'s `SessionCoordinator` wires those ViewModels
 together and tells the shell what to show.
 
-The module targets Android, JVM (for tests), and WasmJS. iOS targets are
-opt-in with `-Pcollectone.ios=true`, and are paused until `shared/app` gets iOS
-targets of its own.
+The module targets Android, JVM (for tests), and WasmJS. iOS targets
+(`iosArm64` and `iosSimulatorArm64`) are opt-in with `-Pcollectone.ios=true`,
+which also enables the iOS targets of `shared/app`.
 
 ## Screens
 
