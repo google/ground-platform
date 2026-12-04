@@ -242,7 +242,9 @@ class MainSurveyOverlaysInteractionTest {
         object : GeoLocationSource {
           override val isSimulated: Boolean = true
           override val currentFix: StateFlow<GeoLocationFix?> =
-            MutableStateFlow(GeoLocationFix(latitude = -0.42, longitude = 36.95, accuracyMeters = 3.2))
+            MutableStateFlow(
+              GeoLocationFix(latitude = -0.42, longitude = 36.95, accuracyMeters = 3.2)
+            )
         }
       val state = show(geoLocationSource = simulatedSource)
       val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()

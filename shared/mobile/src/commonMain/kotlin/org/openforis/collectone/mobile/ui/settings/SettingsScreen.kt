@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,7 +27,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -36,7 +34,6 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -74,7 +71,6 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.core.forms.ui.controls.toggleable
 import org.openforis.collectone.core.forms.ui.resources.Res as UiRes
 import org.openforis.collectone.core.forms.ui.resources.general_title
-import org.openforis.collectone.core.forms.ui.resources.help_title
 import org.openforis.collectone.core.forms.ui.resources.length_imperial
 import org.openforis.collectone.core.forms.ui.resources.length_metric
 import org.openforis.collectone.core.forms.ui.resources.over_wifi_summary
@@ -82,11 +78,8 @@ import org.openforis.collectone.core.forms.ui.resources.select_language_title
 import org.openforis.collectone.core.forms.ui.resources.select_units_title
 import org.openforis.collectone.core.forms.ui.resources.settings_title
 import org.openforis.collectone.core.forms.ui.resources.upload_media_title
-import org.openforis.collectone.core.forms.ui.resources.visit_website_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
-import org.openforis.collectone.mobile.resources.mobile_settings_opened_website
-import org.openforis.collectone.mobile.resources.mobile_settings_storage_title
 import org.openforis.collectone.mobile.ui.onboarding.SignInScreen
 
 /** Option item for [SettingsSelectItem], matching `Option` in `ground-android`. */

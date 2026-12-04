@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.RedoIcon
 import org.openforis.collectone.core.forms.ui.RemoveIcon

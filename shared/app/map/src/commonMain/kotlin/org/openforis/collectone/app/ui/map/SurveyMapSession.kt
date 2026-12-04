@@ -70,7 +70,9 @@ internal data class SurveyMapSession(
       mapPanOffsetY = (mapPanOffsetY + deltaY).coerceIn(-MAX_PAN, MAX_PAN),
     )
 
-  /** Camera following the user again, at the screen center (zooming in to default if zoomed out). */
+  /**
+   * Camera following the user again, at the screen center (zooming in to default if zoomed out).
+   */
   fun recentered(): SurveyMapSession =
     copy(
       isCameraFollowingUser = true,

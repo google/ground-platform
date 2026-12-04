@@ -80,7 +80,8 @@ internal fun WebCollectDataMenuButton(
   var expanded by remember { mutableStateOf(false) }
   val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
   val containerColor =
-    if (isDarkTheme) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+    if (isDarkTheme) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.primaryContainer
   val contentColor =
     if (isDarkTheme) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onPrimaryContainer

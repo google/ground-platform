@@ -70,7 +70,6 @@ import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.InputChip
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
@@ -320,7 +319,9 @@ private data class GroupedUploadEntry(
 
 private fun groupMutationsBySubmission(mutations: List<MutationLogItem>): List<GroupedUploadEntry> {
   val bySubmissionId =
-    mutations.mapNotNull { m -> m.submissionId?.let { it to m } }.groupBy({ it.first }, { it.second })
+    mutations
+      .mapNotNull { m -> m.submissionId?.let { it to m } }
+      .groupBy({ it.first }, { it.second })
   val emittedSubmissionIds = mutableSetOf<String>()
   return buildList {
     for (mutation in mutations) {

@@ -56,9 +56,6 @@ import org.openforis.collectone.mobile.resources.mobile_compass_bearing_arrow
 import org.openforis.collectone.mobile.resources.mobile_stop
 import org.openforis.collectone.mobile.resources.mobile_stop_navigation_content_description
 import org.openforis.collectone.mobile.resources.mobile_walk_minutes
-import org.openforis.collectone.mobile.resources.mobile_wayfinding_entity
-import org.openforis.collectone.mobile.resources.mobile_wayfinding_place
-import org.openforis.collectone.mobile.resources.mobile_wayfinding_submission
 import org.openforis.collectone.mobile.resources.mobile_wayfinding_subtitle
 
 /**

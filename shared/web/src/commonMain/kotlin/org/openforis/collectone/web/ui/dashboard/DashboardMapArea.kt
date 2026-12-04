@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -435,9 +434,7 @@ private fun DashboardMapBottomOverlays(
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
       )
     }
-    if (
-      uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)
-    ) {
+    if (uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)) {
       PoweredByEarthEngineBadge(
         isMapOverlay = true,
         modifier = Modifier.align(Alignment.BottomEnd).testTag(EARTH_ENGINE_MAP_BADGE_TAG),

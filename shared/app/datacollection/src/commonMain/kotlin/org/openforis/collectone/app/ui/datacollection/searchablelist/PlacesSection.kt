@@ -224,12 +224,12 @@ private fun PlaceTitleRow(
       }
     }
 
-      PlaceTrailingAction(
-        isSidePanel = isSidePanel,
-        isNavigating = item.isNavigating,
-        onFlyTo = onFlyTo,
-        onToggleNavigation = onToggleNavigation,
-      )
+    PlaceTrailingAction(
+      isSidePanel = isSidePanel,
+      isNavigating = item.isNavigating,
+      onFlyTo = onFlyTo,
+      onToggleNavigation = onToggleNavigation,
+    )
   }
 }
 

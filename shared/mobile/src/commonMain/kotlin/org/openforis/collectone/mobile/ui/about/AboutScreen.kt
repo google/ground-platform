@@ -90,10 +90,7 @@ internal fun AboutScreen(
     }
   ) { innerPadding ->
     Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(innerPadding)
-          .verticalScroll(rememberScrollState()),
+      modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {

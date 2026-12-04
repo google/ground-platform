@@ -32,9 +32,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
-import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.core.version.MobileUpdateStatus

@@ -35,7 +35,6 @@ import org.openforis.collectone.app.resources.app_discard_collected_data_confirm
 import org.openforis.collectone.app.resources.app_discard_collected_data_keep
 import org.openforis.collectone.app.resources.app_discard_collected_data_message
 import org.openforis.collectone.app.resources.app_discard_collected_data_title
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.app.ui.datacollection.form.EntityRefStepMapOrListSelector
 import org.openforis.collectone.app.ui.datacollection.form.FormTargetContext
@@ -47,6 +46,7 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MobileFormRunner
+import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.core.forms.ui.mobile.MobileFormTopBar
 
@@ -205,9 +205,10 @@ private fun DataCollectionFormRunnerContent(
 ) {
   val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
   androidx.compose.runtime.CompositionLocalProvider(
-    org.openforis.collectone.core.forms.ui.geo.LocalGeoPointMapViewport provides { viewportState ->
-      geoPointMap(viewportState, Modifier.fillMaxSize())
-    },
+    org.openforis.collectone.core.forms.ui.geo.LocalGeoPointMapViewport provides
+      { viewportState ->
+        geoPointMap(viewportState, Modifier.fillMaxSize())
+      },
     org.openforis.collectone.core.forms.ui.LocalMediaCaptureHandler provides mediaCaptureHandler,
   ) {
     Box(modifier = modifier) {

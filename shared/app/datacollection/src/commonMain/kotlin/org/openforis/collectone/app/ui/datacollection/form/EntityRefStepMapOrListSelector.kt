@@ -53,8 +53,6 @@ import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_cancel
 import org.openforis.collectone.app.resources.app_entity_ref_no_preselection
-import org.openforis.collectone.core.forms.ui.resources.Res as FormsRes
-import org.openforis.collectone.core.forms.ui.resources.forms_next
 import org.openforis.collectone.app.resources.app_entity_ref_step_badge
 import org.openforis.collectone.app.resources.app_ready
 import org.openforis.collectone.app.resources.app_select_from_list
@@ -78,6 +76,8 @@ import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.core.forms.ui.resources.Res as FormsRes
+import org.openforis.collectone.core.forms.ui.resources.forms_next
 
 /**
  * Interactive **Map or List** selector presented at the `entityref` step (`/data/target_entity`) of
