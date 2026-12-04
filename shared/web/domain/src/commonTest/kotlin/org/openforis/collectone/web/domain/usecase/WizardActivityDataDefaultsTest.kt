@@ -22,6 +22,7 @@ import org.openforis.collectone.app.data.datasource.local.store.seededStore
 import org.openforis.collectone.app.data.repository.LibraryRepositoryImpl
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
@@ -98,4 +99,48 @@ class WizardActivityDataDefaultsTest {
     val switchedLayer = switched.draft.datasets.first { it.kind == DatasetKind.MAP_LAYER }
     assertEquals(SubPlotMode.NONE, switchedLayer.generator?.subPlot)
   }
+
+  @Test
+  fun synchronizePrimaryLayerAndForms_preservesExistingDataTablesWhenCreatingPrimaryLayer() =
+    runNow {
+      val store = seededStore()
+      val libraries = LibraryRepositoryImpl(store).observeLibraries().first()
+      val library = ResolveLibraryUseCase().forOrganization(libraries, kfs)
+      val useCase = ConfigureWizardSurveyDraftUseCase()
+      val dataTable =
+        EntityDataset(
+          key = "d-table-1",
+          id = "species_list",
+          displayName = "Species list",
+          kind = DatasetKind.DATA_TABLE,
+          keyProperty = "id",
+          labelProperty = "id",
+          properties = emptyList(),
+        )
+      val draftWithTable =
+        SurveyEditorDraft.blank(surveyId = "s-tables").copy(datasets = listOf(dataTable))
+
+      for (source in
+        listOf(WizardMapFeatureSource.FIELD_FREEFORM, WizardMapFeatureSource.SAMPLE_PLOTS)) {
+        val synced =
+          useCase.synchronizePrimaryLayerAndForms(
+            current = draftWithTable,
+            library = library,
+            startMethod = WizardStartMethod.FROM_SCRATCH,
+            effectiveMode = SurveyCollectionMode.VISUAL_CLASSIFICATION,
+            mapFeatureSource = source,
+            isGeometryTypeOverridden = false,
+            isEudrPlotsUnderFourHaConfirmed = false,
+            hasPurposeSelectionChanged = false,
+            previousSeededFormKeys = emptySet(),
+          )
+
+        assertEquals(
+          listOf(DatasetKind.MAP_LAYER, DatasetKind.DATA_TABLE),
+          synced.draft.datasets.map { it.kind },
+          "Expected existing DATA_TABLE to survive creating primary MAP_LAYER for $source",
+        )
+        assertEquals(dataTable, synced.draft.datasets.last())
+      }
+    }
 }

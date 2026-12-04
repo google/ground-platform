@@ -204,7 +204,7 @@ class ConfigureWizardSurveyDraftUseCase {
             effectiveMode,
           )
         }
-      datasets = listOf(primaryLayer) + datasets.filter { it.kind == DatasetKind.MAP_LAYER }
+      datasets = listOf(primaryLayer) + datasets
     } else if (
       mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS && !primaryLayer.isGenerated
     ) {
