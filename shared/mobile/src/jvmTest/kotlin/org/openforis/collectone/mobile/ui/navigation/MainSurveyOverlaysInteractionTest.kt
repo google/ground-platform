@@ -16,6 +16,8 @@ package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -252,15 +254,16 @@ class MainSurveyOverlaysInteractionTest {
 
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
       test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertExists()
-      // Both the navigation HUD banner and the entity bottom sheet show the "End" button.
-      test.onAllNodesWithText("End").assertCountEquals(2)
+      // Only the navigation HUD banner shows "End"; the bottom sheet keeps "Navigate" disabled.
+      test.onAllNodesWithText("End").assertCountEquals(1)
+      test.onNodeWithText("Navigate").assertIsNotEnabled()
 
-      test.onAllNodesWithText("End").onFirst().performClick()
+      test.onNodeWithContentDescription("Stop Straight-Line Navigation").performClick()
       test.waitForIdle()
 
       assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
       test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
-      test.onAllNodesWithText("Navigate").assertCountEquals(1)
+      test.onNodeWithText("Navigate").assertIsEnabled()
     }
 
   private companion object {

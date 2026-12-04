@@ -44,7 +44,6 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_fly_to_place
 import org.openforis.collectone.app.resources.app_places_heading
-import org.openforis.collectone.app.resources.app_stop_navigation
 import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.NavigateButton
 import org.openforis.collectone.app.ui.datacollection.PlaceListItem
@@ -253,8 +252,7 @@ private fun PlaceTrailingAction(
   } else {
     NavigateButton(
       isNavigating = isNavigating,
-      stopLabel = stringResource(Res.string.app_stop_navigation),
-      onToggle = onToggleNavigation,
+      onClick = onToggleNavigation,
     )
   }
 }

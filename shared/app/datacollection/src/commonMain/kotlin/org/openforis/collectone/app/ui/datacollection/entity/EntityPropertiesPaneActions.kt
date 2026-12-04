@@ -54,7 +54,6 @@ import org.openforis.collectone.app.resources.app_history_count
 import org.openforis.collectone.app.resources.app_no_submissions_yet
 import org.openforis.collectone.app.resources.app_pending_uploads
 import org.openforis.collectone.app.resources.app_show_in_table
-import org.openforis.collectone.app.resources.app_stop_navigation_short
 import org.openforis.collectone.app.resources.app_submissions_stored_offline
 import org.openforis.collectone.app.resources.app_view_submission_history
 import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
@@ -156,8 +155,7 @@ private fun EntityActionsFlowRow(
     if (showNavigateButton) {
       NavigateButton(
         isNavigating = uiState.isNavigating,
-        stopLabel = stringResource(Res.string.app_stop_navigation_short),
-        onToggle = { actions.toggleNavigationToEntity(entity.id) },
+        onClick = { actions.toggleNavigationToEntity(entity.id) },
       )
     }
     launchers.forEach { (form, isEnabled) ->

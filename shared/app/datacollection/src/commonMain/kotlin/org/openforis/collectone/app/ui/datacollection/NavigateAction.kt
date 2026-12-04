@@ -38,13 +38,12 @@ import org.openforis.collectone.core.forms.ui.controls.Button
 /**
  * Mobile wayfinding action of a map feature or place: the distance and heading to it ([wayfinding])
  * in the theme's green (the primary color), followed by a filled pill button that starts
- * straight-line navigation to it (`Navigate`) or stops it ([stopLabel] while [isNavigating]).
+ * straight-line navigation to it (`Navigate`) and is disabled while [isNavigating].
  */
 @Composable
 internal fun NavigateAction(
   isNavigating: Boolean,
   wayfinding: StraightLineVector?,
-  stopLabel: String,
   onToggle: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -54,7 +53,7 @@ internal fun NavigateAction(
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     WayfindingDistanceText(wayfinding = wayfinding)
-    NavigateButton(isNavigating = isNavigating, stopLabel = stopLabel, onToggle = onToggle)
+    NavigateButton(isNavigating = isNavigating, onClick = onToggle)
   }
 }
 
@@ -77,16 +76,19 @@ internal fun WayfindingDistanceText(
   }
 }
 
-/** Filled pill button that starts straight-line navigation (`Navigate`) or stops it ([stopLabel]). */
+/**
+ * Filled pill button that starts straight-line navigation (`Navigate`), disabled while
+ * [isNavigating] to this target.
+ */
 @Composable
 internal fun NavigateButton(
   isNavigating: Boolean,
-  stopLabel: String,
-  onToggle: () -> Unit,
+  onClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Button(
-    onClick = onToggle,
+    onClick = onClick,
+    enabled = !isNavigating,
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     modifier = modifier,
   ) {
@@ -97,7 +99,7 @@ internal fun NavigateButton(
     )
     Spacer(modifier = Modifier.width(6.dp))
     Text(
-      text = if (isNavigating) stopLabel else stringResource(Res.string.app_navigate),
+      text = stringResource(Res.string.app_navigate),
       style = MaterialTheme.typography.labelLarge,
       maxLines = 1,
     )

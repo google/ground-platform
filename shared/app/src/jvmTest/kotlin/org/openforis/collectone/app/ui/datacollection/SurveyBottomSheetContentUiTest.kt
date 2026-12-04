@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -55,6 +57,7 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
 import org.openforis.collectone.app.ui.datacollection.searchablelist.BottomSheetSearchableListContent
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
@@ -319,26 +322,33 @@ class SurveyBottomSheetContentUiTest {
       waitForIdle()
 
       assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-      onNodeWithText("End").assertExists()
+      onNodeWithText("Navigate").assertIsNotEnabled()
+      onNodeWithText("End").assertDoesNotExist()
     }
 
   @Test
-  fun selectedEntity_navigateButtonStartsAndStopsNavigation() = runComposeUiTest {
-    session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
+  fun selectedEntity_navigateButtonDisablesOnlyForActiveTarget() = runComposeUiTest {
+    val wayfinding = session.viewModels.surveyMapWayfinding
+    val map = session.viewModels.surveyMap
+    wayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
-    session.viewModels.surveyMap.selectEntity(entity.id)
+    val other = map.uiState.value.survey.entities.first { it.id != entity.id && it.hasGeometry }
+    map.selectEntity(entity.id)
     showSheet()
-    onAllNodesWithText("Navigate").assertCountEquals(1)
-
-    onNodeWithText("Navigate").performClick()
+    onNodeWithText("Navigate").assertIsEnabled().performClick()
     waitForIdle()
-    assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    onAllNodesWithText("End").assertCountEquals(1)
-
-    onNodeWithText("End").performClick()
+    assertEquals(entity.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
+    onNodeWithText("Navigate").assertIsNotEnabled()
+    onNodeWithText("End").assertDoesNotExist()
+    runOnIdle { map.selectEntity(other.id) }
     waitForIdle()
-    assertNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    onAllNodesWithText("Navigate").assertCountEquals(1)
+    onNodeWithText("Navigate").assertIsEnabled().performClick()
+    waitForIdle()
+    assertEquals(other.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
+    onNodeWithText("Navigate").assertIsNotEnabled()
+    runOnIdle { wayfinding.stopNavigation() }
+    waitForIdle()
+    onNodeWithText("Navigate").assertIsEnabled()
   }
 
   @Test
