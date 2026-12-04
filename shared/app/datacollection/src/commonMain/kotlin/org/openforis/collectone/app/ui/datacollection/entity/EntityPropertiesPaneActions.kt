@@ -119,9 +119,9 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
   val entity = uiState.entity
   val pendingCount = uiState.pendingUploadCount
   val launchers = uiState.formLaunchers
-  val showNavigateButton = entity.hasGeometry && !uiState.isNavigating
+  val showNavigateButton = entity.hasGeometry
   val hasAnyAction = showNavigateButton || launchers.isNotEmpty() || pendingCount > 0
-  if (!entity.hasGeometry && !hasAnyAction) return
+  if (!hasAnyAction) return
   Column(
     modifier = Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -129,13 +129,11 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
     if (entity.hasGeometry) {
       WayfindingDistanceText(wayfinding = uiState.wayfinding)
     }
-    if (hasAnyAction) {
-      EntityActionsFlowRow(
-        uiState = uiState,
-        actions = actions,
-        showNavigateButton = showNavigateButton,
-      )
-    }
+    EntityActionsFlowRow(
+      uiState = uiState,
+      actions = actions,
+      showNavigateButton = showNavigateButton,
+    )
   }
 }
 
@@ -157,7 +155,7 @@ private fun EntityActionsFlowRow(
   ) {
     if (showNavigateButton) {
       NavigateButton(
-        isNavigating = false,
+        isNavigating = uiState.isNavigating,
         stopLabel = stringResource(Res.string.app_stop_navigation_short),
         onToggle = { actions.toggleNavigationToEntity(entity.id) },
       )

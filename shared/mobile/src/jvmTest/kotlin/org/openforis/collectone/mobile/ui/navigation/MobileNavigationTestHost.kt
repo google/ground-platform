@@ -25,6 +25,9 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import org.openforis.collectone.app.di.AppDataHolder
+import org.openforis.collectone.core.forms.ui.GeoLocationSource
+import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
+import org.openforis.collectone.core.forms.ui.NoGeoLocationSource
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
 import org.openforis.collectone.mobile.mobileSampleDataHolder
@@ -61,10 +64,14 @@ internal class MobileNavigationTestHost(private val test: ComposeUiTest) {
   fun show(
     initialRoute: MobileRoute = MobileRoute.MainSurvey,
     dataHolder: AppDataHolder = mobileSampleDataHolder(),
+    geoLocationSource: GeoLocationSource = NoGeoLocationSource,
   ): MobileAppState {
     var session: MobileAppState? = null
     test.setContent {
-      CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides dispatcherOwner) {
+      CompositionLocalProvider(
+        LocalNavigationEventDispatcherOwner provides dispatcherOwner,
+        LocalGeoLocationSource provides geoLocationSource,
+      ) {
         navController = rememberNavController()
         MobileAppSession(dataHolder, initialRoute) { state ->
           session = state

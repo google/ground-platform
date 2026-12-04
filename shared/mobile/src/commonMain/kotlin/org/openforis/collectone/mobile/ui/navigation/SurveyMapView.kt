@@ -211,9 +211,7 @@ internal fun SurveyMapView(
   val liveFix by geoLocationSource.currentFix.collectAsState()
   LaunchedEffect(liveFix, geoLocationSource) {
     val fix = liveFix ?: return@LaunchedEffect
-    if (!geoLocationSource.isSimulated) {
-      wayfindingActions.updateDeviceLocation(fix.latitude, fix.longitude, fix.accuracyMeters)
-    }
+    wayfindingActions.updateDeviceLocation(fix.latitude, fix.longitude, fix.accuracyMeters)
   }
   val topInset = LocalMobileTopInset.current
   val topSearchBarReservedHeight = 66.dp + topInset

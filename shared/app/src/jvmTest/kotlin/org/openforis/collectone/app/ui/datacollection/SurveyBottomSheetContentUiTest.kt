@@ -323,7 +323,7 @@ class SurveyBottomSheetContentUiTest {
     }
 
   @Test
-  fun selectedEntity_navigateButtonStartsNavigation_andOmitsEndFromBottomCard() = runComposeUiTest {
+  fun selectedEntity_navigateButtonStartsAndStopsNavigation() = runComposeUiTest {
     session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
@@ -333,12 +333,12 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText("Navigate").performClick()
     waitForIdle()
     assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    onNodeWithText("End").assertDoesNotExist()
+    onAllNodesWithText("End").assertCountEquals(1)
 
-    session.viewModels.surveyMapWayfinding.stopNavigation()
+    onNodeWithText("End").performClick()
     waitForIdle()
     assertNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
-    onNodeWithText("Navigate").assertExists()
+    onAllNodesWithText("Navigate").assertCountEquals(1)
   }
 
   @Test

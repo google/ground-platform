@@ -32,7 +32,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.BasemapType
+import org.openforis.collectone.core.forms.ui.GeoLocationFix
+import org.openforis.collectone.core.forms.ui.GeoLocationSource
 
 /**
  * What the Main Survey's overlays do when tapped: the forms button and its sheet, the layers sheet,
@@ -228,6 +232,36 @@ class MainSurveyOverlaysInteractionTest {
     assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
   }
+
+  @Test
+  fun simulatedLocationSource_activatesNavigationOnClick_andKeepsNavigateButtonVisible() =
+    runMobileNavigationTest { test ->
+      val simulatedSource =
+        object : GeoLocationSource {
+          override val isSimulated: Boolean = true
+          override val currentFix: StateFlow<GeoLocationFix?> =
+            MutableStateFlow(GeoLocationFix(latitude = -0.42, longitude = 36.95, accuracyMeters = 3.2))
+        }
+      val state = show(geoLocationSource = simulatedSource)
+      val entity = state.viewModels.dataCollection.uiState.value.survey.entities.first()
+      test.runOnIdle { state.viewModels.surveyMap.selectEntity(entity.id) }
+      test.waitForIdle()
+
+      test.onNodeWithText("Navigate").performClick()
+      test.waitForIdle()
+
+      assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
+      test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertExists()
+      // Both the navigation HUD banner and the entity bottom sheet show the "End" button.
+      test.onAllNodesWithText("End").assertCountEquals(2)
+
+      test.onAllNodesWithText("End").onFirst().performClick()
+      test.waitForIdle()
+
+      assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
+      test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
+      test.onAllNodesWithText("Navigate").assertCountEquals(1)
+    }
 
   private companion object {
     const val PANNED = "Panned • Recenter"
