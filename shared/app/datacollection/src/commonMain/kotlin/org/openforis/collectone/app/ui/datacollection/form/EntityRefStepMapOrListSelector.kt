@@ -347,7 +347,15 @@ private fun EntityRefStepActionBar(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TextButton(onClick = { actions.requestCloseActiveFormRunner() }) {
+      TextButton(
+        onClick = {
+          if (controller.hasUnsavedChanges()) {
+            actions.setConfirmingDiscard(true)
+          } else {
+            actions.closeActiveFormRunner()
+          }
+        }
+      ) {
         Text(
           stringResource(Res.string.app_cancel),
           maxLines = 1,

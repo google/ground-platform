@@ -420,22 +420,8 @@ class DataCollectionViewModel(
     }
   }
 
-  override fun requestCloseActiveFormRunner() {
-    val current = ui
-    val controller = current.openForm.activeFormRunnerViewModel
-    if (
-      controller != null &&
-        controller.hasUnsavedChanges() &&
-        !current.openForm.isSubmissionConfirmationShown
-    ) {
-      session.update { it.copy(isConfirmingDiscard = true) }
-    } else {
-      closeActiveFormRunner()
-    }
-  }
-
-  override fun cancelDiscardActiveFormRunner() {
-    session.update { it.copy(isConfirmingDiscard = false) }
+  override fun setConfirmingDiscard(confirming: Boolean) {
+    session.update { it.copy(isConfirmingDiscard = confirming) }
   }
 
   override fun closeActiveFormRunner() {

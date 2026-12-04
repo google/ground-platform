@@ -143,13 +143,21 @@ fun DataCollectionFormScreen(
     )
   }
 
+  val requestClose = {
+    if (controller.hasUnsavedChanges() && !uiState.openForm.isSubmissionConfirmationShown) {
+      actions.setConfirmingDiscard(true)
+    } else {
+      actions.closeActiveFormRunner()
+    }
+  }
+
   Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     if (uiState.isCurrentFormStepEntityRef && form != null) {
       // The picker step replaces the form runner, so it shows the runner's banner itself.
       MobileFormTopBar(
         title = resolvedTitle,
         progress = (controller.currentStepIndex + 1f) / controller.totalSteps.coerceAtLeast(1),
-        onClose = { actions.requestCloseActiveFormRunner() },
+        onClose = requestClose,
         subtitle = formTargetContext,
       )
       if (uiState.survey.isActiveSurveyPublicData) {
@@ -165,46 +173,63 @@ fun DataCollectionFormScreen(
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
     } else {
-      // Shared MobileFormRunner component from org.openforis.collectone.core.forms.ui
-      val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
-      androidx.compose.runtime.CompositionLocalProvider(
-        org.openforis.collectone.core.forms.ui.geo.LocalGeoPointMapViewport provides
-          { viewportState ->
-            geoPointMap(viewportState, Modifier.fillMaxSize())
-          },
-        org.openforis.collectone.core.forms.ui.LocalMediaCaptureHandler provides
-          mediaCaptureHandler,
-      ) {
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-          MobileFormRunner(
-            controller = controller,
-            onClose = { actions.requestCloseActiveFormRunner() },
-            onSubmitted = { result: FinalizationResult.Success ->
-              actions.completeActiveFormSubmission(
-                recordInstance = result.recordInstance,
-                entityStates = result.entityStates,
-                showConfirmation = true,
-              )
-            },
-            headerContext = formTargetContext,
-            // The public data reminder goes under the banner and its progress line.
-            belowHeader =
-              if (uiState.survey.isActiveSurveyPublicData) {
-                { PublicDataInFormBanner() }
-              } else {
-                null
-              },
-          )
-        }
-      }
+      DataCollectionFormRunnerContent(
+        uiState = uiState,
+        actions = actions,
+        controller = controller,
+        geoPointMap = geoPointMap,
+        formTargetContext = formTargetContext,
+        onClose = requestClose,
+        modifier = Modifier.weight(1f).fillMaxWidth(),
+      )
     }
   }
 
   if (uiState.openForm.isConfirmingDiscard) {
     DiscardCollectedDataDialog(
       onConfirm = { actions.closeActiveFormRunner() },
-      onDismiss = { actions.cancelDiscardActiveFormRunner() },
+      onDismiss = { actions.setConfirmingDiscard(false) },
     )
+  }
+}
+
+@Composable
+private fun DataCollectionFormRunnerContent(
+  uiState: DataCollectionUiState,
+  actions: DataCollectionActions,
+  controller: FormRunnerViewModel,
+  geoPointMap: @Composable (GeoPointMapViewportState, Modifier) -> Unit,
+  formTargetContext: @Composable () -> Unit,
+  onClose: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
+  androidx.compose.runtime.CompositionLocalProvider(
+    org.openforis.collectone.core.forms.ui.geo.LocalGeoPointMapViewport provides { viewportState ->
+      geoPointMap(viewportState, Modifier.fillMaxSize())
+    },
+    org.openforis.collectone.core.forms.ui.LocalMediaCaptureHandler provides mediaCaptureHandler,
+  ) {
+    Box(modifier = modifier) {
+      MobileFormRunner(
+        controller = controller,
+        onClose = onClose,
+        onSubmitted = { result: FinalizationResult.Success ->
+          actions.completeActiveFormSubmission(
+            recordInstance = result.recordInstance,
+            entityStates = result.entityStates,
+            showConfirmation = true,
+          )
+        },
+        headerContext = formTargetContext,
+        belowHeader =
+          if (uiState.survey.isActiveSurveyPublicData) {
+            { PublicDataInFormBanner() }
+          } else {
+            null
+          },
+      )
+    }
   }
 }
 

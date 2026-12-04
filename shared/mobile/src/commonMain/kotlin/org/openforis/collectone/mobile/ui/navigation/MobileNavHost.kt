@@ -290,7 +290,20 @@ private fun DataCollectionDestination(state: MobileAppState) {
     LaunchedEffect(Unit) { state.navigator.back() }
     return
   }
-  MobileBackHandler(onBack = dataCollection::requestCloseActiveFormRunner)
+  MobileBackHandler(
+    onBack = {
+      val controller = uiState.openForm.activeFormRunnerViewModel
+      if (
+        controller != null &&
+          controller.hasUnsavedChanges() &&
+          !uiState.openForm.isSubmissionConfirmationShown
+      ) {
+        dataCollection.setConfirmingDiscard(true)
+      } else {
+        dataCollection.closeActiveFormRunner()
+      }
+    }
+  )
   val mapUiState by surveyMap.uiState.collectAsState()
   val mapImageryUiState by surveyMapImagery.uiState.collectAsState()
   val uploadsUiState by koinSessionViewModel<UploadsViewModel>().uiState.collectAsState()

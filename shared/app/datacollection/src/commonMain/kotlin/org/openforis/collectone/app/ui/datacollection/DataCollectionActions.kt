@@ -96,14 +96,8 @@ interface DataCollectionFormActions {
   /** Closes the open form without recording anything. */
   fun closeActiveFormRunner()
 
-  /** Prompts before closing if the open form has collected data; otherwise closes immediately. */
-  fun requestCloseActiveFormRunner() = closeActiveFormRunner()
-
-  /** Confirms discarding collected data and closes the open form. */
-  fun confirmDiscardActiveFormRunner() = closeActiveFormRunner()
-
-  /** Dismisses the discard confirmation dialog and keeps the form open. */
-  fun cancelDiscardActiveFormRunner() = Unit
+  /** Updates whether the discard-collected-data confirmation dialog is shown. */
+  fun setConfirmingDiscard(confirming: Boolean) = Unit
 
   /**
    * Accepts the active survey's informed consent prompt
