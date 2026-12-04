@@ -108,10 +108,11 @@ which also enables the iOS targets of `shared/app`.
         why the area can't be saved, then the saving progress with **Hide**
         (saving continues in the app's scope) and **Cancel**, **Done**, or
         **Try again**. Close, Back, and Hide return to where the mode started
-        (the map or Offline maps). Devices that can't save areas
-        (`OfflineRegionMode.UNAVAILABLE`, Android and iOS until their native
-        clients land) don't show the ways in; the browser build simulates
-        downloads and says so.
+        (the map or Offline maps). Android and iOS save areas with the Mapbox
+        `TileStore` (`OfflineRegionMode.NATIVE`) when a Mapbox access token is
+        configured. Builds that can't save areas
+        (`OfflineRegionMode.UNAVAILABLE`, Android and iOS without a token) don't
+        show the ways in; the browser build simulates downloads and says so.
     -   **Site-First Entity Bottom Sheet & `simplestyle-spec` Marker Progression**:
         -   All forms linked to an entity dataset follow a unified **`1:N`
             relationship** with entities.
