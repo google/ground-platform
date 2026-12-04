@@ -215,7 +215,7 @@
     "app.labels.other": "Otro...",
     "app.labels.agreeWithTermsOfService": "He leído y estoy de acuerdo con los términos del servicio.",
     "app.cards.dataSharingTerms.private.description": "Los recolectores de datos deben aceptar compartir datos con los organizadores de la encuesta",
-    "app.cards.dataSharingTerms.public.description": "Los recolectores de datos renuncian a todos los derechos sobre los datos recolectados como parte de esta encuesta bajo <a href=\"https://creativecommons.org/public-domain/cc0/\" target=\"_blank\">la licencia CC0</a>. Los organizadores de la encuesta pueden compartir los datos libremente.",
+    "app.cards.dataSharingTerms.public.description": "Los recolectores de datos renuncian a todos los derechos sobre los datos recolectados como parte de esta encuesta bajo {$START_LINK}la licencia CC0{$CLOSE_LINK}. Los organizadores de la encuesta pueden compartir los datos libremente.",
     "app.cards.dataSharingTerms.custom.description": "Defina los términos personalizados que los recolectores de datos deben aceptar",
     "app.labels.roles.dataCollector": "Recolector de datos",
     "app.labels.roles.surveyOrganizer": "Organizador de la encuesta",

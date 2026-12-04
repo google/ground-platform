@@ -215,7 +215,7 @@
     "app.labels.other": "Outro...",
     "app.labels.agreeWithTermsOfService": "Li e concordo com os termos de serviço.",
     "app.cards.dataSharingTerms.private.description": "Os coletores de dados devem concordar em partilhar os dados com os organizadores do inquérito",
-    "app.cards.dataSharingTerms.public.description": "Os coletores de dados renunciam a todos os direitos sobre os dados recolhidos como parte deste inquérito, sob <a href=\"https://creativecommons.org/public-domain/cc0/\" target=\"_blank\">a licença CC0</a>. Os organizadores do inquérito podem partilhar os dados livremente.",
+    "app.cards.dataSharingTerms.public.description": "Os coletores de dados renunciam a todos os direitos sobre os dados recolhidos como parte deste inquérito, sob {$START_LINK}a licença CC0{$CLOSE_LINK}. Os organizadores do inquérito podem partilhar os dados livremente.",
     "app.cards.dataSharingTerms.custom.description": "Definir termos personalizados que os coletores de dados devem aceitar",
     "app.labels.roles.dataCollector": "Coletor de dados",
     "app.labels.roles.surveyOrganizer": "Organizador do inquérito",

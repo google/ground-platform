@@ -215,7 +215,7 @@
     "app.labels.other": "ອື່ນໆ...",
     "app.labels.agreeWithTermsOfService": "ຂ້ອຍໄດ້ອ່ານ ແລະ ຍອມຮັບເງື່ອນໄຂການໃຫ້ບໍລິການ.",
     "app.cards.dataSharingTerms.private.description": "ຜູ້ເກັບຂໍ້ມູນຕ້ອງຍອມຮັບການແບ່ງປັນຂໍ້ມູນໃຫ້ຜູ້ຈັດການແບບສຳຫຼວດ",
-    "app.cards.dataSharingTerms.public.description": "ຜູ້ເກັບຂໍ້ມູນສະຫຼະສິດທິທັງໝົດໃນຂໍ້ມູນທີ່ເກັບໄດ້ພາຍໃຕ້ແບບສຳຫຼວດນີ້ ຕາມ <a href=\"https://creativecommons.org/public-domain/cc0/\" target=\"_blank\">ສັນຍາອະນຸຍາດ CC0</a>. ຜູ້ຈັດການແບບສຳຫຼວດສາມາດແບ່ງປັນຂໍ້ມູນໄດ້ຢ່າງອິດສະຫຼະ.",
+    "app.cards.dataSharingTerms.public.description": "ຜູ້ເກັບຂໍ້ມູນສະຫຼະສິດທິທັງໝົດໃນຂໍ້ມູນທີ່ເກັບໄດ້ພາຍໃຕ້ແບບສຳຫຼວດນີ້ ຕາມ {$START_LINK}ສັນຍາອະນຸຍາດ CC0{$CLOSE_LINK}. ຜູ້ຈັດການແບບສຳຫຼວດສາມາດແບ່ງປັນຂໍ້ມູນໄດ້ຢ່າງອິດສະຫຼະ.",
     "app.cards.dataSharingTerms.custom.description": "ກຳນົດເງື່ອນໄຂແບບກຳນົດເອງ ທີ່ຜູ້ເກັບຂໍ້ມູນຈຳເປັນຕ້ອງຍອມຮັບ",
     "app.labels.roles.dataCollector": "ຜູ້ເກັບຂໍ້ມູນ",
     "app.labels.roles.surveyOrganizer": "ຜູ້ຈັດການແບບສຳຫຼວດ",

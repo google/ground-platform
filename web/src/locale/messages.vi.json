@@ -215,7 +215,7 @@
     "app.labels.other": "Khác...",
     "app.labels.agreeWithTermsOfService": "Tôi đã đọc và đồng ý với các điều khoản dịch vụ.",
     "app.cards.dataSharingTerms.private.description": "Người thu thập dữ liệu phải đồng ý chia sẻ dữ liệu với người tổ chức khảo sát",
-    "app.cards.dataSharingTerms.public.description": "Người thu thập dữ liệu từ bỏ mọi quyền đối với dữ liệu được thu thập trong khảo sát này theo <a href=\"https://creativecommons.org/public-domain/cc0/\" target=\"_blank\">giấy phép CC0</a>. Người tổ chức khảo sát có thể chia sẻ dữ liệu một cách tự do.",
+    "app.cards.dataSharingTerms.public.description": "Người thu thập dữ liệu từ bỏ mọi quyền đối với dữ liệu được thu thập trong khảo sát này theo {$START_LINK}giấy phép CC0{$CLOSE_LINK}. Người tổ chức khảo sát có thể chia sẻ dữ liệu một cách tự do.",
     "app.cards.dataSharingTerms.custom.description": "Đặt ra các điều khoản tùy chỉnh mà người thu thập dữ liệu phải đồng ý",
     "app.labels.roles.dataCollector": "Người thu thập dữ liệu",
     "app.labels.roles.surveyOrganizer": "Người tổ chức khảo sát",

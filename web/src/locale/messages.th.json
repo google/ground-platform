@@ -215,7 +215,7 @@
     "app.labels.other": "อื่น ๆ...",
     "app.labels.agreeWithTermsOfService": "ฉันได้อ่านและยอมรับข้อกำหนดในการให้บริการแล้ว",
     "app.cards.dataSharingTerms.private.description": "ผู้เก็บข้อมูลต้องยินยอมให้แบ่งปันข้อมูลกับผู้จัดทำแบบสำรวจ",
-    "app.cards.dataSharingTerms.public.description": "ผู้เก็บข้อมูลสละสิทธิ์ทั้งหมดในข้อมูลที่เก็บรวบรวมภายใต้แบบสำรวจนี้ ตาม <a href=\"https://creativecommons.org/public-domain/cc0/\" target=\"_blank\">สัญญาอนุญาต CC0</a> ผู้จัดทำแบบสำรวจสามารถแบ่งปันข้อมูลได้อย่างเสรี",
+    "app.cards.dataSharingTerms.public.description": "ผู้เก็บข้อมูลสละสิทธิ์ทั้งหมดในข้อมูลที่เก็บรวบรวมภายใต้แบบสำรวจนี้ ตาม {$START_LINK}สัญญาอนุญาต CC0{$CLOSE_LINK} ผู้จัดทำแบบสำรวจสามารถแบ่งปันข้อมูลได้อย่างเสรี",
     "app.cards.dataSharingTerms.custom.description": "กำหนดเงื่อนไขแบบกำหนดเองที่ผู้เก็บข้อมูลต้องยอมรับ",
     "app.labels.roles.dataCollector": "ผู้เก็บข้อมูล",
     "app.labels.roles.surveyOrganizer": "ผู้จัดทำแบบสำรวจ",
