@@ -6,7 +6,6 @@
     <ID>CyclomaticComplexMethod:BalloonFormScreen.kt$@Composable fun BalloonFormScreen( uiState: BalloonFormUiState, actions: BalloonFormActions, effects: Flow&lt;BalloonFormEffect&gt; = emptyFlow(), onOpenExternalUrl: (String) -&gt; Unit = {}, onCopyText: (String) -&gt; Boolean = { false }, darkTheme: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:BalloonPayload.kt$fun decodeBalloonConfig( params: Map&lt;String, String&gt;, defaultServiceUrl: String = "", ): BalloonConfig</ID>
     <ID>CyclomaticComplexMethod:BalloonPayload.kt$fun prepareFormDefForEntity( formDef: FormDef, entityId: String, latitude: String = "", longitude: String = "", ): FormDef</ID>
-    <ID>CyclomaticComplexMethod:BalloonSubmission.kt$fun extractAnsweredEntries(formState: FormState): List&lt;SubmissionFieldEntryDef&gt;</ID>
     <ID>CyclomaticComplexMethod:WasmBalloonClient.kt$WasmBalloonClient$override suspend fun submitRecord( config: BalloonConfig, viewerSession: BalloonViewerSession, form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String, ): BalloonSubmissionOutcome</ID>
     <ID>LargeClass:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest</ID>
     <ID>LongMethod:BalloonFormChooser.kt$@Composable internal fun BalloonFormChooser( config: BalloonConfig, forms: List&lt;BalloonFormEntry&gt;, onSelectForm: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -18,7 +17,6 @@
     <ID>LongMethod:BalloonPayload.kt$fun decodeBalloonConfig( params: Map&lt;String, String&gt;, defaultServiceUrl: String = "", ): BalloonConfig</ID>
     <ID>LongMethod:BalloonPayloadTest.kt$BalloonPayloadTest$@Test fun decodeBalloonConfigDecodesMultipleEncodedFormsAndPrePopulatesTargetEntity()</ID>
     <ID>LongMethod:BalloonPayloadTest.kt$BalloonPayloadTest$@Test fun googleEarthPlotInterpretationForm_hidesEntityPickerAndProducesValidSubmissionAndEntityUpdate()</ID>
-    <ID>LongMethod:BalloonSubmission.kt$fun buildBalloonMutateDataRequest( config: BalloonConfig, form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String = RecordIds.newId(), clientId: String, baseSeq: Long, nowEpochSeconds: Long, ): Pair&lt;MutateDataRequest, String&gt;</ID>
     <ID>LongMethod:BalloonSubmissionReceipt.kt$@Composable internal fun BalloonSubmissionReceipt( config: BalloonConfig, submission: CompletedBalloonSubmission, onCopyJson: (String) -&gt; Boolean, onStartAnother: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:DefaultDemoBalloonForm.kt$fun defaultDemoBalloonForm(): BalloonFormEntry</ID>
     <ID>LongMethod:WasmBalloonClient.kt$WasmBalloonClient$override suspend fun submitRecord( config: BalloonConfig, viewerSession: BalloonViewerSession, form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String, ): BalloonSubmissionOutcome</ID>

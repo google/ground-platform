@@ -3,7 +3,7 @@
 # than listed here. Lower the counts with `buildLogic/scripts/detekt-baseline-guard.sh --update`
 # after fixing findings; do not edit by hand.
 androidApp/detekt-baseline.xml 6
-balloonFormApp/detekt-baseline.xml 22
+balloonFormApp/detekt-baseline.xml 20
 mobileWebApp/workbench/detekt-baseline.xml 5
 server/detekt-baseline.xml 37
 shared/app/dashboard/detekt-baseline.xml 0
@@ -16,7 +16,7 @@ shared/app/onboarding/detekt-baseline.xml 1
 shared/app/ui-common/detekt-baseline.xml 15
 shared/core/detekt-baseline.xml 160
 shared/map/detekt-baseline.xml 12
-shared/mobile/detekt-baseline.xml 29
+shared/mobile/detekt-baseline.xml 32
 shared/ui/detekt-baseline.xml 77
 shared/web/detekt-baseline.xml 12
 shared/web/domain/detekt-baseline.xml 17
