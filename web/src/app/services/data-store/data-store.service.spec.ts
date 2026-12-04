@@ -16,7 +16,9 @@
 
 import { TestBed } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
+import { List } from 'immutable';
 
+import { Task, TaskType } from 'app/models/task/task.model';
 import { DataStoreService } from 'app/services/data-store/data-store.service';
 
 describe('DataStoreService', () => {
@@ -29,5 +31,22 @@ describe('DataStoreService', () => {
   it('should be created', () => {
     const service: DataStoreService = TestBed.inject(DataStoreService);
     expect(service).toBeTruthy();
+  });
+
+  describe('convertTasksListToMap()', () => {
+    it('keys tasks by id in list order, generating missing ids', () => {
+      const service = TestBed.inject(DataStoreService);
+      spyOn(service, 'generateId').and.returnValue('generated');
+      const tasks = List([
+        new Task('b', TaskType.TEXT, 'B', false, 0),
+        new Task('', TaskType.NUMBER, 'No id', false, 1),
+        new Task('a', TaskType.DATE, 'A', false, 2),
+      ]);
+
+      const map = service.convertTasksListToMap(tasks);
+
+      expect(map.keySeq().toArray()).toEqual(['b', 'generated', 'a']);
+      expect(map.get('generated')!.label).toBe('No id');
+    });
   });
 });
