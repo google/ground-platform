@@ -43,6 +43,9 @@ module.exports = function (config) {
     ],
     client: {
       clearContext: false, // leave Jasmine Spec Runner output visible in browser
+      // Set by `firebase emulators:exec` for the *.emulator-spec.ts tests.
+      firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST,
+      firebaseProjectId: process.env.GCLOUD_PROJECT,
     },
     jasmineHtmlReporter: {
       suppressAll: true, // removes the duplicated traces

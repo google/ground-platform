@@ -35,6 +35,16 @@
           "^build"
         ]
       },
+      "test:emulator": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "{projectRoot}",
+          "command": "node ../scripts/firestore-emulator-exec.mjs --rules=../firestore/firestore.rules -- node scripts/test.mjs --include=src/**/*.emulator-spec.ts"
+        },
+        "dependsOn": [
+          "^build"
+        ]
+      },
       "generate-build-info": {
         "executor": "nx:run-commands",
         "options": {
