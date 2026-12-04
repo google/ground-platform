@@ -19,6 +19,7 @@ jobs:
       functions: ${{ steps.filter.outputs.functions }}
       lib: ${{ steps.filter.outputs.lib }}
       proto: ${{ steps.filter.outputs.proto }}
+      rules: ${{ steps.filter.outputs.rules }}
       web: ${{ steps.filter.outputs.web }}
     steps:
       - name: Check out code
@@ -48,12 +49,24 @@ jobs:
               - 'nx.json'
               - '.github/workflows/check.yml'
               - '.github/actions/setup/**'
-            web:
-              - 'web/**'
+            rules:
+              - 'firestore/**'
+              - 'storage/**'
               - 'package*.json'
               - 'nx.json'
               - '.github/workflows/check.yml'
               - '.github/actions/setup/**'
+              - '.github/actions/setup-emulators/**'
+            web:
+              - 'web/**'
+              # Rules apply to the Firestore emulator tests.
+              - 'firestore/firestore.rules'
+              - 'scripts/firestore-emulator-exec.mjs'
+              - 'package*.json'
+              - 'nx.json'
+              - '.github/workflows/check.yml'
+              - '.github/actions/setup/**'
+              - '.github/actions/setup-emulators/**'
 
   functions:
     needs: changes
@@ -135,6 +148,31 @@ jobs:
       - name: Lint
         run: pnpm exec nx lint proto
 
+  rules:
+    needs: changes
+    if: ${{ needs.changes.outputs.rules == 'true' }}
+    name: rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up environment
+        uses: ./.github/actions/setup
+        with:
+          cache-key-suffix: rules
+
+      - name: Set up Firebase emulators
+        uses: ./.github/actions/setup-emulators
+
+      - name: Test Firestore rules
+        run: pnpm exec nx test firestore
+
+      - name: Test Storage rules
+        run: pnpm exec nx test storage
+
   web:
     needs: changes
     if: ${{ needs.changes.outputs.web == 'true' }}
@@ -183,3 +221,9 @@ jobs:
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Set up Firebase emulators
+        uses: ./.github/actions/setup-emulators
+
+      - name: Test against the Firestore emulator
+        run: pnpm exec nx run web:test:emulator

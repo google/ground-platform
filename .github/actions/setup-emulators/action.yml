@@ -1,0 +1,18 @@
+name: Set up Firebase emulators
+description: Installs Java and restores the downloaded Firebase emulators
+
+runs:
+  using: composite
+  steps:
+    # firebase-tools needs Java 21 or later for the emulators.
+    - name: Set up Java
+      uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Cache Firebase emulators
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/firebase/emulators
+        key: ${{ runner.os }}-firebase-emulators-${{ hashFiles('pnpm-lock.yaml') }}
