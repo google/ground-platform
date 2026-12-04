@@ -14,7 +14,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf dist *.log src/generated"
+          "command": "rimraf --glob dist *.log src/generated"
         }
       },
       "lint": {

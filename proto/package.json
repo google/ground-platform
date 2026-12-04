@@ -17,7 +17,7 @@
         }
       },
       "clean": {
-        "command": "rm -rf dist"
+        "command": "rimraf dist"
       },
       "lint": {
         "command": "node scripts/lint.js"

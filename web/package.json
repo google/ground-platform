@@ -11,7 +11,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf dist coverage *.log"
+          "command": "rimraf --glob dist coverage *.log"
         }
       },
       "lint": {
