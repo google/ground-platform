@@ -47,17 +47,15 @@ function timestamp() {
 
 async function downloadMapsApi() {
   console.log('Downloading Google Maps API for testing...');
-  let body = '';
   try {
     const response = await fetch(mapsApiUrl);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    body = await response.text();
+    const body = await response.text();
+    writeFileSync(mapsApiPath, `// Download time: ${timestamp()}\n${body}`);
   } catch (error) {
-    console.warn(
-      `Warning: could not download the Google Maps API: ${error.message}`
-    );
+    console.error(`Could not download the Google Maps API: ${error.message}`);
+    process.exit(1);
   }
-  writeFileSync(mapsApiPath, `// Download time: ${timestamp()}\n${body}`);
 }
 
 const require = createRequire(import.meta.url);
