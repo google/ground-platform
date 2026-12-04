@@ -75,3 +75,6 @@ module.exports = function (config) {
     files: ['google-maps-api.js'],
   });
 };
+
+// Used by scripts/test.mjs.
+module.exports.isHeadless = isHeadless;

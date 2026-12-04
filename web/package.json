@@ -29,7 +29,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "bash -c './pretest.sh && ng test; EXIT=$?; ./posttest.sh; exit $EXIT'"
+          "command": "node scripts/test.mjs"
         },
         "dependsOn": [
           "^build"
