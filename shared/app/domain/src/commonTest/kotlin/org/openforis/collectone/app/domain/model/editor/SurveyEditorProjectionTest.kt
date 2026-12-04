@@ -284,4 +284,79 @@ class SurveyEditorProjectionTest {
     assertNotEquals(candidates1.fallback, movedGeoId)
     assertNotEquals(candidates1.primary, movedGeoId)
   }
+
+  @Test
+  fun project_computesPolygonMeasures_andUpdatesWhenVerticesMove() {
+    val square =
+      listOf(
+        LatLng(0.0, 36.0),
+        LatLng(0.0, 36.000898),
+        LatLng(0.000904, 36.000898),
+        LatLng(0.000904, 36.0),
+      )
+    val layer =
+      EntityDataset(
+        key = "d1",
+        id = "plots",
+        displayName = "Plots",
+        kind = DatasetKind.MAP_LAYER,
+        geometryType = GeometryType.POLYGON,
+        keyProperty = "id",
+        labelProperty = "id",
+        properties = emptyList(),
+        rows =
+          listOf(
+            EntityRow(key = "r1", values = mapOf("id" to "p1"), geometry = square),
+            EntityRow(key = "r2", values = mapOf("id" to "p2"), geometry = emptyList()),
+          ),
+      )
+    val draft = SurveyEditorDraft.blank(surveyId = "s-measures").copy(datasets = listOf(layer))
+
+    val initial =
+      SurveyEditorProjection.project(
+        draft = draft,
+        previous = SurveyEditorDraft.blank(surveyId = "s-measures"),
+        surveyId = "s-measures",
+        forms = emptyList(),
+        mapLayers = emptyList(),
+        entities = emptyList(),
+      )
+    val measured = initial.entities.first { it.label == "p1" }
+    assertEquals(1.0, measured.areaHectares, 0.01)
+    assertEquals(400, measured.perimeterMeters)
+    // A row without vertices receives a placeholder shape, so measures stay 0 / 0.
+    val placeholder = initial.entities.first { it.label == "p2" }
+    assertEquals(0.0, placeholder.areaHectares)
+    assertEquals(0, placeholder.perimeterMeters)
+
+    // Doubling the east-west edge doubles the area and changes the perimeter.
+    val wider =
+      listOf(
+        LatLng(0.0, 36.0),
+        LatLng(0.0, 36.001796),
+        LatLng(0.000904, 36.001796),
+        LatLng(0.000904, 36.0),
+      )
+    val updatedDraft =
+      draft.copy(
+        datasets =
+          listOf(
+            layer.copy(
+              rows = listOf(EntityRow(key = "r1", values = mapOf("id" to "p1"), geometry = wider))
+            )
+          )
+      )
+    val updated =
+      SurveyEditorProjection.project(
+        draft = updatedDraft,
+        previous = draft,
+        surveyId = "s-measures",
+        forms = initial.forms,
+        mapLayers = initial.mapLayers,
+        entities = initial.entities,
+      )
+    val resized = updated.entities.single()
+    assertEquals(2.0, resized.areaHectares, 0.02)
+    assertEquals(600, resized.perimeterMeters)
+  }
 }

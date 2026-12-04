@@ -63,6 +63,7 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.map.LatLng
 
 class CompleteFormSubmissionUseCaseTest {
   private val formDef: FormDef = XFormsXmlSerializer.deserializeFormDef(PLOT_VISIT_XFORM)
@@ -117,6 +118,7 @@ class CompleteFormSubmissionUseCaseTest {
     activeEntityId: String? = null,
     selectedEntityId: String? = null,
     launchedWithoutEntity: Boolean = true,
+    userLatLng: LatLng? = null,
   ) = runNow {
     useCase(
       recordInstance = recordInstance,
@@ -133,6 +135,7 @@ class CompleteFormSubmissionUseCaseTest {
       userGpsNormalizedX = 0.5f,
       userGpsNormalizedY = 0.5f,
       gnssAccuracy = Measurement(3.0, MeasurementUnit.METER, decimals = 0),
+      userLatLng = userLatLng,
     )
   }
 
@@ -565,6 +568,59 @@ class CompleteFormSubmissionUseCaseTest {
     val updated = surveys.entities.single()
     assertEquals(GeometryType.POLYGON, updated.geometry?.type)
     assertTrue(AgStackGeoId.isValidFormat(updated.geoId))
+    assertTrue(updated.areaHectares > 0.0)
+    assertTrue(updated.perimeterMeters > 0)
+  }
+
+  @Test
+  fun existingEntity_saveToPolygonRecomputesExactAreaAndPerimeter() {
+    surveys.forms = listOf(form(targetDatasetId = "plots"))
+    surveys.entities = listOf(entity(id = "plot-1", markerSymbol = "○"))
+    val update =
+      EntityState(
+        dataset = "plots",
+        declaration = EntityDeclaration(),
+        shouldCreate = false,
+        shouldUpdate = true,
+        entityId = "plot-1",
+        label = "",
+        properties =
+          mapOf(
+            "geometry" to
+              TypedValue(
+                string_value =
+                  "0.0 36.0 0 0;0.0 36.000898 0 0;0.000904 36.000898 0 0;0.000904 36.0 0 0;0.0 36.0 0 0"
+              )
+          ),
+      )
+
+    complete(entityStates = listOf(update), activeEntityId = "plot-1")
+
+    val updated = surveys.entities.single()
+    assertEquals(1.0, updated.areaHectares, 0.01)
+    assertEquals(400, updated.perimeterMeters)
+  }
+
+  @Test
+  fun submissions_withoutLiveFix_storeNullLocation_andWithFix_storeFix() {
+    // Standalone without fix -> null (never falls back to SurveyMapAnchor).
+    surveys.forms = listOf(form(targetDatasetId = ""))
+    complete(userLatLng = null)
+    assertNull(surveys.standaloneSubmissions.single().location)
+
+    // Standalone with live fix -> stores the fix.
+    val fix = LatLng(-1.2921, 36.8219)
+    complete(userLatLng = fix)
+    assertEquals(fix, surveys.standaloneSubmissions.first().location)
+
+    // New feature submission without fix -> null; existing entity submission with fix -> fix.
+    surveys.forms = listOf(form(targetDatasetId = "plots", requiresEntity = false))
+    complete(userLatLng = null)
+    val created = surveys.entities.single()
+    assertNull(created.submissions.single().location)
+
+    complete(activeEntityId = created.id, launchedWithoutEntity = false, userLatLng = fix)
+    assertEquals(fix, surveys.entities.single().submissions.first().location)
   }
 
   @Test

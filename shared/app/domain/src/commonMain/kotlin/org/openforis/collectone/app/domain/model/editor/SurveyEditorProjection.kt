@@ -16,6 +16,7 @@ package org.openforis.collectone.app.domain.model.editor
 import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.EntityShape
 import org.openforis.collectone.app.domain.model.FormPreviewItem
+import org.openforis.collectone.app.domain.model.GeometryMeasures
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -23,6 +24,7 @@ import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.computeAgStackGeoId
 import org.openforis.collectone.app.domain.model.editor.derivation.RuntimeEntityRows
 import org.openforis.collectone.app.domain.model.matchesAgStackGeoId
+import org.openforis.collectone.app.domain.model.measures
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
@@ -229,8 +231,18 @@ object SurveyEditorProjection {
         ctx.dataProperties.mapNotNull { property ->
           row.values[property.name]?.let { ctx.runtimeKeys.getValue(property.name) to it }
         }
-    val geometry = projectedGeometry(row, dataset, existing, ctx.anchor)
+    val projected = projectedGeometry(row, dataset, existing, ctx.anchor)
+    val geometry = projected.geometry
     val geoId = projectedGeoId(row, geometry, existing)
+    val measures =
+      when {
+        projected.isPlaceholder -> GeometryMeasures.NONE
+        existing != null &&
+          geometry == existing.geometry &&
+          (existing.areaHectares > 0.0 || existing.perimeterMeters > 0) ->
+          GeometryMeasures(existing.areaHectares, existing.perimeterMeters)
+        else -> geometry.measures()
+      }
     return existing?.copy(
       label = label,
       datasetId = dataset.id,
@@ -238,6 +250,8 @@ object SurveyEditorProjection {
       layerId = ctx.layer.id,
       geoId = geoId,
       geometry = geometry,
+      areaHectares = measures.areaHectares,
+      perimeterMeters = measures.perimeterMeters,
       properties = properties,
       isGenerated = dataset.isGenerated,
     )
@@ -249,8 +263,8 @@ object SurveyEditorProjection {
         layerId = ctx.layer.id,
         geoId = geoId,
         geometry = geometry,
-        areaHectares = 0.0,
-        perimeterMeters = 0,
+        areaHectares = measures.areaHectares,
+        perimeterMeters = measures.perimeterMeters,
         colorHex = ctx.layer.colorHex,
         properties = properties,
         submissions = emptyList(),
@@ -286,6 +300,8 @@ object SurveyEditorProjection {
     return geometry.computeAgStackGeoId()
   }
 
+  private data class ProjectedGeometry(val geometry: Geometry, val isPlaceholder: Boolean)
+
   /**
    * The geometry of a projected [row]: the [existing] feature's when its shape is unchanged, else
    * the row's vertices, else (a row without vertices) a placeholder shape at the existing feature's
@@ -296,15 +312,24 @@ object SurveyEditorProjection {
     dataset: EntityDataset,
     existing: GeospatialEntityItem?,
     anchor: SurveyMapAnchor,
-  ): Geometry {
+  ): ProjectedGeometry {
     val type = dataset.geometryType
     val unchangedShape = existing != null && row.geometry == RuntimeEntityRows.rowGeometry(existing)
-    return existing?.geometry?.takeIf { unchangedShape && it.type == type }
-      ?: geometryOf(row.geometry, type)
-      ?: EntityShape.placeholder(
-        type = type,
-        center = existing?.geometry?.representativePoint ?: anchor.center,
+    val realGeometry =
+      existing?.geometry?.takeIf { unchangedShape && it.type == type }
+        ?: geometryOf(row.geometry, type)
+    return if (realGeometry != null) {
+      ProjectedGeometry(realGeometry, isPlaceholder = false)
+    } else {
+      ProjectedGeometry(
+        geometry =
+          EntityShape.placeholder(
+            type = type,
+            center = existing?.geometry?.representativePoint ?: anchor.center,
+          ),
+        isPlaceholder = true,
       )
+    }
   }
 
   /** A [type] geometry through an editor row's [vertices], or `null` when there are too few. */

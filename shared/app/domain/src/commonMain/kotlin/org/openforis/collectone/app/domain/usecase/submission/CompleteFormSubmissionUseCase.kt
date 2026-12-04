@@ -196,7 +196,7 @@ class CompleteFormSubmissionUseCase(
     val activeSurveyId = surveyRepository.getActiveSurveyId()
     val savedAt = clock.now()
     val opTime = formatMutationTime(savedAt)
-    val userLocation =
+    val placeholderCenter =
       userLatLng
         ?: SurveyMapAnchor.forSurvey(activeSurveyId)
           .toLatLng(userGpsNormalizedX.toDouble(), userGpsNormalizedY.toDouble())
@@ -325,7 +325,7 @@ class CompleteFormSubmissionUseCase(
           fields = extractedFields,
           targetTypeNoun = form.targetTypeNoun,
           syncStatus = SyncStatus.UPLOADING,
-          location = userLocation,
+          location = userLatLng,
         )
 
       val targetDatasetDashed = targetDataset.replace('_', '-')
@@ -354,7 +354,7 @@ class CompleteFormSubmissionUseCase(
         savedGeometry
           ?: EntityShape.placeholder(
             type = if (isPolygonGeom) GeometryType.POLYGON else GeometryType.POINT,
-            center = userLocation,
+            center = placeholderCenter,
           )
       val newGeoId = newGeometry.computeAgStackGeoId()
       // Measured from the geometry the form saved. A placeholder shape wasn't surveyed, so it
@@ -458,7 +458,7 @@ class CompleteFormSubmissionUseCase(
           clientUpdatedAt = savedAt,
           fields = extractedFields,
           syncStatus = SyncStatus.UPLOADING,
-          location = userLocation,
+          location = userLatLng,
         )
       surveyRepository.setStandaloneSubmissions(
         listOf(newStandaloneSubmission) + standaloneSubmissions
@@ -511,6 +511,7 @@ class CompleteFormSubmissionUseCase(
         fields = extractedFields,
         targetTypeNoun = entity.typeNoun,
         syncStatus = SyncStatus.UPLOADING,
+        location = userLatLng,
       )
 
     val previousMarkerSymbol = entity.markerSymbol
@@ -530,6 +531,12 @@ class CompleteFormSubmissionUseCase(
       }
 
     val updatedGeometry = saveToProps["geometry"]?.let(::odkGeometry) ?: entity.geometry
+    val updatedMeasures =
+      if (updatedGeometry != entity.geometry) {
+        updatedGeometry?.measures() ?: GeometryMeasures.NONE
+      } else {
+        GeometryMeasures(entity.areaHectares, entity.perimeterMeters)
+      }
     val updatedGeoId =
       if (
         updatedGeometry != entity.geometry ||
@@ -545,6 +552,8 @@ class CompleteFormSubmissionUseCase(
         entity.copy(
           geoId = updatedGeoId,
           geometry = updatedGeometry,
+          areaHectares = updatedMeasures.areaHectares,
+          perimeterMeters = updatedMeasures.perimeterMeters,
           properties = updatedProperties,
           submissions = updatedSubmissions,
           syncStatus = deriveEntitySyncStatus(updatedSubmissions, fallback = SyncStatus.UPLOADING),
