@@ -263,8 +263,10 @@ rules_version = '2';
         isImportedLoi(resource.data) ||
         isLoiOwner(resource.data)
       );
-      // Allow if user is owner of the existing LOI and can collect data, or can manage survey.
-      allow update: if (isLoiOwner(resource.data) && canCollectData(getSurvey(surveyId))) || canManageSurvey(getSurvey(surveyId));
+      // Allow if `owner_id` is unchanged and the user either owns the LOI and
+      // can collect data or can manage the survey.
+      allow update: if request.resource.data.get('5', null) == resource.data.get('5', null)
+        && ((isLoiOwner(resource.data) && canCollectData(getSurvey(surveyId))) || canManageSurvey(getSurvey(surveyId)));
       allow delete: if (isLoiOwner(resource.data) && !isImportedLoi(resource.data) && canCollectData(getSurvey(surveyId))) || canManageSurvey(getSurvey(surveyId));
     }
 
