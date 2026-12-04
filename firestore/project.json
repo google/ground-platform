@@ -21,7 +21,7 @@
       "inputs": ["{projectRoot}/**/*"],
       "options": {
         "cwd": "{projectRoot}",
-        "command": "jasmine --config=jasmine.json"
+        "command": "node run-rules-tests.mjs"
       }
     }
   }

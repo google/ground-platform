@@ -11,7 +11,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf dist coverage *.log"
+          "command": "rimraf --glob dist coverage *.log"
         }
       },
       "lint": {
@@ -29,7 +29,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "bash -c './pretest.sh && ng test; EXIT=$?; ./posttest.sh; exit $EXIT'"
+          "command": "node scripts/test.mjs"
         },
         "dependsOn": [
           "^build"
@@ -151,5 +151,8 @@
     "karma-jasmine": "catalog:dev",
     "karma-jasmine-html-reporter": "catalog:dev",
     "puppeteer": "catalog:dev"
+  },
+  "engines": {
+    "node": "22"
   }
 }

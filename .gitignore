@@ -1,6 +1,7 @@
 .*
 !.vscode/
 !.gitignore
+!.gitattributes
 !.eslintignore
 !.eslintrc.json
 !.prettierrc.js

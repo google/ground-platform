@@ -115,6 +115,7 @@ catalogs:
     prettier: ^3.8.3
     protobufjs-cli: ^1.3.2
     puppeteer: ^24.10.0
+    rimraf: ^6.1.4
     source-map-support: ^0.5.21
     start-server-and-test: ^2.0.3
     ts-mocha: ^10.1.0
