@@ -67,6 +67,7 @@ fun EntityDetailsHeader(
   modifier: Modifier = Modifier,
   onCollapse: (() -> Unit)? = null,
   showStatus: Boolean = true,
+  showStatusChip: Boolean = showStatus,
   circularCloseButton: Boolean = false,
   statusAccessory: (@Composable () -> Unit)? = null,
   trailingActions: @Composable () -> Unit = {},
@@ -74,10 +75,11 @@ fun EntityDetailsHeader(
 ) {
   // With the status under the label, everything lines up on the label's first line instead of on
   // the middle of the header: the marker, the status accessory, and the buttons at the end.
-  val firstLineInset = if (showStatus) FirstLineInset else 0.dp
+  val showChip = showStatus && showStatusChip && entity.hasWorkflowStatus
+  val firstLineInset = if (showChip) FirstLineInset else 0.dp
   Row(
     modifier = modifier.fillMaxWidth(),
-    verticalAlignment = if (showStatus) Alignment.Top else Alignment.CenterVertically,
+    verticalAlignment = if (showChip) Alignment.Top else Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     if (layer != null) {
@@ -101,7 +103,7 @@ fun EntityDetailsHeader(
         title = entity.displayTitle,
         statusAccessory = if (showStatus) statusAccessory else null,
       )
-      if (showStatus && entity.hasWorkflowStatus) {
+      if (showChip) {
         Row(
           modifier = Modifier.padding(top = 4.dp),
           verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +124,7 @@ fun EntityDetailsHeader(
 
 @Composable
 private fun EntityDetailsTitle(title: String, statusAccessory: (@Composable () -> Unit)?) {
-  val titleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+  val titleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
   if (statusAccessory != null) {
     Text(
       text =

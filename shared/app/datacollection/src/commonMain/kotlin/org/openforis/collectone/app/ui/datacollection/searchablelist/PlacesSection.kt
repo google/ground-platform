@@ -46,13 +46,14 @@ import org.openforis.collectone.app.resources.app_fly_to_place
 import org.openforis.collectone.app.resources.app_places_heading
 import org.openforis.collectone.app.resources.app_stop_navigation
 import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
-import org.openforis.collectone.app.ui.datacollection.NavigateAction
+import org.openforis.collectone.app.ui.datacollection.NavigateButton
 import org.openforis.collectone.app.ui.datacollection.PlaceListItem
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.text.categoryText
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.app.ui.text.regionText
+import org.openforis.collectone.app.ui.text.wayfindingBadge
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalIconButton
@@ -132,20 +133,13 @@ private fun PlaceCard(
       verticalArrangement = Arrangement.spacedBy(if (isSidePanel) 4.dp else 6.dp),
     ) {
       PlaceTitleRow(
-        place = place,
-        isSelected = isSelectedPlace,
+        item = item,
         onFlyTo = onSelect,
+        onToggleNavigation = onToggleNavigation,
         isSidePanel = isSidePanel,
       )
       if (isSidePanel) {
         PlaceBadgesRow(place = place)
-      } else {
-        NavigateAction(
-          isNavigating = item.isNavigating,
-          wayfinding = item.wayfinding,
-          stopLabel = stringResource(Res.string.app_stop_navigation),
-          onToggle = onToggleNavigation,
-        )
       }
     }
   }
@@ -157,12 +151,13 @@ private fun PlaceCard(
  */
 @Composable
 private fun PlaceTitleRow(
-  place: SurveyPlaceItem,
-  isSelected: Boolean,
+  item: PlaceListItem,
   onFlyTo: () -> Unit,
+  onToggleNavigation: () -> Unit,
   isSidePanel: Boolean,
 ) {
-  val isSelectedPlace = isSelected
+  val place = item.place
+  val isSelectedPlace = item.isSelected
   val supportingColor =
     if (isSelectedPlace) {
       MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
@@ -171,7 +166,7 @@ private fun PlaceTitleRow(
     }
   Row(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.SpaceBetween,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Row(
@@ -216,13 +211,16 @@ private fun PlaceTitleRow(
           overflow = TextOverflow.Ellipsis,
         )
         if (!isSidePanel) {
-          Text(
-            text = coordinatesText(place.position).resolve(),
-            style = MaterialTheme.typography.labelSmall,
-            color = supportingColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
+          val distanceAndHeading = wayfindingBadge(item.wayfinding)
+          if (distanceAndHeading.isNotEmpty()) {
+            Text(
+              text = distanceAndHeading,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.primary,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
       }
     }
@@ -236,6 +234,12 @@ private fun PlaceTitleRow(
           modifier = Modifier.size(16.dp),
         )
       }
+    } else {
+      NavigateButton(
+        isNavigating = item.isNavigating,
+        stopLabel = stringResource(Res.string.app_stop_navigation),
+        onToggle = onToggleNavigation,
+      )
     }
   }
 }

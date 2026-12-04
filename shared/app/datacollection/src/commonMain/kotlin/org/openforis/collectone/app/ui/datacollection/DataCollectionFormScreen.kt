@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,6 +31,11 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_data_collection_form_fallback_title
+import org.openforis.collectone.app.resources.app_discard_collected_data_confirm
+import org.openforis.collectone.app.resources.app_discard_collected_data_keep
+import org.openforis.collectone.app.resources.app_discard_collected_data_message
+import org.openforis.collectone.app.resources.app_discard_collected_data_title
+import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.app.ui.datacollection.form.EntityRefStepMapOrListSelector
 import org.openforis.collectone.app.ui.datacollection.form.FormTargetContext
@@ -142,7 +149,7 @@ fun DataCollectionFormScreen(
       MobileFormTopBar(
         title = resolvedTitle,
         progress = (controller.currentStepIndex + 1f) / controller.totalSteps.coerceAtLeast(1),
-        onClose = { actions.closeActiveFormRunner() },
+        onClose = { actions.requestCloseActiveFormRunner() },
         subtitle = formTargetContext,
       )
       if (uiState.survey.isActiveSurveyPublicData) {
@@ -171,7 +178,7 @@ fun DataCollectionFormScreen(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
           MobileFormRunner(
             controller = controller,
-            onClose = { actions.closeActiveFormRunner() },
+            onClose = { actions.requestCloseActiveFormRunner() },
             onSubmitted = { result: FinalizationResult.Success ->
               actions.completeActiveFormSubmission(
                 recordInstance = result.recordInstance,
@@ -191,5 +198,26 @@ fun DataCollectionFormScreen(
         }
       }
     }
+  }
+
+  if (uiState.openForm.isConfirmingDiscard) {
+    AlertDialog(
+      onDismissRequest = { actions.cancelDiscardActiveFormRunner() },
+      title = { Text(stringResource(Res.string.app_discard_collected_data_title)) },
+      text = { Text(stringResource(Res.string.app_discard_collected_data_message)) },
+      confirmButton = {
+        TextButton(onClick = { actions.confirmDiscardActiveFormRunner() }) {
+          Text(
+            text = stringResource(Res.string.app_discard_collected_data_confirm),
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { actions.cancelDiscardActiveFormRunner() }) {
+          Text(stringResource(Res.string.app_discard_collected_data_keep))
+        }
+      },
+    )
   }
 }

@@ -407,4 +407,5 @@
   <string name="forms_incompatible_type_file">Faili</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Maswali ya aina ya %1$s hayapatikani kwenye %2$s. Swali hili litarukwa. Wasiliana na mratibu wa utafiti ili kutatua hili.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
 </resources>

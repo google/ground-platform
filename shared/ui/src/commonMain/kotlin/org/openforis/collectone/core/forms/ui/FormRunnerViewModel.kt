@@ -67,6 +67,7 @@ class FormRunnerViewModel(
   )
 
   private val baseSkippedFieldPaths: Set<String> = session.environment.skippedFieldPaths
+  private val initialRecordInstance = session.state.recordInstance
 
   private val mutableUiState =
     MutableStateFlow(
@@ -100,6 +101,9 @@ class FormRunnerViewModel(
 
   val submissionResult: FinalizationResult?
     get() = uiState.value.submissionResult
+
+  /** Whether the collector has entered or changed any values since opening the form. */
+  fun hasUnsavedChanges(): Boolean = formState.recordInstance != initialRecordInstance
 
   /** Map editing state of each geo question shown so far, by canonical path. */
   private val geoEditStates = mutableMapOf<String, GeoEditState>()

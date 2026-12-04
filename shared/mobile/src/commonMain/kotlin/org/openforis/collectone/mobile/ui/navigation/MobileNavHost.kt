@@ -290,7 +290,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
     LaunchedEffect(Unit) { state.navigator.back() }
     return
   }
-  MobileBackHandler(onBack = dataCollection::closeActiveFormRunner)
+  MobileBackHandler(onBack = dataCollection::requestCloseActiveFormRunner)
   val mapUiState by surveyMap.uiState.collectAsState()
   val mapImageryUiState by surveyMapImagery.uiState.collectAsState()
   val uploadsUiState by koinSessionViewModel<UploadsViewModel>().uiState.collectAsState()
@@ -395,5 +395,9 @@ private fun SettingsDestination(state: MobileAppState) {
 
 @Composable
 private fun AboutDestination(state: MobileAppState) {
-  MainSurveyPage(state) { AboutScreen(onBack = state::closeDrawerSubView) }
+  val settings = koinSessionViewModel<SettingsViewModel>()
+  val settingsUiState by settings.uiState.collectAsState()
+  MainSurveyPage(state) {
+    AboutScreen(storage = settingsUiState.storage, onBack = state::closeDrawerSubView)
+  }
 }

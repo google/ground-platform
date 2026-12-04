@@ -528,4 +528,8 @@
   <string name="app_risk_other_metrics_heading">CÁC CHỈ SỐ WHISP KHÁC</string>
   <string name="app_risk_all_fields_toggle">Tất cả trường Whisp (%1$d)</string>
   <string name="app_risk_no_nonzero_layers">Không phát hiện chồng lấn (0 trên tất cả các lớp).</string>
+  <string name="app_discard_collected_data_title">Discard collected data?</string>
+  <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
+  <string name="app_discard_collected_data_confirm">Discard</string>
+  <string name="app_discard_collected_data_keep">Keep editing</string>
 </resources>

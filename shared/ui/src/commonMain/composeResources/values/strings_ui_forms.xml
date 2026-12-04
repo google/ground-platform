@@ -242,8 +242,8 @@
   <string name="forms_accuracy">Accuracy</string>
   <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m), %4$s = label of the Add point button. -->
   <string name="forms_geo_saved_point">Saved point: %1$s, %2$s (%3$s) — tap "%4$s" to update, or use Undo / Redo</string>
-  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). "Next →" is the Next button. -->
-  <string name="forms_geo_location_captured">Location captured: %1$s, %2$s (%3$s) — tap "Next →" to continue, or use Undo / Redo</string>
+  <!-- %1$s = latitude, %2$s = longitude, %3$s = accuracy (e.g. ±3.2 m). -->
+  <string name="forms_geo_location_captured">Location captured: %1$s, %2$s (%3$s)</string>
   <!-- %1$s = label of the Add point button. -->
   <string name="forms_geo_map_panned_hint">Map panned — tap "%1$s" below to record this point</string>
   <!-- %1$s = label of the Capture location button. -->
@@ -261,6 +261,8 @@
   <string name="forms_zoom_out">Zoom out</string>
   <!-- Map overlay. %1$s = GPS accuracy (e.g. ±3.2 m), %2$s = map zoom level; "z" abbreviates zoom. -->
   <string name="forms_gps_accuracy_zoom">GPS %1$s • %2$sz</string>
+  <!-- Map overlay matching the main map GPS chip. %1$s = GPS accuracy (e.g. ±3.2 m). -->
+  <string name="forms_gps_status">GPS • %1$s</string>
 
   <!-- Line (geotrace) and polygon (geoshape) questions -->
   <!-- Button that records the device's current GPS position as a new vertex. -->
@@ -288,15 +290,15 @@
   </plurals>
   <string name="forms_geo_target_point_coordinates">Target Point Coordinates</string>
   <string name="forms_gps_location">GPS Location</string>
-  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <!-- %1$d = number of vertices captured. -->
   <plurals name="forms_geometry_polygon_ready">
-    <item quantity="one">%1$d vertex captured • Closed polygon ready — tap "Next →" to continue or add more vertices</item>
-    <item quantity="other">%1$d vertices captured • Closed polygon ready — tap "Next →" to continue or add more vertices</item>
+    <item quantity="one">%1$d vertex captured • Closed polygon ready</item>
+    <item quantity="other">%1$d vertices captured • Closed polygon ready</item>
   </plurals>
-  <!-- %1$d = number of vertices captured. "Next →" is the Next button. -->
+  <!-- %1$d = number of vertices captured. -->
   <plurals name="forms_geometry_line_ready">
-    <item quantity="one">%1$d vertex captured • Linestring ready — tap "Next →" to continue or add more vertices</item>
-    <item quantity="other">%1$d vertices captured • Linestring ready — tap "Next →" to continue or add more vertices</item>
+    <item quantity="one">%1$d vertex captured • Linestring ready</item>
+    <item quantity="other">%1$d vertices captured • Linestring ready</item>
   </plurals>
   <!-- %1$d = number of vertices still needed, %2$s = label of the button that records a vertex. -->
   <plurals name="forms_geometry_polygon_need_more">

@@ -194,56 +194,6 @@ fun SettingsScreen(
           onValueChanged = { onMeasurementUnitsChange(MeasurementUnitSystem.valueOf(it)) },
         )
       }
-
-      HorizontalDivider()
-
-      // Device Storage Section, when the device can measure its storage
-      if (storage != null) {
-        SettingsCategory(title = stringResource(Res.string.mobile_settings_storage_title)) {
-          Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            DeviceStorageBreakdownCard(storage = storage)
-          }
-        }
-
-        HorizontalDivider()
-      }
-
-      // Help Section
-      SettingsCategory(title = stringResource(UiRes.string.help_title)) {
-        SettingsItem(
-          icon = Icons.AutoMirrored.Outlined.OpenInNew,
-          title = stringResource(UiRes.string.visit_website_title),
-          summary = WEBSITE_URL,
-          onClick = onVisitWebsiteClick,
-        )
-      }
-
-      if (visitedWebsiteNotice != null) {
-        Surface(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-          shape = MaterialTheme.shapes.small,
-          color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-          Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.Check,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSecondaryContainer,
-              modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-              text =
-                stringResource(Res.string.mobile_settings_opened_website, visitedWebsiteNotice),
-              style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-              color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-          }
-        }
-      }
     }
   }
 }

@@ -13,14 +13,19 @@
  */
 package org.openforis.collectone.mobile.ui.about
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -29,25 +34,40 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.DeviceStorageInfo
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.ui.common.AboutContent
 import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.core.forms.ui.resources.Res as UiRes
+import org.openforis.collectone.core.forms.ui.resources.help_title
+import org.openforis.collectone.core.forms.ui.resources.visit_website_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
+import org.openforis.collectone.mobile.resources.mobile_settings_storage_title
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
+import org.openforis.collectone.mobile.ui.settings.DeviceStorageBreakdownCard
+import org.openforis.collectone.mobile.ui.settings.SettingsCategory
+import org.openforis.collectone.mobile.ui.settings.SettingsItem
+
+private const val WEBSITE_URL = "https://collectone.org"
 
 /**
  * The About screen ([MobileRoute.About]), opened from the navigation drawer: the product name and
- * app version, what Collect One is for and its mission, and the link to the project's contributors
- * ([AboutContent], shared with the web console), in a scrolling column under a top bar whose Back
- * arrow calls [onBack].
+ * app version, what Collect One is for and its mission, device storage breakdown, website link, and
+ * the link to the project's contributors ([AboutContent], shared with the web console), in a
+ * scrolling column under a top bar whose Back arrow calls [onBack].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AboutScreen(onBack: () -> Unit) {
+internal fun AboutScreen(
+  onBack: () -> Unit,
+  storage: DeviceStorageInfo? = null,
+) {
+  val uriHandler = LocalUriHandler.current
   Scaffold(
     topBar = {
       TopAppBar(
@@ -73,10 +93,29 @@ internal fun AboutScreen(onBack: () -> Unit) {
       modifier =
         Modifier.fillMaxSize()
           .padding(innerPadding)
-          .verticalScroll(rememberScrollState())
-          .padding(horizontal = 24.dp, vertical = 16.dp)
+          .verticalScroll(rememberScrollState()),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      AboutContent()
+      Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
+        AboutContent()
+      }
+      if (storage != null) {
+        HorizontalDivider()
+        SettingsCategory(title = stringResource(Res.string.mobile_settings_storage_title)) {
+          Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            DeviceStorageBreakdownCard(storage = storage)
+          }
+        }
+      }
+      HorizontalDivider()
+      SettingsCategory(title = stringResource(UiRes.string.help_title)) {
+        SettingsItem(
+          icon = Icons.AutoMirrored.Outlined.OpenInNew,
+          title = stringResource(UiRes.string.visit_website_title),
+          summary = WEBSITE_URL,
+          onClick = { uriHandler.openUri(WEBSITE_URL) },
+        )
+      }
     }
   }
 }

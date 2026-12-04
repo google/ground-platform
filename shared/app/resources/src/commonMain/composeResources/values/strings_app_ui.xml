@@ -34,6 +34,10 @@
   <string name="app_continue">Continue</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Cancel</string>
+  <string name="app_discard_collected_data_title">Discard collected data?</string>
+  <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
+  <string name="app_discard_collected_data_confirm">Discard</string>
+  <string name="app_discard_collected_data_keep">Keep editing</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Viewport: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

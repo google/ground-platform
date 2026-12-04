@@ -52,6 +52,7 @@ internal fun EntityBottomSheetCard(
       entity = entity,
       onClose = onReturnToList,
       layer = uiState.layer,
+      showStatusChip = false,
       circularCloseButton = true,
       statusAccessory = {
         SyncStatusIndicatorBadge(

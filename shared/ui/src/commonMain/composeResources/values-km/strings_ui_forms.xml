@@ -392,4 +392,5 @@
   <string name="forms_incompatible_type_file">ឯកសារ</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">សំណួរប្រភេទ %1$s មិនអាចប្រើបាននៅលើ %2$s ទេ។ សំណួរនេះនឹងត្រូវរំលង។ សូមទាក់ទងអ្នករៀបចំការស្ទង់មតិដើម្បីដោះស្រាយបញ្ហានេះ។</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
 </resources>

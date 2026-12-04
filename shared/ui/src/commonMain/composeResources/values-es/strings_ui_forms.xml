@@ -407,4 +407,5 @@
   <string name="forms_incompatible_type_file">Archivo</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Las preguntas de tipo %1$s no están disponibles en %2$s. Esta pregunta se omitirá. Comuníquese con la persona organizadora de la encuesta para resolverlo.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
 </resources>

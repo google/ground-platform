@@ -137,7 +137,7 @@ internal fun EntityListRow(
         EntityLayerMarker(entity = entity, layer = layer)
         Text(
           text = entity.displayTitle,
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodyLarge,
           fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
           color =
             if (isSelected) {

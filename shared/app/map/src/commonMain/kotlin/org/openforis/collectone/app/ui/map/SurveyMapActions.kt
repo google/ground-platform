@@ -41,6 +41,9 @@ interface SurveyMapCameraActions {
   /** Records where the map camera settled after a gesture or an explicit camera move. */
   fun syncMapCamera(camera: CameraPosition)
 
+  /** Records that the user started moving the map camera by gesture. */
+  fun onCameraGestureStarted() {}
+
   /** Records a zoom the map camera applied itself (e.g. fitting a selected feature). */
   fun syncMapZoomDelta(zoomDelta: Float)
 

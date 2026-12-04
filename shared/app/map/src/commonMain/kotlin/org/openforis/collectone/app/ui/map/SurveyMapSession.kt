@@ -70,14 +70,23 @@ internal data class SurveyMapSession(
       mapPanOffsetY = (mapPanOffsetY + deltaY).coerceIn(-MAX_PAN, MAX_PAN),
     )
 
-  /** Camera following the user again, at the screen center. */
+  /** Camera following the user again, at the screen center (zooming in to default if zoomed out). */
   fun recentered(): SurveyMapSession =
     copy(
       isCameraFollowingUser = true,
       locationLockState = LocationLockState.LOCKED,
       mapPanOffsetX = 0f,
       mapPanOffsetY = 0f,
+      mapZoomDelta = maxOf(mapZoomDelta, 0f),
     )
+
+  /** Marks the camera as panned as soon as a user gesture begins. */
+  fun pannedStarted(): SurveyMapSession =
+    if (isCameraFollowingUser) {
+      copy(isCameraFollowingUser = false, locationLockState = LocationLockState.PANNED)
+    } else {
+      this
+    }
 
   /** Zoom delta set to [zoomDelta] (clamped to [range]). */
   fun zoomedTo(zoomDelta: Float, range: ClosedFloatingPointRange<Float>): SurveyMapSession =

@@ -54,6 +54,7 @@ class SurveyMapCameraController(
   private val desired: () -> CameraPosition,
   private val onSettled: (CameraPosition) -> Unit,
   private val isFollowingUser: () -> Boolean = { false },
+  private val onGestureStarted: () -> Unit = {},
 ) {
   private var explicitMove: Job? = null
   private var gestureInProgress = false
@@ -100,7 +101,12 @@ class SurveyMapCameraController(
   private fun launchGestureTracking() {
     scope.launch {
       snapshotFlow { camera.position to camera.isMovingByGesture }
-        .collect { (_, byGesture) -> if (byGesture) gestureInProgress = true }
+        .collect { (_, byGesture) ->
+          if (byGesture && !gestureInProgress) {
+            gestureInProgress = true
+            onGestureStarted()
+          }
+        }
     }
   }
 
@@ -157,6 +163,7 @@ fun rememberSurveyMapCamera(
     },
     onSettled = { currentActions.syncMapCamera(it) },
     isFollowingUser = { currentUiState.camera.isCameraFollowingUser },
+    onGestureStarted = { currentActions.onCameraGestureStarted() },
   )
 }
 
@@ -168,10 +175,12 @@ fun rememberSurveyMapCamera(
   desired: () -> CameraPosition,
   onSettled: (CameraPosition) -> Unit,
   isFollowingUser: () -> Boolean = { false },
+  onGestureStarted: () -> Unit = {},
 ): SurveyMapCameraController {
   val currentDesired by rememberUpdatedState(desired)
   val currentOnSettled by rememberUpdatedState(onSettled)
   val currentIsFollowingUser by rememberUpdatedState(isFollowingUser)
+  val currentOnGestureStarted by rememberUpdatedState(onGestureStarted)
   val camera = rememberMapCameraState(desired())
   val scope = rememberCoroutineScope()
   val controller =
@@ -182,6 +191,7 @@ fun rememberSurveyMapCamera(
         desired = { currentDesired() },
         onSettled = { currentOnSettled(it) },
         isFollowingUser = { currentIsFollowingUser() },
+        onGestureStarted = { currentOnGestureStarted() },
       )
     }
   LaunchedEffect(controller) { controller.follow() }

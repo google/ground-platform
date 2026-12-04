@@ -61,7 +61,8 @@ import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.FormLauncher
-import org.openforis.collectone.app.ui.datacollection.NavigateAction
+import org.openforis.collectone.app.ui.datacollection.NavigateButton
+import org.openforis.collectone.app.ui.datacollection.WayfindingDistanceText
 import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.Button
@@ -119,21 +120,30 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
   val entity = uiState.entity
   val pendingCount = uiState.pendingUploadCount
   val launchers = uiState.formLaunchers
-  if (!entity.hasGeometry && launchers.isEmpty() && pendingCount == 0) return
-  FlowRow(
+  val showNavigateButton = entity.hasGeometry && !uiState.isNavigating
+  val hasWayfinding = entity.hasGeometry && uiState.wayfinding != null
+  if (!hasWayfinding && !showNavigateButton && launchers.isEmpty() && pendingCount == 0) return
+  Column(
     modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
-    itemVerticalAlignment = Alignment.CenterVertically,
   ) {
     if (entity.hasGeometry) {
-      NavigateAction(
-        isNavigating = uiState.isNavigating,
-        wayfinding = uiState.wayfinding,
-        stopLabel = stringResource(Res.string.app_stop_navigation_short),
-        onToggle = { actions.toggleNavigationToEntity(entity.id) },
-      )
+      WayfindingDistanceText(wayfinding = uiState.wayfinding)
     }
+    if (showNavigateButton || launchers.isNotEmpty() || pendingCount > 0) {
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (showNavigateButton) {
+          NavigateButton(
+            isNavigating = false,
+            stopLabel = stringResource(Res.string.app_stop_navigation_short),
+            onToggle = { actions.toggleNavigationToEntity(entity.id) },
+          )
+        }
     launchers.forEach { (form, isEnabled) ->
       Button(
         onClick = { actions.launchFormForEntity(entity.id, form.id) },
@@ -171,6 +181,8 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
           )
         },
       )
+    }
+      }
     }
   }
 }

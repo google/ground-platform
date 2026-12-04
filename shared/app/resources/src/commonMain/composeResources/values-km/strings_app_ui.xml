@@ -528,4 +528,8 @@
   <string name="app_risk_other_metrics_heading">រង្វាស់ WHISP ផ្សេងទៀត</string>
   <string name="app_risk_all_fields_toggle">វាល Whisp ទាំងអស់ (%1$d)</string>
   <string name="app_risk_no_nonzero_layers">មិនបានរកឃើញការត្រួតគ្នាទេ (0 លើគ្រប់ស្រទាប់)។</string>
+  <string name="app_discard_collected_data_title">Discard collected data?</string>
+  <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
+  <string name="app_discard_collected_data_confirm">Discard</string>
+  <string name="app_discard_collected_data_keep">Keep editing</string>
 </resources>

@@ -52,8 +52,9 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_cancel
-import org.openforis.collectone.app.resources.app_continue_with_entity
 import org.openforis.collectone.app.resources.app_entity_ref_no_preselection
+import org.openforis.collectone.core.forms.ui.resources.Res as FormsRes
+import org.openforis.collectone.core.forms.ui.resources.forms_next
 import org.openforis.collectone.app.resources.app_entity_ref_step_badge
 import org.openforis.collectone.app.resources.app_ready
 import org.openforis.collectone.app.resources.app_select_from_list
@@ -121,9 +122,12 @@ internal fun EntityRefStepMapOrListSelector(
         allDatasetCandidates = allDatasetCandidates,
       )
 
-      // Currently selected map feature (if chosen): an outlined card on the selector's own
-      // background (`surface`), with a primary outline marking the selection.
-      if (selectedEntity != null) {
+      // In list mode, show the selected entity card if chosen; in map mode the selected item is
+      // shown directly on the map instead.
+      if (
+        selectedEntity != null &&
+          uiState.openForm.entityRefSelectorViewMode != MainSurveyViewMode.MAP
+      ) {
         EntityRefSelectedEntityCard(
           selectedEntity = selectedEntity,
           distanceAndBearingToEntity = distanceAndBearingToEntity,
@@ -343,7 +347,7 @@ private fun EntityRefStepActionBar(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      TextButton(onClick = { actions.closeActiveFormRunner() }) {
+      TextButton(onClick = { actions.requestCloseActiveFormRunner() }) {
         Text(
           stringResource(Res.string.app_cancel),
           maxLines = 1,
@@ -360,10 +364,7 @@ private fun EntityRefStepActionBar(
         Text(
           text =
             if (selectedEntity != null) {
-              stringResource(
-                Res.string.app_continue_with_entity,
-                selectedEntity.label.substringBefore(" •"),
-              )
+              stringResource(FormsRes.string.forms_next)
             } else {
               stringResource(
                 Res.string.app_select_target_to_continue,

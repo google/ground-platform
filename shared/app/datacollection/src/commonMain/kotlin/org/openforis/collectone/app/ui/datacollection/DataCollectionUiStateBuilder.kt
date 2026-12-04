@@ -78,6 +78,7 @@ internal fun buildDataCollectionUiState(
         activeDataCollectionFormId = session.activeFormId,
         wasFormLaunchedWithoutEntity = session.wasFormLaunchedWithoutEntity,
         isSubmissionConfirmationShown = session.isSubmissionConfirmationShown,
+        isConfirmingDiscard = session.isConfirmingDiscard,
         isAvailableFormsSheetOpen = session.isAvailableFormsSheetOpen,
         entityRefSelectorViewMode = session.entityRefSelectorViewMode,
         entityRefSearchQuery = session.entityRefSearchQuery,

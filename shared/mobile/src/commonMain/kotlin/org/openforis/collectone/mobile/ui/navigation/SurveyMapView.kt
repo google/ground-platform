@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SatelliteAlt
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -348,6 +350,7 @@ internal fun SurveyMapView(
                         .orEmpty(),
                     onRecenter = mapActions::recenterMapOnUser,
                     modifier = Modifier.testTag(GNSS_STATUS_CHIP_TAG),
+                    statusIcon = Icons.Outlined.SatelliteAlt,
                     size = MapStatusChipSize.LARGE,
                   )
                 }

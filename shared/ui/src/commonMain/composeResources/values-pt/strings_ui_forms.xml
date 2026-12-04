@@ -422,4 +422,5 @@
   <string name="forms_incompatible_type_file">Arquivo</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Perguntas do tipo %1$s não estão disponíveis em %2$s. Esta pergunta será ignorada. Entre em contato com a organização da pesquisa para resolver isso.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
 </resources>

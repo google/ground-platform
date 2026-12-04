@@ -277,6 +277,8 @@ data class OpenFormState(
   val isSubmissionConfirmationShown: Boolean = false,
   /** Whether the Available Forms sheet (mobile FAB) is open. */
   val isAvailableFormsSheetOpen: Boolean = false,
+  /** Whether the discard-collected-data confirmation dialog is shown before closing the form. */
+  val isConfirmingDiscard: Boolean = false,
   /** `Map` or `List` picker at the `entityref` step. */
   val entityRefSelectorViewMode: MainSurveyViewMode = MainSurveyViewMode.MAP,
   /** Search query of the `entityref` step's `List` picker. */

@@ -392,4 +392,5 @@
   <string name="forms_incompatible_type_file">Tệp</string>
   <!-- %1$s = question type; %2$s = variant name. -->
   <string name="forms_variant_incompatible_warning">Câu hỏi loại %1$s không khả dụng trên %2$s. Câu hỏi này sẽ được bỏ qua. Vui lòng liên hệ người tổ chức khảo sát để khắc phục.</string>
+  <string name="forms_gps_status">GPS • %1$s</string>
 </resources>

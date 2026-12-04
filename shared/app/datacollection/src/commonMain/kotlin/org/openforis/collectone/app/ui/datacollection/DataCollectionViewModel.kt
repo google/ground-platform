@@ -420,6 +420,28 @@ class DataCollectionViewModel(
     }
   }
 
+  override fun requestCloseActiveFormRunner() {
+    val current = ui
+    val controller = current.openForm.activeFormRunnerViewModel
+    if (
+      controller != null &&
+        controller.hasUnsavedChanges() &&
+        !current.openForm.isSubmissionConfirmationShown
+    ) {
+      session.update { it.copy(isConfirmingDiscard = true) }
+    } else {
+      closeActiveFormRunner()
+    }
+  }
+
+  override fun confirmDiscardActiveFormRunner() {
+    closeActiveFormRunner()
+  }
+
+  override fun cancelDiscardActiveFormRunner() {
+    session.update { it.copy(isConfirmingDiscard = false) }
+  }
+
   override fun closeActiveFormRunner() {
     val wasOpen = ui.isDataCollectionFormOpen
     setController(null)
@@ -429,6 +451,7 @@ class DataCollectionViewModel(
         activeFormId = null,
         wasFormLaunchedWithoutEntity = false,
         isSubmissionConfirmationShown = false,
+        isConfirmingDiscard = false,
         entityRefSearchQuery = "",
       )
     }

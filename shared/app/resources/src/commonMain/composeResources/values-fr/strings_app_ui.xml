@@ -533,4 +533,8 @@
   <string name="app_risk_other_metrics_heading">AUTRES MÉTRIQUES WHISP</string>
   <string name="app_risk_all_fields_toggle">Tous les champs Whisp (%1$d)</string>
   <string name="app_risk_no_nonzero_layers">Aucun chevauchement détecté (0 sur toutes les couches).</string>
+  <string name="app_discard_collected_data_title">Discard collected data?</string>
+  <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
+  <string name="app_discard_collected_data_confirm">Discard</string>
+  <string name="app_discard_collected_data_keep">Keep editing</string>
 </resources>

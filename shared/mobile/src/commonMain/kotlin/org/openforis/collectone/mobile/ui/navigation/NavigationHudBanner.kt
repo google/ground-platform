@@ -92,13 +92,6 @@ internal fun StraightLineNavigationHudBanner(
       NavigationTargetKind.PLACE -> colors.secondaryContainer
       NavigationTargetKind.SUBMISSION -> colors.inversePrimary
     }
-  val kindLabel =
-    when (navState.targetKind) {
-      NavigationTargetKind.ENTITY ->
-        stringResource(Res.string.mobile_wayfinding_entity, targetTypeLabel)
-      NavigationTargetKind.PLACE -> stringResource(Res.string.mobile_wayfinding_place)
-      NavigationTargetKind.SUBMISSION -> stringResource(Res.string.mobile_wayfinding_submission)
-    }
 
   Surface(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
@@ -139,24 +132,8 @@ internal fun StraightLineNavigationHudBanner(
             }
           }
 
-          // Target Type Pill, Title & Subtitle
+          // Title & Subtitle
           Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Surface(
-              shape = CircleShape,
-              color = colors.secondaryContainer,
-              contentColor = colors.onSecondaryContainer,
-            ) {
-              Text(
-                text = kindLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onSecondaryContainer,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-              )
-            }
-
             Text(
               text = navState.targetTitle,
               style = MaterialTheme.typography.titleSmall,
@@ -249,20 +226,20 @@ internal fun StraightLineNavigationHudBanner(
               border = BorderStroke(1.dp, colors.error.copy(alpha = 0.6f)),
             ) {
               Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
               ) {
                 Icon(
                   imageVector = Icons.Outlined.Close,
                   contentDescription =
                     stringResource(Res.string.mobile_stop_navigation_content_description),
                   tint = colors.onErrorContainer,
-                  modifier = Modifier.size(14.dp),
+                  modifier = Modifier.size(18.dp),
                 )
                 Text(
                   text = stringResource(Res.string.mobile_stop),
-                  style = MaterialTheme.typography.labelSmall,
+                  style = MaterialTheme.typography.labelLarge,
                   color = colors.onErrorContainer,
                   fontWeight = FontWeight.Bold,
                   maxLines = 1,

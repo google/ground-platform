@@ -198,6 +198,10 @@ class SurveyMapViewModel(
     }
   }
 
+  override fun onCameraGestureStarted() {
+    session.update { it.pannedStarted() }
+  }
+
   override fun syncMapZoomDelta(zoomDelta: Float) {
     if (zoomDelta.isNaN()) return
     val next = session.value.zoomedTo(zoomDelta, SurveyMapSession.SYNC_ZOOM_RANGE)

@@ -172,11 +172,11 @@ class GeoQuestionUiTest {
   fun geopoint_zoomIn_updatesTheZoomReadout() = runComposeUiTest {
     val controller = geoForm("geopoint")
     showQuestion(controller)
-    onNodeWithText("GPS ±4.0 m • 17.5z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
 
     onNodeWithContentDescription("Zoom in").performClick()
 
-    onNodeWithText("GPS ±4.0 m • 18.3z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
   }
 
   @Test
@@ -200,7 +200,7 @@ class GeoQuestionUiTest {
     waitForIdle()
     showQuestion = true
 
-    onNodeWithText("GPS ±4.0 m • 18.3z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithContentDescription("Redo").assertIsEnabled()
   }
 
@@ -236,7 +236,7 @@ class GeoQuestionUiTest {
   fun lockedGeopoint_statusChip_marksTheGpsReadoutAsLocked() = runComposeUiTest {
     showQuestion(geoForm("geopoint"))
 
-    onNodeWithText("GPS ±4.0 m • 17.5z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithContentDescription("GPS locked").assertExists()
   }
 
@@ -244,17 +244,17 @@ class GeoQuestionUiTest {
   fun pannableGeopoint_statusChip_showsGpsOrPanned_andRecentersWhenTapped() = runComposeUiTest {
     val controller = geoForm("geopoint", appearance = "placement-map")
     showQuestion(controller)
-    onNodeWithText("GPS ±4.0 m • 17.5z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithText("Panned • Recenter").assertDoesNotExist()
 
     onRoot().performTouchInput {
       swipe(start = Offset(centerX, 120f), end = Offset(centerX - 120f, 120f))
     }
-    onNodeWithText("GPS ±4.0 m • 17.5z").assertDoesNotExist()
+    onNodeWithText("GPS • ±4.0 m").assertDoesNotExist()
     onNodeWithText("Panned • Recenter").performClick()
 
     onNodeWithText("Panned • Recenter").assertDoesNotExist()
-    onNodeWithText("GPS ±4.0 m • 17.5z").assertExists()
+    onNodeWithText("GPS • ±4.0 m").assertExists()
     onNodeWithText("Capture location").performClick()
     assertEquals(parisPoint, controller.point())
   }

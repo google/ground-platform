@@ -308,9 +308,9 @@ class SurveyBottomSheetContentUiTest {
 
       onNodeWithText("Coordinates (0.4210°S, 36.9505°E)").assertExists()
       onNodeWithText("GPS Coordinates • $surveyLocation • Direct coordinate lookup").assertExists()
-      // The coordinates are a line of their own; the category and coordinates chips and the
-      // fly-to button are gone.
-      onNodeWithText("0.4210°S, 36.9505°E").assertExists()
+      // Distance & direction replace coordinates inlined; the category and coordinates chips and
+      // the fly-to button are gone.
+      onNodeWithText("0.4210°S, 36.9505°E").assertDoesNotExist()
       onNodeWithText("GPS Coordinates").assertDoesNotExist()
       onNodeWithContentDescription("Fly to place").assertDoesNotExist()
       onAllNodesWithText("Navigate").assertCountEquals(1)
@@ -323,7 +323,7 @@ class SurveyBottomSheetContentUiTest {
     }
 
   @Test
-  fun selectedEntity_navigateButtonStartsAndEndsNavigation() = runComposeUiTest {
+  fun selectedEntity_navigateButtonStartsNavigation_andOmitsEndFromBottomCard() = runComposeUiTest {
     session.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
     val entity = entityWithSubmissions
     session.viewModels.surveyMap.selectEntity(entity.id)
@@ -333,8 +333,9 @@ class SurveyBottomSheetContentUiTest {
     onNodeWithText("Navigate").performClick()
     waitForIdle()
     assertNotNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
+    onNodeWithText("End").assertDoesNotExist()
 
-    onNodeWithText("End").performClick()
+    session.viewModels.surveyMapWayfinding.stopNavigation()
     waitForIdle()
     assertNull(session.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     onNodeWithText("Navigate").assertExists()

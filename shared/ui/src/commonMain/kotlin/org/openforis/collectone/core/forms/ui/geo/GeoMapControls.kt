@@ -52,7 +52,7 @@ import org.openforis.collectone.core.forms.ui.controls.OutlinedIconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.core.forms.ui.resources.Res
-import org.openforis.collectone.core.forms.ui.resources.forms_gps_accuracy_zoom
+import org.openforis.collectone.core.forms.ui.resources.forms_gps_status
 import org.openforis.collectone.core.forms.ui.resources.forms_redo
 import org.openforis.collectone.core.forms.ui.resources.forms_undo
 import org.openforis.collectone.core.forms.ui.resources.forms_zoom_in
@@ -81,7 +81,7 @@ private const val OVERLAY_ALPHA = 0.88f
 internal fun BoxScope.GeoMapStatusChip(
   isPanned: Boolean,
   accuracyMeters: Double?,
-  zoomLevel: Float,
+  @Suppress("UNUSED_PARAMETER") zoomLevel: Float,
   onRecenter: () -> Unit,
   lockedDescription: String? = null,
   walkingText: String? = null,
@@ -91,9 +91,8 @@ internal fun BoxScope.GeoMapStatusChip(
     statusText =
       walkingText
         ?: stringResource(
-          Res.string.forms_gps_accuracy_zoom,
+          Res.string.forms_gps_status,
           formatGeoPointAccuracy(accuracyMeters),
-          ((zoomLevel * 10f).roundToInt() / 10f).toString(),
         ),
     onRecenter = onRecenter,
     modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
@@ -101,10 +100,11 @@ internal fun BoxScope.GeoMapStatusChip(
       if (walkingText == null && lockedDescription != null) {
         Icons.Default.Lock
       } else {
-        Icons.Default.LocationOn
+        SatelliteAltIcon
       },
     statusIconDescription = lockedDescription,
     isStatusHighlighted = walkingText != null,
+    size = MapStatusChipSize.LARGE,
   )
 }
 

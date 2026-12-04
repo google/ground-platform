@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
+import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
 import org.openforis.collectone.core.version.MobileUpdateStatus
@@ -96,7 +97,7 @@ fun MobileScreenHost(
           )
         }
         BackendErrorBanner(
-          error = backendError,
+          error = backendError?.takeUnless { it.error is DomainError.Network },
           onRetry = state.dataHolder::retryBackendSync,
           onDismiss = state.dataHolder::dismissBackendError,
         )

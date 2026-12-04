@@ -22,8 +22,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.materialIcon
+import androidx.compose.material.icons.materialPath
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,13 +82,63 @@ enum class MapStatusChipSize(
  * - otherwise it shows [statusText] (for example the GPS accuracy) next to [statusIcon], in the
  *   highlight color when [isStatusHighlighted].
  */
+internal val SatelliteAltIcon: ImageVector by lazy {
+  materialIcon(name = "Outlined.SatelliteAlt") {
+    materialPath {
+      moveTo(19.0f, 3.0f)
+      horizontalLineToRelative(-6.0f)
+      verticalLineToRelative(2.0f)
+      horizontalLineToRelative(6.0f)
+      verticalLineToRelative(6.0f)
+      horizontalLineToRelative(2.0f)
+      verticalLineTo(5.0f)
+      curveToRelative(0.0f, -1.1f, -0.9f, -2.0f, -2.0f, -2.0f)
+      close()
+      moveTo(17.0f, 7.0f)
+      horizontalLineToRelative(-4.0f)
+      verticalLineToRelative(2.0f)
+      horizontalLineToRelative(2.0f)
+      verticalLineToRelative(2.0f)
+      horizontalLineToRelative(2.0f)
+      verticalLineTo(7.0f)
+      close()
+      moveTo(14.3f, 13.7f)
+      lineToRelative(-1.4f, 1.4f)
+      lineToRelative(-4.0f, -4.0f)
+      lineToRelative(1.4f, -1.4f)
+      lineToRelative(4.0f, 4.0f)
+      close()
+      moveTo(16.42f, 12.99f)
+      lineTo(13.59f, 15.82f)
+      curveToRelative(-0.78f, 0.78f, -2.05f, 0.78f, -2.83f, 0.0f)
+      lineToRelative(-2.59f, -2.59f)
+      curveToRelative(-0.78f, -0.78f, -0.78f, -2.05f, 0.0f, -2.83f)
+      lineToRelative(2.83f, -2.83f)
+      lineToRelative(-2.83f, -2.83f)
+      lineTo(2.52f, 10.41f)
+      lineToRelative(2.83f, 2.83f)
+      lineToRelative(1.41f, -1.41f)
+      lineToRelative(1.41f, 1.41f)
+      lineToRelative(-1.41f, 1.41f)
+      lineToRelative(1.41f, 1.41f)
+      lineToRelative(1.41f, -1.41f)
+      lineToRelative(1.41f, 1.41f)
+      lineToRelative(-1.41f, 1.41f)
+      lineToRelative(2.83f, 2.83f)
+      lineToRelative(5.66f, -5.66f)
+      lineToRelative(-1.66f, -1.41f)
+      close()
+    }
+  }
+}
+
 @Composable
 fun MapStatusChip(
   isPanned: Boolean,
   statusText: String,
   onRecenter: () -> Unit,
   modifier: Modifier = Modifier,
-  statusIcon: ImageVector = Icons.Default.LocationOn,
+  statusIcon: ImageVector = SatelliteAltIcon,
   statusIconDescription: String? = null,
   isStatusHighlighted: Boolean = false,
   size: MapStatusChipSize = MapStatusChipSize.COMPACT,

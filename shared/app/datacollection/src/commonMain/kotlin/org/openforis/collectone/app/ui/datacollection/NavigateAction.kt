@@ -53,31 +53,53 @@ internal fun NavigateAction(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    val distanceAndHeading = wayfindingBadge(wayfinding)
-    if (distanceAndHeading.isNotEmpty()) {
-      Text(
-        text = distanceAndHeading,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        maxLines = 1,
-        softWrap = false,
-      )
-    }
-    Button(
-      onClick = onToggle,
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.Navigation,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-      Spacer(modifier = Modifier.width(6.dp))
-      Text(
-        text = if (isNavigating) stopLabel else stringResource(Res.string.app_navigate),
-        style = MaterialTheme.typography.labelLarge,
-        maxLines = 1,
-      )
-    }
+    WayfindingDistanceText(wayfinding = wayfinding)
+    NavigateButton(isNavigating = isNavigating, stopLabel = stopLabel, onToggle = onToggle)
+  }
+}
+
+/** Distance and heading to a target in the theme's primary color, or nothing when unavailable. */
+@Composable
+internal fun WayfindingDistanceText(
+  wayfinding: StraightLineVector?,
+  modifier: Modifier = Modifier,
+) {
+  val distanceAndHeading = wayfindingBadge(wayfinding)
+  if (distanceAndHeading.isNotEmpty()) {
+    Text(
+      text = distanceAndHeading,
+      style = MaterialTheme.typography.labelLarge,
+      color = MaterialTheme.colorScheme.primary,
+      maxLines = 1,
+      softWrap = false,
+      modifier = modifier,
+    )
+  }
+}
+
+/** Filled pill button that starts straight-line navigation (`Navigate`) or stops it ([stopLabel]). */
+@Composable
+internal fun NavigateButton(
+  isNavigating: Boolean,
+  stopLabel: String,
+  onToggle: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Button(
+    onClick = onToggle,
+    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    modifier = modifier,
+  ) {
+    Icon(
+      imageVector = Icons.Outlined.Navigation,
+      contentDescription = null,
+      modifier = Modifier.size(18.dp),
+    )
+    Spacer(modifier = Modifier.width(6.dp))
+    Text(
+      text = if (isNavigating) stopLabel else stringResource(Res.string.app_navigate),
+      style = MaterialTheme.typography.labelLarge,
+      maxLines = 1,
+    )
   }
 }
