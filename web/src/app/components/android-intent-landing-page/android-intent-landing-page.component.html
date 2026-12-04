@@ -25,13 +25,17 @@
     </ng-container>
 
     <ng-container *ngIf="!isIos">
-      <section i18n="@@app.texts.launchingGround">
-        Launching <strong>Ground</strong>...
+      <section>
+        <ng-container i18n="@@app.texts.launchingGround"
+          >Launching <strong>Ground</strong>...</ng-container
+        >
       </section>
 
-      <section i18n="@@app.texts.installRedirectMessage">
-        If it doesn't open automatically, you will be redirected to Google Play
-        to install it.
+      <section>
+        <ng-container i18n="@@app.texts.installRedirectMessage"
+          >If it doesn't open automatically, you will be redirected to Google
+          Play to install it.</ng-container
+        >
       </section>
 
       <section *ngIf="googlePlayId$ | async as googlePlayId">
