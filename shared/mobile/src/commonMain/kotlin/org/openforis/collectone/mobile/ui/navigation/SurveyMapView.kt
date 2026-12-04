@@ -142,6 +142,22 @@ internal fun SurveyMapView(
   // Where the list returns to when it is collapsed without being dragged: where it was before it
   // was expanded for the user (by a search), else collapsed.
   var listDetentOnCollapse by rememberSaveable { mutableStateOf(ListSheetDetent.COLLAPSED) }
+  // Starting navigation docks the sheet to its bottom peek so the map stays clear. Saved so
+  // dragging the sheet back up while navigating survives configuration changes.
+  val navigationTargetKey =
+    mapUiState.wayfinding.navigationTargetKind?.let { kind ->
+      mapUiState.wayfinding.navigationTargetId?.let { id -> "$kind:$id" }
+    }
+  var collapsedForNavigationKey by rememberSaveable { mutableStateOf<String?>(null) }
+  LaunchedEffect(navigationTargetKey) {
+    if (navigationTargetKey != collapsedForNavigationKey) {
+      collapsedForNavigationKey = navigationTargetKey
+      if (navigationTargetKey != null) {
+        listDocking.detent = ListSheetDetent.COLLAPSED
+        listDetentOnCollapse = ListSheetDetent.COLLAPSED
+      }
+    }
+  }
   // The sheet never hides. Letting go of it below its peek height, which the Hidden state allows,
   // is how a half-docked list is dragged down to collapse.
   val confirmSheetValueChange =

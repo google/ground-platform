@@ -199,6 +199,38 @@ class MainSurveySheetDockingTest {
     it.assertHalfDocked()
   }
 
+  @Test
+  fun startingNavigation_docksFeatureDetailsSheetToBottom_fromHalfAndExpanded() =
+    runMobileNavigationTest {
+      val state = show()
+      it.runOnIdle {
+        state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
+        state.viewModels.surveyMap.selectEntity(NYR_104)
+      }
+      it.waitForIdle()
+      it.assertHalfDocked()
+
+      it.runOnIdle { state.viewModels.surveyMapWayfinding.startNavigationToEntity(NYR_104) }
+      it.waitForIdle()
+      it.assertCollapsed()
+
+      // The user can still drag the sheet back up while navigating.
+      it.dragHandle(-160f)
+      it.assertHalfDocked()
+
+      // Starting navigation again while expanded also docks it to the bottom.
+      it.runOnIdle {
+        state.viewModels.surveyMapWayfinding.stopNavigation()
+        state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
+      }
+      it.waitForIdle()
+      it.runOnIdle { state.viewModels.surveyMapWayfinding.startNavigationToEntity(NYR_104) }
+      it.waitForIdle()
+
+      assertFalse(state.viewModels.surveyMap.uiState.value.selection.isEntityBottomSheetExpanded)
+      it.assertCollapsed()
+    }
+
   private companion object {
     const val NYR_104 = "00000007-640e-5ed7-9874-4d6b6717f21d"
     const val HIDE_LAYER = "Hide layer"
