@@ -139,12 +139,10 @@
     </mat-card>
   </div>
 
-  <p
-    *ngIf="isSearching() && surveys().size === 0"
-    class="no-results"
-    i18n="@@app.surveyList.search.noResults"
-  >
-    No surveys match your search
+  <p *ngIf="isSearching() && surveys().size === 0" class="no-results">
+    <ng-container i18n="@@app.surveyList.search.noResults"
+      >No surveys match your search</ng-container
+    >
   </p>
 </div>
 
