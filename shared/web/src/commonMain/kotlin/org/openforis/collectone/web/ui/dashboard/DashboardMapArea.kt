@@ -437,6 +437,7 @@ private fun DashboardMapBottomOverlays(
           uiState = uiState.dataCollection,
           actions = actions.dataCollection,
           onManageForms = actions.onManageForms,
+          modifier = Modifier.padding(end = 10.dp, bottom = 12.dp),
         )
       }
       if (

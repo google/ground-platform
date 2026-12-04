@@ -33,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +78,12 @@ internal fun WebCollectDataMenuButton(
     singleForm != null &&
       (!singleForm.requiresEntity || uiState.eligibleEntitiesForForm(singleForm).isNotEmpty())
   var expanded by remember { mutableStateOf(false) }
+  val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+  val containerColor =
+    if (isDarkTheme) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+  val contentColor =
+    if (isDarkTheme) MaterialTheme.colorScheme.onPrimary
+    else MaterialTheme.colorScheme.onPrimaryContainer
   Box(modifier = modifier) {
     ExtendedFloatingActionButton(
       text = { Text(text = label, fontWeight = FontWeight.SemiBold) },
@@ -89,8 +96,8 @@ internal fun WebCollectDataMenuButton(
         }
       },
       modifier = Modifier.testTag(WEB_COLLECT_DATA_FAB_TAG),
-      containerColor = MaterialTheme.colorScheme.primary,
-      contentColor = MaterialTheme.colorScheme.onPrimary,
+      containerColor = containerColor,
+      contentColor = contentColor,
       elevation =
         FloatingActionButtonDefaults.elevation(
           defaultElevation = 6.dp,
