@@ -18,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.onClose
 import org.koin.core.module.dsl.withOptions
@@ -247,6 +248,7 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
   single<OrganizationRepository> { OrganizationRepositoryImpl(get(EditStore)) }
   single<LibraryRepository> { LibraryRepositoryImpl(get(EditStore)) }
   single<AuthRepository> {
+    val grpcClient = getOrNull<CollectOneGrpcClient>()
     AuthRepositoryImpl(
       dataSource = AuthDataSource(get(), get(AppScope)),
       // With the host's own store or the device's local database, the signed-in account survives
@@ -256,6 +258,10 @@ private fun Module.repositoryDefinitions(config: AppConfig) {
           ?: getOrNull<LocalDatabaseConnection>()?.let(::SqlDelightSignedInSessionStore)
           ?: InMemorySignedInSessionStore(),
       scope = get(AppScope),
+      verifyAccess =
+        grpcClient?.let { client ->
+          { client.getClientVersionPolicy(GetClientVersionPolicyRequest()) }
+        },
     )
   }
   single<SampleDataRepository> { SampleDataRepositoryImpl(get(), getOrNull()) }

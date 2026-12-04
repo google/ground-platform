@@ -131,50 +131,6 @@ window.AppFirebaseAuthBridge = (function () {
     return (error.code ? error.code + ': ' : '') + (error.message || String(error));
   }
 
-  function passlistPatterns() {
-    const raw = window.COLLECT_ONE_PASSLIST;
-    if (Array.isArray(raw)) {
-      return raw.map((s) => String(s).trim().toLowerCase()).filter(Boolean);
-    }
-    if (typeof raw === 'string' && raw.trim()) {
-      return raw
-        .split(/[,;\n]+/)
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean);
-    }
-    return [];
-  }
-
-  function matchesPasslistPattern(email, domain, pattern) {
-    if (pattern.startsWith('*@*.')) {
-      const suffix = pattern.slice(4);
-      return suffix.length > 0 && (domain === suffix || domain.endsWith('.' + suffix));
-    }
-    if (pattern.startsWith('*.')) {
-      const suffix = pattern.slice(2);
-      return suffix.length > 0 && (domain === suffix || domain.endsWith('.' + suffix));
-    }
-    if (pattern.startsWith('*@')) {
-      const targetDomain = pattern.slice(2);
-      return targetDomain.length > 0 && domain === targetDomain;
-    }
-    if (pattern.startsWith('@')) {
-      const targetDomain = pattern.slice(1);
-      return targetDomain.length > 0 && domain === targetDomain;
-    }
-    return email === pattern;
-  }
-
-  function isEmailPasslisted(email) {
-    const patterns = passlistPatterns();
-    if (patterns.length === 0) return true;
-    const normalized = String(email || '').trim().toLowerCase();
-    const atIndex = normalized.lastIndexOf('@');
-    if (atIndex <= 0 || atIndex === normalized.length - 1) return false;
-    const domain = normalized.slice(atIndex + 1);
-    return patterns.some((pattern) => matchesPasslistPattern(normalized, domain, pattern));
-  }
-
   const DEV_ROLE_KEY = 'COLLECT_ONE_DEV_ROLE';
 
   return {
@@ -221,11 +177,6 @@ window.AppFirebaseAuthBridge = (function () {
       load()
         .then(({ auth, sdk }) =>
           sdk.onAuthStateChanged(auth, (user) => {
-            if (user && !isEmailPasslisted(user.email)) {
-              sdk.signOut(auth).catch(() => {});
-              onChange(null);
-              return;
-            }
             onChange(user ? profile(user) : null);
           })
         )
@@ -238,15 +189,7 @@ window.AppFirebaseAuthBridge = (function () {
         .then(async ({ auth, sdk }) => {
           const provider = new sdk.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: 'select_account' });
-          const result = await sdk.signInWithPopup(auth, provider);
-          if (!isEmailPasslisted(result.user && result.user.email)) {
-            const rejectedEmail = (result.user && result.user.email) || 'unknown account';
-            await sdk.signOut(auth);
-            const err = new Error('Account ' + rejectedEmail + ' is not on the passlist.');
-            err.code = 'auth/not-passlisted';
-            throw err;
-          }
-          return result;
+          return await sdk.signInWithPopup(auth, provider);
         })
         .then((result) => callback(profile(result.user), null))
         .catch((e) => callback(null, describe(e)));

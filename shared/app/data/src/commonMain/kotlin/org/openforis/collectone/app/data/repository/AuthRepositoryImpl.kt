@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.app.data.repository
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.openforis.collectone.app.client.grpc.GrpcWebException
+import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.session.InMemorySignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
@@ -57,9 +60,17 @@ class AuthRepositoryImpl(
   private val dataSource: AuthDataSource = AuthDataSource(),
   private val sessionStore: SignedInSessionStore = InMemorySignedInSessionStore(),
   private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+  /**
+   * Optional server-side access check run immediately after interactive sign-in (for example, to
+   * enforce the server's passlist without shipping the passlist to clients). Rejections with
+   * `PERMISSION_DENIED` or `UNAUTHENTICATED` sign the user out and fail sign-in; transient errors
+   * are ignored so offline/flaky-network sign-ins still proceed.
+   */
+  private val verifyAccess: (suspend () -> Unit)? = null,
 ) : AuthRepository {
   /** The email of the account that accepted the Terms of Service since signing in, if any. */
   private val termsAcceptedEmail = MutableStateFlow<String?>(null)
+  private val isVerifyingSignIn = MutableStateFlow(false)
   private val isRestored = MutableStateFlow(false)
   private var isRestoreStarted = false
 
@@ -67,7 +78,11 @@ class AuthRepositoryImpl(
   private val storeWrites = Mutex()
 
   private val session: StateFlow<AuthSession> =
-    combine(dataSource.session, termsAcceptedEmail, ::sessionOf)
+    combine(dataSource.session, termsAcceptedEmail, isVerifyingSignIn) { current, terms, verifying
+        ->
+        if (verifying) current.copy(isSignedIn = false, hasAcceptedTerms = false)
+        else sessionOf(current, terms)
+      }
       .stateIn(scope, SharingStarted.Eagerly, sessionOf(dataSource.session.value, null))
 
   private val restoredSession: StateFlow<AuthSession?> =
@@ -109,8 +124,39 @@ class AuthRepositoryImpl(
 
   override suspend fun signInWithGoogle(role: SimulatedRole?): DomainResult<AuthProfile> =
     domainResultOf {
-      dataSource.signInWithGoogle(role)
+      val verifier = verifyAccess
+      if (verifier == null) {
+        dataSource.signInWithGoogle(role)
+      } else {
+        isVerifyingSignIn.value = true
+        try {
+          val profile = dataSource.signInWithGoogle(role)
+          verifyServerAccess(verifier)
+          profile
+        } finally {
+          isVerifyingSignIn.value = false
+        }
+      }
     }
+
+  private suspend fun verifyServerAccess(verifier: suspend () -> Unit) {
+    try {
+      verifier()
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: GrpcWebException) {
+      if (
+        e.status == GrpcWebTransport.PERMISSION_DENIED ||
+          e.status == GrpcWebTransport.UNAUTHENTICATED
+      ) {
+        runCatching { dataSource.signOut() }
+        throw e
+      }
+      // Transient transport/server error: keep the authenticated session and let sync retry.
+    } catch (_: Exception) {
+      // Transient error: keep the authenticated session and let sync retry.
+    }
+  }
 
   override fun signInMode(): SignInMode = dataSource.signInMode()
 

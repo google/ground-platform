@@ -194,7 +194,7 @@ class AuthenticationTest {
     val blockedToken = token("email" to "stranger@personal.test", "email_verified" to true)
     val blockedError =
       assertFailsWith<StatusException> { devWithPasslist.authenticate(bearer(blockedToken)) }
-    assertEquals(Status.Code.UNAUTHENTICATED, blockedError.status.code)
+    assertEquals(Status.Code.PERMISSION_DENIED, blockedError.status.code)
 
     val unauthenticatedError =
       assertFailsWith<StatusException> { devWithPasslist.authenticate(Metadata()) }

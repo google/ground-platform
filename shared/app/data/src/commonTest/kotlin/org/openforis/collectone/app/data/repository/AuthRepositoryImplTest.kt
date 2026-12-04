@@ -32,6 +32,8 @@ import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
 import org.openforis.collectone.app.client.auth.FakeAuthClient
 import org.openforis.collectone.app.client.auth.ScriptedAuthClient
 import org.openforis.collectone.app.client.auth.ScriptedAuthClient.Companion.MAYA
+import org.openforis.collectone.app.client.grpc.GrpcWebException
+import org.openforis.collectone.app.client.grpc.GrpcWebTransport
 import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.session.InMemorySignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
@@ -336,6 +338,56 @@ class AuthRepositoryImplTest {
     assertTrue(repository.getSession().isSignedIn)
     assertFalse(repository.getSession().hasAcceptedTerms)
     assertFalse(reloaded.getSession().hasAcceptedTerms)
+  }
+
+  @Test
+  fun signInWithGoogle_serverPermissionDenied_signsOutAndReturnsPermissionDenied() = runTest {
+    val client = FakeAuthClient()
+    val repository =
+      AuthRepositoryImpl(
+        dataSource = AuthDataSource(client, scope),
+        sessionStore = sessionStore,
+        scope = scope,
+        verifyAccess = {
+          throw GrpcWebException(
+            GrpcWebTransport.PERMISSION_DENIED,
+            "/openforis.collectone.v1.userdata.ClientVersionService/GetClientVersionPolicy",
+            "Account is not on the passlist",
+          )
+        },
+      )
+    repository.restoreSession()
+
+    val result = repository.signInWithGoogle()
+
+    assertEquals(DomainResult.Failure(DomainError.PermissionDenied), result)
+    assertFalse(repository.getSession().isSignedIn)
+    assertNull(client.currentUser.value)
+    assertNull(sessionStore.load())
+  }
+
+  @Test
+  fun signInWithGoogle_transientServerError_keepsSignedInSession() = runTest {
+    val client = FakeAuthClient()
+    val repository =
+      AuthRepositoryImpl(
+        dataSource = AuthDataSource(client, scope),
+        sessionStore = sessionStore,
+        scope = scope,
+        verifyAccess = {
+          throw GrpcWebException(
+            GrpcWebTransport.UNAVAILABLE,
+            "/openforis.collectone.v1.userdata.ClientVersionService/GetClientVersionPolicy",
+            "Backend temporarily unreachable",
+          )
+        },
+      )
+    repository.restoreSession()
+
+    val result = repository.signInWithGoogle()
+
+    assertTrue(result is DomainResult.Success)
+    assertTrue(repository.getSession().isSignedIn)
   }
 
   /** An [AuthClient] whose sign-in always fails with [error]. */

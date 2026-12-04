@@ -60,9 +60,9 @@ abstract class WasmAppExtension {
  *   sign-in (`firebase-auth-bridge.js`); no config is checked in, and unset (or `none`) turns
  *   Firebase off, so the app uses fake sign-in and the server's development user. Also
  *   `DEV_SIGN_IN` (default true: before signing in, the app asks which role to simulate against a
- *   server in AUTH_MODE=dev; set it to false for builds served to real users), `PASSLIST` (optional
- *   email addresses and domain wildcards, `*@domain`, `*.domain`, or exact email, allowed to sign
- *   in; empty allows any account), and `MAPBOX_ACCESS_TOKEN`.
+ *   server in AUTH_MODE=dev; set it to false for builds served to real users) and
+ *   `MAPBOX_ACCESS_TOKEN`. Passlist enforcement is strictly server-side (`server/`) so email
+ *   addresses are never exposed in client bundles.
  */
 class WasmAppConventionPlugin : Plugin<Project> {
   override fun apply(target: Project): Unit =
@@ -235,7 +235,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
     val config = settings.get("FIREBASE_WEB_CONFIG") ?: "none"
     val devSignInEnabled = (settings.get("DEV_SIGN_IN") ?: "true").toBoolean()
     val appEnv = (settings.get("APP_ENV") ?: settings.get("COLLECT_ONE_ENV") ?: "").trim()
-    val passlist = settings.get("PASSLIST") ?: ""
     val mapboxToken =
       (providers.gradleProperty("MAPBOX_ACCESS_TOKEN").orNull
           ?: providers.gradleProperty("mapbox.access.token").orNull
@@ -248,7 +247,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
     return tasks.register("generateFirebaseConfig") {
       inputs.property("devSignIn", devSignInEnabled)
       inputs.property("appEnv", appEnv)
-      inputs.property("passlist", passlist)
       inputs.property("mapboxAccessToken", mapboxToken)
       inputs.property("firebaseWebConfig", config)
       outputs.dir(outputDir)
@@ -257,9 +255,6 @@ class WasmAppConventionPlugin : Plugin<Project> {
           if (config.isEmpty() || config == "none") "null"
           else JsonOutput.toJson(JsonSlurper().parseText(config))
         val appEnvJson = if (appEnv.isEmpty()) "null" else JsonOutput.toJson(appEnv)
-        val passlistEntries =
-          passlist.split(',', ';', '\n').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
-        val passlistJson = JsonOutput.toJson(passlistEntries)
         val mapboxTokenJson =
           if (mapboxToken.startsWith("pk.")) JsonOutput.toJson(mapboxToken) else "null"
         outputDir
@@ -268,11 +263,10 @@ class WasmAppConventionPlugin : Plugin<Project> {
           .asFile
           .apply { parentFile.mkdirs() }
           .writeText(
-            "// Generated from FIREBASE_WEB_CONFIG, DEV_SIGN_IN, APP_ENV, PASSLIST, and MAPBOX_ACCESS_TOKEN by build.gradle.kts; do not edit.\n" +
+            "// Generated from FIREBASE_WEB_CONFIG, DEV_SIGN_IN, APP_ENV, and MAPBOX_ACCESS_TOKEN by build.gradle.kts; do not edit.\n" +
               "window.COLLECT_ONE_FIREBASE_CONFIG = $value;\n" +
               "window.COLLECT_ONE_DEV_SIGN_IN = $devSignInEnabled;\n" +
               "window.COLLECT_ONE_ENV = $appEnvJson;\n" +
-              "window.COLLECT_ONE_PASSLIST = $passlistJson;\n" +
               "if ($mapboxTokenJson) {\n" +
               "  window.MAPBOX_ACCESS_TOKEN = $mapboxTokenJson;\n" +
               "  if (window.mapboxgl) window.mapboxgl.accessToken = $mapboxTokenJson;\n" +

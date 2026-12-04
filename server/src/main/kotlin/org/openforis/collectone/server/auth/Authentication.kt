@@ -163,7 +163,7 @@ fun interface Authenticator {
         val fb = firebase ?: throw unauthenticated("Sign in: Firebase authentication required")
         val caller = fb.authenticate(headers)
         if (!passlist.isAllowed(caller.email, caller.emailVerified)) {
-          throw unauthenticated(
+          throw permissionDenied(
             "Account ${caller.email.ifBlank { caller.userId }} is not on the passlist"
           )
         }
@@ -214,7 +214,7 @@ fun interface Authenticator {
         }
       callerOf(payload).let { caller ->
         if (!passlist.isAllowed(caller.email, caller.emailVerified)) {
-          throw unauthenticated(
+          throw permissionDenied(
             "Account ${caller.email.ifBlank { caller.userId }} is not on the passlist"
           )
         }
@@ -252,6 +252,9 @@ fun interface Authenticator {
 
     private fun unauthenticated(message: String) =
       StatusException(Status.UNAUTHENTICATED.withDescription(message))
+
+    private fun permissionDenied(message: String) =
+      StatusException(Status.PERMISSION_DENIED.withDescription(message))
 
     private fun key(name: String): Metadata.Key<String> =
       Metadata.Key.of(name, Metadata.ASCII_STRING_MARSHALLER)
