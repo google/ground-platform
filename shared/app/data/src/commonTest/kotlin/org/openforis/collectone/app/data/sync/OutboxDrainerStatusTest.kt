@@ -63,7 +63,7 @@ class OutboxDrainerStatusTest {
       13 to Outcome.RETRY, // INTERNAL
       14 to Outcome.RETRY, // UNAVAILABLE
       15 to Outcome.RETRY, // DATA_LOSS
-      16 to Outcome.REJECT, // UNAUTHENTICATED
+      16 to Outcome.RETRY, // UNAUTHENTICATED
     )
 
   private fun outcomeOfFirstFailure(status: Int): Outcome {
@@ -114,7 +114,7 @@ class OutboxDrainerStatusTest {
 
   @Test
   fun statusSets_holdTheDocumentedCodes() {
-    assertEquals(setOf(3, 5, 6, 7, 8, 12, 16), OutboxDrainer.PERMANENT_STATUSES)
+    assertEquals(setOf(3, 5, 6, 7, 8, 12), OutboxDrainer.PERMANENT_STATUSES)
     assertEquals(setOf(9, 10), OutboxDrainer.STALE_BASE_STATUSES)
   }
 }

@@ -536,7 +536,6 @@ class OutboxDrainer(
         GrpcWebTransport.PERMISSION_DENIED,
         GrpcWebTransport.RESOURCE_EXHAUSTED,
         GrpcWebTransport.UNIMPLEMENTED,
-        GrpcWebTransport.UNAUTHENTICATED,
       )
 
     /** gRPC status codes that mean a base was stale: pull, rebase, and retry. */
