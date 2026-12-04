@@ -116,13 +116,15 @@ internal fun entityEnricher(
  * Credentials the FCM sender can't be created, and the server runs without tickles (clients still
  * sync on their own schedule).
  */
-internal fun topicNotifier(config: ServerConfig): SurveyTopicNotifier =
-  if (config.fcmEnabled) {
-    runCatching { DebouncedSurveyTopicNotifier(FcmHttpV1TopicSender(config.firebaseProjectId)) }
+internal fun topicNotifier(config: ServerConfig): SurveyTopicNotifier {
+  val projectId = config.firebaseProjectId
+  return if (config.fcmEnabled && projectId != null) {
+    runCatching { DebouncedSurveyTopicNotifier(FcmHttpV1TopicSender(projectId)) }
       .getOrElse { NoopSurveyTopicNotifier }
   } else {
     NoopSurveyTopicNotifier
   }
+}
 
 /**
  * [GeoIdRegistrar] calling the external AgStack Asset Registry when [AgStackConfig.registryUrl] is
@@ -173,17 +175,17 @@ internal fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authe
     AuthMode.DEV ->
       Authenticator.dev(
         firebase =
-          Authenticator.firebase(
-            config.firebaseProjectId,
-            adminEmails = config.adminEmails,
-            passlist = passlist,
-          ),
+          config.firebaseProjectId?.let {
+            Authenticator.firebase(it, adminEmails = config.adminEmails, passlist = passlist)
+          },
         passlist = passlist,
         adminEmails = config.adminEmails,
       )
     AuthMode.FIREBASE ->
       Authenticator.firebase(
-        config.firebaseProjectId,
+        requireNotNull(config.firebaseProjectId) {
+          "FIREBASE_PROJECT_ID is required when AUTH_MODE=firebase"
+        },
         adminEmails = config.adminEmails,
         passlist = passlist,
       )

@@ -40,7 +40,13 @@ internal class EarthEngineAuth(
 
   /** Cloud project that Earth Engine requests are billed and quota-checked against. */
   val projectId: String
-    get() = projectIdOverride ?: serviceAccountCredentials.projectId ?: DEFAULT_PROJECT_ID
+    get() =
+      projectIdOverride
+        ?: serviceAccountCredentials.projectId?.takeIf { it.isNotBlank() }
+        ?: error(
+          "Earth Engine project ID is not configured (set EE_PROJECT_ID or include project_id in " +
+            "the service account key)"
+        )
 
   /** A valid OAuth2 access token, refreshed when expired. */
   fun accessToken(): String {
@@ -54,7 +60,6 @@ internal class EarthEngineAuth(
 
   companion object {
     const val EARTH_ENGINE_READONLY_SCOPE = "https://www.googleapis.com/auth/earthengine.readonly"
-    private const val DEFAULT_PROJECT_ID = "collect-one-dev"
 
     /** Description of the missing configuration, for `UNAVAILABLE` errors. */
     const val NOT_CONFIGURED =

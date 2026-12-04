@@ -34,9 +34,10 @@ import org.openforis.collectone.server.service.UserDataBackend
  * - `USER_DATA_SEED`: path to a `UserDataSeed` in proto JSON to load into an empty database (and on
  *   `POST /debug/reset`) instead of the bundled sample seed.
  * - `AUTH_MODE` ([AuthMode]): `firebase` requires a Firebase Authentication ID token for project
- *   `FIREBASE_PROJECT_ID` (default `collect-one-dev`); `dev` (default) verifies the token when a
- *   call sends one (signed-in users are administrators there), and otherwise trusts `x-dev-user-*`
- *   headers or serves the call as the sample user.
+ *   `FIREBASE_PROJECT_ID` (required when `AUTH_MODE=firebase` or `FCM_ENABLED=true`); `dev`
+ *   (default) verifies the token when `FIREBASE_PROJECT_ID` is set and a call sends one (signed-in
+ *   users are administrators there), and otherwise trusts `x-dev-user-*` headers or serves the call
+ *   as the sample user.
  * - `ADMIN_EMAILS`: comma-separated verified emails of administrators, added to those compiled into
  *   the server build (`ADMIN_EMAILS` in `local.properties`, a Gradle property, or the environment
  *   when building). Administrators can always sign in, whatever the passlist says.

@@ -112,9 +112,12 @@ class SpannerValuesTest {
     val emulator = SpannerSettings.fromEnv(mapOf("SPANNER_EMULATOR_HOST" to "localhost:9010"))!!
     assertEquals("localhost:9010", emulator.emulatorHost)
     assertEquals(
-      "projects/collect-one-dev/instances/dev/databases/user-data",
+      "projects/emulator/instances/dev/databases/user-data",
       emulator.database.name,
     )
+    kotlin.test.assertFailsWith<IllegalArgumentException> {
+      SpannerSettings.fromEnv(mapOf("SPANNER_INSTANCE_ID" to "prod"))
+    }
     val cloud =
       SpannerSettings.fromEnv(mapOf("SPANNER_INSTANCE_ID" to "prod", "SPANNER_PROJECT_ID" to "p"))!!
     assertEquals(null, cloud.emulatorHost)

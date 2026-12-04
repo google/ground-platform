@@ -188,9 +188,9 @@ Every RPC runs as an authenticated caller, chosen by `AUTH_MODE`:
     fields such as `AcquirePlotLockRequest.user_id`, so clients with fake
     sign-in keep working.
 -   **`firebase`.** Calls must send a Firebase Authentication ID token for the
-    project in `FIREBASE_PROJECT_ID` (default `collect-one-dev`) as
-    `Authorization: Bearer <token>`; anonymous accounts are rejected. Calls
-    without a valid token fail with `UNAUTHENTICATED`.
+    project in `FIREBASE_PROJECT_ID` (required in `firebase` mode and when
+    `FCM_ENABLED=true`) as `Authorization: Bearer <token>`; anonymous accounts
+    are rejected. Calls without a valid token fail with `UNAUTHENTICATED`.
 
 In both modes, `ADMIN_EMAILS` names administrators by verified email
 (comma-separated). Set it in `local.properties` (or as a Gradle property or
@@ -281,9 +281,10 @@ while the service is running to inspect live incoming gRPC and gRPC-Web calls:
 The service stores its data in Cloud Spanner and doesn't start unless
 `SPANNER_EMULATOR_HOST` (for the emulator) or `SPANNER_INSTANCE_ID` (for Cloud
 Spanner) is set. The database is
-`SPANNER_PROJECT_ID` / `SPANNER_INSTANCE_ID` / `SPANNER_DATABASE_ID` (defaults
-`collect-one-dev` / `dev` / `user-data`). On the emulator, the instance and an
-empty database are created at startup. The schema is designed in
+`SPANNER_PROJECT_ID` / `SPANNER_INSTANCE_ID` / `SPANNER_DATABASE_ID`.
+`SPANNER_PROJECT_ID` is required for Cloud Spanner; on the emulator, the project
+defaults to `emulator` (with instance `dev` and database `user-data`), and the
+instance and an empty database are created at startup. The schema is designed in
 [`docs/technical/backend/spanner-schema.md`](../docs/technical/backend/spanner-schema.md).
 
 At startup the service applies

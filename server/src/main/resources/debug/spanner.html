@@ -488,7 +488,8 @@
         <ul>
           <li><code>SPANNER_EMULATOR_HOST</code>, e.g. <code>localhost:9010</code>, or
             <code>SPANNER_INSTANCE_ID</code> for Cloud Spanner</li>
-          <li>Optional: <code>SPANNER_PROJECT_ID</code> (default <code>collect-one-dev</code>),
+          <li>Required for Cloud Spanner: <code>SPANNER_PROJECT_ID</code> (defaults to
+            <code>emulator</code> when <code>SPANNER_EMULATOR_HOST</code> is set); optional:
             <code>SPANNER_INSTANCE_ID</code> (default <code>dev</code>),
             <code>SPANNER_DATABASE_ID</code> (default <code>user-data</code>)</li>
         </ul>

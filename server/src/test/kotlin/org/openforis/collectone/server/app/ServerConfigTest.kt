@@ -34,7 +34,7 @@ class ServerConfigTest {
 
     assertEquals(8080, config.port)
     assertEquals(AuthMode.DEV, config.authMode)
-    assertEquals("collect-one-dev", config.firebaseProjectId)
+    assertNull(config.firebaseProjectId)
     assertTrue(config.debugUiEnabled)
     assertTrue(config.debugResetEnabled)
     assertFalse(config.fcmEnabled)
@@ -78,6 +78,7 @@ class ServerConfigTest {
     val config =
       config(
         "AUTH_MODE" to "firebase",
+        "FIREBASE_PROJECT_ID" to "my-project",
         "DEBUG_UI_ENABLED" to "TRUE",
         "FCM_ENABLED" to "false",
         "PORT" to "not-a-port",
@@ -96,12 +97,24 @@ class ServerConfigTest {
     val config = config("AUTH_MODE" to " ", "FIREBASE_PROJECT_ID" to "")
 
     assertEquals(AuthMode.DEV, config.authMode)
-    assertEquals("collect-one-dev", config.firebaseProjectId)
+    assertNull(config.firebaseProjectId)
   }
 
   @Test
   fun firebaseMode_isSelectedByItsExactName() {
-    assertEquals(AuthMode.FIREBASE, config("AUTH_MODE" to "firebase").authMode)
+    assertEquals(
+      AuthMode.FIREBASE,
+      config("AUTH_MODE" to "firebase", "FIREBASE_PROJECT_ID" to "my-project").authMode,
+    )
+  }
+
+  @Test
+  fun firebaseModeOrFcm_requiresFirebaseProjectId() {
+    assertFailsWith<IllegalArgumentException> { config("AUTH_MODE" to "firebase") }
+    assertFailsWith<IllegalArgumentException> {
+      config("AUTH_MODE" to "firebase", "FIREBASE_PROJECT_ID" to "   ")
+    }
+    assertFailsWith<IllegalArgumentException> { config("FCM_ENABLED" to "true") }
   }
 
   @Test

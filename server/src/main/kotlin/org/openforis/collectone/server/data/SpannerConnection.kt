@@ -42,7 +42,7 @@ data class SpannerSettings(
     get() = (emulatorHost?.let { "emulator $it · " } ?: "") + database.name
 
   companion object {
-    const val DEFAULT_PROJECT_ID = "collect-one-dev"
+    const val EMULATOR_PROJECT_ID = "emulator"
     const val DEFAULT_INSTANCE_ID = "dev"
     const val DEFAULT_DATABASE_ID = "user-data"
 
@@ -50,15 +50,26 @@ data class SpannerSettings(
      * Reads the settings from environment variables, or returns null when Spanner isn't configured
      * (neither `SPANNER_EMULATOR_HOST` nor `SPANNER_INSTANCE_ID` is set):
      * - `SPANNER_EMULATOR_HOST`: emulator address, e.g. `localhost:9010`.
-     * - `SPANNER_PROJECT_ID`, `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`: the database (defaults
-     *   [DEFAULT_PROJECT_ID], [DEFAULT_INSTANCE_ID], [DEFAULT_DATABASE_ID]).
+     * - `SPANNER_PROJECT_ID`: required for Cloud Spanner; defaults to [EMULATOR_PROJECT_ID] only
+     *   when `SPANNER_EMULATOR_HOST` is set.
+     * - `SPANNER_INSTANCE_ID`, `SPANNER_DATABASE_ID`: the database (defaults [DEFAULT_INSTANCE_ID],
+     *   [DEFAULT_DATABASE_ID]).
      */
     fun fromEnv(env: Map<String, String> = System.getenv()): SpannerSettings? {
       val emulatorHost = env["SPANNER_EMULATOR_HOST"]?.takeIf { it.isNotBlank() }
       val instanceId = env["SPANNER_INSTANCE_ID"]?.takeIf { it.isNotBlank() }
       if (emulatorHost == null && instanceId == null) return null
+      val explicitProjectId = env["SPANNER_PROJECT_ID"]?.trim()?.takeIf { it.isNotEmpty() }
+      val projectId =
+        if (emulatorHost != null) {
+          explicitProjectId ?: EMULATOR_PROJECT_ID
+        } else {
+          requireNotNull(explicitProjectId) {
+            "SPANNER_PROJECT_ID is required when connecting to Cloud Spanner"
+          }
+        }
       return SpannerSettings(
-        projectId = env["SPANNER_PROJECT_ID"]?.takeIf { it.isNotBlank() } ?: DEFAULT_PROJECT_ID,
+        projectId = projectId,
         instanceId = instanceId ?: DEFAULT_INSTANCE_ID,
         databaseId = env["SPANNER_DATABASE_ID"]?.takeIf { it.isNotBlank() } ?: DEFAULT_DATABASE_ID,
         emulatorHost = emulatorHost,

@@ -30,7 +30,8 @@ import org.openforis.collectone.server.service.WhispEntityEnricher
 internal data class ServerConfig(
   val port: Int,
   val authMode: AuthMode,
-  val firebaseProjectId: String,
+  /** Firebase project ID used to verify ID tokens and send FCM topic tickles, or null in dev. */
+  val firebaseProjectId: String?,
   val debugUiEnabled: Boolean,
   val debugResetEnabled: Boolean,
   val rpcParallelism: Int,
@@ -71,16 +72,20 @@ internal data class ServerConfig(
 
       val authMode =
         env("AUTH_MODE")?.takeIf { it.isNotBlank() }?.let(AuthMode::parse) ?: AuthMode.DEV
+      val fcmEnabled = flag("FCM_ENABLED") ?: (authMode == AuthMode.FIREBASE)
+      val firebaseProjectId = env("FIREBASE_PROJECT_ID")?.trim()?.takeIf { it.isNotEmpty() }
+      require(firebaseProjectId != null || (authMode != AuthMode.FIREBASE && !fcmEnabled)) {
+        "FIREBASE_PROJECT_ID is required when AUTH_MODE=firebase or FCM_ENABLED=true"
+      }
       val brevoApiKey = setting("BREVO_API_KEY")
       return ServerConfig(
         port = env("PORT")?.toIntOrNull() ?: DEFAULT_PORT,
         authMode = authMode,
-        firebaseProjectId =
-          env("FIREBASE_PROJECT_ID")?.takeIf { it.isNotBlank() } ?: DEFAULT_FIREBASE_PROJECT_ID,
+        firebaseProjectId = firebaseProjectId,
         debugUiEnabled = flag("DEBUG_UI_ENABLED") ?: (authMode == AuthMode.DEV),
         debugResetEnabled = debugResetEnabled(env, authMode),
         rpcParallelism = rpcParallelism(env),
-        fcmEnabled = flag("FCM_ENABLED") ?: (authMode == AuthMode.FIREBASE),
+        fcmEnabled = fcmEnabled,
         adminEmails =
           (builtInAdminEmails + "," + env("ADMIN_EMAILS").orEmpty())
             .split(',')
@@ -122,7 +127,6 @@ internal data class ServerConfig(
     }
 
     private const val DEFAULT_PORT = 8080
-    private const val DEFAULT_FIREBASE_PROJECT_ID = "collect-one-dev"
   }
 }
 
