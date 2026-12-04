@@ -201,23 +201,31 @@ fun DataCollectionFormScreen(
   }
 
   if (uiState.openForm.isConfirmingDiscard) {
-    AlertDialog(
-      onDismissRequest = { actions.cancelDiscardActiveFormRunner() },
-      title = { Text(stringResource(Res.string.app_discard_collected_data_title)) },
-      text = { Text(stringResource(Res.string.app_discard_collected_data_message)) },
-      confirmButton = {
-        TextButton(onClick = { actions.confirmDiscardActiveFormRunner() }) {
-          Text(
-            text = stringResource(Res.string.app_discard_collected_data_confirm),
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { actions.cancelDiscardActiveFormRunner() }) {
-          Text(stringResource(Res.string.app_discard_collected_data_keep))
-        }
-      },
+    DiscardCollectedDataDialog(
+      onConfirm = { actions.closeActiveFormRunner() },
+      onDismiss = { actions.cancelDiscardActiveFormRunner() },
     )
   }
+}
+
+@Composable
+private fun DiscardCollectedDataDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.app_discard_collected_data_title)) },
+    text = { Text(stringResource(Res.string.app_discard_collected_data_message)) },
+    confirmButton = {
+      TextButton(onClick = onConfirm) {
+        Text(
+          text = stringResource(Res.string.app_discard_collected_data_confirm),
+          color = MaterialTheme.colorScheme.error,
+        )
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(Res.string.app_discard_collected_data_keep))
+      }
+    },
+  )
 }

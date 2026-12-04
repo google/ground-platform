@@ -225,22 +225,37 @@ private fun PlaceTitleRow(
       }
     }
 
-    if (isSidePanel) {
-      FilledTonalIconButton(onClick = onFlyTo, modifier = Modifier.size(30.dp)) {
-        Icon(
-          imageVector = Icons.Outlined.Explore,
-          contentDescription = stringResource(Res.string.app_fly_to_place),
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(16.dp),
-        )
-      }
-    } else {
-      NavigateButton(
+      PlaceTrailingAction(
+        isSidePanel = isSidePanel,
         isNavigating = item.isNavigating,
-        stopLabel = stringResource(Res.string.app_stop_navigation),
-        onToggle = onToggleNavigation,
+        onFlyTo = onFlyTo,
+        onToggleNavigation = onToggleNavigation,
+      )
+  }
+}
+
+@Composable
+private fun PlaceTrailingAction(
+  isSidePanel: Boolean,
+  isNavigating: Boolean,
+  onFlyTo: () -> Unit,
+  onToggleNavigation: () -> Unit,
+) {
+  if (isSidePanel) {
+    FilledTonalIconButton(onClick = onFlyTo, modifier = Modifier.size(30.dp)) {
+      Icon(
+        imageVector = Icons.Outlined.Explore,
+        contentDescription = stringResource(Res.string.app_fly_to_place),
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(16.dp),
       )
     }
+  } else {
+    NavigateButton(
+      isNavigating = isNavigating,
+      stopLabel = stringResource(Res.string.app_stop_navigation),
+      onToggle = onToggleNavigation,
+    )
   }
 }
 

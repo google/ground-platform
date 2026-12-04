@@ -434,10 +434,6 @@ class DataCollectionViewModel(
     }
   }
 
-  override fun confirmDiscardActiveFormRunner() {
-    closeActiveFormRunner()
-  }
-
   override fun cancelDiscardActiveFormRunner() {
     session.update { it.copy(isConfirmingDiscard = false) }
   }

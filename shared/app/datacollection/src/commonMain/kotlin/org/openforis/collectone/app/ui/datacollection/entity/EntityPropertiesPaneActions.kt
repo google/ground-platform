@@ -114,15 +114,14 @@ fun EntityDetailsActionButton(
  * ([NavigateAction]), inline form trigger pill buttons matching `Navigate`, and pending `Uploads`.
  * The Share action lives in the sheet header next to the Close button.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDetailsActions) {
   val entity = uiState.entity
   val pendingCount = uiState.pendingUploadCount
   val launchers = uiState.formLaunchers
   val showNavigateButton = entity.hasGeometry && !uiState.isNavigating
-  val hasWayfinding = entity.hasGeometry && uiState.wayfinding != null
-  if (!hasWayfinding && !showNavigateButton && launchers.isEmpty() && pendingCount == 0) return
+  val hasAnyAction = showNavigateButton || launchers.isNotEmpty() || pendingCount > 0
+  if (!entity.hasGeometry && !hasAnyAction) return
   Column(
     modifier = Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -130,20 +129,39 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
     if (entity.hasGeometry) {
       WayfindingDistanceText(wayfinding = uiState.wayfinding)
     }
-    if (showNavigateButton || launchers.isNotEmpty() || pendingCount > 0) {
-      FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (showNavigateButton) {
-          NavigateButton(
-            isNavigating = false,
-            stopLabel = stringResource(Res.string.app_stop_navigation_short),
-            onToggle = { actions.toggleNavigationToEntity(entity.id) },
-          )
-        }
+    if (hasAnyAction) {
+      EntityActionsFlowRow(
+        uiState = uiState,
+        actions = actions,
+        showNavigateButton = showNavigateButton,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EntityActionsFlowRow(
+  uiState: EntityDetailsUiState,
+  actions: EntityDetailsActions,
+  showNavigateButton: Boolean,
+) {
+  val entity = uiState.entity
+  val pendingCount = uiState.pendingUploadCount
+  val launchers = uiState.formLaunchers
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (showNavigateButton) {
+      NavigateButton(
+        isNavigating = false,
+        stopLabel = stringResource(Res.string.app_stop_navigation_short),
+        onToggle = { actions.toggleNavigationToEntity(entity.id) },
+      )
+    }
     launchers.forEach { (form, isEnabled) ->
       Button(
         onClick = { actions.launchFormForEntity(entity.id, form.id) },
@@ -181,8 +199,6 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
           )
         },
       )
-    }
-      }
     }
   }
 }
