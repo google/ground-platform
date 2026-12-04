@@ -55,7 +55,8 @@
           "commands": [
             "firebase experiments:enable webframeworks",
             "firebase emulators:start --project demo-local --config firebase.local.json --import data/local"
-          ]
+          ],
+          "parallel": false
         },
         "dependsOn": [
           "build"
@@ -67,7 +68,8 @@
           "commands": [
             "firebase experiments:enable webframeworks",
             "firebase emulators:start --project demo-local --config firebase.local.json --import data/test-android"
-          ]
+          ],
+          "parallel": false
         },
         "dependsOn": [
           "build"
