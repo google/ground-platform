@@ -412,7 +412,7 @@ private fun DashboardMapBottomOverlays(
   isTimeSeriesOpen: Boolean,
   isTimeSeriesExpanded: Boolean,
 ) {
-  Row(
+  Box(
     modifier =
       Modifier.fillMaxWidth()
         .padding(
@@ -420,34 +420,28 @@ private fun DashboardMapBottomOverlays(
           end = DashboardOverlayMargin,
           top = 8.dp,
           bottom = if (hasTables || isTimeSeriesOpen) 12.dp else 28.dp,
-        ),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.Bottom,
+        )
   ) {
     GoogleMapsScaleBarWidget(
       scaleSpec = uiState.map.camera.mapScaleBarSpec,
       isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
+      modifier = Modifier.align(Alignment.BottomStart),
     )
-    Column(
-      horizontalAlignment = Alignment.End,
-      verticalArrangement = Arrangement.spacedBy(10.dp),
+    if (uiState.canCollectData && !isFormOpen) {
+      WebCollectDataMenuButton(
+        uiState = uiState.dataCollection,
+        actions = actions.dataCollection,
+        onManageForms = actions.onManageForms,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+      )
+    }
+    if (
+      uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)
     ) {
-      if (uiState.canCollectData && !isFormOpen) {
-        WebCollectDataMenuButton(
-          uiState = uiState.dataCollection,
-          actions = actions.dataCollection,
-          onManageForms = actions.onManageForms,
-          modifier = Modifier.padding(end = 10.dp, bottom = 12.dp),
-        )
-      }
-      if (
-        uiState.mapImagery.isEarthEngineLayerShown && !(isTimeSeriesOpen && isTimeSeriesExpanded)
-      ) {
-        PoweredByEarthEngineBadge(
-          isMapOverlay = true,
-          modifier = Modifier.testTag(EARTH_ENGINE_MAP_BADGE_TAG),
-        )
-      }
+      PoweredByEarthEngineBadge(
+        isMapOverlay = true,
+        modifier = Modifier.align(Alignment.BottomEnd).testTag(EARTH_ENGINE_MAP_BADGE_TAG),
+      )
     }
   }
 }

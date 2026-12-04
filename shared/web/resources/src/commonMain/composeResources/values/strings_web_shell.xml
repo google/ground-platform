@@ -144,7 +144,7 @@
   <string name="web_entity_ref_empty">No %1$s yet.</string>
   <!-- Badge on a map feature whose form is already completed. -->
   <string name="web_completed">Completed</string>
-  <string name="web_start_a_form">Start a form</string>
+  <string name="web_start_a_form">Select a form</string>
   <!-- Collect data menu item subtitle; %1$s is the question count phrase (e.g. "5 questions"), %2$d the number of map features left, %3$s the lowercase name of the map layer or data table (e.g. "plots"). -->
   <string name="web_form_menu_summary_remaining">%1$s • %2$d %3$s remaining</string>
   <!-- Collect data menu item subtitle for a standalone form; %1$s is the question count phrase (e.g. "5 questions"). -->

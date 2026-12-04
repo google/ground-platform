@@ -68,6 +68,7 @@ fun EntityDetailsHeader(
   onCollapse: (() -> Unit)? = null,
   showStatus: Boolean = true,
   showStatusChip: Boolean = showStatus,
+  largeTitle: Boolean = false,
   circularCloseButton: Boolean = false,
   statusAccessory: (@Composable () -> Unit)? = null,
   trailingActions: @Composable () -> Unit = {},
@@ -101,6 +102,7 @@ fun EntityDetailsHeader(
     ) {
       EntityDetailsTitle(
         title = entity.displayTitle,
+        largeTitle = largeTitle,
         statusAccessory = if (showStatus) statusAccessory else null,
       )
       if (showChip) {
@@ -123,8 +125,14 @@ fun EntityDetailsHeader(
 }
 
 @Composable
-private fun EntityDetailsTitle(title: String, statusAccessory: (@Composable () -> Unit)?) {
-  val titleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+private fun EntityDetailsTitle(
+  title: String,
+  largeTitle: Boolean,
+  statusAccessory: (@Composable () -> Unit)?,
+) {
+  val baseStyle =
+    if (largeTitle) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
+  val titleStyle = baseStyle.copy(fontWeight = FontWeight.Bold)
   if (statusAccessory != null) {
     Text(
       text =
