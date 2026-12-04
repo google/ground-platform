@@ -16,6 +16,7 @@
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -61,7 +62,9 @@ async function main() {
     path.join(os.tmpdir(), 'ground-storage-rules-')
   );
   const configPath = path.join(tmpDir, 'firebase.json');
-  const firebaseBin = path.join(repoRoot, 'node_modules', '.bin', 'firebase');
+  const firebaseCli = createRequire(import.meta.url).resolve(
+    'firebase-tools/lib/bin/firebase.js'
+  );
   const jasmineBin = path.join(
     repoRoot,
     'node_modules',
@@ -100,8 +103,9 @@ async function main() {
   try {
     const exitCode = await new Promise((resolve, reject) => {
       const child = spawn(
-        firebaseBin,
+        process.execPath,
         [
+          firebaseCli,
           'emulators:exec',
           '--project',
           projectId,
@@ -125,7 +129,21 @@ async function main() {
     });
     process.exitCode = exitCode;
   } finally {
-    await fs.rm(tmpDir, { recursive: true, force: true });
+    // Windows can lock the directory briefly after the emulator exits.
+    try {
+      await fs.rm(tmpDir, {
+        recursive: true,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 200,
+      });
+    } catch (err) {
+      console.warn(
+        `Warning: could not remove ${tmpDir} (${err.code}). An emulator ` +
+          'process may still be running. On Windows, make sure a JDK bin ' +
+          "directory comes before Oracle's javapath shim on PATH."
+      );
+    }
   }
 }
 
