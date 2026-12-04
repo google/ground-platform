@@ -80,6 +80,7 @@ object BackendStaticLibraryData {
           EditorForm(
             formId = "coop_member_plot_audit",
             title = "Coop member plot audit",
+            ctaLabel = "Audit member plot",
             questions =
               listOf(
                 EditorQuestion(

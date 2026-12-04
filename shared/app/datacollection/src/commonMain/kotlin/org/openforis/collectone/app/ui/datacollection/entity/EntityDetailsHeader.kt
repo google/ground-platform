@@ -130,9 +130,13 @@ private fun EntityDetailsTitle(
   largeTitle: Boolean,
   statusAccessory: (@Composable () -> Unit)?,
 ) {
-  val baseStyle =
-    if (largeTitle) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-  val titleStyle = baseStyle.copy(fontWeight = FontWeight.Bold)
+  val titleStyle =
+    if (largeTitle) {
+      val base = MaterialTheme.typography.titleLarge
+      base.copy(fontSize = (base.fontSize.value - 2f).sp, fontWeight = FontWeight.Bold)
+    } else {
+      MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+    }
   if (statusAccessory != null) {
     Text(
       text =

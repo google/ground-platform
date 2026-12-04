@@ -241,9 +241,14 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      val titleStyle = MaterialTheme.typography.titleLarge
       Text(
         text = title,
-        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+        style =
+          titleStyle.copy(
+            fontSize = (titleStyle.fontSize.value - 2f).sp,
+            fontWeight = FontWeight.Bold,
+          ),
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
