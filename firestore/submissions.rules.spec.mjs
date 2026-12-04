@@ -14,190 +14,30 @@
  * limitations under the License.
  */
 
-import { Buffer } from 'buffer';
-import http from 'http';
-import process from 'process';
-
-const { GCLOUD_PROJECT: PROJECT_ID, FIRESTORE_EMULATOR_HOST } = process.env;
-if (!PROJECT_ID || !FIRESTORE_EMULATOR_HOST) {
-  throw new Error(
-    'Run these specs with `node run-rules-tests.mjs` (`nx run firestore:test`).'
-  );
-}
-const firestorePort = Number(FIRESTORE_EMULATOR_HOST.split(':').pop());
-
-// Proto field numbers from proto/src/ground/v1beta1/*.proto.
-const SURVEY = {
-  ACL: '4',
-  GENERAL_ACCESS: '8',
-  DATA_VISIBILITY: '9',
-};
-
-const ROLE = {
-  VIEWER: 1,
-  DATA_COLLECTOR: 2,
-  SURVEY_ORGANIZER: 3,
-};
-
-const GENERAL_ACCESS = {
-  RESTRICTED: 1,
-  UNLISTED: 2,
-  PUBLIC: 3,
-};
-
-const DATA_VISIBILITY = {
-  CONTRIBUTOR_AND_ORGANIZERS: 1,
-  ALL_SURVEY_PARTICIPANTS: 2,
-};
-
-const SUBMISSION = {
-  ID: '1',
-  LOI_ID: '2',
-  JOB_ID: '4',
-  OWNER_ID: '5',
-  CREATED: '6',
-  LAST_MODIFIED: '7',
-  TASK_DATA: '8',
-};
-
-const AUDIT_INFO = {
-  USER_ID: '1',
-  CLIENT_TIMESTAMP: '2',
-  SERVER_TIMESTAMP: '3',
-  DISPLAY_NAME: '4',
-  PHOTO_URL: '5',
-  EMAIL_ADDRESS: '6',
-};
-
-const ORGANIZER = {
-  uid: 'uidOrganizer',
-  email: 'organizer@ground.test',
-  name: 'Survey Organizer',
-};
-
-const COLLECTOR = {
-  uid: 'uidCollectorA',
-  email: 'collector-a@ground.test',
-  name: 'Collector A',
-};
+import {
+  AUDIT_INFO,
+  COLLECTOR,
+  DATA_VISIBILITY,
+  GENERAL_ACCESS,
+  ORGANIZER,
+  ROLE,
+  SUBMISSION,
+  SURVEY,
+  clearDocs,
+  createDoc,
+  deleteDocAs,
+  makeAuditInfo,
+  makeAuthToken,
+  mergeDoc,
+  overwriteDoc,
+  seedDoc,
+} from './rules-test-helpers.mjs';
 
 const VICTIM = {
   uid: 'uidVictimZ',
   email: 'victim@corp.example',
   name: 'Victim Name',
 };
-
-/**
- * Performs an HTTP request against the local Firestore emulator.
- */
-function httpRequest(port, method, urlPath, { headers = {}, body } = {}) {
-  return new Promise((resolve, reject) => {
-    const payload = body === undefined ? undefined : JSON.stringify(body);
-    const req = http.request(
-      {
-        hostname: '127.0.0.1',
-        port,
-        path: urlPath,
-        method,
-        headers: {
-          ...(payload !== undefined
-            ? {
-                'Content-Type': 'application/json',
-                'Content-Length': Buffer.byteLength(payload),
-              }
-            : {}),
-          ...headers,
-        },
-      },
-      res => {
-        const chunks = [];
-        res.on('data', chunk => chunks.push(chunk));
-        res.on('end', () => {
-          const text = Buffer.concat(chunks).toString('utf8');
-          resolve({ status: res.statusCode ?? 0, text });
-        });
-      }
-    );
-    req.on('error', reject);
-    if (payload !== undefined) {
-      req.write(payload);
-    }
-    req.end();
-  });
-}
-
-/**
- * Encodes a JS value into Firestore REST v1 Value format.
- */
-function toFirestoreValue(value) {
-  if (value === null) {
-    return { nullValue: null };
-  }
-  if (typeof value === 'boolean') {
-    return { booleanValue: value };
-  }
-  if (typeof value === 'number') {
-    return Number.isInteger(value)
-      ? { integerValue: String(value) }
-      : { doubleValue: value };
-  }
-  if (typeof value === 'string') {
-    return { stringValue: value };
-  }
-  if (Array.isArray(value)) {
-    return { arrayValue: { values: value.map(toFirestoreValue) } };
-  }
-  if (typeof value === 'object') {
-    return { mapValue: { fields: toFirestoreFields(value) } };
-  }
-  throw new Error(`Unsupported Firestore value: ${typeof value}`);
-}
-
-function toFirestoreFields(obj) {
-  const fields = {};
-  for (const [key, val] of Object.entries(obj)) {
-    if (val !== undefined) {
-      fields[key] = toFirestoreValue(val);
-    }
-  }
-  return fields;
-}
-
-/**
- * Builds an unsecured Firebase Auth JWT accepted by the Firestore Emulator.
- */
-function makeAuthToken(uid, claims = {}) {
-  const header = Buffer.from(
-    JSON.stringify({ alg: 'none', typ: 'JWT' })
-  ).toString('base64url');
-  const payload = Buffer.from(
-    JSON.stringify({
-      iss: `https://securetoken.google.com/${PROJECT_ID}`,
-      aud: PROJECT_ID,
-      iat: 1700000000,
-      exp: 1900000000,
-      sub: uid,
-      user_id: uid,
-      firebase: {
-        identities: {},
-        sign_in_provider: 'google.com',
-      },
-      ...claims,
-    })
-  ).toString('base64url');
-  return `${header}.${payload}.`;
-}
-
-function makeAuditInfo({ uid, email, name, photoUrl }, seconds = 1700000100) {
-  return {
-    [AUDIT_INFO.USER_ID]: uid,
-    [AUDIT_INFO.CLIENT_TIMESTAMP]: { 1: seconds },
-    [AUDIT_INFO.SERVER_TIMESTAMP]: { 1: seconds },
-    ...(name !== undefined ? { [AUDIT_INFO.DISPLAY_NAME]: name } : {}),
-    ...(photoUrl !== undefined ? { [AUDIT_INFO.PHOTO_URL]: photoUrl } : {}),
-    ...(email !== undefined ? { [AUDIT_INFO.EMAIL_ADDRESS]: email } : {}),
-  };
-}
 
 function makeSubmission({
   id = 'sub-1',
@@ -228,77 +68,8 @@ function makeSubmission({
 }
 
 describe('firestore.rules submission AuditInfo validation', () => {
-  const docsBasePath = `/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
-
-  function authHeaders(token) {
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  }
-
-  async function seedDoc(docPath, data) {
-    const res = await httpRequest(
-      firestorePort,
-      'PATCH',
-      `${docsBasePath}/${docPath}`,
-      {
-        headers: { Authorization: 'Bearer owner' },
-        body: { fields: toFirestoreFields(data) },
-      }
-    );
-    expect(res.status).toBe(200);
-  }
-
-  async function createDoc(collectionPath, docId, data, token) {
-    return httpRequest(
-      firestorePort,
-      'POST',
-      `${docsBasePath}/${collectionPath}?documentId=${encodeURIComponent(docId)}`,
-      {
-        headers: authHeaders(token),
-        body: { fields: toFirestoreFields(data) },
-      }
-    );
-  }
-
-  /**
-   * Mirrors Android's `batch.set(ref, values, SetOptions.merge())` and Web's
-   * `setDoc(ref, values, { merge: true })` using top-level `updateMask` keys.
-   */
-  async function mergeDoc(docPath, data, token) {
-    const query = Object.keys(data)
-      .map(key => `updateMask.fieldPaths=${encodeURIComponent(`\`${key}\``)}`)
-      .join('&');
-    return httpRequest(
-      firestorePort,
-      'PATCH',
-      `${docsBasePath}/${docPath}?${query}`,
-      {
-        headers: authHeaders(token),
-        body: { fields: toFirestoreFields(data) },
-      }
-    );
-  }
-
-  async function overwriteDoc(docPath, data, token) {
-    return httpRequest(firestorePort, 'PATCH', `${docsBasePath}/${docPath}`, {
-      headers: authHeaders(token),
-      body: { fields: toFirestoreFields(data) },
-    });
-  }
-
-  async function deleteDocAs(docPath, token) {
-    return httpRequest(firestorePort, 'DELETE', `${docsBasePath}/${docPath}`, {
-      headers: authHeaders(token),
-    });
-  }
-
   beforeEach(async () => {
-    const clearRes = await httpRequest(
-      firestorePort,
-      'DELETE',
-      `/emulator/v1/projects/${PROJECT_ID}/databases/(default)/documents`,
-      { headers: { Authorization: 'Bearer owner' } }
-    );
-    expect(clearRes.status).toBe(200);
+    await clearDocs();
 
     await seedDoc('surveys/restricted-survey', {
       [SURVEY.ACL]: {

@@ -60,7 +60,9 @@ async function main() {
     'jasmine.js'
   );
   const jasmineConfig = path.join(__dirname, 'jasmine.json');
-  const specPath = path.join(__dirname, 'firestore.rules.spec.mjs');
+  const specPaths = (await fs.readdir(__dirname))
+    .filter(file => file.endsWith('.spec.mjs'))
+    .map(file => path.join(__dirname, file));
 
   const config = {
     firestore: {
@@ -87,7 +89,7 @@ async function main() {
     process.execPath,
     jasmineBin,
     `--config=${jasmineConfig}`,
-    specPath,
+    ...specPaths,
   ]
     .map(arg => JSON.stringify(arg))
     .join(' ');
