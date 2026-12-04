@@ -40,7 +40,7 @@
     "app.cards.dataSharingTerms.public.title": "Público",
     "app.cards.dataSharingTerms.custom.title": "Personalizado",
     "app.forms.labels.jobName": "Nombre del trabajo",
-    "app.forms.placeholders.jobName": "Ej. Áreas de producción del mapa",
+    "app.forms.placeholders.jobName": "Ej. Mapear áreas de producción",
     "app.labels.job": "Trabajo",
     "app.forms.labels.surveyName": "Nombre de la encuesta",
     "app.forms.placeholders.surveyName": "Ej. Encuesta sobre agricultura regenerativa",
