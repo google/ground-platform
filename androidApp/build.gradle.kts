@@ -67,11 +67,11 @@ val localProperties =
   }
 
 val mapboxAccessToken =
-  (localProperties.getProperty("MAPBOX_ACCESS_TOKEN")
-      ?: localProperties.getProperty("mapbox.access.token")
-      ?: providers.gradleProperty("MAPBOX_ACCESS_TOKEN").orNull
+  (providers.gradleProperty("MAPBOX_ACCESS_TOKEN").orNull
       ?: providers.gradleProperty("mapbox.access.token").orNull
-      ?: System.getenv("MAPBOX_ACCESS_TOKEN")
+      ?: providers.environmentVariable("MAPBOX_ACCESS_TOKEN").orNull
+      ?: localProperties.getProperty("MAPBOX_ACCESS_TOKEN")
+      ?: localProperties.getProperty("mapbox.access.token")
       ?: "")
     .trim()
 
