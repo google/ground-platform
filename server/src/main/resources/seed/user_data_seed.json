@@ -39352,7 +39352,7 @@
           {
             "formId": "form-template-producer-profile",
             "ctaLabel": {
-              "text": "Producer & farm registration"
+              "text": "Register producer"
             },
             "targetEntityDatasetId": "producer_farm_registration",
             "title": "Producer & farm registration",
@@ -40877,7 +40877,7 @@
           {
             "formId": "form-template-eudr-plot-registration",
             "ctaLabel": {
-              "text": "Deforestation compliance plot check"
+              "text": "Check EUDR compliance"
             },
             "targetEntityDatasetId": "deforestation_compliance_plot_check",
             "title": "Deforestation compliance plot check",
@@ -42022,7 +42022,7 @@
           {
             "formId": "form-template-uk-frc-plot-registration",
             "ctaLabel": {
-              "text": "UK forest risk commodity legality check"
+              "text": "Check UK FRC legality"
             },
             "targetEntityDatasetId": "uk_forest_risk_commodity_legality_check",
             "title": "UK forest risk commodity legality check",
@@ -43697,7 +43697,7 @@
           {
             "formId": "form-template-ferm-monitoring-wave",
             "ctaLabel": {
-              "text": "Ecosystem restoration site check"
+              "text": "Monitor restoration site"
             },
             "targetEntityDatasetId": "ecosystem_restoration_site_check",
             "title": "Ecosystem restoration site check",
@@ -45590,7 +45590,7 @@
           {
             "formId": "form-template-protected-area-patrol",
             "ctaLabel": {
-              "text": "Protected area patrol & threat check"
+              "text": "Log patrol"
             },
             "targetEntityDatasetId": "protected_area_patrol_threat_check",
             "title": "Protected area patrol & threat check",
@@ -47349,7 +47349,7 @@
           {
             "formId": "form-template-community-land-mapping",
             "ctaLabel": {
-              "text": "Community land & resource mapping"
+              "text": "Map community land"
             },
             "targetEntityDatasetId": "community_land_resource_mapping",
             "title": "Community land & resource mapping",
@@ -49176,7 +49176,7 @@
           {
             "formId": "form-template-lulc-ground-truth",
             "ctaLabel": {
-              "text": "Land cover & crop reference observation"
+              "text": "Record land cover"
             },
             "targetEntityDatasetId": "land_cover_crop_reference_observation",
             "title": "Land cover & crop reference observation",
@@ -51645,7 +51645,7 @@
           {
             "formId": "form-template-deforestation-activity-assessment",
             "ctaLabel": {
-              "text": "Forest change & activity data plot"
+              "text": "Assess forest change"
             },
             "targetEntityDatasetId": "forest_change_activity_data_plot",
             "title": "Forest change & activity data plot",
@@ -53438,7 +53438,7 @@
           {
             "formId": "form-template-forest-carbon-inventory-plot",
             "ctaLabel": {
-              "text": "Forest carbon & biomass inventory plot"
+              "text": "Survey inventory plot"
             },
             "targetEntityDatasetId": "forest_carbon_biomass_inventory_plot",
             "title": "Forest carbon & biomass inventory plot",
@@ -54231,7 +54231,7 @@
           {
             "formId": "form-template-timber-harvest-felling",
             "ctaLabel": {
-              "text": "Timber harvest & chain-of-custody check"
+              "text": "Check timber harvest"
             },
             "targetEntityDatasetId": "timber_harvest_chain_of_custody_check",
             "title": "Timber harvest & chain-of-custody check",
