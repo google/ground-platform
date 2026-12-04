@@ -62,7 +62,7 @@ internal fun ListSearchField(
   val interactionSource = remember { MutableInteractionSource() }
   val colors =
     OutlinedTextFieldDefaults.colors(
-      focusedContainerColor = MaterialTheme.colorScheme.surface,
+      focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
       unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
       focusedBorderColor = MaterialTheme.colorScheme.primary,
       unfocusedBorderColor = Color.Transparent,

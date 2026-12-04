@@ -30,6 +30,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -88,6 +89,10 @@ internal fun ChooseOrganizationsDialog(
           placeholder = { Text(stringResource(Res.string.wizard_impact_search_organizations)) },
           leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
           singleLine = true,
+          colors =
+            OutlinedTextFieldDefaults.colors(
+              focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            ),
           modifier = Modifier.fillMaxWidth(),
         )
         Column(

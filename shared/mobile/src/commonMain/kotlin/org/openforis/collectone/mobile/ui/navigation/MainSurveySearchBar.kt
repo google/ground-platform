@@ -14,6 +14,8 @@
 package org.openforis.collectone.mobile.ui.navigation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -266,12 +268,18 @@ private fun FullScreenSearchTopBar(
   onClose: () -> Unit,
   focusRequester: FocusRequester,
 ) {
+  val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
   Surface(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
     shape = MaterialTheme.shapes.extraLarge,
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    color =
+      if (isFocused) MaterialTheme.colorScheme.surfaceContainerLowest
+      else MaterialTheme.colorScheme.surfaceContainerHigh,
     contentColor = MaterialTheme.colorScheme.onSurface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    border =
+      if (isFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+      else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 4.dp, end = 8.dp),
@@ -307,6 +315,7 @@ private fun FullScreenSearchTopBar(
           textStyle =
             MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
           cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+          interactionSource = interactionSource,
           modifier =
             Modifier.fillMaxWidth()
               .focusRequester(focusRequester)

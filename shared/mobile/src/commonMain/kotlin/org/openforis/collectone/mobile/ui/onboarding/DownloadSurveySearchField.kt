@@ -13,6 +13,9 @@
  */
 package org.openforis.collectone.mobile.ui.onboarding
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,12 +63,17 @@ internal fun DownloadSurveySearchField(
 ) {
   val searchSurveysDescription =
     stringResource(Res.string.mobile_download_survey_search_content_description)
+  val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
   Box(modifier = modifier) {
     Surface(
       modifier = Modifier.fillMaxWidth().height(40.dp),
       shape = MaterialTheme.shapes.extraLarge,
-      color = MaterialTheme.colorScheme.surfaceContainerHigh,
+      color =
+        if (isFocused) MaterialTheme.colorScheme.surfaceContainerLowest
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
       contentColor = MaterialTheme.colorScheme.onSurface,
+      border = if (isFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
       Row(
         modifier = Modifier.fillMaxSize().padding(start = 14.dp),
@@ -97,6 +106,7 @@ internal fun DownloadSurveySearchField(
             textStyle =
               MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            interactionSource = interactionSource,
             modifier =
               Modifier.fillMaxWidth().semantics {
                 contentDescription = searchSurveysDescription

@@ -34,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
@@ -222,6 +223,10 @@ internal fun ConceptSearchDialog(
           label = { Text(stringResource(Res.string.formeditor_search_the_dictionary)) },
           leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
           singleLine = true,
+          colors =
+            OutlinedTextFieldDefaults.colors(
+              focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            ),
           modifier = Modifier.fillMaxWidth(),
         )
         Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {

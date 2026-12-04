@@ -28,6 +28,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,6 +103,10 @@ internal fun WebEntityRefPicker(
       onValueChange = { actions.updateEntityRefSearchQuery(it) },
       modifier = Modifier.fillMaxWidth(),
       singleLine = true,
+      colors =
+        OutlinedTextFieldDefaults.colors(
+          focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
       leadingIcon = {
         Icon(
           imageVector = Icons.Outlined.Search,

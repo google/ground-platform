@@ -14,10 +14,14 @@
  */
 package org.openforis.collectone.mobile.ui.onboarding
 
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -27,9 +31,12 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.navigation.runMobileNavigationTest
 
@@ -95,5 +102,32 @@ class DownloadSurveySearchAndNoticeTest {
     it.mainClock.advanceTimeBy(15_000)
     it.onNodeWithText("Downloaded \"Kenya\" for offline use.").assertDoesNotExist()
     assertNull(state.notices.notice.value)
+  }
+
+  @Test
+  fun searchField_turnsWhiteOnFocus() = runMobileNavigationTest {
+    show(MobileRoute.DownloadSurvey)
+    val searchField = it.onNodeWithContentDescription("Search surveys")
+    val rootWidth = it.onRoot().getUnclippedBoundsInRoot().width.value
+    val bounds = searchField.getUnclippedBoundsInRoot()
+    val sampleX = bounds.right.value - 8f
+    val sampleY = (bounds.top.value + bounds.bottom.value) / 2f
+
+    val unfocusedBitmap = it.onRoot().captureToImage().asSkiaBitmap()
+    val scale = unfocusedBitmap.width / rootWidth
+    assertEquals(
+      AppLightColorScheme.surfaceContainerHigh.toArgb(),
+      unfocusedBitmap.getColor((sampleX * scale).roundToInt(), (sampleY * scale).roundToInt()),
+      "Unfocused search survey field should use surfaceContainerHigh",
+    )
+
+    searchField.performClick()
+    it.waitForIdle()
+    val focusedBitmap = it.onRoot().captureToImage().asSkiaBitmap()
+    assertEquals(
+      AppLightColorScheme.surfaceContainerLowest.toArgb(),
+      focusedBitmap.getColor((sampleX * scale).roundToInt(), (sampleY * scale).roundToInt()),
+      "Focused search survey field should turn white (surfaceContainerLowest)",
+    )
   }
 }

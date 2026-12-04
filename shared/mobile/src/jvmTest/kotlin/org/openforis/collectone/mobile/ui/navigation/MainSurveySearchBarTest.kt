@@ -13,8 +13,12 @@
  */
 package org.openforis.collectone.mobile.ui.navigation
 
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -24,14 +28,18 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.width
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
+import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.collectMainSurveyUiState
@@ -121,5 +129,27 @@ class MainSurveySearchBarTest {
     it.onAllNodesWithTag(FULL_SCREEN_SEARCH_TAG).assertCountEquals(0)
     assertNotNull(state.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
     assertEquals("", state.viewModels.listSearch.uiState.value.query)
+  }
+
+  @Test
+  fun fullScreenSearchBar_turnsWhiteWhenFocused() = runMobileNavigationTest {
+    show()
+
+    it.onNodeWithText("Search...").performClick()
+    it.waitForIdle()
+    val input = it.onNodeWithTag(FULL_SCREEN_SEARCH_INPUT_TAG)
+    val rootWidth = it.onRoot().getUnclippedBoundsInRoot().width.value
+    val bounds = input.getUnclippedBoundsInRoot()
+    val bitmap = it.onRoot().captureToImage().asSkiaBitmap()
+    val scale = bitmap.width / rootWidth
+
+    assertEquals(
+      AppLightColorScheme.surfaceContainerLowest.toArgb(),
+      bitmap.getColor(
+        ((bounds.right.value - 8f) * scale).roundToInt(),
+        (((bounds.top.value + bounds.bottom.value) / 2f) * scale).roundToInt(),
+      ),
+      "Focused full-screen search bar should turn white (surfaceContainerLowest)",
+    )
   }
 }
