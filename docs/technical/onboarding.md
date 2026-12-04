@@ -167,7 +167,7 @@ Collect One enforces **Clean Architecture** and **Model-View-ViewModel (MVVM)** 
 - **Typed Error Handling (`DomainResult<T>`)**: Fallible repository and use case calls return `DomainResult.Success` or `DomainResult.Failure(DomainError)` rather than throwing untyped exceptions. `DomainErrorMapping` translates gRPC/auth failures in one place, and `ErrorMessages` maps `DomainError` to localized `UiText`.
 - **Cross-Cutting Hygiene**:
   - **Dependency Injection**: Assembled per host via Koin (`platformModule`, `dataModule`, `domainModule`, and per-feature `*Module`s); unit tests instantiate classes directly with fakes from `:shared:app:testing` and `:shared:app:ui-testing`.
-  - **Time & Logging**: Time flows through an injectable `kotlin.time.Clock` (`kotlinx-datetime`), and client logging goes exclusively through **Kermit** (`RedactingLogWriter` scrubs emails and tokens; `println` and `console.*` fail `ClientLoggingGuardrailTest`).
+  - **Time & Logging**: Time flows through an injectable `kotlin.time.Clock`, and client logging goes exclusively through **Kermit** (`RedactingLogWriter` scrubs emails and tokens; `println` and `console.*` fail `ClientLoggingGuardrailTest`).
 
 ### ProtoForms and `:shared:core`
 
@@ -241,7 +241,7 @@ No API keys or cloud credentials are needed to boot and explore Collect One loca
 bash devTools/launchpad.sh --start-all
 ```
 
-Then open **`http://localhost:8099`**. The Launchpad ([`devTools/launchpad/README.md`](../../devTools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet, seeds the emulator with 6 sample surveys and 4 organizations, and embeds live logs and debug inspectors:
+Then open **`http://localhost:8099`**. The Launchpad ([`devTools/launchpad/README.md`](../../devTools/launchpad/README.md)) builds modules sequentially so Gradle tasks do not contend, starts the entire local fleet (the server loads the bundled sample surveys and organizations from [`user_data_seed.json`](../../server/src/main/resources/seed/) into the empty emulator database), and embeds live logs and debug inspectors:
 
 | Local Service | Default URL / Port | Underlying Command |
 | :--- | :--- | :--- |
@@ -269,7 +269,7 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 | Run server unit & Spanner emulator tests | `./gradlew -Pcollectone.serverOnly=true :server:test :server:spannerTest` |
 | Run `detekt` static analysis | `./gradlew detekt` |
 | Verify merged JVM test coverage gate (≥80%) | `./gradlew :koverVerifyJvmTests` (HTML report: `:koverHtmlReportJvmTests`) |
-| Run Compose Desktop light/dark golden tests | `./gradlew :shared:web:jvmTest :shared:mobile:jvmTest --tests "*ThemeScreenshotTest"` |
+| Run Compose Desktop light/dark golden tests | `./gradlew :shared:web:jvmTest --tests "*ThemeScreenshotTest" :shared:mobile:jvmTest --tests "*ThemeScreenshotTest"` |
 | Run Playwright E2E golden-screenshot suite | `cd e2eTests && npm ci && npm run setup && npm test` |
 | Build Android debug APK | `./gradlew :androidApp:assembleDebug` |
 | Build iOS Simulator framework *(macOS)* | `./gradlew -Pcollectone.ios=true :shared:mobile:linkDebugFrameworkIosSimulatorArm64` |
