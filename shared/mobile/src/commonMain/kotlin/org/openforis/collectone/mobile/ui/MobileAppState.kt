@@ -17,7 +17,6 @@ package org.openforis.collectone.mobile.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -38,6 +37,7 @@ import org.openforis.collectone.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.app.ui.session.SessionShell
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_notice_device_offline
@@ -145,11 +145,22 @@ class MobileAppState(
       onCycleSubmissionSyncStatus = { workbenchHooks?.cycleSubmissionSyncStatus(it) },
     )
 
-  /** Scope of this shell's own reactions to the ViewModels. [close] cancels it. */
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+  /**
+   * Scope of this shell's own reactions to the ViewModels. [close] cancels it. Uses
+   * [ViewModelDispatcher] so navigation triggered by ViewModel state changes stays on the UI
+   * thread.
+   */
+  private val scope = CoroutineScope(SupervisorJob() + ViewModelDispatcher)
 
   /** Routes the ViewModels' cross-feature events, telling this shell what to show. */
-  private val coordinator = SessionCoordinator(dataHolder, viewModels, notices, shell = this)
+  private val coordinator =
+    SessionCoordinator(
+      dataHolder,
+      viewModels,
+      notices,
+      shell = this,
+      dispatcher = ViewModelDispatcher,
+    )
 
   init {
     dataHolder.setSurveyListOpen(initialRoute == MobileRoute.DownloadSurvey)

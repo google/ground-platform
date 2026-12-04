@@ -16,18 +16,20 @@ package org.openforis.collectone.app.ui.viewmodel
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * The dispatcher ViewModels run their work on unless a test passes another one.
+ * The dispatcher ViewModels and session coordinators run their work on unless a test passes another
+ * one.
  *
- * It's immediate, so a write to the local data store (which never suspends in memory) completes,
- * and its result reaches the ViewModel's `uiState`, before the action that started it returns.
- * Views rely on that to show the outcome of an action in the same frame.
+ * It is immediate on the UI thread (`Dispatchers.Main.immediate` on Android and iOS;
+ * `Dispatchers.Unconfined` on JVM and single-threaded WasmJS): a write to the local data store
+ * (which never suspends in memory) completes, and its result reaches the ViewModel's `uiState`,
+ * before the action that started it returns, while coroutines resuming after background work (such
+ * as network requests) dispatch back to the main thread before touching UI state or navigation.
  */
-val ViewModelDispatcher: CoroutineDispatcher = Dispatchers.Unconfined
+expect val ViewModelDispatcher: CoroutineDispatcher
 
 /**
  * The `viewModelScope` of a ViewModel that runs its work on [dispatcher]: a [SupervisorJob],

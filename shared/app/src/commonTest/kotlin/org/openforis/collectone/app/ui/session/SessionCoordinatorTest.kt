@@ -14,10 +14,13 @@
  */
 package org.openforis.collectone.app.ui.session
 
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.BasemapType
 import org.openforis.collectone.app.domain.repository.NoticeRepository
@@ -106,6 +109,29 @@ class SessionCoordinatorTest {
 
     assertEquals(other.id, holder.appData.value.activeSurveyId)
     assertEquals(listOf("survey activated ${other.id}", "survey opened"), shell.calls)
+  }
+
+  @Test
+  fun openingASurvey_routesShellCallsThroughTheCoordinatorDispatcher() {
+    val shell = RecordingShell()
+    val dispatcher = QueueingDispatcher()
+    val coordinator =
+      SessionCoordinator(
+        holder,
+        viewModels,
+        holder.koin.get<NoticeRepository>(),
+        shell,
+        dispatcher = dispatcher,
+      )
+    dispatcher.drain()
+    val other = holder.appData.value.surveys.first { it.id != holder.appData.value.activeSurveyId }
+
+    viewModels.onboarding.openSurvey(other.id)
+
+    assertTrue(shell.calls.isEmpty(), "Expected shell calls to wait for coordinator dispatcher")
+    dispatcher.drain()
+    assertEquals(listOf("survey activated ${other.id}", "survey opened"), shell.calls)
+    coordinator.close()
   }
 
   @Test
@@ -234,6 +260,22 @@ class SessionCoordinatorTest {
 
     assertTrue(viewModels.dashboard.uiState.value.layout.isSidePanelExpanded)
     assertNull(viewModels.uploads.uiState.value.uploadsEntityFilterId)
+  }
+
+  /**
+   * Captures dispatched coroutines so tests can verify routing stays on the coordinator's
+   * dispatcher.
+   */
+  private class QueueingDispatcher : CoroutineDispatcher() {
+    private val queued = ArrayDeque<Runnable>()
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+      queued.addLast(block)
+    }
+
+    fun drain() {
+      while (queued.isNotEmpty()) queued.removeFirst().run()
+    }
   }
 
   /** Records the shell reactions the coordinator asks for, in order. */

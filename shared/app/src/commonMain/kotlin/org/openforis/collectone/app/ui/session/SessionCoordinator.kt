@@ -14,8 +14,8 @@
  */
 package org.openforis.collectone.app.ui.session
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -34,6 +34,7 @@ import org.openforis.collectone.app.ui.settings.SettingsEvent
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 
 /**
  * Wires one client session's feature ViewModels ([viewModels]) together: applies each ViewModel's
@@ -49,14 +50,16 @@ class SessionCoordinator(
   private val viewModels: AppViewModels,
   private val notices: NoticeRepository,
   private val shell: SessionShell,
+  dispatcher: CoroutineDispatcher = ViewModelDispatcher,
 ) : AutoCloseable {
   /**
    * Scope of the routing. [close] cancels it, so a session rebuilt around the same ViewModels (for
-   * example after an Android configuration change) doesn't route their events twice. Unconfined, so
-   * an event is applied to the other ViewModels inside the intent that emitted it, and their states
-   * agree by the time that intent returns.
+   * example after an Android configuration change) doesn't route their events twice. Runs on
+   * [dispatcher] (default [ViewModelDispatcher], immediate on the UI thread), so events emitted on
+   * the UI thread apply inside the intent that emitted them while events or state changes arriving
+   * from background threads dispatch back to the main thread before calling [shell].
    */
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+  private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
   private val onboarding = viewModels.onboarding
   private val surveyMap = viewModels.surveyMap
