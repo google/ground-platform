@@ -261,3 +261,94 @@ describe('submissionDocToModel with draw geometry results', () => {
     expect(point.altitude).toBeUndefined();
   });
 });
+
+describe('submissionDocToModel task data', () => {
+  const td_clr = registry.getFieldIds(Pb.TaskData.CaptureLocationResult);
+  const td_tpr = registry.getFieldIds(Pb.TaskData.TakePhotoResult);
+
+  const job = new Job('job003', 0, '#ffffff', 'Test job', Map());
+
+  function convert(taskData: object[]): Submission {
+    return submissionDocToModel(job, 'submission003', {
+      ...submissionDoc001,
+      [sb.jobId]: 'job003',
+      [sb.taskData]: taskData,
+    }) as Submission;
+  }
+
+  beforeEach(() => {
+    spyOn(console, 'warn');
+  });
+
+  it('marks skipped tasks as skipped, ignoring any value', () => {
+    const submission = convert([
+      { [td.taskId]: 'skipped', [td.skipped]: true },
+      {
+        [td.taskId]: 'skippedWithValue',
+        [td.skipped]: true,
+        [td.textResponse]: { [td_tr.text]: 'stale' },
+      },
+    ]);
+
+    for (const taskId of ['skipped', 'skippedWithValue']) {
+      const result = submission.data.get(taskId)!;
+      expect(result.skipped).withContext(taskId).toBeTrue();
+      expect(result.value).withContext(taskId).toBeNull();
+    }
+  });
+
+  it('leaves out tasks that are neither answered nor skipped', () => {
+    const submission = convert([
+      { [td.taskId]: 'unanswered' },
+      { [td.taskId]: 'answered', [td.textResponse]: { [td_tr.text]: 'Hi' } },
+    ]);
+
+    expect(submission.data.has('unanswered')).toBeFalse();
+    expect(submission.data.get('answered')!.value).toBe('Hi');
+  });
+
+  it('reads captured locations with their accuracy and altitude', () => {
+    const submission = convert([
+      {
+        [td.taskId]: 'location',
+        [td.captureLocationResult]: {
+          [td_clr.coordinates]: { [c.latitude]: 10, [c.longitude]: 20 },
+          [td_clr.accuracy]: 5,
+          [td_clr.altitude]: 100,
+        },
+      },
+    ]);
+
+    const point = submission.data.get('location')!.value as Point;
+    expect(point.coord).toEqual(new Coordinate(20, 10));
+    expect(point.accuracy).toBe(5);
+    expect(point.altitude).toBe(100);
+  });
+
+  it('reads photo paths', () => {
+    const submission = convert([
+      {
+        [td.taskId]: 'photo',
+        [td.takePhotoResult]: {
+          [td_tpr.photoPath]: 'user-media/surveys/s1/submissions/photo.jpg',
+        },
+      },
+    ]);
+
+    expect(submission.data.get('photo')!.value).toBe(
+      'user-media/surveys/s1/submissions/photo.jpg'
+    );
+  });
+
+  it('returns an Error when the job or LOI id is missing', () => {
+    const { [sb.jobId]: _job, ...withoutJob } = submissionDoc001;
+    const { [sb.loiId]: _loi, ...withoutLoi } = submissionDoc001;
+
+    expect(
+      (submissionDocToModel(job, 'submission003', withoutJob) as Error).message
+    ).toContain('Missing job_id');
+    expect(
+      (submissionDocToModel(job, 'submission003', withoutLoi) as Error).message
+    ).toContain('Missing loi_id');
+  });
+});
