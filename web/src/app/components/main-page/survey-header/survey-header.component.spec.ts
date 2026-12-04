@@ -18,6 +18,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { Map } from 'immutable';
 import { of } from 'rxjs';
@@ -115,5 +116,47 @@ describe('SurveyHeaderComponent', () => {
     fixture.detectChanges();
     const title = fixture.nativeElement.querySelector('.survey-title');
     expect(title.textContent.trim()).toBe(component.untitledSurvey);
+  });
+
+  describe('page title', () => {
+    let pageTitle: Title;
+
+    beforeEach(() => {
+      pageTitle = TestBed.inject(Title);
+    });
+
+    it('shows the survey title', () => {
+      expect(pageTitle.getTitle()).toBe('Survey Title - Ground');
+    });
+
+    it('updates when the survey title changes', () => {
+      fixture.componentRef.setInput(
+        'activeSurvey',
+        mockSurvey.copyWith({ title: 'Renamed' })
+      );
+      fixture.detectChanges();
+      expect(pageTitle.getTitle()).toBe('Renamed - Ground');
+    });
+
+    it('shows "New survey" when the title is blank', () => {
+      fixture.componentRef.setInput(
+        'activeSurvey',
+        mockSurvey.copyWith({ title: '   ' })
+      );
+      fixture.detectChanges();
+      expect(pageTitle.getTitle()).toBe('New survey - Ground');
+    });
+
+    it('shows the default title when there is no active survey', () => {
+      spyOn(console, 'error');
+      fixture.componentRef.setInput('activeSurvey', undefined);
+      fixture.detectChanges();
+      expect(pageTitle.getTitle()).toBe('Ground');
+    });
+
+    it('restores the default title on destroy', () => {
+      fixture.destroy();
+      expect(pageTitle.getTitle()).toBe('Ground');
+    });
   });
 });

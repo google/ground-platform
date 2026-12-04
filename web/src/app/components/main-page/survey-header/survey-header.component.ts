@@ -14,11 +14,12 @@
  * limitations under the License.
  */
 
-import { Component, input } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 
 import { Survey } from 'app/models/survey.model';
 import { NavigationService } from 'app/services/navigation/navigation.service';
+import { PageTitleService } from 'app/services/page-title/page-title.service';
 import { SurveyService } from 'app/services/survey/survey.service';
 
 @Component({
@@ -35,7 +36,18 @@ export class SurveyHeaderComponent {
     public navigationService: NavigationService,
     public surveyService: SurveyService,
     private dialog: MatDialog
-  ) {}
+  ) {
+    const pageTitleService = inject(PageTitleService);
+    effect(() => {
+      const survey = this.activeSurvey();
+      if (survey) {
+        pageTitleService.setSurveyTitle(survey.title);
+      } else {
+        pageTitleService.reset();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => pageTitleService.reset());
+  }
 
   /**
    * Updates the survey title with input element value.

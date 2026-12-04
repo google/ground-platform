@@ -33,6 +33,7 @@ import { JobService } from 'app/services/job/job.service';
 import { LocationOfInterestService } from 'app/services/loi/loi.service';
 import { SURVEY_ID_NEW } from 'app/services/navigation/navigation.constants';
 import { NavigationService } from 'app/services/navigation/navigation.service';
+import { PageTitleService } from 'app/services/page-title/page-title.service';
 import { SurveyService } from 'app/services/survey/survey.service';
 import { TaskService } from 'app/services/task/task.service';
 
@@ -148,7 +149,8 @@ export class CreateSurveyComponent implements OnInit {
     private jobService: JobService,
     private taskService: TaskService,
     private navigationService: NavigationService,
-    private loiService: LocationOfInterestService
+    private loiService: LocationOfInterestService,
+    private pageTitleService: PageTitleService
   ) {}
 
   get headerSurveyTitle(): string {
@@ -161,6 +163,13 @@ export class CreateSurveyComponent implements OnInit {
   onSurveyTitleChange(title: string) {
     this.draftSurveyTitle = title;
     this.draftSurveyId = this.survey?.id;
+    this.updatePageTitle();
+  }
+
+  private updatePageTitle(): void {
+    this.pageTitleService.setSurveyTitle(
+      this.draftSurveyTitle ?? this.survey?.title
+    );
   }
 
   ngOnInit(): void {
@@ -208,6 +217,7 @@ export class CreateSurveyComponent implements OnInit {
             this.draftSurveyTitle = undefined;
           }
           this.survey = survey;
+          this.updatePageTitle();
           if (this.isSetupFinished(this.survey)) {
             this.navigationService.selectSurvey(this.survey.id);
           }
@@ -432,5 +442,6 @@ export class CreateSurveyComponent implements OnInit {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+    this.pageTitleService.reset();
   }
 }
