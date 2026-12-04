@@ -32,5 +32,8 @@
   "devDependencies": {
     "@bufbuild/buf": "catalog:dev",
     "protobufjs-cli": "catalog:dev"
+  },
+  "engines": {
+    "node": "22"
   }
 }

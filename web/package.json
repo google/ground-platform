@@ -151,5 +151,8 @@
     "karma-jasmine": "catalog:dev",
     "karma-jasmine-html-reporter": "catalog:dev",
     "puppeteer": "catalog:dev"
+  },
+  "engines": {
+    "node": "22"
   }
 }
