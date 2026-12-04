@@ -145,7 +145,7 @@
     "app.cards.freeForm.title": "ການເກັບຂໍ້ມູນແບບອິດສະຫຼະ",
     "app.cards.freeForm.description": "ອະນຸຍາດໃຫ້ຜູ້ເກັບຂໍ້ມູນເພີ່ມ ແລະ ເກັບຂໍ້ມູນກ່ຽວກັບສະຖານທີ່ໃໝ່ໄດ້ໃນຂະນະທີ່ດຳເນີນງານ.",
     "app.cards.predefinedSampleSites.title": "ຈຸດຕົວຢ່າງທີ່ກຳນົດໄວ້ລ່ວງໜ້າ",
-    "app.cards.predefinedSampleSites.description": "ນຳເຂົ້າພື້ນທີ່ ຫຼື ຈຸດທີ່ນ່າສົນໃຈ ເພື່ອໃຊ້ໃນການເກັບຂໍ້ມູນ",
+    "app.cards.predefinedSampleSites.description": "ນຳເຂົ້າພື້ນທີ່ ຫຼື ຈຸດທີ່ນ່າສົນໃຈ ເພື່ອໃຊ້ໃນການເກັບຂໍ້ມູນ.",
     "app.labels.loadingSites": "ກຳລັງໂຫຼດຈຸດເກັບຂໍ້ມູນ...",
     "app.labels.import": "ນຳເຂົ້າ",
     "app.labels.deleteAll": "ລຶບທັງໝົດ",

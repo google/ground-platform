@@ -154,7 +154,7 @@
     "app.labels.copyToClipboard": "Copiar para a área de transferência",
     "app.notifications.success.surveyQrCodeCopied": "Código QR do inquérito copiado para a área de transferência",
     "app.notifications.error.surveyQrCodeCopied": "Não foi possível copiar o código QR do inquérito",
-    "app.dialogs.shareDialog.title": "Adicionar participantes",
+    "app.dialogs.shareDialog.title": "Adicionar participantes ao inquérito",
     "app.forms.labels.emailAddress": "Endereço de e-mail",
     "app.controls.errors.invalidEmailFormat": "Formato de e-mail inválido",
     "app.controls.errors.emailAlreadyAdded": "Endereço de e-mail já adicionado",
