@@ -741,6 +741,8 @@ export class DataStoreService {
         id: newSurveyId,
         title: 'Copy of ' + survey.title,
         acl: survey.acl.filter(role => role === Role.SURVEY_ORGANIZER),
+        // Whoever makes the copy owns it, not the owner of the original.
+        ownerId: auditInfo.userId,
       },
       { created: auditInfo, lastModified: auditInfo }
     );
