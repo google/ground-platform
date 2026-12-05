@@ -385,8 +385,11 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     desktop browsers where the `capture` attribute is ignored. The plain file
     picker (`open()` without `capture`) is used only for **Choose from device**
     on questions that allow uploads. `chooseCapturePath` is the pure decision
-    function; off the web (JVM tests) the handler falls back to the shared
-    `SimulatedMediaCaptureHandler`.
+    function. The Android and iOS apps use the same handler over their native
+    bridges (system camera, in-app audio recorder, system pickers; see
+    `androidApp/README.md` and `iosApp/README.md`). Only the JVM (tests,
+    previews) and a page without the bridge script fall back to the shared
+    `SimulatedMediaCaptureHandler`; the apps never attach simulated media.
 -   **Data tables**: A collapsible panel docks to the bottom of the map with
     the same gutter on either side, clear of the left panel's collapse tab, with
     one tab per entity dataset (map layers and data tables) and the selected

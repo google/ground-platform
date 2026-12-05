@@ -20,6 +20,24 @@
   <!-- Location questions record GNSS fixes (precise) and network fixes (approximate is enough). -->
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <!-- Photo, video, and audio questions; asked for when the first such capture starts. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <!-- Not required: devices without a camera or microphone can still install and pick files. -->
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+  <!-- The system camera apps that photo and video questions capture with. -->
+  <queries>
+    <intent>
+      <action android:name="android.media.action.IMAGE_CAPTURE" />
+    </intent>
+    <intent>
+      <action android:name="android.media.action.VIDEO_CAPTURE" />
+    </intent>
+  </queries>
 
   <application
       android:allowBackup="true"
@@ -36,6 +54,19 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+    <!--
+      Shares the temporary file a photo or video is captured into with the camera app
+      (AndroidMediaFiles in shared/app/ui-common, which builds the same authority).
+    -->
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.mediacapture"
+        android:exported="false"
+        android:grantUriPermissions="true">
+      <meta-data
+          android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@xml/media_capture_paths" />
+    </provider>
     <service
         android:name=".CollectOneFirebaseMessagingService"
         android:exported="false">

@@ -34,6 +34,20 @@
   <string name="app_continue">Endelea</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Ghairi</string>
+  <string name="app_media_camera_rationale_title">Ruhusu ufikiaji wa kamera</string>
+  <string name="app_media_camera_rationale_message">Collect One inahitaji kamera ili kupiga picha na kurekodi video kwa swali hili.</string>
+  <string name="app_media_microphone_rationale_title">Ruhusu ufikiaji wa maikrofoni</string>
+  <string name="app_media_microphone_rationale_message">Collect One inahitaji maikrofoni ili kurekodi sauti kwa swali hili.</string>
+  <string name="app_media_rationale_not_now">Si sasa</string>
+  <string name="app_media_camera_denied">Collect One inahitaji ufikiaji wa kamera ili kupiga picha na kurekodi video. Ruhusu kisha ujaribu tena.</string>
+  <string name="app_media_camera_blocked">Ufikiaji wa kamera umezimwa kwa Collect One. Uwashe katika mipangilio ya kifaa, kisha ujaribu tena.</string>
+  <string name="app_media_microphone_denied">Collect One inahitaji ufikiaji wa maikrofoni ili kurekodi sauti. Ruhusu kisha ujaribu tena.</string>
+  <string name="app_media_microphone_blocked">Ufikiaji wa maikrofoni umezimwa kwa Collect One. Uwashe katika mipangilio ya kifaa, kisha ujaribu tena.</string>
+  <string name="app_media_capture_unavailable">Kifaa hiki hakiwezi kunasa wala kuchagua aina hii ya midia.</string>
+  <string name="app_media_capture_failed">Imeshindwa kusoma midia iliyonaswa. Jaribu tena.</string>
+  <string name="app_media_recording_title">Inarekodi sauti</string>
+  <string name="app_media_recording_stop">Simamisha</string>
+  <string name="app_media_recording_failed">Imeshindwa kuanza kurekodi. Hakikisha hakuna programu nyingine inayotumia maikrofoni, kisha ujaribu tena.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Eneo la kuonyesha: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

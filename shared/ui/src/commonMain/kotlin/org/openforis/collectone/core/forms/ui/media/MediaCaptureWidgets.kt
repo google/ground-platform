@@ -112,7 +112,8 @@ internal fun MediaCaptureWidget(
         is MediaCaptureResult.Captured ->
           errorMessage = controller.attachMedia(path, result.attachment)
         is MediaCaptureResult.Cancelled -> Unit
-        is MediaCaptureResult.Failed -> errorMessage = FormUiText.Verbatim(result.message)
+        is MediaCaptureResult.Failed ->
+          errorMessage = result.localizedMessage ?: FormUiText.Verbatim(result.message)
       }
     }
   }

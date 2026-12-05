@@ -30,8 +30,10 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
 ## Contents
 
 -   **`src/androidMain/AndroidManifest.xml`**: Android application manifest,
-    permissions (`INTERNET`), theme (`Theme.Material.Light.NoActionBar`), and
-    adaptive launcher icon configuration.
+    permissions (`INTERNET`, location, `CAMERA`, `RECORD_AUDIO`), theme
+    (`Theme.Material.Light.NoActionBar`), adaptive launcher icon
+    configuration, and the `FileProvider` (`res/xml/media_capture_paths.xml`)
+    that shares the temporary capture file with the camera app.
 -   **`src/androidMain/kotlin/org/openforis/collectone/android/MainActivity.kt`**:
     Android `ComponentActivity` that enables edge-to-edge rendering, wires
     system back navigation, and mounts `MobileScreenHost` inside `AppTheme`.
@@ -46,6 +48,23 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
     if the user denied it before. Google's fused location provider would be
     faster but needs Play Services; it could be added later as an optional
     build variant behind the same `GeoLocationSource` interface.
+-   **Media capture** (`AndroidMediaCaptureHost` in
+    `shared/app/ui-common/src/androidMain`, attached by `MainActivity`): photo,
+    video, and audio questions capture real media. Photos and video use the
+    system camera app, writing into a temporary file in the cache directory;
+    audio uses an in-app recorder (`MediaRecorder`, AAC in MPEG-4) with a
+    recording dialog; **Choose from device** opens the system photo picker for
+    images and video and the document picker for everything else. The camera
+    or microphone permission is asked for when the first such capture starts,
+    with a rationale after a denial, and a permission that is turned off for
+    good is reported with a pointer to the device settings. Photos larger than
+    the question's `max-pixels` are downscaled and re-encoded as upright JPEG;
+    others are attached as captured. Temporary files are deleted when a
+    capture ends, and leftovers when the app next starts. The front or rear
+    camera is requested from the camera app with the extras common camera
+    apps honor; Android has no documented way to choose another app's camera,
+    so some camera apps open on their own default. See
+    [Verifying media capture on a device](#verifying-media-capture-on-a-device).
 -   **`src/androidMain/kotlin/org/openforis/collectone/android/MobileSyncRuntime.kt`**,
     **`CollectOneFirebaseMessagingService.kt`**, and **`ScopedSyncWorker.kt`**:
     Process-wide `AppDataHolder` wiring, Firebase Cloud Messaging (FCM) topic
@@ -213,3 +232,30 @@ Outputs:
 
 -   `build/outputs/bundle/debug/androidApp-debug.aab`
 -   `build/outputs/bundle/release/androidApp-release.aab`
+
+## Verifying media capture on a device
+
+Media capture depends on the device's camera app, pickers, and permission
+dialogs, which unit tests can't exercise. After changing it, check on a real
+device (the same list applies to the iOS app):
+
+-   **Photo**: capture with the rear camera; a `new-front` question opens the
+    front camera; a question with `max-pixels` attaches a photo whose long
+    edge is at most that, upright, whichever way the device was held.
+-   **Video**: record a clip; the attachment shows its duration and size.
+-   **Audio**: record, watch the timer run, **Stop**; the attachment plays.
+    **Cancel** and the Back button attach nothing.
+-   **Choose from device**: pick a photo, a video, an audio file, and a
+    generic file (for a `file` question); a file of the wrong type is
+    rejected with a message.
+-   **Cancel**: back out of the camera and of each picker; the question keeps
+    its previous answer and shows no error.
+-   **Permissions**: deny the camera, then the microphone; the question shows
+    why it can't capture. Capture again and accept the rationale. Deny for
+    good and confirm the message points to the device settings; grant the
+    permission there and capture again.
+-   **Rotation**: rotate the device while the camera is open; the photo is
+    still attached on return.
+-   **Offline**: capture in airplane mode, submit, restart the app, and
+    confirm the attachment is still on the pending record and uploads once
+    online; delete a record with attachments.

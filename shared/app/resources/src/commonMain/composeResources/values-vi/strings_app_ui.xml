@@ -34,6 +34,20 @@
   <string name="app_continue">Tiếp tục</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Hủy</string>
+  <string name="app_media_camera_rationale_title">Cho phép truy cập máy ảnh</string>
+  <string name="app_media_camera_rationale_message">Collect One cần máy ảnh để chụp ảnh và quay video cho câu hỏi này.</string>
+  <string name="app_media_microphone_rationale_title">Cho phép truy cập micrô</string>
+  <string name="app_media_microphone_rationale_message">Collect One cần micrô để ghi âm cho câu hỏi này.</string>
+  <string name="app_media_rationale_not_now">Để sau</string>
+  <string name="app_media_camera_denied">Collect One cần quyền truy cập máy ảnh để chụp ảnh và quay video. Hãy cho phép rồi thử lại.</string>
+  <string name="app_media_camera_blocked">Quyền truy cập máy ảnh đang tắt đối với Collect One. Hãy bật quyền này trong phần cài đặt của thiết bị rồi thử lại.</string>
+  <string name="app_media_microphone_denied">Collect One cần quyền truy cập micrô để ghi âm. Hãy cho phép rồi thử lại.</string>
+  <string name="app_media_microphone_blocked">Quyền truy cập micrô đang tắt đối với Collect One. Hãy bật quyền này trong phần cài đặt của thiết bị rồi thử lại.</string>
+  <string name="app_media_capture_unavailable">Thiết bị này không thể ghi hoặc chọn loại nội dung đa phương tiện này.</string>
+  <string name="app_media_capture_failed">Không đọc được nội dung đã ghi. Hãy thử lại.</string>
+  <string name="app_media_recording_title">Đang ghi âm</string>
+  <string name="app_media_recording_stop">Dừng</string>
+  <string name="app_media_recording_failed">Không thể bắt đầu ghi âm. Hãy kiểm tra để chắc chắn không có ứng dụng nào khác đang dùng micrô rồi thử lại.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Khung nhìn: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

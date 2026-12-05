@@ -34,6 +34,20 @@
   <string name="app_continue">Continuer</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Annuler</string>
+  <string name="app_media_camera_rationale_title">Autoriser l’accès à la caméra</string>
+  <string name="app_media_camera_rationale_message">Collect One a besoin de la caméra pour prendre des photos et enregistrer des vidéos pour cette question.</string>
+  <string name="app_media_microphone_rationale_title">Autoriser l’accès au micro</string>
+  <string name="app_media_microphone_rationale_message">Collect One a besoin du micro pour enregistrer du son pour cette question.</string>
+  <string name="app_media_rationale_not_now">Pas maintenant</string>
+  <string name="app_media_camera_denied">Collect One a besoin d’accéder à la caméra pour prendre des photos et enregistrer des vidéos. Autorisez l’accès, puis réessayez.</string>
+  <string name="app_media_camera_blocked">L’accès à la caméra est désactivé pour Collect One. Activez-le dans les paramètres de l’appareil, puis réessayez.</string>
+  <string name="app_media_microphone_denied">Collect One a besoin d’accéder au micro pour enregistrer du son. Autorisez l’accès, puis réessayez.</string>
+  <string name="app_media_microphone_blocked">L’accès au micro est désactivé pour Collect One. Activez-le dans les paramètres de l’appareil, puis réessayez.</string>
+  <string name="app_media_capture_unavailable">Cet appareil ne peut ni capturer ni sélectionner ce type de média.</string>
+  <string name="app_media_capture_failed">Impossible de lire le média capturé. Réessayez.</string>
+  <string name="app_media_recording_title">Enregistrement audio en cours</string>
+  <string name="app_media_recording_stop">Arrêter</string>
+  <string name="app_media_recording_failed">Impossible de démarrer l’enregistrement. Vérifiez qu’aucune autre application n’utilise le micro, puis réessayez.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Fenêtre d’affichage : %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

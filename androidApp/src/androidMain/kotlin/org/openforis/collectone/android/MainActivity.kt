@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.ui.common.AndroidMediaCaptureHost
 import org.openforis.collectone.app.ui.session.RequireUserDataService
 import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.mobile.MobileApp
@@ -42,8 +43,9 @@ import org.openforis.collectone.mobile.ui.permissions.LocationPermissionRational
  * The Android app's only activity. Hosts the shared mobile app ([MobileAppSession] over the
  * process-wide graph of [MobileSyncRuntime]) and owns what needs an activity: the location
  * permission, asked when the first location question opens rather than at launch, the GNSS updates,
- * which run only while a location question is on screen and the app is visible, and the account
- * picker of Google sign-in ([SignInHost]).
+ * which run only while a location question is on screen and the app is visible, the account picker
+ * of Google sign-in ([SignInHost]), and the camera, pickers, and permissions of media questions
+ * ([AndroidMediaCaptureHost]).
  */
 class MainActivity : ComponentActivity() {
   private val geoLocationSource by lazy { AndroidGeoLocationSource(this, lifecycleScope) }
@@ -63,6 +65,7 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     MobileSyncRuntime.initialize(this)
     SignInHost.attach(this)
+    AndroidMediaCaptureHost.attach(this)
     enableEdgeToEdge()
     hasAskedForLocation = savedInstanceState?.getBoolean(HAS_ASKED_FOR_LOCATION) ?: false
     followLocationQuestions()
@@ -92,6 +95,7 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onDestroy() {
+    AndroidMediaCaptureHost.detach(this)
     SignInHost.detach(this)
     super.onDestroy()
   }

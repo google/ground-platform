@@ -34,6 +34,20 @@
   <string name="app_continue">Continuar</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Cancelar</string>
+  <string name="app_media_camera_rationale_title">Permitir acesso à câmera</string>
+  <string name="app_media_camera_rationale_message">O Collect One precisa da câmera para tirar fotos e gravar vídeos para esta pergunta.</string>
+  <string name="app_media_microphone_rationale_title">Permitir acesso ao microfone</string>
+  <string name="app_media_microphone_rationale_message">O Collect One precisa do microfone para gravar áudio para esta pergunta.</string>
+  <string name="app_media_rationale_not_now">Agora não</string>
+  <string name="app_media_camera_denied">O Collect One precisa de acesso à câmera para tirar fotos e gravar vídeos. Permita o acesso e tente novamente.</string>
+  <string name="app_media_camera_blocked">O acesso à câmera está desativado para o Collect One. Ative-o nas configurações do dispositivo e tente novamente.</string>
+  <string name="app_media_microphone_denied">O Collect One precisa de acesso ao microfone para gravar áudio. Permita o acesso e tente novamente.</string>
+  <string name="app_media_microphone_blocked">O acesso ao microfone está desativado para o Collect One. Ative-o nas configurações do dispositivo e tente novamente.</string>
+  <string name="app_media_capture_unavailable">Este dispositivo não consegue capturar nem escolher este tipo de mídia.</string>
+  <string name="app_media_capture_failed">Não foi possível ler a mídia capturada. Tente novamente.</string>
+  <string name="app_media_recording_title">Gravando áudio</string>
+  <string name="app_media_recording_stop">Parar</string>
+  <string name="app_media_recording_failed">Não foi possível iniciar a gravação. Verifique se nenhum outro aplicativo está usando o microfone e tente novamente.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Janela de visualização: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

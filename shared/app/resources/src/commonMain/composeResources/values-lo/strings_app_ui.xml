@@ -34,6 +34,20 @@
   <string name="app_continue">ສືບຕໍ່</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">ຍົກເລີກ</string>
+  <string name="app_media_camera_rationale_title">ອະນຸຍາດໃຫ້ເຂົ້າເຖິງກ້ອງຖ່າຍຮູບ</string>
+  <string name="app_media_camera_rationale_message">Collect One ຕ້ອງໃຊ້ກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບ ແລະ ບັນທຶກວິດີໂອສຳລັບຄຳຖາມນີ້.</string>
+  <string name="app_media_microphone_rationale_title">ອະນຸຍາດໃຫ້ເຂົ້າເຖິງໄມໂຄຣໂຟນ</string>
+  <string name="app_media_microphone_rationale_message">Collect One ຕ້ອງໃຊ້ໄມໂຄຣໂຟນເພື່ອບັນທຶກສຽງສຳລັບຄຳຖາມນີ້.</string>
+  <string name="app_media_rationale_not_now">ບໍ່ແມ່ນຕອນນີ້</string>
+  <string name="app_media_camera_denied">Collect One ຕ້ອງການສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບເພື່ອຖ່າຍຮູບ ແລະ ບັນທຶກວິດີໂອ. ກະລຸນາອະນຸຍາດ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_camera_blocked">ສິດເຂົ້າເຖິງກ້ອງຖ່າຍຮູບຖືກປິດຢູ່ສຳລັບ Collect One. ກະລຸນາເປີດໃນການຕັ້ງຄ່າຂອງອຸປະກອນ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_microphone_denied">Collect One ຕ້ອງການສິດເຂົ້າເຖິງໄມໂຄຣໂຟນເພື່ອບັນທຶກສຽງ. ກະລຸນາອະນຸຍາດ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_microphone_blocked">ສິດເຂົ້າເຖິງໄມໂຄຣໂຟນຖືກປິດຢູ່ສຳລັບ Collect One. ກະລຸນາເປີດໃນການຕັ້ງຄ່າຂອງອຸປະກອນ ແລ້ວລອງໃໝ່.</string>
+  <string name="app_media_capture_unavailable">ອຸປະກອນນີ້ບໍ່ສາມາດບັນທຶກ ຫຼື ເລືອກສື່ປະເພດນີ້ໄດ້.</string>
+  <string name="app_media_capture_failed">ບໍ່ສາມາດອ່ານສື່ທີ່ບັນທຶກໄດ້. ກະລຸນາລອງໃໝ່.</string>
+  <string name="app_media_recording_title">ກຳລັງບັນທຶກສຽງ</string>
+  <string name="app_media_recording_stop">ຢຸດ</string>
+  <string name="app_media_recording_failed">ບໍ່ສາມາດເລີ່ມບັນທຶກສຽງໄດ້. ກະລຸນາກວດເບິ່ງວ່າບໍ່ມີແອັບອື່ນກຳລັງໃຊ້ໄມໂຄຣໂຟນ ແລ້ວລອງໃໝ່.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">ຂະໜາດໜ້າຈໍ: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

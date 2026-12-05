@@ -54,8 +54,12 @@ sealed interface MediaCaptureResult {
   /** The user dismissed the camera, recorder, or picker. */
   data object Cancelled : MediaCaptureResult
 
-  /** Capture failed (permission denied, hardware unavailable, unreadable file, ...). */
-  data class Failed(val message: String) : MediaCaptureResult
+  /**
+   * Capture failed (permission denied, hardware unavailable, unreadable file, ...). [message] is
+   * English; [localizedMessage], when the host has one, is shown to the collector instead.
+   */
+  data class Failed(val message: String, val localizedMessage: FormUiText? = null) :
+    MediaCaptureResult
 }
 
 /**
@@ -80,8 +84,9 @@ interface MediaCaptureHandler {
 
 /**
  * Deterministic stand-in used when the host provides no real camera or microphone (unit tests, JVM
- * previews). Produces a small placeholder payload with plausible metadata so the full answer →
- * review → submit flow can be exercised end to end.
+ * previews, workbenches); never in the Android and iOS apps, which capture real media. Produces a
+ * small placeholder payload with plausible metadata so the full answer → review → submit flow can
+ * be exercised end to end.
  */
 class SimulatedMediaCaptureHandler : MediaCaptureHandler {
   override val displayName: String = "Simulated capture (no camera available)"

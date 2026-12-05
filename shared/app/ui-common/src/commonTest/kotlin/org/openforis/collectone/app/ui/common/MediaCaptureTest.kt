@@ -22,12 +22,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Instant
+import okio.ByteString.Companion.encodeUtf8
+import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_media_camera_blocked
+import org.openforis.collectone.app.resources.app_media_capture_unavailable
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
+import org.openforis.collectone.core.forms.ui.FormUiText
 import org.openforis.collectone.core.forms.ui.MediaCaptureRequest
 import org.openforis.collectone.core.forms.ui.MediaCaptureResult
 import org.openforis.collectone.core.forms.ui.MediaCaptureSource
+import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
 
 class MediaCaptureTest {
 
@@ -52,8 +58,27 @@ class MediaCaptureTest {
   }
 
   @Test
-  fun handler_fallsBackToSimulatedCaptureOffWeb() {
-    val handler = PlatformMediaCaptureHandler()
+  fun browserPickResult_decodesTheBase64Content() {
+    val picked =
+      assertIs<PlatformPickResult.Picked>(
+        browserPickResult("leaf.jpg", "image/jpeg", "aGk=", -1.0, 640.0, 480.0, "")
+      )
+    assertEquals("hi".encodeUtf8(), picked.file.bytes)
+    assertEquals(
+      PlatformPickResult.Failed("Couldn't read leaf.jpg."),
+      browserPickResult("leaf.jpg", "image/jpeg", "%%% not base64 %%%", -1.0, 640.0, 480.0, ""),
+    )
+  }
+
+  @Test
+  fun handler_withoutAPlatformBridge_answersWithItsFallback() {
+    val handler =
+      PlatformMediaCaptureHandler(
+        fallback = SimulatedMediaCaptureHandler(),
+        pickerAvailable = false,
+        liveAvailable = false,
+      )
+    assertTrue(handler.supports(MediaCaptureKind.AUDIO, MediaCaptureSource.CAPTURE))
     var result: MediaCaptureResult? = null
     handler.launch(
       MediaCaptureRequest(
@@ -67,6 +92,114 @@ class MediaCaptureTest {
     }
     val captured = assertIs<MediaCaptureResult.Captured>(result)
     assertEquals("audio/mp4", captured.attachment.mimeType)
+  }
+
+  @Test
+  fun handler_withoutAPlatformBridgeOrFallback_failsRatherThanSimulating() {
+    // The Android and iOS apps: placeholder bytes must never be attached to a real record.
+    val handler =
+      PlatformMediaCaptureHandler(fallback = null, pickerAvailable = false, liveAvailable = false)
+    for (kind in MediaCaptureKind.entries) {
+      assertFalse(handler.supports(kind, MediaCaptureSource.CAPTURE))
+      assertFalse(handler.supports(kind, MediaCaptureSource.EXISTING_FILE))
+    }
+    var result: MediaCaptureResult? = null
+    handler.launch(photoRequest()) { result = it }
+    val failed = assertIs<MediaCaptureResult.Failed>(result)
+    assertEquals(
+      FormUiText.Resource(Res.string.app_media_capture_unavailable),
+      failed.localizedMessage,
+    )
+  }
+
+  @Test
+  fun handler_onAndroidAndIos_capturesAndPicksThroughTheNativeBridge() {
+    // What the Android and iOS actuals report: a picker bridge that also captures, no overlay.
+    val native = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = true, live = false)
+    for (kind in listOf(MediaCaptureKind.PHOTO, MediaCaptureKind.VIDEO, MediaCaptureKind.AUDIO)) {
+      assertTrue(native.handler.supports(kind, MediaCaptureSource.CAPTURE))
+      assertTrue(native.handler.supports(kind, MediaCaptureSource.EXISTING_FILE))
+    }
+    assertFalse(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.CAPTURE))
+    assertTrue(native.handler.supports(MediaCaptureKind.FILE, MediaCaptureSource.EXISTING_FILE))
+
+    native.launch(photoRequest(maxPixels = 1024))
+    native.launch(photoRequest(preferFrontCamera = true))
+    native.launch(photoRequest(source = MediaCaptureSource.EXISTING_FILE))
+    assertEquals(
+      listOf(
+        "picker image/* capture=environment maxPixels=1024",
+        "picker image/* capture=user maxPixels=0",
+        "picker image/* capture= maxPixels=0",
+      ),
+      native.opened,
+    )
+  }
+
+  @Test
+  fun localizedFailureOfTheBridge_reachesTheQuestion() {
+    val blocked = MediaCaptureFailures.blocked(MediaCapturePermission.CAMERA)
+
+    val failed = assertIs<MediaCaptureResult.Failed>(FakePickers(blocked).launch(photoRequest()))
+
+    assertEquals(blocked.message, failed.message)
+    assertEquals(FormUiText.Resource(Res.string.app_media_camera_blocked), failed.localizedMessage)
+  }
+
+  @Test
+  fun permissionFailures_differByPermissionAndByWhetherTheAppMayAskAgain() {
+    val failures =
+      MediaCapturePermission.entries.flatMap {
+        listOf(MediaCaptureFailures.denied(it), MediaCaptureFailures.blocked(it))
+      }
+    assertEquals(failures.size, failures.map { it.localizedMessage }.toSet().size)
+    assertTrue(failures.none { it.localizedMessage == null })
+  }
+
+  @Test
+  fun isPermissionBlocked_tellsAFinalDenialFromADeclinedOrDismissedRequest() {
+    // Declined for the first time: the system now recommends a rationale.
+    assertFalse(isPermissionBlocked(false, showRationaleAfter = true, promptMillis = 3_000))
+    // Declined again after the rationale: the app may ask once more.
+    assertFalse(isPermissionBlocked(true, showRationaleAfter = true, promptMillis = 3_000))
+    // The first request was dismissed without an answer.
+    assertFalse(isPermissionBlocked(false, showRationaleAfter = false, promptMillis = 3_000))
+    // Declined for good ("Don't ask again", or the second denial on Android 11+).
+    assertTrue(isPermissionBlocked(true, showRationaleAfter = false, promptMillis = 3_000))
+    // Already blocked: the system answered without showing its dialog.
+    assertTrue(isPermissionBlocked(false, showRationaleAfter = false, promptMillis = 20))
+  }
+
+  @Test
+  fun fitWithinMaxPixels_downscalesTheLongEdgeAndKeepsProportions() {
+    assertEquals(1024 to 768, fitWithinMaxPixels(4000, 3000, maxPixels = 1024))
+    assertEquals(768 to 1024, fitWithinMaxPixels(3000, 4000, maxPixels = 1024))
+    assertEquals(1024 to 1024, fitWithinMaxPixels(2048, 2048, maxPixels = 1024))
+    // Rounded to the nearest pixel, and never to nothing.
+    assertEquals(1000 to 667, fitWithinMaxPixels(3000, 2000, maxPixels = 1000))
+    assertEquals(100 to 1, fitWithinMaxPixels(10_000, 10, maxPixels = 100))
+  }
+
+  @Test
+  fun fitWithinMaxPixels_neverUpscalesAndIgnoresNoLimit() {
+    assertEquals(800 to 600, fitWithinMaxPixels(800, 600, maxPixels = 1024))
+    assertEquals(1024 to 600, fitWithinMaxPixels(1024, 600, maxPixels = 1024))
+    assertEquals(4000 to 3000, fitWithinMaxPixels(4000, 3000, maxPixels = 0))
+  }
+
+  @Test
+  fun acceptedMediaTypes_splitsAnAcceptList() {
+    assertEquals(listOf("image/*"), acceptedMediaTypes("image/*"))
+    assertEquals(listOf("image/png", "image/jpeg"), acceptedMediaTypes(" image/PNG , image/jpeg,"))
+    assertEquals(listOf("*/*"), acceptedMediaTypes("  "))
+  }
+
+  @Test
+  fun formatRecordingTime_showsMinutesAndSeconds() {
+    assertEquals("0:00", formatRecordingTime(0))
+    assertEquals("0:09", formatRecordingTime(9_999))
+    assertEquals("1:05", formatRecordingTime(65_000))
+    assertEquals("61:00", formatRecordingTime(3_660_000))
   }
 
   @Test
@@ -204,12 +337,12 @@ class MediaCaptureTest {
   }
 
   @Test
-  fun pickedFileThatCantBeDecoded_isReportedAsUnreadable() {
-    val picker = FakePickers(picked(fileName = "leaf.jpg", base64 = "%%% not base64 %%%"))
+  fun pickedFile_isAttachedByteForByte() {
+    val picker = FakePickers(picked(fileName = "leaf.jpg", content = "raw jpeg bytes"))
 
-    val failed = assertIs<MediaCaptureResult.Failed>(picker.launch(photoRequest()))
+    val captured = assertIs<MediaCaptureResult.Captured>(picker.launch(photoRequest()))
 
-    assertEquals("Couldn't read leaf.jpg.", failed.message)
+    assertEquals("raw jpeg bytes".encodeUtf8(), captured.attachment.bytes)
   }
 
   @Test
@@ -229,30 +362,34 @@ class MediaCaptureTest {
     val mobile = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = true)
     mobile.launch(photoRequest(preferFrontCamera = true))
     mobile.launch(photoRequest(source = MediaCaptureSource.EXISTING_FILE))
-    assertEquals(listOf("picker image/* capture=user", "picker image/* capture="), mobile.opened)
+    assertEquals(
+      listOf("picker image/* capture=user maxPixels=0", "picker image/* capture= maxPixels=0"),
+      mobile.opened,
+    )
 
     val desktop = FakePickers(PlatformPickResult.Cancelled, prefersFileInput = false)
     desktop.launch(photoRequest(maxPixels = 1024))
     assertEquals(listOf("live PHOTO facing=environment maxPixels=1024"), desktop.opened)
   }
 
-  /** A web platform whose picker and live capture record what they open and return [result]. */
+  /** A platform whose picker and live capture record what they open and return [result]. */
   private class FakePickers(
     private val result: PlatformPickResult,
     prefersFileInput: Boolean = false,
+    live: Boolean = true,
   ) {
     val opened = mutableListOf<String>()
-    private val handler =
+    val handler =
       PlatformMediaCaptureHandler(
         pickerAvailable = true,
-        liveAvailable = true,
+        liveAvailable = live,
         prefersFileInput = prefersFileInput,
         clock =
           object : Clock {
             override fun now() = Instant.fromEpochMilliseconds(NOW_MILLIS)
           },
-        openPicker = { accept, capture, _, onResult ->
-          opened += "picker $accept capture=$capture"
+        openPicker = { accept, capture, maxPixels, onResult ->
+          opened += "picker $accept capture=$capture maxPixels=$maxPixels"
           onResult(result)
         },
         openLiveCapture = { kind, facing, maxPixels, onResult ->
@@ -286,12 +423,12 @@ class MediaCaptureTest {
       suggestedFileName = "leaf_photo_1.jpg",
     )
 
-  private fun picked(fileName: String, mimeType: String = "image/jpeg", base64: String = "aGk=") =
+  private fun picked(fileName: String, mimeType: String = "image/jpeg", content: String = "hi") =
     PlatformPickResult.Picked(
       PickedMediaFile(
         fileName = fileName,
         mimeType = mimeType,
-        base64 = base64,
+        bytes = content.encodeUtf8(),
         durationMillis = null,
         widthPx = 640,
         heightPx = 480,

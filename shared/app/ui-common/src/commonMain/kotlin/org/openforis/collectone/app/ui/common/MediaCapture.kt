@@ -15,30 +15,40 @@
 package org.openforis.collectone.app.ui.common
 
 import kotlin.time.Clock
+import okio.ByteString
+import okio.ByteString.Companion.decodeBase64
+import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_media_capture_unavailable
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.ui.FormUiText
 import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
 import org.openforis.collectone.core.forms.ui.MediaCaptureRequest
 import org.openforis.collectone.core.forms.ui.MediaCaptureResult
 import org.openforis.collectone.core.forms.ui.MediaCaptureSource
-import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
 
 /**
  * Raw file returned by a platform picker / camera bridge.
  *
- * The content arrives as [base64] because the browser bridge can only pass strings and numbers
- * across the JS boundary. [durationMillis] (audio and video) and the pixel size (photos and video)
- * are `null` when the platform didn't report them.
+ * The content is the file's raw [bytes]: the Android and iOS bridges hand over what they read from
+ * the camera's output or the picked file as is, and only the browser bridge, which can pass just
+ * strings and numbers across the JS boundary, decodes base64 (once, in [browserPickResult]).
+ * [durationMillis] (audio and video) and the pixel size (photos and video) are `null` when the
+ * platform didn't report them.
  */
 data class PickedMediaFile(
   val fileName: String,
   val mimeType: String,
-  val base64: String,
+  val bytes: ByteString,
   val durationMillis: Long?,
   val widthPx: Int?,
   val heightPx: Int?,
-)
+) {
+  override fun toString(): String =
+    "PickedMediaFile(fileName=$fileName, mimeType=$mimeType, sizeBytes=${bytes.size}, " +
+      "durationMillis=$durationMillis, widthPx=$widthPx, heightPx=$heightPx)"
+}
 
 /** Outcome of [openPlatformMediaPicker]. */
 sealed interface PlatformPickResult {
@@ -46,10 +56,19 @@ sealed interface PlatformPickResult {
 
   data object Cancelled : PlatformPickResult
 
-  data class Failed(val message: String) : PlatformPickResult
+  /**
+   * Capture failed. [message] is English, for logs and hosts that show it as is;
+   * [localizedMessage], when the bridge has one (a denied permission, no camera app, ...), is what
+   * to show the user instead.
+   */
+  data class Failed(val message: String, val localizedMessage: FormUiText? = null) :
+    PlatformPickResult
 }
 
-/** Whether this platform has a real camera / file picker bridge ([openPlatformMediaPicker]). */
+/**
+ * Whether this platform has a real camera / file picker bridge ([openPlatformMediaPicker]): the
+ * browser bridge on the web, the activity's capture host on Android, UIKit on iOS.
+ */
 expect val isPlatformMediaPickerAvailable: Boolean
 
 /**
@@ -59,9 +78,11 @@ expect val isPlatformMediaPickerAvailable: Boolean
 internal expect val isPlatformLiveCaptureAvailable: Boolean
 
 /**
- * Whether a capture request is better served by the platform's native camera / recorder app via
- * HTML Media Capture (`<input type="file" capture>`), i.e. on mobile browsers. On desktop browsers
- * that attribute is ignored and would silently degrade capture to a file picker.
+ * Whether a capture request is better served by the platform's native camera / recorder through
+ * [openPlatformMediaPicker] with a `capture` value: HTML Media Capture (`<input type="file"
+ * capture>`) on mobile browsers, the system camera and the in-app audio recorder on Android and
+ * iOS. On desktop browsers that attribute is ignored and would silently degrade capture to a file
+ * picker.
  */
 internal expect val platformPrefersFileInputCapture: Boolean
 
@@ -95,15 +116,26 @@ internal expect fun openPlatformLiveCapture(
   onResult: (PlatformPickResult) -> Unit,
 )
 
+/**
+ * What [PlatformMediaCaptureHandler] answers with when the platform has no capture bridge at all:
+ * simulated media on the JVM (unit tests, previews) and in browsers without the bridge script
+ * (workbenches), and `null` on Android and iOS, where a missing bridge is reported as a failure
+ * rather than attaching placeholder bytes to a real record.
+ */
+internal expect fun defaultMediaCaptureFallback(): MediaCaptureHandler?
+
 /** How [PlatformMediaCaptureHandler] fulfils a [MediaCaptureRequest]; see [chooseCapturePath]. */
 enum class CapturePath {
-  /** `<input type="file" capture=…>`: the native camera / recorder app on mobile browsers. */
+  /**
+   * The native camera / recorder: `<input type="file" capture=…>` on mobile browsers, the system
+   * camera and the in-app audio recorder on Android and iOS.
+   */
   FILE_INPUT_CAPTURE,
 
   /** In-page `getUserMedia` overlay with a live preview (desktop browsers). */
   LIVE_CAPTURE,
 
-  /** `<input type="file">` without `capture`: pick an existing file. */
+  /** Pick an existing file: `<input type="file">` without `capture`, or the system picker. */
   FILE_PICKER,
 
   /** Nothing on this platform can satisfy the request; report a failure, never a file picker. */
@@ -143,11 +175,15 @@ fun chooseCapturePath(
  * [MediaCaptureHandler] for the Collect One clients. On the web, capture requests open an in-page
  * live camera / microphone overlay on desktop browsers and the native camera / recorder (HTML Media
  * Capture) on mobile browsers; existing-file requests open a file picker. Capture requests are
- * never degraded to a file picker, so "capture only" questions hold on the web. Off the web it
- * falls back to [SimulatedMediaCaptureHandler].
+ * never degraded to a file picker, so "capture only" questions hold on the web. On Android and iOS,
+ * capture requests open the system camera or the in-app audio recorder, and existing-file requests
+ * the system photo or document picker.
+ *
+ * Without any platform bridge it answers with [fallback] if there is one (simulated media, in tests
+ * and workbenches only; see [defaultMediaCaptureFallback]) and otherwise fails every request.
  */
 class PlatformMediaCaptureHandler(
-  private val fallback: MediaCaptureHandler = SimulatedMediaCaptureHandler(),
+  private val fallback: MediaCaptureHandler? = defaultMediaCaptureFallback(),
   private val pickerAvailable: Boolean = isPlatformMediaPickerAvailable,
   private val liveAvailable: Boolean = isPlatformLiveCaptureAvailable,
   private val prefersFileInput: Boolean = platformPrefersFileInputCapture,
@@ -178,7 +214,7 @@ class PlatformMediaCaptureHandler(
 
   override val displayName: String =
     when {
-      !usesPlatform -> fallback.displayName
+      !usesPlatform -> fallback?.displayName.orEmpty()
       prefersFileInput && pickerAvailable ->
         "Uses the device camera or microphone; uploads open the device's file picker."
       liveAvailable ->
@@ -187,14 +223,20 @@ class PlatformMediaCaptureHandler(
     }
 
   override fun supports(kind: MediaCaptureKind, source: MediaCaptureSource): Boolean {
-    if (!usesPlatform) return fallback.supports(kind, source)
+    if (!usesPlatform) return fallback?.supports(kind, source) ?: false
     return chooseCapturePath(source, kind, prefersFileInput, liveAvailable, pickerAvailable) !=
       CapturePath.UNAVAILABLE
   }
 
   override fun launch(request: MediaCaptureRequest, onResult: (MediaCaptureResult) -> Unit) {
     if (!usesPlatform) {
-      fallback.launch(request, onResult)
+      fallback?.launch(request, onResult)
+        ?: onResult(
+          MediaCaptureResult.Failed(
+            "Media capture isn't available on this device.",
+            FormUiText.Resource(Res.string.app_media_capture_unavailable),
+          )
+        )
       return
     }
     val spec = request.spec
@@ -204,7 +246,8 @@ class PlatformMediaCaptureHandler(
       onResult(
         when (result) {
           is PlatformPickResult.Cancelled -> MediaCaptureResult.Cancelled
-          is PlatformPickResult.Failed -> MediaCaptureResult.Failed(result.message)
+          is PlatformPickResult.Failed ->
+            MediaCaptureResult.Failed(result.message, result.localizedMessage)
           is PlatformPickResult.Picked -> toCaptureResult(request, result.file)
         }
       )
@@ -241,24 +284,25 @@ class PlatformMediaCaptureHandler(
     }
     val now = clock.now().toEpochMilliseconds()
     val attachment =
-      MediaAttachment.fromBase64(
+      MediaAttachment(
         // Name by field + capture time rather than the device's file name, which is often a
         // generic `image.jpg` and may collide across questions.
         fileName = MediaCapture.generateFileName(request.fieldPath, mimeType, now),
         mimeType = mimeType,
-        base64 = file.base64,
+        bytes = file.bytes,
         capturedAtEpochMillis = now,
         durationMillis = file.durationMillis,
         widthPx = file.widthPx,
         heightPx = file.heightPx,
-      ) ?: return MediaCaptureResult.Failed("Couldn't read ${file.fileName}.")
+      )
     return MediaCaptureResult.Captured(attachment)
   }
 }
 
 /**
  * Converts the flat callback arguments of the browser bridge (`media-capture-bridge.js`) into a
- * [PlatformPickResult]. Unknown numeric metadata arrives as `-1`.
+ * [PlatformPickResult]. Unknown numeric metadata arrives as `-1`, and the content as base64, which
+ * is decoded here.
  */
 fun browserPickResult(
   fileName: String,
@@ -273,14 +317,41 @@ fun browserPickResult(
     error.isNotEmpty() -> PlatformPickResult.Failed(error)
     fileName.isEmpty() -> PlatformPickResult.Cancelled
     else ->
-      PlatformPickResult.Picked(
-        PickedMediaFile(
-          fileName = fileName,
-          mimeType = mimeType,
-          base64 = base64,
-          durationMillis = durationMs.takeIf { it >= 0 }?.toLong(),
-          widthPx = widthPx.takeIf { it > 0 }?.toInt(),
-          heightPx = heightPx.takeIf { it > 0 }?.toInt(),
-        )
-      )
+      when (val bytes = base64.decodeBase64()) {
+        null -> PlatformPickResult.Failed("Couldn't read $fileName.")
+        else ->
+          PlatformPickResult.Picked(
+            PickedMediaFile(
+              fileName = fileName,
+              mimeType = mimeType,
+              bytes = bytes,
+              durationMillis = durationMs.takeIf { it >= 0 }?.toLong(),
+              widthPx = widthPx.takeIf { it > 0 }?.toInt(),
+              heightPx = heightPx.takeIf { it > 0 }?.toInt(),
+            )
+          )
+      }
   }
+
+/**
+ * The pixel size a [widthPx] × [heightPx] photo is downscaled to so that its long edge fits
+ * [maxPixels] (`orx:max-pixels`), keeping its proportions. A photo that already fits, or any photo
+ * when [maxPixels] is `0` (no limit), keeps its size: photos are never upscaled.
+ */
+fun fitWithinMaxPixels(widthPx: Int, heightPx: Int, maxPixels: Int): Pair<Int, Int> {
+  val longEdge = maxOf(widthPx, heightPx)
+  if (maxPixels <= 0 || longEdge <= maxPixels) return widthPx to heightPx
+  fun scaled(edge: Int) = ((edge.toLong() * maxPixels + longEdge / 2) / longEdge).toInt()
+  return scaled(widthPx).coerceAtLeast(1) to scaled(heightPx).coerceAtLeast(1)
+}
+
+/**
+ * The MIME types and patterns of an `accept` list (`"image/png, image/jpeg"`), for platform pickers
+ * that take them one by one. A blank list accepts any file.
+ */
+fun acceptedMediaTypes(accept: String): List<String> =
+  accept
+    .split(',')
+    .map { it.trim().lowercase() }
+    .filter { it.isNotEmpty() }
+    .ifEmpty { listOf("*/*") }

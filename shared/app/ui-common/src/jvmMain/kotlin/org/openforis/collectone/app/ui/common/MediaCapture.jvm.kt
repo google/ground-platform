@@ -15,6 +15,8 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
+import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
 
 /** The JVM target backs unit tests only; capture falls back to simulated media. */
 actual val isPlatformMediaPickerAvailable: Boolean = false
@@ -40,3 +42,7 @@ internal actual fun openPlatformLiveCapture(
 ) {
   onResult(PlatformPickResult.Failed("No camera or microphone on this platform"))
 }
+
+/** Unit tests and previews answer media questions with simulated media. */
+internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? =
+  SimulatedMediaCaptureHandler()

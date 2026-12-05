@@ -34,6 +34,21 @@
   <string name="app_continue">Continue</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Cancel</string>
+  <!-- Native media capture (Android and iOS): permission rationale, capture errors, and the audio recorder. -->
+  <string name="app_media_camera_rationale_title">Allow camera access</string>
+  <string name="app_media_camera_rationale_message">Collect One needs the camera to take photos and record videos for this question.</string>
+  <string name="app_media_microphone_rationale_title">Allow microphone access</string>
+  <string name="app_media_microphone_rationale_message">Collect One needs the microphone to record audio for this question.</string>
+  <string name="app_media_rationale_not_now">Not now</string>
+  <string name="app_media_camera_denied">Collect One needs camera access to take photos and record videos. Allow it and try again.</string>
+  <string name="app_media_camera_blocked">Camera access is turned off for Collect One. Turn it on in the device settings, then try again.</string>
+  <string name="app_media_microphone_denied">Collect One needs microphone access to record audio. Allow it and try again.</string>
+  <string name="app_media_microphone_blocked">Microphone access is turned off for Collect One. Turn it on in the device settings, then try again.</string>
+  <string name="app_media_capture_unavailable">This device can't capture or choose this kind of media.</string>
+  <string name="app_media_capture_failed">Couldn't read the captured media. Try again.</string>
+  <string name="app_media_recording_title">Recording audio</string>
+  <string name="app_media_recording_stop">Stop</string>
+  <string name="app_media_recording_failed">Couldn't start recording. Check that no other app is using the microphone, then try again.</string>
   <string name="app_discard_collected_data_title">Discard collected data?</string>
   <string name="app_discard_collected_data_message">You have unsaved responses in this form. Discard them and close?</string>
   <string name="app_discard_collected_data_confirm">Discard</string>

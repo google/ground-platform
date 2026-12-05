@@ -34,6 +34,20 @@
   <string name="app_continue">Continuar</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">Cancelar</string>
+  <string name="app_media_camera_rationale_title">Permitir el acceso a la cámara</string>
+  <string name="app_media_camera_rationale_message">Collect One necesita la cámara para tomar fotos y grabar videos para esta pregunta.</string>
+  <string name="app_media_microphone_rationale_title">Permitir el acceso al micrófono</string>
+  <string name="app_media_microphone_rationale_message">Collect One necesita el micrófono para grabar audio para esta pregunta.</string>
+  <string name="app_media_rationale_not_now">Ahora no</string>
+  <string name="app_media_camera_denied">Collect One necesita acceso a la cámara para tomar fotos y grabar videos. Permítelo y vuelve a intentarlo.</string>
+  <string name="app_media_camera_blocked">El acceso a la cámara está desactivado para Collect One. Actívalo en los ajustes del dispositivo y vuelve a intentarlo.</string>
+  <string name="app_media_microphone_denied">Collect One necesita acceso al micrófono para grabar audio. Permítelo y vuelve a intentarlo.</string>
+  <string name="app_media_microphone_blocked">El acceso al micrófono está desactivado para Collect One. Actívalo en los ajustes del dispositivo y vuelve a intentarlo.</string>
+  <string name="app_media_capture_unavailable">Este dispositivo no puede capturar ni elegir este tipo de archivo multimedia.</string>
+  <string name="app_media_capture_failed">No se pudo leer el archivo capturado. Vuelve a intentarlo.</string>
+  <string name="app_media_recording_title">Grabando audio</string>
+  <string name="app_media_recording_stop">Detener</string>
+  <string name="app_media_recording_failed">No se pudo iniciar la grabación. Comprueba que ninguna otra aplicación esté usando el micrófono y vuelve a intentarlo.</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">Ventana gráfica: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

@@ -288,7 +288,7 @@ internal fun ChoiceImageButton(
           val file = result.file
           val mimeType =
             file.mimeType.ifBlank { MediaCapture.mimeTypeForFileName(file.fileName).orEmpty() }
-          onPicked(EditorChoiceImage(mimeType, file.base64))
+          onPicked(EditorChoiceImage(mimeType, file.bytes.base64()))
         }
         is PlatformPickResult.Failed -> onError(result.message)
         PlatformPickResult.Cancelled -> Unit

@@ -61,5 +61,11 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Collect One uses your location to show your position on the map and record field observations.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Collect One uses the camera to take photos and record videos for survey questions.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Collect One uses the microphone to record audio and video sound for survey questions.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Collect One lets you attach photos and videos from your library to survey questions.</string>
 </dict>
 </plist>

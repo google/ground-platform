@@ -15,6 +15,8 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
+import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
 
 @JsFun("() => typeof window !== 'undefined' && !!window.AppMediaCaptureBridge")
 private external fun jsHasMediaCaptureBridge(): Boolean
@@ -117,3 +119,7 @@ internal actual fun openPlatformLiveCapture(
     onResult(browserPickResult(fileName, mimeType, base64, durationMs, widthPx, heightPx, error))
   }
 }
+
+/** A page without the bridge script (a workbench) answers media questions with simulated media. */
+internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? =
+  SimulatedMediaCaptureHandler()

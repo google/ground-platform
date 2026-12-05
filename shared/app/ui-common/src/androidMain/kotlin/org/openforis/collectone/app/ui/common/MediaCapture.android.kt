@@ -14,13 +14,16 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
 
-/** Falls back to the simulated camera/microphone capture on Android. */
-actual val isPlatformMediaPickerAvailable: Boolean = false
+/** Android captures and picks media once the app's activity attaches [AndroidMediaCaptureHost]. */
+actual val isPlatformMediaPickerAvailable: Boolean
+  get() = AndroidMediaCaptureHost.isAttached
 
+/** Capture goes through the system camera and the in-app recorder, not an in-page overlay. */
 internal actual val isPlatformLiveCaptureAvailable: Boolean = false
 
-internal actual val platformPrefersFileInputCapture: Boolean = false
+internal actual val platformPrefersFileInputCapture: Boolean = true
 
 actual fun openPlatformMediaPicker(
   accept: String,
@@ -28,7 +31,7 @@ actual fun openPlatformMediaPicker(
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
 ) {
-  onResult(PlatformPickResult.Failed("No camera or file picker on this platform"))
+  AndroidMediaCaptureHost.open(accept, capture, maxPixels, onResult)
 }
 
 internal actual fun openPlatformLiveCapture(
@@ -37,5 +40,8 @@ internal actual fun openPlatformLiveCapture(
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
 ) {
-  onResult(PlatformPickResult.Failed("No camera or microphone on this platform"))
+  onResult(MediaCaptureFailures.unavailable("Android captures through openPlatformMediaPicker."))
 }
+
+/** The app never attaches simulated media to a record; without a host, capture fails. */
+internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? = null

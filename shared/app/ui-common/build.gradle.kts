@@ -48,6 +48,13 @@ kotlin {
         api(libs.jetbrains.lifecycle.viewmodel.savedstate)
       }
     }
+    val androidMain by getting {
+      dependencies {
+        // Activity result launchers for the camera, pickers, and permissions of media capture;
+        // brings androidx.core, whose FileProvider shares the capture file with camera apps.
+        implementation(libs.androidx.activity.compose)
+      }
+    }
     val commonTest by getting { dependencies { implementation(kotlin("test")) } }
     val jvmTest by getting {
       dependencies {

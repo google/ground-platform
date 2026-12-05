@@ -14,13 +14,15 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
 
-/** Falls back to simulated camera/microphone capture on iOS until native pickers are wired. */
-actual val isPlatformMediaPickerAvailable: Boolean = false
+/** iOS captures and picks media with UIKit ([IosMediaCapture]). */
+actual val isPlatformMediaPickerAvailable: Boolean = true
 
+/** Capture goes through the system camera and the in-app recorder, not an in-page overlay. */
 internal actual val isPlatformLiveCaptureAvailable: Boolean = false
 
-internal actual val platformPrefersFileInputCapture: Boolean = false
+internal actual val platformPrefersFileInputCapture: Boolean = true
 
 actual fun openPlatformMediaPicker(
   accept: String,
@@ -28,7 +30,7 @@ actual fun openPlatformMediaPicker(
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
 ) {
-  onResult(PlatformPickResult.Failed("No camera or file picker on this platform"))
+  IosMediaCapture.open(accept, capture, maxPixels, onResult)
 }
 
 internal actual fun openPlatformLiveCapture(
@@ -37,5 +39,8 @@ internal actual fun openPlatformLiveCapture(
   maxPixels: Int,
   onResult: (PlatformPickResult) -> Unit,
 ) {
-  onResult(PlatformPickResult.Failed("No camera or microphone on this platform"))
+  onResult(MediaCaptureFailures.unavailable("iOS captures through openPlatformMediaPicker."))
 }
+
+/** The app never attaches simulated media to a record. */
+internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? = null

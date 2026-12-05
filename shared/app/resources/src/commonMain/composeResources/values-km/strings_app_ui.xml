@@ -34,6 +34,20 @@
   <string name="app_continue">បន្ត</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">បោះបង់</string>
+  <string name="app_media_camera_rationale_title">អនុញ្ញាតឱ្យចូលប្រើកាមេរ៉ា</string>
+  <string name="app_media_camera_rationale_message">Collect One ត្រូវការកាមេរ៉ាដើម្បីថតរូប និងថតវីដេអូសម្រាប់សំណួរនេះ។</string>
+  <string name="app_media_microphone_rationale_title">អនុញ្ញាតឱ្យចូលប្រើមីក្រូហ្វូន</string>
+  <string name="app_media_microphone_rationale_message">Collect One ត្រូវការមីក្រូហ្វូនដើម្បីថតសំឡេងសម្រាប់សំណួរនេះ។</string>
+  <string name="app_media_rationale_not_now">ពេលក្រោយ</string>
+  <string name="app_media_camera_denied">Collect One ត្រូវការសិទ្ធិចូលប្រើកាមេរ៉ាដើម្បីថតរូប និងថតវីដេអូ។ សូមអនុញ្ញាត រួចព្យាយាមម្ដងទៀត។</string>
+  <string name="app_media_camera_blocked">សិទ្ធិចូលប្រើកាមេរ៉ាត្រូវបានបិទសម្រាប់ Collect One។ សូមបើកវានៅក្នុងការកំណត់ឧបករណ៍ រួចព្យាយាមម្ដងទៀត។</string>
+  <string name="app_media_microphone_denied">Collect One ត្រូវការសិទ្ធិចូលប្រើមីក្រូហ្វូនដើម្បីថតសំឡេង។ សូមអនុញ្ញាត រួចព្យាយាមម្ដងទៀត។</string>
+  <string name="app_media_microphone_blocked">សិទ្ធិចូលប្រើមីក្រូហ្វូនត្រូវបានបិទសម្រាប់ Collect One។ សូមបើកវានៅក្នុងការកំណត់ឧបករណ៍ រួចព្យាយាមម្ដងទៀត។</string>
+  <string name="app_media_capture_unavailable">ឧបករណ៍នេះមិនអាចថត ឬជ្រើសរើសមេឌៀប្រភេទនេះបានទេ។</string>
+  <string name="app_media_capture_failed">មិនអាចអានមេឌៀដែលបានថតបានទេ។ សូមព្យាយាមម្ដងទៀត។</string>
+  <string name="app_media_recording_title">កំពុងថតសំឡេង</string>
+  <string name="app_media_recording_stop">ឈប់</string>
+  <string name="app_media_recording_failed">មិនអាចចាប់ផ្ដើមថតសំឡេងបានទេ។ សូមពិនិត្យថាគ្មានកម្មវិធីផ្សេងកំពុងប្រើមីក្រូហ្វូន រួចព្យាយាមម្ដងទៀត។</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">ផ្ទៃបង្ហាញ៖ %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->

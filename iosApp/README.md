@@ -41,7 +41,18 @@ view (`ContentView.swift`).
     Authentication; registered in `iOSApp.swift`.
 -   **`iosApp/Info.plist`**: iOS bundle metadata, background modes
     (`remote-notification`, `fetch`), `BGTaskSchedulerPermittedIdentifiers`,
-    `USER_DATA_SERVICE_URL`, and the Mapbox access token (`MBXAccessToken`).
+    `USER_DATA_SERVICE_URL`, the Mapbox access token (`MBXAccessToken`), and
+    the usage descriptions iOS shows when asking for the location, camera,
+    microphone, and photo library.
+-   **Media capture** needs no Swift code: `IosMediaCapture` in
+    `shared/app/ui-common/src/iosMain` presents the system camera
+    (`UIImagePickerController`) for photos and video, records audio in app
+    (`AVAudioRecorder`, AAC in MPEG-4), and opens the photo picker
+    (`PHPickerViewController`) or the document picker for existing files.
+    Photos are attached as upright JPEG, downscaled to the question's
+    `max-pixels`. Verify it on a device with the checklist in
+    [`androidApp/README.md`](../androidApp/README.md#verifying-media-capture-on-a-device);
+    the simulator has no camera.
 -   **`project.yml`**: XcodeGen configuration for generating `iosApp.xcodeproj`.
 
 ## How to Build and Run (macOS only)

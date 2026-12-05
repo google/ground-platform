@@ -36,6 +36,7 @@ import org.openforis.collectone.app.resources.app_discard_collected_data_keep
 import org.openforis.collectone.app.resources.app_discard_collected_data_message
 import org.openforis.collectone.app.resources.app_discard_collected_data_title
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureHandler
+import org.openforis.collectone.app.ui.common.PlatformMediaCaptureOverlays
 import org.openforis.collectone.app.ui.datacollection.form.EntityRefStepMapOrListSelector
 import org.openforis.collectone.app.ui.datacollection.form.FormTargetContext
 import org.openforis.collectone.app.ui.datacollection.form.PublicDataInFormBanner
@@ -231,6 +232,8 @@ private fun DataCollectionFormRunnerContent(
           },
       )
     }
+    // The audio recorder and permission rationale of native capture (Android, iOS).
+    PlatformMediaCaptureOverlays()
   }
 }
 

@@ -34,6 +34,20 @@
   <string name="app_continue">ดำเนินการต่อ</string>
   <!-- Generic button label to cancel and close. -->
   <string name="app_cancel">ยกเลิก</string>
+  <string name="app_media_camera_rationale_title">อนุญาตให้เข้าถึงกล้อง</string>
+  <string name="app_media_camera_rationale_message">Collect One ต้องใช้กล้องเพื่อถ่ายภาพและบันทึกวิดีโอสำหรับคำถามนี้</string>
+  <string name="app_media_microphone_rationale_title">อนุญาตให้เข้าถึงไมโครโฟน</string>
+  <string name="app_media_microphone_rationale_message">Collect One ต้องใช้ไมโครโฟนเพื่อบันทึกเสียงสำหรับคำถามนี้</string>
+  <string name="app_media_rationale_not_now">ไว้ทีหลัง</string>
+  <string name="app_media_camera_denied">Collect One ต้องได้รับสิทธิ์เข้าถึงกล้องเพื่อถ่ายภาพและบันทึกวิดีโอ โปรดอนุญาตแล้วลองอีกครั้ง</string>
+  <string name="app_media_camera_blocked">สิทธิ์เข้าถึงกล้องของ Collect One ปิดอยู่ โปรดเปิดในการตั้งค่าของอุปกรณ์ แล้วลองอีกครั้ง</string>
+  <string name="app_media_microphone_denied">Collect One ต้องได้รับสิทธิ์เข้าถึงไมโครโฟนเพื่อบันทึกเสียง โปรดอนุญาตแล้วลองอีกครั้ง</string>
+  <string name="app_media_microphone_blocked">สิทธิ์เข้าถึงไมโครโฟนของ Collect One ปิดอยู่ โปรดเปิดในการตั้งค่าของอุปกรณ์ แล้วลองอีกครั้ง</string>
+  <string name="app_media_capture_unavailable">อุปกรณ์นี้ไม่สามารถบันทึกหรือเลือกสื่อประเภทนี้ได้</string>
+  <string name="app_media_capture_failed">อ่านสื่อที่บันทึกไม่ได้ โปรดลองอีกครั้ง</string>
+  <string name="app_media_recording_title">กำลังบันทึกเสียง</string>
+  <string name="app_media_recording_stop">หยุด</string>
+  <string name="app_media_recording_failed">เริ่มบันทึกเสียงไม่ได้ โปรดตรวจสอบว่าไม่มีแอปอื่นกำลังใช้ไมโครโฟน แล้วลองอีกครั้ง</string>
   <!-- Device preview caption. %1$s = form factor (Mobile/Tablet), %2$s = orientation (Portrait/Landscape), %3$s = dimensions such as “404 × 764 dp”. -->
   <string name="app_device_frame_viewport">วิวพอร์ต: %1$s • %2$s (%3$s)</string>
   <!-- Device preview form factor option. -->
