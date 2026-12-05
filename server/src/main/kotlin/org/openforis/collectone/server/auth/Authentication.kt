@@ -148,21 +148,25 @@ fun interface Authenticator {
      * Development mode: a call with an `Authorization` header is authenticated by [firebase] (when
      * set), so signed-in web apps run as their real user, as an administrator unless
      * [DEV_ROLE_HEADER] is `user`. When [passlist] is non-empty, every call must provide a valid
-     * Firebase ID token whose verified email matches [passlist]. With `x-dev-user-*` headers (and
-     * an empty [passlist]), [DEV_ROLE_HEADER] `admin` makes the named user an administrator.
+     * Firebase ID token whose verified email matches [passlist] or is one of [adminEmails] (the
+     * administrators named by the deployment, who can always sign in). With `x-dev-user-*` headers
+     * (and an empty [passlist]), [DEV_ROLE_HEADER] `admin` makes the named user an administrator.
      * Otherwise it trusts the `x-dev-user-*` headers, and falls back to [DEFAULT_DEV_CALLER] when
      * they're absent. Never use it with real data.
      */
     fun dev(
       firebase: Authenticator? = null,
       passlist: EmailPasslist = EmailPasslist.ALLOW_ALL,
+      adminEmails: Set<String> = emptySet(),
     ): Authenticator = Authenticator { headers ->
       val userId = headers.get(key(DEV_USER_ID_HEADER))?.trim().orEmpty()
       val role = headers.get(key(DEV_ROLE_HEADER))?.trim()?.lowercase()
       if (!passlist.isEmpty) {
         val fb = firebase ?: throw unauthenticated("Sign in: Firebase authentication required")
         val caller = fb.authenticate(headers)
-        if (!passlist.isAllowed(caller.email, caller.emailVerified)) {
+        if (
+          !caller.isNamedIn(adminEmails) && !passlist.isAllowed(caller.email, caller.emailVerified)
+        ) {
           throw permissionDenied(
             "Account ${caller.email.ifBlank { caller.userId }} is not on the passlist"
           )
@@ -187,9 +191,9 @@ fun interface Authenticator {
 
     /**
      * Verifies Firebase Authentication ID tokens (`Authorization: Bearer <token>`) issued for
-     * Firebase project [projectId], and rejects anonymous accounts. When [passlist] is non-empty,
-     * only users whose verified email matches [passlist] are allowed. Users whose verified email is
-     * in [adminEmails] are administrators.
+     * Firebase project [projectId], and rejects anonymous accounts. Users whose verified email is
+     * in [adminEmails] are administrators, and can always sign in. When [passlist] is non-empty,
+     * everyone else must have a verified email matching [passlist].
      */
     fun firebase(
       projectId: String,
@@ -213,12 +217,12 @@ fun interface Authenticator {
           throw unauthenticated("Malformed Firebase ID token")
         }
       callerOf(payload).let { caller ->
-        if (!passlist.isAllowed(caller.email, caller.emailVerified)) {
+        val admin = caller.isNamedIn(adminEmails)
+        if (!admin && !passlist.isAllowed(caller.email, caller.emailVerified)) {
           throw permissionDenied(
             "Account ${caller.email.ifBlank { caller.userId }} is not on the passlist"
           )
         }
-        val admin = caller.emailVerified && caller.normalizedEmail in adminEmails
         if (admin) caller.copy(isAdmin = true) else caller
       }
     }
@@ -255,6 +259,10 @@ fun interface Authenticator {
 
     private fun permissionDenied(message: String) =
       StatusException(Status.PERMISSION_DENIED.withDescription(message))
+
+    /** Whether this caller's verified email is one of [adminEmails] (trimmed and lowercased). */
+    private fun Caller.isNamedIn(adminEmails: Set<String>): Boolean =
+      emailVerified && normalizedEmail in adminEmails
 
     private fun key(name: String): Metadata.Key<String> =
       Metadata.Key.of(name, Metadata.ASCII_STRING_MARSHALLER)

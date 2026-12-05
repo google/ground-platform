@@ -79,11 +79,23 @@ val eeProjectId =
       ?: "")
     .trim()
 
+// Administrators named at build time: comma-separated emails in ADMIN_EMAILS (local.properties, a
+// Gradle property, or the environment). They are compiled into the server only, never into a
+// client, so a deployed server knows its administrators without any runtime setting.
+val adminEmails =
+  (providers.gradleProperty("ADMIN_EMAILS").orNull
+      ?: providers.environmentVariable("ADMIN_EMAILS").orNull
+      ?: localProperties.getProperty("ADMIN_EMAILS")
+      ?: "")
+    .trim()
+
 val generateServerBuildConfig by tasks.registering {
   val fileProp = eeServiceAccountFile
   val projectProp = eeProjectId
+  val adminEmailsProp = adminEmails
   inputs.property("eeServiceAccountFile", fileProp)
   inputs.property("eeProjectId", projectProp)
+  inputs.property("adminEmails", adminEmailsProp)
   val outputDir =
     layout.buildDirectory.dir("generated/serverConfig/org/openforis/collectone/server/geo")
   val generatedRoot = layout.buildDirectory.dir("generated/serverConfig")
@@ -93,6 +105,8 @@ val generateServerBuildConfig by tasks.registering {
     generatedRoot.get().asFile.deleteRecursively()
     val fileValue = if (fileProp.isEmpty()) "null" else "\"$fileProp\""
     val projectValue = if (projectProp.isEmpty()) "null" else "\"$projectProp\""
+    val adminEmailsValue =
+      adminEmailsProp.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
     outputDir
       .get()
       .file("ServerBuildConfig.kt")
@@ -104,6 +118,7 @@ val generateServerBuildConfig by tasks.registering {
           "object ServerBuildConfig {\n" +
           "  val eeServiceAccountFile: String? = $fileValue\n" +
           "  val eeProjectId: String? = $projectValue\n" +
+          "  val adminEmails: String = \"$adminEmailsValue\"\n" +
           "}\n"
       )
   }

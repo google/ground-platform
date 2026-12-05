@@ -35,7 +35,9 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   `FIREBASE_PROJECT_ID` (default `collect-one-dev`); `dev` (default) verifies the token when a
  *   call sends one (signed-in users are administrators there), and otherwise trusts `x-dev-user-*`
  *   headers or serves the call as the sample user.
- * - `ADMIN_EMAILS`: comma-separated verified emails of administrators in `firebase` mode.
+ * - `ADMIN_EMAILS`: comma-separated verified emails of administrators, added to those compiled into
+ *   the server build (`ADMIN_EMAILS` in `local.properties`, a Gradle property, or the environment
+ *   when building). Administrators can always sign in, whatever the passlist says.
  * - `DEBUG_UI_ENABLED`: when `true` (default in `dev` mode only), serves the unauthenticated debug
  *   web UIs (`/`, `/debug`, `/debug/rpcs`, `/debug/messages`, `/debug/spanner`) and records RPCs
  *   and Spanner operations for them. Never enable it on a service that stores real data.
@@ -43,7 +45,7 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   replaces all data with the seed ([debugResetEnabled]). Defaults to `true` only for local `dev`
  *   runs: `false` in `firebase` mode and on Cloud Run (where `K_SERVICE` is set).
  * - `PASSLIST` (or `--passlist=<list>` CLI argument): comma-separated passlist of emails and domain
- *   patterns (`*@domain`, `*.domain`, or exact email) allowed to sign in.
+ *   patterns (`*@domain`, `*.domain`, or exact email) allowed to sign in, besides administrators.
  * - `FCM_ENABLED`: when `true` (default in `firebase` mode when Application Default Credentials are
  *   available), publishes `survey_<id>_def` and `survey_<id>_entities` topic tickles to FCM for
  *   project `FIREBASE_PROJECT_ID`.

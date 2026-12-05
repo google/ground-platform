@@ -35,7 +35,11 @@ internal data class ServerConfig(
   val debugResetEnabled: Boolean,
   val rpcParallelism: Int,
   val fcmEnabled: Boolean,
-  /** Verified emails of administrators in `firebase` mode, trimmed and lowercased. */
+  /**
+   * Verified emails of the administrators named by the deployment, trimmed and lowercased: those
+   * compiled into the server build plus `ADMIN_EMAILS` in the environment. They can always sign in,
+   * whatever the passlist says.
+   */
   val adminEmails: Set<String>,
   val seedAreaBackfillEnabled: Boolean,
   /** `USER_DATA_SEED`: a seed file to load instead of the bundled sample seed, if set. */
@@ -50,8 +54,14 @@ internal data class ServerConfig(
      * The settings in [env]. The email, Whisp, and AgStack settings fall back to [localProperties]
      * (the repository's `local.properties`), so a local server can send real email, call Open Foris
      * Whisp, and register AgStack GeoIDs without exporting API keys in the shell environment.
+     * [builtInAdminEmails] are the comma-separated administrators compiled into the server build
+     * (`ADMIN_EMAILS` in `local.properties` at build time); `ADMIN_EMAILS` in [env] adds to them.
      */
-    fun from(env: (String) -> String?, localProperties: Properties = Properties()): ServerConfig {
+    fun from(
+      env: (String) -> String?,
+      localProperties: Properties = Properties(),
+      builtInAdminEmails: String = "",
+    ): ServerConfig {
       fun setting(name: String, default: String = ""): String =
         env(name)?.trim()?.takeIf { it.isNotEmpty() }
           ?: localProperties.getProperty(name)?.trim()?.takeIf { it.isNotEmpty() }
@@ -70,8 +80,7 @@ internal data class ServerConfig(
         rpcParallelism = rpcParallelism(env),
         fcmEnabled = flag("FCM_ENABLED") ?: (authMode == "firebase"),
         adminEmails =
-          env("ADMIN_EMAILS")
-            .orEmpty()
+          (builtInAdminEmails + "," + env("ADMIN_EMAILS").orEmpty())
             .split(',')
             .map { it.trim().lowercase() }
             .filter { it.isNotEmpty() }

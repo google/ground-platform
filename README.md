@@ -237,9 +237,9 @@ WHISP_API_KEY=your-whisp-api-key
 | `MAPBOX_ACCESS_TOKEN` | `webApp`, `mobileWebApp`, `androidApp`, `iosApp` | Public Mapbox token (`pk.…`) for map rendering, labels, and Places search. |
 | `FIREBASE_WEB_CONFIG` | `webApp`, `mobileWebApp` | Single-line Firebase web app JSON config for Google sign-in; omit or set `none` to use local fake sign-in. |
 | `DEV_SIGN_IN`, `APP_ENV` | `webApp`, `mobileWebApp` | Optional build toggles: dev role switcher (`true`/`false`) and explicit environment (`dev`/`staging`/`prod`). |
-| `PASSLIST` | `server` | Optional comma-separated email/domain allowlist enforced strictly on the server (never bundled into client builds). |
+| `PASSLIST` | `server` | Optional comma-separated email/domain allowlist of who can sign in besides administrators, enforced strictly on the server (never bundled into client builds). |
 | `FIREBASE_PROJECT_ID`, `FIREBASE_SA_EMAIL` | `webApp/scripts/deploy-preview.sh`, `mobileWebApp/scripts/deploy-preview.sh`, `server` | Target GCP/Firebase project ID (also `--project`) and service account email (also `--sa-email`) for preview deploys; `FIREBASE_PROJECT_ID` also configures Firebase token verification and FCM on `server/`. |
-| `AUTH_MODE`, `ADMIN_EMAILS` | `server` | Server auth mode (`dev` default, or `firebase` requiring Firebase ID tokens) and comma-separated admin emails. |
+| `AUTH_MODE`, `ADMIN_EMAILS` | `server` | Server auth mode (`dev` default, or `firebase` requiring Firebase ID tokens) and comma-separated admin emails. `ADMIN_EMAILS` in `local.properties` is compiled into the server build (never into clients); administrators can always sign in, whatever the passlist says. |
 | `EE_SERVICE_ACCOUNT_FILE` / `EE_SERVICE_ACCOUNT_JSON`, `EE_PROJECT_ID` | `server` | Google Earth Engine service account key (file path or raw JSON) and GCP project ID for satellite imagery tiles and time-series analytics. |
 | `BREVO_API_KEY`, `EMAIL_MODE`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `PUBLIC_WEB_URL` | `server` | Transactional invitation email delivery (`brevo` when `BREVO_API_KEY` is set, otherwise `log` to `/debug/messages`) and base URL for invite links. |
 | `WHISP_API_KEY`, `WHISP_API_URL`, `WHISP_PREFIX` | `server` | Open Foris Whisp API credentials and endpoint for asynchronous geospatial entity enrichment. |

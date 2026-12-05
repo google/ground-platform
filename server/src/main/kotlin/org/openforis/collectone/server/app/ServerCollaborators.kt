@@ -170,8 +170,14 @@ internal fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authe
   when (config.authMode) {
     "dev" ->
       Authenticator.dev(
-        firebase = Authenticator.firebase(config.firebaseProjectId, passlist = passlist),
+        firebase =
+          Authenticator.firebase(
+            config.firebaseProjectId,
+            adminEmails = config.adminEmails,
+            passlist = passlist,
+          ),
         passlist = passlist,
+        adminEmails = config.adminEmails,
       )
     "firebase" ->
       Authenticator.firebase(

@@ -106,6 +106,21 @@ class ServerConfigTest {
   }
 
   @Test
+  fun adminEmails_includeThoseCompiledIntoTheBuild() {
+    val config =
+      ServerConfig.from(
+        mapOf("ADMIN_EMAILS" to "bo@example.org")::get,
+        builtInAdminEmails = " Ana@Example.org, ,cy@example.org",
+      )
+
+    assertEquals(setOf("ana@example.org", "bo@example.org", "cy@example.org"), config.adminEmails)
+    assertEquals(
+      setOf("ana@example.org"),
+      ServerConfig.from({ null }, builtInAdminEmails = "ana@example.org").adminEmails,
+    )
+  }
+
+  @Test
   fun aBrevoKey_selectsBrevo_unlessTheModeSaysOtherwise() {
     assertEquals("brevo", config("BREVO_API_KEY" to "xkeysib-test").email.mode)
     assertEquals("log", config("BREVO_API_KEY" to "xkeysib-test", "EMAIL_MODE" to "LOG").email.mode)

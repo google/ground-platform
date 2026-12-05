@@ -28,8 +28,24 @@ import org.openforis.collectone.server.data.userDataSeedJsonAdapter
 
 /** What the server starts with, read from the command line and the environment. */
 class ServerInputsTest {
-  private fun load(vararg env: Pair<String, String>, args: Array<String> = emptyArray()) =
-    ServerInputs.load(args, env = mapOf(*env), localProperties = Properties())
+  private fun load(
+    vararg env: Pair<String, String>,
+    args: Array<String> = emptyArray(),
+    builtInAdminEmails: String = "",
+  ) =
+    ServerInputs.load(
+      args,
+      env = mapOf(*env),
+      localProperties = Properties(),
+      builtInAdminEmails = builtInAdminEmails,
+    )
+
+  @Test
+  fun load_namesTheAdministratorsCompiledIntoTheBuild() {
+    val inputs = load(builtInAdminEmails = "ana@example.org")
+
+    assertEquals(setOf("ana@example.org"), inputs.config.adminEmails)
+  }
 
   @Test
   fun load_readsTheSettingsAndTheDatabaseFromTheEnvironment() {

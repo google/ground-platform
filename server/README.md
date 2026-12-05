@@ -190,8 +190,15 @@ Every RPC runs as an authenticated caller, chosen by `AUTH_MODE`:
 -   **`firebase`.** Calls must send a Firebase Authentication ID token for the
     project in `FIREBASE_PROJECT_ID` (default `collect-one-dev`) as
     `Authorization: Bearer <token>`; anonymous accounts are rejected. Calls
-    without a valid token fail with `UNAUTHENTICATED`. `ADMIN_EMAILS` names
-    administrators by verified email (comma-separated).
+    without a valid token fail with `UNAUTHENTICATED`.
+
+In both modes, `ADMIN_EMAILS` names administrators by verified email
+(comma-separated). Set it in `local.properties` (or as a Gradle property or
+environment variable) when building, and the emails are compiled into the
+server; `ADMIN_EMAILS` in the server's environment adds to them. They are never
+part of a client build. The passlist (`PASSLIST` or `--passlist`) restricts who
+else can sign in: administrators always can, and a signed-in account that is
+neither fails with `PERMISSION_DENIED`.
 
 Before each RPC, the service registers the caller in its users (on the first
 call, or when the email or profile changed). For a verified email, it binds

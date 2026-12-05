@@ -19,6 +19,7 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.EmailPasslist
 import org.openforis.collectone.server.data.SpannerSettings
 import org.openforis.collectone.server.data.userDataSeedJsonAdapter
+import org.openforis.collectone.server.geo.ServerBuildConfig
 import org.openforis.collectone.server.service.UserDataBackend
 
 /**
@@ -48,8 +49,9 @@ internal class ServerInputs(
       args: Array<String>,
       env: Map<String, String> = System.getenv(),
       localProperties: Properties = loadLocalProperties(),
+      builtInAdminEmails: String = ServerBuildConfig.adminEmails,
     ): ServerInputs {
-      val config = ServerConfig.from(env::get, localProperties)
+      val config = ServerConfig.from(env::get, localProperties, builtInAdminEmails)
       return ServerInputs(
         config = config,
         seed = loadSeed(config.seedPath),

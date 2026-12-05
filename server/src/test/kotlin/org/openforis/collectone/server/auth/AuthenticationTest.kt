@@ -201,6 +201,66 @@ class AuthenticationTest {
     assertEquals(Status.Code.UNAUTHENTICATED, unauthenticatedError.status.code)
   }
 
+  @Test
+  fun firebase_adminEmails_signInWhateverThePasslistSays() {
+    val withPasslist =
+      Authenticator.firebase(
+        PROJECT,
+        verifier(),
+        adminEmails = setOf("ana@example.org"),
+        passlist = EmailPasslist.parse("*@agency.test"),
+      )
+
+    val admin =
+      withPasslist.authenticate(
+        bearer(token("email" to "Ana@Example.org", "email_verified" to true))
+      )
+    assertTrue(admin.isAdmin)
+
+    val listed =
+      withPasslist.authenticate(
+        bearer(token("email" to "analyst@agency.test", "email_verified" to true))
+      )
+    assertFalse(listed.isAdmin)
+
+    // An unverified email proves nothing, so it neither makes an administrator nor signs in.
+    val unverifiedAdmin = token("email" to "ana@example.org", "email_verified" to false)
+    val stranger = token("email" to "stranger@personal.test", "email_verified" to true)
+    for (blocked in listOf(unverifiedAdmin, stranger)) {
+      val error = assertFailsWith<StatusException> { withPasslist.authenticate(bearer(blocked)) }
+      assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
+    }
+  }
+
+  @Test
+  fun dev_adminEmails_signInWhateverThePasslistSays() {
+    val devWithPasslist =
+      Authenticator.dev(
+        firebase = firebase,
+        passlist = EmailPasslist.parse("*@agency.test"),
+        adminEmails = setOf("ana@example.org"),
+      )
+
+    val admin =
+      devWithPasslist.authenticate(
+        bearer(token("email" to "ana@example.org", "email_verified" to true))
+      )
+    assertEquals("ana@example.org", admin.email)
+    assertTrue(admin.isAdmin)
+
+    val unverifiedAdmin = token("email" to "ana@example.org", "email_verified" to false)
+    val error =
+      assertFailsWith<StatusException> { devWithPasslist.authenticate(bearer(unverifiedAdmin)) }
+    assertEquals(Status.Code.PERMISSION_DENIED, error.status.code)
+  }
+
+  private fun verifier(): TokenVerifier =
+    TokenVerifier.newBuilder()
+      .setIssuer("https://securetoken.google.com/$PROJECT")
+      .setAudience(PROJECT)
+      .setPublicKey(keys.public)
+      .build()
+
   private fun token(
     vararg claims: Pair<String, Any>,
     audience: String = PROJECT,
