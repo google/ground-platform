@@ -29,7 +29,10 @@
         "options": {
           "cwd": "{projectRoot}",
           "command": "jasmine --config=jasmine.json"
-        }
+        },
+        "dependsOn": [
+          "build"
+        ]
       },
       "format:check": {
         "executor": "nx:run-commands",
