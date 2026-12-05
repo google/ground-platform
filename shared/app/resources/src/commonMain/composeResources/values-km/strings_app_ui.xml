@@ -81,6 +81,7 @@
   <!-- Error banner title; the detailed error message follows below it. -->
   <string name="app_user_data_sync_error_title">មិនអាចផ្ទុកទិន្នន័យពីសេវាទិន្នន័យអ្នកប្រើបានទេ</string>
   <string name="app_backend_error_title">មិនអាចរក្សាទុកការផ្លាស់ប្ដូរបានទេ</string>
+  <string name="app_backend_sync_error_title">មិនអាចធ្វើសមកាលកម្មទិន្នន័យបានទេ</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">ព្យាយាមម្តងទៀត</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->

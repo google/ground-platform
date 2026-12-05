@@ -27,6 +27,7 @@ import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.FakeAuthClient
 import org.openforis.collectone.app.client.auth.ScriptedAuthClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
+import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
@@ -146,5 +147,31 @@ class UserDataSyncEngineTest {
     assertEquals(UserDataSyncState.Synced, controller.state.value)
     assertTrue(controller.hasLoadedLocalData.value)
     assertEquals(0, sampleData.seeds)
+  }
+
+  @Test
+  fun signingOut_stopsTheEngineAndForgetsItsSyncStatus() {
+    connectivity.setOnline(true)
+    val authClient = ScriptedAuthClient(serviceSession = ScriptedAuthClient.MAYA)
+    val controller = controller(authClient = authClient).apply { start() }
+    assertNotNull(controller.lastSyncedAt.value)
+
+    runNow { authClient.signOut() }
+
+    assertEquals(SyncActivity(), coordinator.activity.value)
+    coordinator.requestSync()
+    assertNull(controller.lastSyncedAt.value)
+  }
+
+  @Test
+  fun signingInAgain_afterSigningOut_restartsTheEngine() {
+    connectivity.setOnline(true)
+    val authClient = ScriptedAuthClient(serviceSession = ScriptedAuthClient.MAYA)
+    val controller = controller(authClient = authClient).apply { start() }
+    runNow { authClient.signOut() }
+
+    authClient.reconnect(ScriptedAuthClient.MAYA)
+
+    assertNotNull(controller.lastSyncedAt.value)
   }
 }

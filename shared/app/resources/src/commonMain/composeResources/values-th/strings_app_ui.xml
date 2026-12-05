@@ -81,6 +81,7 @@
   <!-- Error banner title; the detailed error message follows below it. -->
   <string name="app_user_data_sync_error_title">ไม่สามารถโหลดข้อมูลจากบริการข้อมูลผู้ใช้ได้</string>
   <string name="app_backend_error_title">ไม่สามารถบันทึกการเปลี่ยนแปลงได้</string>
+  <string name="app_backend_sync_error_title">ไม่สามารถซิงค์ข้อมูลได้</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">ลองอีกครั้ง</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->

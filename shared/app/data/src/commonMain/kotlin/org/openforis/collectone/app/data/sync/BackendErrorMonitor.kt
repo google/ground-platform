@@ -38,15 +38,15 @@ import org.openforis.collectone.app.domain.repository.ConnectivityRepository
  * failures are never swallowed silently, and lets the user [dismiss] it or [retry] right away.
  *
  * Rejected mutations take precedence; transient outbox and pull errors are shown while online when
- * the initial sync banner ([initialSyncState]) is not already showing a failure. Dismissals are
- * forgotten when the signed-in user changes.
+ * the initial sync banner ([initialSyncState]) is not already showing a failure. Nothing is shown
+ * while signed out of a real account, and dismissals are forgotten when the signed-in user changes.
  */
 class BackendErrorMonitor(
   private val localStore: LocalStore,
   private val syncCoordinator: SyncCoordinator?,
   connectivityRepository: ConnectivityRepository,
   initialSyncState: StateFlow<UserDataSyncState>,
-  authClient: AuthClient,
+  private val authClient: AuthClient,
   private val scope: CoroutineScope,
 ) {
   private val dismissedKeys = MutableStateFlow<Set<String>>(emptySet())
@@ -89,9 +89,15 @@ class BackendErrorMonitor(
             key = "sync:${syncError.kind}",
             error = syncError,
             canRetry = true,
+            isSave = false,
           )
         }
         null
+      }
+      // Nobody's edits or syncs to report while signed out: an error left by the account that
+      // signed out isn't shown on the sign-in screen.
+      .combine(authClient.currentUser) { error, user ->
+        error.takeIf { !authClient.usesRealAccounts || user != null }
       }
       .stateIn(scope, SharingStarted.Eagerly, null)
 

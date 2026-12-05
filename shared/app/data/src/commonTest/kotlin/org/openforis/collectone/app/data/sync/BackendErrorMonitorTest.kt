@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.app.client.auth.FakeAuthClient
+import org.openforis.collectone.app.client.auth.ScriptedAuthClient
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
@@ -230,6 +231,26 @@ class BackendErrorMonitorTest {
   @Test
   fun retryingEdit_withoutAReason_isNotShown() {
     putOutbox(surveyEdit("m1", OutboxState.RETRYING, lastError = null))
+
+    assertNull(monitor.error.value)
+  }
+
+  @Test
+  fun error_isHiddenOnceTheUserSignsOut() {
+    val authClient = ScriptedAuthClient(serviceSession = ScriptedAuthClient.MAYA)
+    val monitor =
+      BackendErrorMonitor(
+        localStore = store,
+        syncCoordinator = null,
+        connectivityRepository = connectivity,
+        initialSyncState = initialSyncState,
+        authClient = authClient,
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+      )
+    putOutbox(surveyEdit("m1", OutboxState.REJECTED, lastError = DomainError.Conflict))
+    assertEquals("rejected:m1", monitor.error.value?.key)
+
+    runDirect { authClient.signOut() }
 
     assertNull(monitor.error.value)
   }

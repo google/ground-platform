@@ -81,6 +81,7 @@
   <!-- Error banner title; the detailed error message follows below it. -->
   <string name="app_user_data_sync_error_title">Imeshindwa kupakia data kutoka kwenye huduma ya data ya mtumiaji</string>
   <string name="app_backend_error_title">Imeshindwa kuhifadhi mabadiliko</string>
+  <string name="app_backend_sync_error_title">Imeshindwa kusawazisha data</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">Jaribu tena</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->

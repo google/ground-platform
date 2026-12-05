@@ -15,6 +15,9 @@
 package org.openforis.collectone.app.ui.session
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -67,5 +70,33 @@ class UserDataServiceErrorBannersTest {
 
     onNodeWithText("Something went wrong. Try again.").assertIsDisplayed()
     onAllNodesWithText("gRPC status", substring = true).assertCountEquals(0)
+  }
+
+  @Test
+  fun backendErrorBanner_titlesAFailedSaveAndAFailedSyncDifferently() = runDesktopComposeUiTest {
+    var isSave by mutableStateOf(true)
+    setContent {
+      MaterialTheme {
+        BackendErrorBanner(
+          error =
+            BackendOperationError(
+              key = "any",
+              error = DomainError.PermissionDenied,
+              canRetry = true,
+              isSave = isSave,
+            ),
+          onRetry = {},
+          onDismiss = {},
+        )
+      }
+    }
+
+    onNodeWithText("Couldn't save changes").assertIsDisplayed()
+
+    isSave = false
+    waitForIdle()
+
+    onNodeWithText("Couldn't sync data").assertIsDisplayed()
+    onAllNodesWithText("Couldn't save changes").assertCountEquals(0)
   }
 }

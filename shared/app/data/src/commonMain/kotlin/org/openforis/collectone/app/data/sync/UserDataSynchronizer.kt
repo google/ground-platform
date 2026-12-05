@@ -164,8 +164,8 @@ class UserDataSynchronizer(
 
   /**
    * Runs the initial sync now and, with real accounts, again each time the signed-in user changes
-   * (signing out clears the store instead). Signing out also forgets the survey the user had open.
-   * Call once.
+   * (signing out clears the store and stops the sync engine instead). Signing out also forgets the
+   * survey the user had open. Call once.
    */
   fun start() {
     forgetActiveSurveyOnSignOut()
@@ -183,6 +183,10 @@ class UserDataSynchronizer(
       .distinctUntilChangedBy { it?.email to it?.devRole }
       .onEach { user ->
         initialSyncJob?.cancel()
+        // The engine belongs to the account that just left: a sync still in flight would fail
+        // without its credentials (and be reported as an error), or write into the cleared store.
+        // The initial sync below starts it again for the account that signed in.
+        syncCoordinator?.stopAndJoin()
         localStore.clear()
         syncDataSource?.resetSyncTokens()
         if (user != null) {

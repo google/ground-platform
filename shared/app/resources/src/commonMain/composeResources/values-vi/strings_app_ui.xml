@@ -81,6 +81,7 @@
   <!-- Error banner title; the detailed error message follows below it. -->
   <string name="app_user_data_sync_error_title">Không thể tải dữ liệu từ dịch vụ dữ liệu người dùng</string>
   <string name="app_backend_error_title">Không thể lưu các thay đổi</string>
+  <string name="app_backend_sync_error_title">Không thể đồng bộ hóa dữ liệu</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">Thử lại</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->

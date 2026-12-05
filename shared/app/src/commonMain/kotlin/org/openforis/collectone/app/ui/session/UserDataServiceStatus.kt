@@ -41,6 +41,7 @@ import org.openforis.collectone.app.domain.model.BackendOperationError
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_backend_error_title
+import org.openforis.collectone.app.resources.app_backend_sync_error_title
 import org.openforis.collectone.app.resources.app_close
 import org.openforis.collectone.app.resources.app_retry
 import org.openforis.collectone.app.resources.app_user_data_service_cannot_start
@@ -144,7 +145,8 @@ fun UserDataSyncErrorBanner(
 
 /**
  * Surfaces a rejected backend mutation or background sync error ([BackendOperationError]) with an
- * optional Retry action and a Dismiss button. Shows nothing when [error] is `null`.
+ * optional Retry action and a Dismiss button, titled as a failed save only when a save failed
+ * ([BackendOperationError.isSave]). Shows nothing when [error] is `null`.
  */
 @Composable
 fun BackendErrorBanner(
@@ -172,7 +174,11 @@ fun BackendErrorBanner(
     ) {
       Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-          text = stringResource(Res.string.app_backend_error_title),
+          text =
+            stringResource(
+              if (error.isSave) Res.string.app_backend_error_title
+              else Res.string.app_backend_sync_error_title
+            ),
           style = MaterialTheme.typography.titleSmall,
         )
         Text(

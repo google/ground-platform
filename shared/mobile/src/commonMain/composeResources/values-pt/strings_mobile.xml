@@ -403,6 +403,7 @@
   <string name="mobile_update_later">Mais tarde</string>
   <string name="mobile_update_check_again">Verificar novamente</string>
   <string name="mobile_sign_out_warning_body">Você precisará de uma conexão com a internet para entrar novamente. Se sair enquanto estiver offline, talvez não consiga acessar o aplicativo.</string>
+  <string name="mobile_sign_out_data_loss_warning">Os dados baixados e os envios de formulários não sincronizados neste dispositivo serão perdidos.</string>
   <string name="mobile_sign_out_offline_confirm_title">Você está offline</string>
   <string name="mobile_sign_out_offline_confirm_body">Tem certeza de que deseja sair? Sem conexão com a internet, você não poderá entrar novamente nem acessar o aplicativo.</string>
   <string name="mobile_sign_out_continue">Continuar</string>

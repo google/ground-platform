@@ -47,4 +47,9 @@ data class BackendOperationError(
   val error: DomainError,
   /** True when the operation is still queued for retry and can be retried immediately. */
   val canRetry: Boolean,
+  /**
+   * True when saving one of the user's changes failed; false when a background sync that saved
+   * nothing did (for example, downloading the latest data), so the UI doesn't report a failed save.
+   */
+  val isSave: Boolean = true,
 )

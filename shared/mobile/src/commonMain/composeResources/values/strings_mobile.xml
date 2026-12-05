@@ -127,6 +127,8 @@
   <!-- %1$s: email address of the signed-in user. -->
   <string name="mobile_sign_out_dialog_body">Going back will sign out %1$s and return to the Sign In screen. You will need an internet connection to sign in again.</string>
   <string name="mobile_sign_out_warning_body">You will need an internet connection to sign in again. If you sign out while offline, you may not be able to access the application.</string>
+  <!-- Prominent warning in the sign-out confirmation dialog: signing out deletes the data stored on the device, including form submissions not yet uploaded. -->
+  <string name="mobile_sign_out_data_loss_warning">Downloaded data and unsynced form submissions on this device will be lost.</string>
   <string name="mobile_sign_out_offline_confirm_title">You are currently offline</string>
   <string name="mobile_sign_out_offline_confirm_body">Are you sure you want to sign out? Without an internet connection, you will not be able to sign back in or access the application.</string>
   <string name="mobile_sign_out_continue">Continue</string>

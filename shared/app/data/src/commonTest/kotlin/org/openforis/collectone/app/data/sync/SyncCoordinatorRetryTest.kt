@@ -68,6 +68,9 @@ class SyncCoordinatorRetryTest {
   /** Number of pulls that reached the server (or failed trying). */
   private var pullAttempts = 0
 
+  /** Runs when a pull reaches the server, before it answers. */
+  private var onPull: () -> Unit = {}
+
   private fun unavailable(path: String) = GrpcWebException(UNAVAILABLE, path, "unreachable")
 
   private val dataService =
@@ -99,6 +102,7 @@ class SyncCoordinatorRetryTest {
         request: ListOrganizationsRequest
       ): ListOrganizationsResponse {
         pullAttempts++
+        onPull()
         if (!isServerReachable) throw unavailable("/ListOrganizations")
         return seed.ListOrganizations(request)
       }
@@ -179,6 +183,43 @@ class SyncCoordinatorRetryTest {
     assertEquals(pullsBefore, pullAttempts)
     assertEquals(emptyList(), sentEntityIds)
     assertEquals(null, coordinator.activity.value.lastError)
+  }
+
+  @Test
+  fun syncThatFailsBecauseTheUserSignedOut_reportsNoErrorAndIsNotRetried() = runTest {
+    connectivity.setOnline(true)
+    val coordinator = coordinator()
+    coordinator.start()
+    runCurrent()
+    // The user signs out while a pull is in flight, which then fails without credentials.
+    onPull = {
+      isSignedIn = false
+      isServerReachable = false
+    }
+
+    coordinator.requestSync()
+    runCurrent()
+    val pullsAfterSignOut = pullAttempts
+    advanceTimeBy(120_000)
+
+    assertEquals(null, coordinator.activity.value.lastError)
+    assertEquals(pullsAfterSignOut, pullAttempts)
+  }
+
+  @Test
+  fun stopping_forgetsTheLastSyncErrorAndWhenItLastSynced() = runTest {
+    connectivity.setOnline(true)
+    val coordinator = coordinator()
+    coordinator.start()
+    runCurrent()
+    isServerReachable = false
+    coordinator.requestSync()
+    runCurrent()
+    assertTrue(coordinator.activity.value.lastError != null)
+
+    coordinator.stop()
+
+    assertEquals(SyncActivity(), coordinator.activity.value)
   }
 
   @Test

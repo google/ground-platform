@@ -88,6 +88,8 @@
   <string name="app_user_data_sync_error_title">Couldn't load data from the user data service</string>
   <!-- Error banner title when saving a local change to the user data service fails; the detailed error message follows below it. -->
   <string name="app_backend_error_title">Couldn't save changes</string>
+  <!-- Error banner title when a background sync that saved nothing fails (for example, downloading the latest data); the detailed error message follows below it. -->
+  <string name="app_backend_sync_error_title">Couldn't sync data</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">Retry</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->

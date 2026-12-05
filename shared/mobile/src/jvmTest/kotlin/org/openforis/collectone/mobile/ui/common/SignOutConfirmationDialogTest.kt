@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -45,6 +46,8 @@ class SignOutConfirmationDialogTest {
       waitForIdle()
 
       onNodeWithText("Sign out?").assertExists()
+      onNodeWithText(DATA_LOSS_WARNING).assertExists()
+      onNodeWithTag(SIGN_OUT_DATA_LOSS_WARNING_TAG, useUnmergedTree = true).assertExists()
       onNodeWithText("internet connection", substring = true).assertExists()
       onNodeWithText("Sign out").performClick()
       waitForIdle()
@@ -72,12 +75,14 @@ class SignOutConfirmationDialogTest {
       waitForIdle()
 
       onNodeWithText("Sign out?").assertExists()
+      onNodeWithText(DATA_LOSS_WARNING).assertExists()
       onNodeWithText("Continue").performClick()
       waitForIdle()
 
       assertEquals(0, signOutCount)
       assertEquals(SignOutConfirmationStep.OFFLINE_SECOND_CONFIRM, step)
       onNodeWithText("You are currently offline").assertExists()
+      onNodeWithText(DATA_LOSS_WARNING).assertExists()
 
       onNodeWithText("Sign out anyway").performClick()
       waitForIdle()
@@ -85,4 +90,9 @@ class SignOutConfirmationDialogTest {
       assertEquals(1, signOutCount)
       assertEquals(SignOutConfirmationStep.NONE, step)
     }
+
+  private companion object {
+    const val DATA_LOSS_WARNING =
+      "Downloaded data and unsynced form submissions on this device will be lost."
+  }
 }

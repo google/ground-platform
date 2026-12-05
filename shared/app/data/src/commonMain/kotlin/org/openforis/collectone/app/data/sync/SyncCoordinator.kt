@@ -21,7 +21,9 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -131,12 +134,29 @@ class SyncCoordinator(
       )
   }
 
-  /** Stops all sync activity. */
+  /**
+   * Stops all sync activity and forgets the requested syncs, the retry backoff, and [activity]
+   * (including its last error), so nothing of the account that was syncing is reported once it is
+   * gone. A sync in flight is cancelled without recording an error. [start] starts it again.
+   */
   fun stop() {
     jobs.forEach { it.cancel() }
     jobs = emptyList()
     retryJob?.cancel()
     nextAttemptJob?.cancel()
+    pendingSync.value = PendingSyncState()
+    consecutiveFailures = 0
+    mutableActivity.value = SyncActivity()
+  }
+
+  /**
+   * [stop], then waits for the sync it cancelled to end, so that sync no longer writes to the store
+   * once this returns.
+   */
+  suspend fun stopAndJoin() {
+    val stopping = jobs
+    stop()
+    stopping.joinAll()
   }
 
   /** Asks for a full incremental sync soon. Requests made while one is running coalesce. */
@@ -320,14 +340,18 @@ class SyncCoordinator(
         mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
         throw e
       } catch (e: Exception) {
-        log.w { "Sync failed: $e" }
-        mutableActivity.value =
-          mutableActivity.value.copy(
-            isSyncing = false,
-            isSending = false,
-            lastError = e.toDomainError(),
-          )
-        scheduleRetry()
+        mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
+        // A sync stopped mid-call ([stop]) can fail with the call's own error: not one to report.
+        currentCoroutineContext().ensureActive()
+        if (canSync()) {
+          log.w { "Sync failed: $e" }
+          mutableActivity.update { it.copy(lastError = e.toDomainError()) }
+          scheduleRetry()
+        } else {
+          // The account went away mid-sync (signing out), so its calls lost their credentials:
+          // nothing to report to whoever signs in next, and nothing to retry.
+          log.i { "Sync ended by signing out: $e" }
+        }
       }
     }
   }

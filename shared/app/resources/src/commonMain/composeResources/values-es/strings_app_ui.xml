@@ -81,6 +81,7 @@
   <!-- Error banner title; the detailed error message follows below it. -->
   <string name="app_user_data_sync_error_title">No se pudieron cargar los datos del servicio de datos de usuario</string>
   <string name="app_backend_error_title">No se pudieron guardar los cambios</string>
+  <string name="app_backend_sync_error_title">No se pudieron sincronizar los datos</string>
   <!-- Generic button label to try a failed action again. -->
   <string name="app_retry">Reintentar</string>
   <!-- Accessibility label of the avatar button. %1$s = signed-in user's name. -->
