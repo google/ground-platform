@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_close_details
 import org.openforis.collectone.app.resources.app_collapse_details
@@ -51,8 +50,7 @@ import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 
 /**
- * Header of an entity's details surface: layer marker (the entity's [layer] color and icon, or its
- * geometry icon when [layer] is `null`), label with an optional [statusAccessory] right after it,
+ * Header of an entity's details surface: label with an optional [statusAccessory] right after it,
  * status chip, optional [trailingActions], an optional collapse button, and an optional close
  * button (rendered only when [onClose] is non-null) at the end.
  * - [showStatus]: whether to show the [statusAccessory] after the label and the status chip under
@@ -72,10 +70,9 @@ fun EntityDetailsHeader(
   circularCloseButton: Boolean = false,
   statusAccessory: (@Composable () -> Unit)? = null,
   trailingActions: @Composable () -> Unit = {},
-  layer: MapLayerItem? = null,
 ) {
   // With the status under the label, everything lines up on the label's first line instead of on
-  // the middle of the header: the marker, the status accessory, and the buttons at the end.
+  // the middle of the header: the status accessory and the buttons at the end.
   val showChip = showStatus && showStatusChip && entity.hasWorkflowStatus
   val firstLineInset = if (showChip) FirstLineInset else 0.dp
   Row(
@@ -83,23 +80,7 @@ fun EntityDetailsHeader(
     verticalAlignment = if (showChip) Alignment.Top else Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    if (layer != null) {
-      EntityLayerMarker(
-        entity = entity,
-        layer = layer,
-        size = 24.dp,
-        modifier = Modifier.padding(top = firstLineInset),
-      )
-    } else {
-      EntityGeometryIcon(
-        entity = entity,
-        size = 22.dp,
-        modifier = Modifier.padding(top = firstLineInset),
-      )
-    }
-    Column(
-      modifier = Modifier.weight(1f).padding(horizontal = 4.dp).padding(top = firstLineInset)
-    ) {
+    Column(modifier = Modifier.weight(1f).padding(end = 4.dp).padding(top = firstLineInset)) {
       EntityDetailsTitle(
         title = entity.displayTitle,
         largeTitle = largeTitle,

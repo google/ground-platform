@@ -24,14 +24,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
+import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndicatorBadge
 
 /**
  * Mobile details surface for the selected entity, replacing the bottom sheet's list:
- * - Header with the entity's label, a tappable sync status icon right after it, its status, and a
- *   Close button at the end that returns to the list ([onReturnToList]; none when null).
- * - The properties pane, which starts with the entity's actions (Navigate, Share). The entity's
+ * - Header with the entity's label, a tappable sync status icon right after it, and at the end the
+ *   Navigate and Share buttons and a Close button that returns to the list ([onReturnToList]; none
+ *   when null).
+ * - The properties pane, which starts with the entity's data collection buttons. The entity's
  *   history (its submissions) opens from the pane's History link and is shown by the host as a
  *   screen of its own, not in the sheet.
  */
@@ -51,7 +53,6 @@ internal fun EntityBottomSheetCard(
     EntityDetailsHeader(
       entity = entity,
       onClose = onReturnToList,
-      layer = uiState.layer,
       showStatusChip = false,
       largeTitle = true,
       circularCloseButton = true,
@@ -62,6 +63,12 @@ internal fun EntityBottomSheetCard(
         )
       },
       trailingActions = {
+        if (entity.hasGeometry) {
+          EntityNavigateButton(
+            isNavigating = uiState.isNavigating,
+            onClick = { actions.toggleNavigationToEntity(entity.id) },
+          )
+        }
         EntityShareButton(onShowQrCode = { actions.openEntityQrCode(entity.id) })
       },
     )

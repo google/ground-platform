@@ -185,7 +185,6 @@ internal fun WebEntityDetailsCard(
         entity = entity,
         onClose = { actions.selectEntity(null) },
         onCollapse = onCollapse,
-        layer = details.layer,
         // The status chip is shown, compact, at the top of the `Data` tab body instead.
         showStatus = false,
         trailingActions = {

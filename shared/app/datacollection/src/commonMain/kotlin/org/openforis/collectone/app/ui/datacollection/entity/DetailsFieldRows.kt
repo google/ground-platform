@@ -126,18 +126,18 @@ internal fun RelatedRecordLink(related: GeospatialEntityItem, onClick: () -> Uni
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    Icon(
-      imageVector = Icons.Outlined.Link,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(16.dp),
-    )
     EntityGeometryIcon(entity = related, size = 16.dp, tint = MaterialTheme.colorScheme.primary)
     Text(
       text = related.label,
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.primary,
       textDecoration = TextDecoration.Underline,
+    )
+    Icon(
+      imageVector = Icons.Outlined.Link,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(16.dp),
     )
   }
 }

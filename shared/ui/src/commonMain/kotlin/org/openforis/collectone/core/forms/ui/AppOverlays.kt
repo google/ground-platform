@@ -72,22 +72,26 @@ fun CompactSheetDragHandle(modifier: Modifier = Modifier) {
 
 /**
  * Compact circular icon button with a subtle theme-backed tonal background
- * (`surfaceContainerHighest`), used for bottom sheet header actions such as Close and Share.
+ * (`surfaceContainerHighest`), used for bottom sheet header actions such as Close and Share. A
+ * button that isn't [enabled] keeps its background and dims its icon.
  */
 @Composable
 fun SheetCircleIconButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  enabled: Boolean = true,
   content: @Composable () -> Unit,
 ) {
   IconButton(
     onClick = onClick,
     modifier = modifier.size(32.dp),
+    enabled = enabled,
     shape = CircleShape,
     colors =
       IconButtonDefaults.iconButtonColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
       ),
     content = content,
   )

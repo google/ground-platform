@@ -31,6 +31,8 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.TableRows
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,11 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collect_data
 import org.openforis.collectone.app.resources.app_form_action_completed
@@ -60,11 +60,8 @@ import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.FormLauncher
-import org.openforis.collectone.app.ui.datacollection.NavigateButton
-import org.openforis.collectone.app.ui.datacollection.WayfindingDistanceText
 import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
@@ -109,59 +106,26 @@ fun EntityDetailsActionButton(
 }
 
 /**
- * Wrapping row of mobile entity actions: the `Navigate` pill button with distance and heading
- * ([NavigateAction]), inline form trigger pill buttons matching `Navigate`, and pending `Uploads`.
- * The Share action lives in the sheet header next to the Close button.
+ * Row of mobile entity actions under the sheet header: the data collection buttons of the forms
+ * available for the entity, and pending `Uploads`. The row scrolls horizontally when the buttons
+ * don't fit. The Navigate and Share actions live in the sheet header next to the Close button.
  */
 @Composable
 internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDetailsActions) {
   val entity = uiState.entity
   val pendingCount = uiState.pendingUploadCount
   val launchers = uiState.formLaunchers
-  val showNavigateButton = entity.hasGeometry
-  val hasAnyAction = showNavigateButton || launchers.isNotEmpty() || pendingCount > 0
-  if (!hasAnyAction) return
-  Column(
-    modifier = Modifier.fillMaxWidth(),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    if (entity.hasGeometry) {
-      WayfindingDistanceText(wayfinding = uiState.wayfinding)
-    }
-    EntityActionsFlowRow(
-      uiState = uiState,
-      actions = actions,
-      showNavigateButton = showNavigateButton,
-    )
-  }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun EntityActionsFlowRow(
-  uiState: EntityDetailsUiState,
-  actions: EntityDetailsActions,
-  showNavigateButton: Boolean,
-) {
-  val entity = uiState.entity
-  val pendingCount = uiState.pendingUploadCount
-  val launchers = uiState.formLaunchers
-  FlowRow(
-    modifier = Modifier.fillMaxWidth(),
+  if (launchers.isEmpty() && pendingCount == 0) return
+  Row(
+    modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-    itemVerticalAlignment = Alignment.CenterVertically,
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    if (showNavigateButton) {
-      NavigateButton(
-        isNavigating = uiState.isNavigating,
-        onClick = { actions.toggleNavigationToEntity(entity.id) },
-      )
-    }
     launchers.forEach { (form, isEnabled) ->
-      Button(
+      FilledTonalButton(
         onClick = { actions.launchFormForEntity(entity.id, form.id) },
         enabled = isEnabled,
+        colors = dataCollectionButtonColors(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
       ) {
         Icon(
@@ -177,7 +141,7 @@ private fun EntityActionsFlowRow(
             else stringResource(Res.string.app_form_action_completed, form.ctaLabel),
           style = MaterialTheme.typography.labelLarge,
           maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
+          softWrap = false,
         )
       }
     }
@@ -198,6 +162,17 @@ private fun EntityActionsFlowRow(
     }
   }
 }
+
+/**
+ * Colors of the data collection buttons of a map feature: a light surface container tone, so
+ * several of them side by side don't outweigh the feature's details.
+ */
+@Composable
+private fun dataCollectionButtonColors(): ButtonColors =
+  ButtonDefaults.filledTonalButtonColors(
+    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+  )
 
 /**
  * Organizer-defined data collection buttons ([launchers]) for the map feature with [entityId],
@@ -221,10 +196,11 @@ internal fun EntityDataCollectionLaunchers(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       launchers.forEach { (form, isEnabled) ->
-        Button(
+        FilledTonalButton(
           onClick = { onLaunchForm(entityId, form.id) },
           enabled = isEnabled,
           shape = MaterialTheme.shapes.small,
+          colors = dataCollectionButtonColors(),
         ) {
           Icon(
             // Filled check marks the completed state; outlined form icon marks actionable.

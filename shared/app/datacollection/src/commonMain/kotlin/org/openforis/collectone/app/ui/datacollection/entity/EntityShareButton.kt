@@ -15,6 +15,7 @@ package org.openforis.collectone.app.ui.datacollection.entity
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Navigation
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
+import org.openforis.collectone.app.resources.app_navigate
 import org.openforis.collectone.app.resources.app_share
 import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 
@@ -38,6 +40,26 @@ internal fun EntityShareButton(onShowQrCode: () -> Unit, modifier: Modifier = Mo
       imageVector = Icons.Outlined.Share,
       contentDescription = stringResource(Res.string.app_share),
       tint = MaterialTheme.colorScheme.onSurface,
+      modifier = Modifier.size(18.dp),
+    )
+  }
+}
+
+/**
+ * Mobile Navigate action of a map feature: a compact circular icon button placed to the left of the
+ * sheet header's Share button, which starts straight-line navigation to the feature ([onClick]) and
+ * is disabled while [isNavigating] to it.
+ */
+@Composable
+internal fun EntityNavigateButton(
+  isNavigating: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  SheetCircleIconButton(onClick = onClick, modifier = modifier, enabled = !isNavigating) {
+    Icon(
+      imageVector = Icons.Outlined.Navigation,
+      contentDescription = stringResource(Res.string.app_navigate),
       modifier = Modifier.size(18.dp),
     )
   }

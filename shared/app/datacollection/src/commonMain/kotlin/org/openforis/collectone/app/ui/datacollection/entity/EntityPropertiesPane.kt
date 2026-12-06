@@ -32,12 +32,12 @@ import org.openforis.collectone.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_details_geo_id
 import org.openforis.collectone.app.resources.app_details_geometry
-import org.openforis.collectone.app.resources.app_details_heading
 import org.openforis.collectone.app.resources.app_details_layer
 import org.openforis.collectone.app.resources.app_details_properties
 import org.openforis.collectone.app.ui.common.GeoIdText
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
+import org.openforis.collectone.app.ui.datacollection.EntityPropertyLabels
 import org.openforis.collectone.app.ui.datacollection.propertySyncStatuses
 import org.openforis.collectone.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.app.ui.text.entityGeometrySummaryText
@@ -92,7 +92,6 @@ fun EntityPropertiesPane(
       EntityActionsRow(uiState = uiState, actions = actions)
     }
 
-    DetailsSectionHeading(stringResource(Res.string.app_details_heading))
     DetailsFieldRow(
       label = stringResource(Res.string.app_details_layer),
       value = entity.datasetName,
@@ -156,11 +155,15 @@ private fun EntityPropertiesSection(
           propertySyncStatuses(entity.properties, entity.submissions, uiState.formDefs)
         }
       }
+    // Properties are stored under their names, and choice answers as the choices' names: show the
+    // labels of the questions and choices behind them instead.
+    val labels = remember(uiState.formDefs) { EntityPropertyLabels.of(uiState.formDefs) }
     properties.forEach { (key, value) ->
+      val label = labels.label(key)
       val syncStatus = syncStatuses[key]
       val related = uiState.relatedRecords[value]
       if (related != null) {
-        DetailsFieldRow(label = key, syncStatus = syncStatus) {
+        DetailsFieldRow(label = label, syncStatus = syncStatus) {
           RelatedRecordLink(related = related, onClick = { actions.selectEntity(related.id) })
         }
       } else {
@@ -173,11 +176,11 @@ private fun EntityPropertiesSection(
             )
           }
         if (coloredAnswers.isNotEmpty()) {
-          DetailsFieldRow(label = key, syncStatus = syncStatus) {
+          DetailsFieldRow(label = label, syncStatus = syncStatus) {
             ChoiceColorPillsRow(items = coloredAnswers)
           }
         } else {
-          DetailsFieldRow(label = key, value = value, syncStatus = syncStatus)
+          DetailsFieldRow(label = label, value = labels.value(key, value), syncStatus = syncStatus)
         }
       }
     }
