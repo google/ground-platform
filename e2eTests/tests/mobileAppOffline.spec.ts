@@ -44,8 +44,8 @@ async function openSurvey(page: Page): Promise<void> {
 
 /** Records one observation with the sample survey's form. */
 async function recordObservation(page: Page): Promise<void> {
+  // The sample survey has one form, so Collect data opens it without asking which one.
   await tap(page, page.getByRole('button', { name: 'Collect data' }));
-  await tap(page, page.getByRole('button', { name: 'Collect Point & Land Use' }));
   const understood = page.getByRole('button', { name: 'I understand, continue', exact: true });
   await expect(understood).toBeVisible();
   // Lets the dialog finish appearing, so the tap lands on the button.
