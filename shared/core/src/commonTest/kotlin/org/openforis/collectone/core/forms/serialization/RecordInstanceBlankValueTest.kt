@@ -45,6 +45,34 @@ class RecordInstanceBlankValueTest {
   }
 
   @Test
+  fun testMalformedNonBlankTypedValuesAreDroppedAsUnset() {
+    val invalidSamples =
+      mapOf(
+        DataType.TYPE_INT32 to listOf("abc", "12.5", "99999999999999"),
+        DataType.TYPE_INT64 to listOf("abc", "12.5"),
+        DataType.TYPE_DOUBLE to listOf("abc", "NaN", "Infinity"),
+        DataType.TYPE_BOOLEAN to listOf("maybe", "2", "truthy"),
+        DataType.TYPE_DATE to listOf("not-a-date", "2026-13-01", "2026-00-10", "0000-01-01"),
+        DataType.TYPE_TIME to listOf("noon", "25:00:00", "12:60:00", "12:00:99"),
+        DataType.TYPE_DATETIME to
+          listOf("yesterday", "2026-13-01T00:00:00Z", "2026-01-01T25:00:00Z"),
+        DataType.TYPE_GEOPOINT to listOf("here", "95.0 10.0", "10.0 200.0", "1.0 2.0 badalt"),
+        DataType.TYPE_GEOTRACE to listOf("bad", "1.0 2.0;bad"),
+        DataType.TYPE_GEOSHAPE to listOf("bad", "0 0;1 0;bad;0 0"),
+        DataType.TYPE_BINARY to listOf("base64:!!!not-base64!!!"),
+      )
+    for ((type, inputs) in invalidSamples) {
+      for (raw in inputs) {
+        assertEquals(
+          expected = FieldValue(scalar_value = TypedValue()),
+          actual = parseAnswer("<answer>$raw</answer>", type),
+          message = "Expected $type to drop malformed '$raw'",
+        )
+      }
+    }
+  }
+
+  @Test
   fun testEmptyElementOfEachTypedFieldIsWrittenBackAsEmptyElement() {
     for (type in TYPED_FIELD_TYPES) {
       val record =

@@ -132,13 +132,13 @@ internal object RecordInstanceXmlDeserializer {
           start_time =
             startTimeStr
               .takeIf { it.isNotEmpty() }
-              ?.let { RecordInstanceScalarText.parseIsoInstant(it) },
+              ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
           end_time =
             endTimeStr
               .takeIf { it.isNotEmpty() }
-              ?.let { RecordInstanceScalarText.parseIsoInstant(it) },
+              ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
           today =
-            todayStr.takeIf { it.isNotEmpty() }?.let { RecordInstanceScalarText.parseDate(it) },
+            todayStr.takeIf { it.isNotEmpty() }?.let { RecordInstanceScalarText.tryParseDate(it) },
           device_id = deviceId,
           subscriber_id = subscriberId,
           sim_serial = simSerial,

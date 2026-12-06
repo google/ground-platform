@@ -41,35 +41,16 @@ internal object RecordInstanceScalarText {
    * Parses the text of one instance node into a [TypedValue] of [explicitType], or of a type
    * inferred from the text when [explicitType] is `null`.
    *
-   * Blank text for a typed (non-string) field gives an unset [TypedValue] (no member of the `value`
-   * oneof set), so an unanswered question stays distinguishable from an answer of `0`, `false`, or
-   * `0 0`. ODK XForms spec, "Bind Attributes": `required` asks for a non-empty value, so an empty
-   * node is how an instance represents "no answer". An unset value formats back to empty text
-   * ([formatScalarValue]), so the empty element survives XML -> proto -> XML.
-   *
-   * Non-blank text that does not parse as [explicitType] still falls back to a zero value.
+   * Blank or malformed text for a typed (non-string) field gives an unset [TypedValue] (no member
+   * of the `value` oneof set), so unanswered or invalid external import values are dropped rather
+   * than coerced into `0`, `false`, a zero date, or `0 0`. ODK XForms spec, "Bind Attributes":
+   * `required` asks for a non-empty value, so an empty node is how an instance represents "no
+   * answer". An unset value formats back to empty text ([formatScalarValue]), so the empty element
+   * survives XML -> proto -> XML.
    */
   internal fun parseScalarValue(text: String, explicitType: DataType?): TypedValue {
     if (explicitType != null) {
-      if (text.isBlank() && explicitType !in STRING_BACKED_TYPES) {
-        return TypedValue()
-      }
-      return when (explicitType) {
-        DataType.TYPE_STRING,
-        DataType.TYPE_SELECT_ONE -> TypedValue(string_value = text)
-        DataType.TYPE_INT32 -> TypedValue(int32_value = text.toIntOrNull() ?: 0)
-        DataType.TYPE_INT64 -> TypedValue(int64_value = text.toLongOrNull() ?: 0L)
-        DataType.TYPE_DOUBLE -> TypedValue(double_value = text.toDoubleOrNull() ?: 0.0)
-        DataType.TYPE_BOOLEAN -> TypedValue(bool_value = parseBoolean(text))
-        DataType.TYPE_DATE -> TypedValue(date_value = parseDate(text))
-        DataType.TYPE_TIME -> TypedValue(time_value = parseTimeOfDay(text))
-        DataType.TYPE_DATETIME -> TypedValue(timestamp_value = parseIsoInstant(text))
-        DataType.TYPE_GEOPOINT -> TypedValue(geopoint_value = parseGeoPoint(text))
-        DataType.TYPE_GEOTRACE -> TypedValue(geotrace_value = parseGeoTrace(text))
-        DataType.TYPE_GEOSHAPE -> TypedValue(geoshape_value = parseGeoShape(text))
-        DataType.TYPE_BINARY -> parseBinaryValue(text)
-        else -> TypedValue(string_value = text)
-      }
+      return parseExplicitTypedValue(text, explicitType)
     }
 
     // Heuristic inference when no explicit schema DataType is provided
@@ -108,17 +89,23 @@ internal object RecordInstanceScalarText {
 
     // Check for ISO-8601 DateTime (YYYY-MM-DDTHH:MM:SS...)
     if (ISO_INSTANT_REGEX.matches(text)) {
-      return TypedValue(timestamp_value = parseIsoInstant(text))
+      tryParseIsoInstant(text)?.let {
+        return TypedValue(timestamp_value = it)
+      }
     }
 
     // Check for ISO Date (YYYY-MM-DD)
     if (ISO_DATE_REGEX.matches(text)) {
-      return TypedValue(date_value = parseDate(text))
+      tryParseDate(text)?.let {
+        return TypedValue(date_value = it)
+      }
     }
 
     // Check for ISO Time (HH:MM:SS or HH:MM:SS.sss)
     if (ISO_TIME_REGEX.matches(text)) {
-      return TypedValue(time_value = parseTimeOfDay(text))
+      tryParseTimeOfDay(text)?.let {
+        return TypedValue(time_value = it)
+      }
     }
 
     // Check for Boolean
@@ -196,12 +183,41 @@ internal object RecordInstanceScalarText {
     }
   }
 
+  private fun parseExplicitTypedValue(text: String, explicitType: DataType): TypedValue {
+    if (explicitType in STRING_BACKED_TYPES) return TypedValue(string_value = text)
+    if (text.isBlank()) return TypedValue()
+    val trimmed = text.trim()
+    val parsed =
+      when (explicitType) {
+        DataType.TYPE_INT32 -> trimmed.toIntOrNull()?.let { TypedValue(int32_value = it) }
+        DataType.TYPE_INT64 -> trimmed.toLongOrNull()?.let { TypedValue(int64_value = it) }
+        DataType.TYPE_DOUBLE ->
+          trimmed.toDoubleOrNull()?.takeIf { it.isFinite() }?.let { TypedValue(double_value = it) }
+        DataType.TYPE_BOOLEAN -> tryParseBoolean(trimmed)?.let { TypedValue(bool_value = it) }
+        DataType.TYPE_BINARY -> parseBinaryValue(text)
+        else -> parseTemporalOrGeoValue(trimmed, explicitType)
+      }
+    return parsed ?: TypedValue()
+  }
+
+  private fun parseTemporalOrGeoValue(trimmed: String, explicitType: DataType): TypedValue? =
+    when (explicitType) {
+      DataType.TYPE_DATE -> tryParseDate(trimmed)?.let { TypedValue(date_value = it) }
+      DataType.TYPE_TIME -> tryParseTimeOfDay(trimmed)?.let { TypedValue(time_value = it) }
+      DataType.TYPE_DATETIME ->
+        tryParseIsoInstant(trimmed)?.let { TypedValue(timestamp_value = it) }
+      DataType.TYPE_GEOPOINT -> tryParseGeoPoint(trimmed)?.let { TypedValue(geopoint_value = it) }
+      DataType.TYPE_GEOTRACE ->
+        tryParseGeoPoints(trimmed)?.let { TypedValue(geotrace_value = GeoTrace(points = it)) }
+      DataType.TYPE_GEOSHAPE ->
+        tryParseGeoPoints(trimmed)?.let { TypedValue(geoshape_value = GeoShape(points = it)) }
+      else -> TypedValue(string_value = trimmed)
+    }
+
   private fun parseBinaryValue(text: String): TypedValue {
     if (text.startsWith(BASE64_BINARY_PREFIX)) {
-      val payload = text.removePrefix(BASE64_BINARY_PREFIX).decodeBase64()
-      if (payload != null) {
-        return TypedValue(binary_value = payload)
-      }
+      val payload = text.removePrefix(BASE64_BINARY_PREFIX).decodeBase64() ?: return TypedValue()
+      return TypedValue(binary_value = payload)
     }
     return TypedValue(binary_value = text.encodeUtf8())
   }
@@ -211,41 +227,36 @@ internal object RecordInstanceScalarText {
   private fun formatGeoPoint(pt: GeoPoint): String =
     "${formatDouble(pt.latitude)} ${formatDouble(pt.longitude)} ${formatDouble(pt.altitude_meters ?: 0.0)} ${formatDouble(pt.accuracy_meters ?: 0.0)}"
 
-  private fun parseGeoPoint(text: String): GeoPoint = tryParseGeoPoint(text) ?: GeoPoint()
-
   private fun tryParseGeoPoint(text: String): GeoPoint? {
     val parts = text.trim().split(WHITESPACE_REGEX)
     if (parts.size < 2 || parts.size > 4) {
       return null
     }
-    val lat = parts[0].toDoubleOrNull() ?: return null
-    val lon = parts[1].toDoubleOrNull() ?: return null
+    val lat = parts[0].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
+    val lon = parts[1].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
     if (lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0) {
       return null
     }
-    val alt = if (parts.size >= 3) parts[2].toDoubleOrNull() else null
-    val acc = if (parts.size >= 4) parts[3].toDoubleOrNull() else null
+    val alt =
+      if (parts.size >= 3) {
+        parts[2].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
+      } else {
+        null
+      }
+    val acc =
+      if (parts.size >= 4) {
+        parts[3].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
+      } else {
+        null
+      }
     return GeoPoint(latitude = lat, longitude = lon, altitude_meters = alt, accuracy_meters = acc)
   }
 
-  private fun parseGeoTrace(text: String): GeoTrace {
-    val points =
-      text
-        .split(';')
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .mapNotNull { tryParseGeoPoint(it) }
-    return GeoTrace(points = points)
-  }
-
-  private fun parseGeoShape(text: String): GeoShape {
-    val points =
-      text
-        .split(';')
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .mapNotNull { tryParseGeoPoint(it) }
-    return GeoShape(points = points)
+  private fun tryParseGeoPoints(text: String): List<GeoPoint>? {
+    val tokens = text.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+    if (tokens.isEmpty()) return null
+    val points = tokens.map { tryParseGeoPoint(it) ?: return null }
+    return points
   }
 
   private fun formatDouble(value: Double): String {
@@ -253,64 +264,75 @@ internal object RecordInstanceScalarText {
     return if (value == asLong.toDouble()) asLong.toString() else value.toString()
   }
 
-  private fun parseBoolean(text: String): Boolean =
+  private fun tryParseBoolean(text: String): Boolean? =
     when (text.trim().lowercase()) {
       "true",
       "1",
       "yes" -> true
-      else -> false
+      "false",
+      "0",
+      "no" -> false
+      else -> null
     }
 
   // --- Date / Time / Instant Pure-Kotlin Formatting & Parsing ---
 
   internal fun formatDate(date: Date): String = date.toCivilDate().toIsoString()
 
-  internal fun parseDate(text: String): Date {
+  internal fun tryParseDate(text: String): Date? {
     val parts = text.trim().split('-')
-    if (parts.size < 3) {
-      return Date()
+    if (parts.size < 3) return null
+    val year = parts[0].toIntOrNull()?.takeIf { it > 0 }
+    val month = parts[1].toIntOrNull()?.takeIf { it in 1..12 }
+    val day = parts[2].take(2).toIntOrNull()?.takeIf { it in 1..31 }
+    return if (year != null && month != null && day != null) {
+      Date(year = year, month = month, day = day)
+    } else {
+      null
     }
-    return Date(
-      year = parts[0].toIntOrNull() ?: 0,
-      month = parts[1].toIntOrNull() ?: 0,
-      day = parts[2].take(2).toIntOrNull() ?: 0,
-    )
   }
 
   private fun formatTimeOfDay(time: TimeOfDay): String = formatIsoTime(time)
 
-  private fun parseTimeOfDay(text: String): TimeOfDay {
+  private fun tryParseTimeOfDay(text: String): TimeOfDay? {
     val clean = text.trim().substringBefore('Z').substringBefore('+').substringBefore('-')
     val parts = clean.split(':')
-    if (parts.size < 2) {
-      return TimeOfDay()
+    if (parts.size < 2) return null
+    val hours = parts[0].toIntOrNull()?.takeIf { it in 0..23 }
+    val minutes = parts[1].toIntOrNull()?.takeIf { it in 0..59 }
+    val secParts = parts.getOrNull(2)?.split('.').orEmpty()
+    val seconds = if (secParts.isEmpty()) 0 else secParts[0].toIntOrNull()?.takeIf { it in 0..59 }
+    val nanos = if (secParts.size < 2) 0 else secParts[1].padEnd(9, '0').take(9).toIntOrNull()
+    val validHm = hours != null && minutes != null
+    val validSn = seconds != null && nanos != null
+    return if (validHm && validSn) {
+      TimeOfDay(hours = hours, minutes = minutes, seconds = seconds, nanos = nanos)
+    } else {
+      null
     }
-    val hours = parts[0].toIntOrNull() ?: 0
-    val minutes = parts[1].toIntOrNull() ?: 0
-    val secParts = parts.getOrNull(2)?.split('.') ?: emptyList()
-    val seconds = secParts.getOrNull(0)?.toIntOrNull() ?: 0
-    val nanos = secParts.getOrNull(1)?.padEnd(9, '0')?.take(9)?.toIntOrNull() ?: 0
-    return TimeOfDay(hours = hours, minutes = minutes, seconds = seconds, nanos = nanos)
   }
 
   internal fun formatIsoInstant(instant: Instant): String = formatIsoInstantWithMillis(instant)
 
-  internal fun parseIsoInstant(text: String): Instant {
+  internal fun tryParseIsoInstant(text: String): Instant? {
     val clean = text.trim()
     val tIndex = clean.indexOf('T').takeIf { it >= 0 } ?: clean.indexOf(' ')
-    if (tIndex < 0) {
-      return parseIsoInstantOrDate(clean)
+    return if (tIndex < 0) {
+      tryParseDate(clean)?.let { ofEpochSecond(it.toCivilDate().toEpochDays() * 86400L, 0L) }
+    } else {
+      val date = tryParseDate(clean.substring(0, tIndex))
+      val parsedTimeAndOffset = extractTimeAndOffset(clean.substring(tIndex + 1))
+      val time = tryParseTimeOfDay(parsedTimeAndOffset.timePart)
+      if (date != null && time != null) {
+        val days = date.toCivilDate().toEpochDays()
+        val totalSeconds =
+          days * 86400L + time.hours * 3600L + time.minutes * 60L + time.seconds -
+            parsedTimeAndOffset.offsetSeconds
+        ofEpochSecond(totalSeconds, time.nanos.toLong())
+      } else {
+        null
+      }
     }
-    val datePart = clean.substring(0, tIndex)
-    val parsedTimeAndOffset = extractTimeAndOffset(clean.substring(tIndex + 1))
-
-    val date = parseDate(datePart)
-    val time = parseTimeOfDay(parsedTimeAndOffset.timePart)
-    val days = date.toCivilDate().toEpochDays()
-    val totalSeconds =
-      days * 86400L + time.hours * 3600L + time.minutes * 60L + time.seconds -
-        parsedTimeAndOffset.offsetSeconds
-    return ofEpochSecond(totalSeconds, time.nanos.toLong())
   }
 
   private fun extractTimeAndOffset(rawTimeAndZone: String): ParsedTimeAndOffset {
@@ -327,15 +349,6 @@ internal object RecordInstanceScalarText {
       return ParsedTimeAndOffset(rawTimeAndZone.substring(0, signIdx), offsetSeconds)
     }
     return ParsedTimeAndOffset(rawTimeAndZone, 0L)
-  }
-
-  private fun parseIsoInstantOrDate(text: String): Instant {
-    if (text.contains('T') || text.contains(' ')) {
-      return parseIsoInstant(text)
-    }
-    val date = parseDate(text)
-    val days = date.toCivilDate().toEpochDays()
-    return ofEpochSecond(days * 86400L, 0L)
   }
 
   internal val WHITESPACE_REGEX = Regex("\\s+")

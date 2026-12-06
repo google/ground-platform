@@ -235,7 +235,7 @@ class IsoDateTimeBehaviorTest {
     val text = "2024-02-29T23:30:00.250+05:45"
 
     assertEquals(
-      RecordInstanceScalarText.parseIsoInstant(text),
+      RecordInstanceScalarText.tryParseIsoInstant(text),
       XFormsLiteralParser.parseTimestampLiteral(text),
     )
   }
@@ -262,7 +262,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_positiveOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709200800L, 0L),
-      RecordInstanceScalarText.parseIsoInstant("2024-02-29T12:00:00+02:00"),
+      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29T12:00:00+02:00"),
     )
   }
 
@@ -270,7 +270,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_negativeOffset_convertsToUtc() {
     assertEquals(
       ofEpochSecond(1709220600L, 0L),
-      RecordInstanceScalarText.parseIsoInstant("2024-02-29T12:00:00-03:30"),
+      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29T12:00:00-03:30"),
     )
   }
 
@@ -278,7 +278,7 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_spaceSeparator_isAccepted() {
     assertEquals(
       ofEpochSecond(1709208000L, 0L),
-      RecordInstanceScalarText.parseIsoInstant("2024-02-29 12:00:00Z"),
+      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29 12:00:00Z"),
     )
   }
 
@@ -286,16 +286,12 @@ class IsoDateTimeBehaviorTest {
   fun recordInstant_dateOnly_isMidnightUtc() {
     assertEquals(
       ofEpochSecond(19782L * 86_400L, 0L),
-      RecordInstanceScalarText.parseIsoInstant("2024-02-29"),
+      RecordInstanceScalarText.tryParseIsoInstant("2024-02-29"),
     )
   }
 
   @Test
-  fun recordInstant_invalidText_fallsBackToYearZeroSentinel() {
-    // Quirk: unparseable fields default to 0, so garbage becomes 0000-00-00T00:00:00Z.
-    assertEquals(
-      ofEpochSecond(-719560L * 86_400L, 0L),
-      RecordInstanceScalarText.parseIsoInstant("garbage"),
-    )
+  fun recordInstant_invalidText_returnsNull() {
+    assertNull(RecordInstanceScalarText.tryParseIsoInstant("garbage"))
   }
 }
