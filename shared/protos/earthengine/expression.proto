@@ -1,61 +1,129 @@
 /*
  * Copyright 2026 The Collect One Authors.
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
+
+// Schema modeling the public Google Earth Engine REST API v1 Expression JSON
+// object for storage in Collect One protos and canonical proto3 JSON encoding
+// when calling `earthengine.googleapis.com/v1`.
+//
+// Reference: https://developers.google.com/earth-engine/reference/rest/v1/Expression
+//
+// Protobuf field numbers are local to Collect One; Earth Engine's REST API
+// exchanges JSON using canonical camelCase field names (for example,
+// `constantValue`, `functionInvocationValue`, `valueReference`).
 
 syntax = "proto3";
 
-package google.earthengine.v1main;
+package openforis.collectone.v1.earthengine;
 
 import "google/protobuf/struct.proto";
 
+// A serialized Earth Engine computation represented as a directed acyclic graph
+// of named intermediate values.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression
+message Expression {
+  // Key in `values` naming the node that produces the expression's final value.
+  string result = 1;
+
+  // Named intermediate nodes in the computation graph, referenced by key via
+  // `ValueNode.value_reference`, `FunctionDefinition.body`, or
+  // `FunctionInvocation.function_reference`.
+  map<string, ValueNode> values = 2;
+}
+
+// One node inside an `Expression` graph. Exactly one member of `value` must be
+// set.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression#ValueNode
 message ValueNode {
-  oneof kind {
-    google.protobuf.Value constant_value = 1;
-    int64 integer_value = 2;
+  oneof value {
+    // Name of an argument defined by an enclosing `FunctionDefinition`. Valid
+    // only within the subgraph rooted at that function's `body`.
+    string argument_reference = 1;
+
+    // Ordered sequence of heterogeneous child nodes.
+    ArrayValue array_value = 2;
+
+    // Opaque byte payload (serialized as base64 in Earth Engine REST JSON).
     bytes bytes_value = 3;
-    ArrayValue array_value = 4;
+
+    // JSON-compatible literal value (null, number, string, boolean, list, or
+    // struct) of arbitrary depth.
+    google.protobuf.Value constant_value = 4;
+
+    // Unordered string-keyed map of heterogeneous child nodes.
     DictionaryValue dictionary_value = 5;
+
+    // Reusable custom function node within the graph.
     FunctionDefinition function_definition_value = 6;
+
+    // Call to a built-in Earth Engine algorithm or a custom function node.
     FunctionInvocation function_invocation_value = 7;
-    string argument_reference = 8;
+
+    // Signed 64-bit integer (serialized as a decimal string in REST JSON to
+    // preserve precision beyond IEEE 754 doubles).
+    int64 integer_value = 8;
+
+    // Key of another `ValueNode` in the enclosing `Expression.values` map.
     string value_reference = 9;
   }
 }
 
+// Ordered list of `ValueNode` items; elements need not share the same kind.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression#ArrayValue
 message ArrayValue {
+  // Elements of the array in order.
   repeated ValueNode values = 1;
 }
 
+// Unordered map from unique string keys (including the empty string) to
+// `ValueNode` values; entries need not share the same kind.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression#DictionaryValue
 message DictionaryValue {
+  // Key-value pairs in the dictionary.
   map<string, ValueNode> values = 1;
 }
 
+// Custom function declared inside an `Expression` graph.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression#FunctionDefinition
 message FunctionDefinition {
+  // Parameter names accepted by the function, referenced inside `body` using
+  // `ValueNode.argument_reference`.
   repeated string argument_names = 1;
+
+  // Key in the enclosing `Expression.values` map pointing to the node that
+  // computes the function's return value.
   string body = 2;
 }
 
+// Invocation of either a built-in Earth Engine algorithm or a function-valued
+// node in the graph.
+//
+// See: https://developers.google.com/earth-engine/reference/rest/v1/Expression#FunctionInvocation
 message FunctionInvocation {
-  oneof function {
-    string function_name = 1;
-    string function_reference = 2;
-  }
-  map<string, ValueNode> arguments = 3;
-}
+  // Named input arguments passed to the function.
+  map<string, ValueNode> arguments = 1;
 
-message Expression {
-  map<string, ValueNode> values = 1;
-  string result = 2;
+  oneof target {
+    // Standard Earth Engine algorithm identifier (for example, `Image.load`).
+    string function_name = 2;
+
+    // Key in the enclosing `Expression.values` map referring to a
+    // function-valued node (typically a `FunctionDefinition`).
+    string function_reference = 3;
+  }
 }

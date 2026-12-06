@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import google.earthengine.v1main.Expression
+import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization

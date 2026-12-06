@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import google.earthengine.v1main.Expression
-import google.earthengine.v1main.ValueNode
 import io.grpc.Status
 import io.grpc.StatusException
 import io.grpc.StatusRuntimeException
@@ -29,6 +27,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.EntityRecord
+import openforis.collectone.v1.earthengine.Expression
+import openforis.collectone.v1.earthengine.ValueNode
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoTrace
 import openforis.collectone.v1.survey.EarthEngineTileSource

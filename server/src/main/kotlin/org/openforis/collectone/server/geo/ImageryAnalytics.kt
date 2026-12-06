@@ -162,7 +162,7 @@ class ImageryAnalytics(
   }
 
   private suspend fun compute(
-    expression: google.earthengine.v1main.Expression,
+    expression: openforis.collectone.v1.earthengine.Expression,
     workloadTag: String,
   ): Any? = computations.withPermit { valueClient.compute(expression, workloadTag) }
 

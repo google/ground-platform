@@ -51,7 +51,6 @@ class KoverConventionPlugin : Plugin<Project> {
       listOf(
         // Wire messages of shared/protos (shared/core), named after the proto packages.
         "openforis.collectone.v1.*",
-        "google.earthengine.*",
         "com.google.type.*",
         // The SQLDelight database (shared/app/data).
         "org.openforis.collectone.app.data.datasource.local.db.*",

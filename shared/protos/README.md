@@ -133,6 +133,14 @@ distinction between stateful master tables and immutable encounter logs:
         (`CodeList`, `CodeListItem`), multilingual `LocalizedText`, and the
         `Aggregation`, `PrivacyClass`, `Pillar`, and `LibraryStatus` enums.
     -   `template.proto`: Reusable form templates (`FormTemplateDef`).
+-   **[`earthengine/`](earthengine/)** (`openforis.collectone.v1.earthengine`):
+    -   `expression.proto`: Schema modeling the public
+        [Google Earth Engine REST API v1 `Expression`](https://developers.google.com/earth-engine/reference/rest/v1/Expression)
+        JSON graph (`Expression`, `ValueNode`, `ArrayValue`, `DictionaryValue`,
+        `FunctionDefinition`, `FunctionInvocation`) for storage in
+        `EarthEngineTileSource` and canonical proto3 JSON serialization when
+        calling `earthengine.googleapis.com/v1`. Field numbers are local to
+        Collect One.
     -   `purpose_pack.proto`: Survey-creation purposes (`PurposePackDef`) and
         export profiles (`ExportProfileDef`).
     -   `library_settings.proto`: Per-organization settings

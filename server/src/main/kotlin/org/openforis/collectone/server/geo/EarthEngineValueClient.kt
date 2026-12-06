@@ -14,7 +14,6 @@
 package org.openforis.collectone.server.geo
 
 import com.squareup.moshi.Types
-import google.earthengine.v1main.Expression
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
 import java.net.URI
@@ -22,6 +21,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.server.web.protoJsonMoshi
 
 /**

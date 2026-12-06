@@ -14,10 +14,10 @@
 package org.openforis.collectone.server.geo
 
 import com.squareup.moshi.Types
-import google.earthengine.v1main.Expression
-import google.earthengine.v1main.FunctionInvocation
-import google.earthengine.v1main.ValueNode
 import io.grpc.Status
+import openforis.collectone.v1.earthengine.Expression
+import openforis.collectone.v1.earthengine.FunctionInvocation
+import openforis.collectone.v1.earthengine.ValueNode
 import openforis.collectone.v1.survey.SceneStretch
 import org.openforis.collectone.server.web.protoJsonMoshi
 

@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import google.earthengine.v1main.Expression
+import openforis.collectone.v1.earthengine.Expression
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.core.access.AccessCaller
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID

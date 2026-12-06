@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.geo
 
-import google.earthengine.v1main.Expression
 import io.grpc.Status
 import io.grpc.StatusRuntimeException
 import java.time.Instant
@@ -31,6 +30,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.EntityRecord
+import openforis.collectone.v1.earthengine.Expression
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.forms.GeoTrace

@@ -257,7 +257,7 @@ class OrganizationLogoUploadTest {
       urlTemplate: String,
       type: org.openforis.collectone.app.domain.model.ImagerySourceType,
       allowOfflineDownload: Boolean,
-      expression: google.earthengine.v1main.Expression?,
+      expression: openforis.collectone.v1.earthengine.Expression?,
     ) = null
 
     override fun updateImagerySource(

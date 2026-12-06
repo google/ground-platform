@@ -137,8 +137,12 @@ message XyzTileSource {
 // Earth Engine computed raster layer configuration.
 // Only platform administrators may create or modify Earth Engine imagery sources.
 message EarthEngineTileSource {
+  // Formerly held the expression under a different proto package and tag layout;
+  // replaced by `expression` (2).
+  reserved 1;
+
   // Earth Engine computation graph that evaluates to a visualized `ee.Image`.
-  google.earthengine.v1main.Expression expression = 1;
+  openforis.collectone.v1.earthengine.Expression expression = 2;
 }
 
 // A custom imagery layer configured on an `Organization`.

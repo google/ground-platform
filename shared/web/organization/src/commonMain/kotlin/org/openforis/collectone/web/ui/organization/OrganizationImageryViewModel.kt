@@ -48,7 +48,7 @@ interface OrganizationImageryActions {
     urlTemplate: String = "",
     type: ImagerySourceType = ImagerySourceType.XYZ_TILES,
     allowOfflineDownload: Boolean = false,
-    expression: google.earthengine.v1main.Expression? = null,
+    expression: openforis.collectone.v1.earthengine.Expression? = null,
   ): OrganizationMessage?
 
   /** Edits an imagery source of [organizationId]. Returns a validation error message, or `null`. */
@@ -130,7 +130,7 @@ class OrganizationImageryViewModel(
     urlTemplate: String,
     type: ImagerySourceType,
     allowOfflineDownload: Boolean,
-    expression: google.earthengine.v1main.Expression?,
+    expression: openforis.collectone.v1.earthengine.Expression?,
   ): OrganizationMessage? {
     manageImagerySourcesUseCase.validationError(name, urlTemplate, type)?.let {
       return OrganizationMessage.Text(it)

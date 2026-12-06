@@ -117,8 +117,9 @@ class ManageImagerySourcesUseCaseTest {
     val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
     val org = Organization(id = "org-test", name = "Test Org")
     val expr =
-      google.earthengine.v1main.Expression(
-        values = mapOf("node" to google.earthengine.v1main.ValueNode(constant_value = "val")),
+      openforis.collectone.v1.earthengine.Expression(
+        values =
+          mapOf("node" to openforis.collectone.v1.earthengine.ValueNode(constant_value = "val")),
         result = "node",
       )
     val source =
