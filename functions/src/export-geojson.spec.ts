@@ -23,11 +23,12 @@ import {
   createResponseSpy,
 } from './testing/http-test-helpers';
 import { DecodedIdToken } from 'firebase-admin/auth';
-import { DATA_COLLECTOR_ROLE } from './common/auth';
+import { DATA_COLLECTOR_ROLE, SURVEY_ORGANIZER_ROLE } from './common/auth';
 import { resetDatastore } from './common/context';
 import * as context from './common/context';
 import { PassThrough } from 'stream';
 import { Firestore } from 'firebase-admin/firestore';
+import { StatusCodes } from 'http-status-codes';
 import { exportGeojsonHandler } from './export-geojson';
 import { registry } from '@ground/lib';
 import { GroundProtos } from '@ground/proto';
@@ -41,13 +42,19 @@ const pr = registry.getFieldIds(Pb.LocationOfInterest.Property);
 const p = registry.getFieldIds(Pb.Point);
 const c = registry.getFieldIds(Pb.Coordinates);
 const g = registry.getFieldIds(Pb.Geometry);
+const pg = registry.getFieldIds(Pb.Polygon);
+const lr = registry.getFieldIds(Pb.LinearRing);
 const mq = registry.getFieldIds(Pb.Task.MultipleChoiceQuestion);
 const op = registry.getFieldIds(Pb.Task.MultipleChoiceQuestion.Option);
+
+type StorageFile = ReturnType<
+  ReturnType<typeof context.getStorageBucket>['file']
+>;
 
 describe('export()', () => {
   let mockFirestore: Firestore;
   let storageChunks: string[];
-  let mockFile: jasmine.SpyObj<any>;
+  let mockFile: jasmine.SpyObj<StorageFile>;
   const FIREBASE_DOWNLOAD_URL_PREFIX =
     'https://firebasestorage.googleapis.com/v0/b/test-bucket/o/';
   const email = 'somebody@test.it';
@@ -184,12 +191,13 @@ describe('export()', () => {
     writeStream.on('data', (chunk: Buffer) =>
       storageChunks.push(chunk.toString())
     );
-    mockFile = jasmine.createSpyObj('file', [
+    mockFile = jasmine.createSpyObj<StorageFile>('file', [
       'createWriteStream',
       'setMetadata',
     ]);
     mockFile.createWriteStream.and.returnValue(writeStream);
-    mockFile.setMetadata.and.resolveTo([{}]);
+    // setMetadata() is overloaded, so its spy type only fits the callback form.
+    (mockFile.setMetadata as jasmine.Spy).and.resolveTo([{}]);
     Object.defineProperty(mockFile, 'name', {
       value: 'temp/user5000/job.geojson',
     });
@@ -251,4 +259,156 @@ describe('export()', () => {
         expect(JSON.stringify(output)).toEqual(JSON.stringify(expectedGeojson));
       })
   );
+
+  describe('who sees which LOIs', () => {
+    const organizer = { email: 'organizer@test.it', uid: 'organizer1' };
+    const collector = { email, uid: userId };
+    const othersPoint = {
+      ...pointLoi2,
+      [l.ownerId]: 'user2',
+    };
+    const importedPolygon = {
+      id: 'loi300',
+      [l.id]: 'loi300',
+      [l.jobId]: job1.id,
+      [l.source]: Pb.LocationOfInterest.Source.IMPORTED,
+      [l.geometry]: {
+        [g.polygon]: {
+          [pg.shell]: {
+            [lr.coordinates]: [
+              { [c.latitude]: 1, [c.longitude]: 2 },
+              { [c.latitude]: 3, [c.longitude]: 4 },
+              { [c.latitude]: 5, [c.longitude]: 6 },
+              { [c.latitude]: 1, [c.longitude]: 2 },
+            ],
+          },
+        },
+      },
+      [l.properties]: { name: { [pr.stringValue]: 'Imported' } },
+    };
+    const ownFeature = {
+      type: 'Feature',
+      properties: { area: 3.08, name: 'Dinagat Islands' },
+      geometry: { type: 'Point', coordinates: [125.6, 10.1] },
+    };
+    const othersFeature = {
+      type: 'Feature',
+      properties: { name: 'Luzern' },
+      geometry: { type: 'Point', coordinates: [8.3, 47.05] },
+    };
+    const importedFeature = {
+      type: 'Feature',
+      properties: { name: 'Imported' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [2, 1],
+            [4, 3],
+            [6, 5],
+            [2, 1],
+          ],
+        ],
+      },
+    };
+
+    async function exportAs(
+      user: { email: string; uid: string },
+      dataVisibility: Pb.Survey.DataVisibility,
+      lois: object[] = [pointLoi1, othersPoint, importedPolygon]
+    ) {
+      await mockFirestore.doc('surveys/s1').set({
+        [sv.name]: 'Test survey',
+        [sv.acl]: {
+          [email]: DATA_COLLECTOR_ROLE,
+          [organizer.email]: SURVEY_ORGANIZER_ROLE,
+        },
+        [sv.generalAccess]: Pb.Survey.GeneralAccess.RESTRICTED,
+        [sv.dataVisibility]: dataVisibility,
+      });
+      const { id: jobId, ...job } = job1;
+      await mockFirestore.doc(`surveys/s1/jobs/${jobId}`).set(job);
+      for (const { id, ...loi } of lois as { id: string }[]) {
+        await mockFirestore.doc(`surveys/s1/lois/${id}`).set(loi);
+      }
+      const req = await createGetRequestSpy({
+        url: '/exportGeojson',
+        query: { survey: 's1', job: jobId },
+      });
+      const res = createResponseSpy();
+      await exportGeojsonHandler(req, res, user as DecodedIdToken);
+      return res;
+    }
+
+    function exportedFeatures(): object[] {
+      return JSON.parse(storageChunks.join('')).features;
+    }
+
+    it('gives collectors only their own and imported LOIs when data is restricted', async () => {
+      await exportAs(
+        collector,
+        Pb.Survey.DataVisibility.CONTRIBUTOR_AND_ORGANIZERS
+      );
+
+      expect(exportedFeatures()).toEqual(
+        jasmine.arrayWithExactContents([ownFeature, importedFeature])
+      );
+    });
+
+    it('gives collectors every LOI when all participants may view data', async () => {
+      await exportAs(
+        collector,
+        Pb.Survey.DataVisibility.ALL_SURVEY_PARTICIPANTS
+      );
+
+      expect(exportedFeatures()).toEqual(
+        jasmine.arrayWithExactContents([
+          ownFeature,
+          othersFeature,
+          importedFeature,
+        ])
+      );
+    });
+
+    it('gives organizers every LOI even when data is restricted', async () => {
+      await exportAs(
+        organizer,
+        Pb.Survey.DataVisibility.CONTRIBUTOR_AND_ORGANIZERS
+      );
+
+      expect(exportedFeatures()).toEqual(
+        jasmine.arrayWithExactContents([
+          ownFeature,
+          othersFeature,
+          importedFeature,
+        ])
+      );
+    });
+
+    it('refuses users with no role, writing no file', async () => {
+      const res = await exportAs(
+        { email: 'outsider@test.it', uid: 'outsider1' },
+        Pb.Survey.DataVisibility.ALL_SURVEY_PARTICIPANTS
+      );
+
+      expect(res.status).toHaveBeenCalledWith(StatusCodes.FORBIDDEN);
+      expect(mockFile.createWriteStream).not.toHaveBeenCalled();
+    });
+
+    it('writes valid GeoJSON when LOIs are skipped', async () => {
+      spyOn(console, 'debug');
+      const noGeometry = { ...pointLoi1, id: 'loi000', [l.id]: 'loi000' };
+      delete (noGeometry as Record<string, unknown>)[l.geometry];
+
+      await exportAs(
+        organizer,
+        Pb.Survey.DataVisibility.CONTRIBUTOR_AND_ORGANIZERS,
+        [noGeometry, pointLoi1, noGeometry, othersPoint]
+      );
+
+      expect(exportedFeatures()).toEqual(
+        jasmine.arrayWithExactContents([ownFeature, othersFeature])
+      );
+    });
+  });
 });
