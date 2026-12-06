@@ -28,16 +28,18 @@ import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 
-/** Form settings pick the free-text question that labels what the Form adds to its dataset. */
+/** Form settings pick the question whose answer labels what the Form adds to its dataset. */
 class FormLabelFieldTest {
   private val siteName = EditorQuestion("q-site", "site_name", EditorQuestionType.TEXT, "Site")
   private val remarks = EditorQuestion("q-remarks", "remarks", EditorQuestionType.TEXT, "Remarks")
+  private val landUse =
+    EditorQuestion("q-land-use", "land_use", EditorQuestionType.SELECT_ONE, "Land use")
   private val count = EditorQuestion("q-count", "tree_count", EditorQuestionType.NUMBER, "Trees")
 
   private val sample: SurveyEditorDraft = SurveyEditorSamples.draft()
   private val formKey: String = sample.forms.first().key
   private val sitesForm: EditorForm =
-    sample.forms.first().form.copy(questions = listOf(siteName, remarks, count))
+    sample.forms.first().form.copy(questions = listOf(siteName, remarks, landUse, count))
   private val draft: SurveyEditorDraft =
     sample.copy(
       forms = sample.forms.map { if (it.key == formKey) it.copy(form = sitesForm) else it },
@@ -79,13 +81,22 @@ class FormLabelFieldTest {
   }
 
   @Test
-  fun setLabelQuestion_ignoresQuestionsThatAreNotFreeText() {
+  fun setLabelQuestion_ignoresQuestionsThatCannotLabel() {
     val editor = viewModel.formEditor(formKey)
 
     editor.saveTo.setLabelQuestion(count.key)
     editor.saveTo.setLabelQuestion("missing")
 
     assertEquals("site_name", label())
+  }
+
+  @Test
+  fun setLabelQuestion_acceptsASingleChoiceQuestion() {
+    val editor = viewModel.formEditor(formKey)
+
+    editor.saveTo.setLabelQuestion(landUse.key)
+
+    assertEquals("land_use", label())
   }
 
   @Test

@@ -163,7 +163,8 @@ internal fun SaveToEditor(
 }
 
 /**
- * Picks the free-text question whose answer labels each feature or row the Form adds to [linked].
+ * Picks the free-text or single-choice question whose answer labels each feature or row the Form
+ * adds to [linked].
  */
 @Composable
 private fun LabelFieldSelector(

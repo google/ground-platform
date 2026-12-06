@@ -89,8 +89,8 @@ object FormDatasetLinks {
 
   /**
    * Questions of [form] an organizer can pick to label the features or rows of a dataset holding
-   * [propertyNames], keyed by [keyProperty]: its free-text questions saved to the dataset, in Form
-   * order. The key is an ID rather than a label, so it isn't offered.
+   * [propertyNames], keyed by [keyProperty]: its free-text and single-choice questions saved to the
+   * dataset, in Form order. The key is an ID rather than a label, so it isn't offered.
    */
   fun labelQuestions(
     form: EditorForm,
@@ -98,12 +98,14 @@ object FormDatasetLinks {
     keyProperty: String,
   ): List<EditorQuestion> =
     form.questions.filter {
-      it.type == EditorQuestionType.TEXT && it.name != keyProperty && it.name in propertyNames
+      (it.type == EditorQuestionType.TEXT || it.type == EditorQuestionType.SELECT_ONE) &&
+        it.name != keyProperty &&
+        it.name in propertyNames
     }
 
   /**
    * The question of [form] picked to label the features or rows of a dataset holding
-   * [propertyNames], keyed by [keyProperty], when the organizer hasn't chosen one. Of its
+   * [propertyNames], keyed by [keyProperty], when the organizer hasn't chosen one. Of its free-text
    * [labelQuestions], that's one asking for a name (`producer_name`), else for an identifier or
    * code (`permit_id`), else the first. A Form without any free-text question is labeled by its
    * first single-choice answer instead, so its features don't all share one label. `null` when the
@@ -115,16 +117,13 @@ object FormDatasetLinks {
     keyProperty: String,
   ): EditorQuestion? {
     val candidates = labelQuestions(form, propertyNames, keyProperty)
+    val texts = candidates.filter { it.type == EditorQuestionType.TEXT }
     fun EditorQuestion.hasNameToken(vararg tokens: String) =
       name.lowercase().split('_').any { it in tokens }
-    return candidates.firstOrNull { it.hasNameToken("name", "title") }
-      ?: candidates.firstOrNull { it.hasNameToken("id", "code", "number") }
+    return texts.firstOrNull { it.hasNameToken("name", "title") }
+      ?: texts.firstOrNull { it.hasNameToken("id", "code", "number") }
+      ?: texts.firstOrNull()
       ?: candidates.firstOrNull()
-      ?: form.questions.firstOrNull {
-        it.type == EditorQuestionType.SELECT_ONE &&
-          it.name != keyProperty &&
-          it.name in propertyNames
-      }
   }
 
   /**

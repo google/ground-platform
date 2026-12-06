@@ -407,11 +407,13 @@ class FormDatasetLinksTest {
   }
 
   @Test
-  fun labelQuestions_areTheFreeTextQuestionsSavedToTheDatasetExceptItsKey() {
+  fun labelQuestions_areTheTextAndSingleChoiceQuestionsSavedToTheDatasetExceptItsKey() {
     val form =
       form(
         q("code"),
         q("species", EditorQuestionType.SELECT_ONE),
+        q("threats", EditorQuestionType.SELECT_MULTIPLE),
+        q("count", EditorQuestionType.NUMBER),
         q("notes"),
         q("intro", EditorQuestionType.NOTE),
         q("unsaved"),
@@ -419,10 +421,10 @@ class FormDatasetLinksTest {
       )
 
     assertEquals(
-      listOf("notes", "owner_name"),
+      listOf("species", "notes", "owner_name"),
       FormDatasetLinks.labelQuestions(
           form,
-          listOf("code", "species", "notes", "owner_name"),
+          listOf("code", "species", "threats", "count", "notes", "owner_name"),
           keyProperty = "code",
         )
         .map { it.name },
@@ -440,7 +442,7 @@ class FormDatasetLinksTest {
     val synced = FormDatasetLinks.syncedWithForm(layer, withName, previous = notesOnly)
     assertEquals("notes", synced.labelProperty)
 
-    // Nor does a label the organizer or an earlier version picked that isn't free text.
+    // Nor does it replace a single-choice label the organizer picked.
     val species = q("species", EditorQuestionType.SELECT_ONE)
     val chosen = synced.copy(labelProperty = "species")
     assertEquals(
