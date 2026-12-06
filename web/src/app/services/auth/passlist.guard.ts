@@ -38,5 +38,11 @@ export const passlistGuard: CanActivateFn = async (): Promise<
 
   const url = await navigationService.getAccessDeniedLink();
 
+  // The router only navigates within the app, so leave it for other sites.
+  if (url && /^[a-z][a-z\d+.-]*:/i.test(url)) {
+    await navigationService.navigateToSubscriptionForm();
+    return false;
+  }
+
   return router.parseUrl(url || '/');
 };
