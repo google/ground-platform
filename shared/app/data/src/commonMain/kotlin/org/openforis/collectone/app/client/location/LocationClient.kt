@@ -39,6 +39,7 @@ class LocationClient {
         gnssAccuracyMeters = null,
         latitude = null,
         longitude = null,
+        altitudeMeters = null,
         isKnown = true,
       )
     return snapshot
@@ -51,6 +52,7 @@ class LocationClient {
     longitude: Double,
     accuracyMeters: Double?,
     coordinatesLabel: String,
+    altitudeMeters: Double? = null,
   ): DeviceLocationSnapshot {
     snapshot =
       snapshot.copy(
@@ -60,6 +62,7 @@ class LocationClient {
         gnssAccuracyMeters = accuracyMeters,
         latitude = latitude,
         longitude = longitude,
+        altitudeMeters = altitudeMeters,
         isKnown = true,
       )
     return snapshot

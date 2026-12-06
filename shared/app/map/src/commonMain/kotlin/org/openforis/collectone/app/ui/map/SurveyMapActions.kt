@@ -77,7 +77,12 @@ interface SurveyMapGpsActions {
   )
 
   /** Updates the user's real device GPS location; the camera follows it unless panned. */
-  fun updateDeviceLocation(latitude: Double, longitude: Double, accuracyMeters: Double?) {}
+  fun updateDeviceLocation(
+    latitude: Double,
+    longitude: Double,
+    accuracyMeters: Double?,
+    altitudeMeters: Double? = null,
+  ) {}
 }
 
 /** Selecting map features, clusters, and places. */

@@ -24,6 +24,7 @@ data class DeviceLocationSnapshot(
   val gnssAccuracyMeters: Double? = null,
   val latitude: Double? = null,
   val longitude: Double? = null,
+  val altitudeMeters: Double? = null,
   val isKnown: Boolean = false,
 ) {
   /** True once a real GNSS fix or explicit simulated GPS position has been recorded. */
@@ -59,6 +60,7 @@ interface LocationRepository {
     longitude: Double,
     accuracyMeters: Double?,
     coordinatesLabel: String,
+    altitudeMeters: Double? = null,
   ): DeviceLocationSnapshot = updateGpsLocation(normalizedX, normalizedY, coordinatesLabel)
 
   fun resetToDefaults(): DeviceLocationSnapshot

@@ -141,12 +141,25 @@ class SurveyMapWayfindingViewModel(
     locationRepository.updateGpsLocation(clampedX, clampedY, label)
   }
 
-  override fun updateDeviceLocation(latitude: Double, longitude: Double, accuracyMeters: Double?) {
+  override fun updateDeviceLocation(
+    latitude: Double,
+    longitude: Double,
+    accuracyMeters: Double?,
+    altitudeMeters: Double?,
+  ) {
     val (nx, ny) = data.value.anchor.toNormalized(MapLatLng(latitude, longitude))
     val nxF = nx.toFloat()
     val nyF = ny.toFloat()
     val label = formatDeviceCoordinatesLabel(latitude, longitude, accuracyMeters)
-    locationRepository.updateDeviceLocation(nxF, nyF, latitude, longitude, accuracyMeters, label)
+    locationRepository.updateDeviceLocation(
+      normalizedX = nxF,
+      normalizedY = nyF,
+      latitude = latitude,
+      longitude = longitude,
+      accuracyMeters = accuracyMeters,
+      coordinatesLabel = label,
+      altitudeMeters = altitudeMeters,
+    )
   }
 
   // --- Straight-line wayfinding ---

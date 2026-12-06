@@ -47,6 +47,7 @@ class LocationRepositoryImpl(
     longitude: Double,
     accuracyMeters: Double?,
     coordinatesLabel: String,
+    altitudeMeters: Double?,
   ): DeviceLocationSnapshot =
     deviceLocationDataSource
       .updateDeviceLocation(
@@ -56,6 +57,7 @@ class LocationRepositoryImpl(
         longitude = longitude,
         accuracyMeters = accuracyMeters,
         coordinatesLabel = coordinatesLabel,
+        altitudeMeters = altitudeMeters,
       )
       .also { mutableLocation.value = it }
 

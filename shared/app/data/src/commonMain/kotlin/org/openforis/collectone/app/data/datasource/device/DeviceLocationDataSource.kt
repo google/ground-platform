@@ -36,6 +36,7 @@ class DeviceLocationDataSource(private val locationClient: LocationClient = Loca
     longitude: Double,
     accuracyMeters: Double?,
     coordinatesLabel: String,
+    altitudeMeters: Double? = null,
   ): DeviceLocationSnapshot =
     locationClient.updateRealDeviceLocation(
       normalizedX = normalizedX,
@@ -44,6 +45,7 @@ class DeviceLocationDataSource(private val locationClient: LocationClient = Loca
       longitude = longitude,
       accuracyMeters = accuracyMeters,
       coordinatesLabel = coordinatesLabel,
+      altitudeMeters = altitudeMeters,
     )
 
   fun resetToDefaults(): DeviceLocationSnapshot = locationClient.reset()
