@@ -26,6 +26,7 @@ import org.openforis.collectone.app.client.offline.IosOfflineRegionRegistry
 import org.openforis.collectone.app.client.push.IosPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.IosPushTopicBridge
 import org.openforis.collectone.app.client.storage.NativeSqlDriverFactory
+import org.openforis.collectone.app.client.storage.iosSubmissionAttachmentRepository
 import org.openforis.collectone.app.data.sync.parseSyncTickle
 import org.openforis.collectone.app.data.sync.syncTickleNow
 import org.openforis.collectone.app.di.AppDataHolder
@@ -106,7 +107,11 @@ object AppMobileSyncIos {
   fun getOrCreateDataHolder(): AppDataHolder {
     val existing = appDataHolder
     if (existing != null) return existing
-    val platform = platformModule(localDatabase = { NativeSqlDriverFactory() })
+    val platform =
+      platformModule(
+        localDatabase = { NativeSqlDriverFactory() },
+        submissionAttachments = { iosSubmissionAttachmentRepository() },
+      )
     return startKoin { modules(mobileModules(requireUserDataServiceUrl(), platform)) }
       .koin
       .get<AppDataHolder>()

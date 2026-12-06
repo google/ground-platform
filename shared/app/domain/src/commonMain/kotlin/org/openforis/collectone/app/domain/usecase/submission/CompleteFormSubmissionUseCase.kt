@@ -40,6 +40,7 @@ import org.openforis.collectone.app.domain.model.odkGeometry
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
 import org.openforis.collectone.app.domain.repository.MutationRepository
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
@@ -57,6 +58,7 @@ import org.openforis.collectone.map.LatLng
  *    [GeospatialEntityItem], record a standalone [SubmissionPreviewItem], or advance an existing
  *    entity's 3-stage `simplestyle-spec` workflow (`○` → `◐` → `✓`).
  * 3. Queues the resulting [MutationLogItem]s in [MutationRepository].
+ * 4. Hands the submission's media to the [SubmissionAttachmentRepository], when the device has one.
  */
 class CompleteFormSubmissionUseCase(
   private val surveyRepository: SurveyRepository,
@@ -70,6 +72,11 @@ class CompleteFormSubmissionUseCase(
     ResolveFormDefForLaunchUseCase(),
   /** IDs of new map features and submissions (random UUIDs). */
   private val newId: () -> String = RecordIds::newId,
+  /**
+   * Keeps the media of submissions on the device. Null where nothing does (the web console), and
+   * the media of a submission is then dropped once its form closes.
+   */
+  private val attachmentRepository: SubmissionAttachmentRepository? = null,
 ) {
   private val submissionFieldExtractor = SubmissionFieldExtractor(answerDisplay, clock)
 
@@ -115,15 +122,33 @@ class CompleteFormSubmissionUseCase(
 
   /**
    * Records [submission] as collected by [collector] at [location], with the location's accuracy
-   * reported in [unitSystem]. Returns null if the submission can't be completed.
+   * reported in [unitSystem], and hands its media to the device's attachment repository. Returns
+   * null if the submission can't be completed.
+   *
+   * The media is saved inside the transaction that records the submission, before it is committed:
+   * if the media can't be saved this throws (an `IOException`) and nothing is recorded, so a
+   * recorded submission always has its media.
    */
   suspend fun submit(
     submission: FormSubmission,
     collector: AuthProfile,
     location: DeviceLocationSnapshot,
     unitSystem: MeasurementUnitSystem,
+  ): FormSubmissionCompletionResult? = transactionRunner {
+    record(submission, collector, location, unitSystem)?.also { result ->
+      val attachments = submission.attachments
+      if (attachments.isNotEmpty()) attachmentRepository?.save(result.submissionId, attachments)
+    }
+  }
+
+  private suspend fun record(
+    submission: FormSubmission,
+    collector: AuthProfile,
+    location: DeviceLocationSnapshot,
+    unitSystem: MeasurementUnitSystem,
   ): FormSubmissionCompletionResult? {
     val runnerState = submission.formRunner?.formState
+    // Joins the transaction of [submit].
     return invoke(
       recordInstance = submission.recordInstance ?: runnerState?.recordInstance ?: RecordInstance(),
       entityStates = submission.entityStates ?: runnerState?.entityStates ?: emptyList(),
@@ -402,6 +427,7 @@ class CompleteFormSubmissionUseCase(
         )
       mutationRepository.prependMutations(listOf(newEntityMutation, newSubmissionMutation))
       return FormSubmissionCompletionResult(
+        submissionId = newSubId,
         selectedEntityId = newEntId,
         selectedSubmissionId = newSubId,
         notice = SubmissionNotice.ENTITY_CREATED.message(finalEntLabel),
@@ -452,6 +478,7 @@ class CompleteFormSubmissionUseCase(
         )
       mutationRepository.prependMutations(listOf(newSubmissionMutation))
       return FormSubmissionCompletionResult(
+        submissionId = newSubId,
         selectedEntityId = null,
         selectedSubmissionId = newSubId,
         notice = SubmissionNotice.STANDALONE_SUBMITTED.message(resolvedTitle, coordSummary),
@@ -559,6 +586,7 @@ class CompleteFormSubmissionUseCase(
     mutationRepository.prependMutations(listOf(newSubmissionMutation, newEntityUpdateMutation))
 
     return FormSubmissionCompletionResult(
+      submissionId = newSubId,
       selectedEntityId = entity.id,
       selectedSubmissionId = null,
       notice =

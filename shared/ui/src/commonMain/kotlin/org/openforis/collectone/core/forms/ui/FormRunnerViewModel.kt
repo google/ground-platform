@@ -475,6 +475,8 @@ class FormRunnerViewModel(
       session.attachMedia(path, attachment)
       null
     } catch (e: MediaAttachmentRejectedException) {
+      // The attachment isn't kept, so neither is the file it was captured into.
+      attachment.content.discard()
       e.message?.let(FormUiText::Verbatim)
         ?: FormUiText.Resource(Res.string.forms_attachment_rejected)
     }
@@ -485,6 +487,12 @@ class FormRunnerViewModel(
     beginEdit()
     session.removeMedia(path)
   }
+
+  /**
+   * Discards the attachments of the form, deleting the files of captures that weren't submitted.
+   * Call when the form is closed for good.
+   */
+  fun discardAttachments() = session.discardAttachments()
 
   /** The attachment currently answering the media question at [path], if its bytes are loaded. */
   fun attachmentFor(path: String): MediaAttachment? = session.attachmentFor(path)

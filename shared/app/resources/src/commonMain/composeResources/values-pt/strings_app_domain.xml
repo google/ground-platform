@@ -496,6 +496,7 @@
   <string name="domain_notice_standalone_submitted">Registro de campo avulso "%1$s" enviado (%2$s)</string>
   <!-- %1$s: form title; %2$s: map feature name; %3$s: previous status symbol (e.g. ○); %4$s: new status symbol (e.g. ◐); %5$s: new status label (e.g. "In progress"). -->
   <string name="domain_notice_entity_submitted">"%1$s" enviado para %2$s (Marcador: %3$s → %4$s %5$s)</string>
+  <string name="domain_notice_submission_media_not_saved">Não foi possível salvar no dispositivo as fotos e os arquivos deste envio, por isso ele não foi enviado. Libere espaço de armazenamento e tente novamente.</string>
   <!-- Geometry summary of a polygon map feature. %1$s: area with unit (e.g. "1.2 ha"); %2$s: perimeter length with unit (e.g. "450 m"). -->
   <string name="domain_geometry_summary_polygon">Polígono • %1$s, perímetro de %2$s</string>
   <!-- Geometry summary of a line map feature. %1$s: length with unit (e.g. "450 m"). -->

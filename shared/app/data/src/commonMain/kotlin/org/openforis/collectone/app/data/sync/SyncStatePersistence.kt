@@ -28,6 +28,7 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.seed.SampleDataSeeder
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 
 private val log = Logger.withTag("SyncStatePersistence")
 
@@ -40,10 +41,15 @@ private val log = Logger.withTag("SyncStatePersistence")
  * pending mutations on top of the bases. [start] then stores every later change in the transaction
  * that makes it. State saved by older versions in a [SyncStateFile] ([legacyFile]) is moved into an
  * empty local database on the first [restore], and the file is deleted.
+ *
+ * The media of submissions ([attachments]) belongs to the same account as the stored state: when
+ * [start] replaces another account's state, and with it that account's pending submissions, their
+ * media is deleted too.
  */
 class SyncStatePersistence(
   private val store: PersistentLocalStore,
   private val legacyFile: SyncStateFile? = null,
+  private val attachments: SubmissionAttachmentRepository? = null,
 ) {
   /**
    * Loads the state stored for [account] into the store and rebuilds the local copy from it.
@@ -146,8 +152,20 @@ class SyncStatePersistence(
    * making it.
    */
   suspend fun start(account: String = "") {
+    if (attachments != null && isStoredForAnotherAccount(account)) attachments.deleteAll()
     store.startWritingThrough(account)
   }
+
+  /** Whether the stored state is known to be another account's; false when it can't be read. */
+  private suspend fun isStoredForAnotherAccount(account: String): Boolean =
+    try {
+      store.storedAccount() != account
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      log.w { "Keeping submission media: the stored account is unreadable: $e" }
+      false
+    }
 
   /**
    * The state stored for [account], or `null` when it is unreadable or another account's (which

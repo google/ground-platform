@@ -31,6 +31,7 @@ import kotlin.test.assertTrue
 import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_media_recording_failed
+import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.ui.FormUiText
 
 /** The dialogs of native media capture ([PlatformMediaCaptureOverlays]). */
@@ -218,7 +219,14 @@ class MediaCaptureOverlaysTest {
   private class FakeRecorder(
     private val starts: Boolean = true,
     private val recording: PickedMediaFile? =
-      PickedMediaFile("recording.m4a", "audio/mp4", "aac".encodeUtf8(), 1_500L, null, null),
+      PickedMediaFile(
+        "recording.m4a",
+        "audio/mp4",
+        InMemoryMediaContent("aac".encodeUtf8()),
+        1_500L,
+        null,
+        null,
+      ),
   ) : PlatformAudioRecorder {
     val calls = mutableListOf<String>()
 

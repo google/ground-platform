@@ -335,7 +335,11 @@ private fun Module.syncControllerDefinitions(config: AppConfig) {
             // Keeps the sync state on the device between launches, when it has a local database.
             statePersistence = {
               (localStore as? PersistentLocalStore)?.let {
-                SyncStatePersistence(it, legacyFile = platformSyncStateFile())
+                SyncStatePersistence(
+                  it,
+                  legacyFile = platformSyncStateFile(),
+                  attachments = getOrNull(),
+                )
               }
             },
           )

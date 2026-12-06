@@ -229,5 +229,10 @@ class DomainStringsParityTest {
         SubmissionNotice.ENTITY_SUBMITTED.message("Baseline", "Plot 7", "○", "◐", "In progress")
       ),
     )
+    assertEquals(
+      "The photos and files of this submission couldn't be saved on the device, so it wasn't " +
+        "submitted. Free up storage and try again.",
+      english(SubmissionNotice.MEDIA_NOT_SAVED.message()),
+    )
   }
 }

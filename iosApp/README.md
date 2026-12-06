@@ -50,7 +50,10 @@ view (`ContentView.swift`).
     (`AVAudioRecorder`, AAC in MPEG-4), and opens the photo picker
     (`PHPickerViewController`) or the document picker for existing files.
     Photos are attached as upright JPEG, downscaled to the question's
-    `max-pixels`. Verify it on a device with the checklist in
+    `max-pixels`. Captures are files in `Application Support/media_capture/`
+    that move into `Application Support/submission_media/` when their form
+    is submitted, so media is never loaded into memory whole and stays on
+    the device across restarts; nothing uploads it yet. Verify it on a device with the checklist in
     [`androidApp/README.md`](../androidApp/README.md#verifying-media-capture-on-a-device);
     the simulator has no camera.
 -   **`project.yml`**: XcodeGen configuration for generating `iosApp.xcodeproj`.

@@ -34,6 +34,7 @@ import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.data.seed.backend.SampleFallbackForms
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.RecordImpactEventUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
@@ -88,6 +89,8 @@ class DataCollectionFixture(
   val store: InMemoryLocalStore = seededStore(),
   val pdfExportClient: RecordingPdfExportClient = RecordingPdfExportClient(),
   val authClient: FakeAuthClient = FakeAuthClient(),
+  /** Keeps the media of submissions, as the mobile apps do; null keeps none, as on the web. */
+  submissionAttachments: SubmissionAttachmentRepository? = null,
 ) {
   val surveyRepository = SurveyRepositoryImpl(store)
   val locationRepository = LocationRepositoryImpl()
@@ -125,6 +128,7 @@ class DataCollectionFixture(
           answerDisplay = WizardAnswerDisplay,
           clock = submissionClock,
           resolveFormDefForLaunchUseCase = resolveFormDef,
+          attachmentRepository = submissionAttachments,
         ),
       launchForm = LaunchFormUseCase(resolveFormDef),
       clock = FakeClock(Instant.fromEpochMilliseconds(1_700_000_000_000L)),

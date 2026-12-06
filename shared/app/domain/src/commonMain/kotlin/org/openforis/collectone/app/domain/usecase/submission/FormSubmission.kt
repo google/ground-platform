@@ -17,10 +17,13 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.FormRunner
+import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.EntityState
 
 /** Outcome of finalizing an active form submission via [CompleteFormSubmissionUseCase]. */
 data class FormSubmissionCompletionResult(
+  /** ID of the submission that was recorded. */
+  val submissionId: String,
   val selectedEntityId: String?,
   val selectedSubmissionId: String?,
   /** What happened, for the notice shown to the collector. */
@@ -44,4 +47,9 @@ data class FormSubmission(
   val activeEntityId: String?,
   val selectedEntityId: String?,
   val wasFormLaunchedWithoutEntity: Boolean,
+  /**
+   * The media of the record's photo, video, audio, and file answers, which the device keeps with
+   * the submission. Their content is handed over: don't discard them once submitted.
+   */
+  val attachments: List<MediaAttachment> = emptyList(),
 )

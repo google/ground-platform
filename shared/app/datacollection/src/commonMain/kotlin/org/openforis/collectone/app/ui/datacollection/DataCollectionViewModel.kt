@@ -33,11 +33,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okio.IOException
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
+import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.app.domain.model.hasGeometry
+import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.OrganizationRepository
@@ -167,10 +170,13 @@ class DataCollectionViewModel(
 
   /**
    * Sets the open form's controller. Opening, replacing, or closing a form ends any map drawing
-   * started for the previous one, and drops a pending jump to one of its questions.
+   * started for the previous one, drops a pending jump to one of its questions, and deletes the
+   * media it captured but didn't submit.
    */
   private fun setController(controller: FormRunnerViewModel?) {
-    if (controller !== session.value.controller) {
+    val previous = session.value.controller
+    if (controller !== previous) {
+      previous?.discardAttachments()
       webMapDrawing.stopDrawing()
       session.update { it.copy(controller = controller, webFormFocusRequest = null) }
     }
@@ -465,21 +471,28 @@ class DataCollectionViewModel(
 
     viewModelScope.launch {
       val result =
-        completeFormSubmission.submit(
-          FormSubmission(
-            recordInstance = recordInstance,
-            entityStates = entityStates,
-            formRunner = controller?.let(::WizardFormRunner),
-            customFormDef = current.openForm.customFormDef,
-            activeFormId = current.openForm.activeDataCollectionFormId,
-            activeEntityId = current.openForm.activeDataCollectionEntityId,
-            selectedEntityId = current.selection.selectedEntityId,
-            wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
-          ),
-          collector = profile,
-          location = location,
-          unitSystem = unitSystem,
-        ) ?: return@launch
+        try {
+          completeFormSubmission.submit(
+            FormSubmission(
+              recordInstance = recordInstance,
+              entityStates = entityStates,
+              formRunner = controller?.let(::WizardFormRunner),
+              customFormDef = current.openForm.customFormDef,
+              activeFormId = current.openForm.activeDataCollectionFormId,
+              activeEntityId = current.openForm.activeDataCollectionEntityId,
+              selectedEntityId = current.selection.selectedEntityId,
+              wasFormLaunchedWithoutEntity = current.openForm.wasFormLaunchedWithoutEntity,
+              attachments = controller?.referencedAttachments.orEmpty(),
+            ),
+            collector = profile,
+            location = location,
+            unitSystem = unitSystem,
+          )
+        } catch (_: IOException) {
+          // The media couldn't be saved, so the submission wasn't recorded; the form stays open.
+          emit(DataCollectionEvent.Notice(SubmissionNotice.MEDIA_NOT_SAVED.message().toUiText()))
+          null
+        } ?: return@launch
       selectionRepository.update { currentSelection ->
         currentSelection.copy(
           entityId = result.selectedEntityId,

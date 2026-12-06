@@ -24,6 +24,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import okio.ByteString.Companion.encodeUtf8
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
@@ -31,6 +34,7 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.userdata.ClientSyncState
 import org.openforis.collectone.app.client.storage.FileSyncStateFile
 import org.openforis.collectone.app.client.storage.JdbcSqlDriverFactory
+import org.openforis.collectone.app.data.datasource.local.attachments.FileSubmissionAttachmentRepository
 import org.openforis.collectone.app.data.datasource.local.persistence.ClientSyncStateCodec
 import org.openforis.collectone.app.data.datasource.local.persistence.PersistentLocalStore
 import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightSyncStateStore
@@ -41,6 +45,7 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.core.forms.media.MediaAttachment
 
 /**
  * Sync state survives restarts: offline edits are rebuilt on top of the stored bases, and state
@@ -142,6 +147,49 @@ class SyncStatePersistenceTest {
     assertFalse(runBlocking { SyncStatePersistence(launch()).restore(account = "a@example.org") })
     assertFalse(runBlocking { SyncStatePersistence(launch()).restore(account = "b@example.org") })
   }
+
+  @Test
+  fun startingForAnotherAccount_deletesThePreviousAccountsSubmissionMedia() {
+    val attachments = attachmentRepository()
+    runBlocking {
+      SyncStatePersistence(launch(), attachments = attachments).start(account = "a@example.org")
+      attachments.save("sub-1", listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())))
+    }
+
+    runBlocking {
+      val persistence = SyncStatePersistence(launch(), attachments = attachments)
+      persistence.restore(account = "b@example.org")
+      persistence.start(account = "b@example.org")
+    }
+
+    assertTrue(runBlocking { attachments.attachmentsOf("sub-1") }.isEmpty())
+  }
+
+  @Test
+  fun startingForTheSameAccount_keepsItsSubmissionMedia() {
+    val attachments = attachmentRepository()
+    runBlocking {
+      val first = launch()
+      SyncStatePersistence(first, attachments = attachments).start(account = "a@example.org")
+      first.transaction { recordOfflineEdit() }
+      attachments.save("sub-1", listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())))
+    }
+
+    // The next launch of the same account, offline or not.
+    runBlocking {
+      val persistence = SyncStatePersistence(launch(), attachments = attachments)
+      assertTrue(persistence.restore(account = "a@example.org"))
+      persistence.start(account = "a@example.org")
+    }
+
+    assertEquals("a", runBlocking { attachments.attachmentsOf("sub-1") }.single().bytes.utf8())
+  }
+
+  private fun attachmentRepository() =
+    FileSubmissionAttachmentRepository(
+      FileSystem.SYSTEM,
+      File(directory, "submission_media").toOkioPath(),
+    )
 
   @Test
   fun nothingStored_restoreReturnsFalse() {

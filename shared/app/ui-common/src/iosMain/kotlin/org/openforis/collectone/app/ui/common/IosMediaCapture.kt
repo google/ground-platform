@@ -27,9 +27,7 @@ import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
-import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
-import platform.Foundation.NSUUID
 import platform.PhotosUI.PHPickerConfiguration
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
@@ -75,6 +73,7 @@ internal object IosMediaCapture {
 
   /** The delegate of the picker on screen, kept here because UIKit holds delegates weakly. */
   private var activeDelegate: NSObject? = null
+  private var hasPurgedCaptureFiles = false
 
   /** Implements [openPlatformMediaPicker]. */
   fun open(
@@ -86,6 +85,11 @@ internal object IosMediaCapture {
     if (pending != null) {
       onResult(PlatformPickResult.Failed("Another capture is already in progress."))
       return
+    }
+    if (!hasPurgedCaptureFiles) {
+      // Once per process, before its first capture: what a previous process left behind.
+      hasPurgedCaptureFiles = true
+      IosMediaFiles.purge()
     }
     val kind = MediaCapture.kindForMediaType(accept)
     pending = onResult
@@ -184,9 +188,9 @@ internal object IosMediaCapture {
   }
 
   private fun recordAudio() {
-    val path = NSTemporaryDirectory() + "media_capture_${NSUUID().UUIDString}.m4a"
     MediaCaptureUi.overlay =
-      MediaCaptureOverlay.AudioRecording(IosAudioRecorder(NSURL.fileURLWithPath(path))) { result ->
+      MediaCaptureOverlay.AudioRecording(IosAudioRecorder(IosMediaFiles.newCaptureUrl("m4a"))) {
+        result ->
         MediaCaptureUi.overlay = null
         finish(result)
       }
@@ -273,7 +277,7 @@ private class CameraDelegate(private val maxPixels: Int) :
       movie != null ->
         IosMediaCapture.finishWithFile {
           // The camera recorded into the app's temporary directory.
-          IosMediaFiles.read(movie, maxPixels).also { IosMediaFiles.delete(movie) }
+          IosMediaFiles.import(movie, maxPixels, isOurs = true)
         }
       else -> IosMediaCapture.finish(MediaCaptureFailures.unreadable())
     }
@@ -303,7 +307,7 @@ private class PhotoPickerDelegate(private val maxPixels: Int) :
       }
     provider.loadFileRepresentationForTypeIdentifier(type) { url, _ ->
       // Called on a background queue; the file exists only until this returns.
-      val file = url?.let { IosMediaFiles.read(it, maxPixels) }
+      val file = url?.let { IosMediaFiles.import(it, maxPixels, isOurs = false) }
       IosMediaCapture.onMain {
         IosMediaCapture.finish(
           file?.let { PlatformPickResult.Picked(it) } ?: MediaCaptureFailures.unreadable()
@@ -325,9 +329,8 @@ private class DocumentPickerDelegate(private val maxPixels: Int) :
       IosMediaCapture.finish(PlatformPickResult.Cancelled)
       return
     }
-    IosMediaCapture.finishWithFile {
-      IosMediaFiles.read(url, maxPixels).also { IosMediaFiles.delete(url) }
-    }
+    // The picker made this copy for the app.
+    IosMediaCapture.finishWithFile { IosMediaFiles.import(url, maxPixels, isOurs = true) }
   }
 
   override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {

@@ -68,7 +68,7 @@ object AndroidMediaCaptureHost {
     val maxPixels: Int,
     val onResult: (PlatformPickResult) -> Unit,
   ) {
-    /** The temporary file the camera writes to, deleted once the capture ends. */
+    /** The capture file the camera or recorder writes to, deleted unless it holds the result. */
     var outputFile: File? = null
     var permission: MediaCapturePermission? = null
     var showedRationaleBeforeAsking = false
@@ -79,6 +79,7 @@ object AndroidMediaCaptureHost {
   private var attached: Attached? = null
   private var appContext: Context? = null
   private var pending: Pending? = null
+  private var hasPurgedCaptureFiles = false
 
   /** Whether an activity is attached, i.e. whether media can be captured and picked. */
   val isAttached: Boolean
@@ -103,10 +104,11 @@ object AndroidMediaCaptureHost {
             onPermissionResult(it)
           },
       )
-    if (pending == null) {
-      // Files a previous process left behind (it was killed mid-capture).
-      val startedAt = System.currentTimeMillis()
-      scope.launch(Dispatchers.IO) { AndroidMediaFiles.purge(context, olderThanMillis = startedAt) }
+    if (!hasPurgedCaptureFiles) {
+      // Once per process, before any form can open: the capture files a previous process left
+      // behind. Later attachments (the activity recreated) must leave the open form's files alone.
+      hasPurgedCaptureFiles = true
+      AndroidMediaFiles.purge(context)
     }
   }
 
@@ -286,7 +288,7 @@ object AndroidMediaCaptureHost {
     }
     val mimeType = if (request.kind == MediaCaptureKind.VIDEO) "video/mp4" else "image/jpeg"
     read { context ->
-      AndroidMediaFiles.read(context, Uri.fromFile(file), request.maxPixels, mimeType)
+      AndroidMediaFiles.import(context, Uri.fromFile(file), request.maxPixels, mimeType, file)
     }
   }
 
@@ -323,7 +325,7 @@ object AndroidMediaCaptureHost {
       finish(PlatformPickResult.Cancelled)
       return
     }
-    read { context -> AndroidMediaFiles.read(context, uri, request.maxPixels) }
+    read { context -> AndroidMediaFiles.import(context, uri, request.maxPixels) }
   }
 
   /** Reads the captured or picked file off the main thread, then finishes the pending request. */
@@ -346,11 +348,14 @@ object AndroidMediaCaptureHost {
     }
   }
 
-  /** Ends the pending request with [result] and deletes its temporary file. */
+  /**
+   * Ends the pending request with [result]. Its capture file is deleted unless the capture
+   * succeeded: the file is then the result's content, or was already replaced by a downscaled copy.
+   */
   private fun finish(result: PlatformPickResult) {
     val request = pending ?: return
     pending = null
-    request.outputFile?.delete()
+    if (result !is PlatformPickResult.Picked) request.outputFile?.delete()
     request.onResult(result)
   }
 

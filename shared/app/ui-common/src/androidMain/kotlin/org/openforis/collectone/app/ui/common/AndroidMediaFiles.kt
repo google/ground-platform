@@ -27,20 +27,25 @@ import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
 import java.util.UUID
-import okio.Buffer
-import okio.ByteString
-import okio.buffer
-import okio.source
+import okio.FileSystem
+import okio.Path.Companion.toOkioPath
+import org.openforis.collectone.core.forms.media.FileMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 
 /**
- * The files of media capture on Android: the temporary files cameras and the recorder write to, and
- * reading a captured or picked file into a [PickedMediaFile] with its type, size, and duration,
- * downscaling photos to `orx:max-pixels`.
+ * The files of media capture on Android: the capture files that cameras and the recorder write to
+ * and that picked files are copied into, each of which becomes the content of an attachment
+ * ([FileMediaContent]) without passing through memory, and the type, size, and duration of what was
+ * captured. Photos larger than `orx:max-pixels` are downscaled on the way.
+ *
+ * Capture files are in the app's private files directory rather than its cache, which the system
+ * may empty while a form is open. A capture file belongs to its attachment, which deletes it when
+ * it is discarded or hands it to the device's attachment store when its form is submitted; files
+ * left behind by a process that died are deleted by [purge] when the next one starts.
  */
 internal object AndroidMediaFiles {
-  /** Subdirectory of the cache directory, shared with camera apps by the app's `FileProvider`. */
+  /** Subdirectory of the files directory, shared with camera apps by the app's `FileProvider`. */
   private const val CAPTURE_DIR = "media_capture"
 
   /** Suffix of the `FileProvider` authority the app's manifest declares. */
@@ -49,10 +54,10 @@ internal object AndroidMediaFiles {
   private const val JPEG_QUALITY = 90
   private const val QUARTER_TURN_DEGREES = 90f
 
-  /** Creates an empty temporary file for a camera or recorder to write to. */
+  /** Creates an empty capture file. */
   @Throws(IOException::class)
   fun newCaptureFile(context: Context, extension: String): File {
-    val dir = File(context.cacheDir, CAPTURE_DIR)
+    val dir = File(context.filesDir, CAPTURE_DIR)
     if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Can't create $dir")
     return File(dir, "capture_${UUID.randomUUID()}.$extension").apply { createNewFile() }
   }
@@ -61,113 +66,162 @@ internal object AndroidMediaFiles {
   fun shareableUri(context: Context, file: File): Uri =
     FileProvider.getUriForFile(context, context.packageName + AUTHORITY_SUFFIX, file)
 
-  /** Deletes the temporary files last written before [olderThanMillis]. */
-  fun purge(context: Context, olderThanMillis: Long) {
-    File(context.cacheDir, CAPTURE_DIR).listFiles().orEmpty().forEach { file ->
-      if (file.lastModified() < olderThanMillis) file.delete()
-    }
+  /**
+   * Deletes every capture file. Only for a process that has just started, when no form is open and
+   * so no attachment can still be using one.
+   */
+  fun purge(context: Context) {
+    File(context.filesDir, CAPTURE_DIR).listFiles().orEmpty().forEach { it.delete() }
   }
 
   /**
-   * Reads the file at [uri] (a `content://` URI from a picker, or a `file://` URI of a temporary
-   * file). A photo whose long edge exceeds [maxPixels] (when positive) is downscaled to fit and
-   * re-encoded as JPEG, upright; any other file is returned byte for byte. [knownMimeType] is the
-   * type of a file this app captured itself, which needn't be worked out.
+   * Turns the media at [uri] (a `content://` URI from a picker, or the `file://` URI of
+   * [capturedInto]) into a [PickedMediaFile] whose content is a capture file.
+   *
+   * [capturedInto] is the capture file this app captured the media into, if it did: it becomes the
+   * content as it is, and picked media is copied into a new capture file instead. Either way, a
+   * photo whose long edge exceeds [maxPixels] (when positive) is replaced by a downscaled, upright
+   * JPEG, and [capturedInto] is then deleted. [knownMimeType] is the type of media this app
+   * captured itself, which needn't be worked out.
+   *
+   * If this throws, it leaves no new file behind, and [capturedInto] is the caller's to delete.
    */
   @Throws(IOException::class)
-  fun read(
+  fun import(
     context: Context,
     uri: Uri,
     maxPixels: Int,
     knownMimeType: String? = null,
+    capturedInto: File? = null,
   ): PickedMediaFile {
     val resolver = context.contentResolver
     val fileName = displayName(resolver, uri)
     val mimeType = knownMimeType ?: mimeType(resolver, uri, fileName)
-    return when (MediaCapture.kindForMediaType(mimeType)) {
-      MediaCaptureKind.PHOTO -> readPhoto(resolver, uri, fileName, mimeType, maxPixels)
-      MediaCaptureKind.VIDEO,
-      MediaCaptureKind.AUDIO -> {
-        val metadata = playbackMetadata(context, uri)
-        PickedMediaFile(
-          fileName = fileName,
-          mimeType = mimeType,
-          bytes = readBytes(resolver, uri),
-          durationMillis = metadata.durationMillis,
-          widthPx = metadata.widthPx,
-          heightPx = metadata.heightPx,
-        )
-      }
-      MediaCaptureKind.FILE ->
-        PickedMediaFile(fileName, mimeType, readBytes(resolver, uri), null, null, null)
+    val kind = MediaCapture.kindForMediaType(mimeType)
+    val picture = if (kind == MediaCaptureKind.PHOTO) pictureAt(resolver, uri) else null
+    val downscaled = picture?.let { downscaledCopy(context, uri, fileName, it, maxPixels) }
+    if (downscaled != null) {
+      capturedInto?.delete()
+      return downscaled
     }
+    val file = capturedInto ?: copyToCaptureFile(context, uri, fileName, mimeType)
+    val playback =
+      if (kind == MediaCaptureKind.VIDEO || kind == MediaCaptureKind.AUDIO) {
+        playbackMetadata(context, Uri.fromFile(file))
+      } else {
+        UNKNOWN_PLAYBACK
+      }
+    return PickedMediaFile(
+      fileName = fileName,
+      mimeType = mimeType,
+      content = contentOf(file),
+      durationMillis = playback.durationMillis,
+      widthPx = picture?.widthPx ?: playback.widthPx,
+      heightPx = picture?.heightPx ?: playback.heightPx,
+    )
   }
 
-  private fun readPhoto(
-    resolver: ContentResolver,
+  private fun contentOf(captureFile: File): FileMediaContent =
+    FileMediaContent(FileSystem.SYSTEM, captureFile.toOkioPath(), ownsFile = true)
+
+  /** Copies the media at [uri] into a new capture file, without loading it into memory. */
+  private fun copyToCaptureFile(
+    context: Context,
     uri: Uri,
     fileName: String,
     mimeType: String,
-    maxPixels: Int,
-  ): PickedMediaFile {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-      // An image type this device can't decode (SVG, ...): attach it as is, of unknown size.
-      return PickedMediaFile(fileName, mimeType, readBytes(resolver, uri), null, null, null)
+  ): File {
+    val extension =
+      fileName.substringAfterLast('.', "").lowercase().ifEmpty {
+        MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
+      }
+    val file = newCaptureFile(context, extension)
+    try {
+      val input =
+        context.contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri")
+      input.use { source -> file.outputStream().use { source.copyTo(it) } }
+      return file
+    } catch (e: IOException) {
+      file.delete()
+      throw e
     }
-    val orientation = exifOrientation(resolver, uri)
-    val isTurned = orientation in QUARTER_TURNED_ORIENTATIONS
-    val widthPx = if (isTurned) bounds.outHeight else bounds.outWidth
-    val heightPx = if (isTurned) bounds.outWidth else bounds.outHeight
-    val (targetWidthPx, targetHeightPx) = fitWithinMaxPixels(widthPx, heightPx, maxPixels)
-    if (targetWidthPx == widthPx && targetHeightPx == heightPx) {
-      // Fits: keep the camera's own encoding and metadata.
-      return PickedMediaFile(fileName, mimeType, readBytes(resolver, uri), null, widthPx, heightPx)
-    }
-    val longEdgePx = maxOf(widthPx, heightPx)
-    val targetLongEdgePx = maxOf(targetWidthPx, targetHeightPx)
-    return downscaleToJpeg(resolver, uri, fileName, orientation, longEdgePx, targetLongEdgePx)
   }
 
   /**
-   * Decodes the photo at [uri], whose long edge is [longEdgePx], and re-encodes it as an upright
-   * JPEG whose long edge is [targetLongEdgePx].
+   * Decodes the photo at [uri], whose long edge is [longEdgePx], at the smallest power-of-two
+   * subsampling that still covers [targetLongEdgePx]; the caller scales it down the rest of the
+   * way.
    */
-  private fun downscaleToJpeg(
+  private fun decodeSubsampled(
     resolver: ContentResolver,
     uri: Uri,
-    fileName: String,
-    orientation: Int,
     longEdgePx: Int,
     targetLongEdgePx: Int,
-  ): PickedMediaFile {
-    // Decode at the smallest power-of-two subsampling that still covers the target, then scale
-    // down the rest of the way while turning the pixels upright.
+  ): Bitmap {
     var sampleSize = 1
     while (longEdgePx / (sampleSize * 2) >= targetLongEdgePx) {
       sampleSize *= 2
     }
     val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-    val decoded =
-      resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-        ?: throw IOException("Can't decode $fileName")
+    return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+      ?: throw IOException("Can't decode $uri")
+  }
+
+  /** The upright size of a photo and the EXIF orientation its pixels are stored with. */
+  private class Picture(val widthPx: Int, val heightPx: Int, val orientation: Int)
+
+  /** The photo at [uri], or null if it's of an image type this device can't decode (SVG, ...). */
+  private fun pictureAt(resolver: ContentResolver, uri: Uri): Picture? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    val orientation = exifOrientation(resolver, uri)
+    val isTurned = orientation in QUARTER_TURNED_ORIENTATIONS
+    return Picture(
+      widthPx = if (isTurned) bounds.outHeight else bounds.outWidth,
+      heightPx = if (isTurned) bounds.outWidth else bounds.outHeight,
+      orientation = orientation,
+    )
+  }
+
+  /**
+   * [picture] (the photo at [uri]) as an upright JPEG in a new capture file, downscaled so that its
+   * long edge fits [maxPixels]; or null if it already fits (or [maxPixels] sets no limit), in which
+   * case the photo keeps the camera's own encoding and metadata.
+   */
+  private fun downscaledCopy(
+    context: Context,
+    uri: Uri,
+    fileName: String,
+    picture: Picture,
+    maxPixels: Int,
+  ): PickedMediaFile? {
+    val (targetWidthPx, targetHeightPx) =
+      fitWithinMaxPixels(picture.widthPx, picture.heightPx, maxPixels)
+    if (targetWidthPx == picture.widthPx && targetHeightPx == picture.heightPx) return null
+    val longEdgePx = maxOf(picture.widthPx, picture.heightPx)
+    val targetLongEdgePx = maxOf(targetWidthPx, targetHeightPx)
+
+    val decoded = decodeSubsampled(context.contentResolver, uri, longEdgePx, targetLongEdgePx)
     val scale = targetLongEdgePx.toFloat() / maxOf(decoded.width, decoded.height)
-    val transform = uprightTransform(orientation).apply { postScale(scale, scale) }
+    val transform = uprightTransform(picture.orientation).apply { postScale(scale, scale) }
     val scaled = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, transform, true)
-    val jpeg = Buffer()
+    val file = newCaptureFile(context, "jpg")
     try {
-      if (!scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpeg.outputStream())) {
-        throw IOException("Can't encode $fileName")
-      }
+      val isEncoded =
+        file.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+      if (!isEncoded) throw IOException("Can't encode $fileName")
       return PickedMediaFile(
         fileName = fileName.substringBeforeLast('.') + ".jpg",
         mimeType = "image/jpeg",
-        bytes = jpeg.readByteString(),
+        content = contentOf(file),
         durationMillis = null,
         widthPx = scaled.width,
         heightPx = scaled.height,
       )
+    } catch (e: IOException) {
+      file.delete()
+      throw e
     } finally {
       if (scaled !== decoded) scaled.recycle()
       decoded.recycle()
@@ -244,10 +298,6 @@ internal object AndroidMediaFiles {
   private val UNKNOWN_PLAYBACK = PlaybackMetadata(null, null, null)
 
   private const val HALF_TURN_DEGREES = 180L
-
-  private fun readBytes(resolver: ContentResolver, uri: Uri): ByteString =
-    resolver.openInputStream(uri)?.use { it.source().buffer().readByteString() }
-      ?: throw IOException("Can't open $uri")
 
   private fun displayName(resolver: ContentResolver, uri: Uri): String {
     val queried =

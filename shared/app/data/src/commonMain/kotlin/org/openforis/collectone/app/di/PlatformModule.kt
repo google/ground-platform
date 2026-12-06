@@ -33,6 +33,7 @@ import org.openforis.collectone.app.client.storage.defaultDeviceStorageClient
 import org.openforis.collectone.app.data.datasource.local.persistence.LocalDatabaseConnection
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 
 /**
  * Platform services of the app's dependency graph, supplied by each host: sign-in ([AuthClient]),
@@ -66,6 +67,12 @@ fun platformModule(
    * storage). Null (the default) uses the [localDatabase], or else keeps it only in memory.
    */
   signedInSessionStore: (() -> SignedInSessionStore)? = null,
+  /**
+   * Keeps the media of submissions (photos, video, audio, files) on the device, in its file system.
+   * Null (the default) keeps none: the media of a submission is dropped when its form closes, as in
+   * the web console.
+   */
+  submissionAttachments: (() -> SubmissionAttachmentRepository)? = null,
 ): Module = module {
   single { authClient() }
   single { pushSubscriptionClient() }
@@ -77,6 +84,7 @@ fun platformModule(
   single { deviceStorageClient() }
   single<Clock> { Clock.System }
   signedInSessionStore?.let { create -> single<SignedInSessionStore> { create() } }
+  submissionAttachments?.let { create -> single<SubmissionAttachmentRepository> { create() } }
   localDatabase?.let { open ->
     single { open() }
     // The stores share one connection, closed when the graph stops.

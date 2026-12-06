@@ -168,6 +168,7 @@ import org.openforis.collectone.app.resources.domain_issue_web_incompatible_geom
 import org.openforis.collectone.app.resources.domain_notice_entity_created
 import org.openforis.collectone.app.resources.domain_notice_entity_submitted
 import org.openforis.collectone.app.resources.domain_notice_standalone_submitted
+import org.openforis.collectone.app.resources.domain_notice_submission_media_not_saved
 import org.openforis.collectone.app.resources.domain_quota_max_adhoc_entities
 import org.openforis.collectone.app.resources.domain_quota_max_area_vertices
 import org.openforis.collectone.app.resources.domain_quota_max_collaborators
@@ -475,4 +476,5 @@ private val SubmissionNotice.resource: StringResource
       SubmissionNotice.ENTITY_CREATED -> Res.string.domain_notice_entity_created
       SubmissionNotice.STANDALONE_SUBMITTED -> Res.string.domain_notice_standalone_submitted
       SubmissionNotice.ENTITY_SUBMITTED -> Res.string.domain_notice_entity_submitted
+      SubmissionNotice.MEDIA_NOT_SAVED -> Res.string.domain_notice_submission_media_not_saved
     }

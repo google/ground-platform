@@ -58,6 +58,8 @@ val domainModule: Module = module {
       answerDisplay = WizardAnswerDisplay,
       clock = get(),
       resolveFormDefForLaunchUseCase = get(),
+      // Only where the platform keeps submission media on the device (the mobile apps).
+      attachmentRepository = getOrNull(),
     )
   }
   factory {

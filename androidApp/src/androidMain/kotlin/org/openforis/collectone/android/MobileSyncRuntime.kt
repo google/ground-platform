@@ -35,6 +35,7 @@ import org.openforis.collectone.app.client.push.AndroidPushSubscriptionRegistry
 import org.openforis.collectone.app.client.push.PushSubscriptionClient
 import org.openforis.collectone.app.client.storage.AndroidSqlDriverFactory
 import org.openforis.collectone.app.client.storage.SYNC_STATE_FILE_PROPERTY
+import org.openforis.collectone.app.client.storage.androidSubmissionAttachmentRepository
 import org.openforis.collectone.app.di.AppDataHolder
 import org.openforis.collectone.app.di.platformModule
 import org.openforis.collectone.app.logging.configureAppLogging
@@ -158,6 +159,7 @@ object MobileSyncRuntime {
           },
           offlineRegionClient = { isOnline -> offlineRegionClient(appContext, isOnline) },
           localDatabase = { AndroidSqlDriverFactory(appContext) },
+          submissionAttachments = { androidSubmissionAttachmentRepository(appContext) },
         )
       return startKoin { modules(mobileModules(resolvedUrl, platform)) }
         .koin

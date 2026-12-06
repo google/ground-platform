@@ -482,6 +482,7 @@
   <string name="domain_notice_standalone_submitted">Kumbukumbu huru ya uwandani "%1$s" imewasilishwa (%2$s)</string>
   <!-- %1$s: form title; %2$s: map feature name; %3$s: previous status symbol (e.g. ○); %4$s: new status symbol (e.g. ◐); %5$s: new status label (e.g. "In progress"). -->
   <string name="domain_notice_entity_submitted">"%1$s" imewasilishwa kwa %2$s (Alama: %3$s → %4$s %5$s)</string>
+  <string name="domain_notice_submission_media_not_saved">Picha na faili za wasilisho hili hazikuweza kuhifadhiwa kwenye kifaa, kwa hivyo halikuwasilishwa. Ongeza nafasi ya hifadhi kisha ujaribu tena.</string>
   <!-- Geometry summary of a polygon map feature. %1$s: area with unit (e.g. "1.2 ha"); %2$s: perimeter length with unit (e.g. "450 m"). -->
   <string name="domain_geometry_summary_polygon">Poligoni • %1$s, mzingo %2$s</string>
   <!-- Geometry summary of a line map feature. %1$s: length with unit (e.g. "450 m"). -->

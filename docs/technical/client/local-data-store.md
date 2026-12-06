@@ -220,6 +220,42 @@ that only shows in Settings while it is on turns it off.
     `LocalDatabaseInspector` and, for a new record type, to the roots of
     `StoredRecordsProtoSchema` in `shared/core/build.gradle.kts`.
 
+## Submission Media
+
+The photos, video, audio, and files that answer media questions are not part of
+the working copy or of the database: a submission's record holds only each
+file's name, and the media itself is kept as files, so that a long video never
+has to fit in memory (`MediaContent` in `shared/core`).
+
+-   **While a form is open**: the Android and iOS apps capture into files (and
+    copy picked files into files) in a `media_capture` directory, and the
+    form's attachments read from them (`FileMediaContent`). Replacing or
+    removing an answer, or closing the form without submitting, deletes the
+    file; files left by a process that died are deleted when the next one
+    starts.
+-   **On submission**: `CompleteFormSubmissionUseCase` hands the submission's
+    media to the `SubmissionAttachmentRepository` inside the transaction that
+    records the submission. `FileSubmissionAttachmentRepository` moves each
+    capture file into `submission_media/<submission ID>/` (a rename, not a
+    copy) and then writes `manifest.json` there with each file's type,
+    capture time, duration, and pixel size. If the media can't be saved the
+    transaction fails, so a recorded submission always has its media, and the
+    form stays open with a notice. A directory without a manifest is a save
+    that didn't finish and reads as no media.
+-   **Kept until uploaded**: the media stays on the device across restarts
+    and after the submission's record has synced, because nothing uploads
+    media to the server yet (`PrepareMediaUpload` is a stub); until an
+    uploader exists, the device holds the only copy. `delete(submissionId)`
+    is there for it, and for deleting a submission, which the apps can't do
+    yet.
+-   **Deleted with the account's sync state**: like the outbox, the media
+    belongs to the account whose sync state is stored. When
+    `SyncStatePersistence.start` replaces another account's stored state,
+    it deletes that account's submission media too.
+-   **Hosts without a file system** (the web console, the mobile app in the
+    browser, tests) register no repository: media stays in memory while its
+    form is open and is dropped when the form closes, as before.
+
 ## Persistent Backend
 
 The local database uses [SQLDelight](https://sqldelight.github.io/sqldelight/),

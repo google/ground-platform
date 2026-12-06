@@ -24,8 +24,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Records the microphone into [file] as AAC audio in an MPEG-4 container (`audio/mp4`), the format
- * Android, iOS, and browsers all play. The caller owns [file] and deletes it afterwards; requires
- * the `RECORD_AUDIO` permission.
+ * Android, iOS, and browsers all play. [file] becomes the content of the recording that [stop]
+ * returns; if there is none, the caller deletes it. Requires the `RECORD_AUDIO` permission.
  */
 internal class AndroidAudioRecorder(private val context: Context, private val file: File) :
   PlatformAudioRecorder {
@@ -72,7 +72,13 @@ internal class AndroidAudioRecorder(private val context: Context, private val fi
     if (!isStopped) return null
     return withContext(Dispatchers.IO) {
       try {
-        AndroidMediaFiles.read(context, Uri.fromFile(file), maxPixels = 0, AUDIO_MIME_TYPE)
+        AndroidMediaFiles.import(
+          context,
+          Uri.fromFile(file),
+          maxPixels = 0,
+          knownMimeType = AUDIO_MIME_TYPE,
+          capturedInto = file,
+        )
       } catch (_: IOException) {
         null
       }

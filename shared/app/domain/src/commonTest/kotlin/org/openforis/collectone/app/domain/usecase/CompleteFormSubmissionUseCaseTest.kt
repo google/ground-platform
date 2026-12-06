@@ -18,11 +18,14 @@ import com.google.type.TimeOfDay
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import okio.ByteString.Companion.encodeUtf8
+import okio.IOException
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.EntityDeclaration
 import openforis.collectone.v1.forms.FieldValue
@@ -47,10 +50,12 @@ import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.app.domain.usecase.submission.FormSubmission
 import org.openforis.collectone.app.testing.FakeClock
 import org.openforis.collectone.core.forms.engine.FormSession
+import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.model.EntityState
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
@@ -65,6 +70,7 @@ class CompleteFormSubmissionUseCaseTest {
   private val surveys = FakeSurveyRepository()
   private val mutations = FakeMutationRepository()
   private val transactions = CountingTransactionRunner()
+  private val attachments = RecordingAttachmentRepository()
   private var nextId = 0
   private val useCase =
     CompleteFormSubmissionUseCase(
@@ -74,7 +80,29 @@ class CompleteFormSubmissionUseCaseTest {
       answerDisplay = LabelsFromPathsAnswerDisplay,
       clock = clock,
       newId = { "id-${++nextId}" },
+      attachmentRepository = attachments,
     )
+
+  /** Keeps what was saved for each submission, or fails every save with [failure]. */
+  private class RecordingAttachmentRepository : SubmissionAttachmentRepository {
+    val saved = mutableMapOf<String, List<MediaAttachment>>()
+    var failure: IOException? = null
+
+    override suspend fun save(submissionId: String, attachments: List<MediaAttachment>) {
+      failure?.let { throw it }
+      saved[submissionId] = attachments
+    }
+
+    override suspend fun attachmentsOf(submissionId: String) = saved[submissionId].orEmpty()
+
+    override suspend fun delete(submissionId: String) {
+      saved.remove(submissionId)
+    }
+
+    override suspend fun deleteAll() = saved.clear()
+  }
+
+  private val leafPhoto = MediaAttachment("leaf.jpg", "image/jpeg", "jpeg".encodeUtf8())
 
   private fun record(vararg answers: Pair<String, String>): RecordInstance {
     val session = FormSession(formDef)
@@ -191,6 +219,60 @@ class CompleteFormSubmissionUseCaseTest {
       listOf<Any>("Plot visit", "12.30, 4.50"),
       (result.notice as DomainMessage.Text).args,
     )
+  }
+
+  @Test
+  fun submit_handsTheSubmissionsMediaToTheDevice() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+    val submission =
+      submission(record("/data/land_use" to "Cropland"), formRunner = null)
+        .copy(attachments = listOf(leafPhoto))
+
+    val result = assertNotNull(submit(submission, MeasurementUnitSystem.METRIC))
+
+    assertEquals(surveys.standaloneSubmissions.single().id, result.submissionId)
+    assertEquals(mapOf(result.submissionId to listOf(leafPhoto)), attachments.saved)
+  }
+
+  @Test
+  fun submit_ofASubmissionWithoutMedia_savesNone() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+
+    assertNotNull(
+      submit(
+        submission(record("/data/land_use" to "Cropland"), formRunner = null),
+        MeasurementUnitSystem.METRIC,
+      )
+    )
+
+    assertTrue(attachments.saved.isEmpty())
+  }
+
+  @Test
+  fun submit_thatCannotBeCompleted_keepsTheMediaWithTheForm() {
+    // No forms: nothing is recorded, so there is no submission to save media for.
+    val submission =
+      submission(record("/data/land_use" to "Cropland"), formRunner = null)
+        .copy(attachments = listOf(leafPhoto))
+
+    assertNull(submit(submission, MeasurementUnitSystem.METRIC))
+
+    assertTrue(attachments.saved.isEmpty())
+  }
+
+  @Test
+  fun submit_whoseMediaCannotBeSaved_fails() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+    attachments.failure = IOException("No space left on device")
+    val submission =
+      submission(record("/data/land_use" to "Cropland"), formRunner = null)
+        .copy(attachments = listOf(leafPhoto))
+
+    // Thrown out of the transaction, which the local store then rolls back
+    // (DataCollectionViewModelTest checks that against the real store).
+    val failure = assertFailsWith<IOException> { submit(submission, MeasurementUnitSystem.METRIC) }
+
+    assertEquals("No space left on device", failure.message)
   }
 
   @Test
@@ -350,6 +432,19 @@ class CompleteFormSubmissionUseCaseTest {
     assertNull(result.selectedSubmissionId)
     assertFalse(result.updateSelectedSubmissionId)
     assertEquals(SubmissionNotice.ENTITY_SUBMITTED, result.notice.messageKey)
+  }
+
+  @Test
+  fun existingEntity_reportsTheNewSubmissionsId() {
+    // The result selects the map feature rather than the submission, but still names it, so that
+    // its media can be saved.
+    surveys.forms = listOf(form(targetDatasetId = "plots"))
+    surveys.entities = listOf(entity("plot-1", markerSymbol = "○"))
+
+    val result = assertNotNull(complete(activeEntityId = "plot-1", launchedWithoutEntity = false))
+
+    assertNull(result.selectedSubmissionId)
+    assertEquals(surveys.entities.single().submissions.last().id, result.submissionId)
   }
 
   @Test

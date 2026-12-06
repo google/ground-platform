@@ -91,14 +91,17 @@ data class MediaCaptureSpec(
  * (`<photo>leaf_1727465921000.jpg</photo>`); the bytes travel alongside the submission as a
  * separate multipart part. [org.openforis.collectone.core.forms.engine.FormSession] keeps the two
  * together for the duration of an editing session.
+ *
+ * The bytes are the attachment's [content], which may be a file rather than memory: the Android and
+ * iOS apps capture into files, so that a long video never has to fit in memory.
  */
 data class MediaAttachment(
   /** File name stored as the field's answer. Must be unique within a record. */
   val fileName: String,
   /** Concrete MIME type of the payload (e.g. `"image/jpeg"`). */
   val mimeType: String,
-  /** Raw media bytes. */
-  val bytes: ByteString,
+  /** The media itself, in memory or in a file. */
+  val content: MediaContent,
   /** Wall-clock capture time in epoch milliseconds, or `0` if unknown. */
   val capturedAtEpochMillis: Long = 0L,
   /** Playback duration for audio and video, if known. */
@@ -108,15 +111,41 @@ data class MediaAttachment(
   /** Pixel height for photos and videos, if known. */
   val heightPx: Int? = null,
 ) {
+  /** An attachment whose [bytes] are held in memory. */
+  constructor(
+    fileName: String,
+    mimeType: String,
+    bytes: ByteString,
+    capturedAtEpochMillis: Long = 0L,
+    durationMillis: Long? = null,
+    widthPx: Int? = null,
+    heightPx: Int? = null,
+  ) : this(
+    fileName = fileName,
+    mimeType = mimeType,
+    content = InMemoryMediaContent(bytes),
+    capturedAtEpochMillis = capturedAtEpochMillis,
+    durationMillis = durationMillis,
+    widthPx = widthPx,
+    heightPx = heightPx,
+  )
+
   /** Payload size in bytes. */
   val sizeBytes: Long
-    get() = bytes.size.toLong()
+    get() = content.sizeBytes
+
+  /**
+   * The whole payload, read into memory. For media that must be decoded whole (a photo to preview);
+   * to save or send an attachment, stream its [content] instead.
+   */
+  val bytes: ByteString
+    get() = content.readByteString()
 
   /** Media kind inferred from [mimeType]. */
   val kind: MediaCaptureKind
     get() = MediaCapture.kindForMediaType(mimeType)
 
-  /** Raw payload as a [ByteArray] (copy), for platform image decoders and file writers. */
+  /** The whole payload as a [ByteArray], read into memory, for platform image decoders. */
   fun toByteArray(): ByteArray = bytes.toByteArray()
 
   override fun toString(): String =

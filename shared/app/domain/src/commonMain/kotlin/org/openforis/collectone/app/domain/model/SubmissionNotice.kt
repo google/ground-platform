@@ -19,4 +19,7 @@ enum class SubmissionNotice : MessageKey {
   ENTITY_CREATED,
   STANDALONE_SUBMITTED,
   ENTITY_SUBMITTED,
+
+  /** The submission's media couldn't be saved on the device, so nothing was submitted. */
+  MEDIA_NOT_SAVED,
 }

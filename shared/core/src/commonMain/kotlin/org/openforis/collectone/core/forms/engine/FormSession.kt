@@ -176,8 +176,8 @@ internal constructor(
    * Answers the photo / video / audio question at [path] with [attachment].
    *
    * The record stores only [MediaAttachment.fileName] (per the OpenRosa submission convention); the
-   * bytes are retained by the session. Any attachment previously answering this question is
-   * discarded if no other question references it.
+   * content is retained by the session. Any attachment previously answering this question is
+   * discarded, along with the storage its content owns, if no other question references it.
    *
    * @throws MediaAttachmentRejectedException if [path] is not a media question, or the attachment's
    *   MIME type is not accepted by the question's `mediatype`.
@@ -201,7 +201,9 @@ internal constructor(
       )
     }
     val previous = MediaCapture.attachmentFileName(control.fieldState.rawValue)
-    attachmentStore[attachment.fileName] = attachment
+    val replaced = attachmentStore.put(attachment.fileName, attachment)
+    // The same name with other content: the old content is no longer reachable.
+    if (replaced != null && replaced.content != attachment.content) replaced.content.discard()
     val next = updateString(control.canonicalPath, attachment.fileName)
     if (previous != null && previous != attachment.fileName) {
       dropIfUnreferenced(previous)
@@ -229,10 +231,20 @@ internal constructor(
   fun missingAttachmentFileNames(): Set<String> =
     MediaCapture.referencedFileNames(state).filterTo(linkedSetOf()) { it !in attachmentStore }
 
+  /**
+   * Discards every attachment the session holds, releasing the storage their content owns (the
+   * files of captures). Call when the form is closed for good, submitted or not: attachments an
+   * attachment store took over at submission no longer own their files and are left alone.
+   */
+  fun discardAttachments() {
+    attachmentStore.values.forEach { it.content.discard() }
+    attachmentStore.clear()
+  }
+
   private fun dropIfUnreferenced(fileName: String) {
     val stillReferenced =
       state.fieldStates.values.any { MediaCapture.attachmentFileName(it.rawValue) == fileName }
-    if (!stillReferenced) attachmentStore.remove(fileName)
+    if (!stillReferenced) attachmentStore.remove(fileName)?.content?.discard()
   }
 
   /** Appends a new repeat instance to the repeat group at [repeatPath]. */

@@ -26,6 +26,7 @@ import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_media_camera_blocked
 import org.openforis.collectone.app.resources.app_media_capture_unavailable
+import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
@@ -63,7 +64,7 @@ class MediaCaptureTest {
       assertIs<PlatformPickResult.Picked>(
         browserPickResult("leaf.jpg", "image/jpeg", "aGk=", -1.0, 640.0, 480.0, "")
       )
-    assertEquals("hi".encodeUtf8(), picked.file.bytes)
+    assertEquals("hi".encodeUtf8(), picked.file.content.readByteString())
     assertEquals(
       PlatformPickResult.Failed("Couldn't read leaf.jpg."),
       browserPickResult("leaf.jpg", "image/jpeg", "%%% not base64 %%%", -1.0, 640.0, 480.0, ""),
@@ -428,7 +429,7 @@ class MediaCaptureTest {
       PickedMediaFile(
         fileName = fileName,
         mimeType = mimeType,
-        bytes = content.encodeUtf8(),
+        content = InMemoryMediaContent(content.encodeUtf8()),
         durationMillis = null,
         widthPx = 640,
         heightPx = 480,

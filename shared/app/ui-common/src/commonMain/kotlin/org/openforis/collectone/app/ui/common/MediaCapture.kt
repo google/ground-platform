@@ -15,13 +15,14 @@
 package org.openforis.collectone.app.ui.common
 
 import kotlin.time.Clock
-import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_media_capture_unavailable
+import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
+import org.openforis.collectone.core.forms.media.MediaContent
 import org.openforis.collectone.core.forms.ui.FormUiText
 import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
 import org.openforis.collectone.core.forms.ui.MediaCaptureRequest
@@ -31,24 +32,22 @@ import org.openforis.collectone.core.forms.ui.MediaCaptureSource
 /**
  * Raw file returned by a platform picker / camera bridge.
  *
- * The content is the file's raw [bytes]: the Android and iOS bridges hand over what they read from
- * the camera's output or the picked file as is, and only the browser bridge, which can pass just
- * strings and numbers across the JS boundary, decodes base64 (once, in [browserPickResult]).
+ * Its [content] is a file on Android and iOS, where the bridges capture into files and copy picked
+ * files without loading them, so a long video never has to fit in memory; and bytes in memory in
+ * the browser, whose bridge can pass just strings and numbers across the JS boundary and so hands
+ * over base64 (decoded once, in [browserPickResult]). A file the content owns is deleted when the
+ * content is discarded, so whoever drops a picked file without attaching it discards its content.
  * [durationMillis] (audio and video) and the pixel size (photos and video) are `null` when the
  * platform didn't report them.
  */
 data class PickedMediaFile(
   val fileName: String,
   val mimeType: String,
-  val bytes: ByteString,
+  val content: MediaContent,
   val durationMillis: Long?,
   val widthPx: Int?,
   val heightPx: Int?,
-) {
-  override fun toString(): String =
-    "PickedMediaFile(fileName=$fileName, mimeType=$mimeType, sizeBytes=${bytes.size}, " +
-      "durationMillis=$durationMillis, widthPx=$widthPx, heightPx=$heightPx)"
-}
+)
 
 /** Outcome of [openPlatformMediaPicker]. */
 sealed interface PlatformPickResult {
@@ -278,6 +277,7 @@ class PlatformMediaCaptureHandler(
   ): MediaCaptureResult {
     val mimeType = file.mimeType.ifBlank { MediaCapture.mimeTypeForFileName(file.fileName) ?: "" }
     if (!request.spec.accepts(mimeType)) {
+      file.content.discard()
       return MediaCaptureResult.Failed(
         "${file.fileName} isn't a ${request.spec.kind.noun} (${mimeType.ifBlank { "unknown type" }})."
       )
@@ -289,7 +289,7 @@ class PlatformMediaCaptureHandler(
         // generic `image.jpg` and may collide across questions.
         fileName = MediaCapture.generateFileName(request.fieldPath, mimeType, now),
         mimeType = mimeType,
-        bytes = file.bytes,
+        content = file.content,
         capturedAtEpochMillis = now,
         durationMillis = file.durationMillis,
         widthPx = file.widthPx,
@@ -324,7 +324,7 @@ fun browserPickResult(
             PickedMediaFile(
               fileName = fileName,
               mimeType = mimeType,
-              bytes = bytes,
+              content = InMemoryMediaContent(bytes),
               durationMillis = durationMs.takeIf { it >= 0 }?.toLong(),
               widthPx = widthPx.takeIf { it > 0 }?.toInt(),
               heightPx = heightPx.takeIf { it > 0 }?.toInt(),

@@ -21,7 +21,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
+import okio.Source
+import okio.buffer
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.FieldBinding
@@ -464,6 +467,103 @@ class MediaCaptureUnitTest {
     session.attachMedia("/data/leaf_photo", jpeg("leaf.jpg"))
     session.attachMedia("/data/extra_photo", jpeg("extra.jpg"))
     return session
+  }
+
+  /** Content that owns storage, and counts how often it was asked to release it. */
+  private class OwnedContent(private val text: String) : MediaContent {
+    var discards = 0
+      private set
+
+    override val sizeBytes: Long
+      get() = text.length.toLong()
+
+    override fun source(): Source = Buffer().writeUtf8(text)
+
+    override fun discard() {
+      discards++
+    }
+  }
+
+  private fun owned(name: String, content: OwnedContent) =
+    MediaAttachment(fileName = name, mimeType = "image/jpeg", content = content)
+
+  @Test
+  fun replacingAnAnswer_discardsTheContentItReplaced() {
+    val first = OwnedContent("first")
+    val second = OwnedContent("second")
+    val session = newSession()
+    session.attachMedia("/data/leaf_photo", owned("leaf_1.jpg", first))
+
+    session.attachMedia("/data/leaf_photo", owned("leaf_2.jpg", second))
+
+    assertEquals(1, first.discards)
+    assertEquals(0, second.discards)
+  }
+
+  @Test
+  fun replacingAnAnswerUnderTheSameName_discardsTheContentItReplaced() {
+    val first = OwnedContent("first")
+    val second = OwnedContent("second")
+    val session = newSession()
+    session.attachMedia("/data/leaf_photo", owned("leaf.jpg", first))
+
+    session.attachMedia("/data/leaf_photo", owned("leaf.jpg", second))
+
+    assertEquals(1, first.discards)
+    assertEquals(0, second.discards)
+    assertEquals("second", session.attachmentFor("/data/leaf_photo")?.bytes?.utf8())
+  }
+
+  @Test
+  fun removingAnAnswer_discardsItsContent() {
+    val content = OwnedContent("leaf")
+    val session = newSession()
+    session.attachMedia("/data/leaf_photo", owned("leaf.jpg", content))
+
+    session.removeMedia("/data/leaf_photo")
+
+    assertEquals(1, content.discards)
+  }
+
+  @Test
+  fun anAnswerThatBecomesNonRelevant_keepsItsContent() {
+    val content = OwnedContent("extra")
+    val session = newSession()
+    session.updateString("/data/include_extras", "yes")
+    session.attachMedia("/data/extra_photo", owned("extra.jpg", content))
+
+    session.updateString("/data/include_extras", "no")
+
+    assertEquals(0, content.discards)
+  }
+
+  @Test
+  fun discardAttachments_discardsEveryAttachmentAndForgetsThem() {
+    val leaf = OwnedContent("leaf")
+    val extra = OwnedContent("extra")
+    val session = newSession()
+    session.updateString("/data/include_extras", "yes")
+    session.attachMedia("/data/leaf_photo", owned("leaf.jpg", leaf))
+    session.attachMedia("/data/extra_photo", owned("extra.jpg", extra))
+
+    session.discardAttachments()
+    session.discardAttachments()
+
+    assertEquals(1, leaf.discards)
+    assertEquals(1, extra.discards)
+    assertTrue(session.attachments.isEmpty())
+  }
+
+  @Test
+  fun inMemoryAttachment_holdsItsBytes() {
+    val attachment = MediaAttachment("leaf.jpg", "image/jpeg", "leaf".encodeUtf8())
+
+    assertEquals(InMemoryMediaContent("leaf".encodeUtf8()), attachment.content)
+    assertEquals(4L, attachment.sizeBytes)
+    assertEquals("leaf", attachment.content.source().buffer().readUtf8())
+    // Nothing to release.
+    attachment.content.discard()
+    assertEquals("leaf", attachment.bytes.utf8())
   }
 
   @Test

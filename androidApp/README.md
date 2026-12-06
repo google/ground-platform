@@ -51,7 +51,8 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
 -   **Media capture** (`AndroidMediaCaptureHost` in
     `shared/app/ui-common/src/androidMain`, attached by `MainActivity`): photo,
     video, and audio questions capture real media. Photos and video use the
-    system camera app, writing into a temporary file in the cache directory;
+    system camera app, writing into a capture file in the app's files
+    directory (`media_capture/`);
     audio uses an in-app recorder (`MediaRecorder`, AAC in MPEG-4) with a
     recording dialog; **Choose from device** opens the system photo picker for
     images and video and the document picker for everything else. The camera
@@ -59,8 +60,15 @@ that `androidApp` and [`../iosApp/`](../iosApp/) deliver consistent behavior.
     with a rationale after a denial, and a permission that is turned off for
     good is reported with a pointer to the device settings. Photos larger than
     the question's `max-pixels` are downscaled and re-encoded as upright JPEG;
-    others are attached as captured. Temporary files are deleted when a
-    capture ends, and leftovers when the app next starts. The front or rear
+    others are attached as captured. Media is never loaded into memory
+    whole: a capture file is the attachment's content
+    (`FileMediaContent`), and a picked file is copied into one. A capture
+    file is deleted when its answer is replaced or removed or its form is
+    closed without submitting, and leftovers when the app next starts; on
+    submission it moves into the device's submission media store (see
+    [Local Data Store Design](../docs/technical/client/local-data-store.md#submission-media)),
+    which keeps it across restarts. Nothing uploads media to the server
+    yet. The front or rear
     camera is requested from the camera app with the extras common camera
     apps honor; Android has no documented way to choose another app's camera,
     so some camera apps open on their own default. See
@@ -256,6 +264,12 @@ device (the same list applies to the iOS app):
     permission there and capture again.
 -   **Rotation**: rotate the device while the camera is open; the photo is
     still attached on return.
--   **Offline**: capture in airplane mode, submit, restart the app, and
-    confirm the attachment is still on the pending record and uploads once
-    online; delete a record with attachments.
+-   **Kept on the device**: capture a photo and a long video, submit, and
+    confirm with the device file explorer that
+    `files/submission_media/<submission ID>/` holds both files and a
+    `manifest.json`, and that `files/media_capture/` is empty. Restart the
+    app and confirm they are still there. Capture, then close the form
+    without submitting: `files/media_capture/` is empty again. Media isn't
+    uploaded yet, so it doesn't appear in the web console.
+-   **Long video**: record several minutes of video and submit; the app
+    stays responsive and doesn't run out of memory.

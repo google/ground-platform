@@ -14,7 +14,7 @@
   See the License for the specific language governing permissions and
   limitations under the License.
 -->
-<!-- Files the app's FileProvider may share: the temporary files media is captured into. -->
+<!-- Files the app's FileProvider may share: the files media is captured into. -->
 <paths>
-  <cache-path name="media_capture" path="media_capture/" />
+  <files-path name="media_capture" path="media_capture/" />
 </paths>
