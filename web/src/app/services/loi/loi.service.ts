@@ -137,13 +137,17 @@ export class LocationOfInterestService {
   }
 
   /**
-   * Deletes the given LOI along with every submission collected for it.
+   * Deletes the given LOI along with the submissions the user may delete:
+   * every one for organizers, only their own for data collectors.
    *
-   * @param surveyId the id of the survey the LOI belongs to.
+   * @param survey the survey the LOI belongs to.
    * @param loiId the id of the LOI to delete.
    */
-  deleteLocationOfInterest(surveyId: string, loiId: string): Promise<void> {
-    return this.dataStore.deleteLocationOfInterest(surveyId, loiId);
+  deleteLocationOfInterest(survey: Survey, loiId: string): Promise<void> {
+    const ownerId = this.surveyService.canManageSurvey(survey)
+      ? undefined
+      : this.authService.getCurrentUser()?.id;
+    return this.dataStore.deleteLocationOfInterest(survey.id, loiId, ownerId);
   }
 
   /** A label for a given geometry type. Defaults to 'Polygon'. */

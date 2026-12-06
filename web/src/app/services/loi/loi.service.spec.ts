@@ -296,12 +296,28 @@ describe('LocationOfInterestService', () => {
   });
 
   describe('deleteLocationOfInterest', () => {
-    it('delegates to the data store', async () => {
-      await service.deleteLocationOfInterest(survey.id, loi1.id);
+    it('deletes every submission when the user manages the survey', async () => {
+      surveyServiceSpy.canManageSurvey.and.returnValue(true);
+
+      await service.deleteLocationOfInterest(survey, loi1.id);
 
       expect(dataStoreServiceSpy.deleteLocationOfInterest).toHaveBeenCalledWith(
         survey.id,
-        loi1.id
+        loi1.id,
+        undefined
+      );
+    });
+
+    // The rules only let collectors read and delete their own submissions.
+    it("deletes only the collector's own submissions otherwise", async () => {
+      surveyServiceSpy.canManageSurvey.and.returnValue(false);
+
+      await service.deleteLocationOfInterest(survey, loi1.id);
+
+      expect(dataStoreServiceSpy.deleteLocationOfInterest).toHaveBeenCalledWith(
+        survey.id,
+        loi1.id,
+        user.id
       );
     });
 
@@ -310,7 +326,7 @@ describe('LocationOfInterestService', () => {
       dataStoreServiceSpy.deleteLocationOfInterest.and.rejectWith(error);
 
       await expectAsync(
-        service.deleteLocationOfInterest(survey.id, loi1.id)
+        service.deleteLocationOfInterest(survey, loi1.id)
       ).toBeRejectedWith(error);
     });
   });

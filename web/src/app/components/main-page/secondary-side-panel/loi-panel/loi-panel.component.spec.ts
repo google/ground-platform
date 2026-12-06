@@ -251,7 +251,7 @@ describe('LocationOfInterestPanelComponent', () => {
     tick();
 
     expect(loiServiceSpy.deleteLocationOfInterest).toHaveBeenCalledWith(
-      mockSurvey.id,
+      mockSurvey,
       mockLoi.id
     );
     expect(navigationServiceSpy.clearLocationOfInterestId).toHaveBeenCalled();
