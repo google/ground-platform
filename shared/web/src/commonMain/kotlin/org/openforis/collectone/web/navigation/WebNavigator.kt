@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_link_unavailable
@@ -181,6 +183,17 @@ class WebNavigator(private val navController: NavHostController) : WebPageNaviga
     routes.drop(maxOf(shared, 1)).forEach { navController.navigate(it) }
   }
 
+  /**
+   * Suspends until the page change in progress, if any, has finished: the `NavHost` keeps the page
+   * being left on screen until the new one has replaced it, and until then both are composed.
+   *
+   * Gives up after [SETTLE_TIMEOUT_MILLIS], so that navigation carries on even if a page change
+   * never reports its end.
+   */
+  suspend fun awaitSettled() {
+    withTimeoutOrNull(SETTLE_TIMEOUT_MILLIS) { navController.visibleEntries.first { it.size <= 1 } }
+  }
+
   /** Drops in-place route overrides for back-stack entries that have been popped. */
   private fun pruneUpdatedRoutes() {
     if (_updatedRoutes.value.isEmpty()) return
@@ -193,6 +206,9 @@ class WebNavigator(private val navController: NavHostController) : WebPageNaviga
     _notice.value = null
   }
 }
+
+/** Page changes take a few frames; far longer than this means one didn't report its end. */
+private const val SETTLE_TIMEOUT_MILLIS = 1_000L
 
 /** Whether [other] updates the same open page in place (e.g. step, tab, section, or focus). */
 private fun WebRoute.isSamePageAs(other: WebRoute): Boolean =

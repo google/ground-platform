@@ -15,6 +15,8 @@
 package org.openforis.collectone.web.navigation
 
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /**
@@ -23,6 +25,12 @@ import kotlinx.coroutines.launch
  *   replacing the current one when the page was replaced or updated in place.
  * - Each history entry stores the whole back stack, so the browser's Back and Forward buttons, and
  *   reloading the page, restore it.
+ *
+ * Moves through the history are applied one page change at a time: the next one waits until the
+ * page being left is gone ([WebNavigator.awaitSettled]) and then restores the entry the browser is
+ * on by then, skipping any it passed through meanwhile. Starting a page change while the previous
+ * one is still replacing its page (Back and Forward in quick succession) could leave two copies of
+ * a page on screen and in the accessibility tree.
  */
 class BrowserHistoryBinding(
   private val history: BrowserHistory,
@@ -37,18 +45,28 @@ class BrowserHistoryBinding(
   suspend fun bind(keepInitialUrl: Boolean = false, onLinkOpened: (WebLink) -> Unit) =
     coroutineScope {
       launch {
-        history.pops.collect { state ->
-          val routes = decodeBackStack(state)
-          if (routes != null) {
-            navigator.restore(routes)
-          } else {
-            onLinkOpened(WebUrls.parse(history.path, history.hash))
+        history.pops
+          .onEach { receivedPops++ }
+          // Only the entry the browser ends up on matters.
+          .conflate()
+          .collect {
+            val pop = receivedPops
+            navigator.awaitSettled()
+            // The browser's current entry, which may be a later one than this event's.
+            val routes = decodeBackStack(history.state)
+            if (routes != null) {
+              navigator.restore(routes)
+            } else {
+              onLinkOpened(WebUrls.parse(history.path, history.hash))
+            }
+            restoredPops = pop
           }
-        }
       }
       var skipNextWrite = keepInitialUrl
       navigator.backStackChanges.collect { routes ->
-        if (skipNextWrite) {
+        if (skipNextWrite || restoredPops != receivedPops) {
+          // The initial URL stays, or the browser has moved to another entry that is about to be
+          // restored: writing this back stack now would overwrite that entry's own.
           skipNextWrite = false
           navigator.takeReplacesHistoryEntry()
         } else {
@@ -56,6 +74,10 @@ class BrowserHistoryBinding(
         }
       }
     }
+
+  /** How many moves through the history the browser reported, and how many were restored. */
+  private var receivedPops = 0
+  private var restoredPops = 0
 
   /**
    * Synchronizes [routes] to [history], replacing the current history entry on initial load,
