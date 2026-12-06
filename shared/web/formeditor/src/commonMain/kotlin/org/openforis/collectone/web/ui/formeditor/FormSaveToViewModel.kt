@@ -19,11 +19,13 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.addingRule
 import org.openforis.collectone.app.domain.model.editor.defaultStatusRule
 import org.openforis.collectone.app.domain.model.editor.movingRule
+import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.model.editor.withDefaultBadge
 import org.openforis.collectone.app.domain.model.editor.withEnabled
 import org.openforis.collectone.app.domain.model.editor.withRenamedTargetDataset
@@ -95,6 +97,20 @@ class FormSaveToViewModel(
     draftEditing.mutateForm(formKey) {
       it.copy(saveTo = it.saveTo.withMapping(questionKey, property))
     }
+
+  override fun setLabelQuestion(questionKey: String) {
+    val linked = currentDatasets.firstOrNull { it.isLinkedToThisForm } ?: return
+    val candidates =
+      FormDatasetLinks.labelQuestions(
+        currentForm,
+        linked.properties.map { it.name },
+        linked.keyProperty,
+      )
+    val question = candidates.firstOrNull { it.key == questionKey } ?: return
+    draftEditing.mutateDraftForForm(formKey) { draft ->
+      draft.withDataset(linked.key) { it.copy(labelProperty = question.name) }
+    }
+  }
 
   /** Follows a rename of dataset [oldId] so this Form keeps updating it. */
   fun renameTargetDataset(oldId: String, newId: String) =

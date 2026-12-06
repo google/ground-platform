@@ -107,6 +107,31 @@ internal fun SurveyDraftEditingRepository.mutateForm(
   }
 }
 
+/**
+ * Applies [transform] to the survey draft on behalf of Form [formKey], for Form settings stored
+ * outside the Form itself (such as the label of the dataset it adds to), and records the resulting
+ * [SurveyEditorMutation] on that Form's undo history. Ignored while read-only or when [transform]
+ * changes nothing.
+ */
+internal fun SurveyDraftEditingRepository.mutateDraftForForm(
+  formKey: String,
+  transform: (SurveyEditorDraft) -> SurveyEditorDraft,
+) {
+  if (isReadOnly) return
+  val selectedKey = formEditing(formKey).selectedKey
+  val beforeDraft = draft
+  edit { it.copy(draft = transform(it.draft)) }
+  val mutation =
+    SurveyEditorMutation.between(
+      before = beforeDraft,
+      after = draft,
+      formKey = formKey,
+      selectedQuestionKeyBefore = selectedKey,
+      selectedQuestionKeyAfter = selectedKey,
+    ) ?: return
+  updateFormEditing(formKey) { s -> s.copy(undoRedo = s.undoRedo.record(mutation)) }
+}
+
 /** Replaces question [key] in Form [formKey] with [transform] of it. */
 internal fun SurveyDraftEditingRepository.updateFormQuestion(
   formKey: String,

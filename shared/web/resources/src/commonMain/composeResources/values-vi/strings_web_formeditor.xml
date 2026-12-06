@@ -502,6 +502,14 @@
   <string name="formeditor_save_to_update_unavailable">Thêm một lớp bản đồ hoặc bảng dữ liệu khác vào khảo sát để dùng tùy chọn này.</string>
   <string name="formeditor_save_to_update_description">Mỗi bài gửi thay đổi thuộc tính của một đối tượng đã có.</string>
   <string name="formeditor_submissions_always_kept">Bài gửi luôn được giữ lại, nên mọi thay đổi đều có bản ghi về người thực hiện và thời điểm thực hiện.</string>
+  <!-- Dropdown choosing the text question whose answer names each new map feature or table row. -->
+  <string name="formeditor_label_field">Trường nhãn</string>
+  <!-- %1$s: name of the map layer or data table submissions are added to. -->
+  <string name="formeditor_label_field_help">Được hiển thị làm tên của mỗi mục mà biểu mẫu này thêm vào %1$s. Giữ nguyên cho đến khi bạn thay đổi.</string>
+  <!-- %1$s: name of the map layer or data table submissions are added to. -->
+  <string name="formeditor_label_field_empty_help">Thêm một câu hỏi văn bản để gắn nhãn cho các mục được thêm vào %1$s.</string>
+  <!-- Shown in the label field dropdown when the form has no text question to pick. -->
+  <string name="formeditor_label_field_none">Không có</string>
   <string name="formeditor_update_target_label">Lớp bản đồ hoặc bảng dữ liệu cần cập nhật</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
   <string name="formeditor_dataset_kind_map_layer">Lớp bản đồ</string>

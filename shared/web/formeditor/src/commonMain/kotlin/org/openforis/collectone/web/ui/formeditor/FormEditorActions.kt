@@ -318,6 +318,12 @@ interface SaveToActions {
 
   /** Saves the answer to [questionKey] into [property], or stops saving it when `null`. */
   fun setMapping(questionKey: String, property: String?)
+
+  /**
+   * Labels the features or rows this Form adds with the answer to free-text question [questionKey],
+   * by making it the label property of the Map layer or Data table linked to this Form.
+   */
+  fun setLabelQuestion(questionKey: String) {}
 }
 
 /** Conditional status markers that submissions set on the features they save to. */

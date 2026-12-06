@@ -513,6 +513,14 @@
   <string name="formeditor_save_to_update_unavailable">Añada otra capa de mapa o tabla de datos a la encuesta para usar esta opción.</string>
   <string name="formeditor_save_to_update_description">Cada envío cambia propiedades de un elemento que ya existe.</string>
   <string name="formeditor_submissions_always_kept">Los envíos siempre se conservan, por lo que cada cambio queda registrado con quién lo hizo y cuándo.</string>
+  <!-- Dropdown choosing the text question whose answer names each new map feature or table row. -->
+  <string name="formeditor_label_field">Campo de etiqueta</string>
+  <!-- %1$s: name of the map layer or data table submissions are added to. -->
+  <string name="formeditor_label_field_help">Se muestra como el nombre de cada elemento que este formulario añade a %1$s. Se mantiene hasta que lo cambies.</string>
+  <!-- %1$s: name of the map layer or data table submissions are added to. -->
+  <string name="formeditor_label_field_empty_help">Añade una pregunta de texto para etiquetar los elementos añadidos a %1$s.</string>
+  <!-- Shown in the label field dropdown when the form has no text question to pick. -->
+  <string name="formeditor_label_field_none">Ninguno</string>
   <string name="formeditor_update_target_label">Capa de mapa o tabla de datos que se actualizará</string>
   <!-- Kind of dataset, shown after its name in a dropdown. -->
   <string name="formeditor_dataset_kind_map_layer">Capa de mapa</string>

@@ -364,7 +364,7 @@ class FormDatasetLinksTest {
   }
 
   @Test
-  fun labelPropertyFor_prefersNamesThenIdentifiersThenChoicesThenText() {
+  fun labelPropertyFor_prefersNamedTextThenAnyTextThenASingleChoice() {
     fun labelOf(vararg questions: EditorQuestion): String {
       val form = form(*questions)
       return FormDatasetLinks.labelPropertyFor(form, FormDatasetLinks.linkedProperties(form), "id")
@@ -382,8 +382,11 @@ class FormDatasetLinksTest {
       ),
     )
     assertEquals("permit_id", labelOf(consent, notes, q("permit_id")))
-    assertEquals("data_consent", labelOf(notes, consent))
-    assertEquals("notes", labelOf(notes, q("count", EditorQuestionType.NUMBER)))
+    // Free text wins over a choice asked first, or one named like a name.
+    assertEquals("notes", labelOf(consent, notes, q("remarks")))
+    assertEquals("notes", labelOf(q("crop_name", EditorQuestionType.SELECT_ONE), notes))
+    // Without any free-text question, the first single choice labels.
+    assertEquals("data_consent", labelOf(q("count", EditorQuestionType.NUMBER), consent))
     // Numbers, dates, multiple choices, media, and geometries make poor labels: the key labels.
     assertEquals(
       "id",
@@ -400,6 +403,108 @@ class FormDatasetLinksTest {
     assertEquals(
       "code",
       FormDatasetLinks.labelPropertyFor(form, FormDatasetLinks.formProperties(form), "code"),
+    )
+  }
+
+  @Test
+  fun labelQuestions_areTheFreeTextQuestionsSavedToTheDatasetExceptItsKey() {
+    val form =
+      form(
+        q("code"),
+        q("species", EditorQuestionType.SELECT_ONE),
+        q("notes"),
+        q("intro", EditorQuestionType.NOTE),
+        q("unsaved"),
+        q("owner_name"),
+      )
+
+    assertEquals(
+      listOf("notes", "owner_name"),
+      FormDatasetLinks.labelQuestions(
+          form,
+          listOf("code", "species", "notes", "owner_name"),
+          keyProperty = "code",
+        )
+        .map { it.name },
+    )
+  }
+
+  @Test
+  fun syncedWithForm_keepsTheLabelOnceSettled() {
+    val notesOnly = form(q("notes"))
+    val layer = FormDatasetLinks.newLinkedDataset(notesOnly, "d9", "f8", "Sites", "sites")
+    assertEquals("notes", layer.labelProperty)
+
+    // A better-named question added later, even ahead of it, doesn't take the label over.
+    val withName = form(q("site_name"), q("notes"))
+    val synced = FormDatasetLinks.syncedWithForm(layer, withName, previous = notesOnly)
+    assertEquals("notes", synced.labelProperty)
+
+    // Nor does a label the organizer or an earlier version picked that isn't free text.
+    val species = q("species", EditorQuestionType.SELECT_ONE)
+    val chosen = synced.copy(labelProperty = "species")
+    assertEquals(
+      "species",
+      FormDatasetLinks.syncedWithForm(chosen, form(q("site_name"), q("notes"), species))
+        .labelProperty,
+    )
+  }
+
+  @Test
+  fun syncedWithForm_labelFollowsItsRenamedQuestion() {
+    val before = form(q("text_1"), q("site_name"))
+    val layer =
+      FormDatasetLinks.newLinkedDataset(before, "d9", "f8", "Sites", "sites")
+        .copy(labelProperty = "text_1")
+    val after = form(q("text_1").copy(name = "remarks"), q("site_name"))
+
+    assertEquals(
+      "remarks",
+      FormDatasetLinks.syncedWithForm(layer, after, previous = before).labelProperty,
+    )
+  }
+
+  @Test
+  fun syncedWithForm_picksALabelOnlyWhenThereIsNoneToKeep() {
+    // Labeled by its key so far: the first free-text question added becomes the label.
+    val empty = form(q("count", EditorQuestionType.NUMBER))
+    val layer = FormDatasetLinks.newLinkedDataset(empty, "d9", "f8", "Sites", "sites")
+    assertEquals("id", layer.labelProperty)
+    val withText = form(q("count", EditorQuestionType.NUMBER), q("notes"))
+    val labeled = FormDatasetLinks.syncedWithForm(layer, withText, previous = empty)
+    assertEquals("notes", labeled.labelProperty)
+
+    // The label question is removed: the best remaining free-text question takes over.
+    val replaced = form(q("remarks"), q("site_name"))
+    assertEquals(
+      "site_name",
+      FormDatasetLinks.syncedWithForm(labeled, replaced, previous = withText).labelProperty,
+    )
+  }
+
+  @Test
+  fun labelQuestion_isTheOneSavedToTheLabelProperty_elseTheDefault() {
+    fun target(labelProperty: String) =
+      EditorDataset(
+        id = "sites",
+        displayName = "Sites",
+        isMapLayer = true,
+        keyProperty = "id",
+        labelProperty = labelProperty,
+        properties =
+          listOf("id", "species", "notes", "site_name").map {
+            EditorDatasetProperty(it, it, EditorPropertyKind.TEXT)
+          },
+      )
+    val form = form(q("species", EditorQuestionType.SELECT_ONE), q("notes"), q("site_name"))
+
+    assertEquals("notes", FormDatasetLinks.labelQuestion(form, target("notes"))?.name)
+    assertEquals("species", FormDatasetLinks.labelQuestion(form, target("species"))?.name)
+    // Still labeled by the key: the default pick, not simply the first question.
+    assertEquals("site_name", FormDatasetLinks.labelQuestion(form, target("id"))?.name)
+    assertEquals(
+      null,
+      FormDatasetLinks.labelQuestion(form(q("n", EditorQuestionType.NUMBER)), target("id")),
     )
   }
 

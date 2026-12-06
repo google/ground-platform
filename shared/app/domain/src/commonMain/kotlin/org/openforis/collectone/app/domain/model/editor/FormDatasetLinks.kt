@@ -88,29 +88,67 @@ object FormDatasetLinks {
   }
 
   /**
-   * The property of [properties] (a dataset fed by [form]) that best labels its features or rows in
-   * choice lists, map callouts, and tables: the answer to a free-text question asking for a name
-   * (`producer_name`), else for an identifier or code (`permit_id`), else the first single-choice
-   * answer, else the first free-text one. Geometry, media, multiple-choice, number, and date
-   * answers make poor labels and are skipped; with nothing better, it's [keyProperty].
+   * Questions of [form] an organizer can pick to label the features or rows of a dataset holding
+   * [propertyNames], keyed by [keyProperty]: its free-text questions saved to the dataset, in Form
+   * order. The key is an ID rather than a label, so it isn't offered.
+   */
+  fun labelQuestions(
+    form: EditorForm,
+    propertyNames: Collection<String>,
+    keyProperty: String,
+  ): List<EditorQuestion> =
+    form.questions.filter {
+      it.type == EditorQuestionType.TEXT && it.name != keyProperty && it.name in propertyNames
+    }
+
+  /**
+   * The question of [form] picked to label the features or rows of a dataset holding
+   * [propertyNames], keyed by [keyProperty], when the organizer hasn't chosen one. Of its
+   * [labelQuestions], that's one asking for a name (`producer_name`), else for an identifier or
+   * code (`permit_id`), else the first. A Form without any free-text question is labeled by its
+   * first single-choice answer instead, so its features don't all share one label. `null` when the
+   * Form has neither.
+   */
+  fun defaultLabelQuestion(
+    form: EditorForm,
+    propertyNames: Collection<String>,
+    keyProperty: String,
+  ): EditorQuestion? {
+    val candidates = labelQuestions(form, propertyNames, keyProperty)
+    fun EditorQuestion.hasNameToken(vararg tokens: String) =
+      name.lowercase().split('_').any { it in tokens }
+    return candidates.firstOrNull { it.hasNameToken("name", "title") }
+      ?: candidates.firstOrNull { it.hasNameToken("id", "code", "number") }
+      ?: candidates.firstOrNull()
+      ?: form.questions.firstOrNull {
+        it.type == EditorQuestionType.SELECT_ONE &&
+          it.name != keyProperty &&
+          it.name in propertyNames
+      }
+  }
+
+  /**
+   * The question of [form] whose answer labels the features or rows it adds to [target]: the one
+   * saved to the dataset's label property, else (while the label property is still a placeholder
+   * such as the key) the [defaultLabelQuestion], or `null` when the Form has no question to label
+   * with.
+   */
+  fun labelQuestion(form: EditorForm, target: EditorDataset): EditorQuestion? =
+    form.questions.firstOrNull { it.name == target.labelProperty }
+      ?: defaultLabelQuestion(form, target.properties.map { it.name }, target.keyProperty)
+
+  /**
+   * The property of [properties] (a dataset fed by [form]) that labels its features or rows in
+   * choice lists, map callouts, and tables until the organizer picks another: the answer to the
+   * Form's [defaultLabelQuestion], or [keyProperty] when it has none. Geometry, media,
+   * multiple-choice, number, and date answers make poor labels and are never picked.
    */
   fun labelPropertyFor(
     form: EditorForm,
     properties: List<EntityProperty>,
     keyProperty: String,
-  ): String {
-    val names = properties.map { it.name }.toSet() - keyProperty
-    val candidates = form.questions.filter { it.name in names }
-    fun EditorQuestion.isText() = type == EditorQuestionType.TEXT
-    fun EditorQuestion.hasNameToken(vararg tokens: String) =
-      name.lowercase().split('_').any { it in tokens }
-    val ranked =
-      candidates.firstOrNull { it.isText() && it.hasNameToken("name", "title") }
-        ?: candidates.firstOrNull { it.isText() && it.hasNameToken("id", "code", "number") }
-        ?: candidates.firstOrNull { it.type == EditorQuestionType.SELECT_ONE }
-        ?: candidates.firstOrNull { it.isText() }
-    return ranked?.name ?: keyProperty
-  }
+  ): String =
+    defaultLabelQuestion(form, properties.map { it.name }, keyProperty)?.name ?: keyProperty
 
   /**
    * A new [kind] dataset [key] linked to Form [formKey] (so submissions of [form] add its features
@@ -145,8 +183,18 @@ object FormDatasetLinks {
    * [dataset] with its schema synchronized to the questions of the Form it's linked to. The dataset
    * is a Map layer if the form has a geometry question (whose type sets the layer's point / line /
    * polygon kind, unless the layer's plots are generated), otherwise a Data table.
+   *
+   * The label property is settled once and then left alone, so labels don't change under the
+   * organizer: it's kept while the question it comes from is in the Form, and follows that question
+   * when it's renamed since [previous] (the Form before this change). A label is picked
+   * ([labelPropertyFor]) only when there is none to keep: the label question was removed, or the
+   * dataset is still labeled by its key because the Form had no question to label with so far.
    */
-  fun syncedWithForm(dataset: EntityDataset, form: EditorForm): EntityDataset {
+  fun syncedWithForm(
+    dataset: EntityDataset,
+    form: EditorForm,
+    previous: EditorForm? = null,
+  ): EntityDataset {
     val kind = datasetKindFor(form)
     val formProps = formProperties(form, kind)
     // Retain the existing key property if not in the form, or ensure at least one property exists.
@@ -171,8 +219,14 @@ object FormDatasetLinks {
     val keyProp =
       if (combinedProps.any { it.name == dataset.keyProperty }) dataset.keyProperty
       else combinedProps.first().name
+    val renamedLabel =
+      previous
+        ?.questions
+        ?.firstOrNull { it.name == dataset.labelProperty }
+        ?.let { old -> form.questions.firstOrNull { it.key == old.key }?.name }
+    val currentLabel = renamedLabel ?: dataset.labelProperty
     val labelProp =
-      if (activeProps.any { it.name == dataset.labelProperty }) dataset.labelProperty
+      if (currentLabel != keyProp && activeProps.any { it.name == currentLabel }) currentLabel
       else labelPropertyFor(form, activeProps, keyProp)
     return dataset.copy(
       kind = kind,

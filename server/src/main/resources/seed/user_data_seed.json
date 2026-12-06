@@ -42684,7 +42684,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/ecosystem_type"
+                  "calculateExpression": "/data/species_planted"
                 }
               ],
               "actions": [
@@ -42701,7 +42701,7 @@
                 {
                   "dataset": "ecosystem_restoration_site_check",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/ecosystem_type",
+                  "labelExpression": "/data/species_planted",
                   "createCondition": "1",
                   "propertyMappings": [
                     {
@@ -43491,7 +43491,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/ecosystem_type"
+                  "calculateExpression": "/data/species_planted"
                 }
               ],
               "actions": [
@@ -43508,7 +43508,7 @@
                 {
                   "dataset": "ecosystem_restoration_site_check",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/ecosystem_type",
+                  "labelExpression": "/data/species_planted",
                   "createCondition": "1",
                   "propertyMappings": [
                     {
@@ -44475,7 +44475,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/management_zone"
+                  "calculateExpression": "/data/species_observed"
                 }
               ],
               "actions": [
@@ -44492,7 +44492,7 @@
                 {
                   "dataset": "protected_area_patrol_threat_check",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/management_zone",
+                  "labelExpression": "/data/species_observed",
                   "createCondition": "1",
                   "propertyMappings": [
                     {
@@ -45391,7 +45391,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/management_zone"
+                  "calculateExpression": "/data/species_observed"
                 }
               ],
               "actions": [
@@ -45408,7 +45408,7 @@
                 {
                   "dataset": "protected_area_patrol_threat_check",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/management_zone",
+                  "labelExpression": "/data/species_observed",
                   "createCondition": "1",
                   "propertyMappings": [
                     {
@@ -52328,7 +52328,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/forest_stratum"
+                  "calculateExpression": "/data/species"
                 }
               ],
               "actions": [
@@ -52345,7 +52345,7 @@
                 {
                   "dataset": "forest_carbon_biomass_inventory_plot",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/forest_stratum",
+                  "labelExpression": "/data/species",
                   "createCondition": "1",
                   "propertyMappings": [
                     {
@@ -53194,7 +53194,7 @@
                   "fieldPath": "orx:meta/entities:entity/entities:label",
                   "type": "TYPE_STRING",
                   "readOnly": true,
-                  "calculateExpression": "/data/forest_stratum"
+                  "calculateExpression": "/data/species"
                 }
               ],
               "actions": [
@@ -53211,7 +53211,7 @@
                 {
                   "dataset": "forest_carbon_biomass_inventory_plot",
                   "entityIdExpression": "uuid()",
-                  "labelExpression": "/data/forest_stratum",
+                  "labelExpression": "/data/species",
                   "createCondition": "1",
                   "propertyMappings": [
                     {

@@ -44,6 +44,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
+import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.hasGeometry
@@ -66,6 +67,10 @@ import org.openforis.collectone.web.resources.formeditor_find_by_selected_table_
 import org.openforis.collectone.web.resources.formeditor_find_map_feature_by
 import org.openforis.collectone.web.resources.formeditor_find_table_row_by
 import org.openforis.collectone.web.resources.formeditor_geometry_location
+import org.openforis.collectone.web.resources.formeditor_label_field
+import org.openforis.collectone.web.resources.formeditor_label_field_empty_help
+import org.openforis.collectone.web.resources.formeditor_label_field_help
+import org.openforis.collectone.web.resources.formeditor_label_field_none
 import org.openforis.collectone.web.resources.formeditor_matches_property
 import org.openforis.collectone.web.resources.formeditor_picked_from_list
 import org.openforis.collectone.web.resources.formeditor_property_already_updated
@@ -143,7 +148,11 @@ internal fun SaveToEditor(
       onClick = { onSaveToModeChange(SaveToMode.UPDATE) },
     )
   }
-  if (saveTo.mode == SaveToMode.UPDATE) UpdateSettings(uiState, saveToActions, targets)
+  if (saveTo.mode == SaveToMode.UPDATE) {
+    UpdateSettings(uiState, saveToActions, targets)
+  } else if (linked != null) {
+    LabelFieldSelector(uiState, saveToActions, linked)
+  }
   Text(
     text = stringResource(Res.string.formeditor_submissions_always_kept),
     style = MaterialTheme.typography.bodySmall,
@@ -151,6 +160,38 @@ internal fun SaveToEditor(
   )
   HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   StatusMarkerEditor(uiState, statusRuleActions)
+}
+
+/**
+ * Picks the free-text question whose answer labels each feature or row the Form adds to [linked].
+ */
+@Composable
+private fun LabelFieldSelector(
+  uiState: FormEditorUiState,
+  actions: SaveToActions,
+  linked: EditorDataset,
+) {
+  val form = uiState.form
+  val options =
+    FormDatasetLinks.labelQuestions(form, linked.properties.map { it.name }, linked.keyProperty)
+  val current = FormDatasetLinks.labelQuestion(form, linked)
+  DropdownSelector(
+    label = stringResource(Res.string.formeditor_label_field),
+    selectedText =
+      current?.let { it.label.ifBlank { it.name } }
+        ?: stringResource(Res.string.formeditor_label_field_none),
+    options = options,
+    optionText = { it.label.ifBlank { it.name } },
+    optionIcon = { questionTypeIcon(it.type) },
+    onSelect = { actions.setLabelQuestion(it.key) },
+    enabled = !uiState.isReadOnly && options.isNotEmpty(),
+    supportingText =
+      stringResource(
+        if (options.isEmpty()) Res.string.formeditor_label_field_empty_help
+        else Res.string.formeditor_label_field_help,
+        linked.displayName,
+      ),
+  )
 }
 
 @Composable
