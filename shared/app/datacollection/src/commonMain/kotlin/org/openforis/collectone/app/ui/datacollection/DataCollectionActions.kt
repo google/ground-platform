@@ -175,6 +175,12 @@ interface RecordShareActions {
   /** Generates the submission's PDF and opens the Share PDF sheet to share, save, or preview it. */
   fun shareSubmissionPdf(submissionId: String)
 
+  /** Generates the map feature's PDF and opens it in the device's PDF viewer (`View PDF`). */
+  fun viewEntityPdf(entityId: String)
+
+  /** Generates the submission's PDF and opens it in the device's PDF viewer (`View PDF`). */
+  fun viewSubmissionPdf(submissionId: String)
+
   /** Generates the map feature's PDF and saves it straight away (web dashboard). */
   fun downloadEntityPdf(entityId: String)
 

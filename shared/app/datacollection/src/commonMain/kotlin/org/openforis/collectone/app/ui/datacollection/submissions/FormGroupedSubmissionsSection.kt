@@ -26,7 +26,7 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,8 +48,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_form_action_subtitle
 import org.openforis.collectone.app.resources.app_latest
 import org.openforis.collectone.app.resources.app_more_submission_actions
-import org.openforis.collectone.app.resources.app_share_pdf
-import org.openforis.collectone.app.resources.app_share_submission_pdf
+import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.resources.app_submission_details
 import org.openforis.collectone.app.resources.app_target_no_feature
 import org.openforis.collectone.app.resources.app_target_no_feature_with_location
@@ -79,7 +78,7 @@ internal fun FormGroupedSubmissionsSection(
   showFormActionSubtitle: Boolean,
   onSelectSubmission: (SubmissionPreviewItem) -> Unit,
   expandedSubmission: SubmissionDetailsUiState? = null,
-  onSharePdf: ((String) -> Unit)? = null,
+  onViewPdf: ((String) -> Unit)? = null,
   onCycleSyncStatus: ((String) -> Unit)? = null,
   isSidePanel: Boolean = false,
 ) {
@@ -100,7 +99,7 @@ internal fun FormGroupedSubmissionsSection(
             showTargetEntityLabel = showTargetEntityLabel,
             expandedDetails = expandedDetails,
             onToggle = { onSelectSubmission(sub) },
-            onSharePdf = onSharePdf?.let { share -> { share(sub.id) } },
+            onViewPdf = onViewPdf?.let { share -> { share(sub.id) } },
             onCycleSyncStatus = onCycleSyncStatus?.let { cycle -> { cycle(sub.id) } },
             isSidePanel = isSidePanel,
           )
@@ -153,7 +152,7 @@ private fun ExpandableSubmissionCard(
   showTargetEntityLabel: Boolean,
   expandedDetails: SubmissionDetailsUiState?,
   onToggle: () -> Unit,
-  onSharePdf: (() -> Unit)?,
+  onViewPdf: (() -> Unit)?,
   onCycleSyncStatus: (() -> Unit)?,
   isSidePanel: Boolean,
 ) {
@@ -191,7 +190,7 @@ private fun ExpandableSubmissionCard(
         if (expandedDetails != null) {
           SubmissionInlineDetails(
             uiState = expandedDetails,
-            onSharePdf = onSharePdf,
+            onViewPdf = onViewPdf,
             onCycleSyncStatus = onCycleSyncStatus,
             isSidePanel = isSidePanel,
           )
@@ -290,7 +289,7 @@ private fun SubmissionRowSummary(
 @Composable
 private fun SubmissionInlineDetails(
   uiState: SubmissionDetailsUiState,
-  onSharePdf: (() -> Unit)?,
+  onViewPdf: (() -> Unit)?,
   onCycleSyncStatus: (() -> Unit)?,
   isSidePanel: Boolean,
 ) {
@@ -299,18 +298,18 @@ private fun SubmissionInlineDetails(
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    if (isSidePanel && onSharePdf != null) {
+    if (isSidePanel && onViewPdf != null) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         DetailsOverflowMenu(
-          actions = listOf(downloadPdfMenuAction(onSharePdf)),
+          actions = listOf(downloadPdfMenuAction(onViewPdf)),
           contentDescription = stringResource(Res.string.app_more_submission_actions),
         )
       }
-    } else if (!isSidePanel && (uiState.showsSyncStatus || onSharePdf != null)) {
+    } else if (!isSidePanel && (uiState.showsSyncStatus || onViewPdf != null)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -321,12 +320,12 @@ private fun SubmissionInlineDetails(
             onClick = onCycleSyncStatus,
           )
         }
-        if (onSharePdf != null) {
+        if (onViewPdf != null) {
           AssistChip(
-            onClick = onSharePdf,
+            onClick = onViewPdf,
             label = {
               Text(
-                text = stringResource(Res.string.app_share_pdf),
+                text = stringResource(Res.string.app_view_pdf),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -335,8 +334,8 @@ private fun SubmissionInlineDetails(
             },
             leadingIcon = {
               Icon(
-                imageVector = Icons.Outlined.Share,
-                contentDescription = stringResource(Res.string.app_share_submission_pdf),
+                imageVector = Icons.Outlined.PictureAsPdf,
+                contentDescription = null,
                 modifier = Modifier.size(12.dp),
               )
             },

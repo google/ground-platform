@@ -25,7 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,8 +47,7 @@ import org.openforis.collectone.app.resources.app_collected_at
 import org.openforis.collectone.app.resources.app_data_collector
 import org.openforis.collectone.app.resources.app_more_submission_actions
 import org.openforis.collectone.app.resources.app_schema_version
-import org.openforis.collectone.app.resources.app_share_pdf
-import org.openforis.collectone.app.resources.app_share_submission_pdf
+import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.resources.app_target_no_feature
 import org.openforis.collectone.app.resources.app_target_no_feature_with_location
 import org.openforis.collectone.app.resources.app_target_with_entity
@@ -75,20 +74,20 @@ internal val MetadataIconTopInset = 2.dp
 
 /**
  * Full Submission Details Card shown when a submission in a 1:N list or List view is clicked.
- * - [onSharePdf]: shares the submission's PDF on mobile; downloads it from the web side panel's
- *   overflow menu.
+ * - [onViewPdf]: opens the submission's PDF in the device's PDF viewer on mobile (`View PDF`);
+ *   downloads it from the web side panel's overflow menu.
  * - [onCycleSyncStatus]: tapping the mobile sync status badge (simulated uploads in the workbench).
  *   The badge shows only for this device's own uploads
  *   ([SubmissionDetailsUiState.showsSyncStatus]).
  * - [isSidePanel]: the web layout, with an overflow menu instead of the mobile sync status and
- *   Share PDF chips, and distance and bearing badges on geometry answers.
+ *   View PDF chips, and distance and bearing badges on geometry answers.
  */
 @Composable
 fun SubmissionFullDetailsCard(
   uiState: SubmissionDetailsUiState,
   backLabel: String,
   onBack: () -> Unit,
-  onSharePdf: () -> Unit,
+  onViewPdf: () -> Unit,
   onCycleSyncStatus: () -> Unit = {},
   isSidePanel: Boolean = false,
   showBackButton: Boolean = true,
@@ -135,7 +134,7 @@ fun SubmissionFullDetailsCard(
           }
           if (isSidePanel) {
             DetailsOverflowMenu(
-              actions = listOf(downloadPdfMenuAction(onSharePdf)),
+              actions = listOf(downloadPdfMenuAction(onViewPdf)),
               contentDescription = stringResource(Res.string.app_more_submission_actions),
             )
           }
@@ -162,10 +161,10 @@ fun SubmissionFullDetailsCard(
             }
 
             AssistChip(
-              onClick = { onSharePdf() },
+              onClick = { onViewPdf() },
               label = {
                 Text(
-                  text = stringResource(Res.string.app_share_pdf),
+                  text = stringResource(Res.string.app_view_pdf),
                   style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
@@ -174,8 +173,8 @@ fun SubmissionFullDetailsCard(
               },
               leadingIcon = {
                 Icon(
-                  imageVector = Icons.Outlined.Share,
-                  contentDescription = stringResource(Res.string.app_share_submission_pdf),
+                  imageVector = Icons.Outlined.PictureAsPdf,
+                  contentDescription = null,
                   modifier = Modifier.size(12.dp),
                 )
               },

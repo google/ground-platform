@@ -62,4 +62,7 @@ class SessionEntityDetailsActions(
 
   override fun shareSubmissionPdf(submissionId: String) =
     recordSharing.shareSubmissionPdf(submissionId)
+
+  override fun viewSubmissionPdf(submissionId: String) =
+    recordSharing.viewSubmissionPdf(submissionId)
 }

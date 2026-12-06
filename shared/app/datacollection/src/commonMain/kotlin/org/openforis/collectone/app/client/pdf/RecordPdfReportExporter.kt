@@ -63,7 +63,8 @@ class RecordPdfReportExporter(
 
   override fun save(report: RecordReport) = client.save(report.fileName, report.bytes)
 
-  override fun preview(report: RecordReport) = client.preview(report.fileName, report.bytes)
+  override fun preview(report: RecordReport): Boolean =
+    client.preview(report.fileName, report.bytes)
 
   override fun share(
     report: RecordReport,

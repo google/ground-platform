@@ -56,6 +56,8 @@ class RecordDetailsChoiceColorUiTest {
       override fun shareEntityPdf(entityId: String) = Unit
 
       override fun shareSubmissionPdf(submissionId: String) = Unit
+
+      override fun viewSubmissionPdf(submissionId: String) = Unit
     }
 
   @Test
@@ -94,7 +96,7 @@ class RecordDetailsChoiceColorUiTest {
             ),
           backLabel = "Back",
           onBack = {},
-          onSharePdf = {},
+          onViewPdf = {},
         )
       }
     }

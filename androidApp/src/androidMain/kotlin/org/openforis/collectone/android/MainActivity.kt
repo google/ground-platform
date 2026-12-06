@@ -30,6 +30,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.client.pdf.AndroidPdfViewer
 import org.openforis.collectone.app.ui.common.AndroidMediaCaptureHost
 import org.openforis.collectone.app.ui.session.RequireUserDataService
 import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
@@ -66,6 +67,7 @@ class MainActivity : ComponentActivity() {
     MobileSyncRuntime.initialize(this)
     SignInHost.attach(this)
     AndroidMediaCaptureHost.attach(this)
+    AndroidPdfViewer.installed = AndroidPdfFileViewer(applicationContext)
     enableEdgeToEdge()
     hasAskedForLocation = savedInstanceState?.getBoolean(HAS_ASKED_FOR_LOCATION) ?: false
     followLocationQuestions()

@@ -45,8 +45,12 @@ interface PdfExportClient {
   /** Saves [bytes] as [fileName] (a browser download on the web). */
   fun save(fileName: String, bytes: ByteArray)
 
-  /** Opens [bytes] in the platform's PDF viewer (a new tab on the web), saving it if that fails. */
-  fun preview(fileName: String, bytes: ByteArray)
+  /**
+   * Opens [bytes] in the platform's PDF viewer: the device's PDF app on Android, a new tab on the
+   * web (which downloads the file instead when the browser blocks the tab). Returns false when no
+   * viewer could be opened.
+   */
+  fun preview(fileName: String, bytes: ByteArray): Boolean
 
   /**
    * Opens the system share sheet for [bytes] named [fileName]; falls back to [save] where file
@@ -60,8 +64,9 @@ interface PdfExportClient {
  * - **Web**: saves through a download link, previews in a new browser tab, and shares through the
  *   Web Share API (`navigator.share` with files), which opens the OS share sheet on Android, iOS,
  *   and other supporting browsers (`pdf-export-bridge.js`).
- * - **Android / iOS** (future `shared/mobile` actuals): `FileProvider` + `ACTION_SEND` and
- *   `UIActivityViewController` respectively.
+ * - **Android**: previews in the device's PDF viewer, through the [AndroidPdfViewer] the app
+ *   installs; saving and sharing write to the cache directory for now.
+ * - **iOS**: writes to the temporary directory for now.
  * - **JVM** (unit tests): writes to the temp directory.
  */
 class PlatformPdfExportClient : PdfExportClient {
@@ -70,7 +75,8 @@ class PlatformPdfExportClient : PdfExportClient {
 
   override fun save(fileName: String, bytes: ByteArray) = platformSavePdf(fileName, bytes)
 
-  override fun preview(fileName: String, bytes: ByteArray) = platformPreviewPdf(fileName, bytes)
+  override fun preview(fileName: String, bytes: ByteArray): Boolean =
+    platformPreviewPdf(fileName, bytes)
 
   override fun share(
     fileName: String,
@@ -84,7 +90,7 @@ internal expect fun platformCanShareFiles(): Boolean
 
 internal expect fun platformSavePdf(fileName: String, bytes: ByteArray)
 
-internal expect fun platformPreviewPdf(fileName: String, bytes: ByteArray)
+internal expect fun platformPreviewPdf(fileName: String, bytes: ByteArray): Boolean
 
 internal expect fun platformSharePdf(
   fileName: String,

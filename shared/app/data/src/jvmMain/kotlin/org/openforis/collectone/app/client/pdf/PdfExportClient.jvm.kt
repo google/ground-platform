@@ -27,8 +27,9 @@ internal actual fun platformSavePdf(fileName: String, bytes: ByteArray) {
   log.d { "Saved PDF to ${file.absolutePath}" }
 }
 
-internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray) {
+internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray): Boolean {
   platformSavePdf(fileName, bytes)
+  return true
 }
 
 internal actual fun platformSharePdf(

@@ -67,6 +67,19 @@
           android:name="android.support.FILE_PROVIDER_PATHS"
           android:resource="@xml/media_capture_paths" />
     </provider>
+    <!--
+      Lets the device's PDF viewer read the PDF reports the app generates (AndroidPdfFileViewer,
+      which builds the same authority).
+    -->
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.reports"
+        android:exported="false"
+        android:grantUriPermissions="true">
+      <meta-data
+          android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@xml/pdf_report_paths" />
+    </provider>
     <service
         android:name=".CollectOneFirebaseMessagingService"
         android:exported="false">

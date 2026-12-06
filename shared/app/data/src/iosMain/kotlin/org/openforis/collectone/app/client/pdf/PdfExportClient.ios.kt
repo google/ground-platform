@@ -44,8 +44,10 @@ internal actual fun platformSavePdf(fileName: String, bytes: ByteArray) {
   log.d { "Saved PDF to $path" }
 }
 
-internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray) {
+internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray): Boolean {
+  // No viewer yet: the file is only written to the temporary directory.
   platformSavePdf(fileName, bytes)
+  return false
 }
 
 internal actual fun platformSharePdf(

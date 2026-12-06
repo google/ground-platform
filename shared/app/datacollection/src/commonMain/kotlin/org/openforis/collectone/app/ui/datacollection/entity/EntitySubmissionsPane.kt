@@ -116,7 +116,7 @@ fun EntitySubmissionsPane(
           actions.selectSubmissionDetail(nextId)
         },
         expandedSubmission = uiState.openSubmission,
-        onSharePdf = actions::shareSubmissionPdf,
+        onViewPdf = actions::viewSubmissionPdf,
         onCycleSyncStatus = actions::cycleSubmissionSyncStatus,
         isSidePanel = isWeb,
       )

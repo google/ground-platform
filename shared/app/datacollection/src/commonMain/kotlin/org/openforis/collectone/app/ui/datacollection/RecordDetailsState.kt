@@ -167,4 +167,7 @@ interface EntityDetailsActions {
 
   /** Generates the submission's PDF and opens the Share PDF sheet. */
   fun shareSubmissionPdf(submissionId: String)
+
+  /** Generates the submission's PDF and opens it in the device's PDF viewer. */
+  fun viewSubmissionPdf(submissionId: String)
 }

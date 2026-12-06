@@ -65,7 +65,7 @@ class SubmissionSyncStatusUiTest {
           uiState = details(SyncStatus.SYNCED, isUploadedFromThisDevice = true),
           backLabel = "Back",
           onBack = {},
-          onSharePdf = {},
+          onViewPdf = {},
         )
       }
     }
@@ -81,7 +81,7 @@ class SubmissionSyncStatusUiTest {
           uiState = details(SyncStatus.SYNCED, isUploadedFromThisDevice = false),
           backLabel = "Back",
           onBack = {},
-          onSharePdf = {},
+          onViewPdf = {},
         )
       }
     }
@@ -97,7 +97,7 @@ class SubmissionSyncStatusUiTest {
           uiState = details(SyncStatus.UPLOADING, isUploadedFromThisDevice = false),
           backLabel = "Back",
           onBack = {},
-          onSharePdf = {},
+          onViewPdf = {},
         )
       }
     }

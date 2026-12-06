@@ -44,7 +44,7 @@ import org.openforis.collectone.app.ui.text.UiText
 
 /**
  * [PdfExportClient] that records every call instead of touching the platform. [share] answers with
- * [nextShareResult] straight away.
+ * [nextShareResult] straight away, and [preview] with [nextPreviewOpens].
  */
 class RecordingPdfExportClient(override val canShareFiles: Boolean = true) : PdfExportClient {
   val saved = mutableListOf<String>()
@@ -54,13 +54,17 @@ class RecordingPdfExportClient(override val canShareFiles: Boolean = true) : Pdf
   val shared = mutableListOf<Pair<String, String>>()
   var nextShareResult: PdfExportResult = PdfExportResult.SHARED
 
+  /** Whether the next [preview] finds a viewer to open the file in. */
+  var nextPreviewOpens: Boolean = true
+
   override fun save(fileName: String, bytes: ByteArray) {
     saved += fileName
     savedBytes += bytes
   }
 
-  override fun preview(fileName: String, bytes: ByteArray) {
+  override fun preview(fileName: String, bytes: ByteArray): Boolean {
     previewed += fileName
+    return nextPreviewOpens
   }
 
   override fun share(

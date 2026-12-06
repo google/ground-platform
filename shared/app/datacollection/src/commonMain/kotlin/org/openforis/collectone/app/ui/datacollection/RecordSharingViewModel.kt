@@ -50,6 +50,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_pdf_saved
 import org.openforis.collectone.app.resources.app_pdf_saved_with_summary
 import org.openforis.collectone.app.resources.app_pdf_share_failed
+import org.openforis.collectone.app.resources.app_pdf_view_failed
 import org.openforis.collectone.app.resources.app_pdf_share_title_map_feature
 import org.openforis.collectone.app.resources.app_pdf_share_title_submission
 import org.openforis.collectone.app.ui.text.UiText
@@ -59,8 +60,8 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 
 /**
  * ViewModel of sharing records: a map feature's GeoID QR code dialog, and the PDF reports of map
- * features and submissions, which it generates, opens in the Share PDF sheet, and hands to the
- * platform to share, save, or preview ([RecordSharingUiState]).
+ * features and submissions, which it generates and hands to the platform to view, save, or share
+ * ([RecordSharingUiState]).
  *
  * It observes what reports are built from: the surveys, the active survey's records, the
  * measurement units, and the signed-in collector. Reports are generated one at a time, in the order
@@ -226,6 +227,35 @@ class RecordSharingViewModel(
           fileSizeLabel = pdf.sizeLabel,
         ),
       )
+    }
+  }
+
+  override fun viewEntityPdf(entityId: String) {
+    val entity = entities.firstOrNull { it.id == entityId } ?: return
+    exportPdf {
+      val pdf = generateEntityPdf(entityId, ignoreOffline = false) ?: return@exportPdf
+      recordReceiptGenerated(entity)
+      viewPdf(pdf)
+    }
+  }
+
+  override fun viewSubmissionPdf(submissionId: String) {
+    val sub = submissions.firstOrNull { it.id == submissionId } ?: return
+    exportPdf {
+      val pdf = generateSubmissionPdf(submissionId) ?: return@exportPdf
+      recordReceiptGenerated(entities.firstOrNull { it.id == sub.entityId })
+      viewPdf(pdf)
+    }
+  }
+
+  /** Opens [pdf] in the device's PDF viewer, or says so when the device has none. */
+  private fun viewPdf(pdf: RecordReport) {
+    if (!exporter.preview(pdf)) {
+      session.update {
+        it.copy(
+          pdfExportMessage = UiText.Resource(Res.string.app_pdf_view_failed, listOf(pdf.fileName))
+        )
+      }
     }
   }
 

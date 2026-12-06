@@ -365,7 +365,7 @@ internal fun WebSubmissionDetailsCard(
           uiState = details,
           backLabel = stringResource(Res.string.web_back),
           onBack = { dataCollection.selectSubmissionDetail(null) },
-          onSharePdf = { recordSharing.downloadSubmissionPdf(submission.id) },
+          onViewPdf = { recordSharing.downloadSubmissionPdf(submission.id) },
           isSidePanel = true,
           showHeader = false,
         )

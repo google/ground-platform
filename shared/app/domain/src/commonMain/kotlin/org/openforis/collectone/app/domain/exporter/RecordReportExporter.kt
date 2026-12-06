@@ -67,8 +67,8 @@ interface RecordReportExporter {
   /** Saves [report] to the device (a browser download on the web). */
   fun save(report: RecordReport)
 
-  /** Opens [report] in the platform's viewer, saving it if that fails. */
-  fun preview(report: RecordReport)
+  /** Opens [report] in the platform's PDF viewer; false when no viewer could be opened. */
+  fun preview(report: RecordReport): Boolean
 
   /**
    * Opens the share sheet for [report] under [title]; saves it instead where files can't be shared.

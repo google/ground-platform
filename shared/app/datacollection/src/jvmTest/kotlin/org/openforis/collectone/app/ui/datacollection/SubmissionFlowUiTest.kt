@@ -62,6 +62,8 @@ class SubmissionFlowUiTest {
       override fun shareEntityPdf(entityId: String) = Unit
 
       override fun shareSubmissionPdf(submissionId: String) = Unit
+
+      override fun viewSubmissionPdf(submissionId: String) = Unit
     }
 
   /** A feature whose `crop` was written by a submission still waiting to upload. */

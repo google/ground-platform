@@ -186,8 +186,6 @@
   <string name="app_close_details">Cerrar detalles</string>
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">Más acciones</string>
-  <!-- Section heading in map feature details. -->
-  <string name="app_details_heading">Detalles</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Capa</string>
   <!-- Field label: the shape summary of a map feature (e.g. polygon area). -->
@@ -202,6 +200,8 @@
   <string name="app_download_pdf">Descargar PDF</string>
   <!-- Action that creates a PDF report and opens the share sheet. -->
   <string name="app_share_pdf">Compartir PDF</string>
+  <!-- Action that creates a PDF report and opens it in the device's PDF viewer. -->
+  <string name="app_view_pdf">Ver PDF</string>
   <!-- Short chip label to stop navigating to a map feature. -->
   <string name="app_stop_navigation_short">Detener nav.</string>
   <!-- Label to start straight-line navigation to a location. -->
@@ -455,6 +455,8 @@
   <string name="app_pdf_saved_with_summary">Se guardó %1$s (%2$s)</string>
   <!-- Notice. %1$s = PDF file name. -->
   <string name="app_pdf_share_failed">No se pudo compartir %1$s</string>
+  <!-- Notice shown when the device has no app that can open a PDF. %1$s = PDF file name. -->
+  <string name="app_pdf_view_failed">No se pudo abrir %1$s</string>
   <!-- Attribution badge shown in the time series panel and on the map when Earth Engine layers are displayed. Keep “Google Earth Engine” untranslated. -->
   <string name="app_powered_by_google_earth_engine">Con tecnología de Google Earth Engine</string>
   <!-- Coordinates of a point. %1$s = latitude such as “0.4160°S”, %2$s = longitude such as “36.9470°E”. -->

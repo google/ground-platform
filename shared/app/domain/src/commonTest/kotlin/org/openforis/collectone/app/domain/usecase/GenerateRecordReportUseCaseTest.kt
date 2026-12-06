@@ -186,7 +186,7 @@ class GenerateRecordReportUseCaseTest {
 
     override fun save(report: RecordReport) = Unit
 
-    override fun preview(report: RecordReport) = Unit
+    override fun preview(report: RecordReport) = true
 
     override fun share(
       report: RecordReport,

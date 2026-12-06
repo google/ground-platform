@@ -79,7 +79,7 @@ fun SurveyPersistentBottomSheetContent(
           uiState = uiState.details,
           backLabel = stringResource(Res.string.app_back_to_searchable_list),
           onBack = onReturnToList,
-          onSharePdf = { detailsActions.shareSubmissionPdf(submissionId) },
+          onViewPdf = { detailsActions.viewSubmissionPdf(submissionId) },
           onCycleSyncStatus = { detailsActions.cycleSubmissionSyncStatus(submissionId) },
         )
       }

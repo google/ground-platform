@@ -58,8 +58,11 @@ internal actual fun platformSavePdf(fileName: String, bytes: ByteArray) {
   }
 }
 
-internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray) {
-  if (jsHasPdfBridge()) jsPreviewPdf(fileName, bytes.toBase64())
+internal actual fun platformPreviewPdf(fileName: String, bytes: ByteArray): Boolean {
+  if (!jsHasPdfBridge()) return false
+  // The bridge downloads the file itself when the browser blocks the new tab.
+  jsPreviewPdf(fileName, bytes.toBase64())
+  return true
 }
 
 internal actual fun platformSharePdf(
