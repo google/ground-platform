@@ -194,6 +194,8 @@
   <string name="app_details_geo_id">GeoID</string>
   <!-- Section heading listing a map feature's attribute values. -->
   <string name="app_details_properties">Thuộc tính</string>
+  <!-- Section heading in map feature details: the properties that form submissions write. -->
+  <string name="app_details_survey_data">Dữ liệu khảo sát</string>
   <!-- Button that shows the selected map feature in the data table. -->
   <string name="app_show_in_table">Hiển thị trong bảng</string>
   <!-- Action that saves a PDF report to the device. -->
@@ -292,6 +294,8 @@
   <string name="app_features_lowercase">đối tượng</string>
   <!-- Section heading (all caps). -->
   <string name="app_map_layers_heading">LỚP BẢN ĐỒ</string>
+  <!-- Small line above the survey's title at the top of the mobile survey sheet. -->
+  <string name="app_current_survey">Khảo sát hiện tại</string>
   <!-- Accessibility label. %1$s = map layer name. -->
   <string name="app_expand_dataset">Mở rộng %1$s</string>
   <!-- Accessibility label. %1$s = map layer name. -->

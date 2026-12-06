@@ -18,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.navigationevent.DirectNavigationEventInput
@@ -96,3 +97,13 @@ internal fun runMobileNavigationTest(block: MobileNavigationTestHost.(ComposeUiT
   runComposeUiTest {
     MobileNavigationTestHost(this).block(this)
   }
+
+/**
+ * Runs [block] with a [MobileNavigationTestHost] on a screen [height] pixels tall, for tests that
+ * need content not to fit the screen.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal fun runMobileNavigationTest(
+  height: Int,
+  block: MobileNavigationTestHost.(ComposeUiTest) -> Unit,
+) = runDesktopComposeUiTest(height = height) { MobileNavigationTestHost(this).block(this) }

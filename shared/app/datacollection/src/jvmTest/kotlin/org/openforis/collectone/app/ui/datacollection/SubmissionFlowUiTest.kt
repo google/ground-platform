@@ -14,18 +14,22 @@
 package org.openforis.collectone.app.ui.datacollection
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SyncStatus
+import org.openforis.collectone.app.ui.datacollection.entity.DETAILS_TABLE_TAG
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
 import org.openforis.collectone.app.ui.datacollection.entity.FIELD_SYNC_STATUS_ICON_TAG
 import org.openforis.collectone.app.ui.datacollection.form.SubmissionSuccessScreen
@@ -137,6 +141,24 @@ class SubmissionFlowUiTest {
         .fetchSemanticsNodes()
         .size,
     )
+  }
+
+  @Test
+  fun properties_listStaticValuesInATable_aboveTheSurveyDataFormsWrote() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = details, actions = noOpEntityActions, isWeb = false)
+      }
+    }
+
+    fun top(text: String) = onNodeWithText(text).getUnclippedBoundsInRoot().top
+    val table = onNodeWithTag(DETAILS_TABLE_TAG).getUnclippedBoundsInRoot()
+
+    // `owner` is an imported value; a submission wrote `crop`.
+    assertTrue(top("Properties") < table.top, "the table sits under its heading")
+    assertTrue(top("owner") >= table.top && top("owner") < table.bottom, "owner is in the table")
+    assertTrue(table.bottom <= top("Survey data"), "Survey data follows the table")
+    assertTrue(top("Survey data") < top("crop"), "crop is survey data")
   }
 
   @Test

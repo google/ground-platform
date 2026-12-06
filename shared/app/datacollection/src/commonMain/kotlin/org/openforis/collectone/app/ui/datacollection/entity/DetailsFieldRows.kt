@@ -13,7 +13,9 @@
  */
 package org.openforis.collectone.app.ui.datacollection.entity
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,6 +85,45 @@ internal fun DetailsFieldRow(
     content()
   }
 }
+
+/**
+ * A compact table of names and values inside an entity's details surface, outlined so it reads as
+ * one block of reference data; its rows are [DetailsTableRow]s.
+ */
+@Composable
+internal fun DetailsTable(content: @Composable () -> Unit) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth()
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+        .testTag(DETAILS_TABLE_TAG)
+  ) {
+    content()
+  }
+}
+
+/** Test tag of the table of a map feature's static properties. */
+internal const val DETAILS_TABLE_TAG = "details-table"
+
+/** A row of a [DetailsTable]: the [label] in its first column and the value next to it. */
+@Composable
+internal fun DetailsTableRow(label: String, content: @Composable () -> Unit) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.weight(DETAILS_TABLE_LABEL_WEIGHT),
+    )
+    Box(modifier = Modifier.weight(1f - DETAILS_TABLE_LABEL_WEIGHT)) { content() }
+  }
+}
+
+/** Share of a [DetailsTable]'s width its first column takes. */
+private const val DETAILS_TABLE_LABEL_WEIGHT = 0.4f
 
 /**
  * Small upload status icon of a single field whose value is not on the server yet: waiting to

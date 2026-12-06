@@ -68,11 +68,11 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
 internal val SidePanelListRowHeight = 40.dp
 
 /**
- * Header row of an entity dataset: its layer swatch (or a pin without a layer), name, and layer
- * visibility toggle (or its feature count without a layer). In the web side panel clicking it
- * selects the layer, the chevron left of the name collapses or expands its map features (enabled
- * when [canCollapse]), and the visibility toggle appears only while the row is hovered or focused,
- * or while the layer is hidden.
+ * Header row of an entity dataset: its layer swatch in the web side panel (or a pin or table icon
+ * without a layer), name, and layer visibility toggle (or its feature count without a layer). In
+ * the web side panel clicking it selects the layer, the chevron left of the name collapses or
+ * expands its map features (enabled when [canCollapse]), and the visibility toggle appears only
+ * while the row is hovered or focused, or while the layer is hidden.
  */
 @Composable
 internal fun EntityDatasetHeaderRow(
@@ -126,22 +126,19 @@ internal fun EntityDatasetHeaderRow(
           onClick = { actions.toggleListDatasetCollapsed(datasetId) },
         )
       }
-      DatasetSwatch(
-        layer = layer,
-        isMapLayer = group.isMapLayer,
+      // The mobile sheet names a layer without its color swatch; its features carry the color.
+      if (isSidePanel || layer == null) {
+        DatasetSwatch(
+          layer = layer,
+          isMapLayer = group.isMapLayer,
+          isLayerSelected = isLayerSelected,
+        )
+      }
+      DatasetName(
+        name = datasetLabel,
         isLayerSelected = isLayerSelected,
-      )
-      Text(
-        text = datasetLabel,
-        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-        color =
-          if (isLayerSelected) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-          } else {
-            layerNameColor(isVisible = layer?.isVisible ?: true)
-          },
-        maxLines = if (isSidePanel) 1 else Int.MAX_VALUE,
-        overflow = TextOverflow.Ellipsis,
+        isLayerVisible = layer?.isVisible ?: true,
+        isSidePanel = isSidePanel,
       )
     }
 
@@ -158,6 +155,36 @@ internal fun EntityDatasetHeaderRow(
       TonalBadge(text = "${group.entities.size}", tone = BadgeTone.PRIMARY)
     }
   }
+}
+
+/**
+ * A dataset's [name]: on one line in the web side panel, and slightly larger on mobile, where it
+ * heads its features in a touch-sized list.
+ */
+@Composable
+private fun DatasetName(
+  name: String,
+  isLayerSelected: Boolean,
+  isLayerVisible: Boolean,
+  isSidePanel: Boolean,
+) {
+  Text(
+    text = name,
+    style =
+      if (isSidePanel) {
+        MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+      } else {
+        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+      },
+    color =
+      if (isLayerSelected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+      } else {
+        layerNameColor(isVisible = isLayerVisible)
+      },
+    maxLines = if (isSidePanel) 1 else Int.MAX_VALUE,
+    overflow = TextOverflow.Ellipsis,
+  )
 }
 
 /**

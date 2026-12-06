@@ -26,7 +26,7 @@ import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 class MainSurveySheetLayoutTest {
   @Test
   fun peekHeight_collapsed_showsTheHeading() {
-    assertEquals(104.dp, mainSurveySheetPeekHeight(800.dp, isSelectingArea = false))
+    assertEquals(122.dp, mainSurveySheetPeekHeight(800.dp, isSelectingArea = false))
   }
 
   @Test

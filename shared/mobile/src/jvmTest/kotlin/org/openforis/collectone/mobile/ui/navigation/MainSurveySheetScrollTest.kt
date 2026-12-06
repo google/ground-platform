@@ -31,59 +31,67 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class MainSurveySheetScrollTest {
   private companion object {
-    /** A sample map feature with enough details to need scrolling. */
+    /** A sample map feature whose details need scrolling on a [SHORT_SCREEN_HEIGHT] screen. */
     const val NYR_104 = "00000007-640e-5ed7-9874-4d6b6717f21d"
+
+    /** A screen too short for the details of [NYR_104], in pixels. */
+    const val SHORT_SCREEN_HEIGHT = 560
   }
 
   @Test
-  fun expandedFeatureSheet_scrollsToItsEndWithTheMouseWheel() = runMobileNavigationTest {
-    val state = show()
-    it.runOnIdle {
-      state.viewModels.surveyMap.selectEntity(NYR_104)
-      state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
-    }
-    it.waitForIdle()
-    val screenHeight = it.onRoot().getUnclippedBoundsInRoot().bottom
-    fun linkBottom(): Dp =
-      it.onNodeWithText("History (", substring = true).getUnclippedBoundsInRoot().bottom
-
-    val before = linkBottom()
-    assertTrue(before > screenHeight, "the link starts below the screen ($before of $screenHeight)")
-
-    it.onRoot().performMouseInput {
-      moveTo(Offset(width / 2f, height * 0.6f))
-      repeat(40) { scroll(3f) }
-    }
-    it.waitForIdle()
-
-    assertTrue(linkBottom() <= screenHeight, "wheel: link at ${linkBottom()} of $screenHeight")
-  }
-
-  @Test
-  fun expandedFeatureSheet_scrollsToItsEndByTouch() = runMobileNavigationTest {
-    val state = show()
-    it.runOnIdle {
-      state.viewModels.surveyMap.selectEntity(NYR_104)
-      state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
-    }
-    it.waitForIdle()
-    val screenHeight = it.onRoot().getUnclippedBoundsInRoot().bottom
-    fun linkBottom(): Dp =
-      it.onNodeWithText("History (", substring = true).getUnclippedBoundsInRoot().bottom
-
-    for (i in 1..6) {
-      it.onRoot().performTouchInput {
-        swipe(Offset(width / 2f, height * 0.8f), Offset(width / 2f, height * 0.4f), 300)
+  fun expandedFeatureSheet_scrollsToItsEndWithTheMouseWheel() =
+    runMobileNavigationTest(SHORT_SCREEN_HEIGHT) {
+      val state = show()
+      it.runOnIdle {
+        state.viewModels.surveyMap.selectEntity(NYR_104)
+        state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
       }
       it.waitForIdle()
+      val screenHeight = it.onRoot().getUnclippedBoundsInRoot().bottom
+      fun linkBottom(): Dp =
+        it.onNodeWithText("History (", substring = true).getUnclippedBoundsInRoot().bottom
+
+      val before = linkBottom()
+      assertTrue(
+        before > screenHeight,
+        "the link starts below the screen ($before of $screenHeight)",
+      )
+
+      it.onRoot().performMouseInput {
+        moveTo(Offset(width / 2f, height * 0.6f))
+        repeat(40) { scroll(3f) }
+      }
+      it.waitForIdle()
+
+      assertTrue(linkBottom() <= screenHeight, "wheel: link at ${linkBottom()} of $screenHeight")
     }
 
-    assertTrue(linkBottom() <= screenHeight, "touch: link at ${linkBottom()} of $screenHeight")
-  }
+  @Test
+  fun expandedFeatureSheet_scrollsToItsEndByTouch() =
+    runMobileNavigationTest(SHORT_SCREEN_HEIGHT) {
+      val state = show()
+      it.runOnIdle {
+        state.viewModels.surveyMap.selectEntity(NYR_104)
+        state.viewModels.surveyMap.updateEntityBottomSheetExpanded(true)
+      }
+      it.waitForIdle()
+      val screenHeight = it.onRoot().getUnclippedBoundsInRoot().bottom
+      fun linkBottom(): Dp =
+        it.onNodeWithText("History (", substring = true).getUnclippedBoundsInRoot().bottom
+
+      for (i in 1..6) {
+        it.onRoot().performTouchInput {
+          swipe(Offset(width / 2f, height * 0.8f), Offset(width / 2f, height * 0.4f), 300)
+        }
+        it.waitForIdle()
+      }
+
+      assertTrue(linkBottom() <= screenHeight, "touch: link at ${linkBottom()} of $screenHeight")
+    }
 
   @Test
   fun featureSheetDraggedOpenWithTheMouse_scrollsToItsEndWithTheMouseWheel() =
-    runMobileNavigationTest {
+    runMobileNavigationTest(SHORT_SCREEN_HEIGHT) {
       val state = show()
       it.runOnIdle { state.viewModels.surveyMap.selectEntity(NYR_104) }
       it.waitForIdle()

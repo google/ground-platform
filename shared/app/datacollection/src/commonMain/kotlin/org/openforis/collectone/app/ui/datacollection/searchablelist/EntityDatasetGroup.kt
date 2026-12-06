@@ -61,7 +61,7 @@ internal fun DatasetGroupsSection(
   actions: SearchableListActions,
   isSidePanel: Boolean,
 ) {
-  ListSectionHeading(icon = icon, text = heading)
+  ListSectionHeading(icon = icon, text = heading, isMajor = !isSidePanel)
   groups.forEach { group ->
     val datasetId = group.datasetId
     key(datasetId) {

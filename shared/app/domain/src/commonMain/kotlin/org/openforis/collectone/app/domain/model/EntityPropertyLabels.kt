@@ -34,6 +34,12 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
   fun label(key: String): String = question(key)?.text?.takeIf { it.isNotBlank() } ?: key
 
   /**
+   * Whether a question writes the property [key]: it holds survey data collectors fill in and can
+   * change, rather than a static value the map feature came with (an imported column).
+   */
+  fun isWrittenByForm(key: String): Boolean = question(key) != null
+
+  /**
    * The text to show for the [value] of the property [key]: the label of the choice it names, the
    * labels of the choices of a multiple choice answer (stored separated by spaces, as in XForms)
    * separated by commas, or [value] itself.

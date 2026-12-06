@@ -16,6 +16,8 @@ package org.openforis.collectone.app.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
@@ -102,6 +104,29 @@ class EntityPropertyLabelsTest {
 
     assertEquals("owner_name", labels.label("owner_name"))
     assertEquals("Amina", labels.value("owner_name", "Amina"))
+  }
+
+  @Test
+  fun onlyPropertiesAQuestionWrites_areWrittenByAForm() {
+    val labels =
+      EntityPropertyLabels.of(
+        listOf(
+          form(
+            shadeSpecies,
+            bindings =
+              listOf(
+                FieldBinding(
+                  field_path = "/data/shade_species_choice",
+                  entity_saveto = "shade_species",
+                )
+              ),
+          )
+        )
+      )
+
+    assertTrue(labels.isWrittenByForm("shade_species"))
+    assertTrue(labels.isWrittenByForm("shade_species_choice"))
+    assertFalse(labels.isWrittenByForm("owner_name"))
   }
 
   @Test

@@ -205,7 +205,8 @@ internal fun mainSurveySheetExpandedHeight(maxHeight: Dp, topInset: Dp = 0.dp): 
 private const val HALF_DOCKED_PEEK_FRACTION = 0.45f
 private val MIN_HALF_DOCKED_PEEK = 152.dp
 private const val DIRECTION_SLOP_FRACTION = 0.15f
-private val LIST_PEEK = 104.dp
+/** Room for the sheet handle, the `Current survey` line, a two-line title, and its area. */
+private val LIST_PEEK = 122.dp
 private val EXPANDED_TOP_GAP = 8.dp
 private const val MIN_FEATURE_SCREEN_Y = 0.10f
 private const val MAX_FEATURE_SCREEN_Y = 0.50f

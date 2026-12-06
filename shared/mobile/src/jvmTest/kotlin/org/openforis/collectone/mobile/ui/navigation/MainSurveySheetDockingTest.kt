@@ -62,7 +62,7 @@ class MainSurveySheetDockingTest {
 
   private fun ComposeUiTest.assertCollapsed() {
     val top = handleTop()
-    assertTrue(top >= screenHeight() - 104.dp, "collapsed at $top of ${screenHeight()}")
+    assertTrue(top >= screenHeight() - 122.dp, "collapsed at $top of ${screenHeight()}")
     assertTrue(top < screenHeight() - 60.dp, "collapsed at $top of ${screenHeight()}")
   }
 

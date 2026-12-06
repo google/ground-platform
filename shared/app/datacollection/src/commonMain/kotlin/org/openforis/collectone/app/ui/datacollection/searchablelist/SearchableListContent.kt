@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collapse_list_sheet
+import org.openforis.collectone.app.resources.app_current_survey
 import org.openforis.collectone.app.resources.app_device_offline
 import org.openforis.collectone.app.resources.app_map_layers_heading
 import org.openforis.collectone.app.resources.app_no_layers_or_places_match
@@ -229,9 +230,10 @@ private fun SearchableListHeader(
 }
 
 /**
- * The mobile sheet's heading: the survey [title], on two lines at most, and, when known, its area
- * [location]. Whenever the sheet is raised above collapsed ([onCollapse] is set), a circular Close
- * button to the right of the title collapses it back to the map.
+ * The mobile sheet's heading: a small `Current survey` line, the survey [title] under it, on two
+ * lines at most, and, when known, its area [location]. Whenever the sheet is raised above collapsed
+ * ([onCollapse] is set), a circular Close button to the right of the title collapses it back to the
+ * map.
  */
 @Composable
 private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -> Unit)?) {
@@ -241,6 +243,11 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(
+        text = stringResource(Res.string.app_current_survey),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
       val titleStyle = MaterialTheme.typography.titleLarge
       Text(
         text = title,
@@ -328,28 +335,40 @@ fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun, modifier: Modifier = 
   }
 }
 
-/** Heading of a section of the searchable list (`MAP LAYERS`, `PLACES`). */
+/**
+ * Heading of a section of the searchable list (`MAP LAYERS`, `PLACES`). A [isMajor] heading (the
+ * mobile sheet's `MAP LAYERS` and `DATA TABLES`) is larger and in the text color, so it reads as
+ * the heading of a whole part of the sheet rather than as a label.
+ */
 @Composable
-internal fun ListSectionHeading(icon: ImageVector, text: String) {
+internal fun ListSectionHeading(icon: ImageVector, text: String, isMajor: Boolean = false) {
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().padding(top = if (isMajor) 4.dp else 0.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(if (isMajor) 8.dp else 6.dp),
   ) {
     Icon(
       imageVector = icon,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(15.dp),
+      modifier = Modifier.size(if (isMajor) 20.dp else 15.dp),
     )
     Text(
       text = text,
       style =
-        MaterialTheme.typography.labelSmall.copy(
-          fontWeight = FontWeight.Bold,
-          color = MaterialTheme.colorScheme.primary,
-          letterSpacing = 0.6.sp,
-        ),
+        if (isMajor) {
+          MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            letterSpacing = 0.8.sp,
+          )
+        } else {
+          MaterialTheme.typography.labelSmall.copy(
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            letterSpacing = 0.6.sp,
+          )
+        },
     )
   }
 }

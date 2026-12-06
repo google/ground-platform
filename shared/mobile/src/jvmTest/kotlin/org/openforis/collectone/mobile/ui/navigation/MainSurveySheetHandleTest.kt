@@ -45,7 +45,7 @@ class MainSurveySheetHandleTest {
 
       // Peeking: compact handle (16 dp tall) sits on the sheet's edge at the bottom of the screen.
       val peekingBounds = handleBounds()
-      assertTrue(peekingBounds.top >= screenHeight - 104.dp, "peeking handle at $peekingBounds")
+      assertTrue(peekingBounds.top >= screenHeight - 122.dp, "peeking handle at $peekingBounds")
       assertTrue(peekingBounds.top < screenHeight - 60.dp, "peeking handle at $peekingBounds")
       assertTrue(
         peekingBounds.bottom - peekingBounds.top <= 20.dp,

@@ -35,6 +35,7 @@ import org.openforis.collectone.app.resources.app_details_geo_id
 import org.openforis.collectone.app.resources.app_details_geometry
 import org.openforis.collectone.app.resources.app_details_layer
 import org.openforis.collectone.app.resources.app_details_properties
+import org.openforis.collectone.app.resources.app_details_survey_data
 import org.openforis.collectone.app.ui.common.GeoIdText
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
@@ -133,8 +134,14 @@ fun EntityPropertiesPane(
 }
 
 /**
- * The organizer-defined properties of the entity, under their heading. On mobile ([isWeb] false),
- * properties written by a form submission show that submission's upload status.
+ * The organizer-defined properties of the entity in two sections:
+ * - **Properties**: the static values the map feature came with (properties no form writes, such as
+ *   imported columns), as a compact table of names and values.
+ * - **Survey data**: the properties a form's question writes, or a stored submission wrote, under
+ *   the labels of their questions. On mobile ([isWeb] false) each shows the upload status of the
+ *   submission that wrote it.
+ *
+ * A section without properties is left out.
  */
 @Composable
 private fun EntityPropertiesSection(
@@ -144,45 +151,75 @@ private fun EntityPropertiesSection(
 ) {
   val entity = uiState.entity
   val properties = entity.regularDisplayProperties
-  if (properties.isNotEmpty()) {
+  if (properties.isEmpty()) return
+  // Properties are stored under their names, and choice answers as the choices' names: show the
+  // labels of the questions and choices behind them instead.
+  val labels = remember(uiState.formDefs) { EntityPropertyLabels.of(uiState.formDefs) }
+  // The upload status of each property a stored submission wrote.
+  val syncStatuses =
+    remember(entity.properties, entity.submissions, uiState.formDefs) {
+      propertySyncStatuses(entity.properties, entity.submissions, uiState.formDefs)
+    }
+  // Survey data is what a form's question writes, or what a stored submission did write.
+  val (surveyData, staticProperties) =
+    remember(properties, labels, syncStatuses) {
+      properties.partition { (key, _) -> labels.isWrittenByForm(key) || key in syncStatuses }
+    }
+
+  if (staticProperties.isNotEmpty()) {
     DetailsSectionHeading(stringResource(Res.string.app_details_properties))
-    // On mobile, properties written by a form submission show that submission's upload status.
-    val syncStatuses =
-      remember(isWeb, entity.properties, entity.submissions, uiState.formDefs) {
-        if (isWeb) {
-          emptyMap()
-        } else {
-          propertySyncStatuses(entity.properties, entity.submissions, uiState.formDefs)
-        }
-      }
-    // Properties are stored under their names, and choice answers as the choices' names: show the
-    // labels of the questions and choices behind them instead.
-    val labels = remember(uiState.formDefs) { EntityPropertyLabels.of(uiState.formDefs) }
-    properties.forEach { (key, value) ->
-      val label = labels.label(key)
-      val syncStatus = syncStatuses[key]
-      val related = uiState.relatedRecords[value]
-      if (related != null) {
-        DetailsFieldRow(label = label, syncStatus = syncStatus) {
-          RelatedRecordLink(related = related, onClick = { actions.selectEntity(related.id) })
-        }
-      } else {
-        val coloredAnswers =
-          remember(key, value, uiState.formDefs) {
-            ChoiceImageRegistry.resolveChoiceAnswerColors(
-              questionName = key,
-              answerValue = value,
-              formDefs = uiState.formDefs,
-            )
-          }
-        if (coloredAnswers.isNotEmpty()) {
-          DetailsFieldRow(label = label, syncStatus = syncStatus) {
-            ChoiceColorPillsRow(items = coloredAnswers)
-          }
-        } else {
-          DetailsFieldRow(label = label, value = labels.value(key, value), syncStatus = syncStatus)
-        }
+    DetailsTable {
+      staticProperties.forEachIndexed { index, (key, value) ->
+        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        DetailsTableRow(label = key) { PropertyValue(key, value, labels, uiState, actions) }
       }
     }
+  }
+
+  if (surveyData.isNotEmpty()) {
+    DetailsSectionHeading(stringResource(Res.string.app_details_survey_data))
+    surveyData.forEach { (key, value) ->
+      // The upload status of a value is this device's business: the web console shows none.
+      val syncStatus = if (isWeb) null else syncStatuses[key]
+      DetailsFieldRow(label = labels.label(key), syncStatus = syncStatus) {
+        PropertyValue(key, value, labels, uiState, actions)
+      }
+    }
+  }
+}
+
+/**
+ * The [value] of the property [key]: a link to the record it references, the colored pills of the
+ * choices it names, or its text (the choices' labels for a choice answer).
+ */
+@Composable
+private fun PropertyValue(
+  key: String,
+  value: String,
+  labels: EntityPropertyLabels,
+  uiState: EntityDetailsUiState,
+  actions: EntityDetailsActions,
+) {
+  val related = uiState.relatedRecords[value]
+  if (related != null) {
+    RelatedRecordLink(related = related, onClick = { actions.selectEntity(related.id) })
+    return
+  }
+  val coloredAnswers =
+    remember(key, value, uiState.formDefs) {
+      ChoiceImageRegistry.resolveChoiceAnswerColors(
+        questionName = key,
+        answerValue = value,
+        formDefs = uiState.formDefs,
+      )
+    }
+  if (coloredAnswers.isNotEmpty()) {
+    ChoiceColorPillsRow(items = coloredAnswers)
+  } else {
+    Text(
+      text = labels.value(key, value),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
   }
 }
