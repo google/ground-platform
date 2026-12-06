@@ -54,6 +54,30 @@
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
   <string name="mobile_settings_storage_title">Storage</string>
+  <!-- Settings section heading, shown only while the hidden debug mode is on. -->
+  <string name="mobile_settings_debug_title">Debug</string>
+  <!-- Settings switch that turns the hidden debug mode off. -->
+  <string name="mobile_settings_debug_mode_title">Debug mode</string>
+  <!-- Summary of the debug mode switch. -->
+  <string name="mobile_settings_debug_mode_summary">Tools for inspecting the data stored on this device</string>
+  <!-- Notice on the About screen while the hidden debug mode is on. -->
+  <string name="mobile_debug_mode_on">Debug mode is on. Turn it off in Settings.</string>
+  <!-- Accessibility label of the debug icon on the Uploads screen (debug mode only). -->
+  <string name="mobile_debug_inspect_database">Inspect local database</string>
+  <!-- Title of the local database inspector (debug mode only). -->
+  <string name="mobile_debug_database_title">Local database</string>
+  <!-- Number of rows of a database table. %1$s = the number. -->
+  <string name="mobile_debug_row_count">Rows: %1$s</string>
+  <!-- Notice above a long database table. %1$s = rows shown, %2$s = rows in the table. -->
+  <string name="mobile_debug_rows_truncated">Showing the first %1$s of %2$s rows</string>
+  <!-- Shown in the local database inspector when the app keeps no local database. -->
+  <string name="mobile_debug_no_database">This device keeps no local database.</string>
+  <!-- Shown in the local database inspector for a table without rows. -->
+  <string name="mobile_debug_no_rows">This table is empty.</string>
+  <!-- A stored message in a database row. %1$s = message type, %2$d = size in bytes. -->
+  <string name="mobile_debug_message_cell">%1$s (%2$d bytes)</string>
+  <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
+  <string name="mobile_debug_bytes_cell">%1$d bytes: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
   <string name="mobile_settings_opened_website">Opened %1$s</string>
 
@@ -200,8 +224,6 @@
   <string name="mobile_basemap_subtitle">Select basemap type, imagery, and offline tile overlays</string>
   <string name="mobile_close_layers">Close layers</string>
 
-  <!-- Navigation drawer -->
-  <string name="mobile_close_drawer">Close Drawer</string>
   <!-- Label above the title of the currently open survey. -->
   <string name="mobile_drawer_current_survey">CURRENT SURVEY</string>
   <!-- Drawer item that lists downloaded surveys. -->

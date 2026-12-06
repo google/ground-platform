@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -34,6 +35,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Straighten
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -80,6 +82,9 @@ import org.openforis.collectone.core.forms.ui.resources.settings_title
 import org.openforis.collectone.core.forms.ui.resources.upload_media_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
+import org.openforis.collectone.mobile.resources.mobile_settings_debug_mode_summary
+import org.openforis.collectone.mobile.resources.mobile_settings_debug_mode_title
+import org.openforis.collectone.mobile.resources.mobile_settings_debug_title
 import org.openforis.collectone.mobile.ui.onboarding.SignInScreen
 
 /** Option item for [SettingsSelectItem], matching `Option` in `ground-android`. */
@@ -90,7 +95,13 @@ data class SettingsOption(val label: String, val value: String)
  * `github.com/google/ground-android`.
  */
 @Composable
-fun SettingsScreen(uiState: SettingsUiState, actions: SettingsActions, onBack: () -> Unit) {
+fun SettingsScreen(
+  uiState: SettingsUiState,
+  actions: SettingsActions,
+  onBack: () -> Unit,
+  isDebugMode: Boolean = false,
+  onDebugModeChange: (Boolean) -> Unit = {},
+) {
   SettingsScreen(
     settings = uiState.settings,
     storage = uiState.storage,
@@ -101,6 +112,8 @@ fun SettingsScreen(uiState: SettingsUiState, actions: SettingsActions, onBack: (
     onVisitWebsiteClick = { actions.visitWebsite(WEBSITE_URL) },
     onBack = onBack,
     visitedWebsiteNotice = uiState.visitedWebsiteUrl,
+    isDebugMode = isDebugMode,
+    onDebugModeChange = onDebugModeChange,
   )
 }
 
@@ -120,6 +133,8 @@ fun SettingsScreen(
   onVisitWebsiteClick: () -> Unit,
   onBack: () -> Unit,
   visitedWebsiteNotice: String? = null,
+  isDebugMode: Boolean = false,
+  onDebugModeChange: (Boolean) -> Unit = {},
 ) {
   val languageOptions = remember {
     LANGUAGE_OPTIONS.map { SettingsOption(label = it.label, value = it.code) }
@@ -186,6 +201,20 @@ fun SettingsScreen(
           currentValue = settings.measurementUnits.name,
           onValueChanged = { onMeasurementUnitsChange(MeasurementUnitSystem.valueOf(it)) },
         )
+      }
+
+      // Debug mode is turned on from the About screen; while it is on, this turns it off.
+      if (isDebugMode) {
+        HorizontalDivider()
+        SettingsCategory(title = stringResource(Res.string.mobile_settings_debug_title)) {
+          SettingsSwitchItem(
+            icon = Icons.Outlined.BugReport,
+            title = stringResource(Res.string.mobile_settings_debug_mode_title),
+            summary = stringResource(Res.string.mobile_settings_debug_mode_summary),
+            checked = true,
+            onCheckedChange = onDebugModeChange,
+          )
+        }
       }
     }
   }

@@ -334,20 +334,20 @@ class SurveyBottomSheetContentUiTest {
     val other = map.uiState.value.survey.entities.first { it.id != entity.id && it.hasGeometry }
     map.selectEntity(entity.id)
     showSheet()
-    onNodeWithText("Navigate").assertIsEnabled().performClick()
+    onNodeWithContentDescription("Navigate").assertIsEnabled().performClick()
     waitForIdle()
     assertEquals(entity.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
-    onNodeWithText("Navigate").assertIsNotEnabled()
+    onNodeWithContentDescription("Navigate").assertIsNotEnabled()
     onNodeWithText("End").assertDoesNotExist()
     runOnIdle { map.selectEntity(other.id) }
     waitForIdle()
-    onNodeWithText("Navigate").assertIsEnabled().performClick()
+    onNodeWithContentDescription("Navigate").assertIsEnabled().performClick()
     waitForIdle()
     assertEquals(other.id, map.uiState.value.wayfinding.activeNavigation?.targetId)
-    onNodeWithText("Navigate").assertIsNotEnabled()
+    onNodeWithContentDescription("Navigate").assertIsNotEnabled()
     runOnIdle { wayfinding.stopNavigation() }
     waitForIdle()
-    onNodeWithText("Navigate").assertIsEnabled()
+    onNodeWithContentDescription("Navigate").assertIsEnabled()
   }
 
   @Test
@@ -393,7 +393,8 @@ class SurveyBottomSheetContentUiTest {
     showSheet()
 
     onNodeWithText(entity.displayTitle, substring = true).assertExists()
-    onNodeWithText("Details").assertExists()
+    onNodeWithText("Details").assertDoesNotExist()
+    onNodeWithText("Layer").assertExists()
     onNodeWithText("History (${entity.submissionCount})").assertExists()
   }
 
@@ -411,7 +412,7 @@ class SurveyBottomSheetContentUiTest {
     val dashboard = session.viewModels.dashboard.uiState.value
     assertEquals(EntityDetailsPane.SUBMISSIONS, dashboard.layout.entityDetailsPane)
     assertEquals(null, session.viewModels.uploads.uiState.value.uploadsEntityFilterId)
-    onNodeWithText("Details").assertExists()
+    onNodeWithText("Layer").assertExists()
   }
 
   @Test
@@ -471,7 +472,11 @@ class SurveyBottomSheetContentUiTest {
       onNodeWithText("Collect data").assertDoesNotExist()
       onNodeWithText("Loaded survey", substring = true).assertDoesNotExist()
 
-      val navigate = onNodeWithText("Navigate").getUnclippedBoundsInRoot()
+      // Navigate is a circle button in the header, left of Share, not a pill in this row.
+      onNodeWithText("Navigate").assertDoesNotExist()
+      val navigate = onNodeWithContentDescription("Navigate").getUnclippedBoundsInRoot()
+      val share = onNodeWithContentDescription("Share").getUnclippedBoundsInRoot()
+      assertTrue(navigate.right <= share.left, "Navigate ($navigate) sits left of Share ($share)")
       val formCta =
         session.viewModels.dataCollection.uiState.value
           .formsForEntity(entity, onWeb = false)
@@ -479,12 +484,8 @@ class SurveyBottomSheetContentUiTest {
           .ctaLabel
       val formButton = onNodeWithText(formCta, substring = true).getUnclippedBoundsInRoot()
       assertTrue(
-        formButton.left >= navigate.right,
-        "form trigger ($formButton) sits inline next to Navigate ($navigate)",
-      )
-      assertTrue(
-        formButton.top < navigate.bottom && formButton.bottom > navigate.top,
-        "form trigger ($formButton) shares Navigate's row ($navigate)",
+        formButton.top >= navigate.bottom,
+        "form trigger ($formButton) sits under the header's Navigate ($navigate)",
       )
     }
 

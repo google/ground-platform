@@ -23,8 +23,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.domain.model.hasGeometry
+import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndicatorBadge
 

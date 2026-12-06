@@ -25,8 +25,8 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,11 +48,11 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_form_action_subtitle
 import org.openforis.collectone.app.resources.app_latest
 import org.openforis.collectone.app.resources.app_more_submission_actions
-import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.resources.app_submission_details
 import org.openforis.collectone.app.resources.app_target_no_feature
 import org.openforis.collectone.app.resources.app_target_no_feature_with_location
 import org.openforis.collectone.app.resources.app_target_with_entity
+import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.ui.common.collectorNameText
 import org.openforis.collectone.app.ui.datacollection.SubmissionDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.DetailsOverflowMenu

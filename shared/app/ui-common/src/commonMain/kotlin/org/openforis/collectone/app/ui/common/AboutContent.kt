@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.app.ui.common
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,10 +43,17 @@ const val ABOUT_CONTENT_TAG = "about_content"
  * name with the app's [appVersion], what Collect One is for and its mission, and the attribution
  * line linking to the project's contributors ([ContributorsAttributionText]).
  *
+ * [onVersionClick] is called on every tap on the version; the mobile app counts them to turn its
+ * hidden debug mode on.
+ *
  * A plain column of sections: add further sections as children here, and both apps show them.
  */
 @Composable
-fun AboutContent(modifier: Modifier = Modifier, appVersion: String = AppBuildConfig.APP_VERSION) {
+fun AboutContent(
+  modifier: Modifier = Modifier,
+  appVersion: String = AppBuildConfig.APP_VERSION,
+  onVersionClick: (() -> Unit)? = null,
+) {
   val version = appVersion.trim()
   Column(
     modifier = modifier.testTag(ABOUT_CONTENT_TAG),
@@ -70,6 +79,11 @@ fun AboutContent(modifier: Modifier = Modifier, appVersion: String = AppBuildCon
             text = stringResource(Res.string.app_about_version, version),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // A hidden gesture: no ripple, pointer icon, or click semantics give it away.
+            modifier =
+              Modifier.testTag(ABOUT_VERSION_TAG).pointerInput(onVersionClick) {
+                if (onVersionClick != null) detectTapGestures { onVersionClick() }
+              },
           )
         }
       }
@@ -82,3 +96,6 @@ fun AboutContent(modifier: Modifier = Modifier, appVersion: String = AppBuildCon
     ContributorsAttributionText()
   }
 }
+
+/** Test tag of the app version on the About screen and dialog. */
+const val ABOUT_VERSION_TAG = "about-version"

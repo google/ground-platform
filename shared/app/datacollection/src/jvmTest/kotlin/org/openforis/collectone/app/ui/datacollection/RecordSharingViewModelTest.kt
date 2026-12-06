@@ -20,7 +20,13 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import org.openforis.collectone.app.client.pdf.PdfExportResult
 import org.openforis.collectone.app.client.pdf.RecordPdfReports
 import org.openforis.collectone.app.client.pdf.pdfLiteral
@@ -192,5 +198,58 @@ class RecordSharingViewModelTest {
     // The sheet's PDF went with it: nothing is left to share or save.
     f.sharing.saveActivePdf()
     assertEquals(1, f.pdfExportClient.saved.size)
+  }
+
+  @Test
+  fun viewPdf_opensTheReportInTheViewer_withoutTheShareSheet() = runTest {
+    val f = DataCollectionFixture()
+    val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
+    val submission = entity.submissions.first()
+
+    f.sharing.viewEntityPdf(entity.id)
+    f.sharing.viewSubmissionPdf(submission.id)
+    awaitPreviewed(f.pdfExportClient, count = 2)
+
+    assertEquals(
+      listOf(
+        RecordPdfReports.entityFileName(entity),
+        RecordPdfReports.submissionFileName(submission),
+      ),
+      f.pdfExportClient.previewed,
+    )
+    assertNull(f.sharingUiState.activeSharedPdfSheet)
+    assertNull(f.sharingUiState.pdfExportMessage)
+    assertTrue(f.pdfExportClient.saved.isEmpty())
+  }
+
+  @Test
+  fun viewPdf_saysSoWhenTheDeviceHasNoPdfViewer() = runTest {
+    val f = DataCollectionFixture()
+    val entity = f.uiState.survey.entities.first { it.submissions.isNotEmpty() }
+    f.pdfExportClient.nextPreviewOpens = false
+
+    f.sharing.viewEntityPdf(entity.id)
+
+    assertNotNull(f.sharing.awaitPdfExportMessage())
+    assertEquals(1, f.pdfExportClient.previewed.size)
+  }
+
+  /**
+   * Waits, in real time, until [client] was asked to open [count] PDFs. Viewing a PDF changes no UI
+   * state to wait on.
+   */
+  private suspend fun awaitPreviewed(client: RecordingPdfExportClient, count: Int) =
+    withContext(Dispatchers.Default) {
+      withTimeout(10.seconds) { while (client.previewed.size < count) delay(10.milliseconds) }
+    }
+
+  @Test
+  fun viewPdf_ofAnUnknownRecord_doesNothing() = runTest {
+    val f = DataCollectionFixture()
+
+    f.sharing.viewEntityPdf("missing")
+    f.sharing.viewSubmissionPdf("missing")
+
+    assertTrue(f.pdfExportClient.previewed.isEmpty())
   }
 }

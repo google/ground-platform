@@ -116,6 +116,29 @@ wire {
         "name" to "CoreProtoSchema",
       )
   }
+  // Field tables of the records the mobile app keeps in its local database, for its debug tools
+  // (ProtoDebugText). A table of their own, so apps that don't inspect them leave it out.
+  custom {
+    schemaHandlerFactory = ProtoSchemaDescriptorsFactory()
+    exclusive = false
+    out = layout.buildDirectory.dir("generated/source/protoSchema").get().asFile.path
+    options =
+      mapOf(
+        "roots" to
+          listOf(
+              "openforis.collectone.v1.data.EntityRecord",
+              "openforis.collectone.v1.data.SubmissionRecord",
+              "openforis.collectone.v1.library.OrganizationLibraryRecord",
+              "openforis.collectone.v1.survey.Organization",
+              "openforis.collectone.v1.userdata.PendingMutationRecord",
+              "openforis.collectone.v1.userdata.SurveyBaseRecord",
+              "openforis.collectone.v1.userdata.SyncTokensRecord",
+            )
+            .joinToString(","),
+        "package" to "org.openforis.collectone.core.proto.schema",
+        "name" to "StoredRecordsProtoSchema",
+      )
+  }
 }
 
 tasks

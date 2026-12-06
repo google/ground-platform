@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.app.domain.model
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

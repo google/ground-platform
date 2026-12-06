@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Visibility
@@ -95,9 +94,8 @@ internal const val ENTITY_QR_LINK_BASE_URL = "https://collect-one.example.org/fe
 /**
  * Modal dialog displaying a scannable QR Code for a survey location (`Icons.Outlined.QrCode`),
  * allowing offline field verification and rapid lookup of the location's `GeoID`. Its PDF action is
- * `View PDF` on mobile, which opens the PDF in the device's PDF viewer, and a direct `Download
- * PDF` on the web dashboard ([isWeb]). Closing the
- * dialog and the PDF action go to [actions].
+ * `View PDF` on mobile, which opens the PDF in the device's PDF viewer, and a direct `Download PDF`
+ * on the web dashboard ([isWeb]). Closing the dialog and the PDF action go to [actions].
  */
 @Composable
 fun EntityQrCodeModalDialog(

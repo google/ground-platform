@@ -55,6 +55,11 @@ sealed interface MobileRoute {
   /** What the app is for, its version, and its contributors (the drawer's `About` item). */
   @Serializable @SerialName("about") data object About : MainSurveyPage
 
+  /**
+   * The tables of the device's local database, for debug mode (opened from Uploads while it is on).
+   */
+  @Serializable @SerialName("local-database") data object LocalDatabase : MainSurveyPage
+
   companion object {
     /** Every route, for mapping a back stack entry back to its route. */
     val all: List<MobileRoute> =
@@ -69,6 +74,7 @@ sealed interface MobileRoute {
         OfflineMaps,
         Settings,
         About,
+        LocalDatabase,
       )
   }
 }

@@ -47,6 +47,7 @@ import org.openforis.collectone.core.forms.ui.resources.help_title
 import org.openforis.collectone.core.forms.ui.resources.visit_website_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
+import org.openforis.collectone.mobile.resources.mobile_debug_mode_on
 import org.openforis.collectone.mobile.resources.mobile_settings_storage_title
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.settings.DeviceStorageBreakdownCard
@@ -60,12 +61,17 @@ private const val WEBSITE_URL = "https://collectone.org"
  * app version, what Collect One is for and its mission, device storage breakdown, website link, and
  * the link to the project's contributors ([AboutContent], shared with the web console), in a
  * scrolling column under a top bar whose Back arrow calls [onBack].
+ *
+ * Tapping the version ([onVersionClick]) ten times turns on the hidden debug mode, which the screen
+ * then says is on ([isDebugMode]); Settings turns it off.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AboutScreen(
   onBack: () -> Unit,
   storage: DeviceStorageInfo? = null,
+  isDebugMode: Boolean = false,
+  onVersionClick: () -> Unit = {},
 ) {
   val uriHandler = LocalUriHandler.current
   Scaffold(
@@ -93,8 +99,18 @@ internal fun AboutScreen(
       modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-        AboutContent()
+      Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        AboutContent(onVersionClick = onVersionClick)
+        if (isDebugMode) {
+          Text(
+            text = stringResource(Res.string.mobile_debug_mode_on),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
       }
       if (storage != null) {
         HorizontalDivider()

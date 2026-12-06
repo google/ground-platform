@@ -199,6 +199,27 @@ the same way, so they also survive a reload.
     without a local database (the web console, tests, the workbench's
     in-memory runs) keep them in memory only (`InMemoryOfflineMapAreaStore`).
 
+## Debug Mode
+
+The mobile app has a hidden debug mode for inspecting what the device stores.
+Tapping the version on the About screen ten times turns it on, and a switch
+that only shows in Settings while it is on turns it off.
+
+-   **What's stored**: whether the mode is on (`debug_mode`, through
+    `DebugModeStore`), so it stays on between launches. The flag belongs to
+    the device: signing out and clearing the sync state keep it. Hosts without
+    a local database keep it in memory only (`InMemoryDebugModeStore`).
+-   **Local database inspector**: while the mode is on, the Uploads screen
+    links to a screen that lists the tables of this database and their rows
+    (`DebugRepository`, read by `LocalDatabaseInspector`). It asks SQLite for
+    the tables and columns, so new tables show up without changes. Columns
+    that hold an encoded message, including the mutation queue
+    (`outbox_mutation.record`), open in a viewer that shows the message as
+    Protocol Buffer Text Format (`ProtoDebugText` in `shared/core`). A new
+    column that holds a message needs its type added to
+    `LocalDatabaseInspector` and, for a new record type, to the roots of
+    `StoredRecordsProtoSchema` in `shared/core/build.gradle.kts`.
+
 ## Persistent Backend
 
 The local database uses [SQLDelight](https://sqldelight.github.io/sqldelight/),
@@ -234,6 +255,7 @@ the keys used to find, replace, or delete them are columns.
 | `active_survey`     | single row (`id = 0`)         | `survey_id` ([Active Survey](#active-survey))             |
 | `offline_map_area`  | `id`                          | `name` (or `name_lat`, `name_lng`), `west`, `south`, `east`, `north`, `created_at` ([Offline Map Areas](#offline-map-areas)) |
 | `offline_map_area_layer` | `area_id`, `imagery_type` | `status`, `size_bytes`                                    |
+| `debug_mode`        | single row (`id = 0`)         | `enabled` ([Debug Mode](#debug-mode))                     |
 
 The composite keys of the entity and submission bases also serve deleting all
 of a survey's bases when the survey is deleted.
@@ -292,7 +314,8 @@ doesn't pass a database and keeps its outbox in memory by design
     `2.sqm` (version 2 to 3) adds `active_survey`; `3.sqm` (version 3 to 4)
     replaces `signed_in_session.has_accepted_terms` with `terms_accepted_email`,
     tying a stored acceptance to the stored account; `4.sqm` (version 4 to 5)
-    adds `offline_map_area` and `offline_map_area_layer`.
+    adds `offline_map_area` and `offline_map_area_layer`; `5.sqm` (version 5
+    to 6) adds `debug_mode`.
 
 ## Sync Engine Handoff
 

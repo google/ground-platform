@@ -50,9 +50,9 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_pdf_saved
 import org.openforis.collectone.app.resources.app_pdf_saved_with_summary
 import org.openforis.collectone.app.resources.app_pdf_share_failed
-import org.openforis.collectone.app.resources.app_pdf_view_failed
 import org.openforis.collectone.app.resources.app_pdf_share_title_map_feature
 import org.openforis.collectone.app.resources.app_pdf_share_title_submission
+import org.openforis.collectone.app.resources.app_pdf_view_failed
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher

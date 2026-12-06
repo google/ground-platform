@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudUpload
@@ -74,6 +75,7 @@ import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
+import org.openforis.collectone.mobile.resources.mobile_debug_inspect_database
 import org.openforis.collectone.mobile.resources.mobile_retry
 import org.openforis.collectone.mobile.resources.mobile_upload
 import org.openforis.collectone.mobile.resources.mobile_upload_filter_chip
@@ -104,6 +106,8 @@ import org.openforis.collectone.mobile.resources.mobile_uploads_title
  * @param onBack closes the sub-screen.
  * @param onOpenSubmission opens the submission a card stands for (and leaves the screen).
  * @param onOpenEntity opens the map feature a card without a submission stands for.
+ * @param onInspectLocalDatabase opens the local database inspector; non-null only in debug mode,
+ *   which shows a debug icon in the header for it.
  */
 @Composable
 internal fun UploadsMutationsSubScreen(
@@ -112,6 +116,7 @@ internal fun UploadsMutationsSubScreen(
   onBack: () -> Unit,
   onOpenSubmission: (submissionId: String) -> Unit,
   onOpenEntity: (entityId: String) -> Unit,
+  onInspectLocalDatabase: (() -> Unit)? = null,
 ) {
   val filteredMutations = uiState.filteredUploadMutations
   val activeFilter = uiState.selectedUploadStatusFilter
@@ -149,6 +154,15 @@ internal fun UploadsMutationsSubScreen(
           style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
           color = MaterialTheme.colorScheme.onSurface,
         )
+      }
+
+      if (onInspectLocalDatabase != null) {
+        IconButton(onClick = onInspectLocalDatabase) {
+          Icon(
+            imageVector = Icons.Outlined.BugReport,
+            contentDescription = stringResource(Res.string.mobile_debug_inspect_database),
+          )
+        }
       }
 
       if (uiState.outboxMutationCount > 0 || uiState.pendingActivityRecordCount > 0) {

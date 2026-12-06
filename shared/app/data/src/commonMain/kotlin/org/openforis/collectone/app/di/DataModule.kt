@@ -31,13 +31,16 @@ import org.openforis.collectone.app.client.storage.platformSyncStateFile
 import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.offline.InMemoryOfflineMapAreaStore
 import org.openforis.collectone.app.data.datasource.local.persistence.LocalDatabaseConnection
+import org.openforis.collectone.app.data.datasource.local.persistence.LocalDatabaseInspector
 import org.openforis.collectone.app.data.datasource.local.persistence.PersistentLocalStore
 import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightActiveSurveyStore
+import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightDebugModeStore
 import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightOfflineMapAreaStore
 import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightSignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.persistence.SqlDelightSyncStateStore
 import org.openforis.collectone.app.data.datasource.local.session.ActiveSurveyStore
 import org.openforis.collectone.app.data.datasource.local.session.InMemoryActiveSurveyStore
+import org.openforis.collectone.app.data.datasource.local.session.InMemoryDebugModeStore
 import org.openforis.collectone.app.data.datasource.local.session.InMemorySignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
@@ -48,6 +51,7 @@ import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.ClientVersionPolicyTracker
 import org.openforis.collectone.app.data.repository.ClientVersionRepositoryImpl
 import org.openforis.collectone.app.data.repository.ConnectivityRepositoryImpl
+import org.openforis.collectone.app.data.repository.DebugRepositoryImpl
 import org.openforis.collectone.app.data.repository.DeviceStorageRepositoryImpl
 import org.openforis.collectone.app.data.repository.GrpcEntityTableRepository
 import org.openforis.collectone.app.data.repository.GrpcOverlayTileUrlRepository
@@ -83,6 +87,7 @@ import org.openforis.collectone.app.data.sync.recording.WorkingCopyRecorder
 import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.ClientVersionRepository
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
+import org.openforis.collectone.app.domain.repository.DebugRepository
 import org.openforis.collectone.app.domain.repository.DeviceStorageRepository
 import org.openforis.collectone.app.domain.repository.EntityTableRepository
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
@@ -162,6 +167,14 @@ private fun Module.storeDefinitions(config: AppConfig) {
   single<ActiveSurveyStore> {
     getOrNull<LocalDatabaseConnection>()?.let(::SqlDelightActiveSurveyStore)
       ?: InMemoryActiveSurveyStore()
+  }
+  // With the device's local database, debug mode stays on between launches and can inspect it.
+  single<DebugRepository> {
+    val database = getOrNull<LocalDatabaseConnection>()
+    DebugRepositoryImpl(
+      store = database?.let(::SqlDelightDebugModeStore) ?: InMemoryDebugModeStore(),
+      inspector = database?.let(::LocalDatabaseInspector),
+    )
   }
   single<ConnectivityRepository> { ConnectivityRepositoryImpl() }
   // One per client session: sessions sharing this graph (the workbench) keep their own notices.

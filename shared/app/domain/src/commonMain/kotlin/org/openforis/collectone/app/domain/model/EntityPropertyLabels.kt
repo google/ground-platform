@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.openforis.collectone.app.ui.datacollection
+package org.openforis.collectone.app.domain.model
 
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.FormDef
@@ -29,9 +29,9 @@ import openforis.collectone.v1.forms.ViewComponent
  * it when no question has such a binding. Properties no question writes (imported columns) keep
  * their name, and values that aren't choices of the question are shown as stored.
  */
-internal class EntityPropertyLabels private constructor(private val forms: List<FormQuestions>) {
+class EntityPropertyLabels private constructor(private val forms: List<FormQuestions>) {
   /** The label of the question behind the property [key], or [key] when there is none. */
-  fun label(key: String): String = question(key)?.label?.takeIf { it.isNotBlank() } ?: key
+  fun label(key: String): String = question(key)?.text?.takeIf { it.isNotBlank() } ?: key
 
   /**
    * The text to show for the [value] of the property [key]: the label of the choice it names, the
@@ -59,7 +59,8 @@ internal class EntityPropertyLabels private constructor(private val forms: List<
     }
   }
 
-  private class Question(val label: String, val choices: Map<String, String>)
+  /** A question's label as its author wrote it ([text]) and its choices' labels by name. */
+  private class Question(val text: String, val choices: Map<String, String>)
 
   /** The questions of a form by name, and the names of the ones saved to a property. */
   private class FormQuestions(
@@ -104,7 +105,7 @@ internal class EntityPropertyLabels private constructor(private val forms: List<
           control.choices.associate { it.value_ to text(it.label).ifEmpty { it.value_ } } +
             control.itemset?.instance_id?.let { instanceChoices[it] }.orEmpty()
         questions.getOrPut(leafName(control.field_ref)) {
-          Question(label = text(control.label).trim(), choices = choices)
+          Question(text = text(control.label).trim(), choices = choices)
         }
       }
       val questionByProperty =

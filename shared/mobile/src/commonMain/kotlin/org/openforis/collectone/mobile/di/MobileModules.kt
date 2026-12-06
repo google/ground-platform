@@ -24,6 +24,7 @@ import org.openforis.collectone.app.domain.repository.AuthRepository
 import org.openforis.collectone.app.domain.repository.UserDataSyncRepository
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.mobile.MobileLaunchViewModel
+import org.openforis.collectone.mobile.ui.debug.DebugViewModel
 import org.openforis.collectone.mobile.ui.navigation.MainSurveyViewModel
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionViewModel
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineMapsViewModel
@@ -45,6 +46,7 @@ fun mobileModules(userDataServiceUrl: String, platform: Module = platformModule(
 /** ViewModels only the mobile app uses. */
 val mobileViewModelModule: Module = module {
   viewModel { MainSurveyViewModel(savedState = get()) }
+  viewModel { DebugViewModel(debugRepository = get()) }
   viewModel {
     OfflineAreaSelectionViewModel(
       offlineMapRepository = get(),

@@ -251,21 +251,21 @@ class MainSurveyOverlaysInteractionTest {
       test.runOnIdle { state.viewModels.surveyMap.selectEntity(entity.id) }
       test.waitForIdle()
 
-      test.onNodeWithText("Navigate").performClick()
+      test.onNodeWithContentDescription("Navigate").performClick()
       test.waitForIdle()
 
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
       test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertExists()
-      // Only the navigation HUD banner shows "End"; the bottom sheet keeps "Navigate" disabled.
+      // Only the navigation HUD banner shows "End"; the sheet header keeps Navigate disabled.
       test.onAllNodesWithText("End").assertCountEquals(1)
-      test.onNodeWithText("Navigate").assertIsNotEnabled()
+      test.onNodeWithContentDescription("Navigate").assertIsNotEnabled()
 
       test.onNodeWithContentDescription("Stop Straight-Line Navigation").performClick()
       test.waitForIdle()
 
       assertNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
       test.onNodeWithContentDescription("Stop Straight-Line Navigation").assertDoesNotExist()
-      test.onNodeWithText("Navigate").assertIsEnabled()
+      test.onNodeWithContentDescription("Navigate").assertIsEnabled()
     }
 
   private companion object {

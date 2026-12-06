@@ -92,7 +92,8 @@ private class ProtoSchemaDescriptorsSource(
 ) {
   private val messages = linkedMapOf<String, List<FieldLine>>()
   private val mapEntries = mutableSetOf<String>()
-  private val enums = linkedMapOf<String, EnumType>()
+  /** The constants (name and number) of each enum, by the enum's full name. */
+  private val enums = linkedMapOf<String, List<Pair<String, Int>>>()
 
   fun render(): String {
     roots.forEach { visit(ProtoType.get(it)) }
@@ -131,13 +132,15 @@ private class ProtoSchemaDescriptorsSource(
         if (name in mapEntries) appendLine("    isMapEntry = true,")
         appendLine("  )")
       }
-      enums.entries.forEachIndexed { i, (name, type) ->
+      enums.entries.forEachIndexed { i, (name, constants) ->
         appendLine()
         appendLine("private fun enum$i() =")
         appendLine("  ProtoEnumDescriptor(")
         appendLine("    \"$name\",")
         appendLine("    listOf(")
-        type.constants.forEach { appendLine("      \"${it.name}\" to ${it.tag},") }
+        constants.forEach { (constant, number) ->
+          appendLine("      \"$constant\" to $number,")
+        }
         appendLine("    ),")
         appendLine("  )")
       }
@@ -148,16 +151,37 @@ private class ProtoSchemaDescriptorsSource(
     val name = type.toString()
     if (type.isScalar || name in messages || name in enums) return
     when (val resolved = schema.getType(type)) {
-      is EnumType -> enums[name] = resolved
+      is EnumType -> enums[name] = resolved.constants.map { it.name to it.tag }
       is MessageType -> {
         messages[name] = emptyList() // Marks the type visited before recursing.
-        messages[name] = WELL_KNOWN_TYPES[name] ?: fieldsOf(resolved)
-        require(!name.startsWith("google.protobuf.") || name in WELL_KNOWN_TYPES) {
+        val wellKnown = WELL_KNOWN_TYPES[name]
+        messages[name] = wellKnown ?: fieldsOf(resolved)
+        require(!name.startsWith("google.protobuf.") || wellKnown != null) {
           "Add the layout of $name to WELL_KNOWN_TYPES"
         }
+        wellKnown?.forEach { field -> field.typeName?.let(::visitWellKnown) }
       }
       else -> throw IllegalArgumentException("Unknown or unsupported proto type $name")
     }
+  }
+
+  /**
+   * Adds the well-known type [name] a well-known message refers to, and the ones it refers to in
+   * turn. Their layouts come from the tables below rather than from the schema, which doesn't link
+   * the members of well-known types nothing else refers to.
+   */
+  private fun visitWellKnown(name: String) {
+    if (name in messages || name in enums) return
+    WELL_KNOWN_ENUMS[name]?.let {
+      enums[name] = it
+      return
+    }
+    val fields =
+      WELL_KNOWN_TYPES[name]
+        ?: WELL_KNOWN_MAP_ENTRIES[name]?.also { mapEntries += name }
+        ?: throw IllegalArgumentException("Add the layout of $name to WELL_KNOWN_TYPES")
+    messages[name] = fields
+    fields.forEach { field -> field.typeName?.let(::visitWellKnown) }
   }
 
   /** The fields of [message] in declaration order, `oneof` members included. */
@@ -246,6 +270,8 @@ private class ProtoSchemaDescriptorsSource(
         "ProtoSchema",
       )
 
+    const val STRUCT_FIELDS_ENTRY = "google.protobuf.Struct.FieldsEntry"
+
     /**
      * Wire links only the referenced members of the types it loads from the proto path, like the
      * well-known `google.protobuf` types it bundles, so their fields aren't in the schema. Their
@@ -268,6 +294,32 @@ private class ProtoSchemaDescriptorsSource(
             FieldLine("seconds", 1, "INT64", "IMPLICIT"),
             FieldLine("nanos", 2, "INT32", "IMPLICIT"),
           ),
+        "google.protobuf.Struct" to
+          listOf(FieldLine("fields", 1, "MESSAGE", "REPEATED", typeName = STRUCT_FIELDS_ENTRY)),
+        "google.protobuf.Value" to
+          listOf(
+            FieldLine("null_value", 1, "ENUM", "EXPLICIT", "kind", "google.protobuf.NullValue"),
+            FieldLine("number_value", 2, "DOUBLE", "EXPLICIT", "kind"),
+            FieldLine("string_value", 3, "STRING", "EXPLICIT", "kind"),
+            FieldLine("bool_value", 4, "BOOL", "EXPLICIT", "kind"),
+            FieldLine("struct_value", 5, "MESSAGE", "EXPLICIT", "kind", "google.protobuf.Struct"),
+            FieldLine("list_value", 6, "MESSAGE", "EXPLICIT", "kind", "google.protobuf.ListValue"),
+          ),
+        "google.protobuf.ListValue" to
+          listOf(FieldLine("values", 1, "MESSAGE", "REPEATED", typeName = "google.protobuf.Value")),
       )
+
+    /** The synthetic entry types of the map fields of [WELL_KNOWN_TYPES]. */
+    val WELL_KNOWN_MAP_ENTRIES =
+      mapOf(
+        STRUCT_FIELDS_ENTRY to
+          listOf(
+            FieldLine("key", 1, "STRING", "EXPLICIT"),
+            FieldLine("value", 2, "MESSAGE", "EXPLICIT", typeName = "google.protobuf.Value"),
+          )
+      )
+
+    /** The constants of the enums [WELL_KNOWN_TYPES] refer to. */
+    val WELL_KNOWN_ENUMS = mapOf("google.protobuf.NullValue" to listOf("NULL_VALUE" to 0))
   }
 }

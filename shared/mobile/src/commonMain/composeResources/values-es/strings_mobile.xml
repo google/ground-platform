@@ -54,6 +54,30 @@
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
   <string name="mobile_settings_storage_title">Almacenamiento</string>
+  <!-- Settings section heading, shown only while the hidden debug mode is on. -->
+  <string name="mobile_settings_debug_title">Depuración</string>
+  <!-- Settings switch that turns the hidden debug mode off. -->
+  <string name="mobile_settings_debug_mode_title">Modo de depuración</string>
+  <!-- Summary of the debug mode switch. -->
+  <string name="mobile_settings_debug_mode_summary">Herramientas para inspeccionar los datos almacenados en este dispositivo</string>
+  <!-- Notice on the About screen while the hidden debug mode is on. -->
+  <string name="mobile_debug_mode_on">El modo de depuración está activado. Desactívalo en Configuración.</string>
+  <!-- Accessibility label of the debug icon on the Uploads screen (debug mode only). -->
+  <string name="mobile_debug_inspect_database">Inspeccionar la base de datos local</string>
+  <!-- Title of the local database inspector (debug mode only). -->
+  <string name="mobile_debug_database_title">Base de datos local</string>
+  <!-- Number of rows of a database table. %1$s = the number. -->
+  <string name="mobile_debug_row_count">Filas: %1$s</string>
+  <!-- Notice above a long database table. %1$s = rows shown, %2$s = rows in the table. -->
+  <string name="mobile_debug_rows_truncated">Se muestran las primeras %1$s de %2$s filas</string>
+  <!-- Shown in the local database inspector when the app keeps no local database. -->
+  <string name="mobile_debug_no_database">Este dispositivo no tiene una base de datos local.</string>
+  <!-- Shown in the local database inspector for a table without rows. -->
+  <string name="mobile_debug_no_rows">Esta tabla está vacía.</string>
+  <!-- A stored message in a database row. %1$s = message type, %2$d = size in bytes. -->
+  <string name="mobile_debug_message_cell">%1$s (%2$d bytes)</string>
+  <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
+  <string name="mobile_debug_bytes_cell">%1$d bytes: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
   <string name="mobile_settings_opened_website">Se abrió %1$s</string>
 
@@ -191,8 +215,6 @@
   <string name="mobile_basemap_subtitle">Seleccione el tipo de mapa base, las imágenes y las superposiciones de mosaicos sin conexión</string>
   <string name="mobile_close_layers">Cerrar capas</string>
 
-  <!-- Navigation drawer -->
-  <string name="mobile_close_drawer">Cerrar panel</string>
   <!-- Label above the title of the currently open survey. -->
   <string name="mobile_drawer_current_survey">ENCUESTA ACTUAL</string>
   <!-- Drawer item that lists downloaded surveys. -->

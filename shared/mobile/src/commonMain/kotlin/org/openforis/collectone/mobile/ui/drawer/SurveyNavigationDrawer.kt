@@ -13,7 +13,11 @@
  */
 package org.openforis.collectone.mobile.ui.drawer
 
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,14 +27,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
@@ -43,14 +46,21 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
@@ -61,14 +71,12 @@ import org.openforis.collectone.app.ui.text.nameRes
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
 import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.NavigationDrawerItem
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.backdropClickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_brand_organization
 import org.openforis.collectone.mobile.resources.mobile_brand_product
-import org.openforis.collectone.mobile.resources.mobile_close_drawer
 import org.openforis.collectone.mobile.resources.mobile_drawer_current_survey
 import org.openforis.collectone.mobile.resources.mobile_drawer_offline_maps
 import org.openforis.collectone.mobile.resources.mobile_drawer_offline_maps_subtitle
@@ -81,6 +89,17 @@ import org.openforis.collectone.mobile.resources.mobile_terms_of_service_title
 import org.openforis.collectone.mobile.resources.mobile_uploads_title
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 
+/** Test tag of the navigation drawer's panel. */
+internal const val NAVIGATION_DRAWER_TAG = "navigation-drawer"
+
+private val DrawerWidth = 308.dp
+
+/** The drawer closes when swiped toward the left edge by more than this fraction of its width. */
+private const val DRAWER_CLOSE_FRACTION = 0.3f
+
+/** The drawer closes when flung toward the left edge faster than this, per second. */
+private val DrawerCloseVelocity = 400.dp
+
 /**
  * Hamburger Navigation Drawer overlay providing options to:
  * 1. Surveys (downloaded surveys screen with button to browse & download more surveys)
@@ -91,6 +110,8 @@ import org.openforis.collectone.mobile.ui.navigation.MobileRoute
  * 6. About (the app's purpose, version, and contributors)
  *
  * User profile details and Sign out live in the top-right user avatar account menu.
+ *
+ * The drawer has no Close button: tapping outside it or swiping it toward the left edge closes it.
  */
 @Composable
 internal fun MainSurveyNavigationDrawerOverlay(
@@ -100,7 +121,31 @@ internal fun MainSurveyNavigationDrawerOverlay(
   val brandFont = LocalAppBrandFontFamily.current
   val organizationName = stringResource(Res.string.mobile_brand_organization)
   val productName = stringResource(Res.string.mobile_brand_product)
-  Box(modifier = Modifier.fillMaxSize()) {
+  // How far the drawer has been dragged toward the left edge, in pixels (0 or less).
+  var dragOffset by remember { mutableFloatStateOf(0f) }
+  val density = LocalDensity.current
+  val drawerWidthPx = with(density) { DrawerWidth.toPx() }
+  val closeVelocityPx = with(density) { DrawerCloseVelocity.toPx() }
+  Box(
+    modifier =
+      Modifier.fillMaxSize()
+        .draggable(
+          orientation = Orientation.Horizontal,
+          state =
+            rememberDraggableState { delta ->
+              dragOffset = (dragOffset + delta).coerceIn(-drawerWidthPx, 0f)
+            },
+          onDragStopped = { velocity ->
+            // Swiped far or fast enough toward the edge: slide the rest of the way and close.
+            val closes =
+              dragOffset < -drawerWidthPx * DRAWER_CLOSE_FRACTION || velocity < -closeVelocityPx
+            animate(dragOffset, if (closes) -drawerWidthPx else 0f) { value, _ ->
+              dragOffset = value
+            }
+            if (closes) actions.updateDrawerOpen(false)
+          },
+        )
+  ) {
     // Scrim backdrop
     Box(
       modifier =
@@ -111,7 +156,11 @@ internal fun MainSurveyNavigationDrawerOverlay(
 
     // M3 ModalDrawerSheet Panel
     ModalDrawerSheet(
-      modifier = Modifier.fillMaxHeight().width(308.dp),
+      modifier =
+        Modifier.fillMaxHeight()
+          .width(DrawerWidth)
+          .offset { IntOffset(dragOffset.roundToInt(), 0) }
+          .testTag(NAVIGATION_DRAWER_TAG),
       drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
       Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
@@ -166,20 +215,6 @@ internal fun MainSurveyNavigationDrawerOverlay(
                       color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                   }
-                }
-                IconButton(
-                  onClick = { actions.updateDrawerOpen(false) },
-                  modifier =
-                    Modifier.size(32.dp)
-                      .clip(CircleShape)
-                      .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
-                ) {
-                  Icon(
-                    imageVector = Icons.Outlined.Close,
-                    contentDescription = stringResource(Res.string.mobile_close_drawer),
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(18.dp),
-                  )
                 }
               }
             }

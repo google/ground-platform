@@ -30,7 +30,8 @@ class AndroidPdfFileViewer(context: Context) : AndroidPdfViewer {
   private val appContext = context.applicationContext
 
   override fun open(file: File): Boolean {
-    val uri = FileProvider.getUriForFile(appContext, appContext.packageName + AUTHORITY_SUFFIX, file)
+    val uri =
+      FileProvider.getUriForFile(appContext, appContext.packageName + AUTHORITY_SUFFIX, file)
     val intent =
       Intent(Intent.ACTION_VIEW)
         .setDataAndType(uri, PDF_MIME_TYPE)

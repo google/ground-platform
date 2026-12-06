@@ -54,6 +54,30 @@
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
   <string name="mobile_settings_storage_title">Bộ nhớ</string>
+  <!-- Settings section heading, shown only while the hidden debug mode is on. -->
+  <string name="mobile_settings_debug_title">Gỡ lỗi</string>
+  <!-- Settings switch that turns the hidden debug mode off. -->
+  <string name="mobile_settings_debug_mode_title">Chế độ gỡ lỗi</string>
+  <!-- Summary of the debug mode switch. -->
+  <string name="mobile_settings_debug_mode_summary">Công cụ để kiểm tra dữ liệu được lưu trên thiết bị này</string>
+  <!-- Notice on the About screen while the hidden debug mode is on. -->
+  <string name="mobile_debug_mode_on">Chế độ gỡ lỗi đang bật. Tắt trong phần Cài đặt.</string>
+  <!-- Accessibility label of the debug icon on the Uploads screen (debug mode only). -->
+  <string name="mobile_debug_inspect_database">Kiểm tra cơ sở dữ liệu cục bộ</string>
+  <!-- Title of the local database inspector (debug mode only). -->
+  <string name="mobile_debug_database_title">Cơ sở dữ liệu cục bộ</string>
+  <!-- Number of rows of a database table. %1$s = the number. -->
+  <string name="mobile_debug_row_count">Số hàng: %1$s</string>
+  <!-- Notice above a long database table. %1$s = rows shown, %2$s = rows in the table. -->
+  <string name="mobile_debug_rows_truncated">Đang hiển thị %1$s hàng đầu tiên trong số %2$s hàng</string>
+  <!-- Shown in the local database inspector when the app keeps no local database. -->
+  <string name="mobile_debug_no_database">Thiết bị này không có cơ sở dữ liệu cục bộ.</string>
+  <!-- Shown in the local database inspector for a table without rows. -->
+  <string name="mobile_debug_no_rows">Bảng này trống.</string>
+  <!-- A stored message in a database row. %1$s = message type, %2$d = size in bytes. -->
+  <string name="mobile_debug_message_cell">%1$s (%2$d byte)</string>
+  <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
+  <string name="mobile_debug_bytes_cell">%1$d byte: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
   <string name="mobile_settings_opened_website">Đã mở %1$s</string>
 
@@ -182,8 +206,6 @@
   <string name="mobile_basemap_subtitle">Chọn loại bản đồ nền, hình ảnh và lớp phủ ô bản đồ ngoại tuyến</string>
   <string name="mobile_close_layers">Đóng lớp bản đồ</string>
 
-  <!-- Navigation drawer -->
-  <string name="mobile_close_drawer">Đóng ngăn điều hướng</string>
   <!-- Label above the title of the currently open survey. -->
   <string name="mobile_drawer_current_survey">KHẢO SÁT HIỆN TẠI</string>
   <!-- Drawer item that lists downloaded surveys. -->

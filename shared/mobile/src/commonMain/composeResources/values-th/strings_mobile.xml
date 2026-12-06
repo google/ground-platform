@@ -54,6 +54,30 @@
   <!-- Settings screen -->
   <!-- Title of the device storage section in Settings. -->
   <string name="mobile_settings_storage_title">พื้นที่เก็บข้อมูล</string>
+  <!-- Settings section heading, shown only while the hidden debug mode is on. -->
+  <string name="mobile_settings_debug_title">ดีบัก</string>
+  <!-- Settings switch that turns the hidden debug mode off. -->
+  <string name="mobile_settings_debug_mode_title">โหมดดีบัก</string>
+  <!-- Summary of the debug mode switch. -->
+  <string name="mobile_settings_debug_mode_summary">เครื่องมือสำหรับตรวจสอบข้อมูลที่จัดเก็บในอุปกรณ์นี้</string>
+  <!-- Notice on the About screen while the hidden debug mode is on. -->
+  <string name="mobile_debug_mode_on">โหมดดีบักเปิดอยู่ ปิดได้ในการตั้งค่า</string>
+  <!-- Accessibility label of the debug icon on the Uploads screen (debug mode only). -->
+  <string name="mobile_debug_inspect_database">ตรวจสอบฐานข้อมูลในเครื่อง</string>
+  <!-- Title of the local database inspector (debug mode only). -->
+  <string name="mobile_debug_database_title">ฐานข้อมูลในเครื่อง</string>
+  <!-- Number of rows of a database table. %1$s = the number. -->
+  <string name="mobile_debug_row_count">แถว: %1$s</string>
+  <!-- Notice above a long database table. %1$s = rows shown, %2$s = rows in the table. -->
+  <string name="mobile_debug_rows_truncated">แสดง %1$s แถวแรกจาก %2$s แถว</string>
+  <!-- Shown in the local database inspector when the app keeps no local database. -->
+  <string name="mobile_debug_no_database">อุปกรณ์นี้ไม่มีฐานข้อมูลในเครื่อง</string>
+  <!-- Shown in the local database inspector for a table without rows. -->
+  <string name="mobile_debug_no_rows">ตารางนี้ว่างเปล่า</string>
+  <!-- A stored message in a database row. %1$s = message type, %2$d = size in bytes. -->
+  <string name="mobile_debug_message_cell">%1$s (%2$d ไบต์)</string>
+  <!-- Bytes in a database row. %1$d = size in bytes, %2$s = the first bytes as hexadecimal. -->
+  <string name="mobile_debug_bytes_cell">%1$d ไบต์: %2$s</string>
   <!-- Confirmation after opening the project website. %1$s: website URL. -->
   <string name="mobile_settings_opened_website">เปิด %1$s แล้ว</string>
 
@@ -182,8 +206,6 @@
   <string name="mobile_basemap_subtitle">เลือกประเภทแผนที่ฐาน ภาพแผนที่ และไทล์ซ้อนทับแบบออฟไลน์</string>
   <string name="mobile_close_layers">ปิดชั้นข้อมูล</string>
 
-  <!-- Navigation drawer -->
-  <string name="mobile_close_drawer">ปิดลิ้นชัก</string>
   <!-- Label above the title of the currently open survey. -->
   <string name="mobile_drawer_current_survey">แบบสำรวจปัจจุบัน</string>
   <!-- Drawer item that lists downloaded surveys. -->

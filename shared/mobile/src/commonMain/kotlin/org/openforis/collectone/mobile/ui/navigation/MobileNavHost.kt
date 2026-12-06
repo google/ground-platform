@@ -49,6 +49,8 @@ import org.openforis.collectone.app.ui.settings.SettingsViewModel
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.about.AboutScreen
 import org.openforis.collectone.mobile.ui.collectMainSurveyUiState
+import org.openforis.collectone.mobile.ui.debug.DebugViewModel
+import org.openforis.collectone.mobile.ui.debug.LocalDatabaseScreen
 import org.openforis.collectone.mobile.ui.offlinemaps.ManageOfflineMapsSubScreen
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineMapsViewModel
 import org.openforis.collectone.mobile.ui.onboarding.DownloadSurveyScreen
@@ -115,6 +117,7 @@ private fun MobileNavGraph(
     composable<MobileRoute.OfflineMaps> { OfflineMapsDestination(state) }
     composable<MobileRoute.Settings> { SettingsDestination(state) }
     composable<MobileRoute.About> { AboutDestination(state) }
+    composable<MobileRoute.LocalDatabase> { LocalDatabaseDestination(state) }
   }
 }
 
@@ -363,11 +366,19 @@ private fun UploadsDestination(state: MobileAppState) {
   val dataCollection = koinSessionViewModel<DataCollectionViewModel>()
   val surveyMap = koinSessionViewModel<SurveyMapViewModel>()
   val uploadsUiState by uploads.uiState.collectAsState()
+  val isDebugMode by koinSessionViewModel<DebugViewModel>().isDebugMode.collectAsState()
   MainSurveyPage(state) {
     UploadsMutationsSubScreen(
       uiState = uploadsUiState,
       actions = uploads,
       onBack = state::closeDrawerSubView,
+      // Debug mode adds a way into the local database inspector.
+      onInspectLocalDatabase =
+        if (isDebugMode) {
+          { state.navigator.navigate(MobileRoute.LocalDatabase) }
+        } else {
+          null
+        },
       onOpenSubmission = { submissionId ->
         dataCollection.selectSubmissionDetail(submissionId)
         state.closeDrawerSubView()
@@ -397,11 +408,15 @@ private fun OfflineMapsDestination(state: MobileAppState) {
 private fun SettingsDestination(state: MobileAppState) {
   val settings = koinSessionViewModel<SettingsViewModel>()
   val settingsUiState by settings.uiState.collectAsState()
+  val debug = koinSessionViewModel<DebugViewModel>()
+  val isDebugMode by debug.isDebugMode.collectAsState()
   MainSurveyPage(state) {
     SettingsScreen(
       uiState = settingsUiState,
       actions = settings,
       onBack = state::closeDrawerSubView,
+      isDebugMode = isDebugMode,
+      onDebugModeChange = debug::setDebugMode,
     )
   }
 }
@@ -410,7 +425,30 @@ private fun SettingsDestination(state: MobileAppState) {
 private fun AboutDestination(state: MobileAppState) {
   val settings = koinSessionViewModel<SettingsViewModel>()
   val settingsUiState by settings.uiState.collectAsState()
+  val debug = koinSessionViewModel<DebugViewModel>()
+  val isDebugMode by debug.isDebugMode.collectAsState()
   MainSurveyPage(state) {
-    AboutScreen(storage = settingsUiState.storage, onBack = state::closeDrawerSubView)
+    AboutScreen(
+      storage = settingsUiState.storage,
+      onBack = state::closeDrawerSubView,
+      isDebugMode = isDebugMode,
+      onVersionClick = debug::tapVersion,
+    )
+  }
+}
+
+/**
+ * The local database inspector of debug mode, opened from Uploads. Back steps back through what the
+ * inspector shows (a stored message, a table's rows, the tables) and then returns to Uploads.
+ */
+@Composable
+private fun LocalDatabaseDestination(state: MobileAppState) {
+  val debug = koinSessionViewModel<DebugViewModel>()
+  val databaseUiState by debug.database.collectAsState()
+  val onBack = { if (!debug.back()) state.navigator.back() }
+  LaunchedEffect(debug) { debug.showTables() }
+  MobileBackHandler(onBack = { onBack() })
+  Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    LocalDatabaseScreen(uiState = databaseUiState, actions = debug, onBack = { onBack() })
   }
 }

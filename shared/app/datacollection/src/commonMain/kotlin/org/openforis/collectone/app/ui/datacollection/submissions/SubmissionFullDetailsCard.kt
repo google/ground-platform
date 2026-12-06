@@ -24,8 +24,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,10 +47,10 @@ import org.openforis.collectone.app.resources.app_collected_at
 import org.openforis.collectone.app.resources.app_data_collector
 import org.openforis.collectone.app.resources.app_more_submission_actions
 import org.openforis.collectone.app.resources.app_schema_version
-import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.resources.app_target_no_feature
 import org.openforis.collectone.app.resources.app_target_no_feature_with_location
 import org.openforis.collectone.app.resources.app_target_with_entity
+import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.ui.common.collectorAttributionText
 import org.openforis.collectone.app.ui.datacollection.SubmissionDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.DetailsOverflowMenu
@@ -79,8 +79,8 @@ internal val MetadataIconTopInset = 2.dp
  * - [onCycleSyncStatus]: tapping the mobile sync status badge (simulated uploads in the workbench).
  *   The badge shows only for this device's own uploads
  *   ([SubmissionDetailsUiState.showsSyncStatus]).
- * - [isSidePanel]: the web layout, with an overflow menu instead of the mobile sync status and
- *   View PDF chips, and distance and bearing badges on geometry answers.
+ * - [isSidePanel]: the web layout, with an overflow menu instead of the mobile sync status and View
+ *   PDF chips, and distance and bearing badges on geometry answers.
  */
 @Composable
 fun SubmissionFullDetailsCard(

@@ -42,6 +42,14 @@ class LocalDatabaseConnection(private val driverFactory: SqlDriverFactory) {
     block(db)
   }
 
+  /**
+   * Runs [block] with the database's driver, opening the database first if needed, for reading the
+   * database as it is rather than through its typed queries (the debug mode's inspector).
+   */
+  suspend fun <R> withDriver(block: suspend (SqlDriver) -> R): R = withDatabase {
+    block(checkNotNull(driver))
+  }
+
   /** Closes the database once calls in progress finish; the next call opens it again. */
   suspend fun close() {
     lock.withLock { closeNow() }
