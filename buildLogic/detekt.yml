@@ -60,8 +60,8 @@ style:
         value: 'FIXME:'
       - reason: 'Forbidden STOPSHIP todo marker in comment, please address the problem before shipping the code.'
         value: 'STOPSHIP:'
-      - reason: 'Forbidden TODO todo marker in comment, please do the changes.'
-        value: 'TODO:'
+      - reason: 'TODO comments must link to a GitHub issue, e.g. TODO(#1234): ...'
+        value: '\bTODO(?:\s*\((?!#\d+\))[^)]*\))?\s*:'
       - reason: 'Unfinished work needs a tracked issue, not a comment.'
         value: '(?i)not implemented yet'
   # Overlaps with ktfmt, which owns line layout.

@@ -61,6 +61,8 @@ class SyncMutationsUseCase(
     return "Uploading \"${target.title}\""
   }
 
+  // TODO(#2722): Move this unbound-repository sync simulation to a test fake in
+  // :shared:app:testing.
   private suspend fun simulateSingleMutation(mutationId: String): String? = transactionRunner tx@{
     val mutations = mutationRepository.getMutations()
     val target = mutations.firstOrNull { it.id == mutationId } ?: return@tx null

@@ -75,6 +75,9 @@ class InviteCollaboratorUseCase(private val newInviteToken: () -> String = Invit
   /**
    * Simulates invitee [email] opening their invite link, signing in, and accepting. Their account's
    * [displayName] and [photoUrl] are cached on the access list entry for display.
+   *
+   * TODO(#2722): Move simulated invite acceptance out of production domain code into test/workbench
+   *   fixtures.
    */
   fun acceptInvite(
     sharing: SharingSettings,

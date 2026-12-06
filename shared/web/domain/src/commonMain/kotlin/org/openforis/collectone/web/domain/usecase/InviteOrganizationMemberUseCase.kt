@@ -87,6 +87,9 @@ class InviteOrganizationMemberUseCase(private val organizationRepository: Organi
   /**
    * Records [email] accepting their invite to [organizationId] as [displayName] (validated with
    * [acceptError]) with an account ID derived from the address.
+   *
+   * TODO(#2722): Move simulated invite acceptance out of production domain code into test/workbench
+   *   fixtures.
    */
   suspend fun acceptInvite(
     organizationId: String,

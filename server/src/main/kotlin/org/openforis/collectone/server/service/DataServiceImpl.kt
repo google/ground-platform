@@ -214,9 +214,9 @@ internal class DataServiceImpl(
     return keys.toList()
   }
 
-  // Not implemented until entities are indexed by S2 cell (the request's `s2_level` and `bbox`
-  // need that index). The caller's access is still checked first, so a caller who can't view the
-  // survey gets the same answer as from the other entity queries.
+  // TODO(#2722): Implement S2-cell entity clustering (`s2_level` and `bbox` filters).
+  // The caller's access is still checked first, so a caller who can't view the survey gets the
+  // same answer as from the other entity queries.
   override suspend fun ListEntityClusters(
     request: ListEntityClustersRequest
   ): ListEntityClustersResponse {
@@ -374,8 +374,9 @@ internal class DataServiceImpl(
 
   override suspend fun ReleasePlotLock(request: ReleasePlotLockRequest) = plotLocks.release(request)
 
-  // Media storage isn't implemented yet. Both RPCs check the caller's role and then answer
-  // `UNIMPLEMENTED`, so a client learns that at the call instead of from a URL that can't work.
+  // TODO(#2722): Implement media object storage for upload/download signed URLs.
+  // Both RPCs check the caller's role and then answer `UNIMPLEMENTED`, so a client learns that at
+  // the call instead of from a URL that can't work.
   override suspend fun PrepareMediaUpload(
     request: PrepareMediaUploadRequest
   ): PrepareMediaUploadResponse {
