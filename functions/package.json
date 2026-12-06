@@ -40,6 +40,16 @@
           "build"
         ]
       },
+      "test:emulator": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "{projectRoot}",
+          "command": "node ../scripts/firestore-emulator-exec.mjs -- jasmine --config=jasmine.emulator.json"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      },
       "format:check": {
         "executor": "nx:run-commands",
         "options": {

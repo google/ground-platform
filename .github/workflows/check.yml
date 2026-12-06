@@ -33,10 +33,12 @@ jobs:
           filters: |
             functions:
               - 'functions/**'
+              - 'scripts/firestore-emulator-exec.mjs'
               - 'package*.json'
               - 'nx.json'
               - '.github/workflows/check.yml'
               - '.github/actions/setup/**'
+              - '.github/actions/setup-emulators/**'
             lib:
               - 'lib/**'
               - 'package*.json'
@@ -96,6 +98,12 @@ jobs:
 
       - name: Test
         run: pnpm exec nx test functions
+
+      - name: Set up Firebase emulators
+        uses: ./.github/actions/setup-emulators
+
+      - name: Test against the Firestore emulator
+        run: pnpm exec nx run functions:test:emulator
 
   lib:
     needs: changes
