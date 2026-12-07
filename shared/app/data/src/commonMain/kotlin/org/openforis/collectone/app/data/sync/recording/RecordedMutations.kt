@@ -153,17 +153,31 @@ internal fun RecordingTransaction.recordData(
   fun record(key: String, m: DataMutation, baseRevision: Long) =
     recorder.record(raw, target, key, MutationPayload.Data(m), baseRevision = baseRevision)
 
-  for (id in (before.entities.keys + after.entities.keys).distinct()) {
-    val old = before.entities[id]
-    val new = after.entities[id]
+  recordEntityDiffs(surveyId, before.entities, after.entities, ::record)
+  recordSubmissionDiffs(surveyId, before.submissions, after.submissions, ::record)
+}
+
+private fun RecordingTransaction.recordEntityDiffs(
+  surveyId: String,
+  before: Map<String, EntityRecord>,
+  after: Map<String, EntityRecord>,
+  record: (key: String, m: DataMutation, baseRevision: Long) -> Unit,
+) {
+  for (id in (before.keys + after.keys).distinct()) {
+    val old = before[id]
+    val new = after[id]
     val key = Rebaser.entityKey(id)
     val base = raw.entityBase(surveyId, id)?.revision ?: 0L
-    fun upsert(record: EntityRecord) =
+    fun upsert(recordValue: EntityRecord) =
       record(
         key,
         DataMutation(
           entity_mutation =
-            EntityMutation(entity_id = id, dataset_id = record.dataset_id, upsert = record)
+            EntityMutation(
+              entity_id = id,
+              dataset_id = recordValue.dataset_id,
+              upsert = recordValue,
+            )
         ),
         base,
       )
@@ -174,10 +188,7 @@ internal fun RecordingTransaction.recordData(
           key,
           DataMutation(
             entity_mutation =
-              EntityMutation(
-                entity_id = id,
-                upsert = EntityRecord(is_deleted = true),
-              )
+              EntityMutation(entity_id = id, upsert = EntityRecord(is_deleted = true))
           ),
           base,
         )
@@ -204,21 +215,28 @@ internal fun RecordingTransaction.recordData(
       }
     }
   }
+}
 
-  for (id in (before.submissions.keys + after.submissions.keys).distinct()) {
-    val old = before.submissions[id]
-    val new = after.submissions[id]
+private fun RecordingTransaction.recordSubmissionDiffs(
+  surveyId: String,
+  before: Map<String, SubmissionRecord>,
+  after: Map<String, SubmissionRecord>,
+  record: (key: String, m: DataMutation, baseRevision: Long) -> Unit,
+) {
+  for (id in (before.keys + after.keys).distinct()) {
+    val old = before[id]
+    val new = after[id]
     val key = Rebaser.submissionKey(id)
     val base = raw.submissionBase(surveyId, id)?.revision ?: 0L
-    fun upsert(record: SubmissionRecord) =
+    fun upsert(recordValue: SubmissionRecord) =
       record(
         key,
         DataMutation(
           submission_mutation =
             SubmissionMutation(
               submission_id = id,
-              form_id = record.form_id,
-              upsert = MutationDiffs.upsertOf(record),
+              form_id = recordValue.form_id,
+              upsert = MutationDiffs.upsertOf(recordValue),
             )
         ),
         base,
@@ -230,10 +248,7 @@ internal fun RecordingTransaction.recordData(
           key,
           DataMutation(
             submission_mutation =
-              SubmissionMutation(
-                submission_id = id,
-                upsert = SubmissionRecord(is_deleted = true),
-              )
+              SubmissionMutation(submission_id = id, upsert = SubmissionRecord(is_deleted = true))
           ),
           base,
         )

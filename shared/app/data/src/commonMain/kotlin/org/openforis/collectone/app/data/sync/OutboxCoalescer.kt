@@ -54,37 +54,49 @@ object OutboxCoalescer {
       m.target == new.target && m.recordKey == new.recordKey
     }
     val queued = { m: PendingMutation -> m.state == OutboxState.QUEUED && sameRecord(m) }
-
-    if (isDataDelete(new.payload)) {
-      val forRecord = outbox.filter(sameRecord)
-      val createdLocally =
-        forRecord.isNotEmpty() &&
-          forRecord.all { it.state == OutboxState.QUEUED } &&
-          isDataUpsert(forRecord.first().payload)
-      if (createdLocally) return outbox.filterNot(sameRecord)
+    cancelLocalCreateIfDeleted(outbox, new, sameRecord)?.let {
+      return it
     }
 
-    if (isSurveyDelete(new.payload)) {
-      val sameScope = { m: PendingMutation -> m.target.scope == new.target.scope }
-      val forScope = outbox.filter(sameScope)
-      val createdLocally =
-        forScope.isNotEmpty() &&
-          forScope.all { it.state == OutboxState.QUEUED } &&
-          isSurveyCreate(forScope.first().payload)
-      if (createdLocally) return outbox.filterNot(sameScope)
+    return when {
+      isDiscardWorkingCopy(new.payload) ->
+        // Unsent working-copy edits would only be discarded again.
+        outbox.filterNot { queued(it) && it.target == new.target && isFieldPatch(it.payload) } + new
+      isWholeRecord(new.payload) ->
+        outbox.filterNot { queued(it) && isFieldPatch(it.payload) } + new
+      else -> coalesceFieldPatch(outbox, new, queued)
+    }
+  }
+
+  private fun cancelLocalCreateIfDeleted(
+    outbox: List<PendingMutation>,
+    new: PendingMutation,
+    sameRecord: (PendingMutation) -> Boolean,
+  ): List<PendingMutation>? =
+    when {
+      isDataDelete(new.payload) -> outbox.cancelIfLocalCreate(sameRecord, ::isDataUpsert)
+      isSurveyDelete(new.payload) ->
+        outbox.cancelIfLocalCreate({ it.target.scope == new.target.scope }, ::isSurveyCreate)
+      else -> null
     }
 
-    if (isDiscardWorkingCopy(new.payload)) {
-      // Unsent working-copy edits would only be discarded again.
-      return outbox.filterNot {
-        queued(it) && it.target == new.target && isFieldPatch(it.payload)
-      } + new
-    }
+  private fun List<PendingMutation>.cancelIfLocalCreate(
+    matches: (PendingMutation) -> Boolean,
+    isLocalCreate: (MutationPayload) -> Boolean,
+  ): List<PendingMutation>? {
+    val group = filter(matches)
+    val createdLocally =
+      group.isNotEmpty() &&
+        group.all { it.state == OutboxState.QUEUED } &&
+        isLocalCreate(group.first().payload)
+    return if (createdLocally) filterNot(matches) else null
+  }
 
-    if (isWholeRecord(new.payload)) {
-      return outbox.filterNot { queued(it) && isFieldPatch(it.payload) } + new
-    }
-
+  private fun coalesceFieldPatch(
+    outbox: List<PendingMutation>,
+    new: PendingMutation,
+    queued: (PendingMutation) -> Boolean,
+  ): List<PendingMutation> {
     val newKeys = fieldKeys(new.payload)
     if (newKeys.isEmpty()) return outbox + new
     val coalesced = outbox.mapNotNull { existing ->
@@ -103,49 +115,43 @@ object OutboxCoalescer {
   private fun withoutKeys(mutation: PendingMutation, newKeys: Set<String>): PendingMutation? {
     fun superseded(key: String) = newKeys.any { supersedes(it, key) }
     return when (val payload = mutation.payload) {
-      is MutationPayload.Survey -> {
-        val keys = fieldKeys(payload)
-        if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
-      }
-      is MutationPayload.Organization -> {
-        val keys = fieldKeys(payload)
-        if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
-      }
+      is MutationPayload.Survey,
+      is MutationPayload.Organization,
       is MutationPayload.Library -> {
         val keys = fieldKeys(payload)
         if (keys.isNotEmpty() && keys.all(::superseded)) null else mutation
       }
-      is MutationPayload.Data -> {
-        val m = payload.mutation
-        val em = m.entity_mutation
-        val sm = m.submission_mutation
-        when {
-          em != null && !isDataUpsert(payload) && !isDataDelete(payload) -> {
-            val del = em.delete?.let { DataPatchCoalescer.stripEntity(it, ::superseded) }
-            val up = em.upsert?.let { DataPatchCoalescer.stripEntity(it, ::superseded) }
-            if (del == null && up == null) null
-            else
-              mutation.copy(
-                payload =
-                  MutationPayload.Data(m.copy(entity_mutation = em.copy(delete = del, upsert = up)))
-              )
-          }
-          sm != null && !isDataUpsert(payload) && !isDataDelete(payload) -> {
-            val del = sm.delete?.let { DataPatchCoalescer.stripSubmission(it, ::superseded) }
-            val up = sm.upsert?.let { DataPatchCoalescer.stripSubmission(it, ::superseded) }
-            if (del == null && up == null) null
-            else
-              mutation.copy(
-                payload =
-                  MutationPayload.Data(
-                    m.copy(submission_mutation = sm.copy(delete = del, upsert = up))
-                  )
-              )
-          }
-          else -> mutation
-        }
-      }
+      is MutationPayload.Data -> stripDataMutation(mutation, payload, ::superseded)
     }
+  }
+
+  private fun stripDataMutation(
+    mutation: PendingMutation,
+    payload: MutationPayload.Data,
+    superseded: (String) -> Boolean,
+  ): PendingMutation? {
+    if (isDataUpsert(payload) || isDataDelete(payload)) return mutation
+    val m = payload.mutation
+    val em = m.entity_mutation
+    if (em != null) {
+      val del = em.delete?.let { DataPatchCoalescer.stripEntity(it, superseded) }
+      val up = em.upsert?.let { DataPatchCoalescer.stripEntity(it, superseded) }
+      return if (del == null && up == null) null
+      else
+        mutation.copy(
+          payload =
+            MutationPayload.Data(m.copy(entity_mutation = em.copy(delete = del, upsert = up)))
+        )
+    }
+    val sm = m.submission_mutation ?: return mutation
+    val del = sm.delete?.let { DataPatchCoalescer.stripSubmission(it, superseded) }
+    val up = sm.upsert?.let { DataPatchCoalescer.stripSubmission(it, superseded) }
+    return if (del == null && up == null) null
+    else
+      mutation.copy(
+        payload =
+          MutationPayload.Data(m.copy(submission_mutation = sm.copy(delete = del, upsert = up)))
+      )
   }
 
   /** Logical paths a sparse mutation touches; empty for whole-record/lifecycle mutations. */
@@ -164,69 +170,91 @@ object OutboxCoalescer {
   private fun surveyKeys(m: SurveyMutation): Set<String> {
     val keys = mutableSetOf<String>()
     for (s in listOfNotNull(m.delete, m.upsert)) {
-      if (s.title.isNotEmpty()) keys += "title"
-      if (s.description.isNotEmpty()) keys += "description"
-      if (s.organization_id.isNotEmpty()) keys += "organization_id"
-      if (s.owner_id.isNotEmpty()) keys += "owner_id"
-      if (s.default_language.isNotEmpty()) keys += "default_language"
-      if (s.state != SurveyState.SURVEY_STATE_UNSPECIFIED) keys += "state"
-      if (s.closed_at != null) keys += "closed_at"
-      if (s.outcome != null) keys += "outcome"
-      if (s.trash_time != null) keys += "trash_time"
-      if (s.supported_languages.isNotEmpty()) keys += "supported_languages"
-      if (s.purpose_ids.isNotEmpty()) keys += "purpose_ids"
-      if (s.program_ids.isNotEmpty()) keys += "program_ids"
-      for (o in s.form_template_origins) keys += "form_template_origins/${o.form_id}"
-      for (f in s.forms) {
-        val components = f.view?.components.orEmpty()
-        if (components.isNotEmpty() && f.copy(view = null) == FormDef(form_id = f.form_id)) {
-          for (c in components) {
-            keys += "forms/${f.form_id}/components/${MutationKeys.componentKey(c)}"
-          }
-        } else {
-          keys += "forms/${f.form_id}"
-        }
-      }
-      for (d in s.entity_datasets) keys += "entity_datasets/${d.id}"
-      for (c in s.form_launch_configs) keys += "form_launch_configs/${c.form_id}"
-      for (c in s.form_concept_links) keys += "form_concept_links/${c.form_id}"
-      val mc = s.map_config
-      if (mc != null) {
-        for (l in mc.layers) keys += "map_config/layers/${l.id}"
-        for (p in mc.offline_tile_packages) keys += "map_config/offline_tile_packages/${p.id}"
-        if (mc.survey_area != null) keys += "map_config/survey_area"
-        if (mc.imagery_source_ids.isNotEmpty()) keys += "map_config/imagery_source_ids"
-        if (
-          mc == MapConfig() ||
-            mc.copy(
-              layers = emptyList(),
-              offline_tile_packages = emptyList(),
-              survey_area = null,
-              imagery_source_ids = emptyList(),
-            ) != MapConfig()
-        ) {
-          keys += "map_config"
-        }
-      }
+      surveyScalarKeys(s, keys)
+      surveyCollectionKeys(s, keys)
+      s.map_config?.let { surveyMapConfigKeys(it, keys) }
       s.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }
     m.delete?.translations?.let { translationCatalogKeys(it, isDelete = true, out = keys) }
     m.upsert?.translations?.let { translationCatalogKeys(it, isDelete = false, out = keys) }
     for (a in listOfNotNull(m.acl_delete, m.acl_upsert)) {
-      for (e in a.entries) keys += aclKey(MutationKeys.aclEntryKey(e))
-      if (
-        a.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED ||
-          a.peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED ||
-          a.collector_consent_required ||
-          a.collector_consent_text.isNotEmpty() ||
-          a.care_sovereignty_applied ||
-          a.owner_id.isNotEmpty() ||
-          a.default_role != Role.ROLE_UNSPECIFIED
-      ) {
-        keys += "acl/access_rules"
-      }
+      surveyAclKeys(a, keys)
     }
     return keys
+  }
+
+  private fun surveyScalarKeys(
+    s: openforis.collectone.v1.survey.SurveyDef,
+    keys: MutableSet<String>,
+  ) {
+    if (s.title.isNotEmpty()) keys += "title"
+    if (s.description.isNotEmpty()) keys += "description"
+    if (s.organization_id.isNotEmpty()) keys += "organization_id"
+    if (s.owner_id.isNotEmpty()) keys += "owner_id"
+    if (s.default_language.isNotEmpty()) keys += "default_language"
+    if (s.state != SurveyState.SURVEY_STATE_UNSPECIFIED) keys += "state"
+    if (s.closed_at != null) keys += "closed_at"
+    if (s.outcome != null) keys += "outcome"
+    if (s.trash_time != null) keys += "trash_time"
+    if (s.supported_languages.isNotEmpty()) keys += "supported_languages"
+    if (s.purpose_ids.isNotEmpty()) keys += "purpose_ids"
+    if (s.program_ids.isNotEmpty()) keys += "program_ids"
+  }
+
+  private fun surveyCollectionKeys(
+    s: openforis.collectone.v1.survey.SurveyDef,
+    keys: MutableSet<String>,
+  ) {
+    for (o in s.form_template_origins) keys += "form_template_origins/${o.form_id}"
+    for (f in s.forms) {
+      val components = f.view?.components.orEmpty()
+      if (components.isNotEmpty() && f.copy(view = null) == FormDef(form_id = f.form_id)) {
+        for (c in components) {
+          keys += "forms/${f.form_id}/components/${MutationKeys.componentKey(c)}"
+        }
+      } else {
+        keys += "forms/${f.form_id}"
+      }
+    }
+    for (d in s.entity_datasets) keys += "entity_datasets/${d.id}"
+    for (c in s.form_launch_configs) keys += "form_launch_configs/${c.form_id}"
+    for (c in s.form_concept_links) keys += "form_concept_links/${c.form_id}"
+  }
+
+  private fun surveyMapConfigKeys(mc: MapConfig, keys: MutableSet<String>) {
+    for (l in mc.layers) keys += "map_config/layers/${l.id}"
+    for (p in mc.offline_tile_packages) keys += "map_config/offline_tile_packages/${p.id}"
+    if (mc.survey_area != null) keys += "map_config/survey_area"
+    if (mc.imagery_source_ids.isNotEmpty()) keys += "map_config/imagery_source_ids"
+    if (
+      mc == MapConfig() ||
+        mc.copy(
+          layers = emptyList(),
+          offline_tile_packages = emptyList(),
+          survey_area = null,
+          imagery_source_ids = emptyList(),
+        ) != MapConfig()
+    ) {
+      keys += "map_config"
+    }
+  }
+
+  private fun surveyAclKeys(a: openforis.collectone.v1.survey.SurveyAcl, keys: MutableSet<String>) {
+    for (e in a.entries) keys += aclKey(MutationKeys.aclEntryKey(e))
+    if (a.hasAccessRuleFields()) keys += "acl/access_rules"
+  }
+
+  private fun openforis.collectone.v1.survey.SurveyAcl.hasAccessRuleFields(): Boolean {
+    val hasPolicy =
+      sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED ||
+        peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED ||
+        default_role != Role.ROLE_UNSPECIFIED
+    val hasConsentOrOwner =
+      collector_consent_required ||
+        collector_consent_text.isNotEmpty() ||
+        care_sovereignty_applied ||
+        owner_id.isNotEmpty()
+    return hasPolicy || hasConsentOrOwner
   }
 
   private fun organizationKeys(m: OrganizationMutation): Set<String> {

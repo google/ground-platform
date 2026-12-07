@@ -307,99 +307,13 @@ class WorkingCopyRecorderTest {
 
   @Test
   fun saveDraft_afterWorkingCopySyncedToServer_preservesFormsLayersAndPurposes() {
-    val recordingStore = RecordingLocalStore(raw)
     val recordingEditors =
       org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl(
-        recordingStore,
+        RecordingLocalStore(raw),
         workingCopyRecorder = recorder,
       )
-    val blankDef =
-      openforis.collectone.v1.survey.SurveyDef(
-        survey_id = surveyId,
-        title = "Untitled survey",
-        saved_revision_number = 1L,
-        record_version = 1L,
-      )
-    val workingCopyDef =
-      blankDef.copy(
-        title = "EUDR Plot Survey",
-        purpose_ids = listOf("eudr_due_diligence"),
-        record_version = 2L,
-      )
-    runNow {
-      raw.transaction {
-        putForms(surveyId, emptyList())
-        putMapLayers(surveyId, emptyList())
-        putSurveyConfig(
-          surveyId,
-          org.openforis.collectone.app.domain.model.SurveyConfig(),
-        )
-        Rebaser(this)
-          .acceptSurvey(
-            surveyId,
-            org.openforis.collectone.app.data.datasource.local.store.SurveyBase(
-              saved = blankDef,
-              workingCopy = workingCopyDef,
-            ),
-            replace = true,
-          )
-      }
-    }
-
-    val draftToPublish = runNow {
-      val current = recordingEditors.getDraft(surveyId)
-      val newLayer =
-        org.openforis.collectone.app.domain.model.editor.EntityDataset(
-          key = "d1",
-          kind = org.openforis.collectone.app.domain.model.editor.DatasetKind.MAP_LAYER,
-          id = "plots",
-          displayName = "Plots",
-          geometryType = GeometryType.POLYGON,
-          keyProperty = "id",
-          labelProperty = "id",
-          properties =
-            listOf(
-              org.openforis.collectone.app.domain.model.editor.EntityProperty(
-                name = "id",
-                label = "ID",
-                type = org.openforis.collectone.app.domain.model.editor.PropertyType.TEXT,
-                required = true,
-              )
-            ),
-        )
-      val newForm =
-        org.openforis.collectone.app.domain.model.editor.SurveyEditorForm(
-          key = "f1",
-          form =
-            org.openforis.collectone.app.domain.model.editor.EditorForm(
-              formId = "form-plots",
-              title = "Plot Assessment",
-              saveTo =
-                org.openforis.collectone.app.domain.model.editor.EditorSaveTo(
-                  mode = org.openforis.collectone.app.domain.model.editor.SaveToMode.CREATE
-                ),
-              questions =
-                listOf(
-                  org.openforis.collectone.app.domain.model.editor.EditorQuestion(
-                    key = "q1",
-                    name = "boundary",
-                    label = "Plot boundary",
-                    type =
-                      org.openforis.collectone.app.domain.model.editor.EditorQuestionType.POLYGON,
-                  )
-                ),
-            ),
-        )
-      current.copy(
-        details =
-          current.details.copy(
-            title = "EUDR Plot Survey",
-            purposeIds = listOf("eudr_due_diligence"),
-          ),
-        datasets = listOf(newLayer.copy(linkedFormKey = "f1")),
-        forms = listOf(newForm),
-      )
-    }
+    seedBlankSurveyWithSyncedWorkingCopy()
+    val draftToPublish = runNow { buildPlotSurveyDraft(recordingEditors.getDraft(surveyId)) }
 
     runNow { recordingEditors.saveDraft(surveyId, draftToPublish) }
 
@@ -422,6 +336,94 @@ class WorkingCopyRecorderTest {
         .filter { it.target == MutationTarget.Survey(surveyId, workingCopy = true) }
         .map { (it.payload as MutationPayload.Survey).mutation }
     assertTrue(workingCopyMutations.any { it.discard_working_copy })
+  }
+
+  private fun seedBlankSurveyWithSyncedWorkingCopy() {
+    val blankDef =
+      openforis.collectone.v1.survey.SurveyDef(
+        survey_id = surveyId,
+        title = "Untitled survey",
+        saved_revision_number = 1L,
+        record_version = 1L,
+      )
+    val workingCopyDef =
+      blankDef.copy(
+        title = "EUDR Plot Survey",
+        purpose_ids = listOf("eudr_due_diligence"),
+        record_version = 2L,
+      )
+    runNow {
+      raw.transaction {
+        putForms(surveyId, emptyList())
+        putMapLayers(surveyId, emptyList())
+        putSurveyConfig(surveyId, org.openforis.collectone.app.domain.model.SurveyConfig())
+        Rebaser(this)
+          .acceptSurvey(
+            surveyId,
+            org.openforis.collectone.app.data.datasource.local.store.SurveyBase(
+              saved = blankDef,
+              workingCopy = workingCopyDef,
+            ),
+            replace = true,
+          )
+      }
+    }
+  }
+
+  private fun buildPlotSurveyDraft(
+    current: org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
+  ): org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft {
+    val newLayer =
+      org.openforis.collectone.app.domain.model.editor.EntityDataset(
+        key = "d1",
+        kind = org.openforis.collectone.app.domain.model.editor.DatasetKind.MAP_LAYER,
+        id = "plots",
+        displayName = "Plots",
+        geometryType = GeometryType.POLYGON,
+        keyProperty = "id",
+        labelProperty = "id",
+        properties =
+          listOf(
+            org.openforis.collectone.app.domain.model.editor.EntityProperty(
+              name = "id",
+              label = "ID",
+              type = org.openforis.collectone.app.domain.model.editor.PropertyType.TEXT,
+              required = true,
+            )
+          ),
+      )
+    val newForm =
+      org.openforis.collectone.app.domain.model.editor.SurveyEditorForm(
+        key = "f1",
+        form =
+          org.openforis.collectone.app.domain.model.editor.EditorForm(
+            formId = "form-plots",
+            title = "Plot Assessment",
+            saveTo =
+              org.openforis.collectone.app.domain.model.editor.EditorSaveTo(
+                mode = org.openforis.collectone.app.domain.model.editor.SaveToMode.CREATE
+              ),
+            questions =
+              listOf(
+                org.openforis.collectone.app.domain.model.editor.EditorQuestion(
+                  key = "q1",
+                  name = "boundary",
+                  label = "Plot boundary",
+                  type =
+                    org.openforis.collectone.app.domain.model.editor.EditorQuestionType.POLYGON,
+                )
+              ),
+          ),
+      )
+    return current.copy(
+      details =
+        current.details.copy(
+          title = "EUDR Plot Survey",
+          purposeIds = listOf("eudr_due_diligence"),
+        ),
+      datasets = listOf(newLayer.copy(linkedFormKey = "f1")),
+      forms = listOf(newForm),
+    )
   }
 
   private fun seedServerBase():

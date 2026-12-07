@@ -194,16 +194,22 @@ internal suspend fun GrpcSyncDataSource.surveyApplier(
       if (overview.state == SurveyState.DELETED) {
         rebaser.acceptSurveyDeleted(sid)
         forgetDataTokens(sid)
-        continue
+      } else {
+        val revisions = revisionsById[sid]
+        val saved = revisions?.saved?.survey
+        if (revisions != null && saved != null) {
+          rebaser.acceptSurvey(
+            sid,
+            SurveyBase(
+              saved = saved,
+              workingCopy = revisions.workingCopy,
+              acl = revisions.saved.acl,
+            ),
+            overview,
+            replace = replace,
+          )
+        }
       }
-      val revisions = revisionsById[sid] ?: continue
-      val saved = revisions.saved.survey ?: continue
-      rebaser.acceptSurvey(
-        sid,
-        SurveyBase(saved = saved, workingCopy = revisions.workingCopy, acl = revisions.saved.acl),
-        overview,
-        replace = replace,
-      )
     }
   }
 }

@@ -177,31 +177,17 @@ object PlacesResponseMapper {
     defaultSubtitle: String,
   ): SurveyPlaceItem {
     val props = feature["properties"] as? JsonObject
-    val center =
-      (feature["center"] ?: (feature["geometry"] as? JsonObject)?.get("coordinates")).doubles()
-    val lng = center.getOrNull(0)?.takeIf { it != 0.0 } ?: near.center.longitude
-    val lat = center.getOrNull(1)?.takeIf { it != 0.0 } ?: near.center.latitude
-    val rawType =
-      (feature["place_type"] as? JsonArray)?.firstOrNull()?.string()
-        ?: props.string("addresstype")
-        ?: props.string("type")
-        ?: props.string("category")
-        ?: "Place"
-    val category = rawType.replaceFirstChar { it.uppercaseChar() }.replace('_', ' ')
+    val position = parsePosition(feature, near.center)
+    val category = parseCategory(feature, props)
     val placeName = feature.string("place_name")
     val name =
       feature.string("text") ?: props.string("name") ?: placeName?.substringBefore(',') ?: query
     val subtitle = placeName ?: props.string("display_name") ?: defaultSubtitle
-    val position = LatLng(lat, lng)
-    val bbox =
-      feature["bbox"]
-        .doubles()
-        .takeIf { it.size >= 4 }
-        ?.let { (w, s, e, n) -> LngLatBounds(minOf(w, e), minOf(s, n), maxOf(w, e), maxOf(s, n)) }
-    val bounds = PlaceFraming.bounds(position, category, bbox)
+    val bounds = PlaceFraming.bounds(position, category, parseBbox(feature))
     val zoom = PlaceFraming.zoom(bounds).toFloat()
     val (nx, ny) = near.toNormalized(position)
-    val id = feature.string("id") ?: "places.$index.${abs(round(lng * 1000).toLong())}"
+    val id =
+      feature.string("id") ?: "places.$index.${abs(round(position.longitude * 1000).toLong())}"
     return SurveyPlaceItem(
       id = id,
       name = name,
@@ -210,7 +196,7 @@ object PlacesResponseMapper {
       normalizedX = nx.coerceIn(0.05, 0.95).roundTo(4).toFloat(),
       normalizedY = ny.coerceIn(0.05, 0.95).roundTo(4).toFloat(),
       zoomDelta = (zoom - near.zoom.toFloat()).coerceIn(-13.0f, 3.2f),
-      position = LatLng(lat.roundTo(6), lng.roundTo(6)),
+      position = LatLng(position.latitude.roundTo(6), position.longitude.roundTo(6)),
       bounds =
         LngLatBounds(
           west = bounds.west.roundTo(6),
@@ -222,6 +208,33 @@ object PlacesResponseMapper {
       mapboxPlaceId = id,
       source = PlaceSource.PLACES_API,
     )
+  }
+
+  private fun parsePosition(feature: JsonObject, fallback: LatLng): LatLng {
+    val center =
+      (feature["center"] ?: (feature["geometry"] as? JsonObject)?.get("coordinates")).doubles()
+    val lng = center.getOrNull(0)?.takeIf { it != 0.0 } ?: fallback.longitude
+    val lat = center.getOrNull(1)?.takeIf { it != 0.0 } ?: fallback.latitude
+    return LatLng(lat, lng)
+  }
+
+  private fun parseCategory(feature: JsonObject, props: JsonObject?): String {
+    val rawType =
+      (feature["place_type"] as? JsonArray)?.firstOrNull()?.string()
+        ?: props.string("addresstype")
+        ?: props.string("type")
+        ?: props.string("category")
+        ?: "Place"
+    return rawType.replaceFirstChar { it.uppercaseChar() }.replace('_', ' ')
+  }
+
+  private fun parseBbox(feature: JsonObject): LngLatBounds? {
+    val coords = feature["bbox"].doubles().takeIf { it.size >= 4 } ?: return null
+    val w = coords[0]
+    val s = coords[1]
+    val e = coords[2]
+    val n = coords[3]
+    return LngLatBounds(minOf(w, e), minOf(s, n), maxOf(w, e), maxOf(s, n))
   }
 
   private fun JsonElement?.doubles(): List<Double> =

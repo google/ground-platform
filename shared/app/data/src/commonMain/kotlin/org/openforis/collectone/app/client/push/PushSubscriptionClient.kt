@@ -41,9 +41,9 @@ interface PushSubscriptionClient {
 object NoopPushSubscriptionClient : PushSubscriptionClient {
   override val isAvailable: Boolean = false
 
-  override suspend fun subscribe(topic: String) {}
+  override suspend fun subscribe(topic: String) = Unit
 
-  override suspend fun unsubscribe(topic: String) {}
+  override suspend fun unsubscribe(topic: String) = Unit
 }
 
 /** FCM topic name for definition, form, lifecycle, and ACL changes to [surveyId]. */

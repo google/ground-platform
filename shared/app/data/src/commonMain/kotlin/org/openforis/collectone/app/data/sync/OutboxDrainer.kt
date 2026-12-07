@@ -234,7 +234,9 @@ class OutboxDrainer(
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        return // Best effort: sending again is safe because the server skips replays.
+        // Best effort: sending again is safe because the server skips replays.
+        log.d { "Skipping applied-mutation check: $e" }
+        return
       }
     if (applied.isEmpty()) return
     store.transaction {
@@ -256,26 +258,33 @@ class OutboxDrainer(
   private suspend fun nextBatch(blockedScopes: Set<String>): List<PendingMutation>? =
     store.transaction {
       val now = clock.now().toWireInstant()
-      val byScope = outbox().filter { it.state != OutboxState.REJECTED }.groupBy { it.target.scope }
-      for ((scope, mutations) in byScope) {
-        if (scope in blockedScopes) continue
-        val ordered = mutations.sortedBy { it.clientSeq }
-        // Debounce applies per target: a waiting mutation holds back everything after it.
-        val waitUntil = ordered.mapNotNull { it.notBefore }.maxWithOrNull(InstantOrder)
-        if (waitUntil != null && waitUntil.isAfter(now)) continue
-        val head = ordered.first()
-        if (head.state == OutboxState.IN_FLIGHT) continue
-        val batch =
-          ordered
-            .takeWhile { it.target == head.target }
-            .take(maxBatchSize)
-            .map { it.copy(state = OutboxState.IN_FLIGHT, attempts = it.attempts + 1) }
-        val byId = batch.associateBy { it.mutationId }
-        putOutbox(outbox().map { byId[it.mutationId] ?: it })
-        return@transaction batch
-      }
-      null
+      val batch =
+        outbox()
+          .filter { it.state != OutboxState.REJECTED }
+          .groupBy { it.target.scope }
+          .firstNotNullOfOrNull { (scope, mutations) ->
+            if (scope in blockedScopes) null else readyBatchForScope(mutations, now)
+          } ?: return@transaction null
+      val byId = batch.associateBy { it.mutationId }
+      putOutbox(outbox().map { byId[it.mutationId] ?: it })
+      batch
     }
+
+  private fun readyBatchForScope(
+    mutations: List<PendingMutation>,
+    now: Instant,
+  ): List<PendingMutation>? {
+    val ordered = mutations.sortedBy { it.clientSeq }
+    // Debounce applies per target: a waiting mutation holds back everything after it.
+    val waitUntil = ordered.mapNotNull { it.notBefore }.maxWithOrNull(InstantOrder)
+    if (waitUntil != null && waitUntil.isAfter(now)) return null
+    val head = ordered.first()
+    if (head.state == OutboxState.IN_FLIGHT) return null
+    return ordered
+      .takeWhile { it.target == head.target }
+      .take(maxBatchSize)
+      .map { it.copy(state = OutboxState.IN_FLIGHT, attempts = it.attempts + 1) }
+  }
 
   private data class SendOutcome(
     val sent: Int = 0,

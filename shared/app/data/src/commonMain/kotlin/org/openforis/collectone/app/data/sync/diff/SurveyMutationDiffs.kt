@@ -49,14 +49,27 @@ internal object SurveyMutationDiffs {
     fun emit(delete: SurveyDef? = null, upsert: SurveyDef? = null) {
       mutations += SurveyMutation(delete = delete, upsert = upsert)
     }
+    diffSurveyScalars(old, new, ::emit)
+    diffSurveyCollections(old, new, ::emit)
+    diffMapConfig(old.map_config, new.map_config, ::emit)
+    diffQuotaLimits(old.quota_limits, new.quota_limits, ::emit)
+    diffTranslations(old.translations, new.translations, ::emit)
+    return mutations
+  }
+
+  private fun diffSurveyScalars(
+    old: SurveyDef,
+    new: SurveyDef,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
     fun string(a: String, b: String, build: (String) -> SurveyDef) {
       if (a != b) {
-        if (b.isEmpty()) emit(delete = build(a)) else emit(upsert = build(b))
+        if (b.isEmpty()) emit(build(a), null) else emit(null, build(b))
       }
     }
     fun strings(a: List<String>, b: List<String>, build: (List<String>) -> SurveyDef) {
       if (a != b) {
-        if (b.isEmpty()) emit(delete = build(a)) else emit(upsert = build(b))
+        if (b.isEmpty()) emit(build(a), null) else emit(null, build(b))
       }
     }
     string(old.title, new.title) { SurveyDef(title = it) }
@@ -69,123 +82,138 @@ internal object SurveyMutationDiffs {
     string(old.other_purpose, new.other_purpose) { SurveyDef(other_purpose = it) }
     string(old.primary_form_id, new.primary_form_id) { SurveyDef(primary_form_id = it) }
     string(old.thumbnail_theme, new.thumbnail_theme) { SurveyDef(thumbnail_theme = it) }
-    if (old.entity_count != new.entity_count) {
-      if (new.entity_count == 0) {
-        emit(delete = SurveyDef(entity_count = old.entity_count))
-      } else {
-        emit(upsert = SurveyDef(entity_count = new.entity_count))
-      }
-    }
-    if (old.state != new.state) {
-      if (new.state == SurveyState.SURVEY_STATE_UNSPECIFIED) {
-        emit(delete = SurveyDef(state = old.state))
-      } else {
-        emit(upsert = SurveyDef(state = new.state))
-      }
-    }
-    if (old.closed_at != new.closed_at) {
-      if (new.closed_at == null) {
-        emit(delete = SurveyDef(closed_at = old.closed_at ?: ofEpochSecond(1L, 0L)))
-      } else {
-        emit(upsert = SurveyDef(closed_at = new.closed_at))
-      }
-    }
-    if (old.outcome != new.outcome) {
-      if (new.outcome == null || new.outcome == SurveyOutcome()) {
-        emit(delete = SurveyDef(outcome = SurveyOutcome()))
-      } else {
-        emit(upsert = SurveyDef(outcome = new.outcome))
-      }
-    }
+    diffSurveyLifecycleFields(old, new, emit)
     strings(old.supported_languages, new.supported_languages) {
       SurveyDef(supported_languages = it)
     }
     strings(old.purpose_ids, new.purpose_ids) { SurveyDef(purpose_ids = it) }
     strings(old.program_ids, new.program_ids) { SurveyDef(program_ids = it) }
+  }
+
+  private fun diffSurveyLifecycleFields(
+    old: SurveyDef,
+    new: SurveyDef,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    if (old.entity_count != new.entity_count) {
+      if (new.entity_count == 0) emit(SurveyDef(entity_count = old.entity_count), null)
+      else emit(null, SurveyDef(entity_count = new.entity_count))
+    }
+    if (old.state != new.state) {
+      if (new.state == SurveyState.SURVEY_STATE_UNSPECIFIED)
+        emit(SurveyDef(state = old.state), null)
+      else emit(null, SurveyDef(state = new.state))
+    }
+    if (old.closed_at != new.closed_at) {
+      if (new.closed_at == null) {
+        emit(SurveyDef(closed_at = old.closed_at ?: ofEpochSecond(1L, 0L)), null)
+      } else {
+        emit(null, SurveyDef(closed_at = new.closed_at))
+      }
+    }
+    if (old.outcome != new.outcome) {
+      if (new.outcome == null || new.outcome == SurveyOutcome()) {
+        emit(SurveyDef(outcome = SurveyOutcome()), null)
+      } else {
+        emit(null, SurveyDef(outcome = new.outcome))
+      }
+    }
+  }
+
+  private fun diffSurveyCollections(
+    old: SurveyDef,
+    new: SurveyDef,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
     MutationDiffs.keyed(old.form_template_origins, new.form_template_origins, { it.form_id }) {
       id,
       v ->
-      if (v != null) emit(upsert = SurveyDef(form_template_origins = listOf(v)))
-      else
-        emit(delete = SurveyDef(form_template_origins = listOf(FormTemplateOrigin(form_id = id))))
+      if (v != null) emit(null, SurveyDef(form_template_origins = listOf(v)))
+      else emit(SurveyDef(form_template_origins = listOf(FormTemplateOrigin(form_id = id))), null)
     }
     val oldFormsById = old.forms.associateBy { it.form_id }
     MutationDiffs.keyed(old.forms, new.forms, { it.form_id }) { id, v ->
       if (v != null) {
         emit(
-          delete = formUpdateDeleteMask(oldFormsById[id], v)?.let { SurveyDef(forms = listOf(it)) },
-          upsert = SurveyDef(forms = listOf(v)),
+          formUpdateDeleteMask(oldFormsById[id], v)?.let { SurveyDef(forms = listOf(it)) },
+          SurveyDef(forms = listOf(v)),
         )
       } else {
-        emit(delete = SurveyDef(forms = listOf(FormDef(form_id = id))))
+        emit(SurveyDef(forms = listOf(FormDef(form_id = id))), null)
       }
     }
     MutationDiffs.keyed(old.entity_datasets, new.entity_datasets, { it.id }) { id, v ->
-      if (v != null) emit(upsert = SurveyDef(entity_datasets = listOf(v)))
-      else emit(delete = SurveyDef(entity_datasets = listOf(EntityDatasetDef(id = id))))
+      if (v != null) emit(null, SurveyDef(entity_datasets = listOf(v)))
+      else emit(SurveyDef(entity_datasets = listOf(EntityDatasetDef(id = id))), null)
     }
     MutationDiffs.keyed(old.form_launch_configs, new.form_launch_configs, { it.form_id }) { id, v ->
-      if (v != null) emit(upsert = SurveyDef(form_launch_configs = listOf(v)))
-      else emit(delete = SurveyDef(form_launch_configs = listOf(FormLaunchConfig(form_id = id))))
+      if (v != null) emit(null, SurveyDef(form_launch_configs = listOf(v)))
+      else emit(SurveyDef(form_launch_configs = listOf(FormLaunchConfig(form_id = id))), null)
     }
     MutationDiffs.keyed(old.form_concept_links, new.form_concept_links, { it.form_id }) { id, v ->
-      if (v != null) emit(upsert = SurveyDef(form_concept_links = listOf(v)))
-      else emit(delete = SurveyDef(form_concept_links = listOf(FormConceptLinks(form_id = id))))
+      if (v != null) emit(null, SurveyDef(form_concept_links = listOf(v)))
+      else emit(SurveyDef(form_concept_links = listOf(FormConceptLinks(form_id = id))), null)
     }
-    val oldMap = old.map_config
-    val newMap = new.map_config
-    if (oldMap != newMap) {
-      if (newMap == null) {
-        emit(delete = SurveyDef(map_config = MapConfig()))
+  }
+
+  private fun diffMapConfig(
+    oldMap: MapConfig?,
+    newMap: MapConfig?,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    if (oldMap == newMap) return
+    if (newMap == null) {
+      emit(SurveyDef(map_config = MapConfig()), null)
+      return
+    }
+    // Clients no longer read or write `offline_tile_packages` (deprecated), so a survey's
+    // packages never cause a change here.
+    val withoutSparseFields = { m: MapConfig? ->
+      m?.copy(
+        layers = emptyList(),
+        survey_area = null,
+        offline_tile_packages = emptyList(),
+        imagery_source_ids = emptyList(),
+      )
+    }
+    if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
+      emit(null, SurveyDef(map_config = newMap))
+      return
+    }
+    if (oldMap?.survey_area != newMap.survey_area) {
+      if (newMap.survey_area == null) {
+        emit(SurveyDef(map_config = MapConfig(survey_area = SurveyArea())), null)
       } else {
-        // Clients no longer read or write `offline_tile_packages` (deprecated), so a survey's
-        // packages never cause a change here.
-        val withoutSparseFields = { m: MapConfig? ->
-          m?.copy(
-            layers = emptyList(),
-            survey_area = null,
-            offline_tile_packages = emptyList(),
-            imagery_source_ids = emptyList(),
-          )
-        }
-        if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
-          emit(upsert = SurveyDef(map_config = newMap))
-        } else {
-          if (oldMap?.survey_area != newMap.survey_area) {
-            if (newMap.survey_area == null) {
-              emit(delete = SurveyDef(map_config = MapConfig(survey_area = SurveyArea())))
-            } else {
-              emit(upsert = SurveyDef(map_config = MapConfig(survey_area = newMap.survey_area)))
-            }
-          }
-          val oldImagery = oldMap?.imagery_source_ids.orEmpty()
-          if (oldImagery != newMap.imagery_source_ids) {
-            if (newMap.imagery_source_ids.isEmpty()) {
-              emit(delete = SurveyDef(map_config = MapConfig(imagery_source_ids = oldImagery)))
-            } else {
-              emit(
-                upsert =
-                  SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids))
-              )
-            }
-          }
-          MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->
-            if (v != null) emit(upsert = SurveyDef(map_config = MapConfig(layers = listOf(v))))
-            else {
-              emit(delete = SurveyDef(map_config = MapConfig(layers = listOf(LayerDef(id = id)))))
-            }
-          }
-        }
+        emit(null, SurveyDef(map_config = MapConfig(survey_area = newMap.survey_area)))
       }
     }
-    diffQuotaLimits(old.quota_limits, new.quota_limits, ::emit)
-    diffTranslations(old.translations, new.translations, ::emit)
-    return mutations
+    val oldImagery = oldMap?.imagery_source_ids.orEmpty()
+    if (oldImagery != newMap.imagery_source_ids) {
+      if (newMap.imagery_source_ids.isEmpty()) {
+        emit(SurveyDef(map_config = MapConfig(imagery_source_ids = oldImagery)), null)
+      } else {
+        emit(null, SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids)))
+      }
+    }
+    MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->
+      if (v != null) emit(null, SurveyDef(map_config = MapConfig(layers = listOf(v))))
+      else emit(SurveyDef(map_config = MapConfig(layers = listOf(LayerDef(id = id)))), null)
+    }
   }
 
   /** Sparse ACL mutations (one per changed collaborator, plus access rules if any changed). */
   fun acl(old: SurveyAcl, new: SurveyAcl): List<SurveyMutation> {
     val mutations = mutableListOf<SurveyMutation>()
+    diffAclEntries(old, new, mutations)
+    diffAclAccessRules(old, new)?.let { mutations += it }
+    return mutations
+  }
+
+  private fun diffAclEntries(
+    old: SurveyAcl,
+    new: SurveyAcl,
+    mutations: MutableList<SurveyMutation>,
+  ) {
     MutationDiffs.keyed(old.entries, new.entries, { MutationKeys.aclEntryKey(it) }) { key, v ->
       if (v != null) {
         mutations += SurveyMutation(acl_upsert = SurveyAcl(entries = listOf(v)))
@@ -207,78 +235,74 @@ internal object SurveyMutationDiffs {
           )
       }
     }
+  }
+
+  private fun diffAclAccessRules(old: SurveyAcl, new: SurveyAcl): SurveyMutation? {
     var up = SurveyAcl()
     var del = SurveyAcl()
     var hasUp = false
     var hasDel = false
-    if (old.sharing_policy != new.sharing_policy) {
-      if (new.sharing_policy == SharingPolicy.SHARING_POLICY_UNSPECIFIED) {
-        del = del.copy(sharing_policy = old.sharing_policy)
+    fun <T> diffField(
+      a: T,
+      b: T,
+      isDefault: (T) -> Boolean,
+      apply: SurveyAcl.(T) -> SurveyAcl,
+    ) {
+      if (a == b) return
+      if (isDefault(b)) {
+        del = del.apply(a)
         hasDel = true
       } else {
-        up = up.copy(sharing_policy = new.sharing_policy)
+        up = up.apply(b)
         hasUp = true
       }
     }
-    if (old.peer_data_visibility != new.peer_data_visibility) {
-      if (new.peer_data_visibility == PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED) {
-        del = del.copy(peer_data_visibility = old.peer_data_visibility)
-        hasDel = true
-      } else {
-        up = up.copy(peer_data_visibility = new.peer_data_visibility)
-        hasUp = true
-      }
-    }
-    if (old.collector_consent_required != new.collector_consent_required) {
-      if (new.collector_consent_required) {
-        up = up.copy(collector_consent_required = true)
+    fun diffFlag(a: Boolean, b: Boolean, apply: SurveyAcl.(Boolean) -> SurveyAcl) {
+      if (a == b) return
+      if (b) {
+        up = up.apply(true)
         hasUp = true
       } else {
-        del = del.copy(collector_consent_required = true)
+        del = del.apply(true)
         hasDel = true
       }
     }
-    if (old.collector_consent_text != new.collector_consent_text) {
-      if (new.collector_consent_text.isEmpty()) {
-        del = del.copy(collector_consent_text = old.collector_consent_text)
-        hasDel = true
-      } else {
-        up = up.copy(collector_consent_text = new.collector_consent_text)
-        hasUp = true
-      }
+    diffField(
+      old.sharing_policy,
+      new.sharing_policy,
+      { it == SharingPolicy.SHARING_POLICY_UNSPECIFIED },
+    ) {
+      copy(sharing_policy = it)
     }
-    if (old.care_sovereignty_applied != new.care_sovereignty_applied) {
-      if (new.care_sovereignty_applied) {
-        up = up.copy(care_sovereignty_applied = true)
-        hasUp = true
-      } else {
-        del = del.copy(care_sovereignty_applied = true)
-        hasDel = true
-      }
+    diffField(
+      old.peer_data_visibility,
+      new.peer_data_visibility,
+      { it == PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED },
+    ) {
+      copy(peer_data_visibility = it)
     }
-    if (old.owner_id != new.owner_id) {
-      if (new.owner_id.isEmpty()) {
-        del = del.copy(owner_id = old.owner_id)
-        hasDel = true
-      } else {
-        up = up.copy(owner_id = new.owner_id)
-        hasUp = true
-      }
+    diffFlag(old.collector_consent_required, new.collector_consent_required) {
+      copy(collector_consent_required = it)
     }
-    if (old.default_role != new.default_role) {
-      if (new.default_role == openforis.collectone.v1.survey.Role.ROLE_UNSPECIFIED) {
-        del = del.copy(default_role = old.default_role)
-        hasDel = true
-      } else {
-        up = up.copy(default_role = new.default_role)
-        hasUp = true
-      }
+    diffField(old.collector_consent_text, new.collector_consent_text, String::isEmpty) {
+      copy(collector_consent_text = it)
     }
-    if (hasUp || hasDel) {
-      mutations +=
-        SurveyMutation(acl_delete = del.takeIf { hasDel }, acl_upsert = up.takeIf { hasUp })
+    diffFlag(old.care_sovereignty_applied, new.care_sovereignty_applied) {
+      copy(care_sovereignty_applied = it)
     }
-    return mutations
+    diffField(old.owner_id, new.owner_id, String::isEmpty) { copy(owner_id = it) }
+    diffField(
+      old.default_role,
+      new.default_role,
+      { it == openforis.collectone.v1.survey.Role.ROLE_UNSPECIFIED },
+    ) {
+      copy(default_role = it)
+    }
+    return if (hasUp || hasDel) {
+      SurveyMutation(acl_delete = del.takeIf { hasDel }, acl_upsert = up.takeIf { hasUp })
+    } else {
+      null
+    }
   }
 
   /**

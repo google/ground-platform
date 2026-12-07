@@ -57,35 +57,44 @@ object RecordFolds {
   ): Folded<EntityRecord> {
     var current = base?.takeUnless { it.is_deleted }
     val noOps = mutableSetOf<String>()
-    for (m in pending) {
-      if (!m.applies()) continue
-      val em = (m.payload as? MutationPayload.Data)?.mutation?.entity_mutation ?: continue
-      if (em.entity_id != entityId) continue
-      val delete = em.delete
-      val upsert = em.upsert
-      current =
-        when {
-          upsert?.is_deleted == true -> null
-          delete != null || upsert != null -> {
-            val from = current ?: EntityRecord(entity_id = entityId, dataset_id = em.dataset_id)
-            val next =
-              DataMutations.applyEntity(from, delete, upsert)
-                .copy(
-                  entity_id = entityId,
-                  dataset_id =
-                    em.dataset_id.ifBlank {
-                      upsert?.dataset_id.orEmpty().ifBlank { from.dataset_id }
-                    },
-                  revision = current?.revision ?: base?.revision ?: 0L,
-                  commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-                )
-            if (current != null && next == current && m.isQueued()) noOps += m.mutationId
-            next
-          }
-          else -> current
-        }
+    for (m in pending.filter { it.applies() }) {
+      val em =
+        (m.payload as? MutationPayload.Data)?.mutation?.entity_mutation?.takeIf {
+          it.entity_id == entityId
+        } ?: continue
+      current = applyEntityMutation(base, current, entityId, m, em, noOps)
     }
     return Folded(current?.takeUnless { it.is_deleted }, noOps)
+  }
+
+  private fun applyEntityMutation(
+    base: EntityRecord?,
+    current: EntityRecord?,
+    entityId: String,
+    mutation: PendingMutation,
+    em: openforis.collectone.v1.data.EntityMutation,
+    noOps: MutableSet<String>,
+  ): EntityRecord? {
+    val delete = em.delete
+    val upsert = em.upsert
+    return when {
+      upsert?.is_deleted == true -> null
+      delete != null || upsert != null -> {
+        val from = current ?: EntityRecord(entity_id = entityId, dataset_id = em.dataset_id)
+        val next =
+          DataMutations.applyEntity(from, delete, upsert)
+            .copy(
+              entity_id = entityId,
+              dataset_id =
+                em.dataset_id.ifBlank { upsert?.dataset_id.orEmpty().ifBlank { from.dataset_id } },
+              revision = current?.revision ?: base?.revision ?: 0L,
+              commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
+            )
+        if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
+        next
+      }
+      else -> current
+    }
   }
 
   /** The submission [submissionId] after [pending] (deleted or never created: `null`). */
@@ -96,34 +105,43 @@ object RecordFolds {
   ): Folded<SubmissionRecord> {
     var current = base?.takeUnless { it.is_deleted }
     val noOps = mutableSetOf<String>()
-    for (m in pending) {
-      if (!m.applies()) continue
-      val sm = (m.payload as? MutationPayload.Data)?.mutation?.submission_mutation ?: continue
-      if (sm.submission_id != submissionId) continue
-      val delete = sm.delete
-      val upsert = sm.upsert
-      current =
-        when {
-          upsert?.is_deleted == true -> null
-          delete != null || upsert != null -> {
-            val from =
-              current ?: SubmissionRecord(submission_id = submissionId, form_id = sm.form_id)
-            val next =
-              DataMutations.applySubmission(from, delete, upsert)
-                .copy(
-                  submission_id = submissionId,
-                  form_id =
-                    sm.form_id.ifBlank { upsert?.form_id.orEmpty().ifBlank { from.form_id } },
-                  revision = current?.revision ?: base?.revision ?: 0L,
-                  commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-                )
-            if (current != null && next == current && m.isQueued()) noOps += m.mutationId
-            next
-          }
-          else -> current
-        }
+    for (m in pending.filter { it.applies() }) {
+      val sm =
+        (m.payload as? MutationPayload.Data)?.mutation?.submission_mutation?.takeIf {
+          it.submission_id == submissionId
+        } ?: continue
+      current = applySubmissionMutation(base, current, submissionId, m, sm, noOps)
     }
     return Folded(current?.takeUnless { it.is_deleted }, noOps)
+  }
+
+  private fun applySubmissionMutation(
+    base: SubmissionRecord?,
+    current: SubmissionRecord?,
+    submissionId: String,
+    mutation: PendingMutation,
+    sm: openforis.collectone.v1.data.SubmissionMutation,
+    noOps: MutableSet<String>,
+  ): SubmissionRecord? {
+    val delete = sm.delete
+    val upsert = sm.upsert
+    return when {
+      upsert?.is_deleted == true -> null
+      delete != null || upsert != null -> {
+        val from = current ?: SubmissionRecord(submission_id = submissionId, form_id = sm.form_id)
+        val next =
+          DataMutations.applySubmission(from, delete, upsert)
+            .copy(
+              submission_id = submissionId,
+              form_id = sm.form_id.ifBlank { upsert?.form_id.orEmpty().ifBlank { from.form_id } },
+              revision = current?.revision ?: base?.revision ?: 0L,
+              commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
+            )
+        if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
+        next
+      }
+      else -> current
+    }
   }
 
   /** The organization after [pending] (deleted: `null`). */
@@ -134,30 +152,39 @@ object RecordFolds {
   ): Folded<Organization> {
     var current = base?.takeUnless { it.is_deleted }
     val noOps = mutableSetOf<String>()
-    for (m in pending) {
-      if (!m.applies()) continue
+    for (m in pending.filter { it.applies() }) {
       val om = (m.payload as? MutationPayload.Organization)?.mutation ?: continue
-      val delete = om.delete
-      val upsert = om.upsert
-      current =
-        when {
-          upsert?.is_deleted == true -> null
-          delete != null || upsert != null -> {
-            val from = current ?: Organization(organization_id = organizationId)
-            val next =
-              OrganizationMutations.apply(from, delete, upsert)
-                .copy(
-                  organization_id = organizationId,
-                  version = current?.version ?: base?.version ?: 0L,
-                  commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-                )
-            if (current != null && next == current && m.isQueued()) noOps += m.mutationId
-            next
-          }
-          else -> current
-        }
+      current = applyOrganizationMutation(base, current, organizationId, m, om, noOps)
     }
     return Folded(current?.takeUnless { it.is_deleted }, noOps)
+  }
+
+  private fun applyOrganizationMutation(
+    base: Organization?,
+    current: Organization?,
+    organizationId: String,
+    mutation: PendingMutation,
+    om: openforis.collectone.v1.survey.OrganizationMutation,
+    noOps: MutableSet<String>,
+  ): Organization? {
+    val delete = om.delete
+    val upsert = om.upsert
+    return when {
+      upsert?.is_deleted == true -> null
+      delete != null || upsert != null -> {
+        val from = current ?: Organization(organization_id = organizationId)
+        val next =
+          OrganizationMutations.apply(from, delete, upsert)
+            .copy(
+              organization_id = organizationId,
+              version = current?.version ?: base?.version ?: 0L,
+              commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
+            )
+        if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
+        next
+      }
+      else -> current
+    }
   }
 
   /** The organization library after [pending]. */
@@ -168,29 +195,34 @@ object RecordFolds {
   ): Folded<OrganizationLibraryRecord> {
     var current = base?.takeUnless { it.is_deleted }
     val noOps = mutableSetOf<String>()
-    for (m in pending) {
-      if (!m.applies()) continue
+    for (m in pending.filter { it.applies() }) {
       val lm = (m.payload as? MutationPayload.Library)?.mutation ?: continue
-      val delete = lm.delete
-      val upsert = lm.upsert
-      current =
-        when {
-          delete != null || upsert != null -> {
-            val from = current ?: OrganizationLibraryRecord(organization_id = organizationId)
-            val next =
-              LibraryMutations.apply(from, delete, upsert)
-                .copy(
-                  organization_id = organizationId,
-                  version = current?.version ?: base?.version ?: 0L,
-                  commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
-                )
-            if (current != null && next == current && m.isQueued()) noOps += m.mutationId
-            next
-          }
-          else -> current
-        }
+      current = applyLibraryMutation(base, current, organizationId, m, lm, noOps)
     }
     return Folded(current, noOps)
+  }
+
+  private fun applyLibraryMutation(
+    base: OrganizationLibraryRecord?,
+    current: OrganizationLibraryRecord?,
+    organizationId: String,
+    mutation: PendingMutation,
+    lm: openforis.collectone.v1.library.LibraryMutation,
+    noOps: MutableSet<String>,
+  ): OrganizationLibraryRecord? {
+    val delete = lm.delete
+    val upsert = lm.upsert
+    if (delete == null && upsert == null) return current
+    val from = current ?: OrganizationLibraryRecord(organization_id = organizationId)
+    val next =
+      LibraryMutations.apply(from, delete, upsert)
+        .copy(
+          organization_id = organizationId,
+          version = current?.version ?: base?.version ?: 0L,
+          commit_timestamp = current?.commit_timestamp ?: base?.commit_timestamp,
+        )
+    if (current != null && next == current && mutation.isQueued()) noOps += mutation.mutationId
+    return next
   }
 
   /**
@@ -204,75 +236,104 @@ object RecordFolds {
     surveyId: String,
     pending: List<PendingMutation>,
   ): Folded<SurveyBase> {
-    var saved = base?.saved
-    var workingCopy = base?.workingCopy
-    var acl = base?.acl
+    var state = SurveyBase(base?.saved, base?.workingCopy, base?.acl)
     val noOps = mutableSetOf<String>()
-    for (m in pending) {
-      if (!m.applies()) continue
-      val target = m.target as? MutationTarget.Survey ?: continue
-      if (target.surveyId != surveyId) continue
-      val sm = (m.payload as? MutationPayload.Survey)?.mutation ?: continue
-      val wc = target.workingCopy
-      val before = Triple(saved, workingCopy, acl)
-      fun targetDef() = if (wc) workingCopy ?: saved else saved
-      fun setTarget(def: SurveyDef?) {
-        if (wc) workingCopy = def else saved = def
-      }
-      val delSurvey = sm.delete
-      val upSurvey = sm.upsert
-      val delAcl = sm.acl_delete
-      val upAcl = sm.acl_upsert
-      when {
-        // Locally, a trashed survey disappears at once, as it does from the server's survey list.
-        upSurvey?.trash_time != null -> {
-          saved =
-            saved?.copy(
-              state = SurveyState.DELETED,
-              trash_time = m.clientTimestamp ?: upSurvey.trash_time,
-            )
-          workingCopy = null
-        }
-        delSurvey?.trash_time != null &&
-          delSurvey == SurveyDef(trash_time = delSurvey.trash_time) &&
-          upSurvey == null -> {
-          saved = saved?.copy(trash_time = null)
-        }
-        sm.save_working_copy ->
-          workingCopy?.let { toSave ->
-            val number = (saved?.saved_revision_number ?: 0L) + 1L
-            saved = toSave.copy(saved_revision_number = number, version = number.toString())
-            workingCopy = null
-          }
-        sm.discard_working_copy -> workingCopy = null
-        else -> {
-          if (delSurvey != null || upSurvey != null) {
-            val existingTarget = targetDef()
-            if (existingTarget != null || upSurvey?.survey_id?.isNotEmpty() == true) {
-              // A new survey starts at saved revision 1: the server stamps it, not the mutation.
-              val from =
-                existingTarget ?: SurveyDef(survey_id = surveyId, saved_revision_number = 1L)
-              setTarget(SurveyMutations.apply(from, delSurvey, upSurvey).copy(survey_id = surveyId))
-            }
-          }
-          if (delAcl != null || upAcl != null) {
-            val from = acl ?: SurveyAcl(survey_id = surveyId)
-            acl = SurveyMutations.applyAcl(from, delAcl, upAcl).copy(survey_id = surveyId)
-          }
-        }
-      }
-      val isPatch = upSurvey != null || delSurvey != null || upAcl != null || delAcl != null
-      val isInitialCreate =
-        before.first == null &&
-          before.second == null &&
-          (upSurvey?.survey_id?.isNotEmpty() == true || upAcl?.survey_id?.isNotEmpty() == true)
-      if (
-        isPatch && !isInitialCreate && m.isQueued() && before == Triple(saved, workingCopy, acl)
-      ) {
-        noOps += m.mutationId
+    for (m in pending.filter { it.applies() }) {
+      val target = (m.target as? MutationTarget.Survey)?.takeIf { it.surveyId == surveyId }
+      val sm = (m.payload as? MutationPayload.Survey)?.mutation
+      if (target != null && sm != null) {
+        val next = applySurveyMutation(state, surveyId, target.workingCopy, m, sm)
+        if (isNoOpSurveyMutation(state, next, m, sm)) noOps += m.mutationId
+        state = next
       }
     }
-    if (saved == null && workingCopy == null && acl == null) return Folded(null, noOps)
-    return Folded(SurveyBase(saved, workingCopy, acl), noOps)
+    if (state.saved == null && state.workingCopy == null && state.acl == null) {
+      return Folded(null, noOps)
+    }
+    return Folded(state, noOps)
+  }
+
+  private fun applySurveyMutation(
+    state: SurveyBase,
+    surveyId: String,
+    workingCopyTarget: Boolean,
+    mutation: PendingMutation,
+    sm: openforis.collectone.v1.survey.SurveyMutation,
+  ): SurveyBase {
+    val delSurvey = sm.delete
+    val upSurvey = sm.upsert
+    return when {
+      // Locally, a trashed survey disappears at once, as it does from the server's survey list.
+      upSurvey?.trash_time != null ->
+        state.copy(
+          saved =
+            state.saved?.copy(
+              state = SurveyState.DELETED,
+              trash_time = mutation.clientTimestamp ?: upSurvey.trash_time,
+            ),
+          workingCopy = null,
+        )
+      isUntrashMutation(delSurvey, upSurvey) ->
+        state.copy(saved = state.saved?.copy(trash_time = null))
+      sm.save_working_copy -> saveWorkingCopy(state)
+      sm.discard_working_copy -> state.copy(workingCopy = null)
+      else -> applySurveyPatches(state, surveyId, workingCopyTarget, sm)
+    }
+  }
+
+  private fun isUntrashMutation(delSurvey: SurveyDef?, upSurvey: SurveyDef?): Boolean =
+    delSurvey?.trash_time != null &&
+      delSurvey == SurveyDef(trash_time = delSurvey.trash_time) &&
+      upSurvey == null
+
+  private fun saveWorkingCopy(state: SurveyBase): SurveyBase {
+    val toSave = state.workingCopy ?: return state
+    val number = (state.saved?.saved_revision_number ?: 0L) + 1L
+    return state.copy(
+      saved = toSave.copy(saved_revision_number = number, version = number.toString()),
+      workingCopy = null,
+    )
+  }
+
+  private fun applySurveyPatches(
+    state: SurveyBase,
+    surveyId: String,
+    workingCopyTarget: Boolean,
+    sm: openforis.collectone.v1.survey.SurveyMutation,
+  ): SurveyBase {
+    var saved = state.saved
+    var workingCopy = state.workingCopy
+    var acl = state.acl
+    if (sm.delete != null || sm.upsert != null) {
+      val existingTarget = if (workingCopyTarget) workingCopy ?: saved else saved
+      if (existingTarget != null || sm.upsert?.survey_id?.isNotEmpty() == true) {
+        // A new survey starts at saved revision 1: the server stamps it, not the mutation.
+        val from = existingTarget ?: SurveyDef(survey_id = surveyId, saved_revision_number = 1L)
+        val patched = SurveyMutations.apply(from, sm.delete, sm.upsert).copy(survey_id = surveyId)
+        if (workingCopyTarget) workingCopy = patched else saved = patched
+      }
+    }
+    if (sm.acl_delete != null || sm.acl_upsert != null) {
+      val from = acl ?: SurveyAcl(survey_id = surveyId)
+      acl = SurveyMutations.applyAcl(from, sm.acl_delete, sm.acl_upsert).copy(survey_id = surveyId)
+    }
+    return SurveyBase(saved, workingCopy, acl)
+  }
+
+  private fun isNoOpSurveyMutation(
+    before: SurveyBase,
+    after: SurveyBase,
+    mutation: PendingMutation,
+    sm: openforis.collectone.v1.survey.SurveyMutation,
+  ): Boolean {
+    if (!mutation.isQueued() || before != after) return false
+    val isPatch =
+      sm.upsert != null || sm.delete != null || sm.acl_upsert != null || sm.acl_delete != null
+    val isInitialCreate =
+      before.saved == null &&
+        before.workingCopy == null &&
+        (sm.upsert?.survey_id?.isNotEmpty() == true ||
+          sm.acl_upsert?.survey_id?.isNotEmpty() == true)
+    return isPatch && !isInitialCreate
   }
 }
