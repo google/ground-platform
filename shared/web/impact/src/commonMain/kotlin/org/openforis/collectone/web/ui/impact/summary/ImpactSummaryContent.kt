@@ -59,7 +59,6 @@ import org.openforis.collectone.web.ui.text.resolve
 internal val ImpactContentMaxWidth = 1040.dp
 
 /** Everything in [summary], from totals to how the data was used and what couldn't be counted. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ImpactSummaryContent(summary: ImpactSummary) {
   Column(
@@ -75,71 +74,83 @@ internal fun ImpactSummaryContent(summary: ImpactSummary) {
     summary.goals.forEach { goal ->
       ImpactSection(goal.title.resolve()) { IndicatorRow(goal.indicators) }
     }
-    if (summary.ownIndicators.isNotEmpty()) {
-      ImpactSection(
-        stringResource(
-          if (summary.isPublished) Res.string.wizard_impact_own_indicators
-          else Res.string.wizard_impact_your_indicators
-        ),
-        stringResource(
-          if (summary.isPublished) Res.string.wizard_impact_own_indicators_supporting
-          else Res.string.wizard_impact_your_indicators_supporting
-        ),
-      ) {
-        IndicatorRow(summary.ownIndicators)
-      }
-    }
-    if (summary.suggestedIndicators.isNotEmpty()) {
-      ImpactSection(
-        stringResource(Res.string.wizard_impact_suggested_indicators),
-        stringResource(Res.string.wizard_impact_suggested_indicators_supporting),
-      ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-          summary.suggestedIndicators.forEach { group ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-              Text(
-                "${group.goalTitle.resolve()} · ${group.organizationName}",
-                style = MaterialTheme.typography.titleSmall,
-              )
-              IndicatorRow(group.indicators)
-            }
-          }
-        }
-      }
-    }
-    ImpactSection(stringResource(Res.string.wizard_impact_how_data_was_used)) {
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        summary.activity.forEach { item ->
-          StatCard(
-            label = stringResource(item.type.activityLabelRes),
-            value = ImpactFormat.count(item.count),
-            detail =
-              if (item.featureCount > 0) {
-                stringResource(
-                  Res.string.wizard_impact_detail_covering,
-                  mapFeatures(item.featureCount),
-                )
-              } else {
-                null
-              },
-            modifier = Modifier.width(200.dp),
-          )
-        }
-      }
-      Spacer(Modifier.height(12.dp))
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        OutcomesCard(summary)
-        AttributionCard(summary)
-      }
-    }
+    if (summary.ownIndicators.isNotEmpty()) OwnIndicatorsSection(summary)
+    if (summary.suggestedIndicators.isNotEmpty()) SuggestedIndicatorsSection(summary)
+    DataUsageSection(summary)
     if (summary.scope == ImpactSummaryScope.GLOBAL) GlobalPrivacy(summary)
     if (summary.diagnostics.isNotEmpty()) Diagnostics(summary)
+  }
+}
+
+@Composable
+private fun OwnIndicatorsSection(summary: ImpactSummary) {
+  ImpactSection(
+    stringResource(
+      if (summary.isPublished) Res.string.wizard_impact_own_indicators
+      else Res.string.wizard_impact_your_indicators
+    ),
+    stringResource(
+      if (summary.isPublished) Res.string.wizard_impact_own_indicators_supporting
+      else Res.string.wizard_impact_your_indicators_supporting
+    ),
+  ) {
+    IndicatorRow(summary.ownIndicators)
+  }
+}
+
+@Composable
+private fun SuggestedIndicatorsSection(summary: ImpactSummary) {
+  ImpactSection(
+    stringResource(Res.string.wizard_impact_suggested_indicators),
+    stringResource(Res.string.wizard_impact_suggested_indicators_supporting),
+  ) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+      summary.suggestedIndicators.forEach { group ->
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text(
+            "${group.goalTitle.resolve()} · ${group.organizationName}",
+            style = MaterialTheme.typography.titleSmall,
+          )
+          IndicatorRow(group.indicators)
+        }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DataUsageSection(summary: ImpactSummary) {
+  ImpactSection(stringResource(Res.string.wizard_impact_how_data_was_used)) {
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      summary.activity.forEach { item ->
+        StatCard(
+          label = stringResource(item.type.activityLabelRes),
+          value = ImpactFormat.count(item.count),
+          detail =
+            if (item.featureCount > 0) {
+              stringResource(
+                Res.string.wizard_impact_detail_covering,
+                mapFeatures(item.featureCount),
+              )
+            } else {
+              null
+            },
+          modifier = Modifier.width(200.dp),
+        )
+      }
+    }
+    Spacer(Modifier.height(12.dp))
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      OutcomesCard(summary)
+      AttributionCard(summary)
+    }
   }
 }
 

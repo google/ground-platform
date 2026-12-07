@@ -110,175 +110,200 @@ object ImpactPdfReports {
         footerNote = getString(Res.string.wizard_impact_pdf_footer, generatedAtText),
         strings = PdfReportStrings.load(),
       )
-    suspend fun mapFeatures(count: Long) =
-      getPluralString(
-        Res.plurals.wizard_impact_map_features,
-        count.toQuantity(),
-        ImpactFormat.count(count),
-      )
-    suspend fun surveyCount(count: Long) =
-      getPluralString(
-        Res.plurals.wizard_impact_surveys,
-        count.toQuantity(),
-        ImpactFormat.count(count),
-      )
     with(layout) {
-      title(displayTitle)
-      subtitle(
-        listOfNotNull(
-            subject,
-            getString(Res.string.wizard_impact_pdf_published_numbers).takeIf {
-              summary.isPublished
-            },
-            filterLabel,
-          )
-          .joinToString(" • ")
+      headerSection(displayTitle, subject, summary.isPublished, filterLabel)
+      atAGlanceSection(summary)
+      indicatorsSections(summary)
+      dataUsageSection(summary)
+      geographyAndPrivacySections(summary)
+      diagnosticsSection(summary)
+    }
+    return layout.finish(fileName(summary))
+  }
+
+  private suspend fun mapFeaturesText(count: Long): String =
+    getPluralString(
+      Res.plurals.wizard_impact_map_features,
+      count.toQuantity(),
+      ImpactFormat.count(count),
+    )
+
+  private suspend fun surveyCountText(count: Long): String =
+    getPluralString(
+      Res.plurals.wizard_impact_surveys,
+      count.toQuantity(),
+      ImpactFormat.count(count),
+    )
+
+  private suspend fun PdfReportLayout.headerSection(
+    displayTitle: String,
+    subject: String,
+    isPublished: Boolean,
+    filterLabel: String?,
+  ) {
+    title(displayTitle)
+    subtitle(
+      listOfNotNull(
+          subject,
+          getString(Res.string.wizard_impact_pdf_published_numbers).takeIf { isPublished },
+          filterLabel,
+        )
+        .joinToString(" • ")
+    )
+    paragraph(
+      getString(
+        if (isPublished) Res.string.wizard_impact_pdf_counted_once_note_published
+        else Res.string.wizard_impact_pdf_counted_once_note
+      ),
+      size = 9f,
+      color = PdfPalette.onSurfaceVariant,
+    )
+  }
+
+  private suspend fun PdfReportLayout.atAGlanceSection(summary: ImpactSummary) {
+    sectionHeading(getString(Res.string.wizard_impact_pdf_at_a_glance))
+    val features = summary.features
+    field(
+      getString(Res.string.wizard_impact_pdf_unique_map_features),
+      ImpactFormat.count(features.uniqueCount),
+    )
+    field(
+      getString(Res.string.wizard_impact_pdf_area_mapped),
+      impactMeasurementText(ImpactFormat.hectares(features.areaHa)).resolveString(),
+    )
+    if (features.duplicateCount > 0) {
+      field(
+        getString(Res.string.wizard_impact_pdf_counted_once),
+        getPluralString(
+          Res.plurals.wizard_impact_pdf_mapped_again,
+          features.duplicateCount.toQuantity(),
+          ImpactFormat.count(features.duplicateCount),
+        ),
       )
-      paragraph(
+    }
+    summary.producerCount?.let {
+      field(getString(Res.string.wizard_impact_producers_registered), ImpactFormat.count(it))
+    }
+  }
+
+  private suspend fun PdfReportLayout.indicatorsSections(summary: ImpactSummary) {
+    summary.goals.forEach { goal ->
+      sectionHeading(goal.title.load())
+      goal.indicators.forEach { indicator(it) }
+    }
+    if (summary.ownIndicators.isNotEmpty()) {
+      sectionHeading(
         getString(
-          if (summary.isPublished) Res.string.wizard_impact_pdf_counted_once_note_published
-          else Res.string.wizard_impact_pdf_counted_once_note
+          if (summary.isPublished) Res.string.wizard_impact_own_indicators
+          else Res.string.wizard_impact_your_indicators
+        )
+      )
+      summary.ownIndicators.forEach { indicator(it) }
+    }
+    if (summary.suggestedIndicators.isNotEmpty()) {
+      sectionHeading(getString(Res.string.wizard_impact_suggested_indicators))
+      paragraph(
+        getString(Res.string.wizard_impact_pdf_suggested_note),
+        size = 9f,
+        color = PdfPalette.onSurfaceVariant,
+      )
+      summary.suggestedIndicators.forEach { group ->
+        subheading(group.goalTitle.load(), meta = group.organizationName)
+        group.indicators.forEach { indicator(it) }
+      }
+    }
+  }
+
+  private suspend fun PdfReportLayout.dataUsageSection(summary: ImpactSummary) {
+    sectionHeading(getString(Res.string.wizard_impact_how_data_was_used))
+    summary.activity.forEach { item ->
+      val coverage = if (item.featureCount > 0) " • ${mapFeaturesText(item.featureCount)}" else ""
+      field(getString(item.type.activityLabelRes), ImpactFormat.count(item.count) + coverage)
+    }
+    val outcomes = summary.outcomes
+    outcomes.uses.forEach { (kind, count) ->
+      field(getString(kind.labelRes), surveyCountText(count))
+    }
+    if (outcomes.notYetCount > 0) {
+      field(getString(Res.string.wizard_impact_not_used_yet), surveyCountText(outcomes.notYetCount))
+    }
+    if (outcomes.unansweredCount > 0) {
+      field(
+        getString(Res.string.wizard_impact_closed_not_answered),
+        surveyCountText(outcomes.unansweredCount),
+      )
+    }
+    summary.attribution.level?.let { level ->
+      field(
+        getString(Res.string.wizard_impact_pdf_contribution),
+        "${getString(Res.string.wizard_impact_level_of_five, level.score.toString())} • " +
+          getString(level.labelRes),
+      )
+      paragraph(getString(level.explanationRes), size = 9f, color = PdfPalette.onSurfaceVariant)
+    }
+    if (summary.attribution.distribution.isNotEmpty()) {
+      val total = summary.attribution.distribution.values.sum()
+      summary.attribution.distribution.entries
+        .sortedByDescending { it.key.score }
+        .forEach { (level, count) ->
+          bar(
+            "${level.score} • ${getString(level.labelRes)}",
+            surveyCountText(count),
+            if (total > 0) count.toFloat() / total else 0f,
+          )
+        }
+    }
+  }
+
+  private suspend fun PdfReportLayout.geographyAndPrivacySections(summary: ImpactSummary) {
+    if (summary.countries.isNotEmpty()) {
+      sectionHeading(getString(Res.string.wizard_impact_pdf_by_country))
+      summary.countries.forEach { country ->
+        field(
+          country.countryName,
+          if (country.isSuppressed) {
+            getString(Res.string.wizard_impact_pdf_fewer_than_10_features)
+          } else {
+            val area = impactMeasurementText(ImpactFormat.hectares(country.areaHa))
+            "${mapFeaturesText(country.featureCount)} • ${area.resolveString()}"
+          },
+        )
+      }
+    }
+    summary.cells?.let { cells ->
+      sectionHeading(getString(Res.string.wizard_impact_pdf_map_areas))
+      field(
+        getString(Res.string.wizard_impact_pdf_map_areas_with_numbers),
+        ImpactFormat.count(cells.publishedCellCount.toLong()),
+      )
+      field(
+        getString(Res.string.wizard_impact_pdf_kept_private),
+        getPluralString(
+          Res.plurals.wizard_impact_pdf_kept_private_areas,
+          cells.suppressedCellCount,
+          ImpactFormat.count(cells.suppressedCellCount.toLong()),
+        ),
+      )
+    }
+    if (summary.scope == ImpactSummaryScope.GLOBAL && summary.excludedOrganizationCount > 0) {
+      paragraph(
+        getPluralString(
+          Res.plurals.wizard_impact_pdf_excluded_organizations,
+          summary.excludedOrganizationCount,
+          ImpactFormat.count(summary.excludedOrganizationCount.toLong()),
         ),
         size = 9f,
         color = PdfPalette.onSurfaceVariant,
       )
-
-      sectionHeading(getString(Res.string.wizard_impact_pdf_at_a_glance))
-      val features = summary.features
-      field(
-        getString(Res.string.wizard_impact_pdf_unique_map_features),
-        ImpactFormat.count(features.uniqueCount),
-      )
-      field(
-        getString(Res.string.wizard_impact_pdf_area_mapped),
-        impactMeasurementText(ImpactFormat.hectares(features.areaHa)).resolveString(),
-      )
-      if (features.duplicateCount > 0) {
-        field(
-          getString(Res.string.wizard_impact_pdf_counted_once),
-          getPluralString(
-            Res.plurals.wizard_impact_pdf_mapped_again,
-            features.duplicateCount.toQuantity(),
-            ImpactFormat.count(features.duplicateCount),
-          ),
-        )
-      }
-      summary.producerCount?.let {
-        field(getString(Res.string.wizard_impact_producers_registered), ImpactFormat.count(it))
-      }
-
-      summary.goals.forEach { goal ->
-        sectionHeading(goal.title.load())
-        goal.indicators.forEach { indicator(it) }
-      }
-      if (summary.ownIndicators.isNotEmpty()) {
-        sectionHeading(
-          getString(
-            if (summary.isPublished) Res.string.wizard_impact_own_indicators
-            else Res.string.wizard_impact_your_indicators
-          )
-        )
-        summary.ownIndicators.forEach { indicator(it) }
-      }
-      if (summary.suggestedIndicators.isNotEmpty()) {
-        sectionHeading(getString(Res.string.wizard_impact_suggested_indicators))
-        paragraph(
-          getString(Res.string.wizard_impact_pdf_suggested_note),
-          size = 9f,
-          color = PdfPalette.onSurfaceVariant,
-        )
-        summary.suggestedIndicators.forEach { group ->
-          subheading(group.goalTitle.load(), meta = group.organizationName)
-          group.indicators.forEach { indicator(it) }
-        }
-      }
-
-      sectionHeading(getString(Res.string.wizard_impact_how_data_was_used))
-      summary.activity.forEach { item ->
-        val coverage = if (item.featureCount > 0) " • ${mapFeatures(item.featureCount)}" else ""
-        field(getString(item.type.activityLabelRes), ImpactFormat.count(item.count) + coverage)
-      }
-      val outcomes = summary.outcomes
-      outcomes.uses.forEach { (kind, count) -> field(getString(kind.labelRes), surveyCount(count)) }
-      if (outcomes.notYetCount > 0) {
-        field(getString(Res.string.wizard_impact_not_used_yet), surveyCount(outcomes.notYetCount))
-      }
-      if (outcomes.unansweredCount > 0) {
-        field(
-          getString(Res.string.wizard_impact_closed_not_answered),
-          surveyCount(outcomes.unansweredCount),
-        )
-      }
-      summary.attribution.level?.let { level ->
-        field(
-          getString(Res.string.wizard_impact_pdf_contribution),
-          "${getString(Res.string.wizard_impact_level_of_five, level.score.toString())} • " +
-            getString(level.labelRes),
-        )
-        paragraph(getString(level.explanationRes), size = 9f, color = PdfPalette.onSurfaceVariant)
-      }
-      if (summary.attribution.distribution.isNotEmpty()) {
-        val total = summary.attribution.distribution.values.sum()
-        summary.attribution.distribution.entries
-          .sortedByDescending { it.key.score }
-          .forEach { (level, count) ->
-            bar(
-              "${level.score} • ${getString(level.labelRes)}",
-              surveyCount(count),
-              if (total > 0) count.toFloat() / total else 0f,
-            )
-          }
-      }
-
-      if (summary.countries.isNotEmpty()) {
-        sectionHeading(getString(Res.string.wizard_impact_pdf_by_country))
-        summary.countries.forEach { country ->
-          field(
-            country.countryName,
-            if (country.isSuppressed) {
-              getString(Res.string.wizard_impact_pdf_fewer_than_10_features)
-            } else {
-              val area = impactMeasurementText(ImpactFormat.hectares(country.areaHa))
-              "${mapFeatures(country.featureCount)} • ${area.resolveString()}"
-            },
-          )
-        }
-      }
-      summary.cells?.let { cells ->
-        sectionHeading(getString(Res.string.wizard_impact_pdf_map_areas))
-        field(
-          getString(Res.string.wizard_impact_pdf_map_areas_with_numbers),
-          ImpactFormat.count(cells.publishedCellCount.toLong()),
-        )
-        field(
-          getString(Res.string.wizard_impact_pdf_kept_private),
-          getPluralString(
-            Res.plurals.wizard_impact_pdf_kept_private_areas,
-            cells.suppressedCellCount,
-            ImpactFormat.count(cells.suppressedCellCount.toLong()),
-          ),
-        )
-      }
-      if (summary.scope == ImpactSummaryScope.GLOBAL && summary.excludedOrganizationCount > 0) {
-        paragraph(
-          getPluralString(
-            Res.plurals.wizard_impact_pdf_excluded_organizations,
-            summary.excludedOrganizationCount,
-            ImpactFormat.count(summary.excludedOrganizationCount.toLong()),
-          ),
-          size = 9f,
-          color = PdfPalette.onSurfaceVariant,
-        )
-      }
-
-      if (summary.diagnostics.isNotEmpty()) {
-        sectionHeading(getString(Res.string.wizard_impact_pdf_not_counted))
-        summary.diagnostics.forEach {
-          paragraph("• ${it.message.load()}", size = 9.5f, color = PdfPalette.onSurfaceVariant)
-        }
-      }
     }
-    return layout.finish(fileName(summary))
+  }
+
+  private suspend fun PdfReportLayout.diagnosticsSection(summary: ImpactSummary) {
+    if (summary.diagnostics.isEmpty()) return
+    sectionHeading(getString(Res.string.wizard_impact_pdf_not_counted))
+    summary.diagnostics.forEach {
+      paragraph("• ${it.message.load()}", size = 9.5f, color = PdfPalette.onSurfaceVariant)
+    }
   }
 
   private fun Long.toQuantity(): Int = coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
