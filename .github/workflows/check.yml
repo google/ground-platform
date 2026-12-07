@@ -120,14 +120,21 @@ jobs:
           cache: gradle
 
       # The Kover reports (of the JVM tests only, the jvmTests variant) reuse the instrumented test
-      # runs; :koverVerifyJvmTests fails when the merged line coverage drops below the minimum in the
+      # runs; per-module `koverVerifyJvmTests` tasks enforce each critical module's floor, and
+      # `:koverVerifyJvmTests` fails when the merged line coverage drops below the minimum in the
       # root build.gradle.kts (checked once the full module tree is present).
       - name: Run JVM unit tests, coverage, and detekt
         if: ${{ hashFiles('shared/**/build.gradle.kts', 'server/build.gradle.kts') != '' }}
         run: |
           TASKS="jvmTest detekt :koverXmlReportJvmTests :koverHtmlReportJvmTests"
+          if [ -f shared/core/build.gradle.kts ]; then
+            TASKS="$TASKS :shared:core:koverVerifyJvmTests"
+          fi
+          if [ -f shared/app/data/build.gradle.kts ]; then
+            TASKS="$TASKS :shared:app:data:koverVerifyJvmTests"
+          fi
           if [ -f server/build.gradle.kts ]; then
-            TASKS="$TASKS :server:test"
+            TASKS="$TASKS :server:test :server:koverVerifyJvmTests"
           fi
           if [ -f shared/web/build.gradle.kts ] && [ -f server/build.gradle.kts ]; then
             TASKS="$TASKS :koverVerifyJvmTests"

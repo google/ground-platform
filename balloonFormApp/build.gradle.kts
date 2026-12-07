@@ -18,6 +18,7 @@
 plugins {
   id("collectone.wasm.app")
   id("collectone.detekt")
+  id("collectone.kover")
   alias(libs.plugins.kotlin.serialization)
 }
 

@@ -11,6 +11,8 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.openforis.collectone.buildlogic.ProtoSchemaDescriptorsFactory
 import org.openforis.collectone.buildlogic.isServerOnly
 
@@ -148,3 +150,17 @@ tasks
     // Regenerate the field tables when their generator (in buildLogic) changes.
     inputs.files(ProtoSchemaDescriptorsFactory::class.java.protectionDomain.codeSource.location)
   }
+
+// Per-module line-coverage floor checked by `:shared:core:koverVerifyJvmTests`.
+// Set at 92.28% measured line coverage (about 2% below baseline to absorb minor noise).
+kover {
+  reports {
+    variant("jvmTests") {
+      verify {
+        rule("Core line coverage") {
+          minBound(90, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
+        }
+      }
+    }
+  }
+}
