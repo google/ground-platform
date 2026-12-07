@@ -16,12 +16,12 @@ package org.openforis.collectone.android
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import kotlin.coroutines.cancellation.CancellationException
 import org.openforis.collectone.app.data.sync.SyncTickle
 import org.openforis.collectone.app.data.sync.parseSyncTickle
@@ -58,16 +58,16 @@ class ScopedSyncWorker(appContext: Context, params: WorkerParameters) :
     /** Enqueues the sync [tickle] asks for, replacing a pending one for the same survey scope. */
     fun enqueue(context: Context, tickle: SyncTickle) {
       val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-      val payload =
-        listOfNotNull(
-          "survey_id" to tickle.surveyId,
-          "scope" to tickle.scope.wireValue,
-          tickle.minRecordVersion?.let { "record_version" to it.toString() },
-        )
+      val inputData =
+        Data.Builder()
+          .putString("survey_id", tickle.surveyId)
+          .putString("scope", tickle.scope.wireValue)
+          .apply { tickle.minRecordVersion?.let { putString("record_version", it.toString()) } }
+          .build()
       val request =
         OneTimeWorkRequestBuilder<ScopedSyncWorker>()
           .setConstraints(constraints)
-          .setInputData(workDataOf(*payload.toTypedArray()))
+          .setInputData(inputData)
           .build()
       val uniqueWorkName = "collect_one_sync_${tickle.surveyId}_${tickle.scope.wireValue}"
       WorkManager.getInstance(context.applicationContext)

@@ -1,12 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>EmptyFunctionBlock:AndroidGeoLocationSource.kt$AndroidGeoLocationSource.ProviderListener${}</ID>
-    <ID>InstanceOfCheckForException:FirebaseAndroidAuthClient.kt$FirebaseAndroidAuthClient$e is GetCredentialCancellationException</ID>
-    <ID>LoopWithTooManyJumpStatements:AndroidGeoLocationSource.kt$AndroidGeoLocationSource$for</ID>
-    <ID>SpreadOperator:ScopedSyncWorker.kt$ScopedSyncWorker.Companion$(*payload.toTypedArray())</ID>
-    <ID>SwallowedException:FirebaseAndroidAuthClient.kt$FirebaseAndroidAuthClient$e: GoogleIdTokenParsingException</ID>
-    <ID>ThrowsCount:FirebaseAndroidAuthClient.kt$FirebaseAndroidAuthClient$private suspend fun signInOnMainThread(): AuthenticatedCollectorProfile</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

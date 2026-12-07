@@ -77,18 +77,21 @@ class AndroidGeoLocationSource(context: Context, scope: CoroutineScope) : GeoLoc
   fun start() {
     if (locationManager == null || !hasLocationPermission()) return
     for ((provider, listener) in listeners) {
-      if (provider !in locationManager.allProviders) continue
-      if (provider == LocationManager.GPS_PROVIDER && !hasPreciseLocation()) continue
-      // Re-registering the same listener replaces its previous request.
-      locationManager.requestLocationUpdates(
-        provider,
-        UPDATE_INTERVAL_MILLIS,
-        /* minDistanceM= */ 0f,
-        listener,
-        Looper.getMainLooper(),
-      )
+      if (provider in locationManager.allProviders && isProviderAllowed(provider)) {
+        // Re-registering the same listener replaces its previous request.
+        locationManager.requestLocationUpdates(
+          provider,
+          UPDATE_INTERVAL_MILLIS,
+          /* minDistanceM= */ 0f,
+          listener,
+          Looper.getMainLooper(),
+        )
+      }
     }
   }
+
+  private fun isProviderAllowed(provider: String): Boolean =
+    provider != LocationManager.GPS_PROVIDER || hasPreciseLocation()
 
   /** Stops receiving fixes and forgets the last one, which would go stale. */
   fun stop() {
@@ -124,12 +127,16 @@ class AndroidGeoLocationSource(context: Context, scope: CoroutineScope) : GeoLoc
       )
     }
 
-    override fun onProviderEnabled(provider: String) {}
+    override fun onProviderEnabled(provider: String) {
+      // No-op: new fixes arrive through onLocationChanged once the provider locks.
+    }
 
     override fun onProviderDisabled(provider: String) = forgetFixFrom(this.provider)
 
     @Deprecated("Deprecated in Android API 29")
-    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
+      // No-op: required by LocationListener before API 30.
+    }
   }
 
   private companion object {

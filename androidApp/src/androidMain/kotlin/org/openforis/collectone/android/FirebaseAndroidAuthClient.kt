@@ -136,27 +136,37 @@ internal class FirebaseAndroidAuthClient(
 
   private suspend fun signInOnMainThread(): AuthenticatedCollectorProfile {
     val activity = signInActivity() ?: throw AuthException(NO_ACTIVITY)
+    val googleIdToken = fetchGoogleIdToken(activity)
+    return signInWithGoogleIdToken(googleIdToken).profile().also { user.value = it }
+  }
+
+  private suspend fun fetchGoogleIdToken(activity: Activity): String {
     val request =
       GetCredentialRequest.Builder()
         .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).build())
         .build()
+    val credential =
+      try {
+        credentialManager.getCredential(activity, request).credential
+      } catch (e: GetCredentialCancellationException) {
+        throw e.toAuthException(cancelled = true)
+      } catch (e: GetCredentialException) {
+        throw e.toAuthException(cancelled = false)
+      }
+    return googleIdTokenOf(credential)
+  }
+
+  private suspend fun signInWithGoogleIdToken(googleIdToken: String): FirebaseUser {
     val signedIn =
       try {
-        val googleIdToken =
-          googleIdTokenOf(credentialManager.getCredential(activity, request).credential)
         auth
           .signInWithCredential(GoogleAuthProvider.getCredential(googleIdToken, null))
           .await()
           .user
-      } catch (e: GetCredentialException) {
-        throw AuthException(
-          credentialErrorMessage(e.type, e.message),
-          cancelled = e is GetCredentialCancellationException,
-        )
       } catch (e: FirebaseException) {
         throw e.toAuthException()
       }
-    return (signedIn ?: throw AuthException(SIGN_IN_FAILED)).profile().also { user.value = it }
+    return signedIn ?: throw AuthException(SIGN_IN_FAILED)
   }
 
   override suspend fun signOut() =
@@ -191,9 +201,14 @@ internal class FirebaseAndroidAuthClient(
     return try {
       GoogleIdTokenCredential.createFrom(credential.data).idToken
     } catch (e: GoogleIdTokenParsingException) {
-      throw AuthException("$SIGN_IN_FAILED: ${e.message}")
+      throw AuthException("$SIGN_IN_FAILED: ${e.message}").apply { initCause(e) }
     }
   }
+
+  private fun GetCredentialException.toAuthException(cancelled: Boolean): AuthException =
+    AuthException(credentialErrorMessage(type, message), cancelled = cancelled).apply {
+      initCause(this@toAuthException)
+    }
 
   private fun FirebaseUser.profile() = firebaseAuthProfile(displayName, email, photoUrl?.toString())
 
