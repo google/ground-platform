@@ -81,9 +81,6 @@ data class FormState(
 
   /** Looks up a [FieldState] by either canonical path (`/data/foo`) or relative path (`foo`). */
   fun findFieldState(path: String): FieldState? {
-    fieldStates[path]?.let {
-      return it
-    }
     val trimmed = path.trimStart('/')
     val rootName =
       formDef.model?.primary_instance?.record_schema?.name?.takeIf { it.isNotEmpty() }
@@ -91,21 +88,15 @@ data class FormState(
         ?: "data"
     val rootCandidate = "/$rootName/$trimmed"
     val dataCandidate = "/data/$trimmed"
-    fieldStates[rootCandidate]?.let {
-      return it
-    }
-    fieldStates[dataCandidate]?.let {
-      return it
-    }
-    return fieldStates.entries
-      .firstOrNull { (key, state) ->
-        val unindexedKey = key.replace("[1]", "")
-        unindexedKey == path ||
-          unindexedKey == rootCandidate ||
-          unindexedKey == dataCandidate ||
-          state.relativePath == trimmed
-      }
-      ?.value
+    val candidates = setOf(path, rootCandidate, dataCandidate)
+    return fieldStates[path]
+      ?: fieldStates[rootCandidate]
+      ?: fieldStates[dataCandidate]
+      ?: fieldStates.entries
+        .firstOrNull { (key, state) ->
+          key.replace("[1]", "") in candidates || state.relativePath == trimmed
+        }
+        ?.value
   }
 }
 

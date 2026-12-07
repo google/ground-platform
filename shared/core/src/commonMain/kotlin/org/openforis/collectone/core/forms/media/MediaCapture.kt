@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.media
 
 import okio.ByteString
 import okio.ByteString.Companion.decodeBase64
+import okio.ByteString.Companion.toByteString
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.FieldBinding
@@ -191,7 +192,7 @@ data class MediaAttachment(
       MediaAttachment(
         fileName = fileName,
         mimeType = mimeType,
-        bytes = ByteString.of(*bytes),
+        bytes = bytes.toByteString(),
         capturedAtEpochMillis = capturedAtEpochMillis,
         durationMillis = durationMillis,
         widthPx = widthPx,
@@ -351,29 +352,22 @@ object MediaCapture {
   }
 
   /** Finds the materialized media question at [canonicalPath] in [state], if any. */
-  fun findMediaControl(state: FormState, canonicalPath: String): ComponentState.ControlState? {
-    fun visit(components: List<ComponentState>): ComponentState.ControlState? {
-      for (component in components) {
-        when (component) {
-          is ComponentState.ControlState ->
-            if (component.canonicalPath == canonicalPath && component.mediaCapture != null) {
-              return component
-            }
-          is ComponentState.GroupState ->
-            visit(component.children)?.let {
-              return it
-            }
-          is ComponentState.RepeatGroupState ->
-            component.instances.forEach { inst ->
-              visit(inst.children)?.let {
-                return it
-              }
-            }
+  fun findMediaControl(state: FormState, canonicalPath: String): ComponentState.ControlState? =
+    findMediaControlIn(state.rootComponents, canonicalPath)
+
+  private fun findMediaControlIn(
+    components: List<ComponentState>,
+    canonicalPath: String,
+  ): ComponentState.ControlState? = components.firstNotNullOfOrNull { component ->
+    when (component) {
+      is ComponentState.ControlState ->
+        component.takeIf { it.canonicalPath == canonicalPath && it.mediaCapture != null }
+      is ComponentState.GroupState -> findMediaControlIn(component.children, canonicalPath)
+      is ComponentState.RepeatGroupState ->
+        component.instances.firstNotNullOfOrNull { inst ->
+          findMediaControlIn(inst.children, canonicalPath)
         }
-      }
-      return null
     }
-    return visit(state.rootComponents)
   }
 
   /**

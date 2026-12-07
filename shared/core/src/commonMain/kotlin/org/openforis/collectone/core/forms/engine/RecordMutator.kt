@@ -76,20 +76,17 @@ internal object RecordMutator {
   ): FieldValue? {
     val seg = steps[index]
     val fv = node.fields[seg.name] ?: return null
-    if (index == steps.lastIndex) {
-      if (fv.repeat_value != null && seg.repeatIndex != null) {
-        val targetNode = fv.repeat_value.nodes.getOrNull(seg.repeatIndex - 1) ?: return null
-        return FieldValue(node_value = targetNode)
-      }
-      return fv
-    }
-
     return when {
+      index == steps.lastIndex ->
+        if (fv.repeat_value != null && seg.repeatIndex != null) {
+          fv.repeat_value.nodes.getOrNull(seg.repeatIndex - 1)?.let { FieldValue(node_value = it) }
+        } else {
+          fv
+        }
       fv.node_value != null -> getFromRecordNode(fv.node_value, steps, index + 1)
       fv.repeat_value != null -> {
         val repIdx = (seg.repeatIndex ?: 1) - 1
-        val childNode = fv.repeat_value.nodes.getOrNull(repIdx) ?: return null
-        getFromRecordNode(childNode, steps, index + 1)
+        fv.repeat_value.nodes.getOrNull(repIdx)?.let { getFromRecordNode(it, steps, index + 1) }
       }
       else -> null
     }

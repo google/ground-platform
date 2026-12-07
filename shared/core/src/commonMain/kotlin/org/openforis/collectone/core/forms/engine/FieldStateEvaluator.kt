@@ -214,28 +214,33 @@ internal class FieldStateEvaluator(
     val trimmed = rawMessage.trim()
     val catalog = compiled.formDef.model?.translations
     if (trimmed.isEmpty()) {
-      if (catalog != null && relPath.isNotEmpty()) {
-        val candidates =
-          listOf(
-            "/${compiled.rootName}/$relPath:jr:$messageTypeSuffix",
-            "/${compiled.rootName}/$relPath:$messageTypeSuffix",
-            "$relPath:jr:$messageTypeSuffix",
-            "$relPath:$messageTypeSuffix",
-          )
-        for (candidate in candidates) {
-          val match = lookupLocalizedString(catalog, activeLanguage, candidate)?.value_
-          if (!match.isNullOrEmpty()) return match
-        }
-      }
-      return defaultMessage
+      return lookupDefaultBindingMessage(catalog, relPath, messageTypeSuffix) ?: defaultMessage
     }
-    if (trimmed.startsWith("jr:itext(")) {
-      val expr = compiled.compileExpression(trimmed)
-      val evaluated = expr?.evaluateString(evalContext)
-      if (!evaluated.isNullOrEmpty()) return evaluated
+    val evaluatedItext =
+      if (trimmed.startsWith("jr:itext(")) {
+        compiled.compileExpression(trimmed)?.evaluateString(evalContext)?.takeIf { it.isNotEmpty() }
+      } else null
+    return evaluatedItext
+      ?: lookupLocalizedString(catalog, activeLanguage, trimmed)?.value_?.takeIf { it.isNotEmpty() }
+      ?: trimmed
+  }
+
+  private fun lookupDefaultBindingMessage(
+    catalog: openforis.collectone.v1.forms.TranslationCatalog?,
+    relPath: String,
+    messageTypeSuffix: String,
+  ): String? {
+    if (catalog == null || relPath.isEmpty()) return null
+    val candidates =
+      listOf(
+        "/${compiled.rootName}/$relPath:jr:$messageTypeSuffix",
+        "/${compiled.rootName}/$relPath:$messageTypeSuffix",
+        "$relPath:jr:$messageTypeSuffix",
+        "$relPath:$messageTypeSuffix",
+      )
+    return candidates.firstNotNullOfOrNull { candidate ->
+      lookupLocalizedString(catalog, activeLanguage, candidate)?.value_?.takeIf { it.isNotEmpty() }
     }
-    val localized = lookupLocalizedString(catalog, activeLanguage, trimmed)
-    return localized?.value_?.takeIf { it.isNotEmpty() } ?: trimmed
   }
 
   private fun collectRangeConfigs(): Map<String, RangeConfig> {

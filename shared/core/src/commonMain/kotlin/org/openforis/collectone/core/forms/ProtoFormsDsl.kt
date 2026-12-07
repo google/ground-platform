@@ -158,7 +158,7 @@ fun buildRecordInstance(
   val nodeBuilder = RecordNodeBuilder()
   nodeBuilder.block()
   return RecordInstance(
-    form_id = formId,
+    form_id = formId.ifEmpty { schemaName },
     form_version = version,
     metadata = RecordMetadata(instance_id = instanceId, device_id = deviceId),
     data_ = nodeBuilder.build(),

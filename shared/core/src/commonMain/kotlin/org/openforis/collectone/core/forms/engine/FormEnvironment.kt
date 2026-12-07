@@ -106,8 +106,11 @@ data class FormEnvironment(
 
       val sb = StringBuilder(36)
       for (i in 0 until 16) {
-        if (i == 4 || i == 6 || i == 8 || i == 10) {
-          sb.append('-')
+        when (i) {
+          4,
+          6,
+          8,
+          10 -> sb.append('-')
         }
         val b = bytes[i].toInt() and 0xff
         sb.append(HEX_CHARS[b ushr 4])

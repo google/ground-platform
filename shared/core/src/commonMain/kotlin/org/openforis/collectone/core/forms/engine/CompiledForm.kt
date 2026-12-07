@@ -150,41 +150,60 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     val inDegree = IntArray(allBindings.size)
 
     for ((targetIdx, compiled) in allBindings.withIndex()) {
-      val targetPath = compiled.relativePath
-      // 1. Enclosing parent group/repeat bindings should evaluate before child bindings
-      val parentSlash = targetPath.lastIndexOf('/')
-      if (parentSlash > 0) {
-        val parentPath = targetPath.substring(0, parentSlash)
-        val parentIdx = indexByPath[parentPath]
-        if (parentIdx != null && parentIdx != targetIdx && adj[parentIdx].add(targetIdx)) {
-          inDegree[targetIdx]++
-        }
-      }
-
-      // 2. Dependencies from calculate_expression and relevant_expression
-      val deps = buildSet {
-        compiled.calculateExpr?.dependencies?.let { addAll(it) }
-        compiled.relevantExpr?.dependencies?.let { addAll(it) }
-      }
-      for (dep in deps) {
-        if (dep is XPathDependency.FieldDependency) {
-          val resolvedDepPath = resolveDependencyRelativePath(dep.path, dep.isAbsolute, targetPath)
-          val sourceIdx = indexByPath[resolvedDepPath]
-          if (sourceIdx != null && sourceIdx != targetIdx && adj[sourceIdx].add(targetIdx)) {
-            inDegree[targetIdx]++
-          }
-        }
-      }
+      addBindingDependencies(targetIdx, compiled, indexByPath, adj, inDegree)
     }
 
-    // Kahn's algorithm preserving declaration order via priority/queue
+    return sortTopologically(allBindings, adj, inDegree)
+  }
+
+  private fun addBindingDependencies(
+    targetIdx: Int,
+    compiled: CompiledFieldBinding,
+    indexByPath: Map<String, Int>,
+    adj: Array<MutableSet<Int>>,
+    inDegree: IntArray,
+  ) {
+    val targetPath = compiled.relativePath
+    // 1. Enclosing parent group/repeat bindings should evaluate before child bindings
+    val parentSlash = targetPath.lastIndexOf('/')
+    if (parentSlash > 0) {
+      val parentIdx = indexByPath[targetPath.substring(0, parentSlash)]
+      addDependencyEdge(parentIdx, targetIdx, adj, inDegree)
+    }
+
+    // 2. Dependencies from calculate_expression and relevant_expression
+    val deps = buildSet {
+      compiled.calculateExpr?.dependencies?.let { addAll(it) }
+      compiled.relevantExpr?.dependencies?.let { addAll(it) }
+    }
+    for (dep in deps.filterIsInstance<XPathDependency.FieldDependency>()) {
+      val resolvedDepPath = resolveDependencyRelativePath(dep.path, dep.isAbsolute, targetPath)
+      addDependencyEdge(indexByPath[resolvedDepPath], targetIdx, adj, inDegree)
+    }
+  }
+
+  private fun addDependencyEdge(
+    sourceIdx: Int?,
+    targetIdx: Int,
+    adj: Array<MutableSet<Int>>,
+    inDegree: IntArray,
+  ) {
+    if (sourceIdx != null && sourceIdx != targetIdx && adj[sourceIdx].add(targetIdx)) {
+      inDegree[targetIdx]++
+    }
+  }
+
+  private fun sortTopologically(
+    allBindings: List<CompiledFieldBinding>,
+    adj: Array<MutableSet<Int>>,
+    inDegree: IntArray,
+  ): List<CompiledFieldBinding> {
+    // Kahn's algorithm preserving declaration order via queue
     val result = mutableListOf<CompiledFieldBinding>()
     val visited = BooleanArray(allBindings.size)
     val ready = ArrayDeque<Int>()
     for (i in allBindings.indices) {
-      if (inDegree[i] == 0) {
-        ready.addLast(i)
-      }
+      if (inDegree[i] == 0) ready.addLast(i)
     }
 
     while (result.size < allBindings.size) {
@@ -291,11 +310,15 @@ class CompiledForm internal constructor(val formDef: FormDef) {
 
   private fun buildRepeatInsertActionIndex(): Map<String, List<ActionDef>> {
     val map = linkedMapOf<String, MutableList<ActionDef>>()
-    // 1. Model-level actions with EVENT_REPEAT_INSERT
+    collectModelRepeatInsertActions(map)
+    collectViewRepeatInsertActions(formDef.view?.components ?: emptyList(), "", null, map)
+    return map
+  }
+
+  private fun collectModelRepeatInsertActions(map: MutableMap<String, MutableList<ActionDef>>) {
     for (action in formDef.model?.actions ?: emptyList()) {
       if (EventType.EVENT_REPEAT_INSERT in action.events) {
         val targetRel = RecordPaths.normalizeSchemaPath(action.target_field, rootAliases)
-        // Find matching repeat prefix
         val matchingRepeat =
           repeatDefsByRelativePath.keys
             .filter { targetRel == it || targetRel.startsWith("$it/") }
@@ -303,39 +326,38 @@ class CompiledForm internal constructor(val formDef: FormDef) {
         map.getOrPut(matchingRepeat) { mutableListOf() }.add(action)
       }
     }
+  }
 
-    // 2. View-level actions inside repeats with EVENT_REPEAT_INSERT
-    fun visit(components: List<ViewComponent>, parentPath: String, enclosingRepeatPath: String?) {
-      for (comp in components) {
-        when {
-          comp.control != null -> {
-            val c = comp.control
-            for (action in c.actions) {
-              if (EventType.EVENT_REPEAT_INSERT in action.events && enclosingRepeatPath != null) {
-                map.getOrPut(enclosingRepeatPath) { mutableListOf() }.add(action)
-              }
+  private fun collectViewRepeatInsertActions(
+    components: List<ViewComponent>,
+    parentPath: String,
+    enclosingRepeatPath: String?,
+    map: MutableMap<String, MutableList<ActionDef>>,
+  ) {
+    for (comp in components) {
+      when {
+        comp.control != null && enclosingRepeatPath != null -> {
+          val matching = comp.control.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+          if (matching.isNotEmpty()) {
+            map.getOrPut(enclosingRepeatPath) { mutableListOf() }.addAll(matching)
+          }
+        }
+        comp.group != null -> {
+          val gPath = resolveComponentRelativePath(comp.group.field_ref, parentPath)
+          collectViewRepeatInsertActions(comp.group.components, gPath, enclosingRepeatPath, map)
+        }
+        comp.repeat != null -> {
+          val rPath = resolveComponentRelativePath(comp.repeat.field_ref, parentPath)
+          if (rPath.isNotEmpty()) {
+            val matching = comp.repeat.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+            if (matching.isNotEmpty()) {
+              map.getOrPut(rPath) { mutableListOf() }.addAll(matching)
             }
           }
-          comp.group != null -> {
-            val g = comp.group
-            val gPath = resolveComponentRelativePath(g.field_ref, parentPath)
-            visit(g.components, gPath, enclosingRepeatPath)
-          }
-          comp.repeat != null -> {
-            val r = comp.repeat
-            val rPath = resolveComponentRelativePath(r.field_ref, parentPath)
-            for (action in r.actions) {
-              if (EventType.EVENT_REPEAT_INSERT in action.events && rPath.isNotEmpty()) {
-                map.getOrPut(rPath) { mutableListOf() }.add(action)
-              }
-            }
-            visit(r.components, rPath, rPath)
-          }
+          collectViewRepeatInsertActions(comp.repeat.components, rPath, rPath, map)
         }
       }
     }
-    visit(formDef.view?.components ?: emptyList(), "", null)
-    return map
   }
 
   /**
@@ -343,37 +365,29 @@ class CompiledForm internal constructor(val formDef: FormDef) {
    * `odk-instance-load` (ODK XForms spec, "Events"), model-level ones first, then the view's in
    * document order.
    */
-  private fun buildStartupActionIndex(): List<ActionDef> {
-    val result = mutableListOf<ActionDef>()
-    fun isStartup(action: ActionDef): Boolean =
-      EventType.EVENT_INSTANCE_FIRST_LOAD in action.events ||
-        EventType.EVENT_INSTANCE_LOAD in action.events
+  private fun buildStartupActionIndex(): List<ActionDef> = buildList {
+    addAll((formDef.model?.actions ?: emptyList()).filter(::isStartupAction))
+    collectViewStartupActions(formDef.view?.components ?: emptyList(), this)
+  }
 
-    for (action in formDef.model?.actions ?: emptyList()) {
-      if (isStartup(action)) {
-        result.add(action)
-      }
-    }
-    fun visit(components: List<ViewComponent>) {
-      for (comp in components) {
-        when {
-          comp.control != null -> {
-            for (action in comp.control.actions) {
-              if (isStartup(action)) result.add(action)
-            }
-          }
-          comp.group != null -> visit(comp.group.components)
-          comp.repeat != null -> {
-            for (action in comp.repeat.actions) {
-              if (isStartup(action)) result.add(action)
-            }
-            visit(comp.repeat.components)
-          }
+  private fun isStartupAction(action: ActionDef): Boolean =
+    EventType.EVENT_INSTANCE_FIRST_LOAD in action.events ||
+      EventType.EVENT_INSTANCE_LOAD in action.events
+
+  private fun collectViewStartupActions(
+    components: List<ViewComponent>,
+    result: MutableList<ActionDef>,
+  ) {
+    for (comp in components) {
+      when {
+        comp.control != null -> result.addAll(comp.control.actions.filter(::isStartupAction))
+        comp.group != null -> collectViewStartupActions(comp.group.components, result)
+        comp.repeat != null -> {
+          result.addAll(comp.repeat.actions.filter(::isStartupAction))
+          collectViewStartupActions(comp.repeat.components, result)
         }
       }
     }
-    visit(formDef.view?.components ?: emptyList())
-    return result
   }
 
   /**

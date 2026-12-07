@@ -190,15 +190,16 @@ internal constructor(
       checkNotNull(control.mediaCapture) {
         "findMediaControl returned a question without a media capture spec at $path"
       }
-    if (!spec.accepts(attachment.mimeType)) {
-      throw MediaAttachmentRejectedException(
-        "This question accepts ${spec.acceptedMediaType}, not ${attachment.mimeType}"
-      )
-    }
-    if (attachment.fileName.isBlank() || attachment.fileName.contains('/')) {
-      throw MediaAttachmentRejectedException(
-        "Invalid attachment file name '${attachment.fileName}'"
-      )
+    val rejectionError =
+      when {
+        !spec.accepts(attachment.mimeType) ->
+          "This question accepts ${spec.acceptedMediaType}, not ${attachment.mimeType}"
+        attachment.fileName.isBlank() || attachment.fileName.contains('/') ->
+          "Invalid attachment file name '${attachment.fileName}'"
+        else -> null
+      }
+    if (rejectionError != null) {
+      throw MediaAttachmentRejectedException(rejectionError)
     }
     val previous = MediaCapture.attachmentFileName(control.fieldState.rawValue)
     val replaced = attachmentStore.put(attachment.fileName, attachment)

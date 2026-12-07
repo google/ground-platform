@@ -47,13 +47,8 @@ internal class LabelResolver(
     val rawGuidance = localized?.guidance_value?.takeIf { it.isNotEmpty() }
     val media = localized?.media
 
-    if (
-      rawPrimary.isEmpty() &&
-        rawShort == null &&
-        rawGuidance == null &&
-        media == null &&
-        labelDef.outputs.isEmpty()
-    ) {
+    val hasText = rawPrimary.isNotEmpty() || rawShort != null || rawGuidance != null
+    if (!hasText && media == null && labelDef.outputs.isEmpty()) {
       return null
     }
 

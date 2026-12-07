@@ -98,47 +98,49 @@ internal object RecordPaths {
 
     val contextSegments = parseSegments(contextCanonicalPath.trimStart('/'))
     val rawParts = trimmed.split('/').filter { it.isNotEmpty() }
+    val (resolvedSegments, tailParts) =
+      initialResolutionState(trimmed, rawParts, rootName, rootAliases, contextSegments)
 
-    val resolvedSegments: MutableList<PathSegment>
-    if (trimmed.startsWith('/')) {
-      val firstName = stripPredicate(rawParts.firstOrNull() ?: rootName)
-      val tailParts = if (firstName in rootAliases) rawParts.drop(1) else rawParts
-      resolvedSegments = mutableListOf(PathSegment(rootName))
-      for (part in tailParts) {
-        applyRelativePart(resolvedSegments, part, contextSegments)
-      }
-    } else {
-      // Check if rawPath starts with rootName or is already a schema-root-relative path
-      val firstName = stripPredicate(rawParts.first())
-      if (firstName in rootAliases && rawParts.size > 1) {
-        resolvedSegments = mutableListOf(PathSegment(rootName))
-        for (part in rawParts.drop(1)) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      } else if (
-        !rawParts.first().startsWith(".") &&
-          contextSegments.size > 1 &&
-          rawParts.first().let { stripPredicate(it) } == contextSegments.getOrNull(1)?.name
-      ) {
-        // Path starts from top-level schema element (e.g. "person/age" inside context
-        // "/data/person[2]")
-        resolvedSegments = mutableListOf(PathSegment(rootName))
-        for (part in rawParts) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      } else {
-        resolvedSegments = contextSegments.toMutableList()
-        if (resolvedSegments.isEmpty()) {
-          resolvedSegments.add(PathSegment(rootName))
-        }
-        for (part in rawParts) {
-          applyRelativePart(resolvedSegments, part, contextSegments)
-        }
-      }
+    for (part in tailParts) {
+      applyRelativePart(resolvedSegments, part, contextSegments)
     }
 
     return "/" + resolvedSegments.joinToString("/") { it.format() }
   }
+
+  private fun initialResolutionState(
+    trimmed: String,
+    rawParts: List<String>,
+    rootName: String,
+    rootAliases: Set<String>,
+    contextSegments: List<PathSegment>,
+  ): Pair<MutableList<PathSegment>, List<String>> {
+    val firstName = stripPredicate(rawParts.firstOrNull() ?: rootName)
+    return when {
+      trimmed.startsWith('/') -> {
+        val tail = if (firstName in rootAliases) rawParts.drop(1) else rawParts
+        mutableListOf(PathSegment(rootName)) to tail
+      }
+      firstName in rootAliases && rawParts.size > 1 ->
+        mutableListOf(PathSegment(rootName)) to rawParts.drop(1)
+      isTopLevelSchemaPath(rawParts, firstName, contextSegments) ->
+        mutableListOf(PathSegment(rootName)) to rawParts
+      else -> {
+        val base = contextSegments.toMutableList()
+        if (base.isEmpty()) base.add(PathSegment(rootName))
+        base to rawParts
+      }
+    }
+  }
+
+  private fun isTopLevelSchemaPath(
+    rawParts: List<String>,
+    firstName: String,
+    contextSegments: List<PathSegment>,
+  ): Boolean =
+    !rawParts.first().startsWith(".") &&
+      contextSegments.size > 1 &&
+      firstName == contextSegments.getOrNull(1)?.name
 
   private fun applyRelativePart(
     stack: MutableList<PathSegment>,
@@ -154,22 +156,28 @@ internal object RecordPaths {
       }
       else -> {
         val parsed = parseSingleSegment(if (part == "orx:meta") "meta" else part)
-        val depthIndex = stack.size
-        // Inherit repeatIndex from contextSegments if matching the same ancestor step
         val inheritedIndex =
-          if (
-            parsed.repeatIndex == null &&
-              depthIndex < contextSegments.size &&
-              contextSegments[depthIndex].name == parsed.name &&
-              prefixMatches(stack, contextSegments, depthIndex)
-          ) {
-            contextSegments[depthIndex].repeatIndex
+          if (canInheritRepeatIndex(parsed, stack, contextSegments)) {
+            contextSegments[stack.size].repeatIndex
           } else {
             parsed.repeatIndex
           }
         stack.add(PathSegment(parsed.name, inheritedIndex))
       }
     }
+  }
+
+  private fun canInheritRepeatIndex(
+    parsed: PathSegment,
+    stack: List<PathSegment>,
+    contextSegments: List<PathSegment>,
+  ): Boolean {
+    val depthIndex = stack.size
+    val matchesStep =
+      depthIndex < contextSegments.size && contextSegments[depthIndex].name == parsed.name
+    return parsed.repeatIndex == null &&
+      matchesStep &&
+      prefixMatches(stack, contextSegments, depthIndex)
   }
 
   private fun prefixMatches(a: List<PathSegment>, b: List<PathSegment>, length: Int): Boolean {
