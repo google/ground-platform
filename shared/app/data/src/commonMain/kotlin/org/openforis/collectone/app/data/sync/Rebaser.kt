@@ -26,9 +26,9 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
+import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
 import org.openforis.collectone.app.domain.error.DomainError
-import org.openforis.collectone.app.domain.model.SyncStatus
 
 /**
  * Keeps the local copy of synced records equal to their server base with pending outbox mutations
@@ -319,14 +319,8 @@ class Rebaser(private val tx: LocalStoreTransaction) {
    * Sync status shown for a record: failed when a mutation was rejected, uploading while any other
    * mutation is pending, and synced otherwise.
    */
-  private fun syncStatusOf(pending: List<PendingMutation>, dropped: Set<String>): String {
-    val remaining = pending.filterNot { it.mutationId in dropped }
-    return when {
-      remaining.any { it.state == OutboxState.REJECTED } -> SyncStatus.FAILED.name
-      remaining.isNotEmpty() -> SyncStatus.UPLOADING.name
-      else -> SyncStatus.SYNCED.name
-    }
-  }
+  private fun syncStatusOf(pending: List<PendingMutation>, dropped: Set<String>): String =
+    OutboxStateMapper.deriveSyncStatus(pending, dropped).name
 
   private fun pending(target: MutationTarget, recordKey: String): List<PendingMutation> =
     tx.outbox().filter { it.target == target && it.recordKey == recordKey }

@@ -22,11 +22,11 @@ import openforis.collectone.v1.userdata.SyncTokensRecord
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
-import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncState
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
+import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.domain.error.DomainError
 import org.openforis.collectone.app.domain.model.SyncStatus
 
@@ -147,13 +147,7 @@ object ClientSyncStateCodec {
         record_key = m.recordKey,
         base_revision = m.baseRevision,
         client_timestamp = m.clientTimestamp,
-        state =
-          when (m.state) {
-            OutboxState.QUEUED -> PendingMutationRecord.State.QUEUED
-            OutboxState.IN_FLIGHT -> PendingMutationRecord.State.IN_FLIGHT
-            OutboxState.RETRYING -> PendingMutationRecord.State.RETRYING
-            OutboxState.REJECTED -> PendingMutationRecord.State.REJECTED
-          },
+        state = OutboxStateMapper.toRecordState(m.state),
         attempts = m.attempts,
         last_error = m.lastErrorDetail.orEmpty(),
         last_error_kind = errorKind(m.lastError),
@@ -200,13 +194,7 @@ object ClientSyncStateCodec {
       payload = payload,
       baseRevision = r.base_revision,
       clientTimestamp = r.client_timestamp,
-      state =
-        when (r.state) {
-          PendingMutationRecord.State.IN_FLIGHT -> OutboxState.IN_FLIGHT
-          PendingMutationRecord.State.RETRYING -> OutboxState.RETRYING
-          PendingMutationRecord.State.REJECTED -> OutboxState.REJECTED
-          else -> OutboxState.QUEUED
-        },
+      state = OutboxStateMapper.fromRecordState(r.state),
       attempts = r.attempts,
       lastError = domainError(r.last_error_kind, hasDetail = r.last_error.isNotBlank()),
       lastErrorDetail = r.last_error.ifBlank { null },

@@ -42,6 +42,7 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.error.toDomainError
+import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.domain.model.SaveStatus
 import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.domain.repository.SampleDataRepository
@@ -382,8 +383,4 @@ class UserDataSynchronizer(
  * reported separately ([BackendErrorMonitor]).
  */
 internal fun saveStatusOf(activity: SyncActivity, outbox: List<PendingMutation>): SaveStatus =
-  when {
-    activity.isSending -> SaveStatus.SAVING
-    outbox.any { it.state == OutboxState.RETRYING && it.lastError != null } -> SaveStatus.FAILED
-    else -> SaveStatus.IDLE
-  }
+  OutboxStateMapper.deriveSaveStatus(isSending = activity.isSending, outbox = outbox)

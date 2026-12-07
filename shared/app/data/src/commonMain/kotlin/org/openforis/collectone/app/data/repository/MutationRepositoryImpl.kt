@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.combine
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
-import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
+import org.openforis.collectone.app.data.mapper.OutboxStateMapper
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.app.domain.model.MutationLogItem
@@ -111,11 +111,10 @@ class MutationRepositoryImpl(
       it.target == MutationTarget.Data(item.surveyId) && it.recordKey == recordKey
     }
     val state =
-      when {
-        pending.isNotEmpty() -> syncStateOf(pending)
-        item.isOutbox -> MutationSyncState.UPLOADED
-        else -> item.state
-      }
+      OutboxStateMapper.deriveMutationSyncState(
+        pending = pending,
+        fallback = if (item.isOutbox) MutationSyncState.UPLOADED else item.state,
+      )
     val lastError = lastErrorOf(state, pending)
     if (state == item.state) return item.copy(lastError = lastError)
     val detail =
@@ -148,14 +147,6 @@ class MutationRepositoryImpl(
         ?: Rebaser.entityKey(item.entityId)
     }
 
-  private fun syncStateOf(pending: List<PendingMutation>): MutationSyncState =
-    when {
-      pending.any { it.state == OutboxState.REJECTED } -> MutationSyncState.FAILED
-      pending.any { it.state == OutboxState.IN_FLIGHT } -> MutationSyncState.UPLOADING
-      pending.any { it.state == OutboxState.RETRYING } -> MutationSyncState.RETRYING
-      else -> MutationSyncState.QUEUED
-    }
-
   private fun lastErrorOf(state: MutationSyncState, pending: List<PendingMutation>) =
     if (state == MutationSyncState.FAILED || state == MutationSyncState.RETRYING) {
       pending.firstNotNullOfOrNull { it.lastError }
@@ -175,7 +166,8 @@ class MutationRepositoryImpl(
   ): MutationLogItem? {
     val latest =
       pending.lastOrNull()?.let { (it.payload as? MutationPayload.Data)?.mutation } ?: return null
-    val state = syncStateOf(pending)
+    val state =
+      OutboxStateMapper.deriveMutationSyncState(pending, fallback = MutationSyncState.QUEUED)
     val timestamp =
       pending
         .asReversed()
