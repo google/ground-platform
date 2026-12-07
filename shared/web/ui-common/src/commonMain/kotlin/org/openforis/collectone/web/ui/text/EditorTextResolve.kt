@@ -15,27 +15,20 @@ package org.openforis.collectone.web.ui.text
 
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.ui.text.UiText
 
 /**
  * Resolves this text in the current app language. Arguments that are themselves a [StringResource]
  * or an [EditorText] (e.g. an enum label) are resolved first.
  */
-@Composable
-fun EditorText.resolve(): String =
+@Composable fun EditorText.resolve(): String = toUiText().resolve()
+
+private fun EditorText.toUiText(): UiText =
   when (this) {
-    is EditorText.Resource -> stringResource(res, *args.map { resolveArg(it) }.toTypedArray())
-    is EditorText.Plural ->
-      pluralStringResource(res, quantity, *args.map { resolveArg(it) }.toTypedArray())
-    is EditorText.Verbatim -> text
-    is EditorText.Localized -> text.resolve()
+    is EditorText.Resource -> UiText.Resource(res, args.map(::toUiTextArg))
+    is EditorText.Plural -> UiText.Plural(res, quantity, args.map(::toUiTextArg))
+    is EditorText.Verbatim -> UiText.Plain(text)
+    is EditorText.Localized -> text
   }
 
-@Composable
-private fun resolveArg(arg: Any): Any =
-  when (arg) {
-    is StringResource -> stringResource(arg)
-    is EditorText -> arg.resolve()
-    else -> arg
-  }
+private fun toUiTextArg(arg: Any): Any = if (arg is EditorText) arg.toUiText() else arg

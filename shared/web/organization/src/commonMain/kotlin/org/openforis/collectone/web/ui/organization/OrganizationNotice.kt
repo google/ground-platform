@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
@@ -68,6 +69,6 @@ internal fun OrganizationNotice(message: OrganizationMessage, onDismiss: () -> U
 @Composable
 internal fun OrganizationMessage.asString(): String =
   when (this) {
-    is OrganizationMessage.Resource -> stringResource(resource, *args.toTypedArray())
+    is OrganizationMessage.Resource -> UiText.Resource(resource, args).resolve()
     is OrganizationMessage.Text -> text
   }

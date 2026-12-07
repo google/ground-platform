@@ -14,21 +14,7 @@
 package org.openforis.collectone.web.ui.text
 
 import androidx.compose.runtime.Composable
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.web.domain.model.ImpactText
 
 /** [this] resolved in the current locale. */
-@Composable
-fun ImpactText.resolve(): String =
-  when (this) {
-    is ImpactText.Plain -> value
-    is ImpactText.Message -> stringResource(key.resource, *resolveArgs(args))
-    is ImpactText.Plural ->
-      pluralStringResource(key.resource, quantity.toPluralQuantity(), *resolveArgs(args))
-    is ImpactText.Measured -> impactMeasurementText(measurement).resolve()
-  }
-
-@Composable
-private fun resolveArgs(args: List<Any>): Array<Any> =
-  args.map { if (it is ImpactText) it.resolve() else it }.toTypedArray()
+@Composable fun ImpactText.resolve(): String = toUiText().resolve()

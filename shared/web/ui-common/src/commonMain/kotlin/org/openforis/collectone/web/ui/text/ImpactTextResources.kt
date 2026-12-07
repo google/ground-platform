@@ -16,8 +16,7 @@ package org.openforis.collectone.web.ui.text
 
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.getString
+import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.web.domain.model.ImpactCountedMessage
 import org.openforis.collectone.web.domain.model.ImpactMessage
 import org.openforis.collectone.web.domain.model.ImpactText
@@ -48,19 +47,19 @@ import org.openforis.collectone.web.resources.wizard_purpose_other
 import org.openforis.collectone.web.resources.wizard_readiness_other_purpose
 
 /** [this] resolved in the current locale, for suspend code such as PDF summaries. */
-suspend fun ImpactText.load(): String =
+suspend fun ImpactText.load(): String = toUiText().resolveString()
+
+/** Maps this domain text to [UiText] so composition and suspend callers share resource lookup. */
+internal fun ImpactText.toUiText(): UiText =
   when (this) {
-    is ImpactText.Plain -> value
-    is ImpactText.Message -> getString(key.resource, *args.loadArgs())
+    is ImpactText.Plain -> UiText.Plain(value)
+    is ImpactText.Message -> UiText.Resource(key.resource, args.map(::toUiTextArg))
     is ImpactText.Plural ->
-      getPluralString(key.resource, quantity.toPluralQuantity(), *args.loadArgs())
-    is ImpactText.Measured -> impactMeasurementText(measurement).resolveString()
+      UiText.Plural(key.resource, quantity.toPluralQuantity(), args.map(::toUiTextArg))
+    is ImpactText.Measured -> impactMeasurementText(measurement)
   }
 
-private suspend fun List<Any>.loadArgs(): Array<Any> = map {
-  if (it is ImpactText) it.load() else it
-}
-  .toTypedArray()
+private fun toUiTextArg(arg: Any): Any = if (arg is ImpactText) arg.toUiText() else arg
 
 /** A plural count clamped to the range plural resources select on. */
 fun Long.toPluralQuantity(): Int = coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
