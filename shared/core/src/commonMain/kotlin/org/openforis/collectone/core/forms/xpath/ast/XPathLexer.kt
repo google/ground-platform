@@ -27,15 +27,32 @@ import org.openforis.collectone.core.forms.xpath.XPathSyntaxException
  */
 class XPathLexer(private val input: String) {
 
-  fun tokenize(): List<XPathToken> {
-    val tokens = mutableListOf<XPathToken>()
-    var i = 0
-    val len = input.length
+  fun tokenize(): List<XPathToken> = Scanner(input).tokenize()
+
+  private class Scanner(private val input: String) {
+    private val len = input.length
+    private val tokens = mutableListOf<XPathToken>()
+    private var pos = 0
+
     // Whether the most recently emitted STAR token was a wildcard NameTest (as opposed to a
     // MultiplyOperator). Only meaningful while STAR is the immediately preceding token.
-    var lastStarWasNameTest = false
+    private var lastStarWasNameTest = false
 
-    fun isOperatorContext(): Boolean {
+    fun tokenize(): List<XPathToken> {
+      while (pos < len) {
+        if (input[pos].isWhitespace()) {
+          pos++
+          continue
+        }
+        tokens.add(readNextToken())
+      }
+      tokens.add(XPathToken(TokenType.EOF, "", len))
+      return tokens
+    }
+
+    private fun peek(offset: Int = 0): Char? = input.getOrNull(pos + offset)
+
+    private fun isOperatorContext(): Boolean {
       val prev = tokens.lastOrNull() ?: return false
       return when (prev.type) {
         TokenType.IDENTIFIER,
@@ -54,235 +71,217 @@ class XPathLexer(private val input: String) {
       }
     }
 
-    while (i < len) {
-      val c = input[i]
-      if (c.isWhitespace()) {
-        i++
-        continue
+    private fun readNextToken(): XPathToken {
+      val startPos = pos
+      val c = input[pos]
+      val simpleType = SINGLE_CHAR_TOKENS[c]
+      if (simpleType != null) {
+        pos++
+        return XPathToken(simpleType, c.toString(), startPos)
+      }
+      return when (c) {
+        '/' -> readOptionalPair('/', TokenType.SLASH, "/", TokenType.DOUBLE_SLASH, "//", startPos)
+        '|' -> readOptionalPair('|', TokenType.PIPE, "|", TokenType.OR, "||", startPos)
+        '<' -> readOptionalPair('=', TokenType.LT, "<", TokenType.LTE, "<=", startPos)
+        '>' -> readOptionalPair('=', TokenType.GT, ">", TokenType.GTE, ">=", startPos)
+        '&' ->
+          readRequiredPair(
+            expectedNext = '&',
+            tokenType = TokenType.AND,
+            text = "&&",
+            errorMessage = "Unexpected character '&' (did you mean '&&' or 'and'?)",
+            startPos = startPos,
+          )
+        '!' ->
+          readRequiredPair(
+            expectedNext = '=',
+            tokenType = TokenType.NEQ,
+            text = "!=",
+            errorMessage = "Expected '=' after '!'",
+            startPos = startPos,
+          )
+        ':' ->
+          readRequiredPair(
+            expectedNext = ':',
+            tokenType = TokenType.DOUBLE_COLON,
+            text = "::",
+            errorMessage = "Unexpected single ':' outside identifier",
+            startPos = startPos,
+          )
+        '*' -> readStar(startPos)
+        '.' -> readDotOrNumber(startPos)
+        '$' -> readVariableRef(startPos)
+        '\'',
+        '"' -> readStringLiteral(c, startPos)
+        else -> readNumberOrIdentifier(c, startPos)
+      }
+    }
+
+    private fun readStar(startPos: Int): XPathToken {
+      // Per XPath 1.0 section 3.7 a `*` is a MultiplyOperator when an operand has just ended,
+      // and a wildcard NameTest otherwise. Record which role it played so the next NCName can
+      // be disambiguated.
+      lastStarWasNameTest = !isOperatorContext()
+      pos++
+      return XPathToken(TokenType.STAR, "*", startPos)
+    }
+
+    private fun readOptionalPair(
+      expectedNext: Char,
+      singleType: TokenType,
+      singleText: String,
+      doubleType: TokenType,
+      doubleText: String,
+      startPos: Int,
+    ): XPathToken =
+      if (peek(1) == expectedNext) {
+        pos += 2
+        XPathToken(doubleType, doubleText, startPos)
+      } else {
+        pos++
+        XPathToken(singleType, singleText, startPos)
       }
 
-      val startPos = i
-      when (c) {
-        '/' -> {
-          if (i + 1 < len && input[i + 1] == '/') {
-            tokens.add(XPathToken(TokenType.DOUBLE_SLASH, "//", startPos))
-            i += 2
-          } else {
-            tokens.add(XPathToken(TokenType.SLASH, "/", startPos))
-            i++
-          }
+    private fun readRequiredPair(
+      expectedNext: Char,
+      tokenType: TokenType,
+      text: String,
+      errorMessage: String,
+      startPos: Int,
+    ): XPathToken {
+      if (peek(1) != expectedNext) {
+        throw XPathSyntaxException(errorMessage, startPos)
+      }
+      pos += 2
+      return XPathToken(tokenType, text, startPos)
+    }
+
+    private fun readDotOrNumber(startPos: Int): XPathToken {
+      val next = peek(1)
+      return when {
+        next == '.' -> {
+          pos += 2
+          XPathToken(TokenType.DOUBLE_DOT, "..", startPos)
         }
-        '.' -> {
-          if (i + 1 < len && input[i + 1] == '.') {
-            tokens.add(XPathToken(TokenType.DOUBLE_DOT, "..", startPos))
-            i += 2
-          } else if (i + 1 < len && input[i + 1].isDigit()) {
-            // Leading dot number literal e.g. .5
-            i++
-            while (i < len && input[i].isDigit()) {
-              i++
-            }
-            if (i < len && (input[i] == 'e' || input[i] == 'E')) {
-              i++
-              if (i < len && (input[i] == '+' || input[i] == '-')) i++
-              while (i < len && input[i].isDigit()) i++
-            }
-            tokens.add(XPathToken(TokenType.NUMBER_LITERAL, input.substring(startPos, i), startPos))
-          } else {
-            tokens.add(XPathToken(TokenType.DOT, ".", startPos))
-            i++
-          }
-        }
-        '(' -> {
-          tokens.add(XPathToken(TokenType.LPAREN, "(", startPos))
-          i++
-        }
-        ')' -> {
-          tokens.add(XPathToken(TokenType.RPAREN, ")", startPos))
-          i++
-        }
-        '[' -> {
-          tokens.add(XPathToken(TokenType.LBRACKET, "[", startPos))
-          i++
-        }
-        ']' -> {
-          tokens.add(XPathToken(TokenType.RBRACKET, "]", startPos))
-          i++
-        }
-        ',' -> {
-          tokens.add(XPathToken(TokenType.COMMA, ",", startPos))
-          i++
-        }
-        '|' -> {
-          if (i + 1 < len && input[i + 1] == '|') {
-            tokens.add(XPathToken(TokenType.OR, "||", startPos))
-            i += 2
-          } else {
-            tokens.add(XPathToken(TokenType.PIPE, "|", startPos))
-            i++
-          }
-        }
-        '&' -> {
-          if (i + 1 < len && input[i + 1] == '&') {
-            tokens.add(XPathToken(TokenType.AND, "&&", startPos))
-            i += 2
-          } else {
-            throw XPathSyntaxException(
-              "Unexpected character '&' (did you mean '&&' or 'and'?)",
-              startPos,
-            )
-          }
-        }
-        '+' -> {
-          tokens.add(XPathToken(TokenType.PLUS, "+", startPos))
-          i++
-        }
-        '-' -> {
-          tokens.add(XPathToken(TokenType.MINUS, "-", startPos))
-          i++
-        }
-        '*' -> {
-          // Per XPath 1.0 section 3.7 a `*` is a MultiplyOperator when an operand has just ended,
-          // and a wildcard NameTest otherwise. Record which role it played so the next NCName can
-          // be disambiguated.
-          lastStarWasNameTest = !isOperatorContext()
-          tokens.add(XPathToken(TokenType.STAR, "*", startPos))
-          i++
-        }
-        '=' -> {
-          tokens.add(XPathToken(TokenType.EQ, "=", startPos))
-          i++
-        }
-        '!' -> {
-          if (i + 1 < len && input[i + 1] == '=') {
-            tokens.add(XPathToken(TokenType.NEQ, "!=", startPos))
-            i += 2
-          } else {
-            throw XPathSyntaxException("Expected '=' after '!'", startPos)
-          }
-        }
-        '<' -> {
-          if (i + 1 < len && input[i + 1] == '=') {
-            tokens.add(XPathToken(TokenType.LTE, "<=", startPos))
-            i += 2
-          } else {
-            tokens.add(XPathToken(TokenType.LT, "<", startPos))
-            i++
-          }
-        }
-        '>' -> {
-          if (i + 1 < len && input[i + 1] == '=') {
-            tokens.add(XPathToken(TokenType.GTE, ">=", startPos))
-            i += 2
-          } else {
-            tokens.add(XPathToken(TokenType.GT, ">", startPos))
-            i++
-          }
-        }
-        ':' -> {
-          if (i + 1 < len && input[i + 1] == ':') {
-            tokens.add(XPathToken(TokenType.DOUBLE_COLON, "::", startPos))
-            i += 2
-          } else {
-            throw XPathSyntaxException("Unexpected single ':' outside identifier", startPos)
-          }
-        }
-        '$' -> {
-          // Support both ${var_name} (XLSForm/ProtoForms style) and $var_name (standard XPath
-          // variable)
-          if (i + 1 < len && input[i + 1] == '{') {
-            i += 2
-            val varStart = i
-            while (i < len && input[i] != '}') {
-              i++
-            }
-            if (i >= len) {
-              throw XPathSyntaxException("Unterminated variable reference '\${...}'", startPos)
-            }
-            val varName = input.substring(varStart, i).trim()
-            i++ // skip '}'
-            tokens.add(XPathToken(TokenType.VARIABLE_REF, varName, startPos))
-          } else {
-            i++
-            val varStart = i
-            while (i < len && isIdentifierPart(input[i])) {
-              i++
-            }
-            val varName = input.substring(varStart, i)
-            if (varName.isEmpty()) {
-              throw XPathSyntaxException("Expected variable name after '$'", startPos)
-            }
-            tokens.add(XPathToken(TokenType.VARIABLE_REF, varName, startPos))
-          }
-        }
-        '\'',
-        '"' -> {
-          val quote = c
-          i++
-          val sb = StringBuilder()
-          while (i < len && input[i] != quote) {
-            sb.append(input[i])
-            i++
-          }
-          if (i >= len) {
-            throw XPathSyntaxException("Unterminated string literal starting with $quote", startPos)
-          }
-          i++ // skip closing quote
-          tokens.add(XPathToken(TokenType.STRING_LITERAL, sb.toString(), startPos))
-        }
+        next != null && next.isDigit() -> readNumber(startPos)
         else -> {
-          if (c.isDigit()) {
-            while (i < len && input[i].isDigit()) {
-              i++
-            }
-            if (i < len && input[i] == '.') {
-              i++
-              while (i < len && input[i].isDigit()) {
-                i++
-              }
-            }
-            if (i < len && (input[i] == 'e' || input[i] == 'E')) {
-              i++
-              if (i < len && (input[i] == '+' || input[i] == '-')) i++
-              while (i < len && input[i].isDigit()) i++
-            }
-            tokens.add(XPathToken(TokenType.NUMBER_LITERAL, input.substring(startPos, i), startPos))
-          } else if (isIdentifierStart(c)) {
-            while (i < len && isIdentifierPart(input[i])) {
-              // Stop before '::' so axis names like 'child::node' tokenize cleanly
-              if (input[i] == ':' && i + 1 < len && input[i + 1] == ':') {
-                break
-              }
-              i++
-            }
-            val text = input.substring(startPos, i)
-            val opContext = isOperatorContext()
-            val tokenType =
-              if (opContext) {
-                when (text) {
-                  "and" -> TokenType.AND
-                  "or" -> TokenType.OR
-                  "div" -> TokenType.DIV
-                  "mod" -> TokenType.MOD
-                  else -> TokenType.IDENTIFIER
-                }
-              } else {
-                TokenType.IDENTIFIER
-              }
-            tokens.add(XPathToken(tokenType, text, startPos))
-          } else {
-            throw XPathSyntaxException("Unexpected character '$c'", startPos)
-          }
+          pos++
+          XPathToken(TokenType.DOT, ".", startPos)
         }
       }
     }
 
-    tokens.add(XPathToken(TokenType.EOF, "", len))
-    return tokens
+    private fun readNumber(startPos: Int): XPathToken {
+      consumeDigits()
+      if (peek() == '.') {
+        pos++
+        consumeDigits()
+      }
+      val exp = peek()
+      if (exp == 'e' || exp == 'E') {
+        pos++
+        val sign = peek()
+        if (sign == '+' || sign == '-') pos++
+        consumeDigits()
+      }
+      return XPathToken(TokenType.NUMBER_LITERAL, input.substring(startPos, pos), startPos)
+    }
+
+    private fun consumeDigits() {
+      while (pos < len && input[pos].isDigit()) {
+        pos++
+      }
+    }
+
+    private fun readVariableRef(startPos: Int): XPathToken {
+      // Support both ${var_name} (XLSForm/ProtoForms style) and $var_name (standard XPath
+      // variable)
+      if (peek(1) == '{') {
+        pos += 2
+        val varStart = pos
+        while (pos < len && input[pos] != '}') {
+          pos++
+        }
+        if (pos >= len) {
+          throw XPathSyntaxException("Unterminated variable reference '\${...}'", startPos)
+        }
+        val varName = input.substring(varStart, pos).trim()
+        pos++ // skip '}'
+        return XPathToken(TokenType.VARIABLE_REF, varName, startPos)
+      }
+      pos++
+      val varStart = pos
+      while (pos < len && isIdentifierPart(input[pos])) {
+        pos++
+      }
+      val varName = input.substring(varStart, pos)
+      if (varName.isEmpty()) {
+        throw XPathSyntaxException("Expected variable name after '$'", startPos)
+      }
+      return XPathToken(TokenType.VARIABLE_REF, varName, startPos)
+    }
+
+    private fun readStringLiteral(quote: Char, startPos: Int): XPathToken {
+      pos++
+      val contentStart = pos
+      while (pos < len && input[pos] != quote) {
+        pos++
+      }
+      if (pos >= len) {
+        throw XPathSyntaxException("Unterminated string literal starting with $quote", startPos)
+      }
+      val text = input.substring(contentStart, pos)
+      pos++ // skip closing quote
+      return XPathToken(TokenType.STRING_LITERAL, text, startPos)
+    }
+
+    private fun readNumberOrIdentifier(c: Char, startPos: Int): XPathToken =
+      when {
+        c.isDigit() -> readNumber(startPos)
+        isIdentifierStart(c) -> readIdentifierOrKeyword(startPos)
+        else -> throw XPathSyntaxException("Unexpected character '$c'", startPos)
+      }
+
+    private fun readIdentifierOrKeyword(startPos: Int): XPathToken {
+      while (pos < len && isIdentifierPart(input[pos])) {
+        // Stop before '::' so axis names like 'child::node' tokenize cleanly
+        if (input[pos] == ':' && peek(1) == ':') {
+          break
+        }
+        pos++
+      }
+      val text = input.substring(startPos, pos)
+      val tokenType =
+        if (isOperatorContext()) OPERATOR_KEYWORDS[text] ?: TokenType.IDENTIFIER
+        else TokenType.IDENTIFIER
+      return XPathToken(tokenType, text, startPos)
+    }
   }
 
-  private fun isIdentifierStart(c: Char): Boolean = c.isLetter() || c == '_'
+  private companion object {
+    val SINGLE_CHAR_TOKENS =
+      mapOf(
+        '(' to TokenType.LPAREN,
+        ')' to TokenType.RPAREN,
+        '[' to TokenType.LBRACKET,
+        ']' to TokenType.RBRACKET,
+        ',' to TokenType.COMMA,
+        '+' to TokenType.PLUS,
+        '-' to TokenType.MINUS,
+        '=' to TokenType.EQ,
+      )
 
-  private fun isIdentifierPart(c: Char): Boolean =
-    c.isLetterOrDigit() || c == '_' || c == '-' || c == '.' || c == ':'
+    val OPERATOR_KEYWORDS =
+      mapOf(
+        "and" to TokenType.AND,
+        "or" to TokenType.OR,
+        "div" to TokenType.DIV,
+        "mod" to TokenType.MOD,
+      )
+
+    fun isIdentifierStart(c: Char): Boolean = c.isLetter() || c == '_'
+
+    fun isIdentifierPart(c: Char): Boolean =
+      c.isLetterOrDigit() || c == '_' || c == '-' || c == '.' || c == ':'
+  }
 }
