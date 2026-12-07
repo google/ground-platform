@@ -566,14 +566,85 @@ open class AuthorizationTest {
     assertEquals("uid-new-invitee", afterReplay.user_id)
   }
 
-  @Test
-  fun mutateData_enforcesCreatorOwnershipAndPredefinedEntityProtection() = runTest {
-    val seedEntity =
-      asCaller(ADMIN) { backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)) }
-        .entities
-        .first { !it.is_field_created }
+  private suspend fun firstPredefinedKenyaEntity(): EntityRecord =
+    asCaller(ADMIN) { backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)) }
+      .entities
+      .first { !it.is_field_created }
 
-    // Non-organizer collector cannot modify or delete a predefined entity.
+  private suspend fun createCollectorFieldEntityAndSubmission(
+    entityId: String,
+    submissionId: String,
+  ) {
+    asCaller(COLLECTOR) {
+      backend.MutateData(
+        MutateDataRequest(
+          survey_id = KENYA,
+          mutations =
+            listOf(
+              DataMutation(
+                client_id = "c-col-field-ent",
+                client_seq = 102L,
+                entity_mutation =
+                  EntityMutation(
+                    entity_id = entityId,
+                    upsert =
+                      EntityRecord(
+                        entity_id = entityId,
+                        label = "Collector Plot",
+                        is_field_created = true,
+                      ),
+                  ),
+              ),
+              DataMutation(
+                client_id = "c-col-sub",
+                client_seq = 103L,
+                submission_mutation =
+                  SubmissionMutation(
+                    submission_id = submissionId,
+                    upsert =
+                      SubmissionRecord(
+                        submission_id = submissionId,
+                        entity_id = entityId,
+                      ),
+                  ),
+              ),
+            ),
+        )
+      )
+    }
+  }
+
+  private suspend fun addCollectorToKenya(collector: Caller) {
+    asCaller(FIELD_LEAD) {
+      backend.MutateSurvey(
+        MutateSurveyRequest(
+          survey_id = KENYA,
+          mutations =
+            listOf(
+              SurveyMutation(
+                acl_upsert =
+                  SurveyAcl(
+                    entries =
+                      listOf(
+                        AclEntry(
+                          user_id = collector.userId,
+                          email = collector.email,
+                          role = Role.DATA_COLLECTOR,
+                          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
+                        )
+                      )
+                  )
+              )
+            ),
+        )
+      )
+    }
+  }
+
+  @Test
+  fun mutateData_collectorCannotModifyOrDeletePredefinedEntity() = runTest {
+    val seedEntity = firstPredefinedKenyaEntity()
+
     assertDenied(COLLECTOR) {
       backend.MutateData(
         MutateDataRequest(
@@ -612,10 +683,15 @@ open class AuthorizationTest {
         )
       )
     }
+  }
+
+  @Test
+  fun mutateData_collectorCanSubmitFormAndPatchPropertiesOnPredefinedEntity() = runTest {
+    val seedEntity = firstPredefinedKenyaEntity()
+    val predefinedSubId = testId("sub-predefined-col")
 
     // Collector CAN submit a form on a predefined entity, patching its status/properties alongside
     // the submission without being rejected with PERMISSION_DENIED.
-    val predefinedSubId = testId("sub-predefined-col")
     val predefinedSubResult =
       asCaller(COLLECTOR) {
         backend.MutateData(
@@ -665,75 +741,18 @@ open class AuthorizationTest {
       predefinedSubResult.results[0].entity?.properties?.get("status")?.string_value,
     )
     assertEquals(predefinedSubId, predefinedSubResult.results[1].submission?.submission_id)
+  }
 
-    // Collector creates a field entity and a submission.
+  @Test
+  fun mutateData_otherCollectorCannotDeleteFieldCreatedEntity() = runTest {
     val fieldEntityId = testId("field-entity-col")
-    asCaller(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-col-field-ent",
-                client_seq = 102L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = fieldEntityId,
-                    upsert =
-                      EntityRecord(
-                        entity_id = fieldEntityId,
-                        label = "Collector Plot",
-                        is_field_created = true,
-                      ),
-                  ),
-              ),
-              DataMutation(
-                client_id = "c-col-sub",
-                client_seq = 103L,
-                submission_mutation =
-                  SubmissionMutation(
-                    submission_id = testId("sub-col"),
-                    upsert =
-                      SubmissionRecord(
-                        submission_id = testId("sub-col"),
-                        entity_id = fieldEntityId,
-                      ),
-                  ),
-              ),
-            ),
-        )
-      )
-    }
-
-    // Another collector adds to the survey.
+    createCollectorFieldEntityAndSubmission(
+      entityId = fieldEntityId,
+      submissionId = testId("sub-col"),
+    )
     val otherCollector = caller("uid-collector-two", "collector.two@example.org")
-    asCaller(FIELD_LEAD) {
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              SurveyMutation(
-                acl_upsert =
-                  SurveyAcl(
-                    entries =
-                      listOf(
-                        AclEntry(
-                          user_id = otherCollector.userId,
-                          email = otherCollector.email,
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-                        )
-                      )
-                  )
-              )
-            ),
-        )
-      )
-    }
+    addCollectorToKenya(otherCollector)
 
-    // Other collector CANNOT delete Collector's field-created entity.
     assertDenied(otherCollector) {
       backend.MutateData(
         MutateDataRequest(
@@ -753,8 +772,18 @@ open class AuthorizationTest {
         )
       )
     }
+  }
 
-    // Other collector CANNOT modify Collector's submission.
+  @Test
+  fun mutateData_otherCollectorCannotModifyAnotherCollectorsSubmission() = runTest {
+    val submissionId = testId("sub-col")
+    createCollectorFieldEntityAndSubmission(
+      entityId = testId("field-entity-col"),
+      submissionId = submissionId,
+    )
+    val otherCollector = caller("uid-collector-two", "collector.two@example.org")
+    addCollectorToKenya(otherCollector)
+
     assertDenied(otherCollector) {
       backend.MutateData(
         MutateDataRequest(
@@ -766,16 +795,24 @@ open class AuthorizationTest {
                 client_seq = 2L,
                 submission_mutation =
                   SubmissionMutation(
-                    submission_id = testId("sub-col"),
-                    upsert = SubmissionRecord(submission_id = testId("sub-col")),
+                    submission_id = submissionId,
+                    upsert = SubmissionRecord(submission_id = submissionId),
                   ),
               )
             ),
         )
       )
     }
+  }
 
-    // Survey Organizer CAN modify and delete.
+  @Test
+  fun mutateData_surveyOrganizerCanModifyCollectorsSubmission() = runTest {
+    val submissionId = testId("sub-col")
+    createCollectorFieldEntityAndSubmission(
+      entityId = testId("field-entity-col"),
+      submissionId = submissionId,
+    )
+
     asCaller(FIELD_LEAD) {
       backend.MutateData(
         MutateDataRequest(
@@ -787,8 +824,8 @@ open class AuthorizationTest {
                 client_seq = 200L,
                 submission_mutation =
                   SubmissionMutation(
-                    submission_id = testId("sub-col"),
-                    upsert = SubmissionRecord(submission_id = testId("sub-col")),
+                    submission_id = submissionId,
+                    upsert = SubmissionRecord(submission_id = submissionId),
                   ),
               )
             ),
