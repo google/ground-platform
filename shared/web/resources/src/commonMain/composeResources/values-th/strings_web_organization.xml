@@ -358,6 +358,22 @@
   <string name="org_error_question_labels">ป้อนป้ายกำกับสำหรับทุกคำถาม</string>
   <string name="org_error_concept_missing">แนวคิดนี้ไม่มีอยู่แล้ว</string>
   <string name="org_error_concept_not_draft">ลบได้เฉพาะแนวคิดที่เป็นฉบับร่างเท่านั้น ให้เลิกใช้แนวคิดนี้แทน เพื่อให้ลิงก์ที่มีอยู่ยังใช้งานได้</string>
+  <string name="org_error_enter_title">ป้อนชื่อ</string>
+  <string name="org_error_imagery_name_required">ป้อนชื่อแหล่งภาพแผนที่</string>
+  <string name="org_error_imagery_invalid_xyz_url">ป้อน URL ไทล์ XYZ แบบ http(s):// ที่มี {z}, {x} และ {y}</string>
+  <string name="org_error_concept_invalid_global_id">รหัสแนวคิดส่วนกลางมีรูปแบบเป็น vocabulary.name เช่น eudr.commodity</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">รหัสแนวคิดในองค์กรนี้ขึ้นต้นด้วย org.%1$s</string>
+  <string name="org_error_concept_label_required">ป้อนป้ายกำกับ</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">มีแนวคิดที่ใช้รหัส %1$s อยู่แล้ว</string>
+  <string name="org_error_concept_empty_code_list">เพิ่มค่าอย่างน้อยหนึ่งค่าในรายการ</string>
+  <string name="org_error_concept_invalid_code_value">ค่าในรายการใช้ตัวอักษรพิมพ์เล็ก ตัวเลข และขีดล่าง เช่น oil_palm</string>
+  <string name="org_error_concept_duplicate_code_value">ค่าในรายการต้องไม่ซ้ำกัน</string>
+  <string name="org_error_concept_blank_code_label">ป้อนป้ายกำกับสำหรับทุกค่าในรายการ</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">ไม่สามารถลบค่าในรายการออกได้ (%1$s) ให้เลิกใช้แนวคิดนี้แล้วสร้างใหม่แทน</string>
+  <string name="org_error_concept_stable_meaning_changed">การเปลี่ยนประเภทข้อมูล หน่วย หรือการรวมข้อมูลจะเปลี่ยนความหมายของแนวคิด ให้สร้างแนวคิดใหม่แทน</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">ลบแนวคิดนี้ไม่ได้</string>

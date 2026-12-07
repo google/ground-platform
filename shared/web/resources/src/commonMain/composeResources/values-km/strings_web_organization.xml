@@ -358,6 +358,22 @@
   <string name="org_error_question_labels">បញ្ចូលស្លាកសម្រាប់សំណួរនីមួយៗ។</string>
   <string name="org_error_concept_missing">គោលគំនិតនេះលែងមានទៀតហើយ។</string>
   <string name="org_error_concept_not_draft">មានតែគោលគំនិតសេចក្តីព្រាងទេដែលអាចលុបបាន។ សូមបញ្ឈប់ការប្រើវាជំនួសវិញ ដើម្បីឱ្យតំណភ្ជាប់ដែលមានស្រាប់នៅតែដំណើរការ។</string>
+  <string name="org_error_enter_title">បញ្ចូលចំណងជើង។</string>
+  <string name="org_error_imagery_name_required">បញ្ចូលឈ្មោះសម្រាប់ប្រភពរូបភាព។</string>
+  <string name="org_error_imagery_invalid_xyz_url">បញ្ចូល URL ក្រឡា XYZ ប្រភេទ http(s):// ដែលមាន {z}, {x} និង {y}។</string>
+  <string name="org_error_concept_invalid_global_id">ID គោលគំនិតសកលមានទម្រង់ដូចជា vocabulary.name ឧទាហរណ៍ eudr.commodity។</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">ID គោលគំនិតនៅក្នុងស្ថាប័ននេះចាប់ផ្តើមដោយ org.%1$s។</string>
+  <string name="org_error_concept_label_required">បញ្ចូលស្លាក។</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">គោលគំនិតដែលមាន ID %1$s មានរួចហើយ។</string>
+  <string name="org_error_concept_empty_code_list">បន្ថែមយ៉ាងហោចណាស់តម្លៃមួយទៅក្នុងបញ្ជី។</string>
+  <string name="org_error_concept_invalid_code_value">តម្លៃបញ្ជីប្រើអក្សរតូច លេខ និងសញ្ញាគូសបន្ទាត់ក្រោម ឧទាហរណ៍ oil_palm។</string>
+  <string name="org_error_concept_duplicate_code_value">តម្លៃបញ្ជីត្រូវតែមានតែមួយគត់។</string>
+  <string name="org_error_concept_blank_code_label">បញ្ចូលស្លាកសម្រាប់តម្លៃបញ្ជីនីមួយៗ។</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">មិនអាចដកតម្លៃបញ្ជីចេញបានទេ (%1$s)។ សូមបញ្ឈប់ការប្រើគោលគំនិតនេះ ហើយបង្កើតថ្មីមួយជំនួសវិញ។</string>
+  <string name="org_error_concept_stable_meaning_changed">ការផ្លាស់ប្តូរប្រភេទទិន្នន័យ ឯកតា ឬការបូកសរុប នឹងផ្លាស់ប្តូរអត្ថន័យនៃគោលគំនិត។ សូមបង្កើតគោលគំនិតថ្មីជំនួសវិញ។</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">មិនអាចលុបគោលគំនិតនេះបានទេ</string>

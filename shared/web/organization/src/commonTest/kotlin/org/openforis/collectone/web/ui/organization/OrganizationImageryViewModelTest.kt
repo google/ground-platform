@@ -23,8 +23,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
+import org.openforis.collectone.web.resources.org_error_imagery_name_required
 import org.openforis.collectone.web.resources.org_error_not_found
-import org.openforis.collectone.web.ui.text.OrganizationMessage
 import org.openforis.collectone.web.ui.text.organizationMessage
 
 /** The organization page's Imagery tab. */
@@ -36,11 +37,11 @@ class OrganizationImageryViewModelTest {
       val orgId = f.kfs.id
       val url = "https://tile.opentopomap.org/{z}/{x}/{y}.png"
       assertEquals(
-        OrganizationMessage.Text("Enter a name for the imagery source."),
+        organizationMessage(Res.string.org_error_imagery_name_required),
         f.imageryViewModel.addImagerySource(orgId, "  ", url),
       )
       assertEquals(
-        OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."),
+        organizationMessage(Res.string.org_error_imagery_invalid_xyz_url),
         f.imageryViewModel.addImagerySource(orgId, "Topo", "https://example.org/tiles"),
       )
       assertEquals(

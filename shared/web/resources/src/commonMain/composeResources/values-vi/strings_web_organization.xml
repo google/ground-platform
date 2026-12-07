@@ -358,6 +358,22 @@
   <string name="org_error_question_labels">Nhập nhãn cho mọi câu hỏi.</string>
   <string name="org_error_concept_missing">Khái niệm này không còn tồn tại.</string>
   <string name="org_error_concept_not_draft">Chỉ có thể xóa khái niệm ở trạng thái bản nháp. Thay vào đó, hãy ngừng sử dụng khái niệm để các liên kết hiện có vẫn hoạt động.</string>
+  <string name="org_error_enter_title">Nhập tiêu đề.</string>
+  <string name="org_error_imagery_name_required">Nhập tên cho nguồn hình ảnh.</string>
+  <string name="org_error_imagery_invalid_xyz_url">Nhập URL ô bản đồ XYZ dạng http(s):// có chứa {z}, {x} và {y}.</string>
+  <string name="org_error_concept_invalid_global_id">ID khái niệm chung có dạng vocabulary.name, ví dụ eudr.commodity.</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">ID khái niệm trong tổ chức này bắt đầu bằng org.%1$s.</string>
+  <string name="org_error_concept_label_required">Nhập nhãn.</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">Đã có khái niệm với ID %1$s.</string>
+  <string name="org_error_concept_empty_code_list">Thêm ít nhất một giá trị vào danh sách.</string>
+  <string name="org_error_concept_invalid_code_value">Giá trị danh sách dùng chữ thường, chữ số và dấu gạch dưới, ví dụ oil_palm.</string>
+  <string name="org_error_concept_duplicate_code_value">Các giá trị danh sách phải là duy nhất.</string>
+  <string name="org_error_concept_blank_code_label">Nhập nhãn cho mọi giá trị danh sách.</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">Không thể xóa giá trị danh sách (%1$s). Thay vào đó, hãy ngừng sử dụng khái niệm này và tạo khái niệm mới.</string>
+  <string name="org_error_concept_stable_meaning_changed">Thay đổi kiểu dữ liệu, đơn vị hoặc cách tổng hợp sẽ làm thay đổi ý nghĩa của khái niệm. Thay vào đó, hãy tạo khái niệm mới.</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">Không thể xóa khái niệm này</string>

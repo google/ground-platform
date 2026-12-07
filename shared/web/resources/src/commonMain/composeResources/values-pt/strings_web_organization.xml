@@ -368,6 +368,22 @@
   <string name="org_error_question_labels">Digite um rótulo para cada pergunta.</string>
   <string name="org_error_concept_missing">Este conceito não existe mais.</string>
   <string name="org_error_concept_not_draft">Somente conceitos em rascunho podem ser excluídos. Descontinue-o para que os vínculos existentes continuem funcionando.</string>
+  <string name="org_error_enter_title">Digite um título.</string>
+  <string name="org_error_imagery_name_required">Digite um nome para a fonte de imagens.</string>
+  <string name="org_error_imagery_invalid_xyz_url">Digite uma URL de blocos XYZ http(s):// contendo {z}, {x} e {y}.</string>
+  <string name="org_error_concept_invalid_global_id">Os IDs de conceitos globais seguem o formato vocabulary.name, por exemplo, eudr.commodity.</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">Os IDs de conceitos desta organização começam com org.%1$s.</string>
+  <string name="org_error_concept_label_required">Digite um rótulo.</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">Já existe um conceito com o ID %1$s.</string>
+  <string name="org_error_concept_empty_code_list">Adicione pelo menos um valor à lista.</string>
+  <string name="org_error_concept_invalid_code_value">Os valores da lista usam letras minúsculas, números e sublinhados, por exemplo, oil_palm.</string>
+  <string name="org_error_concept_duplicate_code_value">Os valores da lista devem ser exclusivos.</string>
+  <string name="org_error_concept_blank_code_label">Digite um rótulo para cada valor da lista.</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">Os valores da lista não podem ser removidos (%1$s). Descontinue o conceito e crie um novo.</string>
+  <string name="org_error_concept_stable_meaning_changed">Alterar o tipo de dado, a unidade ou a agregação muda o significado do conceito. Crie um novo conceito.</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">Não é possível excluir este conceito</string>

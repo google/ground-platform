@@ -367,6 +367,22 @@
   <string name="org_error_question_labels">Saisissez un libellé pour chaque question.</string>
   <string name="org_error_concept_missing">Ce concept n’existe plus.</string>
   <string name="org_error_concept_not_draft">Seuls les concepts à l’état de brouillon peuvent être supprimés. Rendez-le plutôt obsolète afin que les liens existants continuent de fonctionner.</string>
+  <string name="org_error_enter_title">Saisissez un titre.</string>
+  <string name="org_error_imagery_name_required">Saisissez un nom pour la source d’imagerie.</string>
+  <string name="org_error_imagery_invalid_xyz_url">Saisissez une URL de tuiles XYZ http(s):// contenant {z}, {x} et {y}.</string>
+  <string name="org_error_concept_invalid_global_id">Les ID de concepts globaux ont le format vocabulary.name, par exemple eudr.commodity.</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">Les ID de concepts de cette organisation commencent par org.%1$s.</string>
+  <string name="org_error_concept_label_required">Saisissez un libellé.</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">Un concept avec l’ID %1$s existe déjà.</string>
+  <string name="org_error_concept_empty_code_list">Ajoutez au moins une valeur à la liste.</string>
+  <string name="org_error_concept_invalid_code_value">Les valeurs de la liste utilisent des lettres minuscules, des chiffres et des tirets bas, par exemple oil_palm.</string>
+  <string name="org_error_concept_duplicate_code_value">Les valeurs de la liste doivent être uniques.</string>
+  <string name="org_error_concept_blank_code_label">Saisissez un libellé pour chaque valeur de la liste.</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">Les valeurs de la liste ne peuvent pas être supprimées (%1$s). Rendez plutôt le concept obsolète et créez-en un nouveau.</string>
+  <string name="org_error_concept_stable_meaning_changed">Modifier le type de données, l’unité ou l’agrégation change le sens du concept. Créez plutôt un nouveau concept.</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">Impossible de supprimer ce concept</string>

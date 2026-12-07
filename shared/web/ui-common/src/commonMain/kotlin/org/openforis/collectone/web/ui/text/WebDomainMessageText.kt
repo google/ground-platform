@@ -30,8 +30,21 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
 import org.openforis.collectone.web.resources.org_error_already_member
 import org.openforis.collectone.web.resources.org_error_already_requested
+import org.openforis.collectone.web.resources.org_error_concept_blank_code_label
+import org.openforis.collectone.web.resources.org_error_concept_duplicate_code_value
+import org.openforis.collectone.web.resources.org_error_concept_duplicate_id
+import org.openforis.collectone.web.resources.org_error_concept_empty_code_list
+import org.openforis.collectone.web.resources.org_error_concept_invalid_code_value
+import org.openforis.collectone.web.resources.org_error_concept_invalid_global_id
+import org.openforis.collectone.web.resources.org_error_concept_invalid_org_id
+import org.openforis.collectone.web.resources.org_error_concept_label_required
 import org.openforis.collectone.web.resources.org_error_concept_missing
 import org.openforis.collectone.web.resources.org_error_concept_not_draft
+import org.openforis.collectone.web.resources.org_error_concept_removed_code_values
+import org.openforis.collectone.web.resources.org_error_concept_stable_meaning_changed
+import org.openforis.collectone.web.resources.org_error_enter_title
+import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
+import org.openforis.collectone.web.resources.org_error_imagery_name_required
 import org.openforis.collectone.web.resources.org_error_invalid_email
 import org.openforis.collectone.web.resources.org_error_invite_all_users
 import org.openforis.collectone.web.resources.org_error_not_found
@@ -60,35 +73,43 @@ fun DomainMessage.toOrganizationMessage(): OrganizationMessage =
     else -> throw IllegalArgumentException("Organization messages are plain text: $this")
   }
 
-/**
- * Resolves an imagery source validation error to an [OrganizationMessage].
- *
- * TODO(#2722): Move English fallbacks to Compose string resources
- *   (`org_error_imagery_name_required`, `org_error_imagery_invalid_xyz_url`).
- */
+/** Resolves an imagery source validation error to an [OrganizationMessage]. */
 fun ManageImagerySourcesUseCase.ValidationError.toOrganizationMessage(): OrganizationMessage =
   when (this) {
     ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED ->
-      OrganizationMessage.Text("Enter a name for the imagery source.")
+      OrganizationMessage.Resource(Res.string.org_error_imagery_name_required)
     ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL ->
-      OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.")
+      OrganizationMessage.Resource(Res.string.org_error_imagery_invalid_xyz_url)
   }
 
-/**
- * Resolves a library concept validation error to an [OrganizationMessage].
- *
- * TODO(#2722): Move remaining English fallbacks to Compose string resources
- *   (`org_error_concept_invalid_global_id`, `org_error_concept_invalid_org_id`,
- *   `org_error_concept_label_required`, `org_error_concept_duplicate_id`,
- *   `org_error_concept_empty_code_list`, `org_error_concept_invalid_code_value`,
- *   `org_error_concept_duplicate_code_value`, `org_error_concept_blank_code_label`,
- *   `org_error_concept_removed_code_values`, `org_error_concept_stable_meaning_changed`).
- */
+/** Resolves a library concept validation error to an [OrganizationMessage]. */
 fun ManageLibraryUseCase.ConceptError.toOrganizationMessage(): OrganizationMessage =
   when (this) {
+    ManageLibraryUseCase.ConceptError.InvalidGlobalId ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_invalid_global_id)
+    is ManageLibraryUseCase.ConceptError.InvalidOrganizationId ->
+      organizationMessage(Res.string.org_error_concept_invalid_org_id, organizationId)
+    ManageLibraryUseCase.ConceptError.LabelRequired ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_label_required)
+    is ManageLibraryUseCase.ConceptError.DuplicateId ->
+      organizationMessage(Res.string.org_error_concept_duplicate_id, conceptId)
     ManageLibraryUseCase.ConceptError.NotFound ->
       OrganizationMessage.Resource(Res.string.org_error_concept_missing)
-    else -> OrganizationMessage.Text(toFallbackEnglish())
+    ManageLibraryUseCase.ConceptError.EmptyCodeList ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_empty_code_list)
+    ManageLibraryUseCase.ConceptError.InvalidCodeListValue ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_invalid_code_value)
+    ManageLibraryUseCase.ConceptError.DuplicateCodeListValue ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_duplicate_code_value)
+    ManageLibraryUseCase.ConceptError.BlankCodeListLabel ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_blank_code_label)
+    is ManageLibraryUseCase.ConceptError.RemovedCodeListValues ->
+      organizationMessage(
+        Res.string.org_error_concept_removed_code_values,
+        removedCodes.joinToString(),
+      )
+    ManageLibraryUseCase.ConceptError.StableMeaningChanged ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_stable_meaning_changed)
   }
 
 /**
@@ -121,13 +142,12 @@ fun ManageLibraryUseCase.ConceptError.toFallbackEnglish(): String =
         "Create a new concept instead."
   }
 
-/**
- * Resolves a library title validation error to an [OrganizationMessage].
- *
- * TODO(#2722): Move English fallback to Compose string resource (`org_error_enter_title`).
- */
+/** Resolves a library title validation error to an [OrganizationMessage]. */
 fun ManageLibraryUseCase.TitleError.toOrganizationMessage(): OrganizationMessage =
-  OrganizationMessage.Text(toFallbackEnglish())
+  when (this) {
+    ManageLibraryUseCase.TitleError.TITLE_REQUIRED ->
+      OrganizationMessage.Resource(Res.string.org_error_enter_title)
+  }
 
 /**
  * Plain English text for [ManageLibraryUseCase.TitleError] where a non-composable callback still

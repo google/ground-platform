@@ -33,7 +33,20 @@ import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCa
 import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_error_concept_blank_code_label
+import org.openforis.collectone.web.resources.org_error_concept_duplicate_code_value
+import org.openforis.collectone.web.resources.org_error_concept_duplicate_id
+import org.openforis.collectone.web.resources.org_error_concept_empty_code_list
+import org.openforis.collectone.web.resources.org_error_concept_invalid_code_value
+import org.openforis.collectone.web.resources.org_error_concept_invalid_global_id
+import org.openforis.collectone.web.resources.org_error_concept_invalid_org_id
+import org.openforis.collectone.web.resources.org_error_concept_label_required
 import org.openforis.collectone.web.resources.org_error_concept_missing
+import org.openforis.collectone.web.resources.org_error_concept_removed_code_values
+import org.openforis.collectone.web.resources.org_error_concept_stable_meaning_changed
+import org.openforis.collectone.web.resources.org_error_enter_title
+import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
+import org.openforis.collectone.web.resources.org_error_imagery_name_required
 
 /** The English text of the organization pages' relation badges and refusals. */
 class OrganizationTextTest {
@@ -127,23 +140,67 @@ class OrganizationTextTest {
     )
   }
 
+  private fun resolveMessage(message: OrganizationMessage): String = runBlocking {
+    when (message) {
+      is OrganizationMessage.Resource -> getString(message.resource, *message.args.toTypedArray())
+      is OrganizationMessage.Text -> message.text
+    }
+  }
+
   @Test
-  fun imageryAndLibraryValidationErrorsResolveToMessages() {
+  fun imageryAndLibraryValidationErrorsResolveToLocalizedResources() {
+    val nameRequired =
+      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED.toOrganizationMessage()
     assertEquals(
-      OrganizationMessage.Text("Enter a name for the imagery source."),
-      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED.toOrganizationMessage(),
+      OrganizationMessage.Resource(Res.string.org_error_imagery_name_required),
+      nameRequired,
+    )
+    assertEquals("Enter a name for the imagery source.", resolveMessage(nameRequired))
+
+    val invalidUrl =
+      ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL.toOrganizationMessage()
+    assertEquals(
+      OrganizationMessage.Resource(Res.string.org_error_imagery_invalid_xyz_url),
+      invalidUrl,
     )
     assertEquals(
-      OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."),
-      ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL.toOrganizationMessage(),
+      "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.",
+      resolveMessage(invalidUrl),
     )
-    assertEquals(
-      OrganizationMessage.Resource(Res.string.org_error_concept_missing),
-      ManageLibraryUseCase.ConceptError.NotFound.toOrganizationMessage(),
-    )
-    assertEquals(
-      OrganizationMessage.Text("Enter a title."),
-      ManageLibraryUseCase.TitleError.TITLE_REQUIRED.toOrganizationMessage(),
-    )
+
+    val titleRequired = ManageLibraryUseCase.TitleError.TITLE_REQUIRED.toOrganizationMessage()
+    assertEquals(OrganizationMessage.Resource(Res.string.org_error_enter_title), titleRequired)
+    assertEquals("Enter a title.", resolveMessage(titleRequired))
+
+    val conceptCases =
+      listOf(
+        ManageLibraryUseCase.ConceptError.InvalidGlobalId to
+          OrganizationMessage.Resource(Res.string.org_error_concept_invalid_global_id),
+        ManageLibraryUseCase.ConceptError.InvalidOrganizationId("kfs") to
+          organizationMessage(Res.string.org_error_concept_invalid_org_id, "kfs"),
+        ManageLibraryUseCase.ConceptError.LabelRequired to
+          OrganizationMessage.Resource(Res.string.org_error_concept_label_required),
+        ManageLibraryUseCase.ConceptError.DuplicateId("org.kfs.tree") to
+          organizationMessage(Res.string.org_error_concept_duplicate_id, "org.kfs.tree"),
+        ManageLibraryUseCase.ConceptError.NotFound to
+          OrganizationMessage.Resource(Res.string.org_error_concept_missing),
+        ManageLibraryUseCase.ConceptError.EmptyCodeList to
+          OrganizationMessage.Resource(Res.string.org_error_concept_empty_code_list),
+        ManageLibraryUseCase.ConceptError.InvalidCodeListValue to
+          OrganizationMessage.Resource(Res.string.org_error_concept_invalid_code_value),
+        ManageLibraryUseCase.ConceptError.DuplicateCodeListValue to
+          OrganizationMessage.Resource(Res.string.org_error_concept_duplicate_code_value),
+        ManageLibraryUseCase.ConceptError.BlankCodeListLabel to
+          OrganizationMessage.Resource(Res.string.org_error_concept_blank_code_label),
+        ManageLibraryUseCase.ConceptError.RemovedCodeListValues(listOf("oak", "pine")) to
+          organizationMessage(Res.string.org_error_concept_removed_code_values, "oak, pine"),
+        ManageLibraryUseCase.ConceptError.StableMeaningChanged to
+          OrganizationMessage.Resource(Res.string.org_error_concept_stable_meaning_changed),
+      )
+    for ((error, expectedResource) in conceptCases) {
+      val resolved = error.toOrganizationMessage()
+      assertEquals(expectedResource, resolved)
+      assertEquals(error.toFallbackEnglish(), resolveMessage(resolved))
+    }
   }
 }

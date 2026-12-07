@@ -25,11 +25,12 @@ import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_error_imagery_invalid_xyz_url
+import org.openforis.collectone.web.resources.org_error_imagery_name_required
 import org.openforis.collectone.web.resources.org_error_library_managers_only
 import org.openforis.collectone.web.resources.org_error_not_found
 import org.openforis.collectone.web.resources.org_notice_create_failed
 import org.openforis.collectone.web.resources.org_notice_left
-import org.openforis.collectone.web.ui.text.OrganizationMessage
 import org.openforis.collectone.web.ui.text.organizationMessage
 
 /**
@@ -108,13 +109,12 @@ class OrganizationViewModelRefusalsTest {
     assertEquals("Canopy 2", edited.name)
     assertTrue(edited.allowOfflineDownload)
     assertEquals(
-      OrganizationMessage.Text("Enter a name for the imagery source."),
+      organizationMessage(Res.string.org_error_imagery_name_required),
       f.imageryViewModel.updateImagerySource(orgId, source.id, " ", "", true),
     )
 
     // A source or organization that isn't there is validated as an XYZ tile source.
-    val xyzError =
-      OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.")
+    val xyzError = organizationMessage(Res.string.org_error_imagery_invalid_xyz_url)
     assertEquals(
       xyzError,
       f.imageryViewModel.updateImagerySource(orgId, "missing", "Canopy", "", true),

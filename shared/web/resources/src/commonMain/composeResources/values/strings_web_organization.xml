@@ -370,6 +370,22 @@
   <string name="org_error_question_labels">Enter a label for every question.</string>
   <string name="org_error_concept_missing">This concept no longer exists.</string>
   <string name="org_error_concept_not_draft">Only draft concepts can be deleted. Deprecate it instead, so existing links keep working.</string>
+  <string name="org_error_enter_title">Enter a title.</string>
+  <string name="org_error_imagery_name_required">Enter a name for the imagery source.</string>
+  <string name="org_error_imagery_invalid_xyz_url">Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.</string>
+  <string name="org_error_concept_invalid_global_id">Global concept IDs look like vocabulary.name, for example eudr.commodity.</string>
+  <!-- %1$s: organization ID. -->
+  <string name="org_error_concept_invalid_org_id">Concept IDs in this organization start with org.%1$s.</string>
+  <string name="org_error_concept_label_required">Enter a label.</string>
+  <!-- %1$s: concept ID. -->
+  <string name="org_error_concept_duplicate_id">A concept with the ID %1$s already exists.</string>
+  <string name="org_error_concept_empty_code_list">Add at least one value to the list.</string>
+  <string name="org_error_concept_invalid_code_value">List values use lowercase letters, numbers, and underscores, for example oil_palm.</string>
+  <string name="org_error_concept_duplicate_code_value">List values must be unique.</string>
+  <string name="org_error_concept_blank_code_label">Enter a label for every list value.</string>
+  <!-- %1$s: comma-separated list of removed value codes. -->
+  <string name="org_error_concept_removed_code_values">List values can't be removed (%1$s). Deprecate the concept and create a new one instead.</string>
+  <string name="org_error_concept_stable_meaning_changed">Changing the data type, unit, or aggregation changes what the concept means. Create a new concept instead.</string>
 
   <!-- Dictionary (concepts) -->
   <string name="org_concept_delete_error_title">Can't delete this concept</string>

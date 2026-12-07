@@ -32,7 +32,9 @@ import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.domain.model.library.LibraryIds
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.app.domain.model.library.LocalizedText
-import org.openforis.collectone.web.ui.text.OrganizationMessage
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_error_enter_title
+import org.openforis.collectone.web.ui.text.organizationMessage
 
 /** The organization page's library tabs (Dictionary, Templates, and Purposes). */
 class OrganizationLibraryViewModelTest {
@@ -154,7 +156,7 @@ class OrganizationLibraryViewModelTest {
     val packId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_certification_audit"
     f.viewModel.openOrganization(f.kfs.id)
     assertEquals(
-      OrganizationMessage.Text("Enter a title."),
+      organizationMessage(Res.string.org_error_enter_title),
       f.libraryViewModel.renameTemplate(f.kfs.id, templateId, " ", ""),
     )
     assertNull(f.libraryViewModel.renameTemplate(f.kfs.id, templateId, "Plot audit", ""))
@@ -176,7 +178,7 @@ class OrganizationLibraryViewModelTest {
     f.viewModel.openOrganization(f.kfs.id)
 
     assertEquals(
-      OrganizationMessage.Text("Enter a title."),
+      organizationMessage(Res.string.org_error_enter_title),
       f.libraryViewModel.createTemplate(f.kfs.id, "  ", ""),
     )
     assertNull(
@@ -257,7 +259,7 @@ class OrganizationLibraryViewModelTest {
     f.viewModel.openOrganization(f.kfs.id)
 
     assertEquals(
-      OrganizationMessage.Text("Enter a title."),
+      organizationMessage(Res.string.org_error_enter_title),
       f.libraryViewModel.createPurposePack(f.kfs.id, "  "),
     )
     assertNull(
@@ -442,7 +444,7 @@ class OrganizationLibraryViewModelTest {
 
     // A title is needed.
     assertEquals(
-      OrganizationMessage.Text("Enter a title."),
+      organizationMessage(Res.string.org_error_enter_title),
       f.libraryViewModel.saveTemplateForm(f.kfs.id, null, form, "", listOf(packId)),
     )
     assertNull(
