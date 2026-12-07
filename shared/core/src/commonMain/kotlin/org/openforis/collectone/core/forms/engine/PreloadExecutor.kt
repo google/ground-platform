@@ -13,8 +13,12 @@
  */
 package org.openforis.collectone.core.forms.engine
 
+import com.google.type.Date
+import com.google.type.TimeOfDay
+import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
 import kotlin.math.floor
+import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.PreloadType
 import openforis.collectone.v1.forms.RecordMetadata
@@ -28,6 +32,8 @@ import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
  */
 internal class PreloadExecutor(private val pass: EvaluationPass) {
 
+  private val environment = pass.environment
+
   /**
    * Applies the preloads due when a record is opened ([isFirstLoad] for a new one) or finalized
    * ([isFinalize]) and returns the updated record node and metadata.
@@ -39,9 +45,43 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
     isFinalize: Boolean,
   ): Pair<RecordNode, RecordMetadata> {
     val compiled = pass.compiled
-    val environment = pass.environment
+    val clock = captureClockSnapshot()
     var currentRaw = rawNode
-    var currentMeta = metadata
+    var currentMeta = applyMetadataPreloads(metadata, clock, isFirstLoad, isFinalize)
+
+    for (compiledBinding in compiled.bindingsByRelativePath.values) {
+      val binding = compiledBinding.binding
+      if (binding.preload == PreloadType.PRELOAD_UNSPECIFIED) continue
+      val canonicalPath = "/${compiled.rootName}/${compiledBinding.relativePath}"
+      val existingVal =
+        RecordMutator.getFieldValue(currentRaw, currentMeta, compiled.rootAliases, canonicalPath)
+      val preloadValue =
+        resolveBindingPreloadValue(
+          binding = binding,
+          metadata = currentMeta,
+          clock = clock,
+          isFirstLoad = isFirstLoad,
+          isFinalize = isFinalize,
+          isExistingEmpty = RecordMutator.isFieldValueEmpty(existingVal),
+        )
+      if (preloadValue != null) {
+        val (nextRaw, nextMeta) =
+          RecordMutator.setFieldValue(
+            rootNode = currentRaw,
+            metadata = currentMeta,
+            rootAliases = compiled.rootAliases,
+            canonicalPath = canonicalPath,
+            newValue = FieldValue(scalar_value = preloadValue),
+          )
+        currentRaw = nextRaw
+        if (nextMeta != null) currentMeta = nextMeta
+      }
+    }
+
+    return currentRaw to currentMeta
+  }
+
+  private fun captureClockSnapshot(): ClockSnapshot {
     val epochMillis = environment.clockEpochMillis()
     val epochSeconds = floor(epochMillis / 1000.0).toLong()
     val nanos = ((epochMillis % 1000L + 1000L) % 1000L) * 1_000_000L
@@ -53,110 +93,102 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
     val currentDate = TemporalUtils.epochDaysToDate(epochDays)
     val remSec = ((localSeconds % 86400L) + 86400L) % 86400L
     val currentTime =
-      com.google.type.TimeOfDay(
+      TimeOfDay(
         hours = (remSec / 3600L).toInt(),
         minutes = ((remSec % 3600L) / 60L).toInt(),
         seconds = (remSec % 60L).toInt(),
         nanos = nanos.toInt(),
       )
+    return ClockSnapshot(currentInstant, currentDate, currentTime)
+  }
 
-    // Ensure RecordMetadata.instance_id is populated on first load
-    if (isFirstLoad && currentMeta.instance_id.isEmpty()) {
-      val rawUuid = environment.uuidGenerator()
-      val formattedUid = if (rawUuid.startsWith("uuid:")) rawUuid else "uuid:$rawUuid"
-      currentMeta = currentMeta.copy(instance_id = formattedUid)
-    }
-    if (isFirstLoad && currentMeta.start_time == null) {
-      currentMeta = currentMeta.copy(start_time = currentInstant)
-    }
-    if (isFirstLoad && currentMeta.today == null) {
-      currentMeta = currentMeta.copy(today = currentDate)
-    }
-    if (isFinalize) {
-      currentMeta = currentMeta.copy(end_time = currentInstant)
-    }
-
-    // Populate device properties on metadata if provided in environment
-    environment.getDeviceProperty("deviceid")?.let {
-      if (currentMeta.device_id.isEmpty()) currentMeta = currentMeta.copy(device_id = it)
-    }
-    environment.getDeviceProperty("subscriberid")?.let {
-      if (currentMeta.subscriber_id.isEmpty()) currentMeta = currentMeta.copy(subscriber_id = it)
-    }
-    environment.getDeviceProperty("simserial")?.let {
-      if (currentMeta.sim_serial.isEmpty()) currentMeta = currentMeta.copy(sim_serial = it)
-    }
-    environment.getDeviceProperty("phonenumber")?.let {
-      if (currentMeta.phone_number.isEmpty()) currentMeta = currentMeta.copy(phone_number = it)
-    }
-
-    // Evaluate explicit FieldBinding preloads
-    for (compiledBinding in compiled.bindingsByRelativePath.values) {
-      val b = compiledBinding.binding
-      if (b.preload == PreloadType.PRELOAD_UNSPECIFIED) continue
-      val param = b.preload_param.trim().lowercase()
-      val canonicalPath = "/${compiled.rootName}/${compiledBinding.relativePath}"
-      val existingVal =
-        RecordMutator.getFieldValue(currentRaw, currentMeta, compiled.rootAliases, canonicalPath)
-      val isExistingEmpty = RecordMutator.isFieldValueEmpty(existingVal)
-
-      val preloadTypedValue: TypedValue? =
-        when (b.preload) {
-          PreloadType.PRELOAD_UID -> {
-            if (isFirstLoad && isExistingEmpty) {
-              val uid =
-                currentMeta.instance_id.ifEmpty {
-                  val generated = environment.uuidGenerator()
-                  if (generated.startsWith("uuid:")) generated else "uuid:$generated"
-                }
-              TypedValue(string_value = uid)
-            } else null
-          }
-          PreloadType.PRELOAD_TIMESTAMP -> {
-            when (param) {
-              "start",
-              "" ->
-                if (isFirstLoad && isExistingEmpty) TypedValue(timestamp_value = currentInstant)
-                else null
-              "end" ->
-                if (isFinalize || isFirstLoad) TypedValue(timestamp_value = currentInstant)
-                else null
-              else -> null
-            }
-          }
-          PreloadType.PRELOAD_DATE -> {
-            if (isFirstLoad && isExistingEmpty) TypedValue(date_value = currentDate) else null
-          }
-          PreloadType.PRELOAD_TIME -> {
-            if (isFirstLoad && isExistingEmpty) TypedValue(time_value = currentTime) else null
-          }
-          PreloadType.PRELOAD_PROPERTY -> {
-            if (isFirstLoad && isExistingEmpty) {
-              environment.getDeviceProperty(param)?.let { TypedValue(string_value = it) }
-            } else null
-          }
-          PreloadType.PRELOAD_CONTEXT -> {
-            if (isFirstLoad && isExistingEmpty) {
-              environment.contextParams[b.preload_param]?.let { TypedValue(string_value = it) }
-            } else null
-          }
-          PreloadType.PRELOAD_UNSPECIFIED -> null
-        }
-
-      if (preloadTypedValue != null) {
-        val (nextRaw, nextMeta) =
-          RecordMutator.setFieldValue(
-            rootNode = currentRaw,
-            metadata = currentMeta,
-            rootAliases = compiled.rootAliases,
-            canonicalPath = canonicalPath,
-            newValue = FieldValue(scalar_value = preloadTypedValue),
-          )
-        currentRaw = nextRaw
-        if (nextMeta != null) currentMeta = nextMeta
+  private fun applyMetadataPreloads(
+    metadata: RecordMetadata,
+    clock: ClockSnapshot,
+    isFirstLoad: Boolean,
+    isFinalize: Boolean,
+  ): RecordMetadata {
+    var current = metadata
+    if (isFirstLoad) {
+      if (current.instance_id.isEmpty()) {
+        current = current.copy(instance_id = generateFormattedUuid())
+      }
+      if (current.start_time == null) {
+        current = current.copy(start_time = clock.instant)
+      }
+      if (current.today == null) {
+        current = current.copy(today = clock.date)
       }
     }
+    if (isFinalize) {
+      current = current.copy(end_time = clock.instant)
+    }
+    return applyDeviceProperties(current)
+  }
 
-    return currentRaw to currentMeta
+  private fun applyDeviceProperties(metadata: RecordMetadata): RecordMetadata =
+    metadata.copy(
+      device_id = fillDeviceProperty(metadata.device_id, "deviceid"),
+      subscriber_id = fillDeviceProperty(metadata.subscriber_id, "subscriberid"),
+      sim_serial = fillDeviceProperty(metadata.sim_serial, "simserial"),
+      phone_number = fillDeviceProperty(metadata.phone_number, "phonenumber"),
+    )
+
+  private fun fillDeviceProperty(current: String, propertyName: String): String {
+    val value = environment.getDeviceProperty(propertyName)
+    return if (current.isEmpty() && value != null) value else current
+  }
+
+  private fun resolveBindingPreloadValue(
+    binding: FieldBinding,
+    metadata: RecordMetadata,
+    clock: ClockSnapshot,
+    isFirstLoad: Boolean,
+    isFinalize: Boolean,
+    isExistingEmpty: Boolean,
+  ): TypedValue? {
+    val param = binding.preload_param.trim().lowercase()
+    if (binding.preload == PreloadType.PRELOAD_TIMESTAMP) {
+      return resolveTimestampPreload(param, clock.instant, isFirstLoad, isFinalize, isExistingEmpty)
+    }
+    if (!isFirstLoad || !isExistingEmpty) return null
+    return when (binding.preload) {
+      PreloadType.PRELOAD_UID ->
+        TypedValue(string_value = metadata.instance_id.ifEmpty { generateFormattedUuid() })
+      PreloadType.PRELOAD_DATE -> TypedValue(date_value = clock.date)
+      PreloadType.PRELOAD_TIME -> TypedValue(time_value = clock.time)
+      PreloadType.PRELOAD_PROPERTY ->
+        environment.getDeviceProperty(param)?.let { TypedValue(string_value = it) }
+      PreloadType.PRELOAD_CONTEXT ->
+        environment.contextParams[binding.preload_param]?.let { TypedValue(string_value = it) }
+      PreloadType.PRELOAD_TIMESTAMP,
+      PreloadType.PRELOAD_UNSPECIFIED -> null
+    }
+  }
+
+  private fun resolveTimestampPreload(
+    param: String,
+    currentInstant: Instant,
+    isFirstLoad: Boolean,
+    isFinalize: Boolean,
+    isExistingEmpty: Boolean,
+  ): TypedValue? =
+    when (param) {
+      "start",
+      "" ->
+        if (isFirstLoad && isExistingEmpty) TypedValue(timestamp_value = currentInstant) else null
+      "end" -> if (isFinalize || isFirstLoad) TypedValue(timestamp_value = currentInstant) else null
+      else -> null
+    }
+
+  private fun generateFormattedUuid(): String {
+    val rawUuid = environment.uuidGenerator()
+    return if (rawUuid.startsWith(UUID_PREFIX)) rawUuid else "$UUID_PREFIX$rawUuid"
+  }
+
+  private data class ClockSnapshot(val instant: Instant, val date: Date, val time: TimeOfDay)
+
+  private companion object {
+    const val UUID_PREFIX = "uuid:"
   }
 }
