@@ -95,6 +95,15 @@ enum class IncompatibleQuestionType(val labelRes: StringResource) {
 }
 
 /**
+ * The hint of [control] to show on [variant], or `null` when it has none. Outside the mobile app
+ * that is the hint's web wording ([ComponentState.ControlState.webHint]) when the question has one.
+ */
+fun hintTextForVariant(control: ComponentState.ControlState, variant: FormVariant): String? {
+  val hint = if (variant == FormVariant.MOBILE) control.hint else control.webHint ?: control.hint
+  return hint?.text?.takeIf { it.isNotBlank() }
+}
+
+/**
  * Returns the [IncompatibleQuestionType] if [control] cannot be answered on [variant], or `null`
  * when [control] is compatible with [variant].
  */

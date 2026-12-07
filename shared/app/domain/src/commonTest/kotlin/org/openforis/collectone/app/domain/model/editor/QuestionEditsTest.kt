@@ -52,6 +52,29 @@ class QuestionEditsTest {
     EditorForm("f", "F", questions.toList(), sections = sections)
 
   @Test
+  fun withHintIn_changingTheDefaultLanguageHint_removesTheWebHint() {
+    val webHint =
+      EditorForeignAttribute(
+        "http://openforis.org/collect-one/xforms",
+        "collectone:webHint",
+        "Draw the plot boundary.",
+      )
+    val other = EditorForeignAttribute("http://example.org/acme", "acme:style", "wide")
+    val question =
+      q("boundary")
+        .copy(hint = "Walk or draw the plot boundary.", foreignAttributes = listOf(webHint, other))
+
+    val sameHint = question.withHintIn("en", "en", "Walk or draw the plot boundary.")
+    val translated = question.withHintIn("fr", "en", "Parcourez la limite.")
+    val changed = question.withHintIn("en", "en", "Walk the plot boundary.")
+
+    assertEquals(listOf(webHint, other), sameHint.foreignAttributes)
+    assertEquals(listOf(webHint, other), translated.foreignAttributes)
+    assertEquals(listOf(other), changed.foreignAttributes)
+    assertEquals("Walk the plot boundary.", changed.hint)
+  }
+
+  @Test
   fun newQuestion_startsWithTheDefaultsOfItsType() {
     val form = form(q("q1", name = "number"), q("q2", section = "a"))
     val keys = QuestionKeyAllocator(nextId = 2)

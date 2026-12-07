@@ -1617,6 +1617,11 @@ form_templates {
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:webHint"
+          value: "Draw the plot boundary (polygons required for plots over 4 ha)."
+        }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
           value: "eudr.production_place@1"
         }
@@ -1771,7 +1776,7 @@ form_templates {
             text: "Production place"
           }
           hint {
-            text: "Map the plot boundary (polygons required for plots over 4 ha)."
+            text: "Walk or draw the plot boundary (polygons required for plots over 4 ha)."
           }
           appearance: "placement-map"
         }
@@ -2261,6 +2266,11 @@ form_templates {
         required_expression: "true()"
         foreign_attributes {
           namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:webHint"
+          value: "Draw the area where the commodity was produced."
+        }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
           value: "eudr.production_place@1"
         }
@@ -2397,7 +2407,7 @@ form_templates {
             text: "Production place"
           }
           hint {
-            text: "Map the area where the commodity was produced."
+            text: "Walk or draw the area where the commodity was produced."
           }
           appearance: "placement-map"
         }

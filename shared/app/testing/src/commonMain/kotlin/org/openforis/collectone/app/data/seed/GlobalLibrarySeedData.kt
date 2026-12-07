@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.seed
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
+import org.openforis.collectone.app.domain.model.editor.EditorForeignAttribute
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -35,6 +36,8 @@ import org.openforis.collectone.app.domain.model.library.PrivacyClass
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.model.library.StarterTemplate
 import org.openforis.collectone.core.forms.media.ChoiceImages
+import org.openforis.collectone.core.forms.model.WebHintAttribute
+import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_NAMESPACE
 
 /**
  * The global library (v0) that bootstraps the `"All users"` organization's library.
@@ -205,13 +208,18 @@ object GlobalLibrarySeedData {
       status = LibraryStatus.STABLE,
     )
 
-  /** A template question named [name] (also its key) that copies [concept]'s choices, if any. */
+  /**
+   * A template question named [name] (also its key) that copies [concept]'s choices, if any.
+   * [webHint] is the wording of [hint] for the web console (`collectone:webHint`), for hints that
+   * tell data collectors to do something only possible in the field.
+   */
   private fun question(
     concept: LibraryConcept,
     name: String,
     type: EditorQuestionType,
     required: Boolean = false,
     hint: String = "",
+    webHint: String = "",
     capture: GeometryCapture = GeometryCapture.GPS_ONLY,
     choiceColors: Map<String, String> = emptyMap(),
     choiceImages: Map<String, EditorChoiceImage> = emptyMap(),
@@ -237,6 +245,18 @@ object GlobalLibrarySeedData {
         if (concept.dataType == ConceptDataType.DECIMAL) EditorQuestion.DEFAULT_DECIMAL_PLACES
         else 0,
       capture = capture,
+      foreignAttributes =
+        if (webHint.isBlank()) {
+          emptyList()
+        } else {
+          listOf(
+            EditorForeignAttribute(
+              COLLECT_ONE_XFORMS_NAMESPACE,
+              WebHintAttribute.QUALIFIED_NAME,
+              webHint,
+            )
+          )
+        },
     )
 
   private fun template(
@@ -973,7 +993,8 @@ object GlobalLibrarySeedData {
             "production_place",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Map the plot boundary (polygons required for plots over 4 ha).",
+            hint = "Walk or draw the plot boundary (polygons required for plots over 4 ha).",
+            webHint = "Draw the plot boundary (polygons required for plots over 4 ha).",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to e.byId("eudr.production_place"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to
@@ -1043,7 +1064,8 @@ object GlobalLibrarySeedData {
             "production_place",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Map the area where the commodity was produced.",
+            hint = "Walk or draw the area where the commodity was produced.",
+            webHint = "Draw the area where the commodity was produced.",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to e.byId("eudr.production_place"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to
@@ -1976,7 +1998,8 @@ object GlobalLibrarySeedData {
             "territory_boundary",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Trace the customary territory boundary with community representatives.",
+            hint = "Walk or trace the customary territory boundary with community representatives.",
+            webHint = "Trace the customary territory boundary with community representatives.",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to i.byId("iplc.territory_boundary"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to

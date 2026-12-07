@@ -216,6 +216,11 @@ sealed interface ComponentState {
      * `null` for every other control type.
      */
     val mediaCapture: MediaCaptureSpec? = null,
+    /**
+     * [hint] in its wording for web presentations (the question's `collectone:webHint`, see
+     * [WebHintAttribute]), or `null` when the question has none and [hint] applies everywhere.
+     */
+    val webHint: ResolvedLabel? = null,
   ) : ComponentState
 
   /** Materialized visual or logical group container (`GroupDef`). */

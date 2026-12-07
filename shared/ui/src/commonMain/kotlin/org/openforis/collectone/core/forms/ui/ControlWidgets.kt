@@ -89,7 +89,7 @@ fun QuestionControlCard(
   val incompatibleType = incompatibleQuestionTypeForVariant(control, variant)
   val labelText =
     control.label?.text?.takeIf { it.isNotBlank() } ?: control.canonicalPath.substringAfterLast('/')
-  val hintText = control.hint?.text?.takeIf { it.isNotBlank() }
+  val hintText = hintTextForVariant(control, variant)
   val guidanceText =
     control.label?.guidanceText?.takeIf { it.isNotBlank() }
       ?: control.hint?.guidanceText?.takeIf { it.isNotBlank() }

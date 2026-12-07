@@ -14,6 +14,7 @@
 package org.openforis.collectone.app.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.library.ConceptLink
+import org.openforis.collectone.core.forms.model.WebHintAttribute
 
 /** One screen (question) in the editor. */
 data class EditorQuestion(
@@ -130,10 +131,24 @@ data class EditorQuestion(
   fun displayHint(language: String, defaultLanguage: String = "default"): String =
     hintIn(language, defaultLanguage).ifBlank { hint }
 
-  /** Returns a copy with the hint for [language] set to [value]. */
+  /**
+   * Returns a copy with the hint for [language] set to [value]. Changing the default-language hint
+   * removes the question's web hint (`collectone:webHint`, see [WebHintAttribute]): it is a
+   * rewording of the hint it was written for, and the editor has no field to update it.
+   */
   fun withHintIn(language: String, defaultLanguage: String, value: String): EditorQuestion =
     if (isDefaultEditorLanguage(language, defaultLanguage)) {
-      copy(hint = value)
+      copy(
+        hint = value,
+        foreignAttributes =
+          if (value == hint) {
+            foreignAttributes
+          } else {
+            foreignAttributes.filterNot {
+              WebHintAttribute.matches(it.namespaceUri, it.qualifiedName)
+            }
+          },
+      )
     } else {
       copy(hintTranslations = updateEditorTranslationMap(hintTranslations, language, value))
     }

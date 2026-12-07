@@ -219,6 +219,32 @@ bindings {
 }
 ```
 
+### Web hint (`collectone:webHint`)
+
+A hint can tell data collectors to do something that is only possible in the
+field (e.g., "Walk or draw the plot boundary."). `collectone:webHint` on the
+question's `<bind>` gives the wording of that hint for web presentations:
+
+```xml
+<bind nodeset="/data/boundary" type="geoshape" collectone:webHint="Draw the plot boundary."/>
+...
+<input ref="/data/boundary"><hint>Walk or draw the plot boundary.</hint></input>
+```
+
+*   **Where it shows**: the mobile app always shows the `<hint>`. The web
+    console's form runner and KML balloon forms show the web hint instead when
+    the question has one. Other XForms tools ignore the attribute and show the
+    `<hint>`.
+*   **Language**: the value is plain text in the form's default language, with
+    no translations and no `<output>` interpolation. When the hint is shown in
+    a translation that reads differently from the default-language hint, the
+    translated hint is shown and the web hint is not used.
+*   **Authoring**: the Form editor keeps the attribute through import and export
+    but has no field for it. Changing a question's default-language hint in the
+    editor removes its web hint.
+*   **XLSForm**: a `bind::collectone:webHint` column, like any other foreign
+    attribute.
+
 ## Data Types
 
 ProtoForms defines strongly typed representations for all data types:

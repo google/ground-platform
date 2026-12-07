@@ -15,6 +15,7 @@ package org.openforis.collectone.core.forms.engine
 
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
+import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.GroupDef
 import openforis.collectone.v1.forms.IntentConfig
 import openforis.collectone.v1.forms.RecordInstance
@@ -26,7 +27,9 @@ import org.openforis.collectone.core.forms.model.ComponentState
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.RepeatInstanceState
 import org.openforis.collectone.core.forms.model.ResolvedIntent
+import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.core.forms.model.WebHintAttribute
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 
 /**
@@ -52,6 +55,11 @@ internal class ViewMaterializer(
   private val compiled = pass.compiled
   private val labels = LabelResolver(compiled, pass.activeLanguage)
   private val choices = ChoiceOptionsResolver(pass, labels)
+
+  /** Resolves labels in the form's default language, the language web hints are written in. */
+  private val defaultLanguageLabels by lazy {
+    LabelResolver(compiled, FormEvaluationPipeline.resolveActiveLanguage(compiled.formDef, null))
+  }
 
   /** Materializes the form's top-level view components. */
   fun materialize(): List<ComponentState> =
@@ -129,18 +137,37 @@ internal class ViewMaterializer(
 
     val isRelevant = parent.isRelevant && fieldState.isRelevant
     val nodeCtx = positionContextAtPath(rootEvalContext, canonicalPath)
+    val hint = labels.resolve(control.hint, nodeCtx)
     return ComponentState.ControlState(
       canonicalPath = canonicalPath,
       controlDef = control,
       fieldState = fieldState,
       isRelevant = isRelevant,
       label = labels.resolve(control.label, nodeCtx),
-      hint = labels.resolve(control.hint, nodeCtx),
+      hint = hint,
+      webHint = resolveWebHint(control, fieldState.binding, hint, nodeCtx),
       appearance = control.appearance,
       options = if (isRelevant) choices.resolve(control, nodeCtx) else emptyList(),
       resolvedIntent = control.intent?.let { resolveIntentConfig(it, nodeCtx) },
       mediaCapture = MediaCapture.resolveSpec(control, fieldState.binding),
     )
+  }
+
+  /**
+   * The [hint] of [control] with the wording of its `collectone:webHint` ([WebHintAttribute]), or
+   * null when [binding] has none. A web hint is written in the form's default language, so it also
+   * gives null when [hint] is a translation that reads differently from the default-language hint.
+   */
+  private fun resolveWebHint(
+    control: ControlDef,
+    binding: FieldBinding?,
+    hint: ResolvedLabel?,
+    evalContext: EvaluationContext,
+  ): ResolvedLabel? {
+    val webText = WebHintAttribute.textOf(binding) ?: return null
+    if (hint == null) return ResolvedLabel(text = webText)
+    val defaultLanguageHint = defaultLanguageLabels.resolve(control.hint, evalContext)
+    return if (defaultLanguageHint?.text == hint.text) hint.copy(text = webText) else null
   }
 
   private fun materializeGroup(group: GroupDef, parent: ParentScope): ComponentState.GroupState {

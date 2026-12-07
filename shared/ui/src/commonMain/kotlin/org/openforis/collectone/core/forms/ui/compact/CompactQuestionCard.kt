@@ -62,6 +62,7 @@ import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.core.forms.ui.fieldValueDisplayText
+import org.openforis.collectone.core.forms.ui.hintTextForVariant
 import org.openforis.collectone.core.forms.ui.incompatibleQuestionTypeForVariant
 import org.openforis.collectone.core.forms.ui.mapDrawingKindOf
 import org.openforis.collectone.core.forms.ui.questionLabel
@@ -105,7 +106,7 @@ fun CompactQuestionCard(
   val control = step.control
   val fieldState = control.fieldState
   val incompatibleType = incompatibleQuestionTypeForVariant(control, variant)
-  val hintText = control.hint?.text?.takeIf { it.isNotBlank() }
+  val hintText = hintTextForVariant(control, variant)
   val mapDrawing =
     (geometryInput as? CompactGeometryInput.MapDrawing)?.takeIf {
       !fieldState.isReadOnly && mapDrawingKindOf(fieldState.dataType) != null
