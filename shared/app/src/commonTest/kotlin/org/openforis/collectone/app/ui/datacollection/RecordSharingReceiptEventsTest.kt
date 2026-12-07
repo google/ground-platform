@@ -27,6 +27,7 @@ import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
 import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
+import org.openforis.collectone.app.testing.FakeOutboxSyncRepository
 import org.openforis.collectone.app.ui.dashboard.UploadsViewModel
 
 /**
@@ -41,14 +42,21 @@ class RecordSharingReceiptEventsTest {
     it.type == type
   }
 
-  private fun DataCollectionFixture.syncMutations() =
-    SyncMutationsUseCase(
-      mutationRepository = MutationRepositoryImpl(store),
-      surveyRepository = surveyRepository,
-      transactionRunner = LocalStoreTransactionRunner(store),
+  private fun DataCollectionFixture.syncMutations(): SyncMutationsUseCase {
+    val mutationRepository = MutationRepositoryImpl(store)
+    return SyncMutationsUseCase(
+      mutationRepository = mutationRepository,
       connectivityRepository = connectivity,
       impactEventRepository = impactEventRepository,
+      outboxSyncRepository =
+        FakeOutboxSyncRepository(
+          mutationRepository = mutationRepository,
+          surveyRepository = surveyRepository,
+          transactionRunner = LocalStoreTransactionRunner(store),
+          impactEventRepository = impactEventRepository,
+        ),
     )
+  }
 
   @Test
   fun shareEntityPdf_recordsOneReceiptGenerated_forTheActiveSurveyAndFeature() = runTest {
@@ -189,7 +197,7 @@ class RecordSharingReceiptEventsTest {
 
     // A survey with no mutations: only the queued activity record uploads.
     val notice = runNow { f.syncMutations().syncAllOutboxMutations("survey-without-mutations") }
-    assertEquals("Uploaded 1 activity record(s) to Collect One Cloud", notice)
+    assertEquals("Uploaded all pending changes to Collect One Cloud", notice)
     assertTrue(f.recorded.single().isUploaded)
 
     // Nothing left to upload.

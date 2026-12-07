@@ -86,7 +86,7 @@ class UploadsViewModelTest {
       assertEquals("mut-outbox-04", f.uploadsState.uploadedMutations.first().id)
       assertEquals(MutationSyncState.UPLOADED, f.uploadsState.uploadedMutations.first().state)
       val notice = assertIs<UploadsEvent.Notice>(expectMostRecentItem())
-      assertTrue(notice.message.startsWith("Uploaded mutation "))
+      assertTrue(notice.message.startsWith("Uploading "))
 
       f.uploads.syncAllOutboxMutations()
       assertEquals(0, f.uploadsState.outboxMutationCount)

@@ -26,6 +26,7 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
 import org.openforis.collectone.app.domain.usecase.ExportSurveyDataUseCase
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.domain.usecase.SyncMutationsUseCase
+import org.openforis.collectone.app.testing.FakeOutboxSyncRepository
 
 /**
  * The dashboard's three ViewModels over one seeded store, as a session has them. The active survey
@@ -63,10 +64,14 @@ internal class DashboardFixture {
       mutationRepository = mutationRepository,
       syncMutationsUseCase =
         SyncMutationsUseCase(
-          mutationRepository,
-          surveyRepository,
-          transactionRunner,
-          ConnectivityRepository(),
+          mutationRepository = mutationRepository,
+          connectivityRepository = ConnectivityRepository(),
+          outboxSyncRepository =
+            FakeOutboxSyncRepository(
+              mutationRepository = mutationRepository,
+              surveyRepository = surveyRepository,
+              transactionRunner = transactionRunner,
+            ),
         ),
     )
 

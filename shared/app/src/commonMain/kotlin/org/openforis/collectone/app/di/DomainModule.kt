@@ -65,12 +65,9 @@ val domainModule: Module = module {
   factory {
     SyncMutationsUseCase(
       mutationRepository = get(),
-      surveyRepository = get(),
-      transactionRunner = get(),
       connectivityRepository = get(),
       impactEventRepository = get(),
       outboxSyncRepository = getOrNull(),
-      clock = get(),
     )
   }
   factory {

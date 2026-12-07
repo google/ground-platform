@@ -16,12 +16,11 @@ package org.openforis.collectone.app.domain.usecase
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore
-import org.openforis.collectone.app.data.repository.LocalStoreTransactionRunner
 import org.openforis.collectone.app.data.repository.MutationRepositoryImpl
-import org.openforis.collectone.app.data.repository.SurveyRepositoryImpl
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.OutboxSyncRepository
 
@@ -55,8 +54,6 @@ class SyncMutationsUseCaseOutboxTest {
   private val useCase =
     SyncMutationsUseCase(
       mutationRepository = mutationRepository,
-      surveyRepository = SurveyRepositoryImpl(store),
-      transactionRunner = LocalStoreTransactionRunner(store),
       connectivityRepository = connectivity,
       outboxSyncRepository = outbox,
     )
@@ -83,5 +80,20 @@ class SyncMutationsUseCaseOutboxTest {
 
     assertEquals(SyncMutationsUseCase.OFFLINE_UPLOAD_NOTICE, notice)
     assertTrue(outbox.calls.isEmpty())
+  }
+
+  @Test
+  fun syncWithoutBoundOutbox_failsInsteadOfSimulating() {
+    val unbound =
+      SyncMutationsUseCase(
+        mutationRepository = mutationRepository,
+        connectivityRepository = connectivity,
+      )
+    val mutation = runNow { mutationRepository.getMutations().first { it.isOutbox } }
+
+    assertFailsWith<IllegalStateException> { runNow { unbound.syncSingleMutation(mutation.id) } }
+    assertFailsWith<IllegalStateException> {
+      runNow { unbound.syncAllOutboxMutations(mutation.surveyId) }
+    }
   }
 }

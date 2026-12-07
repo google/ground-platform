@@ -208,7 +208,7 @@ class SessionCoordinatorTest {
     viewModels.uploads.syncMutationNow(mutation.id)
 
     val notice = checkNotNull(notices.notice.value)
-    assertTrue(notice.startsWith("Uploaded mutation "), notice)
+    assertTrue(notice.startsWith("Uploading "), notice)
   }
 
   @Test
