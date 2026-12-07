@@ -34,9 +34,10 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { registry } from '@ground/lib';
+import { registry, toDocumentData } from '@ground/lib';
 import { GroundProtos } from '@ground/proto';
 import { getDownloadURL, getStorage, ref } from 'firebase/storage';
 import { List, Map, OrderedMap } from 'immutable';
@@ -286,17 +287,7 @@ export class DataStoreService {
    * @param name The new name of the survey.
    */
   updateSurveyTitle(surveyId: string, name: string): Promise<void> {
-    return runInInjectionContext(this.injector, () =>
-      setDoc(
-        doc(this.db, SURVEYS_COLLECTION_NAME, surveyId),
-        surveyToDocument(
-          surveyId,
-          { title: name },
-          { lastModified: this.newAuditInfo() }
-        ),
-        { merge: true }
-      )
-    );
+    return this.updateSurveyFields(surveyId, { [s.name]: name });
   }
 
   /**
@@ -311,16 +302,26 @@ export class DataStoreService {
     name: string,
     description: string
   ): Promise<void> {
+    return this.updateSurveyFields(surveyId, {
+      [s.name]: name,
+      [s.description]: description,
+    });
+  }
+
+  /**
+   * Writes only the given survey fields and the modification time, leaving
+   * the rest of the survey (state, access, data visibility) as it is.
+   */
+  private updateSurveyFields(
+    surveyId: string,
+    fields: DocumentData
+  ): Promise<void> {
+    const lastModified = toDocumentData(this.newAuditInfo());
     return runInInjectionContext(this.injector, () =>
-      setDoc(
-        doc(this.db, SURVEYS_COLLECTION_NAME, surveyId),
-        surveyToDocument(
-          surveyId,
-          { title: name, description },
-          { lastModified: this.newAuditInfo() }
-        ),
-        { merge: true }
-      )
+      updateDoc(doc(this.db, SURVEYS_COLLECTION_NAME, surveyId), {
+        ...fields,
+        [s.lastModified]: lastModified,
+      })
     );
   }
 
@@ -761,25 +762,28 @@ export class DataStoreService {
 
     const qs = await getDocs(jobsCollectionRef);
 
-    qs.forEach(async (jobDoc: QueryDocumentSnapshot<DocumentData>) => {
-      const newJobId = this.generateId();
+    // Wait for every job so callers don't open the copy before its jobs exist.
+    await Promise.all(
+      qs.docs.map((jobDoc: QueryDocumentSnapshot<DocumentData>) => {
+        const newJobId = this.generateId();
 
-      const job = jobDocToModel(jobDoc.data());
+        const job = jobDocToModel(jobDoc.data());
 
-      const newJob = jobToDocument({
-        ...job,
-        id: newJobId,
-      } as Job);
+        const newJob = jobToDocument({
+          ...job,
+          id: newJobId,
+        } as Job);
 
-      await setDoc(
-        doc(
-          this.db,
-          `${SURVEYS_COLLECTION_NAME}/${newSurveyId}/${JOBS_COLLECTION_NAME}`,
-          newJobId
-        ),
-        newJob
-      );
-    });
+        return setDoc(
+          doc(
+            this.db,
+            `${SURVEYS_COLLECTION_NAME}/${newSurveyId}/${JOBS_COLLECTION_NAME}`,
+            newJobId
+          ),
+          newJob
+        );
+      })
+    );
 
     return newSurveyId;
   }
