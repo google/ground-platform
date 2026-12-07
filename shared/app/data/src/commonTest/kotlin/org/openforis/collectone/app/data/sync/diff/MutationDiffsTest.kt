@@ -21,6 +21,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.Geometry
+import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.ReviewStatus
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.ControlDef
@@ -43,6 +44,8 @@ import openforis.collectone.v1.survey.MapConfig
 import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationType
+import openforis.collectone.v1.survey.QuotaLimits
+import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.Role
 import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
@@ -176,6 +179,26 @@ class MutationDiffsTest {
     assertEquals("layer-plots", merged.layer_id)
     assertEquals("geo-123", merged.geo_id)
     assertEquals(0xFF2E7D32L, merged.color_hex)
+  }
+
+  @Test
+  fun entity_fieldCreatedTokenAndLock_becomeSparsePatches() {
+    val lock = PlotLock(entity_id = "e1", locked_by_user_id = "u1")
+    val edited = entity.copy(is_field_created = true, s2_cell_token = "182f", active_lock = lock)
+
+    val setDiff = MutationDiffs.entity(entity, edited)
+    assertFalse(setDiff.requiresUpsert)
+    assertEquals(
+      edited,
+      DataMutations.applyEntity(entity, setDiff.diff.delete, setDiff.diff.upsert),
+    )
+
+    val clearDiff = MutationDiffs.entity(edited, entity)
+    assertFalse(clearDiff.requiresUpsert)
+    assertEquals(
+      entity,
+      DataMutations.applyEntity(edited, clearDiff.diff.delete, clearDiff.diff.upsert),
+    )
   }
 
   // Submissions
@@ -331,6 +354,29 @@ class MutationDiffsTest {
         )
         .requiresUpsert
     )
+  }
+
+  @Test
+  fun organization_quotaLimits_emitsPerFieldSparsePatches() {
+    val withQuotas =
+      organization.copy(
+        quota_limits =
+          QuotaLimits(tier = QuotaTier.BASIC, max_acl_users = 10, max_forms_per_survey = 5)
+      )
+    val edited =
+      organization.copy(
+        quota_limits =
+          QuotaLimits(tier = QuotaTier.SPONSORED, max_acl_users = 0, max_forms_per_survey = 5)
+      )
+
+    val diff = OrganizationMutationDiffs.organization(withQuotas, edited)
+    assertFalse(diff.requiresUpsert)
+    assertEquals(2, diff.mutations.size)
+    assertEquals(edited, withQuotas.applying(diff.mutations))
+
+    val cleared = OrganizationMutationDiffs.organization(withQuotas, organization)
+    assertFalse(cleared.requiresUpsert)
+    assertEquals(organization, withQuotas.applying(cleared.mutations))
   }
 
   private data class OrganizationDiffShape(val mutations: Int, val requiresUpsert: Boolean)

@@ -133,8 +133,20 @@ object DataMutations {
     if (delete.target_type_label.isNotEmpty()) r = r.copy(target_type_label = "")
     if (delete.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = "")
     if (delete.location != null) r = r.copy(location = null)
-    if (delete.field_entries.isNotEmpty()) r = r.copy(field_entries = emptyList())
-    if (delete.geometry_polygons.isNotEmpty()) r = r.copy(geometry_polygons = emptyList())
+    if (delete.field_entries.isNotEmpty()) {
+      r =
+        r.copy(
+          field_entries =
+            deleteKeyedItems(r.field_entries, delete.field_entries) { it.question_name }
+        )
+    }
+    if (delete.geometry_polygons.isNotEmpty()) {
+      r =
+        r.copy(
+          geometry_polygons =
+            deleteKeyedItems(r.geometry_polygons, delete.geometry_polygons) { it.id }
+        )
+    }
     if (delete.metadata != null) r = r.copy(metadata = null)
     if (delete.client_updated_at != null) r = r.copy(client_updated_at = null)
     if (delete.raw_payload != null) r = r.copy(raw_payload = null)
@@ -151,6 +163,8 @@ object DataMutations {
     del: RecordInstance,
   ): RecordInstance {
     var ri = base
+    if (del.form_id.isNotEmpty()) ri = ri.copy(form_id = "")
+    if (del.form_version.isNotEmpty()) ri = ri.copy(form_version = "")
     if (del.metadata != null) ri = ri.copy(metadata = null)
     if (del.audit_log != null) ri = ri.copy(audit_log = null)
     if (del.data_ != null) {
@@ -212,9 +226,19 @@ object DataMutations {
     }
     if (upsert.sync_status_key.isNotEmpty()) r = r.copy(sync_status_key = upsert.sync_status_key)
     if (upsert.location != null) r = r.copy(location = upsert.location)
-    if (upsert.field_entries.isNotEmpty()) r = r.copy(field_entries = upsert.field_entries)
+    if (upsert.field_entries.isNotEmpty()) {
+      r =
+        r.copy(
+          field_entries =
+            mergeKeyedItems(r.field_entries, upsert.field_entries) { it.question_name }
+        )
+    }
     if (upsert.geometry_polygons.isNotEmpty()) {
-      r = r.copy(geometry_polygons = upsert.geometry_polygons)
+      r =
+        r.copy(
+          geometry_polygons =
+            mergeKeyedItems(r.geometry_polygons, upsert.geometry_polygons) { it.id }
+        )
     }
     if (upsert.metadata != null) r = r.copy(metadata = upsert.metadata)
     if (upsert.client_updated_at != null) {
@@ -287,4 +311,42 @@ object DataMutations {
       sort_order = if (up.sort_order != 0) up.sort_order else base.sort_order,
     )
   }
+
+  private fun <T> List<T>.hasUniqueKeys(keyOf: (T) -> String): Boolean {
+    if (isEmpty()) return true
+    val seen = HashSet<String>(size)
+    return all { item ->
+      val key = keyOf(item)
+      key.isNotEmpty() && seen.add(key)
+    }
+  }
+
+  /**
+   * Removes items matching [delete]'s keys, or clears the whole list when any mask entry has a
+   * blank key (legacy/unkeyed clear).
+   */
+  private fun <T> deleteKeyedItems(
+    base: List<T>,
+    delete: List<T>,
+    keyOf: (T) -> String,
+  ): List<T> {
+    if (delete.any { keyOf(it).isEmpty() }) return emptyList()
+    val removedKeys = delete.mapTo(HashSet(delete.size), keyOf)
+    return base.filterNot { keyOf(it) in removedKeys }
+  }
+
+  /**
+   * Merges [upsert] into [base] by key when every item on both sides carries a unique non-empty
+   * key; otherwise replaces the list whole.
+   */
+  private fun <T> mergeKeyedItems(
+    base: List<T>,
+    upsert: List<T>,
+    keyOf: (T) -> String,
+  ): List<T> =
+    if (base.hasUniqueKeys(keyOf) && upsert.hasUniqueKeys(keyOf)) {
+      base.mergeKeyedUpsert(upsertItems = upsert, keyOf = keyOf, mergeItem = { _, u -> u })
+    } else {
+      upsert
+    }
 }

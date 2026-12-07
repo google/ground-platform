@@ -28,7 +28,16 @@ import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.GetAppliedMutationsRequest
 import openforis.collectone.v1.data.GetEntityRequest
+import openforis.collectone.v1.data.GetSubmissionRequest
 import openforis.collectone.v1.data.MutateDataRequest
+import openforis.collectone.v1.data.SubmissionFieldEntryDef
+import openforis.collectone.v1.data.SubmissionMutation
+import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.RecordInstance
+import openforis.collectone.v1.forms.RecordNode
+import openforis.collectone.v1.forms.RecordNodeList
+import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.library.MutateLibraryRequest
 import openforis.collectone.v1.library.OrganizationLibraryRecord
@@ -156,6 +165,211 @@ open class MutationIdempotencyTest {
     )
     assertEquals("C", entity(ENTITY)?.label)
   }
+
+  @Test
+  fun concurrentEntityPatches_toDifferentFields_bothSurviveAndReportAutoMerged() = runTest {
+    backend.MutateData(MutateDataRequest(KENYA, listOf(createEntity(ENTITY, seq = 1))))
+    val base = entity(ENTITY)!!.revision
+
+    val clientA =
+      backend.MutateData(
+        MutateDataRequest(
+          KENYA,
+          listOf(
+            DataMutation(
+              mutation_id = "m-a",
+              client_id = "client-a",
+              client_seq = 2,
+              entity_mutation =
+                EntityMutation(
+                  entity_id = ENTITY,
+                  dataset_id = DATASET,
+                  base_revision = base,
+                  upsert =
+                    EntityRecord(
+                      label = "North Plot",
+                      properties = mapOf("crop" to TypedValue(string_value = "coffee")),
+                    ),
+                ),
+            )
+          ),
+        )
+      )
+    val clientB =
+      backend.MutateData(
+        MutateDataRequest(
+          KENYA,
+          listOf(
+            DataMutation(
+              mutation_id = "m-b",
+              client_id = "client-b",
+              client_seq = 1,
+              entity_mutation =
+                EntityMutation(
+                  entity_id = ENTITY,
+                  dataset_id = DATASET,
+                  base_revision = base,
+                  upsert =
+                    EntityRecord(properties = mapOf("soil" to TypedValue(string_value = "loam"))),
+                ),
+            )
+          ),
+        )
+      )
+
+    assertEquals(
+      ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_CLEAN,
+      clientA.results.single().conflict_status,
+    )
+    assertEquals(
+      ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_AUTO_MERGED,
+      clientB.results.single().conflict_status,
+    )
+    val stored = entity(ENTITY)!!
+    assertEquals("North Plot", stored.label)
+    assertEquals("coffee", stored.properties["crop"]?.string_value)
+    assertEquals("loam", stored.properties["soil"]?.string_value)
+  }
+
+  private fun fieldValue(v: String) = FieldValue(scalar_value = TypedValue(string_value = v))
+
+  private fun treeRecord(formId: String = "", vararg fields: Pair<String, String>) =
+    RecordInstance(
+      form_id = formId,
+      data_ =
+        RecordNode(
+          fields =
+            mapOf(
+              "trees" to
+                FieldValue(
+                  repeat_value =
+                    RecordNodeList(
+                      nodes =
+                        listOf(
+                          RecordNode(
+                            id = "t1",
+                            fields = fields.associate { (k, v) -> k to fieldValue(v) },
+                          )
+                        )
+                    )
+                )
+            )
+        ),
+    )
+
+  private suspend fun mutateSubmission(
+    clientId: String,
+    seq: Long,
+    upsert: SubmissionRecord,
+    baseRevision: Long = 0L,
+  ) =
+    backend
+      .MutateData(
+        MutateDataRequest(
+          KENYA,
+          listOf(
+            DataMutation(
+              mutation_id = "$clientId-$seq",
+              client_id = clientId,
+              client_seq = seq,
+              submission_mutation =
+                SubmissionMutation(
+                  submission_id = SUBMISSION,
+                  form_id = "form-1",
+                  base_revision = baseRevision,
+                  upsert = upsert,
+                ),
+            )
+          ),
+        )
+      )
+      .results
+      .single()
+
+  @Test
+  fun concurrentSubmissionPatches_mergeDisjointFields_andApplyLastWriterWinsOnSameField() =
+    runTest {
+      val base =
+        mutateSubmission(
+            CLIENT,
+            seq = 1,
+            upsert =
+              SubmissionRecord(
+                submission_id = SUBMISSION,
+                form_id = "form-1",
+                field_entries =
+                  listOf(
+                    SubmissionFieldEntryDef(question_name = "species", answer_value = "oak"),
+                    SubmissionFieldEntryDef(question_name = "height", answer_value = "10"),
+                  ),
+                record = treeRecord("form-1", "species" to "oak", "dbh" to "12"),
+              ),
+          )
+          .submission!!
+          .revision
+
+      val resA =
+        mutateSubmission(
+          "client-a",
+          seq = 2,
+          baseRevision = base,
+          upsert =
+            SubmissionRecord(
+              field_entries =
+                listOf(SubmissionFieldEntryDef(question_name = "species", answer_value = "pine")),
+              record = treeRecord(fields = arrayOf("species" to "pine")),
+            ),
+        )
+      val resB =
+        mutateSubmission(
+          "client-b",
+          seq = 1,
+          baseRevision = base,
+          upsert =
+            SubmissionRecord(
+              field_entries =
+                listOf(SubmissionFieldEntryDef(question_name = "height", answer_value = "18")),
+              record = treeRecord(fields = arrayOf("dbh" to "20")),
+            ),
+        )
+      assertEquals(ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_CLEAN, resA.conflict_status)
+      assertEquals(
+        ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_AUTO_MERGED,
+        resB.conflict_status,
+      )
+
+      val merged =
+        backend
+          .GetSubmission(GetSubmissionRequest(survey_id = KENYA, submission_id = SUBMISSION))
+          .submission!!
+      assertEquals(
+        mapOf("species" to "pine", "height" to "18"),
+        merged.field_entries.associate { it.question_name to it.answer_value },
+      )
+      val t1 = merged.record!!.data_!!.fields.getValue("trees").repeat_value!!.nodes.single()
+      assertEquals(mapOf("species" to fieldValue("pine"), "dbh" to fieldValue("20")), t1.fields)
+
+      // Client C edits `species` against stale `base`: last writer wins.
+      val resC =
+        mutateSubmission(
+          "client-c",
+          seq = 1,
+          baseRevision = base,
+          upsert =
+            SubmissionRecord(
+              field_entries =
+                listOf(SubmissionFieldEntryDef(question_name = "species", answer_value = "cedar"))
+            ),
+        )
+      assertEquals(
+        ConflictResolutionStatus.CONFLICT_RESOLUTION_STATUS_AUTO_MERGED,
+        resC.conflict_status,
+      )
+      assertEquals(
+        mapOf("species" to "cedar", "height" to "18"),
+        resC.submission!!.field_entries.associate { it.question_name to it.answer_value },
+      )
+    }
 
   @Test
   fun staleUpsert_failsWithPrecondition_andLeavesNoPartialChanges() = runTest {
@@ -336,6 +550,7 @@ open class MutationIdempotencyTest {
     const val DATASET = "coffee_parcels"
     val ENTITY = testId("entity-idempotency-1")
     val OTHER_ENTITY = testId("entity-idempotency-2")
+    val SUBMISSION = testId("submission-idempotency-1")
     const val CLIENT = "client-a"
   }
 }

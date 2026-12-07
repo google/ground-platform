@@ -17,7 +17,7 @@ package org.openforis.collectone.app.data.sync.diff
 
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.Geometry
-import openforis.collectone.v1.data.ReviewStatus
+import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.survey.SurveyDef
@@ -107,6 +107,18 @@ object MutationDiffs {
     builder.diffScalar(old.singular_type_label, new.singular_type_label, String::isEmpty) {
       copy(singular_type_label = it)
     }
+    if (old.is_field_created != new.is_field_created) {
+      if (new.is_field_created) builder.recordUpsert { it.copy(is_field_created = true) }
+      else builder.recordDelete { it.copy(is_field_created = true) }
+    }
+    builder.diffScalar(old.s2_cell_token, new.s2_cell_token, String::isEmpty) {
+      copy(s2_cell_token = it)
+    }
+    if (old.active_lock != new.active_lock) {
+      val lock = new.active_lock
+      if (lock == null) builder.recordDelete { it.copy(active_lock = PlotLock()) }
+      else builder.recordUpsert { it.copy(active_lock = lock) }
+    }
 
     return EntityDiff(
       builder.toSparseDiff(),
@@ -162,6 +174,9 @@ object MutationDiffs {
         perimeter_meters = 0,
         color_hex = 0L,
         singular_type_label = "",
+        is_field_created = false,
+        s2_cell_token = "",
+        active_lock = null,
       )
 
   /** Sparse diff for a submission, and whether other fields changed too. */
@@ -171,65 +186,12 @@ object MutationDiffs {
   }
 
   /**
-   * The map feature link, form version, quarantine flag, and review status as sparse masks; the
-   * answers themselves (`record`) change only through a whole-record upsert ([upsertOf]).
+   * Sparse `(delete, upsert)` masks for every mutable field of a submission, including keyed
+   * `field_entries`, keyed `geometry_polygons`, and recursive `record` fields. Only identity
+   * changes (`submission_id`, `survey_id`, `form_id`) require a whole-record upsert ([upsertOf]).
    */
-  fun submission(old: SubmissionRecord, new: SubmissionRecord): SubmissionDiff {
-    var up = SubmissionRecord()
-    var del = SubmissionRecord()
-    var hasUp = false
-    var hasDel = false
-
-    if (old.entity_id != new.entity_id) {
-      if (new.entity_id.isEmpty()) {
-        del = del.copy(entity_id = old.entity_id)
-        hasDel = true
-      } else {
-        up = up.copy(entity_id = new.entity_id)
-        hasUp = true
-      }
-    }
-    if (old.form_version != new.form_version) {
-      if (new.form_version.isEmpty()) {
-        del = del.copy(form_version = old.form_version)
-        hasDel = true
-      } else {
-        up = up.copy(form_version = new.form_version)
-        hasUp = true
-      }
-    }
-    if (old.is_quarantined != new.is_quarantined) {
-      if (new.is_quarantined) {
-        up = up.copy(is_quarantined = true)
-        hasUp = true
-      } else {
-        del = del.copy(is_quarantined = true)
-        hasDel = true
-      }
-    }
-    if (old.review_status != new.review_status) {
-      if (new.review_status == ReviewStatus.REVIEW_STATUS_UNSPECIFIED) {
-        del = del.copy(review_status = old.review_status)
-        hasDel = true
-      } else {
-        up = up.copy(review_status = new.review_status)
-        hasUp = true
-      }
-    }
-    val patchable = { r: SubmissionRecord ->
-      normalize(r)
-        .copy(
-          entity_id = "",
-          form_version = "",
-          is_quarantined = false,
-          review_status = SubmissionRecord().review_status,
-        )
-    }
-    return SubmissionDiff(
-      SparseDiff(delete = del.takeIf { hasDel }, upsert = up.takeIf { hasUp }),
-      patchable(old) != patchable(new),
-    )
-  }
+  fun submission(old: SubmissionRecord, new: SubmissionRecord): SubmissionDiff =
+    SubmissionMutationDiffs.diff(old, new)
 
   /**
    * [def] as a whole-record upsert: without the saved revision number, which the server numbers
@@ -250,16 +212,6 @@ object MutationDiffs {
     r.copy(
       revision = 0L,
       commit_timestamp = null,
-      sync_status_key = "",
-      is_deleted = false,
-      audit_info = null,
-    )
-
-  private fun normalize(r: SubmissionRecord) =
-    r.copy(
-      revision = 0L,
-      commit_timestamp = null,
-      server_updated_at = null,
       sync_status_key = "",
       is_deleted = false,
       audit_info = null,

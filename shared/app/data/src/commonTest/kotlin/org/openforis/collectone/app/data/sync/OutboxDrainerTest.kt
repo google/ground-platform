@@ -503,6 +503,59 @@ class OutboxDrainerTest {
     assertEquals(retryAt, secondDrain.nextAttemptAt)
   }
 
+  @Test
+  fun staleWholeRecordUpsert_pullRefreshesBaseRevision_andRetrySucceeds() {
+    runNow {
+      store.transaction {
+        putEntityBase(
+          SURVEY,
+          "e1",
+          EntityRecord(entity_id = "e1", survey_id = SURVEY, revision = 3L),
+        )
+        recorder.record(
+          this,
+          MutationTarget.Data(SURVEY),
+          Rebaser.entityKey("e1"),
+          MutationPayload.Data(
+            DataMutation(
+              entity_mutation =
+                EntityMutation(
+                  entity_id = "e1",
+                  dataset_id = "d2",
+                  upsert = EntityRecord(entity_id = "e1", dataset_id = "d2", label = "Moved"),
+                )
+            )
+          ),
+          baseRevision = 3L,
+        )
+      }
+    }
+    dataFailure = GrpcWebException(9, "/MutateData", "Stale base version: based on 3, current is 8")
+    val first = runNow { drainer.drain() }
+    assertTrue(first.needsPull)
+    assertEquals(0, first.rejected)
+
+    // Simulate a pull updating the local base to revision 8 (even without going through Rebaser).
+    runNow {
+      store.transaction {
+        putEntityBase(
+          SURVEY,
+          "e1",
+          EntityRecord(entity_id = "e1", survey_id = SURVEY, revision = 8L),
+        )
+      }
+    }
+    drainer.pullCompleted()
+    clearBackoff()
+    dataFailure = null
+
+    val retry = runNow { drainer.drain() }
+    assertEquals(1, retry.sent)
+    assertEquals(0, retry.rejected)
+    assertEquals(8L, dataRequests.single().mutations.single().entity_mutation!!.base_revision)
+    assertTrue(outbox().isEmpty())
+  }
+
   private companion object {
     const val SURVEY = "s1"
   }

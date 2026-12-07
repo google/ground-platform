@@ -16,13 +16,9 @@
 package org.openforis.collectone.app.data.sync
 
 import openforis.collectone.v1.data.DataMutation
-import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ReviewStatus
-import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.survey.MapConfig
-import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationType
 import openforis.collectone.v1.survey.PeerDataVisibility
@@ -33,7 +29,6 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
-import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.mutation.MutationKeys
 
 /**
@@ -125,8 +120,8 @@ object OutboxCoalescer {
         val sm = m.submission_mutation
         when {
           em != null && !isDataUpsert(payload) && !isDataDelete(payload) -> {
-            val del = em.delete?.let { stripEntity(it, ::superseded) }
-            val up = em.upsert?.let { stripEntity(it, ::superseded) }
+            val del = em.delete?.let { DataPatchCoalescer.stripEntity(it, ::superseded) }
+            val up = em.upsert?.let { DataPatchCoalescer.stripEntity(it, ::superseded) }
             if (del == null && up == null) null
             else
               mutation.copy(
@@ -135,8 +130,8 @@ object OutboxCoalescer {
               )
           }
           sm != null && !isDataUpsert(payload) && !isDataDelete(payload) -> {
-            val del = sm.delete?.let { stripSubmission(it, ::superseded) }
-            val up = sm.upsert?.let { stripSubmission(it, ::superseded) }
+            val del = sm.delete?.let { DataPatchCoalescer.stripSubmission(it, ::superseded) }
+            val up = sm.upsert?.let { DataPatchCoalescer.stripSubmission(it, ::superseded) }
             if (del == null && up == null) null
             else
               mutation.copy(
@@ -150,35 +145,6 @@ object OutboxCoalescer {
         }
       }
     }
-  }
-
-  private fun stripEntity(record: EntityRecord, superseded: (String) -> Boolean): EntityRecord? {
-    var r = record
-    if (r.label.isNotEmpty() && superseded("label")) r = r.copy(label = "")
-    if (GeometryProtos.hasGeometry(r) && superseded("geometry")) {
-      r = r.copy(geometry = null, point = null, trace = null, shape = null)
-    }
-    if (r.properties.isNotEmpty()) {
-      r = r.copy(properties = r.properties.filterKeys { !superseded("properties/$it") })
-    }
-    if (r.is_field_created && superseded("is_field_created")) r = r.copy(is_field_created = false)
-    if (r.active_lock != null && superseded("active_lock")) r = r.copy(active_lock = null)
-    return r.takeIf { it != EntityRecord() }
-  }
-
-  private fun stripSubmission(
-    record: SubmissionRecord,
-    superseded: (String) -> Boolean,
-  ): SubmissionRecord? {
-    var r = record
-    if (r.entity_id.isNotEmpty() && superseded("entity_id")) r = r.copy(entity_id = "")
-    if (r.form_version.isNotEmpty() && superseded("form_version")) r = r.copy(form_version = "")
-    if (r.is_quarantined && superseded("is_quarantined")) r = r.copy(is_quarantined = false)
-    if (r.review_status != ReviewStatus.REVIEW_STATUS_UNSPECIFIED && superseded("review_status")) {
-      r = r.copy(review_status = ReviewStatus.REVIEW_STATUS_UNSPECIFIED)
-    }
-    if (r.record != null && superseded("record")) r = r.copy(record = null)
-    return r.takeIf { it != SubmissionRecord() }
   }
 
   /** Logical paths a sparse mutation touches; empty for whole-record/lifecycle mutations. */
@@ -272,6 +238,7 @@ object OutboxCoalescer {
       }
       for (src in o.imagery_sources) keys += "imagery_sources/${src.imagery_source_id}"
       for (mem in o.members) keys += "members/${MutationKeys.memberKey(mem)}"
+      o.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }
     return keys
   }
@@ -295,28 +262,42 @@ object OutboxCoalescer {
     val keys = mutableSetOf<String>()
     val em = m.entity_mutation
     if (em != null) {
-      for (r in listOfNotNull(em.delete, em.upsert)) {
-        if (r.label.isNotEmpty()) keys += "label"
-        if (GeometryProtos.hasGeometry(r)) keys += "geometry"
-        for (k in r.properties.keys) keys += "properties/$k"
-        if (r.is_field_created) keys += "is_field_created"
-        if (r.active_lock != null) keys += "active_lock"
-      }
+      em.delete?.let { DataPatchCoalescer.entityKeys(it, keys) }
+      em.upsert?.let { DataPatchCoalescer.entityKeys(it, keys) }
     }
     val sm = m.submission_mutation
     if (sm != null) {
-      for (r in listOfNotNull(sm.delete, sm.upsert)) {
-        if (r.entity_id.isNotEmpty()) keys += "entity_id"
-        if (r.form_version.isNotEmpty()) keys += "form_version"
-        if (r.is_quarantined) keys += "is_quarantined"
-        if (r.review_status != ReviewStatus.REVIEW_STATUS_UNSPECIFIED) keys += "review_status"
-        if (r.record != null) keys += "record"
-      }
+      sm.delete?.let { DataPatchCoalescer.submissionKeys(it, isUpsert = false, out = keys) }
+      sm.upsert?.let { DataPatchCoalescer.submissionKeys(it, isUpsert = true, out = keys) }
     }
     return keys
   }
 
   private fun isFieldPatch(payload: MutationPayload): Boolean = fieldKeys(payload).isNotEmpty()
+
+  /**
+   * True when [payload] is a guarded whole-record replacement (`upsert` with its root record ID
+   * populated, not a soft-delete, and `delete` unset) — the exact shape subject to server
+   * `base_revision` / `base_version` precondition checks.
+   */
+  internal fun isWholeRecordUpsert(payload: MutationPayload): Boolean =
+    when (payload) {
+      is MutationPayload.Survey ->
+        (payload.mutation.upsert?.survey_id?.isNotEmpty() == true &&
+          payload.mutation.upsert?.trash_time == null &&
+          payload.mutation.delete == null) ||
+          (payload.mutation.acl_upsert?.survey_id?.isNotEmpty() == true &&
+            payload.mutation.acl_delete == null)
+      is MutationPayload.Organization ->
+        payload.mutation.delete == null &&
+          payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
+          payload.mutation.upsert?.is_deleted != true
+      is MutationPayload.Library ->
+        payload.mutation.delete == null &&
+          payload.mutation.upsert?.organization_id?.isNotEmpty() == true &&
+          payload.mutation.upsert?.is_deleted != true
+      is MutationPayload.Data -> isDataUpsert(payload)
+    }
 
   private fun isWholeRecord(payload: MutationPayload): Boolean =
     when (payload) {

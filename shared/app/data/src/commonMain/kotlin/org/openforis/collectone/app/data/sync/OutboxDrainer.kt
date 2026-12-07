@@ -128,6 +128,7 @@ class OutboxDrainer(
     resetInterruptedSends()
     confirmApplied()
     forgetPreconditionFailuresOfGoneMutations()
+    refreshRetryingBaseRevisions()
     var result = DrainResult()
     val blockedScopes = mutableSetOf<String>()
     while (true) {
@@ -169,6 +170,50 @@ class OutboxDrainer(
     awaitingPull.retainAll(waiting)
     retryingAfterPull.retainAll(waiting)
   }
+
+  /**
+   * Ensures whole-record upserts being retried after a pull carry the latest stored base revision,
+   * even if the local base was updated outside [Rebaser].
+   */
+  private suspend fun refreshRetryingBaseRevisions() {
+    if (retryingAfterPull.isEmpty()) return
+    store.transaction {
+      val outbox = outbox()
+      var changed = false
+      val updated = outbox.map { m ->
+        if (m.mutationId !in retryingAfterPull) return@map m
+        val currentRevision = currentBaseRevisionOf(m)
+        if (m.shouldRefreshBaseRevision(currentRevision)) {
+          changed = true
+          m.copy(baseRevision = currentRevision)
+        } else {
+          m
+        }
+      }
+      if (changed) putOutbox(updated)
+    }
+  }
+
+  private fun LocalStoreTransaction.currentBaseRevisionOf(m: PendingMutation): Long =
+    when (val target = m.target) {
+      is MutationTarget.Data -> {
+        val data = (m.payload as? MutationPayload.Data)?.mutation
+        val entityRev =
+          data?.entity_mutation?.entity_id?.let { id ->
+            entityBase(target.surveyId, id)?.takeUnless { it.is_deleted }?.revision
+          }
+        val submissionRev =
+          data?.submission_mutation?.submission_id?.let { id ->
+            submissionBase(target.surveyId, id)?.takeUnless { it.is_deleted }?.revision
+          }
+        entityRev ?: submissionRev ?: 0L
+      }
+      is MutationTarget.Organization ->
+        organizationBase(target.organizationId)?.takeUnless { it.is_deleted }?.version ?: 0L
+      is MutationTarget.Library ->
+        libraryBase(target.organizationId)?.takeUnless { it.is_deleted }?.version ?: 0L
+      is MutationTarget.Survey -> 0L
+    }
 
   /** Drops pending mutations the server reports as applied and rebases their records. */
   private suspend fun confirmApplied() {

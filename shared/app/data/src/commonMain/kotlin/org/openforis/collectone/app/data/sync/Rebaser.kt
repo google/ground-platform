@@ -57,21 +57,39 @@ class Rebaser(private val tx: LocalStoreTransaction) {
     replace: Boolean = false,
   ) {
     val target = MutationTarget.Data(surveyId)
+    val refreshedRevisions = HashMap<String, Long>()
     for (record in entities) {
       if (
         replace || isNewer(record.revision, tx.entityBase(surveyId, record.entity_id)?.revision)
       ) {
         tx.putEntityBase(surveyId, record.entity_id, record)
       }
-      if (record.is_deleted) reject(target, entityKey(record.entity_id), DELETED_ELSEWHERE)
+      val key = entityKey(record.entity_id)
+      if (record.is_deleted) {
+        reject(target, key, DELETED_ELSEWHERE)
+      } else {
+        tx
+          .entityBase(surveyId, record.entity_id)
+          ?.takeUnless { it.is_deleted }
+          ?.let { refreshedRevisions[key] = it.revision }
+      }
     }
     for (record in submissions) {
       val stored = tx.submissionBase(surveyId, record.submission_id)
       if (replace || isNewer(record.revision, stored?.revision)) {
         tx.putSubmissionBase(surveyId, record.submission_id, record)
       }
-      if (record.is_deleted) reject(target, submissionKey(record.submission_id), DELETED_ELSEWHERE)
+      val key = submissionKey(record.submission_id)
+      if (record.is_deleted) {
+        reject(target, key, DELETED_ELSEWHERE)
+      } else {
+        tx
+          .submissionBase(surveyId, record.submission_id)
+          ?.takeUnless { it.is_deleted }
+          ?.let { refreshedRevisions[key] = it.revision }
+      }
     }
+    refreshBaseRevisions(target, refreshedRevisions)
     rebaseData(surveyId, entities.map { it.entity_id }, submissions.map { it.submission_id })
   }
 
@@ -109,11 +127,19 @@ class Rebaser(private val tx: LocalStoreTransaction) {
   /** Accepts a server copy of an organization and rebases it ([replace]: see [acceptData]). */
   fun acceptOrganization(record: OrganizationProto, replace: Boolean = false) {
     val id = record.organization_id
+    val target = MutationTarget.Organization(id)
+    val key = organizationKey(id)
     if (replace || isNewer(record.version, tx.organizationBase(id)?.version)) {
       tx.putOrganizationBase(id, record)
     }
-    if (record.is_deleted)
-      reject(MutationTarget.Organization(id), organizationKey(id), DELETED_ELSEWHERE)
+    if (record.is_deleted) {
+      reject(target, key, DELETED_ELSEWHERE)
+    } else {
+      tx
+        .organizationBase(id)
+        ?.takeUnless { it.is_deleted }
+        ?.let { refreshBaseRevisions(target, mapOf(key to it.version)) }
+    }
     rebaseOrganization(id)
   }
 
@@ -139,10 +165,19 @@ class Rebaser(private val tx: LocalStoreTransaction) {
    */
   fun acceptLibrary(record: OrganizationLibraryRecord, replace: Boolean = false) {
     val id = record.organization_id
+    val target = MutationTarget.Library(id)
+    val key = libraryKey(id)
     if (replace || isNewer(record.version, tx.libraryBase(id)?.version)) {
       tx.putLibraryBase(id, record)
     }
-    if (record.is_deleted) reject(MutationTarget.Library(id), libraryKey(id), DELETED_ELSEWHERE)
+    if (record.is_deleted) {
+      reject(target, key, DELETED_ELSEWHERE)
+    } else {
+      tx
+        .libraryBase(id)
+        ?.takeUnless { it.is_deleted }
+        ?.let { refreshBaseRevisions(target, mapOf(key to it.version)) }
+    }
     rebaseLibrary(id)
   }
 
@@ -302,6 +337,29 @@ class Rebaser(private val tx: LocalStoreTransaction) {
   }
 
   /**
+   * Advances `baseRevision` on waiting whole-record upserts for [target] whose record base moved to
+   * a new revision, so retrying after a pull does not keep sending a stale pre-pull revision.
+   * Offline creates (`baseRevision == 0`) and sparse patches stay untouched (so the server keeps
+   * reporting `AUTO_MERGED` for sparse edits based on an older revision).
+   */
+  private fun refreshBaseRevisions(target: MutationTarget, revisionsByKey: Map<String, Long>) {
+    if (revisionsByKey.isEmpty()) return
+    val outbox = tx.outbox()
+    if (outbox.isEmpty()) return
+    var changed = false
+    val updated = outbox.map { m ->
+      val revision = if (m.target == target) revisionsByKey[m.recordKey] else null
+      if (revision != null && m.shouldRefreshBaseRevision(revision)) {
+        changed = true
+        m.copy(baseRevision = revision)
+      } else {
+        m
+      }
+    }
+    if (changed) tx.putOutbox(updated)
+  }
+
+  /**
    * Marks the not-yet-confirmed mutations for a record as rejected because the record no longer
    * exists ([DomainError.NotFound], with [reason] as the detail). In-flight ones are rejected too:
    * the server ignores changes to a deleted record.
@@ -363,3 +421,16 @@ class Rebaser(private val tx: LocalStoreTransaction) {
       )
   }
 }
+
+/**
+ * True when [this] is a waiting guarded whole-record upsert whose recorded `baseRevision` differs
+ * from [currentBaseRevision]. Offline creates (`baseRevision == 0`) and sparse field patches never
+ * refresh here.
+ */
+internal fun PendingMutation.shouldRefreshBaseRevision(currentBaseRevision: Long): Boolean =
+  currentBaseRevision > 0L &&
+    baseRevision > 0L &&
+    baseRevision != currentBaseRevision &&
+    state != OutboxState.REJECTED &&
+    state != OutboxState.IN_FLIGHT &&
+    OutboxCoalescer.isWholeRecordUpsert(payload)

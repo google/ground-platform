@@ -165,6 +165,42 @@ class RecordingLocalStoreTest {
   }
 
   @Test
+  fun editingASubmissionAnswer_recordsSparseFieldEntryPatch() {
+    val entity = runNow {
+      raw.transaction {
+        entities(surveyId).first { e -> e.submissions.any { it.fields.size >= 2 } }
+      }
+    }
+    val sub = entity.submissions.first { it.fields.size >= 2 }
+    val editedFields =
+      listOf(sub.fields.first().copy(answerValue = "Updated answer")) + sub.fields.drop(1)
+    val editedSub = sub.copy(fields = editedFields)
+
+    runNow {
+      store.transaction {
+        upsertEntity(
+          surveyId,
+          entity.copy(
+            submissions = entity.submissions.map { if (it.id == sub.id) editedSub else it }
+          ),
+        )
+      }
+    }
+
+    val pending = outbox().single()
+    val sm = (pending.payload as MutationPayload.Data).mutation.submission_mutation!!
+    assertEquals(sub.id, sm.submission_id)
+    // Sparse patch leaves `upsert.submission_id` empty so the server applies it LWW instead of
+    // guarding a whole-record replacement.
+    assertEquals("", sm.upsert!!.submission_id)
+    assertEquals(
+      listOf(sub.fields.first().questionName),
+      sm.upsert!!.field_entries.map { it.question_name },
+    )
+    assertEquals("Updated answer", sm.upsert!!.field_entries.single().answer_value)
+  }
+
+  @Test
   fun newSurvey_isUpsertedWithoutItsSavedRevisionNumber() {
     val survey = runNow { raw.transaction { survey(surveyId)!! } }
     runNow { store.transaction { upsertSurvey(survey.copy(id = "survey-new-1")) } }

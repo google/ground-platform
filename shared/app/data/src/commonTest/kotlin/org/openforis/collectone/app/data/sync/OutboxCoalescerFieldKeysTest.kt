@@ -15,12 +15,20 @@ package org.openforis.collectone.app.data.sync
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import okio.ByteString.Companion.encodeUtf8
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.ReviewStatus
+import openforis.collectone.v1.data.SubmissionFieldEntryDef
+import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.RecordInstance
+import openforis.collectone.v1.forms.RecordNode
+import openforis.collectone.v1.forms.RecordNodeList
+import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.library.ConceptDef
 import openforis.collectone.v1.library.LibraryBundle
 import openforis.collectone.v1.library.LibraryMutation
@@ -30,6 +38,7 @@ import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.OrganizationMember
 import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationType
+import openforis.collectone.v1.survey.QuotaLimits
 import org.openforis.collectone.app.data.datasource.local.store.MutationPayload
 import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.PendingMutation
@@ -193,5 +202,145 @@ class OutboxCoalescerFieldKeysTest {
     val remaining = (outbox.first().payload as MutationPayload.Data).mutation.entity_mutation
     assertEquals(EntityRecord(is_field_created = true), remaining?.upsert)
     assertEquals(relabel, outbox.last())
+  }
+
+  @Test
+  fun submissionRecordPatches_toDifferentFields_bothSurvive() {
+    fun answer(key: String, value: String) =
+      submission(
+        SubmissionRecord(
+          record =
+            RecordInstance(
+              data_ =
+                RecordNode(
+                  fields = mapOf(key to FieldValue(scalar_value = TypedValue(string_value = value)))
+                )
+            )
+        )
+      )
+    val first = answer("species", "oak")
+    val second = answer("height", "12")
+
+    assertEquals(listOf(first, second), enqueue(first, second))
+  }
+
+  private fun treeRepeatRecord(vararg nodes: RecordNode) =
+    SubmissionRecord(
+      record =
+        RecordInstance(
+          data_ =
+            RecordNode(
+              fields = mapOf("trees" to FieldValue(repeat_value = RecordNodeList(nodes.toList())))
+            )
+        )
+    )
+
+  private fun submissionMutation(
+    delete: SubmissionRecord? = null,
+    upsert: SubmissionRecord? = null,
+  ) =
+    pending(
+      MutationTarget.Data("s"),
+      Rebaser.submissionKey("sub"),
+      MutationPayload.Data(
+        DataMutation(
+          submission_mutation =
+            SubmissionMutation(submission_id = "sub", delete = delete, upsert = upsert)
+        )
+      ),
+    )
+
+  @Test
+  fun submissionRecordPatches_toSameField_coalesceWithoutDegradingBranchDelete() {
+    val deleteDbh =
+      submissionMutation(
+        delete = treeRepeatRecord(RecordNode(id = "t1", fields = mapOf("dbh" to FieldValue())))
+      )
+    val setDbh =
+      submissionMutation(
+        upsert =
+          treeRepeatRecord(
+            RecordNode(
+              id = "t1",
+              fields = mapOf("dbh" to FieldValue(scalar_value = TypedValue(string_value = "8"))),
+            )
+          )
+      )
+    val deleteTree = submissionMutation(delete = treeRepeatRecord(RecordNode(id = "t1")))
+
+    // Superseding `t1.dbh` must drop the branch delete completely, never leaving bare `id = "t1"`.
+    assertEquals(listOf(setDbh), enqueue(deleteDbh, setDbh))
+    // Deleting the whole repeat entry drops queued edits beneath it.
+    assertEquals(listOf(deleteTree), enqueue(setDbh, deleteTree))
+  }
+
+  @Test
+  fun submissionFieldEntriesAndPolygons_coalescePerKey() {
+    val first =
+      submission(
+        SubmissionRecord(
+          field_entries =
+            listOf(
+              SubmissionFieldEntryDef(question_name = "species", answer_value = "oak"),
+              SubmissionFieldEntryDef(question_name = "height", answer_value = "10"),
+            ),
+          geometry_polygons =
+            listOf(
+              SubmissionGeometryPolygonDef(id = "p1", area_hectares = 1.0),
+              SubmissionGeometryPolygonDef(id = "p2", area_hectares = 2.0),
+            ),
+        )
+      )
+    val second =
+      submission(
+        SubmissionRecord(
+          field_entries =
+            listOf(SubmissionFieldEntryDef(question_name = "species", answer_value = "pine")),
+          geometry_polygons = listOf(SubmissionGeometryPolygonDef(id = "p1", area_hectares = 1.5)),
+        )
+      )
+
+    val outbox = enqueue(first, second)
+    assertEquals(2, outbox.size)
+    val remaining = (outbox.first().payload as MutationPayload.Data).mutation.submission_mutation!!
+    assertEquals(listOf("height"), remaining.upsert!!.field_entries.map { it.question_name })
+    assertEquals(listOf("p2"), remaining.upsert!!.geometry_polygons.map { it.id })
+    assertEquals(second, outbox.last())
+  }
+
+  @Test
+  fun submissionRawPayload_supersedesQueuedRecordPatch_andViceVersa() {
+    val recordPatch =
+      submission(
+        SubmissionRecord(
+          record =
+            RecordInstance(
+              data_ =
+                RecordNode(
+                  fields = mapOf("a" to FieldValue(scalar_value = TypedValue(string_value = "1")))
+                )
+            )
+        )
+      )
+    val rawPatch = submission(SubmissionRecord(raw_payload = "<x/>".encodeUtf8()))
+
+    assertEquals(listOf(rawPatch), enqueue(recordPatch, rawPatch))
+    assertEquals(listOf(recordPatch), enqueue(rawPatch, recordPatch))
+  }
+
+  @Test
+  fun entityMetadataAndOrgQuotaLimits_coalescePerField() {
+    val e1 = entity(EntityRecord(dataset_name = "Old", area_hectares = 1.0))
+    val e2 = entity(EntityRecord(dataset_name = "New"))
+    val entityOutbox = enqueue(e1, e2)
+    assertEquals(
+      EntityRecord(area_hectares = 1.0),
+      (entityOutbox.first().payload as MutationPayload.Data).mutation.entity_mutation!!.upsert,
+    )
+
+    val q1 = org(upsert = Organization(quota_limits = QuotaLimits(max_acl_users = 5)))
+    val q2 = org(upsert = Organization(quota_limits = QuotaLimits(max_forms_per_survey = 3)))
+    val q3 = org(upsert = Organization(quota_limits = QuotaLimits(max_acl_users = 10)))
+    assertEquals(listOf(q2, q3), enqueue(q1, q2, q3))
   }
 }

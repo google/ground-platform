@@ -22,7 +22,12 @@ import kotlin.test.assertNull
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
+import openforis.collectone.v1.data.SubmissionMutation
+import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.TypedValue
+import openforis.collectone.v1.library.ConceptDef
+import openforis.collectone.v1.library.LibraryBundle
+import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.Organization as OrganizationProto
 import openforis.collectone.v1.survey.OrganizationMutation
@@ -337,6 +342,123 @@ class RebaserTest {
     val created = RecordFolds.survey(base = null, SURVEY, listOf(create)).value!!
 
     assertEquals(1L, created.saved?.saved_revision_number)
+  }
+
+  private fun recordData(key: String, mutation: DataMutation, baseRevision: Long) = runNow {
+    store.transaction {
+      recorder.record(this, data, key, MutationPayload.Data(mutation), baseRevision = baseRevision)
+    }
+  }
+
+  @Test
+  fun acceptData_refreshesBaseRevisionOnWholeRecordUpsert_butPreservesCreatesAndSparsePatches() {
+    accept(entity("V1", 1_000).copy(revision = 1L))
+    recordData(
+      Rebaser.entityKey(ENTITY),
+      DataMutation(
+        entity_mutation =
+          EntityMutation(
+            entity_id = ENTITY,
+            dataset_id = "d2",
+            upsert = EntityRecord(entity_id = ENTITY, dataset_id = "d2", label = "Moved"),
+          )
+      ),
+      baseRevision = 1L,
+    )
+    recordData(
+      Rebaser.entityKey("e-new"),
+      DataMutation(
+        entity_mutation =
+          EntityMutation(
+            entity_id = "e-new",
+            upsert = EntityRecord(entity_id = "e-new", label = "Offline"),
+          )
+      ),
+      baseRevision = 0L,
+    )
+    recordData(
+      Rebaser.submissionKey("sub-1"),
+      DataMutation(
+        submission_mutation =
+          SubmissionMutation(submission_id = "sub-1", upsert = SubmissionRecord(entity_label = "E"))
+      ),
+      baseRevision = 2L,
+    )
+    recordData(
+      Rebaser.submissionKey("sub-2"),
+      DataMutation(
+        submission_mutation =
+          SubmissionMutation(
+            submission_id = "sub-2",
+            form_id = "f2",
+            upsert = SubmissionRecord(submission_id = "sub-2", form_id = "f2"),
+          )
+      ),
+      baseRevision = 2L,
+    )
+
+    runNow {
+      store.transaction {
+        Rebaser(this)
+          .acceptData(
+            SURVEY,
+            entities =
+              listOf(
+                entity("V5", 2_000).copy(revision = 5L),
+                EntityRecord(entity_id = "e-new", survey_id = SURVEY, revision = 3L),
+              ),
+            submissions =
+              listOf(
+                SubmissionRecord(submission_id = "sub-1", survey_id = SURVEY, revision = 7L),
+                SubmissionRecord(submission_id = "sub-2", survey_id = SURVEY, revision = 9L),
+              ),
+          )
+      }
+    }
+
+    val byKey = runNow { store.transaction { outbox() } }.associateBy { it.recordKey }
+    assertEquals(5L, byKey.getValue(Rebaser.entityKey(ENTITY)).baseRevision)
+    assertEquals(0L, byKey.getValue(Rebaser.entityKey("e-new")).baseRevision)
+    assertEquals(2L, byKey.getValue(Rebaser.submissionKey("sub-1")).baseRevision)
+    assertEquals(9L, byKey.getValue(Rebaser.submissionKey("sub-2")).baseRevision)
+  }
+
+  @Test
+  fun acceptOrganizationAndLibrary_refreshBaseRevisionOnWholeRecordUpserts() {
+    runNow {
+      store.transaction {
+        recorder.record(
+          this,
+          MutationTarget.Organization("o1"),
+          Rebaser.organizationKey("o1"),
+          MutationPayload.Organization(
+            OrganizationMutation(upsert = OrganizationProto(organization_id = "o1", name = "New"))
+          ),
+          baseRevision = 1L,
+        )
+        recorder.record(
+          this,
+          MutationTarget.Library("o1"),
+          Rebaser.libraryKey("o1"),
+          MutationPayload.Library(
+            LibraryMutation(
+              upsert =
+                OrganizationLibraryRecord(
+                  organization_id = "o1",
+                  bundle = LibraryBundle(concepts = listOf(ConceptDef(id = "c-local"))),
+                )
+            )
+          ),
+          baseRevision = 2L,
+        )
+        Rebaser(this).acceptOrganization(OrganizationProto(organization_id = "o1", version = 4L))
+        Rebaser(this).acceptLibrary(OrganizationLibraryRecord(organization_id = "o1", version = 6L))
+      }
+    }
+
+    val byKey = runNow { store.transaction { outbox() } }.associateBy { it.recordKey }
+    assertEquals(4L, byKey.getValue(Rebaser.organizationKey("o1")).baseRevision)
+    assertEquals(6L, byKey.getValue(Rebaser.libraryKey("o1")).baseRevision)
   }
 
   private companion object {
