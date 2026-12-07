@@ -13156,7 +13156,13 @@
                   "constraintExpression": "string-length(.) = 0 or number(selected-at(., 3)) <= 10.0",
                   "requiredExpression": "true()",
                   "constraintMessage": "GPS accuracy must be 10.0m or better when capturing GPS coordinates.",
-                  "entitySaveto": "geometry"
+                  "entitySaveto": "geometry",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "land_use",
@@ -13457,7 +13463,13 @@
                   "constraintExpression": "string-length(.) = 0 or number(selected-at(., 3)) <= 10.0",
                   "requiredExpression": "true()",
                   "constraintMessage": "GPS accuracy must be 10.0m or better when capturing GPS coordinates.",
-                  "entitySaveto": "geometry"
+                  "entitySaveto": "geometry",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "land_use",
@@ -16368,6 +16380,10 @@
                   "entitySaveto": "geometry",
                   "foreignAttributes": [
                     {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    },
+                    {
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:webHint",
                       "value": "Click the map to add the corners of the plot perimeter, in order (at least 3), then click the first corner again to close the polygon."
@@ -16380,7 +16396,13 @@
                   "constraintExpression": "string-length(.) = 0 or number(selected-at(., 3)) <= 5.0",
                   "requiredExpression": "true()",
                   "constraintMessage": "Plot center requires strict hardware GPS accuracy of 5.0m or better (manual panning is disabled).",
-                  "entitySaveto": "plot_center_point"
+                  "entitySaveto": "plot_center_point",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "5.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "planting_year",
@@ -16848,6 +16870,10 @@
                   "entitySaveto": "geometry",
                   "foreignAttributes": [
                     {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    },
+                    {
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:webHint",
                       "value": "Click the map to add the corners of the plot perimeter, in order (at least 3), then click the first corner again to close the polygon."
@@ -16860,7 +16886,13 @@
                   "constraintExpression": "string-length(.) = 0 or number(selected-at(., 3)) <= 5.0",
                   "requiredExpression": "true()",
                   "constraintMessage": "Plot center requires strict hardware GPS accuracy of 5.0m or better (manual panning is disabled).",
-                  "entitySaveto": "plot_center_point"
+                  "entitySaveto": "plot_center_point",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "5.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "planting_year",
@@ -20643,7 +20675,13 @@
                 {
                   "fieldPath": "plot_center_gps",
                   "type": "TYPE_GEOPOINT",
-                  "requiredExpression": "true()"
+                  "requiredExpression": "true()",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "riparian_transect",
@@ -24462,7 +24500,13 @@
                 {
                   "fieldPath": "plot_center_gps",
                   "type": "TYPE_GEOPOINT",
-                  "requiredExpression": "true()"
+                  "requiredExpression": "true()",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "riparian_transect",
@@ -31312,7 +31356,13 @@
                 {
                   "fieldPath": "plot_center_gps",
                   "type": "TYPE_GEOPOINT",
-                  "requiredExpression": "true()"
+                  "requiredExpression": "true()",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "riparian_transect",
@@ -34673,7 +34723,13 @@
                 {
                   "fieldPath": "plot_center_gps",
                   "type": "TYPE_GEOPOINT",
-                  "requiredExpression": "true()"
+                  "requiredExpression": "true()",
+                  "foreignAttributes": [
+                    {
+                      "qualifiedName": "accuracyThreshold",
+                      "value": "10.0"
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "riparian_transect",
