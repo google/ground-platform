@@ -123,131 +123,199 @@ internal fun MapFeaturesStepContent(
   }
 
   if (primaryLayer != null) {
-    val surveyArea = editorUiState.details.surveyArea
-    val showingExampleFeatures =
-      uiState.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM &&
-        primaryLayer.rows.isEmpty()
-    val exampleLabels =
-      if (showingExampleFeatures) {
-        List(3) { index -> stringResource(Res.string.wizard_freeform_example_label, index + 1) }
-      } else {
-        emptyList()
-      }
-    val mapDataset =
-      remember(primaryLayer, showingExampleFeatures, surveyArea, exampleLabels) {
-        if (showingExampleFeatures) {
-          seedPreviewFeaturesForFreeformLayer(primaryLayer, surveyArea) { number ->
-            exampleLabels.getOrElse(number - 1) { "Example $number" }
-          }
-        } else {
-          primaryLayer
-        }
-      }
-    // The map and its settings share a fixed height, and the settings scroll on their own (as in
-    // the
-    // survey editor), so the map stays in view while scrolling through long settings such as a
-    // sample design.
-    Row(
-      modifier = Modifier.fillMaxWidth().height(mapPreviewHeight),
-      horizontalArrangement = Arrangement.spacedBy(16.dp),
-      verticalAlignment = Alignment.Top,
-    ) {
-      Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-        key(uiState.mapFeatureSource, primaryLayer.geometryType) {
-          InteractiveLayerMapCard(
-            editor = editorActions,
-            dataset = mapDataset,
-            selectedRow = selectedPreviewRow,
-            onSelectRow = { selectedPreviewRow = it },
-            modifier = Modifier.fillMaxSize(),
-            geometryEditable =
-              !primaryLayer.isGenerated &&
-                uiState.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
-            showAddButtonInHeader = false,
-            backdropPolygons = surveyArea?.parts.orEmpty(),
-            isExamplePreview = showingExampleFeatures,
-          )
-        }
-      }
-
-      ElevatedCard(
-        modifier = Modifier.width(400.dp).fillMaxHeight(),
-        colors =
-          CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-          verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-          WizardSectionTitle(stringResource(Res.string.wizard_primary_layer_settings))
-          OutlinedTextField(
-            value = primaryLayer.displayName,
-            onValueChange = actions::updatePrimaryLayerDisplayName,
-            label = { Text(stringResource(Res.string.wizard_map_layer_name)) },
-            placeholder = { Text(untitledMapLayerLabel()) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-          )
-
-          when (uiState.mapFeatureSource) {
-            WizardMapFeatureSource.FIELD_FREEFORM ->
-              FreeformLayerSettings(
-                uiState = uiState,
-                actions = actions,
-                primaryLayer = primaryLayer,
-                requiresEudrGuardrail = requiresEudrGuardrail,
-                showingExampleFeatures = showingExampleFeatures,
-              )
-
-            WizardMapFeatureSource.SAMPLE_PLOTS ->
-              SamplePlotsLayerSettings(
-                uiState = uiState,
-                actions = actions,
-                editorUiState = editorUiState,
-                editorActions = editorActions,
-                primaryLayer = primaryLayer,
-                pickTextFile = pickTextFile,
-              )
-
-            WizardMapFeatureSource.IMPORT_FILE ->
-              ImportedLayerSettings(
-                actions = actions,
-                editorActions = editorActions,
-                primaryLayer = primaryLayer,
-                pickTextFile = pickTextFile,
-                importPreview = importPreview,
-                onImportPreviewChange = { importPreview = it },
-                importError = importError,
-                onImportErrorChange = { importError = it },
-              )
-          }
-        }
-      }
-    }
+    PrimaryMapLayerEditorRow(
+      uiState = uiState,
+      actions = actions,
+      editorUiState = editorUiState,
+      editorActions = editorActions,
+      primaryLayer = primaryLayer,
+      requiresEudrGuardrail = requiresEudrGuardrail,
+      pickTextFile = pickTextFile,
+      mapPreviewHeight = mapPreviewHeight,
+      selectedPreviewRow = selectedPreviewRow,
+      onSelectPreviewRow = { selectedPreviewRow = it },
+      importPreview = importPreview,
+      onImportPreviewChange = { importPreview = it },
+      importError = importError,
+      onImportErrorChange = { importError = it },
+    )
   }
 
   val otherDatasetCount = editorUiState.datasets.count { it.key != primaryLayer?.key }
   if (otherDatasetCount > 0) {
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Icon(
-        Icons.Outlined.Info,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.size(18.dp),
-      )
-      Text(
-        text =
-          pluralStringResource(
-            Res.plurals.wizard_other_datasets_note,
-            otherDatasetCount,
-            otherDatasetCount,
-          ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+    OtherDatasetsNote(otherDatasetCount)
+  }
+}
+
+@Composable
+private fun PrimaryMapLayerEditorRow(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+  primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
+  requiresEudrGuardrail: Boolean,
+  pickTextFile: TextFilePicker,
+  mapPreviewHeight: Dp,
+  selectedPreviewRow: String?,
+  onSelectPreviewRow: (String?) -> Unit,
+  importPreview: MapLayerImportPreview?,
+  onImportPreviewChange: (MapLayerImportPreview?) -> Unit,
+  importError: UiText?,
+  onImportErrorChange: (UiText?) -> Unit,
+) {
+  val surveyArea = editorUiState.details.surveyArea
+  val showingExampleFeatures =
+    uiState.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM && primaryLayer.rows.isEmpty()
+  val exampleLabels =
+    if (showingExampleFeatures) {
+      List(3) { index -> stringResource(Res.string.wizard_freeform_example_label, index + 1) }
+    } else {
+      emptyList()
     }
+  val mapDataset =
+    remember(primaryLayer, showingExampleFeatures, surveyArea, exampleLabels) {
+      if (showingExampleFeatures) {
+        seedPreviewFeaturesForFreeformLayer(primaryLayer, surveyArea) { number ->
+          exampleLabels.getOrElse(number - 1) { "Example $number" }
+        }
+      } else {
+        primaryLayer
+      }
+    }
+  // The map and its settings share a fixed height, and the settings scroll on their own (as in the
+  // survey editor), so the map stays in view while scrolling through long settings such as a
+  // sample design.
+  Row(
+    modifier = Modifier.fillMaxWidth().height(mapPreviewHeight),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalAlignment = Alignment.Top,
+  ) {
+    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+      key(uiState.mapFeatureSource, primaryLayer.geometryType) {
+        InteractiveLayerMapCard(
+          editor = editorActions,
+          dataset = mapDataset,
+          selectedRow = selectedPreviewRow,
+          onSelectRow = onSelectPreviewRow,
+          modifier = Modifier.fillMaxSize(),
+          geometryEditable =
+            !primaryLayer.isGenerated &&
+              uiState.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
+          showAddButtonInHeader = false,
+          backdropPolygons = surveyArea?.parts.orEmpty(),
+          isExamplePreview = showingExampleFeatures,
+        )
+      }
+    }
+
+    PrimaryLayerSettingsCard(
+      uiState = uiState,
+      actions = actions,
+      editorUiState = editorUiState,
+      editorActions = editorActions,
+      primaryLayer = primaryLayer,
+      requiresEudrGuardrail = requiresEudrGuardrail,
+      showingExampleFeatures = showingExampleFeatures,
+      pickTextFile = pickTextFile,
+      importPreview = importPreview,
+      onImportPreviewChange = onImportPreviewChange,
+      importError = importError,
+      onImportErrorChange = onImportErrorChange,
+    )
+  }
+}
+
+@Composable
+private fun PrimaryLayerSettingsCard(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+  primaryLayer: org.openforis.collectone.app.domain.model.editor.EntityDataset,
+  requiresEudrGuardrail: Boolean,
+  showingExampleFeatures: Boolean,
+  pickTextFile: TextFilePicker,
+  importPreview: MapLayerImportPreview?,
+  onImportPreviewChange: (MapLayerImportPreview?) -> Unit,
+  importError: UiText?,
+  onImportErrorChange: (UiText?) -> Unit,
+) {
+  ElevatedCard(
+    modifier = Modifier.width(400.dp).fillMaxHeight(),
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      WizardSectionTitle(stringResource(Res.string.wizard_primary_layer_settings))
+      OutlinedTextField(
+        value = primaryLayer.displayName,
+        onValueChange = actions::updatePrimaryLayerDisplayName,
+        label = { Text(stringResource(Res.string.wizard_map_layer_name)) },
+        placeholder = { Text(untitledMapLayerLabel()) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      when (uiState.mapFeatureSource) {
+        WizardMapFeatureSource.FIELD_FREEFORM ->
+          FreeformLayerSettings(
+            uiState = uiState,
+            actions = actions,
+            primaryLayer = primaryLayer,
+            requiresEudrGuardrail = requiresEudrGuardrail,
+            showingExampleFeatures = showingExampleFeatures,
+          )
+
+        WizardMapFeatureSource.SAMPLE_PLOTS ->
+          SamplePlotsLayerSettings(
+            uiState = uiState,
+            actions = actions,
+            editorUiState = editorUiState,
+            editorActions = editorActions,
+            primaryLayer = primaryLayer,
+            pickTextFile = pickTextFile,
+          )
+
+        WizardMapFeatureSource.IMPORT_FILE ->
+          ImportedLayerSettings(
+            actions = actions,
+            editorActions = editorActions,
+            primaryLayer = primaryLayer,
+            pickTextFile = pickTextFile,
+            importPreview = importPreview,
+            onImportPreviewChange = onImportPreviewChange,
+            importError = importError,
+            onImportErrorChange = onImportErrorChange,
+          )
+      }
+    }
+  }
+}
+
+@Composable
+private fun OtherDatasetsNote(otherDatasetCount: Int) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    Icon(
+      Icons.Outlined.Info,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(18.dp),
+    )
+    Text(
+      text =
+        pluralStringResource(
+          Res.plurals.wizard_other_datasets_note,
+          otherDatasetCount,
+          otherDatasetCount,
+        ),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }

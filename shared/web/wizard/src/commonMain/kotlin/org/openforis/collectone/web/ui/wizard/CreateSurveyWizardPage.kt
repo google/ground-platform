@@ -140,102 +140,17 @@ fun CreateSurveyWizardPage(
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-      when (uiState.currentStep) {
-        CreateSurveyWizardStep.OVERVIEW -> {
-          val scrollState = rememberScrollState()
-          WizardStepContainer(scrollState = scrollState) {
-            OverviewStepContent(
-              uiState = uiState,
-              actions = actions,
-              editorUiState = editorUiState,
-              editorActions = editorActions,
-              pickTextFile = pickTextFile,
-              scrollState = scrollState,
-            )
-          }
-        }
-        CreateSurveyWizardStep.MODE_AND_PURPOSE -> {
-          val scrollState = rememberScrollState()
-          WizardStepContainer(scrollState = scrollState) {
-            ModeAndPurposeStepContent(
-              uiState = uiState,
-              actions = actions,
-              editorUiState = editorUiState,
-              scrollState = scrollState,
-              isLibraryLoading = isLibraryLoading,
-            )
-          }
-        }
-        CreateSurveyWizardStep.SURVEY_AREA -> {
-          val scrollState = rememberScrollState()
-          WizardStepContainer(scrollState = scrollState) {
-            SurveyAreaStepContent(
-              uiState = uiState,
-              editorUiState = editorUiState,
-              editorActions = editorActions,
-              scrollState = scrollState,
-            )
-          }
-        }
-        CreateSurveyWizardStep.MAP_FEATURES ->
-          BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            // The map and its settings fill the step's visible height (less the container's
-            // padding), so once scrolled into view both fit on screen together.
-            val mapPreviewHeight =
-              (maxHeight - 64.dp).coerceIn(WizardMapPreviewMinHeight, WizardMapPreviewMaxHeight)
-            WizardStepContainer(maxWidth = WizardWideContentMaxWidth) {
-              MapFeaturesStepContent(
-                uiState = uiState,
-                actions = actions,
-                editorUiState = editorUiState,
-                editorActions = editorActions,
-                pickTextFile = pickTextFile,
-                sourceCollapsed =
-                  mapFeatureSourceExpanded?.not() ?: uiState.mapFeatureSourcePreselected,
-                onSourceCollapsedChange = { mapFeatureSourceExpanded = !it },
-                sourcePreselected =
-                  mapFeatureSourceExpanded == null && uiState.mapFeatureSourcePreselected,
-                mapPreviewHeight = mapPreviewHeight,
-              )
-            }
-          }
-        CreateSurveyWizardStep.FORM_QUESTIONS ->
-          FormQuestionsStepContent(
-            uiState = uiState,
-            editorUiState = editorUiState,
-            editorActions = editorActions,
-            isDarkTheme = isDarkTheme,
-          )
-        CreateSurveyWizardStep.SHARING -> {
-          val scrollState = rememberScrollState()
-          val careCardPosition = remember { CareCardPosition() }
-          Box(
-            modifier =
-              Modifier.fillMaxSize().onGloballyPositioned {
-                careCardPosition.viewportTop = it.positionInRoot().y
-              }
-          ) {
-            WizardStepContainer(scrollState = scrollState) {
-              SharingStepContent(
-                uiState = uiState,
-                actions = actions,
-                editorUiState = editorUiState,
-                editorActions = editorActions,
-                careCardPosition = careCardPosition,
-              )
-            }
-            // Keeps CARE conformity in view while the organizer edits the Sharing settings below.
-            WizardCareStickyChip(
-              uiState = uiState,
-              actions = actions,
-              editorUiState = editorUiState,
-              position = careCardPosition,
-              scrollState = scrollState,
-              modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
-            )
-          }
-        }
-      }
+      WizardStepBody(
+        uiState = uiState,
+        actions = actions,
+        editorUiState = editorUiState,
+        editorActions = editorActions,
+        isDarkTheme = isDarkTheme,
+        pickTextFile = pickTextFile,
+        isLibraryLoading = isLibraryLoading,
+        mapFeatureSourceExpanded = mapFeatureSourceExpanded,
+        onMapFeatureSourceExpandedChange = { mapFeatureSourceExpanded = it },
+      )
     }
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -246,15 +161,156 @@ fun CreateSurveyWizardPage(
     )
   }
 
+  WizardDialogs(
+    uiState = uiState,
+    actions = actions,
+    editorUiState = editorUiState,
+    isConfirmingDiscard = isConfirmingDiscard,
+    onDismissDiscard = { isConfirmingDiscard = false },
+  )
+}
+
+@Composable
+private fun WizardStepBody(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+  isDarkTheme: Boolean,
+  pickTextFile: TextFilePicker,
+  isLibraryLoading: Boolean,
+  mapFeatureSourceExpanded: Boolean?,
+  onMapFeatureSourceExpandedChange: (Boolean) -> Unit,
+) {
+  when (uiState.currentStep) {
+    CreateSurveyWizardStep.OVERVIEW -> {
+      val scrollState = rememberScrollState()
+      WizardStepContainer(scrollState = scrollState) {
+        OverviewStepContent(
+          uiState = uiState,
+          actions = actions,
+          editorUiState = editorUiState,
+          editorActions = editorActions,
+          pickTextFile = pickTextFile,
+          scrollState = scrollState,
+        )
+      }
+    }
+    CreateSurveyWizardStep.MODE_AND_PURPOSE -> {
+      val scrollState = rememberScrollState()
+      WizardStepContainer(scrollState = scrollState) {
+        ModeAndPurposeStepContent(
+          uiState = uiState,
+          actions = actions,
+          editorUiState = editorUiState,
+          scrollState = scrollState,
+          isLibraryLoading = isLibraryLoading,
+        )
+      }
+    }
+    CreateSurveyWizardStep.SURVEY_AREA -> {
+      val scrollState = rememberScrollState()
+      WizardStepContainer(scrollState = scrollState) {
+        SurveyAreaStepContent(
+          uiState = uiState,
+          editorUiState = editorUiState,
+          editorActions = editorActions,
+          scrollState = scrollState,
+        )
+      }
+    }
+    CreateSurveyWizardStep.MAP_FEATURES ->
+      BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // The map and its settings fill the step's visible height (less the container's
+        // padding), so once scrolled into view both fit on screen together.
+        val mapPreviewHeight =
+          (maxHeight - 64.dp).coerceIn(WizardMapPreviewMinHeight, WizardMapPreviewMaxHeight)
+        WizardStepContainer(maxWidth = WizardWideContentMaxWidth) {
+          MapFeaturesStepContent(
+            uiState = uiState,
+            actions = actions,
+            editorUiState = editorUiState,
+            editorActions = editorActions,
+            pickTextFile = pickTextFile,
+            sourceCollapsed =
+              mapFeatureSourceExpanded?.not() ?: uiState.mapFeatureSourcePreselected,
+            onSourceCollapsedChange = { onMapFeatureSourceExpandedChange(!it) },
+            sourcePreselected =
+              mapFeatureSourceExpanded == null && uiState.mapFeatureSourcePreselected,
+            mapPreviewHeight = mapPreviewHeight,
+          )
+        }
+      }
+    CreateSurveyWizardStep.FORM_QUESTIONS ->
+      FormQuestionsStepContent(
+        uiState = uiState,
+        editorUiState = editorUiState,
+        editorActions = editorActions,
+        isDarkTheme = isDarkTheme,
+      )
+    CreateSurveyWizardStep.SHARING ->
+      SharingStepWithStickyCare(
+        uiState = uiState,
+        actions = actions,
+        editorUiState = editorUiState,
+        editorActions = editorActions,
+      )
+  }
+}
+
+@Composable
+private fun SharingStepWithStickyCare(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+) {
+  val scrollState = rememberScrollState()
+  val careCardPosition = remember { CareCardPosition() }
+  Box(
+    modifier =
+      Modifier.fillMaxSize().onGloballyPositioned {
+        careCardPosition.viewportTop = it.positionInRoot().y
+      }
+  ) {
+    WizardStepContainer(scrollState = scrollState) {
+      SharingStepContent(
+        uiState = uiState,
+        actions = actions,
+        editorUiState = editorUiState,
+        editorActions = editorActions,
+        careCardPosition = careCardPosition,
+      )
+    }
+    // Keeps CARE conformity in view while the organizer edits the Sharing settings below.
+    WizardCareStickyChip(
+      uiState = uiState,
+      actions = actions,
+      editorUiState = editorUiState,
+      position = careCardPosition,
+      scrollState = scrollState,
+      modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
+    )
+  }
+}
+
+@Composable
+private fun WizardDialogs(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  isConfirmingDiscard: Boolean,
+  onDismissDiscard: () -> Unit,
+) {
   if (isConfirmingDiscard) {
     AlertDialog(
-      onDismissRequest = { isConfirmingDiscard = false },
+      onDismissRequest = onDismissDiscard,
       title = { Text(stringResource(Res.string.wizard_discard_title)) },
       text = { Text(stringResource(Res.string.wizard_discard_body)) },
       confirmButton = {
         TextButton(
           onClick = {
-            isConfirmingDiscard = false
+            onDismissDiscard()
             actions.cancelWizard()
           }
         ) {
@@ -262,7 +318,7 @@ fun CreateSurveyWizardPage(
         }
       },
       dismissButton = {
-        TextButton(onClick = { isConfirmingDiscard = false }) {
+        TextButton(onClick = onDismissDiscard) {
           Text(stringResource(Res.string.wizard_keep_editing))
         }
       },

@@ -167,11 +167,56 @@ internal fun OverviewStepContent(
 
   WizardOverviewHeroGraphic()
 
+  SurveyIdentityCard(
+    uiState = uiState,
+    actions = actions,
+    showTitleError = showTitleError,
+    titleFocusRequester = titleFocusRequester,
+    onTitleFocusChanged = { isFocused ->
+      if (isFocused) {
+        if (!titleAutoFocused) titleHadFocus = true
+      } else {
+        titleAutoFocused = false
+        if (titleHadFocus) titleBlurredAfterFocus = true
+      }
+    },
+    onPositioned = { identityCardY = it },
+  )
+
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      LanguageSelectorSection(uiState = editorUiState, actions = editorActions)
+    }
+  }
+
+  StartMethodCard(
+    uiState = uiState,
+    actions = actions,
+    showStartMethodError = showStartMethodError,
+    pickTextFile = pickTextFile,
+    onPositioned = { startMethodCardY = it },
+  )
+}
+
+@Composable
+private fun SurveyIdentityCard(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  showTitleError: Boolean,
+  titleFocusRequester: FocusRequester,
+  onTitleFocusChanged: (Boolean) -> Unit,
+  onPositioned: (Int) -> Unit,
+) {
   ElevatedCard(
     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
     modifier =
       Modifier.fillMaxWidth()
-        .onGloballyPositioned { identityCardY = it.positionInParent().y.toInt() }
+        .onGloballyPositioned { onPositioned(it.positionInParent().y.toInt()) }
         .then(
           if (showTitleError) {
             Modifier.border(
@@ -201,12 +246,7 @@ internal fun OverviewStepContent(
         isError = showTitleError,
         modifier =
           Modifier.fillMaxWidth().focusRequester(titleFocusRequester).onFocusChanged { focusState ->
-            if (focusState.isFocused) {
-              if (!titleAutoFocused) titleHadFocus = true
-            } else {
-              titleAutoFocused = false
-              if (titleHadFocus) titleBlurredAfterFocus = true
-            }
+            onTitleFocusChanged(focusState.isFocused)
           },
       )
       OutlinedTextField(
@@ -222,48 +262,54 @@ internal fun OverviewStepContent(
       // Organizers who aren't in any organization can only create personal surveys, so there's
       // nothing to choose.
       if (uiState.memberOrganizations.isNotEmpty() || uiState.selectedOrganization != null) {
-        val orgOptions =
-          remember(uiState.memberOrganizations, uiState.selectedOrganization) {
-            buildList {
-              add(NoOrganizationOption)
-              addAll(uiState.memberOrganizations)
-              val sel = uiState.selectedOrganization
-              if (sel != null && none { it.id == sel.id }) add(sel)
-            }
-          }
-        val noOrganization = stringResource(Res.string.wizard_no_organization)
-        DropdownSelector(
-          label = stringResource(Res.string.wizard_organization),
-          selectedText = uiState.selectedOrganization?.name ?: noOrganization,
-          options = orgOptions,
-          optionText = { if (it.id.isEmpty()) noOrganization else it.name },
-          onSelect = { picked -> actions.selectOrganization(picked.id.ifBlank { null }) },
-        )
-        Text(
-          text = stringResource(Res.string.wizard_organization_supporting),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        OrganizationSelectorSection(uiState = uiState, onSelect = actions::selectOrganization)
       }
     }
   }
+}
 
-  ElevatedCard(
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-  ) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      LanguageSelectorSection(uiState = editorUiState, actions = editorActions)
+@Composable
+private fun OrganizationSelectorSection(
+  uiState: CreateSurveyWizardUiState,
+  onSelect: (String?) -> Unit,
+) {
+  val orgOptions =
+    remember(uiState.memberOrganizations, uiState.selectedOrganization) {
+      buildList {
+        add(NoOrganizationOption)
+        addAll(uiState.memberOrganizations)
+        val sel = uiState.selectedOrganization
+        if (sel != null && none { it.id == sel.id }) add(sel)
+      }
     }
-  }
+  val noOrganization = stringResource(Res.string.wizard_no_organization)
+  DropdownSelector(
+    label = stringResource(Res.string.wizard_organization),
+    selectedText = uiState.selectedOrganization?.name ?: noOrganization,
+    options = orgOptions,
+    optionText = { if (it.id.isEmpty()) noOrganization else it.name },
+    onSelect = { picked -> onSelect(picked.id.ifBlank { null }) },
+  )
+  Text(
+    text = stringResource(Res.string.wizard_organization_supporting),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
 
+@Composable
+private fun StartMethodCard(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  showStartMethodError: Boolean,
+  pickTextFile: TextFilePicker,
+  onPositioned: (Int) -> Unit,
+) {
   ElevatedCard(
     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
     modifier =
       Modifier.fillMaxWidth()
-        .onGloballyPositioned { startMethodCardY = it.positionInParent().y.toInt() }
+        .onGloballyPositioned { onPositioned(it.positionInParent().y.toInt()) }
         .then(
           if (showStartMethodError) {
             Modifier.border(
@@ -310,127 +356,144 @@ internal fun OverviewStepContent(
 
       when (uiState.startMethod) {
         WizardStartMethod.FROM_SCRATCH -> Unit
-        WizardStartMethod.COPY_EXISTING -> {
-          if (uiState.existingSurveys.isEmpty()) {
-            Text(
-              text = stringResource(Res.string.wizard_no_surveys_to_copy),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.error,
-            )
-          } else {
-            val selectedSurvey =
-              uiState.existingSurveys.firstOrNull { it.id == uiState.copySourceSurveyId }
-                ?: uiState.existingSurveys.first()
-            DropdownSelector(
-              label = stringResource(Res.string.wizard_copy_source_label),
-              selectedText = "${selectedSurvey.title} (${selectedSurvey.location})",
-              options = uiState.existingSurveys,
-              optionText = { "${it.title} (${it.location})" },
-              onSelect = { actions.selectCopySourceSurvey(it.id) },
-            )
-            Text(
-              text = stringResource(Res.string.wizard_copy_source_supporting),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-        WizardStartMethod.IMPORT_XFORMS -> {
-          Text(
-            text = stringResource(Res.string.wizard_import_supported_formats),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-          ) {
-            OutlinedButton(
-              onClick = {
-                pickTextFile(WIZARD_IMPORT_FILE_ACCEPT) { result ->
-                  when (result) {
-                    is TextFilePickResult.Picked ->
-                      actions.importXFormsXml(result.fileName, result.text)
-                    else -> Unit
-                  }
-                }
-              }
-            ) {
-              Icon(
-                Icons.Outlined.UploadFile,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(Modifier.width(6.dp))
-              Text(
-                stringResource(
-                  if (uiState.importedXForms != null) Res.string.wizard_import_choose_another_file
-                  else Res.string.wizard_import_choose_file
-                )
-              )
-            }
-            uiState.importedXForms?.let { imported ->
-              val plotCount = uiState.selectedCepProject?.plotDataset?.rows?.size ?: 0
-              val questionCount = imported.form.questions.size
-              val questions =
-                pluralStringResource(
-                  Res.plurals.wizard_import_questions,
-                  questionCount,
-                  questionCount,
-                )
-              val parsedSummary =
-                if (plotCount > 0) {
-                  stringResource(
-                    Res.string.wizard_import_parsed_with_plots,
-                    questions,
-                    pluralStringResource(
-                      Res.plurals.wizard_import_sample_plots,
-                      plotCount,
-                      plotCount,
-                    ),
-                  )
-                } else {
-                  stringResource(Res.string.wizard_import_parsed, questions)
-                }
-              Column(modifier = Modifier.weight(1f)) {
-                Text(
-                  text = "${uiState.importedXFormsFileName}: ${imported.form.title}",
-                  style = MaterialTheme.typography.titleSmall,
-                  fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                  text = parsedSummary,
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.primary,
-                )
-              }
-              IconButton(onClick = actions::clearImportedXForms) {
-                Icon(
-                  Icons.Outlined.Close,
-                  contentDescription = stringResource(Res.string.wizard_import_clear_file),
-                )
-              }
-            }
-          }
-          if (uiState.importedCepProjects.size > 1) {
-            val selectedCep = uiState.selectedCepProject ?: uiState.importedCepProjects.first()
-            DropdownSelector(
-              label =
-                stringResource(
-                  Res.string.wizard_import_cep_archive_label,
-                  uiState.importedCepProjects.size,
-                ),
-              selectedText = "${selectedCep.projectTitle} (${selectedCep.fileName})",
-              options = uiState.importedCepProjects,
-              optionText = { "${it.projectTitle} (${it.fileName})" },
-              onSelect = { actions.selectImportedCepProject(it.fileName) },
-            )
-          }
-          uiState.importErrorMessage?.let { errorMsg ->
-            ValidationErrorBanner(message = errorMsg.resolve())
+        WizardStartMethod.COPY_EXISTING -> CopyExistingSurveySection(uiState, actions)
+        WizardStartMethod.IMPORT_XFORMS -> ImportXFormsSection(uiState, actions, pickTextFile)
+      }
+    }
+  }
+}
+
+@Composable
+private fun CopyExistingSurveySection(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+) {
+  if (uiState.existingSurveys.isEmpty()) {
+    Text(
+      text = stringResource(Res.string.wizard_no_surveys_to_copy),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.error,
+    )
+    return
+  }
+  val selectedSurvey =
+    uiState.existingSurveys.firstOrNull { it.id == uiState.copySourceSurveyId }
+      ?: uiState.existingSurveys.first()
+  DropdownSelector(
+    label = stringResource(Res.string.wizard_copy_source_label),
+    selectedText = "${selectedSurvey.title} (${selectedSurvey.location})",
+    options = uiState.existingSurveys,
+    optionText = { "${it.title} (${it.location})" },
+    onSelect = { actions.selectCopySourceSurvey(it.id) },
+  )
+  Text(
+    text = stringResource(Res.string.wizard_copy_source_supporting),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
+
+@Composable
+private fun ImportXFormsSection(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  pickTextFile: TextFilePicker,
+) {
+  Text(
+    text = stringResource(Res.string.wizard_import_supported_formats),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    OutlinedButton(
+      onClick = {
+        pickTextFile(WIZARD_IMPORT_FILE_ACCEPT) { result ->
+          when (result) {
+            is TextFilePickResult.Picked -> actions.importXFormsXml(result.fileName, result.text)
+            else -> Unit
           }
         }
       }
+    ) {
+      Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(6.dp))
+      Text(
+        stringResource(
+          if (uiState.importedXForms != null) Res.string.wizard_import_choose_another_file
+          else Res.string.wizard_import_choose_file
+        )
+      )
     }
+    uiState.importedXForms?.let { imported ->
+      ImportedXFormsSummary(
+        fileName = uiState.importedXFormsFileName,
+        formTitle = imported.form.title,
+        questionCount = imported.form.questions.size,
+        plotCount = uiState.selectedCepProject?.plotDataset?.rows?.size ?: 0,
+        onClear = actions::clearImportedXForms,
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+  if (uiState.importedCepProjects.size > 1) {
+    val selectedCep = uiState.selectedCepProject ?: uiState.importedCepProjects.first()
+    DropdownSelector(
+      label =
+        stringResource(
+          Res.string.wizard_import_cep_archive_label,
+          uiState.importedCepProjects.size,
+        ),
+      selectedText = "${selectedCep.projectTitle} (${selectedCep.fileName})",
+      options = uiState.importedCepProjects,
+      optionText = { "${it.projectTitle} (${it.fileName})" },
+      onSelect = { actions.selectImportedCepProject(it.fileName) },
+    )
+  }
+  uiState.importErrorMessage?.let { errorMsg ->
+    ValidationErrorBanner(message = errorMsg.resolve())
+  }
+}
+
+@Composable
+private fun ImportedXFormsSummary(
+  fileName: String?,
+  formTitle: String,
+  questionCount: Int,
+  plotCount: Int,
+  onClear: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val questions =
+    pluralStringResource(Res.plurals.wizard_import_questions, questionCount, questionCount)
+  val parsedSummary =
+    if (plotCount > 0) {
+      stringResource(
+        Res.string.wizard_import_parsed_with_plots,
+        questions,
+        pluralStringResource(Res.plurals.wizard_import_sample_plots, plotCount, plotCount),
+      )
+    } else {
+      stringResource(Res.string.wizard_import_parsed, questions)
+    }
+  Column(modifier = modifier) {
+    Text(
+      text = "$fileName: $formTitle",
+      style = MaterialTheme.typography.titleSmall,
+      fontWeight = FontWeight.SemiBold,
+    )
+    Text(
+      text = parsedSummary,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.primary,
+    )
+  }
+  IconButton(onClick = onClear) {
+    Icon(
+      Icons.Outlined.Close,
+      contentDescription = stringResource(Res.string.wizard_import_clear_file),
+    )
   }
 }

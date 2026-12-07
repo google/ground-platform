@@ -126,29 +126,16 @@ internal fun FormQuestionsStepContent(
   var showAddDataTable by remember { mutableStateOf(false) }
   val choiceDatasetCreation = rememberChoiceDatasetCreationState()
   ChoiceDatasetCreationDialogs(choiceDatasetCreation, editorUiState, editorActions)
-  if (showAddForm) {
-    AddFormDialog(
-      actions = editorActions,
-      onDismiss = { showAddForm = false },
-      library = editorUiState.library,
-    )
-  }
-  if (showAddMapLayer) {
-    org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog(
-      uiState = editorUiState,
-      actions = editorActions,
-      onDismiss = { showAddMapLayer = false },
-      offerTemplates = true,
-    )
-  }
-  if (showAddDataTable) {
-    org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog(
-      actions = editorActions,
-      onDismiss = { showAddDataTable = false },
-      library = editorUiState.library,
-      onAddFromTemplate = { editorActions.addFormFromTemplate(it, openDataset = true) },
-    )
-  }
+  FormQuestionsAddDialogs(
+    editorUiState = editorUiState,
+    editorActions = editorActions,
+    showAddForm = showAddForm,
+    onDismissAddForm = { showAddForm = false },
+    showAddMapLayer = showAddMapLayer,
+    onDismissAddMapLayer = { showAddMapLayer = false },
+    showAddDataTable = showAddDataTable,
+    onDismissAddDataTable = { showAddDataTable = false },
+  )
 
   Row(modifier = Modifier.fillMaxSize()) {
     if (showOutline) {
@@ -174,49 +161,106 @@ internal fun FormQuestionsStepContent(
     }
     VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-      when {
-        selectedDataset != null ->
-          key(selectedDataset.key) {
-            EntityDatasetEditor(editorUiState, editorActions, selectedDataset)
-          }
-        selectedForm != null ->
-          key(selectedForm.key) {
-            val formEditor =
-              remember(selectedForm.key) { editorActions.formEditor(selectedForm.key) }
-            FormEditorPage(
-              viewModels = formEditor,
-              isDarkTheme = isDarkTheme,
-              modifier = Modifier.fillMaxSize(),
-              onCreateDataset = { editorActions.createDatasetForForm(selectedForm.key) },
-              // The primary Form is wired to the primary Map layer, so only others can be
-              // deleted.
-              onDelete =
-                if (selectedForm.key != primaryForm?.key) {
-                  { editorActions.deleteForm(selectedForm.key) }
-                } else {
-                  null
-                },
-              onSaveToModeChange = { editorActions.setFormSaveToMode(selectedForm.key, it) },
-              onOpenDataset = { id ->
-                editorUiState.datasets
-                  .firstOrNull { it.id == id }
-                  ?.let { editorActions.select(SurveyEditorSection.Dataset(it.key)) }
-              },
-              onOpenForm = { formKey -> editorActions.select(SurveyEditorSection.Form(formKey)) },
-              onCreateChoiceDataset = { kind, questionKey ->
-                showOutline = true
-                choiceDatasetCreation.request(selectedForm.key, questionKey, kind)
-              },
-            )
-          }
-        else ->
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Button(onClick = { editorActions.addForm() }) {
-              Text(stringResource(Res.string.wizard_add_form))
-            }
-          }
-      }
+      FormQuestionsEditorPane(
+        editorUiState = editorUiState,
+        editorActions = editorActions,
+        primaryFormKey = primaryForm?.key,
+        selectedDataset = selectedDataset,
+        selectedFormKey = selectedForm?.key,
+        isDarkTheme = isDarkTheme,
+        onCreateChoiceDataset = { formKey, kind, questionKey ->
+          showOutline = true
+          choiceDatasetCreation.request(formKey, questionKey, kind)
+        },
+      )
     }
+  }
+}
+
+@Composable
+private fun FormQuestionsAddDialogs(
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+  showAddForm: Boolean,
+  onDismissAddForm: () -> Unit,
+  showAddMapLayer: Boolean,
+  onDismissAddMapLayer: () -> Unit,
+  showAddDataTable: Boolean,
+  onDismissAddDataTable: () -> Unit,
+) {
+  if (showAddForm) {
+    AddFormDialog(
+      actions = editorActions,
+      onDismiss = onDismissAddForm,
+      library = editorUiState.library,
+    )
+  }
+  if (showAddMapLayer) {
+    org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog(
+      uiState = editorUiState,
+      actions = editorActions,
+      onDismiss = onDismissAddMapLayer,
+      offerTemplates = true,
+    )
+  }
+  if (showAddDataTable) {
+    org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog(
+      actions = editorActions,
+      onDismiss = onDismissAddDataTable,
+      library = editorUiState.library,
+      onAddFromTemplate = { editorActions.addFormFromTemplate(it, openDataset = true) },
+    )
+  }
+}
+
+@Composable
+private fun FormQuestionsEditorPane(
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+  primaryFormKey: String?,
+  selectedDataset: EntityDataset?,
+  selectedFormKey: String?,
+  isDarkTheme: Boolean,
+  onCreateChoiceDataset: (formKey: String, kind: DatasetKind, questionKey: String) -> Unit,
+) {
+  when {
+    selectedDataset != null ->
+      key(selectedDataset.key) {
+        EntityDatasetEditor(editorUiState, editorActions, selectedDataset)
+      }
+    selectedFormKey != null ->
+      key(selectedFormKey) {
+        val formEditor = remember(selectedFormKey) { editorActions.formEditor(selectedFormKey) }
+        FormEditorPage(
+          viewModels = formEditor,
+          isDarkTheme = isDarkTheme,
+          modifier = Modifier.fillMaxSize(),
+          onCreateDataset = { editorActions.createDatasetForForm(selectedFormKey) },
+          // The primary Form is wired to the primary Map layer, so only others can be deleted.
+          onDelete =
+            if (selectedFormKey != primaryFormKey) {
+              { editorActions.deleteForm(selectedFormKey) }
+            } else {
+              null
+            },
+          onSaveToModeChange = { editorActions.setFormSaveToMode(selectedFormKey, it) },
+          onOpenDataset = { id ->
+            editorUiState.datasets
+              .firstOrNull { it.id == id }
+              ?.let { editorActions.select(SurveyEditorSection.Dataset(it.key)) }
+          },
+          onOpenForm = { formKey -> editorActions.select(SurveyEditorSection.Form(formKey)) },
+          onCreateChoiceDataset = { kind, questionKey ->
+            onCreateChoiceDataset(selectedFormKey, kind, questionKey)
+          },
+        )
+      }
+    else ->
+      Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Button(onClick = { editorActions.addForm() }) {
+          Text(stringResource(Res.string.wizard_add_form))
+        }
+      }
   }
 }
 

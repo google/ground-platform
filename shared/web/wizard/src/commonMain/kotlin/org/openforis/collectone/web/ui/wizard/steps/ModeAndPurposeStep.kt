@@ -96,11 +96,30 @@ internal fun ModeAndPurposeStepContent(
     )
   }
 
+  PurposeSelectionCard(
+    uiState = uiState,
+    actions = actions,
+    editorUiState = editorUiState,
+    isLibraryLoading = isLibraryLoading,
+    onCardPositioned = { purposeCardY = it },
+    onOtherInputPositioned = { otherInputY = it },
+  )
+}
+
+@Composable
+private fun PurposeSelectionCard(
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+  editorUiState: SurveyEditorUiState,
+  isLibraryLoading: Boolean,
+  onCardPositioned: (Int) -> Unit,
+  onOtherInputPositioned: (Int) -> Unit,
+) {
   ElevatedCard(
     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
     modifier =
       Modifier.fillMaxWidth()
-        .onGloballyPositioned { purposeCardY = it.positionInParent().y.toInt() }
+        .onGloballyPositioned { onCardPositioned(it.positionInParent().y.toInt()) }
         .then(
           if (uiState.isPurposeInvalid) {
             Modifier.border(
@@ -141,7 +160,7 @@ internal fun ModeAndPurposeStepContent(
         otherPurposeText = editorUiState.details.otherPurpose,
         onOtherPurposeTextChange = actions::updateOtherPurpose,
         isError = uiState.isPurposeInvalid,
-        onOtherInputPositioned = { otherInputY = it },
+        onOtherInputPositioned = onOtherInputPositioned,
         isLoading = isLibraryLoading,
       )
 

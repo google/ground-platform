@@ -120,6 +120,19 @@ internal fun SurveyAreaStepContent(
     }
   }
 
+  SurveyImagerySourcesCard(
+    uiState = uiState,
+    editorUiState = editorUiState,
+    editorActions = editorActions,
+  )
+}
+
+@Composable
+private fun SurveyImagerySourcesCard(
+  uiState: CreateSurveyWizardUiState,
+  editorUiState: SurveyEditorUiState,
+  editorActions: SurveyEditorActions,
+) {
   val orgImagery = uiState.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
   val globalImagery =
     (editorUiState.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }

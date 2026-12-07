@@ -75,76 +75,14 @@ private fun WizardInlineStepper(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     CreateSurveyWizardStep.entries.forEachIndexed { index, step ->
-      val isCurrent = step == currentStep
-      val isCompleted = step.ordinal < currentStep.ordinal
-      val isNext = step.ordinal == currentStep.ordinal + 1
-      val isClickable = isCompleted || isNext
-      val stepChipShape = RoundedCornerShape(18.dp)
-      Surface(
-        shape = stepChipShape,
-        color =
-          when {
-            isCurrent -> MaterialTheme.colorScheme.primaryContainer
-            isCompleted -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
-            else -> MaterialTheme.colorScheme.surfaceContainer
-          },
-        contentColor =
-          when {
-            isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
-            isCompleted -> MaterialTheme.colorScheme.onSecondaryContainer
-            isNext && canAdvanceFromCurrent -> MaterialTheme.colorScheme.onSurface
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-          },
-        border = if (isCurrent) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
-        modifier =
-          Modifier.clip(stepChipShape).clickable(enabled = isClickable) { onSelectStep(step) },
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-          Box(
-            modifier =
-              Modifier.size(18.dp)
-                .background(
-                  color =
-                    when {
-                      isCurrent -> MaterialTheme.colorScheme.primary
-                      isCompleted -> MaterialTheme.colorScheme.secondary
-                      else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                    },
-                  shape = CircleShape,
-                ),
-            contentAlignment = Alignment.Center,
-          ) {
-            if (isCompleted) {
-              Icon(
-                Icons.Outlined.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondary,
-                modifier = Modifier.size(12.dp),
-              )
-            } else {
-              Text(
-                text = "${step.stepNumber}",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color =
-                  if (isCurrent) MaterialTheme.colorScheme.onPrimary
-                  else MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-          Text(
-            text = stringResource(step.labelRes),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
+      WizardStepChip(
+        step = step,
+        isCurrent = step == currentStep,
+        isCompleted = step.ordinal < currentStep.ordinal,
+        isNext = step.ordinal == currentStep.ordinal + 1,
+        canAdvanceFromCurrent = canAdvanceFromCurrent,
+        onClick = { onSelectStep(step) },
+      )
       if (index < CreateSurveyWizardStep.entries.lastIndex) {
         Text(
           text = "→",
@@ -152,6 +90,83 @@ private fun WizardInlineStepper(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
+    }
+  }
+}
+
+@Composable
+private fun WizardStepChip(
+  step: CreateSurveyWizardStep,
+  isCurrent: Boolean,
+  isCompleted: Boolean,
+  isNext: Boolean,
+  canAdvanceFromCurrent: Boolean,
+  onClick: () -> Unit,
+) {
+  val stepChipShape = RoundedCornerShape(18.dp)
+  Surface(
+    shape = stepChipShape,
+    color =
+      when {
+        isCurrent -> MaterialTheme.colorScheme.primaryContainer
+        isCompleted -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+        else -> MaterialTheme.colorScheme.surfaceContainer
+      },
+    contentColor =
+      when {
+        isCurrent -> MaterialTheme.colorScheme.onPrimaryContainer
+        isCompleted -> MaterialTheme.colorScheme.onSecondaryContainer
+        isNext && canAdvanceFromCurrent -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+      },
+    border = if (isCurrent) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null,
+    modifier =
+      Modifier.clip(stepChipShape).clickable(enabled = isCompleted || isNext, onClick = onClick),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+      Box(
+        modifier =
+          Modifier.size(18.dp)
+            .background(
+              color =
+                when {
+                  isCurrent -> MaterialTheme.colorScheme.primary
+                  isCompleted -> MaterialTheme.colorScheme.secondary
+                  else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                },
+              shape = CircleShape,
+            ),
+        contentAlignment = Alignment.Center,
+      ) {
+        if (isCompleted) {
+          Icon(
+            Icons.Outlined.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondary,
+            modifier = Modifier.size(12.dp),
+          )
+        } else {
+          Text(
+            text = "${step.stepNumber}",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color =
+              if (isCurrent) MaterialTheme.colorScheme.onPrimary
+              else MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+      Text(
+        text = stringResource(step.labelRes),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
   }
 }
@@ -165,7 +180,6 @@ internal fun WizardBottomBar(
   val step = uiState.currentStep
   val isFirst = step == CreateSurveyWizardStep.OVERVIEW
   val isLast = step == CreateSurveyWizardStep.SHARING
-  val hasActiveValidationError = uiState.currentStepValidationMessage != null
   Surface(
     color = MaterialTheme.colorScheme.surface,
     tonalElevation = 2.dp,
@@ -176,25 +190,12 @@ internal fun WizardBottomBar(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!isFirst) {
-          OutlinedButton(onClick = actions::previousStep) {
-            Icon(
-              Icons.AutoMirrored.Outlined.ArrowBack,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.wizard_back))
-          }
-        } else {
-          TextButton(onClick = onCancelClick) { Text(stringResource(Res.string.wizard_cancel)) }
-        }
-      }
-      Box(
-        modifier = Modifier.weight(1f),
-        contentAlignment = Alignment.Center,
-      ) {
+      WizardBottomLeadingAction(
+        isFirst = isFirst,
+        onBack = actions::previousStep,
+        onCancel = onCancelClick,
+      )
+      Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
         WizardInlineStepper(
           currentStep = uiState.currentStep,
           canAdvanceFromCurrent = uiState.canProceedFromCurrentStep,
@@ -205,69 +206,104 @@ internal fun WizardBottomBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        if (hasActiveValidationError) {
-          Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            shape = RoundedCornerShape(18.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-              Icon(
-                Icons.Outlined.ErrorOutline,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(16.dp),
-              )
-              Text(
-                text = stringResource(Res.string.wizard_required_field_missing),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-              )
-            }
-          }
-        }
+        if (uiState.currentStepValidationMessage != null) WizardValidationErrorChip()
         if (uiState.canSkipCurrentStep) {
           TextButton(onClick = actions::skipStep) {
             Text(stringResource(Res.string.wizard_skip_for_now))
           }
         }
-        if (isLast) {
-          Button(
-            onClick = actions::finishWizard,
-            enabled = uiState.canProceedFromCurrentStep && !uiState.isFinishing,
-          ) {
-            if (uiState.isFinishing) {
-              CircularProgressIndicator(
-                modifier = Modifier.size(16.dp),
-                strokeWidth = 2.dp,
-                color = LocalContentColor.current,
-              )
-              Spacer(Modifier.width(8.dp))
-              Text(stringResource(Res.string.wizard_saving_survey))
-            } else {
-              Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(Modifier.width(6.dp))
-              Text(stringResource(Res.string.wizard_create_survey))
-            }
-          }
-        } else {
-          Button(onClick = actions::nextStep) {
-            Text(stringResource(Res.string.wizard_next))
-            Spacer(Modifier.width(6.dp))
-            Icon(
-              Icons.AutoMirrored.Outlined.ArrowForward,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          }
-        }
+        WizardPrimaryActionButton(isLast = isLast, uiState = uiState, actions = actions)
       }
+    }
+  }
+}
+
+@Composable
+private fun WizardBottomLeadingAction(
+  isFirst: Boolean,
+  onBack: () -> Unit,
+  onCancel: () -> Unit,
+) {
+  Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (!isFirst) {
+      OutlinedButton(onClick = onBack) {
+        Icon(
+          Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.wizard_back))
+      }
+    } else {
+      TextButton(onClick = onCancel) { Text(stringResource(Res.string.wizard_cancel)) }
+    }
+  }
+}
+
+@Composable
+private fun WizardValidationErrorChip() {
+  Surface(
+    color = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    shape = RoundedCornerShape(18.dp),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        Icons.Outlined.ErrorOutline,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.error,
+        modifier = Modifier.size(16.dp),
+      )
+      Text(
+        text = stringResource(Res.string.wizard_required_field_missing),
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onErrorContainer,
+      )
+    }
+  }
+}
+
+@Composable
+private fun WizardPrimaryActionButton(
+  isLast: Boolean,
+  uiState: CreateSurveyWizardUiState,
+  actions: CreateSurveyWizardActions,
+) {
+  if (isLast) {
+    Button(
+      onClick = actions::finishWizard,
+      enabled = uiState.canProceedFromCurrentStep && !uiState.isFinishing,
+    ) {
+      if (uiState.isFinishing) {
+        CircularProgressIndicator(
+          modifier = Modifier.size(16.dp),
+          strokeWidth = 2.dp,
+          color = LocalContentColor.current,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.wizard_saving_survey))
+      } else {
+        Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.wizard_create_survey))
+      }
+    }
+  } else {
+    Button(onClick = actions::nextStep) {
+      Text(stringResource(Res.string.wizard_next))
+      Spacer(Modifier.width(6.dp))
+      Icon(
+        Icons.AutoMirrored.Outlined.ArrowForward,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
     }
   }
 }
