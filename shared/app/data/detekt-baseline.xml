@@ -5,7 +5,6 @@
     <ID>ComplexCondition:OutboxCoalescer.kt$OutboxCoalescer$a.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED || a.peer_data_visibility != PeerDataVisibility.PEER_DATA_VISIBILITY_UNSPECIFIED || a.collector_consent_required || a.collector_consent_text.isNotEmpty() || a.care_sovereignty_applied || a.owner_id.isNotEmpty() || a.default_role != Role.ROLE_UNSPECIFIED</ID>
     <ID>ComplexCondition:RecordFolds.kt$RecordFolds$isPatch &amp;&amp; !isInitialCreate &amp;&amp; m.isQueued() &amp;&amp; before == Triple(saved, workingCopy, acl)</ID>
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$fun coalesce(outbox: List&lt;PendingMutation&gt;, new: PendingMutation): List&lt;PendingMutation&gt;</ID>
-    <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun dataKeys(m: DataMutation): Set&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun surveyKeys(m: SurveyMutation): Set&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:OutboxCoalescer.kt$OutboxCoalescer$private fun withoutKeys(mutation: PendingMutation, newKeys: Set&lt;String&gt;): PendingMutation?</ID>
     <ID>CyclomaticComplexMethod:PlacesGeocoder.kt$PlacesResponseMapper$private fun toPlace( feature: JsonObject, index: Int, query: String, near: SurveyMapAnchor, defaultSubtitle: String, ): SurveyPlaceItem</ID>
@@ -16,7 +15,6 @@
     <ID>CyclomaticComplexMethod:RecordFolds.kt$RecordFolds$fun survey( base: SurveyBase?, surveyId: String, pending: List&lt;PendingMutation&gt;, ): Folded&lt;SurveyBase&gt;</ID>
     <ID>CyclomaticComplexMethod:SurveyMutationDiffs.kt$SurveyMutationDiffs$fun acl(old: SurveyAcl, new: SurveyAcl): List&lt;SurveyMutation&gt;</ID>
     <ID>CyclomaticComplexMethod:SurveyMutationDiffs.kt$SurveyMutationDiffs$fun survey(old: SurveyDef, new: SurveyDef): List&lt;SurveyMutation&gt;</ID>
-    <ID>CyclomaticComplexMethod:SyncCoordinator.kt$SyncCoordinator$private suspend fun executePendingSync()</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:PlacesGeocoder.kt$PlacesResponseMapper$(w, s, e, n)</ID>
     <ID>EmptyFunctionBlock:PushSubscriptionClient.kt$NoopPushSubscriptionClient${}</ID>
     <ID>LongMethod:RecordedMutations.kt$internal fun RecordingTransaction.recordData( recorder: OutboxRecorder, surveyId: String, before: DataSnapshot, )</ID>
