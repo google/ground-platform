@@ -320,8 +320,21 @@
   <string name="formeditor_any_date">ວັນທີໃດກໍໄດ້</string>
   <string name="formeditor_minimum_selections">ຈຳນວນການເລືອກຕ່ຳສຸດ</string>
   <string name="formeditor_maximum_selections">ຈຳນວນການເລືອກສູງສຸດ</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">ຂໍ້ຄວາມຂໍ້ຜິດພາດ (ບໍ່ບັງຄັບ)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">ຂໍ້ຄວາມຂໍ້ຜິດພາດສຳລັບຮູບແບບນີ້</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">ຂໍ້ຄວາມຂໍ້ຜິດພາດສຳລັບກົດທີ່ກຳນົດເອງນີ້</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">ຂໍ້ຄວາມຂໍ້ຜິດພາດສຳລັບຮູບແບບ ແລະ ກົດທີ່ກຳນົດເອງ</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">ສະແດງເມື່ອຄຳຕອບບໍ່ເປັນໄປຕາມນີ້. ປະຫວ່າງໄວ້ເພື່ອສະແດງຂໍ້ຄວາມມາດຕະຖານ.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">ຂໍ້ຄວາມຂໍ້ຜິດພາດທີ່ຜູ້ເກັບຂໍ້ມູນເຫັນ</string>
+  <string name="formeditor_standard_error_message_help">ຂໍ້ຄວາມມາດຕະຖານສຳລັບກົດຂ້າງເທິງ. ບໍ່ສາມາດປ່ຽນໄດ້.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">ຂໍ້ຄວາມນີ້ຖືກບັນທຶກໄວ້ກັບແບບຟອມ. ລຶບອອກເພື່ອສະແດງຂໍ້ຄວາມມາດຕະຖານສຳລັບກົດຂ້າງເທິງ.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">ໃຊ້ຂໍ້ຄວາມມາດຕະຖານ</string>
   <string name="formeditor_earliest_date">ວັນທີທຳອິດທີ່ອະນຸຍາດ</string>
   <string name="formeditor_latest_date">ວັນທີສຸດທ້າຍທີ່ອະນຸຍາດ</string>
   <!-- Placeholder for a date field with no date. -->
@@ -459,8 +472,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">ຫົວຂໍ້ແບບຟອມ</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">ຫົວຂໍ້ແບບຟອມ (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">ປ້າຍກຳກັບປຸ່ມ</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">ປ້າຍກຳກັບປຸ່ມ (%1$s)</string>
   <string name="formeditor_button_label_help">ສະແດງເທິງປຸ່ມທີ່ເລີ່ມການເກັບຂໍ້ມູນສຳລັບແບບຟອມນີ້. ຄ່າເລີ່ມຕົ້ນແມ່ນຫົວຂໍ້ແບບຟອມ.</string>
   <string name="formeditor_form_no_questions_yet">ແບບຟອມນີ້ຍັງບໍ່ມີຄຳຖາມ. ໃຊ້ "+" ເທິງພື້ນທີ່ອອກແບບເພື່ອເພີ່ມ.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -809,13 +826,16 @@
   <string name="formeditor_template_subtitle">ແມ່ແບບໃນຄັງ: ຄຳຖາມ, ເງື່ອນໄຂການສະແດງ ແລະ ລຳດັບຂັ້ນຕອນ.</string>
   <string name="formeditor_template_section">ແມ່ແບບ</string>
   <string name="formeditor_template_title">ຫົວຂໍ້ແມ່ແບບ</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">ຫົວຂໍ້ແມ່ແບບ (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຊັ້ນແຜນທີ່ໃໝ່ຂອງ %1$s ສຳລັບການສົ່ງຂໍ້ມູນ. ຄຳຖາມເລຂາຄະນິດທຳອິດກຳນົດຕຳແໜ່ງຂອງແຕ່ລະອົງປະກອບ.</string>
   <string name="formeditor_template_adds_data_table">ແບບສຳຫຼວດທີ່ເພີ່ມແມ່ແບບນີ້ຈະໄດ້ຕາຕະລາງຂໍ້ມູນໃໝ່ສຳລັບການສົ່ງຂໍ້ມູນ. ເພີ່ມຄຳຖາມຕຳແໜ່ງ, ເສັ້ນ ຫຼື ຮູບຫຼາຍແຈ ເພື່ອເກັບອົງປະກອບແຜນທີ່ແທນ.</string>
   <string name="formeditor_enable_open_in_google_earth">ເປີດໃຊ້ ເປີດໃນ Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ຜູ້ເກັບຂໍ້ມູນສາມາດເປີດອົງປະກອບແຜນທີ່ ແລະ ແບບຟອມທີ່ຝັງໄວ້ໃນ Google Earth ໄດ້.</string>
-  <string name="formeditor_availability_google_earth_off">ເປີດເພື່ອໃຫ້ຜູ້ເກັບຂໍ້ມູນສາມາດເປີດແບບຟອມນີ້ພາຍໃນປ່ອງແຜນທີ່ຂອງ Google Earth.</string>
-  <string name="formeditor_availability_google_earth_unavailable">ໃຊ້ໄດ້ສະເພາະກັບແບບຟອມທີ່ອັບເດດອົງປະກອບແຜນທີ່ທີ່ມີຢູ່ແລ້ວເທົ່ານັ້ນ.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">ໃຊ້ໄດ້ສະເພາະເມື່ອຕັ້ງ &quot;%1$s&quot; ເປັນ &quot;%2$s&quot; ເທົ່ານັ້ນ.</string>
+  <string name="formeditor_availability_google_earth_on">ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth ໄດ້. ໃນແດຊບອດເວັບ, ເຂົາເຈົ້າເລືອກ ເປີດໃນ Google Earth, ແລ້ວເລືອກອົງປະກອບແຜນທີ່ເພື່ອເປີດແບບຟອມ.</string>
+  <string name="formeditor_availability_google_earth_off">ເປີດເພື່ອໃຫ້ຜູ້ເກັບຂໍ້ມູນສາມາດຕື່ມແບບຟອມນີ້ໃນ Google Earth, ໃນປ່ອງຂອງອົງປະກອບແຜນທີ່.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">ເພື່ອເປີດໃຊ້, ໃຫ້ເປີດ ຂັ້ນສູງ ພາຍໃຕ້ ການສົ່ງຂໍ້ມູນ ແລ້ວຕັ້ງ &quot;%1$s&quot; ໃຫ້ອັບເດດອົງປະກອບຂອງຊັ້ນແຜນທີ່.</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">ເພື່ອເປີດໃຊ້, ໃຫ້ເປີດ ຂັ້ນສູງ ພາຍໃຕ້ ການສົ່ງຂໍ້ມູນ ແລ້ວຕັ້ງ &quot;%1$s&quot; ເປັນ &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">ເປີດໃຊ້ໃນເວັບບໍ?</string>
   <string name="formeditor_enable_web_confirm_message">ບາງປະເພດຄຳຖາມບໍ່ຮອງຮັບໃນເວັບ ແລະ ຈະບໍ່ສາມາດໃຊ້ໄດ້.</string>
   <string name="formeditor_enable_google_earth_confirm_title">ເປີດໃຊ້ ເປີດໃນ Google Earth ບໍ?</string>

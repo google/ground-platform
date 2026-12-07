@@ -14,7 +14,6 @@
 package org.openforis.collectone.web.ui.formeditor
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -59,8 +58,6 @@ import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_question
-import org.openforis.collectone.web.ui.common.SidePanelSeparator
-import org.openforis.collectone.web.ui.common.SidePanelSeparatorWidth
 import org.openforis.collectone.web.ui.formeditor.canvas.CanvasStatusOverlay
 import org.openforis.collectone.web.ui.formeditor.canvas.FlowCanvasPanel
 import org.openforis.collectone.web.ui.formeditor.concepts.ConceptSearchDialog
@@ -245,33 +242,31 @@ private fun FormEditorContent(
       uiState,
       conceptLinkUiState,
       conceptLinkActions,
-      Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+      Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
     )
     TemplateUpdateReviewCard(
       uiState,
       templateActions,
-      Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+      Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     )
-    Row(
-      modifier = Modifier.fillMaxSize().padding(16.dp),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    // The canvas and the properties panel fill the page edge to edge: a white canvas, the
+    // draggable divider, then the panel on the page's own surface.
+    Row(modifier = Modifier.fillMaxSize()) {
       FormCanvasBox(
         uiState,
         selectionActions,
         settingsActions,
         questionActions,
         sectionActions,
-        Modifier.weight(1f).fillMaxHeight(),
+        Modifier.weight(1f)
+          .fillMaxHeight()
+          .background(MaterialTheme.colorScheme.surfaceContainerLowest),
       )
-      SidePanelSeparator(
+      FormEditorPanelSeparator(
         widthDp = uiState.sidePanelWidthDp,
         onWidthChange = selectionActions::updateSidePanelWidth,
-        panelOnRight = true,
-        modifier =
-          Modifier.width(SidePanelSeparatorWidth)
-            .fillMaxHeight()
-            .clip(MaterialTheme.shapes.extraSmall),
+        modifier = Modifier.fillMaxHeight(),
       )
       QuestionPropertiesPanel(
         uiState,

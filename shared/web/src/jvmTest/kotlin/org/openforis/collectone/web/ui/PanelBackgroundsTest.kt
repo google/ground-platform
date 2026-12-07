@@ -330,9 +330,9 @@ class PanelBackgroundsTest {
       val canvasSampleX = sidePanelWidth + 36f
       val canvasSampleY = toolbarTextBounds.bottom.value + 28f
       assertEquals(
-        surfaceArgb,
+        AppLightColorScheme.surfaceContainerLowest.toArgb(),
         mobileBitmap.pixelAtDp(canvasSampleX, canvasSampleY, scale),
-        "Form preview pane should use surface",
+        "Form editor canvas should use surfaceContainerLowest",
       )
 
       // Survey details main canvas also uses surface.

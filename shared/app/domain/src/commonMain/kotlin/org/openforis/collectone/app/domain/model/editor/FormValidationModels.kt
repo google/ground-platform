@@ -178,8 +178,9 @@ sealed interface ValidationCondition {
  * Any non-read-only question also supports [customExpression] (arbitrary XPath constraint) and
  * [condition] (apply validation only when the condition holds: `not(<cond>) or (<rule>)`).
  *
- * [message] is the optional error shown to data collectors (`jr:constraintMsg`); when blank, a
- * message is generated from the rule.
+ * [message] is the organizer's error message for the custom rules ([usesCustomRule]), shown to data
+ * collectors (`jr:constraintMsg`); predefined rules use a message generated from them, as custom
+ * rules do when [message] is blank ([ValidationRules.message]).
  */
 data class EditorValidation(
   val min: String = "",
@@ -194,7 +195,14 @@ data class EditorValidation(
   val customExpression: String = "",
   val condition: EditorRelevance? = null,
   val message: String = "",
-)
+) {
+  /**
+   * Whether a custom rule is set, valid or not: a custom [pattern] or a [customExpression]. These
+   * are the only rules whose error [message] the organizer writes.
+   */
+  val usesCustomRule: Boolean
+    get() = pattern == TextPattern.CUSTOM || customExpression.isNotBlank()
+}
 
 /**
  * The default `jr:constraintMsg` of [ValidationRules.message], in English: "Must " and the

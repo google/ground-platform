@@ -71,6 +71,7 @@ import org.openforis.collectone.web.resources.formeditor_enable_web_confirm_titl
 import org.openforis.collectone.web.resources.formeditor_find_map_feature_by
 import org.openforis.collectone.web.resources.formeditor_google_earth_incompatible_questions_summary
 import org.openforis.collectone.web.resources.formeditor_selected_on_map
+import org.openforis.collectone.web.resources.formeditor_when_form_submitted
 
 /**
  * Two switches, one per platform, for where collectors can open the Form. Each row's caption spells
@@ -156,7 +157,11 @@ private fun GoogleEarthAvailabilityRow(
           stringResource(Res.string.formeditor_find_map_feature_by),
           stringResource(Res.string.formeditor_selected_on_map),
         )
-      else -> stringResource(Res.string.formeditor_availability_google_earth_unavailable)
+      else ->
+        stringResource(
+          Res.string.formeditor_availability_google_earth_unavailable,
+          stringResource(Res.string.formeditor_when_form_submitted),
+        )
     }
   HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   AvailabilityToggleRow(

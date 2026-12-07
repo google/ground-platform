@@ -20,6 +20,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.editor.ValidationCondition
 import org.openforis.collectone.app.domain.model.editor.ValidationKind
 import org.openforis.collectone.app.domain.model.editor.isoDateToUtcMillis
@@ -101,24 +102,91 @@ object ValidationRules {
       .orEmpty()
 
   /**
-   * The `jr:constraintMsg` to export: the organizer's message, or a default generated from the rule
-   * (e.g. "Must be between 0 and 120."). The default is form content, not editor text: it is
-   * written in English, the forms' default language, whatever the editor's language.
+   * The `jr:constraintMsg` to export (ODK XForms spec, "Bindings": one message per bind, whichever
+   * part of the `constraint` fails).
+   * - Predefined rules (bounds, lengths, preset patterns, dates, counts, comparisons, distances)
+   *   use the message generated from them (e.g. "Must be between 0 and 120."). It is form content,
+   *   not editor text: it is written in English, the forms' default language, whatever the editor's
+   *   language.
+   * - Custom rules ([EditorValidation.usesCustomRule]) use the organizer's
+   *   [EditorValidation.message], after the generated message of any predefined rules set with
+   *   them; without one, the generated message covers them too.
+   * - A stored message on predefined rules alone ([hasLegacyMessage]) comes from an imported form
+   *   or an earlier version of the editor. It is still exported, so opening and saving a form never
+   *   drops it; the editor offers no way to write one, only to remove it.
    */
   fun message(
     type: EditorQuestionType,
     validation: EditorValidation?,
     form: EditorForm? = null,
     questionKey: String? = null,
+  ): String? {
+    val custom = validation?.message?.trim().orEmpty()
+    if (custom.isEmpty()) {
+      return DefaultConstraintMessage.of(conditions(type, validation, form, questionKey))
+    }
+    if (validation?.usesCustomRule != true) return custom
+    return listOfNotNull(predefinedMessage(type, validation, form, questionKey), custom)
+      .joinToString(" ")
+  }
+
+  /**
+   * The message generated from the predefined rules of [validation] alone, which collectors see for
+   * them, or `null` when it sets none.
+   */
+  fun predefinedMessage(
+    type: EditorQuestionType,
+    validation: EditorValidation?,
+    form: EditorForm? = null,
+    questionKey: String? = null,
   ): String? =
-    validation?.message?.trim()?.ifEmpty { null }
-      ?: DefaultConstraintMessage.of(conditions(type, validation, form, questionKey))
+    DefaultConstraintMessage.of(
+      conditions(type, validation, form, questionKey).filterNot(::isCustomRule)
+    )
+
+  /**
+   * Whether [validation] carries a message of its own although it has no custom rule: one from an
+   * imported form, or written before custom messages were limited to custom rules.
+   */
+  fun hasLegacyMessage(validation: EditorValidation?): Boolean =
+    validation != null && validation.message.isNotBlank() && !validation.usesCustomRule
+
+  /**
+   * [validation] as read from an exported form, with [EditorValidation.message] reduced to what the
+   * organizer wrote: blank when the stored `jr:constraintMsg` is the one [message] generates, and
+   * without the generated message of the predefined rules when a custom rule's message follows it.
+   * Any other message is kept as it is.
+   */
+  fun withImportedMessage(
+    type: EditorQuestionType,
+    validation: EditorValidation,
+    form: EditorForm? = null,
+    questionKey: String? = null,
+  ): EditorValidation {
+    val stored = validation.message.trim()
+    if (stored.isEmpty()) return validation
+    val conditions = conditions(type, validation, form, questionKey)
+    if (stored == DefaultConstraintMessage.of(conditions)) return validation.copy(message = "")
+    val prefix =
+      DefaultConstraintMessage.of(conditions.filterNot(::isCustomRule))?.takeIf {
+        validation.usesCustomRule
+      }
+    return if (prefix != null && stored.startsWith("$prefix ")) {
+      validation.copy(message = stored.removePrefix("$prefix ").trim())
+    } else {
+      validation
+    }
+  }
+
+  private fun isCustomRule(condition: ValidationCondition): Boolean =
+    condition == ValidationCondition.CustomExpression ||
+      (condition is ValidationCondition.MatchesPattern && condition.pattern == TextPattern.CUSTOM)
 
   /**
    * Adapts [validation] when a question changes from [oldType] to [newType]. Type-specific rules
    * are kept only when the [ValidationKind] matches; type-independent rules
-   * ([EditorValidation.customExpression], [EditorValidation.condition], [EditorValidation.message])
-   * are preserved for any non-read-only type.
+   * ([EditorValidation.customExpression], [EditorValidation.condition]) are preserved for any
+   * non-read-only type, and [EditorValidation.message] with the custom rule it was written for.
    */
   fun adaptToType(
     oldType: EditorQuestionType,
@@ -133,7 +201,7 @@ object ValidationRules {
       EditorValidation(
         customExpression = validation.customExpression,
         condition = validation.condition,
-        message = validation.message,
+        message = validation.message.takeIf { validation.customExpression.isNotBlank() }.orEmpty(),
       )
     return kept.takeIf { it != EditorValidation() }
   }
@@ -175,6 +243,18 @@ object ValidationRules {
       ValidationRuleIssues.comparisonIssues(question, validation, form) +
       ValidationRuleIssues.customExpressionIssues(validation)
   }
+
+  /**
+   * The [issues] of [question]'s validation by the input each is about, for the editor to show the
+   * error on that input.
+   */
+  fun fieldIssues(
+    question: EditorQuestion,
+    form: EditorForm? = null,
+  ): Map<ValidationField, List<DomainMessage>> =
+    issues(question, form)
+      .mapNotNull { issue -> ValidationField.of(issue)?.let { it to issue } }
+      .groupBy({ it.first }, { it.second })
 
   internal fun <T : Comparable<T>> isInvertedRange(
     lo: T?,

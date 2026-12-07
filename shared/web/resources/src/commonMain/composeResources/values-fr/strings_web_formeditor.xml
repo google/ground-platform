@@ -326,8 +326,21 @@
   <string name="formeditor_any_date">N’importe quelle date</string>
   <string name="formeditor_minimum_selections">Nombre minimal de sélections</string>
   <string name="formeditor_maximum_selections">Nombre maximal de sélections</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">Message d’erreur (facultatif)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">Message d’erreur pour ce modèle de texte</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">Message d’erreur pour cette règle personnalisée</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">Message d’erreur pour le modèle de texte et la règle personnalisée</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">Affiché lorsqu’une réponse ne le respecte pas. Laissez vide pour afficher un message standard.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">Message d’erreur affiché aux collecteurs</string>
+  <string name="formeditor_standard_error_message_help">Message standard pour les règles ci-dessus. Il ne peut pas être modifié.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">Ce message a été enregistré avec le formulaire. Supprimez-le pour afficher le message standard des règles ci-dessus.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">Utiliser le message standard</string>
   <string name="formeditor_earliest_date">Date la plus ancienne</string>
   <string name="formeditor_latest_date">Date la plus récente</string>
   <!-- Placeholder for a date field with no date. -->
@@ -469,8 +482,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Titre du formulaire</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">Titre du formulaire (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Libellé du bouton</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">Libellé du bouton (%1$s)</string>
   <string name="formeditor_button_label_help">Affiché sur les boutons qui lancent la collecte de données pour ce formulaire. Par défaut, le titre du formulaire.</string>
   <string name="formeditor_form_no_questions_yet">Ce formulaire n’a pas encore de questions. Utilisez « + » sur le canevas pour en ajouter une.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -832,13 +849,16 @@
   <string name="formeditor_template_subtitle">Modèle de bibliothèque : questions, logique d’affichage et parcours.</string>
   <string name="formeditor_template_section">Modèle</string>
   <string name="formeditor_template_title">Titre du modèle</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">Titre du modèle (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle couche cartographique de %1$s pour ses soumissions. La première question de géométrie place chaque entité.</string>
   <string name="formeditor_template_adds_data_table">Les enquêtes qui ajoutent ce modèle obtiennent une nouvelle table de données pour ses soumissions. Ajoutez une question de localisation, de ligne ou de polygone pour collecter plutôt des entités cartographiques.</string>
   <string name="formeditor_enable_open_in_google_earth">Activer Ouvrir dans Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Les enquêteurs peuvent ouvrir les entités cartographiques et le formulaire intégré dans Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Activez cette option pour permettre aux enquêteurs d’ouvrir ce formulaire dans les infobulles de Google Earth.</string>
-  <string name="formeditor_availability_google_earth_unavailable">Disponible uniquement pour les formulaires qui mettent à jour des entités cartographiques existantes.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Disponible uniquement lorsque « %1$s » est défini sur « %2$s ».</string>
+  <string name="formeditor_availability_google_earth_on">Les collecteurs peuvent remplir ce formulaire dans Google Earth. Dans le tableau de bord web, ils sélectionnent Ouvrir dans Google Earth, puis une entité cartographique pour ouvrir le formulaire.</string>
+  <string name="formeditor_availability_google_earth_off">Activez cette option pour que les collecteurs puissent remplir ce formulaire dans Google Earth, dans l’infobulle d’une entité cartographique.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">Pour l’activer, ouvrez Paramètres avancés sous Soumissions et réglez « %1$s » sur la mise à jour des entités d’une couche cartographique.</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">Pour l’activer, ouvrez Paramètres avancés sous Soumissions et réglez « %1$s » sur « %2$s ».</string>
   <string name="formeditor_enable_web_confirm_title">Activer sur le web ?</string>
   <string name="formeditor_enable_web_confirm_message">Certains types de questions ne sont pas pris en charge sur le web et ne seront pas disponibles.</string>
   <string name="formeditor_enable_google_earth_confirm_title">Activer Ouvrir dans Google Earth ?</string>

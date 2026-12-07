@@ -35,7 +35,9 @@ import org.openforis.collectone.app.domain.model.editor.QuestionKeyAllocator
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.structure.withTemplateUpdate
 import org.openforis.collectone.app.domain.model.editor.withAvailability
+import org.openforis.collectone.app.domain.model.editor.withCtaLabelIn
 import org.openforis.collectone.app.domain.model.editor.withOpenInGoogleEarth
+import org.openforis.collectone.app.domain.model.editor.withTitleIn
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
@@ -197,11 +199,21 @@ class FormEditorViewModel(
 
   // --- Form settings ---
 
-  override fun updateTitle(title: String) =
-    draftEditing.mutateForm(formKey) { it.copy(title = title) }
+  // Like question labels, the title and button label are edited in the language picked in the
+  // toolbar: the default language edits the text itself, any other language its translation.
+  override fun updateTitle(title: String) {
+    val library = libraryFlow.value
+    val activeLang = draftEditing.activeLanguage(formKey, library)
+    val defaultLang = draftEditing.defaultLanguage(library)
+    draftEditing.mutateForm(formKey) { it.withTitleIn(activeLang, defaultLang, title) }
+  }
 
-  override fun updateCtaLabel(ctaLabel: String) =
-    draftEditing.mutateForm(formKey) { it.copy(ctaLabel = ctaLabel) }
+  override fun updateCtaLabel(ctaLabel: String) {
+    val library = libraryFlow.value
+    val activeLang = draftEditing.activeLanguage(formKey, library)
+    val defaultLang = draftEditing.defaultLanguage(library)
+    draftEditing.mutateForm(formKey) { it.withCtaLabelIn(activeLang, defaultLang, ctaLabel) }
+  }
 
   override fun updateAvailability(availability: FormAvailability) =
     draftEditing.mutateForm(formKey) {

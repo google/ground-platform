@@ -32,20 +32,26 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DateRule
+import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.editor.ValidationKind
+import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_allowed_dates
 import org.openforis.collectone.web.resources.formeditor_any_date
+import org.openforis.collectone.web.resources.formeditor_custom_error_message_help
+import org.openforis.collectone.web.resources.formeditor_custom_pattern_error_message
+import org.openforis.collectone.web.resources.formeditor_custom_rule_error_message
+import org.openforis.collectone.web.resources.formeditor_custom_rules_error_message
 import org.openforis.collectone.web.resources.formeditor_custom_xpath_placeholder
 import org.openforis.collectone.web.resources.formeditor_custom_xpath_rule
-import org.openforis.collectone.web.resources.formeditor_error_message_optional
 import org.openforis.collectone.web.resources.formeditor_max_length
 import org.openforis.collectone.web.resources.formeditor_maximum
 import org.openforis.collectone.web.resources.formeditor_maximum_selections
@@ -57,6 +63,10 @@ import org.openforis.collectone.web.resources.formeditor_none
 import org.openforis.collectone.web.resources.formeditor_only_validate_when
 import org.openforis.collectone.web.resources.formeditor_pattern
 import org.openforis.collectone.web.resources.formeditor_regular_expression
+import org.openforis.collectone.web.resources.formeditor_saved_error_message_help
+import org.openforis.collectone.web.resources.formeditor_standard_error_message
+import org.openforis.collectone.web.resources.formeditor_standard_error_message_help
+import org.openforis.collectone.web.resources.formeditor_use_standard_message
 import org.openforis.collectone.web.resources.formeditor_validation
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
@@ -89,6 +99,7 @@ internal fun ValidationEditor(
   val form = uiState.form
   val validation = question.validation ?: EditorValidation()
   val enabled = !uiState.isReadOnly
+  val errors = if (enabled) validationFieldErrors(question, form) else ValidationFieldErrors.None
   fun update(transform: (EditorValidation) -> EditorValidation) =
     actions.updateValidation(key, transform)
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,11 +118,11 @@ internal fun ValidationEditor(
     when (ValidationKind.of(type)) {
       null -> Unit
       ValidationKind.NUMBER_RANGE ->
-        NumberRangeValidationFields(uiState, question, validation, ::update, enabled = enabled)
+        NumberRangeValidationFields(uiState, question, validation, ::update, enabled, errors)
       ValidationKind.TEXT ->
-        TextValidationFields(uiState, question, validation, ::update, enabled = enabled)
+        TextValidationFields(uiState, question, validation, ::update, enabled, errors)
       ValidationKind.DATE ->
-        DateValidationFields(uiState, question, validation, ::update, enabled = enabled)
+        DateValidationFields(uiState, question, validation, ::update, enabled, errors)
       ValidationKind.SELECTION_COUNT ->
         MinMaxFields(
           stringResource(Res.string.formeditor_minimum_selections),
@@ -119,21 +130,13 @@ internal fun ValidationEditor(
           validation,
           ::update,
           enabled = enabled,
+          errors = errors,
         )
       ValidationKind.LOCATION ->
-        DistanceRuleEditor(uiState, question, validation, ::update, enabled = enabled)
+        DistanceRuleEditor(uiState, question, validation, ::update, enabled, errors)
     }
 
-    OutlinedTextField(
-      value = validation.customExpression,
-      onValueChange = { v -> update { it.copy(customExpression = v) } },
-      enabled = enabled,
-      label = { Text(stringResource(Res.string.formeditor_custom_xpath_rule)) },
-      placeholder = { Text(stringResource(Res.string.formeditor_custom_xpath_placeholder)) },
-      singleLine = true,
-      textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
-      modifier = Modifier.fillMaxWidth(),
-    )
+    CustomExpressionFields(validation, ::update, enabled, errors)
 
     val isActive = ValidationRules.isActive(type, question.validation, form, key)
     val conditionSources = form.eligibleRelevanceSources(key)
@@ -178,15 +181,112 @@ internal fun ValidationEditor(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      OutlinedTextField(
-        value = validation.message,
-        onValueChange = { v -> update { it.copy(message = v) } },
-        enabled = enabled,
-        label = { Text(stringResource(Res.string.formeditor_error_message_optional)) },
-        placeholder = { Text(summary) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
+      ShownErrorMessage(question, form, validation, ::update, enabled)
+    }
+  }
+}
+
+/**
+ * The custom XPath rule and, once one is entered, the error message it shows. `jr:constraintMsg` is
+ * one message per question (ODK XForms spec, "Bindings"), so a question with a custom pattern too
+ * has one message field for both, here with the last of them.
+ */
+@Composable
+private fun CustomExpressionFields(
+  validation: EditorValidation,
+  update: ((EditorValidation) -> EditorValidation) -> Unit,
+  enabled: Boolean,
+  errors: ValidationFieldErrors,
+) {
+  val hasCustomPattern = validation.pattern == TextPattern.CUSTOM
+  val expressionError = errors[ValidationField.CUSTOM_EXPRESSION]
+  OutlinedTextField(
+    value = validation.customExpression,
+    onValueChange = { v -> update { it.copy(customExpression = v) } },
+    enabled = enabled,
+    label = { Text(stringResource(Res.string.formeditor_custom_xpath_rule)) },
+    placeholder = { Text(stringResource(Res.string.formeditor_custom_xpath_placeholder)) },
+    isError = expressionError != null,
+    supportingText = errorSupportingText(expressionError),
+    singleLine = true,
+    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
+    modifier = Modifier.fillMaxWidth(),
+  )
+  if (validation.customExpression.isNotBlank()) {
+    CustomRuleMessageField(
+      label =
+        stringResource(
+          if (hasCustomPattern) Res.string.formeditor_custom_rules_error_message
+          else Res.string.formeditor_custom_rule_error_message
+        ),
+      validation = validation,
+      update = update,
+      enabled = enabled,
+    )
+  }
+}
+
+/**
+ * The error message a custom rule shows, right under the pattern or XPath rule it belongs to
+ * ([label] names which). Predefined rules have no such field: they show a standard message
+ * ([ShownErrorMessage]).
+ */
+@Composable
+private fun CustomRuleMessageField(
+  label: String,
+  validation: EditorValidation,
+  update: ((EditorValidation) -> EditorValidation) -> Unit,
+  enabled: Boolean,
+) {
+  OutlinedTextField(
+    value = validation.message,
+    onValueChange = { v -> update { it.copy(message = v) } },
+    enabled = enabled,
+    label = { Text(label) },
+    supportingText = { Text(stringResource(Res.string.formeditor_custom_error_message_help)) },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+/**
+ * Read-only: the error message collectors see when an answer breaks the question's rules
+ * ([ValidationRules.message], the exported `jr:constraintMsg`). For predefined rules it is the
+ * standard message generated from them. A form saved earlier or imported may carry its own message
+ * for predefined rules; it stays in use and is shown here until the organizer removes it.
+ */
+@Composable
+private fun ShownErrorMessage(
+  question: EditorQuestion,
+  form: EditorForm,
+  validation: EditorValidation,
+  update: ((EditorValidation) -> EditorValidation) -> Unit,
+  enabled: Boolean,
+) {
+  val shown = ValidationRules.message(question.type, validation, form, question.key).orEmpty()
+  val predefined = ValidationRules.predefinedMessage(question.type, validation, form, question.key)
+  val isLegacy = ValidationRules.hasLegacyMessage(validation)
+  // A custom rule alone with its own message: the field above already shows all of it.
+  val isShownAbove = predefined == null && !isLegacy && validation.message.isNotBlank()
+  if (shown.isEmpty() || isShownAbove) return
+  val help =
+    when {
+      isLegacy -> stringResource(Res.string.formeditor_saved_error_message_help)
+      !validation.usesCustomRule ->
+        stringResource(Res.string.formeditor_standard_error_message_help)
+      else -> null
+    }
+  OutlinedTextField(
+    value = shown,
+    onValueChange = {},
+    readOnly = true,
+    label = { Text(stringResource(Res.string.formeditor_standard_error_message)) },
+    supportingText = errorSupportingText(help),
+    modifier = Modifier.fillMaxWidth(),
+  )
+  if (isLegacy && enabled) {
+    TextButton(onClick = { update { it.copy(message = "") } }) {
+      Text(stringResource(Res.string.formeditor_use_standard_message))
     }
   }
 }
@@ -198,6 +298,7 @@ private fun NumberRangeValidationFields(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
+  errors: ValidationFieldErrors,
 ) {
   MinMaxFields(
     stringResource(Res.string.formeditor_minimum),
@@ -205,9 +306,10 @@ private fun NumberRangeValidationFields(
     validation,
     update,
     enabled = enabled,
+    errors = errors,
   )
   StrictBoundsForValidation(validation, update, enabled)
-  CrossFieldComparisonEditor(uiState, question, validation, update, enabled = enabled)
+  CrossFieldComparisonEditor(uiState, question, validation, update, enabled, errors)
 }
 
 @Composable
@@ -217,13 +319,17 @@ private fun TextValidationFields(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
+  errors: ValidationFieldErrors,
 ) {
+  // With a custom XPath rule too, the one message field for both is under that rule.
+  val showsCustomMessage = validation.customExpression.isBlank()
   MinMaxFields(
     stringResource(Res.string.formeditor_min_length),
     stringResource(Res.string.formeditor_max_length),
     validation,
     update,
     enabled = enabled,
+    errors = errors,
   )
   val noneText = stringResource(Res.string.formeditor_none)
   DropdownSelector(
@@ -236,17 +342,28 @@ private fun TextValidationFields(
     modifier = Modifier.fillMaxWidth(),
   )
   if (validation.pattern == TextPattern.CUSTOM) {
+    val patternError = errors[ValidationField.CUSTOM_PATTERN]
     OutlinedTextField(
       value = validation.customPattern,
       onValueChange = { v -> update { it.copy(customPattern = v) } },
       enabled = enabled,
       label = { Text(stringResource(Res.string.formeditor_regular_expression)) },
+      isError = patternError != null,
+      supportingText = errorSupportingText(patternError),
       singleLine = true,
       textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = appMonospaceFontFamily()),
       modifier = Modifier.fillMaxWidth(),
     )
+    if (showsCustomMessage) {
+      CustomRuleMessageField(
+        label = stringResource(Res.string.formeditor_custom_pattern_error_message),
+        validation = validation,
+        update = update,
+        enabled = enabled,
+      )
+    }
   }
-  CrossFieldComparisonEditor(uiState, question, validation, update, enabled = enabled)
+  CrossFieldComparisonEditor(uiState, question, validation, update, enabled, errors)
 }
 
 @Composable
@@ -256,6 +373,7 @@ private fun DateValidationFields(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
+  errors: ValidationFieldErrors,
 ) {
   val anyDateText = stringResource(Res.string.formeditor_any_date)
   DropdownSelector(
@@ -273,8 +391,8 @@ private fun DateValidationFields(
     modifier = Modifier.fillMaxWidth(),
   )
   if (validation.dateRule == DateRule.BETWEEN) {
-    DateRangeFields(validation, update, enabled = enabled)
+    DateRangeFields(validation, update, enabled = enabled, errors = errors)
     StrictBoundsForValidation(validation, update, enabled)
   }
-  CrossFieldComparisonEditor(uiState, question, validation, update, enabled = enabled)
+  CrossFieldComparisonEditor(uiState, question, validation, update, enabled, errors)
 }

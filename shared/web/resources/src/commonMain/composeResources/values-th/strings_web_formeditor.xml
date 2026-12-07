@@ -320,8 +320,21 @@
   <string name="formeditor_any_date">วันที่ใดก็ได้</string>
   <string name="formeditor_minimum_selections">จำนวนตัวเลือกต่ำสุด</string>
   <string name="formeditor_maximum_selections">จำนวนตัวเลือกสูงสุด</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">ข้อความแสดงข้อผิดพลาด (ไม่บังคับ)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">ข้อความแสดงข้อผิดพลาดสำหรับรูปแบบนี้</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">ข้อความแสดงข้อผิดพลาดสำหรับกฎที่กำหนดเองนี้</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">ข้อความแสดงข้อผิดพลาดสำหรับรูปแบบและกฎที่กำหนดเอง</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">แสดงเมื่อคำตอบไม่เป็นไปตามนี้ เว้นว่างไว้เพื่อแสดงข้อความมาตรฐาน</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">ข้อความแสดงข้อผิดพลาดที่ผู้เก็บข้อมูลเห็น</string>
+  <string name="formeditor_standard_error_message_help">ข้อความมาตรฐานสำหรับกฎด้านบน ไม่สามารถเปลี่ยนได้</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">ข้อความนี้ถูกบันทึกไว้กับแบบฟอร์ม ลบออกเพื่อแสดงข้อความมาตรฐานสำหรับกฎด้านบน</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">ใช้ข้อความมาตรฐาน</string>
   <string name="formeditor_earliest_date">วันที่เร็วที่สุด</string>
   <string name="formeditor_latest_date">วันที่ล่าสุด</string>
   <!-- Placeholder for a date field with no date. -->
@@ -459,8 +472,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">ชื่อแบบฟอร์ม</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">ชื่อแบบฟอร์ม (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">ป้ายกำกับปุ่ม</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">ป้ายกำกับปุ่ม (%1$s)</string>
   <string name="formeditor_button_label_help">แสดงบนปุ่มที่ใช้เริ่มเก็บข้อมูลด้วยแบบฟอร์มนี้ ค่าเริ่มต้นคือชื่อแบบฟอร์ม</string>
   <string name="formeditor_form_no_questions_yet">แบบฟอร์มนี้ยังไม่มีคำถาม ใช้ “+” บนพื้นที่ทำงานเพื่อเพิ่มคำถาม</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -809,13 +826,16 @@
   <string name="formeditor_template_subtitle">เทมเพลตในคลัง: คำถาม ตรรกะการแสดงผล และลำดับขั้นตอน</string>
   <string name="formeditor_template_section">เทมเพลต</string>
   <string name="formeditor_template_title">ชื่อเทมเพลต</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">ชื่อเทมเพลต (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ชั้นข้อมูลแผนที่ใหม่แบบ%1$sสำหรับการส่งข้อมูล คำถามรูปทรงเรขาคณิตข้อแรกกำหนดตำแหน่งของแต่ละฟีเจอร์</string>
   <string name="formeditor_template_adds_data_table">แบบสำรวจที่เพิ่มเทมเพลตนี้จะได้ตารางข้อมูลใหม่สำหรับการส่งข้อมูล เพิ่มคำถามตำแหน่ง เส้น หรือรูปหลายเหลี่ยมเพื่อเก็บฟีเจอร์แผนที่แทน</string>
   <string name="formeditor_enable_open_in_google_earth">เปิดใช้ เปิดใน Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">ผู้เก็บข้อมูลสามารถเปิดฟีเจอร์แผนที่และแบบฟอร์มที่ฝังไว้ใน Google Earth ได้</string>
-  <string name="formeditor_availability_google_earth_off">เปิดเพื่อให้ผู้เก็บข้อมูลเปิดแบบฟอร์มนี้ภายในบอลลูนแผนที่ของ Google Earth ได้</string>
-  <string name="formeditor_availability_google_earth_unavailable">ใช้งานได้เฉพาะกับแบบฟอร์มที่อัปเดตฟีเจอร์แผนที่ที่มีอยู่เท่านั้น</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">ใช้งานได้เฉพาะเมื่อตั้งค่า &quot;%1$s&quot; เป็น &quot;%2$s&quot; เท่านั้น</string>
+  <string name="formeditor_availability_google_earth_on">ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้ โดยเลือก เปิดใน Google Earth ในแดชบอร์ดเว็บ แล้วเลือกฟีเจอร์แผนที่เพื่อเปิดแบบฟอร์ม</string>
+  <string name="formeditor_availability_google_earth_off">เปิดเพื่อให้ผู้เก็บข้อมูลกรอกแบบฟอร์มนี้ใน Google Earth ได้ ในบอลลูนของฟีเจอร์แผนที่</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">หากต้องการเปิด ให้เปิด ขั้นสูง ใต้ การส่งข้อมูล แล้วตั้งค่า &quot;%1$s&quot; ให้อัปเดตฟีเจอร์ของชั้นข้อมูลแผนที่</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">หากต้องการเปิด ให้เปิด ขั้นสูง ใต้ การส่งข้อมูล แล้วตั้งค่า &quot;%1$s&quot; เป็น &quot;%2$s&quot;</string>
   <string name="formeditor_enable_web_confirm_title">เปิดใช้บนเว็บหรือไม่</string>
   <string name="formeditor_enable_web_confirm_message">คำถามบางประเภทไม่รองรับบนเว็บและจะไม่สามารถใช้งานได้</string>
   <string name="formeditor_enable_google_earth_confirm_title">เปิดใช้ เปิดใน Google Earth หรือไม่</string>

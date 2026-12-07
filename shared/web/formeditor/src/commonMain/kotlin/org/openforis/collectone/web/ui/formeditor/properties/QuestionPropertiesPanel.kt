@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.web.ui.formeditor.properties
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -58,7 +58,6 @@ import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -125,11 +124,8 @@ internal fun QuestionPropertiesPanel(
   templateDetails: (@Composable () -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
-  ElevatedCard(
-    modifier = modifier,
-    shape = MaterialTheme.shapes.large,
-    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-  ) {
+  // The content sits directly in the side panel, on the panel's own surface: no card around it.
+  Column(modifier = modifier.background(MaterialTheme.colorScheme.surface)) {
     val question = uiState.selectedQuestion
     val selectedSection = uiState.selectedSection
     if (question == null) {
@@ -139,7 +135,7 @@ internal fun QuestionPropertiesPanel(
           actions = sectionActions,
           section = selectedSection,
         )
-        return@ElevatedCard
+        return@Column
       }
       FormProperties(
         uiState = uiState,
@@ -152,7 +148,7 @@ internal fun QuestionPropertiesPanel(
         onUnlinkDataset = onUnlinkDataset,
         templateDetails = templateDetails,
       )
-      return@ElevatedCard
+      return@Column
     }
     key(question.key) {
       QuestionProperties(

@@ -13,18 +13,7 @@
  */
 package org.openforis.collectone.web.ui.formeditor.properties
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,25 +22,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.DomainMessage
+import org.openforis.collectone.app.domain.model.editor.EditorIssueMessage
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
+import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_advanced
-import org.openforis.collectone.web.resources.formeditor_advanced_has_errors
-import org.openforis.collectone.web.resources.formeditor_collapse_advanced
-import org.openforis.collectone.web.resources.formeditor_expand_advanced
 import org.openforis.collectone.web.resources.formeditor_name
 import org.openforis.collectone.web.resources.formeditor_name_supporting_text
-import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
 import org.openforis.collectone.web.ui.formeditor.FormEditorUiState
 import org.openforis.collectone.web.ui.formeditor.FormSelectionActions
@@ -76,56 +59,48 @@ internal fun AdvancedSection(
   question: EditorQuestion,
 ) {
   val key = question.key
-  val nameInvalid = !FormEditorValidator.isValidName(question.name)
+  // The name's design errors (missing, invalid, or used twice), shown on the field itself.
+  val nameIssue = uiState.issuesFor(key).firstOrNull { it.message.isNameIssue }
+  val nameInvalid = !FormEditorValidator.isValidName(question.name) || nameIssue != null
   val hasError = nameInvalid || ValidationRules.issues(question, uiState.form).isNotEmpty()
   // Open/closed lives in the editor state so it persists across question selection.
   val expanded = uiState.isAdvancedExpanded
   LaunchedEffect(key, hasError) { if (hasError) selectionActions.setAdvancedExpanded(true) }
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .clip(MaterialTheme.shapes.small)
-          .clickable { selectionActions.setAdvancedExpanded(!expanded) }
-          .padding(vertical = 4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      SectionLabel(stringResource(Res.string.formeditor_advanced))
-      if (hasError) {
-        Icon(
-          Icons.Outlined.Warning,
-          contentDescription = stringResource(Res.string.formeditor_advanced_has_errors),
-          tint = MaterialTheme.colorScheme.error,
-          modifier = Modifier.size(16.dp),
+  AdvancedExpando(
+    expanded = expanded,
+    onToggle = { selectionActions.setAdvancedExpanded(!expanded) },
+    hasError = hasError,
+  ) {
+    LinkToStandardFieldButton(conceptLinkActions, question, enabled = !uiState.isReadOnly)
+    OutlinedTextField(
+      value = question.name,
+      onValueChange = { v -> questionActions.updateQuestion(key) { it.copy(name = v.trim()) } },
+      enabled = !uiState.isReadOnly,
+      label = { Text(stringResource(Res.string.formeditor_name)) },
+      singleLine = true,
+      isError = !uiState.isReadOnly && nameInvalid,
+      supportingText = {
+        Text(
+          nameIssue?.takeIf { !uiState.isReadOnly }?.displayMessage()
+            ?: stringResource(Res.string.formeditor_name_supporting_text)
         )
-      }
-      Spacer(Modifier.weight(1f))
-      Icon(
-        if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-        contentDescription =
-          if (expanded) stringResource(Res.string.formeditor_collapse_advanced)
-          else stringResource(Res.string.formeditor_expand_advanced),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      },
+      textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = appMonospaceFontFamily()),
+      modifier = Modifier.fillMaxWidth(),
+    )
+    if (question.type.isNumeric) {
+      DecimalPlacesSelector(questionActions, question, enabled = !uiState.isReadOnly)
     }
-    if (expanded) {
-      LinkToStandardFieldButton(conceptLinkActions, question, enabled = !uiState.isReadOnly)
-      OutlinedTextField(
-        value = question.name,
-        onValueChange = { v -> questionActions.updateQuestion(key) { it.copy(name = v.trim()) } },
-        enabled = !uiState.isReadOnly,
-        label = { Text(stringResource(Res.string.formeditor_name)) },
-        singleLine = true,
-        isError = !uiState.isReadOnly && nameInvalid,
-        supportingText = { Text(stringResource(Res.string.formeditor_name_supporting_text)) },
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = appMonospaceFontFamily()),
-        modifier = Modifier.fillMaxWidth(),
-      )
-      if (question.type.isNumeric) {
-        DecimalPlacesSelector(questionActions, question, enabled = !uiState.isReadOnly)
-      }
-      ValidationEditor(uiState, questionActions, question)
-    }
+    ValidationEditor(uiState, questionActions, question)
   }
 }
+
+private val NAME_ISSUES =
+  setOf(
+    EditorIssueMessage.NAME_REQUIRED,
+    EditorIssueMessage.NAME_INVALID,
+    EditorIssueMessage.NAME_DUPLICATE,
+  )
+
+private val DomainMessage.isNameIssue: Boolean
+  get() = (this as? DomainMessage.Text)?.key in NAME_ISSUES

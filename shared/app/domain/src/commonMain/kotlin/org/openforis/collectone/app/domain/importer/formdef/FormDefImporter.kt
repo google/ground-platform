@@ -21,6 +21,7 @@ import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.MediaRef
 import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsGenerator
+import org.openforis.collectone.app.domain.exporter.xforms.EditorXFormsItext
 import org.openforis.collectone.app.domain.importer.ImportXPath.REF
 import org.openforis.collectone.app.domain.importer.ImportXPath.isTrue
 import org.openforis.collectone.app.domain.importer.ImportedForm
@@ -43,6 +44,7 @@ import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.slugify
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
+import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 
 /**
  * One import of [formDef]. It accumulates questions, sections, and path ↔ key maps while walking
@@ -171,15 +173,34 @@ internal class FormDefImporter(private val formDef: FormDef) {
         availability = availability,
         sections = resolvedSections,
         deletedQuestions = deletedQuestions,
+        titleTranslations = translationsForTextId(EditorXFormsItext.FORM_TITLE_TEXT_ID),
+        ctaLabelTranslations = translationsForTextId(EditorXFormsItext.FORM_CTA_LABEL_TEXT_ID),
       )
     return ImportedForm(
-      form = form,
+      form = withImportedValidationMessages(form),
       createDatasetId = if (!isUpdate) entity?.dataset?.ifBlank { null } else null,
       createLabelExpression = if (!isUpdate) entity?.label_expression?.ifBlank { null } else null,
       idMatchColumn = idMatchColumn,
       notes = notes.toList(),
     )
   }
+
+  /**
+   * [form] with each question's validation message reduced to what the organizer wrote
+   * ([ValidationRules.withImportedMessage]): the exported `jr:constraintMsg` also carries the
+   * messages generated from predefined rules, which must follow the rules when they are edited.
+   */
+  private fun withImportedValidationMessages(form: EditorForm): EditorForm =
+    form.copy(
+      questions =
+        form.questions.map { question ->
+          val validation = question.validation ?: return@map question
+          question.copy(
+            validation =
+              ValidationRules.withImportedMessage(question.type, validation, form, question.key)
+          )
+        }
+    )
 
   /**
    * Status marker rules read back from the status `calculate` binds the editor writes, or the

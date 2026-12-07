@@ -53,11 +53,16 @@ fun EditorQuestion.withDecimalPlaces(decimalPlaces: Int): EditorQuestion =
 
 /**
  * This question with its validation replaced by [transform] of it (of an empty one when it has
- * none). Validation that ends up empty is removed.
+ * none). Validation that ends up empty is removed. An edit that removes the last custom rule
+ * ([EditorValidation.usesCustomRule]) also removes the error message written for it, so it doesn't
+ * stay behind as the message of the predefined rules.
  */
 fun EditorQuestion.withValidation(
   transform: (EditorValidation) -> EditorValidation
 ): EditorQuestion {
-  val updated = transform(validation ?: EditorValidation())
+  val before = validation ?: EditorValidation()
+  val edited = transform(before)
+  val updated =
+    if (before.usesCustomRule && !edited.usesCustomRule) edited.copy(message = "") else edited
   return copy(validation = updated.takeIf { it != EditorValidation() })
 }

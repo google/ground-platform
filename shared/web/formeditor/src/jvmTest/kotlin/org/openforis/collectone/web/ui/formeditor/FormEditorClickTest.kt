@@ -1147,7 +1147,11 @@ class FormEditorClickTest {
       runOnIdle { state.editor.updateAvailability(FormAvailability.BOTH) }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
-      onNodeWithText("Only available for forms that update existing map features.").assertExists()
+      onNodeWithText(
+          "To turn this on, open Advanced under Submissions and set \"When the form is " +
+            "submitted\" to update the features of a map layer."
+        )
+        .assertExists()
       onNodeWithText("Enable Open in Google Earth").performClick()
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth?").assertDoesNotExist()
@@ -1161,7 +1165,8 @@ class FormEditorClickTest {
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
       onNodeWithText(
-          "Only available when \"Find the map feature by\" is set to \"Selected on map\"."
+          "To turn this on, open Advanced under Submissions and set \"Find the map feature " +
+            "by\" to \"Selected on map\"."
         )
         .assertExists()
 
@@ -1170,7 +1175,10 @@ class FormEditorClickTest {
       runOnIdle { state.saveTo.setIdSource(EntityIdSource.SELECTED_FEATURE) }
       waitForIdle()
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsEnabled()
-      onNodeWithText("Turn on to let collectors open this form inside Google Earth map balloons.")
+      onNodeWithText(
+          "Turn on to let collectors fill in this form in Google Earth, in the balloon of a map " +
+            "feature."
+        )
         .assertExists()
       onNodeWithText("Enable Open in Google Earth").performClick()
       waitForIdle()
@@ -1182,7 +1190,11 @@ class FormEditorClickTest {
       waitForIdle()
       assertFalse(state.ui.form.openInGoogleEarth)
       onNodeWithText("Enable Open in Google Earth").performScrollTo().assertIsNotEnabled()
-      onNodeWithText("Only available for forms that update existing map features.").assertExists()
+      onNodeWithText(
+          "To turn this on, open Advanced under Submissions and set \"When the form is " +
+            "submitted\" to update the features of a map layer."
+        )
+        .assertExists()
     }
 
   @Test

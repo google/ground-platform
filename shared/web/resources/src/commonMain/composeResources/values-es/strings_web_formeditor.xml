@@ -326,8 +326,21 @@
   <string name="formeditor_any_date">Cualquier fecha</string>
   <string name="formeditor_minimum_selections">Selecciones mínimas</string>
   <string name="formeditor_maximum_selections">Selecciones máximas</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">Mensaje de error (opcional)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">Mensaje de error de este patrón</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">Mensaje de error de esta regla personalizada</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">Mensaje de error del patrón y de la regla personalizada</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">Se muestra cuando una respuesta no lo cumple. Déjelo en blanco para mostrar un mensaje estándar.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">Mensaje de error que ven los recolectores</string>
+  <string name="formeditor_standard_error_message_help">Mensaje estándar de las reglas anteriores. No se puede cambiar.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">Este mensaje se guardó con el formulario. Quítelo para mostrar el mensaje estándar de las reglas anteriores.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">Usar el mensaje estándar</string>
   <string name="formeditor_earliest_date">Fecha más temprana</string>
   <string name="formeditor_latest_date">Fecha más tardía</string>
   <!-- Placeholder for a date field with no date. -->
@@ -469,8 +482,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Título del formulario</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">Título del formulario (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Texto del botón</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">Texto del botón (%1$s)</string>
   <string name="formeditor_button_label_help">Se muestra en los botones que inician la recolección de datos para este formulario. De forma predeterminada, es el título del formulario.</string>
   <string name="formeditor_form_no_questions_yet">Este formulario todavía no tiene preguntas. Use "+" en el lienzo para añadir una.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -832,13 +849,16 @@
   <string name="formeditor_template_subtitle">Plantilla de biblioteca: preguntas, lógica de visualización y flujos.</string>
   <string name="formeditor_template_section">Plantilla</string>
   <string name="formeditor_template_title">Título de la plantilla</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">Título de la plantilla (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Las encuestas que añadan esta plantilla obtienen una nueva capa de mapa de %1$s para sus envíos. La primera pregunta de geometría ubica cada elemento.</string>
   <string name="formeditor_template_adds_data_table">Las encuestas que añadan esta plantilla obtienen una nueva tabla de datos para sus envíos. Añada una pregunta de ubicación, línea o polígono para recopilar elementos del mapa.</string>
   <string name="formeditor_enable_open_in_google_earth">Habilitar Abrir en Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Los encuestadores pueden abrir los elementos del mapa y el formulario integrado en Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Actívelo para permitir que los encuestadores abran este formulario dentro de los globos del mapa de Google Earth.</string>
-  <string name="formeditor_availability_google_earth_unavailable">Solo está disponible para formularios que actualizan elementos del mapa existentes.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Solo está disponible cuando «%1$s» se establece en «%2$s».</string>
+  <string name="formeditor_availability_google_earth_on">Los recolectores pueden completar este formulario en Google Earth. En el panel web, seleccionan Abrir en Google Earth y luego un elemento del mapa para abrir el formulario.</string>
+  <string name="formeditor_availability_google_earth_off">Actívelo para que los recolectores puedan completar este formulario en Google Earth, en el globo de un elemento del mapa.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">Para activarlo, abra Avanzado en Envíos y configure «%1$s» para actualizar los elementos de una capa de mapa.</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">Para activarlo, abra Avanzado en Envíos y establezca «%1$s» en «%2$s».</string>
   <string name="formeditor_enable_web_confirm_title">¿Habilitar en la web?</string>
   <string name="formeditor_enable_web_confirm_message">Algunos tipos de preguntas no se admiten en la web y no estarán disponibles.</string>
   <string name="formeditor_enable_google_earth_confirm_title">¿Habilitar Abrir en Google Earth?</string>

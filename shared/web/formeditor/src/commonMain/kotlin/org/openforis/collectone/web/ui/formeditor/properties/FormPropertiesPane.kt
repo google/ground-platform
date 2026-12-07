@@ -16,21 +16,15 @@ package org.openforis.collectone.web.ui.formeditor.properties
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.TableChart
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,38 +34,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.titleIn
 import org.openforis.collectone.app.domain.validation.EditorIssue
 import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.app.ui.text.pluralRes
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.formeditor_advanced
 import org.openforis.collectone.web.resources.formeditor_availability
 import org.openforis.collectone.web.resources.formeditor_button_label
 import org.openforis.collectone.web.resources.formeditor_button_label_help
-import org.openforis.collectone.web.resources.formeditor_collapse_section
-import org.openforis.collectone.web.resources.formeditor_expand_section
+import org.openforis.collectone.web.resources.formeditor_button_label_in_language
 import org.openforis.collectone.web.resources.formeditor_form_no_questions_yet
 import org.openforis.collectone.web.resources.formeditor_form_properties
 import org.openforis.collectone.web.resources.formeditor_form_properties_counts
 import org.openforis.collectone.web.resources.formeditor_form_properties_path_count
 import org.openforis.collectone.web.resources.formeditor_form_properties_question_count
 import org.openforis.collectone.web.resources.formeditor_form_title
+import org.openforis.collectone.web.resources.formeditor_form_title_in_language
 import org.openforis.collectone.web.resources.formeditor_template_adds_data_table
 import org.openforis.collectone.web.resources.formeditor_template_adds_map_layer
 import org.openforis.collectone.web.resources.formeditor_template_section
 import org.openforis.collectone.web.resources.formeditor_template_title
+import org.openforis.collectone.web.resources.formeditor_template_title_in_language
 import org.openforis.collectone.web.resources.formeditor_untitled_form
 import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.formeditor.AvailabilityToggles
@@ -80,6 +71,7 @@ import org.openforis.collectone.web.ui.formeditor.FormSettingsActions
 import org.openforis.collectone.web.ui.formeditor.SaveToActions
 import org.openforis.collectone.web.ui.formeditor.StatusRuleActions
 import org.openforis.collectone.web.ui.formeditor.form
+import org.openforis.collectone.web.ui.formeditor.languageDisplayName
 import org.openforis.collectone.web.ui.formeditor.text
 
 /** Form-level properties, shown when the Form itself (or no question) is selected. */
@@ -102,33 +94,7 @@ internal fun FormProperties(
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
     FormPropertiesHeader(form.questions.size, uiState.pathCount)
-    OutlinedTextField(
-      value = form.title,
-      onValueChange = settingsActions::updateTitle,
-      enabled = !uiState.isReadOnly,
-      label = {
-        Text(
-          stringResource(
-            if (uiState.isTemplate) Res.string.formeditor_template_title
-            else Res.string.formeditor_form_title
-          )
-        )
-      },
-      singleLine = true,
-      modifier = Modifier.fillMaxWidth(),
-    )
-    OutlinedTextField(
-      value = form.ctaLabel,
-      onValueChange = settingsActions::updateCtaLabel,
-      enabled = !uiState.isReadOnly,
-      label = { Text(stringResource(Res.string.formeditor_button_label)) },
-      placeholder = {
-        Text(form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) })
-      },
-      supportingText = { Text(stringResource(Res.string.formeditor_button_label_help)) },
-      singleLine = true,
-      modifier = Modifier.fillMaxWidth(),
-    )
+    FormTitleFields(uiState, settingsActions)
     if (form.questions.isEmpty()) {
       Text(
         text = stringResource(Res.string.formeditor_form_no_questions_yet),
@@ -155,6 +121,63 @@ internal fun FormProperties(
       )
     }
   }
+}
+
+/**
+ * The Form's title and button label, in the language picked in the toolbar
+ * ([FormEditorUiState.activeLanguage]) like a question's label and hint: for another language than
+ * the survey's default one, the fields edit the translation, with the default-language text as
+ * placeholder.
+ */
+@Composable
+private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSettingsActions) {
+  val form = uiState.form
+  val activeLang = uiState.activeLanguage
+  val defaultLang = uiState.defaultLanguage
+  val isDefaultLang = uiState.isDefaultLanguageSelected
+  val activeLangName = languageDisplayName(activeLang)
+  val untitled = stringResource(Res.string.formeditor_untitled_form)
+  OutlinedTextField(
+    value = form.titleIn(activeLang, defaultLang),
+    onValueChange = settingsActions::updateTitle,
+    enabled = !uiState.isReadOnly,
+    label = {
+      Text(
+        when {
+          uiState.isTemplate && isDefaultLang ->
+            stringResource(Res.string.formeditor_template_title)
+          uiState.isTemplate ->
+            stringResource(Res.string.formeditor_template_title_in_language, activeLangName)
+          isDefaultLang -> stringResource(Res.string.formeditor_form_title)
+          else -> stringResource(Res.string.formeditor_form_title_in_language, activeLangName)
+        }
+      )
+    },
+    placeholder = if (!isDefaultLang && form.title.isNotBlank()) ({ Text(form.title) }) else null,
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+  OutlinedTextField(
+    value = form.ctaLabelIn(activeLang, defaultLang),
+    onValueChange = settingsActions::updateCtaLabel,
+    enabled = !uiState.isReadOnly,
+    label = {
+      Text(
+        if (isDefaultLang) stringResource(Res.string.formeditor_button_label)
+        else stringResource(Res.string.formeditor_button_label_in_language, activeLangName)
+      )
+    },
+    placeholder = {
+      // What the button shows while this field is empty: the default-language label, or the title.
+      Text(
+        if (isDefaultLang) form.title.ifBlank { untitled }
+        else form.effectiveCtaLabel.ifBlank { untitled }
+      )
+    },
+    supportingText = { Text(stringResource(Res.string.formeditor_button_label_help)) },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
 }
 
 @Composable
@@ -233,68 +256,22 @@ private fun TemplateProperties(
   }
 }
 
-/** Collapsible "Advanced" section whose expanded state is shared via [AdvancedDisclosure]. */
+/**
+ * The "Advanced" section of Form settings ([AdvancedExpando]), whose expanded state is shared via
+ * [AdvancedDisclosure].
+ */
 @Composable
 internal fun AdvancedSection(
   summary: String,
   autoExpand: Boolean,
   content: @Composable () -> Unit,
 ) {
-  val expanded = AdvancedDisclosure.isExpanded(autoExpand)
-  val clickLabel =
-    stringResource(
-      if (expanded) Res.string.formeditor_collapse_section else Res.string.formeditor_expand_section
-    )
-  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .clickable(
-            onClickLabel = clickLabel,
-            role = Role.Button,
-          ) {
-            AdvancedDisclosure.toggle(autoExpand)
-          }
-          .padding(horizontal = 14.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(
-        Icons.Outlined.Tune,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(18.dp),
-      )
-      Spacer(Modifier.width(10.dp))
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          stringResource(Res.string.formeditor_advanced),
-          style = MaterialTheme.typography.titleSmall,
-          fontWeight = FontWeight.Bold,
-        )
-        if (!expanded) {
-          Text(
-            text = summary,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
-      Icon(
-        if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-        contentDescription = null,
-      )
-    }
-    if (expanded) {
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        content()
-      }
-    }
+  AdvancedExpando(
+    expanded = AdvancedDisclosure.isExpanded(autoExpand),
+    onToggle = { AdvancedDisclosure.toggle(autoExpand) },
+    summary = summary,
+  ) {
+    content()
   }
 }
 

@@ -73,9 +73,13 @@ interface FormSelectionActions {
 
 /** The Form's own settings: title, button label, and where collectors can open it. */
 interface FormSettingsActions {
+  /** Sets the Form's title in the language being edited ([FormEditorUiState.activeLanguage]). */
   fun updateTitle(title: String)
 
-  /** Sets the custom label shown on buttons that start data collection for this Form. */
+  /**
+   * Sets the custom label shown on buttons that start data collection for this Form, in the
+   * language being edited ([FormEditorUiState.activeLanguage]).
+   */
   fun updateCtaLabel(ctaLabel: String)
 
   /** Sets where collectors can open this Form (mobile, web, both, or neither). */

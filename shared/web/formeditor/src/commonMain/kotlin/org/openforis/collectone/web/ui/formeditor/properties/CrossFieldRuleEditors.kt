@@ -32,6 +32,7 @@ import org.openforis.collectone.app.domain.model.editor.ComparisonOperator
 import org.openforis.collectone.app.domain.model.editor.EditorFieldComparison
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
+import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.web.resources.Res
@@ -61,6 +62,7 @@ internal fun CrossFieldComparisonEditor(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
+  errors: ValidationFieldErrors = ValidationFieldErrors.None,
 ) {
   val form = uiState.form
   val targets = form.eligibleComparisonTargets(question.key)
@@ -106,6 +108,8 @@ internal fun CrossFieldComparisonEditor(
         optionText = { stringResource(it.labelRes) },
         onSelect = { op -> update { it.copy(comparison = cmp.copy(operator = op)) } },
         enabled = enabled,
+        isError = errors[ValidationField.COMPARISON_OPERATOR] != null,
+        supportingText = errors[ValidationField.COMPARISON_OPERATOR],
         modifier = Modifier.fillMaxWidth(),
       )
       val selectedTarget = form.find(cmp.targetQuestionKey)
@@ -121,6 +125,8 @@ internal fun CrossFieldComparisonEditor(
           update { it.copy(comparison = cmp.copy(targetQuestionKey = target.key)) }
         },
         enabled = enabled,
+        isError = errors[ValidationField.COMPARISON_TARGET] != null,
+        supportingText = errors[ValidationField.COMPARISON_TARGET],
         modifier = Modifier.fillMaxWidth(),
       )
     }
@@ -134,6 +140,7 @@ internal fun DistanceRuleEditor(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
+  errors: ValidationFieldErrors = ValidationFieldErrors.None,
 ) {
   val form = uiState.form
   val refs = form.eligibleDistanceReferences(question.key)
@@ -170,6 +177,8 @@ internal fun DistanceRuleEditor(
       }
     },
     enabled = enabled,
+    isError = errors[ValidationField.DISTANCE_REFERENCE] != null,
+    supportingText = errors[ValidationField.DISTANCE_REFERENCE],
     modifier = Modifier.fillMaxWidth(),
   )
   if (refKey.isNotBlank()) {
@@ -179,6 +188,7 @@ internal fun DistanceRuleEditor(
       validation,
       update,
       enabled = enabled,
+      errors = errors,
     )
   }
 }

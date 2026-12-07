@@ -42,6 +42,7 @@ import org.openforis.collectone.app.domain.model.editor.DateRule
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.isoDateToUtcMillis
 import org.openforis.collectone.app.domain.model.editor.utcMillisToIsoDate
+import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.ui.text.isoDateText
 import org.openforis.collectone.core.forms.ui.controls.Checkbox
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -130,6 +131,7 @@ internal fun DateRangeFields(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean = true,
+  errors: ValidationFieldErrors = ValidationFieldErrors.None,
 ) {
   val minMillis = isoDateToUtcMillis(validation.min)
   val maxMillis = isoDateToUtcMillis(validation.max)
@@ -141,6 +143,7 @@ internal fun DateRangeFields(
       isSelectable = { maxMillis == null || it <= maxMillis },
       onPick = { v -> update { it.copy(min = v) } },
       enabled = enabled,
+      error = errors[ValidationField.MIN],
     )
     DatePickerField(
       label = stringResource(Res.string.formeditor_latest_date),
@@ -148,6 +151,7 @@ internal fun DateRangeFields(
       isSelectable = { minMillis == null || it >= minMillis },
       onPick = { v -> update { it.copy(max = v) } },
       enabled = enabled,
+      error = errors[ValidationField.MAX],
     )
   }
 }
@@ -165,6 +169,7 @@ private fun DatePickerField(
   isSelectable: (utcMillis: Long) -> Boolean,
   onPick: (String) -> Unit,
   enabled: Boolean = true,
+  error: String? = null,
 ) {
   var open by remember { mutableStateOf(false) }
   OutlinedTextField(
@@ -172,6 +177,8 @@ private fun DatePickerField(
     onValueChange = {},
     readOnly = true,
     enabled = enabled,
+    isError = error != null,
+    supportingText = errorSupportingText(error),
     singleLine = true,
     label = { Text(label) },
     placeholder = { Text(stringResource(Res.string.formeditor_not_set)) },
@@ -234,7 +241,10 @@ private fun DatePickerField(
   }
 }
 
-/** A pair of side-by-side fields editing [EditorValidation.min] and [EditorValidation.max]. */
+/**
+ * A pair of side-by-side fields editing [EditorValidation.min] and [EditorValidation.max], each in
+ * its error state with the text under it when [errors] has an issue for it.
+ */
 @Composable
 internal fun MinMaxFields(
   minLabel: String,
@@ -242,13 +252,18 @@ internal fun MinMaxFields(
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean = true,
+  errors: ValidationFieldErrors = ValidationFieldErrors.None,
 ) {
+  val minError = errors[ValidationField.MIN]
+  val maxError = errors[ValidationField.MAX]
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     OutlinedTextField(
       value = validation.min,
       onValueChange = { v -> update { it.copy(min = v.trim()) } },
       enabled = enabled,
       label = { Text(minLabel) },
+      isError = minError != null,
+      supportingText = errorSupportingText(minError),
       singleLine = true,
       modifier = Modifier.weight(1f),
     )
@@ -257,6 +272,8 @@ internal fun MinMaxFields(
       onValueChange = { v -> update { it.copy(max = v.trim()) } },
       enabled = enabled,
       label = { Text(maxLabel) },
+      isError = maxError != null,
+      supportingText = errorSupportingText(maxError),
       singleLine = true,
       modifier = Modifier.weight(1f),
     )

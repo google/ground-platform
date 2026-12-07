@@ -20,6 +20,8 @@ import openforis.collectone.v1.forms.TranslationCatalog
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
+import org.openforis.collectone.app.domain.model.editor.titleIn
 
 /**
  * Builds the itext of a generated XForms definition: the translation catalog and the text IDs of
@@ -61,8 +63,27 @@ internal object EditorXFormsItext {
     return "${form.instancePath(question)}/$suffix:label"
   }
 
-  /** The itext strings of [form] in its default language: labels, hints, and choice labels. */
+  /**
+   * itext id of the Form's translated title. `h:title` itself is plain text (ODK XForms spec,
+   * "Structure"), so the translations travel as an itext entry no control refers to, which other
+   * XForms tools ignore.
+   */
+  internal const val FORM_TITLE_TEXT_ID = "form_title"
+
+  /** itext id of the Form's translated button label; unreferenced, like [FORM_TITLE_TEXT_ID]. */
+  internal const val FORM_CTA_LABEL_TEXT_ID = "form_cta_label"
+
+  /**
+   * The itext strings of [form] in its default language: labels, hints, and choice labels, and the
+   * title and button label when they are translated.
+   */
   private fun defaultLanguageStrings(form: EditorForm): Map<String, LocalizedString> = buildMap {
+    if (form.titleTranslations.any { it.value.isNotBlank() }) {
+      put(FORM_TITLE_TEXT_ID, LocalizedString(value_ = form.title))
+    }
+    if (form.ctaLabelTranslations.any { it.value.isNotBlank() }) {
+      put(FORM_CTA_LABEL_TEXT_ID, LocalizedString(value_ = form.ctaLabel))
+    }
     form.questions.forEach { question ->
       put(questionLabelId(form, question), LocalizedString(value_ = question.label))
       if (question.hint.isNotBlank() || question.hintTranslations.any { it.value.isNotBlank() }) {
@@ -96,6 +117,14 @@ internal object EditorXFormsItext {
     lang: String,
     defaultLanguage: String,
   ): Map<String, LocalizedString> = buildMap {
+    form
+      .titleIn(lang, defaultLanguage)
+      .takeIf { it.isNotBlank() }
+      ?.let { put(FORM_TITLE_TEXT_ID, LocalizedString(value_ = it)) }
+    form
+      .ctaLabelIn(lang, defaultLanguage)
+      .takeIf { it.isNotBlank() }
+      ?.let { put(FORM_CTA_LABEL_TEXT_ID, LocalizedString(value_ = it)) }
     form.questions.forEach { question ->
       question
         .labelIn(lang, defaultLanguage)

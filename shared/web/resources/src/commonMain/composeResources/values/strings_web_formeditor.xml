@@ -331,8 +331,21 @@
   <string name="formeditor_any_date">Any date</string>
   <string name="formeditor_minimum_selections">Minimum selections</string>
   <string name="formeditor_maximum_selections">Maximum selections</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">Error message (optional)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">Error message for this pattern</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">Error message for this custom rule</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">Error message for the pattern and the custom rule</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">Shown when an answer does not follow it. Leave blank to show a standard message.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">Error message collectors see</string>
+  <string name="formeditor_standard_error_message_help">Standard message for the rules above. It cannot be changed.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">This message was saved with the form. Remove it to show the standard message for the rules above.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">Use standard message</string>
   <string name="formeditor_earliest_date">Earliest date</string>
   <string name="formeditor_latest_date">Latest date</string>
   <!-- Placeholder for a date field with no date. -->
@@ -474,8 +487,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Form title</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">Form title (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Button label</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">Button label (%1$s)</string>
   <string name="formeditor_button_label_help">Shown on buttons that start data collection for this form. Defaults to the form title.</string>
   <string name="formeditor_form_no_questions_yet">This form has no questions yet. Use "+" on the canvas to add one.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -837,15 +854,18 @@
   <string name="formeditor_template_subtitle">Library template: questions, display logic, and flows.</string>
   <string name="formeditor_template_section">Template</string>
   <string name="formeditor_template_title">Template title</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">Template title (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Surveys that add this template get a new map layer of %1$s for its submissions. The first geometry question places each feature.</string>
   <string name="formeditor_template_adds_data_table">Surveys that add this template get a new data table for its submissions. Add a location, line, or polygon question to collect map features instead.</string>
   <!-- Toggle shown in web mode when web data collection is enabled. -->
   <string name="formeditor_enable_open_in_google_earth">Enable Open in Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Collectors can open this survey&apos;s map features and embedded form in Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Turn on to let collectors open this form inside Google Earth map balloons.</string>
-  <string name="formeditor_availability_google_earth_unavailable">Only available for forms that update existing map features.</string>
-  <!-- %1$s: label of the "Find the map feature by" setting; %2$s: label of the "Selected on map" option. -->
-  <string name="formeditor_availability_google_earth_needs_map_selection">Only available when &quot;%1$s&quot; is set to &quot;%2$s&quot;.</string>
+  <string name="formeditor_availability_google_earth_on">Collectors can fill in this form in Google Earth. In the web dashboard, they select Open in Google Earth, then select a map feature to open the form.</string>
+  <string name="formeditor_availability_google_earth_off">Turn on to let collectors fill in this form in Google Earth, in the balloon of a map feature.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">To turn this on, open Advanced under Submissions and set &quot;%1$s&quot; to update the features of a map layer.</string>
+  <!-- How to make the toggle available. %1$s: label of the "Find the map feature by" setting; %2$s: label of the "Selected on map" option. -->
+  <string name="formeditor_availability_google_earth_needs_map_selection">To turn this on, open Advanced under Submissions and set &quot;%1$s&quot; to &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Enable on web?</string>
   <string name="formeditor_enable_web_confirm_message">Some question types aren&apos;t supported on web and will not be available.</string>
   <string name="formeditor_enable_google_earth_confirm_title">Enable Open in Google Earth?</string>

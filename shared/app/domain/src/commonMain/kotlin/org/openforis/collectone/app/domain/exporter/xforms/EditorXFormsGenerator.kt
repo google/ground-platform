@@ -176,15 +176,9 @@ object EditorXFormsGenerator {
     val entity = target?.let { XFormsEntityPlan(form, it) }
     val choiceInstances = form.questions.filter(::usesChoiceInstance)
     val translatedLanguages =
-      form.questions
-        .flatMap { q ->
-          q.labelTranslations.filterValues { it.isNotBlank() }.keys +
-            q.hintTranslations.filterValues { it.isNotBlank() }.keys +
-            q.choices.flatMap { c -> c.labelTranslations.filterValues { it.isNotBlank() }.keys }
-        }
-        .map { it.trim() }
-        .filter { it.isNotEmpty() && !isDefaultEditorLanguage(it, defaultLanguage) }
-        .distinct()
+      form.translationLanguages.filter {
+        !isDefaultEditorLanguage(it, defaultLanguage)
+      }
     val hasMultiLanguageTranslations = translatedLanguages.isNotEmpty()
     val itextQuestions = choiceInstances.filter {
       EditorXFormsItext.choicesRequireItext(it, hasMultiLanguageTranslations)

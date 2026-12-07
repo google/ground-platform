@@ -51,6 +51,12 @@ data class EditorForm(
    * collected dataset values remain intact.
    */
   val deletedQuestions: List<EditorQuestion> = emptyList(),
+  /**
+   * Translations of [title] by language code. [title] itself is in the survey's default language.
+   */
+  val titleTranslations: Map<String, String> = emptyMap(),
+  /** Translations of [ctaLabel] by language code. */
+  val ctaLabelTranslations: Map<String, String> = emptyMap(),
 ) {
   /** All questions known to this Form, both active and soft-deleted. */
   val allQuestions: List<EditorQuestion>
@@ -106,15 +112,19 @@ data class EditorForm(
   val effectiveCtaLabel: String
     get() = ctaLabel.trim().ifEmpty { title }
 
-  /** Language codes present in any question's or choice's non-blank translations. */
+  /**
+   * Language codes present in the non-blank translations of the Form's title or button label, or of
+   * any question or choice.
+   */
   val translationLanguages: List<String>
     get() =
-      questions
-        .flatMap { q ->
-          q.labelTranslations.filterValues { it.isNotBlank() }.keys +
-            q.hintTranslations.filterValues { it.isNotBlank() }.keys +
-            q.choices.flatMap { c -> c.labelTranslations.filterValues { it.isNotBlank() }.keys }
-        }
+      (titleTranslations.filterValues { it.isNotBlank() }.keys +
+          ctaLabelTranslations.filterValues { it.isNotBlank() }.keys +
+          questions.flatMap { q ->
+            q.labelTranslations.filterValues { it.isNotBlank() }.keys +
+              q.hintTranslations.filterValues { it.isNotBlank() }.keys +
+              q.choices.flatMap { c -> c.labelTranslations.filterValues { it.isNotBlank() }.keys }
+          })
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .distinct()

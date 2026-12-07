@@ -60,6 +60,7 @@ fun <T> DropdownSelector(
   enabled: Boolean = true,
   supportingText: String? = null,
   selectedIcon: ImageVector? = null,
+  isError: Boolean = false,
 ) {
   var expanded by remember { mutableStateOf(false) }
   // Standard M3 exposed dropdown: a read-only OutlinedTextField, so the label and value use the
@@ -75,6 +76,7 @@ fun <T> DropdownSelector(
         onValueChange = {},
         readOnly = true,
         enabled = enabled,
+        isError = isError,
         singleLine = true,
         label = { Text(label) },
         leadingIcon = selectedIcon?.let { icon -> { DropdownOptionIcon(icon, enabled = true) } },

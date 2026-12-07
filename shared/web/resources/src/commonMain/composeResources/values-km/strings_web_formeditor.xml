@@ -320,8 +320,21 @@
   <string name="formeditor_any_date">កាលបរិច្ឆេទណាមួយ</string>
   <string name="formeditor_minimum_selections">ការជ្រើសរើសអប្បបរមា</string>
   <string name="formeditor_maximum_selections">ការជ្រើសរើសអតិបរមា</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">សារកំហុស (ស្រេចចិត្ត)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">សារកំហុសសម្រាប់លំនាំនេះ</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">សារកំហុសសម្រាប់ច្បាប់ផ្ទាល់ខ្លួននេះ</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">សារកំហុសសម្រាប់លំនាំ និងច្បាប់ផ្ទាល់ខ្លួន</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">បង្ហាញនៅពេលចម្លើយមិនអនុវត្តតាម។ ទុកឱ្យនៅទទេ ដើម្បីបង្ហាញសារស្តង់ដារ។</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">សារកំហុសដែលអ្នកប្រមូលទិន្នន័យមើលឃើញ</string>
+  <string name="formeditor_standard_error_message_help">សារស្តង់ដារសម្រាប់ច្បាប់ខាងលើ។ មិនអាចផ្លាស់ប្តូរបានទេ។</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">សារនេះត្រូវបានរក្សាទុកជាមួយសំណុំបែបបទ។ សូមលុបវាចេញ ដើម្បីបង្ហាញសារស្តង់ដារសម្រាប់ច្បាប់ខាងលើ។</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">ប្រើសារស្តង់ដារ</string>
   <string name="formeditor_earliest_date">កាលបរិច្ឆេទដំបូងបំផុត</string>
   <string name="formeditor_latest_date">កាលបរិច្ឆេទចុងក្រោយបំផុត</string>
   <!-- Placeholder for a date field with no date. -->
@@ -459,8 +472,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">ចំណងជើងសំណុំបែបបទ</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">ចំណងជើងសំណុំបែបបទ (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">ស្លាកប៊ូតុង</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">ស្លាកប៊ូតុង (%1$s)</string>
   <string name="formeditor_button_label_help">បង្ហាញលើប៊ូតុងដែលចាប់ផ្តើមការប្រមូលទិន្នន័យសម្រាប់សំណុំបែបបទនេះ។ លំនាំដើមគឺចំណងជើងសំណុំបែបបទ។</string>
   <string name="formeditor_form_no_questions_yet">សំណុំបែបបទនេះមិនទាន់មានសំណួរនៅឡើយទេ។ សូមប្រើ "+" លើផ្ទាំងរចនា ដើម្បីបន្ថែមមួយ។</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -809,13 +826,16 @@
   <string name="formeditor_template_subtitle">គំរូបណ្ណាល័យ៖ សំណួរ តក្កវិជ្ជាបង្ហាញ និងលំហូរ។</string>
   <string name="formeditor_template_section">គំរូ</string>
   <string name="formeditor_template_title">ចំណងជើងគំរូ</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">ចំណងជើងគំរូ (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានស្រទាប់ផែនទីថ្មីនៃ %1$s សម្រាប់ការដាក់ស្នើរបស់វា។ សំណួរធរណីមាត្រដំបូងកំណត់ទីតាំងធាតុនីមួយៗ។</string>
   <string name="formeditor_template_adds_data_table">ការស្ទង់មតិដែលបន្ថែមគំរូនេះ នឹងទទួលបានតារាងទិន្នន័យថ្មីសម្រាប់ការដាក់ស្នើរបស់វា។ បន្ថែមសំណួរទីតាំង បន្ទាត់ ឬពហុកោណ ដើម្បីប្រមូលធាតុផែនទីជំនួសវិញ។</string>
   <string name="formeditor_enable_open_in_google_earth">បើកដំណើរការ បើកក្នុង Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">អ្នកប្រមូលទិន្នន័យអាចបើកធាតុផែនទី និងទម្រង់បែបបទដែលបង្កប់នៅក្នុង Google Earth។</string>
-  <string name="formeditor_availability_google_earth_off">បើក ដើម្បីអនុញ្ញាតឱ្យអ្នកប្រមូលទិន្នន័យបើកទម្រង់បែបបទនេះនៅក្នុងប្រអប់ផែនទីរបស់ Google Earth។</string>
-  <string name="formeditor_availability_google_earth_unavailable">អាចប្រើបានសម្រាប់តែទម្រង់បែបបទដែលធ្វើបច្ចុប្បន្នភាពធាតុផែនទីដែលមានស្រាប់ប៉ុណ្ណោះ។</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">អាចប្រើបានតែនៅពេលដែល &quot;%1$s&quot; ត្រូវបានកំណត់ទៅជា &quot;%2$s&quot; ប៉ុណ្ណោះ។</string>
+  <string name="formeditor_availability_google_earth_on">អ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth។ ក្នុងផ្ទាំងគ្រប់គ្រងលើគេហទំព័រ ពួកគេជ្រើសរើស បើកក្នុង Google Earth បន្ទាប់មកជ្រើសរើសធាតុផែនទីដើម្បីបើកសំណុំបែបបទ។</string>
+  <string name="formeditor_availability_google_earth_off">បើក ដើម្បីឱ្យអ្នកប្រមូលទិន្នន័យអាចបំពេញសំណុំបែបបទនេះក្នុង Google Earth នៅក្នុងប្រអប់របស់ធាតុផែនទី។</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">ដើម្បីបើក សូមបើក កម្រិតខ្ពស់ នៅក្រោម ការដាក់ស្នើ ហើយកំណត់ &quot;%1$s&quot; ឱ្យធ្វើបច្ចុប្បន្នភាពធាតុរបស់ស្រទាប់ផែនទី។</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">ដើម្បីបើក សូមបើក កម្រិតខ្ពស់ នៅក្រោម ការដាក់ស្នើ ហើយកំណត់ &quot;%1$s&quot; ទៅជា &quot;%2$s&quot;។</string>
   <string name="formeditor_enable_web_confirm_title">បើកដំណើរការលើគេហទំព័រឬ?</string>
   <string name="formeditor_enable_web_confirm_message">ប្រភេទសំណួរមួយចំនួនមិនត្រូវបានគាំទ្រនៅលើគេហទំព័រ ហើយនឹងមិនអាចប្រើបានទេ។</string>
   <string name="formeditor_enable_google_earth_confirm_title">បើកដំណើរការ បើកក្នុង Google Earth ឬ?</string>

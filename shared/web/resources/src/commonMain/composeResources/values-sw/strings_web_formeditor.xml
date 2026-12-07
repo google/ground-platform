@@ -326,8 +326,21 @@
   <string name="formeditor_any_date">Tarehe yoyote</string>
   <string name="formeditor_minimum_selections">Idadi ya chini ya machaguo</string>
   <string name="formeditor_maximum_selections">Idadi ya juu ya machaguo</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">Ujumbe wa hitilafu (si lazima)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">Ujumbe wa hitilafu wa ruwaza hii</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">Ujumbe wa hitilafu wa kanuni hii maalum</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">Ujumbe wa hitilafu wa ruwaza na kanuni maalum</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">Huonyeshwa jibu lisipoifuata. Acha tupu ili kuonyesha ujumbe wa kawaida.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">Ujumbe wa hitilafu ambao wakusanyaji data wanaona</string>
+  <string name="formeditor_standard_error_message_help">Ujumbe wa kawaida wa kanuni zilizo hapo juu. Hauwezi kubadilishwa.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">Ujumbe huu ulihifadhiwa pamoja na fomu. Uondoe ili kuonyesha ujumbe wa kawaida wa kanuni zilizo hapo juu.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">Tumia ujumbe wa kawaida</string>
   <string name="formeditor_earliest_date">Tarehe ya mapema zaidi</string>
   <string name="formeditor_latest_date">Tarehe ya mwisho zaidi</string>
   <!-- Placeholder for a date field with no date. -->
@@ -469,8 +482,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Jina la fomu</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">Jina la fomu (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Lebo ya kitufe</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">Lebo ya kitufe (%1$s)</string>
   <string name="formeditor_button_label_help">Huonyeshwa kwenye vitufe vinavyoanzisha ukusanyaji wa data kwa fomu hii. Chaguomsingi ni jina la fomu.</string>
   <string name="formeditor_form_no_questions_yet">Fomu hii bado haina maswali. Tumia "+" kwenye turubai kuongeza swali.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -832,13 +849,16 @@
   <string name="formeditor_template_subtitle">Kiolezo cha maktaba: maswali, mantiki ya kuonyesha na mtiririko.</string>
   <string name="formeditor_template_section">Kiolezo</string>
   <string name="formeditor_template_title">Jina la kiolezo</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">Jina la kiolezo (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Tafiti zinazoongeza kiolezo hiki hupata tabaka jipya la ramani la %1$s kwa mawasilisho yake. Swali la kwanza la jiometri huweka kila kipengele.</string>
   <string name="formeditor_template_adds_data_table">Tafiti zinazoongeza kiolezo hiki hupata jedwali jipya la data kwa mawasilisho yake. Ongeza swali la eneo, mstari au poligoni ili kukusanya vipengele vya ramani badala yake.</string>
   <string name="formeditor_enable_open_in_google_earth">Washa Fungua katika Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Wakusanyaji wanaweza kufungua vipengele vya ramani na fomu iliyopachikwa katika Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Washa ili kuwaruhusu wakusanyaji kufungua fomu hii ndani ya viputo vya ramani vya Google Earth.</string>
-  <string name="formeditor_availability_google_earth_unavailable">Inapatikana tu kwa fomu zinazosasisha vipengele vya ramani vilivyopo.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Inapatikana tu wakati &quot;%1$s&quot; imewekwa kuwa &quot;%2$s&quot;.</string>
+  <string name="formeditor_availability_google_earth_on">Wakusanyaji data wanaweza kujaza fomu hii katika Google Earth. Kwenye dashibodi ya wavuti, wanachagua Fungua kwenye Google Earth, kisha wanachagua kipengele cha ramani ili kufungua fomu.</string>
+  <string name="formeditor_availability_google_earth_off">Washa ili wakusanyaji data waweze kujaza fomu hii katika Google Earth, ndani ya kiputo cha kipengele cha ramani.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">Ili kuwasha, fungua Mipangilio ya kina chini ya Mawasilisho na uweke &quot;%1$s&quot; isasishe vipengele vya tabaka la ramani.</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">Ili kuwasha, fungua Mipangilio ya kina chini ya Mawasilisho na uweke &quot;%1$s&quot; kuwa &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Uwashe kwenye wavuti?</string>
   <string name="formeditor_enable_web_confirm_message">Baadhi ya aina za maswali hazitumiki kwenye wavuti na hazitapatikana.</string>
   <string name="formeditor_enable_google_earth_confirm_title">Uwashe Fungua katika Google Earth?</string>

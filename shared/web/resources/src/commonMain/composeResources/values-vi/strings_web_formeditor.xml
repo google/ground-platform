@@ -320,8 +320,21 @@
   <string name="formeditor_any_date">Ngày bất kỳ</string>
   <string name="formeditor_minimum_selections">Số lựa chọn tối thiểu</string>
   <string name="formeditor_maximum_selections">Số lựa chọn tối đa</string>
-  <!-- Field label: custom message shown when the answer fails validation. -->
-  <string name="formeditor_error_message_optional">Thông báo lỗi (không bắt buộc)</string>
+  <!-- Field label, under the custom pattern (regular expression) field: message shown when an answer does not match the pattern. -->
+  <string name="formeditor_custom_pattern_error_message">Thông báo lỗi cho mẫu định dạng này</string>
+  <!-- Field label, under the custom XPath rule field: message shown when an answer does not satisfy the rule. -->
+  <string name="formeditor_custom_rule_error_message">Thông báo lỗi cho quy tắc tùy chỉnh này</string>
+  <!-- Field label when a question has both a custom pattern and a custom XPath rule, which share one message. -->
+  <string name="formeditor_custom_rules_error_message">Thông báo lỗi cho mẫu định dạng và quy tắc tùy chỉnh</string>
+  <!-- Help text under the custom error message field; "it" is the pattern or rule above. -->
+  <string name="formeditor_custom_error_message_help">Hiển thị khi câu trả lời không tuân theo. Để trống để hiển thị thông báo chuẩn.</string>
+  <!-- Label of the read-only field showing the error message of built-in validation rules. -->
+  <string name="formeditor_standard_error_message">Thông báo lỗi mà người thu thập dữ liệu nhìn thấy</string>
+  <string name="formeditor_standard_error_message_help">Thông báo chuẩn cho các quy tắc ở trên. Không thể thay đổi.</string>
+  <!-- Help text when a form saved earlier, or imported, has its own message for built-in rules. -->
+  <string name="formeditor_saved_error_message_help">Thông báo này đã được lưu cùng biểu mẫu. Hãy xóa thông báo này để hiển thị thông báo chuẩn cho các quy tắc ở trên.</string>
+  <!-- Button: removes the saved message so the standard message is shown. -->
+  <string name="formeditor_use_standard_message">Dùng thông báo chuẩn</string>
   <string name="formeditor_earliest_date">Ngày sớm nhất</string>
   <string name="formeditor_latest_date">Ngày muộn nhất</string>
   <!-- Placeholder for a date field with no date. -->
@@ -459,8 +472,12 @@
   <!-- Form properties subtitle. %1$s: question count (e.g. "3 questions"); %2$s: path count (e.g. "4 potential paths"). -->
   <string name="formeditor_form_properties_counts">%1$s • %2$s</string>
   <string name="formeditor_form_title">Tiêu đề biểu mẫu</string>
+  <!-- Field label for the form title translated to another language. %1$s: language name. -->
+  <string name="formeditor_form_title_in_language">Tiêu đề biểu mẫu (%1$s)</string>
   <!-- Field label: text of the buttons that start data collection for this form. -->
   <string name="formeditor_button_label">Nhãn nút</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_button_label_in_language">Nhãn nút (%1$s)</string>
   <string name="formeditor_button_label_help">Hiển thị trên các nút bắt đầu thu thập dữ liệu cho biểu mẫu này. Mặc định là tiêu đề biểu mẫu.</string>
   <string name="formeditor_form_no_questions_yet">Biểu mẫu này chưa có câu hỏi nào. Dùng "+" trên khung vẽ để thêm.</string>
   <!-- Section heading: on which platforms (mobile app, web dashboard) collectors can open the form. -->
@@ -809,13 +826,16 @@
   <string name="formeditor_template_subtitle">Mẫu thư viện: câu hỏi, logic hiển thị và luồng.</string>
   <string name="formeditor_template_section">Mẫu</string>
   <string name="formeditor_template_title">Tiêu đề mẫu</string>
+  <!-- %1$s: language name. -->
+  <string name="formeditor_template_title_in_language">Tiêu đề mẫu (%1$s)</string>
   <string name="formeditor_template_adds_map_layer">Các khảo sát thêm mẫu này sẽ có một lớp bản đồ %1$s mới cho các bài gửi. Câu hỏi hình học đầu tiên xác định vị trí của từng đối tượng.</string>
   <string name="formeditor_template_adds_data_table">Các khảo sát thêm mẫu này sẽ có một bảng dữ liệu mới cho các bài gửi. Thêm câu hỏi vị trí, đường hoặc đa giác để thu thập đối tượng bản đồ.</string>
   <string name="formeditor_enable_open_in_google_earth">Bật Mở trong Google Earth</string>
-  <string name="formeditor_availability_google_earth_on">Người thu thập có thể mở các đối tượng bản đồ và biểu mẫu nhúng trong Google Earth.</string>
-  <string name="formeditor_availability_google_earth_off">Bật để cho phép người thu thập mở biểu mẫu này bên trong bong bóng bản đồ của Google Earth.</string>
-  <string name="formeditor_availability_google_earth_unavailable">Chỉ khả dụng cho các biểu mẫu cập nhật đối tượng bản đồ đã có.</string>
-  <string name="formeditor_availability_google_earth_needs_map_selection">Chỉ khả dụng khi &quot;%1$s&quot; được đặt thành &quot;%2$s&quot;.</string>
+  <string name="formeditor_availability_google_earth_on">Người thu thập dữ liệu có thể điền biểu mẫu này trong Google Earth. Trong bảng điều khiển web, họ chọn Mở trong Google Earth, rồi chọn một đối tượng bản đồ để mở biểu mẫu.</string>
+  <string name="formeditor_availability_google_earth_off">Bật để người thu thập dữ liệu có thể điền biểu mẫu này trong Google Earth, trong bong bóng của một đối tượng bản đồ.</string>
+  <!-- How to make the toggle available. %1$s: label of the "When the form is submitted" setting. -->
+  <string name="formeditor_availability_google_earth_unavailable">Để bật, hãy mở Nâng cao trong Bài gửi và đặt &quot;%1$s&quot; thành cập nhật các đối tượng của một lớp bản đồ.</string>
+  <string name="formeditor_availability_google_earth_needs_map_selection">Để bật, hãy mở Nâng cao trong Bài gửi và đặt &quot;%1$s&quot; thành &quot;%2$s&quot;.</string>
   <string name="formeditor_enable_web_confirm_title">Bật trên web?</string>
   <string name="formeditor_enable_web_confirm_message">Một số loại câu hỏi không được hỗ trợ trên web và sẽ không khả dụng.</string>
   <string name="formeditor_enable_google_earth_confirm_title">Bật Mở trong Google Earth?</string>
