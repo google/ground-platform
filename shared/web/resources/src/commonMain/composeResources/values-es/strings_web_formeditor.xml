@@ -341,6 +341,8 @@
   <string name="formeditor_saved_error_message_help">Este mensaje se guardó con el formulario. Quítelo para mostrar el mensaje estándar de las reglas anteriores.</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">Usar el mensaje estándar</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">Mensaje estándar: %1$s</string>
   <string name="formeditor_earliest_date">Fecha más temprana</string>
   <string name="formeditor_latest_date">Fecha más tardía</string>
   <!-- Placeholder for a date field with no date. -->

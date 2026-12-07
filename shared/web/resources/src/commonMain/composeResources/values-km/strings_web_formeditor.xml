@@ -335,6 +335,8 @@
   <string name="formeditor_saved_error_message_help">សារនេះត្រូវបានរក្សាទុកជាមួយសំណុំបែបបទ។ សូមលុបវាចេញ ដើម្បីបង្ហាញសារស្តង់ដារសម្រាប់ច្បាប់ខាងលើ។</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">ប្រើសារស្តង់ដារ</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">សារស្តង់ដារ៖ %1$s</string>
   <string name="formeditor_earliest_date">កាលបរិច្ឆេទដំបូងបំផុត</string>
   <string name="formeditor_latest_date">កាលបរិច្ឆេទចុងក្រោយបំផុត</string>
   <!-- Placeholder for a date field with no date. -->

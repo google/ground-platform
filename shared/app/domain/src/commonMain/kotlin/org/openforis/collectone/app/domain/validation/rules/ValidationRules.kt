@@ -145,6 +145,18 @@ object ValidationRules {
     )
 
   /**
+   * The message collectors see when [validation] has no message of its own: [message] without
+   * [EditorValidation.message], generated from all its rules, or `null` when it sets none. The
+   * editor shows it as a hint wherever the organizer's message is used in its place.
+   */
+  fun standardMessage(
+    type: EditorQuestionType,
+    validation: EditorValidation?,
+    form: EditorForm? = null,
+    questionKey: String? = null,
+  ): String? = message(type, validation?.copy(message = ""), form, questionKey)
+
+  /**
    * Whether [validation] carries a message of its own although it has no custom rule: one from an
    * imported form, or written before custom messages were limited to custom rules.
    */

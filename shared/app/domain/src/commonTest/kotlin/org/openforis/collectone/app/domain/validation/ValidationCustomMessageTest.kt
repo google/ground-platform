@@ -96,6 +96,30 @@ class ValidationCustomMessageTest {
   }
 
   @Test
+  fun standardMessage_isTheMessageWithoutTheOrganizersText() {
+    // A stored message on predefined rules: the standard one is what removing it switches to.
+    val legacy = EditorValidation(min = "0", max = "120", message = "Age must be realistic.")
+    assertEquals("Must be between 0 and 120.", ValidationRules.standardMessage(number, legacy))
+    assertEquals(
+      ValidationRules.message(number, legacy.copy(message = "")),
+      ValidationRules.standardMessage(number, legacy),
+    )
+    // A custom rule: the standard one is shown when its message is left blank.
+    val pattern = EditorValidation(pattern = TextPattern.CUSTOM, customPattern = "[A-Z]+")
+    assertEquals("Must match the pattern.", ValidationRules.standardMessage(text, pattern))
+    assertEquals(
+      "Must match the pattern.",
+      ValidationRules.standardMessage(text, pattern.copy(message = "Use capital letters.")),
+    )
+    val mixed = EditorValidation(min = "0", customExpression = ". > 1", message = "Too low.")
+    assertEquals(
+      ValidationRules.message(number, mixed.copy(message = "")),
+      ValidationRules.standardMessage(number, mixed),
+    )
+    assertNull(ValidationRules.standardMessage(number, EditorValidation(message = "Unused.")))
+  }
+
+  @Test
   fun legacyMessageOnPredefinedRules_isKeptUntilRemoved() {
     val legacy = EditorValidation(min = "0", max = "120", message = "Age must be realistic.")
     assertTrue(ValidationRules.hasLegacyMessage(legacy))

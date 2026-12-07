@@ -335,6 +335,8 @@
   <string name="formeditor_saved_error_message_help">ຂໍ້ຄວາມນີ້ຖືກບັນທຶກໄວ້ກັບແບບຟອມ. ລຶບອອກເພື່ອສະແດງຂໍ້ຄວາມມາດຕະຖານສຳລັບກົດຂ້າງເທິງ.</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">ໃຊ້ຂໍ້ຄວາມມາດຕະຖານ</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">ຂໍ້ຄວາມມາດຕະຖານ: %1$s</string>
   <string name="formeditor_earliest_date">ວັນທີທຳອິດທີ່ອະນຸຍາດ</string>
   <string name="formeditor_latest_date">ວັນທີສຸດທ້າຍທີ່ອະນຸຍາດ</string>
   <!-- Placeholder for a date field with no date. -->

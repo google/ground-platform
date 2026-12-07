@@ -66,6 +66,7 @@ import org.openforis.collectone.web.resources.formeditor_regular_expression
 import org.openforis.collectone.web.resources.formeditor_saved_error_message_help
 import org.openforis.collectone.web.resources.formeditor_standard_error_message
 import org.openforis.collectone.web.resources.formeditor_standard_error_message_help
+import org.openforis.collectone.web.resources.formeditor_standard_message_hint
 import org.openforis.collectone.web.resources.formeditor_use_standard_message
 import org.openforis.collectone.web.resources.formeditor_validation
 import org.openforis.collectone.web.ui.common.DropdownSelector
@@ -136,7 +137,7 @@ internal fun ValidationEditor(
         DistanceRuleEditor(uiState, question, validation, ::update, enabled, errors)
     }
 
-    CustomExpressionFields(validation, ::update, enabled, errors)
+    CustomExpressionFields(question, form, validation, ::update, enabled, errors)
 
     val isActive = ValidationRules.isActive(type, question.validation, form, key)
     val conditionSources = form.eligibleRelevanceSources(key)
@@ -193,6 +194,8 @@ internal fun ValidationEditor(
  */
 @Composable
 private fun CustomExpressionFields(
+  question: EditorQuestion,
+  form: EditorForm,
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
@@ -219,6 +222,8 @@ private fun CustomExpressionFields(
           if (hasCustomPattern) Res.string.formeditor_custom_rules_error_message
           else Res.string.formeditor_custom_rule_error_message
         ),
+      standardMessage =
+        ValidationRules.standardMessage(question.type, validation, form, question.key),
       validation = validation,
       update = update,
       enabled = enabled,
@@ -229,11 +234,13 @@ private fun CustomExpressionFields(
 /**
  * The error message a custom rule shows, right under the pattern or XPath rule it belongs to
  * ([label] names which). Predefined rules have no such field: they show a standard message
- * ([ShownErrorMessage]).
+ * ([ShownErrorMessage]). [standardMessage], shown when the field is left blank, is its placeholder
+ * and is named under it, so the organizer knows what their message replaces.
  */
 @Composable
 private fun CustomRuleMessageField(
   label: String,
+  standardMessage: String?,
   validation: EditorValidation,
   update: ((EditorValidation) -> EditorValidation) -> Unit,
   enabled: Boolean,
@@ -243,17 +250,38 @@ private fun CustomRuleMessageField(
     onValueChange = { v -> update { it.copy(message = v) } },
     enabled = enabled,
     label = { Text(label) },
-    supportingText = { Text(stringResource(Res.string.formeditor_custom_error_message_help)) },
+    placeholder = standardMessage?.let { message -> { Text(message) } },
+    supportingText = {
+      MessageSupportingText(
+        help = stringResource(Res.string.formeditor_custom_error_message_help),
+        standardMessage = standardMessage,
+      )
+    },
     singleLine = true,
     modifier = Modifier.fillMaxWidth(),
   )
 }
 
 /**
+ * Supporting text of an error message field: its [help], then the [standardMessage] collectors see
+ * without the organizer's message, when there is one.
+ */
+@Composable
+private fun MessageSupportingText(help: String?, standardMessage: String?) {
+  Column {
+    help?.let { Text(it) }
+    standardMessage?.let {
+      Text(stringResource(Res.string.formeditor_standard_message_hint, it))
+    }
+  }
+}
+
+/**
  * Read-only: the error message collectors see when an answer breaks the question's rules
  * ([ValidationRules.message], the exported `jr:constraintMsg`). For predefined rules it is the
  * standard message generated from them. A form saved earlier or imported may carry its own message
- * for predefined rules; it stays in use and is shown here until the organizer removes it.
+ * for predefined rules; it stays in use and is shown here until the organizer removes it, with the
+ * standard message it replaces named under it.
  */
 @Composable
 private fun ShownErrorMessage(
@@ -268,7 +296,9 @@ private fun ShownErrorMessage(
   val isLegacy = ValidationRules.hasLegacyMessage(validation)
   // A custom rule alone with its own message: the field above already shows all of it.
   val isShownAbove = predefined == null && !isLegacy && validation.message.isNotBlank()
-  if (shown.isEmpty() || isShownAbove) return
+  // A custom rule without a message: its message field already names this standard message.
+  val isNamedAbove = validation.usesCustomRule && validation.message.isBlank()
+  if (shown.isEmpty() || isShownAbove || isNamedAbove) return
   val help =
     when {
       isLegacy -> stringResource(Res.string.formeditor_saved_error_message_help)
@@ -281,7 +311,12 @@ private fun ShownErrorMessage(
     onValueChange = {},
     readOnly = true,
     label = { Text(stringResource(Res.string.formeditor_standard_error_message)) },
-    supportingText = errorSupportingText(help),
+    supportingText =
+      if (isLegacy) {
+        { MessageSupportingText(help = help, standardMessage = predefined) }
+      } else {
+        errorSupportingText(help)
+      },
     modifier = Modifier.fillMaxWidth(),
   )
   if (isLegacy && enabled) {
@@ -357,6 +392,8 @@ private fun TextValidationFields(
     if (showsCustomMessage) {
       CustomRuleMessageField(
         label = stringResource(Res.string.formeditor_custom_pattern_error_message),
+        standardMessage =
+          ValidationRules.standardMessage(question.type, validation, uiState.form, question.key),
         validation = validation,
         update = update,
         enabled = enabled,

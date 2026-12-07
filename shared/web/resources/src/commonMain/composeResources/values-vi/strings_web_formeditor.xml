@@ -335,6 +335,8 @@
   <string name="formeditor_saved_error_message_help">Thông báo này đã được lưu cùng biểu mẫu. Hãy xóa thông báo này để hiển thị thông báo chuẩn cho các quy tắc ở trên.</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">Dùng thông báo chuẩn</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">Thông báo chuẩn: %1$s</string>
   <string name="formeditor_earliest_date">Ngày sớm nhất</string>
   <string name="formeditor_latest_date">Ngày muộn nhất</string>
   <!-- Placeholder for a date field with no date. -->

@@ -346,6 +346,8 @@
   <string name="formeditor_saved_error_message_help">This message was saved with the form. Remove it to show the standard message for the rules above.</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">Use standard message</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">Standard message: %1$s</string>
   <string name="formeditor_earliest_date">Earliest date</string>
   <string name="formeditor_latest_date">Latest date</string>
   <!-- Placeholder for a date field with no date. -->

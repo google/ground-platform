@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,6 +36,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.model.editor.ctaLabelIn
 import org.openforis.collectone.app.domain.model.editor.titleIn
+import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.web.ui.formeditor.properties.AdvancedDisclosure
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
@@ -120,6 +122,50 @@ class FormEditorPropertiesPanelTest {
   }
 
   @Test
+  fun customMessageFieldsNameTheStandardMessage() = withEditor { state ->
+    val pattern = EditorValidation(pattern = TextPattern.CUSTOM, customPattern = "a+")
+    editValidation(state, "q7", pattern)
+    // Left blank, the field names the message collectors see, and shows it as its placeholder.
+    onNodeWithText("Standard message: Must match the pattern.").assertExists()
+    // Only there: the read-only field would repeat the same text. The one other match is the
+    // summary of the rules in the editor's language, above it.
+    onNodeWithText("Error message collectors see").assertDoesNotExist()
+    onAllNodesWithText("Must match the pattern.").assertCountEquals(1)
+    onNodeWithText("Error message for this pattern").performScrollTo().performClick()
+    waitForIdle()
+    onNode(hasText("Error message for this pattern") and hasText("Must match the pattern."))
+      .assertExists()
+
+    // With a message of its own, the standard message it replaces is still named under it.
+    editValidation(state, "q7", pattern.copy(message = "Use only the letter a."))
+    waitForIdle()
+    onNodeWithText("Use only the letter a.").assertExists()
+    onNodeWithText("Standard message: Must match the pattern.").assertExists()
+
+    // A custom XPath rule next to predefined rules: the standard message covers all of them.
+    val rule = EditorValidation(min = "0", customExpression = ". mod 2 = 0")
+    editValidation(state, "q4", rule)
+    val type = state.ui.form.find("q4")!!.type
+    val standard = ValidationRules.standardMessage(type, rule)
+    onNodeWithText("Standard message: $standard").assertExists()
+    onNodeWithText("Error message collectors see").assertDoesNotExist()
+
+    // With a message for the custom rule, the read-only field shows the combined message.
+    val combined = rule.copy(message = "Enter an even number.")
+    editValidation(state, "q4", combined)
+    onNodeWithText("Standard message: $standard").assertExists()
+    onNode(
+        hasText("Error message collectors see") and
+          hasText(ValidationRules.message(type, combined).orEmpty())
+      )
+      .assertExists()
+    assertEquals(
+      "Must be at least 0. Enter an even number.",
+      ValidationRules.message(type, combined),
+    )
+  }
+
+  @Test
   fun savedMessageOnPredefinedRulesStaysUntilRemoved() = withEditor { state ->
     editValidation(state, "q4", EditorValidation(min = "0", message = "No negative counts."))
     onNodeWithText(
@@ -128,10 +174,16 @@ class FormEditorPropertiesPanelTest {
       )
       .assertExists()
     assertEquals("No negative counts.", state.ui.form.find("q4")?.validation?.message)
+    // The saved message is the one in use; the standard one it replaces is named under it.
+    onNode(hasText("No negative counts.") and hasText("Standard message: Must be at least 0."))
+      .assertExists()
 
     onNodeWithText("Use standard message").performScrollTo().performClick()
     waitForIdle()
     assertEquals("", state.ui.form.find("q4")?.validation?.message)
+    onNode(hasText("Error message collectors see") and hasText("Must be at least 0."))
+      .assertExists()
+    onAllNodesWithText("Standard message:", substring = true).assertCountEquals(0)
     onNodeWithText("Standard message for the rules above. It cannot be changed.").assertExists()
   }
 

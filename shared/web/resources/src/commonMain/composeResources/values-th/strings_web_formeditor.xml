@@ -335,6 +335,8 @@
   <string name="formeditor_saved_error_message_help">ข้อความนี้ถูกบันทึกไว้กับแบบฟอร์ม ลบออกเพื่อแสดงข้อความมาตรฐานสำหรับกฎด้านบน</string>
   <!-- Button: removes the saved message so the standard message is shown. -->
   <string name="formeditor_use_standard_message">ใช้ข้อความมาตรฐาน</string>
+  <!-- Hint under an error message field: %1$s is the standard message collectors see when the field has no message of its own. -->
+  <string name="formeditor_standard_message_hint">ข้อความมาตรฐาน: %1$s</string>
   <string name="formeditor_earliest_date">วันที่เร็วที่สุด</string>
   <string name="formeditor_latest_date">วันที่ล่าสุด</string>
   <!-- Placeholder for a date field with no date. -->
