@@ -102,12 +102,7 @@ internal object BooleanFunctions {
   private fun compiledRegex(pattern: String): Regex? {
     val cache = regexCache
     if (pattern in cache) return cache[pattern]
-    val compiled =
-      try {
-        Regex(pattern)
-      } catch (e: Exception) {
-        null
-      }
+    val compiled = runCatching { Regex(pattern) }.getOrNull()
     val base = if (cache.size >= MAX_CACHED_REGEX_PATTERNS) emptyMap() else cache
     regexCache = base + (pattern to compiled)
     return compiled

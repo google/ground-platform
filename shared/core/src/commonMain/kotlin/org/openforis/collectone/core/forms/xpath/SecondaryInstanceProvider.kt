@@ -182,56 +182,27 @@ class InMemorySecondaryInstanceProvider(
       val geomType =
         (geomObj["type"] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: return ""
       val coords = geomObj["coordinates"] as? JsonArray ?: return ""
-      fun formatCoord(coordArr: JsonArray): String? {
-        if (coordArr.size < 2) return null
-        val lon = (coordArr[0] as? JsonPrimitive)?.doubleOrNull ?: return null
-        val lat = (coordArr[1] as? JsonPrimitive)?.doubleOrNull ?: return null
-        val alt =
-          if (coordArr.size >= 3) (coordArr[2] as? JsonPrimitive)?.doubleOrNull ?: 0.0 else 0.0
-        val latStr = if (lat == lat.toLong().toDouble()) lat.toLong().toString() else lat.toString()
-        val lonStr = if (lon == lon.toLong().toDouble()) lon.toLong().toString() else lon.toString()
-        val altStr = if (alt == alt.toLong().toDouble()) alt.toLong().toString() else alt.toString()
-        return "$latStr $lonStr $altStr 0"
-      }
       return when (geomType) {
-        "Point" -> formatCoord(coords) ?: ""
-        "LineString" ->
-          coords.mapNotNull { (it as? JsonArray)?.let(::formatCoord) }.joinToString("; ")
-        "Polygon" -> {
-          val outerRing = coords.firstOrNull() as? JsonArray ?: return ""
-          outerRing.mapNotNull { (it as? JsonArray)?.let(::formatCoord) }.joinToString("; ")
-        }
+        "Point" -> formatGeoJsonCoord(coords) ?: ""
+        "LineString" -> formatGeoJsonCoordList(coords)
+        "Polygon" -> (coords.firstOrNull() as? JsonArray)?.let(::formatGeoJsonCoordList) ?: ""
         else -> ""
       }
     }
 
-    private fun splitCsvLine(line: String, delimiter: Char): List<String> {
-      val result = mutableListOf<String>()
-      val sb = StringBuilder()
-      var inQuotes = false
-      var i = 0
-      while (i < line.length) {
-        val c = line[i]
-        when {
-          c == '"' -> {
-            if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
-              sb.append('"')
-              i++
-            } else {
-              inQuotes = !inQuotes
-            }
-          }
-          c == delimiter && !inQuotes -> {
-            result.add(sb.toString().trim())
-            sb.clear()
-          }
-          else -> sb.append(c)
-        }
-        i++
-      }
-      result.add(sb.toString().trim())
-      return result
+    private fun formatGeoJsonCoordList(coords: JsonArray): String =
+      coords.mapNotNull { (it as? JsonArray)?.let(::formatGeoJsonCoord) }.joinToString("; ")
+
+    private fun formatGeoJsonCoord(coordArr: JsonArray): String? {
+      if (coordArr.size < 2) return null
+      val lon = (coordArr[0] as? JsonPrimitive)?.doubleOrNull ?: return null
+      val lat = (coordArr[1] as? JsonPrimitive)?.doubleOrNull ?: return null
+      val alt = (coordArr.getOrNull(2) as? JsonPrimitive)?.doubleOrNull ?: 0.0
+      return "${formatGeoJsonNumber(lat)} ${formatGeoJsonNumber(lon)} ${formatGeoJsonNumber(alt)} 0"
     }
+
+    private fun formatGeoJsonNumber(value: Double): String =
+      if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
 
     /**
      * Creates a virtual `XPathNode` hierarchy for a secondary instance table. Supports

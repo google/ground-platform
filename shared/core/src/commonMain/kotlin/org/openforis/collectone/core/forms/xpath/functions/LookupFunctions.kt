@@ -50,21 +50,18 @@ internal object LookupFunctions {
     val pushdownRows =
       context.secondaryInstanceProvider.lookupByEquality(instanceId, keyField, keyVal)
     if (pushdownRows != null) {
-      val firstRow = pushdownRows.firstOrNull() ?: return XPathValue.Str("")
-      val cell = firstRow[returnField] ?: return XPathValue.Str("")
-      return XPathValue.fromTypedValue(cell)
+      val cell = pushdownRows.firstOrNull()?.get(returnField)
+      return cell?.let(XPathValue::fromTypedValue) ?: XPathValue.Str("")
     }
 
     // 2. Fallback: traverse virtual XPathNode tree
     val root =
       context.secondaryInstanceProvider.resolveRoot(instanceId) ?: return XPathValue.Str("")
-    for (item in SecondaryInstanceItems.defaultItems(root)) {
-      if (SecondaryInstanceItems.childText(item, keyField) == keyVal) {
-        val retChild = item.children(returnField).firstOrNull()
-        return retChild?.extractValue() ?: XPathValue.Str("")
+    val match =
+      SecondaryInstanceItems.defaultItems(root).firstOrNull {
+        SecondaryInstanceItems.childText(it, keyField) == keyVal
       }
-    }
-    return XPathValue.Str("")
+    return match?.children(returnField)?.firstOrNull()?.extractValue() ?: XPathValue.Str("")
   }
 
   private fun resolveItext(textId: String, context: EvaluationContext): String {

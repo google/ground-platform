@@ -73,46 +73,50 @@ internal object XPathFunctionRegistry {
     args: List<XPathExpr>,
     context: EvaluationContext,
     evaluator: ExpressionEvaluator,
-  ): XPathValue {
-    // 1. Handle lazy / special control-flow functions first
+  ): XPathValue =
     when (name) {
-      "if" -> {
-        checkArgCount(name, args, 3..3)
-        val cond = evaluator.evaluate(args[0], context).toBoolean()
-        return if (cond) {
-          evaluator.evaluate(args[1], context)
-        } else {
-          evaluator.evaluate(args[2], context)
-        }
-      }
-      "once" -> {
-        checkArgCount(name, args, 1..1)
-        val currentVal = context.contextNode.extractValue()
-        return if (!currentVal.isEmptyValue()) {
-          currentVal
-        } else {
-          evaluator.evaluate(args[0], context)
-        }
-      }
-      "coalesce" -> {
-        // ODK XForms §6.1 specifies 2 args; extended to 1+ args evaluated lazily left-to-right.
-        checkArgCount(name, args, 1..Int.MAX_VALUE)
-        for (arg in args) {
-          val v = evaluator.evaluate(arg, context)
-          if (!v.isEmptyValue()) {
-            return v
-          }
-        }
-        return XPathValue.Str("")
-      }
-      "indexed-repeat" -> {
-        return evaluateIndexedRepeat(args, context, evaluator)
+      "if" -> evaluateIf(args, context, evaluator)
+      "once" -> evaluateOnce(args, context, evaluator)
+      "coalesce" -> evaluateCoalesce(args, context, evaluator)
+      INDEXED_REPEAT_NAME -> evaluateIndexedRepeat(args, context, evaluator)
+      else -> {
+        val evaluatedArgs = args.map { evaluator.evaluate(it, context) }
+        invokeEager(name, evaluatedArgs, context)
       }
     }
 
-    // 2. Evaluate all arguments eagerly for standard functions
-    val evaluatedArgs = args.map { evaluator.evaluate(it, context) }
-    return invokeEager(name, evaluatedArgs, context)
+  private fun evaluateIf(
+    args: List<XPathExpr>,
+    context: EvaluationContext,
+    evaluator: ExpressionEvaluator,
+  ): XPathValue {
+    checkArgCount("if", args, 3..3)
+    val cond = evaluator.evaluate(args[0], context).toBoolean()
+    return if (cond) evaluator.evaluate(args[1], context) else evaluator.evaluate(args[2], context)
+  }
+
+  private fun evaluateOnce(
+    args: List<XPathExpr>,
+    context: EvaluationContext,
+    evaluator: ExpressionEvaluator,
+  ): XPathValue {
+    checkArgCount("once", args, 1..1)
+    val currentVal = context.contextNode.extractValue()
+    return if (!currentVal.isEmptyValue()) currentVal else evaluator.evaluate(args[0], context)
+  }
+
+  private fun evaluateCoalesce(
+    args: List<XPathExpr>,
+    context: EvaluationContext,
+    evaluator: ExpressionEvaluator,
+  ): XPathValue {
+    // ODK XForms §6.1 specifies 2 args; extended to 1+ args evaluated lazily left-to-right.
+    checkArgCount("coalesce", args, 1..Int.MAX_VALUE)
+    for (arg in args) {
+      val v = evaluator.evaluate(arg, context)
+      if (!v.isEmptyValue()) return v
+    }
+    return XPathValue.Str("")
   }
 
   private fun invokeEager(

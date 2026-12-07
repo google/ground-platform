@@ -164,15 +164,21 @@ internal object GeodesicCalculations {
     val d2 = direction(c, d, b)
     val d3 = direction(a, b, c)
     val d4 = direction(a, b, d)
-    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
-      return true
-    }
-    if (abs(d1) < 1e-12 && onSegment(c, d, a)) return true
-    if (abs(d2) < 1e-12 && onSegment(c, d, b)) return true
-    if (abs(d3) < 1e-12 && onSegment(a, b, c)) return true
-    if (abs(d4) < 1e-12 && onSegment(a, b, d)) return true
-    return false
+    val strictlyCrosses = hasOppositeSigns(d1, d2) && hasOppositeSigns(d3, d4)
+    val touchesCd = isCollinearOnSegment(d1, c, d, a) || isCollinearOnSegment(d2, c, d, b)
+    val touchesAb = isCollinearOnSegment(d3, a, b, c) || isCollinearOnSegment(d4, a, b, d)
+    return strictlyCrosses || touchesCd || touchesAb
   }
+
+  private fun hasOppositeSigns(a: Double, b: Double): Boolean =
+    if (a > 0.0) b < 0.0 else a < 0.0 && b > 0.0
+
+  private fun isCollinearOnSegment(
+    crossProduct: Double,
+    segStart: GeoPoint,
+    segEnd: GeoPoint,
+    point: GeoPoint,
+  ): Boolean = abs(crossProduct) < 1e-12 && onSegment(segStart, segEnd, point)
 
   private fun direction(pi: GeoPoint, pj: GeoPoint, pk: GeoPoint): Double =
     (pk.longitude - pi.longitude) * (pj.latitude - pi.latitude) -

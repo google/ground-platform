@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
+import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.XPathEvaluationException
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
@@ -45,16 +46,7 @@ internal object NodeSetFunctions {
         val arg = args[0]
         if (arg is XPathValue.NodeSet && arg.nodes.isNotEmpty()) {
           val target = arg.nodes.first()
-          val pos =
-            if (
-              target is XPathNode.InstanceRootElementNode &&
-                context.contextNode.parent === target &&
-                (context.contextNode.siblingRepeatCount > 1 || context.contextPosition > 1)
-            ) {
-              context.contextPosition
-            } else {
-              target.repeatIndex
-            }
+          val pos = resolveNodePosition(target, context)
           XPathValue.Number(pos.toDouble())
         } else {
           XPathValue.Number(context.contextPosition.toDouble())
@@ -80,6 +72,17 @@ internal object NodeSetFunctions {
       val seedStr = args.getOrNull(1)?.toXPathString()
       val shuffled = DigestAndPrng.randomizeList(arg.nodes, seedStr, context.randomSeed)
       XPathValue.NodeSet(shuffled)
+    }
+  }
+
+  private fun resolveNodePosition(target: XPathNode, context: EvaluationContext): Int {
+    val isParentRootOfContext =
+      target is XPathNode.InstanceRootElementNode && context.contextNode.parent === target
+    val hasRepeatContext = context.contextNode.siblingRepeatCount > 1 || context.contextPosition > 1
+    return if (isParentRootOfContext && hasRepeatContext) {
+      context.contextPosition
+    } else {
+      target.repeatIndex
     }
   }
 }
