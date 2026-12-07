@@ -108,6 +108,77 @@ internal fun PurposesPane(
   val availableTemplates =
     remember(library.formTemplates) { library.formTemplates.map { it.entry } }
 
+  PurposesPaneDialogs(
+    organization = organization,
+    actions = actions,
+    availableTemplates = availableTemplates,
+    creating = creating,
+    onDismissCreate = { creating = false },
+    editing = editing,
+    onDismissEdit = { editing = null },
+    deleting = deleting,
+    onDismissDelete = { deleting = null },
+  )
+
+  val (global, own) = library.purposePacks.partition { it.isGlobal }
+  Column(
+    modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
+    verticalArrangement = Arrangement.spacedBy(20.dp),
+  ) {
+    if (!library.isGlobalLibrary) {
+      PurposePackListCard(
+        title = stringResource(Res.string.org_purposes_org_title, organization.name),
+        subtitle = null,
+        rows = own,
+        emptyText = stringResource(Res.string.org_purposes_empty),
+        showAddButton = library.canEdit,
+        library = library,
+        hiddenTemplateIds = hiddenTemplateIds,
+        isLoading = isLoading,
+        onCreate = { creating = true },
+        onEdit = { editing = it },
+        onDelete = { deleting = it },
+        onSetHidden = { packId, hidden ->
+          actions.setGlobalEntryHidden(organization.id, packId, hidden)
+        },
+      )
+    }
+    PurposePackListCard(
+      title = stringResource(Res.string.org_purposes_global_title),
+      subtitle =
+        when {
+          library.isGlobalLibrary -> stringResource(Res.string.org_purposes_global_body_admins)
+          library.canEdit -> stringResource(Res.string.org_purposes_global_body_manager)
+          else -> stringResource(Res.string.org_library_global_body_member, organization.name)
+        },
+      rows = global,
+      emptyText = stringResource(Res.string.org_purposes_global_empty),
+      showAddButton = library.isGlobalLibrary && library.canEdit,
+      library = library,
+      hiddenTemplateIds = hiddenTemplateIds,
+      isLoading = isLoading,
+      onCreate = { creating = true },
+      onEdit = { editing = it },
+      onDelete = { deleting = it },
+      onSetHidden = { packId, hidden ->
+        actions.setGlobalEntryHidden(organization.id, packId, hidden)
+      },
+    )
+  }
+}
+
+@Composable
+private fun PurposesPaneDialogs(
+  organization: Organization,
+  actions: OrganizationLibraryActions,
+  availableTemplates: List<FormTemplate>,
+  creating: Boolean,
+  onDismissCreate: () -> Unit,
+  editing: PurposePack?,
+  onDismissEdit: () -> Unit,
+  deleting: PurposePack?,
+  onDismissDelete: () -> Unit,
+) {
   if (creating) {
     PurposeDialog(
       title = stringResource(Res.string.org_purpose_new_title),
@@ -125,11 +196,9 @@ internal fun PurposesPane(
             pillar = pillar,
             formTemplateIds = templateIds,
           )
-          .also {
-            if (it == null) creating = false
-          }
+          .also { if (it == null) onDismissCreate() }
       },
-      onDismiss = { creating = false },
+      onDismiss = onDismissCreate,
     )
   }
   editing?.let { pack ->
@@ -152,11 +221,9 @@ internal fun PurposesPane(
             status = pack.status,
             formTemplateIds = templateIds,
           )
-          .also {
-            if (it == null) editing = null
-          }
+          .also { if (it == null) onDismissEdit() }
       },
-      onDismiss = { editing = null },
+      onDismiss = onDismissEdit,
     )
   }
   deleting?.let { pack ->
@@ -166,104 +233,69 @@ internal fun PurposesPane(
       confirmLabel = stringResource(Res.string.org_purpose_delete),
       onConfirm = {
         actions.deletePurposePack(pack.organizationId, pack.id)
-        deleting = null
+        onDismissDelete()
       },
-      onDismiss = { deleting = null },
+      onDismiss = onDismissDelete,
     )
   }
+}
 
-  val (global, own) = library.purposePacks.partition { it.isGlobal }
-  Column(
-    modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
-    verticalArrangement = Arrangement.spacedBy(20.dp),
-  ) {
-    if (!library.isGlobalLibrary) {
-      DetailsCard(stringResource(Res.string.org_purposes_org_title, organization.name)) {
-        if (own.isEmpty()) {
-          if (isLoading) {
-            Box(
-              modifier = Modifier.fillMaxWidth().padding(24.dp),
-              contentAlignment = Alignment.Center,
-            ) {
-              CircularProgressIndicator()
-            }
-          } else {
-            Text(
-              stringResource(Res.string.org_purposes_empty),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-        own.forEach { row ->
-          key(row.entry.id) {
-            PurposeRow(
-              row,
-              library,
-              hiddenTemplateIds,
-              { editing = row.entry },
-              { deleting = row.entry },
-            ) {
-              actions.setGlobalEntryHidden(organization.id, row.entry.id, it)
-            }
-          }
-        }
-        if (library.canEdit) {
-          OutlinedButton(onClick = { creating = true }) {
-            Icon(Icons.Outlined.Add, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.org_purpose_new_button))
-          }
-        }
-      }
-    }
-    DetailsCard(stringResource(Res.string.org_purposes_global_title)) {
+@Composable
+private fun PurposePackListCard(
+  title: String,
+  subtitle: String?,
+  rows: List<LibraryEntryRow<PurposePack>>,
+  emptyText: String,
+  showAddButton: Boolean,
+  library: OrganizationLibraryUiState,
+  hiddenTemplateIds: Set<String>,
+  isLoading: Boolean,
+  onCreate: () -> Unit,
+  onEdit: (PurposePack) -> Unit,
+  onDelete: (PurposePack) -> Unit,
+  onSetHidden: (packId: String, hidden: Boolean) -> Unit,
+) {
+  DetailsCard(title) {
+    subtitle?.let {
       Text(
-        if (library.isGlobalLibrary) {
-          stringResource(Res.string.org_purposes_global_body_admins)
-        } else if (library.canEdit) {
-          stringResource(Res.string.org_purposes_global_body_manager)
-        } else {
-          stringResource(Res.string.org_library_global_body_member, organization.name)
-        },
+        it,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (global.isEmpty()) {
-        if (isLoading) {
-          Box(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            contentAlignment = Alignment.Center,
-          ) {
-            CircularProgressIndicator()
-          }
-        } else {
-          Text(
-            stringResource(Res.string.org_purposes_global_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+    }
+    if (rows.isEmpty()) {
+      if (isLoading) {
+        Box(
+          modifier = Modifier.fillMaxWidth().padding(24.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          CircularProgressIndicator()
         }
+      } else {
+        Text(
+          emptyText,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
-      global.forEach { row ->
-        key(row.entry.id) {
-          PurposeRow(
-            row,
-            library,
-            hiddenTemplateIds,
-            { editing = row.entry },
-            { deleting = row.entry },
-          ) {
-            actions.setGlobalEntryHidden(organization.id, row.entry.id, it)
-          }
-        }
+    }
+    rows.forEach { row ->
+      key(row.entry.id) {
+        PurposeRow(
+          row = row,
+          library = library,
+          hiddenTemplateIds = hiddenTemplateIds,
+          onEdit = { onEdit(row.entry) },
+          onDelete = { onDelete(row.entry) },
+          onSetHidden = { onSetHidden(row.entry.id, it) },
+        )
       }
-      if (library.isGlobalLibrary && library.canEdit) {
-        OutlinedButton(onClick = { creating = true }) {
-          Icon(Icons.Outlined.Add, contentDescription = null)
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(Res.string.org_purpose_new_button))
-        }
+    }
+    if (showAddButton) {
+      OutlinedButton(onClick = onCreate) {
+        Icon(Icons.Outlined.Add, contentDescription = null)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.org_purpose_new_button))
       }
     }
   }
@@ -411,36 +443,10 @@ private fun PurposeDialog(
           onSelect = { pillar = it },
         )
         if (availableTemplates.isNotEmpty()) {
-          Text(
-            stringResource(Res.string.org_purpose_associated_templates),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
+          PurposeTemplateChecklist(
+            availableTemplates = availableTemplates,
+            selectedTemplates = selectedTemplates,
           )
-          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            availableTemplates.forEach { template ->
-              val isChecked = template.id in selectedTemplates
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .clickable {
-                      if (isChecked) selectedTemplates.remove(template.id)
-                      else selectedTemplates.add(template.id)
-                    }
-                    .padding(vertical = 2.dp),
-              ) {
-                Checkbox(
-                  checked = isChecked,
-                  onCheckedChange = { checked ->
-                    if (checked) selectedTemplates.add(template.id)
-                    else selectedTemplates.remove(template.id)
-                  },
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(template.title.text, style = MaterialTheme.typography.bodyMedium)
-              }
-            }
-          }
         }
       }
     },
@@ -456,4 +462,41 @@ private fun PurposeDialog(
       TextButton(onClick = onDismiss) { Text(stringResource(Res.string.org_cancel)) }
     },
   )
+}
+
+@Composable
+private fun PurposeTemplateChecklist(
+  availableTemplates: List<FormTemplate>,
+  selectedTemplates: androidx.compose.runtime.snapshots.SnapshotStateList<String>,
+) {
+  Text(
+    stringResource(Res.string.org_purpose_associated_templates),
+    style = MaterialTheme.typography.labelMedium,
+    fontWeight = FontWeight.SemiBold,
+  )
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    availableTemplates.forEach { template ->
+      val isChecked = template.id in selectedTemplates
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+          Modifier.fillMaxWidth()
+            .clickable {
+              if (isChecked) selectedTemplates.remove(template.id)
+              else selectedTemplates.add(template.id)
+            }
+            .padding(vertical = 2.dp),
+      ) {
+        Checkbox(
+          checked = isChecked,
+          onCheckedChange = { checked ->
+            if (checked) selectedTemplates.add(template.id)
+            else selectedTemplates.remove(template.id)
+          },
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(template.title.text, style = MaterialTheme.typography.bodyMedium)
+      }
+    }
+  }
 }

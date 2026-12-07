@@ -126,38 +126,53 @@ internal fun OrganizationNavigation(
         onClick = { onSelect(OrganizationTab.DICTIONARY) },
         trailing = "${library.totalConceptCount}",
       )
-      if (organization.isSynthetic) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_cost_quotas))
-        NavItem(
-          label = stringResource(OrganizationTab.COST_CONTROLS.label),
-          icon = Icons.Outlined.Tune,
-          selected = selected == OrganizationTab.COST_CONTROLS,
-          onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-        )
-        NavItem(
-          label = stringResource(OrganizationTab.COST_TRACKING.label),
-          icon = Icons.Outlined.Insights,
-          selected = selected == OrganizationTab.COST_TRACKING,
-          onClick = { onSelect(OrganizationTab.COST_TRACKING) },
-        )
-        NavItem(
-          label = stringResource(OrganizationTab.MOBILE_APP.label),
-          icon = Icons.Outlined.SystemUpdate,
-          selected = selected == OrganizationTab.MOBILE_APP,
-          onClick = { onSelect(OrganizationTab.MOBILE_APP) },
-        )
-      } else if (isManager) {
-        Spacer(Modifier.height(8.dp))
-        SectionLabel(stringResource(Res.string.org_nav_governance))
-        NavItem(
-          label = stringResource(OrganizationTab.COST_CONTROLS.label),
-          icon = Icons.Outlined.Tune,
-          selected = selected == OrganizationTab.COST_CONTROLS,
-          onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
-        )
-      }
+      OrganizationGovernanceNavSection(
+        isSynthetic = organization.isSynthetic,
+        isManager = isManager,
+        selected = selected,
+        onSelect = onSelect,
+      )
     }
+  }
+}
+
+@Composable
+private fun OrganizationGovernanceNavSection(
+  isSynthetic: Boolean,
+  isManager: Boolean,
+  selected: OrganizationTab,
+  onSelect: (OrganizationTab) -> Unit,
+) {
+  if (isSynthetic) {
+    Spacer(Modifier.height(8.dp))
+    SectionLabel(stringResource(Res.string.org_nav_cost_quotas))
+    NavItem(
+      label = stringResource(OrganizationTab.COST_CONTROLS.label),
+      icon = Icons.Outlined.Tune,
+      selected = selected == OrganizationTab.COST_CONTROLS,
+      onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
+    )
+    NavItem(
+      label = stringResource(OrganizationTab.COST_TRACKING.label),
+      icon = Icons.Outlined.Insights,
+      selected = selected == OrganizationTab.COST_TRACKING,
+      onClick = { onSelect(OrganizationTab.COST_TRACKING) },
+    )
+    NavItem(
+      label = stringResource(OrganizationTab.MOBILE_APP.label),
+      icon = Icons.Outlined.SystemUpdate,
+      selected = selected == OrganizationTab.MOBILE_APP,
+      onClick = { onSelect(OrganizationTab.MOBILE_APP) },
+    )
+  } else if (isManager) {
+    Spacer(Modifier.height(8.dp))
+    SectionLabel(stringResource(Res.string.org_nav_governance))
+    NavItem(
+      label = stringResource(OrganizationTab.COST_CONTROLS.label),
+      icon = Icons.Outlined.Tune,
+      selected = selected == OrganizationTab.COST_CONTROLS,
+      onClick = { onSelect(OrganizationTab.COST_CONTROLS) },
+    )
   }
 }
 

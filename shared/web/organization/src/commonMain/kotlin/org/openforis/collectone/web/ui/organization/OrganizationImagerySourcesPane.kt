@@ -146,155 +146,205 @@ private fun ImagerySourceRow(
   onStartEdit: () -> Unit,
   onDoneEdit: () -> Unit,
 ) {
+  if (isEditing && isManager) {
+    ImagerySourceEditForm(
+      actions = actions,
+      organization = organization,
+      source = source,
+      onDoneEdit = onDoneEdit,
+    )
+  } else {
+    ImagerySourceSummaryRow(
+      actions = actions,
+      organization = organization,
+      source = source,
+      isManager = isManager,
+      onStartEdit = onStartEdit,
+    )
+  }
+}
+
+@Composable
+private fun ImagerySourceEditForm(
+  actions: OrganizationImageryActions,
+  organization: Organization,
+  source: ImagerySource,
+  onDoneEdit: () -> Unit,
+) {
   var editName by remember(source.id, source.name) { mutableStateOf(source.name) }
   var editUrl by remember(source.id, source.urlTemplate) { mutableStateOf(source.urlTemplate) }
   var editOffline by
     remember(source.id, source.allowOfflineDownload) { mutableStateOf(source.allowOfflineDownload) }
   var editError by remember(source.id) { mutableStateOf<OrganizationMessage?>(null) }
 
-  if (isEditing && isManager) {
-    Column(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-      OutlinedTextField(
-        value = editName,
-        onValueChange = {
-          editName = it
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(12.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    OutlinedTextField(
+      value = editName,
+      onValueChange = {
+        editName = it
+        editError = null
+      },
+      label = { Text(stringResource(Res.string.org_imagery_source_name)) },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    if (source.type != ImagerySourceType.EARTH_ENGINE) {
+      ImageryUrlField(
+        url = editUrl,
+        onUrlChange = {
+          editUrl = it
           editError = null
         },
-        label = { Text(stringResource(Res.string.org_imagery_source_name)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        error = editError,
+        helpText = stringResource(Res.string.org_imagery_url_help_edit),
       )
-      if (source.type != ImagerySourceType.EARTH_ENGINE) {
-        OutlinedTextField(
-          value = editUrl,
-          onValueChange = {
-            editUrl = it
-            editError = null
-          },
-          label = { Text(stringResource(Res.string.org_imagery_url)) },
-          placeholder = { Text("https://tile.opentopomap.org/{z}/{x}/{y}.png") },
-          singleLine = true,
-          isError = editError != null,
-          supportingText =
-            editError?.let { { Text(it.asString()) } }
-              ?: {
-                Text(stringResource(Res.string.org_imagery_url_help_edit))
-              },
-          textStyle =
-            MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
-          modifier = Modifier.fillMaxWidth(),
-        )
-      }
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+    }
+    ImageryOfflineToggleRow(
+      checked = editOffline,
+      onCheckedChange = { editOffline = it },
+      helpText = stringResource(Res.string.org_imagery_offline_help_edit),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      Button(
+        onClick = {
+          val err =
+            actions.updateImagerySource(
+              organizationId = organization.id,
+              sourceId = source.id,
+              name = editName,
+              urlTemplate = editUrl,
+              allowOfflineDownload = editOffline,
+            )
+          if (err == null) onDoneEdit() else editError = err
+        }
       ) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            stringResource(Res.string.org_imagery_offline_title),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-          )
-          Text(
-            stringResource(Res.string.org_imagery_offline_help_edit),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Switch(checked = editOffline, onCheckedChange = { editOffline = it })
+        Text(stringResource(Res.string.org_save))
       }
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(
-          onClick = {
-            val err =
-              actions.updateImagerySource(
-                organizationId = organization.id,
-                sourceId = source.id,
-                name = editName,
-                urlTemplate = editUrl,
-                allowOfflineDownload = editOffline,
-              )
-            if (err == null) {
-              onDoneEdit()
-            } else {
-              editError = err
-            }
-          }
-        ) {
-          Text(stringResource(Res.string.org_save))
+      TextButton(
+        onClick = {
+          editName = source.name
+          editUrl = source.urlTemplate
+          editOffline = source.allowOfflineDownload
+          editError = null
+          onDoneEdit()
         }
-        TextButton(
-          onClick = {
-            editName = source.name
-            editUrl = source.urlTemplate
-            editOffline = source.allowOfflineDownload
-            editError = null
-            onDoneEdit()
-          }
-        ) {
-          Text(stringResource(Res.string.org_cancel))
-        }
+      ) {
+        Text(stringResource(Res.string.org_cancel))
       }
     }
-  } else {
-    val offlineLabel = stringResource(Res.string.org_imagery_offline_title)
-    CompactImageryRow(
-      title = source.name,
-      supportingText =
-        if (source.type == ImagerySourceType.EARTH_ENGINE) {
-          stringResource(Res.string.org_imagery_ee_description)
-        } else {
-          source.urlTemplate
-        },
-      secondarySupportingText =
-        if (source.allowOfflineDownload) {
-          stringResource(Res.string.org_imagery_offline_allowed)
-        } else {
-          stringResource(Res.string.org_imagery_offline_disabled)
-        },
-      badge = source.type.displayLabel(),
-    ) {
-      if (isManager) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Switch(
-            checked = source.allowOfflineDownload,
-            onCheckedChange = { allowed ->
-              actions.setImagerySourceOfflineAllowed(
-                organizationId = organization.id,
-                sourceId = source.id,
-                allowOfflineDownload = allowed,
-              )
-            },
-            // The row has no room for the setting's title, so the switch carries it.
-            modifier = Modifier.semantics { contentDescription = offlineLabel },
-          )
-          IconButton(onClick = onStartEdit) {
-            Icon(
-              Icons.Outlined.Edit,
-              contentDescription = stringResource(Res.string.org_edit_item, source.name),
-            )
-          }
-          IconButton(onClick = { actions.removeImagerySource(organization.id, source.id) }) {
-            Icon(
-              Icons.Outlined.Close,
-              contentDescription =
-                stringResource(Res.string.org_remove_imagery_source, source.name),
-            )
-          }
-        }
+  }
+}
+
+@Composable
+private fun ImagerySourceSummaryRow(
+  actions: OrganizationImageryActions,
+  organization: Organization,
+  source: ImagerySource,
+  isManager: Boolean,
+  onStartEdit: () -> Unit,
+) {
+  val offlineLabel = stringResource(Res.string.org_imagery_offline_title)
+  CompactImageryRow(
+    title = source.name,
+    supportingText =
+      if (source.type == ImagerySourceType.EARTH_ENGINE) {
+        stringResource(Res.string.org_imagery_ee_description)
       } else {
-        Text(
-          if (source.allowOfflineDownload) stringResource(Res.string.org_imagery_permitted)
-          else stringResource(Res.string.org_imagery_not_permitted),
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        source.urlTemplate
+      },
+    secondarySupportingText =
+      if (source.allowOfflineDownload) {
+        stringResource(Res.string.org_imagery_offline_allowed)
+      } else {
+        stringResource(Res.string.org_imagery_offline_disabled)
+      },
+    badge = source.type.displayLabel(),
+  ) {
+    if (isManager) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Switch(
+          checked = source.allowOfflineDownload,
+          onCheckedChange = { allowed ->
+            actions.setImagerySourceOfflineAllowed(
+              organizationId = organization.id,
+              sourceId = source.id,
+              allowOfflineDownload = allowed,
+            )
+          },
+          // The row has no room for the setting's title, so the switch carries it.
+          modifier = Modifier.semantics { contentDescription = offlineLabel },
         )
+        IconButton(onClick = onStartEdit) {
+          Icon(
+            Icons.Outlined.Edit,
+            contentDescription = stringResource(Res.string.org_edit_item, source.name),
+          )
+        }
+        IconButton(onClick = { actions.removeImagerySource(organization.id, source.id) }) {
+          Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.org_remove_imagery_source, source.name),
+          )
+        }
       }
+    } else {
+      Text(
+        if (source.allowOfflineDownload) stringResource(Res.string.org_imagery_permitted)
+        else stringResource(Res.string.org_imagery_not_permitted),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
+  }
+}
+
+@Composable
+private fun ImageryUrlField(
+  url: String,
+  onUrlChange: (String) -> Unit,
+  error: OrganizationMessage?,
+  helpText: String,
+) {
+  OutlinedTextField(
+    value = url,
+    onValueChange = onUrlChange,
+    label = { Text(stringResource(Res.string.org_imagery_url)) },
+    placeholder = { Text("https://tile.opentopomap.org/{z}/{x}/{y}.png") },
+    singleLine = true,
+    isError = error != null,
+    supportingText = error?.let { { Text(it.asString()) } } ?: { Text(helpText) },
+    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun ImageryOfflineToggleRow(
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+  helpText: String,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        stringResource(Res.string.org_imagery_offline_title),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+      )
+      Text(
+        helpText,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Switch(checked = checked, onCheckedChange = onCheckedChange)
   }
 }
 
@@ -317,114 +367,158 @@ private fun AddImagerySourceCard(actions: OrganizationImageryActions, organizati
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Box(modifier = Modifier.widthIn(max = 280.dp)) {
-      DropdownSelector(
-        label = stringResource(Res.string.org_imagery_source_type),
-        selectedText = typeLabels.getValue(sourceType),
-        options = availableTypes,
-        optionText = { typeLabels.getValue(it) },
-        onSelect = { sourceType = it },
-      )
-    }
-    if (sourceType == ImagerySourceType.EARTH_ENGINE) {
-      Box(modifier = Modifier.widthIn(max = 360.dp)) {
-        DropdownSelector(
-          label = stringResource(Res.string.org_imagery_ee_preset),
-          selectedText =
-            selectedPreset?.name ?: stringResource(Res.string.org_imagery_ee_preset_placeholder),
-          options = EarthEnginePresets.presets,
-          optionText = { it.name },
-          onSelect = {
-            selectedPreset = it
-            name = it.name
-            error = null
-          },
-        )
-      }
-    }
-    OutlinedTextField(
-      value = name,
-      onValueChange = {
+    AddImagerySourceTypeSelectors(
+      availableTypes = availableTypes,
+      typeLabels = typeLabels,
+      sourceType = sourceType,
+      selectedPreset = selectedPreset,
+      onSelectType = { sourceType = it },
+      onSelectPreset = {
+        selectedPreset = it
+        name = it.name
+        error = null
+      },
+    )
+    AddImagerySourceFields(
+      name = name,
+      onNameChange = {
         name = it
         error = null
       },
-      label = { Text(stringResource(Res.string.org_imagery_source_name)) },
-      placeholder = { Text(stringResource(Res.string.org_imagery_source_name_placeholder)) },
-      singleLine = true,
-      modifier = Modifier.fillMaxWidth(),
+      sourceType = sourceType,
+      urlTemplate = urlTemplate,
+      onUrlChange = {
+        urlTemplate = it
+        error = null
+      },
+      allowOfflineDownload = allowOfflineDownload,
+      onAllowOfflineChange = { allowOfflineDownload = it },
+      error = error,
     )
-    if (sourceType != ImagerySourceType.EARTH_ENGINE) {
-      OutlinedTextField(
-        value = urlTemplate,
-        onValueChange = {
-          urlTemplate = it
-          error = null
-        },
-        label = { Text(stringResource(Res.string.org_imagery_url)) },
-        placeholder = { Text("https://tile.opentopomap.org/{z}/{x}/{y}.png") },
-        singleLine = true,
-        isError = error != null,
-        supportingText =
-          error?.let { { Text(it.asString()) } }
-            ?: {
-              Text(stringResource(Res.string.org_imagery_url_help_add))
-            },
-        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
-        modifier = Modifier.fillMaxWidth(),
-      )
-    }
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          stringResource(Res.string.org_imagery_offline_title),
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = FontWeight.Medium,
-        )
-        Text(
-          stringResource(Res.string.org_imagery_offline_help_add),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(checked = allowOfflineDownload, onCheckedChange = { allowOfflineDownload = it })
-    }
-    Button(
+    AddImagerySourceSubmitButton(
+      enabled =
+        name.isNotBlank() &&
+          (sourceType == ImagerySourceType.EARTH_ENGINE || urlTemplate.isNotBlank()),
       onClick = {
         val validationError =
-          actions.addImagerySource(
+          submitNewImagerySource(
+            actions = actions,
             organizationId = organization.id,
             name = name,
-            urlTemplate = if (sourceType == ImagerySourceType.EARTH_ENGINE) "" else urlTemplate,
-            type = sourceType,
+            urlTemplate = urlTemplate,
+            sourceType = sourceType,
             allowOfflineDownload = allowOfflineDownload,
-            expression =
-              if (sourceType == ImagerySourceType.EARTH_ENGINE) {
-                selectedPreset?.expression ?: EarthEnginePresets.presets.first().expression
-              } else {
-                null
-              },
+            selectedPreset = selectedPreset,
           )
         if (validationError == null) {
           name = ""
           urlTemplate = ""
           selectedPreset = null
           allowOfflineDownload = true
-          error = null
-        } else {
-          error = validationError
         }
+        error = validationError
       },
-      enabled =
-        name.isNotBlank() &&
-          (sourceType == ImagerySourceType.EARTH_ENGINE || urlTemplate.isNotBlank()),
-    ) {
-      Icon(Icons.Outlined.Add, contentDescription = null)
-      Spacer(Modifier.width(6.dp))
-      Text(stringResource(Res.string.org_imagery_add))
+    )
+  }
+}
+
+private fun submitNewImagerySource(
+  actions: OrganizationImageryActions,
+  organizationId: String,
+  name: String,
+  urlTemplate: String,
+  sourceType: ImagerySourceType,
+  allowOfflineDownload: Boolean,
+  selectedPreset: ImagerySource?,
+): OrganizationMessage? {
+  val isEarthEngine = sourceType == ImagerySourceType.EARTH_ENGINE
+  val expression =
+    if (isEarthEngine) {
+      selectedPreset?.expression ?: EarthEnginePresets.presets.first().expression
+    } else {
+      null
     }
+  return actions.addImagerySource(
+    organizationId = organizationId,
+    name = name,
+    urlTemplate = if (isEarthEngine) "" else urlTemplate,
+    type = sourceType,
+    allowOfflineDownload = allowOfflineDownload,
+    expression = expression,
+  )
+}
+
+@Composable
+private fun AddImagerySourceTypeSelectors(
+  availableTypes: List<ImagerySourceType>,
+  typeLabels: Map<ImagerySourceType, String>,
+  sourceType: ImagerySourceType,
+  selectedPreset: ImagerySource?,
+  onSelectType: (ImagerySourceType) -> Unit,
+  onSelectPreset: (ImagerySource) -> Unit,
+) {
+  Box(modifier = Modifier.widthIn(max = 280.dp)) {
+    DropdownSelector(
+      label = stringResource(Res.string.org_imagery_source_type),
+      selectedText = typeLabels.getValue(sourceType),
+      options = availableTypes,
+      optionText = { typeLabels.getValue(it) },
+      onSelect = onSelectType,
+    )
+  }
+  if (sourceType == ImagerySourceType.EARTH_ENGINE) {
+    Box(modifier = Modifier.widthIn(max = 360.dp)) {
+      DropdownSelector(
+        label = stringResource(Res.string.org_imagery_ee_preset),
+        selectedText =
+          selectedPreset?.name ?: stringResource(Res.string.org_imagery_ee_preset_placeholder),
+        options = EarthEnginePresets.presets,
+        optionText = { it.name },
+        onSelect = onSelectPreset,
+      )
+    }
+  }
+}
+
+@Composable
+private fun AddImagerySourceFields(
+  name: String,
+  onNameChange: (String) -> Unit,
+  sourceType: ImagerySourceType,
+  urlTemplate: String,
+  onUrlChange: (String) -> Unit,
+  allowOfflineDownload: Boolean,
+  onAllowOfflineChange: (Boolean) -> Unit,
+  error: OrganizationMessage?,
+) {
+  OutlinedTextField(
+    value = name,
+    onValueChange = onNameChange,
+    label = { Text(stringResource(Res.string.org_imagery_source_name)) },
+    placeholder = { Text(stringResource(Res.string.org_imagery_source_name_placeholder)) },
+    singleLine = true,
+    modifier = Modifier.fillMaxWidth(),
+  )
+  if (sourceType != ImagerySourceType.EARTH_ENGINE) {
+    ImageryUrlField(
+      url = urlTemplate,
+      onUrlChange = onUrlChange,
+      error = error,
+      helpText = stringResource(Res.string.org_imagery_url_help_add),
+    )
+  }
+  ImageryOfflineToggleRow(
+    checked = allowOfflineDownload,
+    onCheckedChange = onAllowOfflineChange,
+    helpText = stringResource(Res.string.org_imagery_offline_help_add),
+  )
+}
+
+@Composable
+private fun AddImagerySourceSubmitButton(enabled: Boolean, onClick: () -> Unit) {
+  Button(onClick = onClick, enabled = enabled) {
+    Icon(Icons.Outlined.Add, contentDescription = null)
+    Spacer(Modifier.width(6.dp))
+    Text(stringResource(Res.string.org_imagery_add))
   }
 }

@@ -122,32 +122,7 @@ internal fun CostTrackingPane(uiState: OrganizationUiState, isLoading: Boolean =
     }
 
     if (quotaViolations.isNotEmpty()) {
-      ElevatedCard(
-        colors =
-          CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer
-          ),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(16.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Text(
-            stringResource(Res.string.org_cost_budget_alerts, quotaViolations.size),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-          )
-          quotaViolations.forEach { alert ->
-            Text(
-              "• $alert",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-          }
-        }
-      }
+      QuotaViolationsCard(quotaViolations)
     }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -168,174 +143,147 @@ internal fun CostTrackingPane(uiState: OrganizationUiState, isLoading: Boolean =
       )
     }
 
+    CostReportTabContent(selectedTab = selectedTab, report = report)
+  }
+}
+
+@Composable
+private fun CostReportTabContent(
+  selectedTab: Int,
+  report: org.openforis.collectone.app.domain.model.PlatformCostReport,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     when (selectedTab) {
-      0 -> {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          report.organizations.forEach { item ->
-            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Column(
-                  modifier = Modifier.weight(1f),
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Text(
-                    item.organizationName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                  )
-                  Text(
-                    costCountsText(
-                      pluralStringResource(
-                        Res.plurals.org_count_surveys,
-                        item.surveyCount,
-                        item.surveyCount,
-                      ),
-                      (item.predefinedEntityCount + item.generatedEntityCount).let {
-                        pluralStringResource(Res.plurals.org_count_entities, it, it)
-                      },
-                      submissionCount = item.submissionCount,
-                      photoCount = item.photoCount,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-                Column(
-                  horizontalAlignment = Alignment.End,
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Text(
-                    if (item.tier == QuotaTier.SPONSORED)
-                      stringResource(Res.string.org_quota_tier_sponsored)
-                    else stringResource(Res.string.org_quota_tier_basic),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                  if (item.hasViolations) {
-                    TonalBadge(
-                      text = stringResource(Res.string.org_cost_exceeded),
-                      tone = BadgeTone.ERROR,
-                    )
-                  } else {
-                    TonalBadge(
-                      text = stringResource(Res.string.org_cost_within),
-                      tone = BadgeTone.NEUTRAL,
-                    )
-                  }
-                }
-              }
-            }
-          }
+      0 ->
+        report.organizations.forEach { item ->
+          val entityCount = item.predefinedEntityCount + item.generatedEntityCount
+          CostReportRowCard(
+            title = item.organizationName,
+            subtitle =
+              costCountsText(
+                pluralStringResource(
+                  Res.plurals.org_count_surveys,
+                  item.surveyCount,
+                  item.surveyCount,
+                ),
+                pluralStringResource(Res.plurals.org_count_entities, entityCount, entityCount),
+                submissionCount = item.submissionCount,
+                photoCount = item.photoCount,
+              ),
+            tier = item.tier,
+            hasViolations = item.hasViolations,
+          )
         }
+      1 ->
+        report.surveys.forEach { item ->
+          CostReportRowCard(
+            title = item.surveyTitle,
+            subtitle =
+              costCountsText(
+                stringResource(Res.string.org_count_predefined, item.predefinedEntityCount),
+                stringResource(Res.string.org_count_generated, item.generatedEntityCount),
+                submissionCount = item.submissionCount,
+                photoCount = item.photoCount,
+              ),
+            tier = item.effectiveQuotaLimits.tier,
+            hasViolations = item.hasViolations,
+          )
+        }
+      2 ->
+        report.users.forEach { item ->
+          CostReportRowCard(
+            title = item.userEmail,
+            subtitle =
+              costCountsText(
+                pluralStringResource(
+                  Res.plurals.org_count_active_in_surveys,
+                  item.activeSurveyCount,
+                  item.activeSurveyCount,
+                ),
+                submissionCount = item.submissionCount,
+                photoCount = item.photoCount,
+              ),
+            tier = null,
+            hasViolations = item.hasViolations,
+          )
+        }
+    }
+  }
+}
+
+@Composable
+private fun QuotaViolationsCard(quotaViolations: List<String>) {
+  ElevatedCard(
+    colors =
+      CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Text(
+        stringResource(Res.string.org_cost_budget_alerts, quotaViolations.size),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onErrorContainer,
+      )
+      quotaViolations.forEach { alert ->
+        Text(
+          "• $alert",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onErrorContainer,
+        )
       }
-      1 -> {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          report.surveys.forEach { item ->
-            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Column(
-                  modifier = Modifier.weight(1f),
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Text(
-                    item.surveyTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                  )
-                  Text(
-                    costCountsText(
-                      stringResource(Res.string.org_count_predefined, item.predefinedEntityCount),
-                      stringResource(Res.string.org_count_generated, item.generatedEntityCount),
-                      submissionCount = item.submissionCount,
-                      photoCount = item.photoCount,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-                Column(
-                  horizontalAlignment = Alignment.End,
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Text(
-                    if (item.effectiveQuotaLimits.tier == QuotaTier.SPONSORED)
-                      stringResource(Res.string.org_quota_tier_sponsored)
-                    else stringResource(Res.string.org_quota_tier_basic),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                  if (item.hasViolations) {
-                    TonalBadge(
-                      text = stringResource(Res.string.org_cost_exceeded),
-                      tone = BadgeTone.ERROR,
-                    )
-                  } else {
-                    TonalBadge(
-                      text = stringResource(Res.string.org_cost_within),
-                      tone = BadgeTone.NEUTRAL,
-                    )
-                  }
-                }
-              }
-            }
-          }
-        }
+    }
+  }
+}
+
+@Composable
+private fun CostReportRowCard(
+  title: String,
+  subtitle: String,
+  tier: QuotaTier?,
+  hasViolations: Boolean,
+) {
+  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(
+          subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
-      2 -> {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          report.users.forEach { item ->
-            OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Column(
-                  modifier = Modifier.weight(1f),
-                  verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                  Text(
-                    item.userEmail,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                  )
-                  Text(
-                    costCountsText(
-                      pluralStringResource(
-                        Res.plurals.org_count_active_in_surveys,
-                        item.activeSurveyCount,
-                        item.activeSurveyCount,
-                      ),
-                      submissionCount = item.submissionCount,
-                      photoCount = item.photoCount,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-                if (item.hasViolations) {
-                  TonalBadge(
-                    text = stringResource(Res.string.org_cost_exceeded),
-                    tone = BadgeTone.ERROR,
-                  )
-                } else {
-                  TonalBadge(
-                    text = stringResource(Res.string.org_cost_within),
-                    tone = BadgeTone.NEUTRAL,
-                  )
-                }
-              }
-            }
-          }
+      Column(
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        if (tier != null) {
+          Text(
+            stringResource(
+              if (tier == QuotaTier.SPONSORED) Res.string.org_quota_tier_sponsored
+              else Res.string.org_quota_tier_basic
+            ),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
+        TonalBadge(
+          text =
+            stringResource(
+              if (hasViolations) Res.string.org_cost_exceeded else Res.string.org_cost_within
+            ),
+          tone = if (hasViolations) BadgeTone.ERROR else BadgeTone.NEUTRAL,
+        )
       }
     }
   }

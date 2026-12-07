@@ -75,7 +75,6 @@ import org.openforis.collectone.web.ui.organization.OrganizationPaneMaxWidth
 // Cost Controls & Quotas
 // ---------------------------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CostControlsPane(
   organization: Organization,
@@ -92,213 +91,22 @@ internal fun CostControlsPane(
     modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth).padding(vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(20.dp),
   ) {
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-      ) {
-        SectionLabel(stringResource(Res.string.org_quota_tier_title))
-        Text(
-          stringResource(Res.string.org_quota_tier_body),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          if (!organization.isSynthetic) {
-            FlatFilterChip(
-              selected = limits.tier == QuotaTier.UNSPECIFIED,
-              onClick = {
-                if (isManager) limits = limits.copy(tier = QuotaTier.UNSPECIFIED)
-              },
-              label = stringResource(Res.string.org_quota_tier_inherit),
-            )
-          }
-          FlatFilterChip(
-            selected = limits.tier == QuotaTier.BASIC,
-            onClick = {
-              if (isManager) {
-                limits = QuotaLimitsConfig.BASIC
-              }
-            },
-            label = stringResource(Res.string.org_quota_tier_basic),
-          )
-          FlatFilterChip(
-            selected = limits.tier == QuotaTier.SPONSORED,
-            onClick = {
-              if (isManager) {
-                limits = QuotaLimitsConfig.SPONSORED
-              }
-            },
-            label = stringResource(Res.string.org_quota_tier_sponsored),
-          )
-        }
-      }
-    }
-
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-      ) {
-        SectionLabel(stringResource(Res.string.org_limits_survey_title))
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedTextField(
-            value = limits.maxSurveysPerOwner.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxSurveysPerOwner = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_surveys_per_owner)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedTextField(
-            value = limits.maxFormsPerSurvey.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxFormsPerSurvey = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_forms_per_survey)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-        }
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedTextField(
-            value = limits.maxQuestionsPerForm.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxQuestionsPerForm = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_questions_per_form)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedTextField(
-            value = limits.maxPhotoQuestionsPerForm.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxPhotoQuestionsPerForm = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_photo_questions_per_form)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-        }
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedTextField(
-            value = limits.maxPredefinedEntities.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxPredefinedEntities = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_predefined_entities)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedTextField(
-            value = limits.maxGeneratedEntities.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxGeneratedEntities = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_sample_plots)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-        }
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedTextField(
-            value = limits.maxAreaVertices.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxAreaVertices = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_boundary_vertices)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedTextField(
-            value = limits.maxAclUsers.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxAclUsers = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_acl_collaborators)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-        }
-      }
-    }
-
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-      ) {
-        SectionLabel(stringResource(Res.string.org_limits_collector_title))
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          OutlinedTextField(
-            value = limits.maxSurveysPerUser.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxSurveysPerUser = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_active_surveys_per_user)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-          OutlinedTextField(
-            value = limits.maxAdhocEntitiesPerUser.toString(),
-            onValueChange = { str ->
-              if (isManager) limits = limits.copy(maxAdhocEntitiesPerUser = str.toIntOrNull() ?: 0)
-            },
-            label = { Text(stringResource(Res.string.org_limit_adhoc_features_per_user)) },
-            singleLine = true,
-            enabled = isManager,
-            modifier = Modifier.weight(1f),
-          )
-        }
-        OutlinedTextField(
-          value = limits.maxSubmissionsPerEntityPerUser.toString(),
-          onValueChange = { str ->
-            if (isManager) {
-              limits = limits.copy(maxSubmissionsPerEntityPerUser = str.toIntOrNull() ?: 0)
-            }
-          },
-          label = { Text(stringResource(Res.string.org_limit_submissions_per_feature)) },
-          singleLine = true,
-          enabled = isManager,
-          modifier = Modifier.fillMaxWidth(),
-        )
-      }
-    }
+    QuotaTierCard(
+      organization = organization,
+      limits = limits,
+      isManager = isManager,
+      onLimitsChange = { limits = it },
+    )
+    SurveyLimitsCard(
+      limits = limits,
+      isManager = isManager,
+      onLimitsChange = { limits = it },
+    )
+    CollectorLimitsCard(
+      limits = limits,
+      isManager = isManager,
+      onLimitsChange = { limits = it },
+    )
 
     if (isManager) {
       Row(
@@ -325,6 +133,198 @@ internal fun CostControlsPane(
       }
     }
   }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuotaTierCard(
+  organization: Organization,
+  limits: QuotaLimitsConfig,
+  isManager: Boolean,
+  onLimitsChange: (QuotaLimitsConfig) -> Unit,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      SectionLabel(stringResource(Res.string.org_quota_tier_title))
+      Text(
+        stringResource(Res.string.org_quota_tier_body),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!organization.isSynthetic) {
+          FlatFilterChip(
+            selected = limits.tier == QuotaTier.UNSPECIFIED,
+            onClick = { if (isManager) onLimitsChange(limits.copy(tier = QuotaTier.UNSPECIFIED)) },
+            label = stringResource(Res.string.org_quota_tier_inherit),
+          )
+        }
+        FlatFilterChip(
+          selected = limits.tier == QuotaTier.BASIC,
+          onClick = { if (isManager) onLimitsChange(QuotaLimitsConfig.BASIC) },
+          label = stringResource(Res.string.org_quota_tier_basic),
+        )
+        FlatFilterChip(
+          selected = limits.tier == QuotaTier.SPONSORED,
+          onClick = { if (isManager) onLimitsChange(QuotaLimitsConfig.SPONSORED) },
+          label = stringResource(Res.string.org_quota_tier_sponsored),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SurveyLimitsCard(
+  limits: QuotaLimitsConfig,
+  isManager: Boolean,
+  onLimitsChange: (QuotaLimitsConfig) -> Unit,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      SectionLabel(stringResource(Res.string.org_limits_survey_title))
+      QuotaLimitPairRow(
+        leftValue = limits.maxSurveysPerOwner,
+        leftLabel = stringResource(Res.string.org_limit_surveys_per_owner),
+        onLeftChange = { onLimitsChange(limits.copy(maxSurveysPerOwner = it)) },
+        rightValue = limits.maxFormsPerSurvey,
+        rightLabel = stringResource(Res.string.org_limit_forms_per_survey),
+        onRightChange = { onLimitsChange(limits.copy(maxFormsPerSurvey = it)) },
+        enabled = isManager,
+      )
+      QuotaLimitPairRow(
+        leftValue = limits.maxQuestionsPerForm,
+        leftLabel = stringResource(Res.string.org_limit_questions_per_form),
+        onLeftChange = { onLimitsChange(limits.copy(maxQuestionsPerForm = it)) },
+        rightValue = limits.maxPhotoQuestionsPerForm,
+        rightLabel = stringResource(Res.string.org_limit_photo_questions_per_form),
+        onRightChange = { onLimitsChange(limits.copy(maxPhotoQuestionsPerForm = it)) },
+        enabled = isManager,
+      )
+      QuotaLimitPairRow(
+        leftValue = limits.maxPredefinedEntities,
+        leftLabel = stringResource(Res.string.org_limit_predefined_entities),
+        onLeftChange = { onLimitsChange(limits.copy(maxPredefinedEntities = it)) },
+        rightValue = limits.maxGeneratedEntities,
+        rightLabel = stringResource(Res.string.org_limit_sample_plots),
+        onRightChange = { onLimitsChange(limits.copy(maxGeneratedEntities = it)) },
+        enabled = isManager,
+      )
+      QuotaLimitPairRow(
+        leftValue = limits.maxAreaVertices,
+        leftLabel = stringResource(Res.string.org_limit_boundary_vertices),
+        onLeftChange = { onLimitsChange(limits.copy(maxAreaVertices = it)) },
+        rightValue = limits.maxAclUsers,
+        rightLabel = stringResource(Res.string.org_limit_acl_collaborators),
+        onRightChange = { onLimitsChange(limits.copy(maxAclUsers = it)) },
+        enabled = isManager,
+      )
+    }
+  }
+}
+
+@Composable
+private fun QuotaLimitPairRow(
+  leftValue: Int,
+  leftLabel: String,
+  onLeftChange: (Int) -> Unit,
+  rightValue: Int,
+  rightLabel: String,
+  onRightChange: (Int) -> Unit,
+  enabled: Boolean,
+) {
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    QuotaIntField(
+      value = leftValue,
+      label = leftLabel,
+      enabled = enabled,
+      onValueChange = onLeftChange,
+      modifier = Modifier.weight(1f),
+    )
+    QuotaIntField(
+      value = rightValue,
+      label = rightLabel,
+      enabled = enabled,
+      onValueChange = onRightChange,
+      modifier = Modifier.weight(1f),
+    )
+  }
+}
+
+@Composable
+private fun CollectorLimitsCard(
+  limits: QuotaLimitsConfig,
+  isManager: Boolean,
+  onLimitsChange: (QuotaLimitsConfig) -> Unit,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+      SectionLabel(stringResource(Res.string.org_limits_collector_title))
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        QuotaIntField(
+          value = limits.maxSurveysPerUser,
+          label = stringResource(Res.string.org_limit_active_surveys_per_user),
+          enabled = isManager,
+          onValueChange = { onLimitsChange(limits.copy(maxSurveysPerUser = it)) },
+          modifier = Modifier.weight(1f),
+        )
+        QuotaIntField(
+          value = limits.maxAdhocEntitiesPerUser,
+          label = stringResource(Res.string.org_limit_adhoc_features_per_user),
+          enabled = isManager,
+          onValueChange = { onLimitsChange(limits.copy(maxAdhocEntitiesPerUser = it)) },
+          modifier = Modifier.weight(1f),
+        )
+      }
+      QuotaIntField(
+        value = limits.maxSubmissionsPerEntityPerUser,
+        label = stringResource(Res.string.org_limit_submissions_per_feature),
+        enabled = isManager,
+        onValueChange = { onLimitsChange(limits.copy(maxSubmissionsPerEntityPerUser = it)) },
+        modifier = Modifier.fillMaxWidth(),
+      )
+    }
+  }
+}
+
+@Composable
+private fun QuotaIntField(
+  value: Int,
+  label: String,
+  enabled: Boolean,
+  onValueChange: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  OutlinedTextField(
+    value = value.toString(),
+    onValueChange = { str -> if (enabled) onValueChange(str.toIntOrNull() ?: 0) },
+    label = { Text(label) },
+    singleLine = true,
+    enabled = enabled,
+    modifier = modifier,
+  )
 }
 
 // ---------------------------------------------------------------------------------------------

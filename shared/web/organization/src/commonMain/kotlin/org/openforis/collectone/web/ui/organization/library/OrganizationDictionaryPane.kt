@@ -95,75 +95,24 @@ internal fun DictionaryPane(
   var creating by remember(organization.id) { mutableStateOf(false) }
   var deleteError by remember(organization.id) { mutableStateOf<OrganizationMessage?>(null) }
 
-  if (creating || editing != null) {
-    ConceptDialog(
-      library = library,
-      original = editing,
-      onSave = { concept, isNew ->
-        actions.saveConcept(concept, isNew).also { error ->
-          if (error == null) {
-            creating = false
-            editing = null
-          }
-        }
-      },
-      onDismiss = {
-        creating = false
-        editing = null
-      },
-    )
-  }
-  deleteError?.let { message ->
-    AlertDialog(
-      onDismissRequest = { deleteError = null },
-      title = { Text(stringResource(Res.string.org_concept_delete_error_title)) },
-      text = { Text(message.asString()) },
-      confirmButton = {
-        TextButton(onClick = { deleteError = null }) { Text(stringResource(Res.string.org_ok)) }
-      },
-    )
-  }
+  DictionaryDialogs(
+    library = library,
+    actions = actions,
+    creating = creating,
+    editing = editing,
+    deleteError = deleteError,
+    onDismissConceptDialog = {
+      creating = false
+      editing = null
+    },
+    onDismissDeleteError = { deleteError = null },
+  )
 
   Column(
     modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
     verticalArrangement = Arrangement.spacedBy(20.dp),
   ) {
-    OutlinedTextField(
-      value = library.dictionaryQuery,
-      onValueChange = actions::setDictionaryQuery,
-      label = { Text(stringResource(Res.string.org_concept_search_label)) },
-      placeholder = { Text(stringResource(Res.string.org_concept_search_placeholder)) },
-      leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-      trailingIcon =
-        if (library.dictionaryQuery.isNotEmpty()) {
-          {
-            IconButton(onClick = { actions.setDictionaryQuery("") }) {
-              Icon(
-                Icons.Outlined.Close,
-                contentDescription = stringResource(Res.string.org_clear_search),
-              )
-            }
-          }
-        } else {
-          null
-        },
-      supportingText = {
-        Text(
-          pluralStringResource(
-            Res.plurals.org_concept_search_count,
-            library.totalConceptCount,
-            library.concepts.size,
-            library.totalConceptCount,
-          )
-        )
-      },
-      singleLine = true,
-      colors =
-        OutlinedTextFieldDefaults.colors(
-          focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-        ),
-      modifier = Modifier.fillMaxWidth(),
-    )
+    DictionarySearchField(library = library, onQueryChange = actions::setDictionaryQuery)
 
     val ownTitle =
       if (library.isGlobalLibrary) stringResource(Res.string.org_concepts_global_title)
@@ -220,6 +169,83 @@ internal fun DictionaryPane(
       }
     }
   }
+}
+
+@Composable
+private fun DictionaryDialogs(
+  library: OrganizationLibraryUiState,
+  actions: OrganizationLibraryActions,
+  creating: Boolean,
+  editing: LibraryConcept?,
+  deleteError: OrganizationMessage?,
+  onDismissConceptDialog: () -> Unit,
+  onDismissDeleteError: () -> Unit,
+) {
+  if (creating || editing != null) {
+    ConceptDialog(
+      library = library,
+      original = editing,
+      onSave = { concept, isNew ->
+        actions.saveConcept(concept, isNew).also { error ->
+          if (error == null) onDismissConceptDialog()
+        }
+      },
+      onDismiss = onDismissConceptDialog,
+    )
+  }
+  deleteError?.let { message ->
+    AlertDialog(
+      onDismissRequest = onDismissDeleteError,
+      title = { Text(stringResource(Res.string.org_concept_delete_error_title)) },
+      text = { Text(message.asString()) },
+      confirmButton = {
+        TextButton(onClick = onDismissDeleteError) { Text(stringResource(Res.string.org_ok)) }
+      },
+    )
+  }
+}
+
+@Composable
+private fun DictionarySearchField(
+  library: OrganizationLibraryUiState,
+  onQueryChange: (String) -> Unit,
+) {
+  OutlinedTextField(
+    value = library.dictionaryQuery,
+    onValueChange = onQueryChange,
+    label = { Text(stringResource(Res.string.org_concept_search_label)) },
+    placeholder = { Text(stringResource(Res.string.org_concept_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+    trailingIcon =
+      if (library.dictionaryQuery.isNotEmpty()) {
+        {
+          IconButton(onClick = { onQueryChange("") }) {
+            Icon(
+              Icons.Outlined.Close,
+              contentDescription = stringResource(Res.string.org_clear_search),
+            )
+          }
+        }
+      } else {
+        null
+      },
+    supportingText = {
+      Text(
+        pluralStringResource(
+          Res.plurals.org_concept_search_count,
+          library.totalConceptCount,
+          library.concepts.size,
+          library.totalConceptCount,
+        )
+      )
+    },
+    singleLine = true,
+    colors =
+      OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+      ),
+    modifier = Modifier.fillMaxWidth(),
+  )
 }
 
 @Composable

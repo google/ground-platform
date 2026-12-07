@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
+import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.ui.text.descriptionRes
 import org.openforis.collectone.app.ui.text.labelRes
@@ -91,28 +92,13 @@ internal fun MembersPane(
   val view = uiState.membersView(organization)
   var leaving by remember { mutableStateOf(false) }
   if (leaving) {
-    AlertDialog(
-      onDismissRequest = { leaving = false },
-      title = { Text(stringResource(Res.string.org_leave_title, organization.name)) },
-      text = { Text(stringResource(Res.string.org_leave_body)) },
-      confirmButton = {
-        Button(
-          onClick = {
-            leaving = false
-            actions.removeMember(organization.id, email)
-          },
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.error,
-              contentColor = MaterialTheme.colorScheme.onError,
-            ),
-        ) {
-          Text(stringResource(Res.string.org_leave))
-        }
+    LeaveOrganizationDialog(
+      organizationName = organization.name,
+      onConfirm = {
+        leaving = false
+        actions.removeMember(organization.id, email)
       },
-      dismissButton = {
-        TextButton(onClick = { leaving = false }) { Text(stringResource(Res.string.org_cancel)) }
-      },
+      onDismiss = { leaving = false },
     )
   }
 
@@ -121,147 +107,27 @@ internal fun MembersPane(
     verticalArrangement = Arrangement.spacedBy(20.dp),
   ) {
     if (isManager && view.requests.isNotEmpty()) {
-      MembersCard(stringResource(Res.string.org_members_requests_title)) {
-        Text(
-          stringResource(Res.string.org_members_requests_body, organization.name),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        view.requests.forEach { person ->
-          key(person.email) {
-            PersonRow(
-              displayName = person.displayName,
-              email = person.email,
-              photoUrl = person.profile?.photoUrl,
-              detail = stringResource(Res.string.org_members_asked_to_join),
-              pending = true,
-              pendingLabel = stringResource(Res.string.org_members_requested),
-            ) {
-              OutlinedButton(onClick = { actions.removeMember(organization.id, person.email) }) {
-                Text(stringResource(Res.string.org_decline))
-              }
-              Spacer(Modifier.width(8.dp))
-              Button(onClick = { actions.approveRequest(organization.id, person.email) }) {
-                Icon(Icons.Outlined.Check, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.org_approve))
-              }
-            }
-          }
-        }
-      }
+      PendingRequestsCard(
+        organization = organization,
+        requests = view.requests,
+        actions = actions,
+      )
     }
 
-    MembersCard(
-      if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
-      else stringResource(Res.string.org_tab_members)
-    ) {
-      if (isManager) {
-        InviteMemberRow(
-          organization = organization,
-          onInvite = { email, role -> actions.inviteMember(organization.id, email, role) },
-        )
-      }
-      if (organization.isSynthetic) {
-        Text(
-          stringResource(Res.string.org_members_admins_help),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      view.active.forEach { person ->
-        key(person.email) {
-          val isSelf = uiState.isSelf(person.email)
-          val canChange = uiState.canChangeMember(organization, person)
-          PersonRow(
-            displayName =
-              if (isSelf) stringResource(Res.string.org_member_you, person.displayName)
-              else person.displayName,
-            email = person.email,
-            photoUrl = person.profile?.photoUrl,
-            detail =
-              if (person.role == OrganizationRole.MANAGER)
-                stringResource(OrganizationRole.MANAGER.descriptionRes)
-              else stringResource(OrganizationRole.MEMBER.descriptionRes),
-          ) {
-            if (isManager) {
-              Box(modifier = Modifier.width(170.dp)) {
-                DropdownSelector(
-                  label = stringResource(Res.string.org_field_role),
-                  selectedText = stringResource(person.role.labelRes),
-                  options =
-                    if (organization.isSynthetic) listOf(OrganizationRole.MANAGER)
-                    else OrganizationRole.entries,
-                  optionText = { stringResource(it.labelRes) },
-                  onSelect = { actions.setMemberRole(organization.id, person.email, it) },
-                )
-              }
-              if (!isSelf) {
-                IconButton(
-                  onClick = { actions.removeMember(organization.id, person.email) },
-                  enabled = canChange,
-                ) {
-                  Icon(
-                    Icons.Outlined.Close,
-                    contentDescription =
-                      stringResource(Res.string.org_remove_member, person.displayName),
-                  )
-                }
-              }
-            } else {
-              Text(
-                stringResource(person.role.labelRes),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp, end = 12.dp),
-              )
-            }
-          }
-        }
-      }
-      if (isManager) {
-        Text(
-          stringResource(Res.string.org_members_manager_help),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
+    ActiveMembersCard(
+      uiState = uiState,
+      organization = organization,
+      activeMembers = view.active,
+      isManager = isManager,
+      actions = actions,
+    )
 
     if (isManager && view.invited.isNotEmpty()) {
-      MembersCard(stringResource(Res.string.org_members_invited_title)) {
-        view.invited.forEach { person ->
-          key(person.email) {
-            PersonRow(
-              displayName = person.displayName,
-              email = person.email,
-              photoUrl = person.profile?.photoUrl,
-              pending = true,
-              detail =
-                stringResource(
-                  Res.string.org_members_invite_pending,
-                  stringResource(person.role.labelRes),
-                ),
-              footer =
-                person.inviteToken?.let { token ->
-                  {
-                    PendingInviteLinkRow(
-                      token = token,
-                      onResetLink = { actions.resetInviteLink(organization.id, person.email) },
-                    )
-                  }
-                },
-            ) {
-              IconButton(onClick = { actions.removeMember(organization.id, person.email) }) {
-                Icon(
-                  Icons.Outlined.Close,
-                  contentDescription = stringResource(Res.string.org_revoke_invite, person.email),
-                )
-              }
-            }
-          }
-        }
-      }
+      PendingInvitesCard(
+        organization = organization,
+        invited = view.invited,
+        actions = actions,
+      )
     }
 
     if (organization.isMember(email)) {
@@ -270,6 +136,215 @@ internal fun MembersPane(
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
       ) {
         Text(stringResource(Res.string.org_leave_organization))
+      }
+    }
+  }
+}
+
+@Composable
+private fun LeaveOrganizationDialog(
+  organizationName: String,
+  onConfirm: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.org_leave_title, organizationName)) },
+    text = { Text(stringResource(Res.string.org_leave_body)) },
+    confirmButton = {
+      Button(
+        onClick = onConfirm,
+        colors =
+          ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError,
+          ),
+      ) {
+        Text(stringResource(Res.string.org_leave))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.org_cancel)) }
+    },
+  )
+}
+
+@Composable
+private fun PendingRequestsCard(
+  organization: Organization,
+  requests: List<OrganizationMember>,
+  actions: OrganizationMembershipActions,
+) {
+  MembersCard(stringResource(Res.string.org_members_requests_title)) {
+    Text(
+      stringResource(Res.string.org_members_requests_body, organization.name),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    requests.forEach { person ->
+      key(person.email) {
+        PersonRow(
+          displayName = person.displayName,
+          email = person.email,
+          photoUrl = person.profile?.photoUrl,
+          detail = stringResource(Res.string.org_members_asked_to_join),
+          pending = true,
+          pendingLabel = stringResource(Res.string.org_members_requested),
+        ) {
+          OutlinedButton(onClick = { actions.removeMember(organization.id, person.email) }) {
+            Text(stringResource(Res.string.org_decline))
+          }
+          Spacer(Modifier.width(8.dp))
+          Button(onClick = { actions.approveRequest(organization.id, person.email) }) {
+            Icon(Icons.Outlined.Check, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(Res.string.org_approve))
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun ActiveMembersCard(
+  uiState: OrganizationUiState,
+  organization: Organization,
+  activeMembers: List<OrganizationMember>,
+  isManager: Boolean,
+  actions: OrganizationMembershipActions,
+) {
+  MembersCard(
+    if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
+    else stringResource(Res.string.org_tab_members)
+  ) {
+    if (isManager) {
+      InviteMemberRow(
+        organization = organization,
+        onInvite = { memberEmail, role ->
+          actions.inviteMember(organization.id, memberEmail, role)
+        },
+      )
+    }
+    if (organization.isSynthetic) {
+      Text(
+        stringResource(Res.string.org_members_admins_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    activeMembers.forEach { person ->
+      key(person.email) {
+        ActiveMemberRow(
+          uiState = uiState,
+          organization = organization,
+          person = person,
+          isManager = isManager,
+          actions = actions,
+        )
+      }
+    }
+    if (isManager) {
+      Text(
+        stringResource(Res.string.org_members_manager_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun ActiveMemberRow(
+  uiState: OrganizationUiState,
+  organization: Organization,
+  person: OrganizationMember,
+  isManager: Boolean,
+  actions: OrganizationMembershipActions,
+) {
+  val isSelf = uiState.isSelf(person.email)
+  val canChange = uiState.canChangeMember(organization, person)
+  PersonRow(
+    displayName =
+      if (isSelf) stringResource(Res.string.org_member_you, person.displayName)
+      else person.displayName,
+    email = person.email,
+    photoUrl = person.profile?.photoUrl,
+    detail =
+      if (person.role == OrganizationRole.MANAGER)
+        stringResource(OrganizationRole.MANAGER.descriptionRes)
+      else stringResource(OrganizationRole.MEMBER.descriptionRes),
+  ) {
+    if (isManager) {
+      Box(modifier = Modifier.width(170.dp)) {
+        DropdownSelector(
+          label = stringResource(Res.string.org_field_role),
+          selectedText = stringResource(person.role.labelRes),
+          options =
+            if (organization.isSynthetic) listOf(OrganizationRole.MANAGER)
+            else OrganizationRole.entries,
+          optionText = { stringResource(it.labelRes) },
+          onSelect = { actions.setMemberRole(organization.id, person.email, it) },
+        )
+      }
+      if (!isSelf) {
+        IconButton(
+          onClick = { actions.removeMember(organization.id, person.email) },
+          enabled = canChange,
+        ) {
+          Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.org_remove_member, person.displayName),
+          )
+        }
+      }
+    } else {
+      Text(
+        stringResource(person.role.labelRes),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 10.dp, end = 12.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PendingInvitesCard(
+  organization: Organization,
+  invited: List<OrganizationMember>,
+  actions: OrganizationMembershipActions,
+) {
+  MembersCard(stringResource(Res.string.org_members_invited_title)) {
+    invited.forEach { person ->
+      key(person.email) {
+        PersonRow(
+          displayName = person.displayName,
+          email = person.email,
+          photoUrl = person.profile?.photoUrl,
+          pending = true,
+          detail =
+            stringResource(
+              Res.string.org_members_invite_pending,
+              stringResource(person.role.labelRes),
+            ),
+          footer =
+            person.inviteToken?.let { token ->
+              {
+                PendingInviteLinkRow(
+                  token = token,
+                  onResetLink = { actions.resetInviteLink(organization.id, person.email) },
+                )
+              }
+            },
+        ) {
+          IconButton(onClick = { actions.removeMember(organization.id, person.email) }) {
+            Icon(
+              Icons.Outlined.Close,
+              contentDescription = stringResource(Res.string.org_revoke_invite, person.email),
+            )
+          }
+        }
       }
     }
   }

@@ -101,6 +101,73 @@ private data class CodeListDraft(
   val original: CodeListItem? = null,
 )
 
+private class ConceptDraftState(original: LibraryConcept?) {
+  var label by mutableStateOf(original?.label?.get(LocalizedText.DEFAULT_LANGUAGE).orEmpty())
+  var name by mutableStateOf("")
+  var nameEdited by mutableStateOf(false)
+  var vocabulary by mutableStateOf("core")
+  var description by
+    mutableStateOf(original?.description?.get(LocalizedText.DEFAULT_LANGUAGE).orEmpty())
+  var dataType by mutableStateOf(original?.dataType ?: ConceptDataType.TEXT)
+  var unit by mutableStateOf(original?.unit.orEmpty())
+  var aggregation by mutableStateOf(original?.aggregation ?: ConceptAggregation.NONE)
+  var privacy by mutableStateOf(original?.privacyClass ?: PrivacyClass.ORG_ONLY)
+  var pillar by mutableStateOf(original?.pillar)
+  var goals by mutableStateOf(original?.goals.orEmpty().joinToString(", "))
+  var status by mutableStateOf(original?.status ?: LibraryStatus.DRAFT)
+  val codes =
+    mutableStateListOf<CodeListDraft>().apply {
+      original?.codeList?.forEach {
+        add(CodeListDraft(it.code, it.label.get(LocalizedText.DEFAULT_LANGUAGE), true, it))
+      }
+    }
+  var error by mutableStateOf<OrganizationMessage?>(null)
+
+  fun effectiveName(library: OrganizationLibraryUiState): String =
+    if (nameEdited) name else library.suggestedName(label)
+
+  fun build(library: OrganizationLibraryUiState, original: LibraryConcept?): LibraryConcept {
+    val base =
+      original
+        ?: LibraryConcept(
+          id = library.newConceptId(effectiveName(library), vocabulary),
+          organizationId = library.organizationId,
+          label = LocalizedText(),
+          dataType = dataType,
+        )
+    return base.copy(
+      label = base.label.with(LocalizedText.DEFAULT_LANGUAGE, label.trim()),
+      description = base.description.with(LocalizedText.DEFAULT_LANGUAGE, description.trim()),
+      dataType = dataType,
+      unit = unit.trim(),
+      codeList = buildCodeList(),
+      aggregation = aggregation,
+      privacyClass = privacy,
+      goals = goals.split(',').map { it.trim() }.filter { it.isNotEmpty() },
+      pillar = pillar,
+      status = status,
+    )
+  }
+
+  private fun buildCodeList(): List<CodeListItem> =
+    if (!dataType.hasCodeList) {
+      emptyList()
+    } else {
+      codes.map { draft ->
+        val previous = draft.original
+        CodeListItem(
+          code = draft.code.trim(),
+          label =
+            (previous?.label ?: LocalizedText()).with(
+              LocalizedText.DEFAULT_LANGUAGE,
+              draft.label.trim(),
+            ),
+          externalIds = previous?.externalIds.orEmpty(),
+        )
+      }
+    }
+}
+
 /**
  * Creates or edits a concept: name, English label and description, data type, unit, list values,
  * aggregation, privacy, goals, pillar, and status. Other languages are kept as they are. Read-only
@@ -116,71 +183,9 @@ internal fun ConceptDialog(
   val isNew = original == null
   val readOnly =
     !library.canEdit || (original != null && original.isGlobal != library.isGlobalLibrary)
-  var label by remember {
-    mutableStateOf(original?.label?.get(LocalizedText.DEFAULT_LANGUAGE).orEmpty())
-  }
-  var name by remember { mutableStateOf("") }
-  var nameEdited by remember { mutableStateOf(false) }
-  var vocabulary by remember { mutableStateOf("core") }
-  var description by remember {
-    mutableStateOf(original?.description?.get(LocalizedText.DEFAULT_LANGUAGE).orEmpty())
-  }
-  var dataType by remember { mutableStateOf(original?.dataType ?: ConceptDataType.TEXT) }
-  var unit by remember { mutableStateOf(original?.unit.orEmpty()) }
-  var aggregation by remember { mutableStateOf(original?.aggregation ?: ConceptAggregation.NONE) }
-  var privacy by remember { mutableStateOf(original?.privacyClass ?: PrivacyClass.ORG_ONLY) }
-  var pillar by remember { mutableStateOf(original?.pillar) }
+  val draft = remember(original) { ConceptDraftState(original) }
   val none = stringResource(Res.string.org_none)
-  var goals by remember { mutableStateOf(original?.goals.orEmpty().joinToString(", ")) }
-  var status by remember { mutableStateOf(original?.status ?: LibraryStatus.DRAFT) }
-  val codes = remember {
-    mutableStateListOf<CodeListDraft>().apply {
-      original?.codeList?.forEach {
-        add(CodeListDraft(it.code, it.label.get(LocalizedText.DEFAULT_LANGUAGE), true, it))
-      }
-    }
-  }
-  var error by remember { mutableStateOf<OrganizationMessage?>(null) }
-  val effectiveName = if (nameEdited) name else library.suggestedName(label)
-
-  fun build(): LibraryConcept {
-    val base =
-      original
-        ?: LibraryConcept(
-          id = library.newConceptId(effectiveName, vocabulary),
-          organizationId = library.organizationId,
-          label = LocalizedText(),
-          dataType = dataType,
-        )
-    return base.copy(
-      label = base.label.with(LocalizedText.DEFAULT_LANGUAGE, label.trim()),
-      description = base.description.with(LocalizedText.DEFAULT_LANGUAGE, description.trim()),
-      dataType = dataType,
-      unit = unit.trim(),
-      codeList =
-        if (!dataType.hasCodeList) {
-          emptyList()
-        } else {
-          codes.map { draft ->
-            val previous = draft.original
-            CodeListItem(
-              code = draft.code.trim(),
-              label =
-                (previous?.label ?: LocalizedText()).with(
-                  LocalizedText.DEFAULT_LANGUAGE,
-                  draft.label.trim(),
-                ),
-              externalIds = previous?.externalIds.orEmpty(),
-            )
-          }
-        },
-      aggregation = aggregation,
-      privacyClass = privacy,
-      goals = goals.split(',').map { it.trim() }.filter { it.isNotEmpty() },
-      pillar = pillar,
-      status = status,
-    )
-  }
+  val effectiveName = draft.effectiveName(library)
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -194,241 +199,21 @@ internal fun ConceptDialog(
       )
     },
     text = {
-      Column(
-        modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        OutlinedTextField(
-          value = label,
-          onValueChange = {
-            label = it
-            error = null
-          },
-          label = { Text(stringResource(Res.string.org_field_label_english)) },
-          supportingText = { Text(stringResource(Res.string.org_concept_label_help)) },
-          singleLine = true,
-          readOnly = readOnly,
-          modifier = Modifier.fillMaxWidth(),
-        )
-        if (isNew) {
-          Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (library.isGlobalLibrary) {
-              OutlinedTextField(
-                value = vocabulary,
-                onValueChange = {
-                  vocabulary = it
-                  error = null
-                },
-                label = { Text(stringResource(Res.string.org_concept_vocabulary)) },
-                singleLine = true,
-                modifier = Modifier.width(140.dp),
-              )
-            }
-            OutlinedTextField(
-              value = effectiveName,
-              onValueChange = {
-                name = it
-                nameEdited = true
-                error = null
-              },
-              label = { Text(stringResource(Res.string.org_concept_name)) },
-              supportingText = {
-                val rawId = library.newConceptId(effectiveName, vocabulary)
-                val cleanId = if (rawId.startsWith("org.")) LibraryIds.nameOf(rawId) else rawId
-                Text(stringResource(Res.string.org_concept_id, cleanId))
-              },
-              singleLine = true,
-              textStyle =
-                MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
-              modifier = Modifier.weight(1f),
-            )
-          }
-        } else {
-          val cleanId =
-            if (original.id.startsWith("org.")) LibraryIds.nameOf(original.id) else original.id
-          MonospaceId(stringResource(Res.string.org_concept_id_version, cleanId, original.version))
-          if (original.label.values.size > 1) {
-            Text(
-              stringResource(
-                Res.string.org_concept_translations,
-                original.label.values.entries
-                  .filter { it.key != LocalizedText.DEFAULT_LANGUAGE }
-                  .joinToString { "${it.key} ${it.value}" },
-              ),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-        OutlinedTextField(
-          value = description,
-          onValueChange = { description = it },
-          label = { Text(stringResource(Res.string.org_field_description_english)) },
-          minLines = 2,
-          readOnly = readOnly,
-          modifier = Modifier.fillMaxWidth(),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-          Box(modifier = Modifier.weight(1f)) {
-            DropdownSelectorOrText(
-              label = stringResource(Res.string.org_concept_data_type),
-              selectedText = stringResource(dataType.labelRes),
-              options = ConceptDataType.entries,
-              optionText = { stringResource(it.labelRes) },
-              readOnly = readOnly,
-              onSelect = {
-                dataType = it
-                error = null
-              },
-            )
-          }
-          OutlinedTextField(
-            value = unit,
-            onValueChange = { unit = it },
-            label = { Text(stringResource(Res.string.org_concept_unit_label)) },
-            placeholder = { Text("kg") },
-            supportingText = { Text(stringResource(Res.string.org_concept_unit_help)) },
-            singleLine = true,
-            readOnly = readOnly,
-            modifier = Modifier.width(150.dp),
-          )
-        }
-        if (dataType.hasCodeList) {
-          Text(
-            stringResource(Res.string.org_concept_list_values),
-            style = MaterialTheme.typography.titleSmall,
-          )
-          codes.forEachIndexed { index, draft ->
-            Row(
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              OutlinedTextField(
-                value = draft.code,
-                onValueChange = {
-                  codes[index] = draft.copy(code = it)
-                  error = null
-                },
-                label = { Text(stringResource(Res.string.org_concept_value)) },
-                singleLine = true,
-                readOnly = readOnly || draft.isExisting,
-                textStyle =
-                  MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
-                modifier = Modifier.width(160.dp),
-              )
-              OutlinedTextField(
-                value = draft.label,
-                onValueChange = {
-                  codes[index] = draft.copy(label = it)
-                  error = null
-                },
-                label = { Text(stringResource(Res.string.org_field_label_english)) },
-                singleLine = true,
-                readOnly = readOnly,
-                modifier = Modifier.weight(1f),
-              )
-              if (!readOnly && !draft.isExisting) {
-                IconButton(onClick = { codes.removeAt(index) }) {
-                  Icon(
-                    Icons.Outlined.Close,
-                    contentDescription = stringResource(Res.string.org_concept_remove_value),
-                  )
-                }
-              }
-            }
-          }
-          if (!readOnly) {
-            TextButton(onClick = { codes.add(CodeListDraft("", "", isExisting = false)) }) {
-              Icon(Icons.Outlined.Add, contentDescription = null)
-              Spacer(Modifier.width(6.dp))
-              Text(stringResource(Res.string.org_concept_add_value))
-            }
-          }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-          Box(modifier = Modifier.weight(1f)) {
-            DropdownSelectorOrText(
-              label = stringResource(Res.string.org_concept_aggregation),
-              selectedText = stringResource(aggregation.labelRes),
-              options = ConceptAggregation.entries,
-              optionText = { stringResource(it.labelRes) },
-              readOnly = readOnly,
-              onSelect = { aggregation = it },
-            )
-          }
-          Box(modifier = Modifier.weight(1f)) {
-            DropdownSelectorOrText(
-              label = stringResource(Res.string.org_concept_privacy),
-              selectedText = stringResource(privacy.labelRes),
-              options = PrivacyClass.entries,
-              optionText = { stringResource(it.labelRes) },
-              readOnly = readOnly,
-              onSelect = { privacy = it },
-            )
-          }
-        }
-        Text(
-          "${stringResource(aggregation.descriptionRes)} ${stringResource(privacy.descriptionRes)}",
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-          OutlinedTextField(
-            value = goals,
-            onValueChange = { goals = it },
-            label = {
-              Text(
-                if (library.isGlobalLibrary) stringResource(Res.string.org_concept_goals)
-                else stringResource(Res.string.org_concept_suggested_goals)
-              )
-            },
-            supportingText = { Text(stringResource(Res.string.org_concept_goals_help)) },
-            singleLine = true,
-            readOnly = readOnly,
-            modifier = Modifier.weight(1f),
-          )
-          Box(modifier = Modifier.width(170.dp)) {
-            DropdownSelectorOrText(
-              label = stringResource(Res.string.org_concept_pillar),
-              selectedText = pillar?.labelRes?.let { stringResource(it) } ?: none,
-              options = listOf<ImpactPillar?>(null) + ImpactPillar.entries,
-              optionText = { option -> option?.labelRes?.let { stringResource(it) } ?: none },
-              readOnly = readOnly,
-              onSelect = { pillar = it },
-            )
-          }
-        }
-        Box(modifier = Modifier.widthIn(max = 220.dp)) {
-          DropdownSelectorOrText(
-            label = stringResource(Res.string.org_concept_status),
-            selectedText = stringResource(status.labelRes),
-            options = LibraryStatus.entries,
-            optionText = { stringResource(it.labelRes) },
-            readOnly = readOnly,
-            onSelect = { status = it },
-          )
-        }
-        if (original?.references?.isNotEmpty() == true) {
-          Text(
-            stringResource(Res.string.org_concept_references, original.references.joinToString()),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        error?.let {
-          Text(
-            it.asString(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
-      }
+      ConceptDialogBody(
+        library = library,
+        original = original,
+        draft = draft,
+        effectiveName = effectiveName,
+        isNew = isNew,
+        readOnly = readOnly,
+        none = none,
+      )
     },
     confirmButton = {
       if (!readOnly) {
         Button(
-          onClick = { error = onSave(build(), isNew) },
-          enabled = label.isNotBlank() && (!isNew || effectiveName.isNotBlank()),
+          onClick = { draft.error = onSave(draft.build(library, original), isNew) },
+          enabled = draft.label.isNotBlank() && (!isNew || effectiveName.isNotBlank()),
         ) {
           Text(
             if (isNew) stringResource(Res.string.org_concept_add)
@@ -446,6 +231,341 @@ internal fun ConceptDialog(
       }
     },
   )
+}
+
+@Composable
+private fun ConceptDialogBody(
+  library: OrganizationLibraryUiState,
+  original: LibraryConcept?,
+  draft: ConceptDraftState,
+  effectiveName: String,
+  isNew: Boolean,
+  readOnly: Boolean,
+  none: String,
+) {
+  Column(
+    modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    ConceptIdentityFields(
+      library = library,
+      original = original,
+      isNew = isNew,
+      readOnly = readOnly,
+      label = draft.label,
+      onLabelChange = {
+        draft.label = it
+        draft.error = null
+      },
+      vocabulary = draft.vocabulary,
+      onVocabularyChange = {
+        draft.vocabulary = it
+        draft.error = null
+      },
+      effectiveName = effectiveName,
+      onNameChange = {
+        draft.name = it
+        draft.nameEdited = true
+        draft.error = null
+      },
+      description = draft.description,
+      onDescriptionChange = { draft.description = it },
+    )
+    ConceptDataTypeRow(
+      dataType = draft.dataType,
+      onDataTypeChange = {
+        draft.dataType = it
+        draft.error = null
+      },
+      unit = draft.unit,
+      onUnitChange = { draft.unit = it },
+      readOnly = readOnly,
+    )
+    if (draft.dataType.hasCodeList) {
+      ConceptCodeListSection(
+        codes = draft.codes,
+        readOnly = readOnly,
+        onClearError = { draft.error = null },
+      )
+    }
+    ConceptMetadataFields(
+      library = library,
+      original = original,
+      readOnly = readOnly,
+      aggregation = draft.aggregation,
+      onAggregationChange = { draft.aggregation = it },
+      privacy = draft.privacy,
+      onPrivacyChange = { draft.privacy = it },
+      goals = draft.goals,
+      onGoalsChange = { draft.goals = it },
+      pillar = draft.pillar,
+      onPillarChange = { draft.pillar = it },
+      none = none,
+      status = draft.status,
+      onStatusChange = { draft.status = it },
+    )
+    draft.error?.let {
+      Text(
+        it.asString(),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+  }
+}
+
+@Composable
+private fun ConceptIdentityFields(
+  library: OrganizationLibraryUiState,
+  original: LibraryConcept?,
+  isNew: Boolean,
+  readOnly: Boolean,
+  label: String,
+  onLabelChange: (String) -> Unit,
+  vocabulary: String,
+  onVocabularyChange: (String) -> Unit,
+  effectiveName: String,
+  onNameChange: (String) -> Unit,
+  description: String,
+  onDescriptionChange: (String) -> Unit,
+) {
+  OutlinedTextField(
+    value = label,
+    onValueChange = onLabelChange,
+    label = { Text(stringResource(Res.string.org_field_label_english)) },
+    supportingText = { Text(stringResource(Res.string.org_concept_label_help)) },
+    singleLine = true,
+    readOnly = readOnly,
+    modifier = Modifier.fillMaxWidth(),
+  )
+  if (isNew) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      if (library.isGlobalLibrary) {
+        OutlinedTextField(
+          value = vocabulary,
+          onValueChange = onVocabularyChange,
+          label = { Text(stringResource(Res.string.org_concept_vocabulary)) },
+          singleLine = true,
+          modifier = Modifier.width(140.dp),
+        )
+      }
+      OutlinedTextField(
+        value = effectiveName,
+        onValueChange = onNameChange,
+        label = { Text(stringResource(Res.string.org_concept_name)) },
+        supportingText = {
+          val rawId = library.newConceptId(effectiveName, vocabulary)
+          val cleanId = if (rawId.startsWith("org.")) LibraryIds.nameOf(rawId) else rawId
+          Text(stringResource(Res.string.org_concept_id, cleanId))
+        },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
+        modifier = Modifier.weight(1f),
+      )
+    }
+  } else if (original != null) {
+    val cleanId =
+      if (original.id.startsWith("org.")) LibraryIds.nameOf(original.id) else original.id
+    MonospaceId(stringResource(Res.string.org_concept_id_version, cleanId, original.version))
+    if (original.label.values.size > 1) {
+      Text(
+        stringResource(
+          Res.string.org_concept_translations,
+          original.label.values.entries
+            .filter { it.key != LocalizedText.DEFAULT_LANGUAGE }
+            .joinToString { "${it.key} ${it.value}" },
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+  OutlinedTextField(
+    value = description,
+    onValueChange = onDescriptionChange,
+    label = { Text(stringResource(Res.string.org_field_description_english)) },
+    minLines = 2,
+    readOnly = readOnly,
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun ConceptDataTypeRow(
+  dataType: ConceptDataType,
+  onDataTypeChange: (ConceptDataType) -> Unit,
+  unit: String,
+  onUnitChange: (String) -> Unit,
+  readOnly: Boolean,
+) {
+  Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(modifier = Modifier.weight(1f)) {
+      DropdownSelectorOrText(
+        label = stringResource(Res.string.org_concept_data_type),
+        selectedText = stringResource(dataType.labelRes),
+        options = ConceptDataType.entries,
+        optionText = { stringResource(it.labelRes) },
+        readOnly = readOnly,
+        onSelect = onDataTypeChange,
+      )
+    }
+    OutlinedTextField(
+      value = unit,
+      onValueChange = onUnitChange,
+      label = { Text(stringResource(Res.string.org_concept_unit_label)) },
+      placeholder = { Text("kg") },
+      supportingText = { Text(stringResource(Res.string.org_concept_unit_help)) },
+      singleLine = true,
+      readOnly = readOnly,
+      modifier = Modifier.width(150.dp),
+    )
+  }
+}
+
+@Composable
+private fun ConceptCodeListSection(
+  codes: androidx.compose.runtime.snapshots.SnapshotStateList<CodeListDraft>,
+  readOnly: Boolean,
+  onClearError: () -> Unit,
+) {
+  Text(
+    stringResource(Res.string.org_concept_list_values),
+    style = MaterialTheme.typography.titleSmall,
+  )
+  codes.forEachIndexed { index, draft ->
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      OutlinedTextField(
+        value = draft.code,
+        onValueChange = {
+          codes[index] = draft.copy(code = it)
+          onClearError()
+        },
+        label = { Text(stringResource(Res.string.org_concept_value)) },
+        singleLine = true,
+        readOnly = readOnly || draft.isExisting,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
+        modifier = Modifier.width(160.dp),
+      )
+      OutlinedTextField(
+        value = draft.label,
+        onValueChange = {
+          codes[index] = draft.copy(label = it)
+          onClearError()
+        },
+        label = { Text(stringResource(Res.string.org_field_label_english)) },
+        singleLine = true,
+        readOnly = readOnly,
+        modifier = Modifier.weight(1f),
+      )
+      if (!readOnly && !draft.isExisting) {
+        IconButton(onClick = { codes.removeAt(index) }) {
+          Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.org_concept_remove_value),
+          )
+        }
+      }
+    }
+  }
+  if (!readOnly) {
+    TextButton(onClick = { codes.add(CodeListDraft("", "", isExisting = false)) }) {
+      Icon(Icons.Outlined.Add, contentDescription = null)
+      Spacer(Modifier.width(6.dp))
+      Text(stringResource(Res.string.org_concept_add_value))
+    }
+  }
+}
+
+@Composable
+private fun ConceptMetadataFields(
+  library: OrganizationLibraryUiState,
+  original: LibraryConcept?,
+  readOnly: Boolean,
+  aggregation: ConceptAggregation,
+  onAggregationChange: (ConceptAggregation) -> Unit,
+  privacy: PrivacyClass,
+  onPrivacyChange: (PrivacyClass) -> Unit,
+  goals: String,
+  onGoalsChange: (String) -> Unit,
+  pillar: ImpactPillar?,
+  onPillarChange: (ImpactPillar?) -> Unit,
+  none: String,
+  status: LibraryStatus,
+  onStatusChange: (LibraryStatus) -> Unit,
+) {
+  Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(modifier = Modifier.weight(1f)) {
+      DropdownSelectorOrText(
+        label = stringResource(Res.string.org_concept_aggregation),
+        selectedText = stringResource(aggregation.labelRes),
+        options = ConceptAggregation.entries,
+        optionText = { stringResource(it.labelRes) },
+        readOnly = readOnly,
+        onSelect = onAggregationChange,
+      )
+    }
+    Box(modifier = Modifier.weight(1f)) {
+      DropdownSelectorOrText(
+        label = stringResource(Res.string.org_concept_privacy),
+        selectedText = stringResource(privacy.labelRes),
+        options = PrivacyClass.entries,
+        optionText = { stringResource(it.labelRes) },
+        readOnly = readOnly,
+        onSelect = onPrivacyChange,
+      )
+    }
+  }
+  Text(
+    "${stringResource(aggregation.descriptionRes)} ${stringResource(privacy.descriptionRes)}",
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    OutlinedTextField(
+      value = goals,
+      onValueChange = onGoalsChange,
+      label = {
+        Text(
+          if (library.isGlobalLibrary) stringResource(Res.string.org_concept_goals)
+          else stringResource(Res.string.org_concept_suggested_goals)
+        )
+      },
+      supportingText = { Text(stringResource(Res.string.org_concept_goals_help)) },
+      singleLine = true,
+      readOnly = readOnly,
+      modifier = Modifier.weight(1f),
+    )
+    Box(modifier = Modifier.width(170.dp)) {
+      DropdownSelectorOrText(
+        label = stringResource(Res.string.org_concept_pillar),
+        selectedText = pillar?.labelRes?.let { stringResource(it) } ?: none,
+        options = listOf<ImpactPillar?>(null) + ImpactPillar.entries,
+        optionText = { option -> option?.labelRes?.let { stringResource(it) } ?: none },
+        readOnly = readOnly,
+        onSelect = onPillarChange,
+      )
+    }
+  }
+  Box(modifier = Modifier.widthIn(max = 220.dp)) {
+    DropdownSelectorOrText(
+      label = stringResource(Res.string.org_concept_status),
+      selectedText = stringResource(status.labelRes),
+      options = LibraryStatus.entries,
+      optionText = { stringResource(it.labelRes) },
+      readOnly = readOnly,
+      onSelect = onStatusChange,
+    )
+  }
+  if (original?.references?.isNotEmpty() == true) {
+    Text(
+      stringResource(Res.string.org_concept_references, original.references.joinToString()),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
 }
 
 /** A [DropdownSelector], or a read-only text field showing [selectedText] when [readOnly]. */

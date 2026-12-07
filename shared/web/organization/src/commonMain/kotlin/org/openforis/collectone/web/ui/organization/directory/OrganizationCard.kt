@@ -172,51 +172,68 @@ private fun OrganizationCard(
           )
         }
       }
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        val summaryText =
-          if (organization.isSynthetic) {
-            val count = organization.imagerySources.size
-            pluralStringResource(Res.plurals.org_card_all_users_summary, count, count)
-          } else {
-            organizationCountsText(
-              memberCount = organization.activeMembers.size,
-              surveyCount = surveyCount,
-              imageryCount = organization.imagerySources.size.takeIf { it > 0 },
-              requestCount =
-                organization.pendingRequests.size.takeIf {
-                  relation == OrganizationRelation.MANAGER && it > 0
-                },
-            )
-          }
-        Text(
-          summaryText,
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+      OrganizationCardFooter(
+        organization = organization,
+        relation = relation,
+        isMember = isMember,
+        surveyCount = surveyCount,
+        onRequestToJoin = onRequestToJoin,
+      )
+    }
+  }
+}
+
+@Composable
+private fun OrganizationCardFooter(
+  organization: Organization,
+  relation: OrganizationRelation,
+  isMember: Boolean,
+  surveyCount: Int,
+  onRequestToJoin: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    val summaryText =
+      if (organization.isSynthetic) {
+        val count = organization.imagerySources.size
+        pluralStringResource(Res.plurals.org_card_all_users_summary, count, count)
+      } else {
+        organizationCountsText(
+          memberCount = organization.activeMembers.size,
+          surveyCount = surveyCount,
+          imageryCount = organization.imagerySources.size.takeIf { it > 0 },
+          requestCount =
+            organization.pendingRequests.size.takeIf {
+              relation == OrganizationRelation.MANAGER && it > 0
+            },
         )
-        when {
-          organization.isSynthetic -> SyntheticOrgBadge()
-          isMember -> RelationBadge(relation)
-          relation == OrganizationRelation.REQUESTED || relation == OrganizationRelation.INVITED ->
-            RelationBadge(relation)
-          else ->
-            OutlinedButton(onClick = onRequestToJoin, modifier = Modifier.height(32.dp)) {
-              Text(
-                stringResource(Res.string.org_request_to_join),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                softWrap = false,
-              )
-            }
-        }
       }
+    Text(
+      summaryText,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
+    )
+    when {
+      organization.isSynthetic -> SyntheticOrgBadge()
+      isMember ||
+        relation == OrganizationRelation.REQUESTED ||
+        relation == OrganizationRelation.INVITED -> RelationBadge(relation)
+      else ->
+        OutlinedButton(onClick = onRequestToJoin, modifier = Modifier.height(32.dp)) {
+          Text(
+            stringResource(Res.string.org_request_to_join),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+          )
+        }
     }
   }
 }

@@ -1,24 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ConceptDialog.kt$@Composable internal fun ConceptDialog( library: OrganizationLibraryUiState, original: LibraryConcept?, onSave: (concept: LibraryConcept, isNew: Boolean) -&gt; OrganizationMessage?, onDismiss: () -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:CostControlsPane.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CostControlsPane( organization: Organization, isManager: Boolean, actions: OrganizationLifecycleActions, )</ID>
-    <ID>CyclomaticComplexMethod:CostTrackingPane.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CostTrackingPane(uiState: OrganizationUiState, isLoading: Boolean = false)</ID>
-    <ID>CyclomaticComplexMethod:OrganizationMembersPane.kt$@Composable internal fun MembersPane( uiState: OrganizationUiState, actions: OrganizationMembershipActions, organization: Organization, isManager: Boolean, )</ID>
-    <ID>CyclomaticComplexMethod:OrganizationPurposesPane.kt$@Composable internal fun PurposesPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
-    <ID>CyclomaticComplexMethod:OrganizationTemplatesPane.kt$@Composable internal fun TemplatesPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
-    <ID>LongMethod:ConceptDialog.kt$@Composable internal fun ConceptDialog( library: OrganizationLibraryUiState, original: LibraryConcept?, onSave: (concept: LibraryConcept, isNew: Boolean) -&gt; OrganizationMessage?, onDismiss: () -&gt; Unit, )</ID>
-    <ID>LongMethod:CostControlsPane.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CostControlsPane( organization: Organization, isManager: Boolean, actions: OrganizationLifecycleActions, )</ID>
-    <ID>LongMethod:CostTrackingPane.kt$@OptIn(ExperimentalLayoutApi::class) @Composable internal fun CostTrackingPane(uiState: OrganizationUiState, isLoading: Boolean = false)</ID>
-    <ID>LongMethod:OrganizationCard.kt$@Composable private fun OrganizationCard( organization: Organization, relation: OrganizationRelation, surveyCount: Int, onOpen: () -&gt; Unit, onRequestToJoin: () -&gt; Unit, )</ID>
-    <ID>LongMethod:OrganizationDictionaryPane.kt$@Composable internal fun DictionaryPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
-    <ID>LongMethod:OrganizationImagerySourcesPane.kt$@Composable private fun AddImagerySourceCard(actions: OrganizationImageryActions, organization: Organization)</ID>
-    <ID>LongMethod:OrganizationImagerySourcesPane.kt$@Composable private fun ImagerySourceRow( actions: OrganizationImageryActions, organization: Organization, source: ImagerySource, isManager: Boolean, isEditing: Boolean, onStartEdit: () -&gt; Unit, onDoneEdit: () -&gt; Unit, )</ID>
-    <ID>LongMethod:OrganizationMembersPane.kt$@Composable internal fun MembersPane( uiState: OrganizationUiState, actions: OrganizationMembershipActions, organization: Organization, isManager: Boolean, )</ID>
-    <ID>LongMethod:OrganizationNavigation.kt$@Composable internal fun OrganizationNavigation( organization: Organization, surveyCount: Int, library: OrganizationLibraryUiState, isManager: Boolean, selected: OrganizationTab, onSelect: (OrganizationTab) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:OrganizationPurposesPane.kt$@Composable internal fun PurposesPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
-    <ID>LongMethod:OrganizationPurposesPane.kt$@Composable private fun PurposeDialog( title: String, initialTitle: String, initialDescription: String, initialPillar: ImpactPillar?, initialTemplateIds: List&lt;String&gt;, availableTemplates: List&lt;FormTemplate&gt;, onSave: ( title: String, description: String, pillar: ImpactPillar?, templateIds: List&lt;String&gt;, ) -&gt; OrganizationMessage?, onDismiss: () -&gt; Unit, )</ID>
-    <ID>LongMethod:OrganizationTemplatesPane.kt$@Composable internal fun TemplatesPane( library: OrganizationLibraryUiState, actions: OrganizationLibraryActions, organization: Organization, isLoading: Boolean = false, )</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

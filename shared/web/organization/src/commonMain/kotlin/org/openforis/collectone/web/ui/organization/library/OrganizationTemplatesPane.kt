@@ -117,113 +117,113 @@ internal fun TemplatesPane(
   }
 
   val (global, own) = library.formTemplates.partition { it.isGlobal }
+  val conceptLabels =
+    remember(library.resolvedLibrary) {
+      library.resolvedLibrary.concepts.associate { it.id to it.label.text }
+    }
   Column(
     modifier = Modifier.widthIn(max = OrganizationPaneMaxWidth),
     verticalArrangement = Arrangement.spacedBy(20.dp),
   ) {
     if (!library.isGlobalLibrary) {
-      DetailsCard(stringResource(Res.string.org_templates_org_title, organization.name)) {
-        if (own.isEmpty()) {
-          if (isLoading) {
-            Box(
-              modifier = Modifier.fillMaxWidth().padding(24.dp),
-              contentAlignment = Alignment.Center,
-            ) {
-              CircularProgressIndicator()
-            }
-          } else {
-            Text(
-              stringResource(Res.string.org_templates_empty),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
-        val conceptLabels =
-          remember(library.resolvedLibrary) {
-            library.resolvedLibrary.concepts.associate { it.id to it.label.text }
-          }
-        own.forEach { row ->
-          key(row.entry.id) {
-            val associatedPurposes =
-              remember(library.purposePacks, row.entry.id) {
-                library.purposePacks.map { it.entry }.filter { row.entry.id in it.formTemplateIds }
-              }
-            TemplateRow(
-              row = row,
-              associatedPurposes = associatedPurposes,
-              conceptLabels = conceptLabels,
-              onEdit = { editing = TemplateEditTarget(row.entry) },
-              onDelete = { deleting = row.entry },
-            ) {
-              actions.setGlobalEntryHidden(organization.id, row.entry.id, it)
-            }
-          }
-        }
-        if (library.canEdit) {
-          OutlinedButton(onClick = { editing = TemplateEditTarget(null) }) {
-            Icon(Icons.Outlined.Add, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.org_template_new_button))
-          }
-        }
-      }
+      TemplateListCard(
+        title = stringResource(Res.string.org_templates_org_title, organization.name),
+        subtitle = null,
+        rows = own,
+        emptyText = stringResource(Res.string.org_templates_empty),
+        showAddButton = library.canEdit,
+        library = library,
+        conceptLabels = conceptLabels,
+        isLoading = isLoading,
+        onCreate = { editing = TemplateEditTarget(null) },
+        onEdit = { editing = TemplateEditTarget(it) },
+        onDelete = { deleting = it },
+        onSetHidden = { id, hidden -> actions.setGlobalEntryHidden(organization.id, id, hidden) },
+      )
     }
-    DetailsCard(stringResource(Res.string.org_templates_global_title)) {
-      Text(
-        if (library.isGlobalLibrary) {
-          stringResource(Res.string.org_templates_global_body_admins)
-        } else if (library.canEdit) {
-          stringResource(Res.string.org_templates_global_body_manager, organization.name)
-        } else {
-          stringResource(Res.string.org_library_global_body_member, organization.name)
+    TemplateListCard(
+      title = stringResource(Res.string.org_templates_global_title),
+      subtitle =
+        when {
+          library.isGlobalLibrary -> stringResource(Res.string.org_templates_global_body_admins)
+          library.canEdit ->
+            stringResource(Res.string.org_templates_global_body_manager, organization.name)
+          else -> stringResource(Res.string.org_library_global_body_member, organization.name)
         },
+      rows = global,
+      emptyText = stringResource(Res.string.org_templates_global_empty),
+      showAddButton = library.isGlobalLibrary && library.canEdit,
+      library = library,
+      conceptLabels = conceptLabels,
+      isLoading = isLoading,
+      onCreate = { editing = TemplateEditTarget(null) },
+      onEdit = { editing = TemplateEditTarget(it) },
+      onDelete = { deleting = it },
+      onSetHidden = { id, hidden -> actions.setGlobalEntryHidden(organization.id, id, hidden) },
+    )
+  }
+}
+
+@Composable
+private fun TemplateListCard(
+  title: String,
+  subtitle: String?,
+  rows: List<LibraryEntryRow<FormTemplate>>,
+  emptyText: String,
+  showAddButton: Boolean,
+  library: OrganizationLibraryUiState,
+  conceptLabels: Map<String, String>,
+  isLoading: Boolean,
+  onCreate: () -> Unit,
+  onEdit: (FormTemplate) -> Unit,
+  onDelete: (FormTemplate) -> Unit,
+  onSetHidden: (templateId: String, hidden: Boolean) -> Unit,
+) {
+  DetailsCard(title) {
+    subtitle?.let {
+      Text(
+        it,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (global.isEmpty()) {
-        if (isLoading) {
-          Box(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            contentAlignment = Alignment.Center,
-          ) {
-            CircularProgressIndicator()
-          }
-        } else {
-          Text(
-            stringResource(Res.string.org_templates_global_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+    }
+    if (rows.isEmpty()) {
+      if (isLoading) {
+        Box(
+          modifier = Modifier.fillMaxWidth().padding(24.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          CircularProgressIndicator()
         }
+      } else {
+        Text(
+          emptyText,
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
-      val globalConceptLabels =
-        remember(library.resolvedLibrary) {
-          library.resolvedLibrary.concepts.associate { it.id to it.label.text }
-        }
-      global.forEach { row ->
-        key(row.entry.id) {
-          val associatedPurposes =
-            remember(library.purposePacks, row.entry.id) {
-              library.purposePacks.map { it.entry }.filter { row.entry.id in it.formTemplateIds }
-            }
-          TemplateRow(
-            row = row,
-            associatedPurposes = associatedPurposes,
-            conceptLabels = globalConceptLabels,
-            onEdit = { editing = TemplateEditTarget(row.entry) },
-            onDelete = { deleting = row.entry },
-          ) {
-            actions.setGlobalEntryHidden(organization.id, row.entry.id, it)
+    }
+    rows.forEach { row ->
+      key(row.entry.id) {
+        val associatedPurposes =
+          remember(library.purposePacks, row.entry.id) {
+            library.purposePacks.map { it.entry }.filter { row.entry.id in it.formTemplateIds }
           }
-        }
+        TemplateRow(
+          row = row,
+          associatedPurposes = associatedPurposes,
+          conceptLabels = conceptLabels,
+          onEdit = { onEdit(row.entry) },
+          onDelete = { onDelete(row.entry) },
+          onSetHidden = { onSetHidden(row.entry.id, it) },
+        )
       }
-      if (library.isGlobalLibrary && library.canEdit) {
-        OutlinedButton(onClick = { editing = TemplateEditTarget(null) }) {
-          Icon(Icons.Outlined.Add, contentDescription = null)
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(Res.string.org_template_new_button))
-        }
+    }
+    if (showAddButton) {
+      OutlinedButton(onClick = onCreate) {
+        Icon(Icons.Outlined.Add, contentDescription = null)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.org_template_new_button))
       }
     }
   }
