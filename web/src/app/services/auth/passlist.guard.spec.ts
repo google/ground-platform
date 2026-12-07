@@ -98,6 +98,8 @@ describe('passlistGuard', () => {
     );
 
     await expectAsync(router.navigateByUrl('/create')).toBeResolvedTo(false);
-    expect(navigationService.navigateToSubscriptionForm).toHaveBeenCalled();
+    expect(navigationService.navigateToSubscriptionForm).toHaveBeenCalledWith(
+      'https://example.com/form'
+    );
   });
 });

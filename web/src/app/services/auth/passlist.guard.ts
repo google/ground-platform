@@ -40,7 +40,7 @@ export const passlistGuard: CanActivateFn = async (): Promise<
 
   // The router only navigates within the app, so leave it for other sites.
   if (url && /^[a-z][a-z\d+.-]*:/i.test(url)) {
-    await navigationService.navigateToSubscriptionForm();
+    await navigationService.navigateToSubscriptionForm(url);
     return false;
   }
 
