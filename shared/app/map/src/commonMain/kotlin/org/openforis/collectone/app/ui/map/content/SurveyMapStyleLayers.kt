@@ -299,6 +299,16 @@ internal object SurveyMapStyleLayers {
         strokeColor = StyleValue.Constant(draftColor),
         strokeWidth = 2.5.dp,
       ),
+      // The vertex to click to close the polygon: larger and filled, so it reads as a target.
+      MapLayer.Circle(
+        id = "draft-closing-vertex",
+        sourceId = SurveyMapContent.OVERLAY_SOURCE,
+        filter = kind(SurveyMapContent.KIND_DRAFT_CLOSING_VERTEX),
+        color = StyleValue.Constant(draftColor),
+        radius = StyleValue.Constant(7.dp),
+        strokeColor = StyleValue.Constant(Color.White),
+        strokeWidth = 2.5.dp,
+      ),
     )
 
   /** Stroke and fill of a geometry being drawn; legible on streets and satellite basemaps. */

@@ -18,9 +18,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.core.forms.ui.mapDrawingVertices
+import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 
@@ -88,29 +91,139 @@ class WebMapDrawingHostTest {
     assertEquals(listOf(LatLng(-1.29, 36.82)), overlay.vertices)
   }
 
+  private val a = LatLng(-1.0, 36.0)
+  private val b = LatLng(-1.0, 36.1)
+  private val c = LatLng(-1.1, 36.1)
+
+  private fun polygonVertices() =
+    mapDrawingVertices(controller.formState.fieldStates.getValue(polygon), MapDrawingKind.POLYGON)
+
+  /** Draws the triangle a-b-c and closes it by clicking `a` again. */
+  private fun drawClosedTriangle() {
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    listOf(a, b, c, a).forEach(host::addVertex)
+  }
+
   @Test
   fun aPolygon_collectsVerticesUntilDone_andItsDraftIsLeftOutOfTheOverlays() {
     host.startDrawing(polygon, MapDrawingKind.POLYGON)
-    host.addVertex(LatLng(-1.0, 36.0))
-    host.addVertex(LatLng(-1.0, 36.1))
-    host.addVertex(LatLng(-1.1, 36.1))
+    host.addVertex(a)
+    host.addVertex(b)
+    host.addVertex(c)
     host.undoVertex()
 
     assertTrue(host.isDrawing)
     assertEquals(MapDrawingKind.POLYGON, host.draftGeometry?.kind)
-    assertEquals(listOf(LatLng(-1.0, 36.0), LatLng(-1.0, 36.1)), host.draftGeometry?.vertices)
+    assertEquals(listOf(a, b), host.draftGeometry?.vertices)
     assertTrue(formGeometryOverlays(controller, excludePath = host.activeDrawingPath).isEmpty())
 
+    host.addVertex(c)
+    host.addVertex(a)
     host.stopDrawing()
 
     assertNull(host.draftGeometry)
-    assertEquals(polygon, formGeometryOverlays(controller).single().path)
+    val overlay = formGeometryOverlays(controller).single()
+    assertEquals(polygon, overlay.path)
+    assertEquals(listOf(a, b, c), overlay.vertices)
+  }
+
+  @Test
+  fun aPolygon_isNotCompleteUntilItsRingIsClosedOnTheFirstVertex() {
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    host.addVertex(a)
+    host.addVertex(b)
+    // Too few vertices to close: clicking the first one does nothing.
+    host.addVertex(a)
+    assertEquals(listOf(a, b), host.draftGeometry?.vertices)
+    assertFalse(host.isRingClosed)
+
+    host.addVertex(c)
+    // Three vertices are enough for a polygon, but its ring is still open.
+    assertFalse(host.isRingClosed)
+    assertFalse(host.canFinishDrawing(MapDrawingKind.POLYGON, polygonVertices()))
+    assertEquals(false, host.draftGeometry?.isComplete)
+    assertEquals(true, host.draftGeometry?.canCloseRing)
+
+    // Clicking the first vertex again closes the ring without adding a vertex.
+    host.addVertex(a)
+    assertTrue(host.isRingClosed)
+    assertTrue(host.canFinishDrawing(MapDrawingKind.POLYGON, polygonVertices()))
+    assertEquals(listOf(a, b, c), host.draftGeometry?.vertices)
+    assertEquals(true, host.draftGeometry?.isRingClosed)
+    assertEquals(true, host.draftGeometry?.isComplete)
+  }
+
+  @Test
+  fun aClosedPolygon_takesNoMoreVertices_untilItsClosingIsUndone() {
+    drawClosedTriangle()
+
+    host.addVertex(LatLng(-1.2, 36.2))
+    assertEquals(listOf(a, b, c), host.draftGeometry?.vertices)
+    assertTrue(host.isRingClosed)
+
+    // Undo reopens the ring first and leaves the vertices alone; only then does it remove one.
+    assertTrue(host.undoDrawingStep())
+    assertFalse(host.isRingClosed)
+    assertEquals(listOf(a, b, c), host.draftGeometry?.vertices)
+    assertFalse(host.undoDrawingStep())
+    host.undoVertex()
+    assertEquals(listOf(a, b), host.draftGeometry?.vertices)
+  }
+
+  @Test
+  fun changingAClosedPolygonsVertices_reopensIt() {
+    drawClosedTriangle()
+
+    // Clear in the question card writes to the form directly.
+    controller.setMapDrawingVertices(polygon, MapDrawingKind.POLYGON, emptyList())
+    assertFalse(host.isRingClosed)
+    assertFalse(host.canFinishDrawing(MapDrawingKind.POLYGON, polygonVertices()))
+
+    listOf(a, b, c).forEach(host::addVertex)
+    assertFalse(host.isRingClosed)
+    assertEquals(listOf(a, b, c), host.draftGeometry?.vertices)
+  }
+
+  @Test
+  fun stopDrawing_keepsAClosedPolygon_andDropsOneLeftOpen() {
+    drawClosedTriangle()
+    host.stopDrawing()
+    assertFalse(host.isDrawing)
+    assertEquals(listOf(a, b, c), formGeometryOverlays(controller).single().vertices)
+
+    // Redrawing takes the answer up as an open outline; adding to it and stopping without closing
+    // the ring puts the closed triangle back.
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    assertFalse(host.isRingClosed)
+    host.addVertex(LatLng(-1.2, 36.0))
+    assertEquals(4, host.draftGeometry?.vertices?.size)
+    host.stopDrawing()
+    assertFalse(host.isDrawing)
+    assertEquals(listOf(a, b, c), formGeometryOverlays(controller).single().vertices)
+
+    // A first polygon left open leaves the question unanswered.
+    controller.setMapDrawingVertices(polygon, MapDrawingKind.POLYGON, emptyList())
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    listOf(a, b, c).forEach(host::addVertex)
+    host.stopDrawing()
+    assertTrue(formGeometryOverlays(controller).isEmpty())
+  }
+
+  @Test
+  fun linesAndPoints_needNoClosing() {
+    val p = GeoPoint(latitude = -1.0, longitude = 36.0)
+    val q = GeoPoint(latitude = -1.0, longitude = 36.1)
+
+    assertFalse(host.canFinishDrawing(MapDrawingKind.LINE, listOf(p)))
+    assertTrue(host.canFinishDrawing(MapDrawingKind.LINE, listOf(p, q)))
+    assertTrue(host.canFinishDrawing(MapDrawingKind.POINT, listOf(p)))
+    assertFalse(host.isRingClosed)
+    assertFalse(host.undoDrawingStep())
   }
 
   @Test
   fun cancelDrawing_putsBackTheAnswerFromBeforeTheDrawingStarted() {
-    host.startDrawing(polygon, MapDrawingKind.POLYGON)
-    host.addVertex(LatLng(-1.0, 36.0))
+    drawClosedTriangle()
     host.stopDrawing()
 
     host.startDrawing(polygon, MapDrawingKind.POLYGON)
@@ -118,7 +231,24 @@ class WebMapDrawingHostTest {
     host.cancelDrawing()
 
     assertFalse(host.isDrawing)
-    assertEquals(listOf(LatLng(-1.0, 36.0)), formGeometryOverlays(controller).single().vertices)
+    assertEquals(listOf(a, b, c), formGeometryOverlays(controller).single().vertices)
+  }
+
+  @Test
+  fun snappedToFirstDraftVertex_snapsOnlyAClickOnTheFirstVertex() {
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    listOf(a, b, c).forEach(host::addVertex)
+    val draft = host.draftGeometry
+    val near = LatLng(-1.00001, 36.00001)
+
+    assertEquals(a, snappedToFirstDraftVertex(draft, near, draftVertexIndex = 0))
+    assertEquals(near, snappedToFirstDraftVertex(draft, near, draftVertexIndex = 1))
+    assertEquals(near, snappedToFirstDraftVertex(draft, near, draftVertexIndex = null))
+    assertEquals(near, snappedToFirstDraftVertex(null, near, draftVertexIndex = 0))
+
+    // The snapped click is what closes the ring.
+    host.addVertex(snappedToFirstDraftVertex(draft, near, draftVertexIndex = 0))
+    assertTrue(host.isRingClosed)
   }
 
   @Test

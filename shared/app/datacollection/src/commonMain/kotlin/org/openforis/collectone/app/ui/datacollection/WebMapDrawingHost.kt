@@ -23,6 +23,9 @@ import org.openforis.collectone.core.forms.ui.CompactMapDrawingHost
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.addMapDrawingVertex
+import org.openforis.collectone.core.forms.ui.closesMapDrawingRing
+import org.openforis.collectone.core.forms.ui.distinctMapDrawingVertexCount
+import org.openforis.collectone.core.forms.ui.isMapDrawingComplete
 import org.openforis.collectone.core.forms.ui.mapDrawingKindOf
 import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
@@ -88,14 +91,17 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
  *
  * While [activeDrawingPath] is set, the main map routes its clicks to [addVertex], which writes the
  * vertex into the question through [controller]; a point is finished by its first click, lines and
- * polygons keep collecting vertices until the collector clicks **Done** ([stopDrawing]). The
- * in-progress geometry is read back from the form as [draftGeometry] for the map overlay. **Zoom to
- * fit** ([frameGeometry]) asks the main map to frame a question's geometry through [onFrame].
+ * polygons keep collecting vertices until the collector clicks **Done** ([stopDrawing]). A polygon
+ * must be closed first, by clicking its first vertex again once it has 3 ([isRingClosed]); one left
+ * open is never kept as the answer. The in-progress geometry is read back from the form as
+ * [draftGeometry] for the map overlay. **Zoom to fit** ([frameGeometry]) asks the main map to frame
+ * a question's geometry through [onFrame].
  *
  * Like [FormRunnerViewModel], this is UI infrastructure from `shared/ui` held in the data
  * collection UI state: its drawing fields are Compose snapshot state so the shared runner's cards
- * and the map overlay recompose as vertices land. `DataCollectionViewModel` owns one instance for
- * the open form.
+ * and the map overlay recompose as drawing starts, stops, and a ring closes. The vertices
+ * themselves live in the form, whose changes the map follows through the form runner's state (see
+ * `observeOpenFormAnswers`). `DataCollectionViewModel` owns one instance for the open form.
  */
 class WebMapDrawingHost(
   private val controller: () -> FormRunnerViewModel?,
@@ -116,7 +122,45 @@ class WebMapDrawingHost(
   /** The question's vertices when drawing started, restored by [cancelDrawing]. */
   private var verticesAtStart: List<GeoPoint> = emptyList()
 
+  /**
+   * The polygon's vertices at the moment its ring was closed. The ring only counts as closed while
+   * the question still holds exactly these, so clearing or changing them reopens it.
+   */
+  private var closedRing by mutableStateOf<List<GeoPoint>?>(null)
+
+  /** The vertices the form holds for the question being drawn; empty when not drawing. */
+  private fun activeVertices(): List<GeoPoint> {
+    val path = activeDrawingPath ?: return emptyList()
+    val kind = activeDrawingKind ?: return emptyList()
+    return controller()
+      ?.formState
+      ?.fieldStates
+      ?.get(path)
+      ?.let { mapDrawingVertices(it, kind) }
+      .orEmpty()
+  }
+
+  /** True once the polygon being drawn has been closed back on its first vertex. */
+  val isRingClosed: Boolean
+    get() = activeDrawingKind == MapDrawingKind.POLYGON && isClosedRing(activeVertices())
+
+  private fun isClosedRing(vertices: List<GeoPoint>): Boolean =
+    vertices.isNotEmpty() && closedRing == vertices
+
+  /** A polygon is finished once its ring is closed; a line or point once it has enough vertices. */
+  override fun canFinishDrawing(kind: MapDrawingKind, vertices: List<GeoPoint>): Boolean =
+    isMapDrawingComplete(
+      kind,
+      distinctMapDrawingVertexCount(vertices),
+      isRingClosed = isClosedRing(vertices),
+    )
+
+  /**
+   * Starts drawing the question at [path]. An answer it already holds is taken up where it was left
+   * and, for a polygon, as an open outline that has to be closed again.
+   */
   override fun startDrawing(path: String, kind: MapDrawingKind) {
+    closedRing = null
     verticesAtStart =
       controller()
         ?.formState
@@ -128,7 +172,21 @@ class WebMapDrawingHost(
     activeDrawingKind = kind
   }
 
+  /**
+   * Stops drawing and keeps what was drawn, except a polygon whose ring wasn't closed: that one
+   * isn't a shape yet, so the question gets back what it held before [startDrawing]. This is the
+   * only way out of drawing besides [cancelDrawing], so an open polygon is never left as the
+   * answer, whether the collector clicks **Done**, submits, or closes the form.
+   */
   override fun stopDrawing() {
+    val path = activeDrawingPath
+    if (path != null && activeDrawingKind == MapDrawingKind.POLYGON) {
+      val vertices = activeVertices()
+      if (vertices != verticesAtStart && !canFinishDrawing(MapDrawingKind.POLYGON, vertices)) {
+        controller()?.setMapDrawingVertices(path, MapDrawingKind.POLYGON, verticesAtStart)
+      }
+    }
+    closedRing = null
     activeDrawingPath = null
     activeDrawingKind = null
     verticesAtStart = emptyList()
@@ -156,19 +214,44 @@ class WebMapDrawingHost(
    * Adds a map click at [latLng] to the question being drawn. Ignored when nothing is being drawn
    * or no form is open. Placing a [MapDrawingKind.POINT] finishes the drawing, so one click is
    * enough.
+   *
+   * A click exactly on a polygon's first vertex (the map snaps a click on that vertex to it) closes
+   * the ring once there are 3 distinct vertices, and does nothing before that. A closed polygon
+   * takes no more vertices until its closing is undone ([undoDrawingStep]).
    */
   fun addVertex(latLng: LatLng) {
     val path = activeDrawingPath ?: return
     val kind = activeDrawingKind ?: return
     val controller = controller() ?: return
+    if (kind == MapDrawingKind.POLYGON) {
+      val vertices = activeVertices()
+      if (isClosedRing(vertices)) return
+      // The vertices changed since the ring was closed (cleared or undone in the question card),
+      // so that closing no longer stands, even if the same vertices are drawn again.
+      closedRing = null
+      if (closesMapDrawingRing(kind, vertices, latLng.latitude, latLng.longitude)) {
+        closedRing = vertices
+        return
+      }
+      val first = vertices.firstOrNull()
+      if (first?.latitude == latLng.latitude && first.longitude == latLng.longitude) return
+    }
     controller.addMapDrawingVertex(path, kind, latLng.latitude, latLng.longitude)
     if (kind == MapDrawingKind.POINT) stopDrawing()
   }
 
-  /** Removes the last vertex drawn for the active question. */
+  /** Reopens a closed polygon, leaving its vertices as they are; `false` when none is closed. */
+  override fun undoDrawingStep(): Boolean {
+    if (!isRingClosed) return false
+    closedRing = null
+    return true
+  }
+
+  /** Undoes the last drawing step: reopens a closed polygon, or else removes the last vertex. */
   fun undoVertex() {
     val path = activeDrawingPath ?: return
     val kind = activeDrawingKind ?: return
+    if (undoDrawingStep()) return
     controller()?.undoMapDrawingVertex(path, kind)
   }
 
@@ -179,6 +262,6 @@ class WebMapDrawingHost(
       val kind = activeDrawingKind ?: return null
       val fieldState = controller()?.formState?.fieldStates?.get(path) ?: return null
       val vertices = mapDrawingVertices(fieldState, kind).map { LatLng(it.latitude, it.longitude) }
-      return DraftGeometry(kind, vertices)
+      return DraftGeometry(kind, vertices, isRingClosed = isRingClosed)
     }
 }

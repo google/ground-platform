@@ -973,7 +973,7 @@ object GlobalLibrarySeedData {
             "production_place",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Walk or draw the plot boundary (polygons required for plots over 4 ha).",
+            hint = "Map the plot boundary (polygons required for plots over 4 ha).",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to e.byId("eudr.production_place"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to
@@ -1043,7 +1043,7 @@ object GlobalLibrarySeedData {
             "production_place",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Walk or draw the area where the commodity was produced.",
+            hint = "Map the area where the commodity was produced.",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to e.byId("eudr.production_place"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to
@@ -1976,7 +1976,7 @@ object GlobalLibrarySeedData {
             "territory_boundary",
             EditorQuestionType.POLYGON,
             required = true,
-            hint = "Walk or trace the customary territory boundary with community representatives.",
+            hint = "Trace the customary territory boundary with community representatives.",
             capture = GeometryCapture.GPS_OR_MAP,
           ) to i.byId("iplc.territory_boundary"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to

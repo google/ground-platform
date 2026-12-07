@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.PlaceFraming
+import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.ui.controls.interactivePointerIcon
 import org.openforis.collectone.map.AppMap
 import org.openforis.collectone.map.LatLng
@@ -43,7 +44,9 @@ private val FramedBoundsPadding =
  *
  * @param onDrawingTap when non-null, a form's geometry is being drawn (web dashboard) and every
  *   click on the map, feature or not, is a vertex at the tapped position; the selection stays as it
- *   is. Markers report no position and are ignored.
+ *   is. A click on one of the draft's own vertices also reports that vertex's index, so the caller
+ *   can snap to it (clicking the first vertex closes a polygon). Markers report no position and are
+ *   ignored.
  * @param onFormGeometryTap when non-null, tapping a geometry answer of the open form (web
  *   dashboard) reports its question path instead of changing the selection.
  * @param onEntityHover when non-null (web dashboard), the map follows the mouse pointer: it reports
@@ -59,7 +62,7 @@ fun SurveyMainMap(
   camera: SurveyMapCameraController,
   modifier: Modifier = Modifier,
   collapseSheetOnBackgroundTap: Boolean = true,
-  onDrawingTap: ((LatLng) -> Unit)? = null,
+  onDrawingTap: ((at: LatLng, draftVertexIndex: Int?) -> Unit)? = null,
   onFormGeometryTap: ((path: String) -> Unit)? = null,
   onEntityHover: ((entityId: String?) -> Unit)? = null,
 ) {
@@ -89,7 +92,7 @@ fun SurveyMainMap(
     onHover = pointer.onHover,
   ) { tappedId, at ->
     if (onDrawingTap != null) {
-      if (at != null) onDrawingTap(at)
+      if (at != null) onDrawingTap(at, tappedId?.let(SurveyMapContent::draftVertexIndexOf))
       return@SurveyAppMap
     }
     val formPath = tappedId?.let(SurveyMapIds::formGeometryPathOf)
@@ -134,6 +137,13 @@ private fun selectTapped(
   }
 }
 
+/**
+ * The crosshair shown over the whole map while a geometry is being drawn. It overrides the cursors
+ * of the markers and labels on the map, which aren't click targets while every click is a vertex.
+ */
+internal val DrawingCursor: Modifier =
+  Modifier.pointerHoverIcon(PointerIcon.Crosshair, overrideDescendants = true)
+
 /** How the map answers the mouse pointer: the [cursor] to show and the [onHover] to listen with. */
 private class MapPointerFeedback(val cursor: Modifier, val onHover: ((id: String?) -> Unit)?)
 
@@ -158,7 +168,7 @@ private fun rememberMapPointerFeedback(
       currentOnEntityHover(null)
     }
   }
-  if (isDrawing) return MapPointerFeedback(Modifier.pointerHoverIcon(PointerIcon.Crosshair), null)
+  if (isDrawing) return MapPointerFeedback(DrawingCursor, null)
   return MapPointerFeedback(
     cursor = Modifier.interactivePointerIcon(enabled = isOverClickTarget),
     onHover = { hoveredId ->

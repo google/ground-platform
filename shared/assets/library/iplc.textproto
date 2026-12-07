@@ -1462,7 +1462,7 @@ form_templates {
             text: "Territory boundary"
           }
           hint {
-            text: "Walk or trace the customary territory boundary with community representatives."
+            text: "Trace the customary territory boundary with community representatives."
           }
           appearance: "placement-map"
         }

@@ -317,7 +317,7 @@
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Cliquez sur la carte pour placer ce point.</string>
   <string name="forms_map_instruction_line">Cliquez sur la carte pour ajouter les sommets de la ligne, dans l’ordre (au moins 2).</string>
-  <string name="forms_map_instruction_polygon">Cliquez sur la carte pour ajouter les sommets du polygone, dans l’ordre (au moins 3).</string>
+  <string name="forms_map_instruction_polygon">Cliquez sur la carte pour ajouter les sommets du polygone, dans l’ordre (au moins 3), puis cliquez de nouveau sur le premier sommet pour le fermer.</string>
   <string name="forms_map_no_point">Aucun point pour l’instant</string>
   <string name="forms_map_point_placed">Point placé</string>
   <string name="forms_drawing_on_map">Dessin sur la carte en cours</string>

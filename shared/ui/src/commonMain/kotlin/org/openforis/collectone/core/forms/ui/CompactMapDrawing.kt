@@ -105,7 +105,10 @@ interface CompactMapDrawingHost {
   /** Starts routing map clicks to the geometry question at [path]. */
   fun startDrawing(path: String, kind: MapDrawingKind)
 
-  /** Stops routing map clicks to the active question, keeping whatever was drawn. */
+  /**
+   * Stops routing map clicks to the active question, keeping what was drawn. Hosts that track
+   * whether a polygon's ring was closed ([canFinishDrawing]) don't keep one that was left open.
+   */
   fun stopDrawing()
 
   /**
@@ -113,6 +116,20 @@ interface CompactMapDrawingHost {
    * [startDrawing]. Hosts that don't keep the earlier answer just stop, which is the default.
    */
   fun cancelDrawing() = stopDrawing()
+
+  /**
+   * Whether the [vertices] drawn so far for the active question of [kind] make a finished shape, so
+   * the collector may end the drawing and keep it. A polygon must have its ring closed; hosts that
+   * don't track ring closing (the default) accept any polygon with enough distinct vertices.
+   */
+  fun canFinishDrawing(kind: MapDrawingKind, vertices: List<GeoPoint>): Boolean =
+    isMapDrawingComplete(kind, distinctMapDrawingVertexCount(vertices), isRingClosed = true)
+
+  /**
+   * Undoes the last drawing step when it wasn't a vertex (closing a polygon's ring), and returns
+   * whether it did; on `false` the caller removes the last vertex instead ([undoMapDrawingVertex]).
+   */
+  fun undoDrawingStep(): Boolean = false
 
   /** True when the host can centre a question's geometry in its map ([frameGeometry]). */
   val canFrameGeometry: Boolean
@@ -200,6 +217,40 @@ fun FormRunnerViewModel.undoMapDrawingVertex(path: String, kind: MapDrawingKind)
   setMapDrawingVertices(path, kind, current.dropLast(1))
 }
 
+/** How many different positions [vertices] hold; a repeated position counts once. */
+fun distinctMapDrawingVertexCount(vertices: List<GeoPoint>): Int =
+  vertices.distinctBy { it.latitude to it.longitude }.size
+
+/**
+ * Whether a shape of [kind] drawn on the map is finished: it has enough distinct vertices
+ * ([MapDrawingKind.minVertices]) and, for a polygon, its ring was closed back on the first vertex
+ * ([isRingClosed]). An open polygon outline is never complete, however many vertices it has.
+ */
+fun isMapDrawingComplete(
+  kind: MapDrawingKind,
+  distinctVertexCount: Int,
+  isRingClosed: Boolean,
+): Boolean =
+  distinctVertexCount >= kind.minVertices && (kind != MapDrawingKind.POLYGON || isRingClosed)
+
+/**
+ * Whether a map click at [latitude] / [longitude] closes the ring of the polygon drawn as
+ * [vertices]: it lands exactly on the first vertex (hosts snap a click on that vertex to it) and
+ * the polygon has at least 3 distinct vertices. Lines and points have no ring to close.
+ */
+fun closesMapDrawingRing(
+  kind: MapDrawingKind,
+  vertices: List<GeoPoint>,
+  latitude: Double,
+  longitude: Double,
+): Boolean {
+  val first = vertices.firstOrNull() ?: return false
+  return kind == MapDrawingKind.POLYGON &&
+    first.latitude == latitude &&
+    first.longitude == longitude &&
+    distinctMapDrawingVertexCount(vertices) >= kind.minVertices
+}
+
 /** Collector-facing instruction for drawing a geometry of [kind] on the map. */
 fun mapDrawingInstruction(kind: MapDrawingKind): StringResource =
   when (kind) {
@@ -241,7 +292,10 @@ fun MapDrawingRequestWidget(
   val kind = mapDrawingKindOf(fieldState.dataType) ?: return
   val vertices = mapDrawingVertices(fieldState, kind)
   val isDrawing = host?.activeDrawingPath == path
-  val isComplete = vertices.size >= kind.minVertices
+  // While drawing, the host decides when the shape is finished (a polygon must be closed); a stored
+  // answer only needs enough vertices, as its ring is closed by definition.
+  val isComplete =
+    if (isDrawing) host.canFinishDrawing(kind, vertices) else vertices.size >= kind.minVertices
   val interactive = host != null && !readOnly
   val colors = MaterialTheme.colorScheme
 
@@ -315,7 +369,7 @@ fun MapDrawingRequestWidget(
           Text(stringResource(Res.string.forms_done))
         }
         OutlinedButton(
-          onClick = { controller.undoMapDrawingVertex(path, kind) },
+          onClick = { if (!host.undoDrawingStep()) controller.undoMapDrawingVertex(path, kind) },
           enabled = interactive && vertices.isNotEmpty(),
         ) {
           Text(stringResource(Res.string.forms_undo))

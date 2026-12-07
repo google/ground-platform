@@ -257,6 +257,9 @@ fun CompactFormRunner(
           onCancel = onCancel,
           onSubmit = {
             submitAttempted = true
+            // Submitting ends a map drawing still in progress, so a shape the host doesn't accept
+            // as finished (a polygon left open) is never submitted.
+            drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()
             val result = controller.finalizeForm()
             if (result is FinalizationResult.Success) {
               onSubmitted?.invoke(result)

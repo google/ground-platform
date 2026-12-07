@@ -24,17 +24,33 @@ import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.core.forms.ui.isMapDrawingComplete
 import org.openforis.collectone.map.LatLng
 
 /**
  * A geometry being drawn on the map for a form question (web dashboard): the [vertices] clicked so
- * far, in order, and the [kind] they are meant to form. Drawn above the entities in the draft
- * style; see [SurveyMapContent.build].
+ * far, in order, and the [kind] they are meant to form. A polygon stays an open outline until
+ * [isRingClosed]: the collector closed it by clicking its first vertex again. Drawn above the
+ * entities in the draft style; see [SurveyMapContent.build].
  */
-data class DraftGeometry(val kind: MapDrawingKind, val vertices: List<LatLng>) {
-  /** True once there are enough vertices for a valid geometry of [kind]. */
+data class DraftGeometry(
+  val kind: MapDrawingKind,
+  val vertices: List<LatLng>,
+  val isRingClosed: Boolean = false,
+) {
+  /**
+   * True once this is a valid geometry of [kind]: enough distinct vertices and, for a polygon, a
+   * closed ring.
+   */
   val isComplete: Boolean
-    get() = vertices.size >= kind.minVertices
+    get() = isMapDrawingComplete(kind, vertices.distinct().size, isRingClosed)
+
+  /** True while this is a polygon that the collector can close by clicking its first vertex. */
+  val canCloseRing: Boolean
+    get() =
+      kind == MapDrawingKind.POLYGON &&
+        !isRingClosed &&
+        vertices.distinct().size >= kind.minVertices
 }
 
 /**

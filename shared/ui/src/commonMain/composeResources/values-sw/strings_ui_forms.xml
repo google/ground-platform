@@ -317,7 +317,7 @@
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Bofya ramani ili kuweka nukta hii.</string>
   <string name="forms_map_instruction_line">Bofya ramani ili kuongeza vipeo vya mstari, kwa mpangilio (angalau 2).</string>
-  <string name="forms_map_instruction_polygon">Bofya ramani ili kuongeza pembe za poligoni, kwa mpangilio (angalau 3).</string>
+  <string name="forms_map_instruction_polygon">Bofya ramani ili kuongeza pembe za poligoni, kwa mpangilio (angalau 3), kisha bofya tena pembe ya kwanza ili kuifunga.</string>
   <string name="forms_map_no_point">Bado hakuna nukta</string>
   <string name="forms_map_point_placed">Nukta imewekwa</string>
   <string name="forms_drawing_on_map">Inachora kwenye ramani</string>

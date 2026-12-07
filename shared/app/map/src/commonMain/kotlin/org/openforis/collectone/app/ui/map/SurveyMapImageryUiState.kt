@@ -65,15 +65,20 @@ data class SurveyMapImageryUiState(
         } + listOfNotNull(pinnedSceneOverlay)
 
   /**
-   * Whether an Earth Engine raster layer is shown on the map: either an enabled
-   * [ImagerySourceType.EARTH_ENGINE] imagery source or a pinned historical scene from the time
-   * series panel ([pinnedSceneOverlay]).
+   * Whether an Earth Engine raster layer is actually drawn on the map: either an enabled
+   * [ImagerySourceType.EARTH_ENGINE] imagery source whose tile URL has resolved, or a pinned
+   * historical scene from the time series panel ([pinnedSceneOverlay]) that has tiles to draw.
+   *
+   * A source that is only configured, or that is switched on while its tile URL is still resolving
+   * (or failed to resolve), draws nothing, so it doesn't count.
    */
   val isEarthEngineLayerShown: Boolean
     get() =
-      pinnedSceneOverlay != null ||
+      pinnedSceneOverlay?.urlTemplate?.isNotBlank() == true ||
         availableImagerySources.any {
-          it.type == ImagerySourceType.EARTH_ENGINE && it.id in enabledImagerySourceIds
+          it.type == ImagerySourceType.EARTH_ENGINE &&
+            it.id in enabledImagerySourceIds &&
+            !resolvedOverlayTileUrls[it.id].isNullOrBlank()
         }
 
   fun isImagerySourceEnabled(sourceId: String): Boolean = sourceId in enabledImagerySourceIds

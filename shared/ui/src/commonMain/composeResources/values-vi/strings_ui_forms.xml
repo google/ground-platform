@@ -302,7 +302,7 @@
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Nhấp vào bản đồ để đặt điểm này.</string>
   <string name="forms_map_instruction_line">Nhấp vào bản đồ để thêm các đỉnh của đường theo thứ tự (ít nhất 2).</string>
-  <string name="forms_map_instruction_polygon">Nhấp vào bản đồ để thêm các góc của đa giác theo thứ tự (ít nhất 3).</string>
+  <string name="forms_map_instruction_polygon">Nhấp vào bản đồ để thêm các góc của đa giác theo thứ tự (ít nhất 3), sau đó nhấp lại vào góc đầu tiên để khép kín đa giác.</string>
   <string name="forms_map_no_point">Chưa có điểm</string>
   <string name="forms_map_point_placed">Đã đặt điểm</string>
   <string name="forms_drawing_on_map">Đang vẽ trên bản đồ</string>

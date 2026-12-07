@@ -319,7 +319,7 @@
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Click the map to place this point.</string>
   <string name="forms_map_instruction_line">Click the map to add the line's vertices, in order (at least 2).</string>
-  <string name="forms_map_instruction_polygon">Click the map to add the polygon's corners, in order (at least 3).</string>
+  <string name="forms_map_instruction_polygon">Click the map to add the polygon's corners, in order (at least 3), then click the first corner again to close it.</string>
   <string name="forms_map_no_point">No point yet</string>
   <string name="forms_map_point_placed">Point placed</string>
   <string name="forms_drawing_on_map">Drawing on map</string>

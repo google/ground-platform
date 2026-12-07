@@ -1771,7 +1771,7 @@ form_templates {
             text: "Production place"
           }
           hint {
-            text: "Walk or draw the plot boundary (polygons required for plots over 4 ha)."
+            text: "Map the plot boundary (polygons required for plots over 4 ha)."
           }
           appearance: "placement-map"
         }
@@ -2397,7 +2397,7 @@ form_templates {
             text: "Production place"
           }
           hint {
-            text: "Walk or draw the area where the commodity was produced."
+            text: "Map the area where the commodity was produced."
           }
           appearance: "placement-map"
         }

@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -300,13 +301,49 @@ class SurveyMapContentBuildersTest {
       twoVertices.filter { it.id != SurveyMapContent.DRAFT_SHAPE_ID }.map { it.id },
     )
 
-    val complete = DraftGeometry(MapDrawingKind.POLYGON, listOf(a, b, c))
-    assertTrue(complete.isComplete)
-    assertIs<Geometry.Polygon>(
-      SurveyMapContent.draftFeatures(complete)
-        .first { it.id == SurveyMapContent.DRAFT_SHAPE_ID }
-        .geometry
+    // Three vertices are still an open outline; its first vertex is the one to click to close it.
+    val open = DraftGeometry(MapDrawingKind.POLYGON, listOf(a, b, c))
+    assertFalse(open.isComplete)
+    assertTrue(open.canCloseRing)
+    val openFeatures = SurveyMapContent.draftFeatures(open)
+    assertIs<Geometry.LineString>(
+      openFeatures.first { it.id == SurveyMapContent.DRAFT_SHAPE_ID }.geometry
     )
+    assertEquals(
+      listOf(
+        SurveyMapContent.KIND_DRAFT_CLOSING_VERTEX,
+        SurveyMapContent.KIND_DRAFT_VERTEX,
+        SurveyMapContent.KIND_DRAFT_VERTEX,
+      ),
+      openFeatures
+        .filter { it.id != SurveyMapContent.DRAFT_SHAPE_ID }
+        .map { it.properties[SurveyMapContent.PROP_KIND] },
+    )
+
+    // Closing the ring completes the polygon, which is then filled.
+    val complete = open.copy(isRingClosed = true)
+    assertTrue(complete.isComplete)
+    assertFalse(complete.canCloseRing)
+    val closedFeatures = SurveyMapContent.draftFeatures(complete)
+    assertIs<Geometry.Polygon>(
+      closedFeatures.first { it.id == SurveyMapContent.DRAFT_SHAPE_ID }.geometry
+    )
+    assertTrue(
+      closedFeatures.none {
+        it.properties[SurveyMapContent.PROP_KIND] == SurveyMapContent.KIND_DRAFT_CLOSING_VERTEX
+      }
+    )
+
+    // A closed ring over fewer than 3 distinct vertices is not a polygon.
+    assertFalse(DraftGeometry(MapDrawingKind.POLYGON, listOf(a, b, a), true).isComplete)
+    // A line needs no closing.
+    assertTrue(DraftGeometry(MapDrawingKind.LINE, listOf(a, b)).isComplete)
+    assertFalse(DraftGeometry(MapDrawingKind.LINE, listOf(a, b)).canCloseRing)
+
+    // Draft vertex ids map back to their index; other ids don't.
+    assertEquals(0, SurveyMapContent.draftVertexIndexOf(SurveyMapContent.draftVertexId(0)))
+    assertEquals(12, SurveyMapContent.draftVertexIndexOf(SurveyMapContent.draftVertexId(12)))
+    assertNull(SurveyMapContent.draftVertexIndexOf(SurveyMapContent.DRAFT_SHAPE_ID))
 
     // A point draws only its vertex.
     val point = SurveyMapContent.draftFeatures(DraftGeometry(MapDrawingKind.POINT, listOf(a)))

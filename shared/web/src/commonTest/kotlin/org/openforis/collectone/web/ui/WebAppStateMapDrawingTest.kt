@@ -33,6 +33,7 @@ import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
 import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.map.MapFeature
 
 /** Drawing a form's geometry answers on the web dashboard's main map. */
 class WebAppStateMapDrawingTest {
@@ -96,57 +97,103 @@ class WebAppStateMapDrawingTest {
     assertNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
   }
 
-  @Test
-  fun webMapDrawing_polygonCollectsVertices_rendersDraftOverlay_andRoutesAroundSelection() {
+  /**
+   * The polygon question of an open form, being redrawn from scratch: drawing starts from the
+   * stored answer, and Clear in the widget empties it first.
+   */
+  private inner class PolygonDrawing {
     val state = webAppWithWorkbenchForms()
-    state.viewModels.dataCollection.launchFormForEntity(
-      entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
-      formId = "form-shade-canopy-audit",
-    )
-    val controller =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val dataCollection = state.viewModels.dataCollection
     val path = "/data/plot_boundary"
-    val host = state.viewModels.dataCollection.webMapDrawing
-    val before =
+    val host = dataCollection.webMapDrawing
+
+    init {
+      dataCollection.launchFormForEntity(
+        entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
+        formId = "form-shade-canopy-audit",
+      )
+    }
+
+    val controller = assertNotNull(dataCollection.uiState.value.openForm.activeFormRunnerViewModel)
+
+    /** The answer stored before drawing started. */
+    val before = answer()
+
+    init {
+      restart()
+    }
+
+    fun restart() {
+      host.startDrawing(path, MapDrawingKind.POLYGON)
+      controller.setMapDrawingVertices(path, MapDrawingKind.POLYGON, emptyList())
+    }
+
+    fun answer() =
       mapDrawingVertices(controller.formState.fieldStates.getValue(path), MapDrawingKind.POLYGON)
 
-    // Redrawing starts from the stored answer; Clear in the widget empties it first.
-    host.startDrawing(path, MapDrawingKind.POLYGON)
-    controller.setMapDrawingVertices(path, MapDrawingKind.POLYGON, emptyList())
-    assertEquals(
-      0,
-      state.viewModels.dataCollection.uiState.value.webMapDraftGeometry?.vertices?.size,
-    )
+    fun draft() = dataCollection.uiState.value.webMapDraftGeometry
 
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(0.0, 0.0))
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(0.0, 1.0))
-    assertTrue(host.isDrawing)
-    val twoVertices =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
+    fun click(latitude: Double, longitude: Double) =
+      dataCollection.addWebMapDrawingVertex(LatLng(latitude, longitude))
+
+    fun overlayIds() = state.viewModels.mainSurveyMap(showNavigation = false).overlayIds()
+  }
+
+  private fun kindOf(features: List<MapFeature>, id: String) =
+    features.first { it.id == id }.properties[SurveyMapContent.PROP_KIND]
+
+  @Test
+  fun webMapDrawing_polygonCollectsVertices_asAnOpenOutlineUntilTheRingIsClosed() {
+    val drawing = PolygonDrawing()
+    assertEquals(0, drawing.draft()?.vertices?.size)
+
+    drawing.click(0.0, 0.0)
+    drawing.click(0.0, 1.0)
+    assertTrue(drawing.host.isDrawing)
+    val twoVertices = assertNotNull(drawing.draft())
     assertEquals(2, twoVertices.vertices.size)
     assertFalse(twoVertices.isComplete)
     // Two vertices draw as a line, not a polygon.
-    val lineOverlay = state.viewModels.mainSurveyMap(showNavigation = false).overlayIds()
-    assertTrue(SurveyMapContent.DRAFT_SHAPE_ID in lineOverlay)
+    assertTrue(SurveyMapContent.DRAFT_SHAPE_ID in drawing.overlayIds())
     assertEquals(
       SurveyMapContent.KIND_DRAFT_LINE,
-      SurveyMapContent.draftFeatures(twoVertices)
-        .first { it.id == SurveyMapContent.DRAFT_SHAPE_ID }
-        .properties[SurveyMapContent.PROP_KIND],
+      kindOf(SurveyMapContent.draftFeatures(twoVertices), SurveyMapContent.DRAFT_SHAPE_ID),
     )
 
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(1.0, 1.0))
-    val threeVertices =
-      assertNotNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
-    assertTrue(threeVertices.isComplete)
-    val draft = SurveyMapContent.draftFeatures(threeVertices)
+    drawing.click(1.0, 1.0)
+    val threeVertices = assertNotNull(drawing.draft())
+    // Three vertices are still an open outline: the ring has to be closed on the first vertex,
+    // which is marked as the one to click.
+    assertFalse(threeVertices.isComplete)
+    assertTrue(threeVertices.canCloseRing)
+    val openDraft = SurveyMapContent.draftFeatures(threeVertices)
+    assertEquals(
+      SurveyMapContent.KIND_DRAFT_LINE,
+      kindOf(openDraft, SurveyMapContent.DRAFT_SHAPE_ID),
+    )
+    assertEquals(
+      SurveyMapContent.KIND_DRAFT_CLOSING_VERTEX,
+      kindOf(openDraft, SurveyMapContent.draftVertexId(0)),
+    )
+  }
+
+  @Test
+  fun webMapDrawing_clickingTheFirstVertexClosesThePolygon_andUndoReopensIt() {
+    val drawing = PolygonDrawing()
+    drawing.click(0.0, 0.0)
+    drawing.click(0.0, 1.0)
+    drawing.click(1.0, 1.0)
+
+    // Clicking the first vertex again closes the ring without adding a vertex.
+    drawing.click(0.0, 0.0)
+    val closed = assertNotNull(drawing.draft())
+    assertEquals(3, closed.vertices.size)
+    assertTrue(closed.isRingClosed)
+    assertTrue(closed.isComplete)
+    val draft = SurveyMapContent.draftFeatures(closed)
     assertEquals(
       SurveyMapContent.KIND_DRAFT_POLYGON,
-      draft
-        .first { it.id == SurveyMapContent.DRAFT_SHAPE_ID }
-        .properties[SurveyMapContent.PROP_KIND],
+      kindOf(draft, SurveyMapContent.DRAFT_SHAPE_ID),
     )
     assertEquals(
       3,
@@ -154,32 +201,44 @@ class WebAppStateMapDrawingTest {
         it.properties[SurveyMapContent.PROP_KIND] == SurveyMapContent.KIND_DRAFT_VERTEX
       },
     )
-    val overlayIds = state.viewModels.mainSurveyMap(showNavigation = false).overlayIds()
-    assertTrue(SurveyMapContent.draftVertexId(2) in overlayIds)
+    assertTrue(SurveyMapContent.draftVertexId(2) in drawing.overlayIds())
 
-    host.undoVertex()
-    assertEquals(
-      2,
-      state.viewModels.dataCollection.uiState.value.webMapDraftGeometry?.vertices?.size,
-    )
+    // Undo first reopens the ring, then removes the last vertex.
+    drawing.host.undoVertex()
+    assertEquals(false, drawing.draft()?.isRingClosed)
+    assertEquals(3, drawing.draft()?.vertices?.size)
+    drawing.host.undoVertex()
+    assertEquals(2, drawing.draft()?.vertices?.size)
+  }
+
+  @Test
+  fun webMapDrawing_cancelOrStop_keepsOnlyAClosedPolygon() {
+    val drawing = PolygonDrawing()
+    drawing.click(0.0, 0.0)
+    drawing.click(0.0, 1.0)
 
     // Cancelling puts the question back the way it was before drawing started.
-    host.cancelDrawing()
-    assertFalse(host.isDrawing)
-    assertEquals(
-      before,
-      mapDrawingVertices(controller.formState.fieldStates.getValue(path), MapDrawingKind.POLYGON),
-    )
+    drawing.host.cancelDrawing()
+    assertFalse(drawing.host.isDrawing)
+    assertEquals(drawing.before, drawing.answer())
 
-    // Done keeps what was drawn.
-    host.startDrawing(path, MapDrawingKind.POLYGON)
-    state.viewModels.dataCollection.addWebMapDrawingVertex(LatLng(5.0, 5.0))
-    host.stopDrawing()
-    assertFalse(host.isDrawing)
+    // Stopping with the polygon still open doesn't keep it: the earlier answer comes back.
+    drawing.host.startDrawing(drawing.path, MapDrawingKind.POLYGON)
+    drawing.click(5.0, 5.0)
+    drawing.host.stopDrawing()
+    assertFalse(drawing.host.isDrawing)
+    assertEquals(drawing.before, drawing.answer())
+
+    // Done keeps a polygon that was closed.
+    drawing.restart()
+    listOf(5.0 to 5.0, 5.0 to 6.0, 6.0 to 6.0, 5.0 to 5.0).forEach { (latitude, longitude) ->
+      drawing.click(latitude, longitude)
+    }
+    drawing.host.stopDrawing()
+    assertFalse(drawing.host.isDrawing)
     assertEquals(
-      before.size + 1,
-      mapDrawingVertices(controller.formState.fieldStates.getValue(path), MapDrawingKind.POLYGON)
-        .size,
+      listOf(5.0 to 5.0, 5.0 to 6.0, 6.0 to 6.0),
+      drawing.answer().map { it.latitude to it.longitude },
     )
   }
 

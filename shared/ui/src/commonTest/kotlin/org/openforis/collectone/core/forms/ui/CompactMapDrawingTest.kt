@@ -15,9 +15,11 @@ package org.openforis.collectone.core.forms.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_map_no_point
@@ -164,6 +166,73 @@ class CompactMapDrawingTest {
       FormUiText.Plural(Res.plurals.forms_vertex_count, 0),
       mapDrawingSummary(MapDrawingKind.POLYGON, 0),
     )
+  }
+
+  private fun at(latitude: Double, longitude: Double) =
+    GeoPoint(latitude = latitude, longitude = longitude)
+
+  @Test
+  fun isMapDrawingComplete_requiresAPolygonToBeClosedWithThreeDistinctVertices() {
+    val polygon = MapDrawingKind.POLYGON
+    // An open outline is never a polygon, however many vertices it has.
+    assertFalse(isMapDrawingComplete(polygon, distinctVertexCount = 3, isRingClosed = false))
+    assertFalse(isMapDrawingComplete(polygon, distinctVertexCount = 12, isRingClosed = false))
+    // Nor is a closed ring over fewer than 3 distinct vertices.
+    assertFalse(isMapDrawingComplete(polygon, distinctVertexCount = 2, isRingClosed = true))
+    assertTrue(isMapDrawingComplete(polygon, distinctVertexCount = 3, isRingClosed = true))
+
+    // Lines and points have no ring: enough vertices complete them.
+    assertFalse(isMapDrawingComplete(MapDrawingKind.LINE, 1, isRingClosed = false))
+    assertTrue(isMapDrawingComplete(MapDrawingKind.LINE, 2, isRingClosed = false))
+    assertFalse(isMapDrawingComplete(MapDrawingKind.POINT, 0, isRingClosed = false))
+    assertTrue(isMapDrawingComplete(MapDrawingKind.POINT, 1, isRingClosed = false))
+  }
+
+  @Test
+  fun distinctMapDrawingVertexCount_countsARepeatedPositionOnce() {
+    assertEquals(0, distinctMapDrawingVertexCount(emptyList()))
+    assertEquals(
+      2,
+      distinctMapDrawingVertexCount(listOf(at(0.0, 0.0), at(0.0, 1.0), at(0.0, 0.0))),
+    )
+  }
+
+  @Test
+  fun closesMapDrawingRing_onlyForAClickOnTheFirstVertexOfAPolygonWithThreeDistinctVertices() {
+    val triangle = listOf(at(0.0, 0.0), at(0.0, 1.0), at(1.0, 1.0))
+    val polygon = MapDrawingKind.POLYGON
+
+    assertTrue(closesMapDrawingRing(polygon, triangle, 0.0, 0.0))
+    // Any other position adds a vertex instead, the last vertex included.
+    assertFalse(closesMapDrawingRing(polygon, triangle, 1.0, 1.0))
+    assertFalse(closesMapDrawingRing(polygon, triangle, 0.5, 0.5))
+    // Too few distinct vertices to close.
+    assertFalse(closesMapDrawingRing(polygon, triangle.take(2), 0.0, 0.0))
+    assertFalse(
+      closesMapDrawingRing(polygon, listOf(at(0.0, 0.0), at(0.0, 1.0), at(0.0, 1.0)), 0.0, 0.0)
+    )
+    assertFalse(closesMapDrawingRing(polygon, emptyList(), 0.0, 0.0))
+    // A line has no ring to close.
+    assertFalse(closesMapDrawingRing(MapDrawingKind.LINE, triangle, 0.0, 0.0))
+  }
+
+  @Test
+  fun host_byDefault_finishesAnyShapeWithEnoughDistinctVertices_andUndoesNoStepOfItsOwn() {
+    val host =
+      object : CompactMapDrawingHost {
+        override val activeDrawingPath: String? = null
+
+        override fun startDrawing(path: String, kind: MapDrawingKind) = Unit
+
+        override fun stopDrawing() = Unit
+      }
+    val triangle = listOf(at(0.0, 0.0), at(0.0, 1.0), at(1.0, 1.0))
+
+    assertTrue(host.canFinishDrawing(MapDrawingKind.POLYGON, triangle))
+    assertFalse(host.canFinishDrawing(MapDrawingKind.POLYGON, triangle.take(2)))
+    assertFalse(host.canFinishDrawing(MapDrawingKind.POLYGON, triangle.take(2) + triangle.first()))
+    assertTrue(host.canFinishDrawing(MapDrawingKind.LINE, triangle.take(2)))
+    assertFalse(host.undoDrawingStep())
   }
 
   @Test

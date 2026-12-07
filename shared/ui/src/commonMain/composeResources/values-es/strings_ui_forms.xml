@@ -317,7 +317,7 @@
   <!-- Drawing geometry on the host's map (web) -->
   <string name="forms_map_instruction_point">Haga clic en el mapa para colocar este punto.</string>
   <string name="forms_map_instruction_line">Haga clic en el mapa para añadir los vértices de la línea, en orden (al menos 2).</string>
-  <string name="forms_map_instruction_polygon">Haga clic en el mapa para añadir las esquinas del polígono, en orden (al menos 3).</string>
+  <string name="forms_map_instruction_polygon">Haga clic en el mapa para añadir las esquinas del polígono, en orden (al menos 3), y luego haga clic de nuevo en la primera esquina para cerrarlo.</string>
   <string name="forms_map_no_point">Aún no hay ningún punto</string>
   <string name="forms_map_point_placed">Punto colocado</string>
   <string name="forms_drawing_on_map">Dibujando en el mapa</string>

@@ -261,14 +261,16 @@ object SurveyMapContent {
   }
 
   /**
-   * Overlay features for a [draft] being drawn: every vertex, the line through them (also the
-   * outline of a polygon that is still short of 3 vertices), and the closed polygon once complete.
+   * Overlay features for a [draft] being drawn: every vertex, the line through them (also the open
+   * outline of a polygon whose ring isn't closed yet), and the filled polygon once its ring is
+   * closed. The first vertex of a polygon that can be closed is marked as the one to click
+   * ([KIND_DRAFT_CLOSING_VERTEX]).
    */
   fun draftFeatures(draft: DraftGeometry): List<MapFeature> {
     val vertices = draft.vertices
     val features = mutableListOf<MapFeature>()
     when {
-      draft.kind == MapDrawingKind.POLYGON && vertices.size >= 3 ->
+      draft.kind == MapDrawingKind.POLYGON && draft.isComplete ->
         features +=
           MapFeature(
             DRAFT_SHAPE_ID,
@@ -284,8 +286,8 @@ object SurveyMapContent {
           )
     }
     vertices.forEachIndexed { i, vertex ->
-      features +=
-        MapFeature(draftVertexId(i), Geometry.Point(vertex), mapOf(PROP_KIND to KIND_DRAFT_VERTEX))
+      val kind = if (i == 0 && draft.canCloseRing) KIND_DRAFT_CLOSING_VERTEX else KIND_DRAFT_VERTEX
+      features += MapFeature(draftVertexId(i), Geometry.Point(vertex), mapOf(PROP_KIND to kind))
     }
     return features
   }
@@ -294,7 +296,16 @@ object SurveyMapContent {
   const val DRAFT_SHAPE_ID = "draft-shape"
 
   /** Feature id of the draft's [index]th vertex. */
-  fun draftVertexId(index: Int) = "draft-vertex-$index"
+  fun draftVertexId(index: Int) = "$DRAFT_VERTEX_ID_PREFIX$index"
+
+  /** The index of the draft vertex with feature id [featureId], or `null` if it isn't one. */
+  fun draftVertexIndexOf(featureId: String): Int? =
+    featureId
+      .takeIf { it.startsWith(DRAFT_VERTEX_ID_PREFIX) }
+      ?.removePrefix(DRAFT_VERTEX_ID_PREFIX)
+      ?.toIntOrNull()
+
+  private const val DRAFT_VERTEX_ID_PREFIX = "draft-vertex-"
 
   /**
    * Overlay features for a geometry answer of the open form: the shape (a point, a line, or a
@@ -395,6 +406,9 @@ object SurveyMapContent {
   const val KIND_DRAFT_POLYGON = "draft-polygon"
 
   const val KIND_DRAFT_VERTEX = "draft-vertex"
+
+  /** The first vertex of a draft polygon that is ready to be closed by clicking it. */
+  const val KIND_DRAFT_CLOSING_VERTEX = "draft-closing-vertex"
 
   const val KIND_FORM_POINT = "form-point"
 

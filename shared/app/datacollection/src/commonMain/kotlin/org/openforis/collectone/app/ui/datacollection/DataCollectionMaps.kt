@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.map.BasemapToggleButton
+import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.EntityGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.map.SurveyAppMap
@@ -44,6 +46,7 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
+import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
@@ -81,6 +84,7 @@ fun SurveyMainMap(
   followsMousePointer: Boolean = false,
 ) {
   var hoveredEntityId by remember { mutableStateOf<String?>(null) }
+  observeOpenFormAnswers(dataCollection)
   SurveyMainMap(
     uiState = uiState,
     actions = actions,
@@ -98,7 +102,11 @@ fun SurveyMainMap(
     collapseSheetOnBackgroundTap = collapseSheetOnBackgroundTap,
     onDrawingTap =
       if (dataCollection.isWebMapDrawing) {
-        { at -> formMap.addWebMapDrawingVertex(at) }
+        { at, draftVertexIndex ->
+          formMap.addWebMapDrawingVertex(
+            snappedToFirstDraftVertex(dataCollection.webMapDraftGeometry, at, draftVertexIndex)
+          )
+        }
       } else {
         null
       },
@@ -114,6 +122,34 @@ fun SurveyMainMap(
       } else null,
   )
 }
+
+/**
+ * Subscribes the calling composable to the answers of the form open in [dataCollection], and
+ * returns them.
+ *
+ * The geometry being drawn and the form's geometry answers are read from the open form's runner,
+ * whose state is a `StateFlow` that [DataCollectionUiState] holds but doesn't re-emit, so a
+ * composable that only reads the UI state isn't recomposed when a vertex is added, undone, or
+ * cleared. Calling this first makes each such change recompose the caller, so the map draws every
+ * vertex as it is placed.
+ */
+@Composable
+internal fun observeOpenFormAnswers(dataCollection: DataCollectionUiState): FormState? {
+  val runner = dataCollection.openForm.activeFormRunnerViewModel ?: return null
+  val runnerState by runner.uiState.collectAsState()
+  return runnerState.formState
+}
+
+/**
+ * Where a map click at [at] puts a vertex of [draft]: exactly on the draft's first vertex when the
+ * click hit it ([draftVertexIndex] is 0), which is how the collector closes a polygon, and at the
+ * clicked position otherwise.
+ */
+internal fun snappedToFirstDraftVertex(
+  draft: DraftGeometry?,
+  at: LatLng,
+  draftVertexIndex: Int?,
+): LatLng = draft?.vertices?.firstOrNull()?.takeIf { draftVertexIndex == 0 } ?: at
 
 /**
  * The map behind a form's GeoPoint question, following the question's pan and zoom. The camera
