@@ -269,43 +269,15 @@ object FormEngine {
         rootAliases = compiled.rootAliases,
       )
     val relRepeatPath = RecordPaths.normalizeSchemaPath(resolvedRepeatPath, compiled.rootAliases)
-    val repeatSchema = compiled.schemaByRelativePath[relRepeatPath]
-
-    val existingInstances =
-      RecordMutator.getRepeatInstances(
-        rootNode = state.rawRecordNode,
-        rootAliases = compiled.rootAliases,
-        repeatCanonicalPath = resolvedRepeatPath,
-      )
-    val newInstanceNode = RecordTemplates.buildDefaultRepeatItemNode(repeatSchema)
-    val newIndex1Based = existingInstances.size + 1
-    val updatedList = existingInstances + newInstanceNode
-
-    var updatedRawNode =
-      RecordMutator.setRepeatInstances(
-        rootNode = state.rawRecordNode,
-        rootAliases = compiled.rootAliases,
-        repeatCanonicalPath = resolvedRepeatPath,
-        instances = updatedList,
-      )
-    var updatedMetadata = state.recordInstance.metadata
     val pass = EvaluationPass(compiled, state.activeLanguage, environment)
-
-    // Trigger EVENT_REPEAT_INSERT actions scoped to the newly added repeat instance
-    val repeatActions = compiled.repeatInsertActionsByRepeatPath[relRepeatPath] ?: emptyList()
-    if (repeatActions.isNotEmpty()) {
-      val instanceCanonicalPath = "$resolvedRepeatPath[$newIndex1Based]"
-      val afterActions =
-        ActionExecutor(pass)
-          .execute(
-            actions = repeatActions,
-            rawNode = updatedRawNode,
-            metadata = updatedMetadata,
-            contextCanonicalPath = instanceCanonicalPath,
-          )
-      updatedRawNode = afterActions.node
-      updatedMetadata = afterActions.metadata
-    }
+    val (updatedRawNode, updatedMetadata) =
+      appendRepeatInstances(
+        pass = pass,
+        rawNode = state.rawRecordNode,
+        metadata = state.recordInstance.metadata,
+        repeatCanonicalPath = resolvedRepeatPath,
+        relRepeatPath = relRepeatPath,
+      )
 
     val updatedRecord =
       state.recordInstance.copy(metadata = updatedMetadata, data_ = updatedRawNode)

@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
+import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 
 /** The record after [RepeatCountReconciler] ran, plus each repeat's evaluated `jr:count`. */
@@ -54,9 +55,7 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
 
     for ((relRepeatPath, repeatDef) in compiled.repeatDefsByRelativePath) {
       val countExpr = compiled.compileExpression(repeatDef.count_expression) ?: continue
-      val repeatSchema = compiled.schemaByRelativePath[relRepeatPath]
-
-      // Expand parent paths if this repeat is nested inside another repeat
+      // Expand parent paths if this repeat is nested inside another repeat.
       val parentRelPath = relRepeatPath.substringBeforeLast('/', "")
       val repeatName = relRepeatPath.substringAfterLast('/')
       val parentCanonicalPaths =
@@ -68,75 +67,150 @@ internal class RepeatCountReconciler(private val pass: EvaluationPass) {
 
       for (parentCanonical in parentCanonicalPaths) {
         val repeatCanonicalPath = "$parentCanonical/$repeatName"
-        val tempRecord = baseRecord.copy(metadata = currentMeta, data_ = prunedNode)
-        val parentCtx = pass.evaluationContext(tempRecord, parentCanonical)
-        val parentNode = parentCtx.contextNode
-        val repeatContextNode =
-          XPathNode.SecondaryInstanceNode(
-            name = repeatName,
-            parent = parentNode,
-            childrenProvider = { _, nameFilter ->
-              if (nameFilter == null) parentNode.children() else parentNode.children(nameFilter)
-            },
+        val targetCount =
+          evaluateTargetCount(
+            countExpr = countExpr,
+            repeatName = repeatName,
+            parentCanonical = parentCanonical,
+            prunedNode = prunedNode,
+            metadata = currentMeta,
+            baseRecord = baseRecord,
           )
-        val evalCtx =
-          parentCtx.copy(
-            contextNode = repeatContextNode,
-            currentQuestionNode = repeatContextNode,
-          )
-        val countDouble = countExpr.evaluateNumber(evalCtx)
-        val targetCount = if (countDouble.isNaN()) 0 else max(0, countDouble.roundToInt())
         evaluatedCounts[repeatCanonicalPath] = targetCount
 
-        val existing =
-          RecordMutator.getRepeatInstances(
-            rootNode = currentRaw,
-            rootAliases = compiled.rootAliases,
+        val resized =
+          resizeRepeat(
+            rawNode = currentRaw,
+            metadata = currentMeta,
             repeatCanonicalPath = repeatCanonicalPath,
+            relRepeatPath = relRepeatPath,
+            targetCount = targetCount,
           )
-
-        if (existing.size < targetCount) {
-          val mutableList = existing.toMutableList()
-          val startIndex = existing.size + 1
-          for (newIdx in startIndex..targetCount) {
-            mutableList.add(RecordTemplates.buildDefaultRepeatItemNode(repeatSchema))
-          }
-          currentRaw =
-            RecordMutator.setRepeatInstances(
-              rootNode = currentRaw,
-              rootAliases = compiled.rootAliases,
-              repeatCanonicalPath = repeatCanonicalPath,
-              instances = mutableList,
-            )
-
-          // Fire EVENT_REPEAT_INSERT actions for each newly auto-created repeat instance
-          val repeatActions = compiled.repeatInsertActionsByRepeatPath[relRepeatPath] ?: emptyList()
-          if (repeatActions.isNotEmpty()) {
-            for (newIdx in startIndex..targetCount) {
-              val instanceCanonical = "$repeatCanonicalPath[$newIdx]"
-              val afterActions =
-                actionExecutor.execute(
-                  actions = repeatActions,
-                  rawNode = currentRaw,
-                  metadata = currentMeta,
-                  contextCanonicalPath = instanceCanonical,
-                )
-              currentRaw = afterActions.node
-              currentMeta = afterActions.metadata ?: currentMeta
-            }
-          }
-        } else if (existing.size > targetCount) {
-          currentRaw =
-            RecordMutator.setRepeatInstances(
-              rootNode = currentRaw,
-              rootAliases = compiled.rootAliases,
-              repeatCanonicalPath = repeatCanonicalPath,
-              instances = existing.take(targetCount),
-            )
-        }
+        currentRaw = resized.node
+        currentMeta = resized.metadata ?: currentMeta
       }
     }
 
     return RepeatReconciliationResult(currentRaw, currentMeta, evaluatedCounts)
   }
+
+  private fun evaluateTargetCount(
+    countExpr: CompiledXPathExpression,
+    repeatName: String,
+    parentCanonical: String,
+    prunedNode: RecordNode,
+    metadata: RecordMetadata,
+    baseRecord: RecordInstance,
+  ): Int {
+    val tempRecord = baseRecord.copy(metadata = metadata, data_ = prunedNode)
+    val parentCtx = pass.evaluationContext(tempRecord, parentCanonical)
+    val parentNode = parentCtx.contextNode
+    val repeatContextNode =
+      XPathNode.SecondaryInstanceNode(
+        name = repeatName,
+        parent = parentNode,
+        childrenProvider = { _, nameFilter ->
+          if (nameFilter == null) parentNode.children() else parentNode.children(nameFilter)
+        },
+      )
+    val evalCtx =
+      parentCtx.copy(contextNode = repeatContextNode, currentQuestionNode = repeatContextNode)
+    val countDouble = countExpr.evaluateNumber(evalCtx)
+    return if (countDouble.isNaN()) 0 else max(0, countDouble.roundToInt())
+  }
+
+  private fun resizeRepeat(
+    rawNode: RecordNode,
+    metadata: RecordMetadata,
+    repeatCanonicalPath: String,
+    relRepeatPath: String,
+    targetCount: Int,
+  ): RecordUpdate {
+    val existing =
+      RecordMutator.getRepeatInstances(
+        rootNode = rawNode,
+        rootAliases = pass.compiled.rootAliases,
+        repeatCanonicalPath = repeatCanonicalPath,
+      )
+    return when {
+      existing.size < targetCount ->
+        appendRepeatInstances(
+          pass = pass,
+          rawNode = rawNode,
+          metadata = metadata,
+          repeatCanonicalPath = repeatCanonicalPath,
+          relRepeatPath = relRepeatPath,
+          count = targetCount - existing.size,
+          existingInstances = existing,
+          actionExecutor = actionExecutor,
+        )
+      existing.size > targetCount ->
+        RecordUpdate(
+          node =
+            RecordMutator.setRepeatInstances(
+              rootNode = rawNode,
+              rootAliases = pass.compiled.rootAliases,
+              repeatCanonicalPath = repeatCanonicalPath,
+              instances = existing.take(targetCount),
+            ),
+          metadata = metadata,
+        )
+      else -> RecordUpdate(rawNode, metadata)
+    }
+  }
+}
+
+/**
+ * Appends [count] default instances to the repeat at [repeatCanonicalPath] (schema path
+ * [relRepeatPath]) and fires its `EVENT_REPEAT_INSERT` (`odk-new-repeat`) actions for each newly
+ * added 1-based instance.
+ */
+internal fun appendRepeatInstances(
+  pass: EvaluationPass,
+  rawNode: RecordNode,
+  metadata: RecordMetadata?,
+  repeatCanonicalPath: String,
+  relRepeatPath: String,
+  count: Int = 1,
+  existingInstances: List<RecordNode> =
+    RecordMutator.getRepeatInstances(
+      rootNode = rawNode,
+      rootAliases = pass.compiled.rootAliases,
+      repeatCanonicalPath = repeatCanonicalPath,
+    ),
+  actionExecutor: ActionExecutor = ActionExecutor(pass),
+): RecordUpdate {
+  if (count <= 0) return RecordUpdate(rawNode, metadata)
+  val compiled = pass.compiled
+  val repeatSchema = compiled.schemaByRelativePath[relRepeatPath]
+  val startIndex = existingInstances.size + 1
+  val endIndex = existingInstances.size + count
+  val updatedInstances =
+    buildList(endIndex) {
+      addAll(existingInstances)
+      repeat(count) { add(RecordTemplates.buildDefaultRepeatItemNode(repeatSchema)) }
+    }
+  var currentRaw =
+    RecordMutator.setRepeatInstances(
+      rootNode = rawNode,
+      rootAliases = compiled.rootAliases,
+      repeatCanonicalPath = repeatCanonicalPath,
+      instances = updatedInstances,
+    )
+  var currentMeta = metadata
+  val repeatActions = compiled.repeatInsertActionsByRepeatPath[relRepeatPath].orEmpty()
+  if (repeatActions.isNotEmpty()) {
+    for (newIdx in startIndex..endIndex) {
+      val afterActions =
+        actionExecutor.execute(
+          actions = repeatActions,
+          rawNode = currentRaw,
+          metadata = currentMeta,
+          contextCanonicalPath = "$repeatCanonicalPath[$newIdx]",
+        )
+      currentRaw = afterActions.node
+      currentMeta = afterActions.metadata ?: currentMeta
+    }
+  }
+  return RecordUpdate(currentRaw, currentMeta)
 }
