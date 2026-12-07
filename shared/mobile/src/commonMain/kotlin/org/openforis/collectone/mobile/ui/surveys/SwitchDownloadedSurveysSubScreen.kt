@@ -98,188 +98,16 @@ internal fun SwitchDownloadedSurveysSubScreen(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        if (onBack != null) {
-          IconButton(onClick = onBack) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-              contentDescription = stringResource(Res.string.mobile_back),
-            )
-          }
-        } else {
-          Icon(
-            imageVector = Icons.Outlined.SwapHoriz,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp),
-          )
-        }
-        Column {
-          Text(
-            text = stringResource(Res.string.mobile_downloaded_surveys_title),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          Text(
-            text =
-              pluralStringResource(
-                Res.plurals.mobile_downloaded_surveys_count,
-                downloadedList.size,
-                downloadedList.size,
-              ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
-    }
+    SwitchDownloadedSurveysHeader(count = downloadedList.size, onBack = onBack)
 
-    // List of Downloaded Surveys only
     downloadedList.forEach { survey ->
-      val isActive = survey.id == activeSurveyId
-      OutlinedCard(
+      DownloadedSurveyCard(
+        survey = survey,
+        isActive = survey.id == activeSurveyId,
         onClick = { onOpenSurvey(survey.id) },
-        modifier = Modifier.fillMaxWidth().height(260.dp),
-        shape = MaterialTheme.shapes.medium,
-        // Every card has the same outline; the current survey is marked by its badge and its tint.
-        border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
-        colors =
-          CardDefaults.outlinedCardColors(
-            containerColor =
-              if (isActive) {
-                MaterialTheme.colorScheme.secondaryContainer
-              } else {
-                MaterialTheme.colorScheme.surface
-              },
-            contentColor =
-              if (isActive) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-              } else {
-                MaterialTheme.colorScheme.onSurface
-              },
-          ),
-      ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-          Box(modifier = Modifier.fillMaxWidth().height(120.dp)) {
-            // Every survey here is on the device, so the thumbnail carries no downloaded badge.
-            SurveyMapThumbnail(
-              thumbnail = survey.thumbnail,
-              isDownloaded = false,
-              modifier = Modifier.fillMaxSize().grayscale(survey.isClosed),
-            )
-            if (survey.isClosed) {
-              ClosedSurveyThumbnailScrim()
-            }
-            if (isActive || survey.isUnavailable) {
-              Row(
-                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                if (isActive) {
-                  TonalBadge(
-                    text = stringResource(Res.string.mobile_survey_badge_current),
-                    tone = BadgeTone.PRIMARY,
-                    outlined = true,
-                  )
-                }
-                if (survey.isUnavailable) {
-                  TonalBadge(
-                    text = stringResource(Res.string.mobile_unavailable),
-                    tone = BadgeTone.ERROR,
-                    outlined = true,
-                  )
-                }
-              }
-            }
-          }
-          HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-          Box(modifier = Modifier.fillMaxWidth().weight(1f).padding(14.dp)) {
-            Row(
-              modifier = Modifier.fillMaxSize(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Column(
-                // Leaves room for the visibility icon at the top end of the card.
-                modifier = Modifier.weight(1f).padding(end = 32.dp).grayscale(survey.isClosed),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-              ) {
-                Text(
-                  text = survey.title,
-                  style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                  color =
-                    if (isActive) {
-                      MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                      MaterialTheme.colorScheme.onSurface
-                    },
-                  maxLines = 2,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                  text =
-                    pluralStringResource(
-                      Res.plurals.mobile_survey_location_entity_count,
-                      survey.entityCount,
-                      survey.location,
-                      survey.entityCount,
-                    ),
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                  color =
-                    if (isActive) {
-                      MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                      MaterialTheme.colorScheme.primary
-                    },
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                  text = survey.description.ifBlank { " " },
-                  style = MaterialTheme.typography.bodySmall,
-                  color =
-                    if (isActive) {
-                      MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
-                    } else {
-                      MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                  lineHeight = 16.sp,
-                  minLines = 2,
-                  maxLines = 2,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-            }
-            SurveyVisibilityIcon(
-              survey = survey,
-              publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
-              privateSubmissionsLabel =
-                stringResource(Res.string.mobile_survey_badge_private_submissions),
-              showTooltip = false,
-              tint =
-                if (isActive) {
-                  MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                  MaterialTheme.colorScheme.onSurfaceVariant
-                },
-              modifier = Modifier.align(Alignment.TopEnd),
-            )
-          }
-        }
-      }
+      )
     }
 
-    // Primary Action Button to navigate to the full Download Surveys screen
     Button(
       onClick = onBrowseMoreSurveys,
       modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -296,6 +124,188 @@ internal fun SwitchDownloadedSurveysSubScreen(
         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
       )
     }
+  }
+}
+
+@Composable
+private fun SwitchDownloadedSurveysHeader(count: Int, onBack: (() -> Unit)?) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      if (onBack != null) {
+        IconButton(onClick = onBack) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(Res.string.mobile_back),
+          )
+        }
+      } else {
+        Icon(
+          imageVector = Icons.Outlined.SwapHoriz,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(22.dp),
+        )
+      }
+      Column {
+        Text(
+          text = stringResource(Res.string.mobile_downloaded_surveys_title),
+          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = pluralStringResource(Res.plurals.mobile_downloaded_surveys_count, count, count),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun DownloadedSurveyCard(
+  survey: SurveyPreviewItem,
+  isActive: Boolean,
+  onClick: () -> Unit,
+) {
+  OutlinedCard(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth().height(260.dp),
+    shape = MaterialTheme.shapes.medium,
+    border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
+    colors =
+      CardDefaults.outlinedCardColors(
+        containerColor =
+          if (isActive) MaterialTheme.colorScheme.secondaryContainer
+          else MaterialTheme.colorScheme.surface,
+        contentColor =
+          if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
+          else MaterialTheme.colorScheme.onSurface,
+      ),
+  ) {
+    Column(modifier = Modifier.fillMaxSize()) {
+      DownloadedSurveyCardThumbnail(survey = survey, isActive = isActive)
+      HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+      DownloadedSurveyCardBody(
+        survey = survey,
+        isActive = isActive,
+        modifier = Modifier.fillMaxWidth().weight(1f).padding(14.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun DownloadedSurveyCardThumbnail(survey: SurveyPreviewItem, isActive: Boolean) {
+  Box(modifier = Modifier.fillMaxWidth().height(120.dp)) {
+    SurveyMapThumbnail(
+      thumbnail = survey.thumbnail,
+      isDownloaded = false,
+      modifier = Modifier.fillMaxSize().grayscale(survey.isClosed),
+    )
+    if (survey.isClosed) {
+      ClosedSurveyThumbnailScrim()
+    }
+    if (isActive || survey.isUnavailable) {
+      Row(
+        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (isActive) {
+          TonalBadge(
+            text = stringResource(Res.string.mobile_survey_badge_current),
+            tone = BadgeTone.PRIMARY,
+            outlined = true,
+          )
+        }
+        if (survey.isUnavailable) {
+          TonalBadge(
+            text = stringResource(Res.string.mobile_unavailable),
+            tone = BadgeTone.ERROR,
+            outlined = true,
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun DownloadedSurveyCardBody(
+  survey: SurveyPreviewItem,
+  isActive: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val titleColor =
+    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
+    else MaterialTheme.colorScheme.onSurface
+  val metaColor =
+    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
+    else MaterialTheme.colorScheme.primary
+  val descColor =
+    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+    else MaterialTheme.colorScheme.onSurfaceVariant
+  val iconTint =
+    if (isActive) MaterialTheme.colorScheme.onSecondaryContainer
+    else MaterialTheme.colorScheme.onSurfaceVariant
+
+  Box(modifier = modifier) {
+    Row(
+      modifier = Modifier.fillMaxSize(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(
+        modifier = Modifier.weight(1f).padding(end = 32.dp).grayscale(survey.isClosed),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+      ) {
+        Text(
+          text = survey.title,
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+          color = titleColor,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text =
+            pluralStringResource(
+              Res.plurals.mobile_survey_location_entity_count,
+              survey.entityCount,
+              survey.location,
+              survey.entityCount,
+            ),
+          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+          color = metaColor,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+          text = survey.description.ifBlank { " " },
+          style = MaterialTheme.typography.bodySmall,
+          color = descColor,
+          lineHeight = 16.sp,
+          minLines = 2,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
+    SurveyVisibilityIcon(
+      survey = survey,
+      publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
+      privateSubmissionsLabel = stringResource(Res.string.mobile_survey_badge_private_submissions),
+      showTooltip = false,
+      tint = iconTint,
+      modifier = Modifier.align(Alignment.TopEnd),
+    )
   }
 }
 

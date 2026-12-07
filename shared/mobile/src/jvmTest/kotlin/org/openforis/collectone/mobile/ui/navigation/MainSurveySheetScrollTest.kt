@@ -79,7 +79,7 @@ class MainSurveySheetScrollTest {
       fun linkBottom(): Dp =
         it.onNodeWithText("History (", substring = true).getUnclippedBoundsInRoot().bottom
 
-      for (i in 1..6) {
+      repeat(6) { _ ->
         it.onRoot().performTouchInput {
           swipe(Offset(width / 2f, height * 0.8f), Offset(width / 2f, height * 0.4f), 300)
         }

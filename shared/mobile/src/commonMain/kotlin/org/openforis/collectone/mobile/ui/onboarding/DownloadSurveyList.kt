@@ -212,7 +212,6 @@ internal fun ColumnScope.DownloadSurveyList(
   actions: OnboardingActions,
   filtered: List<SurveyPreviewItem>,
   listState: LazyListState,
-  isDarkTheme: Boolean,
   currentSurveyId: String,
 ) {
   val publicSectionLabel = stringResource(Res.string.mobile_download_survey_public_section)
@@ -239,70 +238,23 @@ internal fun ColumnScope.DownloadSurveyList(
       val headerIndex = nextHeaderIndex
       nextHeaderIndex += 1 + if (isExpanded) groupSurveys.size else 0
       stickyHeader(key = "header-$groupTitle") {
-        // While the heading of an expanded section is pinned over its surveys, it can't collapse
-        // the section (which would remove the surveys on screen) and doesn't show the control.
-        val isPinned by
-          remember(listState, headerIndex, isExpanded) {
-            derivedStateOf {
-              isExpanded &&
-                isSectionHeaderPinned(
-                  headerIndex = headerIndex,
-                  firstVisibleItemIndex = listState.firstVisibleItemIndex,
-                  firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
-                )
-            }
-          }
-        Surface(
-          modifier =
-            Modifier.fillMaxWidth().clickable(enabled = !isPinned) {
-              collapsedGroups =
-                if (isExpanded) collapsedGroups + groupTitle else collapsedGroups - groupTitle
-            },
-          color = MaterialTheme.colorScheme.surface,
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
-              modifier = Modifier.weight(1f),
-            ) {
-              Icon(
-                imageVector = Icons.Outlined.Groups,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp),
-              )
-              Text(
-                text = "$groupTitle (${groupSurveys.size})",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-            if (!isPinned) {
-              Icon(
-                imageVector =
-                  if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp).testTag(DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG),
-              )
-            }
-          }
-        }
+        DownloadSurveySectionHeader(
+          groupTitle = groupTitle,
+          count = groupSurveys.size,
+          listState = listState,
+          headerIndex = headerIndex,
+          isExpanded = isExpanded,
+          onToggle = {
+            collapsedGroups =
+              if (isExpanded) collapsedGroups + groupTitle else collapsedGroups - groupTitle
+          },
+        )
       }
       if (isExpanded) {
         itemsIndexed(groupSurveys, key = { _, survey -> survey.id }) { index, survey ->
           SurveyListItemCard(
             survey = survey,
             organizationName = null,
-            isDarkTheme = isDarkTheme,
             onDownloadClick = { actions.downloadSurvey(survey.id) },
             onRemoveClick = { actions.promptRemoveDownloadedSurvey(survey.id) },
             onOpenSurveyClick = { actions.openSurvey(survey.id) },
@@ -314,20 +266,7 @@ internal fun ColumnScope.DownloadSurveyList(
     }
     if (uiState.directoryResults.isNotEmpty()) {
       item(key = "directory-header") {
-        Text(
-          text =
-            stringResource(
-              Res.string.mobile_download_survey_directory_header,
-              uiState.directoryResults.size,
-            ),
-          style =
-            MaterialTheme.typography.labelSmall.copy(
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              letterSpacing = 0.6.sp,
-            ),
-          modifier = Modifier.padding(start = 2.dp, top = 8.dp),
-        )
+        DownloadSurveyDirectoryHeader(resultCount = uiState.directoryResults.size)
       }
       itemsIndexed(
         uiState.directoryResults,
@@ -336,7 +275,6 @@ internal fun ColumnScope.DownloadSurveyList(
         SurveyListItemCard(
           survey = survey,
           organizationName = uiState.organizationNames[survey.organizationId],
-          isDarkTheme = isDarkTheme,
           onDownloadClick = { actions.downloadDirectorySurvey(survey.id) },
           onRemoveClick = {},
           onOpenSurveyClick = { actions.downloadDirectorySurvey(survey.id) },
@@ -345,4 +283,81 @@ internal fun ColumnScope.DownloadSurveyList(
     }
     item(key = "bottom-spacer") { Spacer(modifier = Modifier.height(12.dp)) }
   }
+}
+
+@Composable
+private fun DownloadSurveySectionHeader(
+  groupTitle: String,
+  count: Int,
+  listState: LazyListState,
+  headerIndex: Int,
+  isExpanded: Boolean,
+  onToggle: () -> Unit,
+) {
+  // While the heading of an expanded section is pinned over its surveys, it can't collapse
+  // the section (which would remove the surveys on screen) and doesn't show the control.
+  val isPinned by
+    remember(listState, headerIndex, isExpanded) {
+      derivedStateOf {
+        isExpanded &&
+          isSectionHeaderPinned(
+            headerIndex = headerIndex,
+            firstVisibleItemIndex = listState.firstVisibleItemIndex,
+            firstVisibleItemScrollOffset = listState.firstVisibleItemScrollOffset,
+          )
+      }
+    }
+  Surface(
+    modifier = Modifier.fillMaxWidth().clickable(enabled = !isPinned, onClick = onToggle),
+    color = MaterialTheme.colorScheme.surface,
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.weight(1f),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Groups,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(16.dp),
+        )
+        Text(
+          text = "$groupTitle ($count)",
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      if (!isPinned) {
+        Icon(
+          imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(20.dp).testTag(DOWNLOAD_SURVEY_SECTION_TOGGLE_TAG),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun DownloadSurveyDirectoryHeader(resultCount: Int) {
+  Text(
+    text = stringResource(Res.string.mobile_download_survey_directory_header, resultCount),
+    style =
+      MaterialTheme.typography.labelSmall.copy(
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        letterSpacing = 0.6.sp,
+      ),
+    modifier = Modifier.padding(start = 2.dp, top = 8.dp),
+  )
 }

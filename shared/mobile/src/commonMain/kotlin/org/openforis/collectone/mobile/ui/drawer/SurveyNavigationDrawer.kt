@@ -118,9 +118,6 @@ internal fun MainSurveyNavigationDrawerOverlay(
   uiState: MobileDrawerUiState,
   actions: MobileDrawerActions,
 ) {
-  val brandFont = LocalAppBrandFontFamily.current
-  val organizationName = stringResource(Res.string.mobile_brand_organization)
-  val productName = stringResource(Res.string.mobile_brand_product)
   // How far the drawer has been dragged toward the left edge, in pixels (0 or less).
   var dragOffset by remember { mutableFloatStateOf(0f) }
   val density = LocalDensity.current
@@ -165,151 +162,170 @@ internal fun MainSurveyNavigationDrawerOverlay(
     ) {
       Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
         Column(modifier = Modifier.fillMaxWidth()) {
-          // Brand Header with naturalistic Ground landscape background
-          Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-          ) {
-            Box(modifier = Modifier.fillMaxWidth()) {
-              DrawerHeaderBackground(
-                isDarkTheme = uiState.isDarkTheme,
-                scrimColor = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.matchParentSize(),
-              )
-
-              val topInset = LocalMobileTopInset.current
-              Row(
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .padding(start = 18.dp, top = topInset + 20.dp, end = 18.dp, bottom = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                  CloudAcaciaLogo(modifier = Modifier.size(30.dp))
-                  Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    Text(
-                      text = organizationName.uppercase(),
-                      style =
-                        MaterialTheme.typography.labelSmall.copy(
-                          fontSize = 9.sp,
-                          lineHeight = 10.sp,
-                          fontWeight = FontWeight.Bold,
-                          letterSpacing = 1.1.sp,
-                        ),
-                      color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                    )
-                    Text(
-                      text = productName,
-                      style =
-                        MaterialTheme.typography.titleLarge.copy(
-                          fontFamily = brandFont,
-                          fontWeight = FontWeight.ExtraBold,
-                          letterSpacing = 0.5.sp,
-                          lineHeight = 22.sp,
-                        ),
-                      color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                  }
-                }
-              }
-            }
-          }
-
-          // Active Survey Summary Banner
-          Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-          ) {
-            Column(
-              modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-              verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-              Text(
-                text = stringResource(Res.string.mobile_drawer_current_survey),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary,
-              )
-              Text(
-                text = uiState.activeSurveyTitle,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
-
+          DrawerBrandHeader(isDarkTheme = uiState.isDarkTheme)
+          DrawerActiveSurveyBanner(activeSurveyTitle = uiState.activeSurveyTitle)
           Spacer(modifier = Modifier.height(8.dp))
+          DrawerMenuItems(
+            uiState = uiState,
+            actions = actions,
+            modifier = Modifier.weight(1f),
+          )
+        }
+      }
+    }
+  }
+}
 
-          // Navigation Drawer Options using M3 NavigationDrawerItem
-          Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-          ) {
-            DrawerMenuItem(
-              icon = Icons.Outlined.SwapHoriz,
-              title = stringResource(Res.string.mobile_drawer_surveys),
-              subtitle =
-                pluralStringResource(
-                  Res.plurals.mobile_drawer_surveys_downloaded,
-                  uiState.downloadedSurveyCount,
-                  uiState.downloadedSurveyCount,
+@Composable
+private fun DrawerBrandHeader(isDarkTheme: Boolean) {
+  val brandFont = LocalAppBrandFontFamily.current
+  val organizationName = stringResource(Res.string.mobile_brand_organization)
+  val productName = stringResource(Res.string.mobile_brand_product)
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+  ) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+      DrawerHeaderBackground(
+        isDarkTheme = isDarkTheme,
+        scrimColor = MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.matchParentSize(),
+      )
+
+      val topInset = LocalMobileTopInset.current
+      Row(
+        modifier =
+          Modifier.fillMaxWidth()
+            .padding(start = 18.dp, top = topInset + 20.dp, end = 18.dp, bottom = 20.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          CloudAcaciaLogo(modifier = Modifier.size(30.dp))
+          Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+            Text(
+              text = organizationName.uppercase(),
+              style =
+                MaterialTheme.typography.labelSmall.copy(
+                  fontSize = 9.sp,
+                  lineHeight = 10.sp,
+                  fontWeight = FontWeight.Bold,
+                  letterSpacing = 1.1.sp,
                 ),
-              selected = uiState.activePage == MobileRoute.DownloadedSurveys,
-              onClick = actions::drawerSwitchSurveys,
+              color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
             )
-            DrawerMenuItem(
-              icon = Icons.Outlined.CloudUpload,
-              title = stringResource(Res.string.mobile_uploads_title),
-              subtitle = null,
-              badgeText =
-                if (uiState.pendingUploadCount > 0) "${uiState.pendingUploadCount}" else null,
-              badgeTone = BadgeTone.WARNING,
-              selected = uiState.activePage == MobileRoute.Uploads,
-              onClick = actions::drawerOpenUploads,
-            )
-            DrawerMenuItem(
-              icon = Icons.Outlined.Map,
-              title = stringResource(Res.string.mobile_drawer_offline_maps),
-              subtitle = stringResource(Res.string.mobile_drawer_offline_maps_subtitle),
-              selected = uiState.activePage == MobileRoute.OfflineMaps,
-              onClick = actions::drawerManageOfflineMaps,
-            )
-            DrawerMenuItem(
-              icon = Icons.Outlined.Settings,
-              title = stringResource(Res.string.mobile_drawer_settings),
-              subtitle =
-                stringResource(
-                  Res.string.mobile_drawer_settings_subtitle,
-                  stringResource(uiState.unitSystem.areaUnit.nameRes),
+            Text(
+              text = productName,
+              style =
+                MaterialTheme.typography.titleLarge.copy(
+                  fontFamily = brandFont,
+                  fontWeight = FontWeight.ExtraBold,
+                  letterSpacing = 0.5.sp,
+                  lineHeight = 22.sp,
                 ),
-              selected = uiState.activePage == MobileRoute.Settings,
-              onClick = actions::drawerOpenSettings,
-            )
-            DrawerMenuItem(
-              icon = Icons.Outlined.Description,
-              title = stringResource(Res.string.mobile_terms_of_service_title),
-              subtitle = stringResource(Res.string.mobile_drawer_tos_subtitle),
-              selected = false,
-              onClick = actions::drawerViewTermsOfService,
-            )
-            DrawerMenuItem(
-              icon = Icons.Outlined.Info,
-              title = stringResource(AppRes.string.app_about),
-              subtitle = null,
-              selected = uiState.activePage == MobileRoute.About,
-              onClick = actions::drawerOpenAbout,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
         }
       }
     }
+  }
+}
+
+@Composable
+private fun DrawerActiveSurveyBanner(activeSurveyTitle: String) {
+  Surface(
+    modifier = Modifier.fillMaxWidth(),
+    color = MaterialTheme.colorScheme.surfaceContainer,
+    contentColor = MaterialTheme.colorScheme.onSurface,
+  ) {
+    Column(
+      modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Text(
+        text = stringResource(Res.string.mobile_drawer_current_survey),
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
+      )
+      Text(
+        text = activeSurveyTitle,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
+private fun DrawerMenuItems(
+  uiState: MobileDrawerUiState,
+  actions: MobileDrawerActions,
+  modifier: Modifier = Modifier,
+) {
+  Column(
+    modifier = modifier.verticalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
+    DrawerMenuItem(
+      icon = Icons.Outlined.SwapHoriz,
+      title = stringResource(Res.string.mobile_drawer_surveys),
+      subtitle =
+        pluralStringResource(
+          Res.plurals.mobile_drawer_surveys_downloaded,
+          uiState.downloadedSurveyCount,
+          uiState.downloadedSurveyCount,
+        ),
+      selected = uiState.activePage == MobileRoute.DownloadedSurveys,
+      onClick = actions::drawerSwitchSurveys,
+    )
+    DrawerMenuItem(
+      icon = Icons.Outlined.CloudUpload,
+      title = stringResource(Res.string.mobile_uploads_title),
+      subtitle = null,
+      badgeText = if (uiState.pendingUploadCount > 0) "${uiState.pendingUploadCount}" else null,
+      badgeTone = BadgeTone.WARNING,
+      selected = uiState.activePage == MobileRoute.Uploads,
+      onClick = actions::drawerOpenUploads,
+    )
+    DrawerMenuItem(
+      icon = Icons.Outlined.Map,
+      title = stringResource(Res.string.mobile_drawer_offline_maps),
+      subtitle = stringResource(Res.string.mobile_drawer_offline_maps_subtitle),
+      selected = uiState.activePage == MobileRoute.OfflineMaps,
+      onClick = actions::drawerManageOfflineMaps,
+    )
+    DrawerMenuItem(
+      icon = Icons.Outlined.Settings,
+      title = stringResource(Res.string.mobile_drawer_settings),
+      subtitle =
+        stringResource(
+          Res.string.mobile_drawer_settings_subtitle,
+          stringResource(uiState.unitSystem.areaUnit.nameRes),
+        ),
+      selected = uiState.activePage == MobileRoute.Settings,
+      onClick = actions::drawerOpenSettings,
+    )
+    DrawerMenuItem(
+      icon = Icons.Outlined.Description,
+      title = stringResource(Res.string.mobile_terms_of_service_title),
+      subtitle = stringResource(Res.string.mobile_drawer_tos_subtitle),
+      selected = false,
+      onClick = actions::drawerViewTermsOfService,
+    )
+    DrawerMenuItem(
+      icon = Icons.Outlined.Info,
+      title = stringResource(AppRes.string.app_about),
+      subtitle = null,
+      selected = uiState.activePage == MobileRoute.About,
+      onClick = actions::drawerOpenAbout,
+    )
   }
 }
 

@@ -91,13 +91,11 @@ fun DownloadSurveyScreen(
   uiState: OnboardingUiState,
   actions: OnboardingActions,
   notice: String?,
-  isDarkTheme: Boolean,
   currentSurveyId: String = "",
   onNoticeShown: () -> Unit = {},
   syncState: UserDataSyncState = UserDataSyncState.Synced,
   onRetrySync: () -> Unit = {},
 ) {
-  val onSurfaceColor = MaterialTheme.colorScheme.onSurface
   val filtered = uiState.filteredSurveys
   val syncFailure = downloadSurveySyncFailure(syncState, uiState.isOnline)
   val showsLoadError = showsDownloadSurveyLoadError(uiState, syncFailure)
@@ -110,7 +108,6 @@ fun DownloadSurveyScreen(
       .collect { canScrollBackward -> if (!canScrollBackward) searchBarState.expand() }
   }
 
-  // Outcomes of downloading or removing a survey show briefly, then clear.
   val snackbarHostState = remember { SnackbarHostState() }
   LaunchedEffect(notice) {
     if (!notice.isNullOrBlank()) {
@@ -124,155 +121,222 @@ fun DownloadSurveyScreen(
   Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
       topBar = {
-        TopAppBar(
-          title = {
-            Column {
-              Text(
-                text = stringResource(Res.string.mobile_download_survey_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-              )
-              Text(
-                text =
-                  stringResource(
-                    Res.string.mobile_download_survey_subtitle,
-                    uiState.surveys.size,
-                    uiState.downloadedSurveyCount,
-                  ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          },
-          navigationIcon = {
-            IconButton(onClick = { actions.navigateBackFromDownloadSurvey() }) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = stringResource(Res.string.mobile_back),
-              )
-            }
-          },
-          actions = {
-            UserAvatarButton(
-              userName = uiState.profile.displayName,
-              userInitials = uiState.profile.initials,
-              onClick = { isUserProfileOpen = true },
-              userPhotoUrl = uiState.profile.photoUrl,
-              modifier = Modifier.padding(end = 12.dp),
-            )
-          },
-          colors =
-            TopAppBarDefaults.topAppBarColors(
-              containerColor = MaterialTheme.colorScheme.surface,
-              titleContentColor = MaterialTheme.colorScheme.onSurface,
-              navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
+        DownloadSurveyTopBar(
+          uiState = uiState,
+          onBack = actions::navigateBackFromDownloadSurvey,
+          onOpenUserProfile = { isUserProfileOpen = true },
         )
       },
       snackbarHost = { SnackbarHost(snackbarHostState) },
       containerColor = MaterialTheme.colorScheme.surface,
     ) { innerPadding ->
-      Column(
-        modifier =
-          Modifier.fillMaxSize()
-            .padding(innerPadding)
-            .nestedScroll(searchBarState.nestedScrollConnection)
-            .semantics { isTraversalGroup = true }
-      ) {
-        // Hides itself when the connection returns; the survey list then loads.
-        if (!uiState.isOnline) {
-          DownloadSurveyOfflineBanner(
-            modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
-          )
-        }
-        // The empty state reports the failure itself when it is why there are no surveys.
-        if (syncFailure != null && !showsLoadError) {
-          UserDataSyncErrorBanner(
-            state = syncFailure,
-            onRetry = onRetrySync,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-          )
-        }
-        // Search by survey name or location. Scrolling the list down hides the field and
-        // scrolling back up returns it; a query keeps it in view.
-        DownloadSurveySearchField(
-          query = uiState.searchQuery,
-          onQueryChange = actions::updateSearchQuery,
-          onClear = actions::clearSearchQuery,
-          modifier =
-            Modifier.collapsedBy(searchBarState, isPinned = uiState.searchQuery.isNotEmpty())
-              .padding(horizontal = 16.dp, vertical = 6.dp),
-        )
-
-        // Section Summary Header
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            text =
-              if (uiState.searchQuery.isBlank()) {
-                stringResource(Res.string.mobile_download_survey_shared_header, filtered.size)
-              } else {
-                stringResource(
-                  Res.string.mobile_download_survey_matching_header,
-                  filtered.size,
-                  uiState.surveys.size,
-                )
-              },
-            style =
-              MaterialTheme.typography.labelSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                letterSpacing = 0.6.sp,
-              ),
-          )
-          if (uiState.searchQuery.isNotBlank()) {
-            TextButton(onClick = { actions.clearSearchQuery() }) {
-              Text(
-                text = stringResource(Res.string.mobile_download_survey_clear_search),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-              )
-            }
-          }
-        }
-
-        // Survey Items List
-        if (filtered.isEmpty() && uiState.directoryResults.isEmpty()) {
-          DownloadSurveyEmptyState(uiState, onSurfaceColor, syncFailure, onRetrySync)
-        } else {
-          DownloadSurveyList(uiState, actions, filtered, listState, isDarkTheme, currentSurveyId)
-        }
-      }
-    }
-
-    if (isUserProfileOpen) {
-      UserProfileSidePanelOverlay(
-        userName = uiState.profile.displayName,
-        userEmail = uiState.profile.email,
-        userInitials = uiState.profile.initials,
-        organization = uiState.userOrganization,
-        userPhotoUrl = uiState.profile.photoUrl,
-        onDismissRequest = { isUserProfileOpen = false },
-        onSignOut = { signOutStep = SignOutConfirmationStep.WARNING },
+      DownloadSurveyScaffoldBody(
+        uiState = uiState,
+        actions = actions,
+        filtered = filtered,
+        listState = listState,
+        searchBarState = searchBarState,
+        syncFailure = syncFailure,
+        showsLoadError = showsLoadError,
+        currentSurveyId = currentSurveyId,
+        onRetrySync = onRetrySync,
+        modifier = Modifier.fillMaxSize().padding(innerPadding),
       )
     }
 
-    SignOutConfirmationDialog(
-      step = signOutStep,
-      isOnline = uiState.isOnline,
-      onStepChange = { signOutStep = it },
-      onConfirmSignOut = actions::confirmSignOut,
+    DownloadSurveyOverlays(
+      uiState = uiState,
+      actions = actions,
+      isUserProfileOpen = isUserProfileOpen,
+      onCloseUserProfile = { isUserProfileOpen = false },
+      signOutStep = signOutStep,
+      onSignOutStepChange = { signOutStep = it },
     )
+  }
+}
 
-    if (uiState.isSignOutPromptOpen) {
-      DownloadSurveySignOutPromptDialog(uiState, actions)
+@Composable
+private fun DownloadSurveyScaffoldBody(
+  uiState: OnboardingUiState,
+  actions: OnboardingActions,
+  filtered: List<org.openforis.collectone.app.domain.model.SurveyPreviewItem>,
+  listState: androidx.compose.foundation.lazy.LazyListState,
+  searchBarState: CollapsingSearchBarState,
+  syncFailure: UserDataSyncState.Failed?,
+  showsLoadError: Boolean,
+  currentSurveyId: String,
+  onRetrySync: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+  Column(
+    modifier =
+      modifier.nestedScroll(searchBarState.nestedScrollConnection).semantics {
+        isTraversalGroup = true
+      }
+  ) {
+    if (!uiState.isOnline) {
+      DownloadSurveyOfflineBanner(
+        modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp)
+      )
     }
+    if (syncFailure != null && !showsLoadError) {
+      UserDataSyncErrorBanner(
+        state = syncFailure,
+        onRetry = onRetrySync,
+        modifier = Modifier.align(Alignment.CenterHorizontally),
+      )
+    }
+    DownloadSurveySearchField(
+      query = uiState.searchQuery,
+      onQueryChange = actions::updateSearchQuery,
+      onClear = actions::clearSearchQuery,
+      modifier =
+        Modifier.collapsedBy(searchBarState, isPinned = uiState.searchQuery.isNotEmpty())
+          .padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+    DownloadSurveySectionSummaryRow(
+      searchQuery = uiState.searchQuery,
+      filteredCount = filtered.size,
+      totalCount = uiState.surveys.size,
+      onClearSearch = actions::clearSearchQuery,
+    )
+    if (filtered.isEmpty() && uiState.directoryResults.isEmpty()) {
+      DownloadSurveyEmptyState(uiState, onSurfaceColor, syncFailure, onRetrySync)
+    } else {
+      DownloadSurveyList(uiState, actions, filtered, listState, currentSurveyId)
+    }
+  }
+}
 
-    if (uiState.pendingRemovalSurveyId != null) {
-      RemoveDownloadedSurveyConfirmationDialog(uiState, actions)
+@Composable
+private fun DownloadSurveyOverlays(
+  uiState: OnboardingUiState,
+  actions: OnboardingActions,
+  isUserProfileOpen: Boolean,
+  onCloseUserProfile: () -> Unit,
+  signOutStep: SignOutConfirmationStep,
+  onSignOutStepChange: (SignOutConfirmationStep) -> Unit,
+) {
+  if (isUserProfileOpen) {
+    UserProfileSidePanelOverlay(
+      userName = uiState.profile.displayName,
+      userEmail = uiState.profile.email,
+      userInitials = uiState.profile.initials,
+      organization = uiState.userOrganization,
+      userPhotoUrl = uiState.profile.photoUrl,
+      onDismissRequest = onCloseUserProfile,
+      onSignOut = { onSignOutStepChange(SignOutConfirmationStep.WARNING) },
+    )
+  }
+
+  SignOutConfirmationDialog(
+    step = signOutStep,
+    isOnline = uiState.isOnline,
+    onStepChange = onSignOutStepChange,
+    onConfirmSignOut = actions::confirmSignOut,
+  )
+
+  if (uiState.isSignOutPromptOpen) {
+    DownloadSurveySignOutPromptDialog(uiState, actions)
+  }
+
+  if (uiState.pendingRemovalSurveyId != null) {
+    RemoveDownloadedSurveyConfirmationDialog(uiState, actions)
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DownloadSurveyTopBar(
+  uiState: OnboardingUiState,
+  onBack: () -> Unit,
+  onOpenUserProfile: () -> Unit,
+) {
+  TopAppBar(
+    title = {
+      Column {
+        Text(
+          text = stringResource(Res.string.mobile_download_survey_title),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+        )
+        Text(
+          text =
+            stringResource(
+              Res.string.mobile_download_survey_subtitle,
+              uiState.surveys.size,
+              uiState.downloadedSurveyCount,
+            ),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    },
+    navigationIcon = {
+      IconButton(onClick = onBack) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = stringResource(Res.string.mobile_back),
+        )
+      }
+    },
+    actions = {
+      UserAvatarButton(
+        userName = uiState.profile.displayName,
+        userInitials = uiState.profile.initials,
+        onClick = onOpenUserProfile,
+        userPhotoUrl = uiState.profile.photoUrl,
+        modifier = Modifier.padding(end = 12.dp),
+      )
+    },
+    colors =
+      TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+  )
+}
+
+@Composable
+private fun DownloadSurveySectionSummaryRow(
+  searchQuery: String,
+  filteredCount: Int,
+  totalCount: Int,
+  onClearSearch: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text =
+        if (searchQuery.isBlank()) {
+          stringResource(Res.string.mobile_download_survey_shared_header, filteredCount)
+        } else {
+          stringResource(
+            Res.string.mobile_download_survey_matching_header,
+            filteredCount,
+            totalCount,
+          )
+        },
+      style =
+        MaterialTheme.typography.labelSmall.copy(
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          letterSpacing = 0.6.sp,
+        ),
+    )
+    if (searchQuery.isNotBlank()) {
+      TextButton(onClick = onClearSearch) {
+        Text(
+          text = stringResource(Res.string.mobile_download_survey_clear_search),
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
     }
   }
 }

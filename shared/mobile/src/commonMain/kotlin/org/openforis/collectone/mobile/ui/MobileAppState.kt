@@ -91,7 +91,7 @@ class MobileAppState(
    * browser history on a reload) may be shown again; see [MobileNavigator.mayRestore].
    */
   mayRestoreRoute: (MobileRoute) -> Boolean = { true },
-) : MainSurveyActions, SessionShell, AutoCloseable {
+) : MainSurveyActions, AutoCloseable {
 
   /**
    * Where the user is: the back stack of routes, starting at [initialRoute]. The app's `NavHost`
@@ -152,13 +152,74 @@ class MobileAppState(
    */
   private val scope = CoroutineScope(SupervisorJob() + ViewModelDispatcher)
 
+  /** Reactions to cross-feature events from [SessionCoordinator]. */
+  private val sessionShell =
+    object : SessionShell {
+      override fun onSurveyActivated(surveyId: String) {
+        workbenchHooks?.onSurveyActivated(surveyId)
+      }
+
+      override fun onScreenRequested(screen: AppScreen) {
+        if (screen == AppScreen.SIGN_IN) closeDrawerAndProfile()
+        navigator.resetTo(screen.toRoute())
+      }
+
+      override fun onSurveyOpened() {
+        closeDrawerAndProfile()
+        showMainSurvey()
+      }
+
+      override fun onReturnToSurveyList() {
+        closeDrawerAndProfile()
+        showMainSurvey(MobileRoute.DownloadedSurveys)
+      }
+
+      override fun onSignedOut() {
+        closeDrawerAndProfile()
+      }
+
+      override fun onSignedOutElsewhere() {
+        if (currentRoute == MobileRoute.SignIn) return
+        closeDrawerAndProfile()
+        notices.clear()
+        navigator.resetTo(MobileRoute.SignIn)
+      }
+
+      override fun onMapShown() {
+        mainViewMode = MainSurveyViewMode.MAP
+      }
+
+      override fun onNavigationStarted() {
+        closeDrawerAndProfile()
+        mainViewMode = MainSurveyViewMode.MAP
+        showMainSurvey()
+      }
+
+      override fun onUploadsOpened() {
+        closeDrawerAndProfile()
+        showMainSurvey(MobileRoute.Uploads)
+      }
+
+      override fun onFormsSheetOpened() {
+        closeDrawerAndProfile()
+      }
+
+      override fun onListShown() {
+        mainViewMode = MainSurveyViewMode.LIST
+      }
+
+      override fun onFormOpened() {
+        closeDrawerAndProfile()
+      }
+    }
+
   /** Routes the ViewModels' cross-feature events, telling this shell what to show. */
   private val coordinator =
     SessionCoordinator(
       dataHolder,
       viewModels,
       notices,
-      shell = this,
+      shell = sessionShell,
       dispatcher = ViewModelDispatcher,
     )
 
@@ -246,66 +307,6 @@ class MobileAppState(
    */
   override fun retryFailedUploads() {
     workbenchHooks?.retryFailedUploads() ?: viewModels.uploads.syncAllOutboxMutations()
-  }
-
-  // --- Reactions to the session's cross-feature outcomes (SessionShell) ---
-
-  override fun onSurveyActivated(surveyId: String) {
-    workbenchHooks?.onSurveyActivated(surveyId)
-  }
-
-  override fun onScreenRequested(screen: AppScreen) {
-    if (screen == AppScreen.SIGN_IN) closeDrawerAndProfile()
-    navigator.resetTo(screen.toRoute())
-  }
-
-  override fun onSurveyOpened() {
-    closeDrawerAndProfile()
-    showMainSurvey()
-  }
-
-  override fun onReturnToSurveyList() {
-    closeDrawerAndProfile()
-    showMainSurvey(MobileRoute.DownloadedSurveys)
-  }
-
-  override fun onSignedOut() {
-    closeDrawerAndProfile()
-  }
-
-  override fun onSignedOutElsewhere() {
-    if (currentRoute == MobileRoute.SignIn) return
-    closeDrawerAndProfile()
-    notices.clear()
-    navigator.resetTo(MobileRoute.SignIn)
-  }
-
-  override fun onMapShown() {
-    mainViewMode = MainSurveyViewMode.MAP
-  }
-
-  override fun onNavigationStarted() {
-    closeDrawerAndProfile()
-    mainViewMode = MainSurveyViewMode.MAP
-    showMainSurvey()
-  }
-
-  override fun onUploadsOpened() {
-    closeDrawerAndProfile()
-    showMainSurvey(MobileRoute.Uploads)
-  }
-
-  override fun onFormsSheetOpened() {
-    closeDrawerAndProfile()
-  }
-
-  override fun onListShown() {
-    mainViewMode = MainSurveyViewMode.LIST
-  }
-
-  /** The form shows over the Main Survey as soon as data collection reports it open. */
-  override fun onFormOpened() {
-    closeDrawerAndProfile()
   }
 
   private fun closeDrawerAndProfile() {

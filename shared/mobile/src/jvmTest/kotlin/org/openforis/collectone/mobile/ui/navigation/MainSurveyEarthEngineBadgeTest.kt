@@ -102,23 +102,39 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
           newNormalizedX: Float,
           newNormalizedY: Float,
           coordinatesLabel: String?,
-        ) {}
+        ) {
+          // No-op in test stub.
+        }
 
-        override fun startNavigationToEntity(entityId: String) {}
+        override fun startNavigationToEntity(entityId: String) {
+          // No-op in test stub.
+        }
 
-        override fun startNavigationToSubmission(submissionId: String) {}
+        override fun startNavigationToSubmission(submissionId: String) {
+          // No-op in test stub.
+        }
 
         override fun startNavigationToPlace(
           place: org.openforis.collectone.app.domain.model.SurveyPlaceItem
-        ) {}
+        ) {
+          // No-op in test stub.
+        }
 
-        override fun toggleNavigationToEntity(entityId: String) {}
+        override fun toggleNavigationToEntity(entityId: String) {
+          // No-op in test stub.
+        }
 
-        override fun toggleNavigationToSubmission(submissionId: String) {}
+        override fun toggleNavigationToSubmission(submissionId: String) {
+          // No-op in test stub.
+        }
 
-        override fun stopNavigation() {}
+        override fun stopNavigation() {
+          // No-op in test stub.
+        }
 
-        override fun stepUserTowardNavigationTarget(stepFraction: Float) {}
+        override fun stepUserTowardNavigationTarget(stepFraction: Float) {
+          // No-op in test stub.
+        }
       },
     mapActions = state.viewModels.surveyMap,
     mapImageryActions = state.viewModels.surveyMapImagery,

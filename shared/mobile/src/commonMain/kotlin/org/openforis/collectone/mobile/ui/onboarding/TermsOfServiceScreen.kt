@@ -102,40 +102,7 @@ fun TermsOfServiceScreen(
     rememberHasScrolledToBottom(termsScrollState, resetKey = uiState.profile.email)
 
   Scaffold(
-    topBar = {
-      TopAppBar(
-        title = {
-          Column {
-            Text(
-              text = stringResource(Res.string.mobile_terms_of_service_title),
-              style = MaterialTheme.typography.titleMedium,
-              fontWeight = FontWeight.Bold,
-            )
-            if (uiState.profile.email.isNotBlank()) {
-              Text(
-                text = stringResource(Res.string.mobile_tos_signed_in_as, uiState.profile.email),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          }
-        },
-        navigationIcon = {
-          IconButton(onClick = onBack) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-              contentDescription = stringResource(Res.string.mobile_back),
-            )
-          }
-        },
-        colors =
-          TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-          ),
-      )
-    },
+    topBar = { TermsOfServiceTopBar(userEmail = uiState.profile.email, onBack = onBack) },
     bottomBar = {
       if (!readOnly) {
         TermsOfServiceBottomBar(
@@ -178,6 +145,43 @@ fun TermsOfServiceScreen(
       }
     }
   }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TermsOfServiceTopBar(userEmail: String, onBack: () -> Unit) {
+  TopAppBar(
+    title = {
+      Column {
+        Text(
+          text = stringResource(Res.string.mobile_terms_of_service_title),
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Bold,
+        )
+        if (userEmail.isNotBlank()) {
+          Text(
+            text = stringResource(Res.string.mobile_tos_signed_in_as, userEmail),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    },
+    navigationIcon = {
+      IconButton(onClick = onBack) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = stringResource(Res.string.mobile_back),
+        )
+      }
+    },
+    colors =
+      TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+      ),
+  )
 }
 
 @Composable

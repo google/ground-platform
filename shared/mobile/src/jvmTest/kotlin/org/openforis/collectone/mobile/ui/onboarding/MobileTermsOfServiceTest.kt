@@ -53,7 +53,9 @@ class MobileTermsOfServiceTest {
     var acceptCount = 0
     var declineCount = 0
 
-    override fun signInWithGoogle() {}
+    override fun signInWithGoogle() {
+      // No-op in test stub.
+    }
 
     override fun setTermsChecked(checked: Boolean) {
       onTermsChecked(checked)
@@ -67,25 +69,45 @@ class MobileTermsOfServiceTest {
       declineCount++
     }
 
-    override fun navigateBackFromDownloadSurvey() {}
+    override fun navigateBackFromDownloadSurvey() {
+      // No-op in test stub.
+    }
 
-    override fun confirmSignOut() {}
+    override fun confirmSignOut() {
+      // No-op in test stub.
+    }
 
-    override fun dismissSignOutPrompt() {}
+    override fun dismissSignOutPrompt() {
+      // No-op in test stub.
+    }
 
-    override fun updateSearchQuery(query: String) {}
+    override fun updateSearchQuery(query: String) {
+      // No-op in test stub.
+    }
 
-    override fun clearSearchQuery() {}
+    override fun clearSearchQuery() {
+      // No-op in test stub.
+    }
 
-    override fun downloadSurvey(surveyId: String) {}
+    override fun downloadSurvey(surveyId: String) {
+      // No-op in test stub.
+    }
 
-    override fun promptRemoveDownloadedSurvey(surveyId: String) {}
+    override fun promptRemoveDownloadedSurvey(surveyId: String) {
+      // No-op in test stub.
+    }
 
-    override fun confirmRemoveDownloadedSurvey() {}
+    override fun confirmRemoveDownloadedSurvey() {
+      // No-op in test stub.
+    }
 
-    override fun dismissRemoveDownloadedSurvey() {}
+    override fun dismissRemoveDownloadedSurvey() {
+      // No-op in test stub.
+    }
 
-    override fun openSurvey(surveyId: String) {}
+    override fun openSurvey(surveyId: String) {
+      // No-op in test stub.
+    }
   }
 
   @Test

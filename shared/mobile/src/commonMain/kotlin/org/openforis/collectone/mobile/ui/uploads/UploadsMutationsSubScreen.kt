@@ -125,75 +125,14 @@ internal fun UploadsMutationsSubScreen(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
-    // Top Header: Left-aligned Back Arrow + Title + Sync All (if pending/failed)
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        IconButton(onClick = onBack) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-            contentDescription = stringResource(Res.string.mobile_back),
-          )
-        }
-        Icon(
-          imageVector = Icons.Outlined.CloudUpload,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(20.dp),
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-        Text(
-          text = stringResource(Res.string.mobile_uploads_title),
-          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.onSurface,
-        )
-      }
+    UploadsHeader(
+      outboxMutationCount = uiState.outboxMutationCount,
+      pendingActivityRecordCount = uiState.pendingActivityRecordCount,
+      onBack = onBack,
+      onSyncAll = actions::syncAllOutboxMutations,
+      onInspectLocalDatabase = onInspectLocalDatabase,
+    )
 
-      if (onInspectLocalDatabase != null) {
-        IconButton(onClick = onInspectLocalDatabase) {
-          Icon(
-            imageVector = Icons.Outlined.BugReport,
-            contentDescription = stringResource(Res.string.mobile_debug_inspect_database),
-          )
-        }
-      }
-
-      if (uiState.outboxMutationCount > 0 || uiState.pendingActivityRecordCount > 0) {
-        FilledTonalButton(
-          onClick = { actions.syncAllOutboxMutations() },
-          shape = MaterialTheme.shapes.small,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.CloudUpload,
-            contentDescription = null,
-            modifier = Modifier.size(13.dp),
-          )
-          Spacer(modifier = Modifier.width(4.dp))
-          Text(
-            text =
-              if (uiState.outboxMutationCount > 0) {
-                stringResource(
-                  Res.string.mobile_uploads_sync_all_count,
-                  uiState.outboxMutationCount,
-                )
-              } else {
-                stringResource(Res.string.mobile_uploads_sync_all)
-              },
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-          )
-        }
-      }
-    }
-
-    // Activity records (e.g. PDF receipts) saved offline upload with the next sync.
     val pendingActivityRecords = uiState.pendingActivityRecordCount
     if (pendingActivityRecords > 0) {
       Text(
@@ -208,113 +147,223 @@ internal fun UploadsMutationsSubScreen(
       )
     }
 
-    // Status Filter Chips Row: Pending | In progress | Uploaded | Failed
-    Row(
-      modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      UploadStatusFilter.entries.forEach { filter ->
-        val isSelected = activeFilter == filter
-        val count = uiState.uploadCountForFilter(filter)
-        FlatFilterChip(
-          selected = isSelected,
-          onClick = { actions.toggleUploadStatusFilter(filter) },
-          label = {
-            Text(
-              text =
-                stringResource(
-                  Res.string.mobile_upload_filter_chip,
-                  uploadStatusFilterLabel(filter),
-                  count,
-                ),
-              style =
-                MaterialTheme.typography.labelSmall.copy(
-                  fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                ),
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              softWrap = false,
-            )
-          },
-          leadingIcon =
-            if (isSelected) {
-              {
-                Icon(
-                  imageVector = Icons.Outlined.Check,
-                  contentDescription = null,
-                  modifier = Modifier.size(14.dp),
-                )
-              }
-            } else {
-              null
-            },
-        )
-      }
-    }
+    UploadsStatusFilterRow(uiState = uiState, activeFilter = activeFilter, actions = actions)
 
-    // Entity filter (opened from a map feature's details): removable chip naming the feature.
     val entityFilter = uiState.uploadsEntityFilter
     if (entityFilter != null) {
-      InputChip(
-        selected = true,
-        onClick = { actions.clearUploadsEntityFilter() },
-        label = { Text(text = entityFilter.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = {
-          EntityGeometryIcon(entity = entityFilter, size = InputChipDefaults.IconSize)
-        },
-        trailingIcon = {
-          Icon(
-            imageVector = Icons.Outlined.Close,
-            contentDescription = stringResource(Res.string.mobile_uploads_show_all_features),
-            modifier = Modifier.size(InputChipDefaults.IconSize),
-          )
-        },
+      UploadsEntityFilterChip(
+        entityFilter = entityFilter,
+        onClear = actions::clearUploadsEntityFilter,
       )
     }
 
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-    // Compact List of User-Friendly Upload Items
     if (filteredMutations.isEmpty()) {
-      Box(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        Text(
-          text =
-            when {
-              activeFilter != null -> uploadsEmptyMessage(activeFilter)
-              entityFilter != null -> stringResource(Res.string.mobile_uploads_empty_for_feature)
-              else -> stringResource(Res.string.mobile_uploads_empty)
-            },
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
+      UploadsEmptyState(activeFilter = activeFilter, hasEntityFilter = entityFilter != null)
+    } else {
+      UploadsMutationList(
+        mutations = filteredMutations,
+        onOpenSubmission = onOpenSubmission,
+        onOpenEntity = onOpenEntity,
+        onBack = onBack,
+        onSyncNow = actions::syncMutationNow,
+      )
+    }
+  }
+}
+
+@Composable
+private fun UploadsHeader(
+  outboxMutationCount: Int,
+  pendingActivityRecordCount: Int,
+  onBack: () -> Unit,
+  onSyncAll: () -> Unit,
+  onInspectLocalDatabase: (() -> Unit)?,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(
+      modifier = Modifier.weight(1f),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      IconButton(onClick = onBack) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = stringResource(Res.string.mobile_back),
         )
       }
-    } else {
-      val groupedEntries = groupMutationsBySubmission(filteredMutations)
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        groupedEntries.forEach { entry ->
-          val mutation = entry.primary
-          UploadMutationRowCard(
-            mutation = mutation,
-            steps = entry.steps,
-            onOpen = {
-              val submissionId = mutation.submissionId
-              if (submissionId != null) {
-                onOpenSubmission(submissionId)
-              } else if (mutation.entityId.isNotBlank()) {
-                onOpenEntity(mutation.entityId)
-              } else {
-                onBack()
-              }
-            },
-            onSyncNow = { actions.syncMutationNow(mutation.id) },
-          )
-        }
+      Icon(
+        imageVector = Icons.Outlined.CloudUpload,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(20.dp),
+      )
+      Spacer(modifier = Modifier.width(4.dp))
+      Text(
+        text = stringResource(Res.string.mobile_uploads_title),
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+
+    if (onInspectLocalDatabase != null) {
+      IconButton(onClick = onInspectLocalDatabase) {
+        Icon(
+          imageVector = Icons.Outlined.BugReport,
+          contentDescription = stringResource(Res.string.mobile_debug_inspect_database),
+        )
       }
+    }
+
+    if (outboxMutationCount > 0 || pendingActivityRecordCount > 0) {
+      FilledTonalButton(
+        onClick = onSyncAll,
+        shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.CloudUpload,
+          contentDescription = null,
+          modifier = Modifier.size(13.dp),
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+          text =
+            if (outboxMutationCount > 0) {
+              stringResource(Res.string.mobile_uploads_sync_all_count, outboxMutationCount)
+            } else {
+              stringResource(Res.string.mobile_uploads_sync_all)
+            },
+          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun UploadsStatusFilterRow(
+  uiState: UploadsUiState,
+  activeFilter: UploadStatusFilter?,
+  actions: UploadsActions,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    UploadStatusFilter.entries.forEach { filter ->
+      val isSelected = activeFilter == filter
+      val count = uiState.uploadCountForFilter(filter)
+      FlatFilterChip(
+        selected = isSelected,
+        onClick = { actions.toggleUploadStatusFilter(filter) },
+        label = {
+          Text(
+            text =
+              stringResource(
+                Res.string.mobile_upload_filter_chip,
+                uploadStatusFilterLabel(filter),
+                count,
+              ),
+            style =
+              MaterialTheme.typography.labelSmall.copy(
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+              ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+          )
+        },
+        leadingIcon =
+          if (isSelected) {
+            {
+              Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+              )
+            }
+          } else {
+            null
+          },
+      )
+    }
+  }
+}
+
+@Composable
+private fun UploadsEntityFilterChip(
+  entityFilter: org.openforis.collectone.app.domain.model.GeospatialEntityItem,
+  onClear: () -> Unit,
+) {
+  InputChip(
+    selected = true,
+    onClick = onClear,
+    label = { Text(text = entityFilter.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    leadingIcon = { EntityGeometryIcon(entity = entityFilter, size = InputChipDefaults.IconSize) },
+    trailingIcon = {
+      Icon(
+        imageVector = Icons.Outlined.Close,
+        contentDescription = stringResource(Res.string.mobile_uploads_show_all_features),
+        modifier = Modifier.size(InputChipDefaults.IconSize),
+      )
+    },
+  )
+}
+
+@Composable
+private fun UploadsEmptyState(activeFilter: UploadStatusFilter?, hasEntityFilter: Boolean) {
+  Box(
+    modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text(
+      text =
+        when {
+          activeFilter != null -> uploadsEmptyMessage(activeFilter)
+          hasEntityFilter -> stringResource(Res.string.mobile_uploads_empty_for_feature)
+          else -> stringResource(Res.string.mobile_uploads_empty)
+        },
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+@Composable
+private fun UploadsMutationList(
+  mutations: List<MutationLogItem>,
+  onOpenSubmission: (submissionId: String) -> Unit,
+  onOpenEntity: (entityId: String) -> Unit,
+  onBack: () -> Unit,
+  onSyncNow: (mutationId: String) -> Unit,
+) {
+  val groupedEntries = groupMutationsBySubmission(mutations)
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    groupedEntries.forEach { entry ->
+      val mutation = entry.primary
+      UploadMutationRowCard(
+        mutation = mutation,
+        steps = entry.steps,
+        onOpen = {
+          val submissionId = mutation.submissionId
+          if (submissionId != null) {
+            onOpenSubmission(submissionId)
+          } else if (mutation.entityId.isNotBlank()) {
+            onOpenEntity(mutation.entityId)
+          } else {
+            onBack()
+          }
+        },
+        onSyncNow = { onSyncNow(mutation.id) },
+      )
     }
   }
 }
@@ -365,14 +414,6 @@ internal fun UploadMutationRowCard(
   steps: List<MutationLogItem> = emptyList(),
 ) {
   val statusFilter = mutation.uploadStatusFilter
-  val badgeTone =
-    when (statusFilter) {
-      UploadStatusFilter.UPLOADED -> BadgeTone.PRIMARY
-      UploadStatusFilter.IN_PROGRESS -> BadgeTone.TERTIARY
-      UploadStatusFilter.PENDING -> BadgeTone.NEUTRAL
-      UploadStatusFilter.FAILED -> BadgeTone.WARNING
-    }
-
   OutlinedCard(
     onClick = onOpen,
     modifier = Modifier.fillMaxWidth(),
@@ -393,137 +434,169 @@ internal fun UploadMutationRowCard(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
       verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-      // Line 1: User-friendly action + title on left, compact status pill on right
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+      UploadMutationCardTitleRow(mutation = mutation, statusFilter = statusFilter)
+      UploadMutationCardSubtitleRow(
+        mutation = mutation,
+        statusFilter = statusFilter,
+        onSyncNow = onSyncNow,
+      )
+      if (steps.isNotEmpty()) {
+        UploadMutationStepsList(steps = steps)
+      }
+      UploadMutationProgressOrError(mutation = mutation, statusFilter = statusFilter)
+    }
+  }
+}
+
+@Composable
+private fun UploadMutationCardTitleRow(
+  mutation: MutationLogItem,
+  statusFilter: UploadStatusFilter,
+) {
+  val badgeTone =
+    when (statusFilter) {
+      UploadStatusFilter.UPLOADED -> BadgeTone.PRIMARY
+      UploadStatusFilter.IN_PROGRESS -> BadgeTone.TERTIARY
+      UploadStatusFilter.PENDING -> BadgeTone.NEUTRAL
+      UploadStatusFilter.FAILED -> BadgeTone.WARNING
+    }
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = "${stringResource(mutation.operationKind.labelRes)} • ${mutation.title}",
+      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+      color = MaterialTheme.colorScheme.onSurface,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f).padding(end = 6.dp),
+    )
+    if (statusFilter == UploadStatusFilter.FAILED) {
+      Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
       ) {
         Text(
-          text = "${stringResource(mutation.operationKind.labelRes)} • ${mutation.title}",
-          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f).padding(end = 6.dp),
+          text = uploadStatusFilterLabel(statusFilter),
+          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+          modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
         )
+      }
+    } else {
+      TonalBadge(text = uploadStatusFilterLabel(statusFilter), tone = badgeTone)
+    }
+  }
+}
 
-        if (statusFilter == UploadStatusFilter.FAILED) {
-          Surface(
-            shape = RoundedCornerShape(4.dp),
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-          ) {
-            Text(
-              text = uploadStatusFilterLabel(statusFilter),
-              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-              modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-            )
-          }
-        } else {
-          TonalBadge(text = uploadStatusFilterLabel(statusFilter), tone = badgeTone)
+@Composable
+private fun UploadMutationCardSubtitleRow(
+  mutation: MutationLogItem,
+  statusFilter: UploadStatusFilter,
+  onSyncNow: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = "${mutation.targetLabel} • ${mutation.compactTimestamp}",
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f).padding(end = 6.dp),
+    )
+
+    if (mutation.isOutbox) {
+      Surface(
+        onClick = onSyncNow,
+        shape = RoundedCornerShape(4.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+      ) {
+        Row(
+          modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+          Icon(
+            imageVector =
+              if (statusFilter == UploadStatusFilter.FAILED) Icons.Outlined.Refresh
+              else Icons.Outlined.CloudUpload,
+            contentDescription = null,
+            modifier = Modifier.size(11.dp),
+          )
+          Text(
+            text =
+              if (statusFilter == UploadStatusFilter.FAILED) {
+                stringResource(Res.string.mobile_retry)
+              } else {
+                stringResource(Res.string.mobile_upload)
+              },
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+          )
         }
       }
+    }
+  }
+}
 
-      // Line 2: Target entity label + timestamp on left, compact Retry/Upload action on right
+@Composable
+private fun UploadMutationStepsList(steps: List<MutationLogItem>) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 2.dp),
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
+    steps.forEach { step ->
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(
-          text = "${mutation.targetLabel} • ${mutation.compactTimestamp}",
+          text = "• ${stringResource(step.operationKind.labelRes)}: ${step.title}",
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f).padding(end = 6.dp),
         )
-
-        if (mutation.isOutbox) {
-          Surface(
-            onClick = onSyncNow,
-            shape = RoundedCornerShape(4.dp),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-          ) {
-            Row(
-              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-              Icon(
-                imageVector =
-                  if (statusFilter == UploadStatusFilter.FAILED) {
-                    Icons.Outlined.Refresh
-                  } else {
-                    Icons.Outlined.CloudUpload
-                  },
-                contentDescription = null,
-                modifier = Modifier.size(11.dp),
-              )
-              Text(
-                text =
-                  if (statusFilter == UploadStatusFilter.FAILED) {
-                    stringResource(Res.string.mobile_retry)
-                  } else {
-                    stringResource(Res.string.mobile_upload)
-                  },
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-              )
-            }
-          }
-        }
-      }
-
-      if (steps.isNotEmpty()) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 2.dp),
-          verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-          steps.forEach { step ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = "• ${stringResource(step.operationKind.labelRes)}: ${step.title}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 6.dp),
-              )
-              Text(
-                text = uploadStatusFilterLabel(step.uploadStatusFilter),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-              )
-            }
-          }
-        }
-      }
-
-      if (mutation.state == MutationSyncState.UPLOADING) {
-        LinearProgressIndicator(
-          progress = { 0.74f },
-          modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
-          color = MaterialTheme.colorScheme.primary,
-          trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        Text(
+          text = uploadStatusFilterLabel(step.uploadStatusFilter),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
         )
-      } else if (statusFilter == UploadStatusFilter.FAILED) {
-        failureText(mutation)?.let { failure ->
-          Text(
-            text = failure,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.error,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
       }
+    }
+  }
+}
+
+@Composable
+private fun UploadMutationProgressOrError(
+  mutation: MutationLogItem,
+  statusFilter: UploadStatusFilter,
+) {
+  if (mutation.state == MutationSyncState.UPLOADING) {
+    LinearProgressIndicator(
+      progress = { 0.74f },
+      modifier = Modifier.fillMaxWidth().height(3.dp).clip(CircleShape),
+      color = MaterialTheme.colorScheme.primary,
+      trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    )
+  } else if (statusFilter == UploadStatusFilter.FAILED) {
+    failureText(mutation)?.let { failure ->
+      Text(
+        text = failure,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
   }
 }

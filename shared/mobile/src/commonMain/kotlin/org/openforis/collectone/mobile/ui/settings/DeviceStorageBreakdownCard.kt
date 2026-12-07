@@ -162,7 +162,6 @@ fun DeviceStorageBreakdownChart(storage: DeviceStorageInfo, modifier: Modifier =
   val imageryFrac = storage.imageryFraction
   val dataFrac = storage.dataFraction
   val otherFrac = storage.otherUsedFraction
-  val freeFrac = storage.freeFraction
 
   Box(modifier = modifier.clip(RoundedCornerShape(8.dp)).background(freeColor)) {
     Canvas(modifier = Modifier.fillMaxSize()) {

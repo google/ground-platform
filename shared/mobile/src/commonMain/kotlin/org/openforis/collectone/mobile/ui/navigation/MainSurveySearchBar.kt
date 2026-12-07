@@ -353,8 +353,6 @@ internal fun MobileUploadStatusButton(
 ) {
   val uploadingCount = counts.uploading
   val failedCount = counts.failed
-  val syncedCount = counts.synced
-  val clock = LocalClock.current
   var showDetails by remember { mutableStateOf(false) }
 
   val (icon, tint, desc) =
@@ -384,10 +382,7 @@ internal fun MobileUploadStatusButton(
     }
 
   Box(modifier = modifier) {
-    IconButton(
-      onClick = { showDetails = true },
-      modifier = Modifier.size(36.dp),
-    ) {
+    IconButton(onClick = { showDetails = true }, modifier = Modifier.size(36.dp)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -410,80 +405,89 @@ internal fun MobileUploadStatusButton(
     }
 
     if (showDetails) {
-      DropdownMenu(
-        expanded = showDetails,
-        onDismissRequest = { showDetails = false },
-      ) {
-        DropdownMenuItem(
-          text = {
-            Column(modifier = Modifier.padding(4.dp)) {
-              Text(
-                text = desc,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-              )
-              Spacer(Modifier.height(4.dp))
-              Text(
-                text =
-                  stringResource(
-                    Res.string.mobile_upload_status_summary,
-                    syncedCount,
-                    uploadingCount,
-                    failedCount,
-                  ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-              Spacer(Modifier.height(2.dp))
-              val syncTimeText =
-                if (uploadingCount > 0) {
-                  stringResource(Res.string.mobile_upload_status_syncing_now)
-                } else {
-                  lastSyncedAt?.let {
-                    lastSyncedText(lastSyncedAge(it, clock.now()))
-                  }
-                }
-              if (syncTimeText != null) {
-                Text(
-                  text = syncTimeText,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-              }
-              if (failedCount > 0) {
-                Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
-                  onClick = {
-                    showDetails = false
-                    onRetryFailedUploads()
-                  },
-                  modifier = Modifier.fillMaxWidth(),
-                ) {
-                  Text(
-                    stringResource(Res.string.mobile_retry_failed_uploads),
-                    style = MaterialTheme.typography.labelSmall,
-                  )
-                }
-              }
-              Spacer(Modifier.height(8.dp))
-              OutlinedButton(
-                onClick = {
-                  showDetails = false
-                  onOpenUploads()
-                },
-                modifier = Modifier.fillMaxWidth(),
-              ) {
-                Text(
-                  stringResource(Res.string.mobile_view_uploads),
-                  style = MaterialTheme.typography.labelSmall,
-                )
-              }
-            }
-          },
-          onClick = {},
-        )
-      }
+      UploadStatusDetailsMenu(
+        description = desc,
+        counts = counts,
+        lastSyncedAt = lastSyncedAt,
+        onDismiss = { showDetails = false },
+        onRetryFailedUploads = {
+          showDetails = false
+          onRetryFailedUploads()
+        },
+        onOpenUploads = {
+          showDetails = false
+          onOpenUploads()
+        },
+      )
     }
+  }
+}
+
+@Composable
+private fun UploadStatusDetailsMenu(
+  description: String,
+  counts: UploadStatusCounts,
+  lastSyncedAt: Instant?,
+  onDismiss: () -> Unit,
+  onRetryFailedUploads: () -> Unit,
+  onOpenUploads: () -> Unit,
+) {
+  val clock = LocalClock.current
+  DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+    DropdownMenuItem(
+      text = {
+        Column(modifier = Modifier.padding(4.dp)) {
+          Text(
+            text = description,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          Spacer(Modifier.height(4.dp))
+          Text(
+            text =
+              stringResource(
+                Res.string.mobile_upload_status_summary,
+                counts.synced,
+                counts.uploading,
+                counts.failed,
+              ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(Modifier.height(2.dp))
+          val syncTimeText =
+            if (counts.uploading > 0) {
+              stringResource(Res.string.mobile_upload_status_syncing_now)
+            } else {
+              lastSyncedAt?.let { lastSyncedText(lastSyncedAge(it, clock.now())) }
+            }
+          if (syncTimeText != null) {
+            Text(
+              text = syncTimeText,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          if (counts.failed > 0) {
+            Spacer(Modifier.height(8.dp))
+            FilledTonalButton(onClick = onRetryFailedUploads, modifier = Modifier.fillMaxWidth()) {
+              Text(
+                stringResource(Res.string.mobile_retry_failed_uploads),
+                style = MaterialTheme.typography.labelSmall,
+              )
+            }
+          }
+          Spacer(Modifier.height(8.dp))
+          OutlinedButton(onClick = onOpenUploads, modifier = Modifier.fillMaxWidth()) {
+            Text(
+              stringResource(Res.string.mobile_view_uploads),
+              style = MaterialTheme.typography.labelSmall,
+            )
+          }
+        }
+      },
+      onClick = {},
+    )
   }
 }
 

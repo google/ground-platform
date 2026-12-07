@@ -115,97 +115,112 @@ internal fun AvailableFormsModalSheet(
           .padding(horizontal = 16.dp, vertical = 8.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text = stringResource(Res.string.mobile_available_forms_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-          )
-          Text(
-            text = stringResource(Res.string.mobile_available_forms_subtitle),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        SheetCircleIconButton(onClick = { actions.closeAvailableFormsSheet() }) {
-          Icon(
-            imageVector = Icons.Outlined.Close,
-            contentDescription = stringResource(Res.string.mobile_available_forms_close),
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(18.dp),
-          )
-        }
-      }
-
+      AvailableFormsSheetHeader(onClose = actions::closeAvailableFormsSheet)
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
       uiState.mobileForms.forEach { form ->
         val eligibleCount = uiState.eligibleEntitiesForForm(form).size
         val canLaunch = !form.requiresEntity || eligibleCount > 0
+        AvailableFormCard(
+          form = form,
+          canLaunch = canLaunch,
+          onLaunch = { actions.launchFormFromFab(form.id) },
+        )
+      }
+    }
+  }
+}
 
-        OutlinedCard(
-          onClick = { if (canLaunch) actions.launchFormFromFab(form.id) },
-          enabled = canLaunch,
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
-          colors =
-            CardDefaults.outlinedCardColors(
-              containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-            ),
-        ) {
-          Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text(
-              text = form.title,
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface,
-            )
+@Composable
+private fun AvailableFormsSheetHeader(onClose: () -> Unit) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(Res.string.mobile_available_forms_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = stringResource(Res.string.mobile_available_forms_subtitle),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    SheetCircleIconButton(onClick = onClose) {
+      Icon(
+        imageVector = Icons.Outlined.Close,
+        contentDescription = stringResource(Res.string.mobile_available_forms_close),
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.size(18.dp),
+      )
+    }
+  }
+}
 
-            if (form.description.isNotBlank()) {
-              Text(
-                text = form.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
+@Composable
+private fun AvailableFormCard(
+  form: FormPreviewItem,
+  canLaunch: Boolean,
+  onLaunch: () -> Unit,
+) {
+  OutlinedCard(
+    onClick = { if (canLaunch) onLaunch() },
+    enabled = canLaunch,
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.outlinedCardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+      ),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Text(
+        text = form.title,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
 
-            // Tertiary details as plain text on the card: how long the form is.
-            Text(
-              text = formLengthText(form),
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+      if (form.description.isNotBlank()) {
+        Text(
+          text = form.description,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
 
-            Button(
-              onClick = { actions.launchFormFromFab(form.id) },
-              enabled = canLaunch,
-              modifier = Modifier.align(Alignment.End),
-            ) {
-              Icon(
-                imageVector = Icons.Outlined.Description,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-              )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text(
-                text = form.ctaLabel,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                softWrap = false,
-              )
-            }
-          }
-        }
+      // Tertiary details as plain text on the card: how long the form is.
+      Text(
+        text = formLengthText(form),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      Button(
+        onClick = onLaunch,
+        enabled = canLaunch,
+        modifier = Modifier.align(Alignment.End),
+      ) {
+        Icon(
+          imageVector = Icons.Outlined.Description,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+          text = form.ctaLabel,
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          softWrap = false,
+        )
       }
     }
   }

@@ -86,152 +86,168 @@ fun SignInScreen(
   isOnline: Boolean = true,
   notice: String? = null,
 ) {
-  val surfaceColor = MaterialTheme.colorScheme.surface
-  val brandFont = LocalAppBrandFontFamily.current
-
   Column(
     modifier =
       Modifier.fillMaxSize()
-        .background(surfaceColor)
+        .background(MaterialTheme.colorScheme.surface)
         .verticalScroll(rememberScrollState())
         .padding(horizontal = 24.dp, vertical = 22.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.SpaceBetween,
   ) {
-    // Top Brand Header
+    SignInBrandHeader()
+    Spacer(modifier = Modifier.height(10.dp))
+    SignInIllustrationCard()
+    Spacer(modifier = Modifier.height(10.dp))
+    SignInActionsSection(
+      languageSelector = languageSelector,
+      isOnline = isOnline,
+      notice = notice,
+      isSigningIn = isSigningIn,
+      onSignIn = onSignIn,
+    )
+  }
+}
+
+@Composable
+private fun SignInBrandHeader() {
+  val brandFont = LocalAppBrandFontFamily.current
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Spacer(modifier = Modifier.height(4.dp))
+    CloudAcaciaLogo(modifier = Modifier.size(68.dp))
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-      Spacer(modifier = Modifier.height(4.dp))
-      CloudAcaciaLogo(modifier = Modifier.size(68.dp))
-      Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
-        Text(
-          text = "OPEN FORIS",
-          style =
-            MaterialTheme.typography.labelSmall.copy(
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              fontWeight = FontWeight.Bold,
-              letterSpacing = 1.4.sp,
-            ),
-        )
-        Text(
-          text = "Collect One",
-          style =
-            MaterialTheme.typography.headlineMedium.copy(
-              fontFamily = brandFont,
-              color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.ExtraBold,
-              letterSpacing = 0.6.sp,
-            ),
-        )
-      }
       Text(
-        text = stringResource(Res.string.mobile_sign_in_tagline),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-      )
-    }
-
-    Spacer(modifier = Modifier.height(10.dp))
-
-    // Center Field Survey Illustration Card
-    Card(
-      modifier = Modifier.fillMaxWidth(),
-      shape = MaterialTheme.shapes.large,
-      colors =
-        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-      Column(
-        modifier = Modifier.padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        // Stylized naturalistic mission & field survey illustration
-        MissionGraphic(modifier = Modifier.fillMaxWidth().height(152.dp))
-
-        Text(
-          text = stringResource(Res.string.mobile_sign_in_prompt),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-        )
-      }
-    }
-
-    Spacer(modifier = Modifier.height(10.dp))
-
-    // Language Selector matching ground-android's SettingsSelectItem + Bottom Sign-In Actions
-    Column(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      languageSelector()
-
-      val displayNotice =
-        if (!isOnline) {
-          stringResource(Res.string.mobile_sign_in_offline_error)
-        } else {
-          notice?.takeIf { it.isNotBlank() }
-        }
-      displayNotice?.let { message ->
-        Text(
-          text = message,
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.error,
-          textAlign = TextAlign.Center,
-          modifier =
-            Modifier.testTag(SIGN_IN_NOTICE_TAG).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-      }
-
-      OutlinedButton(
-        onClick = onSignIn,
-        enabled = !isSigningIn,
-        modifier = Modifier.fillMaxWidth().height(52.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        colors =
-          ButtonDefaults.outlinedButtonColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+        text = "OPEN FORIS",
+        style =
+          MaterialTheme.typography.labelSmall.copy(
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.4.sp,
           ),
-      ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          if (isSigningIn) {
-            CircularProgressIndicator(
-              modifier = Modifier.size(20.dp),
-              strokeWidth = 2.dp,
-              color = MaterialTheme.colorScheme.primary,
-            )
-          } else {
-            GoogleLogoIcon(size = 20.dp)
-          }
-          Text(
-            text =
-              if (isSigningIn) stringResource(Res.string.mobile_sign_in_signing_in)
-              else stringResource(UiRes.string.sign_in_with_google),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold,
-          )
-        }
-      }
-
+      )
       Text(
-        text = stringResource(Res.string.mobile_sign_in_google_accounts_only),
-        style = MaterialTheme.typography.labelSmall,
+        text = "Collect One",
+        style =
+          MaterialTheme.typography.headlineMedium.copy(
+            fontFamily = brandFont,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 0.6.sp,
+          ),
+      )
+    }
+    Text(
+      text = stringResource(Res.string.mobile_sign_in_tagline),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+  }
+}
+
+@Composable
+private fun SignInIllustrationCard() {
+  Card(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large,
+    colors =
+      CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+  ) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      MissionGraphic(modifier = Modifier.fillMaxWidth().height(152.dp))
+      Text(
+        text = stringResource(Res.string.mobile_sign_in_prompt),
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
       )
     }
+  }
+}
+
+@Composable
+private fun SignInActionsSection(
+  languageSelector: @Composable () -> Unit,
+  isOnline: Boolean,
+  notice: String?,
+  isSigningIn: Boolean,
+  onSignIn: () -> Unit,
+) {
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    languageSelector()
+
+    val displayNotice =
+      if (!isOnline) {
+        stringResource(Res.string.mobile_sign_in_offline_error)
+      } else {
+        notice?.takeIf { it.isNotBlank() }
+      }
+    displayNotice?.let { message ->
+      Text(
+        text = message,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        modifier =
+          Modifier.testTag(SIGN_IN_NOTICE_TAG).semantics { liveRegion = LiveRegionMode.Polite },
+      )
+    }
+
+    OutlinedButton(
+      onClick = onSignIn,
+      enabled = !isSigningIn,
+      modifier = Modifier.fillMaxWidth().height(52.dp),
+      shape = MaterialTheme.shapes.extraLarge,
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+      colors =
+        ButtonDefaults.outlinedButtonColors(
+          containerColor = MaterialTheme.colorScheme.surface,
+          contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        if (isSigningIn) {
+          CircularProgressIndicator(
+            modifier = Modifier.size(20.dp),
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        } else {
+          GoogleLogoIcon(size = 20.dp)
+        }
+        Text(
+          text =
+            if (isSigningIn) stringResource(Res.string.mobile_sign_in_signing_in)
+            else stringResource(UiRes.string.sign_in_with_google),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.onSurface,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+    }
+
+    Text(
+      text = stringResource(Res.string.mobile_sign_in_google_accounts_only),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
   }
 }

@@ -99,7 +99,6 @@ import org.openforis.collectone.mobile.resources.mobile_unavailable
 internal fun SurveyListItemCard(
   survey: SurveyPreviewItem,
   organizationName: String?,
-  isDarkTheme: Boolean,
   onDownloadClick: () -> Unit,
   onRemoveClick: () -> Unit,
   onOpenSurveyClick: () -> Unit,
@@ -134,117 +133,134 @@ internal fun SurveyListItemCard(
     border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
-      Box(modifier = Modifier.fillMaxWidth().height(136.dp)) {
-        // The action row shows the downloaded status, so the thumbnail carries no badge.
-        SurveyMapThumbnail(
-          thumbnail = survey.thumbnail,
-          isDownloaded = false,
-          modifier = Modifier.fillMaxSize().grayscale(survey.isClosed),
-        )
-        if (survey.isClosed) {
-          ClosedSurveyThumbnailScrim()
-        }
-        if (isCurrent || survey.isUnavailable) {
-          Row(
-            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            if (isCurrent) {
-              TonalBadge(
-                text = stringResource(Res.string.mobile_survey_badge_current),
-                tone = BadgeTone.PRIMARY,
-                outlined = true,
-              )
-            }
-            if (survey.isUnavailable) {
-              TonalBadge(
-                text = stringResource(Res.string.mobile_unavailable),
-                tone = BadgeTone.ERROR,
-                outlined = true,
-              )
-            }
-          }
-        }
-        if (survey.isDownloaded) {
-          SurveyCardOverflowMenu(
-            surveyTitle = survey.title,
-            onRemoveClick = onRemoveClick,
-            modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
-          )
-        }
-      }
+      SurveyCardThumbnailHeader(
+        survey = survey,
+        isCurrent = isCurrent,
+        onRemoveClick = onRemoveClick,
+      )
       HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
       Column(
         modifier = Modifier.fillMaxWidth().weight(1f).padding(14.dp),
         verticalArrangement = Arrangement.SpaceBetween,
       ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().grayscale(survey.isClosed),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.Top,
-          ) {
-            Text(
-              text = survey.title,
-              style = MaterialTheme.typography.titleSmall,
-              color = MaterialTheme.colorScheme.onSurface,
-              fontWeight = FontWeight.Bold,
-              maxLines = 2,
-              overflow = TextOverflow.Ellipsis,
-              modifier = Modifier.weight(1f),
-            )
-            SurveyVisibilityIcon(
-              survey = survey,
-              publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
-              privateSubmissionsLabel =
-                stringResource(Res.string.mobile_survey_badge_private_submissions),
-              showTooltip = false,
-            )
-          }
-
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.LocationOn,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(12.dp),
-            )
-            Text(
-              text =
-                if (organizationName != null) {
-                  "${survey.location} · $organizationName"
-                } else {
-                  survey.location
-                },
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.SemiBold,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-
-          Text(
-            text = survey.description.ifBlank { " " },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            lineHeight = 16.sp,
-            minLines = 2,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-
+        SurveyCardDetailsBlock(survey = survey, organizationName = organizationName)
         SurveyCardActionRow(survey = survey, onDownloadClick = onDownloadClick)
       }
     }
+  }
+}
+
+@Composable
+private fun SurveyCardThumbnailHeader(
+  survey: SurveyPreviewItem,
+  isCurrent: Boolean,
+  onRemoveClick: () -> Unit,
+) {
+  Box(modifier = Modifier.fillMaxWidth().height(136.dp)) {
+    // The action row shows the downloaded status, so the thumbnail carries no badge.
+    SurveyMapThumbnail(
+      thumbnail = survey.thumbnail,
+      isDownloaded = false,
+      modifier = Modifier.fillMaxSize().grayscale(survey.isClosed),
+    )
+    if (survey.isClosed) {
+      ClosedSurveyThumbnailScrim()
+    }
+    if (isCurrent || survey.isUnavailable) {
+      Row(
+        modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (isCurrent) {
+          TonalBadge(
+            text = stringResource(Res.string.mobile_survey_badge_current),
+            tone = BadgeTone.PRIMARY,
+            outlined = true,
+          )
+        }
+        if (survey.isUnavailable) {
+          TonalBadge(
+            text = stringResource(Res.string.mobile_unavailable),
+            tone = BadgeTone.ERROR,
+            outlined = true,
+          )
+        }
+      }
+    }
+    if (survey.isDownloaded) {
+      SurveyCardOverflowMenu(
+        surveyTitle = survey.title,
+        onRemoveClick = onRemoveClick,
+        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun SurveyCardDetailsBlock(survey: SurveyPreviewItem, organizationName: String?) {
+  Column(
+    modifier = Modifier.fillMaxWidth().grayscale(survey.isClosed),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      Text(
+        text = survey.title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurface,
+        fontWeight = FontWeight.Bold,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+      SurveyVisibilityIcon(
+        survey = survey,
+        publicDataLabel = stringResource(Res.string.mobile_survey_badge_public_data),
+        privateSubmissionsLabel =
+          stringResource(Res.string.mobile_survey_badge_private_submissions),
+        showTooltip = false,
+      )
+    }
+
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.LocationOn,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(12.dp),
+      )
+      Text(
+        text =
+          if (organizationName != null) {
+            "${survey.location} · $organizationName"
+          } else {
+            survey.location
+          },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+
+    Text(
+      text = survey.description.ifBlank { " " },
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      lineHeight = 16.sp,
+      minLines = 2,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 

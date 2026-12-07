@@ -36,33 +36,61 @@ import org.openforis.collectone.core.forms.ui.AppTheme
 class DownloadSurveyEmptyStateTest {
   private val noOpActions =
     object : OnboardingActions {
-      override fun signInWithGoogle() {}
+      override fun signInWithGoogle() {
+        // No-op in test stub.
+      }
 
-      override fun setTermsChecked(checked: Boolean) {}
+      override fun setTermsChecked(checked: Boolean) {
+        // No-op in test stub.
+      }
 
-      override fun acceptTermsOfService() {}
+      override fun acceptTermsOfService() {
+        // No-op in test stub.
+      }
 
-      override fun declineTermsOfService() {}
+      override fun declineTermsOfService() {
+        // No-op in test stub.
+      }
 
-      override fun navigateBackFromDownloadSurvey() {}
+      override fun navigateBackFromDownloadSurvey() {
+        // No-op in test stub.
+      }
 
-      override fun confirmSignOut() {}
+      override fun confirmSignOut() {
+        // No-op in test stub.
+      }
 
-      override fun dismissSignOutPrompt() {}
+      override fun dismissSignOutPrompt() {
+        // No-op in test stub.
+      }
 
-      override fun updateSearchQuery(query: String) {}
+      override fun updateSearchQuery(query: String) {
+        // No-op in test stub.
+      }
 
-      override fun clearSearchQuery() {}
+      override fun clearSearchQuery() {
+        // No-op in test stub.
+      }
 
-      override fun downloadSurvey(surveyId: String) {}
+      override fun downloadSurvey(surveyId: String) {
+        // No-op in test stub.
+      }
 
-      override fun promptRemoveDownloadedSurvey(surveyId: String) {}
+      override fun promptRemoveDownloadedSurvey(surveyId: String) {
+        // No-op in test stub.
+      }
 
-      override fun confirmRemoveDownloadedSurvey() {}
+      override fun confirmRemoveDownloadedSurvey() {
+        // No-op in test stub.
+      }
 
-      override fun dismissRemoveDownloadedSurvey() {}
+      override fun dismissRemoveDownloadedSurvey() {
+        // No-op in test stub.
+      }
 
-      override fun openSurvey(surveyId: String) {}
+      override fun openSurvey(surveyId: String) {
+        // No-op in test stub.
+      }
     }
 
   @Test
@@ -74,7 +102,6 @@ class DownloadSurveyEmptyStateTest {
             uiState = OnboardingUiState(surveys = emptyList(), searchQuery = "   "),
             actions = noOpActions,
             notice = null,
-            isDarkTheme = false,
           )
         }
       }
@@ -92,7 +119,6 @@ class DownloadSurveyEmptyStateTest {
           uiState = OnboardingUiState(surveys = emptyList(), searchQuery = "  zzqx-survey  "),
           actions = noOpActions,
           notice = null,
-          isDarkTheme = false,
         )
       }
     }
@@ -110,7 +136,6 @@ class DownloadSurveyEmptyStateTest {
           uiState = OnboardingUiState(surveys = emptyList()),
           actions = noOpActions,
           notice = null,
-          isDarkTheme = false,
           syncState = sessionExpired,
           onRetrySync = { retries++ },
         )
@@ -135,7 +160,6 @@ class DownloadSurveyEmptyStateTest {
           uiState = OnboardingUiState(surveys = emptyList(), isOnline = false),
           actions = noOpActions,
           notice = null,
-          isDarkTheme = false,
           syncState = sessionExpired,
         )
       }
@@ -154,7 +178,6 @@ class DownloadSurveyEmptyStateTest {
           uiState = OnboardingUiState(surveys = emptyList(), searchQuery = "zzqx-survey"),
           actions = noOpActions,
           notice = null,
-          isDarkTheme = false,
           syncState = sessionExpired,
         )
       }

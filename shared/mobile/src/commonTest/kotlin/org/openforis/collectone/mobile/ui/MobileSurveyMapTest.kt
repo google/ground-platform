@@ -267,19 +267,20 @@ class MobileSurveyMapTest {
     assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     state.viewModels.surveyMapWayfinding.updateUserGpsLocation(0.50f, 0.50f)
 
-    // 1. Start straight-line navigation to a Geospatial Entity
-    state.viewModels.surveyMapWayfinding.startNavigationToEntity(
-      "00000007-640e-5ed7-9874-4d6b6717f21d"
-    )
+    val initialDist = assertEntityNavigationAndUnits(state)
+    assertStepUserToArrival(state, initialDist)
+    assertSubmissionNavigationAndStop(state)
+    assertSubmissionGeometryFieldBadges(state)
+  }
+
+  private fun assertEntityNavigationAndUnits(state: MobileAppState): Int {
+    val entityId = "00000007-640e-5ed7-9874-4d6b6717f21d"
+    state.viewModels.surveyMapWayfinding.startNavigationToEntity(entityId)
     val entityNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.ENTITY, entityNav.targetKind)
-    assertEquals("00000007-640e-5ed7-9874-4d6b6717f21d", entityNav.targetId)
-    assertTrue(
-      state.viewModels.surveyMap.uiState.value.isNavigatingToEntity(
-        "00000007-640e-5ed7-9874-4d6b6717f21d"
-      )
-    )
+    assertEquals(entityId, entityNav.targetId)
+    assertTrue(state.viewModels.surveyMap.uiState.value.isNavigatingToEntity(entityId))
     assertFalse(state.viewModels.surveyMap.uiState.value.isNavigatingToSubmission("sub-nyr-104-a"))
     assertTrue(entityNav.vector.distanceMeters > 0)
     assertTrue(entityNav.vector.bearingDegrees in 0..359)
@@ -287,7 +288,6 @@ class MobileSurveyMapTest {
       entityNav.vector.distance.unit in setOf(MeasurementUnit.METER, MeasurementUnit.KILOMETER)
     )
 
-    // Verify the survey map draws the navigation line, target, and distance pill
     val entityNavMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertTrue(
       entityNavMap.overlayIds().containsAll(listOf("navigation-line", "navigation-target"))
@@ -295,7 +295,6 @@ class MobileSurveyMapTest {
     val navPill = entityNavMap.markers[SurveyMapIds.NAVIGATION] as SurveyMarker.NavigationPill
     assertEquals(wayfindingBadgeText(entityNav.vector), navPill.text)
 
-    // Verify Imperial unit formatting on active straight-line navigation
     state.viewModels.settings.updateMeasurementUnits(MeasurementUnitSystem.IMPERIAL)
     val imperialNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
@@ -304,9 +303,10 @@ class MobileSurveyMapTest {
       "Expected an Imperial distance but got: ${imperialNav.vector.distance}",
     )
     state.viewModels.settings.updateMeasurementUnits(MeasurementUnitSystem.METRIC)
+    return entityNav.vector.distanceMeters
+  }
 
-    // 2. Simulate walking closer toward the navigation target until arrival
-    val initialDist = entityNav.vector.distanceMeters
+  private fun assertStepUserToArrival(state: MobileAppState, initialDist: Int) {
     state.viewModels.surveyMapWayfinding.stepUserTowardNavigationTarget(stepFraction = 0.5f)
     val closerNav =
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
@@ -319,44 +319,33 @@ class MobileSurveyMapTest {
       assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertTrue(arrivedNav.vector.isArrived)
     assertEquals(0, arrivedNav.vector.estimatedWalkMinutes)
+  }
 
-    // 3. Switch straight-line navigation to a Form Submission
-    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(
-      "00000026-cca2-5594-b83f-02266f40048e"
-    )
+  private fun assertSubmissionNavigationAndStop(state: MobileAppState) {
+    val subId = "00000026-cca2-5594-b83f-02266f40048e"
+    state.viewModels.surveyMapWayfinding.startNavigationToSubmission(subId)
     val subNav = assertNotNull(state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     assertEquals(NavigationTargetKind.SUBMISSION, subNav.targetKind)
-    assertEquals("00000026-cca2-5594-b83f-02266f40048e", subNav.targetId)
-    assertTrue(
-      state.viewModels.surveyMap.uiState.value.isNavigatingToSubmission(
-        "00000026-cca2-5594-b83f-02266f40048e"
-      )
-    )
+    assertEquals(subId, subNav.targetId)
+    assertTrue(state.viewModels.surveyMap.uiState.value.isNavigatingToSubmission(subId))
     assertFalse(
       state.viewModels.surveyMap.uiState.value.isNavigatingToEntity(
         "00000007-640e-5ed7-9874-4d6b6717f21d"
       )
     )
-    assertNotNull(
-      state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmission(
-        "00000026-cca2-5594-b83f-02266f40048e"
-      )
-    )
-
+    assertNotNull(state.viewModels.surveyMapWayfinding.distanceAndBearingToSubmission(subId))
     assertTrue(
       "navigation-line" in state.viewModels.mainSurveyMap(showNavigation = true).overlayIds()
     )
 
-    // 4. Toggle / Stop straight-line navigation
-    state.viewModels.surveyMapWayfinding.toggleNavigationToSubmission(
-      "00000026-cca2-5594-b83f-02266f40048e"
-    )
+    state.viewModels.surveyMapWayfinding.toggleNavigationToSubmission(subId)
     assertEquals(null, state.viewModels.surveyMap.uiState.value.wayfinding.activeNavigation)
     val stoppedMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertFalse("navigation-line" in stoppedMap.overlayIds())
     assertFalse(SurveyMapIds.NAVIGATION in stoppedMap.markers)
+  }
 
-    // 5. Verify distance/wayfinding badge is computed ONLY for geometry fields in a submission
+  private fun assertSubmissionGeometryFieldBadges(state: MobileAppState) {
     val wave3Sub =
       assertNotNull(
         state.viewModels.dataCollection.uiState.value.allSubmissions.firstOrNull {
@@ -394,36 +383,29 @@ class MobileSurveyMapTest {
     val state =
       MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
 
-    // 1. At default zoom (mapZoomDelta == 0f), clustering is inactive; only the 5 entities are
-    // included (form submission geometries are not displayed on the map or in cluster chips)
+    assertDefaultUnclusteredState(state)
+    val initialClusters = assertClusteringThresholdAndInitialClusters(state)
+    val allCluster = assertSurveyWideClusterAndSymbolGroups(state, initialClusters)
+    assertUnmarkedEntityGroupsIntoNoSymbol(state)
+    assertClusterFeatureCountsAndExpansionReset(state, allCluster)
+  }
+
+  private fun assertDefaultUnclusteredState(state: MobileAppState) {
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
     assertEquals(emptyList(), state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters)
-    assertEquals(
-      5,
-      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
-        .size,
-    )
-    assertEquals(
-      5,
-      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
-        .count {
-          it.hasMarkerSymbol
-        },
-    )
-    assertEquals(
-      0,
-      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities
-        .toClusterFeatures(state.viewModels.surveyMap.uiState.value.survey.anchor)
-        .count {
-          !it.hasMarkerSymbol
-        },
-    )
+    val features =
+      state.viewModels.surveyMap.uiState.value.survey.visibleMapEntities.toClusterFeatures(
+        state.viewModels.surveyMap.uiState.value.survey.anchor
+      )
+    assertEquals(5, features.size)
+    assertEquals(5, features.count { it.hasMarkerSymbol })
+    assertEquals(0, features.count { !it.hasMarkerSymbol })
+  }
 
-    // 2. Zooming out up to 2.25 levels (about 13z) keeps features unclustered; zooming out once
-    // more (-3.0f) activates clustering and groups nearby features spatially
+  private fun assertClusteringThresholdAndInitialClusters(
+    state: MobileAppState
+  ): List<org.openforis.collectone.app.domain.model.MapFeatureCluster> {
     repeat(3) { state.viewModels.surveyMap.zoomOutMap() }
     assertEquals(-2.25f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)
@@ -434,9 +416,13 @@ class MobileSurveyMapTest {
     val initialClusters = state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters
     assertTrue(initialClusters.size > 1)
     assertEquals(5, initialClusters.sumOf { it.totalCount })
+    return initialClusters
+  }
 
-    // 3. Zoom out further (-4.5f) so local clusters cover a broader area and merge into a single
-    // survey-wide cluster balloon
+  private fun assertSurveyWideClusterAndSymbolGroups(
+    state: MobileAppState,
+    initialClusters: List<org.openforis.collectone.app.domain.model.MapFeatureCluster>,
+  ): org.openforis.collectone.app.domain.model.MapFeatureCluster {
     repeat(2) { state.viewModels.surveyMap.zoomOutMap() }
     assertEquals(-4.5f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertEquals(1, state.viewModels.surveyMap.uiState.value.survey.mapFeatureClusters.size)
@@ -446,8 +432,6 @@ class MobileSurveyMapTest {
       allCluster.diameterNormalized > initialClusters.maxOf { it.diameterNormalized },
       "Survey-wide cluster at -4.5f should cover a broader spatial area than local clusters at -3.0f",
     )
-
-    // Verify grouping by marker symbol for entity geometries
     assertEquals(3, allCluster.symbolGroups.size)
     assertEquals(listOf("✓", "◐", "○"), allCluster.symbolGroups.map { it.markerSymbol })
     assertEquals(mapOf("✓" to 2, "◐" to 2, "○" to 1), allCluster.countsByMarkerSymbol)
@@ -455,9 +439,10 @@ class MobileSurveyMapTest {
     assertEquals(2, allCluster.countForSymbol("◐"))
     assertEquals(1, allCluster.countForSymbol("○"))
     assertEquals(0, allCluster.noMarkerSymbolCount)
+    return allCluster
+  }
 
-    // 4. Verify an entity without a "marker-symbol" property groups into the no-marker-symbol
-    // ("") group
+  private fun assertUnmarkedEntityGroupsIntoNoSymbol(state: MobileAppState) {
     val rawUnmarkedEntity =
       state.viewModels.dataCollection.uiState.value.survey.entities
         .first()
@@ -485,8 +470,12 @@ class MobileSurveyMapTest {
           )
       )
     assertEquals(1, customGrouped.first { it.isNoSymbolGroup }.count)
+  }
 
-    // 5. Verify feature count + feature states with 0 form submission geometries
+  private fun assertClusterFeatureCountsAndExpansionReset(
+    state: MobileAppState,
+    allCluster: org.openforis.collectone.app.domain.model.MapFeatureCluster,
+  ) {
     assertEquals(5, allCluster.entityFeatureCount)
     assertEquals(
       UiText.Plural(Res.plurals.app_map_features_count, 5, listOf(5)),
@@ -499,12 +488,10 @@ class MobileSurveyMapTest {
     )
     assertEquals(listOf(2, 2, 1), allCluster.entityFeatureStatusChipGroups.map { it.count })
 
-    // When clustering is active, individual entities are omitted from the map
     val clusteredMap = state.viewModels.mainSurveyMap(showNavigation = true)
     assertTrue(clusteredMap.entityFeatures().isEmpty())
     assertTrue(clusteredMap.markers.keys.none { SurveyMapIds.entityIdOf(it) != null })
 
-    // 6. Selecting the cluster balloon immediately zooms and centers to expand it
     state.viewModels.surveyMap.selectCluster(allCluster.id)
     assertEquals("5 map features", state.notices.notice.value)
     assertTrue(state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta > -4.5f)
@@ -516,7 +503,6 @@ class MobileSurveyMapTest {
     )
     assertNull(state.viewModels.surveyMap.uiState.value.selection.selectedClusterId)
 
-    // 7. Resetting zoom exits clustering and restores individual features
     state.viewModels.surveyMap.resetMapZoom()
     assertEquals(0f, state.viewModels.surveyMap.uiState.value.camera.mapZoomDelta)
     assertFalse(state.viewModels.surveyMap.uiState.value.isMapClusteringActive)

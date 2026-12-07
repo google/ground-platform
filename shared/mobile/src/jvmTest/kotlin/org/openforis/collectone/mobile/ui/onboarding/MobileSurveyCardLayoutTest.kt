@@ -208,7 +208,6 @@ class MobileSurveyCardLayoutTest {
               SurveyListItemCard(
                 survey = survey,
                 organizationName = null,
-                isDarkTheme = false,
                 onDownloadClick = {},
                 onRemoveClick = {},
                 onOpenSurveyClick = {},

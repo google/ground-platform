@@ -58,11 +58,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.DeviceStorageInfo
 import org.openforis.collectone.app.domain.model.LANGUAGE_OPTIONS
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.UserSettings
-import org.openforis.collectone.app.domain.model.WEBSITE_URL
 import org.openforis.collectone.app.ui.settings.SettingsActions
 import org.openforis.collectone.app.ui.settings.SettingsUiState
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
@@ -87,9 +85,6 @@ import org.openforis.collectone.mobile.resources.mobile_settings_debug_mode_titl
 import org.openforis.collectone.mobile.resources.mobile_settings_debug_title
 import org.openforis.collectone.mobile.ui.onboarding.SignInScreen
 
-/** Option item for [SettingsSelectItem], matching `Option` in `ground-android`. */
-data class SettingsOption(val label: String, val value: String)
-
 /**
  * Settings screen ported from `org.openforis.collectone.android.ui.settings.SettingsScreen` in
  * `github.com/google/ground-android`.
@@ -104,14 +99,11 @@ fun SettingsScreen(
 ) {
   SettingsScreen(
     settings = uiState.settings,
-    storage = uiState.storage,
     onUploadMediaOverUnmeteredConnectionOnlyChange =
       actions::updateUploadMediaOverUnmeteredConnectionOnly,
     onLanguageChange = actions::updateLanguage,
     onMeasurementUnitsChange = actions::updateMeasurementUnits,
-    onVisitWebsiteClick = { actions.visitWebsite(WEBSITE_URL) },
     onBack = onBack,
-    visitedWebsiteNotice = uiState.visitedWebsiteUrl,
     isDebugMode = isDebugMode,
     onDebugModeChange = onDebugModeChange,
   )
@@ -126,13 +118,10 @@ fun SettingsScreen(
 @Composable
 fun SettingsScreen(
   settings: UserSettings,
-  storage: DeviceStorageInfo? = null,
   onUploadMediaOverUnmeteredConnectionOnlyChange: (Boolean) -> Unit,
   onLanguageChange: (String) -> Unit,
   onMeasurementUnitsChange: (MeasurementUnitSystem) -> Unit,
-  onVisitWebsiteClick: () -> Unit,
   onBack: () -> Unit,
-  visitedWebsiteNotice: String? = null,
   isDebugMode: Boolean = false,
   onDebugModeChange: (Boolean) -> Unit = {},
 ) {
