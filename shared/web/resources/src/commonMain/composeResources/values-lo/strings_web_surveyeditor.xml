@@ -230,7 +230,7 @@
   <string name="surveyeditor_details_cost_max_forms">ແບບຟອມສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">ຄຳຖາມສູງສຸດ / ແບບຟອມ</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">ຄຳຖາມຮູບພາບສູງສຸດ / ແບບຟອມ</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">ລາຍການທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">ອົງປະກອບທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_sample_plots">ແປງຕົວຢ່າງສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_area_vertices">ຈຸດຍອດຂອງພື້ນທີ່ສູງສຸດ</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
@@ -432,8 +432,8 @@
   <string name="surveyeditor_dataset_hide">ເຊື່ອງ</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">ສະແດງ</string>
-  <string name="surveyeditor_dataset_id">ID ຊຸດຂໍ້ມູນ</string>
-  <string name="surveyeditor_dataset_id_supporting">ແບບຟອມໃຊ້ ID ນີ້ເພື່ອຊອກຫາບັນທຶກຈາກຊຸດຂໍ້ມູນນີ້.</string>
+  <string name="surveyeditor_dataset_id">ID ຊັ້ນ ຫຼື ຕາຕະລາງ</string>
+  <string name="surveyeditor_dataset_id_supporting">ແບບຟອມໃຊ້ ID ນີ້ເພື່ອຊອກຫາບັນທຶກຈາກຊັ້ນ ຫຼື ຕາຕະລາງນີ້.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">ສີ</string>
   <!-- %1$d is the line width in pixels. -->

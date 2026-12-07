@@ -284,7 +284,7 @@
   <string name="org_limit_forms_per_survey">Max forms / survey</string>
   <string name="org_limit_questions_per_form">Max questions / form</string>
   <string name="org_limit_photo_questions_per_form">Max photo questions / form</string>
-  <string name="org_limit_predefined_entities">Max predefined entities</string>
+  <string name="org_limit_predefined_entities">Max predefined features</string>
   <string name="org_limit_sample_plots">Max sample plots</string>
   <string name="org_limit_boundary_vertices">Max boundary vertices</string>
   <string name="org_limit_acl_collaborators">Max ACL collaborators</string>
@@ -294,7 +294,7 @@
   <string name="org_limit_submissions_per_feature">Max submissions / feature / user</string>
   <string name="org_cost_weights_title">Platform unit cost weights ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / survey / month</string>
-  <string name="org_cost_weight_entities">USD / 1k entities</string>
+  <string name="org_cost_weight_entities">USD / 1k features</string>
   <string name="org_cost_weight_submissions">USD / 1k submissions</string>
   <string name="org_cost_weight_photo">USD / photo</string>
   <string name="org_cost_controls_save">Save cost controls</string>
@@ -307,7 +307,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">Budget cap: %1$s / mo</string>
   <string name="org_cost_tracked_surveys">Tracked surveys</string>
-  <string name="org_cost_total_entities">Total entities</string>
+  <string name="org_cost_total_entities">Total features</string>
   <string name="org_cost_submissions">Submissions</string>
   <string name="org_cost_photos">Photos recorded</string>
   <!-- %1$d: number of alerts. -->
@@ -321,8 +321,8 @@
   <string name="org_cost_exceeded">Exceeded budget</string>
   <string name="org_cost_within">Within budget</string>
   <plurals name="org_count_entities">
-    <item quantity="one">%1$d entity</item>
-    <item quantity="other">%1$d entities</item>
+    <item quantity="one">%1$d feature</item>
+    <item quantity="other">%1$d features</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="one">%1$d submission</item>

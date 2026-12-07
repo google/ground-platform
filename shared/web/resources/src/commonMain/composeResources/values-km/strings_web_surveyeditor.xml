@@ -432,8 +432,8 @@
   <string name="surveyeditor_dataset_hide">លាក់</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">បង្ហាញ</string>
-  <string name="surveyeditor_dataset_id">ID សំណុំទិន្នន័យ</string>
-  <string name="surveyeditor_dataset_id_supporting">សំណុំបែបបទប្រើ ID នេះ ដើម្បីរកមើលកំណត់ត្រាពីសំណុំទិន្នន័យនេះ។</string>
+  <string name="surveyeditor_dataset_id">ID ស្រទាប់ ឬតារាង</string>
+  <string name="surveyeditor_dataset_id_supporting">សំណុំបែបបទប្រើ ID នេះ ដើម្បីរកមើលកំណត់ត្រាពីស្រទាប់ ឬតារាងនេះ។</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">ពណ៌</string>
   <!-- %1$d is the line width in pixels. -->

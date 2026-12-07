@@ -282,7 +282,7 @@
   <string name="org_limit_forms_per_survey">Máx. de formulários / pesquisa</string>
   <string name="org_limit_questions_per_form">Máx. de perguntas / formulário</string>
   <string name="org_limit_photo_questions_per_form">Máx. de perguntas de foto / formulário</string>
-  <string name="org_limit_predefined_entities">Máx. de entidades predefinidas</string>
+  <string name="org_limit_predefined_entities">Máx. de elementos predefinidos</string>
   <string name="org_limit_sample_plots">Máx. de parcelas amostrais</string>
   <string name="org_limit_boundary_vertices">Máx. de vértices de limite</string>
   <string name="org_limit_acl_collaborators">Máx. de colaboradores na ACL</string>
@@ -292,7 +292,7 @@
   <string name="org_limit_submissions_per_feature">Máx. de envios / elemento / usuário</string>
   <string name="org_cost_weights_title">Pesos de custo unitário da plataforma ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / pesquisa / mês</string>
-  <string name="org_cost_weight_entities">USD / mil entidades</string>
+  <string name="org_cost_weight_entities">USD / mil elementos</string>
   <string name="org_cost_weight_submissions">USD / mil envios</string>
   <string name="org_cost_weight_photo">USD / foto</string>
   <string name="org_cost_controls_save">Salvar controle de custos</string>
@@ -305,7 +305,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">Teto de orçamento: %1$s / mês</string>
   <string name="org_cost_tracked_surveys">Pesquisas acompanhadas</string>
-  <string name="org_cost_total_entities">Total de entidades</string>
+  <string name="org_cost_total_entities">Total de elementos</string>
   <string name="org_cost_submissions">Envios</string>
   <string name="org_cost_photos">Fotos registradas</string>
   <!-- %1$d: number of alerts. -->
@@ -319,8 +319,8 @@
   <string name="org_cost_exceeded">Orçamento excedido</string>
   <string name="org_cost_within">Dentro do orçamento</string>
   <plurals name="org_count_entities">
-    <item quantity="one">%1$d entidade</item>
-    <item quantity="other">%1$d entidades</item>
+    <item quantity="one">%1$d elemento</item>
+    <item quantity="other">%1$d elementos</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="one">%1$d envio</item>

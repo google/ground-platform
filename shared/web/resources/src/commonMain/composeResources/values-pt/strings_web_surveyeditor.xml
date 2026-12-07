@@ -239,7 +239,7 @@
   <string name="surveyeditor_details_cost_max_forms">Máx. de formulários</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">Máx. de perguntas / formulário</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Máx. de perguntas de foto / formulário</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Máx. de entidades predefinidas</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">Máx. de elementos predefinidos</string>
   <string name="surveyeditor_details_cost_max_sample_plots">Máx. de parcelas amostrais</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Máx. de vértices da área</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Máx. de colaboradores na ACL</string>
@@ -450,8 +450,8 @@
   <string name="surveyeditor_dataset_hide">Ocultar</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">Mostrar</string>
-  <string name="surveyeditor_dataset_id">ID do conjunto de dados</string>
-  <string name="surveyeditor_dataset_id_supporting">Os formulários usam este ID para buscar registros deste conjunto de dados.</string>
+  <string name="surveyeditor_dataset_id">ID da camada ou tabela</string>
+  <string name="surveyeditor_dataset_id_supporting">Os formulários usam este ID para buscar registros desta camada ou tabela.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">Cor</string>
   <!-- %1$d is the line width in pixels. -->

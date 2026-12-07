@@ -230,7 +230,7 @@
   <string name="surveyeditor_details_cost_max_forms">Số biểu mẫu tối đa</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">Số câu hỏi tối đa / biểu mẫu</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Số câu hỏi ảnh tối đa / biểu mẫu</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Số mục định sẵn tối đa</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">Số đối tượng định sẵn tối đa</string>
   <string name="surveyeditor_details_cost_max_sample_plots">Số lô mẫu tối đa</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Số đỉnh khu vực tối đa</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Số cộng tác viên ACL tối đa</string>
@@ -432,8 +432,8 @@
   <string name="surveyeditor_dataset_hide">Ẩn</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">Hiện</string>
-  <string name="surveyeditor_dataset_id">ID tập dữ liệu</string>
-  <string name="surveyeditor_dataset_id_supporting">Biểu mẫu dùng ID này để tra cứu bản ghi từ tập dữ liệu này.</string>
+  <string name="surveyeditor_dataset_id">ID lớp hoặc bảng</string>
+  <string name="surveyeditor_dataset_id_supporting">Biểu mẫu dùng ID này để tra cứu bản ghi từ lớp hoặc bảng này.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">Màu</string>
   <!-- %1$d is the line width in pixels. -->

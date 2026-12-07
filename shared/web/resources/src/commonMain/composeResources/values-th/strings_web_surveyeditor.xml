@@ -230,7 +230,7 @@
   <string name="surveyeditor_details_cost_max_forms">แบบฟอร์มสูงสุด</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">รายการที่กำหนดไว้ล่วงหน้าสูงสุด</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
   <string name="surveyeditor_details_cost_max_sample_plots">แปลงตัวอย่างสูงสุด</string>
   <string name="surveyeditor_details_cost_max_area_vertices">จุดยอดของพื้นที่สูงสุด</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
@@ -432,8 +432,8 @@
   <string name="surveyeditor_dataset_hide">ซ่อน</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">แสดง</string>
-  <string name="surveyeditor_dataset_id">ID ชุดข้อมูล</string>
-  <string name="surveyeditor_dataset_id_supporting">แบบฟอร์มใช้ ID นี้เพื่อค้นหาระเบียนจากชุดข้อมูลนี้</string>
+  <string name="surveyeditor_dataset_id">ID ชั้นข้อมูลหรือตาราง</string>
+  <string name="surveyeditor_dataset_id_supporting">แบบฟอร์มใช้ ID นี้เพื่อค้นหาระเบียนจากชั้นข้อมูลหรือตารางนี้</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">สี</string>
   <!-- %1$d is the line width in pixels. -->

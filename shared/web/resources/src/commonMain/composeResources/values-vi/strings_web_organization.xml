@@ -276,7 +276,7 @@
   <string name="org_limit_forms_per_survey">Số biểu mẫu tối đa / khảo sát</string>
   <string name="org_limit_questions_per_form">Số câu hỏi tối đa / biểu mẫu</string>
   <string name="org_limit_photo_questions_per_form">Số câu hỏi ảnh tối đa / biểu mẫu</string>
-  <string name="org_limit_predefined_entities">Số thực thể định sẵn tối đa</string>
+  <string name="org_limit_predefined_entities">Số đối tượng định sẵn tối đa</string>
   <string name="org_limit_sample_plots">Số lô mẫu tối đa</string>
   <string name="org_limit_boundary_vertices">Số đỉnh ranh giới tối đa</string>
   <string name="org_limit_acl_collaborators">Số cộng tác viên ACL tối đa</string>
@@ -286,7 +286,7 @@
   <string name="org_limit_submissions_per_feature">Số bài gửi tối đa / đối tượng / người dùng</string>
   <string name="org_cost_weights_title">Trọng số chi phí đơn vị của nền tảng ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / khảo sát / tháng</string>
-  <string name="org_cost_weight_entities">USD / 1.000 thực thể</string>
+  <string name="org_cost_weight_entities">USD / 1.000 đối tượng</string>
   <string name="org_cost_weight_submissions">USD / 1.000 bài gửi</string>
   <string name="org_cost_weight_photo">USD / ảnh</string>
   <string name="org_cost_controls_save">Lưu kiểm soát chi phí</string>
@@ -299,7 +299,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">Mức trần ngân sách: %1$s / tháng</string>
   <string name="org_cost_tracked_surveys">Khảo sát được theo dõi</string>
-  <string name="org_cost_total_entities">Tổng số thực thể</string>
+  <string name="org_cost_total_entities">Tổng số đối tượng</string>
   <string name="org_cost_submissions">Bài gửi</string>
   <string name="org_cost_photos">Ảnh đã ghi lại</string>
   <!-- %1$d: number of alerts. -->
@@ -313,7 +313,7 @@
   <string name="org_cost_exceeded">Vượt ngân sách</string>
   <string name="org_cost_within">Trong ngân sách</string>
   <plurals name="org_count_entities">
-    <item quantity="other">%1$d thực thể</item>
+    <item quantity="other">%1$d đối tượng</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="other">%1$d bài gửi</item>

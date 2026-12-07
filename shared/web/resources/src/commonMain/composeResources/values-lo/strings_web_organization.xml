@@ -276,7 +276,7 @@
   <string name="org_limit_forms_per_survey">ແບບຟອມສູງສຸດ / ແບບສຳຫຼວດ</string>
   <string name="org_limit_questions_per_form">ຄຳຖາມສູງສຸດ / ແບບຟອມ</string>
   <string name="org_limit_photo_questions_per_form">ຄຳຖາມຮູບພາບສູງສຸດ / ແບບຟອມ</string>
-  <string name="org_limit_predefined_entities">ລາຍການທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
+  <string name="org_limit_predefined_entities">ອົງປະກອບທີ່ກຳນົດໄວ້ລ່ວງໜ້າສູງສຸດ</string>
   <string name="org_limit_sample_plots">ແປງຕົວຢ່າງສູງສຸດ</string>
   <string name="org_limit_boundary_vertices">ຈຸດຍອດຂອບເຂດສູງສຸດ</string>
   <string name="org_limit_acl_collaborators">ຜູ້ຮ່ວມງານ ACL ສູງສຸດ</string>
@@ -286,7 +286,7 @@
   <string name="org_limit_submissions_per_feature">ການສົ່ງຂໍ້ມູນສູງສຸດ / ອົງປະກອບ / ຜູ້ໃຊ້</string>
   <string name="org_cost_weights_title">ນ້ຳໜັກຕົ້ນທຶນຕໍ່ໜ່ວຍຂອງແພລັດຟອມ ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / ແບບສຳຫຼວດ / ເດືອນ</string>
-  <string name="org_cost_weight_entities">USD / 1 ພັນລາຍການ</string>
+  <string name="org_cost_weight_entities">USD / 1 ພັນອົງປະກອບ</string>
   <string name="org_cost_weight_submissions">USD / 1 ພັນການສົ່ງຂໍ້ມູນ</string>
   <string name="org_cost_weight_photo">USD / ຮູບພາບ</string>
   <string name="org_cost_controls_save">ບັນທຶກການຄວບຄຸມຄ່າໃຊ້ຈ່າຍ</string>
@@ -299,7 +299,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">ເພດານງົບປະມານ: %1$s / ເດືອນ</string>
   <string name="org_cost_tracked_surveys">ແບບສຳຫຼວດທີ່ຕິດຕາມ</string>
-  <string name="org_cost_total_entities">ລາຍການທັງໝົດ</string>
+  <string name="org_cost_total_entities">ອົງປະກອບທັງໝົດ</string>
   <string name="org_cost_submissions">ການສົ່ງຂໍ້ມູນ</string>
   <string name="org_cost_photos">ຮູບພາບທີ່ບັນທຶກ</string>
   <!-- %1$d: number of alerts. -->
@@ -313,7 +313,7 @@
   <string name="org_cost_exceeded">ເກີນງົບປະມານ</string>
   <string name="org_cost_within">ຢູ່ໃນງົບປະມານ</string>
   <plurals name="org_count_entities">
-    <item quantity="other">%1$d ລາຍການ</item>
+    <item quantity="other">%1$d ອົງປະກອບ</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="other">%1$d ການສົ່ງຂໍ້ມູນ</item>

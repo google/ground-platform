@@ -450,8 +450,8 @@
   <string name="surveyeditor_dataset_hide">Masquer</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">Afficher</string>
-  <string name="surveyeditor_dataset_id">ID du jeu de données</string>
-  <string name="surveyeditor_dataset_id_supporting">Les formulaires utilisent cet ID pour rechercher des enregistrements dans ce jeu de données.</string>
+  <string name="surveyeditor_dataset_id">ID de la couche ou de la table</string>
+  <string name="surveyeditor_dataset_id_supporting">Les formulaires utilisent cet ID pour rechercher des enregistrements dans cette couche ou cette table.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">Couleur</string>
   <!-- %1$d is the line width in pixels. -->

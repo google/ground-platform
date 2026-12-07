@@ -239,7 +239,7 @@
   <string name="surveyeditor_details_cost_max_forms">Idadi ya juu ya fomu</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">Idadi ya juu ya maswali / fomu</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Idadi ya juu ya maswali ya picha / fomu</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Idadi ya juu ya vitu vilivyobainishwa awali</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">Idadi ya juu ya vipengele vilivyobainishwa awali</string>
   <string name="surveyeditor_details_cost_max_sample_plots">Idadi ya juu ya viwanja vya sampuli</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Idadi ya juu ya vipeo vya eneo</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Idadi ya juu ya washirika wa ACL</string>
@@ -450,8 +450,8 @@
   <string name="surveyeditor_dataset_hide">Ficha</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">Onyesha</string>
-  <string name="surveyeditor_dataset_id">Kitambulisho cha seti ya data</string>
-  <string name="surveyeditor_dataset_id_supporting">Fomu hutumia kitambulisho hiki kutafuta rekodi kutoka kwenye seti hii ya data.</string>
+  <string name="surveyeditor_dataset_id">Kitambulisho cha tabaka au jedwali</string>
+  <string name="surveyeditor_dataset_id_supporting">Fomu hutumia kitambulisho hiki kutafuta rekodi kutoka kwenye tabaka au jedwali hili.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">Rangi</string>
   <!-- %1$d is the line width in pixels. -->

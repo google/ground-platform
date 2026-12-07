@@ -281,7 +281,7 @@
   <string name="org_limit_forms_per_survey">Upeo wa fomu / utafiti</string>
   <string name="org_limit_questions_per_form">Upeo wa maswali / fomu</string>
   <string name="org_limit_photo_questions_per_form">Upeo wa maswali ya picha / fomu</string>
-  <string name="org_limit_predefined_entities">Upeo wa huluki zilizobainishwa awali</string>
+  <string name="org_limit_predefined_entities">Upeo wa vipengele vilivyobainishwa awali</string>
   <string name="org_limit_sample_plots">Upeo wa viwanja vya sampuli</string>
   <string name="org_limit_boundary_vertices">Upeo wa vipeo vya mpaka</string>
   <string name="org_limit_acl_collaborators">Upeo wa washirika wa ACL</string>
@@ -291,7 +291,7 @@
   <string name="org_limit_submissions_per_feature">Upeo wa mawasilisho / kipengele / mtumiaji</string>
   <string name="org_cost_weights_title">Uzito wa gharama kwa kipimo wa jukwaa ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / utafiti / mwezi</string>
-  <string name="org_cost_weight_entities">USD / huluki 1k</string>
+  <string name="org_cost_weight_entities">USD / vipengele 1k</string>
   <string name="org_cost_weight_submissions">USD / mawasilisho 1k</string>
   <string name="org_cost_weight_photo">USD / picha</string>
   <string name="org_cost_controls_save">Hifadhi udhibiti wa gharama</string>
@@ -304,7 +304,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">Kikomo cha bajeti: %1$s / mwezi</string>
   <string name="org_cost_tracked_surveys">Tafiti zinazofuatiliwa</string>
-  <string name="org_cost_total_entities">Jumla ya huluki</string>
+  <string name="org_cost_total_entities">Jumla ya vipengele</string>
   <string name="org_cost_submissions">Mawasilisho</string>
   <string name="org_cost_photos">Picha zilizorekodiwa</string>
   <!-- %1$d: number of alerts. -->
@@ -318,8 +318,8 @@
   <string name="org_cost_exceeded">Imezidi bajeti</string>
   <string name="org_cost_within">Ndani ya bajeti</string>
   <plurals name="org_count_entities">
-    <item quantity="one">Huluki %1$d</item>
-    <item quantity="other">Huluki %1$d</item>
+    <item quantity="one">Kipengele %1$d</item>
+    <item quantity="other">Vipengele %1$d</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="one">Wasilisho %1$d</item>

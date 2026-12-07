@@ -276,7 +276,7 @@
   <string name="org_limit_forms_per_survey">แบบฟอร์มสูงสุด / แบบสำรวจ</string>
   <string name="org_limit_questions_per_form">คำถามสูงสุด / แบบฟอร์ม</string>
   <string name="org_limit_photo_questions_per_form">คำถามรูปภาพสูงสุด / แบบฟอร์ม</string>
-  <string name="org_limit_predefined_entities">เอนทิตีที่กำหนดไว้ล่วงหน้าสูงสุด</string>
+  <string name="org_limit_predefined_entities">ฟีเจอร์ที่กำหนดไว้ล่วงหน้าสูงสุด</string>
   <string name="org_limit_sample_plots">แปลงตัวอย่างสูงสุด</string>
   <string name="org_limit_boundary_vertices">จุดยอดขอบเขตสูงสุด</string>
   <string name="org_limit_acl_collaborators">ผู้ทำงานร่วมกันใน ACL สูงสุด</string>
@@ -286,7 +286,7 @@
   <string name="org_limit_submissions_per_feature">การส่งข้อมูลสูงสุด / ฟีเจอร์ / ผู้ใช้</string>
   <string name="org_cost_weights_title">น้ำหนักต้นทุนต่อหน่วยของแพลตฟอร์ม ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / แบบสำรวจ / เดือน</string>
-  <string name="org_cost_weight_entities">USD / 1,000 เอนทิตี</string>
+  <string name="org_cost_weight_entities">USD / 1,000 ฟีเจอร์</string>
   <string name="org_cost_weight_submissions">USD / 1,000 การส่งข้อมูล</string>
   <string name="org_cost_weight_photo">USD / รูปภาพ</string>
   <string name="org_cost_controls_save">บันทึกการควบคุมค่าใช้จ่าย</string>
@@ -299,7 +299,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">เพดานงบประมาณ: %1$s / เดือน</string>
   <string name="org_cost_tracked_surveys">แบบสำรวจที่ติดตาม</string>
-  <string name="org_cost_total_entities">เอนทิตีทั้งหมด</string>
+  <string name="org_cost_total_entities">ฟีเจอร์ทั้งหมด</string>
   <string name="org_cost_submissions">การส่งข้อมูล</string>
   <string name="org_cost_photos">รูปภาพที่บันทึก</string>
   <!-- %1$d: number of alerts. -->
@@ -313,7 +313,7 @@
   <string name="org_cost_exceeded">เกินงบประมาณ</string>
   <string name="org_cost_within">อยู่ในงบประมาณ</string>
   <plurals name="org_count_entities">
-    <item quantity="other">%1$d เอนทิตี</item>
+    <item quantity="other">%1$d ฟีเจอร์</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="other">การส่งข้อมูล %1$d รายการ</item>

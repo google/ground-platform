@@ -276,7 +276,7 @@
   <string name="org_limit_forms_per_survey">សំណុំបែបបទអតិបរមា / ការស្ទង់មតិ</string>
   <string name="org_limit_questions_per_form">សំណួរអតិបរមា / សំណុំបែបបទ</string>
   <string name="org_limit_photo_questions_per_form">សំណួររូបថតអតិបរមា / សំណុំបែបបទ</string>
-  <string name="org_limit_predefined_entities">អង្គធាតុកំណត់ជាមុនអតិបរមា</string>
+  <string name="org_limit_predefined_entities">ធាតុកំណត់ជាមុនអតិបរមា</string>
   <string name="org_limit_sample_plots">ក្បាលដីសំណាកអតិបរមា</string>
   <string name="org_limit_boundary_vertices">ចំណុចកំពូលព្រំដែនអតិបរមា</string>
   <string name="org_limit_acl_collaborators">អ្នកសហការ ACL អតិបរមា</string>
@@ -286,7 +286,7 @@
   <string name="org_limit_submissions_per_feature">ការដាក់ស្នើអតិបរមា / ធាតុ / អ្នកប្រើ</string>
   <string name="org_cost_weights_title">ទម្ងន់ថ្លៃឯកតាប្រព័ន្ធ ($ USD)</string>
   <string name="org_cost_weight_survey_month">USD / ការស្ទង់មតិ / ខែ</string>
-  <string name="org_cost_weight_entities">USD / 1k អង្គធាតុ</string>
+  <string name="org_cost_weight_entities">USD / 1k ធាតុ</string>
   <string name="org_cost_weight_submissions">USD / 1k ការដាក់ស្នើ</string>
   <string name="org_cost_weight_photo">USD / រូបថត</string>
   <string name="org_cost_controls_save">រក្សាទុកការគ្រប់គ្រងចំណាយ</string>
@@ -299,7 +299,7 @@
   <!-- %1$s: formatted monthly budget, e.g. $100.00. -->
   <string name="org_cost_budget_cap">ពិដានថវិកា៖ %1$s / ខែ</string>
   <string name="org_cost_tracked_surveys">ការស្ទង់មតិដែលបានតាមដាន</string>
-  <string name="org_cost_total_entities">អង្គធាតុសរុប</string>
+  <string name="org_cost_total_entities">ធាតុសរុប</string>
   <string name="org_cost_submissions">ការដាក់ស្នើ</string>
   <string name="org_cost_photos">រូបថតដែលបានថត</string>
   <!-- %1$d: number of alerts. -->
@@ -313,7 +313,7 @@
   <string name="org_cost_exceeded">លើសថវិកា</string>
   <string name="org_cost_within">ក្នុងថវិកា</string>
   <plurals name="org_count_entities">
-    <item quantity="other">%1$d អង្គធាតុ</item>
+    <item quantity="other">%1$d ធាតុ</item>
   </plurals>
   <plurals name="org_count_submissions">
     <item quantity="other">%1$d ការដាក់ស្នើ</item>

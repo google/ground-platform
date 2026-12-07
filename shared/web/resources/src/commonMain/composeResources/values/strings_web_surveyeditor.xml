@@ -239,7 +239,7 @@
   <string name="surveyeditor_details_cost_max_forms">Max forms</string>
   <string name="surveyeditor_details_cost_max_questions_per_form">Max questions / form</string>
   <string name="surveyeditor_details_cost_max_photo_questions_per_form">Max photo questions / form</string>
-  <string name="surveyeditor_details_cost_max_predefined_entities">Max predefined entities</string>
+  <string name="surveyeditor_details_cost_max_predefined_entities">Max predefined features</string>
   <string name="surveyeditor_details_cost_max_sample_plots">Max sample plots</string>
   <string name="surveyeditor_details_cost_max_area_vertices">Max area vertices</string>
   <string name="surveyeditor_details_cost_max_acl_collaborators">Max ACL collaborators</string>
@@ -450,8 +450,8 @@
   <string name="surveyeditor_dataset_hide">Hide</string>
   <!-- Button that expands the advanced section. -->
   <string name="surveyeditor_dataset_show">Show</string>
-  <string name="surveyeditor_dataset_id">Dataset ID</string>
-  <string name="surveyeditor_dataset_id_supporting">Forms use this ID to look up records from this dataset.</string>
+  <string name="surveyeditor_dataset_id">Layer or table ID</string>
+  <string name="surveyeditor_dataset_id_supporting">Forms use this ID to look up records from this layer or table.</string>
   <!-- Field for a map layer's color as a hex code. -->
   <string name="surveyeditor_dataset_color">Color</string>
   <!-- %1$d is the line width in pixels. -->
