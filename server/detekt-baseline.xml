@@ -2,11 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LargeClass:AuthorizationTest.kt$AuthorizationTest</ID>
-    <ID>LongMethod:GeoDataServiceTest.kt$GeoDataServiceTest$@Test fun mutateOrganization_adminGuardForEarthEngineSources()</ID>
-    <ID>LongMethod:InviteNotificationTest.kt$InviteNotificationTest$@Test fun mutateSurvey_notifiesOnlyNewlyAddedOrRotatedPendingInvites()</ID>
-    <ID>LongParameterList:SyncLists.kt$SyncLists$( params: ListParams, scopeKey: String, changedAfter: (after: SyncPosition, limit: Int) -&gt; List&lt;T&gt;, queryRecords: () -&gt; Collection&lt;T&gt;, commitTimestamp: (T) -&gt; Instant?, id: (T) -&gt; String, query: QuerySpec&lt;T&gt;, queryFieldsSet: List&lt;String&gt;, watermark: Instant, accessEpoch: String = "", visible: (T) -&gt; Boolean = { true }, )</ID>
-    <ID>LongParameterList:SyncLists.kt$SyncLists$( params: ListParams, scopeKey: String, records: Collection&lt;T&gt;, commitTimestamp: (T) -&gt; Instant?, id: (T) -&gt; String, query: QuerySpec&lt;T&gt;, queryFieldsSet: List&lt;String&gt;, watermark: Instant, accessEpoch: String = "", visible: (T) -&gt; Boolean = { true }, )</ID>
     <ID>TooGenericExceptionCaught:EarthEngineTileClient.kt$GoogleEarthEngineMapFetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EarthEngineValueClient.kt$GoogleEarthEngineValueFetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EmailSender.kt$BrevoHttpEmailSender$e: Exception</ID>

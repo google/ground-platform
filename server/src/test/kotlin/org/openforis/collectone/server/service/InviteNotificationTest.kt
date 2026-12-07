@@ -52,6 +52,40 @@ class InviteNotificationTest {
     }
   }
 
+  private fun pendingCollectorAcl(inviteToken: String) =
+    SurveyAcl(
+      entries =
+        listOf(
+          AclEntry(
+            email = "field1@example.org",
+            role = Role.DATA_COLLECTOR,
+            invitation_status = AclEntry.InvitationStatus.PENDING,
+            invite_token = inviteToken,
+          )
+        )
+    )
+
+  private suspend fun UserDataBackend.mutateInviteSurvey(
+    clientSeq: Long,
+    upsert: SurveyDef? = null,
+    aclUpsert: SurveyAcl? = null,
+  ) {
+    MutateSurvey(
+      MutateSurveyRequest(
+        survey_id = "s-invite-1",
+        mutations =
+          listOf(
+            SurveyMutation(
+              client_id = "c1",
+              client_seq = clientSeq,
+              upsert = upsert,
+              acl_upsert = aclUpsert,
+            )
+          ),
+      )
+    )
+  }
+
   @Test
   fun mutateSurvey_notifiesOnlyNewlyAddedOrRotatedPendingInvites() = runTest {
     val store = InMemoryUserDataStore(UserDataSeed())
@@ -69,30 +103,10 @@ class InviteNotificationTest {
     withContext(CallerElement(caller)) {
       backend.registerCaller(caller)
       // Create survey and invite first collaborator.
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = "s-invite-1",
-          mutations =
-            listOf(
-              SurveyMutation(
-                client_id = "c1",
-                client_seq = 1L,
-                upsert = SurveyDef(survey_id = "s-invite-1", title = "Canopy Monitoring"),
-                acl_upsert =
-                  SurveyAcl(
-                    entries =
-                      listOf(
-                        AclEntry(
-                          email = "field1@example.org",
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.PENDING,
-                          invite_token = "tok-initial",
-                        )
-                      )
-                  ),
-              )
-            ),
-        )
+      backend.mutateInviteSurvey(
+        clientSeq = 1L,
+        upsert = SurveyDef(survey_id = "s-invite-1", title = "Canopy Monitoring"),
+        aclUpsert = pendingCollectorAcl("tok-initial"),
       )
       assertEquals(1, notifier.surveyInvites.size)
       val first = notifier.surveyInvites.single()
@@ -105,46 +119,11 @@ class InviteNotificationTest {
       assertEquals("Survey Owner", first.inviterDisplayName)
 
       // Updating the survey title without changing the ACL token does not resend the invite.
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = "s-invite-1",
-          mutations =
-            listOf(
-              SurveyMutation(
-                client_id = "c1",
-                client_seq = 2L,
-                upsert = SurveyDef(title = "Canopy Monitoring v2"),
-              )
-            ),
-        )
-      )
+      backend.mutateInviteSurvey(clientSeq = 2L, upsert = SurveyDef(title = "Canopy Monitoring v2"))
       assertEquals(1, notifier.surveyInvites.size)
 
       // Rotating the invite link token sends a new notification.
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = "s-invite-1",
-          mutations =
-            listOf(
-              SurveyMutation(
-                client_id = "c1",
-                client_seq = 3L,
-                acl_upsert =
-                  SurveyAcl(
-                    entries =
-                      listOf(
-                        AclEntry(
-                          email = "field1@example.org",
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.PENDING,
-                          invite_token = "tok-rotated",
-                        )
-                      )
-                  ),
-              )
-            ),
-        )
-      )
+      backend.mutateInviteSurvey(clientSeq = 3L, aclUpsert = pendingCollectorAcl("tok-rotated"))
       assertEquals(2, notifier.surveyInvites.size)
       assertEquals("tok-rotated", notifier.surveyInvites.last().inviteToken)
     }

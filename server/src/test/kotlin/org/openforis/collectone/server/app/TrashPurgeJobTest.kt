@@ -87,8 +87,7 @@ class TrashPurgeJobTest {
   fun aScheduledRun_thatFails_withDefaultHandler_logsAndDoesNotThrow() {
     val failingStore =
       object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
-        override suspend fun watermark(): Instant =
-          throw IllegalStateException("The store is unavailable")
+        override suspend fun watermark(): Instant = error("The store is unavailable")
       }
 
     TrashPurgeJob(UserDataBackend(failingStore)).use { it.runScheduledPurge() }
@@ -98,8 +97,7 @@ class TrashPurgeJobTest {
   fun aScheduledRun_thatFailsAfterClose_isNotReported() {
     val failingStore =
       object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
-        override suspend fun watermark(): Instant =
-          throw IllegalStateException("Interrupted during shutdown")
+        override suspend fun watermark(): Instant = error("Interrupted during shutdown")
       }
     val reported = mutableListOf<Throwable>()
     val job = TrashPurgeJob(UserDataBackend(failingStore), onFailure = { reported += it })

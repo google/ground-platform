@@ -107,96 +107,86 @@ internal data class ListPage<T>(
   val totalSize: Int = 0,
 )
 
+/**
+ * Scope, record accessors, query filter, and visibility policy shared by query and delta modes of
+ * [SyncLists.list].
+ *
+ * @param scopeKey resource name and scope field values the tokens are bound to.
+ * @param queryFieldsSet names of query-only fields set on the request, rejected in delta mode.
+ * @param watermark the current highest commit timestamp, pinned as the query snapshot.
+ * @param accessEpoch caller's access epoch for caller-dependent lists; tokens from before an access
+ *   change fail with `FAILED_PRECONDITION`.
+ * @param visible records rejected by this predicate are omitted in both modes while delta positions
+ *   still advance past them.
+ */
+internal class SyncListSpec<T>(
+  val scopeKey: String,
+  val commitTimestamp: (T) -> Instant?,
+  val id: (T) -> String,
+  val query: QuerySpec<T>,
+  val watermark: Instant,
+  val queryFieldsSet: List<String> = emptyList(),
+  val accessEpoch: String = "",
+  val visible: (T) -> Boolean = { true },
+)
+
 /** Implements query and delta modes over in-memory records for one backend data epoch. */
 internal class SyncLists(private val epoch: () -> String) {
 
-  /**
-   * Returns one page of [records] (every record in scope, including tombstones).
-   *
-   * @param scopeKey resource name and scope field values the tokens are bound to.
-   * @param queryFieldsSet names of query-only fields set on the request, rejected in delta mode.
-   * @param watermark the current highest commit timestamp, pinned as the query snapshot.
-   */
-  fun <T> list(
-    params: ListParams,
-    scopeKey: String,
-    records: Collection<T>,
-    commitTimestamp: (T) -> Instant?,
-    id: (T) -> String,
-    query: QuerySpec<T>,
-    queryFieldsSet: List<String>,
-    watermark: Instant,
-    accessEpoch: String = "",
-    visible: (T) -> Boolean = { true },
-  ): ListPage<T> =
+  /** Returns one page of [records] (every record in scope, including tombstones). */
+  fun <T> list(params: ListParams, spec: SyncListSpec<T>, records: Collection<T>): ListPage<T> =
     list(
-      params,
-      scopeKey,
-      changedAfter = { after, limit -> records.changedAfter(after, limit, commitTimestamp, id) },
+      params = params,
+      spec = spec,
+      changedAfter = { after, limit ->
+        records.changedAfter(after, limit, spec.commitTimestamp, spec.id)
+      },
       queryRecords = { records },
-      commitTimestamp,
-      id,
-      query,
-      queryFieldsSet,
-      watermark,
-      accessEpoch,
-      visible,
     )
 
   /**
    * Like the other [list], for records the store finds itself: [changedAfter] returns up to `limit`
    * records committed after a position, in commit order (delta mode), and [queryRecords] returns
    * the records the query may match, at least those [QuerySpec.matches] accepts (query mode).
-   *
-   * Tokens also carry [accessEpoch] (the caller's access epoch for caller-dependent lists), so a
-   * token from before the caller's access changed fails with `FAILED_PRECONDITION`. Records
-   * [visible] rejects (for example other collectors' records) are left out of both modes; delta
-   * positions still advance past them.
    */
   fun <T> list(
     params: ListParams,
-    scopeKey: String,
+    spec: SyncListSpec<T>,
     changedAfter: (after: SyncPosition, limit: Int) -> List<T>,
     queryRecords: () -> Collection<T>,
-    commitTimestamp: (T) -> Instant?,
-    id: (T) -> String,
-    query: QuerySpec<T>,
-    queryFieldsSet: List<String>,
-    watermark: Instant,
-    accessEpoch: String = "",
-    visible: (T) -> Boolean = { true },
   ): ListPage<T> {
-    val epoch = epoch() + accessEpoch.let { if (it.isEmpty()) "" else "/$it" }
+    val epoch = epoch() + spec.accessEpoch.let { if (it.isEmpty()) "" else "/$it" }
     val pageSize = pageSizeOf(params.pageSize)
     if (params.syncToken.isNotBlank()) {
       return listDelta(
         params = params,
-        scope = TokenScope(scopeKey, epoch),
+        scope = TokenScope(spec.scopeKey, epoch),
+        spec = spec,
         changedAfter = changedAfter,
-        commitTimestamp = commitTimestamp,
-        id = id,
-        queryFieldsSet = queryFieldsSet,
-        visible = visible,
       )
     }
 
     validateQueryOffset(params)
-    val cursor = params.pageToken.ifBlank { null }?.let { decodeQuery(it, scopeKey, query, epoch) }
-    val snapshot = cursor?.snapshot ?: SyncPosition.after(watermark)
-    val order = queryOrder(query.descending)
+    val cursor =
+      params.pageToken.ifBlank { null }?.let { decodeQuery(it, spec.scopeKey, spec.query, epoch) }
+    val snapshot = cursor?.snapshot ?: SyncPosition.after(spec.watermark)
+    val order = queryOrder(spec.query.descending)
     val sorted =
       queryRecords()
-        .filter { query.matches(it) && visible(it) }
-        .map { query.sortKey(it) to it }
-        .sortedWith { a, b -> order.compare(a.first to id(a.second), b.first to id(b.second)) }
+        .filter { spec.query.matches(it) && spec.visible(it) }
+        .map { spec.query.sortKey(it) to it }
+        .sortedWith { a, b ->
+          order.compare(a.first to spec.id(a.second), b.first to spec.id(b.second))
+        }
     val totalSize = sorted.size
-    val remaining = sliceQueryRecords(sorted, params.offset, cursor, order, id)
+    val remaining = sliceQueryRecords(sorted, params.offset, cursor, order, spec.id)
     val page = remaining.take(pageSize)
     return if (remaining.size > page.size) {
       val (lastKey, lastRecord) = page.last()
       ListPage(
         page.map { it.second },
-        nextPageToken = encodeQuery(scopeKey, query, snapshot, lastKey, id(lastRecord), epoch),
+        nextPageToken =
+          encodeQuery(spec.scopeKey, spec.query, snapshot, lastKey, spec.id(lastRecord), epoch),
         nextSyncToken = "",
         totalSize = totalSize,
       )
@@ -204,7 +194,7 @@ internal class SyncLists(private val epoch: () -> String) {
       ListPage(
         page.map { it.second },
         nextPageToken = "",
-        nextSyncToken = encodeSync(scopeKey, snapshot, epoch),
+        nextSyncToken = encodeSync(spec.scopeKey, snapshot, epoch),
         totalSize = totalSize,
       )
     }
@@ -215,14 +205,13 @@ internal class SyncLists(private val epoch: () -> String) {
   private fun <T> listDelta(
     params: ListParams,
     scope: TokenScope,
+    spec: SyncListSpec<T>,
     changedAfter: (after: SyncPosition, limit: Int) -> List<T>,
-    commitTimestamp: (T) -> Instant?,
-    id: (T) -> String,
-    queryFieldsSet: List<String>,
-    visible: (T) -> Boolean,
   ): ListPage<T> {
-    if (queryFieldsSet.isNotEmpty()) {
-      throw invalidArgument("Query-only fields aren't allowed with sync_token: $queryFieldsSet")
+    if (spec.queryFieldsSet.isNotEmpty()) {
+      throw invalidArgument(
+        "Query-only fields aren't allowed with sync_token: ${spec.queryFieldsSet}"
+      )
     }
     val pageSize = pageSizeOf(params.pageSize)
     val start = decodeSync(params.syncToken, scope.scopeKey, scope.epoch)
@@ -231,9 +220,10 @@ internal class SyncLists(private val epoch: () -> String) {
       else decodeSync(params.pageToken, scope.scopeKey, scope.epoch)
     val changed = changedAfter(from, pageSize + 1)
     val page = changed.take(pageSize)
-    val last = page.lastOrNull()?.let { SyncPosition.of(commitTimestamp(it), id(it)) } ?: from
+    val last =
+      page.lastOrNull()?.let { SyncPosition.of(spec.commitTimestamp(it), spec.id(it)) } ?: from
     val token = encodeSync(scope.scopeKey, last, scope.epoch)
-    val items = page.filter(visible)
+    val items = page.filter(spec.visible)
     return if (changed.size > page.size) {
       ListPage(items, nextPageToken = token, nextSyncToken = "")
     } else {

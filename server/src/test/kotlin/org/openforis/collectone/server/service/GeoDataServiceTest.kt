@@ -250,6 +250,21 @@ class GeoDataServiceTest {
     assertEquals(7200L, resp3.ttl?.seconds)
   }
 
+  private suspend fun appendKfsImagerySource(source: ImagerySource) =
+    backend.MutateOrganization(
+      MutateOrganizationRequest(
+        organization_id = AuthorizationTest.KENYA_FOREST_SERVICE,
+        mutations =
+          listOf(
+            OrganizationMutation(
+              upsert =
+                checkNotNull(store.read { it.organization(AuthorizationTest.KENYA_FOREST_SERVICE) })
+                  .let { org -> org.copy(imagery_sources = org.imagery_sources + source) }
+            )
+          ),
+      )
+    )
+
   @Test
   fun mutateOrganization_adminGuardForEarthEngineSources() = runTest {
     val eeSource =
@@ -261,20 +276,7 @@ class GeoDataServiceTest {
 
     // 1. Non-admin manager of Kenya Forest Service tries to add Earth Engine layer ->
     // PERMISSION_DENIED
-    val orgKfs = store.read { it.organization(AuthorizationTest.KENYA_FOREST_SERVICE) }!!
-    assertStatus(Status.Code.PERMISSION_DENIED, KFS_MANAGER) {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = AuthorizationTest.KENYA_FOREST_SERVICE,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert = orgKfs.copy(imagery_sources = orgKfs.imagery_sources + eeSource)
-              )
-            ),
-        )
-      )
-    }
+    assertStatus(Status.Code.PERMISSION_DENIED, KFS_MANAGER) { appendKfsImagerySource(eeSource) }
 
     // 2. Non-admin manager adding an XYZ tiles source succeeds without error
     val xyzSource =
@@ -283,43 +285,19 @@ class GeoDataServiceTest {
         name = "KFS XYZ Layer",
         xyz_tiles = XyzTileSource(url_template = "https://example.org/tiles/{z}/{x}/{y}"),
       )
-    val successXyz =
-      asCaller(KFS_MANAGER) {
-        val org = store.read { it.organization(AuthorizationTest.KENYA_FOREST_SERVICE) }!!
-        backend.MutateOrganization(
-          MutateOrganizationRequest(
-            organization_id = AuthorizationTest.KENYA_FOREST_SERVICE,
-            mutations =
-              listOf(
-                OrganizationMutation(
-                  upsert = org.copy(imagery_sources = org.imagery_sources + xyzSource)
-                )
-              ),
-          )
-        )
-      }
+    val successXyz = asCaller(KFS_MANAGER) { appendKfsImagerySource(xyzSource) }
     assertTrue(
-      successXyz.organization!!.imagery_sources.any { it.imagery_source_id == "imagery-kfs-xyz" }
+      checkNotNull(successXyz.organization).imagery_sources.any {
+        it.imagery_source_id == "imagery-kfs-xyz"
+      }
     )
 
     // 3. Platform admin adding Earth Engine layer succeeds
-    val successEe =
-      asCaller(AuthorizationTest.ADMIN) {
-        val org = store.read { it.organization(AuthorizationTest.KENYA_FOREST_SERVICE) }!!
-        backend.MutateOrganization(
-          MutateOrganizationRequest(
-            organization_id = AuthorizationTest.KENYA_FOREST_SERVICE,
-            mutations =
-              listOf(
-                OrganizationMutation(
-                  upsert = org.copy(imagery_sources = org.imagery_sources + eeSource)
-                )
-              ),
-          )
-        )
-      }
+    val successEe = asCaller(AuthorizationTest.ADMIN) { appendKfsImagerySource(eeSource) }
     assertTrue(
-      successEe.organization!!.imagery_sources.any { it.imagery_source_id == "imagery-kfs-ee" }
+      checkNotNull(successEe.organization).imagery_sources.any {
+        it.imagery_source_id == "imagery-kfs-ee"
+      }
     )
 
     // 4. Earth Engine source with empty expression is rejected with INVALID_ARGUMENT
@@ -329,22 +307,8 @@ class GeoDataServiceTest {
         name = "Invalid EE",
         earth_engine = EarthEngineTileSource(expression = Expression(result = "")),
       )
-    val orgKfsForInvalid = store.read { it.organization(AuthorizationTest.KENYA_FOREST_SERVICE) }!!
     assertStatus(Status.Code.INVALID_ARGUMENT, AuthorizationTest.ADMIN) {
-      backend.MutateOrganization(
-        MutateOrganizationRequest(
-          organization_id = AuthorizationTest.KENYA_FOREST_SERVICE,
-          mutations =
-            listOf(
-              OrganizationMutation(
-                upsert =
-                  orgKfsForInvalid.copy(
-                    imagery_sources = orgKfsForInvalid.imagery_sources + invalidEeSource
-                  )
-              )
-            ),
-        )
-      )
+      appendKfsImagerySource(invalidEeSource)
     }
   }
 

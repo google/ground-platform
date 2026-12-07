@@ -33,6 +33,7 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
+import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataReader
 import org.openforis.collectone.server.data.UserDataStore
@@ -104,20 +105,22 @@ internal class DataReports(private val store: UserDataStore, private val syncLis
       val reports = ReportAccess(snapshot, Access(snapshot, caller))
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey =
-          "impact_events|survey_id=${request.survey_id}|organization_id=${request.organization_id}",
+        spec =
+          SyncListSpec(
+            scopeKey =
+              "impact_events|survey_id=${request.survey_id}|organization_id=${request.organization_id}",
+            commitTimestamp = ImpactEventProto::commit_timestamp,
+            id = ImpactEventProto::event_id,
+            query = commitOrderQuery(ImpactEventProto::commit_timestamp),
+            watermark = snapshot.snapshotTimestamp,
+            accessEpoch = snapshot.accessEpochOf(caller),
+            visible = { reports.allows(it.survey_id, it.organization_id) },
+          ),
         records =
           snapshot.impactEvents().filter { ev ->
             (request.survey_id.isBlank() || ev.survey_id == request.survey_id) &&
               (request.organization_id.isBlank() || ev.organization_id == request.organization_id)
           },
-        commitTimestamp = ImpactEventProto::commit_timestamp,
-        id = ImpactEventProto::event_id,
-        query = commitOrderQuery(ImpactEventProto::commit_timestamp),
-        queryFieldsSet = emptyList(),
-        watermark = snapshot.snapshotTimestamp,
-        accessEpoch = snapshot.accessEpochOf(caller),
-        visible = { reports.allows(it.survey_id, it.organization_id) },
       )
     }
     return ListImpactEventsResponse(
@@ -180,19 +183,22 @@ internal class DataReports(private val store: UserDataStore, private val syncLis
       val reports = ReportAccess(snapshot, Access(snapshot, caller))
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey = "audit_records|survey_id=${request.survey_id}|target_id=${request.target_id}",
+        spec =
+          SyncListSpec(
+            scopeKey =
+              "audit_records|survey_id=${request.survey_id}|target_id=${request.target_id}",
+            commitTimestamp = AuditRecord::commit_timestamp,
+            id = AuditRecord::audit_id,
+            query = commitOrderQuery(AuditRecord::commit_timestamp),
+            watermark = snapshot.snapshotTimestamp,
+            accessEpoch = snapshot.accessEpochOf(caller),
+            visible = { reports.allows(it.survey_id) },
+          ),
         records =
           snapshot.auditRecords().filter { a ->
             (request.survey_id.isBlank() || a.survey_id == request.survey_id) &&
               (request.target_id.isBlank() || a.target_id == request.target_id)
           },
-        commitTimestamp = AuditRecord::commit_timestamp,
-        id = AuditRecord::audit_id,
-        query = commitOrderQuery(AuditRecord::commit_timestamp),
-        queryFieldsSet = emptyList(),
-        watermark = snapshot.snapshotTimestamp,
-        accessEpoch = snapshot.accessEpochOf(caller),
-        visible = { reports.allows(it.survey_id) },
       )
     }
     return ListAuditRecordsResponse(
@@ -224,22 +230,24 @@ internal class DataReports(private val store: UserDataStore, private val syncLis
       }
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey = "mutation_logs|survey_id=${request.survey_id}",
+        spec =
+          SyncListSpec(
+            scopeKey = "mutation_logs|survey_id=${request.survey_id}",
+            commitTimestamp = MutationLogRecord::commit_timestamp,
+            id = MutationLogRecord::id,
+            query = commitOrderQuery(MutationLogRecord::commit_timestamp),
+            watermark = snapshot.snapshotTimestamp,
+            accessEpoch = snapshot.accessEpochOf(caller),
+            visible = {
+              access.isAdmin ||
+                (it.survey_id.isNotBlank() &&
+                  access.surveyRole(it.survey_id).atLeast(SurveyRole.VIEWER))
+            },
+          ),
         records =
           snapshot.mutationLogs().filter {
             request.survey_id.isBlank() || it.survey_id == request.survey_id
           },
-        commitTimestamp = MutationLogRecord::commit_timestamp,
-        id = MutationLogRecord::id,
-        query = commitOrderQuery(MutationLogRecord::commit_timestamp),
-        queryFieldsSet = emptyList(),
-        watermark = snapshot.snapshotTimestamp,
-        accessEpoch = snapshot.accessEpochOf(caller),
-        visible = {
-          access.isAdmin ||
-            (it.survey_id.isNotBlank() &&
-              access.surveyRole(it.survey_id).atLeast(SurveyRole.VIEWER))
-        },
       )
     }
     return ListMutationLogsResponse(

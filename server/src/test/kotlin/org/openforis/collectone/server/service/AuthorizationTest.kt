@@ -21,18 +21,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import openforis.collectone.v1.data.AcquirePlotLockRequest
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.ImpactEvent
-import openforis.collectone.v1.data.ListEntitiesRequest
-import openforis.collectone.v1.data.ListMutationLogsRequest
 import openforis.collectone.v1.data.MutateDataRequest
-import openforis.collectone.v1.data.RecordImpactEventsRequest
-import openforis.collectone.v1.data.ReleasePlotLockRequest
-import openforis.collectone.v1.data.SubmissionMutation
-import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
@@ -316,7 +308,9 @@ open class AuthorizationTest {
     assertDenied(COLLECTOR) { backend.MutateSurvey(retitle) }
     asCaller(FIELD_LEAD) { backend.MutateSurvey(retitle) }
 
-    assertDenied(VIEWER) { backend.MutateData(MutateDataRequest(KENYA, listOf(create("e-v")))) }
+    assertDenied(VIEWER) {
+      backend.MutateData(MutateDataRequest(KENYA, listOf(entityCreationMutation("e-v"))))
+    }
     assertDenied(COLLECTOR) {
       backend.MutateOrganization(
         MutateOrganizationRequest(
@@ -364,87 +358,6 @@ open class AuthorizationTest {
     // A replayed (already applied) mutation returns the same view.
     val replayed = asCaller(ADMIN) { backend.MutateOrganization(request) }.organization!!
     assertEquals(expected, replayed.adminMembership())
-  }
-
-  @Test
-  fun newRecords_areAttributedToTheCaller() = runTest {
-    val created =
-      asCaller(COLLECTOR) { backend.MutateData(MutateDataRequest(KENYA, listOf(create("e-c")))) }
-
-    assertEquals("uid-collector-one", created.results.single().entity?.audit_info?.created_by)
-  }
-
-  @Test
-  fun ownOnlyVisibility_limitsCollectorsToTheirOwnRecords() = runTest {
-    val seedEntity =
-      asCaller(ADMIN) { backend.ListEntities(ListEntitiesRequest(survey_id = LINK)) }
-        .entities
-        .first()
-    asCaller(OUTSIDER) {
-      backend.MutateData(MutateDataRequest(LINK, listOf(create("e-own"))))
-      val visible = backend.ListEntities(ListEntitiesRequest(survey_id = LINK)).entities
-      assertEquals(listOf(testId("e-own")), visible.map { it.entity_id })
-    }
-    assertDenied(OUTSIDER) {
-      backend.MutateData(
-        MutateDataRequest(
-          LINK,
-          listOf(
-            DataMutation(
-              client_id = "c-outsider",
-              client_seq = 2L,
-              entity_mutation =
-                EntityMutation(
-                  entity_id = seedEntity.entity_id,
-                  upsert = EntityRecord(label = "Mine"),
-                ),
-            )
-          ),
-        )
-      )
-    }
-    val all = asCaller(ADMIN) { backend.ListEntities(ListEntitiesRequest(survey_id = LINK)) }
-    assertTrue(all.entities.size > 1)
-  }
-
-  @Test
-  fun peerDataVisibilityFlips_invalidateFilteredCollectorsDataTokens() = runTest {
-    val collectorToken =
-      asCaller(COLLECTOR) { backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)) }
-        .next_sync_token
-    val organizerToken =
-      asCaller(FIELD_LEAD) { backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)) }
-        .next_sync_token
-
-    asCaller(FIELD_LEAD) {
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              SurveyMutation(
-                acl_upsert =
-                  SurveyAcl(
-                    peer_data_visibility =
-                      openforis.collectone.v1.survey.PeerDataVisibility.OWN_ONLY
-                  )
-              )
-            ),
-        )
-      )
-    }
-
-    val error =
-      assertFailsWith<StatusException> {
-        asCaller(COLLECTOR) {
-          backend.ListEntities(ListEntitiesRequest(survey_id = KENYA, sync_token = collectorToken))
-        }
-      }
-    assertEquals(Status.Code.FAILED_PRECONDITION, error.status.code)
-    // Organizers see every record either way, so their tokens stay valid.
-    asCaller(FIELD_LEAD) {
-      backend.ListEntities(ListEntitiesRequest(survey_id = KENYA, sync_token = organizerToken))
-    }
   }
 
   @Test
@@ -566,398 +479,6 @@ open class AuthorizationTest {
     assertEquals("uid-new-invitee", afterReplay.user_id)
   }
 
-  private suspend fun firstPredefinedKenyaEntity(): EntityRecord =
-    asCaller(ADMIN) { backend.ListEntities(ListEntitiesRequest(survey_id = KENYA)) }
-      .entities
-      .first { !it.is_field_created }
-
-  private suspend fun createCollectorFieldEntityAndSubmission(
-    entityId: String,
-    submissionId: String,
-  ) {
-    asCaller(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-col-field-ent",
-                client_seq = 102L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = entityId,
-                    upsert =
-                      EntityRecord(
-                        entity_id = entityId,
-                        label = "Collector Plot",
-                        is_field_created = true,
-                      ),
-                  ),
-              ),
-              DataMutation(
-                client_id = "c-col-sub",
-                client_seq = 103L,
-                submission_mutation =
-                  SubmissionMutation(
-                    submission_id = submissionId,
-                    upsert =
-                      SubmissionRecord(
-                        submission_id = submissionId,
-                        entity_id = entityId,
-                      ),
-                  ),
-              ),
-            ),
-        )
-      )
-    }
-  }
-
-  private suspend fun addCollectorToKenya(collector: Caller) {
-    asCaller(FIELD_LEAD) {
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              SurveyMutation(
-                acl_upsert =
-                  SurveyAcl(
-                    entries =
-                      listOf(
-                        AclEntry(
-                          user_id = collector.userId,
-                          email = collector.email,
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-                        )
-                      )
-                  )
-              )
-            ),
-        )
-      )
-    }
-  }
-
-  @Test
-  fun mutateData_collectorCannotModifyOrDeletePredefinedEntity() = runTest {
-    val seedEntity = firstPredefinedKenyaEntity()
-
-    assertDenied(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-collector-predefined",
-                client_seq = 100L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = seedEntity.entity_id,
-                    upsert = EntityRecord(label = "Hacked Predefined"),
-                  ),
-              )
-            ),
-        )
-      )
-    }
-    assertDenied(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-collector-delete-predefined",
-                client_seq = 101L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = seedEntity.entity_id,
-                    upsert = EntityRecord(is_deleted = true),
-                  ),
-              )
-            ),
-        )
-      )
-    }
-  }
-
-  @Test
-  fun mutateData_collectorCanSubmitFormAndPatchPropertiesOnPredefinedEntity() = runTest {
-    val seedEntity = firstPredefinedKenyaEntity()
-    val predefinedSubId = testId("sub-predefined-col")
-
-    // Collector CAN submit a form on a predefined entity, patching its status/properties alongside
-    // the submission without being rejected with PERMISSION_DENIED.
-    val predefinedSubResult =
-      asCaller(COLLECTOR) {
-        backend.MutateData(
-          MutateDataRequest(
-            survey_id = KENYA,
-            mutations =
-              listOf(
-                DataMutation(
-                  client_id = "c-col-predefined-props",
-                  client_seq = 1L,
-                  entity_mutation =
-                    EntityMutation(
-                      entity_id = seedEntity.entity_id,
-                      upsert =
-                        EntityRecord(
-                          properties =
-                            mapOf(
-                              "status" to
-                                openforis.collectone.v1.forms.TypedValue(
-                                  string_value = "Completed"
-                                ),
-                              "marker-symbol" to
-                                openforis.collectone.v1.forms.TypedValue(string_value = "✓"),
-                            )
-                        ),
-                    ),
-                ),
-                DataMutation(
-                  client_id = "c-col-predefined-props",
-                  client_seq = 2L,
-                  submission_mutation =
-                    SubmissionMutation(
-                      submission_id = predefinedSubId,
-                      upsert =
-                        SubmissionRecord(
-                          submission_id = predefinedSubId,
-                          entity_id = seedEntity.entity_id,
-                        ),
-                    ),
-                ),
-              ),
-          )
-        )
-      }
-    assertEquals(
-      "Completed",
-      predefinedSubResult.results[0].entity?.properties?.get("status")?.string_value,
-    )
-    assertEquals(predefinedSubId, predefinedSubResult.results[1].submission?.submission_id)
-  }
-
-  @Test
-  fun mutateData_otherCollectorCannotDeleteFieldCreatedEntity() = runTest {
-    val fieldEntityId = testId("field-entity-col")
-    createCollectorFieldEntityAndSubmission(
-      entityId = fieldEntityId,
-      submissionId = testId("sub-col"),
-    )
-    val otherCollector = caller("uid-collector-two", "collector.two@example.org")
-    addCollectorToKenya(otherCollector)
-
-    assertDenied(otherCollector) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-col2-del-ent",
-                client_seq = 1L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = fieldEntityId,
-                    upsert = EntityRecord(is_deleted = true),
-                  ),
-              )
-            ),
-        )
-      )
-    }
-  }
-
-  @Test
-  fun mutateData_otherCollectorCannotModifyAnotherCollectorsSubmission() = runTest {
-    val submissionId = testId("sub-col")
-    createCollectorFieldEntityAndSubmission(
-      entityId = testId("field-entity-col"),
-      submissionId = submissionId,
-    )
-    val otherCollector = caller("uid-collector-two", "collector.two@example.org")
-    addCollectorToKenya(otherCollector)
-
-    assertDenied(otherCollector) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-col2-mod-sub",
-                client_seq = 2L,
-                submission_mutation =
-                  SubmissionMutation(
-                    submission_id = submissionId,
-                    upsert = SubmissionRecord(submission_id = submissionId),
-                  ),
-              )
-            ),
-        )
-      )
-    }
-  }
-
-  @Test
-  fun mutateData_surveyOrganizerCanModifyCollectorsSubmission() = runTest {
-    val submissionId = testId("sub-col")
-    createCollectorFieldEntityAndSubmission(
-      entityId = testId("field-entity-col"),
-      submissionId = submissionId,
-    )
-
-    asCaller(FIELD_LEAD) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-org-mod-sub",
-                client_seq = 200L,
-                submission_mutation =
-                  SubmissionMutation(
-                    submission_id = submissionId,
-                    upsert = SubmissionRecord(submission_id = submissionId),
-                  ),
-              )
-            ),
-        )
-      )
-    }
-  }
-
-  @Test
-  fun releasePlotLock_rejectsOtherCollectorsUnlessOrganizer() = runTest {
-    val entityId = testId("plot-lock-ent")
-    asCaller(COLLECTOR) {
-      backend.MutateData(
-        MutateDataRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              DataMutation(
-                client_id = "c-plot-ent",
-                client_seq = 301L,
-                entity_mutation =
-                  EntityMutation(
-                    entity_id = entityId,
-                    upsert =
-                      EntityRecord(
-                        entity_id = entityId,
-                        label = "Lock Plot",
-                        is_field_created = true,
-                      ),
-                  ),
-              )
-            ),
-        )
-      )
-      backend.AcquirePlotLock(AcquirePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-    }
-
-    val anotherCollector = caller("uid-col-3", "col3@example.org")
-    asCaller(FIELD_LEAD) {
-      backend.MutateSurvey(
-        MutateSurveyRequest(
-          survey_id = KENYA,
-          mutations =
-            listOf(
-              SurveyMutation(
-                acl_upsert =
-                  SurveyAcl(
-                    entries =
-                      listOf(
-                        AclEntry(
-                          user_id = anotherCollector.userId,
-                          email = anotherCollector.email,
-                          role = Role.DATA_COLLECTOR,
-                          invitation_status = AclEntry.InvitationStatus.ACCEPTED,
-                        )
-                      )
-                  )
-              )
-            ),
-        )
-      )
-    }
-
-    // Another collector cannot release collector's active lock.
-    assertDenied(anotherCollector) {
-      backend.ReleasePlotLock(ReleasePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-    }
-
-    // Survey organizer CAN release the lock.
-    val released =
-      asCaller(FIELD_LEAD) {
-        backend.ReleasePlotLock(ReleasePlotLockRequest(survey_id = KENYA, entity_id = entityId))
-      }
-    assertTrue(released.released)
-  }
-
-  @Test
-  fun recordImpactEvents_requiresViewerAndOrgMembership() = runTest {
-    val eventForKenya =
-      ImpactEvent(
-        event_id = testId("impact-1"),
-        survey_id = KENYA,
-        feature_count = 10L,
-        area_ha = 5.0,
-      )
-    assertDenied(OUTSIDER) {
-      backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForKenya)))
-    }
-
-    // Collector has survey access, so can record impact event for KENYA.
-    asCaller(COLLECTOR) {
-      val resp =
-        backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForKenya)))
-      assertEquals(1, resp.events.size)
-    }
-
-    val eventForOrg =
-      ImpactEvent(
-        event_id = testId("impact-2"),
-        organization_id = KENYA_FOREST_SERVICE,
-        feature_count = 10L,
-        area_ha = 5.0,
-      )
-    assertDenied(OUTSIDER) {
-      backend.RecordImpactEvents(RecordImpactEventsRequest(events = listOf(eventForOrg)))
-    }
-  }
-
-  @Test
-  fun listMutationLogs_requiresViewerAccess() = runTest {
-    assertDenied(OUTSIDER) {
-      backend.ListMutationLogs(ListMutationLogsRequest(survey_id = KENYA))
-    }
-
-    val logs =
-      asCaller(COLLECTOR) {
-        backend.ListMutationLogs(ListMutationLogsRequest(survey_id = KENYA))
-      }
-    assertTrue(logs.mutation_logs.isNotEmpty())
-  }
-
-  private fun create(name: String) =
-    DataMutation(
-      client_id = "c-$name",
-      client_seq = 1L,
-      entity_mutation =
-        EntityMutation(
-          entity_id = testId(name),
-          upsert = EntityRecord(entity_id = testId(name), label = name),
-        ),
-    )
-
   @Test
   fun surveyOrganizers_canMoveASurveyToTrash_butCollectorsCant() = runTest {
     val trash =
@@ -986,8 +507,19 @@ open class AuthorizationTest {
     /** An organization where [ADMIN] is stored as a plain active Member. */
     const val ADMIN_MEMBER_ORG = "00000014-1894-5118-9a64-566bbe3875bf"
 
-    private fun caller(userId: String, email: String) =
+    internal fun caller(userId: String, email: String) =
       Caller(userId = userId, email = email, emailVerified = true)
+
+    internal fun entityCreationMutation(name: String) =
+      DataMutation(
+        client_id = "c-$name",
+        client_seq = 1L,
+        entity_mutation =
+          EntityMutation(
+            entity_id = testId(name),
+            upsert = EntityRecord(entity_id = testId(name), label = name),
+          ),
+      )
 
     val OUTSIDER = caller("uid-outsider", "outsider@example.org")
     val COLLECTOR = caller("uid-collector-one", "collector.one@example.org")

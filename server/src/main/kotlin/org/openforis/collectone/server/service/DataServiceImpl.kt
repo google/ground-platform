@@ -49,6 +49,7 @@ import org.openforis.collectone.core.sync.EntityFieldMask
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
+import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.data.changedAfter
@@ -131,7 +132,17 @@ internal class DataServiceImpl(
       syncLists.list(
         params =
           ListParams(request.page_size, request.page_token, request.sync_token, request.offset),
-        scopeKey = "entities|survey_id=${request.survey_id}",
+        spec =
+          SyncListSpec(
+            scopeKey = "entities|survey_id=${request.survey_id}",
+            commitTimestamp = EntityRecord::commit_timestamp,
+            id = EntityRecord::entity_id,
+            query = query,
+            queryFieldsSet = queryFieldsSet,
+            watermark = r.snapshotTimestamp,
+            accessEpoch = visible.key,
+            visible = { visible(it.audit_info?.created_by.orEmpty()) },
+          ),
         changedAfter = { after, limit -> r.entitiesChangedAfter(request.survey_id, after, limit) },
         queryRecords = {
           val rows = r.entities(request.survey_id, request.dataset_id, request.include_deleted)
@@ -145,13 +156,6 @@ internal class DataServiceImpl(
           }
           rows
         },
-        commitTimestamp = EntityRecord::commit_timestamp,
-        id = EntityRecord::entity_id,
-        query = query,
-        queryFieldsSet = queryFieldsSet,
-        watermark = r.snapshotTimestamp,
-        accessEpoch = visible.key,
-        visible = { visible(it.audit_info?.created_by.orEmpty()) },
       )
     }
     val entities = applyEntityFieldMask(page.items, request.field_mask)
@@ -277,20 +281,23 @@ internal class DataServiceImpl(
       r.checkNotTrashed(request.survey_id)
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey = "submissions|survey_id=${request.survey_id}",
+        spec =
+          SyncListSpec(
+            scopeKey = "submissions|survey_id=${request.survey_id}",
+            commitTimestamp = SubmissionRecord::commit_timestamp,
+            id = SubmissionRecord::submission_id,
+            query = query,
+            queryFieldsSet = queryFieldsSet,
+            watermark = r.snapshotTimestamp,
+            accessEpoch = visible.key,
+            visible = { visible(it.audit_info?.created_by.orEmpty()) },
+          ),
         changedAfter = { after, limit ->
           r.submissionsChangedAfter(request.survey_id, after, limit)
         },
         queryRecords = {
           r.submissions(request.survey_id, request.form_id, request.include_deleted)
         },
-        commitTimestamp = SubmissionRecord::commit_timestamp,
-        id = SubmissionRecord::submission_id,
-        query = query,
-        queryFieldsSet = queryFieldsSet,
-        watermark = r.snapshotTimestamp,
-        accessEpoch = visible.key,
-        visible = { visible(it.audit_info?.created_by.orEmpty()) },
       )
     }
     return ListSubmissionsResponse(

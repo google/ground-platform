@@ -36,6 +36,7 @@ import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
+import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataStore
 
@@ -120,15 +121,18 @@ internal class LibraryServiceImpl(
       val access = Access(r, caller)
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey = "libraries|organization_id=$orgId",
+        spec =
+          SyncListSpec(
+            scopeKey = "libraries|organization_id=$orgId",
+            commitTimestamp = OrganizationLibraryRecord::commit_timestamp,
+            id = OrganizationLibraryRecord::organization_id,
+            query =
+              commitOrderQuery(OrganizationLibraryRecord::commit_timestamp) { !it.is_deleted },
+            watermark = r.snapshotTimestamp,
+            accessEpoch = r.accessEpochOf(caller),
+            visible = { access.readsLibrary(it.organization_id) },
+          ),
         records = r.libraries().filter { orgId.isBlank() || it.organization_id == orgId },
-        commitTimestamp = OrganizationLibraryRecord::commit_timestamp,
-        id = OrganizationLibraryRecord::organization_id,
-        query = commitOrderQuery(OrganizationLibraryRecord::commit_timestamp) { !it.is_deleted },
-        queryFieldsSet = emptyList(),
-        watermark = r.snapshotTimestamp,
-        accessEpoch = r.accessEpochOf(caller),
-        visible = { access.readsLibrary(it.organization_id) },
       )
     }
     return ListLibrariesResponse(

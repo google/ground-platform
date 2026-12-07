@@ -28,6 +28,7 @@ import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.service.AccessEpochTest
 import org.openforis.collectone.server.service.AuthorizationTest
 import org.openforis.collectone.server.service.ConcurrentMutationTest
+import org.openforis.collectone.server.service.DataAuthorizationTest
 import org.openforis.collectone.server.service.DataServiceImplTest
 import org.openforis.collectone.server.service.LibraryServiceImplTest
 import org.openforis.collectone.server.service.MutationIdempotencyTest
@@ -114,6 +115,11 @@ class SpannerRecordVersionTest : RecordVersionTest() {
 
 @Tag(SPANNER_TAG)
 class SpannerAuthorizationTest : AuthorizationTest() {
+  override fun newBackend() = SpannerTestDatabase.sampleBackend()
+}
+
+@Tag(SPANNER_TAG)
+class SpannerDataAuthorizationTest : DataAuthorizationTest() {
   override fun newBackend() = SpannerTestDatabase.sampleBackend()
 }
 

@@ -40,6 +40,7 @@ import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
+import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataReader
 import org.openforis.collectone.server.data.UserDataStore
@@ -84,15 +85,19 @@ internal class SurveyServiceImpl(
           }
       syncLists.list(
         params = ListParams(request.page_size, request.page_token, request.sync_token),
-        scopeKey = "surveys|organization_id=$orgId",
+        spec =
+          SyncListSpec(
+            scopeKey = "surveys|organization_id=$orgId",
+            commitTimestamp = SurveyOverview::commit_timestamp,
+            id = SurveyOverview::survey_id,
+            query =
+              commitOrderQuery(SurveyOverview::commit_timestamp) {
+                it.state != SurveyState.DELETED
+              },
+            watermark = r.snapshotTimestamp,
+            accessEpoch = r.accessEpochOf(caller),
+          ),
         records = overviews,
-        commitTimestamp = SurveyOverview::commit_timestamp,
-        id = SurveyOverview::survey_id,
-        query =
-          commitOrderQuery(SurveyOverview::commit_timestamp) { it.state != SurveyState.DELETED },
-        queryFieldsSet = emptyList(),
-        watermark = r.snapshotTimestamp,
-        accessEpoch = r.accessEpochOf(caller),
       )
     }
     return ListSurveyOverviewsResponse(

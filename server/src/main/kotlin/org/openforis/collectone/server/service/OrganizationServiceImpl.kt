@@ -33,6 +33,7 @@ import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
+import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
@@ -91,15 +92,17 @@ internal class OrganizationServiceImpl(
       syncLists
         .list(
           params = ListParams(request.page_size, request.page_token, request.sync_token),
-          scopeKey = "organizations",
+          spec =
+            SyncListSpec(
+              scopeKey = "organizations",
+              commitTimestamp = Organization::commit_timestamp,
+              id = Organization::organization_id,
+              query = commitOrderQuery(Organization::commit_timestamp) { !it.is_deleted },
+              watermark = r.snapshotTimestamp,
+              accessEpoch = r.accessEpochOf(caller),
+              visible = { access.belongsTo(it) },
+            ),
           records = r.organizationCandidates(access, caller),
-          commitTimestamp = Organization::commit_timestamp,
-          id = Organization::organization_id,
-          query = commitOrderQuery(Organization::commit_timestamp) { !it.is_deleted },
-          queryFieldsSet = emptyList(),
-          watermark = r.snapshotTimestamp,
-          accessEpoch = r.accessEpochOf(caller),
-          visible = { access.belongsTo(it) },
         )
         .let { it.copy(items = it.items.map(access::viewOf)) }
     }
