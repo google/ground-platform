@@ -26,6 +26,8 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
+import org.openforis.collectone.app.client.media.GrpcMediaUploadPreparer
+import org.openforis.collectone.app.client.media.KtorMediaHttpUploader
 import org.openforis.collectone.app.client.places.MapboxOfflineAreaNameClient
 import org.openforis.collectone.app.client.storage.platformSyncStateFile
 import org.openforis.collectone.app.data.coroutines.DefaultAppDispatcher
@@ -83,6 +85,7 @@ import org.openforis.collectone.app.data.sync.SurveyTopicSubscriptionManager
 import org.openforis.collectone.app.data.sync.SyncCoordinator
 import org.openforis.collectone.app.data.sync.SyncStatePersistence
 import org.openforis.collectone.app.data.sync.UserDataSynchronizer
+import org.openforis.collectone.app.data.sync.media.MediaUploader
 import org.openforis.collectone.app.data.sync.recording.RecordingLocalStore
 import org.openforis.collectone.app.data.sync.recording.WorkingCopyRecorder
 import org.openforis.collectone.app.domain.repository.AuthRepository
@@ -107,6 +110,7 @@ import org.openforis.collectone.app.domain.repository.ProfileImageLoader
 import org.openforis.collectone.app.domain.repository.SampleDataRepository
 import org.openforis.collectone.app.domain.repository.SelectionRepository
 import org.openforis.collectone.app.domain.repository.SettingsRepository
+import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.repository.SurveyDirectoryRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
@@ -247,6 +251,13 @@ private fun Module.userDataServiceDefinitions(config: AppConfig) {
         clock = get(),
         // Signing out clears the store, which would otherwise trigger syncs without credentials.
         canSync = { !authClient.usesRealAccounts || authClient.currentUser.value != null },
+        // Only where the platform keeps submission media on the device (the mobile apps).
+        mediaUploader =
+          getOrNull<SubmissionAttachmentRepository>()?.let { attachments ->
+            getOrNull<CollectOneGrpcClient>()?.let { client ->
+              MediaUploader(attachments, GrpcMediaUploadPreparer(client), KtorMediaHttpUploader())
+            }
+          },
       )
     }
     single<OutboxSyncRepository> { OutboxSyncRepositoryImpl(get(), get(), connectivity = get()) }

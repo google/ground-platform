@@ -30,6 +30,7 @@ import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
+import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.app.domain.usecase.submission.FormSubmission
@@ -49,9 +50,17 @@ class SubmissionCompletionOutcomeTest {
   private val savedAttachments = mutableMapOf<String, List<MediaAttachment>>()
   private val attachments =
     object : SubmissionAttachmentRepository {
-      override suspend fun save(submissionId: String, attachments: List<MediaAttachment>) {
+      override suspend fun save(
+        submissionId: String,
+        surveyId: String,
+        attachments: List<MediaAttachment>,
+      ) {
         savedAttachments[submissionId] = attachments
       }
+
+      override suspend fun pendingUploads(): List<PendingMediaUpload> = emptyList()
+
+      override suspend fun markUploaded(submissionId: String, fileName: String) = Unit
 
       override suspend fun attachmentsOf(submissionId: String) =
         savedAttachments[submissionId].orEmpty()

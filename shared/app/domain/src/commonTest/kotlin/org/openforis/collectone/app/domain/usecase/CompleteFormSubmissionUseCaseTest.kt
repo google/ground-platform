@@ -50,6 +50,7 @@ import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.repository.DeviceLocationSnapshot
+import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.usecase.submission.CompleteFormSubmissionUseCase
 import org.openforis.collectone.app.domain.usecase.submission.FormSubmission
@@ -87,9 +88,15 @@ class CompleteFormSubmissionUseCaseTest {
   /** Keeps what was saved for each submission, or fails every save with [failure]. */
   private class RecordingAttachmentRepository : SubmissionAttachmentRepository {
     val saved = mutableMapOf<String, List<MediaAttachment>>()
+    val surveyIds = mutableMapOf<String, String>()
     var failure: IOException? = null
 
-    override suspend fun save(submissionId: String, attachments: List<MediaAttachment>) {
+    override suspend fun save(
+      submissionId: String,
+      surveyId: String,
+      attachments: List<MediaAttachment>,
+    ) {
+      surveyIds[submissionId] = surveyId
       failure?.let { throw it }
       saved[submissionId] = attachments
     }
@@ -101,6 +108,10 @@ class CompleteFormSubmissionUseCaseTest {
     }
 
     override suspend fun deleteAll() = saved.clear()
+
+    override suspend fun pendingUploads() = emptyList<PendingMediaUpload>()
+
+    override suspend fun markUploaded(submissionId: String, fileName: String) = Unit
   }
 
   private val leafPhoto = MediaAttachment("leaf.jpg", "image/jpeg", "jpeg".encodeUtf8())
@@ -235,6 +246,8 @@ class CompleteFormSubmissionUseCaseTest {
 
     assertEquals(surveys.standaloneSubmissions.single().id, result.submissionId)
     assertEquals(mapOf(result.submissionId to listOf(leafPhoto)), attachments.saved)
+    // Under the survey it was collected for, which names it in the server's storage.
+    assertEquals(mapOf(result.submissionId to surveys.activeSurveyId), attachments.surveyIds)
   }
 
   @Test

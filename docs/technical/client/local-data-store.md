@@ -242,13 +242,19 @@ has to fit in memory (`MediaContent` in `shared/core`).
     transaction fails, so a recorded submission always has its media, and the
     form stays open with a notice. A directory without a manifest is a save
     that didn't finish and reads as no media.
--   **Kept until uploaded**: the media stays on the device across restarts
-    and after the submission's record has synced, because the apps don't
-    upload media yet (the server can store it: `PrepareMediaUpload` hands
-    out signed upload URLs when it has media storage); until an uploader
-    exists, the device holds the only copy. `delete(submissionId)`
-    is there for it, and for deleting a submission, which the apps can't do
-    yet.
+-   **Kept until uploaded**: the media stays on the device, across restarts,
+    until the server's media storage holds it. At submission each file's
+    SHA-256 and size go into the manifest, with the survey. After each
+    outbox drain `SyncCoordinator` starts `MediaUploader`, which runs beside
+    the sync (a long video takes minutes) and, per waiting file, asks the
+    server where to upload it (`PrepareMediaUpload`), streams it to that
+    signed URL (`KtorMediaHttpUploader`), and asks again; only once the
+    server confirms it holds the file at its size is the device's copy
+    deleted and the file marked as uploaded in the manifest. A failed
+    upload leaves the file for the next sync. The submission's record
+    doesn't name the stored media yet, so nothing can show it; and
+    `delete(submissionId)` is there for deleting a submission, which the
+    apps can't do yet.
 -   **Deleted with the account's sync state**: like the outbox, the media
     belongs to the account whose sync state is stored. When
     `SyncStatePersistence.start` replaces another account's stored state,

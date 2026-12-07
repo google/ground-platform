@@ -153,7 +153,11 @@ class SyncStatePersistenceTest {
     val attachments = attachmentRepository()
     runBlocking {
       SyncStatePersistence(launch(), attachments = attachments).start(account = "a@example.org")
-      attachments.save("sub-1", listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())))
+      attachments.save(
+        "sub-1",
+        "survey-1",
+        listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())),
+      )
     }
 
     runBlocking {
@@ -172,7 +176,11 @@ class SyncStatePersistenceTest {
       val first = launch()
       SyncStatePersistence(first, attachments = attachments).start(account = "a@example.org")
       first.transaction { recordOfflineEdit() }
-      attachments.save("sub-1", listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())))
+      attachments.save(
+        "sub-1",
+        "survey-1",
+        listOf(MediaAttachment("leaf.jpg", "image/jpeg", "a".encodeUtf8())),
+      )
     }
 
     // The next launch of the same account, offline or not.

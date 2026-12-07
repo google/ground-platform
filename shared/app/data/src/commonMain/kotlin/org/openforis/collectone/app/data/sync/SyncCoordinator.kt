@@ -43,6 +43,7 @@ import org.openforis.collectone.app.data.datasource.local.store.OutboxState
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 import org.openforis.collectone.app.data.error.toDomainError
 import org.openforis.collectone.app.data.mapper.toKotlinInstant
+import org.openforis.collectone.app.data.sync.media.MediaUploader
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 
 private val log = Logger.withTag("SyncCoordinator")
@@ -81,6 +82,10 @@ class SyncCoordinator(
    * syncs wait instead of calling the server without credentials.
    */
   private val canSync: () -> Boolean = { true },
+  /**
+   * Uploads the media of submissions, started after each drain; null where the device keeps none.
+   */
+  private val mediaUploader: MediaUploader? = null,
 ) {
   private val mutex = Mutex()
   private val pendingSync = MutableStateFlow(PendingSyncState())
@@ -93,6 +98,7 @@ class SyncCoordinator(
   private val mutableActivity = MutableStateFlow(SyncActivity())
   private val activeJobs = MutableStateFlow<List<Job>>(emptyList())
   private val scheduleState = MutableStateFlow(ScheduleState())
+  private val mediaUploads = MutableStateFlow<Job?>(null)
 
   /** Active initial seed deferred shared by concurrent [runInitialSeed] callers. */
   private val inFlightSeed = MutableStateFlow<CompletableDeferred<Unit>?>(null)
@@ -154,7 +160,9 @@ class SyncCoordinator(
   }
 
   private fun stopJobs(): List<Job> {
-    val stopping = activeJobs.getAndUpdate { emptyList() }
+    // An upload in flight is the previous account's; its file stays on the device for now.
+    val stopping =
+      activeJobs.getAndUpdate { emptyList() } + listOfNotNull(mediaUploads.getAndUpdate { null })
     stopping.forEach { it.cancel() }
     val previousSchedule = scheduleState.getAndUpdate { current ->
       ScheduleState(
@@ -341,6 +349,7 @@ class SyncCoordinator(
         // A stale base is resent after the pull below, so the save isn't over until then.
         if (!drained.needsPull) mutableActivity.update { it.copy(isSending = false) }
         uploadImpactEvents()
+        startMediaUploads(syncEpoch)
         pullRemoteChanges(drainedPending, drained)
         if (drained.needsPull) {
           store.transaction { clearSendBackoff() }
@@ -571,6 +580,19 @@ class SyncCoordinator(
         outbox.map { if (it.state == OutboxState.RETRYING) it.copy(notBefore = null) else it }
       )
     }
+  }
+
+  /**
+   * Uploads the media of submissions that is waiting, unless an upload run is already going. It
+   * runs beside the sync, not inside it: a long video takes minutes, and edits must keep syncing
+   * meanwhile. A run that the app's process doesn't outlive is picked up by the next sync.
+   */
+  private fun startMediaUploads(syncEpoch: Long) {
+    val uploader = mediaUploader ?: return
+    val running = mediaUploads.value
+    if (running?.isActive == true || scheduleState.value.lifecycleEpoch != syncEpoch) return
+    val job = scope.launch(start = CoroutineStart.LAZY) { uploader.uploadPending() }
+    if (mediaUploads.compareAndSet(running, job)) job.start() else job.cancel()
   }
 
   /**

@@ -34,6 +34,7 @@ import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.updatedAtLabel
+import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.resources.Res
@@ -387,9 +388,15 @@ class DataCollectionViewModelTest {
   /** Keeps what was saved for each submission, or fails every save with [failure]. */
   private class RecordingAttachments : SubmissionAttachmentRepository {
     val saved = mutableMapOf<String, List<MediaAttachment>>()
+    val surveyIds = mutableMapOf<String, String>()
     var failure: IOException? = null
 
-    override suspend fun save(submissionId: String, attachments: List<MediaAttachment>) {
+    override suspend fun save(
+      submissionId: String,
+      surveyId: String,
+      attachments: List<MediaAttachment>,
+    ) {
+      surveyIds[submissionId] = surveyId
       failure?.let { throw it }
       saved[submissionId] = attachments
     }
@@ -401,6 +408,10 @@ class DataCollectionViewModelTest {
     }
 
     override suspend fun deleteAll() = saved.clear()
+
+    override suspend fun pendingUploads() = emptyList<PendingMediaUpload>()
+
+    override suspend fun markUploaded(submissionId: String, fileName: String) = Unit
   }
 
   private val photoEntityId = "00000009-1699-51bb-b7a3-f90a60bedd4d"

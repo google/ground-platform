@@ -68,7 +68,11 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun savedAttachments_surviveARestartWithTheirMetadata() = runBlocking {
     launch()
-      .save("sub-1", listOf(captured("leaf.jpg", "jpeg"), captured("walk.mp4", "mp4", 4_200L)))
+      .save(
+        "sub-1",
+        SURVEY,
+        listOf(captured("leaf.jpg", "jpeg"), captured("walk.mp4", "mp4", 4_200L)),
+      )
 
     val restored = launch().attachmentsOf("sub-1")
 
@@ -86,7 +90,7 @@ class FileSubmissionAttachmentRepositoryTest {
   fun save_movesCaptureFilesInsteadOfCopyingThem() = runBlocking {
     val attachment = captured("walk.mp4", "a long video")
 
-    launch().save("sub-1", listOf(attachment))
+    launch().save("sub-1", SURVEY, listOf(attachment))
 
     assertTrue(captureFiles().isEmpty())
     // The attachment the form still holds reads from the store, and no longer owns the file.
@@ -96,8 +100,78 @@ class FileSubmissionAttachmentRepositoryTest {
   }
 
   @Test
+  fun savedFiles_waitToBeUploaded_withTheirHashAndSize() = runBlocking {
+    launch().save("sub-1", SURVEY, listOf(captured("leaf.jpg", "abc"), captured("walk.mp4", "mp4")))
+
+    val pending = launch().pendingUploads()
+
+    assertEquals(listOf("leaf.jpg", "walk.mp4"), pending.map { it.fileName })
+    val leaf = pending.first()
+    assertEquals("sub-1", leaf.submissionId)
+    assertEquals(SURVEY, leaf.surveyId)
+    assertEquals("image/jpeg", leaf.mimeType)
+    assertEquals(3L, leaf.sizeBytes)
+    // SHA-256 of "abc".
+    assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", leaf.sha256)
+    assertEquals("abc", leaf.content.readByteString().utf8())
+  }
+
+  @Test
+  fun anUploadedFile_isDeletedHere_andNoLongerWaits() = runBlocking {
+    val repository = launch()
+    repository.save(
+      "sub-1",
+      SURVEY,
+      listOf(captured("leaf.jpg", "jpeg"), captured("walk.mp4", "mp4")),
+    )
+
+    repository.markUploaded("sub-1", "leaf.jpg")
+    repository.markUploaded("sub-1", "leaf.jpg")
+    repository.markUploaded("sub-1", "no-such-file.jpg")
+    repository.markUploaded("no-such-submission", "leaf.jpg")
+
+    assertFalse(fileSystem.exists(root / "sub-1" / "leaf.jpg"))
+    assertEquals(listOf("walk.mp4"), launch().pendingUploads().map { it.fileName })
+    assertEquals(listOf("walk.mp4"), launch().attachmentsOf("sub-1").map { it.fileName })
+    // Once everything is uploaded nothing waits, and the manifest stays as a record.
+    repository.markUploaded("sub-1", "walk.mp4")
+    assertTrue(launch().pendingUploads().isEmpty())
+    assertTrue(fileSystem.exists(root / "sub-1" / "manifest.json"))
+  }
+
+  @Test
+  fun pendingUploads_coverEverySubmission_andSkipUnreadableOnes() = runBlocking {
+    val repository = launch()
+    assertTrue(repository.pendingUploads().isEmpty())
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "first")))
+    repository.save("sub-2", "survey-2", listOf(captured("leaf.jpg", "second")))
+    repository.save("sub-3", SURVEY, listOf(captured("leaf.jpg", "third")))
+    fileSystem.write(root / "sub-3" / "manifest.json") { writeUtf8("not json {") }
+
+    val pending = repository.pendingUploads()
+
+    assertEquals(
+      setOf("sub-1" to SURVEY, "sub-2" to "survey-2"),
+      pending.map { it.submissionId to it.surveyId }.toSet(),
+    )
+  }
+
+  @Test
+  fun mediaSavedBeforeUploadsExisted_staysOnTheDevice() = runBlocking {
+    // A manifest of an earlier version: no survey, no hashes.
+    fileSystem.createDirectories(root / "sub-old")
+    fileSystem.write(root / "sub-old" / "leaf.jpg") { writeUtf8("jpeg") }
+    fileSystem.write(root / "sub-old" / "manifest.json") {
+      writeUtf8("""{"attachments":[{"fileName":"leaf.jpg","mimeType":"image/jpeg"}]}""")
+    }
+
+    assertTrue(launch().pendingUploads().isEmpty())
+    assertEquals("jpeg", launch().attachmentsOf("sub-old").single().bytes.utf8())
+  }
+
+  @Test
   fun save_copiesContentThatIsNotAFile() = runBlocking {
-    launch().save("sub-1", listOf(inMemory("leaf.jpg", "jpeg in memory")))
+    launch().save("sub-1", SURVEY, listOf(inMemory("leaf.jpg", "jpeg in memory")))
 
     assertEquals("jpeg in memory", launch().attachmentsOf("sub-1").single().bytes.utf8())
   }
@@ -105,8 +179,8 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun submissions_keepTheirOwnAttachments() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("leaf.jpg", "first")))
-    repository.save("sub-2", listOf(captured("leaf.jpg", "second")))
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "first")))
+    repository.save("sub-2", SURVEY, listOf(captured("leaf.jpg", "second")))
 
     assertEquals("first", repository.attachmentsOf("sub-1").single().bytes.utf8())
     assertEquals("second", repository.attachmentsOf("sub-2").single().bytes.utf8())
@@ -116,9 +190,9 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun savingAgain_replacesWhatWasSaved() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("old.jpg", "old"), captured("kept.jpg", "v1")))
+    repository.save("sub-1", SURVEY, listOf(captured("old.jpg", "old"), captured("kept.jpg", "v1")))
 
-    repository.save("sub-1", listOf(captured("kept.jpg", "v2"), captured("new.jpg", "new")))
+    repository.save("sub-1", SURVEY, listOf(captured("kept.jpg", "v2"), captured("new.jpg", "new")))
 
     val saved = repository.attachmentsOf("sub-1")
     assertEquals(listOf("kept.jpg", "new.jpg"), saved.map { it.fileName })
@@ -131,9 +205,9 @@ class FileSubmissionAttachmentRepositoryTest {
     // A submission that is retried after its media was already moved in.
     val repository = launch()
     val attachments = listOf(captured("leaf.jpg", "jpeg"))
-    repository.save("sub-1", attachments)
+    repository.save("sub-1", SURVEY, attachments)
 
-    repository.save("sub-1", attachments)
+    repository.save("sub-1", SURVEY, attachments)
 
     assertEquals("jpeg", repository.attachmentsOf("sub-1").single().bytes.utf8())
   }
@@ -141,8 +215,8 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun delete_removesOneSubmissionsAttachments() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("leaf.jpg", "first")))
-    repository.save("sub-2", listOf(captured("leaf.jpg", "second")))
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "first")))
+    repository.save("sub-2", SURVEY, listOf(captured("leaf.jpg", "second")))
 
     repository.delete("sub-1")
     repository.delete("never-saved")
@@ -155,8 +229,8 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun deleteAll_removesEverySubmissionsAttachments() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("leaf.jpg", "first")))
-    repository.save("sub-2", listOf(captured("leaf.jpg", "second")))
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "first")))
+    repository.save("sub-2", SURVEY, listOf(captured("leaf.jpg", "second")))
 
     repository.deleteAll()
     repository.deleteAll()
@@ -164,14 +238,14 @@ class FileSubmissionAttachmentRepositoryTest {
     assertTrue(repository.attachmentsOf("sub-1").isEmpty())
     assertTrue(repository.attachmentsOf("sub-2").isEmpty())
     // And it keeps working afterwards.
-    repository.save("sub-3", listOf(captured("leaf.jpg", "third")))
+    repository.save("sub-3", SURVEY, listOf(captured("leaf.jpg", "third")))
     assertEquals("third", repository.attachmentsOf("sub-3").single().bytes.utf8())
   }
 
   @Test
   fun aSaveThatDidNotFinish_readsAsNoMedia() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("leaf.jpg", "jpeg")))
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "jpeg")))
     fileSystem.delete(root / "sub-1" / "manifest.json")
 
     assertTrue(repository.attachmentsOf("sub-1").isEmpty())
@@ -180,7 +254,7 @@ class FileSubmissionAttachmentRepositoryTest {
   @Test
   fun anUnreadableManifest_readsAsNoMedia() = runBlocking {
     val repository = launch()
-    repository.save("sub-1", listOf(captured("leaf.jpg", "jpeg")))
+    repository.save("sub-1", SURVEY, listOf(captured("leaf.jpg", "jpeg")))
     fileSystem.write(root / "sub-1" / "manifest.json") { writeUtf8("not json {") }
 
     assertTrue(repository.attachmentsOf("sub-1").isEmpty())
@@ -190,7 +264,7 @@ class FileSubmissionAttachmentRepositoryTest {
   fun submissionIds_cannotReachOutsideTheRepository() = runBlocking {
     val repository = launch()
 
-    repository.save("../../escape", listOf(captured("leaf.jpg", "jpeg")))
+    repository.save("../../escape", SURVEY, listOf(captured("leaf.jpg", "jpeg")))
 
     assertFalse(fileSystem.exists(directory.toOkioPath() / "escape"))
     assertEquals(1, fileSystem.list(root).size)
@@ -207,14 +281,18 @@ class FileSubmissionAttachmentRepositoryTest {
     for (name in listOf("../leaf.jpg", "a/b.jpg", "a\\b.jpg", "..", "", "manifest.json")) {
       val attachment = captured("leaf.jpg", "jpeg").copy(fileName = name)
       assertFailsWith<IllegalArgumentException>(name) {
-        repository.save("sub-1", listOf(attachment))
+        repository.save("sub-1", SURVEY, listOf(attachment))
       }
     }
     assertFailsWith<IllegalArgumentException> {
-      repository.save("sub-1", listOf(inMemory("leaf.jpg", "a"), inMemory("leaf.jpg", "b")))
+      repository.save("sub-1", SURVEY, listOf(inMemory("leaf.jpg", "a"), inMemory("leaf.jpg", "b")))
     }
 
     assertTrue(repository.attachmentsOf("sub-1").isEmpty())
     assertFalse(fileSystem.exists(directory.toOkioPath() / "leaf.jpg"))
+  }
+
+  private companion object {
+    const val SURVEY = "survey-1"
   }
 }

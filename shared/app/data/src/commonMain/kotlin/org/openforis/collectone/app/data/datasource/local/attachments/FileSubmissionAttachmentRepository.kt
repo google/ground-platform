@@ -20,6 +20,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
@@ -28,10 +29,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import okio.FileSystem
+import okio.HashingSink
 import okio.IOException
 import okio.Path
+import okio.blackholeSink
 import okio.buffer
 import okio.use
+import org.openforis.collectone.app.domain.repository.PendingMediaUpload
 import org.openforis.collectone.app.domain.repository.SubmissionAttachmentRepository
 import org.openforis.collectone.core.forms.media.FileMediaContent
 import org.openforis.collectone.core.forms.media.MediaAttachment
@@ -41,13 +45,16 @@ import org.openforis.collectone.core.forms.media.MediaAttachment
  * submission, holding its media files and a manifest of what they are.
  *
  * ```
- * <root>/<submission ID>/manifest.json     type, capture time, duration, and size of each file
+ * <root>/<submission ID>/manifest.json     the submission and survey; per file its type, capture
+ *                                          time, duration, size, SHA-256, and whether it's uploaded
  * <root>/<submission ID>/leaf_1767225600000.jpg
  * ```
  *
  * A capture that is already a file on [fileSystem] is moved in rather than copied, so saving a long
- * video costs a rename. The manifest is written last, and atomically: a directory without one is a
- * save that didn't finish, and reads as no media.
+ * video costs a rename plus one pass over it to compute its SHA-256, which names it in the server's
+ * storage. The manifest is written last, and atomically: a directory without one is a save that
+ * didn't finish, and reads as no media. An uploaded file is deleted and stays in the manifest,
+ * marked as uploaded.
  *
  * File access runs on [ioContext].
  */
@@ -57,7 +64,30 @@ class FileSubmissionAttachmentRepository(
   private val ioContext: CoroutineContext = Dispatchers.Default,
 ) : SubmissionAttachmentRepository {
 
-  override suspend fun save(submissionId: String, attachments: List<MediaAttachment>) =
+  /** One file of a manifest. */
+  private data class Entry(
+    val fileName: String,
+    val mimeType: String,
+    val capturedAtEpochMillis: Long,
+    val durationMillis: Long?,
+    val widthPx: Int?,
+    val heightPx: Int?,
+    val sha256: String,
+    val sizeBytes: Long,
+    val isUploaded: Boolean,
+  )
+
+  private data class Manifest(
+    val submissionId: String,
+    val surveyId: String,
+    val entries: List<Entry>,
+  )
+
+  override suspend fun save(
+    submissionId: String,
+    surveyId: String,
+    attachments: List<MediaAttachment>,
+  ) =
     withContext(ioContext) {
       val directory = directoryOf(submissionId)
       val fileNames = attachments.map { checkedFileName(it.fileName) }
@@ -70,7 +100,21 @@ class FileSubmissionAttachmentRepository(
       attachments.forEach { attachment -> take(attachment, directory / attachment.fileName) }
       // Files of an earlier save that this one replaces.
       fileSystem.list(directory).filter { it.name !in fileNames }.forEach(fileSystem::delete)
-      writeManifest(directory, attachments)
+      val entries = attachments.map { attachment ->
+        val file = directory / attachment.fileName
+        Entry(
+          fileName = attachment.fileName,
+          mimeType = attachment.mimeType,
+          capturedAtEpochMillis = attachment.capturedAtEpochMillis,
+          durationMillis = attachment.durationMillis,
+          widthPx = attachment.widthPx,
+          heightPx = attachment.heightPx,
+          sha256 = sha256Of(file),
+          sizeBytes = fileSystem.metadata(file).size ?: 0L,
+          isUploaded = false,
+        )
+      }
+      writeManifest(directory, Manifest(submissionId, surveyId, entries))
     }
 
   /** Brings the content of [attachment] to [target], then releases the storage it owned. */
@@ -82,9 +126,7 @@ class FileSubmissionAttachmentRepository(
       content is FileMediaContent && content.isOn(fileSystem) && content.ownsFile ->
         content.moveTo(target)
       else -> {
-        val parent =
-          checkNotNull(target.parent) { "Attachment target path has no parent directory: $target" }
-        val partial = parent / (target.name + PARTIAL_SUFFIX)
+        val partial = target.parent!! / (target.name + PARTIAL_SUFFIX)
         fileSystem.write(partial) { content.source().use { writeAll(it) } }
         fileSystem.atomicMove(partial, target)
         content.discard()
@@ -92,20 +134,101 @@ class FileSubmissionAttachmentRepository(
     }
   }
 
-  private fun writeManifest(directory: Path, attachments: List<MediaAttachment>) {
-    val manifest = buildJsonObject {
+  /** The SHA-256 of [file], read in one pass without loading it. */
+  private fun sha256Of(file: Path): String {
+    val hashing = HashingSink.sha256(blackholeSink())
+    fileSystem.source(file).use { source -> hashing.buffer().use { it.writeAll(source) } }
+    return hashing.hash.hex()
+  }
+
+  override suspend fun attachmentsOf(submissionId: String): List<MediaAttachment> =
+    withContext(ioContext) {
+      val directory = directoryOf(submissionId)
+      readManifest(directory)?.entries.orEmpty().mapNotNull { entry ->
+        val file = fileOf(directory, entry) ?: return@mapNotNull null
+        MediaAttachment(
+          fileName = entry.fileName,
+          mimeType = entry.mimeType,
+          content = FileMediaContent(fileSystem, file),
+          capturedAtEpochMillis = entry.capturedAtEpochMillis,
+          durationMillis = entry.durationMillis,
+          widthPx = entry.widthPx,
+          heightPx = entry.heightPx,
+        )
+      }
+    }
+
+  override suspend fun pendingUploads(): List<PendingMediaUpload> =
+    withContext(ioContext) {
+      if (!fileSystem.exists(root)) return@withContext emptyList()
+      fileSystem
+        .list(root)
+        .mapNotNull { directory -> readManifest(directory)?.let { directory to it } }
+        // Manifests of before uploads existed name no survey; their media stays on the device.
+        .filter { (_, manifest) -> manifest.surveyId.isNotEmpty() }
+        .flatMap { (directory, manifest) ->
+          manifest.entries
+            .filter { !it.isUploaded && it.sha256.isNotEmpty() }
+            .mapNotNull { entry ->
+              val file = fileOf(directory, entry) ?: return@mapNotNull null
+              PendingMediaUpload(
+                submissionId = manifest.submissionId,
+                surveyId = manifest.surveyId,
+                fileName = entry.fileName,
+                mimeType = entry.mimeType,
+                sha256 = entry.sha256,
+                sizeBytes = entry.sizeBytes,
+                content = FileMediaContent(fileSystem, file),
+              )
+            }
+        }
+        .sortedBy { it.content.let { c -> (c as FileMediaContent).path.parent?.let(::createdAt) } }
+    }
+
+  private fun createdAt(directory: Path): Long =
+    fileSystem.metadataOrNull(directory / MANIFEST_NAME)?.lastModifiedAtMillis ?: 0L
+
+  override suspend fun markUploaded(submissionId: String, fileName: String) =
+    withContext(ioContext) {
+      val directory = directoryOf(submissionId)
+      val manifest = readManifest(directory) ?: return@withContext
+      val entry = manifest.entries.firstOrNull { it.fileName == fileName } ?: return@withContext
+      // The manifest first: a crash in between leaves a file nothing refers to, not a lost upload.
+      writeManifest(
+        directory,
+        manifest.copy(
+          entries = manifest.entries.map { if (it === entry) it.copy(isUploaded = true) else it }
+        ),
+      )
+      fileOf(directory, entry)?.let { fileSystem.delete(it, mustExist = false) }
+      Unit
+    }
+
+  /** The file of [entry] in [directory], or null if it's gone or its name isn't a plain name. */
+  private fun fileOf(directory: Path, entry: Entry): Path? {
+    val file = directory / entry.fileName
+    return file.takeIf { entry.fileName == file.name && fileSystem.exists(file) }
+  }
+
+  private fun writeManifest(directory: Path, manifest: Manifest) {
+    val json = buildJsonObject {
+      put(KEY_SUBMISSION_ID, manifest.submissionId)
+      put(KEY_SURVEY_ID, manifest.surveyId)
       put(
         KEY_ATTACHMENTS,
         buildJsonArray {
-          attachments.forEach { attachment ->
+          manifest.entries.forEach { entry ->
             add(
               buildJsonObject {
-                put(KEY_FILE_NAME, attachment.fileName)
-                put(KEY_MIME_TYPE, attachment.mimeType)
-                put(KEY_CAPTURED_AT, attachment.capturedAtEpochMillis)
-                attachment.durationMillis?.let { put(KEY_DURATION, it) }
-                attachment.widthPx?.let { put(KEY_WIDTH, it) }
-                attachment.heightPx?.let { put(KEY_HEIGHT, it) }
+                put(KEY_FILE_NAME, entry.fileName)
+                put(KEY_MIME_TYPE, entry.mimeType)
+                put(KEY_CAPTURED_AT, entry.capturedAtEpochMillis)
+                entry.durationMillis?.let { put(KEY_DURATION, it) }
+                entry.widthPx?.let { put(KEY_WIDTH, it) }
+                entry.heightPx?.let { put(KEY_HEIGHT, it) }
+                put(KEY_SHA256, entry.sha256)
+                put(KEY_SIZE, entry.sizeBytes)
+                put(KEY_UPLOADED, entry.isUploaded)
               }
             )
           }
@@ -113,38 +236,39 @@ class FileSubmissionAttachmentRepository(
       )
     }
     val partial = directory / (MANIFEST_NAME + PARTIAL_SUFFIX)
-    fileSystem.write(partial) { writeUtf8(manifest.toString()) }
+    fileSystem.write(partial) { writeUtf8(json.toString()) }
     fileSystem.atomicMove(partial, directory / MANIFEST_NAME)
   }
 
-  override suspend fun attachmentsOf(submissionId: String): List<MediaAttachment> =
-    withContext(ioContext) {
-      val directory = directoryOf(submissionId)
-      val manifest = readManifest(directory) ?: return@withContext emptyList()
-      manifest.mapNotNull { entry ->
-        val fileName = entry.string(KEY_FILE_NAME) ?: return@mapNotNull null
-        val file = directory / fileName
-        if (fileName != file.name || !fileSystem.exists(file)) return@mapNotNull null
-        MediaAttachment(
-          fileName = fileName,
-          mimeType = entry.string(KEY_MIME_TYPE).orEmpty(),
-          content = FileMediaContent(fileSystem, file),
-          capturedAtEpochMillis = entry[KEY_CAPTURED_AT]?.jsonPrimitive?.longOrNull ?: 0L,
-          durationMillis = entry[KEY_DURATION]?.jsonPrimitive?.longOrNull,
-          widthPx = entry[KEY_WIDTH]?.jsonPrimitive?.intOrNull,
-          heightPx = entry[KEY_HEIGHT]?.jsonPrimitive?.intOrNull,
-        )
-      }
-    }
-
-  /** The entries of the manifest in [directory], or null if there is none that can be read. */
-  private fun readManifest(directory: Path): List<JsonObject>? {
+  /** The manifest in [directory], or null if there is none that can be read. */
+  private fun readManifest(directory: Path): Manifest? {
     val file = directory / MANIFEST_NAME
     if (!fileSystem.exists(file)) return null
     return try {
       val text = fileSystem.source(file).buffer().use { it.readUtf8() }
-      (Json.parseToJsonElement(text).jsonObject[KEY_ATTACHMENTS] as? JsonArray)?.map {
-        it.jsonObject
+      val json = Json.parseToJsonElement(text).jsonObject
+      val entries =
+        (json[KEY_ATTACHMENTS] as? JsonArray)?.mapNotNull { element ->
+          val entry = element.jsonObject
+          val fileName = entry.string(KEY_FILE_NAME) ?: return@mapNotNull null
+          Entry(
+            fileName = fileName,
+            mimeType = entry.string(KEY_MIME_TYPE).orEmpty(),
+            capturedAtEpochMillis = entry[KEY_CAPTURED_AT]?.jsonPrimitive?.longOrNull ?: 0L,
+            durationMillis = entry[KEY_DURATION]?.jsonPrimitive?.longOrNull,
+            widthPx = entry[KEY_WIDTH]?.jsonPrimitive?.intOrNull,
+            heightPx = entry[KEY_HEIGHT]?.jsonPrimitive?.intOrNull,
+            sha256 = entry.string(KEY_SHA256).orEmpty(),
+            sizeBytes = entry[KEY_SIZE]?.jsonPrimitive?.longOrNull ?: 0L,
+            isUploaded = entry[KEY_UPLOADED]?.jsonPrimitive?.booleanOrNull ?: false,
+          )
+        }
+      entries?.let {
+        Manifest(
+          submissionId = json.string(KEY_SUBMISSION_ID).orEmpty(),
+          surveyId = json.string(KEY_SURVEY_ID).orEmpty(),
+          entries = it,
+        )
       }
     } catch (_: IOException) {
       null
@@ -195,6 +319,8 @@ class FileSubmissionAttachmentRepository(
   private companion object {
     const val MANIFEST_NAME = "manifest.json"
     const val PARTIAL_SUFFIX = ".partial"
+    const val KEY_SUBMISSION_ID = "submissionId"
+    const val KEY_SURVEY_ID = "surveyId"
     const val KEY_ATTACHMENTS = "attachments"
     const val KEY_FILE_NAME = "fileName"
     const val KEY_MIME_TYPE = "mimeType"
@@ -202,6 +328,9 @@ class FileSubmissionAttachmentRepository(
     const val KEY_DURATION = "durationMillis"
     const val KEY_WIDTH = "widthPx"
     const val KEY_HEIGHT = "heightPx"
+    const val KEY_SHA256 = "sha256"
+    const val KEY_SIZE = "sizeBytes"
+    const val KEY_UPLOADED = "uploaded"
     const val HEX = 16
   }
 }

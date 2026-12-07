@@ -111,7 +111,11 @@ class CompleteFormSubmissionUseCase(
       )
     completeInsideTransaction(request).also { outcome ->
       if (outcome is SubmissionCompletionOutcome.Completed && submission.attachments.isNotEmpty()) {
-        attachmentRepository?.save(outcome.result.submissionId, submission.attachments)
+        attachmentRepository?.save(
+          outcome.result.submissionId,
+          surveyRepository.getActiveSurveyId(),
+          submission.attachments,
+        )
       }
     }
   }
