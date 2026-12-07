@@ -11,6 +11,11 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
+// Intentionally placed in `androidx.compose.material.icons.outlined` rather than `org.openforis.*`
+// to match the Compose `material-icons-extended` package convention for `Icons.Outlined.*`
+// extensions. Callers across `:shared:app:datacollection` and `:shared:web` import these drop-in
+// Material Symbols fill-ins alongside standard Material icons, so they can be deleted without
+// changing call sites once upstream `material-icons-extended` provides them.
 package androidx.compose.material.icons.outlined
 
 import androidx.compose.material.icons.Icons
