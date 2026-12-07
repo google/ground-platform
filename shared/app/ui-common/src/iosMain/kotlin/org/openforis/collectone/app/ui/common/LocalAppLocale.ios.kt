@@ -12,9 +12,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// Named after the expect declarations' file (AppLocale.kt), like the other platforms' actuals.
-@file:Suppress("MatchingDeclarationName")
-
 package org.openforis.collectone.app.ui.common
 
 import androidx.compose.runtime.Composable

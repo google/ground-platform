@@ -36,6 +36,8 @@ import kotlinx.coroutines.launch
 import okio.IOException
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
+import org.openforis.collectone.app.domain.model.FormPreviewItem
+import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.QuotaCheckResult
 import org.openforis.collectone.app.domain.model.SubmissionNotice
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
@@ -381,10 +383,7 @@ class DataCollectionViewModel(
 
   override fun launchFormForEntity(entityId: String, formId: String) {
     val current = ui
-    if (!current.survey.canCollectData) return
-    val entity = current.survey.entities.firstOrNull { it.id == entityId } ?: return
-    val form = current.survey.forms.firstOrNull { it.id == formId } ?: return
-    if (!current.isFormButtonEnabled(entity, form)) return
+    val (entity, form) = resolveLaunchableEntityForm(current, entityId, formId) ?: return
     if (requiresConsentBeforeLaunch()) {
       session.update {
         it.copy(
@@ -416,6 +415,21 @@ class DataCollectionViewModel(
     }
     emit(DataCollectionEvent.LayersSheetClosed)
     emit(DataCollectionEvent.FormOpened)
+  }
+
+  private fun resolveLaunchableEntityForm(
+    current: DataCollectionUiState,
+    entityId: String,
+    formId: String,
+  ): Pair<GeospatialEntityItem, FormPreviewItem>? {
+    if (!current.survey.canCollectData) return null
+    val entity = current.survey.entities.firstOrNull { it.id == entityId }
+    val form = current.survey.forms.firstOrNull { it.id == formId }
+    return if (entity != null && form != null && current.isFormButtonEnabled(entity, form)) {
+      entity to form
+    } else {
+      null
+    }
   }
 
   override fun launchActiveOrDefaultFormForTesting() {

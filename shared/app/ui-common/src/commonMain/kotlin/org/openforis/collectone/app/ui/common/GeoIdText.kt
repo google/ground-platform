@@ -39,7 +39,7 @@ import org.openforis.collectone.app.resources.app_geo_id_label
 import org.openforis.collectone.app.resources.app_geo_id_pending_sync
 
 /** Inline content ID of the pending-sync icon that [appendGeoId] places after a GeoID. */
-const val GeoIdPendingSyncIconId = "geoIdPendingSync"
+const val GEO_ID_PENDING_SYNC_ICON_ID = "geoIdPendingSync"
 
 /** Accessible description of the pending-sync icon shown next to a provisional GeoID. */
 @Composable
@@ -77,14 +77,14 @@ fun AnnotatedString.Builder.appendGeoId(
   if (entity.isGeoIdPendingSync) {
     append('\u00A0') // No-break space: keep the icon on the same line as the GeoID.
     // The alternate text is what screen readers announce in place of the icon.
-    appendInlineContent(GeoIdPendingSyncIconId, "($pendingSyncDescription)")
+    appendInlineContent(GEO_ID_PENDING_SYNC_ICON_ID, "($pendingSyncDescription)")
   }
 }
 
 /** Inline content for text built with [appendGeoId], drawing the icon in [tint]. */
 fun geoIdInlineContent(tint: Color): Map<String, InlineTextContent> =
   mapOf(
-    GeoIdPendingSyncIconId to
+    GEO_ID_PENDING_SYNC_ICON_ID to
       InlineTextContent(
         Placeholder(
           width = 1.2.em,

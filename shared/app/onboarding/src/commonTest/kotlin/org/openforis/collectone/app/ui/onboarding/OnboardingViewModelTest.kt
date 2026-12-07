@@ -179,7 +179,7 @@ class OnboardingViewModelTest {
 
     override suspend fun signInWithGoogle(): AuthenticatedCollectorProfile = throw error
 
-    override suspend fun signOut() {}
+    override suspend fun signOut() = Unit
 
     override suspend fun idToken(forceRefresh: Boolean): String? = null
   }

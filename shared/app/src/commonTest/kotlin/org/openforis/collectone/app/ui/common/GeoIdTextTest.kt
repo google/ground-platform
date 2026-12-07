@@ -51,7 +51,7 @@ class GeoIdTextTest {
       assertTrue(pending.isGeoIdPendingSync, "$status should be pending sync")
       assertEquals("${pending.geoId}\u00A0($PENDING_SYNC)", text.text)
       assertEquals(
-        GeoIdPendingSyncIconId,
+        GEO_ID_PENDING_SYNC_ICON_ID,
         text.getStringAnnotations(0, text.length).single().item,
       )
     }

@@ -23,12 +23,6 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 
-/** Axis along which a draggable list or scroll gesture is laid out. */
-enum class DragAxis {
-  HORIZONTAL,
-  VERTICAL,
-}
-
 /**
  * Mouse travel needed before a press turns into a drag.
  *

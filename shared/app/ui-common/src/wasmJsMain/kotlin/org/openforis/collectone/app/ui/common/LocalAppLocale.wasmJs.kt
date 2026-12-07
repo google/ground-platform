@@ -11,6 +11,9 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
+// Detekt's MatchingDeclarationName does not recognize the KMP `.wasmJs.kt` platform suffix.
+@file:Suppress("MatchingDeclarationName")
+
 package org.openforis.collectone.app.ui.common
 
 import androidx.compose.runtime.Composable
@@ -52,6 +55,7 @@ actual fun applyAppLocale(languageCode: String?) {
  * A change fires the browser's `languagechange` event, which Compose listens to so that
  * `Locale.current` re-reads `navigator.languages` instead of keeping the language it read first.
  */
+@Suppress("UnusedParameter") // Referenced inside the inline js(...) snippet.
 private fun setCustomLocale(tag: String?): Unit =
   js(
     """{

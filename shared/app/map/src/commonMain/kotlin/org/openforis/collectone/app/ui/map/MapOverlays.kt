@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.ClusterMarkerSymbolGroup
 import org.openforis.collectone.app.domain.model.MapFeatureCluster
 import org.openforis.collectone.app.domain.model.MapScaleBarSpec
 import org.openforis.collectone.app.resources.Res
@@ -159,45 +160,50 @@ internal fun SelectedClusterBalloonDetailCard(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           cluster.entityFeatureStatusChipGroups.forEach { group ->
-            val groupColor = Color(group.colorHex)
-            Surface(
-              shape = RoundedCornerShape(10.dp),
-              color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.10f),
-              contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-              border = BorderStroke(1.dp, groupColor.copy(alpha = 0.85f)),
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-              ) {
-                Box(
-                  modifier = Modifier.size(14.dp).clip(CircleShape).background(groupColor),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Text(
-                    text = group.markerSymbol,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
-                    color = clusterContentColorOnArgb(group.colorHex),
-                    fontWeight = FontWeight.ExtraBold,
-                  )
-                }
-                Text(
-                  text =
-                    stringResource(
-                      Res.string.app_cluster_status_count,
-                      group.statusText.resolve(),
-                      group.count,
-                    ),
-                  style = MaterialTheme.typography.labelSmall,
-                  color = MaterialTheme.colorScheme.inverseOnSurface,
-                  fontWeight = FontWeight.SemiBold,
-                )
-              }
-            }
+            ClusterStatusChip(group = group)
           }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun ClusterStatusChip(group: ClusterMarkerSymbolGroup) {
+  val groupColor = Color(group.colorHex)
+  Surface(
+    shape = RoundedCornerShape(10.dp),
+    color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.10f),
+    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+    border = BorderStroke(1.dp, groupColor.copy(alpha = 0.85f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+      Box(
+        modifier = Modifier.size(14.dp).clip(CircleShape).background(groupColor),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(
+          text = group.markerSymbol,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.5.sp),
+          color = clusterContentColorOnArgb(group.colorHex),
+          fontWeight = FontWeight.ExtraBold,
+        )
+      }
+      Text(
+        text =
+          stringResource(
+            Res.string.app_cluster_status_count,
+            group.statusText.resolve(),
+            group.count,
+          ),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.inverseOnSurface,
+        fontWeight = FontWeight.SemiBold,
+      )
     }
   }
 }
