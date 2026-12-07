@@ -27,6 +27,12 @@ data class EditorQuestion(
   val hint: String = "",
   val required: Boolean = false,
   /**
+   * Whether this question's answer is persisted as the ODK entity `label` for map features created
+   * or updated by this Form. At most one [EditorQuestionType.canLabelMapFeature] question per Form
+   * has this set.
+   */
+  val useAsLabel: Boolean = false,
+  /**
    * Optional condition under which this question is required, exported as the bind `required` XPath
    * expression. When non-null, overrides static [required].
    */

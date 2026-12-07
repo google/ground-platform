@@ -75,16 +75,27 @@ object FormDatasetLinks {
   val idProperty: EntityProperty
     get() = EntityProperty("id", "ID", PropertyType.TEXT, required = true)
 
+  /** The reserved ODK `label` property holding each map feature's persisted label. */
+  val labelProperty: EntityProperty
+    get() = EntityProperty("label", "Label", PropertyType.TEXT)
+
   /**
-   * [formProperties] of [form] for a [kind] dataset, preceded by [idProperty] unless the form
-   * already has an `id`.
+   * [formProperties] of [form] for a [kind] dataset, preceded by [idProperty] (unless the form
+   * already has an `id`) and, for a [DatasetKind.MAP_LAYER], by the reserved ODK [labelProperty]
+   * holding each feature's persisted label. Data tables don't carry a separate map-feature label.
    */
   fun linkedProperties(
     form: EditorForm,
     kind: DatasetKind = datasetKindFor(form),
   ): List<EntityProperty> {
     val formProps = formProperties(form, kind)
-    return if (formProps.any { it.name == "id" }) formProps else listOf(idProperty) + formProps
+    val prefix = buildList {
+      if (formProps.none { it.name == idProperty.name }) add(idProperty)
+      if (kind == DatasetKind.MAP_LAYER && formProps.none { it.name == labelProperty.name }) {
+        add(labelProperty)
+      }
+    }
+    return prefix + formProps
   }
 
   /**
@@ -101,68 +112,10 @@ object FormDatasetLinks {
     }
 
   /**
-   * Questions of [form] an organizer can pick to label the features or rows of a dataset holding
-   * [propertyNames]: its free-text and single-choice questions saved to the dataset, in Form order.
-   * That includes a question asking for the dataset's key, which is then a code people enter; a
-   * generated UUID key has no question and so is never offered.
-   */
-  fun labelQuestions(form: EditorForm, propertyNames: Collection<String>): List<EditorQuestion> =
-    form.questions.filter {
-      (it.type == EditorQuestionType.TEXT || it.type == EditorQuestionType.SELECT_ONE) &&
-        it.name in propertyNames
-    }
-
-  /**
-   * The question of [form] picked to label the features or rows of a dataset holding
-   * [propertyNames], keyed by [keyProperty], when the organizer hasn't chosen one. Of its free-text
-   * [labelQuestions] other than the key, that's one asking for a name (`producer_name`), else for
-   * an identifier or code (`permit_id`), else the first. A Form without any such question is
-   * labeled by its first single-choice answer instead, so its features don't all share one label.
-   * `null` when the Form has neither.
-   */
-  fun defaultLabelQuestion(
-    form: EditorForm,
-    propertyNames: Collection<String>,
-    keyProperty: String,
-  ): EditorQuestion? {
-    val candidates = labelQuestions(form, propertyNames).filter { it.name != keyProperty }
-    val texts = candidates.filter { it.type == EditorQuestionType.TEXT }
-    fun EditorQuestion.hasNameToken(vararg tokens: String) =
-      name.lowercase().split('_').any { it in tokens }
-    return texts.firstOrNull { it.hasNameToken("name", "title") }
-      ?: texts.firstOrNull { it.hasNameToken("id", "code", "number") }
-      ?: texts.firstOrNull()
-      ?: candidates.firstOrNull()
-  }
-
-  /**
-   * The question of [form] whose answer labels the features or rows it adds to [target]: the one
-   * saved to the dataset's label property, else (while the label property is still a placeholder
-   * such as the key) the [defaultLabelQuestion], or `null` when the Form has no question to label
-   * with.
-   */
-  fun labelQuestion(form: EditorForm, target: EditorDataset): EditorQuestion? =
-    form.questions.firstOrNull { it.name == target.labelProperty }
-      ?: defaultLabelQuestion(form, target.properties.map { it.name }, target.keyProperty)
-
-  /**
-   * The property of [properties] (a dataset fed by [form]) that labels its features or rows in
-   * choice lists, map callouts, and tables until the organizer picks another: the answer to the
-   * Form's [defaultLabelQuestion], or [keyProperty] when it has none. Geometry, media,
-   * multiple-choice, number, and date answers make poor labels and are never picked.
-   */
-  fun labelPropertyFor(
-    form: EditorForm,
-    properties: List<EntityProperty>,
-    keyProperty: String,
-  ): String =
-    defaultLabelQuestion(form, properties.map { it.name }, keyProperty)?.name ?: keyProperty
-
-  /**
    * A new [kind] dataset [key] linked to Form [formKey] (so submissions of [form] add its features
    * or rows), named [displayName] with ID [id]. Its schema mirrors the Form's questions
-   * ([linkedProperties]), keyed by `id` and labeled by [labelPropertyFor]; a Map layer's geometry
-   * kind follows the Form's primary geometry question.
+   * ([linkedProperties]), keyed by `id` and, for a [DatasetKind.MAP_LAYER], using the reserved ODK
+   * `label` property for each feature's persisted label.
    */
   fun newLinkedDataset(
     form: EditorForm,
@@ -174,6 +127,7 @@ object FormDatasetLinks {
   ): EntityDataset {
     val properties = linkedProperties(form, kind)
     val keyProperty = properties.first().name
+    val labelProp = if (kind == DatasetKind.MAP_LAYER) labelProperty.name else keyProperty
     return EntityDataset(
       key = key,
       kind = kind,
@@ -181,7 +135,7 @@ object FormDatasetLinks {
       displayName = displayName,
       geometryType = geometryTypeFor(form),
       keyProperty = keyProperty,
-      labelProperty = labelPropertyFor(form, properties, keyProperty),
+      labelProperty = labelProp,
       linkedFormKey = formKey,
       properties = properties,
     )
@@ -192,24 +146,18 @@ object FormDatasetLinks {
    * is a Map layer if the form has a geometry question (whose type sets the layer's point / line /
    * polygon kind, unless the layer's plots are generated), otherwise a Data table.
    *
-   * The label property is settled once and then left alone, so labels don't change under the
-   * organizer: it's kept while the question it comes from is in the Form, and follows that question
-   * when it's renamed since [previous] (the Form before this change). A label is picked
-   * ([labelPropertyFor]) only when there is none to keep: the label question was removed, or the
-   * label is still a placeholder (the generated UUID key) because the Form had no question to label
-   * with so far.
+   * Map layers use the reserved ODK `label` property (holding each feature's persisted label)
+   * unless the layer is a generated sample-plot layer with its own label property. Data tables
+   * don't use map-feature labels and keep their key property.
    */
   fun syncedWithForm(
     dataset: EntityDataset,
     form: EditorForm,
-    previous: EditorForm? = null,
+    @Suppress("UNUSED_PARAMETER") previous: EditorForm? = null,
   ): EntityDataset {
     val kind = datasetKindFor(form)
     val formProps = formProperties(form, kind)
-    // Retain the existing key property if not in the form, or ensure at least one property exists.
-    val idProp = dataset.properties.firstOrNull { it.name == dataset.keyProperty } ?: idProperty
-    val activeProps =
-      if (formProps.any { it.name == idProp.name }) formProps else listOf(idProp) + formProps
+    val activeProps = reservedPrefixFor(dataset, kind, formProps) + formProps
     val activeNames = activeProps.map { it.name }.toSet()
     val existingByName = dataset.properties.associateBy { it.name }
     val preservedDeletedProps =
@@ -228,15 +176,14 @@ object FormDatasetLinks {
     val keyProp =
       if (combinedProps.any { it.name == dataset.keyProperty }) dataset.keyProperty
       else combinedProps.first().name
-    val renamedLabel =
-      previous
-        ?.questions
-        ?.firstOrNull { it.name == dataset.labelProperty }
-        ?.let { old -> form.questions.firstOrNull { it.key == old.key }?.name }
-    val currentLabel = renamedLabel ?: dataset.labelProperty
     val labelProp =
-      if (formProps.any { it.name == currentLabel }) currentLabel
-      else labelPropertyFor(form, activeProps, keyProp)
+      when {
+        kind == DatasetKind.MAP_LAYER &&
+          dataset.isGenerated &&
+          activeProps.any { it.name == dataset.labelProperty } -> dataset.labelProperty
+        kind == DatasetKind.MAP_LAYER -> labelProperty.name
+        else -> keyProp
+      }
     return dataset.copy(
       kind = kind,
       // Generated layers take their geometry from the sample design, not the form.
@@ -247,6 +194,24 @@ object FormDatasetLinks {
       keyProperty = keyProp,
       labelProperty = labelProp,
     )
+  }
+
+  private fun reservedPrefixFor(
+    dataset: EntityDataset,
+    kind: DatasetKind,
+    formProps: List<EntityProperty>,
+  ): List<EntityProperty> {
+    val idProp = dataset.properties.firstOrNull { it.name == dataset.keyProperty } ?: idProperty
+    return buildList {
+      if (formProps.none { it.name == idProp.name }) add(idProp)
+      if (
+        kind == DatasetKind.MAP_LAYER &&
+          !dataset.isGenerated &&
+          formProps.none { it.name == labelProperty.name }
+      ) {
+        add(dataset.properties.firstOrNull { it.name == labelProperty.name } ?: labelProperty)
+      }
+    }
   }
 
   /**

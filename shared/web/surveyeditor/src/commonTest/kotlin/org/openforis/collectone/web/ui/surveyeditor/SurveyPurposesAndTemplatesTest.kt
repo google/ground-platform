@@ -201,7 +201,8 @@ class SurveyPurposesAndTemplatesTest {
     assertEquals(GeometryType.POLYGON, layer.geometryType)
     // The production place polygon is each feature's geometry, not a property.
     assertTrue(layer.properties.none { it.name == "production_place" })
-    assertEquals("producer_id", layer.labelProperty)
+    assertEquals("label", layer.labelProperty)
+    assertEquals("producer_id", editor.ui.form(key)?.form?.labelQuestion?.name)
   }
 
   @Test

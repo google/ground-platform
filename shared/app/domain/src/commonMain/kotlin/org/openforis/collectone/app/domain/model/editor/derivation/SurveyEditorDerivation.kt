@@ -155,9 +155,8 @@ object SurveyEditorDerivation {
             FormDatasetLinks.formProperties(editor, existing.kind)
               .filter { it.name !in existingNames }
               .map { it.copy(required = false) }
-          val linked =
+          datasets[linkIndex] =
             existing.copy(linkedFormKey = key, properties = existing.properties + missingFormProps)
-          datasets[linkIndex] = withPublishedLabel(linked, editor, imported.createLabelExpression)
         }
       }
       val catalog = datasets.map { it.toEditorDataset(key) }
@@ -191,28 +190,6 @@ object SurveyEditorDerivation {
             ),
         ),
       survey = survey,
-    )
-  }
-
-  /**
-   * [dataset], which [form] adds features to, labeled by the question the published Form labels new
-   * features with ([labelExpression]). The published Form is the only place that choice is kept for
-   * a Map layer, so without this the label picked by the organizer would be lost on reload. A
-   * dataset with a label of its own (sample plots), or a Form labeling by something other than one
-   * of its questions, is left as it is.
-   */
-  private fun withPublishedLabel(
-    dataset: EntityDataset,
-    form: EditorForm,
-    labelExpression: String?,
-  ): EntityDataset {
-    if (labelExpression == null || dataset.labelProperty != LABEL_PROPERTY) return dataset
-    val question =
-      form.questions.firstOrNull { form.instancePath(it) == labelExpression } ?: return dataset
-    if (dataset.properties.none { it.name == question.name }) return dataset
-    return dataset.copy(
-      labelProperty = question.name,
-      properties = dataset.properties.filterNot { it.name == LABEL_PROPERTY },
     )
   }
 

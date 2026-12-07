@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.repository.AuthRepositoryImpl
 import org.openforis.collectone.app.data.repository.OrganizationRepositoryImpl
@@ -28,9 +29,15 @@ import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 
-/** Form settings pick the question whose answer labels what the Form adds to its dataset. */
+/**
+ * The "Use as label for map features" toggle on a text or single-choice question is mutually
+ * exclusive per Form, undoable, and cleared when retyped to an unsupported type or duplicated.
+ */
 class FormLabelFieldTest {
-  private val siteName = EditorQuestion("q-site", "site_name", EditorQuestionType.TEXT, "Site")
+  private val location =
+    EditorQuestion("q-loc", "location", EditorQuestionType.LOCATION, "Location")
+  private val siteName =
+    EditorQuestion("q-site", "site_name", EditorQuestionType.TEXT, "Site", useAsLabel = true)
   private val remarks = EditorQuestion("q-remarks", "remarks", EditorQuestionType.TEXT, "Remarks")
   private val landUse =
     EditorQuestion("q-land-use", "land_use", EditorQuestionType.SELECT_ONE, "Land use")
@@ -39,7 +46,7 @@ class FormLabelFieldTest {
   private val sample: SurveyEditorDraft = SurveyEditorSamples.draft()
   private val formKey: String = sample.forms.first().key
   private val sitesForm: EditorForm =
-    sample.forms.first().form.copy(questions = listOf(siteName, remarks, landUse, count))
+    sample.forms.first().form.copy(questions = listOf(location, siteName, remarks, landUse, count))
   private val draft: SurveyEditorDraft =
     sample.copy(
       forms = sample.forms.map { if (it.key == formKey) it.copy(form = sitesForm) else it },
@@ -63,50 +70,56 @@ class FormLabelFieldTest {
       draftEditing = draftEditing,
     )
 
-  private fun label() = draftEditing.draft.datasets.first { it.key == "d-sites" }.labelProperty
+  private fun labelQuestionName(): String? =
+    draftEditing.draft.forms.first { it.key == formKey }.form.labelQuestion?.name
 
   @Test
-  fun setLabelQuestion_relabelsTheLinkedDataset_andCanBeUndone() {
+  fun setUseAsLabel_switchesMutuallyExclusively_andCanBeUndone() {
     val editor = viewModel.formEditor(formKey)
-    assertEquals("site_name", label())
+    assertEquals("site_name", labelQuestionName())
 
-    editor.saveTo.setLabelQuestion(remarks.key)
+    editor.questions.setUseAsLabel(remarks.key, true)
 
-    assertEquals("remarks", label())
+    assertEquals("remarks", labelQuestionName())
     assertEquals(1, draftEditing.session.value.forms[formKey]?.undoRedo?.undoStack?.size)
 
     editor.editor.undo()
 
-    assertEquals("site_name", label())
+    assertEquals("site_name", labelQuestionName())
   }
 
   @Test
-  fun setLabelQuestion_ignoresQuestionsThatCannotLabel() {
+  fun setUseAsLabel_acceptsSingleChoice_andCanBeTurnedOff() {
     val editor = viewModel.formEditor(formKey)
 
-    editor.saveTo.setLabelQuestion(count.key)
-    editor.saveTo.setLabelQuestion("missing")
+    editor.questions.setUseAsLabel(landUse.key, true)
+    assertEquals("land_use", labelQuestionName())
 
-    assertEquals("site_name", label())
+    editor.questions.setUseAsLabel(landUse.key, false)
+    assertNull(labelQuestionName())
   }
 
   @Test
-  fun setLabelQuestion_acceptsASingleChoiceQuestion() {
+  fun setUseAsLabel_ignoresUnsupportedTypes_andRetypingClearsIt() {
     val editor = viewModel.formEditor(formKey)
 
-    editor.saveTo.setLabelQuestion(landUse.key)
+    editor.questions.setUseAsLabel(count.key, true)
+    assertNull(labelQuestionName())
 
-    assertEquals("land_use", label())
+    editor.questions.setUseAsLabel(siteName.key, true)
+    assertEquals("site_name", labelQuestionName())
+
+    editor.questions.changeType(siteName.key, EditorQuestionType.NUMBER)
+    assertNull(labelQuestionName())
   }
 
   @Test
-  fun chosenLabel_survivesLaterQuestionEdits() {
+  fun duplicatingLabelQuestion_doesNotMarkTheCopy() {
     val editor = viewModel.formEditor(formKey)
-    editor.saveTo.setLabelQuestion(remarks.key)
+    editor.questions.duplicateQuestion(siteName.key)
 
-    editor.questions.addQuestion(EditorQuestionType.TEXT)
-    editor.questions.updateQuestion(remarks.key) { it.copy(name = "field_notes") }
-
-    assertEquals("field_notes", label())
+    val marked =
+      draftEditing.draft.forms.first { it.key == formKey }.form.questions.filter { it.useAsLabel }
+    assertEquals(listOf(siteName.key), marked.map { it.key })
   }
 }

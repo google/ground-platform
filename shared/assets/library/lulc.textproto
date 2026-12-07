@@ -2223,6 +2223,11 @@ form_templates {
           qualified_name: "collectone:concept"
           value: "lulc.land_cover_class@1"
         }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:entity-label"
+          value: "true"
+        }
       }
       bindings {
         field_path: "land_use"
@@ -3470,6 +3475,11 @@ form_templates {
           qualified_name: "collectone:concept"
           value: "lulc.forest_change_class@1"
         }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:entity-label"
+          value: "true"
+        }
       }
       bindings {
         field_path: "baseline_land_use_ipcc"
@@ -4328,6 +4338,11 @@ form_templates {
           namespace_uri: "http://openforis.org/collect-one/xforms"
           qualified_name: "collectone:concept"
           value: "timber.species@1"
+        }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:entity-label"
+          value: "true"
         }
       }
       bindings {

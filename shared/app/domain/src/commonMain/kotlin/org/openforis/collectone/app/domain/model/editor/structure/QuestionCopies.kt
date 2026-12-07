@@ -67,6 +67,7 @@ fun EditorForm.copiesOf(
       requiredCondition = q.requiredCondition?.let { rewireSource(it, keyMap) },
       validation = q.validation?.let { rewireValidation(it, keyMap) },
       parentQuestionKey = keyMap[q.parentQuestionKey] ?: q.parentQuestionKey,
+      useAsLabel = false,
     )
   }
 }
@@ -132,6 +133,7 @@ fun EditorForm.duplicateOf(original: EditorQuestion, keys: QuestionKeyAllocator)
   return original.copy(
     key = key,
     name = uniqueName(nameStem(original.name), allQuestions.map { it.name }.toSet()),
+    useAsLabel = false,
   )
 }
 

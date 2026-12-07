@@ -29,7 +29,6 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
-import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.xpathStringLiteral
@@ -56,11 +55,12 @@ internal class XFormsEntityPlan(val form: EditorForm, val target: EditorDataset)
       ""
     }
   val labelExpression: String? =
-    if (isUpdate) {
-      null
-    } else {
-      FormDatasetLinks.labelQuestion(form, target)?.let { form.instancePath(it) }
-        ?: xpathStringLiteral(form.title)
+    when {
+      target.isMapLayer && isUpdate -> form.labelQuestion?.let { form.instancePath(it) }
+      target.isMapLayer ->
+        form.labelQuestion?.let { form.instancePath(it) } ?: xpathStringLiteral(form.title)
+      isUpdate -> null
+      else -> xpathStringLiteral(form.title)
     }
 
   /** `entities:saveto` property per question key. */

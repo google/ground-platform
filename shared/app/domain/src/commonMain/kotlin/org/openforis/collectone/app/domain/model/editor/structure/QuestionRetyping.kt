@@ -85,6 +85,7 @@ private fun EditorQuestion.retypedTo(
     choiceSource = if (type.hasChoices) choiceSource else ChoiceSource.MANUAL,
     allowAddEntity = if (type.hasChoices) allowAddEntity else false,
     required = required && !type.isReadOnly,
+    useAsLabel = useAsLabel && type.canLabelMapFeature,
     validation = ValidationRules.adaptToType(this.type, type, validation),
     decimalPlaces =
       when {

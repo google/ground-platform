@@ -140,6 +140,8 @@ internal class BuildEntityFromSubmission(
     request: SubmissionRequest,
     savedAt: Instant,
   ): UpdatedEntityDraft {
+    val updateEntityState = target.entityStates.firstOrNull { it.shouldUpdate }
+    val updatedLabel = updateEntityState?.label?.takeIf { it.isNotBlank() } ?: entity.label
     val newSubmission =
       buildSubmissionPreview(
         submissionId = newId(),
@@ -148,13 +150,14 @@ internal class BuildEntityFromSubmission(
         request = request,
         savedAt = savedAt,
         entityId = entity.id,
-        entityLabel = entity.label,
+        entityLabel = updatedLabel,
         targetTypeNoun = entity.typeNoun,
       )
     val updatedState = saveToBindings.applyToExisting(entity, bindings)
     val updatedSubmissions = listOf(newSubmission) + entity.submissions
     val updatedEntity =
       entity.copy(
+        label = updatedLabel,
         geoId = updatedState.geoId,
         geometry = updatedState.geometry,
         areaHectares = updatedState.measures.areaHectares,

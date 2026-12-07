@@ -126,10 +126,10 @@ class FormDatasetLinksTest {
     assertEquals(DatasetKind.MAP_LAYER, synced.kind)
     assertEquals(GeometryType.POLYGON, synced.geometryType)
     // The polygon answer becomes each feature's geometry, so it gets no property of its own.
-    assertEquals(listOf("code", "name"), synced.properties.map { it.name })
+    assertEquals(listOf("code", "label", "name"), synced.properties.map { it.name })
     assertEquals("code", synced.keyProperty)
-    // The label property left the schema, so the best remaining label (the name) takes over.
-    assertEquals("name", synced.labelProperty)
+    // Map layers use the reserved ODK `label` property for persisted feature labels.
+    assertEquals("label", synced.labelProperty)
   }
 
   @Test
@@ -358,84 +358,28 @@ class FormDatasetLinksTest {
       FormDatasetLinks.formProperties(form, DatasetKind.DATA_TABLE).map { it.name },
     )
     assertEquals(
-      listOf("id", "name", "waypoint"),
+      listOf("id", "label", "name", "waypoint"),
       FormDatasetLinks.linkedProperties(form).map { it.name },
     )
   }
 
   @Test
-  fun labelPropertyFor_prefersNamedTextThenAnyTextThenASingleChoice() {
-    fun labelOf(vararg questions: EditorQuestion): String {
-      val form = form(*questions)
-      return FormDatasetLinks.labelPropertyFor(form, FormDatasetLinks.linkedProperties(form), "id")
-    }
-    val consent = q("data_consent", EditorQuestionType.SELECT_ONE)
-    val notes = q("notes")
-    assertEquals(
-      "producer_name",
-      labelOf(
-        consent,
-        notes,
-        q("permit_id"),
-        q("producer_name"),
-        q("loc", EditorQuestionType.LOCATION),
-      ),
-    )
-    assertEquals("permit_id", labelOf(consent, notes, q("permit_id")))
-    // Free text wins over a choice asked first, or one named like a name.
-    assertEquals("notes", labelOf(consent, notes, q("remarks")))
-    assertEquals("notes", labelOf(q("crop_name", EditorQuestionType.SELECT_ONE), notes))
-    // Without any free-text question, the first single choice labels.
-    assertEquals("data_consent", labelOf(q("count", EditorQuestionType.NUMBER), consent))
-    // Numbers, dates, multiple choices, media, and geometries make poor labels: the key labels.
-    assertEquals(
-      "id",
-      labelOf(
-        q("count", EditorQuestionType.NUMBER),
-        q("seen", EditorQuestionType.DATE),
-        q("threats", EditorQuestionType.SELECT_MULTIPLE),
-        q("photo", EditorQuestionType.PHOTO),
-        q("site", EditorQuestionType.POLYGON),
-      ),
-    )
-    // The key property itself is never the label.
-    val form = form(q("code"))
-    assertEquals(
-      "code",
-      FormDatasetLinks.labelPropertyFor(form, FormDatasetLinks.formProperties(form), "code"),
-    )
-  }
+  fun linkedProperties_addReservedLabelForMapLayersOnly() {
+    val mapForm = form(q("name"), q("loc", EditorQuestionType.LOCATION))
+    val tableForm = form(q("name"))
 
-  @Test
-  fun labelQuestions_areTheTextAndSingleChoiceQuestionsSavedToTheDataset() {
-    val form =
-      form(
-        q("plot_id"),
-        q("species", EditorQuestionType.SELECT_ONE),
-        q("threats", EditorQuestionType.SELECT_MULTIPLE),
-        q("count", EditorQuestionType.NUMBER),
-        q("notes"),
-        q("intro", EditorQuestionType.NOTE),
-        q("unsaved"),
-        q("owner_name"),
-      )
-    val saved = listOf("plot_id", "species", "threats", "count", "notes", "owner_name")
-
-    // A key the Form asks for is a code people enter, so it can label.
     assertEquals(
-      listOf("plot_id", "species", "notes", "owner_name"),
-      FormDatasetLinks.labelQuestions(form, saved).map { it.name },
+      listOf("id", "label", "name"),
+      FormDatasetLinks.linkedProperties(mapForm).map { it.name },
     )
-    // It isn't the default pick, though.
     assertEquals(
-      "owner_name",
-      FormDatasetLinks.defaultLabelQuestion(form, saved, keyProperty = "plot_id")?.name,
+      listOf("id", "name"),
+      FormDatasetLinks.linkedProperties(tableForm).map { it.name },
     )
   }
 
   @Test
   fun entityIdProperty_isTheKeyAFormDoesNotAskFor_notAReadableCode() {
-    // A sample plot layer, or an import: its key holds readable codes.
     val plots =
       dataset(
         keyProperty = "plot_id",
@@ -444,110 +388,11 @@ class FormDatasetLinksTest {
       )
     assertEquals(null, FormDatasetLinks.entityIdProperty(plots, linkedForm = null))
 
-    // A Form adding to a dataset without asking for its key identifies features by UUID.
     val notes = form(q("notes"))
     val layer = FormDatasetLinks.newLinkedDataset(notes, "d9", "f8", "Sites", "sites")
     assertEquals("id", FormDatasetLinks.entityIdProperty(layer, notes))
 
-    // A Form that asks for the key collects readable codes.
     assertEquals(null, FormDatasetLinks.entityIdProperty(plots, form(q("plot_id"), q("notes"))))
-  }
-
-  @Test
-  fun syncedWithForm_keepsAReadableKeyAsTheLabel() {
-    val form = form(q("plot_id"), q("notes"))
-    val plots =
-      dataset(
-        keyProperty = "plot_id",
-        labelProperty = "plot_id",
-        properties = listOf(EntityProperty("plot_id", "Plot ID")),
-      )
-
-    val synced =
-      FormDatasetLinks.syncedWithForm(plots, form(q("plot_id"), q("notes"), q("site_name")), form)
-
-    assertEquals("plot_id", synced.keyProperty)
-    assertEquals("plot_id", synced.labelProperty)
-  }
-
-  @Test
-  fun syncedWithForm_keepsTheLabelOnceSettled() {
-    val notesOnly = form(q("notes"))
-    val layer = FormDatasetLinks.newLinkedDataset(notesOnly, "d9", "f8", "Sites", "sites")
-    assertEquals("notes", layer.labelProperty)
-
-    // A better-named question added later, even ahead of it, doesn't take the label over.
-    val withName = form(q("site_name"), q("notes"))
-    val synced = FormDatasetLinks.syncedWithForm(layer, withName, previous = notesOnly)
-    assertEquals("notes", synced.labelProperty)
-
-    // Nor does it replace a single-choice label the organizer picked.
-    val species = q("species", EditorQuestionType.SELECT_ONE)
-    val chosen = synced.copy(labelProperty = "species")
-    assertEquals(
-      "species",
-      FormDatasetLinks.syncedWithForm(chosen, form(q("site_name"), q("notes"), species))
-        .labelProperty,
-    )
-  }
-
-  @Test
-  fun syncedWithForm_labelFollowsItsRenamedQuestion() {
-    val before = form(q("text_1"), q("site_name"))
-    val layer =
-      FormDatasetLinks.newLinkedDataset(before, "d9", "f8", "Sites", "sites")
-        .copy(labelProperty = "text_1")
-    val after = form(q("text_1").copy(name = "remarks"), q("site_name"))
-
-    assertEquals(
-      "remarks",
-      FormDatasetLinks.syncedWithForm(layer, after, previous = before).labelProperty,
-    )
-  }
-
-  @Test
-  fun syncedWithForm_picksALabelOnlyWhenThereIsNoneToKeep() {
-    // Labeled by its generated UUID key so far, a placeholder: the first free-text question added
-    // becomes the label.
-    val empty = form(q("count", EditorQuestionType.NUMBER))
-    val layer = FormDatasetLinks.newLinkedDataset(empty, "d9", "f8", "Sites", "sites")
-    assertEquals("id", layer.labelProperty)
-    val withText = form(q("count", EditorQuestionType.NUMBER), q("notes"))
-    val labeled = FormDatasetLinks.syncedWithForm(layer, withText, previous = empty)
-    assertEquals("notes", labeled.labelProperty)
-
-    // The label question is removed: the best remaining free-text question takes over.
-    val replaced = form(q("remarks"), q("site_name"))
-    assertEquals(
-      "site_name",
-      FormDatasetLinks.syncedWithForm(labeled, replaced, previous = withText).labelProperty,
-    )
-  }
-
-  @Test
-  fun labelQuestion_isTheOneSavedToTheLabelProperty_elseTheDefault() {
-    fun target(labelProperty: String) =
-      EditorDataset(
-        id = "sites",
-        displayName = "Sites",
-        isMapLayer = true,
-        keyProperty = "id",
-        labelProperty = labelProperty,
-        properties =
-          listOf("id", "species", "notes", "site_name").map {
-            EditorDatasetProperty(it, it, EditorPropertyKind.TEXT)
-          },
-      )
-    val form = form(q("species", EditorQuestionType.SELECT_ONE), q("notes"), q("site_name"))
-
-    assertEquals("notes", FormDatasetLinks.labelQuestion(form, target("notes"))?.name)
-    assertEquals("species", FormDatasetLinks.labelQuestion(form, target("species"))?.name)
-    // Still labeled by the key: the default pick, not simply the first question.
-    assertEquals("site_name", FormDatasetLinks.labelQuestion(form, target("id"))?.name)
-    assertEquals(
-      null,
-      FormDatasetLinks.labelQuestion(form(q("n", EditorQuestionType.NUMBER)), target("id")),
-    )
   }
 
   @Test
@@ -562,9 +407,9 @@ class FormDatasetLinksTest {
     assertEquals("f8", layer.linkedFormKey)
     assertEquals("terr", layer.id)
     assertEquals("Territories", layer.displayName)
-    assertEquals(listOf("id", "community_name"), layer.properties.map { it.name })
+    assertEquals(listOf("id", "label", "community_name"), layer.properties.map { it.name })
     assertEquals("id", layer.keyProperty)
-    assertEquals("community_name", layer.labelProperty)
+    assertEquals("label", layer.labelProperty)
 
     // Forced into a Data table, the polygon answer is kept as a property.
     val table =

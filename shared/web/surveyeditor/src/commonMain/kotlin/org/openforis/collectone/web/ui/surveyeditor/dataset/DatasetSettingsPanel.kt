@@ -277,16 +277,18 @@ private fun LazyListScope.datasetStyleItems(
         enabled = !uiState.isReadOnly,
         onSelect = { p -> datasetActions.updateDataset(key) { it.copy(keyProperty = p.name) } },
       )
-      DropdownSelector(
-        label = stringResource(Res.string.surveyeditor_dataset_label_property),
-        selectedText = currentLabel?.let { it.label.ifBlank { it.name } } ?: choose,
-        options = labelOptions,
-        optionText = { it.label.ifBlank { it.name } },
-        enabled = !uiState.isReadOnly,
-        onSelect = { p ->
-          datasetActions.updateDataset(key) { it.withLabelProperty(p, linkedForm) }
-        },
-      )
+      if (isMap && linkedForm == null) {
+        DropdownSelector(
+          label = stringResource(Res.string.surveyeditor_dataset_label_property),
+          selectedText = currentLabel?.let { it.label.ifBlank { it.name } } ?: choose,
+          options = labelOptions,
+          optionText = { it.label.ifBlank { it.name } },
+          enabled = !uiState.isReadOnly,
+          onSelect = { p ->
+            datasetActions.updateDataset(key) { it.withLabelProperty(p, linkedForm) }
+          },
+        )
+      }
     }
   }
   item(key = "field-collection") {

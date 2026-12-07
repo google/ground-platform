@@ -44,14 +44,11 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EntityIdSource
-import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.RadioButton
 import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
@@ -69,10 +66,6 @@ import org.openforis.collectone.web.resources.formeditor_find_by_selected_table_
 import org.openforis.collectone.web.resources.formeditor_find_map_feature_by
 import org.openforis.collectone.web.resources.formeditor_find_table_row_by
 import org.openforis.collectone.web.resources.formeditor_geometry_location
-import org.openforis.collectone.web.resources.formeditor_label_field
-import org.openforis.collectone.web.resources.formeditor_label_field_empty_help
-import org.openforis.collectone.web.resources.formeditor_label_field_help
-import org.openforis.collectone.web.resources.formeditor_label_field_none
 import org.openforis.collectone.web.resources.formeditor_matches_property
 import org.openforis.collectone.web.resources.formeditor_picked_from_list
 import org.openforis.collectone.web.resources.formeditor_property_already_updated
@@ -128,7 +121,7 @@ internal fun SaveToEditor(
       title = SaveToRules.createLabel(form.hasGeometry),
       description =
         linked?.let {
-          stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayLabel())
+          stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayName)
         }
           ?: stringResource(
             if (form.hasGeometry) Res.string.formeditor_save_to_create_map_layer_description
@@ -150,11 +143,7 @@ internal fun SaveToEditor(
       onClick = { onSaveToModeChange(SaveToMode.UPDATE) },
     )
   }
-  if (saveTo.mode == SaveToMode.UPDATE) {
-    UpdateSettings(uiState, saveToActions, targets)
-  } else if (linked != null) {
-    LabelFieldSelector(uiState, saveToActions, linked)
-  }
+  if (saveTo.mode == SaveToMode.UPDATE) UpdateSettings(uiState, saveToActions, targets)
   Text(
     text = stringResource(Res.string.formeditor_submissions_always_kept),
     style = MaterialTheme.typography.bodySmall,
@@ -162,38 +151,6 @@ internal fun SaveToEditor(
   )
   HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
   StatusMarkerEditor(uiState, statusRuleActions)
-}
-
-/**
- * Picks the free-text or single-choice question whose answer labels each feature or row the Form
- * adds to [linked].
- */
-@Composable
-private fun LabelFieldSelector(
-  uiState: FormEditorUiState,
-  actions: SaveToActions,
-  linked: EditorDataset,
-) {
-  val form = uiState.form
-  val options = FormDatasetLinks.labelQuestions(form, linked.properties.map { it.name })
-  val current = FormDatasetLinks.labelQuestion(form, linked)
-  DropdownSelector(
-    label = stringResource(Res.string.formeditor_label_field),
-    selectedText =
-      current?.let { it.label.ifBlank { it.name } }
-        ?: stringResource(Res.string.formeditor_label_field_none),
-    options = options,
-    optionText = { it.label.ifBlank { it.name } },
-    optionIcon = { questionTypeIcon(it.type) },
-    onSelect = { actions.setLabelQuestion(it.key) },
-    enabled = !uiState.isReadOnly && options.isNotEmpty(),
-    supportingText =
-      stringResource(
-        if (options.isEmpty()) Res.string.formeditor_label_field_empty_help
-        else Res.string.formeditor_label_field_help,
-        linked.displayLabel(),
-      ),
-  )
 }
 
 @Composable
@@ -247,15 +204,11 @@ private fun UpdateSettings(
   val choose = stringResource(Res.string.formeditor_choose)
   val mapLayerKind = stringResource(Res.string.formeditor_dataset_kind_map_layer)
   val dataTableKind = stringResource(Res.string.formeditor_dataset_kind_data_table)
-  val untitledMapLayer = untitledMapLayerLabel()
   DropdownSelector(
     label = stringResource(Res.string.formeditor_update_target_label),
-    selectedText = target?.displayLabel() ?: choose,
+    selectedText = target?.displayName ?: choose,
     options = targets,
-    optionText = {
-      val name = it.displayName.ifBlank { if (it.isMapLayer) untitledMapLayer else it.displayName }
-      "$name (${if (it.isMapLayer) mapLayerKind else dataTableKind})"
-    },
+    optionText = { "${it.displayName} (${if (it.isMapLayer) mapLayerKind else dataTableKind})" },
     optionIcon = { datasetIcon(it) },
     onSelect = { actions.setTargetDataset(it.id) },
     enabled = !uiState.isReadOnly,
@@ -462,7 +415,7 @@ internal fun saveToSummary(form: EditorForm, target: EditorDataset?): String {
           stringResource(
             Res.string.formeditor_save_to_summary_update_in,
             SaveToRules.updateLabel(it),
-            it.displayLabel(),
+            it.displayName,
           )
         } ?: SaveToRules.updateLabel(null)
     }

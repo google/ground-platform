@@ -146,7 +146,8 @@ class FormSaveToTest {
   @Test
   fun toXml_create_declaresEntityAndSavesEveryAnswer() {
     val linked = plots.copy(isLinkedToThisForm = true)
-    val xml = EditorXFormsGenerator.toXml(visitForm, linked)
+    val labeledForm = visitForm.withLabelQuestion("q3")
+    val xml = EditorXFormsGenerator.toXml(labeledForm, linked)
     val entity = XFormsXmlSerializer.deserializeFormDef(xml).model!!.entities.single()
     assertEquals("plots", entity.dataset)
     assertEquals("1", entity.create_condition)

@@ -156,11 +156,25 @@ internal class FormDefImporter(private val formDef: FormDef) {
       sec.copy(relevance = relevanceOfSection(sec))
     }
     val deletedQuestions = importDeletedQuestions()
+    val labelExpr = entity?.label_expression?.trim()?.takeIf { it.isNotEmpty() }
+    val labelKeyFromEntity = labelExpr?.let { expr ->
+      resolved
+        .firstOrNull { q ->
+          q.type.canLabelMapFeature && "/$rootName/${pathByKey[q.key]}" == expr
+        }
+        ?.key
+    }
+    val labelKeyFromBind = resolved.firstOrNull { it.useAsLabel && it.type.canLabelMapFeature }?.key
+    val resolvedLabelKey = labelKeyFromEntity ?: labelKeyFromBind
+    val resolvedWithLabel = resolved.map { q ->
+      val marked = resolvedLabelKey != null && q.key == resolvedLabelKey
+      if (q.useAsLabel == marked) q else q.copy(useAsLabel = marked)
+    }
     val form =
       EditorForm(
         formId = effectiveFormId,
         title = formDef.title.ifBlank { fallbackTitle }.ifBlank { effectiveFormId },
-        questions = resolved,
+        questions = resolvedWithLabel,
         saveTo =
           EditorSaveTo(
             mode = if (isUpdate) SaveToMode.UPDATE else SaveToMode.CREATE,
@@ -384,6 +398,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
         label = label ?: name,
         hint = text(control.hint).orEmpty(),
         required = isTrue(binding?.required_expression),
+        useAsLabel = type.canLabelMapFeature && ConceptLinkAttributes.isEntityLabel(binding),
         choices = if (type.hasChoices) choices else emptyList(),
         choiceDatasetId = if (type.hasChoices) choiceDatasetId else null,
         allowAddEntity =

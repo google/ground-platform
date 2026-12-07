@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -55,13 +56,16 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
+import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.common.displayMessage
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.core.forms.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_delete
 import org.openforis.collectone.web.resources.formeditor_delete_question
@@ -74,6 +78,8 @@ import org.openforis.collectone.web.resources.formeditor_previous
 import org.openforis.collectone.web.resources.formeditor_question_options
 import org.openforis.collectone.web.resources.formeditor_question_position
 import org.openforis.collectone.web.resources.formeditor_question_type
+import org.openforis.collectone.web.resources.formeditor_use_as_map_feature_label
+import org.openforis.collectone.web.resources.formeditor_use_as_map_feature_label_description
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.formeditor.ChoiceActions
 import org.openforis.collectone.web.ui.formeditor.ConceptLinkActions
@@ -373,6 +379,14 @@ private fun QuestionProperties(
 
     RequiredEditor(uiState, questionActions, question)
 
+    val isLinkedToMapLayer =
+      uiState.saveTarget?.isMapLayer == true ||
+        uiState.datasets.any { it.isLinkedToThisForm && it.isMapLayer } ||
+        (uiState.datasets.isEmpty() && form.hasGeometry)
+    if (question.type.canLabelMapFeature && isLinkedToMapLayer) {
+      MapFeatureLabelToggle(uiState, questionActions, question)
+    }
+
     if (question.type.hasChoices) {
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       ChoicesEditor(
@@ -411,5 +425,40 @@ private fun QuestionProperties(
         Text(stringResource(Res.string.formeditor_delete_question))
       }
     }
+  }
+}
+
+@Composable
+private fun MapFeatureLabelToggle(
+  uiState: FormEditorUiState,
+  actions: QuestionActions,
+  question: EditorQuestion,
+) {
+  val enabled = !uiState.isReadOnly
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .toggleable(
+          value = question.useAsLabel,
+          enabled = enabled,
+          role = Role.Switch,
+          onValueChange = { actions.setUseAsLabel(question.key, it) },
+        )
+        .padding(vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(Res.string.formeditor_use_as_map_feature_label),
+        style = MaterialTheme.typography.bodyLarge,
+      )
+      Text(
+        text = stringResource(Res.string.formeditor_use_as_map_feature_label_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Switch(checked = question.useAsLabel, onCheckedChange = null, enabled = enabled)
   }
 }

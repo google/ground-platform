@@ -16,7 +16,6 @@ package org.openforis.collectone.app.data.mapper.survey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.exporter.publishedForm
-import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.SurveyConfig
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.EditorForm
@@ -27,7 +26,10 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorProjection
 
-/** The label field picked in Form settings survives saving the survey and loading it again. */
+/**
+ * The "Use as label for map features" toggle round-trips via the published Form's ODK entity
+ * `<label>` expression while the Map layer keeps ODK's reserved `label` property.
+ */
 class FormLabelFieldRoundTripTest {
   private val surveyId = "00000099-56d7-5c1d-9457-7457267120a3"
   private val form =
@@ -38,7 +40,7 @@ class FormLabelFieldRoundTripTest {
         listOf(
           EditorQuestion("q1", "location", EditorQuestionType.LOCATION, "Location"),
           EditorQuestion("q2", "site_name", EditorQuestionType.TEXT, "Site name"),
-          EditorQuestion("q3", "remarks", EditorQuestionType.TEXT, "Remarks"),
+          EditorQuestion("q3", "remarks", EditorQuestionType.TEXT, "Remarks", useAsLabel = true),
         ),
     )
   private val survey =
@@ -53,14 +55,14 @@ class FormLabelFieldRoundTripTest {
     )
 
   @Test
-  fun chosenLabelField_survivesSaveAndReload() {
+  fun useAsLabelToggle_survivesSaveAndReload() {
     val layer = FormDatasetLinks.newLinkedDataset(form, "d1", "site_visit", "Sites", "sites")
-    assertEquals("site_name", layer.labelProperty)
+    assertEquals("label", layer.labelProperty)
     val draft =
       SurveyEditorDraft.blank(surveyId, title = "Sites")
         .copy(
           forms = listOf(SurveyEditorForm("site_visit", form)),
-          datasets = listOf(layer.copy(labelProperty = "remarks")),
+          datasets = listOf(layer),
         )
     val projected =
       SurveyEditorProjection.project(
@@ -93,16 +95,9 @@ class FormLabelFieldRoundTripTest {
         entities = projected.entities,
       )
 
-    val restoredForm = restored.forms.single()
+    val restoredForm = restored.forms.single().form
     val restoredLayer = restored.datasets.single()
-    assertEquals(
-      "remarks",
-      FormDatasetLinks.labelQuestion(
-          restoredForm.form,
-          restoredLayer.toEditorDataset(restoredForm.key),
-        )
-        ?.name,
-    )
-    assertEquals("remarks", restoredLayer.labelProperty)
+    assertEquals("remarks", restoredForm.labelQuestion?.name)
+    assertEquals("label", restoredLayer.labelProperty)
   }
 }

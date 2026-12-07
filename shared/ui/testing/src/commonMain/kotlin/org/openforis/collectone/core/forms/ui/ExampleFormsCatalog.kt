@@ -491,7 +491,7 @@ enum class WorkbenchExampleForm(
                 <orx:meta>
                   <orx:instanceID/>
                   <entities:entity dataset="commodity_plots" create="1">
-                    <entities:label calculate="concat(/data/commodity_type, ' • ', /data/producer_farm_id)"/>
+                    <entities:label calculate="/data/producer_farm_id"/>
                   </entities:entity>
                 </orx:meta>
               </data>

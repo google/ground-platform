@@ -114,6 +114,6 @@ class AddDatasetFromTemplateDialogTest {
       assertNotNull(section)
       val table = assertNotNull(editor.ui.dataset(section.key))
       assertEquals(DatasetKind.DATA_TABLE, table.kind)
-      assertEquals("producer_name", table.labelProperty)
+      assertEquals("id", table.labelProperty)
     }
 }

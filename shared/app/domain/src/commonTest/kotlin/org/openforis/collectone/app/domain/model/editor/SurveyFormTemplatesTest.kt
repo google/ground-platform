@@ -179,10 +179,13 @@ class SurveyFormTemplatesTest {
     assertEquals(GeometryType.POLYGON, layer.geometryType)
     assertEquals(key, layer.linkedFormKey)
     // The plot polygon is each feature's geometry, not an (always empty) property.
-    assertEquals(listOf("id", "consent", "producer_name"), layer.properties.map { it.name })
+    assertEquals(
+      listOf("id", "label", "consent", "producer_name"),
+      layer.properties.map { it.name },
+    )
     assertEquals("id", layer.keyProperty)
-    // Features are labeled by the producer's name rather than by the consent answer.
-    assertEquals("producer_name", layer.labelProperty)
+    // Map layers use the reserved ODK `label` property for persisted feature labels.
+    assertEquals("label", layer.labelProperty)
   }
 
   @Test
@@ -206,7 +209,9 @@ class SurveyFormTemplatesTest {
         form.questions
           .filter { it.type != EditorQuestionType.NOTE && it.key != geometry?.key }
           .map { it.name }
-      assertEquals(expected, dataset.properties.map { it.name } - "id", template.id)
+      val reserved =
+        if (dataset.kind == DatasetKind.MAP_LAYER) setOf("id", "label") else setOf("id")
+      assertEquals(expected, dataset.properties.map { it.name } - reserved, template.id)
       assertTrue(dataset.property(dataset.keyProperty) != null, template.id)
       val label = assertNotNull(dataset.property(dataset.labelProperty), template.id)
       val labelType = form.questions.firstOrNull { it.name == label.name }?.type

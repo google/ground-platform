@@ -223,6 +223,7 @@ object GlobalLibrarySeedData {
     capture: GeometryCapture = GeometryCapture.GPS_ONLY,
     choiceColors: Map<String, String> = emptyMap(),
     choiceImages: Map<String, EditorChoiceImage> = emptyMap(),
+    useAsLabel: Boolean = false,
   ) =
     EditorQuestion(
       key = name,
@@ -231,6 +232,7 @@ object GlobalLibrarySeedData {
       label = concept.label.text,
       hint = hint,
       required = required,
+      useAsLabel = useAsLabel,
       choices =
         concept.codeList.map {
           EditorChoice(
@@ -604,8 +606,13 @@ object GlobalLibrarySeedData {
             EditorQuestionType.SELECT_ONE,
             true,
           ) to c.byId("core.data_consent"),
-          question(c.byId("core.producer_name"), "producer_name", EditorQuestionType.TEXT, true) to
+          question(
             c.byId("core.producer_name"),
+            "producer_name",
+            EditorQuestionType.TEXT,
+            true,
+            useAsLabel = true,
+          ) to c.byId("core.producer_name"),
           question(
             c.byId("core.producer_id"),
             "producer_id",
@@ -1001,8 +1008,13 @@ object GlobalLibrarySeedData {
             c.byId("core.area_ha"),
           question(e.byId("eudr.plot_over_4ha"), "plot_over_4ha", EditorQuestionType.SELECT_ONE) to
             e.byId("eudr.plot_over_4ha"),
-          question(c.byId("core.producer_id"), "producer_id", EditorQuestionType.TEXT, true) to
+          question(
             c.byId("core.producer_id"),
+            "producer_id",
+            EditorQuestionType.TEXT,
+            true,
+            useAsLabel = true,
+          ) to c.byId("core.producer_id"),
           question(
             e.byId("eudr.harvest_date_range"),
             "harvest_date_range",
@@ -1070,8 +1082,13 @@ object GlobalLibrarySeedData {
           ) to e.byId("eudr.production_place"),
           question(c.byId("core.area_ha"), "area_ha", EditorQuestionType.NUMBER) to
             c.byId("core.area_ha"),
-          question(c.byId("core.producer_id"), "producer_id", EditorQuestionType.TEXT, true) to
+          question(
             c.byId("core.producer_id"),
+            "producer_id",
+            EditorQuestionType.TEXT,
+            true,
+            useAsLabel = true,
+          ) to c.byId("core.producer_id"),
           question(
             e.byId("eudr.harvest_date_range"),
             "harvest_date_range",
@@ -1414,6 +1431,7 @@ object GlobalLibrarySeedData {
             "species_planted",
             EditorQuestionType.TEXT,
             hint = "Dominant native or agroforestry species planted.",
+            useAsLabel = true,
           ) to f.byId("ferm.species_planted"),
           question(f.byId("ferm.trees_planted"), "trees_planted", EditorQuestionType.NUMBER) to
             f.byId("ferm.trees_planted"),
@@ -1715,6 +1733,7 @@ object GlobalLibrarySeedData {
             "species_observed",
             EditorQuestionType.TEXT,
             hint = "Key wildlife or indicator species observed.",
+            useAsLabel = true,
           ) to p.byId("pame.species_observed"),
           question(c.byId("core.site_photo"), "site_photo", EditorQuestionType.PHOTO) to
             c.byId("core.site_photo"),
@@ -1963,6 +1982,7 @@ object GlobalLibrarySeedData {
             "community_name",
             EditorQuestionType.TEXT,
             true,
+            useAsLabel = true,
           ) to i.byId("iplc.community_name"),
           question(
             i.byId("iplc.community_type"),
@@ -2541,6 +2561,7 @@ object GlobalLibrarySeedData {
             EditorQuestionType.SELECT_ONE,
             true,
             choiceColors = landCoverClassColors(),
+            useAsLabel = true,
           ) to l.byId("lulc.land_cover_class"),
           question(
             l.byId("lulc.land_use"),
@@ -2598,6 +2619,7 @@ object GlobalLibrarySeedData {
             EditorQuestionType.SELECT_ONE,
             true,
             choiceColors = forestChangeClassColors(),
+            useAsLabel = true,
           ) to l.byId("lulc.forest_change_class"),
           question(
             l.byId("lulc.baseline_land_use_ipcc"),
@@ -2694,6 +2716,7 @@ object GlobalLibrarySeedData {
             EditorQuestionType.TEXT,
             required = true,
             hint = "Dominant tree species scientific or common name (for wood density).",
+            useAsLabel = true,
           ) to t.byId("timber.species"),
           question(
             t.byId("timber.diameter_cm"),
@@ -3051,6 +3074,7 @@ object GlobalLibrarySeedData {
             EditorQuestionType.TEXT,
             required = true,
             hint = "Harvesting permit, coupe license, or concession ID.",
+            useAsLabel = true,
           ) to t.byId("timber.felling_permit_id"),
           question(
             t.byId("timber.harvest_unit"),

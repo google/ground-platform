@@ -161,6 +161,12 @@ interface QuestionActions {
    */
   fun updateValidation(key: String, transform: (EditorValidation) -> EditorValidation)
 
+  /**
+   * Marks question [key] as the map-feature label (clearing any previous one) when [enabled] is
+   * true, or clears the map-feature label when false.
+   */
+  fun setUseAsLabel(key: String, enabled: Boolean) {}
+
   /** Turns display logic on for [key] using the nearest earlier question as a default source. */
   fun enableRelevance(key: String)
 
@@ -322,13 +328,6 @@ interface SaveToActions {
 
   /** Saves the answer to [questionKey] into [property], or stops saving it when `null`. */
   fun setMapping(questionKey: String, property: String?)
-
-  /**
-   * Labels the features or rows this Form adds with the answer to free-text or single-choice
-   * question [questionKey], by making it the label property of the Map layer or Data table linked
-   * to this Form.
-   */
-  fun setLabelQuestion(questionKey: String) {}
 }
 
 /** Conditional status markers that submissions set on the features they save to. */

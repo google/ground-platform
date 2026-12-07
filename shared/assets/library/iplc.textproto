@@ -1277,6 +1277,11 @@ form_templates {
           qualified_name: "collectone:concept"
           value: "iplc.community_name@1"
         }
+        foreign_attributes {
+          namespace_uri: "http://openforis.org/collect-one/xforms"
+          qualified_name: "collectone:entity-label"
+          value: "true"
+        }
       }
       bindings {
         field_path: "community_type"

@@ -48,9 +48,13 @@ object ConceptLinkAttributes {
   /** Qualified name Collect One writes on `<bind>` to preserve a soft-deleted question's label. */
   const val LABEL_ATTRIBUTE: String = "$COLLECT_ONE_XFORMS_PREFIX:label"
 
+  /** Qualified name Collect One writes on `<bind>` when a question labels map features. */
+  const val ENTITY_LABEL_ATTRIBUTE: String = "$COLLECT_ONE_XFORMS_PREFIX:entity-label"
+
   private const val CONCEPT_LOCAL_NAME = "concept"
   private const val DELETED_LOCAL_NAME = "deleted"
   private const val LABEL_LOCAL_NAME = "label"
+  private const val ENTITY_LABEL_LOCAL_NAME = "entity-label"
 
   /**
    * Whether [namespaceUri] / [qualifiedName] name a `collectone:concept` attribute (any prefix), or
@@ -70,6 +74,18 @@ object ConceptLinkAttributes {
   fun isLabelAttribute(namespaceUri: String, qualifiedName: String): Boolean =
     (namespaceUri == COLLECT_ONE_NAMESPACE || namespaceUri == LEGACY_GROUND_XFORMS_NAMESPACE) &&
       qualifiedName.substringAfter(':') == LABEL_LOCAL_NAME
+
+  /** Whether [namespaceUri] / [qualifiedName] name a `collectone:entity-label` attribute. */
+  fun isEntityLabelAttribute(namespaceUri: String, qualifiedName: String): Boolean =
+    (namespaceUri == COLLECT_ONE_NAMESPACE || namespaceUri == LEGACY_GROUND_XFORMS_NAMESPACE) &&
+      qualifiedName.substringAfter(':') == ENTITY_LABEL_LOCAL_NAME
+
+  /** Whether [binding] is flagged with `collectone:entity-label="true"`. */
+  fun isEntityLabel(binding: FieldBinding?): Boolean =
+    binding?.foreign_attributes.orEmpty().any {
+      isEntityLabelAttribute(it.namespace_uri, it.qualified_name) &&
+        it.value_.equals("true", ignoreCase = true)
+    }
 
   /** Whether [binding] is flagged with `collectone:deleted="true"`. */
   fun isDeleted(binding: FieldBinding?): Boolean =
@@ -99,7 +115,8 @@ object ConceptLinkAttributes {
         .filterNot {
           (link != null && isConceptAttribute(it.namespaceUri, it.qualifiedName)) ||
             isDeletedAttribute(it.namespaceUri, it.qualifiedName) ||
-            isLabelAttribute(it.namespaceUri, it.qualifiedName)
+            isLabelAttribute(it.namespaceUri, it.qualifiedName) ||
+            isEntityLabelAttribute(it.namespaceUri, it.qualifiedName)
         }
         .map { ForeignAttribute(it.namespaceUri, it.qualifiedName, it.value) }
     return buildList {
@@ -112,6 +129,9 @@ object ConceptLinkAttributes {
         if (question.label.isNotBlank()) {
           add(ForeignAttribute(COLLECT_ONE_NAMESPACE, LABEL_ATTRIBUTE, question.label))
         }
+      }
+      if (!question.isDeleted && question.useAsLabel && question.type.canLabelMapFeature) {
+        add(ForeignAttribute(COLLECT_ONE_NAMESPACE, ENTITY_LABEL_ATTRIBUTE, "true"))
       }
     }
   }
@@ -126,7 +146,8 @@ object ConceptLinkAttributes {
     binding?.foreign_attributes.orEmpty().forEach { attribute ->
       if (
         isDeletedAttribute(attribute.namespace_uri, attribute.qualified_name) ||
-          isLabelAttribute(attribute.namespace_uri, attribute.qualified_name)
+          isLabelAttribute(attribute.namespace_uri, attribute.qualified_name) ||
+          isEntityLabelAttribute(attribute.namespace_uri, attribute.qualified_name)
       ) {
         return@forEach
       }

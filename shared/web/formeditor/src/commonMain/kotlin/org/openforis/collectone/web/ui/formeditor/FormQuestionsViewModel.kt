@@ -173,6 +173,9 @@ class FormQuestionsViewModel(
   override fun updateDecimalPlaces(key: String, decimalPlaces: Int) =
     updateQuestion(key) { it.withDecimalPlaces(decimalPlaces) }
 
+  override fun setUseAsLabel(key: String, enabled: Boolean) =
+    draftEditing.mutateForm(formKey) { form -> form.withLabelQuestion(if (enabled) key else null) }
+
   override fun updateValidation(key: String, transform: (EditorValidation) -> EditorValidation) =
     updateQuestion(key) { it.withValidation(transform) }
 

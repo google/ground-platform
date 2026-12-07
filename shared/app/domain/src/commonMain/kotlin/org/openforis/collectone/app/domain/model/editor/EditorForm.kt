@@ -145,6 +145,26 @@ data class EditorForm(
     get() = primaryGeometryQuestion != null
 
   /**
+   * The question whose answer is persisted as the ODK entity `label` for map features created or
+   * updated by this Form, or `null` when none is marked.
+   */
+  val labelQuestion: EditorQuestion?
+    get() = questions.firstOrNull { it.useAsLabel && it.type.canLabelMapFeature }
+
+  /**
+   * This Form with question [key] marked as the map-feature label (clearing any previous one), or
+   * with no question marked when [key] is `null` or can't label map features.
+   */
+  fun withLabelQuestion(key: String?): EditorForm =
+    copy(
+      questions =
+        questions.map { q ->
+          val marked = key != null && q.key == key && q.type.canLabelMapFeature
+          if (q.useAsLabel == marked) q else q.copy(useAsLabel = marked)
+        }
+    )
+
+  /**
    * Whether this Form updates existing map features selected on the map (or clicked in a Google
    * Earth KML balloon): [EditorSaveTo.mode] is [SaveToMode.UPDATE], [EditorSaveTo.idSource] is
    * [EntityIdSource.SELECTED_FEATURE], and the resolved [SaveToRules.saveTarget] in [datasets] is a

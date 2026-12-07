@@ -5444,6 +5444,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "core.producer_name@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -6199,6 +6204,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "core.producer_id@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -6746,6 +6756,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "core.producer_id@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -7405,6 +7420,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "ferm.species_planted@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -8277,6 +8297,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "pame.species_observed@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -8966,6 +8991,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "iplc.community_name@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -9851,6 +9881,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "lulc.land_cover_class@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -10917,6 +10952,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "lulc.forest_change_class@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -11653,6 +11693,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "timber.species@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -12006,6 +12051,11 @@
                         "namespaceUri": "http://openforis.org/collect-one/xforms",
                         "qualifiedName": "collectone:concept",
                         "value": "timber.felling_permit_id@1"
+                      },
+                      {
+                        "namespaceUri": "http://openforis.org/collect-one/xforms",
+                        "qualifiedName": "collectone:entity-label",
+                        "value": "true"
                       }
                     ]
                   },
@@ -38557,6 +38607,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_name@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -39156,6 +39211,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_name@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -40059,6 +40119,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -40796,6 +40861,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -41463,6 +41533,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -42010,6 +42085,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "core.producer_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -42792,6 +42872,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "ferm.species_planted@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -43599,6 +43684,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "ferm.species_planted@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -44628,6 +44718,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "pame.species_observed@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -45544,6 +45639,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "pame.species_observed@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -46367,6 +46467,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "iplc.community_name@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -47221,6 +47326,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "iplc.community_name@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -48246,6 +48356,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "lulc.land_cover_class@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -49129,6 +49244,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "lulc.land_cover_class@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -50335,6 +50455,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "lulc.forest_change_class@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -51539,6 +51664,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "lulc.forest_change_class@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -52427,6 +52557,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "timber.species@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -53293,6 +53428,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "timber.species@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -53800,6 +53940,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "timber.felling_permit_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
@@ -54166,6 +54311,11 @@
                       "namespaceUri": "http://openforis.org/collect-one/xforms",
                       "qualifiedName": "collectone:concept",
                       "value": "timber.felling_permit_id@1"
+                    },
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:entity-label",
+                      "value": "true"
                     }
                   ]
                 },
