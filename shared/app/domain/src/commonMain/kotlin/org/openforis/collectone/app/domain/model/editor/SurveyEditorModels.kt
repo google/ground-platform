@@ -257,7 +257,7 @@ object GeometryText {
     val lat = parts.getOrNull(0)?.toDoubleOrNull()
     val lng = parts.getOrNull(1)?.toDoubleOrNull()
     if (parts.size != 2 || lat == null || lng == null) return null
-    return LatLng(lat, lng).takeIf { lat in -90.0..90.0 && lng in -180.0..180.0 }
+    return if (lat in -90.0..90.0 && lng in -180.0..180.0) LatLng(lat, lng) else null
   }
 
   private fun round6(v: Double): String {
