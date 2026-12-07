@@ -17,7 +17,10 @@ package org.openforis.collectone.app.data.sync.diff
 
 import com.squareup.wire.ofEpochSecond
 import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.LanguageTranslation
+import openforis.collectone.v1.forms.LocalizedString
 import openforis.collectone.v1.forms.ModelDef
+import openforis.collectone.v1.forms.TranslationCatalog
 import openforis.collectone.v1.forms.ViewDef
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.EntityDatasetDef
@@ -27,6 +30,8 @@ import openforis.collectone.v1.survey.FormTemplateOrigin
 import openforis.collectone.v1.survey.LayerDef
 import openforis.collectone.v1.survey.MapConfig
 import openforis.collectone.v1.survey.PeerDataVisibility
+import openforis.collectone.v1.survey.QuotaLimits
+import openforis.collectone.v1.survey.QuotaTier
 import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyArea
@@ -157,6 +162,8 @@ internal object SurveyMutationDiffs {
         }
       }
     }
+    diffQuotaLimits(old.quota_limits, new.quota_limits, ::emit)
+    diffTranslations(old.translations, new.translations, ::emit)
     return mutations
   }
 
@@ -277,5 +284,169 @@ internal object SurveyMutationDiffs {
         view = if (prev.view != null || next.view != null) ViewDef() else null,
       )
     return del.takeIf { it != FormDef(form_id = next.form_id) }
+  }
+
+  private fun diffQuotaLimits(
+    old: QuotaLimits?,
+    new: QuotaLimits?,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    if (old == new) return
+    when {
+      new == null -> emit(SurveyDef(quota_limits = QuotaLimits()), null)
+      old == null -> emit(null, SurveyDef(quota_limits = new))
+      else -> diffQuotaLimitFields(old, new, emit)
+    }
+  }
+
+  private fun diffQuotaLimitFields(
+    old: QuotaLimits,
+    new: QuotaLimits,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    if (old.tier != new.tier) {
+      if (new.tier == QuotaTier.QUOTA_TIER_UNSPECIFIED) {
+        emit(SurveyDef(quota_limits = QuotaLimits(tier = old.tier)), null)
+      } else {
+        emit(null, SurveyDef(quota_limits = QuotaLimits(tier = new.tier)))
+      }
+    }
+    fun intLimit(a: Int, b: Int, build: (Int) -> QuotaLimits) {
+      if (a == b) return
+      if (b == 0) emit(SurveyDef(quota_limits = build(a)), null)
+      else emit(null, SurveyDef(quota_limits = build(b)))
+    }
+    intLimit(old.max_surveys_per_owner, new.max_surveys_per_owner) {
+      QuotaLimits(max_surveys_per_owner = it)
+    }
+    intLimit(old.max_forms_per_survey, new.max_forms_per_survey) {
+      QuotaLimits(max_forms_per_survey = it)
+    }
+    intLimit(old.max_questions_per_form, new.max_questions_per_form) {
+      QuotaLimits(max_questions_per_form = it)
+    }
+    intLimit(old.max_photo_questions_per_form, new.max_photo_questions_per_form) {
+      QuotaLimits(max_photo_questions_per_form = it)
+    }
+    intLimit(old.max_predefined_entities, new.max_predefined_entities) {
+      QuotaLimits(max_predefined_entities = it)
+    }
+    intLimit(old.max_acl_users, new.max_acl_users) { QuotaLimits(max_acl_users = it) }
+    intLimit(old.max_surveys_per_user, new.max_surveys_per_user) {
+      QuotaLimits(max_surveys_per_user = it)
+    }
+    intLimit(old.max_adhoc_entities_per_user, new.max_adhoc_entities_per_user) {
+      QuotaLimits(max_adhoc_entities_per_user = it)
+    }
+    intLimit(old.max_submissions_per_entity_per_user, new.max_submissions_per_entity_per_user) {
+      QuotaLimits(max_submissions_per_entity_per_user = it)
+    }
+    intLimit(old.max_generated_entities, new.max_generated_entities) {
+      QuotaLimits(max_generated_entities = it)
+    }
+    intLimit(old.max_area_vertices, new.max_area_vertices) { QuotaLimits(max_area_vertices = it) }
+  }
+
+  private fun diffTranslations(
+    old: TranslationCatalog?,
+    new: TranslationCatalog?,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    if (old == new) return
+    when {
+      new == null -> emit(SurveyDef(translations = TranslationCatalog()), null)
+      old == null -> emit(null, SurveyDef(translations = new))
+      needsCatalogReplace(old, new) ->
+        emit(SurveyDef(translations = TranslationCatalog()), SurveyDef(translations = new))
+      else -> diffTranslationLanguages(old, new, emit)
+    }
+  }
+
+  private fun needsCatalogReplace(old: TranslationCatalog, new: TranslationCatalog): Boolean {
+    val oldByLang = old.languages.associateBy { it.language }
+    val clearedSortOrder =
+      new.languages.any { (oldByLang[it.language]?.sort_order ?: 0) != 0 && it.sort_order == 0 }
+    if (clearedSortOrder) return true
+    if (new.languages.any { it.sort_order != 0 }) return false
+    val newKeys = new.languages.map { it.language }
+    val newKeySet = newKeys.toSet()
+    val expectedOrder =
+      old.languages.map { it.language }.filter { it in newKeySet } +
+        newKeys.filter { it !in oldByLang }
+    return expectedOrder != newKeys
+  }
+
+  private fun diffTranslationLanguages(
+    old: TranslationCatalog,
+    new: TranslationCatalog,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    val oldByLang = old.languages.associateBy { it.language }
+    MutationDiffs.keyed(old.languages, new.languages, { it.language }) { lang, next ->
+      val prev = oldByLang[lang]
+      when {
+        next == null ->
+          emit(
+            SurveyDef(
+              translations = TranslationCatalog(languages = listOf(LanguageTranslation(lang)))
+            ),
+            null,
+          )
+        prev == null ->
+          emit(null, SurveyDef(translations = TranslationCatalog(languages = listOf(next))))
+        else -> diffLanguageTranslation(prev, next, emit)
+      }
+    }
+  }
+
+  private fun diffLanguageTranslation(
+    old: LanguageTranslation,
+    new: LanguageTranslation,
+    emit: (delete: SurveyDef?, upsert: SurveyDef?) -> Unit,
+  ) {
+    val delDefault = old.is_default && !new.is_default
+    val upDefault = !old.is_default && new.is_default
+    val delStrings =
+      old.strings.keys.filter { it !in new.strings }.associateWith { LocalizedString() }
+    val upStrings = new.strings.filter { (key, value) -> old.strings[key] != value }
+    val upSortOrder = if (new.sort_order != old.sort_order) new.sort_order else 0
+    val delete =
+      if (delDefault || delStrings.isNotEmpty()) {
+        SurveyDef(
+          translations =
+            TranslationCatalog(
+              languages =
+                listOf(
+                  LanguageTranslation(
+                    language = new.language,
+                    is_default = delDefault,
+                    strings = delStrings,
+                  )
+                )
+            )
+        )
+      } else {
+        null
+      }
+    val upsert =
+      if (upDefault || upStrings.isNotEmpty() || upSortOrder != 0) {
+        SurveyDef(
+          translations =
+            TranslationCatalog(
+              languages =
+                listOf(
+                  LanguageTranslation(
+                    language = new.language,
+                    is_default = upDefault,
+                    strings = upStrings,
+                    sort_order = upSortOrder,
+                  )
+                )
+            )
+        )
+      } else {
+        null
+      }
+    if (delete != null || upsert != null) emit(delete, upsert)
   }
 }

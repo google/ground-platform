@@ -17,6 +17,7 @@ package org.openforis.collectone.app.data.sync
 
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.TranslationCatalog
 import openforis.collectone.v1.library.LibraryMutation
 import openforis.collectone.v1.survey.MapConfig
 import openforis.collectone.v1.survey.OrganizationMutation
@@ -205,7 +206,10 @@ object OutboxCoalescer {
           keys += "map_config"
         }
       }
+      s.quota_limits?.let { DataPatchCoalescer.quotaLimitsKeys(it, keys) }
     }
+    m.delete?.translations?.let { translationCatalogKeys(it, isDelete = true, out = keys) }
+    m.upsert?.translations?.let { translationCatalogKeys(it, isDelete = false, out = keys) }
     for (a in listOfNotNull(m.acl_delete, m.acl_upsert)) {
       for (e in a.entries) keys += aclKey(MutationKeys.aclEntryKey(e))
       if (
@@ -346,4 +350,26 @@ object OutboxCoalescer {
 
   /** Pseudo key path for ACL role mutations, so later mutations for the same user coalesce. */
   private fun aclKey(userId: String): String = "acl/${userId.lowercase()}"
+
+  private fun translationCatalogKeys(
+    catalog: TranslationCatalog,
+    isDelete: Boolean,
+    out: MutableSet<String>,
+  ) {
+    if (catalog.languages.isEmpty()) {
+      out += if (isDelete) "translations" else "translations/@init"
+      return
+    }
+    for (lang in catalog.languages) {
+      val prefix = "translations/${lang.language}"
+      val hasFields = lang.is_default || lang.strings.isNotEmpty() || lang.sort_order != 0
+      if (!hasFields) {
+        out += if (isDelete) prefix else "$prefix/@init"
+      } else {
+        if (lang.is_default) out += "$prefix/is_default"
+        if (lang.sort_order != 0) out += "$prefix/sort_order"
+        for (key in lang.strings.keys) out += "$prefix/strings/$key"
+      }
+    }
+  }
 }
