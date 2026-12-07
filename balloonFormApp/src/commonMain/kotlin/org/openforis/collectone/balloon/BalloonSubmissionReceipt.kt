@@ -65,129 +65,145 @@ internal fun BalloonSubmissionReceipt(
       modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    Surface(
-      shape = MaterialTheme.shapes.medium,
-      color = MaterialTheme.colorScheme.primaryContainer,
-      contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-      modifier = Modifier.fillMaxWidth(),
+    ReceiptConfirmationBanner(config = config, submission = submission, outcome = outcome)
+    ReceiptResponsesCard(submission = submission)
+    ReceiptActionsRow(
+      copied = copied,
+      onCopyClick = {
+        onCopyJson(submission.summaryJson)
+        copied = true
+      },
+      onStartAnother = onStartAnother,
+    )
+    Spacer(Modifier.height(4.dp))
+  }
+}
+
+@Composable
+private fun ReceiptConfirmationBanner(
+  config: BalloonConfig,
+  submission: CompletedBalloonSubmission,
+  outcome: BalloonSubmissionOutcome.SyncedToServer,
+) {
+  Surface(
+    shape = MaterialTheme.shapes.medium,
+    color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.padding(12.dp),
+      verticalAlignment = Alignment.Top,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      Row(
-        modifier = Modifier.padding(12.dp),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.CloudDone,
-          contentDescription = null,
-          modifier = Modifier.size(22.dp),
+      Icon(
+        imageVector = Icons.Outlined.CloudDone,
+        contentDescription = null,
+        modifier = Modifier.size(22.dp),
+      )
+      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+          text = "Submitted to Collect One",
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(
-            text = "Submitted to Collect One",
-            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          )
-          Text(
-            text =
-              buildString {
-                val target =
-                  if (config.entityName.isNotBlank()) " for ${config.entityName}"
-                  else " to Collect One Cloud"
-                val actor =
-                  if (outcome.collectorEmail.isNotBlank()) " as ${outcome.collectorEmail}" else ""
-                append("Saved ${submission.formTitle}$target$actor.")
-              },
-            style = MaterialTheme.typography.bodySmall,
-          )
-        }
+        Text(
+          text =
+            buildString {
+              val target =
+                if (config.entityName.isNotBlank()) " for ${config.entityName}"
+                else " to Collect One Cloud"
+              val actor =
+                if (outcome.collectorEmail.isNotBlank()) " as ${outcome.collectorEmail}" else ""
+              append("Saved ${submission.formTitle}$target$actor.")
+            },
+          style = MaterialTheme.typography.bodySmall,
+        )
       }
     }
+  }
+}
 
-    OutlinedCard(
-      modifier = Modifier.fillMaxWidth(),
-      colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+@Composable
+private fun ReceiptResponsesCard(submission: CompletedBalloonSubmission) {
+  OutlinedCard(
+    modifier = Modifier.fillMaxWidth(),
+    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
+      Text(
+        text = "Captured responses (${submission.entries.size})",
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
+      )
+      if (submission.entries.isEmpty()) {
         Text(
-          text = "Captured responses (${submission.entries.size})",
-          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-          color = MaterialTheme.colorScheme.primary,
+          text = "No optional answers entered.",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (submission.entries.isEmpty()) {
-          Text(
-            text = "No optional answers entered.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        } else {
-          submission.entries.forEach { entry ->
-            val coloredAnswers =
-              remember(entry.question_name, entry.answer_value, submission.formDef) {
-                ChoiceImageRegistry.resolveChoiceAnswerColors(
-                  questionName = entry.question_name,
-                  answerValue = entry.answer_value,
-                  formDefs = listOf(submission.formDef),
-                )
-              }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = entry.question_label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+      } else {
+        submission.entries.forEach { entry ->
+          val coloredAnswers =
+            remember(entry.question_name, entry.answer_value, submission.formDef) {
+              ChoiceImageRegistry.resolveChoiceAnswerColors(
+                questionName = entry.question_name,
+                answerValue = entry.answer_value,
+                formDefs = listOf(submission.formDef),
               )
-              if (coloredAnswers.isNotEmpty()) {
-                ChoiceColorPillsRow(
-                  items = coloredAnswers,
-                  compact = true,
-                )
-              } else {
-                Text(
-                  text = entry.answer_value,
-                  style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                  color = MaterialTheme.colorScheme.onSurface,
-                )
-              }
+            }
+          Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = entry.question_label,
+              style = MaterialTheme.typography.labelSmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (coloredAnswers.isNotEmpty()) {
+              ChoiceColorPillsRow(items = coloredAnswers, compact = true)
+            } else {
+              Text(
+                text = entry.answer_value,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                color = MaterialTheme.colorScheme.onSurface,
+              )
             }
           }
         }
       }
     }
+  }
+}
 
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      OutlinedButton(
-        onClick = {
-          onCopyJson(submission.summaryJson)
-          copied = true
-        },
-        modifier = Modifier.weight(1f),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.ContentCopy,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text(if (copied) "Copied JSON" else "Copy JSON")
-      }
-      Button(
-        onClick = onStartAnother,
-        modifier = Modifier.weight(1f),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.Refresh,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(6.dp))
-        Text("New entry")
-      }
+@Composable
+private fun ReceiptActionsRow(
+  copied: Boolean,
+  onCopyClick: () -> Unit,
+  onStartAnother: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    OutlinedButton(onClick = onCopyClick, modifier = Modifier.weight(1f)) {
+      Icon(
+        imageVector = Icons.Outlined.ContentCopy,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+      )
+      Spacer(Modifier.width(6.dp))
+      Text(if (copied) "Copied JSON" else "Copy JSON")
     }
-    Spacer(Modifier.height(4.dp))
+    Button(onClick = onStartAnother, modifier = Modifier.weight(1f)) {
+      Icon(
+        imageVector = Icons.Outlined.Refresh,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+      )
+      Spacer(Modifier.width(6.dp))
+      Text("New entry")
+    }
   }
 }

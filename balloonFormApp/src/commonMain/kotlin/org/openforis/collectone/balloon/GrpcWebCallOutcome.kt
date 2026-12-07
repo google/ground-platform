@@ -75,11 +75,10 @@ fun parseMutateDataGrpcWebResponse(
   }
 
   val finalStatus = trailerStatus ?: if (decodedMessage != null) 0 else 2
-  if (finalStatus != 0) {
-    return GrpcWebCallOutcome.GrpcFailure(finalStatus, trailerMessage)
+  return when {
+    finalStatus != 0 -> GrpcWebCallOutcome.GrpcFailure(finalStatus, trailerMessage)
+    decodedMessage == null ->
+      GrpcWebCallOutcome.GrpcFailure(2, "Empty MutateData response from server")
+    else -> GrpcWebCallOutcome.Success(decodedMessage)
   }
-  val response =
-    decodedMessage
-      ?: return GrpcWebCallOutcome.GrpcFailure(2, "Empty MutateData response from server")
-  return GrpcWebCallOutcome.Success(response)
 }

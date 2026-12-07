@@ -99,57 +99,61 @@ internal fun BalloonFormChooser(
     Spacer(Modifier.height(2.dp))
 
     forms.forEachIndexed { index, form ->
-      val questionCount = remember(form.formDef) { visibleQuestionCount(form.formDef) }
-      OutlinedCard(
-        onClick = { onSelectForm(index) },
-        modifier = Modifier.fillMaxWidth().testTag("balloon_form_option_${form.id}"),
-        shape = MaterialTheme.shapes.medium,
-        colors =
-          CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+      BalloonFormOptionCard(form = form, onClick = { onSelectForm(index) })
+    }
+  }
+}
+
+@Composable
+private fun BalloonFormOptionCard(form: BalloonFormEntry, onClick: () -> Unit) {
+  val questionCount = remember(form.formDef) { visibleQuestionCount(form.formDef) }
+  OutlinedCard(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth().testTag("balloon_form_option_${form.id}"),
+    shape = MaterialTheme.shapes.medium,
+    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.size(36.dp),
       ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(36.dp),
-          ) {
-            Box(contentAlignment = Alignment.Center) {
-              Icon(
-                imageVector = Icons.Outlined.Description,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-            }
-          }
-          Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-          ) {
-            Text(
-              text = form.title,
-              style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-              color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text = if (questionCount == 1) "1 question" else "$questionCount questions",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+        Box(contentAlignment = Alignment.Center) {
           Icon(
-            imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+            imageVector = Icons.Outlined.Description,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(18.dp),
           )
         }
       }
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Text(
+          text = form.title,
+          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = if (questionCount == 1) "1 question" else "$questionCount questions",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      Icon(
+        imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(18.dp),
+      )
     }
   }
 }

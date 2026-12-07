@@ -533,65 +533,83 @@ class BalloonFormViewModel(
           effectiveConfig = currentConfig,
         )
       }
-      is BalloonSubmissionOutcome.SyncedToServer -> {
-        draftSaveJob?.cancel()
-        restoredDraftRecord = null
-        if (baseConfig.surveyId.isNotBlank() && baseConfig.entityId.isNotBlank()) {
-          client.saveDraft(
-            baseConfig.serviceUrl,
-            baseConfig.surveyId,
-            baseConfig.entityId,
-            form.id,
-            "",
-          )
-        }
-        val priorState = liveEntityState ?: BalloonEntityLiveState()
-        val nextLiveState =
-          priorState.copy(
-            markerSymbol = outcome.nextMarkerSymbol,
-            status = outcome.nextStatus,
-            markerColor = outcome.nextMarkerColor.ifBlank { priorState.markerColor },
-            draftFormId = "",
-            draftRecordBase64 = "",
-          )
-        liveEntityState = nextLiveState
-        _uiState.update {
-          it.copy(
-            config = effectiveConfig(baseConfig, nextLiveState),
-            isSubmitting = false,
-            pendingAuth = null,
-            failedSubmission = null,
-            restoredDraftFormId = "",
-            showDraftRestoredBanner = false,
-            completedSubmission =
-              CompletedBalloonSubmission(
-                formTitle = form.title,
-                formDef = form.formDef,
-                entries = entries,
-                summaryJson = summaryJson,
-                outcome = outcome,
-              ),
-          )
-        }
-      }
-      is BalloonSubmissionOutcome.UploadFailed -> {
-        _uiState.update {
-          it.copy(
-            isSubmitting = false,
-            pendingAuth = null,
-            completedSubmission = null,
-            failedSubmission =
-              FailedBalloonSubmission(
-                form = form,
-                result = result,
-                entries = entries,
-                submissionId = submissionId,
-                summaryJson = summaryJson,
-                message = outcome.message,
-              ),
-          )
-        }
-      }
+      is BalloonSubmissionOutcome.SyncedToServer ->
+        handleSyncedOutcome(form, entries, summaryJson, outcome)
+      is BalloonSubmissionOutcome.UploadFailed ->
+        handleUploadFailedOutcome(form, result, entries, submissionId, summaryJson, outcome.message)
+    }
+  }
+
+  private suspend fun handleSyncedOutcome(
+    form: BalloonFormEntry,
+    entries: List<SubmissionFieldEntryDef>,
+    summaryJson: String,
+    outcome: BalloonSubmissionOutcome.SyncedToServer,
+  ) {
+    draftSaveJob?.cancel()
+    restoredDraftRecord = null
+    if (baseConfig.surveyId.isNotBlank() && baseConfig.entityId.isNotBlank()) {
+      client.saveDraft(
+        baseConfig.serviceUrl,
+        baseConfig.surveyId,
+        baseConfig.entityId,
+        form.id,
+        "",
+      )
+    }
+    val priorState = liveEntityState ?: BalloonEntityLiveState()
+    val nextLiveState =
+      priorState.copy(
+        markerSymbol = outcome.nextMarkerSymbol,
+        status = outcome.nextStatus,
+        markerColor = outcome.nextMarkerColor.ifBlank { priorState.markerColor },
+        draftFormId = "",
+        draftRecordBase64 = "",
+      )
+    liveEntityState = nextLiveState
+    _uiState.update {
+      it.copy(
+        config = effectiveConfig(baseConfig, nextLiveState),
+        isSubmitting = false,
+        pendingAuth = null,
+        failedSubmission = null,
+        restoredDraftFormId = "",
+        showDraftRestoredBanner = false,
+        completedSubmission =
+          CompletedBalloonSubmission(
+            formTitle = form.title,
+            formDef = form.formDef,
+            entries = entries,
+            summaryJson = summaryJson,
+            outcome = outcome,
+          ),
+      )
+    }
+  }
+
+  private fun handleUploadFailedOutcome(
+    form: BalloonFormEntry,
+    result: FinalizationResult.Success,
+    entries: List<SubmissionFieldEntryDef>,
+    submissionId: String,
+    summaryJson: String,
+    message: String,
+  ) {
+    _uiState.update {
+      it.copy(
+        isSubmitting = false,
+        pendingAuth = null,
+        completedSubmission = null,
+        failedSubmission =
+          FailedBalloonSubmission(
+            form = form,
+            result = result,
+            entries = entries,
+            submissionId = submissionId,
+            summaryJson = summaryJson,
+            message = message,
+          ),
+      )
     }
   }
 

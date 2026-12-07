@@ -2,25 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:BalloonPayload.kt$lat != null &amp;&amp; lng != null &amp;&amp; lat.isFinite() &amp;&amp; lng.isFinite()</ID>
-    <ID>CyclomaticComplexMethod:BalloonFormScreen.kt$@Composable fun BalloonFormScreen( uiState: BalloonFormUiState, actions: BalloonFormActions, effects: Flow&lt;BalloonFormEffect&gt; = emptyFlow(), onOpenExternalUrl: (String) -&gt; Unit = {}, onCopyText: (String) -&gt; Boolean = { false }, darkTheme: Boolean = false, )</ID>
-    <ID>CyclomaticComplexMethod:BalloonPayload.kt$fun decodeBalloonConfig( params: Map&lt;String, String&gt;, defaultServiceUrl: String = "", ): BalloonConfig</ID>
-    <ID>CyclomaticComplexMethod:BalloonPayload.kt$fun prepareFormDefForEntity( formDef: FormDef, entityId: String, latitude: String = "", longitude: String = "", ): FormDef</ID>
-    <ID>CyclomaticComplexMethod:WasmBalloonClient.kt$WasmBalloonClient$override suspend fun submitRecord( config: BalloonConfig, viewerSession: BalloonViewerSession, form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String, ): BalloonSubmissionOutcome</ID>
     <ID>LargeClass:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest</ID>
-    <ID>LongMethod:BalloonFormChooser.kt$@Composable internal fun BalloonFormChooser( config: BalloonConfig, forms: List&lt;BalloonFormEntry&gt;, onSelectForm: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:BalloonFormScreen.kt$@Composable fun BalloonFormScreen( uiState: BalloonFormUiState, actions: BalloonFormActions, effects: Flow&lt;BalloonFormEffect&gt; = emptyFlow(), onOpenExternalUrl: (String) -&gt; Unit = {}, onCopyText: (String) -&gt; Boolean = { false }, darkTheme: Boolean = false, )</ID>
     <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun incompatiblePhotoAndGeometryFields_showTitleHintAndWarningInBalloon_andAllowSubmission()</ID>
     <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun tabTraversal_skipsQuestionAndSectionHeadingsAndAllowsHeaderClicks()</ID>
     <ID>LongMethod:BalloonFormScreenUiTest.kt$BalloonFormScreenUiTest$@Test fun unansweredQuestions_showOneBasedNumberBadges_andAnsweredSwitchToCheckmark()</ID>
-    <ID>LongMethod:BalloonFormViewModel.kt$BalloonFormViewModel$private suspend fun performSubmission( form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String, summaryJson: String, session: BalloonViewerSession, )</ID>
-    <ID>LongMethod:BalloonPayload.kt$fun decodeBalloonConfig( params: Map&lt;String, String&gt;, defaultServiceUrl: String = "", ): BalloonConfig</ID>
-    <ID>LongMethod:BalloonPayloadTest.kt$BalloonPayloadTest$@Test fun decodeBalloonConfigDecodesMultipleEncodedFormsAndPrePopulatesTargetEntity()</ID>
-    <ID>LongMethod:BalloonPayloadTest.kt$BalloonPayloadTest$@Test fun googleEarthPlotInterpretationForm_hidesEntityPickerAndProducesValidSubmissionAndEntityUpdate()</ID>
-    <ID>LongMethod:BalloonSubmissionReceipt.kt$@Composable internal fun BalloonSubmissionReceipt( config: BalloonConfig, submission: CompletedBalloonSubmission, onCopyJson: (String) -&gt; Boolean, onStartAnother: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:DefaultDemoBalloonForm.kt$fun defaultDemoBalloonForm(): BalloonFormEntry</ID>
-    <ID>LongMethod:WasmBalloonClient.kt$WasmBalloonClient$override suspend fun submitRecord( config: BalloonConfig, viewerSession: BalloonViewerSession, form: BalloonFormEntry, result: FinalizationResult.Success, entries: List&lt;SubmissionFieldEntryDef&gt;, submissionId: String, ): BalloonSubmissionOutcome</ID>
-    <ID>MatchingDeclarationName:BalloonGrpcWeb.kt$GrpcWebCallOutcome&lt;out T&gt;</ID>
-    <ID>ReturnCount:BalloonGrpcWeb.kt$fun parseMutateDataGrpcWebResponse( bodyBytes: ByteArray, headerGrpcStatus: String? = null, headerGrpcMessage: String? = null, ): GrpcWebCallOutcome&lt;MutateDataResponse&gt;</ID>
   </CurrentIssues>
 </SmellBaseline>

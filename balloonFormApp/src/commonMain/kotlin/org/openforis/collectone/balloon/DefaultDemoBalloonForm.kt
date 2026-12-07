@@ -38,194 +38,10 @@ fun defaultDemoBalloonForm(): BalloonFormEntry {
   val formDef =
     FormDef(
       form_id = "plot_interpretation_form",
-      title = "Plot Land Cover & Deforestation Assessment",
+      title = DEMO_FORM_TITLE,
       version = "1",
-      model =
-        ModelDef(
-          primary_instance =
-            PrimaryInstance(
-              record_schema =
-                RecordSchema(
-                  name = "data",
-                  title = "Plot Land Cover & Deforestation Assessment",
-                  fields =
-                    listOf(
-                      FieldDefinition(
-                        name = "meta",
-                        type = DataType.TYPE_MESSAGE,
-                        fields =
-                          listOf(FieldDefinition(name = "instanceID", type = DataType.TYPE_STRING)),
-                      ),
-                      FieldDefinition(name = "land_use_class", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "canopy_cover_pct", type = DataType.TYPE_INT32),
-                      FieldDefinition(name = "deforestation_free", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "disturbance_drivers", type = DataType.TYPE_STRING),
-                      FieldDefinition(name = "interpreter_notes", type = DataType.TYPE_STRING),
-                    ),
-                )
-            ),
-          bindings =
-            listOf(
-              FieldBinding(
-                field_path = "/data/meta/instanceID",
-                type = DataType.TYPE_STRING,
-                preload = PreloadType.PRELOAD_UID,
-              ),
-              FieldBinding(
-                field_path = "/data/land_use_class",
-                type = DataType.TYPE_STRING,
-                required_expression = "true()",
-              ),
-              FieldBinding(
-                field_path = "/data/canopy_cover_pct",
-                type = DataType.TYPE_INT32,
-                required_expression = "true()",
-                constraint_expression = ". >= 0 and . <= 100",
-                constraint_message = "Enter a canopy percentage between 0 and 100.",
-              ),
-              FieldBinding(
-                field_path = "/data/deforestation_free",
-                type = DataType.TYPE_STRING,
-                required_expression = "true()",
-              ),
-              FieldBinding(
-                field_path = "/data/disturbance_drivers",
-                type = DataType.TYPE_STRING,
-                relevant_expression = "/data/deforestation_free != 'yes'",
-              ),
-              FieldBinding(
-                field_path = "/data/interpreter_notes",
-                type = DataType.TYPE_STRING,
-              ),
-            ),
-        ),
-      view =
-        ViewDef(
-          components =
-            listOf(
-              ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "/data/land_use_class",
-                    type = ControlType.CONTROL_SELECT_ONE,
-                    label = LabelDef(text = "IPCC Land Use Category"),
-                    hint =
-                      LabelDef(
-                        text = "Classify the primary land use visible inside the plot boundary."
-                      ),
-                    choices =
-                      listOf(
-                        ChoiceItem(
-                          value_ = "forest",
-                          label = LabelDef(text = "Forest land (≥10% canopy)"),
-                          properties = mapOf("color" to "#1B5E20"),
-                        ),
-                        ChoiceItem(
-                          value_ = "agroforestry",
-                          label = LabelDef(text = "Shade agroforestry / perennial crop"),
-                          properties = mapOf("color" to "#689F38"),
-                        ),
-                        ChoiceItem(
-                          value_ = "cropland",
-                          label = LabelDef(text = "Annual cropland"),
-                          properties = mapOf("color" to "#FBC02D"),
-                        ),
-                        ChoiceItem(
-                          value_ = "grassland",
-                          label = LabelDef(text = "Grassland / pasture"),
-                          properties = mapOf("color" to "#F37C22"),
-                        ),
-                        ChoiceItem(
-                          value_ = "wetland",
-                          label = LabelDef(text = "Wetland / riparian"),
-                          properties = mapOf("color" to "#0288D1"),
-                        ),
-                        ChoiceItem(
-                          value_ = "settlement",
-                          label = LabelDef(text = "Settlement / infrastructure"),
-                          properties = mapOf("color" to "#D13135"),
-                        ),
-                      ),
-                  )
-              ),
-              ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "/data/canopy_cover_pct",
-                    type = ControlType.CONTROL_INPUT,
-                    label = LabelDef(text = "Tree Canopy Cover (%)"),
-                    hint = LabelDef(text = "Estimated crown cover from 0 to 100%."),
-                  )
-              ),
-              ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "/data/deforestation_free",
-                    type = ControlType.CONTROL_SELECT_ONE,
-                    label = LabelDef(text = "Deforestation-Free Since 2020 Cutoff?"),
-                    choices =
-                      listOf(
-                        ChoiceItem(
-                          value_ = "yes",
-                          label = LabelDef(text = "Yes — intact or established prior to 2020"),
-                          properties = mapOf("color" to "#2E7D32"),
-                        ),
-                        ChoiceItem(
-                          value_ = "no",
-                          label = LabelDef(text = "No — clearing detected after 2020"),
-                          properties = mapOf("color" to "#C62828"),
-                        ),
-                        ChoiceItem(
-                          value_ = "uncertain",
-                          label = LabelDef(text = "Uncertain — cloud cover / needs field check"),
-                          properties = mapOf("color" to "#F9A825"),
-                        ),
-                      ),
-                  )
-              ),
-              ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "/data/disturbance_drivers",
-                    type = ControlType.CONTROL_SELECT_MULTIPLE,
-                    label = LabelDef(text = "Observed Disturbance Drivers"),
-                    choices =
-                      listOf(
-                        ChoiceItem(
-                          value_ = "agricultural_expansion",
-                          label = LabelDef(text = "Agricultural expansion"),
-                          properties = mapOf("color" to "#F9A825"),
-                        ),
-                        ChoiceItem(
-                          value_ = "selective_logging",
-                          label = LabelDef(text = "Selective logging"),
-                          properties = mapOf("color" to "#8D6E63"),
-                        ),
-                        ChoiceItem(
-                          value_ = "fire",
-                          label = LabelDef(text = "Fire / burn scar"),
-                          properties = mapOf("color" to "#D84315"),
-                        ),
-                        ChoiceItem(
-                          value_ = "road_access",
-                          label = LabelDef(text = "New road or track"),
-                          properties = mapOf("color" to "#5C6BC0"),
-                        ),
-                      ),
-                  )
-              ),
-              ViewComponent(
-                control =
-                  ControlDef(
-                    field_ref = "/data/interpreter_notes",
-                    type = ControlType.CONTROL_INPUT,
-                    appearance = "multiline",
-                    label = LabelDef(text = "Interpreter Notes"),
-                    hint = LabelDef(text = "Optional imagery date, sensor, or verification notes."),
-                  )
-              ),
-            )
-        ),
+      model = demoFormModel(),
+      view = demoFormView(),
     )
   return BalloonFormEntry(
     id = formDef.form_id,
@@ -234,3 +50,150 @@ fun defaultDemoBalloonForm(): BalloonFormEntry {
     formDef = formDef,
   )
 }
+
+private const val DEMO_FORM_TITLE = "Plot Land Cover & Deforestation Assessment"
+
+private fun demoFormModel(): ModelDef =
+  ModelDef(
+    primary_instance =
+      PrimaryInstance(
+        record_schema =
+          RecordSchema(
+            name = "data",
+            title = DEMO_FORM_TITLE,
+            fields =
+              listOf(
+                FieldDefinition(
+                  name = "meta",
+                  type = DataType.TYPE_MESSAGE,
+                  fields =
+                    listOf(FieldDefinition(name = "instanceID", type = DataType.TYPE_STRING)),
+                ),
+                FieldDefinition(name = "land_use_class", type = DataType.TYPE_STRING),
+                FieldDefinition(name = "canopy_cover_pct", type = DataType.TYPE_INT32),
+                FieldDefinition(name = "deforestation_free", type = DataType.TYPE_STRING),
+                FieldDefinition(name = "disturbance_drivers", type = DataType.TYPE_STRING),
+                FieldDefinition(name = "interpreter_notes", type = DataType.TYPE_STRING),
+              ),
+          )
+      ),
+    bindings =
+      listOf(
+        FieldBinding(
+          field_path = "/data/meta/instanceID",
+          type = DataType.TYPE_STRING,
+          preload = PreloadType.PRELOAD_UID,
+        ),
+        FieldBinding(
+          field_path = "/data/land_use_class",
+          type = DataType.TYPE_STRING,
+          required_expression = "true()",
+        ),
+        FieldBinding(
+          field_path = "/data/canopy_cover_pct",
+          type = DataType.TYPE_INT32,
+          required_expression = "true()",
+          constraint_expression = ". >= 0 and . <= 100",
+          constraint_message = "Enter a canopy percentage between 0 and 100.",
+        ),
+        FieldBinding(
+          field_path = "/data/deforestation_free",
+          type = DataType.TYPE_STRING,
+          required_expression = "true()",
+        ),
+        FieldBinding(
+          field_path = "/data/disturbance_drivers",
+          type = DataType.TYPE_STRING,
+          relevant_expression = "/data/deforestation_free != 'yes'",
+        ),
+        FieldBinding(
+          field_path = "/data/interpreter_notes",
+          type = DataType.TYPE_STRING,
+        ),
+      ),
+  )
+
+private fun demoFormView(): ViewDef =
+  ViewDef(
+    components =
+      listOf(
+        ViewComponent(
+          control =
+            ControlDef(
+              field_ref = "/data/land_use_class",
+              type = ControlType.CONTROL_SELECT_ONE,
+              label = LabelDef(text = "IPCC Land Use Category"),
+              hint =
+                LabelDef(text = "Classify the primary land use visible inside the plot boundary."),
+              choices =
+                listOf(
+                  coloredChoice("forest", "Forest land (≥10% canopy)", "#1B5E20"),
+                  coloredChoice("agroforestry", "Shade agroforestry / perennial crop", "#689F38"),
+                  coloredChoice("cropland", "Annual cropland", "#FBC02D"),
+                  coloredChoice("grassland", "Grassland / pasture", "#F37C22"),
+                  coloredChoice("wetland", "Wetland / riparian", "#0288D1"),
+                  coloredChoice("settlement", "Settlement / infrastructure", "#D13135"),
+                ),
+            )
+        ),
+        ViewComponent(
+          control =
+            ControlDef(
+              field_ref = "/data/canopy_cover_pct",
+              type = ControlType.CONTROL_INPUT,
+              label = LabelDef(text = "Tree Canopy Cover (%)"),
+              hint = LabelDef(text = "Estimated crown cover from 0 to 100%."),
+            )
+        ),
+        ViewComponent(
+          control =
+            ControlDef(
+              field_ref = "/data/deforestation_free",
+              type = ControlType.CONTROL_SELECT_ONE,
+              label = LabelDef(text = "Deforestation-Free Since 2020 Cutoff?"),
+              choices =
+                listOf(
+                  coloredChoice("yes", "Yes — intact or established prior to 2020", "#2E7D32"),
+                  coloredChoice("no", "No — clearing detected after 2020", "#C62828"),
+                  coloredChoice(
+                    "uncertain",
+                    "Uncertain — cloud cover / needs field check",
+                    "#F9A825",
+                  ),
+                ),
+            )
+        ),
+        ViewComponent(
+          control =
+            ControlDef(
+              field_ref = "/data/disturbance_drivers",
+              type = ControlType.CONTROL_SELECT_MULTIPLE,
+              label = LabelDef(text = "Observed Disturbance Drivers"),
+              choices =
+                listOf(
+                  coloredChoice("agricultural_expansion", "Agricultural expansion", "#F9A825"),
+                  coloredChoice("selective_logging", "Selective logging", "#8D6E63"),
+                  coloredChoice("fire", "Fire / burn scar", "#D84315"),
+                  coloredChoice("road_access", "New road or track", "#5C6BC0"),
+                ),
+            )
+        ),
+        ViewComponent(
+          control =
+            ControlDef(
+              field_ref = "/data/interpreter_notes",
+              type = ControlType.CONTROL_INPUT,
+              appearance = "multiline",
+              label = LabelDef(text = "Interpreter Notes"),
+              hint = LabelDef(text = "Optional imagery date, sensor, or verification notes."),
+            )
+        ),
+      )
+  )
+
+private fun coloredChoice(value: String, text: String, color: String): ChoiceItem =
+  ChoiceItem(
+    value_ = value,
+    label = LabelDef(text = text),
+    properties = mapOf("color" to color),
+  )

@@ -167,95 +167,119 @@ fun BalloonFormScreen(
           HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (uiState.isBusy) {
-          LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-          if (uiState.isSubmitting) {
-            Text(
-              text = "Syncing submission to Collect One…",
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            )
-          }
+          BalloonBusyIndicator(isSubmitting = uiState.isSubmitting)
         }
-
-        val completedSnapshot = uiState.completedSubmission
-        val pendingAuthSnapshot = uiState.pendingAuth
-        val failedSnapshot = uiState.failedSubmission
-        when {
-          uiState.forms.isEmpty() -> {
-            BalloonNoFormsAvailableCard(
-              config = uiState.config,
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-          }
-          activeForm == null -> {
-            BalloonFormChooser(
-              config = uiState.config,
-              forms = uiState.forms,
-              onSelectForm = { index -> actions.selectForm(index) },
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-          }
-          completedSnapshot != null -> {
-            BalloonSubmissionReceipt(
-              config = uiState.config,
-              submission = completedSnapshot,
-              onCopyJson = onCopyText,
-              onStartAnother = { actions.startAnotherEntry() },
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-          }
-          pendingAuthSnapshot != null -> {
-            BalloonAuthHandoffCard(
-              config = uiState.config,
-              pending = pendingAuthSnapshot,
-              onOpenSignIn = { actions.openSignIn() },
-              onCancel = { actions.cancelPendingAuth() },
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-          }
-          failedSnapshot != null -> {
-            BalloonUploadErrorCard(
-              config = uiState.config,
-              failed = failedSnapshot,
-              isSubmitting = uiState.isSubmitting,
-              onRetry = { actions.retrySubmission() },
-              onSwitchAccount = { actions.switchAccount() },
-              onBackToForm = { actions.backToFormFromError() },
-              modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-          }
-          else -> {
-            val activeController = uiState.formController ?: return@Column
-            Column(
-              modifier =
-                Modifier.weight(1f)
-                  .fillMaxWidth()
-                  .verticalScroll(rememberScrollState())
-                  .padding(horizontal = 14.dp, vertical = 12.dp)
-            ) {
-              if (uiState.showDraftRestoredBanner && uiState.restoredDraftFormId == activeForm.id) {
-                BalloonDraftRestoredBanner(onDiscardDraft = { actions.discardRestoredDraft() })
-                Spacer(Modifier.height(8.dp))
-              }
-              key(
-                uiState.config.surveyId,
-                uiState.config.entityId,
-                activeForm.id,
-                uiState.sessionGeneration,
-              ) {
-                CompactFormRunner(
-                  controller = activeController,
-                  showHeader = false,
-                  variant = FormVariant.GOOGLE_EARTH,
-                  questionFilter = { step -> !isEntityReferenceStep(step) },
-                  onSubmitted = { result -> actions.submitForm(result) },
-                )
-              }
-            }
-          }
-        }
+        BalloonScreenBody(
+          uiState = uiState,
+          activeForm = activeForm,
+          actions = actions,
+          onCopyText = onCopyText,
+          modifier = Modifier.weight(1f).fillMaxWidth(),
+        )
       }
+    }
+  }
+}
+
+@Composable
+private fun BalloonBusyIndicator(isSubmitting: Boolean) {
+  LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+  if (isSubmitting) {
+    Text(
+      text = "Syncing submission to Collect One…",
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+    )
+  }
+}
+
+@Composable
+private fun BalloonScreenBody(
+  uiState: BalloonFormUiState,
+  activeForm: BalloonFormEntry?,
+  actions: BalloonFormActions,
+  onCopyText: (String) -> Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val completedSnapshot = uiState.completedSubmission
+  val pendingAuthSnapshot = uiState.pendingAuth
+  val failedSnapshot = uiState.failedSubmission
+  when {
+    uiState.forms.isEmpty() ->
+      BalloonNoFormsAvailableCard(config = uiState.config, modifier = modifier)
+    activeForm == null ->
+      BalloonFormChooser(
+        config = uiState.config,
+        forms = uiState.forms,
+        onSelectForm = { index -> actions.selectForm(index) },
+        modifier = modifier,
+      )
+    completedSnapshot != null ->
+      BalloonSubmissionReceipt(
+        config = uiState.config,
+        submission = completedSnapshot,
+        onCopyJson = onCopyText,
+        onStartAnother = { actions.startAnotherEntry() },
+        modifier = modifier,
+      )
+    pendingAuthSnapshot != null ->
+      BalloonAuthHandoffCard(
+        config = uiState.config,
+        pending = pendingAuthSnapshot,
+        onOpenSignIn = { actions.openSignIn() },
+        onCancel = { actions.cancelPendingAuth() },
+        modifier = modifier,
+      )
+    failedSnapshot != null ->
+      BalloonUploadErrorCard(
+        config = uiState.config,
+        failed = failedSnapshot,
+        isSubmitting = uiState.isSubmitting,
+        onRetry = { actions.retrySubmission() },
+        onSwitchAccount = { actions.switchAccount() },
+        onBackToForm = { actions.backToFormFromError() },
+        modifier = modifier,
+      )
+    else ->
+      BalloonActiveFormRunner(
+        uiState = uiState,
+        activeForm = activeForm,
+        actions = actions,
+        modifier = modifier,
+      )
+  }
+}
+
+@Composable
+private fun BalloonActiveFormRunner(
+  uiState: BalloonFormUiState,
+  activeForm: BalloonFormEntry,
+  actions: BalloonFormActions,
+  modifier: Modifier = Modifier,
+) {
+  val activeController = uiState.formController ?: return
+  Column(
+    modifier =
+      modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp)
+  ) {
+    if (uiState.showDraftRestoredBanner && uiState.restoredDraftFormId == activeForm.id) {
+      BalloonDraftRestoredBanner(onDiscardDraft = { actions.discardRestoredDraft() })
+      Spacer(Modifier.height(8.dp))
+    }
+    key(
+      uiState.config.surveyId,
+      uiState.config.entityId,
+      activeForm.id,
+      uiState.sessionGeneration,
+    ) {
+      CompactFormRunner(
+        controller = activeController,
+        showHeader = false,
+        variant = FormVariant.GOOGLE_EARTH,
+        questionFilter = { step -> !isEntityReferenceStep(step) },
+        onSubmitted = { result -> actions.submitForm(result) },
+      )
     }
   }
 }

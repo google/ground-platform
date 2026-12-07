@@ -68,74 +68,15 @@ class BalloonPayloadTest {
 
   @Test
   fun decodeBalloonConfigDecodesMultipleEncodedFormsAndPrePopulatesTargetEntity() {
-    val customForm =
-      FormDef(
-        form_id = "coffee_audit",
-        title = "Coffee Plot Audit",
-        version = "3",
-        model =
-          ModelDef(
-            primary_instance =
-              PrimaryInstance(
-                record_schema =
-                  RecordSchema(
-                    name = "data",
-                    fields =
-                      listOf(
-                        FieldDefinition(name = "target_entity", type = DataType.TYPE_STRING),
-                        FieldDefinition(name = "plot_gps", type = DataType.TYPE_GEOPOINT),
-                        FieldDefinition(name = "shade_trees", type = DataType.TYPE_INT32),
-                      ),
-                  )
-              ),
-            bindings =
-              listOf(
-                FieldBinding(
-                  field_path = "/data/target_entity",
-                  type = DataType.TYPE_STRING,
-                  required_expression = "true()",
-                ),
-                FieldBinding(field_path = "/data/plot_gps", type = DataType.TYPE_GEOPOINT),
-                FieldBinding(field_path = "/data/shade_trees", type = DataType.TYPE_INT32),
-              ),
-          ),
-        view =
-          ViewDef(
-            components =
-              listOf(
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/target_entity",
-                      type = ControlType.CONTROL_SELECT_ONE,
-                      appearance = "map-select",
-                      label = LabelDef(text = "Select Plot"),
-                    )
-                ),
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/shade_trees",
-                      type = ControlType.CONTROL_INPUT,
-                      label = LabelDef(text = "Shade tree count"),
-                    )
-                ),
-              )
-          ),
-      )
-
-    val encodedList =
-      Json.encodeToString(
-        listOf(
-          EncodedBalloonForm(
-            id = "form-coffee",
-            title = "Coffee Plot Audit",
-            version = "3",
-            protoBase64 = encodeBase64Url(FormDef.ADAPTER.encode(customForm)),
-          )
+    val formsPayload =
+      encodeFormsPayload(
+        EncodedBalloonForm(
+          id = "form-coffee",
+          title = "Coffee Plot Audit",
+          version = "3",
+          protoBase64 = encodeBase64Url(FormDef.ADAPTER.encode(coffeeAuditFormDef())),
         )
       )
-
     val config =
       decodeBalloonConfig(
         params =
@@ -148,14 +89,13 @@ class BalloonPayloadTest {
             "lng" to "-83.579134",
             "markerSymbol" to "○",
             "token" to "demo-jwt",
-            "forms" to encodeBase64Url(encodedList.encodeToByteArray()),
+            "forms" to formsPayload,
           ),
         defaultServiceUrl = "https://example.org",
       )
 
     assertTrue(config.canSyncToServer)
-    val prepared = config.forms.single().formDef
-    val session = FormSession(formDef = prepared)
+    val session = FormSession(formDef = config.forms.single().formDef)
     assertEquals(
       "ent-42",
       session.state.findFieldState("/data/target_entity")?.value?.scalar_value?.string_value,
@@ -205,6 +145,13 @@ class BalloonPayloadTest {
     assertEquals("◐", entityUpsert?.properties?.get("marker-symbol")?.string_value)
     assertEquals("18", entityUpsert?.properties?.get("shade_trees")?.string_value)
 
+    assertMergedCoffeePlot(entityMutation?.delete, entityUpsert)
+  }
+
+  private fun assertMergedCoffeePlot(
+    delete: EntityRecord?,
+    entityUpsert: EntityRecord?,
+  ) {
     val existingPlot =
       EntityRecord(
         entity_id = "ent-42",
@@ -215,7 +162,7 @@ class BalloonPayloadTest {
         geometry = Geometry(point = Position(latitude = 8.472121, longitude = -83.579134)),
         properties = mapOf("plot_id" to TypedValue(string_value = "P000042")),
       )
-    val mergedPlot = DataMutations.applyEntity(existingPlot, entityMutation?.delete, entityUpsert)
+    val mergedPlot = DataMutations.applyEntity(existingPlot, delete, entityUpsert)
     assertEquals("Finca Esperanza", mergedPlot.label)
     assertEquals("P000042", mergedPlot.geo_id)
     assertEquals(8.472121, mergedPlot.geometry?.point?.latitude)
@@ -223,6 +170,65 @@ class BalloonPayloadTest {
     assertEquals("In progress", mergedPlot.properties["status"]?.string_value)
     assertEquals("18", mergedPlot.properties["shade_trees"]?.string_value)
   }
+
+  private fun coffeeAuditFormDef(): FormDef =
+    FormDef(
+      form_id = "coffee_audit",
+      title = "Coffee Plot Audit",
+      version = "3",
+      model =
+        ModelDef(
+          primary_instance =
+            PrimaryInstance(
+              record_schema =
+                RecordSchema(
+                  name = "data",
+                  fields =
+                    listOf(
+                      FieldDefinition(name = "target_entity", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "plot_gps", type = DataType.TYPE_GEOPOINT),
+                      FieldDefinition(name = "shade_trees", type = DataType.TYPE_INT32),
+                    ),
+                )
+            ),
+          bindings =
+            listOf(
+              FieldBinding(
+                field_path = "/data/target_entity",
+                type = DataType.TYPE_STRING,
+                required_expression = "true()",
+              ),
+              FieldBinding(field_path = "/data/plot_gps", type = DataType.TYPE_GEOPOINT),
+              FieldBinding(field_path = "/data/shade_trees", type = DataType.TYPE_INT32),
+            ),
+        ),
+      view =
+        ViewDef(
+          components =
+            listOf(
+              ViewComponent(
+                control =
+                  ControlDef(
+                    field_ref = "/data/target_entity",
+                    type = ControlType.CONTROL_SELECT_ONE,
+                    appearance = "map-select",
+                    label = LabelDef(text = "Select Plot"),
+                  )
+              ),
+              ViewComponent(
+                control =
+                  ControlDef(
+                    field_ref = "/data/shade_trees",
+                    type = ControlType.CONTROL_INPUT,
+                    label = LabelDef(text = "Shade tree count"),
+                  )
+              ),
+            )
+        ),
+    )
+
+  private fun encodeFormsPayload(vararg forms: EncodedBalloonForm): String =
+    encodeBase64Url(Json.encodeToString(forms.toList()).encodeToByteArray())
 
   @Test
   fun grpcWebFrameAndResponseRoundTrip() {
@@ -449,43 +455,17 @@ class BalloonPayloadTest {
   @Test
   fun googleEarthPlotInterpretationForm_hidesEntityPickerAndProducesValidSubmissionAndEntityUpdate() {
     val formDef = WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION.formDefinition.proto
-    val encodedList =
-      Json.encodeToString(
-        listOf(
-          EncodedBalloonForm(
-            id = "form-google-earth-interpretation",
-            title = formDef.title,
-            version = formDef.version,
-            protoBase64 = encodeBase64Url(FormDef.ADAPTER.encode(formDef)),
-            openInGoogleEarth = true,
-          )
+    val formsPayload =
+      encodeFormsPayload(
+        EncodedBalloonForm(
+          id = "form-google-earth-interpretation",
+          title = formDef.title,
+          version = formDef.version,
+          protoBase64 = encodeBase64Url(FormDef.ADAPTER.encode(formDef)),
+          openInGoogleEarth = true,
         )
       )
-    val formsPayload = encodeBase64Url(encodedList.encodeToByteArray())
-
-    val config =
-      decodeBalloonConfig(
-        params =
-          mapOf(
-            "surveyId" to "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-            "surveyTitle" to "Peatland & Canopy Change Interpretation (Google Earth)",
-            "datasetId" to "interpretation_plots",
-            "datasetName" to "Satellite Interpretation Sample Plots",
-            "entityId" to "00000044-7e4a-5b2c-9d18-3f8a61c4e904",
-            "entityLabel" to "PLT-GE-04 • West Blackwater Buffer",
-            "geoId" to "PLT-GE-04",
-            "lat" to "-2.21864",
-            "lng" to "113.91738",
-            "status" to "Pending",
-            "markerSymbol" to "○",
-            "devRole" to "admin",
-            "collectorName" to "Maya Lin",
-            "collectorEmail" to "maya.lin@collect-one.example.org",
-            "forms" to formsPayload,
-          ),
-        defaultServiceUrl = "https://example.org",
-      )
-
+    val config = decodePlotInterpretationConfig(formsPayload)
     assertTrue(config.canSyncToServer)
     val entry = config.forms.single()
     assertEquals("form-google-earth-interpretation", entry.id)
@@ -498,17 +478,7 @@ class BalloonPayloadTest {
       "00000044-7e4a-5b2c-9d18-3f8a61c4e904",
       session.state.findFieldState("/data/target_entity")?.value?.scalar_value?.string_value,
     )
-
-    session.updateString("/data/land_use_transition", "rewetted_restoration")
-    session.updateString("/data/canopy_stratum", "canopy")
-    session.updateInt("/data/canopy_cover_pct", 74)
-    session.updateMultiSelect("/data/disturbance_drivers", listOf("drainage_canal"))
-    session.updateString("/data/deforestation_free_status", "compliant_post_2020")
-    session.updateString("/data/imagery_acquisition_date", "2026-08-19")
-    session.updateString(
-      "/data/interpreter_notes",
-      "Blocked perimeter canal; dense secondary peat-swamp regrowth.",
-    )
+    fillPlotInterpretationAnswers(session)
 
     val finalized = assertIs<FinalizationResult.Success>(session.finalize())
     val entries = extractAnsweredEntries(finalized.state)
@@ -551,6 +521,42 @@ class BalloonPayloadTest {
       entityUpsert?.properties?.get("land_use_transition")?.string_value,
     )
     assertEquals("74", entityUpsert?.properties?.get("canopy_cover_pct")?.string_value)
+  }
+
+  private fun decodePlotInterpretationConfig(formsPayload: String): BalloonConfig =
+    decodeBalloonConfig(
+      params =
+        mapOf(
+          "surveyId" to "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
+          "surveyTitle" to "Peatland & Canopy Change Interpretation (Google Earth)",
+          "datasetId" to "interpretation_plots",
+          "datasetName" to "Satellite Interpretation Sample Plots",
+          "entityId" to "00000044-7e4a-5b2c-9d18-3f8a61c4e904",
+          "entityLabel" to "PLT-GE-04 • West Blackwater Buffer",
+          "geoId" to "PLT-GE-04",
+          "lat" to "-2.21864",
+          "lng" to "113.91738",
+          "status" to "Pending",
+          "markerSymbol" to "○",
+          "devRole" to "admin",
+          "collectorName" to "Maya Lin",
+          "collectorEmail" to "maya.lin@collect-one.example.org",
+          "forms" to formsPayload,
+        ),
+      defaultServiceUrl = "https://example.org",
+    )
+
+  private fun fillPlotInterpretationAnswers(session: FormSession) {
+    session.updateString("/data/land_use_transition", "rewetted_restoration")
+    session.updateString("/data/canopy_stratum", "canopy")
+    session.updateInt("/data/canopy_cover_pct", 74)
+    session.updateMultiSelect("/data/disturbance_drivers", listOf("drainage_canal"))
+    session.updateString("/data/deforestation_free_status", "compliant_post_2020")
+    session.updateString("/data/imagery_acquisition_date", "2026-08-19")
+    session.updateString(
+      "/data/interpreter_notes",
+      "Blocked perimeter canal; dense secondary peat-swamp regrowth.",
+    )
   }
 
   @Test

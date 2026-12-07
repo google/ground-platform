@@ -19,6 +19,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import openforis.collectone.v1.forms.DataType
+import openforis.collectone.v1.forms.FieldDefinition
 import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.GeoPoint
@@ -70,65 +71,7 @@ fun decodeBalloonConfig(
   params: Map<String, String>,
   defaultServiceUrl: String = "",
 ): BalloonConfig {
-  val decodedForms = mutableListOf<BalloonFormEntry>()
-  var hadEncodedForms = false
-
-  params["forms"]
-    ?.takeIf { it.isNotBlank() }
-    ?.let { rawForms ->
-      val jsonText =
-        if (rawForms.trimStart().startsWith("[")) {
-          rawForms
-        } else {
-          runCatching { decodeFlexibleBase64(rawForms).decodeToString() }.getOrNull().orEmpty()
-        }
-      runCatching { balloonJson.decodeFromString<List<EncodedBalloonForm>>(jsonText) }
-        .getOrNull()
-        ?.also { hadEncodedForms = true }
-        ?.filter { it.openInGoogleEarth }
-        ?.forEach { entry ->
-          runCatching { FormDef.ADAPTER.decode(decodeFlexibleBase64(entry.protoBase64)) }
-            .getOrNull()
-            ?.let { proto ->
-              decodedForms +=
-                BalloonFormEntry(
-                  id = entry.id.ifBlank { proto.form_id.ifBlank { "form" } },
-                  title = entry.title.ifBlank { proto.title.ifBlank { "Data Collection Form" } },
-                  version = entry.version.ifBlank { proto.version.ifBlank { "1" } },
-                  formDef = proto,
-                )
-            }
-        }
-    }
-
-  if (decodedForms.isEmpty() && !hadEncodedForms) {
-    params["form"]
-      ?.takeIf { it.isNotBlank() }
-      ?.let { rawForm ->
-        hadEncodedForms = true
-        if (params["openInGoogleEarth"]?.trim()?.lowercase() != "false") {
-          runCatching { FormDef.ADAPTER.decode(decodeFlexibleBase64(rawForm)) }
-            .getOrNull()
-            ?.let { proto ->
-              val formId =
-                params["formId"]?.takeIf { it.isNotBlank() } ?: proto.form_id.ifBlank { "form" }
-              val formTitle =
-                params["formTitle"]?.takeIf { it.isNotBlank() }
-                  ?: proto.title.ifBlank { "Data Collection Form" }
-              val formVersion =
-                params["formVersion"]?.takeIf { it.isNotBlank() } ?: proto.version.ifBlank { "1" }
-              decodedForms +=
-                BalloonFormEntry(
-                  id = formId,
-                  title = formTitle,
-                  version = formVersion,
-                  formDef = proto,
-                )
-            }
-        }
-      }
-  }
-
+  val (decodedForms, hadEncodedForms) = decodeBalloonForms(params)
   val surveyId = params["surveyId"].orEmpty()
   val entityId = params["entityId"].orEmpty()
   val latitude = params["lat"] ?: params["latitude"].orEmpty()
@@ -176,6 +119,68 @@ fun decodeBalloonConfig(
   )
 }
 
+private fun decodeBalloonForms(params: Map<String, String>): Pair<List<BalloonFormEntry>, Boolean> {
+  val encodedList = params["forms"]?.takeIf { it.isNotBlank() }?.let(::decodeEncodedFormsList)
+  if (encodedList != null) {
+    return encodedList to true
+  }
+  val rawForm =
+    params["form"]?.takeIf { it.isNotBlank() } ?: return emptyList<BalloonFormEntry>() to false
+  val single = decodeSingleEncodedForm(rawForm, params)
+  return listOfNotNull(single) to true
+}
+
+private fun decodeEncodedFormsList(rawForms: String): List<BalloonFormEntry>? {
+  val jsonText =
+    if (rawForms.trimStart().startsWith("[")) {
+      rawForms
+    } else {
+      runCatching { decodeFlexibleBase64(rawForms).decodeToString() }.getOrNull().orEmpty()
+    }
+  val entries =
+    runCatching { balloonJson.decodeFromString<List<EncodedBalloonForm>>(jsonText) }.getOrNull()
+      ?: return null
+  return entries
+    .filter { it.openInGoogleEarth }
+    .mapNotNull { entry ->
+      decodeFormDef(entry.protoBase64)?.let { proto ->
+        toBalloonFormEntry(proto, entry.id, entry.title, entry.version)
+      }
+    }
+}
+
+private fun decodeSingleEncodedForm(
+  rawForm: String,
+  params: Map<String, String>,
+): BalloonFormEntry? {
+  if (params["openInGoogleEarth"]?.trim()?.lowercase() == "false") return null
+  val proto = decodeFormDef(rawForm) ?: return null
+  return toBalloonFormEntry(
+    proto = proto,
+    id = params["formId"].orEmpty(),
+    title = params["formTitle"].orEmpty(),
+    version = params["formVersion"].orEmpty(),
+  )
+}
+
+private fun decodeFormDef(protoBase64: String): FormDef? = runCatching {
+  FormDef.ADAPTER.decode(decodeFlexibleBase64(protoBase64))
+}
+  .getOrNull()
+
+private fun toBalloonFormEntry(
+  proto: FormDef,
+  id: String,
+  title: String,
+  version: String,
+): BalloonFormEntry =
+  BalloonFormEntry(
+    id = id.ifBlank { proto.form_id.ifBlank { "form" } },
+    title = title.ifBlank { proto.title.ifBlank { "Data Collection Form" } },
+    version = version.ifBlank { proto.version.ifBlank { "1" } },
+    formDef = proto,
+  )
+
 /**
  * Pre-populates the entity-reference defaults in [formDef] with [entityId] (so required
  * `target_entity` bindings pass automatically while hidden in the balloon), and seeds blank
@@ -193,25 +198,9 @@ fun prepareFormDefForEntity(
   val defaults = primary.default_values ?: RecordNode()
   val updatedFields = defaults.fields.toMutableMap()
 
-  if (entityId.isNotBlank()) {
-    schema.fields
-      .filter { "/data/${it.name}" in ENTITY_REF_PATHS || it.name in ENTITY_REF_PATHS }
-      .forEach { field ->
-        updatedFields[field.name] = FieldValue(scalar_value = TypedValue(string_value = entityId))
-      }
-  }
-
-  val lat = latitude.toDoubleOrNull()
-  val lng = longitude.toDoubleOrNull()
-  if (lat != null && lng != null && lat.isFinite() && lng.isFinite()) {
-    schema.fields
-      .filter { it.type == DataType.TYPE_GEOPOINT && it.name !in updatedFields }
-      .forEach { field ->
-        updatedFields[field.name] =
-          FieldValue(
-            scalar_value = TypedValue(geopoint_value = GeoPoint(latitude = lat, longitude = lng))
-          )
-      }
+  applyEntityRefDefaults(schema.fields, updatedFields, entityId)
+  parseFiniteGeoPoint(latitude, longitude)?.let { point ->
+    applyGeopointDefaults(schema.fields, updatedFields, point)
   }
 
   if (updatedFields == defaults.fields) return formDef
@@ -221,4 +210,35 @@ fun prepareFormDefForEntity(
         primary_instance = primary.copy(default_values = defaults.copy(fields = updatedFields))
       )
   )
+}
+
+private fun applyEntityRefDefaults(
+  fields: List<FieldDefinition>,
+  updatedFields: MutableMap<String, FieldValue>,
+  entityId: String,
+) {
+  if (entityId.isBlank()) return
+  fields
+    .filter { "/data/${it.name}" in ENTITY_REF_PATHS || it.name in ENTITY_REF_PATHS }
+    .forEach { field ->
+      updatedFields[field.name] = FieldValue(scalar_value = TypedValue(string_value = entityId))
+    }
+}
+
+private fun applyGeopointDefaults(
+  fields: List<FieldDefinition>,
+  updatedFields: MutableMap<String, FieldValue>,
+  point: GeoPoint,
+) {
+  fields
+    .filter { it.type == DataType.TYPE_GEOPOINT && it.name !in updatedFields }
+    .forEach { field ->
+      updatedFields[field.name] = FieldValue(scalar_value = TypedValue(geopoint_value = point))
+    }
+}
+
+private fun parseFiniteGeoPoint(latitude: String, longitude: String): GeoPoint? {
+  val lat = latitude.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
+  val lng = longitude.toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
+  return GeoPoint(latitude = lat, longitude = lng)
 }

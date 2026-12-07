@@ -189,6 +189,14 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
       entityProps["status"]?.string_value?.takeIf { it.isNotBlank() }
         ?: if (nextSymbol == "◐") "In progress" else "Completed"
     val nextColor = entityProps["marker-color"]?.string_value.orEmpty()
+    val metadata =
+      SubmissionMetadata(
+        submissionId = submissionId,
+        nextMarkerSymbol = nextSymbol,
+        collectorEmail = config.collectorEmail,
+        nextStatus = nextStatus,
+        nextMarkerColor = nextColor,
+      )
     val framedBytes = GrpcWebFraming.frame(MutateDataRequest.ADAPTER.encode(request))
     val endpoint = "${config.serviceUrl}/openforis.collectone.v1.data.DataService/MutateData"
 
@@ -200,61 +208,80 @@ class WasmBalloonClient(private val clientId: String = "earth-balloon-${RecordId
         framedBase64 = encodeBase64Url(framedBytes),
       ) { respBase64, statusHeader, msgHeader, netErr ->
         if (!continuation.isActive) return@jsPostGrpcWeb
-        val errText = netErr?.toString()?.takeIf { it.isNotBlank() }
-        if (errText != null) {
-          continuation.resume(
-            BalloonSubmissionOutcome.UploadFailed(
-              message =
-                "Could not reach Collect One server ($errText). Check your connection and retry."
-            )
+        continuation.resume(
+          resolveSubmitOutcome(
+            respBase64 = respBase64?.toString(),
+            statusHeader = statusHeader?.toString(),
+            msgHeader = msgHeader?.toString(),
+            netErr = netErr?.toString(),
+            metadata = metadata,
           )
-          return@jsPostGrpcWeb
-        }
-        val bodyBytes =
-          respBase64?.toString()?.takeIf { it.isNotBlank() }?.let(::decodeFlexibleBase64)
-            ?: ByteArray(0)
-        val parsed =
-          parseMutateDataGrpcWebResponse(
-            bodyBytes = bodyBytes,
-            headerGrpcStatus = statusHeader?.toString()?.takeIf { it.isNotBlank() },
-            headerGrpcMessage = msgHeader?.toString()?.takeIf { it.isNotBlank() },
-          )
-        when (parsed) {
-          is GrpcWebCallOutcome.Success -> {
-            if (parsed.response.results.isEmpty()) {
-              continuation.resume(
-                BalloonSubmissionOutcome.UploadFailed(
-                  message =
-                    "Collect One server returned an empty confirmation for this submission. Please retry."
-                )
-              )
-              return@jsPostGrpcWeb
-            }
-            continuation.resume(
-              BalloonSubmissionOutcome.SyncedToServer(
-                submissionId = submissionId,
-                nextMarkerSymbol = nextSymbol,
-                collectorEmail = config.collectorEmail,
-                nextStatus = nextStatus,
-                nextMarkerColor = nextColor,
-              )
-            )
-          }
-          is GrpcWebCallOutcome.GrpcFailure -> {
-            if (parsed.grpcStatus == 16) {
-              continuation.resume(BalloonSubmissionOutcome.AuthenticationRequired)
-              return@jsPostGrpcWeb
-            }
-            val explanation =
-              if (parsed.grpcStatus == 7) {
-                "Your Collect One account (${config.collectorEmail.ifBlank { "current user" }}) does not have permission to submit to this survey${parsed.grpcMessage?.let { ": $it" }.orEmpty()}."
-              } else {
-                "Server rejected submission (gRPC ${parsed.grpcStatus}${parsed.grpcMessage?.let { ": $it" }.orEmpty()})."
-              }
-            continuation.resume(BalloonSubmissionOutcome.UploadFailed(message = explanation))
-          }
-        }
+        )
       }
     }
   }
+}
+
+private data class SubmissionMetadata(
+  val submissionId: String,
+  val nextMarkerSymbol: String,
+  val collectorEmail: String,
+  val nextStatus: String,
+  val nextMarkerColor: String,
+)
+
+private fun resolveSubmitOutcome(
+  respBase64: String?,
+  statusHeader: String?,
+  msgHeader: String?,
+  netErr: String?,
+  metadata: SubmissionMetadata,
+): BalloonSubmissionOutcome {
+  val errText = netErr?.takeIf { it.isNotBlank() }
+  if (errText != null) {
+    return BalloonSubmissionOutcome.UploadFailed(
+      message = "Could not reach Collect One server ($errText). Check your connection and retry."
+    )
+  }
+  val bodyBytes =
+    respBase64?.takeIf { it.isNotBlank() }?.let(::decodeFlexibleBase64) ?: ByteArray(0)
+  val parsed =
+    parseMutateDataGrpcWebResponse(
+      bodyBytes = bodyBytes,
+      headerGrpcStatus = statusHeader?.takeIf { it.isNotBlank() },
+      headerGrpcMessage = msgHeader?.takeIf { it.isNotBlank() },
+    )
+  return when (parsed) {
+    is GrpcWebCallOutcome.Success ->
+      if (parsed.response.results.isEmpty()) {
+        BalloonSubmissionOutcome.UploadFailed(
+          message =
+            "Collect One server returned an empty confirmation for this submission. Please retry."
+        )
+      } else {
+        BalloonSubmissionOutcome.SyncedToServer(
+          submissionId = metadata.submissionId,
+          nextMarkerSymbol = metadata.nextMarkerSymbol,
+          collectorEmail = metadata.collectorEmail,
+          nextStatus = metadata.nextStatus,
+          nextMarkerColor = metadata.nextMarkerColor,
+        )
+      }
+    is GrpcWebCallOutcome.GrpcFailure -> mapGrpcFailureOutcome(parsed, metadata.collectorEmail)
+  }
+}
+
+private fun mapGrpcFailureOutcome(
+  failure: GrpcWebCallOutcome.GrpcFailure,
+  collectorEmail: String,
+): BalloonSubmissionOutcome {
+  if (failure.grpcStatus == 16) return BalloonSubmissionOutcome.AuthenticationRequired
+  val detail = failure.grpcMessage?.let { ": $it" }.orEmpty()
+  val explanation =
+    if (failure.grpcStatus == 7) {
+      "Your Collect One account (${collectorEmail.ifBlank { "current user" }}) does not have permission to submit to this survey$detail."
+    } else {
+      "Server rejected submission (gRPC ${failure.grpcStatus}$detail)."
+    }
+  return BalloonSubmissionOutcome.UploadFailed(message = explanation)
 }
