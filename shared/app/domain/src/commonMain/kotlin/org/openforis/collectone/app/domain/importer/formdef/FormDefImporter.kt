@@ -175,6 +175,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
     return ImportedForm(
       form = form,
       createDatasetId = if (!isUpdate) entity?.dataset?.ifBlank { null } else null,
+      createLabelExpression = if (!isUpdate) entity?.label_expression?.ifBlank { null } else null,
       idMatchColumn = idMatchColumn,
       notes = notes.toList(),
     )

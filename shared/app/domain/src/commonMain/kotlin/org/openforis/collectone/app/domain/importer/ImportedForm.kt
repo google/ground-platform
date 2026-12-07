@@ -26,10 +26,14 @@ import org.openforis.collectone.app.domain.model.editor.EditorForm
  *   column of the dataset list the answer is matched against (`name`, `label`, or a property); the
  *   Survey editor resolves it to a dataset property once the dataset is known.
  * @property notes what the import could not reproduce exactly, for logging or display.
+ * @property createLabelExpression for Forms that add features, the expression labeling each new
+ *   feature (the entity's `label`), or `null`. The Survey editor resolves it to the question whose
+ *   answer labels the dataset.
  */
 data class ImportedForm(
   val form: EditorForm,
   val createDatasetId: String? = null,
   val idMatchColumn: String? = null,
   val notes: List<String> = emptyList(),
+  val createLabelExpression: String? = null,
 )
