@@ -27,13 +27,13 @@ import openforis.collectone.v1.sync.SyncScope
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.app.data.coroutines.DefaultAppDispatcher
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
-import org.openforis.collectone.app.di.DefaultAppDispatcher
 
 /** Builds, outside the transaction, the change that applies one page to the store. */
 internal typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.() -> Unit)

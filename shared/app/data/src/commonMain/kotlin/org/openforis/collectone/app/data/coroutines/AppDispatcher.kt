@@ -11,15 +11,16 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.di
+package org.openforis.collectone.app.data.coroutines
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Default [CoroutineDispatcher] backing [AppScope] and fallback data-layer scopes when a host or
- * test does not override [AppDispatcher] in Koin or pass an explicit [CoroutineScope].
+ * Default [CoroutineDispatcher] backing the app's background scope (`AppScope`) and fallback
+ * data-layer scopes when a host or test does not override `AppDispatcher` in Koin or pass an
+ * explicit [CoroutineScope].
  *
  * - Android and iOS use [kotlinx.coroutines.Dispatchers.Default] so sync, persistence, and
  *   repository observers run on the shared worker pool (including when initialized off the main

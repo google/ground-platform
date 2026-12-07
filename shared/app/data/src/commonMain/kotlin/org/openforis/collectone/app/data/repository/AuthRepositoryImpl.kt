@@ -27,12 +27,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.openforis.collectone.app.client.grpc.GrpcWebException
 import org.openforis.collectone.app.client.grpc.GrpcWebTransport
+import org.openforis.collectone.app.data.coroutines.defaultAppScope
 import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.session.InMemorySignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.StoredSignIn
 import org.openforis.collectone.app.data.error.domainResultOf
-import org.openforis.collectone.app.di.defaultAppScope
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.AuthSession

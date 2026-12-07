@@ -22,7 +22,7 @@ import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
 import org.openforis.collectone.app.client.auth.DevRole
 import org.openforis.collectone.app.client.auth.FakeAuthClient
-import org.openforis.collectone.app.di.defaultAppScope
+import org.openforis.collectone.app.data.coroutines.defaultAppScope
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.AuthSession
 import org.openforis.collectone.app.domain.model.SignInMode

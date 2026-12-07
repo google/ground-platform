@@ -11,10 +11,14 @@
  * or implied. See the License for the specific language governing permissions and limitations under
  * the License.
  */
-package org.openforis.collectone.app.di
+package org.openforis.collectone.app.data.coroutines
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
+/**
+ * Retained as [Dispatchers.Unconfined] on single-threaded WasmJS (matching `ViewModelDispatcher`)
+ * so non-suspending in-memory store writes reach `StateFlow` observers synchronously.
+ */
 actual val DefaultAppDispatcher: CoroutineDispatcher
-  get() = Dispatchers.Default
+  get() = Dispatchers.Unconfined

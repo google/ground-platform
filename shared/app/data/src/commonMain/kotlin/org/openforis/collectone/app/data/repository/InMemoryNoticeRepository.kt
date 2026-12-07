@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.openforis.collectone.app.di.defaultAppScope
+import org.openforis.collectone.app.data.coroutines.defaultAppScope
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 
 /** The [NoticeRepository] of one client session, kept in memory. Messages resolve on [scope]. */

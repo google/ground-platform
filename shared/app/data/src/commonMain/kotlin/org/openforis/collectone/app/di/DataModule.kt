@@ -28,6 +28,7 @@ import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.grpc.CollectOneGrpcClient
 import org.openforis.collectone.app.client.places.MapboxOfflineAreaNameClient
 import org.openforis.collectone.app.client.storage.platformSyncStateFile
+import org.openforis.collectone.app.data.coroutines.DefaultAppDispatcher
 import org.openforis.collectone.app.data.datasource.device.AuthDataSource
 import org.openforis.collectone.app.data.datasource.local.offline.InMemoryOfflineMapAreaStore
 import org.openforis.collectone.app.data.datasource.local.persistence.LocalDatabaseConnection
