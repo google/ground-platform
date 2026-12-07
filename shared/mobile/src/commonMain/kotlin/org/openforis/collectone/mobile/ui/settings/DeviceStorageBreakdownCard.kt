@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.DeviceStorageInfo
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_device_storage_data
@@ -259,14 +260,14 @@ private fun StorageLegendRowItem(
 /** Semantic, high-contrast Material 3 harmonious colors for the device storage chart segments. */
 internal object StorageChartColors {
   /** Downloaded satellite & vector map imagery: deep teal/blue (`#0288D1`). */
-  val downloadedImageryColor: Color = Color(0xFF0288D1)
+  val downloadedImageryColor: Color = AppAccentColors.SkyBlue
 
   /** Survey definitions, master data & submissions: forest green (`#2E7D32`). */
-  val dataColor: Color = Color(0xFF2E7D32)
+  val dataColor: Color = AppAccentColors.ForestGreen
 
   /** OS system files and other applications: slate gray (`#9E9E9E`). */
-  val otherColor: Color = Color(0xFF9E9E9E)
+  val otherColor: Color = AppAccentColors.NeutralGray
 
   /** Free / available device storage: light neutral tint (`#E0E0E0`). */
-  val freeColor: Color = Color(0xFFE0E0E0)
+  val freeColor: Color = AppAccentColors.NeutralGrayLight
 }

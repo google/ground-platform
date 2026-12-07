@@ -31,13 +31,14 @@ import org.openforis.collectone.app.resources.app_risk_level_high
 import org.openforis.collectone.app.resources.app_risk_level_low
 import org.openforis.collectone.app.resources.app_risk_level_more_info
 import org.openforis.collectone.app.resources.app_risk_level_unknown
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
-internal val RiskHighColor = Color(0xFFC62828)
+internal val RiskHighColor = AppAccentColors.CrimsonRed
 
-internal val RiskMoreInfoColor = Color(0xFFD97706)
+internal val RiskMoreInfoColor = AppAccentColors.WarningAmber
 
-internal val RiskLowColor = Color(0xFF2E7D32)
+internal val RiskLowColor = AppAccentColors.ForestGreen
 
 /** Localized label for a [WhispRiskLevel]. */
 @Composable

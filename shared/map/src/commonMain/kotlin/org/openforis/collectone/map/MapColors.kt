@@ -34,8 +34,14 @@ object MapColors {
   /** Warm light backdrop shown while vector/raster street or outdoors tiles load. */
   val LightBasemapBackground = Color(0xFFF2EFE9)
 
+  /** Soft sage backdrop shown while survey streets/outdoors tiles load. */
+  val StreetsBasemapBackground = Color(0xFFE3EFE6)
+
   /** Deep forest backdrop shown while satellite imagery tiles load. */
   val SatelliteBasemapBackground = Color(0xFF142E21)
+
+  /** Light warm sand stroke for terrain contour lines overlaid on satellite imagery. */
+  val ContourLineSand = Color(0xFFFFE6C2)
 
   /** Fill color for the live user-location dot in [PreviewMap] and [MapboxStyleSpec]. */
   val UserLocationBlue = Color(0xFF1A73E8)

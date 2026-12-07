@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
@@ -98,8 +99,8 @@ fun DeviceFrame(
         .width(frameWidthDp.dp)
         .height(frameHeightDp.dp)
         .clip(outerShape)
-        .background(Color(0xFF111827))
-        .border(2.dp, Color(0xFF374151), outerShape)
+        .background(AppAccentColors.CharcoalInk)
+        .border(2.dp, AppAccentColors.BezelSlate, outerShape)
         .padding(if (formFactor == DeviceFormFactor.TABLET) 12.dp else 10.dp)
   ) {
     AppTheme(darkTheme = isDarkTheme) {
@@ -191,10 +192,15 @@ private fun DeviceStatusBar(
       if (formFactor == DeviceFormFactor.MOBILE) {
         Box(
           modifier =
-            Modifier.width(68.dp).height(11.dp).clip(CircleShape).background(Color(0xFF061B12))
+            Modifier.width(68.dp)
+              .height(11.dp)
+              .clip(CircleShape)
+              .background(AppAccentColors.BezelNotchInk)
         )
       } else {
-        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF061B12)))
+        Box(
+          modifier = Modifier.size(8.dp).clip(CircleShape).background(AppAccentColors.BezelNotchInk)
+        )
       }
       Text(
         text = "5G • 100%",

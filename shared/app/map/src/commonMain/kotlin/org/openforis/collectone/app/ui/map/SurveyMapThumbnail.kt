@@ -75,10 +75,12 @@ import org.openforis.collectone.app.domain.model.thumbnail.sanitizeThumbnailBoun
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_downloaded
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.map.MapColors
 
 /**
  * Where [SurveyMapThumbnail] loads Mapbox Static Images snapshots from. The app session provides
@@ -152,13 +154,13 @@ class SurveyThumbnailTileCache(private val maxTiles: Int = DEFAULT_MAX_CACHED_IM
 /** The [SurveyThumbnailTileCache] thumbnails decode images into; see there for its lifetime. */
 val LocalSurveyThumbnailTileCache = staticCompositionLocalOf { SurveyThumbnailTileCache() }
 
-private val CanopyBackdropBase = Color(0xFF142E21)
+private val CanopyBackdropBase = MapColors.SatelliteBasemapBackground
 private val CanopyBackdropFill = Color(0xFF163223)
 private val CanopyRidgePrimary = Color(0xFF1F422D)
 private val CanopyRidgeSecondary = Color(0xFF284D34)
-private val AoiAccentMint = Color(0xFF8BD6B1)
-private val LabelHaloDark = Color(0xD90A1912)
-private val LabelTextLight = Color(0xFFF5F7F6)
+private val AoiAccentMint = AppAccentColors.MapMint
+private val LabelHaloDark = AppAccentColors.MapLabelHaloDark.copy(alpha = 0xD9 / 255f)
+private val LabelTextLight = AppAccentColors.MapLabelTextLight
 
 /**
  * Desaturates and slightly darkens the satellite basemap so busy green canopy and bright rooftops

@@ -240,7 +240,8 @@ fun GoogleMapsScaleBarWidget(
     )
   val primaryColor = if (isSatellite) Color.White else MaterialTheme.colorScheme.onSurface
   val haloColor =
-    if (isSatellite) Color(0xCC000000) else MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
+    if (isSatellite) Color.Black.copy(alpha = 0.8f)
+    else MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)
 
   Row(
     modifier = modifier.padding(horizontal = 4.dp, vertical = 2.dp),

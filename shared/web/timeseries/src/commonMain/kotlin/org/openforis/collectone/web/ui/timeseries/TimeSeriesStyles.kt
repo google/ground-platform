@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.web.domain.model.TimeSeriesSource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_time_series_band_blue
@@ -216,14 +217,14 @@ internal object TimeSeriesStyles {
         BandStyle(
           BandGroup.BACKSCATTER,
           Icons.Outlined.Terrain,
-          ThemedColor(Color(0xFF1E88E5), Color(0xFF90CAF9)),
+          ThemedColor(AppAccentColors.MapGpsDotBlue, AppAccentColors.SoftBlue),
           Res.string.web_time_series_band_vv_detail,
         ),
       "VH" to
         BandStyle(
           BandGroup.BACKSCATTER,
           Icons.Outlined.Park,
-          ThemedColor(Color(0xFF00897B), Color(0xFF80CBC4)),
+          ThemedColor(AppAccentColors.Teal, AppAccentColors.SoftTeal),
           Res.string.web_time_series_band_vh_detail,
         ),
       "VV/VH" to
@@ -247,7 +248,7 @@ internal object TimeSeriesStyles {
     BandStyle(
       BandGroup.INDICES,
       Icons.AutoMirrored.Outlined.ShowChart,
-      ThemedColor(Color(0xFF546E7A), Color(0xFFB0BEC5)),
+      ThemedColor(AppAccentColors.BlueSlate, AppAccentColors.SoftBlueSlate),
       detail = null,
     )
 
@@ -258,21 +259,21 @@ internal object TimeSeriesStyles {
           Res.string.web_time_series_source_landsat,
           Res.string.web_time_series_source_landsat_detail,
           Icons.Outlined.SatelliteAlt,
-          ThemedColor(Color(0xFF3949AB), Color(0xFF9FA8DA)),
+          ThemedColor(AppAccentColors.Indigo, AppAccentColors.PeriwinkleIndigo),
         ),
       TimeSeriesSource.SENTINEL_2 to
         SourceStyle(
           Res.string.web_time_series_source_sentinel2,
           Res.string.web_time_series_source_sentinel2_detail,
           Icons.Outlined.SatelliteAlt,
-          ThemedColor(Color(0xFF7B1FA2), Color(0xFFCE93D8)),
+          ThemedColor(AppAccentColors.DeepPurple, AppAccentColors.SoftPurple),
         ),
       TimeSeriesSource.SENTINEL_1 to
         SourceStyle(
           Res.string.web_time_series_source_sentinel1,
           Res.string.web_time_series_source_sentinel1_detail,
           Icons.Outlined.Radar,
-          ThemedColor(Color(0xFF546E7A), Color(0xFFB0BEC5)),
+          ThemedColor(AppAccentColors.BlueSlate, AppAccentColors.SoftBlueSlate),
         ),
     )
 

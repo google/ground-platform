@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.ui.map.AppPin
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.AppStaticColors
 import org.openforis.collectone.map.FeatureFilter
 import org.openforis.collectone.map.MapLayer
@@ -43,7 +44,7 @@ internal object SurveyMapStyleLayers {
       formAndDraftLayers()
   }
 
-  private val navigationCyan = Color(0xFF00E5FF)
+  private val navigationCyan = AppAccentColors.MapNavigationCyan
 
   /**
    * Outlines of saved areas, below everything else: satellite areas dashed, terrain areas solid, in
@@ -121,7 +122,7 @@ internal object SurveyMapStyleLayers {
         id = "entity-line-casing",
         sourceId = SurveyMapContent.ENTITY_SOURCE,
         filter = kind(SurveyMapContent.KIND_LINE),
-        color = StyleValue.Constant(Color(0xFF0E2219)),
+        color = StyleValue.Constant(AppAccentColors.MapInk),
         width = StyleValue.Constant(6.5.dp),
         opacity = StyleValue.Constant(0.85f),
       ),
@@ -171,7 +172,7 @@ internal object SurveyMapStyleLayers {
         id = "navigation-casing",
         sourceId = SurveyMapContent.OVERLAY_SOURCE,
         filter = kind(SurveyMapContent.KIND_NAV),
-        color = StyleValue.Constant(Color(0xFF071812)),
+        color = StyleValue.Constant(AppAccentColors.MapNavigationDark),
         width = StyleValue.Constant(6.5.dp),
         opacity = StyleValue.Constant(0.9f),
       ),
@@ -312,7 +313,7 @@ internal object SurveyMapStyleLayers {
     )
 
   /** Stroke and fill of a geometry being drawn; legible on streets and satellite basemaps. */
-  private val draftColor = Color(0xFFFF8F00)
+  private val draftColor = AppAccentColors.MapDraftAmber
 
   private fun kind(kind: String) = FeatureFilter.Equals(SurveyMapContent.PROP_KIND, kind)
 

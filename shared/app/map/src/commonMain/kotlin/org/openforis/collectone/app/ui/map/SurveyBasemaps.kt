@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.app.ui.map
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.LineEmphasis
+import org.openforis.collectone.map.MapColors
 import org.openforis.collectone.map.RasterTileLayer
 import org.openforis.collectone.map.VectorFeatureFilter
 import org.openforis.collectone.map.VectorLineOverlay
@@ -28,7 +28,7 @@ import org.openforis.collectone.map.VectorLineOverlay
  * access token its host app configures. [Satellite] carries its own place and boundary labels.
  */
 object SurveyBasemaps {
-  val Streets = Basemap.MapboxOutdoors.copy(backgroundColor = Color(0xFFE3EFE6))
+  val Streets = Basemap.MapboxOutdoors.copy(backgroundColor = MapColors.StreetsBasemapBackground)
 
   val Satellite = Basemap.MapboxSatelliteStreets
 
@@ -47,7 +47,7 @@ object SurveyBasemaps {
   private const val SAVED_MAX_ZOOM = 16
 
   /** Contour lines over satellite imagery: a light color that reads on it. */
-  private val ContourColor = Color(0xFFFFE6C2)
+  private val ContourColor = MapColors.ContourLineSand
 
   /**
    * Adds what [base] can't show of the saved areas in [imagery]: over the Terrain basemap, the

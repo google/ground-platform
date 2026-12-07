@@ -59,10 +59,18 @@ import org.openforis.collectone.app.resources.app_map_user_centered
 import org.openforis.collectone.app.resources.app_map_user_gps
 import org.openforis.collectone.app.resources.app_map_user_navigating
 import org.openforis.collectone.app.resources.app_place
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.map.MapColors
 
-private val MapInk = Color(0xFF0E2219)
-private val MapMint = Color(0xFF8BD6B1)
+private const val CHIP_BACKGROUND_ALPHA = 0xEB / 255f
+private const val CLUSTER_BACKGROUND_ALPHA = 0xF5 / 255f
+private const val CLUSTER_SUBCHIP_SELECTED_ALPHA = 0x1A / 255f
+private const val CLUSTER_SUBCHIP_UNSELECTED_ALPHA = 0x21 / 255f
+private const val CLUSTER_DOT_ALPHA = 0x47 / 255f
+
+private val MapInk = AppAccentColors.MapInk
+private val MapMint = AppAccentColors.MapMint
 
 /** The Compose UI for a [SurveyMarker]; positioned on the map by `AppMap`. */
 @Composable
@@ -80,7 +88,7 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
             SurveyMarker.UserChipMode.CENTERED -> stringResource(Res.string.app_map_user_centered)
             SurveyMarker.UserChipMode.GPS -> stringResource(Res.string.app_map_user_gps)
           },
-        background = Color(0xEB1A73E8),
+        background = MapColors.UserLocationBlue.copy(alpha = CHIP_BACKGROUND_ALPHA),
         border = Color.White,
         borderWidth = 1.dp,
         textColor = Color.White,
@@ -96,10 +104,10 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
             else Res.string.app_map_navigation_distance,
             marker.text.resolve(),
           ),
-        background = Color(0xEB071812),
-        border = Color(0xFF00E5FF),
+        background = AppAccentColors.MapNavigationDark.copy(alpha = CHIP_BACKGROUND_ALPHA),
+        border = AppAccentColors.MapNavigationCyan,
         borderWidth = 1.5.dp,
-        textColor = Color(0xFFE0F7FA),
+        textColor = AppAccentColors.MapNavigationTextCyan,
         fontSize = 9.sp,
         radius = 12.dp,
         padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
@@ -114,10 +122,10 @@ internal fun SurveyMarkerView(marker: SurveyMarker) {
         }
       Chip(
         text = glyph + marker.title,
-        background = Color(0xEBFFF3E0),
-        border = Color(0xFFFF8F00),
+        background = AppAccentColors.MapDraftCream.copy(alpha = CHIP_BACKGROUND_ALPHA),
+        border = AppAccentColors.MapDraftAmber,
         borderWidth = 1.5.dp,
-        textColor = Color(0xFF4E2600),
+        textColor = AppAccentColors.MapDraftInkBrown,
         fontSize = 9.sp,
         radius = 12.dp,
         padding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
@@ -217,13 +225,13 @@ private fun Color.toArgbLong(): Long = toArgb().toLong() and 0xFFFFFFFFL
 @Composable
 private fun ClusterBalloon(balloon: SurveyMarker.ClusterBalloon) {
   val selected = balloon.selected
-  val accent = if (selected) Color(0xFF00E676) else MapMint
+  val accent = if (selected) AppAccentColors.MapEmerald else MapMint
   val textColor = if (selected) MapInk else Color.White
   val singleGroup = balloon.chips.size == 1
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
     Row(
       Modifier.markerSurface(
-          background = if (selected) Color.White else Color(0xF50E2219),
+          background = if (selected) Color.White else MapInk.copy(alpha = CLUSTER_BACKGROUND_ALPHA),
           border = accent,
           borderWidth = if (selected) 2.dp else 1.5.dp,
           radius = 14.dp,
@@ -241,7 +249,7 @@ private fun ClusterBalloon(balloon: SurveyMarker.ClusterBalloon) {
       if (balloon.chips.isEmpty()) {
         MarkerText(
           balloon.header.resolve(),
-          if (selected) Color(0xFF1B5E20) else MapMint,
+          if (selected) AppAccentColors.DeepForestGreen else MapMint,
           9.5.sp,
           FontWeight.ExtraBold,
         )
@@ -251,7 +259,8 @@ private fun ClusterBalloon(balloon: SurveyMarker.ClusterBalloon) {
         balloon.chips.forEach { chip ->
           Row(
             Modifier.background(
-                if (selected) Color(0x1A0E2219) else Color(0x21FFFFFF),
+                if (selected) MapInk.copy(alpha = CLUSTER_SUBCHIP_SELECTED_ALPHA)
+                else Color.White.copy(alpha = CLUSTER_SUBCHIP_UNSELECTED_ALPHA),
                 RoundedCornerShape(10.dp),
               )
               .padding(start = 3.dp, top = 1.5.dp, end = 5.dp, bottom = 1.5.dp),
@@ -288,7 +297,7 @@ private fun ClusterChipContent(chip: SurveyMarker.ClusterChip, textColor: Color)
   if (chip.symbol.isEmpty()) {
     Box(
       Modifier.size(11.dp)
-        .background(Color(0x4766BB6A), CircleShape)
+        .background(AppAccentColors.MapClusterGreen.copy(alpha = CLUSTER_DOT_ALPHA), CircleShape)
         .border(1.5.dp, chip.color, CircleShape)
     )
   } else {
@@ -305,13 +314,13 @@ private fun ClusterChipContent(chip: SurveyMarker.ClusterChip, textColor: Color)
 @Composable
 private fun PlaceChip(place: SurveyMarker.Place) {
   Row(
-    Modifier.markerSurface(MapInk, Color(0xFF80DEEA), 2.dp, 16.dp)
+    Modifier.markerSurface(MapInk, AppAccentColors.MapPlaceBorderCyan, 2.dp, 16.dp)
       .padding(start = 5.dp, top = 3.dp, end = 8.dp, bottom = 3.dp),
     horizontalArrangement = Arrangement.spacedBy(5.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Box(
-      Modifier.size(16.dp).background(Color(0xFF00ACC1), CircleShape),
+      Modifier.size(16.dp).background(AppAccentColors.MapPlaceCyan, CircleShape),
       contentAlignment = Alignment.Center,
     ) {
       Icon(

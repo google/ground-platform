@@ -75,6 +75,7 @@ import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.ui.common.GeoIdPendingSyncIcon
 import org.openforis.collectone.app.ui.text.typeText
 import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
 import org.openforis.collectone.core.forms.ui.TonalBadge
@@ -205,7 +206,7 @@ private fun EntityQrMatrix(entity: GeospatialEntityItem) {
         val n = qrMatrix.size
         if (n > 0) {
           val cellSize = size.width / n
-          val darkColor = Color(0xFF111827)
+          val darkColor = AppAccentColors.CharcoalInk
           for (r in 0 until n) {
             for (c in 0 until n) {
               if (qrMatrix[r][c]) {

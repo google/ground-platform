@@ -58,6 +58,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openforis.collectone.app.domain.model.AppEnvironment
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
@@ -113,7 +114,7 @@ fun DemoBadge(modifier: Modifier = Modifier) {
           .requiredWidth(84.dp)
           .height(15.dp)
           .rotate(45f)
-          .background(Color(0xFFD97706)),
+          .background(AppAccentColors.WarningAmber),
       contentAlignment = Alignment.Center,
     ) {
       Text(

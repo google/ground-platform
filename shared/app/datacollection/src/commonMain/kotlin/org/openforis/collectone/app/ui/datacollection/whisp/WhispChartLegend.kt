@@ -36,20 +36,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.whisp.WhispYearlyCategory
 import org.openforis.collectone.app.domain.model.whisp.WhispYearlySeries
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.clickable
 
 /** Distinct, colorblind-conscious palette for overlaid Whisp yearly series. */
 internal val WhispChartPalette =
   listOf(
-    Color(0xFFD32F2F), // Forest loss red
-    Color(0xFF7B1FA2), // Deforestation purple
-    Color(0xFFEF6C00), // Degradation / fire orange
-    Color(0xFF00897B), // Radar alerts teal
-    Color(0xFF1976D2), // Optical alerts blue
-    Color(0xFFE64A19), // Fire vermilion
-    Color(0xFF3949AB), // Indigo
-    Color(0xFF546E7A), // Slate
+    AppAccentColors.AlertRed, // Forest loss red
+    AppAccentColors.DeepPurple, // Deforestation purple
+    AppAccentColors.DegradationOrange, // Degradation / fire orange
+    AppAccentColors.Teal, // Radar alerts teal
+    AppAccentColors.OpticalBlue, // Optical alerts blue
+    AppAccentColors.SettlementOrange, // Fire vermilion
+    AppAccentColors.Indigo, // Indigo
+    AppAccentColors.BlueSlate, // Slate
   )
 
 @OptIn(ExperimentalLayoutApi::class)

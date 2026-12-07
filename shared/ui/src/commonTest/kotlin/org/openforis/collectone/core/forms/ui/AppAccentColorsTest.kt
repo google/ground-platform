@@ -13,6 +13,8 @@
  */
 package org.openforis.collectone.core.forms.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.core.forms.ui.geo.GeoMapColors
@@ -34,5 +36,26 @@ class AppAccentColorsTest {
     assertEquals(AppAccentColors.MapSavedGreen, GeoMapColors.FirstVertex)
     assertEquals(AppAccentColors.SkyBlue, GeoMapColors.Vertex)
     assertEquals(AppFixedColors.primaryFixed, GeoMapColors.StatusText)
+  }
+
+  @Test
+  fun translucentOverlayAlphas_preserveExactArgbBytes() {
+    assertEquals(
+      0xEB071812.toInt(),
+      AppAccentColors.MapNavigationDark.copy(alpha = 0xEB / 255f).toArgb(),
+    )
+    assertEquals(
+      0xEBFFF3E0.toInt(),
+      AppAccentColors.MapDraftCream.copy(alpha = 0xEB / 255f).toArgb(),
+    )
+    assertEquals(0xF50E2219.toInt(), AppAccentColors.MapInk.copy(alpha = 0xF5 / 255f).toArgb())
+    assertEquals(0x1A0E2219.toInt(), AppAccentColors.MapInk.copy(alpha = 0x1A / 255f).toArgb())
+    assertEquals(0x21FFFFFF, Color.White.copy(alpha = 0x21 / 255f).toArgb())
+    assertEquals(0x4766BB6A, AppAccentColors.MapClusterGreen.copy(alpha = 0x47 / 255f).toArgb())
+    assertEquals(
+      0xD90A1912.toInt(),
+      AppAccentColors.MapLabelHaloDark.copy(alpha = 0xD9 / 255f).toArgb(),
+    )
+    assertEquals(0xCC000000.toInt(), Color.Black.copy(alpha = 0.8f).toArgb())
   }
 }
