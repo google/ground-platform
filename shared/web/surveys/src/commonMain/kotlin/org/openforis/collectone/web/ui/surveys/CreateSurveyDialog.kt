@@ -112,134 +112,175 @@ fun CreateSurveyDialog(
 
   when (step) {
     CreateSurveyStep.DETAILS ->
-      AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-          Text(
-            organization?.let {
-              stringResource(Res.string.web_create_survey_in_organization, it.name)
-            } ?: stringResource(Res.string.web_create_survey)
-          )
+      SurveyDetailsStepDialog(
+        fixedOrganization = organization,
+        organizations = organizations,
+        title = title,
+        onTitleChange = { title = it },
+        selectedOrganization = selectedOrganization,
+        onSelectOrganization = { selectedOrganization = it },
+        hasPurposePacks = packs.isNotEmpty(),
+        onNext = { step = CreateSurveyStep.PURPOSES },
+        onCreateWithoutPurposes = { create(withPurposes = false) },
+        onDismiss = onDismiss,
+      )
+    CreateSurveyStep.PURPOSES ->
+      SurveyPurposesStepDialog(
+        library = library,
+        organizationName = selectedOrganization?.name,
+        validPurposeIds = validPurposeIds,
+        offeredPrograms = offeredPrograms,
+        validProgramIds = validProgramIds,
+        onTogglePurpose = { id -> purposeIds = if (id in purposeIds) emptyList() else listOf(id) },
+        onToggleProgram = { id ->
+          programIds = if (id in programIds) programIds - id else programIds + id
         },
-        text = {
-          Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            OutlinedTextField(
-              value = title,
-              onValueChange = { title = it },
-              label = { Text(stringResource(Res.string.web_survey_title_label)) },
-              singleLine = true,
-              modifier = Modifier.fillMaxWidth(),
-            )
-            if (organization == null) {
-              val options: List<Organization?> = listOf(null) + organizations
-              val personalSurveyOption = stringResource(Res.string.web_no_organization_personal)
-              DropdownSelector(
-                label = stringResource(Res.string.web_organization),
-                selectedText = selectedOrganization?.name ?: personalSurveyOption,
-                options = options,
-                optionText = { it?.name ?: personalSurveyOption },
-                onSelect = { selectedOrganization = it },
-                modifier = Modifier.fillMaxWidth(),
+        onBack = { step = CreateSurveyStep.DETAILS },
+        onSkip = { create(withPurposes = false) },
+        onCreate = { create(withPurposes = true) },
+        onDismiss = onDismiss,
+      )
+  }
+}
+
+@Composable
+private fun SurveyDetailsStepDialog(
+  fixedOrganization: Organization?,
+  organizations: List<Organization>,
+  title: String,
+  onTitleChange: (String) -> Unit,
+  selectedOrganization: Organization?,
+  onSelectOrganization: (Organization?) -> Unit,
+  hasPurposePacks: Boolean,
+  onNext: () -> Unit,
+  onCreateWithoutPurposes: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        fixedOrganization?.let {
+          stringResource(Res.string.web_create_survey_in_organization, it.name)
+        } ?: stringResource(Res.string.web_create_survey)
+      )
+    },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        OutlinedTextField(
+          value = title,
+          onValueChange = onTitleChange,
+          label = { Text(stringResource(Res.string.web_survey_title_label)) },
+          singleLine = true,
+          modifier = Modifier.fillMaxWidth(),
+        )
+        if (fixedOrganization == null) {
+          val options: List<Organization?> = listOf(null) + organizations
+          val personalSurveyOption = stringResource(Res.string.web_no_organization_personal)
+          DropdownSelector(
+            label = stringResource(Res.string.web_organization),
+            selectedText = selectedOrganization?.name ?: personalSurveyOption,
+            options = options,
+            optionText = { it?.name ?: personalSurveyOption },
+            onSelect = onSelectOrganization,
+            modifier = Modifier.fillMaxWidth(),
+          )
+        }
+        Text(
+          text =
+            if (selectedOrganization == null) {
+              stringResource(Res.string.web_personal_survey_access_hint)
+            } else {
+              stringResource(
+                Res.string.web_organization_survey_access_hint,
+                selectedOrganization.name,
               )
-            }
+            },
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    },
+    confirmButton = {
+      Button(
+        onClick = if (hasPurposePacks) onNext else onCreateWithoutPurposes,
+        enabled = title.isNotBlank(),
+      ) {
+        Text(stringResource(if (hasPurposePacks) Res.string.web_next else Res.string.web_create))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.web_cancel)) }
+    },
+  )
+}
+
+@Composable
+private fun SurveyPurposesStepDialog(
+  library: ResolvedLibrary,
+  organizationName: String?,
+  validPurposeIds: List<String>,
+  offeredPrograms: List<String>,
+  validProgramIds: List<String>,
+  onTogglePurpose: (String) -> Unit,
+  onToggleProgram: (String) -> Unit,
+  onBack: () -> Unit,
+  onSkip: () -> Unit,
+  onCreate: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    modifier = Modifier.widthIn(max = 800.dp).padding(24.dp),
+    title = { Text(stringResource(Res.string.web_create_survey_purposes_title)) },
+    text = {
+      Column(
+        modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+      ) {
+        Text(
+          stringResource(Res.string.web_create_survey_purposes_description),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        PurposePackGrid(
+          packs = library.pickablePurposePacks,
+          library = library,
+          organizationName = organizationName,
+          language = LocalizedText.DEFAULT_LANGUAGE,
+          selectedIds = validPurposeIds,
+          onToggle = onTogglePurpose,
+        )
+        if (offeredPrograms.isNotEmpty()) {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-              text =
-                if (selectedOrganization == null) {
-                  stringResource(Res.string.web_personal_survey_access_hint)
-                } else {
-                  stringResource(
-                    Res.string.web_organization_survey_access_hint,
-                    selectedOrganization?.name.orEmpty(),
-                  )
-                },
+              stringResource(Res.string.web_programs_optional),
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+              stringResource(Res.string.web_programs_description),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-          }
-        },
-        confirmButton = {
-          if (packs.isEmpty()) {
-            Button(onClick = { create(withPurposes = false) }, enabled = title.isNotBlank()) {
-              Text(stringResource(Res.string.web_create))
-            }
-          } else {
-            Button(
-              onClick = { step = CreateSurveyStep.PURPOSES },
-              enabled = title.isNotBlank(),
-            ) {
-              Text(stringResource(Res.string.web_next))
-            }
-          }
-        },
-        dismissButton = {
-          TextButton(onClick = onDismiss) { Text(stringResource(Res.string.web_cancel)) }
-        },
-      )
-    CreateSurveyStep.PURPOSES ->
-      AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.widthIn(max = 800.dp).padding(24.dp),
-        title = { Text(stringResource(Res.string.web_create_survey_purposes_title)) },
-        text = {
-          Column(
-            modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-          ) {
-            Text(
-              stringResource(Res.string.web_create_survey_purposes_description),
-              style = MaterialTheme.typography.bodyMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ProgramPicker(
+              programIds = offeredPrograms,
+              selectedIds = validProgramIds,
+              onToggle = onToggleProgram,
             )
-            PurposePackGrid(
-              packs = packs,
-              library = library,
-              organizationName = selectedOrganization?.name,
-              language = LocalizedText.DEFAULT_LANGUAGE,
-              selectedIds = validPurposeIds,
-              onToggle = { id ->
-                purposeIds = if (id in purposeIds) emptyList() else listOf(id)
-              },
-            )
-            if (offeredPrograms.isNotEmpty()) {
-              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                  stringResource(Res.string.web_programs_optional),
-                  style = MaterialTheme.typography.titleSmall,
-                  fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                  stringResource(Res.string.web_programs_description),
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                ProgramPicker(
-                  programIds = offeredPrograms,
-                  selectedIds = validProgramIds,
-                  onToggle = { id ->
-                    programIds = if (id in programIds) programIds - id else programIds + id
-                  },
-                )
-              }
-            }
           }
-        },
-        confirmButton = {
-          Button(
-            onClick = { create(withPurposes = true) },
-            enabled = validPurposeIds.isNotEmpty(),
-          ) {
-            Text(stringResource(Res.string.web_create_survey))
-          }
-        },
-        dismissButton = {
-          TextButton(onClick = { step = CreateSurveyStep.DETAILS }) {
-            Text(stringResource(Res.string.web_back))
-          }
-          TextButton(onClick = { create(withPurposes = false) }) {
-            Text(stringResource(Res.string.web_skip))
-          }
-        },
-      )
-  }
+        }
+      }
+    },
+    confirmButton = {
+      Button(onClick = onCreate, enabled = validPurposeIds.isNotEmpty()) {
+        Text(stringResource(Res.string.web_create_survey))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onBack) { Text(stringResource(Res.string.web_back)) }
+      TextButton(onClick = onSkip) { Text(stringResource(Res.string.web_skip)) }
+    },
+  )
 }

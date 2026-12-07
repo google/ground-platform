@@ -1,9 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:CreateSurveyDialog.kt$@Composable fun CreateSurveyDialog( organizations: List&lt;Organization&gt;, surveyLibrary: (organizationId: String?) -&gt; ResolvedLibrary, onCreate: (CreateSurveyRequest) -&gt; Unit, onDismiss: () -&gt; Unit, organization: Organization? = null, )</ID>
-    <ID>LongMethod:CreateSurveyDialog.kt$@Composable fun CreateSurveyDialog( organizations: List&lt;Organization&gt;, surveyLibrary: (organizationId: String?) -&gt; ResolvedLibrary, onCreate: (CreateSurveyRequest) -&gt; Unit, onDismiss: () -&gt; Unit, organization: Organization? = null, )</ID>
-    <ID>LongMethod:WebSurveysPage.kt$@Composable fun WebSurveysPage( uiState: DashboardSurveysUiState, onOpenSurvey: (surveyId: String) -&gt; Unit, onCreateSurvey: (CreateSurveyRequest) -&gt; Unit, header: @Composable () -&gt; Unit, onOpenCreateSurveyWizard: (() -&gt; Unit)? = null, outcomePrompt: SurveyOutcomePromptUiState = SurveyOutcomePromptUiState(), outcomeActions: SurveyOutcomePromptActions? = null, isLoading: Boolean = false, )</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

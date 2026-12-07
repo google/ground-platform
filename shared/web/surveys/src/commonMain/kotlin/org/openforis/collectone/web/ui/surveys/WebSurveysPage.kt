@@ -146,36 +146,16 @@ fun WebSurveysPage(
             onSelect = { filter = it },
           )
 
-          if (sections.isEmpty()) {
-            if (isLoading) {
-              Box(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
-                contentAlignment = Alignment.Center,
-              ) {
-                CircularProgressIndicator()
-              }
-            } else {
-              EmptySurveysMessage(
-                hasQuery = query.isNotBlank(),
-                onCreateSurvey = openCreateSurvey,
-              )
-            }
-          }
-
-          sections.forEachIndexed { index, section ->
-            SurveySection(
-              section = section,
-              userEmail = userEmail,
-              organizations = organizations,
-              activeSurveyId = uiState.activeSurveyId,
-              onOpenSurvey = onOpenSurvey,
-              outcomePromptSurveyIds =
-                if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),
-              onOutcomePromptClick = { surveyId -> outcomeActions?.openOutcomeCard(surveyId) },
-              traversalIndex = (index + 1).toFloat(),
-              onCreateSurvey = openCreateSurvey.takeIf { index == 0 },
-            )
-          }
+          SurveysSectionsContent(
+            sections = sections,
+            isLoading = isLoading,
+            hasQuery = query.isNotBlank(),
+            uiState = uiState,
+            onOpenSurvey = onOpenSurvey,
+            outcomePrompt = outcomePrompt,
+            outcomeActions = outcomeActions,
+            onCreateSurvey = openCreateSurvey,
+          )
         }
       }
     }
@@ -195,6 +175,47 @@ fun WebSurveysPage(
 
   val card = outcomePrompt.card
   if (card != null && outcomeActions != null) SurveyOutcomeDialog(card, outcomeActions)
+}
+
+@Composable
+private fun SurveysSectionsContent(
+  sections: List<SurveyListSection>,
+  isLoading: Boolean,
+  hasQuery: Boolean,
+  uiState: DashboardSurveysUiState,
+  onOpenSurvey: (surveyId: String) -> Unit,
+  outcomePrompt: SurveyOutcomePromptUiState,
+  outcomeActions: SurveyOutcomePromptActions?,
+  onCreateSurvey: () -> Unit,
+) {
+  if (sections.isEmpty()) {
+    if (isLoading) {
+      Box(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        CircularProgressIndicator()
+      }
+    } else {
+      EmptySurveysMessage(hasQuery = hasQuery, onCreateSurvey = onCreateSurvey)
+    }
+    return
+  }
+
+  sections.forEachIndexed { index, section ->
+    SurveySection(
+      section = section,
+      userEmail = uiState.signedInUserEmail,
+      organizations = uiState.organizations,
+      activeSurveyId = uiState.activeSurveyId,
+      onOpenSurvey = onOpenSurvey,
+      outcomePromptSurveyIds =
+        if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),
+      onOutcomePromptClick = { surveyId -> outcomeActions?.openOutcomeCard(surveyId) },
+      traversalIndex = (index + 1).toFloat(),
+      onCreateSurvey = onCreateSurvey.takeIf { index == 0 },
+    )
+  }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
