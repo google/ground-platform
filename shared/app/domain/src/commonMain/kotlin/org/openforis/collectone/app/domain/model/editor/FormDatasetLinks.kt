@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
@@ -89,23 +88,17 @@ object FormDatasetLinks {
   }
 
   /**
-   * Properties of [dataset] that hold opaque UUIDs rather than codes people read (`P001`, `1`), and
-   * so never label its features or rows:
-   * - the key of a dataset [linkedForm] adds to, unless the Form asks for it: the features it adds
-   *   are then identified by a generated UUID;
-   * - any property whose values are all UUIDs, such as an imported `id` column of them.
+   * The property of [dataset] that stands for its features' entity UUIDs rather than holding a code
+   * people read (`P001`, `1`), and so never labels them, or `null` when it has none. That's the key
+   * of a dataset [linkedForm] adds to, unless the Form asks for it: the features it adds are
+   * identified by a generated UUID, which the editor shows in the key column.
    *
-   * A key holding readable codes (a sample plot's `plot_id`, an imported `id`) is not one of them.
+   * A key holding readable codes (a sample plot's `plot_id`, an imported `id`) can label.
    */
-  fun uuidProperties(dataset: EntityDataset, linkedForm: EditorForm?): Set<String> = buildSet {
-    if (linkedForm != null && linkedForm.questions.none { it.name == dataset.keyProperty }) {
-      add(dataset.keyProperty)
+  fun entityIdProperty(dataset: EntityDataset, linkedForm: EditorForm?): String? =
+    dataset.keyProperty.takeIf {
+      linkedForm != null && linkedForm.questions.none { q -> q.name == it }
     }
-    dataset.properties.forEach { property ->
-      val values = dataset.rows.mapNotNull { it.values[property.name]?.takeIf(String::isNotBlank) }
-      if (values.isNotEmpty() && values.all(RecordIds::isUuid)) add(property.name)
-    }
-  }
 
   /**
    * Questions of [form] an organizer can pick to label the features or rows of a dataset holding

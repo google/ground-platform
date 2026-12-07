@@ -52,27 +52,28 @@ fun EntityDataset.withoutProperty(index: Int): EntityDataset {
 
 /**
  * Properties an organizer can pick as this dataset's label: its own, then [extra] ones not in its
- * schema yet. A key holding readable codes (`plot_id`) can label; properties holding opaque UUIDs
- * ([FormDatasetLinks.uuidProperties], given the Form [linkedForm] that adds to this dataset, if
- * any) are left out.
+ * schema yet. A key holding readable codes (`plot_id`) can label; the property standing for entity
+ * UUIDs ([FormDatasetLinks.entityIdProperty], given the Form [linkedForm] that adds to this
+ * dataset, if any) is left out.
  */
 fun EntityDataset.labelPropertyOptions(
   extra: List<EntityProperty> = emptyList(),
   linkedForm: EditorForm? = null,
 ): List<EntityProperty> {
-  val uuids = FormDatasetLinks.uuidProperties(this, linkedForm)
-  return (properties + extra).distinctBy { it.name }.filter { it.name !in uuids }
+  val entityId = FormDatasetLinks.entityIdProperty(this, linkedForm)
+  return (properties + extra).distinctBy { it.name }.filter { it.name != entityId }
 }
 
 /**
- * This dataset labeled by [property], which joins the schema if it isn't in it yet. A property
- * holding opaque UUIDs ([FormDatasetLinks.uuidProperties]) can't label, so that changes nothing.
+ * This dataset labeled by [property], which joins the schema if it isn't in it yet. The property
+ * standing for entity UUIDs ([FormDatasetLinks.entityIdProperty]) can't label, so that changes
+ * nothing.
  */
 fun EntityDataset.withLabelProperty(
   property: EntityProperty,
   linkedForm: EditorForm? = null,
 ): EntityDataset {
-  if (property.name in FormDatasetLinks.uuidProperties(this, linkedForm)) return this
+  if (property.name == FormDatasetLinks.entityIdProperty(this, linkedForm)) return this
   val updated =
     if (properties.any { it.name == property.name }) properties else properties + property
   return copy(properties = updated, labelProperty = property.name)

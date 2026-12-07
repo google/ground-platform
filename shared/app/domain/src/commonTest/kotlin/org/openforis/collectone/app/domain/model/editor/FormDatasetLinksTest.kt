@@ -434,34 +434,23 @@ class FormDatasetLinksTest {
   }
 
   @Test
-  fun uuidProperties_areGeneratedKeysAndColumnsOfUuids_notReadableCodes() {
-    val uuid1 = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
-    val uuid2 = "7d2a9f40-3c5e-4b1a-8f6d-1e0c9b8a7d65"
+  fun entityIdProperty_isTheKeyAFormDoesNotAskFor_notAReadableCode() {
     // A sample plot layer, or an import: its key holds readable codes.
     val plots =
       dataset(
         keyProperty = "plot_id",
         labelProperty = "plot_id",
-        properties = listOf(EntityProperty("plot_id", "Plot ID"), EntityProperty("ref", "Ref")),
-        rows =
-          listOf(
-            EntityRow("r1", mapOf("plot_id" to "1", "ref" to uuid1), emptyList()),
-            EntityRow("r2", mapOf("plot_id" to "2", "ref" to uuid2), emptyList()),
-          ),
+        properties = listOf(EntityProperty("plot_id", "Plot ID")),
       )
-    assertEquals(setOf("ref"), FormDatasetLinks.uuidProperties(plots, linkedForm = null))
+    assertEquals(null, FormDatasetLinks.entityIdProperty(plots, linkedForm = null))
 
     // A Form adding to a dataset without asking for its key identifies features by UUID.
     val notes = form(q("notes"))
     val layer = FormDatasetLinks.newLinkedDataset(notes, "d9", "f8", "Sites", "sites")
-    assertEquals(setOf("id"), FormDatasetLinks.uuidProperties(layer, notes))
+    assertEquals("id", FormDatasetLinks.entityIdProperty(layer, notes))
 
     // A Form that asks for the key collects readable codes.
-    val asksForKey = form(q("plot_id"), q("notes"))
-    assertEquals(
-      emptySet(),
-      FormDatasetLinks.uuidProperties(plots.copy(rows = emptyList()), asksForKey),
-    )
+    assertEquals(null, FormDatasetLinks.entityIdProperty(plots, form(q("plot_id"), q("notes"))))
   }
 
   @Test

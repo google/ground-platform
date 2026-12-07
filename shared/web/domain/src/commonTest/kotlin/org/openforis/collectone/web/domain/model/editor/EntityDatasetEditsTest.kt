@@ -70,10 +70,16 @@ class EntityDatasetEditsTest {
     assertSame(table, table.withoutProperty(5))
   }
 
+  private val nameOnlyForm =
+    EditorForm(
+      formId = "f",
+      title = "F",
+      questions = listOf(EditorQuestion("q1", "name", EditorQuestionType.TEXT, "Name")),
+    )
+
   @Test
-  fun labelPropertyOptions_offerAReadableKey_butNotUuids() {
+  fun labelPropertyOptions_offerAReadableKey_butNotTheEntityId() {
     val remote = EntityProperty("region", "Region")
-    val uuid = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
 
     // The table's key holds codes (FAR-1), so it can label.
     assertEquals(listOf("id", "name"), table.labelPropertyOptions().map { it.name })
@@ -81,35 +87,22 @@ class EntityDatasetEditsTest {
       listOf("id", "name", "region"),
       table.labelPropertyOptions(listOf(remote, EntityProperty("id", "ID"))).map { it.name },
     )
-    // A key holding UUIDs can't.
-    val uuidKeyed =
-      table.copy(rows = listOf(EntityRow("r1", mapOf("id" to uuid, "name" to "W"), emptyList())))
-    assertEquals(listOf("name"), uuidKeyed.labelPropertyOptions().map { it.name })
-    // Nor can the key of a dataset whose Form doesn't ask for it: new rows get a UUID.
-    val nameOnly =
-      EditorForm(
-        formId = "f",
-        title = "F",
-        questions = listOf(EditorQuestion("q1", "name", EditorQuestionType.TEXT, "Name")),
-      )
+    // The key of a dataset whose Form doesn't ask for it stands for entity UUIDs, so it can't.
     assertEquals(
       listOf("name"),
-      table.labelPropertyOptions(linkedForm = nameOnly).map { it.name },
+      table.labelPropertyOptions(linkedForm = nameOnlyForm).map { it.name },
     )
   }
 
   @Test
-  fun withLabelProperty_addsAMissingProperty_andRefusesUuids() {
+  fun withLabelProperty_addsAMissingProperty_andRefusesTheEntityId() {
     val remote = EntityProperty("region", "Region")
-    val uuid = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
     val relabeled = table.withLabelProperty(remote)
 
     assertEquals("region", relabeled.labelProperty)
     assertEquals(listOf("id", "name", "region"), relabeled.properties.map { it.name })
     assertEquals("id", table.withLabelProperty(EntityProperty("id", "ID")).labelProperty)
-    val uuidKeyed =
-      table.copy(rows = listOf(EntityRow("r1", mapOf("id" to uuid, "name" to "W"), emptyList())))
-    assertSame(uuidKeyed, uuidKeyed.withLabelProperty(EntityProperty("id", "ID")))
+    assertSame(table, table.withLabelProperty(EntityProperty("id", "ID"), nameOnlyForm))
   }
 
   @Test
