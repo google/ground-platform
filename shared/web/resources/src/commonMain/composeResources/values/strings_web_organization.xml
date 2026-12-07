@@ -157,8 +157,6 @@
   <string name="org_surveys_empty">No surveys yet.</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">Members page</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">Leave %1$s?</string>
   <string name="org_leave_body">You'll lose access to its surveys unless they're shared with you directly. Surveys you own stay yours.</string>
@@ -367,8 +365,6 @@
   <string name="org_error_already_invited">%1$s has already been invited.</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s has asked to join. Approve their request instead.</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">Enter a name.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Only Managers of %1$s can change its library.</string>
   <string name="org_error_question_labels">Enter a label for every question.</string>

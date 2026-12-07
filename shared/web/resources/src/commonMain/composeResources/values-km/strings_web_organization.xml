@@ -153,8 +153,6 @@
   <string name="org_surveys_empty">មិនទាន់មានការស្ទង់មតិនៅឡើយទេ។</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">ទំព័រសមាជិក</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ចាកចេញពី %1$s?</string>
   <string name="org_leave_body">អ្នកនឹងបាត់បង់សិទ្ធិចូលប្រើការស្ទង់មតិរបស់វា លុះត្រាតែការស្ទង់មតិទាំងនោះត្រូវបានចែករំលែកជាមួយអ្នកដោយផ្ទាល់។ ការស្ទង់មតិដែលអ្នកជាម្ចាស់ នៅតែជារបស់អ្នក។</string>
@@ -355,8 +353,6 @@
   <string name="org_error_already_invited">%1$s ត្រូវបានអញ្ជើញរួចហើយ។</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s បានស្នើសុំចូលរួម។ សូមអនុម័តសំណើរបស់ពួកគេជំនួសវិញ។</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">បញ្ចូលឈ្មោះ។</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">មានតែអ្នកគ្រប់គ្រងរបស់ %1$s ទេដែលអាចផ្លាស់ប្តូរបណ្ណាល័យរបស់វាបាន។</string>
   <string name="org_error_question_labels">បញ្ចូលស្លាកសម្រាប់សំណួរនីមួយៗ។</string>

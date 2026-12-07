@@ -42,9 +42,6 @@
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Hãy nhập địa chỉ email hợp lệ.</string>
   <string name="surveyeditor_invite_is_owner">Đó là chủ sở hữu khảo sát.</string>
-  <string name="surveyeditor_invite_enter_name">Hãy nhập tên.</string>
-  <string name="surveyeditor_invite_not_invited">Chưa được mời.</string>
-  <string name="surveyeditor_invite_already_joined">Đã tham gia.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
   <string name="surveyeditor_date_order_day_first">Ngày trước</string>
@@ -556,20 +553,6 @@
   <string name="surveyeditor_people_copied">Đã sao chép</string>
   <string name="surveyeditor_people_copy_link">Sao chép liên kết</string>
   <string name="surveyeditor_people_new_link">Liên kết mới</string>
-  <string name="surveyeditor_people_open_as_invitee">Mở với tư cách người được mời</string>
-  <!-- Name of the survey page listing people; used as %1$s in surveyeditor_people_accept_invite_note. -->
-  <string name="surveyeditor_people_sharing_page">trang Chia sẻ</string>
-  <!-- Title of the invite acceptance dialog. %1$s is the survey or organization name. -->
-  <string name="surveyeditor_people_join_title">Tham gia “%1$s”</string>
-  <!-- %1$s is the invitee's email address. -->
-  <string name="surveyeditor_people_accept_invite_preview">Xem trước những gì %1$s thấy sau khi mở liên kết mời và đăng nhập.</string>
-  <!-- %1$s is the invitee's email address, %2$s their role. -->
-  <string name="surveyeditor_people_signed_in_as">Đã đăng nhập với tư cách %1$s • %2$s</string>
-  <string name="surveyeditor_people_full_name">Họ và tên</string>
-  <string name="surveyeditor_people_profile_photo">Ảnh hồ sơ</string>
-  <!-- %1$s is the page where organizers see people, e.g. "Sharing page" or "Members page". -->
-  <string name="surveyeditor_people_accept_invite_note">Collect One lưu tên và ảnh của bạn để người tổ chức có thể nhận ra bạn trên %1$s. Thông tin này được làm mới mỗi khi bạn đăng nhập.</string>
-  <string name="surveyeditor_people_accept_invite">Chấp nhận lời mời</string>
 
   <!-- Interactive layer map, survey area editor, sampling design panel. -->
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->

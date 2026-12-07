@@ -157,8 +157,6 @@
   <string name="org_surveys_empty">Bado hakuna tafiti.</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">Ukurasa wa Wanachama</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">Ungependa kuondoka %1$s?</string>
   <string name="org_leave_body">Utapoteza ufikiaji wa tafiti zake isipokuwa zimeshirikiwa nawe moja kwa moja. Tafiti unazomiliki zitabaki kuwa zako.</string>
@@ -364,8 +362,6 @@
   <string name="org_error_already_invited">%1$s tayari amealikwa.</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s ameomba kujiunga. Badala yake, idhinisha ombi lake.</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">Weka jina.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Wasimamizi wa %1$s pekee ndio wanaweza kubadilisha maktaba yake.</string>
   <string name="org_error_question_labels">Weka lebo kwa kila swali.</string>

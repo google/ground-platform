@@ -153,8 +153,6 @@
   <string name="org_surveys_empty">ยังไม่มีแบบสำรวจ</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">หน้าสมาชิก</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ออกจาก %1$s ใช่ไหม</string>
   <string name="org_leave_body">คุณจะเสียสิทธิ์เข้าถึงแบบสำรวจขององค์กร เว้นแต่จะมีการแชร์แบบสำรวจกับคุณโดยตรง แบบสำรวจที่คุณเป็นเจ้าของจะยังคงเป็นของคุณ</string>
@@ -355,8 +353,6 @@
   <string name="org_error_already_invited">%1$s ได้รับเชิญแล้ว</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s ขอเข้าร่วมแล้ว ให้อนุมัติคำขอแทน</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">ป้อนชื่อ</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">เฉพาะผู้จัดการของ %1$s เท่านั้นที่เปลี่ยนแปลงคลังขององค์กรได้</string>
   <string name="org_error_question_labels">ป้อนป้ายกำกับสำหรับทุกคำถาม</string>

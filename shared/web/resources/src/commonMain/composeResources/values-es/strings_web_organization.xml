@@ -157,8 +157,6 @@
   <string name="org_surveys_empty">Aún no hay encuestas.</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">página de miembros</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">¿Salir de %1$s?</string>
   <string name="org_leave_body">Perderá el acceso a sus encuestas, a menos que se compartan con usted directamente. Las encuestas de las que es propietario siguen siendo suyas.</string>
@@ -364,8 +362,6 @@
   <string name="org_error_already_invited">%1$s ya fue invitado.</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s solicitó unirse. En su lugar, apruebe su solicitud.</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">Ingrese un nombre.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Solo los administradores de %1$s pueden cambiar su biblioteca.</string>
   <string name="org_error_question_labels">Ingrese una etiqueta para cada pregunta.</string>

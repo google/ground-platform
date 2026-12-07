@@ -157,8 +157,6 @@
   <string name="org_surveys_empty">Ainda não há pesquisas.</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">página de membros</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">Sair de %1$s?</string>
   <string name="org_leave_body">Você perderá o acesso às pesquisas dela, a menos que tenham sido compartilhadas diretamente com você. As pesquisas que você criou continuam sendo suas.</string>
@@ -365,8 +363,6 @@
   <string name="org_error_already_invited">%1$s já foi convidado.</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s pediu para participar. Aprove o pedido.</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">Digite um nome.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">Somente gerentes de %1$s podem alterar a biblioteca dela.</string>
   <string name="org_error_question_labels">Digite um rótulo para cada pergunta.</string>

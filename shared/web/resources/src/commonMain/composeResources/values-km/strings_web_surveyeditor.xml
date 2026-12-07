@@ -42,9 +42,6 @@
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ។</string>
   <string name="surveyeditor_invite_is_owner">នោះគឺជាម្ចាស់ការស្ទង់មតិ។</string>
-  <string name="surveyeditor_invite_enter_name">សូមបញ្ចូលឈ្មោះ។</string>
-  <string name="surveyeditor_invite_not_invited">មិនបានអញ្ជើញ។</string>
-  <string name="surveyeditor_invite_already_joined">បានចូលរួមរួចហើយ។</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
   <string name="surveyeditor_date_order_day_first">ថ្ងៃមុន</string>
@@ -556,20 +553,6 @@
   <string name="surveyeditor_people_copied">បានចម្លង</string>
   <string name="surveyeditor_people_copy_link">ចម្លងតំណ</string>
   <string name="surveyeditor_people_new_link">តំណថ្មី</string>
-  <string name="surveyeditor_people_open_as_invitee">បើកជាអ្នកទទួលការអញ្ជើញ</string>
-  <!-- Name of the survey page listing people; used as %1$s in surveyeditor_people_accept_invite_note. -->
-  <string name="surveyeditor_people_sharing_page">ទំព័រចែករំលែក</string>
-  <!-- Title of the invite acceptance dialog. %1$s is the survey or organization name. -->
-  <string name="surveyeditor_people_join_title">ចូលរួម “%1$s”</string>
-  <!-- %1$s is the invitee's email address. -->
-  <string name="surveyeditor_people_accept_invite_preview">ការមើលជាមុននូវអ្វីដែល %1$s ឃើញ បន្ទាប់ពីបើកតំណអញ្ជើញ និងចូលគណនី។</string>
-  <!-- %1$s is the invitee's email address, %2$s their role. -->
-  <string name="surveyeditor_people_signed_in_as">បានចូលគណនីជា %1$s • %2$s</string>
-  <string name="surveyeditor_people_full_name">ឈ្មោះពេញ</string>
-  <string name="surveyeditor_people_profile_photo">រូបថតប្រវត្តិរូប</string>
-  <!-- %1$s is the page where organizers see people, e.g. "Sharing page" or "Members page". -->
-  <string name="surveyeditor_people_accept_invite_note">Collect One រក្សាទុកឈ្មោះ និងរូបថតរបស់អ្នក ដើម្បីឱ្យអ្នករៀបចំអាចស្គាល់អ្នកនៅលើ %1$s។ ពួកវាត្រូវបានធ្វើឱ្យទាន់សម័យរាល់ពេលអ្នកចូលគណនី។</string>
-  <string name="surveyeditor_people_accept_invite">ទទួលយកការអញ្ជើញ</string>
 
   <!-- Interactive layer map, survey area editor, sampling design panel. -->
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->

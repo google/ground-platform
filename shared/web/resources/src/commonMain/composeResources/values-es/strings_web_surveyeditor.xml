@@ -42,9 +42,6 @@
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Introduzca una dirección de correo electrónico válida.</string>
   <string name="surveyeditor_invite_is_owner">Esa persona es la propietaria de la encuesta.</string>
-  <string name="surveyeditor_invite_enter_name">Introduzca un nombre.</string>
-  <string name="surveyeditor_invite_not_invited">No tiene invitación.</string>
-  <string name="surveyeditor_invite_already_joined">Ya se unió.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
   <string name="surveyeditor_date_order_day_first">Día primero</string>
@@ -578,20 +575,6 @@
   <string name="surveyeditor_people_copied">Copiado</string>
   <string name="surveyeditor_people_copy_link">Copiar enlace</string>
   <string name="surveyeditor_people_new_link">Nuevo enlace</string>
-  <string name="surveyeditor_people_open_as_invitee">Abrir como invitado</string>
-  <!-- Name of the survey page listing people; used as %1$s in surveyeditor_people_accept_invite_note. -->
-  <string name="surveyeditor_people_sharing_page">página Compartir</string>
-  <!-- Title of the invite acceptance dialog. %1$s is the survey or organization name. -->
-  <string name="surveyeditor_people_join_title">Unirse a “%1$s”</string>
-  <!-- %1$s is the invitee's email address. -->
-  <string name="surveyeditor_people_accept_invite_preview">Vista previa de lo que ve %1$s después de abrir su enlace de invitación e iniciar sesión.</string>
-  <!-- %1$s is the invitee's email address, %2$s their role. -->
-  <string name="surveyeditor_people_signed_in_as">Sesión iniciada como %1$s • %2$s</string>
-  <string name="surveyeditor_people_full_name">Nombre completo</string>
-  <string name="surveyeditor_people_profile_photo">Foto de perfil</string>
-  <!-- %1$s is the page where organizers see people, e.g. "Sharing page" or "Members page". -->
-  <string name="surveyeditor_people_accept_invite_note">Collect One guarda su nombre y su foto para que los organizadores puedan reconocerlo en la %1$s. Se actualizan cada vez que inicia sesión.</string>
-  <string name="surveyeditor_people_accept_invite">Aceptar invitación</string>
 
   <!-- Interactive layer map, survey area editor, sampling design panel. -->
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->

@@ -42,9 +42,6 @@
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">Weka anwani sahihi ya barua pepe.</string>
   <string name="surveyeditor_invite_is_owner">Huyo ndiye mmiliki wa utafiti.</string>
-  <string name="surveyeditor_invite_enter_name">Weka jina.</string>
-  <string name="surveyeditor_invite_not_invited">Hajaalikwa.</string>
-  <string name="surveyeditor_invite_already_joined">Tayari amejiunga.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
   <string name="surveyeditor_date_order_day_first">Siku kwanza</string>
@@ -578,20 +575,6 @@
   <string name="surveyeditor_people_copied">Imenakiliwa</string>
   <string name="surveyeditor_people_copy_link">Nakili kiungo</string>
   <string name="surveyeditor_people_new_link">Kiungo kipya</string>
-  <string name="surveyeditor_people_open_as_invitee">Fungua kama mwalikwa</string>
-  <!-- Name of the survey page listing people; used as %1$s in surveyeditor_people_accept_invite_note. -->
-  <string name="surveyeditor_people_sharing_page">ukurasa wa Kushiriki</string>
-  <!-- Title of the invite acceptance dialog. %1$s is the survey or organization name. -->
-  <string name="surveyeditor_people_join_title">Jiunge na “%1$s”</string>
-  <!-- %1$s is the invitee's email address. -->
-  <string name="surveyeditor_people_accept_invite_preview">Onyesho la kukagua kile ambacho %1$s ataona baada ya kufungua kiungo chake cha mwaliko na kuingia.</string>
-  <!-- %1$s is the invitee's email address, %2$s their role. -->
-  <string name="surveyeditor_people_signed_in_as">Umeingia kama %1$s • %2$s</string>
-  <string name="surveyeditor_people_full_name">Jina kamili</string>
-  <string name="surveyeditor_people_profile_photo">Picha ya wasifu</string>
-  <!-- %1$s is the page where organizers see people, e.g. "Sharing page" or "Members page". -->
-  <string name="surveyeditor_people_accept_invite_note">Collect One huhifadhi jina na picha yako ili waratibu wakutambue kwenye %1$s. Husasishwa kila unapoingia.</string>
-  <string name="surveyeditor_people_accept_invite">Kubali mwaliko</string>
 
   <!-- Interactive layer map, survey area editor, sampling design panel. -->
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->

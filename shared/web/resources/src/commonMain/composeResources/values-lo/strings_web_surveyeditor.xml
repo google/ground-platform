@@ -42,9 +42,6 @@
   <!-- Sharing: errors when inviting a person or accepting an invite. -->
   <string name="surveyeditor_invite_invalid_email">ປ້ອນທີ່ຢູ່ອີເມວທີ່ຖືກຕ້ອງ.</string>
   <string name="surveyeditor_invite_is_owner">ນີ້ແມ່ນເຈົ້າຂອງແບບສຳຫຼວດ.</string>
-  <string name="surveyeditor_invite_enter_name">ປ້ອນຊື່.</string>
-  <string name="surveyeditor_invite_not_invited">ບໍ່ໄດ້ຮັບເຊີນ.</string>
-  <string name="surveyeditor_invite_already_joined">ເຂົ້າຮ່ວມແລ້ວ.</string>
 
   <!-- Data table import: how numeric dates like 03/04/2025 are read. -->
   <string name="surveyeditor_date_order_day_first">ວັນກ່ອນ</string>
@@ -556,20 +553,6 @@
   <string name="surveyeditor_people_copied">ສຳເນົາແລ້ວ</string>
   <string name="surveyeditor_people_copy_link">ສຳເນົາລິ້ງ</string>
   <string name="surveyeditor_people_new_link">ລິ້ງໃໝ່</string>
-  <string name="surveyeditor_people_open_as_invitee">ເປີດໃນຖານະຜູ້ໄດ້ຮັບເຊີນ</string>
-  <!-- Name of the survey page listing people; used as %1$s in surveyeditor_people_accept_invite_note. -->
-  <string name="surveyeditor_people_sharing_page">ໜ້າການແບ່ງປັນ</string>
-  <!-- Title of the invite acceptance dialog. %1$s is the survey or organization name. -->
-  <string name="surveyeditor_people_join_title">ເຂົ້າຮ່ວມ “%1$s”</string>
-  <!-- %1$s is the invitee's email address. -->
-  <string name="surveyeditor_people_accept_invite_preview">ຕົວຢ່າງສິ່ງທີ່ %1$s ເຫັນຫຼັງຈາກເປີດລິ້ງຄຳເຊີນ ແລະ ເຂົ້າລະບົບ.</string>
-  <!-- %1$s is the invitee's email address, %2$s their role. -->
-  <string name="surveyeditor_people_signed_in_as">ເຂົ້າລະບົບເປັນ %1$s • %2$s</string>
-  <string name="surveyeditor_people_full_name">ຊື່ ແລະ ນາມສະກຸນ</string>
-  <string name="surveyeditor_people_profile_photo">ຮູບໂປຣໄຟລ໌</string>
-  <!-- %1$s is the page where organizers see people, e.g. "Sharing page" or "Members page". -->
-  <string name="surveyeditor_people_accept_invite_note">Collect One ຈະບັນທຶກຊື່ ແລະ ຮູບພາບຂອງທ່ານ ເພື່ອໃຫ້ຜູ້ຈັດການຈື່ທ່ານໄດ້ໃນ %1$s. ຂໍ້ມູນເຫຼົ່ານີ້ຈະຖືກອັບເດດທຸກຄັ້ງທີ່ທ່ານເຂົ້າລະບົບ.</string>
-  <string name="surveyeditor_people_accept_invite">ຍອມຮັບຄຳເຊີນ</string>
 
   <!-- Interactive layer map, survey area editor, sampling design panel. -->
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->

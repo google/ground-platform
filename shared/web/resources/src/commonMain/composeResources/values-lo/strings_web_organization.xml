@@ -153,8 +153,6 @@
   <string name="org_surveys_empty">ຍັງບໍ່ມີແບບສຳຫຼວດ.</string>
 
   <!-- Members section -->
-  <!-- Name of the list where Managers see the name and photo an invitee accepts with; completes "…shown on the <list>". -->
-  <string name="org_members_page_name">ໜ້າສະມາຊິກ</string>
   <!-- %1$s: organization name. -->
   <string name="org_leave_title">ອອກຈາກ %1$s ບໍ?</string>
   <string name="org_leave_body">ທ່ານຈະເສຍສິດເຂົ້າເຖິງແບບສຳຫຼວດຂອງອົງກອນ ເວັ້ນເສຍແຕ່ໄດ້ຮັບການແບ່ງປັນໃຫ້ທ່ານໂດຍກົງ. ແບບສຳຫຼວດທີ່ທ່ານເປັນເຈົ້າຂອງຍັງເປັນຂອງທ່ານ.</string>
@@ -355,8 +353,6 @@
   <string name="org_error_already_invited">%1$s ໄດ້ຮັບເຊີນແລ້ວ.</string>
   <!-- %1$s: the person's name. -->
   <string name="org_error_already_requested">%1$s ໄດ້ຂໍເຂົ້າຮ່ວມແລ້ວ. ໃຫ້ອະນຸມັດຄຳຂໍຂອງພວກເຂົາແທນ.</string>
-  <!-- An invitee accepting without a name. -->
-  <string name="org_error_enter_name">ປ້ອນຊື່.</string>
   <!-- %1$s: organization name. -->
   <string name="org_error_library_managers_only">ສະເພາະຜູ້ຈັດການຂອງ %1$s ເທົ່ານັ້ນທີ່ສາມາດປ່ຽນແປງຄັງຂອງອົງກອນໄດ້.</string>
   <string name="org_error_question_labels">ປ້ອນປ້າຍກຳກັບສຳລັບທຸກຄຳຖາມ.</string>
