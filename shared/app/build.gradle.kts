@@ -20,14 +20,7 @@ plugins {
   id("collectone.module.graph")
 }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -78,7 +71,3 @@ kotlin {
 }
 
 android { namespace = "org.openforis.collectone.app" }
-
-// The UI strings and their `Res` accessors live in :shared:app:resources; this module generates
-// none, so its `Res` doesn't clash with that module's.
-compose.resources { generateResClass = never }

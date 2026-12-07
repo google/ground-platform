@@ -12,8 +12,7 @@
  * the License.
  */
 import java.util.Properties
-import kotlinx.kover.gradle.plugin.dsl.AggregationType
-import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
 // Collect One backend server: serves SurveyService, OrganizationService, LibraryService,
 // DataService, GeoDataService, and SyncService over native gRPC and gRPC-Web, plus in-process
@@ -284,13 +283,6 @@ val loadTest by
 // about 3.5% below baseline to absorb minor noise).
 kover {
   currentProject { instrumentation { disabledForTestTasks.addAll("spannerTest", "loadTest") } }
-  reports {
-    variant("jvmTests") {
-      verify {
-        rule("Server line coverage") {
-          minBound(73, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
-        }
-      }
-    }
-  }
 }
+
+koverJvmLineCoverageMinBound("Server line coverage", minPercent = 73)

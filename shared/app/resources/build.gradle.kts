@@ -20,14 +20,7 @@ plugins {
   id("collectone.kmp.compose")
 }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -42,6 +35,7 @@ android { namespace = "org.openforis.collectone.app.resources" }
 
 // Generated `Res` accessors in the package the presentation code already imports.
 compose.resources {
+  generateResClass = always
   publicResClass = true
   packageOfResClass = "org.openforis.collectone.app.resources"
 }

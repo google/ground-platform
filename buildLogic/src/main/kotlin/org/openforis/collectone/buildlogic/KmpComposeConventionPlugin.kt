@@ -15,16 +15,24 @@ package org.openforis.collectone.buildlogic
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
+import org.jetbrains.compose.ComposeExtension
+import org.jetbrains.compose.resources.ResourcesExtension
 
 /**
  * `collectone.kmp.compose`: Compose Multiplatform (and its Kotlin compiler plugin) for a Kotlin
- * Multiplatform module.
+ * Multiplatform module. Disables `Res` class generation by default so feature modules do not clash
+ * with dedicated `*:resources` modules; modules that own `composeResources` opt in with
+ * `compose.resources { generateResClass = always }`.
  */
 class KmpComposeConventionPlugin : Plugin<Project> {
   override fun apply(target: Project): Unit =
-    with(target.pluginManager) {
-      apply("org.jetbrains.kotlin.multiplatform")
-      apply("org.jetbrains.compose")
-      apply("org.jetbrains.kotlin.plugin.compose")
+    with(target) {
+      pluginManager.apply("org.jetbrains.kotlin.multiplatform")
+      pluginManager.apply("org.jetbrains.compose")
+      pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+      extensions.configure<ComposeExtension> {
+        extensions.configure<ResourcesExtension> { generateResClass = never }
+      }
     }
 }

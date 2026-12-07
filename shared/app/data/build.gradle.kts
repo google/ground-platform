@@ -16,8 +16,8 @@
 // the local store and its SQLDelight database, the sync engine, the user data service client, the
 // device and platform clients, and the Koin modules that build them (platformModule, dataModule).
 // No Compose, no strings, and no ViewModels: none of them is on this module's classpath.
-import kotlinx.kover.gradle.plugin.dsl.AggregationType
-import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import org.openforis.collectone.buildlogic.isIosEnabled
+import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
 plugins {
   id("collectone.kmp.android")
@@ -26,14 +26,7 @@ plugins {
   alias(libs.plugins.sqldelight)
 }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -70,7 +63,7 @@ kotlin {
         implementation(npm("@sqlite.org/sqlite-wasm", libs.versions.sqlite.wasm.get()))
       }
     }
-    if (iosEnabled) {
+    if (isIosEnabled()) {
       iosMain.dependencies {
         implementation(libs.ktor.client.darwin)
         implementation(libs.sqldelight.native.driver)
@@ -127,14 +120,4 @@ android { namespace = "org.openforis.collectone.app.data" }
 
 // Per-module line-coverage floor checked by `:shared:app:data:koverVerifyJvmTests`.
 // Set at 86.23% measured line coverage (about 3% below baseline to absorb minor noise).
-kover {
-  reports {
-    variant("jvmTests") {
-      verify {
-        rule("Data layer line coverage") {
-          minBound(83, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
-        }
-      }
-    }
-  }
-}
+koverJvmLineCoverageMinBound("Data layer line coverage", minPercent = 83)

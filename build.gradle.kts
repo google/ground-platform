@@ -12,12 +12,11 @@
  * the License.
  */
 
-import kotlinx.kover.gradle.plugin.dsl.AggregationType
-import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
+import org.openforis.collectone.buildlogic.koverJvmLineCoverageMinBound
 
 // Loads every Gradle plugin the modules use once, at the catalog's version, so all modules share
 // one copy of each. Modules apply them by id (or through the collectone.* conventions).
@@ -48,17 +47,7 @@ plugins {
 // failing on noise. When coverage goes up, raise it: run `./gradlew :koverLogJvmTests` (or open the
 // HTML report), and set the minimum to the new line coverage, rounded down, minus 1. (Set at
 // 81.51% line coverage.)
-kover {
-  reports {
-    variant("jvmTests") {
-      verify {
-        rule("Merged line coverage") {
-          minBound(80, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
-        }
-      }
-    }
-  }
-}
+koverJvmLineCoverageMinBound("Merged line coverage", minPercent = 80)
 
 // Kotlin 2.4.20's default mocha (^11.7.6) pulls in serialize-javascript 6.0.2
 // (GHSA-5c6j-r48x-rmvq).

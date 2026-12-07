@@ -13,6 +13,8 @@
  */
 package org.openforis.collectone.buildlogic
 
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -66,5 +68,23 @@ class KoverConventionPlugin : Plugin<Project> {
         "org.openforis.collectone.app.domain.model.AppBuildConfig",
         "org.openforis.collectone.server.geo.ServerBuildConfig",
       )
+  }
+}
+
+/**
+ * Configures a minimum covered-line percentage gate on the `jvmTests` Kover variant for this module
+ * (checked by `:koverVerifyJvmTests`).
+ */
+fun Project.koverJvmLineCoverageMinBound(ruleName: String, minPercent: Int) {
+  extensions.configure<KoverProjectExtension> {
+    reports {
+      variant(KoverConventionPlugin.JVM_TESTS_VARIANT) {
+        verify {
+          rule(ruleName) {
+            minBound(minPercent, CoverageUnit.LINE, AggregationType.COVERED_PERCENTAGE)
+          }
+        }
+      }
+    }
   }
 }

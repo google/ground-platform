@@ -44,3 +44,9 @@ internal const val SERVER_JDK_VERSION = 21
  * restricts the build to `:shared:core` (JVM only) and `:server`.
  */
 fun Project.isServerOnly(): Boolean = LocalSettings(this).get("collectone.serverOnly") == "true"
+
+/**
+ * True when `-Pcollectone.ios=true` enables the iOS Kotlin/Native targets (`iosArm64`,
+ * `iosSimulatorArm64`) on mobile KMP modules.
+ */
+fun Project.isIosEnabled(): Boolean = providers.gradleProperty("collectone.ios").orNull == "true"

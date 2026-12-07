@@ -52,6 +52,3 @@ kotlin {
     }
   }
 }
-
-// The strings and their `Res` accessors come from :shared:web:resources.
-compose.resources { generateResClass = never }

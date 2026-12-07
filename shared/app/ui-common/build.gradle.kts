@@ -22,14 +22,7 @@ plugins {
   id("collectone.kover")
 }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {
@@ -66,6 +59,3 @@ kotlin {
 }
 
 android { namespace = "org.openforis.collectone.app.uicommon" }
-
-// The strings and their `Res` accessors come from :shared:app:resources.
-compose.resources { generateResClass = never }

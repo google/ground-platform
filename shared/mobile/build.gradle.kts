@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import org.openforis.collectone.buildlogic.isIosEnabled
+
 plugins {
   id("collectone.kmp.android")
   id("collectone.kmp.compose")
@@ -23,7 +25,7 @@ plugins {
 
 // iOS targets are opt-in: `./gradlew -Pcollectone.ios=true :shared:mobile:...` builds the AppMobile
 // framework for iosApp.
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
+val iosEnabled = isIosEnabled()
 
 kotlin {
   if (iosEnabled) {
@@ -80,6 +82,7 @@ android { namespace = "org.openforis.collectone.mobile" }
 
 // Generated `Res` accessors for this module's UI strings (src/commonMain/composeResources).
 compose.resources {
+  generateResClass = always
   publicResClass = false
   packageOfResClass = "org.openforis.collectone.mobile.resources"
 }

@@ -19,14 +19,7 @@
 // this from `commonTest` only.
 plugins { id("collectone.kmp.android") }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       dependencies {

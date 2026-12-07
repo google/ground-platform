@@ -51,8 +51,6 @@ abstract class GenerateAppBuildConfigTask : DefaultTask() {
   }
 }
 
-val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
-
 val appVersionValue =
   (providers.gradleProperty("APP_VERSION").orNull
       ?: providers.environmentVariable("APP_VERSION").orNull
@@ -66,11 +64,6 @@ val generateAppBuildConfig by
   }
 
 kotlin {
-  if (iosEnabled) {
-    iosArm64()
-    iosSimulatorArm64()
-  }
-
   sourceSets {
     val commonMain by getting {
       kotlin.srcDir(generateAppBuildConfig.flatMap { it.outputDir })
