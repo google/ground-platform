@@ -15,8 +15,10 @@
 package org.openforis.collectone.core.forms.xpath.functions
 
 import openforis.collectone.v1.forms.ControlDef
+import openforis.collectone.v1.forms.ItemsetDef
 import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
 /** ODK functions that look values up in secondary instances and translations. */
@@ -61,11 +63,8 @@ internal object LookupFunctions {
     // 2. Fallback: traverse virtual XPathNode tree
     val root =
       context.secondaryInstanceProvider.resolveRoot(instanceId) ?: return XPathValue.Str("")
-    val itemNodes =
-      root.children("root").flatMap { it.children("item") }.ifEmpty { root.children("item") }
-    for (item in itemNodes) {
-      val keyChild = item.children(keyField).firstOrNull()
-      if (keyChild != null && keyChild.extractValue().toXPathString() == keyVal) {
+    for (item in SecondaryInstanceItems.defaultItems(root)) {
+      if (SecondaryInstanceItems.childText(item, keyField) == keyVal) {
         val retChild = item.children(returnField).firstOrNull()
         return retChild?.extractValue() ?: XPathValue.Str("")
       }
@@ -93,115 +92,110 @@ internal object LookupFunctions {
   ): XPathValue {
     // Supports both JavaRosa/XForms signature: jr:choice-name(choice_val, 'field_path')
     // and ProtoForms doc signature: jr:choice-name(node_target, choice_val)
-    val controls = mutableListOf<ControlDef>()
-    fun collectControls(components: List<ViewComponent>) {
-      for (comp in components) {
-        comp.control?.let { controls.add(it) }
-        comp.group?.let { collectControls(it.components) }
-        comp.repeat?.let { collectControls(it.components) }
-      }
-    }
-    context.formDef?.view?.components?.let { collectControls(it) }
-
-    val choiceVal: String
-    val fieldPath: String
-    if (arg0 is XPathValue.NodeSet && arg0.nodes.isNotEmpty()) {
-      val s1 = arg1.toXPathString().trim()
-      if (s1.startsWith("/") || s1.startsWith(".") || s1.contains("/")) {
-        choiceVal = arg0.toXPathString().trim()
-        fieldPath = s1
-      } else {
-        fieldPath = arg0.nodes.first().name
-        choiceVal = s1
-      }
-    } else {
-      val s0 = arg0.toXPathString().trim()
-      val s1 = arg1.toXPathString().trim()
-      if (s1.startsWith("/") || s1.startsWith(".") || s1.contains("/")) {
-        choiceVal = s0
-        fieldPath = s1
-      } else if (s0.startsWith("/") || s0.startsWith(".") || s0.contains("/")) {
-        fieldPath = s0
-        choiceVal = s1
-      } else if (
-        controls.any { it.field_ref == s1 || it.field_ref.substringAfterLast('/') == s1 } &&
-          controls.none { it.field_ref == s0 || it.field_ref.substringAfterLast('/') == s0 }
-      ) {
-        choiceVal = s0
-        fieldPath = s1
-      } else {
-        fieldPath = s0
-        choiceVal = s1
-      }
-    }
-
+    val controls = collectControls(context.formDef?.view?.components.orEmpty())
+    val (choiceVal, fieldPath) = resolveChoiceNameArgs(arg0, arg1, controls)
     val targetFieldName = fieldPath.substringAfterLast('/')
     val matchingControl = controls.find {
       it.field_ref == fieldPath || it.field_ref.substringAfterLast('/') == targetFieldName
     }
-    val choiceItem = matchingControl?.choices?.find { it.value_ == choiceVal }
-    if (choiceItem != null) {
-      val label = choiceItem.label
-      if (label != null) {
-        if (label.text_id.isNotEmpty()) {
-          val itextVal = resolveItext(label.text_id, context)
-          if (itextVal.isNotEmpty()) return XPathValue.Str(itextVal)
-        }
-        if (label.text.isNotEmpty()) return XPathValue.Str(label.text)
+    val resolved = matchingControl?.let { control ->
+      resolveStaticChoiceLabel(control, choiceVal, context)
+        ?: control.itemset?.let { resolveItemsetChoiceLabel(it, choiceVal, context) }
+    }
+    return XPathValue.Str(resolved ?: choiceVal)
+  }
+
+  private fun collectControls(components: List<ViewComponent>): List<ControlDef> = buildList {
+    fun visit(items: List<ViewComponent>) {
+      for (comp in items) {
+        comp.control?.let { add(it) }
+        comp.group?.let { visit(it.components) }
+        comp.repeat?.let { visit(it.components) }
       }
     }
+    visit(components)
+  }
 
-    // Fallback to dynamic <itemset> lookup on secondary instance
-    val itemset = matchingControl?.itemset
-    if (itemset != null && itemset.instance_id.isNotEmpty() && choiceVal.isNotEmpty()) {
-      val valCol = itemset.value_ref.ifEmpty { "name" }
-      val rawLabelRef = itemset.label_ref.ifEmpty { "label" }
-      val isItextCall = rawLabelRef.startsWith("jr:itext(") && rawLabelRef.endsWith(")")
-      val labelCol =
-        if (isItextCall) {
-          rawLabelRef.removePrefix("jr:itext(").removeSuffix(")").trim()
-        } else {
-          rawLabelRef
-        }
-
-      val pushdownRows =
-        context.secondaryInstanceProvider.lookupByEquality(itemset.instance_id, valCol, choiceVal)
-      val rawLabelVal: String? =
-        if (pushdownRows != null) {
-          pushdownRows.firstOrNull()?.get(labelCol)?.let {
-            XPathValue.fromTypedValue(it).toXPathString()
-          }
-        } else {
-          val root = context.secondaryInstanceProvider.resolveRoot(itemset.instance_id)
-          val allItems =
-            if (root == null) {
-              emptyList()
-            } else if (itemset.nodeset_path.isNotEmpty()) {
-              var curr = listOf(root)
-              for (seg in itemset.nodeset_path.split('/').filter { it.isNotEmpty() }) {
-                curr = curr.flatMap { it.children(seg) }
-              }
-              curr
-            } else {
-              root
-                .children("root")
-                .flatMap { it.children("item") }
-                .ifEmpty {
-                  root.children("item")
-                }
-            }
-          val matchNode = allItems.find { node ->
-            node.children(valCol).firstOrNull()?.extractValue()?.toXPathString() == choiceVal
-          }
-          matchNode?.children(labelCol)?.firstOrNull()?.extractValue()?.toXPathString()
-        }
-
-      if (!rawLabelVal.isNullOrEmpty()) {
-        val itextResolved = resolveItext(rawLabelVal, context)
-        return XPathValue.Str(itextResolved.ifEmpty { rawLabelVal })
+  private fun resolveChoiceNameArgs(
+    arg0: XPathValue,
+    arg1: XPathValue,
+    controls: List<ControlDef>,
+  ): Pair<String, String> {
+    val s1 = arg1.toXPathString().trim()
+    if (arg0 is XPathValue.NodeSet && arg0.nodes.isNotEmpty()) {
+      return if (isPathLike(s1)) {
+        arg0.toXPathString().trim() to s1
+      } else {
+        s1 to arg0.nodes.first().name
       }
     }
+    val s0 = arg0.toXPathString().trim()
+    return when {
+      isPathLike(s1) -> s0 to s1
+      isPathLike(s0) -> s1 to s0
+      controls.any { matchesControlRef(it, s1) } && controls.none { matchesControlRef(it, s0) } ->
+        s0 to s1
+      else -> s1 to s0
+    }
+  }
 
-    return XPathValue.Str(choiceVal)
+  private fun isPathLike(value: String): Boolean =
+    value.startsWith("/") || value.startsWith(".") || value.contains("/")
+
+  private fun matchesControlRef(control: ControlDef, candidate: String): Boolean =
+    control.field_ref == candidate || control.field_ref.substringAfterLast('/') == candidate
+
+  private fun resolveStaticChoiceLabel(
+    control: ControlDef,
+    choiceVal: String,
+    context: EvaluationContext,
+  ): String? {
+    val label = control.choices.find { it.value_ == choiceVal }?.label ?: return null
+    val itextVal =
+      if (label.text_id.isNotEmpty()) {
+        resolveItext(label.text_id, context).takeIf { it.isNotEmpty() }
+      } else {
+        null
+      }
+    return itextVal ?: label.text.takeIf { it.isNotEmpty() }
+  }
+
+  private fun resolveItemsetChoiceLabel(
+    itemset: ItemsetDef,
+    choiceVal: String,
+    context: EvaluationContext,
+  ): String? {
+    if (itemset.instance_id.isEmpty() || choiceVal.isEmpty()) return null
+    val valCol = itemset.value_ref.ifEmpty { "name" }
+    val rawLabelRef = itemset.label_ref.ifEmpty { "label" }
+    val labelCol = SecondaryInstanceItems.unwrapItextCall(rawLabelRef) ?: rawLabelRef
+    val rawLabelVal = lookupItemsetLabelValue(itemset, valCol, labelCol, choiceVal, context)
+    if (rawLabelVal.isNullOrEmpty()) return null
+    return resolveItext(rawLabelVal, context).ifEmpty { rawLabelVal }
+  }
+
+  private fun lookupItemsetLabelValue(
+    itemset: ItemsetDef,
+    valCol: String,
+    labelCol: String,
+    choiceVal: String,
+    context: EvaluationContext,
+  ): String? {
+    val pushdownRows =
+      context.secondaryInstanceProvider.lookupByEquality(itemset.instance_id, valCol, choiceVal)
+    if (pushdownRows != null) {
+      return pushdownRows.firstOrNull()?.get(labelCol)?.let {
+        XPathValue.fromTypedValue(it).toXPathString()
+      }
+    }
+    val root = context.secondaryInstanceProvider.resolveRoot(itemset.instance_id) ?: return null
+    val allItems =
+      SecondaryInstanceItems.resolveItems(
+        root = root,
+        nodesetPath = itemset.nodeset_path,
+        fallbackToDefaultItems = false,
+      )
+    val matchNode = allItems.find { SecondaryInstanceItems.childText(it, valCol) == choiceVal }
+    return matchNode?.let { SecondaryInstanceItems.childText(it, labelCol) }
   }
 }

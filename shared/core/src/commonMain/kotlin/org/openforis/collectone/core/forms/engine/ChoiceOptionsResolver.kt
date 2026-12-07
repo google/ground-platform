@@ -20,6 +20,7 @@ import openforis.collectone.v1.forms.ItemsetDef
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
 import org.openforis.collectone.core.forms.model.ResolvedLabel
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
+import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
@@ -71,113 +72,104 @@ internal class ChoiceOptionsResolver(
       controlContext.secondaryInstanceProvider.resolveRoot(itemset.instance_id)
         ?: return emptyList()
     val allItems =
-      if (itemset.nodeset_path.isNotEmpty()) {
-        val segments = itemset.nodeset_path.split('/').filter { it.isNotEmpty() }
-        var currentNodes = listOf(instanceRoot)
-        for (seg in segments) {
-          currentNodes = currentNodes.flatMap { it.children(seg) }
-        }
-        currentNodes.ifEmpty {
-          instanceRoot
-            .children("root")
-            .flatMap { it.children("item") }
-            .ifEmpty { instanceRoot.children("item") }
-        }
-      } else {
-        instanceRoot
-          .children("root")
-          .flatMap { it.children("item") }
-          .ifEmpty { instanceRoot.children("item") }
-      }
-
-    val filterExpr = compiled.compileExpression(itemset.nodeset_filter)
-    val filteredItems =
-      if (filterExpr == null) {
-        allItems
-      } else {
-        val total = allItems.size
-        allItems.filterIndexed { idx, candidateNode ->
-          val itemEvalCtx =
-            controlContext.copy(
-              contextNode = candidateNode,
-              currentQuestionNode = controlContext.contextNode,
-              contextPosition = idx + 1,
-              contextSize = total,
-            )
-          filterExpr.evaluateBoolean(itemEvalCtx)
-        }
-      }
-
-    val options = filteredItems.map { itemNode ->
-      val valStr =
-        if (itemset.value_ref.isNotEmpty()) {
-          itemNode.children(itemset.value_ref).firstOrNull()?.extractValue()?.toXPathString() ?: ""
-        } else {
-          itemNode.extractValue().toXPathString()
-        }
-
-      val rawLabelRef =
-        if (itemset.label_ref.isNotEmpty()) {
-          if (itemset.label_ref.startsWith("jr:itext(") && itemset.label_ref.endsWith(")")) {
-            // ODK XForms spec, "Itemsets": in `<label ref="jr:itext(itextId)"/>` the argument is
-            // evaluated relative to each item and yields an itext id (pyxform emits this for media
-            // choices). Resolve only the argument here so the translation lookup below keeps the
-            // entry's media (e.g. choice images); evaluating the whole call would return the
-            // already-resolved text and drop them.
-            val argExpr =
-              compiled.compileExpression(
-                itemset.label_ref.removePrefix("jr:itext(").removeSuffix(")").trim()
-              )
-            val itemCtx = controlContext.withContextNode(itemNode)
-            argExpr?.evaluateString(itemCtx)?.takeIf { it.isNotEmpty() } ?: valStr
-          } else {
-            itemNode.children(itemset.label_ref).firstOrNull()?.extractValue()?.toXPathString()
-              ?: valStr
-          }
-        } else {
-          valStr
-        }
-
-      val localizedEntry =
-        lookupLocalizedString(compiled.formDef.model?.translations, activeLanguage, rawLabelRef)
-      val resolvedLabel =
-        if (localizedEntry != null) {
-          ResolvedLabel(
-            text = localizedEntry.value_.ifEmpty { rawLabelRef },
-            shortText = localizedEntry.short_value.takeIf { it.isNotEmpty() },
-            guidanceText = localizedEntry.guidance_value.takeIf { it.isNotEmpty() },
-            media = localizedEntry.media,
-          )
-        } else {
-          ResolvedLabel(text = rawLabelRef)
-        }
-
-      val props =
-        if (itemNode is XPathNode.SecondaryInstanceNode) {
-          itemNode.rowAttributes.mapValues { (_, tv) ->
-            XPathValue.fromTypedValue(tv).toXPathString()
-          }
-        } else {
-          emptyMap()
-        }
-
-      ResolvedChoiceOption(value = valStr, label = resolvedLabel, properties = props)
-    }
-
+      SecondaryInstanceItems.resolveItems(
+        root = instanceRoot,
+        nodesetPath = itemset.nodeset_path,
+        fallbackToDefaultItems = true,
+      )
+    val filteredItems = filterItemsetNodes(allItems, itemset.nodeset_filter, controlContext)
+    val options = filteredItems.map { toChoiceOption(it, itemset, controlContext) }
     if (!itemset.randomize || options.size <= 1) {
       return options
     }
-
-    val seedExpr = compiled.compileExpression(itemset.random_seed_expression)
-    val seed: Long? =
-      if (seedExpr != null) {
-        val num = seedExpr.evaluateNumber(controlContext)
-        if (!num.isNaN()) num.roundToLong()
-        else seedExpr.evaluateString(controlContext).hashCode().toLong()
-      } else {
-        environment.randomSeed
-      }
+    val seed = resolveRandomSeed(itemset.random_seed_expression, controlContext)
     return shuffleOptionsDeterministically(options, seed)
+  }
+
+  private fun filterItemsetNodes(
+    allItems: List<XPathNode>,
+    filterExpression: String,
+    controlContext: EvaluationContext,
+  ): List<XPathNode> {
+    val filterExpr = compiled.compileExpression(filterExpression) ?: return allItems
+    val total = allItems.size
+    return allItems.filterIndexed { idx, candidateNode ->
+      val itemEvalCtx =
+        controlContext.copy(
+          contextNode = candidateNode,
+          currentQuestionNode = controlContext.contextNode,
+          contextPosition = idx + 1,
+          contextSize = total,
+        )
+      filterExpr.evaluateBoolean(itemEvalCtx)
+    }
+  }
+
+  private fun toChoiceOption(
+    itemNode: XPathNode,
+    itemset: ItemsetDef,
+    controlContext: EvaluationContext,
+  ): ResolvedChoiceOption {
+    val valStr =
+      if (itemset.value_ref.isNotEmpty()) {
+        SecondaryInstanceItems.childText(itemNode, itemset.value_ref).orEmpty()
+      } else {
+        itemNode.extractValue().toXPathString()
+      }
+    val rawLabelRef = resolveItemLabelRef(itemNode, itemset.label_ref, valStr, controlContext)
+    return ResolvedChoiceOption(
+      value = valStr,
+      label = resolveLocalizedLabel(rawLabelRef),
+      properties = extractItemProperties(itemNode),
+    )
+  }
+
+  private fun resolveItemLabelRef(
+    itemNode: XPathNode,
+    labelRef: String,
+    fallbackValue: String,
+    controlContext: EvaluationContext,
+  ): String {
+    if (labelRef.isEmpty()) return fallbackValue
+    val itextArg = SecondaryInstanceItems.unwrapItextCall(labelRef)
+    return if (itextArg != null) {
+      // ODK XForms spec, "Itemsets": in `<label ref="jr:itext(itextId)"/>` the argument is
+      // evaluated relative to each item and yields an itext id (pyxform emits this for media
+      // choices). Resolve only the argument here so the translation lookup below keeps the
+      // entry's media (e.g. choice images); evaluating the whole call would return the
+      // already-resolved text and drop them.
+      val argExpr = compiled.compileExpression(itextArg)
+      val itemCtx = controlContext.withContextNode(itemNode)
+      argExpr?.evaluateString(itemCtx)?.takeIf { it.isNotEmpty() } ?: fallbackValue
+    } else {
+      SecondaryInstanceItems.childText(itemNode, labelRef) ?: fallbackValue
+    }
+  }
+
+  private fun resolveLocalizedLabel(rawLabelRef: String): ResolvedLabel {
+    val localizedEntry =
+      lookupLocalizedString(compiled.formDef.model?.translations, activeLanguage, rawLabelRef)
+        ?: return ResolvedLabel(text = rawLabelRef)
+    return ResolvedLabel(
+      text = localizedEntry.value_.ifEmpty { rawLabelRef },
+      shortText = localizedEntry.short_value.takeIf { it.isNotEmpty() },
+      guidanceText = localizedEntry.guidance_value.takeIf { it.isNotEmpty() },
+      media = localizedEntry.media,
+    )
+  }
+
+  private fun extractItemProperties(itemNode: XPathNode): Map<String, String> =
+    if (itemNode is XPathNode.SecondaryInstanceNode) {
+      itemNode.rowAttributes.mapValues { (_, tv) -> XPathValue.fromTypedValue(tv).toXPathString() }
+    } else {
+      emptyMap()
+    }
+
+  private fun resolveRandomSeed(seedExpression: String, controlContext: EvaluationContext): Long? {
+    val seedExpr = compiled.compileExpression(seedExpression) ?: return environment.randomSeed
+    val num = seedExpr.evaluateNumber(controlContext)
+    return if (!num.isNaN()) num.roundToLong()
+    else seedExpr.evaluateString(controlContext).hashCode().toLong()
   }
 
   private fun shuffleOptionsDeterministically(
