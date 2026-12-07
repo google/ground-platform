@@ -473,7 +473,8 @@ enum class WorkbenchExampleForm(
               xmlns:h="http://www.w3.org/1999/xhtml"
               xmlns:jr="http://openrosa.org/javarosa"
               xmlns:orx="http://openrosa.org/xforms"
-              xmlns:entities="http://www.opendatakit.org/xforms/entities">
+              xmlns:entities="http://www.opendatakit.org/xforms/entities"
+              xmlns:collectone="http://openforis.org/collect-one/xforms">
         <h:head>
           <h:title>Forest-Risk Commodity Plot Perimeter &amp; Center Mapping</h:title>
           <model orx:xforms-version="1.0.0" entities:entities-version="2024.1.0">
@@ -591,7 +592,8 @@ enum class WorkbenchExampleForm(
                   type="geoshape"
                   required="true()"
                   accuracyThreshold="10.0"
-                  entities:saveto="geometry"/>
+                  entities:saveto="geometry"
+                  collectone:webHint="Click the map to add the corners of the plot perimeter, in order (at least 3), then click the first corner again to close the polygon."/>
             <bind nodeset="/data/plot_center_point"
                   type="geopoint"
                   required="true()"
@@ -636,7 +638,7 @@ enum class WorkbenchExampleForm(
             <hint>Enter the national traceability ID or cooperative member code.</hint>
           </input>
           <input ref="/data/plot_perimeter" appearance="walk-or-draw placement-map" accuracyThreshold="10.0">
-            <label>Commodity Plot Perimeter Polygon (Walk + GPS Override / Pan Allowed)</label>
+            <label>Commodity Plot Perimeter Polygon (GPS + Manual Override / Pan Allowed)</label>
             <hint>Walk the perimeter to log GPS vertices. When dense canopy or ditches obstruct walking, pan the map crosshair (`placement-map`) to override/drop corner vertices.</hint>
           </input>
           <input ref="/data/plot_center_point" accuracyThreshold="5.0">
@@ -1204,7 +1206,7 @@ enum class WorkbenchExampleForm(
                   <value>Whole number input with range constraint (0 to 500 saplings).</value>
                 </text>
                 <text id="/data/plot_boundary:label">
-                  <value>Plot Perimeter Polygon (GeoShape Walk / Map)</value>
+                  <value>Plot Perimeter Polygon (GeoShape GPS / Map)</value>
                 </text>
                 <text id="/data/plot_boundary:hint">
                   <value>Closed polygon geometry (`geoshape`) with vertex list and area calculation.</value>

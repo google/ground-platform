@@ -15995,7 +15995,7 @@
       "survey": {
         "surveyId": "00000031-ffc6-5c8e-934c-d14ec07533ad",
         "title": "Commodity Plot Perimeter & Center Mapping (EUDR)",
-        "description": "Walk forest-risk commodity plot boundary (GPS override / manual pan allowed while walking) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
+        "description": "Map the boundary of a forest-risk commodity plot (GPS override / manual pan allowed) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
         "ownerId": "maya.lin@collect-one.example.org",
         "state": "PUBLISHED",
         "version": "2026092401",
@@ -16365,7 +16365,14 @@
                   "fieldPath": "plot_perimeter",
                   "type": "TYPE_GEOSHAPE",
                   "requiredExpression": "true()",
-                  "entitySaveto": "geometry"
+                  "entitySaveto": "geometry",
+                  "foreignAttributes": [
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:webHint",
+                      "value": "Click the map to add the corners of the plot perimeter, in order (at least 3), then click the first corner again to close the polygon."
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "plot_center_point",
@@ -16485,7 +16492,7 @@
                     "fieldRef": "plot_perimeter",
                     "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Commodity Plot Perimeter Polygon (Walk + GPS Override / Pan Allowed)"
+                      "text": "Commodity Plot Perimeter Polygon (GPS + Manual Override / Pan Allowed)"
                     },
                     "hint": {
                       "text": "Walk the perimeter to log GPS vertices. When dense canopy or ditches obstruct walking, pan the map crosshair (`placement-map`) to override/drop corner vertices."
@@ -16838,7 +16845,14 @@
                   "fieldPath": "plot_perimeter",
                   "type": "TYPE_GEOSHAPE",
                   "requiredExpression": "true()",
-                  "entitySaveto": "geometry"
+                  "entitySaveto": "geometry",
+                  "foreignAttributes": [
+                    {
+                      "namespaceUri": "http://openforis.org/collect-one/xforms",
+                      "qualifiedName": "collectone:webHint",
+                      "value": "Click the map to add the corners of the plot perimeter, in order (at least 3), then click the first corner again to close the polygon."
+                    }
+                  ]
                 },
                 {
                   "fieldPath": "plot_center_point",
@@ -16958,7 +16972,7 @@
                     "fieldRef": "plot_perimeter",
                     "type": "CONTROL_INPUT",
                     "label": {
-                      "text": "Commodity Plot Perimeter Polygon (Walk + GPS Override / Pan Allowed)"
+                      "text": "Commodity Plot Perimeter Polygon (GPS + Manual Override / Pan Allowed)"
                     },
                     "hint": {
                       "text": "Walk the perimeter to log GPS vertices. When dense canopy or ditches obstruct walking, pan the map crosshair (`placement-map`) to override/drop corner vertices."
@@ -17036,7 +17050,7 @@
             },
             "targetEntityDatasetId": "commodity_plots",
             "title": "Commodity Plot Perimeter & Center Mapping",
-            "description": "Walk the perimeter of a forest-risk commodity plot (manual pan / GPS override allowed) and capture the plot center point. Auto-saves to commodity_plots entity dataset.",
+            "description": "Map the perimeter of a forest-risk commodity plot (manual pan / GPS override allowed) and capture the plot center point. Auto-saves to commodity_plots entity dataset.",
             "version": "2026092401",
             "targetDatasetName": "Commodity Plots",
             "targetTypeNoun": "Commodity Plot",
@@ -19972,7 +19986,7 @@
                         "value": "Whole number input with range constraint (0 to 500 saplings)."
                       },
                       "/data/plot_boundary:label": {
-                        "value": "Plot Perimeter Polygon (GeoShape Walk / Map)"
+                        "value": "Plot Perimeter Polygon (GeoShape GPS / Map)"
                       },
                       "/data/plot_boundary:hint": {
                         "value": "Closed polygon geometry (`geoshape`) with vertex list and area calculation."
@@ -23791,7 +23805,7 @@
                         "value": "Whole number input with range constraint (0 to 500 saplings)."
                       },
                       "/data/plot_boundary:label": {
-                        "value": "Plot Perimeter Polygon (GeoShape Walk / Map)"
+                        "value": "Plot Perimeter Polygon (GeoShape GPS / Map)"
                       },
                       "/data/plot_boundary:hint": {
                         "value": "Closed polygon geometry (`geoshape`) with vertex list and area calculation."
@@ -30641,7 +30655,7 @@
                         "value": "Whole number input with range constraint (0 to 500 saplings)."
                       },
                       "/data/plot_boundary:label": {
-                        "value": "Plot Perimeter Polygon (GeoShape Walk / Map)"
+                        "value": "Plot Perimeter Polygon (GeoShape GPS / Map)"
                       },
                       "/data/plot_boundary:hint": {
                         "value": "Closed polygon geometry (`geoshape`) with vertex list and area calculation."
@@ -34002,7 +34016,7 @@
                         "value": "Whole number input with range constraint (0 to 500 saplings)."
                       },
                       "/data/plot_boundary:label": {
-                        "value": "Plot Perimeter Polygon (GeoShape Walk / Map)"
+                        "value": "Plot Perimeter Polygon (GeoShape GPS / Map)"
                       },
                       "/data/plot_boundary:hint": {
                         "value": "Closed polygon geometry (`geoshape`) with vertex list and area calculation."

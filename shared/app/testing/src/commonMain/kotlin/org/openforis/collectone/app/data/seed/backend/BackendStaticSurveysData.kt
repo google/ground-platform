@@ -70,7 +70,7 @@ object BackendStaticSurveysData {
           id = "00000031-ffc6-5c8e-934c-d14ec07533ad",
           title = "Commodity Plot Perimeter & Center Mapping (EUDR)",
           description =
-            "Walk forest-risk commodity plot boundary (GPS override / manual pan allowed while walking) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
+            "Map the boundary of a forest-risk commodity plot (GPS override / manual pan allowed) and capture the plot center point. Forms auto-create commodity_plots entities via save_to.",
           location = "Ashanti Region, Ghana",
           surveyArea = BackendStaticSurveyEditorData.ashantiSurveyArea(),
           isDownloaded = true,
@@ -243,7 +243,7 @@ object BackendStaticSurveysData {
             id = "form-commodity-perimeter-center",
             title = "Commodity Plot Perimeter & Center Mapping",
             description =
-              "Walk the perimeter of a forest-risk commodity plot (manual pan / GPS override allowed) and capture the plot center point. Auto-saves to commodity_plots entity dataset.",
+              "Map the perimeter of a forest-risk commodity plot (manual pan / GPS override allowed) and capture the plot center point. Auto-saves to commodity_plots entity dataset.",
             version = "2026092401",
             targetDatasetId = "commodity_plots",
             targetDatasetName = "Commodity Plots",
