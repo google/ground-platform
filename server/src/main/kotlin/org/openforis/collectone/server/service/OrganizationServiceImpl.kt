@@ -24,6 +24,7 @@ import openforis.collectone.v1.survey.MutateOrganizationRequest
 import openforis.collectone.v1.survey.MutateOrganizationResponse
 import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.OrganizationMember
+import openforis.collectone.v1.survey.OrganizationMutation
 import openforis.collectone.v1.survey.OrganizationRole
 import openforis.collectone.v1.survey.OrganizationServiceServer
 import openforis.collectone.v1.survey.SearchOrganizationsRequest
@@ -126,49 +127,11 @@ internal class OrganizationServiceImpl(
           MutationIdentity(it.client_id, it.client_seq)
         }
       if (toApply.isEmpty()) return@write null
-      if (
-        toApply.any {
-          it.upsert?.organization_id?.isNotEmpty() == true &&
-            it.upsert?.is_deleted != true &&
-            it.delete == null
-        }
-      ) {
+      if (toApply.any(::isWholeRecordUpsert)) {
         checkBaseVersion(request.base_version, stored?.version, "organization $orgId")
       }
-      var current: Organization = stored ?: Organization(organization_id = orgId, version = 0L)
-      for (mutation in toApply) {
-        val del = mutation.delete
-        val up = mutation.upsert
-        when {
-          // The server owns the version; it's bumped once for the whole request below.
-          up != null && up.organization_id.isNotEmpty() && !up.is_deleted && del == null ->
-            current =
-              up.copy(
-                organization_id = orgId.ifBlank { up.organization_id },
-                version = current.version,
-              )
-          else -> current = OrganizationMutations.apply(current, del, up)
-        }
-      }
-      val oldEeSources = (stored?.imagery_sources ?: emptyList()).filter { it.earth_engine != null }
-      val newEeSources = current.imagery_sources.filter { it.earth_engine != null }
-      if (oldEeSources != newEeSources) {
-        val access = Access(tx, caller)
-        if (!access.isAdmin) {
-          throw permissionDenied(
-            "Only platform administrators may configure Earth Engine imagery sources"
-          )
-        }
-      }
-      for (source in newEeSources) {
-        val ee = source.earth_engine
-        val expr = ee?.expression
-        if (ee == null || expr == null || expr.result.isBlank() || expr.values.isEmpty()) {
-          throw invalidArgument(
-            "Earth Engine expression must have a non-empty result and values map"
-          )
-        }
-      }
+      var current = applyOrganizationMutations(orgId, stored, toApply)
+      validateEarthEngineSources(stored, current) { Access(tx, caller).isAdmin }
       // Every write bumps the version by exactly one, however many mutations the request has.
       current = current.copy(version = (stored?.version ?: 0L) + 1L)
       val access = AccessChanges()
@@ -178,28 +141,7 @@ internal class OrganizationServiceImpl(
         scope = "organizations/${current.organization_id}",
         identities = toApply.map { MutationIdentity(it.client_id, it.client_seq) },
       )
-      val previousInviteTokens =
-        PreviousInviteTokens.of(stored?.members, { it.email }, { it.invite_token })
-      val newInvites =
-        current.members
-          .filter { member ->
-            member.status == MembershipStatus.INVITED &&
-              previousInviteTokens.isNewInvite(member.email, member.invite_token)
-          }
-          .map { member ->
-            val normalizedEmail = normalizedInviteEmail(member.email)
-            OrganizationInviteNotification(
-              idempotencyKey =
-                "org:${current.organization_id}:$normalizedEmail:${member.invite_token}",
-              organizationId = current.organization_id,
-              organizationName = current.name,
-              recipientEmail = member.email.trim(),
-              role = member.role,
-              inviteToken = member.invite_token,
-              inviterEmail = caller?.email.orEmpty(),
-              inviterDisplayName = caller?.displayName.orEmpty(),
-            )
-          }
+      val newInvites = collectNewOrganizationInvites(stored, current, caller)
       Access(tx, caller).viewOf(current) to newInvites
     }
     // Every mutation is a replay: report the current state.
@@ -213,6 +155,80 @@ internal class OrganizationServiceImpl(
       organization = organization,
       commit_timestamp = committed.commitTimestamp,
     )
+  }
+
+  private fun isWholeRecordUpsert(mutation: OrganizationMutation): Boolean {
+    val upsert = mutation.upsert ?: return false
+    return upsert.organization_id.isNotEmpty() && !upsert.is_deleted && mutation.delete == null
+  }
+
+  private fun applyOrganizationMutations(
+    orgId: String,
+    stored: Organization?,
+    mutations: List<OrganizationMutation>,
+  ): Organization {
+    var current = stored ?: Organization(organization_id = orgId, version = 0L)
+    for (mutation in mutations) {
+      val up = mutation.upsert
+      current =
+        if (up != null && isWholeRecordUpsert(mutation)) {
+          // The server owns the version; it's bumped once for the whole request below.
+          up.copy(
+            organization_id = orgId.ifBlank { up.organization_id },
+            version = current.version,
+          )
+        } else {
+          OrganizationMutations.apply(current, mutation.delete, up)
+        }
+    }
+    return current
+  }
+
+  private fun validateEarthEngineSources(
+    stored: Organization?,
+    updated: Organization,
+    isAdmin: () -> Boolean,
+  ) {
+    val oldEeSources = stored?.imagery_sources.orEmpty().filter { it.earth_engine != null }
+    val newEeSources = updated.imagery_sources.filter { it.earth_engine != null }
+    if (oldEeSources != newEeSources && !isAdmin()) {
+      throw permissionDenied(
+        "Only platform administrators may configure Earth Engine imagery sources"
+      )
+    }
+    for (source in newEeSources) {
+      val expr = source.earth_engine?.expression
+      if (expr == null || expr.result.isBlank() || expr.values.isEmpty()) {
+        throw invalidArgument("Earth Engine expression must have a non-empty result and values map")
+      }
+    }
+  }
+
+  private fun collectNewOrganizationInvites(
+    stored: Organization?,
+    updated: Organization,
+    caller: Caller?,
+  ): List<OrganizationInviteNotification> {
+    val previousInviteTokens =
+      PreviousInviteTokens.of(stored?.members, { it.email }, { it.invite_token })
+    return updated.members
+      .filter { member ->
+        member.status == MembershipStatus.INVITED &&
+          previousInviteTokens.isNewInvite(member.email, member.invite_token)
+      }
+      .map { member ->
+        val normalizedEmail = normalizedInviteEmail(member.email)
+        OrganizationInviteNotification(
+          idempotencyKey = "org:${updated.organization_id}:$normalizedEmail:${member.invite_token}",
+          organizationId = updated.organization_id,
+          organizationName = updated.name,
+          recipientEmail = member.email.trim(),
+          role = member.role,
+          inviteToken = member.invite_token,
+          inviterEmail = caller?.email.orEmpty(),
+          inviterDisplayName = caller?.displayName.orEmpty(),
+        )
+      }
   }
 
   /**

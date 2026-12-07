@@ -49,9 +49,13 @@ interface SurveyTopicNotifier : AutoCloseable {
 
 /** Default no-op [SurveyTopicNotifier] when FCM topic publishing is not enabled. */
 object NoopSurveyTopicNotifier : SurveyTopicNotifier {
-  override fun notifySurveyDefChanged(surveyId: String, recordVersion: Long) {}
+  override fun notifySurveyDefChanged(surveyId: String, recordVersion: Long) {
+    // Intentionally empty: no-op notifier when FCM publishing is disabled.
+  }
 
-  override fun notifySurveyEntitiesChanged(surveyId: String, commitTs: Instant) {}
+  override fun notifySurveyEntitiesChanged(surveyId: String, commitTs: Instant) {
+    // Intentionally empty: no-op notifier when FCM publishing is disabled.
+  }
 }
 
 /** Low-level sender for one FCM topic message. */

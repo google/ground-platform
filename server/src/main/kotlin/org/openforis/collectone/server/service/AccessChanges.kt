@@ -51,22 +51,45 @@ internal class AccessChanges {
 
 /** Sets [userId] on unbound ACL entries and organization invites addressed to [email]. */
 internal fun UserDataWriter.bindInvites(userId: String, email: String, access: AccessChanges) {
-  fun unbound(entryEmail: String, entryUserId: String) =
-    entryUserId.isBlank() && entryEmail.trim().lowercase() == email
   for (surveyId in surveyIdsWithAclEmail(email)) {
-    val acl = acl(surveyId) ?: continue
-    if (acl.entries.none { unbound(it.email, it.user_id) }) continue
-    val entries =
-      acl.entries.map { if (unbound(it.email, it.user_id)) it.copy(user_id = userId) else it }
-    putAclWithRecordVersion(surveyId, acl.copy(entries = entries), access)
+    bindSurveyAclInvites(surveyId, userId, email, access)
   }
   for (organizationId in organizationIdsWithMemberEmail(email)) {
-    val org = organization(organizationId) ?: continue
-    if (org.members.none { unbound(it.email, it.user_id) }) continue
-    val members =
-      org.members.map { if (unbound(it.email, it.user_id)) it.copy(user_id = userId) else it }
-    putOrganizationTracked(org.copy(members = members, version = org.version + 1L), access)
+    bindOrganizationMemberInvites(organizationId, userId, email, access)
   }
+}
+
+private fun isUnboundInvite(entryEmail: String, entryUserId: String, targetEmail: String): Boolean =
+  entryUserId.isBlank() && entryEmail.trim().lowercase() == targetEmail
+
+private fun UserDataWriter.bindSurveyAclInvites(
+  surveyId: String,
+  userId: String,
+  email: String,
+  access: AccessChanges,
+) {
+  val acl = acl(surveyId) ?: return
+  if (acl.entries.none { isUnboundInvite(it.email, it.user_id, email) }) return
+  val entries =
+    acl.entries.map {
+      if (isUnboundInvite(it.email, it.user_id, email)) it.copy(user_id = userId) else it
+    }
+  putAclWithRecordVersion(surveyId, acl.copy(entries = entries), access)
+}
+
+private fun UserDataWriter.bindOrganizationMemberInvites(
+  organizationId: String,
+  userId: String,
+  email: String,
+  access: AccessChanges,
+) {
+  val org = organization(organizationId) ?: return
+  if (org.members.none { isUnboundInvite(it.email, it.user_id, email) }) return
+  val members =
+    org.members.map {
+      if (isUnboundInvite(it.email, it.user_id, email)) it.copy(user_id = userId) else it
+    }
+  putOrganizationTracked(org.copy(members = members, version = org.version + 1L), access)
 }
 
 /**

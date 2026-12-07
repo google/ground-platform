@@ -327,12 +327,7 @@ class PlotGeometry private constructor(private val coordinates: List<List<Double
       points.forEach(::checkCoordinates)
       val ring = points.map { listOf(it.longitude, it.latitude) }.toMutableList()
       if (ring.isNotEmpty() && ring.first() != ring.last()) ring += ring.first()
-      if (ring.distinct().size < 3) {
-        throw invalid("A plot polygon needs at least three distinct vertices")
-      }
-      if (ring.size - 1 > MAX_VERTICES) {
-        throw invalid("Plot polygons may have at most $MAX_VERTICES vertices")
-      }
+      checkPolygonRing(ring)
       val geometry = PlotGeometry(ring)
       if (geometry.areaSquareMeters / 10_000 > MAX_AREA_HECTARES) {
         throw invalid(
@@ -340,6 +335,15 @@ class PlotGeometry private constructor(private val coordinates: List<List<Double
         )
       }
       return geometry
+    }
+
+    private fun checkPolygonRing(ring: List<List<Double>>) {
+      if (ring.distinct().size < 3) {
+        throw invalid("A plot polygon needs at least three distinct vertices")
+      }
+      if (ring.size - 1 > MAX_VERTICES) {
+        throw invalid("Plot polygons may have at most $MAX_VERTICES vertices")
+      }
     }
 
     /**
@@ -378,15 +382,13 @@ class PlotGeometry private constructor(private val coordinates: List<List<Double
     }
 
     private fun checkCoordinates(point: GeoPoint) {
-      if (
-        !point.latitude.isFinite() ||
-          !point.longitude.isFinite() ||
-          abs(point.latitude) > 90 ||
-          abs(point.longitude) > 180
-      ) {
+      if (!isInRange(point.latitude, 90.0) || !isInRange(point.longitude, 180.0)) {
         throw invalid("Coordinates out of range: ${point.latitude}, ${point.longitude}")
       }
     }
+
+    private fun isInRange(value: Double, maxAbs: Double): Boolean =
+      value.isFinite() && abs(value) <= maxAbs
 
     private fun invalid(message: String) =
       Status.INVALID_ARGUMENT.withDescription(message).asRuntimeException()

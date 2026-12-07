@@ -142,18 +142,8 @@ internal class Access(private val reader: UserDataReader, private val caller: Ca
         members = organization.members.filter { isCaller(it.user_id, it.email) }
       )
     }
-    val c = caller
-    if (
-      c == null ||
-        c.isDefault ||
-        !isAdmin ||
-        c.email.isBlank() ||
-        membership(organization)?.let {
-          it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
-        } == true
-    ) {
-      return organization
-    }
+    val c = syntheticAdminCaller() ?: return organization
+    if (isActiveManager(organization)) return organization
     val existingIdx = organization.members.indexOfFirst { isCaller(it.user_id, it.email) }
     val adminMember =
       OrganizationMember(
@@ -179,21 +169,8 @@ internal class Access(private val reader: UserDataReader, private val caller: Ca
    */
   fun viewOf(acl: SurveyAcl, role: SurveyRole): SurveyAcl {
     if (!role.atLeast(SurveyRole.SURVEY_ORGANIZER)) return acl.copy(entries = emptyList())
-    val c = caller
-    if (
-      c == null ||
-        c.isDefault ||
-        !isAdmin ||
-        c.email.isBlank() ||
-        isCaller(acl.owner_id, acl.owner_id) ||
-        acl.entries.any {
-          isCaller(it.user_id, it.email) &&
-            it.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
-            it.role == Role.SURVEY_ORGANIZER
-        }
-    ) {
-      return acl
-    }
+    val c = syntheticAdminCaller() ?: return acl
+    if (isAcceptedOrganizer(acl)) return acl
     val existingIdx = acl.entries.indexOfFirst { isCaller(it.user_id, it.email) }
     val adminEntry =
       AclEntry(
@@ -211,6 +188,23 @@ internal class Access(private val reader: UserDataReader, private val caller: Ca
       }
     return acl.copy(entries = updatedEntries)
   }
+
+  private fun syntheticAdminCaller(): Caller? = caller?.takeIf {
+    !it.isDefault && isAdmin && it.email.isNotBlank()
+  }
+
+  private fun isActiveManager(organization: Organization): Boolean =
+    membership(organization)?.let {
+      it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
+    } == true
+
+  private fun isAcceptedOrganizer(acl: SurveyAcl): Boolean =
+    isCaller(acl.owner_id, acl.owner_id) ||
+      acl.entries.any {
+        isCaller(it.user_id, it.email) &&
+          it.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
+          it.role == Role.SURVEY_ORGANIZER
+      }
 
   /** Whether the caller can read the library of organization [organizationId]. */
   fun readsLibrary(organizationId: String): Boolean =

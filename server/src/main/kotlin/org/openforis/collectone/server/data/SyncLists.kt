@@ -283,8 +283,7 @@ internal class SyncLists(private val epoch: () -> String) {
 
   private fun decodeSync(token: String, scopeKey: String, epoch: String): SyncPosition {
     val fields = decode(token, SYNC, epoch, scopeKey, fieldCount = 3)
-    val second = fields[0].toLongOrNull() ?: throw malformed()
-    val nano = fields[1].toIntOrNull() ?: throw malformed()
+    val (second, nano) = parseTimestampFields(fields[0], fields[1])
     val recordId =
       when {
         fields[2] == ALL_AT_TIMESTAMP -> null
@@ -292,6 +291,12 @@ internal class SyncLists(private val epoch: () -> String) {
         else -> throw malformed()
       }
     return SyncPosition(second, nano, recordId)
+  }
+
+  private fun parseTimestampFields(secondField: String, nanoField: String): Pair<Long, Int> {
+    val second = secondField.toLongOrNull() ?: throw malformed()
+    val nano = nanoField.toIntOrNull() ?: throw malformed()
+    return second to nano
   }
 
   private fun <T> encodeQuery(
@@ -323,8 +328,7 @@ internal class SyncLists(private val epoch: () -> String) {
     if (fields[0] != query.fingerprint) {
       throw invalidArgument("page_token was issued for a different query")
     }
-    val second = fields[1].toLongOrNull() ?: throw malformed()
-    val nano = fields[2].toIntOrNull() ?: throw malformed()
+    val (second, nano) = parseTimestampFields(fields[1], fields[2])
     return QueryCursor(SyncPosition(second, nano, null), sortKey = fields[3], id = fields[4])
   }
 
@@ -341,29 +345,40 @@ internal class SyncLists(private val epoch: () -> String) {
     scopeKey: String,
     fieldCount: Int,
   ): List<String> {
-    val text =
-      try {
-        Base64.getUrlDecoder().decode(token).decodeToString()
-      } catch (e: IllegalArgumentException) {
-        throw malformed()
-      }
-    val fields = text.split(SEPARATOR)
+    val fields = decodeBase64Url(token).split(SEPARATOR)
     if (fields.size != 4 + fieldCount || fields[0] != VERSION || fields[1] != kind) {
       throw malformed()
     }
-    if (fields[2] != epoch) {
+    validateTokenBinding(fields[2], fields[3], epoch, scopeKey)
+    return fields.drop(4)
+  }
+
+  private fun decodeBase64Url(token: String): String =
+    try {
+      Base64.getUrlDecoder().decode(token).decodeToString()
+    } catch (e: IllegalArgumentException) {
+      throw malformed(e)
+    }
+
+  private fun validateTokenBinding(
+    tokenEpoch: String,
+    tokenScope: String,
+    expectedEpoch: String,
+    expectedScope: String,
+  ) {
+    if (tokenEpoch != expectedEpoch) {
       throw failedPrecondition(
         "Token is no longer valid (the server's data was reset or your access changed); " +
           "run a full sync"
       )
     }
-    if (fields[3] != scopeKey) {
+    if (tokenScope != expectedScope) {
       throw invalidArgument("Token was issued for a different scope")
     }
-    return fields.drop(4)
   }
 
-  private fun malformed() = invalidArgument("Malformed sync_token or page_token")
+  private fun malformed(cause: Throwable? = null) =
+    invalidArgument("Malformed sync_token or page_token", cause)
 
   companion object {
     /** Page size when the request doesn't set one. */

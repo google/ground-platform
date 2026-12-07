@@ -35,9 +35,13 @@ interface InviteNotifier : AutoCloseable {
 
 /** Default no-op [InviteNotifier] used in tests that don't exercise invitation email delivery. */
 object NoopInviteNotifier : InviteNotifier {
-  override fun notifySurveyInvites(invites: List<SurveyInviteNotification>) {}
+  override fun notifySurveyInvites(invites: List<SurveyInviteNotification>) {
+    // Intentionally empty: no-op notifier suppresses invite delivery.
+  }
 
-  override fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>) {}
+  override fun notifyOrganizationInvites(invites: List<OrganizationInviteNotification>) {
+    // Intentionally empty: no-op notifier suppresses invite delivery.
+  }
 }
 
 /**

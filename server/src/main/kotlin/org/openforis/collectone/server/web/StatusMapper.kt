@@ -35,8 +35,12 @@ inline fun checkPrecondition(value: Boolean, lazyMessage: () -> String) {
 }
 
 /** An `INVALID_ARGUMENT` [StatusException] described by [message]. */
-internal fun invalidArgument(message: String): StatusException =
-  StatusException(Status.INVALID_ARGUMENT.withDescription(message))
+internal fun invalidArgument(message: String, cause: Throwable? = null): StatusException =
+  StatusException(
+    Status.INVALID_ARGUMENT.withDescription(message).let {
+      if (cause != null) it.withCause(cause) else it
+    }
+  )
 
 /** A `NOT_FOUND` [StatusException] described by [message]. */
 internal fun notFound(message: String): StatusException =
@@ -47,8 +51,12 @@ internal fun permissionDenied(message: String): StatusException =
   StatusException(Status.PERMISSION_DENIED.withDescription(message))
 
 /** An `UNAUTHENTICATED` [StatusException] described by [message]. */
-internal fun unauthenticated(message: String): StatusException =
-  StatusException(Status.UNAUTHENTICATED.withDescription(message))
+internal fun unauthenticated(message: String, cause: Throwable? = null): StatusException =
+  StatusException(
+    Status.UNAUTHENTICATED.withDescription(message).let {
+      if (cause != null) it.withCause(cause) else it
+    }
+  )
 
 /** A `FAILED_PRECONDITION` [StatusException] described by [message]. */
 internal fun failedPrecondition(message: String): StatusException =

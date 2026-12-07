@@ -94,12 +94,15 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
       ): ServerCall.Listener<ReqT> {
         val startNanos = System.nanoTime()
         val startedAt = Instant.now().toString()
-        val transport = detectTransport(headers)
         val fullMethodName = call.methodDescriptor.fullMethodName
-        val fullPath = "/$fullMethodName"
-        val service = fullMethodName.substringBefore('/').substringAfterLast('.')
-        val method = fullMethodName.substringAfterLast('/')
-        val isStreaming = call.methodDescriptor.type != MethodDescriptor.MethodType.UNARY
+        val callInfo =
+          RpcCallMetadata(
+            service = fullMethodName.substringBefore('/').substringAfterLast('.'),
+            method = fullMethodName.substringAfterLast('/'),
+            fullPath = "/$fullMethodName",
+            transport = detectTransport(headers),
+            isStreaming = call.methodDescriptor.type != MethodDescriptor.MethodType.UNARY,
+          )
 
         val requestMessage = AtomicReference<Any?>(null)
         val responseMessages = CopyOnWriteArrayList<Any>()
@@ -119,13 +122,9 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
                 buildEntry(
                   id = nextId.getAndIncrement(),
                   timestamp = startedAt,
-                  service = service,
-                  method = method,
-                  fullPath = fullPath,
-                  transport = transport,
+                  callInfo = callInfo,
                   status = status,
                   durationMs = elapsedMs,
-                  isStreaming = isStreaming,
                   requestMessage = requestMessage.get(),
                   responseMessages = responseMessages,
                 )
@@ -170,23 +169,27 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
       return if (grpcWeb != null || contentType.contains("grpc-web")) "gRPC-Web" else "gRPC"
     }
 
+    private data class RpcCallMetadata(
+      val service: String,
+      val method: String,
+      val fullPath: String,
+      val transport: String,
+      val isStreaming: Boolean,
+    )
+
     private fun buildEntry(
       id: Long,
       timestamp: String,
-      service: String,
-      method: String,
-      fullPath: String,
-      transport: String,
+      callInfo: RpcCallMetadata,
       status: Status,
       durationMs: Double,
-      isStreaming: Boolean,
       requestMessage: Any?,
       responseMessages: List<Any>,
     ): RpcLogEntry {
       val requestJson = requestMessage?.let(::formatMessageJson) ?: "{}"
       val responseJson =
         when {
-          isStreaming ->
+          callInfo.isStreaming ->
             responseMessages.joinToString(prefix = "[\n", separator = ",\n", postfix = "\n]") {
               formatMessageJson(it).prependIndent("  ")
             }
@@ -195,21 +198,21 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
         }
 
       val requestMap = parseJsonObject(requestJson)
-      val responseMap = if (!isStreaming) parseJsonObject(responseJson) else emptyMap()
+      val responseMap = if (!callInfo.isStreaming) parseJsonObject(responseJson) else emptyMap()
 
       val syncToken = extractSyncToken(requestMessage, requestMap)
-      val isDeltaPoll = method.startsWith("List") && !syncToken.isNullOrBlank()
+      val isDeltaPoll = callInfo.method.startsWith("List") && !syncToken.isNullOrBlank()
       val itemCount =
         when {
-          isStreaming -> responseMessages.size
+          callInfo.isStreaming -> responseMessages.size
           else -> responseMap.values.filterIsInstance<List<*>>().sumOf { it.size }
         }
       val isEmptyDeltaPoll = isDeltaPoll && status.isOk && itemCount == 0
       val summary =
         buildSummary(
-          method = method,
+          method = callInfo.method,
           status = status,
-          isStreaming = isStreaming,
+          isStreaming = callInfo.isStreaming,
           isDeltaPoll = isDeltaPoll,
           itemCount = itemCount,
           requestMap = requestMap,
@@ -218,10 +221,10 @@ class RpcCallRecorder(private val maxEntries: Int = DEFAULT_MAX_ENTRIES) {
       return RpcLogEntry(
         id = id,
         timestamp = timestamp,
-        service = service,
-        method = method,
-        fullPath = fullPath,
-        transport = transport,
+        service = callInfo.service,
+        method = callInfo.method,
+        fullPath = callInfo.fullPath,
+        transport = callInfo.transport,
         statusCode = status.code.value(),
         statusName = status.code.name,
         errorMessage = status.description,

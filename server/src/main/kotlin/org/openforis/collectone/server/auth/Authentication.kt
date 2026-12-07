@@ -211,11 +211,11 @@ fun interface Authenticator {
         try {
           verifier.verify(token).payload
         } catch (e: TokenVerifier.VerificationException) {
-          throw unauthenticated("Invalid Firebase ID token: ${e.message}")
+          throw unauthenticated("Invalid Firebase ID token: ${e.message}", e)
         } catch (e: IllegalArgumentException) {
-          throw unauthenticated("Malformed Firebase ID token")
+          throw unauthenticated("Malformed Firebase ID token", e)
         } catch (e: java.io.IOException) {
-          throw unauthenticated("Malformed Firebase ID token")
+          throw unauthenticated("Malformed Firebase ID token", e)
         }
       callerOf(payload).let { caller ->
         val admin = caller.isNamedIn(adminEmails)

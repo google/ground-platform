@@ -236,12 +236,7 @@ private constructor(
     val email = caller.normalizedEmail
     val profile = CachedProfile(display_name = caller.displayName, avatar_url = caller.photoUrl)
     val existing = store.read { it.user(caller.userId) }
-    if (
-      existing != null &&
-        existing.email == email &&
-        existing.emailVerified == caller.emailVerified &&
-        existing.profile == profile
-    ) {
+    if (existing?.matchesCaller(email, caller.emailVerified, profile) == true) {
       return
     }
     store.write { tx ->
@@ -292,4 +287,10 @@ private constructor(
     }
     return purged.map { it.first }
   }
+
+  private fun UserAccount.matchesCaller(
+    email: String,
+    emailVerified: Boolean,
+    profile: CachedProfile,
+  ): Boolean = this.email == email && this.emailVerified == emailVerified && this.profile == profile
 }

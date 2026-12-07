@@ -147,33 +147,34 @@ internal class GoogleEarthEngineMapFetcher(
         .POST(HttpRequest.BodyPublishers.ofString(requestBody))
         .build()
 
-    val response =
-      try {
-        httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-      } catch (e: Exception) {
-        throw Status.UNAVAILABLE.withDescription(
-            "Failed to communicate with Earth Engine API: ${e.message}"
-          )
-          .withCause(e)
-          .asRuntimeException()
-      }
-
+    val response = sendMapRequest(request)
     if (response.statusCode() !in 200..299) {
       throw earthEngineHttpError(response.statusCode(), response.body())
     }
+    val mapName = parseMapName(response.body())
+    return "https://earthengine.googleapis.com/v1/$mapName/tiles/{z}/{x}/{y}"
+  }
 
+  private fun sendMapRequest(request: HttpRequest): HttpResponse<String> =
+    try {
+      httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    } catch (e: Exception) {
+      throw Status.UNAVAILABLE.withDescription(
+          "Failed to communicate with Earth Engine API: ${e.message}"
+        )
+        .withCause(e)
+        .asRuntimeException()
+    }
+
+  private fun parseMapName(body: String): String {
     val parsed =
-      mapResponseAdapter.fromJson(response.body())
+      mapResponseAdapter.fromJson(body)
         ?: throw Status.INTERNAL.withDescription("Empty response from Earth Engine API")
           .asRuntimeException()
-
-    val mapName =
-      parsed["name"] as? String
-        ?: throw Status.INTERNAL.withDescription(
-            "Missing 'name' field in Earth Engine response: ${response.body()}"
-          )
-          .asRuntimeException()
-
-    return "https://earthengine.googleapis.com/v1/$mapName/tiles/{z}/{x}/{y}"
+    return parsed["name"] as? String
+      ?: throw Status.INTERNAL.withDescription(
+          "Missing 'name' field in Earth Engine response: $body"
+        )
+        .asRuntimeException()
   }
 }

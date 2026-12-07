@@ -31,11 +31,13 @@ import openforis.collectone.v1.survey.SearchPublicSurveysRequest
 import openforis.collectone.v1.survey.SearchPublicSurveysResponse
 import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
+import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyOverview
 import openforis.collectone.v1.survey.SurveyOverviewResult
 import openforis.collectone.v1.survey.SurveyServiceServer
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
+import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncLists
@@ -221,33 +223,13 @@ internal class SurveyServiceImpl(
       if (
         matchedEntry != null && matchedEntry.invitation_status != AclEntry.InvitationStatus.ACCEPTED
       ) {
-        val limits = tx.resolveEffectiveQuota(targetSurvey, targetSurvey?.organization_id)
-        if (limits.max_surveys_per_user > 0) {
-          val resolvedUserId = userId.ifBlank { matchedEntry.user_id }
-          val resolvedEmail =
-            caller?.normalizedEmail?.takeIf { caller.emailVerified && it.isNotBlank() }
-              ?: matchedEntry.email.trim().lowercase()
-          val candidateSurveyIds = buildSet {
-            if (resolvedUserId.isNotBlank()) addAll(tx.surveyIdsWithAclUser(resolvedUserId))
-            if (resolvedEmail.isNotBlank()) addAll(tx.surveyIdsWithAclEmail(resolvedEmail))
-          }
-          val joinedCount = candidateSurveyIds.count { sid ->
-            if (sid == request.survey_id) return@count false
-            val s = tx.survey(sid) ?: return@count false
-            if (s.state == SurveyState.DELETED || s.trash_time != null) return@count false
-            val sAcl = tx.acl(sid) ?: return@count false
-            sAcl.entries.any { e ->
-              e.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
-                ((resolvedUserId.isNotBlank() && e.user_id == resolvedUserId) ||
-                  (resolvedEmail.isNotBlank() && e.email.trim().lowercase() == resolvedEmail))
-            }
-          }
-          if (joinedCount >= limits.max_surveys_per_user) {
-            throw quotaExceeded(
-              "Survey membership quota exceeded: maximum surveys per user reached (${limits.max_surveys_per_user})"
-            )
-          }
-        }
+        tx.checkSurveyMembershipQuota(
+          targetSurveyId = request.survey_id,
+          targetSurvey = targetSurvey,
+          matchedEntry = matchedEntry,
+          userId = userId,
+          caller = caller,
+        )
       }
       val updatedEntries =
         acl.entries.map { entry ->
@@ -276,6 +258,51 @@ internal class SurveyServiceImpl(
       commit_timestamp = ts,
     )
   }
+
+  private fun UserDataReader.checkSurveyMembershipQuota(
+    targetSurveyId: String,
+    targetSurvey: SurveyDef?,
+    matchedEntry: AclEntry,
+    userId: String,
+    caller: Caller?,
+  ) {
+    val limits = resolveEffectiveQuota(targetSurvey, targetSurvey?.organization_id)
+    if (limits.max_surveys_per_user <= 0) return
+    val resolvedUserId = userId.ifBlank { matchedEntry.user_id }
+    val resolvedEmail =
+      caller?.normalizedEmail?.takeIf { caller.emailVerified && it.isNotBlank() }
+        ?: matchedEntry.email.trim().lowercase()
+    val candidateSurveyIds = buildSet {
+      if (resolvedUserId.isNotBlank()) addAll(surveyIdsWithAclUser(resolvedUserId))
+      if (resolvedEmail.isNotBlank()) addAll(surveyIdsWithAclEmail(resolvedEmail))
+    }
+    val joinedCount = candidateSurveyIds.count { sid ->
+      sid != targetSurveyId && hasAcceptedMembership(sid, resolvedUserId, resolvedEmail)
+    }
+    if (joinedCount >= limits.max_surveys_per_user) {
+      throw quotaExceeded(
+        "Survey membership quota exceeded: maximum surveys per user reached (${limits.max_surveys_per_user})"
+      )
+    }
+  }
+
+  private fun UserDataReader.hasAcceptedMembership(
+    surveyId: String,
+    resolvedUserId: String,
+    resolvedEmail: String,
+  ): Boolean {
+    val survey = survey(surveyId) ?: return false
+    if (survey.state == SurveyState.DELETED || survey.trash_time != null) return false
+    val entries = acl(surveyId)?.entries ?: return false
+    return entries.any { entry ->
+      entry.invitation_status == AclEntry.InvitationStatus.ACCEPTED &&
+        matchesPrincipal(entry, resolvedUserId, resolvedEmail)
+    }
+  }
+
+  private fun matchesPrincipal(entry: AclEntry, userId: String, email: String): Boolean =
+    (userId.isNotBlank() && entry.user_id == userId) ||
+      (email.isNotBlank() && entry.email.trim().lowercase() == email)
 
   override suspend fun BatchGetSurveyOverviews(
     request: BatchGetSurveyOverviewsRequest
