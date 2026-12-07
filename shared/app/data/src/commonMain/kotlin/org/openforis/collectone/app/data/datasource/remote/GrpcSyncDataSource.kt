@@ -16,6 +16,7 @@ package org.openforis.collectone.app.data.datasource.remote
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CoroutineDispatcher
 import openforis.collectone.v1.data.RecordImpactEventsRequest
 import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.sync.ScopeChanges
@@ -32,6 +33,7 @@ import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
 import org.openforis.collectone.app.data.datasource.local.store.SyncTokens
 import org.openforis.collectone.app.data.mapper.ProtoRecordMapper
 import org.openforis.collectone.app.data.sync.Rebaser
+import org.openforis.collectone.app.di.DefaultAppDispatcher
 
 /** Builds, outside the transaction, the change that applies one page to the store. */
 internal typealias PageApplier<T> = suspend (List<T>) -> (LocalStoreTransaction.() -> Unit)
@@ -89,6 +91,11 @@ class GrpcSyncDataSource(
    * leaving bulk tabular/enrichment columns to be lazy-loaded on scroll by the web console tables.
    */
   internal val lazyLoadEntityProperties: Boolean = false,
+  /**
+   * Fallback dispatcher used by [fetchSeed] when the caller's coroutine context has no
+   * [kotlin.coroutines.ContinuationInterceptor] (for example bare `startCoroutine` tests).
+   */
+  internal val fallbackDispatcher: CoroutineDispatcher = DefaultAppDispatcher,
 ) {
   /** The tokens after the last applied page, mirrored from (and written through to) the store. */
   private var syncTokens = SyncTokens()

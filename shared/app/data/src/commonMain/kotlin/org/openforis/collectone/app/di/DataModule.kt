@@ -14,8 +14,8 @@
  */
 package org.openforis.collectone.app.di
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
@@ -114,10 +114,19 @@ import org.openforis.collectone.app.domain.repository.TransactionRunner
 import org.openforis.collectone.app.domain.repository.UserDataSyncRepository
 
 /**
- * The app-wide coroutine scope background work (sync, store observers, repository writes) runs in.
+ * The [CoroutineDispatcher] backing [AppScope] and fallback data-layer coroutines. Defaults to
+ * [DefaultAppDispatcher]; tests and hosts can override this qualifier in Koin to control scheduling
+ * deterministically.
+ */
+val AppDispatcher = named("AppDispatcher")
+
+/**
+ * The app-wide coroutine scope background work (sync, store observers, repository writes) runs in,
+ * backed by [AppDispatcher].
  *
- * It uses an immediate dispatcher, so writes to the in-memory store (which never suspend) complete,
- * and their results reach observers, before the call that launched them returns.
+ * Uses [DefaultAppDispatcher] unless [AppDispatcher] is overridden (`Dispatchers.Default` on
+ * Android and iOS; `Dispatchers.Unconfined` on JVM and single-threaded WasmJS so in-memory store
+ * writes complete and reach observers before the call that launched them returns).
  */
 val AppScope = named("AppScope")
 
@@ -155,7 +164,10 @@ fun dataModule(config: AppConfig): Module = module {
  * database).
  */
 private fun Module.storeDefinitions(config: AppConfig) {
-  single<CoroutineScope>(AppScope) { CoroutineScope(SupervisorJob() + Dispatchers.Unconfined) }
+  single<CoroutineDispatcher>(AppDispatcher) { DefaultAppDispatcher }
+  single<CoroutineScope>(AppScope) {
+      CoroutineScope(SupervisorJob() + get<CoroutineDispatcher>(AppDispatcher))
+    }
     .withOptions { onClose { it?.cancel() } }
   single { config }
   single<LocalStore> {
@@ -178,7 +190,7 @@ private fun Module.storeDefinitions(config: AppConfig) {
   }
   single<ConnectivityRepository> { ConnectivityRepositoryImpl() }
   // One per client session: sessions sharing this graph (the workbench) keep their own notices.
-  factory<NoticeRepository> { InMemoryNoticeRepository() }
+  factory<NoticeRepository> { InMemoryNoticeRepository(scope = get(AppScope)) }
   single<SelectionRepository> { InMemorySelectionRepository() }
   single<NavigationRepository> { InMemoryNavigationRepository() }
   single<LocationRepository> { LocationRepositoryImpl() }
@@ -208,6 +220,7 @@ private fun Module.userDataServiceDefinitions(config: AppConfig) {
         downloadedSurveysOnly = config.syncDownloadedSurveysOnly,
         trackOutbox = config.runsSyncEngine,
         lazyLoadEntityProperties = config.lazyLoadEntityProperties,
+        fallbackDispatcher = get(AppDispatcher),
       )
     }
     single<EntityTableRepository> {

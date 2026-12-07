@@ -14,8 +14,6 @@
 package org.openforis.collectone.app.data.datasource.device
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -24,6 +22,7 @@ import org.openforis.collectone.app.client.auth.AuthClient
 import org.openforis.collectone.app.client.auth.AuthenticatedCollectorProfile
 import org.openforis.collectone.app.client.auth.DevRole
 import org.openforis.collectone.app.client.auth.FakeAuthClient
+import org.openforis.collectone.app.di.defaultAppScope
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.AuthSession
 import org.openforis.collectone.app.domain.model.SignInMode
@@ -36,7 +35,7 @@ import org.openforis.collectone.app.domain.model.SimulatedRole
  */
 class AuthDataSource(
   private val client: AuthClient = FakeAuthClient(),
-  scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+  scope: CoroutineScope = defaultAppScope(),
 ) {
   /** The last signed-in profile, shown (for example on the sign-in screen) after signing out. */
   private var lastProfile: AuthProfile =

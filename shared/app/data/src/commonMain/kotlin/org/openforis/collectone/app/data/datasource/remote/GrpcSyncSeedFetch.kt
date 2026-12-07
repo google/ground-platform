@@ -14,7 +14,6 @@
 package org.openforis.collectone.app.data.datasource.remote
 
 import kotlin.coroutines.ContinuationInterceptor
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.currentCoroutineContext
@@ -30,10 +29,10 @@ import org.openforis.collectone.app.data.mapper.ProtoOrganizationMapper
  * Fetches everything a seed stores, concurrently: every scope in query mode, the full revisions of
  * the synced surveys, places, and the mutation log. Only organizations and libraries are written as
  * they arrive (see below); the rest waits for [applySeedSnapshot]. Runs on the caller's dispatcher
- * (unconfined when it has none).
+ * (falling back to [GrpcSyncDataSource.fallbackDispatcher] when it has none).
  */
 internal suspend fun GrpcSyncDataSource.fetchSeed(store: LocalStore): SeedSnapshot {
-  val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: Dispatchers.Unconfined
+  val dispatcher = currentCoroutineContext()[ContinuationInterceptor] ?: fallbackDispatcher
   return withContext(dispatcher) {
     // Organizations and libraries are small and independent of survey data, so they're stored
     // as soon as they arrive: the survey wizard's purposes don't wait for every survey's

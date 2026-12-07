@@ -14,19 +14,17 @@
 package org.openforis.collectone.app.data.repository
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.di.defaultAppScope
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 
 /** The [NoticeRepository] of one client session, kept in memory. Messages resolve on [scope]. */
-class InMemoryNoticeRepository(
-  private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
-) : NoticeRepository {
+class InMemoryNoticeRepository(private val scope: CoroutineScope = defaultAppScope()) :
+  NoticeRepository {
   private val mutableNotice = MutableStateFlow<String?>(null)
   private var resolving: Job? = null
 

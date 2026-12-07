@@ -15,8 +15,6 @@ package org.openforis.collectone.app.data.repository
 
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +32,7 @@ import org.openforis.collectone.app.data.datasource.local.session.InMemorySigned
 import org.openforis.collectone.app.data.datasource.local.session.SignedInSessionStore
 import org.openforis.collectone.app.data.datasource.local.session.StoredSignIn
 import org.openforis.collectone.app.data.error.domainResultOf
+import org.openforis.collectone.app.di.defaultAppScope
 import org.openforis.collectone.app.domain.error.DomainResult
 import org.openforis.collectone.app.domain.model.AuthProfile
 import org.openforis.collectone.app.domain.model.AuthSession
@@ -59,7 +58,7 @@ import org.openforis.collectone.app.domain.repository.AuthRepository
 class AuthRepositoryImpl(
   private val dataSource: AuthDataSource = AuthDataSource(),
   private val sessionStore: SignedInSessionStore = InMemorySignedInSessionStore(),
-  private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+  private val scope: CoroutineScope = defaultAppScope(),
   /**
    * Optional server-side access check run immediately after interactive sign-in (for example, to
    * enforce the server's passlist without shipping the passlist to clients). Rejections with
