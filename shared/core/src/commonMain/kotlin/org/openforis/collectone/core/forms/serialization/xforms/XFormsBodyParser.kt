@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.core.forms.serialization.xforms
 
+import openforis.collectone.v1.forms.ActionDef
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
@@ -41,313 +42,160 @@ internal object XFormsBodyParser {
     selectOnePaths: MutableSet<String>,
     selectMultiplePaths: MutableSet<String>,
   ): ViewDef {
-    val components =
-      parseViewComponents(
-        containerEl = bodyEl,
+    val parser =
+      DocumentBodyParser(
         rootName = rootName,
-        enclosingPath = "",
         bindIdToNodeset = bindIdToNodeset,
         repeatPaths = repeatPaths,
         selectOnePaths = selectOnePaths,
         selectMultiplePaths = selectMultiplePaths,
       )
-    return ViewDef(components = components)
+    return ViewDef(components = parser.parseViewComponents(bodyEl, enclosingPath = ""))
   }
 
-  private fun parseViewComponents(
-    containerEl: XmlElement,
-    rootName: String,
-    enclosingPath: String,
-    bindIdToNodeset: Map<String, String>,
-    repeatPaths: MutableSet<String>,
-    selectOnePaths: MutableSet<String>,
-    selectMultiplePaths: MutableSet<String>,
-  ): List<ViewComponent> = buildList {
-    for (child in containerEl.childElements) {
-      when (child.localName) {
-        "group" -> {
-          // Check if this is a wrapper group around a single <repeat> (standard XForms repeat
-          // idiom)
-          val directRepeat = child.firstChildNamed("repeat")
-          val nonLabelChildren =
-            child.childElements.filter { it.localName != "label" && it.localName != "hint" }
-          if (
-            directRepeat != null &&
-              nonLabelChildren.size == 1 &&
-              nonLabelChildren.first() === directRepeat
-          ) {
-            val groupLabel = child.firstChildNamed("label")?.let { parseLabelDef(it) }
-            val wrapperRef =
-              child.attr("ref")
-                ?: child.attr("nodeset")
-                ?: child.attr("bind")?.let { bindIdToNodeset[it] }
-                ?: ""
-            val repeatDef =
-              parseRepeatDef(
-                repeatEl = directRepeat,
-                wrapperLabel = groupLabel,
-                wrapperAppearance = child.attr("appearance") ?: "",
-                wrapperRef = wrapperRef,
-                rootName = rootName,
-                enclosingPath = enclosingPath,
-                bindIdToNodeset = bindIdToNodeset,
-                repeatPaths = repeatPaths,
-                selectOnePaths = selectOnePaths,
-                selectMultiplePaths = selectMultiplePaths,
-              )
-            add(ViewComponent(repeat = repeatDef))
-          } else {
-            val groupDef =
-              parseGroupDef(
-                groupEl = child,
-                rootName = rootName,
-                enclosingPath = enclosingPath,
-                bindIdToNodeset = bindIdToNodeset,
-                repeatPaths = repeatPaths,
-                selectOnePaths = selectOnePaths,
-                selectMultiplePaths = selectMultiplePaths,
-              )
-            add(ViewComponent(group = groupDef))
-          }
-        }
-        "repeat" -> {
-          val repeatDef =
-            parseRepeatDef(
-              repeatEl = child,
-              wrapperLabel = null,
-              wrapperAppearance = "",
-              wrapperRef = "",
-              rootName = rootName,
-              enclosingPath = enclosingPath,
-              bindIdToNodeset = bindIdToNodeset,
-              repeatPaths = repeatPaths,
-              selectOnePaths = selectOnePaths,
-              selectMultiplePaths = selectMultiplePaths,
-            )
-          add(ViewComponent(repeat = repeatDef))
-        }
-        "input",
-        "select1",
-        "select",
-        "rank",
-        "range",
-        "upload",
-        "trigger" -> {
-          val controlDef =
-            parseControlDef(
-              controlEl = child,
-              rootName = rootName,
-              enclosingPath = enclosingPath,
-              bindIdToNodeset = bindIdToNodeset,
-              selectOnePaths = selectOnePaths,
-              selectMultiplePaths = selectMultiplePaths,
-            )
-          add(ViewComponent(control = controlDef))
+  private class DocumentBodyParser(
+    private val rootName: String,
+    private val bindIdToNodeset: Map<String, String>,
+    private val repeatPaths: MutableSet<String>,
+    private val selectOnePaths: MutableSet<String>,
+    private val selectMultiplePaths: MutableSet<String>,
+  ) {
+    fun parseViewComponents(containerEl: XmlElement, enclosingPath: String): List<ViewComponent> =
+      containerEl.childElements.mapNotNull { child ->
+        when (child.localName) {
+          "group" -> parseGroupOrWrappedRepeat(child, enclosingPath)
+          "repeat" -> ViewComponent(repeat = parseRepeatDef(child, enclosingPath))
+          in CONTROL_TAGS -> ViewComponent(control = parseControlDef(child, enclosingPath))
+          else -> null
         }
       }
-    }
-  }
 
-  private fun parseGroupDef(
-    groupEl: XmlElement,
-    rootName: String,
-    enclosingPath: String,
-    bindIdToNodeset: Map<String, String>,
-    repeatPaths: MutableSet<String>,
-    selectOnePaths: MutableSet<String>,
-    selectMultiplePaths: MutableSet<String>,
-  ): GroupDef {
-    val rawRef =
-      groupEl.attr("ref")
-        ?: groupEl.attr("nodeset")
-        ?: groupEl.attr("bind")?.let { bindIdToNodeset[it] }
-        ?: ""
-    val fullPath = XFormsParseRules.resolveNodeFullPath(rawRef, rootName, enclosingPath)
-    val relativeRef = XFormsParseRules.relativizePath(fullPath, enclosingPath)
-    val nextEnclosingPath = if (fullPath.isNotEmpty()) fullPath else enclosingPath
-
-    val label = groupEl.firstChildNamed("label")?.let { parseLabelDef(it) }
-    val appearance = groupEl.attr("appearance") ?: ""
-    val intentStr = groupEl.attr("intent") ?: ""
-    val intentConfig = if (intentStr.isNotEmpty()) parseIntentString(intentStr) else null
-
-    val children =
-      parseViewComponents(
-        containerEl = groupEl,
-        rootName = rootName,
-        enclosingPath = nextEnclosingPath,
-        bindIdToNodeset = bindIdToNodeset,
-        repeatPaths = repeatPaths,
-        selectOnePaths = selectOnePaths,
-        selectMultiplePaths = selectMultiplePaths,
-      )
-
-    return GroupDef(
-      field_ref = relativeRef,
-      label = label,
-      appearance = appearance,
-      intent = intentConfig,
-      components = children,
-    )
-  }
-
-  private fun parseRepeatDef(
-    repeatEl: XmlElement,
-    wrapperLabel: LabelDef?,
-    wrapperAppearance: String,
-    wrapperRef: String,
-    rootName: String,
-    enclosingPath: String,
-    bindIdToNodeset: Map<String, String>,
-    repeatPaths: MutableSet<String>,
-    selectOnePaths: MutableSet<String>,
-    selectMultiplePaths: MutableSet<String>,
-  ): RepeatDef {
-    val rawNodeset =
-      repeatEl.attr("nodeset")
-        ?: repeatEl.attr("ref")
-        ?: repeatEl.attr("bind")?.let { bindIdToNodeset[it] }
-        ?: wrapperRef
-    val fullPath = XFormsParseRules.resolveNodeFullPath(rawNodeset, rootName, enclosingPath)
-    if (fullPath.isNotEmpty()) {
-      repeatPaths.add(fullPath)
-    }
-    val relativeRef = XFormsParseRules.relativizePath(fullPath, enclosingPath)
-    val nextEnclosingPath = if (fullPath.isNotEmpty()) fullPath else enclosingPath
-
-    val label = repeatEl.firstChildNamed("label")?.let { parseLabelDef(it) } ?: wrapperLabel
-    val appearance = repeatEl.attr("appearance") ?: wrapperAppearance
-    val countExpr = repeatEl.attr("count") ?: repeatEl.attr("jr:count") ?: ""
-    val noAddRemove =
-      XFormsParseRules.parseBoolExpr(
-        repeatEl.attr("noAddRemove") ?: repeatEl.attr("jr:noAddRemove")
-      )
-
-    val actions =
-      repeatEl.childElements
-        .filter { it.localName == "setvalue" || it.localName == "setgeopoint" }
-        .map {
-          XFormsModelParser.parseActionDef(
-            actionEl = it,
-            rootName = rootName,
-            enclosingPath = nextEnclosingPath,
-            bindIdToNodeset = bindIdToNodeset,
+    private fun parseGroupOrWrappedRepeat(
+      groupEl: XmlElement,
+      enclosingPath: String,
+    ): ViewComponent {
+      // Check if this is a wrapper group around a single <repeat> (standard XForms repeat idiom).
+      val directRepeat = groupEl.firstChildNamed("repeat")
+      if (directRepeat != null && isSingleRepeatWrapper(groupEl, directRepeat)) {
+        val repeatDef =
+          parseRepeatDef(
+            repeatEl = directRepeat,
+            enclosingPath = enclosingPath,
+            wrapperLabel = groupEl.firstChildNamed("label")?.let { parseLabelDef(it) },
+            wrapperAppearance = groupEl.attr("appearance").orEmpty(),
+            wrapperRef = resolveRawRef(groupEl),
           )
-        }
+        return ViewComponent(repeat = repeatDef)
+      }
+      return ViewComponent(group = parseGroupDef(groupEl, enclosingPath))
+    }
 
-    val children =
-      parseViewComponents(
-        containerEl = repeatEl,
-        rootName = rootName,
-        enclosingPath = nextEnclosingPath,
-        bindIdToNodeset = bindIdToNodeset,
-        repeatPaths = repeatPaths,
-        selectOnePaths = selectOnePaths,
-        selectMultiplePaths = selectMultiplePaths,
+    private fun isSingleRepeatWrapper(groupEl: XmlElement, directRepeat: XmlElement): Boolean {
+      val nonLabelChildren =
+        groupEl.childElements.filter { it.localName != "label" && it.localName != "hint" }
+      return nonLabelChildren.size == 1 && nonLabelChildren.first() === directRepeat
+    }
+
+    private fun parseGroupDef(groupEl: XmlElement, enclosingPath: String): GroupDef {
+      val fullPath =
+        XFormsParseRules.resolveNodeFullPath(resolveRawRef(groupEl), rootName, enclosingPath)
+      val nextEnclosingPath = fullPath.ifEmpty { enclosingPath }
+      return GroupDef(
+        field_ref = XFormsParseRules.relativizePath(fullPath, enclosingPath),
+        label = groupEl.firstChildNamed("label")?.let { parseLabelDef(it) },
+        appearance = groupEl.attr("appearance").orEmpty(),
+        intent = parseOptionalIntent(groupEl),
+        components = parseViewComponents(groupEl, nextEnclosingPath),
       )
+    }
 
-    return RepeatDef(
-      field_ref = relativeRef,
-      label = label,
-      appearance = appearance,
-      count_expression = countExpr,
-      no_add_remove = noAddRemove,
-      components = children,
-      actions = actions,
-    )
-  }
+    private fun parseRepeatDef(
+      repeatEl: XmlElement,
+      enclosingPath: String,
+      wrapperLabel: LabelDef? = null,
+      wrapperAppearance: String = "",
+      wrapperRef: String = "",
+    ): RepeatDef {
+      val rawNodeset = resolveRawRef(repeatEl, nodesetFirst = true, fallback = wrapperRef)
+      val fullPath = XFormsParseRules.resolveNodeFullPath(rawNodeset, rootName, enclosingPath)
+      if (fullPath.isNotEmpty()) {
+        repeatPaths.add(fullPath)
+      }
+      val nextEnclosingPath = fullPath.ifEmpty { enclosingPath }
+      return RepeatDef(
+        field_ref = XFormsParseRules.relativizePath(fullPath, enclosingPath),
+        label = repeatEl.firstChildNamed("label")?.let { parseLabelDef(it) } ?: wrapperLabel,
+        appearance = repeatEl.attr("appearance") ?: wrapperAppearance,
+        count_expression = (repeatEl.attr("count") ?: repeatEl.attr("jr:count")).orEmpty(),
+        no_add_remove =
+          XFormsParseRules.parseBoolExpr(
+            repeatEl.attr("noAddRemove") ?: repeatEl.attr("jr:noAddRemove")
+          ),
+        components = parseViewComponents(repeatEl, nextEnclosingPath),
+        actions = parseNestedActions(repeatEl, nextEnclosingPath),
+      )
+    }
 
-  private fun parseControlDef(
-    controlEl: XmlElement,
-    rootName: String,
-    enclosingPath: String,
-    bindIdToNodeset: Map<String, String>,
-    selectOnePaths: MutableSet<String>,
-    selectMultiplePaths: MutableSet<String>,
-  ): ControlDef {
-    val rawRef =
-      controlEl.attr("ref")
-        ?: controlEl.attr("nodeset")
-        ?: controlEl.attr("bind")?.let { bindIdToNodeset[it] }
-        ?: ""
-    val fullPath = XFormsParseRules.resolveNodeFullPath(rawRef, rootName, enclosingPath)
-    val relativeRef = XFormsParseRules.relativizePath(fullPath, enclosingPath)
+    private fun parseControlDef(controlEl: XmlElement, enclosingPath: String): ControlDef {
+      val fullPath =
+        XFormsParseRules.resolveNodeFullPath(resolveRawRef(controlEl), rootName, enclosingPath)
+      val controlType = resolveControlType(controlEl.localName, fullPath)
+      return ControlDef(
+        field_ref = XFormsParseRules.relativizePath(fullPath, enclosingPath),
+        type = controlType,
+        label = controlEl.firstChildNamed("label")?.let { parseLabelDef(it) },
+        hint = controlEl.firstChildNamed("hint")?.let { parseLabelDef(it) },
+        appearance = controlEl.attr("appearance").orEmpty(),
+        choices = parseChoices(controlEl),
+        itemset =
+          controlEl.firstChildNamed("itemset")?.let { XFormsItemsetParser.parseItemsetDef(it) },
+        range_config =
+          if (controlType == ControlType.CONTROL_RANGE) parseRangeConfig(controlEl) else null,
+        media_type = controlEl.attr("mediatype").orEmpty(),
+        intent = parseOptionalIntent(controlEl),
+        actions = parseNestedActions(controlEl, enclosingPath),
+        geo_config = parseGeoConfig(controlEl),
+      )
+    }
 
-    val controlType =
-      when (controlEl.localName) {
-        "input" -> ControlType.CONTROL_INPUT
-        "select1" -> {
-          if (fullPath.isNotEmpty()) selectOnePaths.add(fullPath)
-          ControlType.CONTROL_SELECT_ONE
+    private fun resolveControlType(localName: String, fullPath: String): ControlType {
+      val type =
+        when (localName) {
+          "input" -> ControlType.CONTROL_INPUT
+          "select1" -> ControlType.CONTROL_SELECT_ONE
+          "select" -> ControlType.CONTROL_SELECT_MULTIPLE
+          "rank" -> ControlType.CONTROL_RANK
+          "range" -> ControlType.CONTROL_RANGE
+          "upload" -> ControlType.CONTROL_UPLOAD
+          "trigger" -> ControlType.CONTROL_TRIGGER
+          else -> ControlType.CONTROL_TYPE_UNSPECIFIED
         }
-        "select" -> {
-          if (fullPath.isNotEmpty()) selectMultiplePaths.add(fullPath)
-          ControlType.CONTROL_SELECT_MULTIPLE
+      if (fullPath.isNotEmpty()) {
+        when (type) {
+          ControlType.CONTROL_SELECT_ONE -> selectOnePaths.add(fullPath)
+          ControlType.CONTROL_SELECT_MULTIPLE,
+          ControlType.CONTROL_RANK -> selectMultiplePaths.add(fullPath)
+          else -> Unit
         }
-        "rank" -> {
-          if (fullPath.isNotEmpty()) selectMultiplePaths.add(fullPath)
-          ControlType.CONTROL_RANK
-        }
-        "range" -> ControlType.CONTROL_RANGE
-        "upload" -> ControlType.CONTROL_UPLOAD
-        "trigger" -> ControlType.CONTROL_TRIGGER
-        else -> ControlType.CONTROL_TYPE_UNSPECIFIED
       }
+      return type
+    }
 
-    val label = controlEl.firstChildNamed("label")?.let { parseLabelDef(it) }
-    val hint = controlEl.firstChildNamed("hint")?.let { parseLabelDef(it) }
-    val appearance = controlEl.attr("appearance") ?: ""
-    val mediaType = controlEl.attr("mediatype") ?: ""
+    private fun resolveRawRef(
+      element: XmlElement,
+      nodesetFirst: Boolean = false,
+      fallback: String = "",
+    ): String {
+      val primary = if (nodesetFirst) element.attr("nodeset") else element.attr("ref")
+      val secondary = if (nodesetFirst) element.attr("ref") else element.attr("nodeset")
+      return primary ?: secondary ?: element.attr("bind")?.let { bindIdToNodeset[it] } ?: fallback
+    }
 
-    // Choices (<item>)
-    val choices =
-      controlEl.childrenNamed("item").map { itemEl ->
-        val itemLabel = itemEl.firstChildNamed("label")?.let { parseLabelDef(it) }
-        val itemVal = itemEl.firstChildNamed("value")?.textContent?.trim() ?: ""
-        ChoiceItem(value_ = itemVal, label = itemLabel)
-      }
-
-    // Dynamic Itemset (<itemset>)
-    val itemsetEl = controlEl.firstChildNamed("itemset")
-    val itemset = itemsetEl?.let { XFormsItemsetParser.parseItemsetDef(it) }
-
-    // Range configuration
-    val rangeConfig =
-      if (controlType == ControlType.CONTROL_RANGE) {
-        RangeConfig(
-          start = controlEl.attr("start")?.toDoubleOrNull() ?: 0.0,
-          end = controlEl.attr("end")?.toDoubleOrNull() ?: 0.0,
-          step = controlEl.attr("step")?.toDoubleOrNull() ?: 0.0,
-          tick_interval =
-            (controlEl.attr("tick-interval") ?: controlEl.attr("odk:tick-interval"))
-              ?.toDoubleOrNull() ?: 0.0,
-        )
-      } else {
-        null
-      }
-
-    // Geo configuration
-    val accThresh = controlEl.attr("accuracyThreshold")?.toDoubleOrNull()
-    val warnThresh = controlEl.attr("unacceptableAccuracyThreshold")?.toDoubleOrNull()
-    val allowMock = controlEl.attr("allowMockAccuracy")
-    val geoConfig =
-      if (accThresh != null || warnThresh != null || allowMock != null) {
-        GeoConfig(
-          accuracy_threshold_meters = accThresh ?: 0.0,
-          warning_threshold_meters = warnThresh ?: 0.0,
-          allow_mock_accuracy = XFormsParseRules.parseBoolAttr(allowMock),
-        )
-      } else {
-        null
-      }
-
-    // Intent configuration
-    val intentStr = controlEl.attr("intent") ?: ""
-    val intentConfig = if (intentStr.isNotEmpty()) parseIntentString(intentStr) else null
-
-    // Control-level nested actions
-    val actions =
-      controlEl.childElements
+    private fun parseNestedActions(
+      containerEl: XmlElement,
+      enclosingPath: String,
+    ): List<ActionDef> =
+      containerEl.childElements
         .filter { it.localName == "setvalue" || it.localName == "setgeopoint" }
         .map {
           XFormsModelParser.parseActionDef(
@@ -357,21 +205,44 @@ internal object XFormsBodyParser {
             bindIdToNodeset = bindIdToNodeset,
           )
         }
+  }
 
-    return ControlDef(
-      field_ref = relativeRef,
-      type = controlType,
-      label = label,
-      hint = hint,
-      appearance = appearance,
-      choices = choices,
-      itemset = itemset,
-      range_config = rangeConfig,
-      media_type = mediaType,
-      intent = intentConfig,
-      actions = actions,
-      geo_config = geoConfig,
+  private val CONTROL_TAGS =
+    setOf("input", "select1", "select", "rank", "range", "upload", "trigger")
+
+  private fun parseChoices(controlEl: XmlElement): List<ChoiceItem> =
+    controlEl.childrenNamed("item").map { itemEl ->
+      ChoiceItem(
+        value_ = itemEl.firstChildNamed("value")?.textContent?.trim().orEmpty(),
+        label = itemEl.firstChildNamed("label")?.let { parseLabelDef(it) },
+      )
+    }
+
+  private fun parseRangeConfig(controlEl: XmlElement): RangeConfig =
+    RangeConfig(
+      start = controlEl.attr("start")?.toDoubleOrNull() ?: 0.0,
+      end = controlEl.attr("end")?.toDoubleOrNull() ?: 0.0,
+      step = controlEl.attr("step")?.toDoubleOrNull() ?: 0.0,
+      tick_interval =
+        (controlEl.attr("tick-interval") ?: controlEl.attr("odk:tick-interval"))?.toDoubleOrNull()
+          ?: 0.0,
     )
+
+  private fun parseGeoConfig(controlEl: XmlElement): GeoConfig? {
+    val accThresh = controlEl.attr("accuracyThreshold")?.toDoubleOrNull()
+    val warnThresh = controlEl.attr("unacceptableAccuracyThreshold")?.toDoubleOrNull()
+    val allowMock = controlEl.attr("allowMockAccuracy")
+    if (accThresh == null && warnThresh == null && allowMock == null) return null
+    return GeoConfig(
+      accuracy_threshold_meters = accThresh ?: 0.0,
+      warning_threshold_meters = warnThresh ?: 0.0,
+      allow_mock_accuracy = XFormsParseRules.parseBoolAttr(allowMock),
+    )
+  }
+
+  private fun parseOptionalIntent(element: XmlElement): IntentConfig? {
+    val intentStr = element.attr("intent").orEmpty()
+    return if (intentStr.isNotEmpty()) parseIntentString(intentStr) else null
   }
 
   private fun parseLabelDef(labelEl: XmlElement): LabelDef {
