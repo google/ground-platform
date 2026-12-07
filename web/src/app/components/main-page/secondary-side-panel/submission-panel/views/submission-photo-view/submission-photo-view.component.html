@@ -25,9 +25,11 @@ limitations under the License.
 <ng-template #loading>
   <div *ngIf="unavailable(); else spinner" class="submission-img-unavailable">
     <mat-icon>image_not_supported</mat-icon>
-    <span i18n="@@app.labels.submissionPhotoUnavailable">
-      Photo unavailable. It may not have been uploaded yet, for example if the
-      device was waiting for a Wi-Fi connection.
+    <span>
+      <ng-container i18n="@@app.labels.submissionPhotoUnavailable"
+        >Photo unavailable. It may not have been uploaded yet, for example if
+        the device was waiting for a Wi-Fi connection.</ng-container
+      >
     </span>
   </div>
   <ng-template #spinner>

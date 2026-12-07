@@ -51,9 +51,10 @@
       <mat-option
         *ngIf="selectedTaskHasOtherOption"
         [value]="OTHER_OPTION_ID"
-        i18n="@@app.taskEditor.condition.otherOption"
       >
-        Other
+        <ng-container i18n="@@app.taskEditor.condition.otherOption"
+          >Other</ng-container
+        >
       </mat-option>
     </mat-select>
 
