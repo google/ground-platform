@@ -43,19 +43,21 @@ class InviteOrganizationMemberUseCase(private val organizationRepository: Organi
     role: OrganizationRole = OrganizationRole.MEMBER,
   ): DomainMessage? {
     val normalized = normalizeEmail(email)
-    if (!EMAIL_PATTERN.matches(normalized)) {
-      return OrganizationError.INVALID_EMAIL.message()
-    }
-    if (organization == null) return OrganizationError.ORGANIZATION_NOT_FOUND.message()
-    if (organization.isSynthetic && role != OrganizationRole.MANAGER) {
-      return OrganizationError.EVERYONE_ALREADY_MEMBER.message(organization.name)
-    }
-    val existing = organization.member(normalized) ?: return null
-    return when (existing.status) {
-      MembershipStatus.ACTIVE -> OrganizationError.ALREADY_MEMBER.message(existing.displayName)
-      MembershipStatus.INVITED -> OrganizationError.ALREADY_INVITED.message(existing.email)
-      MembershipStatus.REQUESTED ->
-        OrganizationError.ALREADY_REQUESTED.message(existing.displayName)
+    return when {
+      !EMAIL_PATTERN.matches(normalized) -> OrganizationError.INVALID_EMAIL.message()
+      organization == null -> OrganizationError.ORGANIZATION_NOT_FOUND.message()
+      organization.isSynthetic && role != OrganizationRole.MANAGER ->
+        OrganizationError.EVERYONE_ALREADY_MEMBER.message(organization.name)
+      else ->
+        organization.member(normalized)?.let { existing ->
+          when (existing.status) {
+            MembershipStatus.ACTIVE ->
+              OrganizationError.ALREADY_MEMBER.message(existing.displayName)
+            MembershipStatus.INVITED -> OrganizationError.ALREADY_INVITED.message(existing.email)
+            MembershipStatus.REQUESTED ->
+              OrganizationError.ALREADY_REQUESTED.message(existing.displayName)
+          }
+        }
     }
   }
 

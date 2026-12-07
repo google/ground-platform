@@ -27,6 +27,7 @@ import org.openforis.collectone.app.domain.model.editor.derivation.SamplePlotDat
 import org.openforis.collectone.app.domain.model.editor.isoUtc
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.core.sampling.GeneratedPlot
+import org.openforis.collectone.core.sampling.SampleDesign
 import org.openforis.collectone.core.sampling.SampleEstimate
 import org.openforis.collectone.core.sampling.SamplingArea
 import org.openforis.collectone.core.sampling.SamplingEngine
@@ -119,66 +120,88 @@ class GenerateSamplePlotsUseCase(
     onProgress: (plotsSoFar: Int, expectedPlots: Int) -> Unit = { _, _ -> },
   ): Result {
     val config = dataset.generator ?: return Result.Failed(SamplingMessage.NO_DESIGN.message())
-    val area =
-      when (val result = samplingArea(config, surveyArea, datasets)) {
-        is SamplingAreaResult.Unavailable -> return Result.Failed(result.message)
-        is SamplingAreaResult.Ready -> result.area
-      }
+    return when (val result = samplingArea(config, surveyArea, datasets)) {
+      is SamplingAreaResult.Unavailable -> Result.Failed(result.message)
+      is SamplingAreaResult.Ready -> generateInArea(dataset, config, result.area, onProgress)
+    }
+  }
+
+  private suspend fun generateInArea(
+    dataset: EntityDataset,
+    config: SampleDesignConfig,
+    area: SamplingArea,
+    onProgress: (plotsSoFar: Int, expectedPlots: Int) -> Unit,
+  ): Result {
     val design = config.toSampleDesign()
     val inputHash = SampleDesignInputs.hash(area, config)
-    val plots = ArrayList<GeneratedPlot>()
-    try {
-      // Any other failure of the estimate is reported like a failure to generate, below.
-      val expected =
-        try {
-          engine.estimate(area, design).estimatedPlotCount
-        } catch (ignored: IllegalArgumentException) {
-          0
-        }
-      onProgress(0, expected)
-      yieldBetweenChunks()
-      val chunks = engine.generateChunks(area, design).iterator()
-      while (true) {
-        currentCoroutineContext().ensureActive()
-        if (!chunks.hasNext()) break
-        plots.addAll(chunks.next())
-        onProgress(plots.size, expected)
-        yieldBetweenChunks()
+    val plots =
+      try {
+        collectPlots(area, design, onProgress)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: SamplingException) {
+        return samplingFailure(e)
+      } catch (e: Exception) {
+        return unexpectedFailure(e)
       }
-      currentCoroutineContext().ensureActive()
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: SamplingException) {
-      // The design can't be satisfied (e.g. too many plots, or they can't fit that far apart).
-      val message = e.message.orEmpty()
-      return when {
-        message.isBlank() -> Result.Failed(SamplingMessage.CANT_GENERATE_DESIGN.message())
-        message.endsWith('.') -> Result.DesignRejected(message)
-        else -> Result.DesignRejected("$message.")
-      }
-    } catch (e: Throwable) {
-      return Result.Failed(
-        e.message
-          ?.takeIf { it.isNotBlank() }
-          ?.let { SamplingMessage.GENERATE_FAILED_WITH_REASON.message(it) }
-          ?: SamplingMessage.GENERATE_FAILED.message()
-      )
+    return if (plots.isEmpty()) {
+      Result.Failed(SamplingMessage.NO_PLOTS_FIT.message())
+    } else {
+      val generated =
+        dataset.copy(
+          rows = SamplePlotRows.toRows(dataset.key, plots, previous = dataset.rows),
+          geometryType = config.geometryType,
+          generator =
+            config.copy(lastRun = GenerationRecord(isoUtc(clock.now()), inputHash, plots.size)),
+        )
+      Result.Generated(SamplePlotDatasets.normalizeSamplePlotDataset(generated), plots.size)
     }
-    if (plots.isEmpty()) {
-      return Result.Failed(SamplingMessage.NO_PLOTS_FIT.message())
-    }
-    val generated =
-      dataset.copy(
-        rows = SamplePlotRows.toRows(dataset.key, plots, previous = dataset.rows),
-        geometryType = config.geometryType,
-        generator =
-          config.copy(lastRun = GenerationRecord(isoUtc(clock.now()), inputHash, plots.size)),
-      )
-    return Result.Generated(
-      SamplePlotDatasets.normalizeSamplePlotDataset(generated),
-      plots.size,
-    )
   }
+
+  private suspend fun collectPlots(
+    area: SamplingArea,
+    design: SampleDesign,
+    onProgress: (plotsSoFar: Int, expectedPlots: Int) -> Unit,
+  ): List<GeneratedPlot> {
+    // Any other failure of the estimate is reported like a failure to generate, by the caller.
+    val expected =
+      try {
+        engine.estimate(area, design).estimatedPlotCount
+      } catch (ignored: IllegalArgumentException) {
+        0
+      }
+    val plots = ArrayList<GeneratedPlot>()
+    onProgress(0, expected)
+    yieldBetweenChunks()
+    val chunks = engine.generateChunks(area, design).iterator()
+    while (true) {
+      currentCoroutineContext().ensureActive()
+      if (!chunks.hasNext()) break
+      plots.addAll(chunks.next())
+      onProgress(plots.size, expected)
+      yieldBetweenChunks()
+    }
+    currentCoroutineContext().ensureActive()
+    return plots
+  }
+
+  private fun samplingFailure(e: SamplingException): Result.Failure {
+    // The design can't be satisfied (e.g. too many plots, or they can't fit that far apart).
+    val message = e.message.orEmpty()
+    return when {
+      message.isBlank() -> Result.Failed(SamplingMessage.CANT_GENERATE_DESIGN.message())
+      message.endsWith('.') -> Result.DesignRejected(message)
+      else -> Result.DesignRejected("$message.")
+    }
+  }
+
+  private fun unexpectedFailure(e: Exception): Result.Failed =
+    Result.Failed(
+      e.message
+        ?.takeIf { it.isNotBlank() }
+        ?.let { SamplingMessage.GENERATE_FAILED_WITH_REASON.message(it) }
+        ?: SamplingMessage.GENERATE_FAILED.message()
+    )
 
   private fun readyArea(
     config: SampleDesignConfig,

@@ -112,31 +112,36 @@ object ImportDates {
     return DateColumn(iso, ambiguous)
   }
 
-  private fun shape(v: String): Shape? {
-    YEAR_FIRST.matchEntire(v)?.let { m ->
-      // Group 2 is the separator.
-      val groups = m.groupValues
-      return exact(groups[1].toInt(), groups[3].toInt(), groups[4].toInt())
-    }
-    YEAR_LAST.matchEntire(v)?.let { m ->
-      val groups = m.groupValues
-      val a = groups[1]
-      val sep = groups[2]
-      val b = groups[3]
-      val y = groups[4]
-      if (y.length == 2 && sep == ".") return null // Too much like a version number.
-      val year = if (y.length == 2) expandYear(y.toInt()) else y.toInt()
-      return Shape.Numeric(a.toInt(), b.toInt(), year)
-    }
-    DAY_MONTH_NAME.matchEntire(v)?.let { m ->
-      val (d, name, y) = m.destructured
-      return exact(y.toInt(), month(name) ?: return null, d.toInt())
-    }
-    MONTH_NAME_DAY.matchEntire(v)?.let { m ->
-      val (name, d, y) = m.destructured
-      return exact(y.toInt(), month(name) ?: return null, d.toInt())
-    }
-    return null
+  private fun shape(v: String): Shape? =
+    parseYearFirst(v) ?: parseYearLast(v) ?: parseDayMonthName(v) ?: parseMonthNameDay(v)
+
+  private fun parseYearFirst(v: String): Shape? {
+    val groups = YEAR_FIRST.matchEntire(v)?.groupValues ?: return null
+    // Group 2 is the separator.
+    return exact(groups[1].toInt(), groups[3].toInt(), groups[4].toInt())
+  }
+
+  private fun parseYearLast(v: String): Shape? {
+    val groups = YEAR_LAST.matchEntire(v)?.groupValues ?: return null
+    val a = groups[1]
+    val sep = groups[2]
+    val b = groups[3]
+    val y = groups[4]
+    if (y.length == 2 && sep == ".") return null // Too much like a version number.
+    val year = if (y.length == 2) expandYear(y.toInt()) else y.toInt()
+    return Shape.Numeric(a.toInt(), b.toInt(), year)
+  }
+
+  private fun parseDayMonthName(v: String): Shape? {
+    val match = DAY_MONTH_NAME.matchEntire(v) ?: return null
+    val (d, name, y) = match.destructured
+    return month(name)?.let { exact(y.toInt(), it, d.toInt()) }
+  }
+
+  private fun parseMonthNameDay(v: String): Shape? {
+    val match = MONTH_NAME_DAY.matchEntire(v) ?: return null
+    val (name, d, y) = match.destructured
+    return month(name)?.let { exact(y.toInt(), it, d.toInt()) }
   }
 
   private fun exact(year: Int, month: Int, day: Int): Shape? =

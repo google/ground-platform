@@ -87,22 +87,23 @@ class InviteCollaboratorUseCase(private val newInviteToken: () -> String = Invit
     cachedOn: String = "",
   ): Outcome {
     val name = displayName.trim()
-    if (name.isEmpty()) return Outcome.Rejected(Rejection.NAME_REQUIRED)
-    val person =
-      sharing.collaborators.firstOrNull { it.email == email }
-        ?: return Outcome.Rejected(Rejection.NOT_INVITED)
-    if (person.status == InvitationStatus.ACCEPTED)
-      return Outcome.Rejected(Rejection.ALREADY_JOINED)
-    return Outcome.Updated(
-      sharing.update(email) {
-        it.copy(
-          status = InvitationStatus.ACCEPTED,
-          inviteToken = null,
-          userId = "uid-${email.substringBefore('@').replace('.', '-')}",
-          profile = CachedProfile(name, photoUrl, cachedOn),
+    val person = sharing.collaborators.firstOrNull { it.email == email }
+    return when {
+      name.isEmpty() -> Outcome.Rejected(Rejection.NAME_REQUIRED)
+      person == null -> Outcome.Rejected(Rejection.NOT_INVITED)
+      person.status == InvitationStatus.ACCEPTED -> Outcome.Rejected(Rejection.ALREADY_JOINED)
+      else ->
+        Outcome.Updated(
+          sharing.update(email) {
+            it.copy(
+              status = InvitationStatus.ACCEPTED,
+              inviteToken = null,
+              userId = "uid-${email.substringBefore('@').replace('.', '-')}",
+              profile = CachedProfile(name, photoUrl, cachedOn),
+            )
+          }
         )
-      }
-    )
+    }
   }
 
   private fun SharingSettings.update(

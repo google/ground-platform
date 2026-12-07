@@ -79,38 +79,46 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
    * meaning, which needs a new concept).
    */
   fun conceptError(concept: LibraryConcept, library: OrganizationLibrary, isNew: Boolean): String? {
-    LibraryIds.conceptIdError(concept.id, library.organizationId)?.let {
-      return it
-    }
-    if (concept.label.isBlank) return "Enter a label."
+    val idError = LibraryIds.conceptIdError(concept.id, library.organizationId)
     val existing = library.concept(concept.id)
-    if (isNew && existing != null) return "A concept with the ID ${concept.id} already exists."
-    if (!isNew && existing == null) return "This concept no longer exists."
-    if (concept.dataType.hasCodeList && concept.codeList.isEmpty()) {
-      return "Add at least one value to the list."
-    }
+    return idError
+      ?: when {
+        concept.label.isBlank -> "Enter a label."
+        isNew && existing != null -> "A concept with the ID ${concept.id} already exists."
+        !isNew && existing == null -> "This concept no longer exists."
+        else -> codeListError(concept) ?: existing?.let { conceptUpdateError(it, concept) }
+      }
+  }
+
+  private fun codeListError(concept: LibraryConcept): String? {
     val codes = concept.codeList.map { it.code }
-    if (codes.any { !LibraryIds.isValidName(it) }) {
-      return "List values use lowercase letters, numbers, and underscores, for example oil_palm."
+    return when {
+      concept.dataType.hasCodeList && concept.codeList.isEmpty() ->
+        "Add at least one value to the list."
+      codes.any { !LibraryIds.isValidName(it) } ->
+        "List values use lowercase letters, numbers, and underscores, for example oil_palm."
+      codes.toSet().size != codes.size -> "List values must be unique."
+      concept.codeList.any { it.label.isBlank } -> "Enter a label for every list value."
+      else -> null
     }
-    if (codes.toSet().size != codes.size) return "List values must be unique."
-    if (concept.codeList.any { it.label.isBlank }) return "Enter a label for every list value."
-    if (existing != null) {
-      val removed = existing.codeList.map { it.code } - codes.toSet()
-      if (removed.isNotEmpty()) {
-        return "List values can't be removed (${removed.joinToString()}). Deprecate the concept " +
+  }
+
+  private fun conceptUpdateError(existing: LibraryConcept, concept: LibraryConcept): String? {
+    val codes = concept.codeList.map { it.code }.toSet()
+    val removed = existing.codeList.map { it.code } - codes
+    val changesMeaning =
+      existing.dataType != concept.dataType ||
+        existing.unit != concept.unit ||
+        existing.aggregation != concept.aggregation
+    return when {
+      removed.isNotEmpty() ->
+        "List values can't be removed (${removed.joinToString()}). Deprecate the concept " +
           "and create a new one instead."
-      }
-      val changesMeaning =
-        existing.dataType != concept.dataType ||
-          existing.unit != concept.unit ||
-          existing.aggregation != concept.aggregation
-      if (existing.status != LibraryStatus.DRAFT && changesMeaning) {
-        return "Changing the data type, unit, or aggregation changes what the concept means. " +
+      existing.status != LibraryStatus.DRAFT && changesMeaning ->
+        "Changing the data type, unit, or aggregation changes what the concept means. " +
           "Create a new concept instead."
-      }
+      else -> null
     }
-    return null
   }
 
   /**

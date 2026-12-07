@@ -82,16 +82,10 @@ object SuggestedGridSpacing {
       after.datasets.map { dataset ->
         val config = dataset.generator
         if (config == null || !config.gridSpacingAuto) return@map dataset
-        if (config.lastRun != null) {
-          val previous = before.datasets.firstOrNull { it.key == dataset.key }?.generator
-          if (
-            previous == null ||
-              previous.gridSpacingAuto &&
-                previous.areaSource == config.areaSource &&
-                areaGeometry(before, config) == areaGeometry(after, config)
-          ) {
-            return@map dataset
-          }
+        if (
+          config.lastRun != null && !shouldRecomputeExisting(before, after, dataset.key, config)
+        ) {
+          return@map dataset
         }
         val area =
           SamplingAreas.samplingArea(config, after.details.surveyArea, after.datasets)
@@ -102,6 +96,18 @@ object SuggestedGridSpacing {
         dataset.copy(generator = config.copy(gridSpacingM = spacing))
       }
     return if (changed) after.copy(datasets = datasets) else after
+  }
+
+  private fun shouldRecomputeExisting(
+    before: SurveyEditorDraft,
+    after: SurveyEditorDraft,
+    datasetKey: String,
+    config: SampleDesignConfig,
+  ): Boolean {
+    val previous = before.datasets.firstOrNull { it.key == datasetKey }?.generator ?: return false
+    return !previous.gridSpacingAuto ||
+      previous.areaSource != config.areaSource ||
+      areaGeometry(before, config) != areaGeometry(after, config)
   }
 
   /** The geometry [config] samples from in [draft], for detecting changes to the area. */

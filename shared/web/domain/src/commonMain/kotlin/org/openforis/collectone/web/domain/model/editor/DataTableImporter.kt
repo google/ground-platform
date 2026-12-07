@@ -105,19 +105,7 @@ object DataTableImporter {
       else guessColumn(column, dateOrder)
     }
     val labels = header.map { it.trim() }
-    val properties = buildList {
-      if (!idIsUsableKey) add(EntityProperty(keyProperty, "Row ID", required = true))
-      names.forEachIndexed { i, name ->
-        add(
-          EntityProperty(
-            name = name,
-            label = labels[i].ifBlank { name },
-            type = guesses[i].type,
-            required = name == keyProperty,
-          )
-        )
-      }
-    }
+    val properties = buildProperties(names, labels, guesses, keyProperty, idIsUsableKey)
     val ambiguousDateColumns =
       names.indices.filter { guesses[it].ambiguousDates }.map { labels[it].ifBlank { names[it] } }
     if (ambiguousDateColumns.isNotEmpty()) {
@@ -128,16 +116,7 @@ object DataTableImporter {
         )
     }
     val labelProperty = names.firstOrNull { it == "name" } ?: keyProperty
-    val rows =
-      cells.indices.map { r ->
-        buildMap {
-          if (!idIsUsableKey) put(keyProperty, "R-${(r + 1).toString().padStart(4, '0')}")
-          names.forEachIndexed { i, name ->
-            val value = guesses[i].values[r]
-            if (value.isNotEmpty()) put(name, value)
-          }
-        }
-      }
+    val rows = buildRows(cells.size, names, guesses, keyProperty, idIsUsableKey)
     return DataTableImportResult(
       DataTableImportPlan(
         name = fileName.substringBeforeLast('.').ifBlank { "Imported data table" },
@@ -152,6 +131,43 @@ object DataTableImporter {
     )
   }
 
+  private fun buildProperties(
+    names: List<String>,
+    labels: List<String>,
+    guesses: List<ColumnGuess>,
+    keyProperty: String,
+    idIsUsableKey: Boolean,
+  ): List<EntityProperty> = buildList {
+    if (!idIsUsableKey) add(EntityProperty(keyProperty, "Row ID", required = true))
+    names.forEachIndexed { i, name ->
+      add(
+        EntityProperty(
+          name = name,
+          label = labels[i].ifBlank { name },
+          type = guesses[i].type,
+          required = name == keyProperty,
+        )
+      )
+    }
+  }
+
+  private fun buildRows(
+    rowCount: Int,
+    names: List<String>,
+    guesses: List<ColumnGuess>,
+    keyProperty: String,
+    idIsUsableKey: Boolean,
+  ): List<Map<String, String>> =
+    (0 until rowCount).map { r ->
+      buildMap {
+        if (!idIsUsableKey) put(keyProperty, "R-${(r + 1).toString().padStart(4, '0')}")
+        names.forEachIndexed { i, name ->
+          val value = guesses[i].values[r]
+          if (value.isNotEmpty()) put(name, value)
+        }
+      }
+    }
+
   /**
    * Guesses the most specific type accepting every non-blank value in [values]: Integer, Decimal,
    * Yes / No, Date (see [ImportDates]), else Text. Values with leading zeros (codes like `007`)
@@ -161,21 +177,21 @@ object DataTableImporter {
     val present = values.filter { it.isNotBlank() }
     if (present.isEmpty()) return ColumnGuess(PropertyType.TEXT, values)
     val hasLeadingZero = present.any { it.length > 1 && it.startsWith("0") && it[1] != '.' }
-    if (!hasLeadingZero) {
-      if (present.all { PropertyType.INTEGER.accepts(it) }) {
-        return ColumnGuess(PropertyType.INTEGER, values)
+    val numericType =
+      when {
+        hasLeadingZero -> null
+        present.all { PropertyType.INTEGER.accepts(it) } -> PropertyType.INTEGER
+        present.all { PropertyType.DECIMAL.accepts(it) } -> PropertyType.DECIMAL
+        else -> null
       }
-      if (present.all { PropertyType.DECIMAL.accepts(it) }) {
-        return ColumnGuess(PropertyType.DECIMAL, values)
-      }
+    return when {
+      numericType != null -> ColumnGuess(numericType, values)
+      present.all { PropertyType.BOOLEAN.accepts(it) } -> ColumnGuess(PropertyType.BOOLEAN, values)
+      else ->
+        ImportDates.column(values, dateOrder)?.let {
+          ColumnGuess(PropertyType.DATE, it.isoValues, it.ambiguous)
+        } ?: ColumnGuess(PropertyType.TEXT, values)
     }
-    if (present.all { PropertyType.BOOLEAN.accepts(it) }) {
-      return ColumnGuess(PropertyType.BOOLEAN, values)
-    }
-    ImportDates.column(values, dateOrder)?.let {
-      return ColumnGuess(PropertyType.DATE, it.isoValues, it.ambiguous)
-    }
-    return ColumnGuess(PropertyType.TEXT, values)
   }
 }
 

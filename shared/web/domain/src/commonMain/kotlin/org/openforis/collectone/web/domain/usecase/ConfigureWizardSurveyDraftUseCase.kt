@@ -299,12 +299,9 @@ class ConfigureWizardSurveyDraftUseCase {
       var updatedForm =
         if (isNewlySeeded) entry.form.copy(availability = effectiveMode.formAvailability)
         else entry.form
-      if (
-        index == 0 &&
-          !usesUpdateMode &&
-          startMethod == WizardStartMethod.FROM_SCRATCH &&
-          !updatedForm.hasGeometry
-      ) {
+      val needsInitialGeometry =
+        index == 0 && !usesUpdateMode && startMethod == WizardStartMethod.FROM_SCRATCH
+      if (needsInitialGeometry && !updatedForm.hasGeometry) {
         val geomType =
           when (activeLayer.geometryType) {
             GeometryType.POINT -> EditorQuestionType.LOCATION
