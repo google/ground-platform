@@ -100,12 +100,7 @@ class FormSaveToViewModel(
 
   override fun setLabelQuestion(questionKey: String) {
     val linked = currentDatasets.firstOrNull { it.isLinkedToThisForm } ?: return
-    val candidates =
-      FormDatasetLinks.labelQuestions(
-        currentForm,
-        linked.properties.map { it.name },
-        linked.keyProperty,
-      )
+    val candidates = FormDatasetLinks.labelQuestions(currentForm, linked.properties.map { it.name })
     val question = candidates.firstOrNull { it.key == questionKey } ?: return
     draftEditing.mutateDraftForForm(formKey) { draft ->
       draft.withDataset(linked.key) { it.copy(labelProperty = question.name) }

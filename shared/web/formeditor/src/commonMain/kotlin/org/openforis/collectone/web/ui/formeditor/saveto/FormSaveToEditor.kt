@@ -173,8 +173,7 @@ private fun LabelFieldSelector(
   linked: EditorDataset,
 ) {
   val form = uiState.form
-  val options =
-    FormDatasetLinks.labelQuestions(form, linked.properties.map { it.name }, linked.keyProperty)
+  val options = FormDatasetLinks.labelQuestions(form, linked.properties.map { it.name })
   val current = FormDatasetLinks.labelQuestion(form, linked)
   DropdownSelector(
     label = stringResource(Res.string.formeditor_label_field),

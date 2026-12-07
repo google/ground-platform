@@ -21,6 +21,9 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.app.domain.model.editor.EditorForm
+import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
@@ -68,29 +71,45 @@ class EntityDatasetEditsTest {
   }
 
   @Test
-  fun labelPropertyOptions_leaveOutTheKey() {
+  fun labelPropertyOptions_offerAReadableKey_butNotUuids() {
     val remote = EntityProperty("region", "Region")
+    val uuid = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
 
-    assertEquals(listOf("name"), table.labelPropertyOptions().map { it.name })
+    // The table's key holds codes (FAR-1), so it can label.
+    assertEquals(listOf("id", "name"), table.labelPropertyOptions().map { it.name })
     assertEquals(
-      listOf("name", "region"),
+      listOf("id", "name", "region"),
       table.labelPropertyOptions(listOf(remote, EntityProperty("id", "ID"))).map { it.name },
     )
-    // Whichever property is the key is the one left out.
+    // A key holding UUIDs can't.
+    val uuidKeyed =
+      table.copy(rows = listOf(EntityRow("r1", mapOf("id" to uuid, "name" to "W"), emptyList())))
+    assertEquals(listOf("name"), uuidKeyed.labelPropertyOptions().map { it.name })
+    // Nor can the key of a dataset whose Form doesn't ask for it: new rows get a UUID.
+    val nameOnly =
+      EditorForm(
+        formId = "f",
+        title = "F",
+        questions = listOf(EditorQuestion("q1", "name", EditorQuestionType.TEXT, "Name")),
+      )
     assertEquals(
-      listOf("id"),
-      table.copy(keyProperty = "name").labelPropertyOptions().map { it.name },
+      listOf("name"),
+      table.labelPropertyOptions(linkedForm = nameOnly).map { it.name },
     )
   }
 
   @Test
-  fun withLabelProperty_addsAMissingProperty_andRefusesTheKey() {
+  fun withLabelProperty_addsAMissingProperty_andRefusesUuids() {
     val remote = EntityProperty("region", "Region")
+    val uuid = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
     val relabeled = table.withLabelProperty(remote)
 
     assertEquals("region", relabeled.labelProperty)
     assertEquals(listOf("id", "name", "region"), relabeled.properties.map { it.name })
-    assertSame(table, table.withLabelProperty(EntityProperty("id", "ID")))
+    assertEquals("id", table.withLabelProperty(EntityProperty("id", "ID")).labelProperty)
+    val uuidKeyed =
+      table.copy(rows = listOf(EntityRow("r1", mapOf("id" to uuid, "name" to "W"), emptyList())))
+    assertSame(uuidKeyed, uuidKeyed.withLabelProperty(EntityProperty("id", "ID")))
   }
 
   @Test

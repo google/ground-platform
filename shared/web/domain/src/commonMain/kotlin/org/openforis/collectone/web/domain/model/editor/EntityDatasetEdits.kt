@@ -15,6 +15,7 @@ package org.openforis.collectone.web.domain.model.editor
 
 import kotlin.random.Random
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
+import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.model.editor.EntityRow
@@ -51,19 +52,27 @@ fun EntityDataset.withoutProperty(index: Int): EntityDataset {
 
 /**
  * Properties an organizer can pick as this dataset's label: its own, then [extra] ones not in its
- * schema yet. The key property isn't offered: IDs are opaque identifiers, not names to show.
+ * schema yet. A key holding readable codes (`plot_id`) can label; properties holding opaque UUIDs
+ * ([FormDatasetLinks.uuidProperties], given the Form [linkedForm] that adds to this dataset, if
+ * any) are left out.
  */
 fun EntityDataset.labelPropertyOptions(
-  extra: List<EntityProperty> = emptyList()
-): List<EntityProperty> =
-  (properties + extra).distinctBy { it.name }.filter { it.name != keyProperty }
+  extra: List<EntityProperty> = emptyList(),
+  linkedForm: EditorForm? = null,
+): List<EntityProperty> {
+  val uuids = FormDatasetLinks.uuidProperties(this, linkedForm)
+  return (properties + extra).distinctBy { it.name }.filter { it.name !in uuids }
+}
 
 /**
- * This dataset labeled by [property], which joins the schema if it isn't in it yet. The key
- * property can't be picked as the label, so that changes nothing.
+ * This dataset labeled by [property], which joins the schema if it isn't in it yet. A property
+ * holding opaque UUIDs ([FormDatasetLinks.uuidProperties]) can't label, so that changes nothing.
  */
-fun EntityDataset.withLabelProperty(property: EntityProperty): EntityDataset {
-  if (property.name == keyProperty) return this
+fun EntityDataset.withLabelProperty(
+  property: EntityProperty,
+  linkedForm: EditorForm? = null,
+): EntityDataset {
+  if (property.name in FormDatasetLinks.uuidProperties(this, linkedForm)) return this
   val updated =
     if (properties.any { it.name == property.name }) properties else properties + property
   return copy(properties = updated, labelProperty = property.name)

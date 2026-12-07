@@ -14,6 +14,7 @@
 package org.openforis.collectone.app.domain.model.editor
 
 import org.openforis.collectone.app.domain.model.hasGeometry
+import org.openforis.collectone.core.ids.RecordIds
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 
@@ -88,35 +89,50 @@ object FormDatasetLinks {
   }
 
   /**
-   * Questions of [form] an organizer can pick to label the features or rows of a dataset holding
-   * [propertyNames], keyed by [keyProperty]: its free-text and single-choice questions saved to the
-   * dataset, in Form order. The key is an ID rather than a label, so it isn't offered.
+   * Properties of [dataset] that hold opaque UUIDs rather than codes people read (`P001`, `1`), and
+   * so never label its features or rows:
+   * - the key of a dataset [linkedForm] adds to, unless the Form asks for it: the features it adds
+   *   are then identified by a generated UUID;
+   * - any property whose values are all UUIDs, such as an imported `id` column of them.
+   *
+   * A key holding readable codes (a sample plot's `plot_id`, an imported `id`) is not one of them.
    */
-  fun labelQuestions(
-    form: EditorForm,
-    propertyNames: Collection<String>,
-    keyProperty: String,
-  ): List<EditorQuestion> =
+  fun uuidProperties(dataset: EntityDataset, linkedForm: EditorForm?): Set<String> = buildSet {
+    if (linkedForm != null && linkedForm.questions.none { it.name == dataset.keyProperty }) {
+      add(dataset.keyProperty)
+    }
+    dataset.properties.forEach { property ->
+      val values = dataset.rows.mapNotNull { it.values[property.name]?.takeIf(String::isNotBlank) }
+      if (values.isNotEmpty() && values.all(RecordIds::isUuid)) add(property.name)
+    }
+  }
+
+  /**
+   * Questions of [form] an organizer can pick to label the features or rows of a dataset holding
+   * [propertyNames]: its free-text and single-choice questions saved to the dataset, in Form order.
+   * That includes a question asking for the dataset's key, which is then a code people enter; a
+   * generated UUID key has no question and so is never offered.
+   */
+  fun labelQuestions(form: EditorForm, propertyNames: Collection<String>): List<EditorQuestion> =
     form.questions.filter {
       (it.type == EditorQuestionType.TEXT || it.type == EditorQuestionType.SELECT_ONE) &&
-        it.name != keyProperty &&
         it.name in propertyNames
     }
 
   /**
    * The question of [form] picked to label the features or rows of a dataset holding
    * [propertyNames], keyed by [keyProperty], when the organizer hasn't chosen one. Of its free-text
-   * [labelQuestions], that's one asking for a name (`producer_name`), else for an identifier or
-   * code (`permit_id`), else the first. A Form without any free-text question is labeled by its
-   * first single-choice answer instead, so its features don't all share one label. `null` when the
-   * Form has neither.
+   * [labelQuestions] other than the key, that's one asking for a name (`producer_name`), else for
+   * an identifier or code (`permit_id`), else the first. A Form without any such question is
+   * labeled by its first single-choice answer instead, so its features don't all share one label.
+   * `null` when the Form has neither.
    */
   fun defaultLabelQuestion(
     form: EditorForm,
     propertyNames: Collection<String>,
     keyProperty: String,
   ): EditorQuestion? {
-    val candidates = labelQuestions(form, propertyNames, keyProperty)
+    val candidates = labelQuestions(form, propertyNames).filter { it.name != keyProperty }
     val texts = candidates.filter { it.type == EditorQuestionType.TEXT }
     fun EditorQuestion.hasNameToken(vararg tokens: String) =
       name.lowercase().split('_').any { it in tokens }
@@ -187,7 +203,8 @@ object FormDatasetLinks {
    * organizer: it's kept while the question it comes from is in the Form, and follows that question
    * when it's renamed since [previous] (the Form before this change). A label is picked
    * ([labelPropertyFor]) only when there is none to keep: the label question was removed, or the
-   * dataset is still labeled by its key because the Form had no question to label with so far.
+   * label is still a placeholder (the generated UUID key) because the Form had no question to label
+   * with so far.
    */
   fun syncedWithForm(
     dataset: EntityDataset,
@@ -225,7 +242,7 @@ object FormDatasetLinks {
         ?.let { old -> form.questions.firstOrNull { it.key == old.key }?.name }
     val currentLabel = renamedLabel ?: dataset.labelProperty
     val labelProp =
-      if (currentLabel != keyProp && activeProps.any { it.name == currentLabel }) currentLabel
+      if (formProps.any { it.name == currentLabel }) currentLabel
       else labelPropertyFor(form, activeProps, keyProp)
     return dataset.copy(
       kind = kind,

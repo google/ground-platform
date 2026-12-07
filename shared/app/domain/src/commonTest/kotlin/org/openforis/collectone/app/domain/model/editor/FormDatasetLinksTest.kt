@@ -407,10 +407,10 @@ class FormDatasetLinksTest {
   }
 
   @Test
-  fun labelQuestions_areTheTextAndSingleChoiceQuestionsSavedToTheDatasetExceptItsKey() {
+  fun labelQuestions_areTheTextAndSingleChoiceQuestionsSavedToTheDataset() {
     val form =
       form(
-        q("code"),
+        q("plot_id"),
         q("species", EditorQuestionType.SELECT_ONE),
         q("threats", EditorQuestionType.SELECT_MULTIPLE),
         q("count", EditorQuestionType.NUMBER),
@@ -419,16 +419,66 @@ class FormDatasetLinksTest {
         q("unsaved"),
         q("owner_name"),
       )
+    val saved = listOf("plot_id", "species", "threats", "count", "notes", "owner_name")
 
+    // A key the Form asks for is a code people enter, so it can label.
     assertEquals(
-      listOf("species", "notes", "owner_name"),
-      FormDatasetLinks.labelQuestions(
-          form,
-          listOf("code", "species", "threats", "count", "notes", "owner_name"),
-          keyProperty = "code",
-        )
-        .map { it.name },
+      listOf("plot_id", "species", "notes", "owner_name"),
+      FormDatasetLinks.labelQuestions(form, saved).map { it.name },
     )
+    // It isn't the default pick, though.
+    assertEquals(
+      "owner_name",
+      FormDatasetLinks.defaultLabelQuestion(form, saved, keyProperty = "plot_id")?.name,
+    )
+  }
+
+  @Test
+  fun uuidProperties_areGeneratedKeysAndColumnsOfUuids_notReadableCodes() {
+    val uuid1 = "0b6f1c2e-8a4d-4c3b-9e1f-2a7d5c6b8e90"
+    val uuid2 = "7d2a9f40-3c5e-4b1a-8f6d-1e0c9b8a7d65"
+    // A sample plot layer, or an import: its key holds readable codes.
+    val plots =
+      dataset(
+        keyProperty = "plot_id",
+        labelProperty = "plot_id",
+        properties = listOf(EntityProperty("plot_id", "Plot ID"), EntityProperty("ref", "Ref")),
+        rows =
+          listOf(
+            EntityRow("r1", mapOf("plot_id" to "1", "ref" to uuid1), emptyList()),
+            EntityRow("r2", mapOf("plot_id" to "2", "ref" to uuid2), emptyList()),
+          ),
+      )
+    assertEquals(setOf("ref"), FormDatasetLinks.uuidProperties(plots, linkedForm = null))
+
+    // A Form adding to a dataset without asking for its key identifies features by UUID.
+    val notes = form(q("notes"))
+    val layer = FormDatasetLinks.newLinkedDataset(notes, "d9", "f8", "Sites", "sites")
+    assertEquals(setOf("id"), FormDatasetLinks.uuidProperties(layer, notes))
+
+    // A Form that asks for the key collects readable codes.
+    val asksForKey = form(q("plot_id"), q("notes"))
+    assertEquals(
+      emptySet(),
+      FormDatasetLinks.uuidProperties(plots.copy(rows = emptyList()), asksForKey),
+    )
+  }
+
+  @Test
+  fun syncedWithForm_keepsAReadableKeyAsTheLabel() {
+    val form = form(q("plot_id"), q("notes"))
+    val plots =
+      dataset(
+        keyProperty = "plot_id",
+        labelProperty = "plot_id",
+        properties = listOf(EntityProperty("plot_id", "Plot ID")),
+      )
+
+    val synced =
+      FormDatasetLinks.syncedWithForm(plots, form(q("plot_id"), q("notes"), q("site_name")), form)
+
+    assertEquals("plot_id", synced.keyProperty)
+    assertEquals("plot_id", synced.labelProperty)
   }
 
   @Test
@@ -468,7 +518,8 @@ class FormDatasetLinksTest {
 
   @Test
   fun syncedWithForm_picksALabelOnlyWhenThereIsNoneToKeep() {
-    // Labeled by its key so far: the first free-text question added becomes the label.
+    // Labeled by its generated UUID key so far, a placeholder: the first free-text question added
+    // becomes the label.
     val empty = form(q("count", EditorQuestionType.NUMBER))
     val layer = FormDatasetLinks.newLinkedDataset(empty, "d9", "f8", "Sites", "sites")
     assertEquals("id", layer.labelProperty)
