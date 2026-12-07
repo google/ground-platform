@@ -265,23 +265,14 @@ Collect One is a **single root Gradle build**—always invoke `./gradlew` from t
 | Format Kotlin & Gradle files (`ktfmt`) | `bash buildLogic/scripts/ktfmt.sh --fix` |
 | Format Protocol Buffers (`buf`) | `bash buildLogic/scripts/buf-format.sh --fix` |
 | Verify Apache 2.0 license headers | `bash buildLogic/scripts/license-check.sh --check` |
-| Run all KMP JVM unit & architecture tests | `./gradlew jvmTest` |
-| Run server unit & Spanner emulator tests | `./gradlew -Pcollectone.serverOnly=true :server:test :server:spannerTest` |
+| Run all KMP JVM unit & architecture tests | `./gradlew jvmTest` (other suites: [Testing Guide](testing.md#quick-reference)) |
 | Run `detekt` static analysis | `./gradlew detekt` |
-| Verify merged JVM test coverage gate (≥80%) | `./gradlew :koverVerifyJvmTests` (HTML report: `:koverHtmlReportJvmTests`) |
-| Run Compose Desktop light/dark golden tests | `./gradlew :shared:web:jvmTest --tests "*ThemeScreenshotTest" :shared:mobile:jvmTest --tests "*ThemeScreenshotTest"` |
-| Run Playwright E2E golden-screenshot suite | `cd e2eTests && npm ci && npm run setup && npm test` |
 | Build Android debug APK | `./gradlew :androidApp:assembleDebug` |
 | Build iOS Simulator framework *(macOS)* | `./gradlew -Pcollectone.ios=true :shared:mobile:linkDebugFrameworkIosSimulatorArm64` |
 
-### Automated Codebase Guardrails
+### Testing and Automated Guardrails
 
-CI ([`.github/workflows/check.yml`](../../.github/workflows/check.yml) and [`goldens.yml`](../../.github/workflows/goldens.yml)) enforces strict architectural invariants so the multiplatform codebase stays clean as contributors scale:
-
-- **Module & Layer Boundaries (`ModuleGraphTest` & Konsist)**: Fails if `domain` imports `data`/`ui`/Compose, if `data` imports presentation types, or if feature modules introduce upward dependency cycles.
-- **Theme Token Purity (`ThemeColorTokenGuardrailTest`)**: Requires UI colors to reference `MaterialTheme.colorScheme`, `LocalAppFixedColors`, or `AppStaticColors` tokens rather than ad-hoc hex literals.
-- **9-Locale Completeness & Domain Purity**: Domain enums and errors carry zero hardcoded English UI strings or unit symbols; guardrail tests verify every user-facing string key exists across all 9 supported locales.
-- **Logging & Confidentiality (`ClientLoggingGuardrailTest` & `license-check.sh`)**: Forbids `println`/`console.*` in client production code, requires Apache 2.0 headers on all source files, and prohibits checking credentials or proprietary endpoints into the repository (see [`GEMINI.md`](../../GEMINI.md)).
+The [Testing Guide](testing.md) covers running and writing tests (JVM unit tests, Compose Desktop and Playwright golden-screenshot tests, and the server's Spanner tests), test coverage, and what CI ([`.github/workflows/check.yml`](../../.github/workflows/check.yml) and [`goldens.yml`](../../.github/workflows/goldens.yml)) runs. CI also enforces architectural invariants through [guardrail tests](testing.md#guardrail-tests) (module and layer boundaries, theme color tokens, 9-locale completeness, and client logging) and through `license-check.sh`, which requires Apache 2.0 headers on all source files. Never check credentials or proprietary endpoints into the repository (see [`GEMINI.md`](../../GEMINI.md)).
 
 ## Where to Read Next
 
@@ -294,6 +285,8 @@ Pick the deep-dive specification that matches the area you are working on:
 - **Forms, Entities, and Data Model**:
   - [XForms Integration & Entity-First Map Model](../product/xforms-integration.md) — How forms create and update map features via `save_to`.
   - [Data Model Overview](model/README.md) — Entry point to the `survey/`, `forms/` (ProtoForms), `data/`, and `library/` protobuf specifications.
+- **Testing**:
+  - [Testing Guide](testing.md) — Test commands, fixtures, golden screenshots, guardrail tests, coverage, and CI.
 - **Client & Multiplatform Engineering**:
   - [Clean Architecture & MVVM](client/architecture.md) and [Client Modules](client/modules.md) — ViewModels, Use Cases, Koin DI, `DomainError`, and Gradle module graphs.
   - [Local Data Store](client/local-data-store.md) and [Web Console Features](client/web-console.md) — SQLDelight persistence, routes, and page architecture.

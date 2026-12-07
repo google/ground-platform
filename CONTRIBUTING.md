@@ -64,6 +64,8 @@ bash buildLogic/scripts/detekt-baseline-guard.sh --check
 ./gradlew jvmTest :server:test
 ```
 
+See the [Testing Guide](docs/technical/testing.md) for the other test suites (golden screenshots, the server's Spanner tests), test fixtures, and test coverage.
+
 Fix new `detekt` findings rather than adding them to `detekt-baseline.xml`. If your change resolves baselined findings, regenerate or trim the baseline and lower the recorded counts with `bash buildLogic/scripts/detekt-baseline-guard.sh --update`.
 
 ## Code Reviews

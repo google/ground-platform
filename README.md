@@ -267,57 +267,9 @@ root. `./gradlew jvmTest` runs the JVM tests of every module,
 in one module. Shared build configuration lives in the convention plugins in
 [`buildLogic/`](buildLogic/).
 
-## Test Coverage
+## Testing
 
-Kover measures the coverage of the JVM tests. `./gradlew :koverHtmlReportJvmTests`
-runs the tests and writes one report merging every covered module (each module
-that applies the `collectone.kover` convention plugin) to `build/reports/kover/htmlJvmTests/`;
-`./gradlew :<module>:koverHtmlReportJvmTests` reports one module. (The tasks
-without the `JvmTests` suffix also run the Android unit tests.) Generated code (Wire
-messages, the SQLDelight database, Compose resource accessors) is left out.
-`./gradlew :koverVerifyJvmTests` fails when the merged line coverage drops below the
-minimum set in the root [`build.gradle.kts`](build.gradle.kts); raise the minimum when coverage goes
-up.
-
-## Continuous Integration
-
-[`.github/workflows/check.yml`](.github/workflows/check.yml) runs on every push
-to `c1` or `wip/baobab` and every pull request, drafts included: formatting and license
-checks, the JVM tests with the merged coverage report and `:koverVerifyJvmTests`,
-detekt, and the server's Spanner tests. Each run uploads the coverage report as
-the `coverage-report` artifact and shows the totals in the run summary.
-
-[`.github/workflows/goldens.yml`](.github/workflows/goldens.yml) runs the
-Playwright golden-screenshot tests in [`e2eTests/`](e2eTests/), which take
-longer: on pushes to `c1` or `wip/baobab`, and on pull requests once they are ready for
-review (marked ready, and on every later push). To run them on a draft, add the
-`run-goldens` label; to run them on any branch, start the workflow from the
-Actions tab.
-
-## Running Core Library Tests
-
-From the repository root:
-
-```bash
-# Run JVM unit and round-trip tests
-./gradlew :shared:core:jvmTest
-
-# Compile JS and WasmJS targets
-./gradlew :shared:core:compileKotlinJs :shared:core:compileKotlinWasmJs
-```
-
-## Running UI Golden-Screenshot Tests
-
-The web console (`shared/web`) and mobile app (`shared/mobile`) include headless Compose Desktop golden-screenshot tests that render full app screens in both light and dark themes and verify them against checked-in golden images (`src/jvmTest/resources/goldens/`).
-
-```bash
-# Run web console golden tests:
-./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
-
-# Run mobile app golden tests:
-./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
-
-# Regenerate golden images when UI changes intentionally:
-UPDATE_GOLDENS=true ./gradlew :shared:web:jvmTest --tests org.openforis.collectone.web.ThemeScreenshotTest
-UPDATE_GOLDENS=true ./gradlew :shared:mobile:jvmTest --tests org.openforis.collectone.mobile.ThemeScreenshotTest
-```
+See the [Testing Guide](docs/technical/testing.md) for how to run and write
+tests: the JVM unit tests, the Compose Desktop and Playwright golden-screenshot
+tests, the server's Spanner tests, the guardrail tests, test coverage, and what
+continuous integration runs.

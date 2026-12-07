@@ -34,8 +34,11 @@ open-source platform.
 -   **[`technical/onboarding.md`](technical/onboarding.md)**: **Engineering
     Onboarding Guide** — End-to-end walkthrough of Collect One's goals,
     user-facing functionality, Entity-first XForms mental model, Kotlin
-    Multiplatform & Cloud Spanner architecture, local Dev Launchpad quickstart,
-    and testing guardrails.
+    Multiplatform & Cloud Spanner architecture, and local Dev Launchpad
+    quickstart.
+-   **[`technical/testing.md`](technical/testing.md)**: **Testing Guide** — How
+    to run and write tests, golden screenshots, guardrail tests, test coverage,
+    and continuous integration.
 
 ## Sections
 
@@ -71,6 +74,9 @@ open-source platform.
     -   [`onboarding.md`](technical/onboarding.md): End-to-end software engineer
         onboarding guide covering platform goals, user workflows, KMP & Cloud
         Spanner architecture, local Dev Launchpad setup, and CI guardrails.
+    -   [`testing.md`](technical/testing.md): Testing guide covering how to run
+        and write tests, golden screenshots, guardrail tests, test coverage,
+        and continuous integration.
     -   [`backend/impact-aggregation.md`](technical/backend/impact-aggregation.md):
         Design for the impact aggregation job and the optional Earth Engine
         spatial overlay pipeline (deduplication, thresholds, attribution score,
