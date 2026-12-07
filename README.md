@@ -29,7 +29,7 @@ Read through our [contributing guidelines](CONTRIBUTING.md) to learn about our s
 ### Requirements
 
 - [Node.js](https://nodejs.org) **22**
-- [Java JDK](https://www.oracle.com/java/technologies/downloads/) **21 or later** (25 recommended)
+- Java JDK **21 or later**
 - [Firebase CLI](https://firebase.google.com/docs/cli)
 - [Nx](https://nx.dev)
 - [pnpm](https://pnpm.io)
@@ -54,7 +54,7 @@ nvm use 22
 2. Install a Java JDK. For example, on Debian or Ubuntu:
 
 ```bash
-sudo apt install openjdk-25-jdk
+sudo apt install openjdk-21-jdk
 ```
 
 3. Install the Firebase CLI, Nx and pnpm:
@@ -72,10 +72,10 @@ nvm install 22
 nvm use 22
 ```
 
-2. Install a Java JDK. For example, with [Homebrew](https://brew.sh):
+2. Install the Java JDK with [Homebrew](https://brew.sh):
 
 ```bash
-brew install --cask oracle-jdk@25
+brew install --cask temurin@21
 ```
 
 3. Install the Firebase CLI, Nx and pnpm:
@@ -102,16 +102,17 @@ nvm install 22
 nvm use 22
 ```
 
-2. Install a Java JDK. For example, with winget:
+2. Install the Java JDK with winget:
 
 ```shell
-winget install Oracle.JDK.25
+winget install EclipseAdoptium.Temurin.21.JDK
 ```
 
-Oracle's installer adds `C:\Program Files\Common Files\Oracle\Java\javapath`
-to `PATH`. Add the JDK's `bin` directory (for example
-`C:\Program Files\Java\jdk-25\bin`) to `PATH` ahead of it. Otherwise, emulators
-started by the rules tests can be left running after the tests finish.
+If you already have Oracle's JDK, note that its installer adds
+`C:\Program Files\Common Files\Oracle\Java\javapath` to `PATH`. Make sure a
+JDK's `bin` directory (for example `C:\Program Files\Java\jdk-21\bin`) comes
+before it. Otherwise, emulators started by the rules tests can be left running
+after the tests finish.
 
 3. Install the Firebase CLI, Nx and pnpm:
 
