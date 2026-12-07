@@ -92,7 +92,10 @@ internal const val FOCUS_FLASH_MILLIS = 1500L
  * - [geometryInput] chooses how `geopoint` / `geotrace` / `geoshape` questions are answered: the
  *   device GPS widgets, or a request to draw on the host's map ([CompactGeometryInput.MapDrawing],
  *   what the web dashboard uses). A card whose geometry is being drawn doesn't auto-collapse until
- *   the collector finishes drawing.
+ *   the collector finishes drawing. With a host that asks for it
+ *   ([CompactMapDrawingHost.blocksSubmitWhileUnfinished]), **Submit** is held back while a drawing
+ *   is unfinished ([unfinishedMapDrawing]): nothing is finalized, the drawing goes on, and its card
+ *   comes into view with an error asking to finish or cancel it.
  * - [focusRequest] brings a question into view on the host's behalf (e.g. after its geometry was
  *   clicked on the web dashboard's map): the card expands, scrolls into view through the enclosing
  *   scroll container, and is highlighted for a moment. A new [CompactFocusRequest.token] re-fires
@@ -134,6 +137,18 @@ fun CompactFormRunner(
   val questionPaths = items.filterIsInstance<CompactFormItem.Question>().map { it.step.stepKey }
   val progress = compactFormProgress(items, layoutState::isSkipped, variant)
   var submitAttempted by remember(controller) { mutableStateOf(false) }
+  // The drawing that held back the last submit ([unfinishedMapDrawing]), as a request to bring its
+  // card into view. Its error shows while that drawing is still unfinished, and the request is
+  // dropped once the drawing is finished or cancelled.
+  var heldBackByDrawing by remember(controller) { mutableStateOf<CompactFocusRequest?>(null) }
+  val unfinishedDrawing = unfinishedMapDrawing(drawingHost, state.fieldStates)
+  LaunchedEffect(unfinishedDrawing) {
+    if (unfinishedDrawing?.path != heldBackByDrawing?.path) heldBackByDrawing = null
+  }
+  val cardGeometryInput =
+    (geometryInput as? CompactGeometryInput.MapDrawing)?.copy(
+      submitHeldBackPath = heldBackByDrawing?.path?.takeIf { it == unfinishedDrawing?.path }
+    ) ?: geometryInput
   val submissionResult = uiState.submissionResult
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form)
 
@@ -185,20 +200,25 @@ fun CompactFormRunner(
               LaunchedEffect(status, hasFocus, isDrawing) {
                 if (!hasFocus && !isDrawing) layoutState.onStatusChanged(path, status)
               }
-              // A host focus request for this card: expand, scroll into view, flash the border.
+              // A request for this card (the host's, or a submit held back by its unfinished
+              // drawing): expand, scroll into view, flash the border.
               val bringIntoView = remember { BringIntoViewRequester() }
               var flashToken by remember { mutableStateOf<Long?>(null) }
-              LaunchedEffect(focusRequest) {
-                val request = focusRequest?.takeIf { it.targets(path) } ?: return@LaunchedEffect
-                layoutState.setExpanded(path, true)
-                flashToken = request.token
-                // Let the expanded card lay out before measuring where to scroll to.
-                withFrameNanos {}
-                withFrameNanos {}
-                bringIntoView.bringIntoView()
-                delay(FOCUS_FLASH_MILLIS)
-                if (flashToken == request.token) flashToken = null
+              val reveal: suspend (CompactFocusRequest?) -> Unit = { candidate ->
+                val request = candidate?.takeIf { it.targets(path) }
+                if (request != null) {
+                  layoutState.setExpanded(path, true)
+                  flashToken = request.token
+                  // Let the expanded card lay out before measuring where to scroll to.
+                  withFrameNanos {}
+                  withFrameNanos {}
+                  bringIntoView.bringIntoView()
+                  delay(FOCUS_FLASH_MILLIS)
+                  if (flashToken == request.token) flashToken = null
+                }
               }
+              LaunchedEffect(focusRequest) { reveal(focusRequest) }
+              LaunchedEffect(heldBackByDrawing) { reveal(heldBackByDrawing) }
               CompactQuestionCard(
                 step = item.step,
                 controller = controller,
@@ -233,7 +253,7 @@ fun CompactFormRunner(
                 isSelected = selectedPath == path || flashToken != null,
                 showValidationErrors =
                   submitAttempted || (hasBlurred && !hasFocus && !control.fieldState.isEmpty),
-                geometryInput = geometryInput,
+                geometryInput = cardGeometryInput,
                 variant = variant,
               )
             }
@@ -256,16 +276,24 @@ fun CompactFormRunner(
           submissionResult = submissionResult,
           onCancel = onCancel,
           onSubmit = {
-            submitAttempted = true
-            // Submitting ends a map drawing still in progress, so a shape the host doesn't accept
-            // as finished (a polygon left open) is never submitted.
-            drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()
-            val result = controller.finalizeForm()
-            if (result is FinalizationResult.Success) {
-              onSubmitted?.invoke(result)
-            } else if (result is FinalizationResult.ValidationFailure) {
-              // Open the offending cards so the errors are visible.
-              result.errors.forEach { layoutState.setExpanded(it.fieldPath, true) }
+            val unfinished = unfinishedMapDrawing(drawingHost, controller.formState.fieldStates)
+            if (unfinished != null) {
+              // A shape still being drawn would be lost by submitting now. Keep drawing it and
+              // point the collector at its question, which asks to finish or cancel the drawing.
+              heldBackByDrawing =
+                CompactFocusRequest(unfinished.path, (heldBackByDrawing?.token ?: 0L) - 1)
+            } else {
+              submitAttempted = true
+              // Submitting ends a finished drawing the collector hasn't clicked Done on, keeping
+              // it (and, for hosts that don't hold back submitting, ends an unfinished one too).
+              drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()
+              val result = controller.finalizeForm()
+              if (result is FinalizationResult.Success) {
+                onSubmitted?.invoke(result)
+              } else if (result is FinalizationResult.ValidationFailure) {
+                // Open the offending cards so the errors are visible.
+                result.errors.forEach { layoutState.setExpanded(it.fieldPath, true) }
+              }
             }
           },
         )

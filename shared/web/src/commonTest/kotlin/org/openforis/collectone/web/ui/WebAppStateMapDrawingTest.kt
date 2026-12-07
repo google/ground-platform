@@ -97,6 +97,40 @@ class WebAppStateMapDrawingTest {
     assertNull(state.viewModels.dataCollection.uiState.value.webMapDraftGeometry)
   }
 
+  @Test
+  fun webMapDrawing_anUnfinishedDrawing_keepsTheSubmissionFromBeingRecorded() {
+    val drawing = PolygonDrawing()
+    val dataCollection = drawing.dataCollection
+    val corners = listOf(LatLng(-1.29, 36.82), LatLng(-1.29, 36.83), LatLng(-1.30, 36.83))
+    corners.forEach(dataCollection::addWebMapDrawingVertex)
+    assertTrue(drawing.host.isDrawingUnfinished)
+
+    dataCollection.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
+
+    val heldBack = dataCollection.uiState.value
+    assertTrue(heldBack.isDataCollectionFormOpen)
+    assertFalse(heldBack.openForm.isSubmissionConfirmationShown)
+    assertTrue(drawing.host.isDrawing)
+    assertEquals(
+      corners.size,
+      mapDrawingVertices(
+          drawing.controller.formState.fieldStates.getValue(drawing.path),
+          MapDrawingKind.POLYGON,
+        )
+        .size,
+    )
+
+    // Once the ring is closed the drawing is finished and the submission is recorded.
+    dataCollection.addWebMapDrawingVertex(corners.first())
+    assertFalse(drawing.host.isDrawingUnfinished)
+    dataCollection.completeActiveFormSubmission(drawing.controller.formState.recordInstance)
+
+    val recorded = dataCollection.uiState.value
+    assertTrue(
+      recorded.openForm.isSubmissionConfirmationShown || !recorded.isDataCollectionFormOpen
+    )
+  }
+
   /**
    * The polygon question of an open form, being redrawn from scratch: drawing starts from the
    * stored answer, and Clear in the widget empties it first.

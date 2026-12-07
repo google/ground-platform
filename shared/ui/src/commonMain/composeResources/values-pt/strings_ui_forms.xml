@@ -333,6 +333,9 @@
   <string name="forms_map_instruction_point">Clique no mapa para posicionar este ponto.</string>
   <string name="forms_map_instruction_line">Clique no mapa para adicionar os vértices da linha, em ordem (pelo menos 2).</string>
   <string name="forms_map_instruction_polygon">Clique no mapa para adicionar os cantos do polígono, em ordem (pelo menos 3), e depois clique novamente no primeiro canto para fechá-lo.</string>
+  <string name="forms_map_unfinished_point">Posicione este ponto antes de enviar: clique no mapa ou cancele o desenho.</string>
+  <string name="forms_map_unfinished_line">Conclua esta linha antes de enviar: adicione pelo menos 2 vértices ou cancele o desenho.</string>
+  <string name="forms_map_unfinished_polygon">Conclua esta forma antes de enviar: clique novamente no primeiro canto para fechá-la ou cancele o desenho.</string>
   <string name="forms_map_no_point">Nenhum ponto ainda</string>
   <string name="forms_map_point_placed">Ponto posicionado</string>
   <string name="forms_drawing_on_map">Desenhando no mapa</string>

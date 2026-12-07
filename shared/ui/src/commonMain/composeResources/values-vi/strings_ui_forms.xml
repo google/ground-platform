@@ -303,6 +303,9 @@
   <string name="forms_map_instruction_point">Nhấp vào bản đồ để đặt điểm này.</string>
   <string name="forms_map_instruction_line">Nhấp vào bản đồ để thêm các đỉnh của đường theo thứ tự (ít nhất 2).</string>
   <string name="forms_map_instruction_polygon">Nhấp vào bản đồ để thêm các góc của đa giác theo thứ tự (ít nhất 3), sau đó nhấp lại vào góc đầu tiên để khép kín đa giác.</string>
+  <string name="forms_map_unfinished_point">Hãy đặt điểm này trước khi gửi: nhấp vào bản đồ hoặc hủy bản vẽ.</string>
+  <string name="forms_map_unfinished_line">Hãy hoàn tất đường này trước khi gửi: thêm ít nhất 2 đỉnh hoặc hủy bản vẽ.</string>
+  <string name="forms_map_unfinished_polygon">Hãy hoàn tất hình này trước khi gửi: nhấp lại vào góc đầu tiên để khép kín hình hoặc hủy bản vẽ.</string>
   <string name="forms_map_no_point">Chưa có điểm</string>
   <string name="forms_map_point_placed">Đã đặt điểm</string>
   <string name="forms_drawing_on_map">Đang vẽ trên bản đồ</string>

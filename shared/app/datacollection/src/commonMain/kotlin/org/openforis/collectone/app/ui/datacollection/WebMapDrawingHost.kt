@@ -93,9 +93,10 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
  * vertex into the question through [controller]; a point is finished by its first click, lines and
  * polygons keep collecting vertices until the collector clicks **Done** ([stopDrawing]). A polygon
  * must be closed first, by clicking its first vertex again once it has 3 ([isRingClosed]); one left
- * open is never kept as the answer. The in-progress geometry is read back from the form as
- * [draftGeometry] for the map overlay. **Zoom to fit** ([frameGeometry]) asks the main map to frame
- * a question's geometry through [onFrame].
+ * open is never kept as the answer, and the form isn't submitted while a drawing is unfinished
+ * ([isDrawingUnfinished]). The in-progress geometry is read back from the form as [draftGeometry]
+ * for the map overlay. **Zoom to fit** ([frameGeometry]) asks the main map to frame a question's
+ * geometry through [onFrame].
  *
  * Like [FormRunnerViewModel], this is UI infrastructure from `shared/ui` held in the data
  * collection UI state: its drawing fields are Compose snapshot state so the shared runner's cards
@@ -156,6 +157,23 @@ class WebMapDrawingHost(
     )
 
   /**
+   * [stopDrawing] drops a polygon left open, so submitting waits for the collector to finish or
+   * cancel a drawing instead of ending it.
+   */
+  override val blocksSubmitWhileUnfinished: Boolean
+    get() = true
+
+  /**
+   * True while a drawing is going on that isn't a finished shape yet ([canFinishDrawing]): an open
+   * polygon, or too few distinct vertices. The form isn't submitted in this state.
+   */
+  val isDrawingUnfinished: Boolean
+    get() {
+      val kind = activeDrawingKind ?: return false
+      return isDrawing && !canFinishDrawing(kind, activeVertices())
+    }
+
+  /**
    * Starts drawing the question at [path]. An answer it already holds is taken up where it was left
    * and, for a polygon, as an open outline that has to be closed again.
    */
@@ -176,7 +194,8 @@ class WebMapDrawingHost(
    * Stops drawing and keeps what was drawn, except a polygon whose ring wasn't closed: that one
    * isn't a shape yet, so the question gets back what it held before [startDrawing]. This is the
    * only way out of drawing besides [cancelDrawing], so an open polygon is never left as the
-   * answer, whether the collector clicks **Done**, submits, or closes the form.
+   * answer, whether the collector clicks **Done** or closes the form. Submitting doesn't get here
+   * with an unfinished drawing: the form runner holds it back ([blocksSubmitWhileUnfinished]).
    */
   override fun stopDrawing() {
     val path = activeDrawingPath

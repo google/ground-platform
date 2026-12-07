@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -42,6 +43,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.GeoPoint
@@ -67,6 +71,9 @@ import org.openforis.collectone.core.forms.ui.resources.forms_map_instruction_po
 import org.openforis.collectone.core.forms.ui.resources.forms_map_instruction_polygon
 import org.openforis.collectone.core.forms.ui.resources.forms_map_no_point
 import org.openforis.collectone.core.forms.ui.resources.forms_map_point_placed
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_line
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_point
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_polygon
 import org.openforis.collectone.core.forms.ui.resources.forms_redraw
 import org.openforis.collectone.core.forms.ui.resources.forms_undo
 import org.openforis.collectone.core.forms.ui.resources.forms_vertex_count
@@ -107,7 +114,8 @@ interface CompactMapDrawingHost {
 
   /**
    * Stops routing map clicks to the active question, keeping what was drawn. Hosts that track
-   * whether a polygon's ring was closed ([canFinishDrawing]) don't keep one that was left open.
+   * whether a polygon's ring was closed ([canFinishDrawing]) don't keep one that was left open;
+   * they hold back submitting instead ([blocksSubmitWhileUnfinished]).
    */
   fun stopDrawing()
 
@@ -131,6 +139,15 @@ interface CompactMapDrawingHost {
    */
   fun undoDrawingStep(): Boolean = false
 
+  /**
+   * Whether submitting the form waits for a drawing the collector hasn't finished
+   * ([unfinishedMapDrawing]) instead of ending it. Hosts whose [stopDrawing] would drop an
+   * unfinished shape turn this on, so submitting never loses what was drawn; the default keeps
+   * ending the drawing on submit.
+   */
+  val blocksSubmitWhileUnfinished: Boolean
+    get() = false
+
   /** True when the host can centre a question's geometry in its map ([frameGeometry]). */
   val canFrameGeometry: Boolean
     get() = false
@@ -150,12 +167,18 @@ interface CompactMapDrawingHost {
  * - [MapDrawing]: a request to draw on the host's map ([MapDrawingRequestWidget]). This is the only
  *   input the web dashboard offers, since a browser has no field GPS trace to follow: "GPS only"
  *   questions are presented as map drawing too. A `null` [MapDrawing.host] renders the request
- *   without any map wiring, for read-only previews.
+ *   without any map wiring, for read-only previews. [MapDrawing.submitHeldBackPath] is the
+ *   canonical path of the question whose unfinished drawing held back the last submit
+ *   ([unfinishedMapDrawing]), which shows [MapDrawingUnfinishedError]; the form runner sets it,
+ *   hosts leave it `null`.
  */
 sealed interface CompactGeometryInput {
   data object Device : CompactGeometryInput
 
-  data class MapDrawing(val host: CompactMapDrawingHost? = null) : CompactGeometryInput
+  data class MapDrawing(
+    val host: CompactMapDrawingHost? = null,
+    val submitHeldBackPath: String? = null,
+  ) : CompactGeometryInput
 }
 
 /** The vertices currently stored for a geometry question of [kind]. */
@@ -250,6 +273,39 @@ fun closesMapDrawingRing(
     first.longitude == longitude &&
     distinctMapDrawingVertexCount(vertices) >= kind.minVertices
 }
+
+/** The question at [path] whose geometry of [kind] is being drawn and isn't finished yet. */
+data class UnfinishedMapDrawing(val path: String, val kind: MapDrawingKind)
+
+/**
+ * The drawing that keeps the form from being submitted, or `null` when submitting may go ahead.
+ *
+ * Submitting is held back while [host] is drawing a question's geometry that it doesn't accept as
+ * finished ([CompactMapDrawingHost.canFinishDrawing]: an open polygon, or too few distinct
+ * vertices), so the collector closes or cancels the shape rather than losing it. A drawing that is
+ * already finished doesn't block: submitting ends it like **Done** does. Only hosts that ask for
+ * this ([CompactMapDrawingHost.blocksSubmitWhileUnfinished]) block; [fieldStates] are the form's
+ * current field states by canonical path.
+ */
+fun unfinishedMapDrawing(
+  host: CompactMapDrawingHost?,
+  fieldStates: Map<String, FieldState>,
+): UnfinishedMapDrawing? {
+  if (host == null || !host.blocksSubmitWhileUnfinished) return null
+  val path = host.activeDrawingPath ?: return null
+  val fieldState = fieldStates[path] ?: return null
+  val kind = mapDrawingKindOf(fieldState.dataType) ?: return null
+  val isFinished = host.canFinishDrawing(kind, mapDrawingVertices(fieldState, kind))
+  return if (isFinished) null else UnfinishedMapDrawing(path, kind)
+}
+
+/** The collector-facing error for a submit held back by an unfinished drawing of [kind]. */
+fun unfinishedMapDrawingMessage(kind: MapDrawingKind): StringResource =
+  when (kind) {
+    MapDrawingKind.POINT -> Res.string.forms_map_unfinished_point
+    MapDrawingKind.LINE -> Res.string.forms_map_unfinished_line
+    MapDrawingKind.POLYGON -> Res.string.forms_map_unfinished_polygon
+  }
 
 /** Collector-facing instruction for drawing a geometry of [kind] on the map. */
 fun mapDrawingInstruction(kind: MapDrawingKind): StringResource =
@@ -422,6 +478,41 @@ fun MapDrawingRequestWidget(
         }
       }
     }
+  }
+}
+
+/**
+ * The error shown under a question's [MapDrawingRequestWidget] after its unfinished drawing held
+ * back a submit ([unfinishedMapDrawing]): it asks the collector to finish or cancel the drawing.
+ * Nothing is shown unless [host] is still drawing this question and doesn't accept the shape as
+ * finished, so the error goes as soon as the drawing is finished or cancelled.
+ */
+@Composable
+fun MapDrawingUnfinishedError(
+  control: ComponentState.ControlState,
+  host: CompactMapDrawingHost?,
+  modifier: Modifier = Modifier,
+) {
+  val fieldState = control.fieldState
+  val kind = mapDrawingKindOf(fieldState.dataType) ?: return
+  if (host?.activeDrawingPath != control.canonicalPath) return
+  if (host.canFinishDrawing(kind, mapDrawingVertices(fieldState, kind))) return
+  Row(
+    modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    Icon(
+      imageVector = Icons.Default.Warning,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.error,
+      modifier = Modifier.size(14.dp),
+    )
+    Text(
+      text = stringResource(unfinishedMapDrawingMessage(kind)),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.error,
+    )
   }
 }
 

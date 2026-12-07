@@ -24,6 +24,9 @@ import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.resources.Res
 import org.openforis.collectone.core.forms.ui.resources.forms_map_no_point
 import org.openforis.collectone.core.forms.ui.resources.forms_map_point_placed
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_line
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_point
+import org.openforis.collectone.core.forms.ui.resources.forms_map_unfinished_polygon
 import org.openforis.collectone.core.forms.ui.resources.forms_vertex_count
 
 class CompactMapDrawingTest {
@@ -233,6 +236,101 @@ class CompactMapDrawingTest {
     assertFalse(host.canFinishDrawing(MapDrawingKind.POLYGON, triangle.take(2) + triangle.first()))
     assertTrue(host.canFinishDrawing(MapDrawingKind.LINE, triangle.take(2)))
     assertFalse(host.undoDrawingStep())
+  }
+
+  /**
+   * A host drawing [activeDrawingPath] that holds back submitting, with the default finish rule.
+   */
+  private class BlockingHost(
+    override var activeDrawingPath: String?,
+    override val blocksSubmitWhileUnfinished: Boolean = true,
+    private val isRingClosed: Boolean = true,
+  ) : CompactMapDrawingHost {
+    override fun startDrawing(path: String, kind: MapDrawingKind) = Unit
+
+    override fun stopDrawing() = Unit
+
+    override fun canFinishDrawing(kind: MapDrawingKind, vertices: List<GeoPoint>): Boolean =
+      isMapDrawingComplete(kind, distinctMapDrawingVertexCount(vertices), isRingClosed)
+  }
+
+  @Test
+  fun unfinishedMapDrawing_isTheActiveDrawingTheHostDoesNotAcceptAsFinished() {
+    val controller = controller()
+    fun unfinished(host: CompactMapDrawingHost?) =
+      unfinishedMapDrawing(host, controller.formState.fieldStates)
+
+    // An open polygon, however many vertices it has.
+    controller.addMapDrawingVertex(polygon, MapDrawingKind.POLYGON, 0.0, 0.0)
+    controller.addMapDrawingVertex(polygon, MapDrawingKind.POLYGON, 0.0, 1.0)
+    controller.addMapDrawingVertex(polygon, MapDrawingKind.POLYGON, 1.0, 1.0)
+    assertEquals(
+      UnfinishedMapDrawing(polygon, MapDrawingKind.POLYGON),
+      unfinished(BlockingHost(polygon, isRingClosed = false)),
+    )
+    // Once closed it is finished, so submitting may end the drawing and go ahead.
+    assertNull(unfinished(BlockingHost(polygon, isRingClosed = true)))
+
+    // A line with too few vertices, then with enough.
+    controller.addMapDrawingVertex(line, MapDrawingKind.LINE, 0.0, 0.0)
+    assertEquals(UnfinishedMapDrawing(line, MapDrawingKind.LINE), unfinished(BlockingHost(line)))
+    controller.addMapDrawingVertex(line, MapDrawingKind.LINE, 0.0, 0.0)
+    assertEquals(
+      UnfinishedMapDrawing(line, MapDrawingKind.LINE),
+      unfinished(BlockingHost(line)),
+      "a repeated position is not a second vertex",
+    )
+    controller.addMapDrawingVertex(line, MapDrawingKind.LINE, 1.0, 1.0)
+    assertNull(unfinished(BlockingHost(line)))
+
+    // A point that hasn't been placed yet.
+    assertEquals(
+      UnfinishedMapDrawing(point, MapDrawingKind.POINT),
+      unfinished(BlockingHost(point)),
+    )
+  }
+
+  @Test
+  fun unfinishedMapDrawing_isNullWhenNothingHoldsBackSubmitting() {
+    val controller = controller()
+    controller.addMapDrawingVertex(polygon, MapDrawingKind.POLYGON, 0.0, 0.0)
+    val fieldStates = controller.formState.fieldStates
+
+    // No map drawing host, or nothing being drawn.
+    assertNull(unfinishedMapDrawing(null, fieldStates))
+    assertNull(unfinishedMapDrawing(BlockingHost(activeDrawingPath = null), fieldStates))
+    // A host that doesn't ask to hold back submitting (the default) never blocks.
+    assertNull(
+      unfinishedMapDrawing(BlockingHost(polygon, blocksSubmitWhileUnfinished = false), fieldStates)
+    )
+    val defaultHost =
+      object : CompactMapDrawingHost {
+        override val activeDrawingPath: String = polygon
+
+        override fun startDrawing(path: String, kind: MapDrawingKind) = Unit
+
+        override fun stopDrawing() = Unit
+      }
+    assertFalse(defaultHost.blocksSubmitWhileUnfinished)
+    assertNull(unfinishedMapDrawing(defaultHost, fieldStates))
+    // A path that isn't a geometry question of the form.
+    assertNull(unfinishedMapDrawing(BlockingHost("/data/missing"), fieldStates))
+  }
+
+  @Test
+  fun unfinishedMapDrawingMessage_hasOneMessagePerKind() {
+    assertEquals(
+      Res.string.forms_map_unfinished_point,
+      unfinishedMapDrawingMessage(MapDrawingKind.POINT),
+    )
+    assertEquals(
+      Res.string.forms_map_unfinished_line,
+      unfinishedMapDrawingMessage(MapDrawingKind.LINE),
+    )
+    assertEquals(
+      Res.string.forms_map_unfinished_polygon,
+      unfinishedMapDrawingMessage(MapDrawingKind.POLYGON),
+    )
   }
 
   @Test

@@ -468,6 +468,9 @@ class DataCollectionViewModel(
     val current = ui
     // The submission is recorded once: its confirmation is already showing.
     if (!current.survey.canCollectData || current.openForm.isSubmissionConfirmationShown) return
+    // A shape still being drawn on the web map isn't an answer yet: the form runner holds back
+    // Submit until it is finished or cancelled, and nothing else may record the submission either.
+    if (webMapDrawing.isDrawingUnfinished) return
     val controller = current.openForm.activeFormRunnerViewModel
     val location = locationRepository.getLocationSnapshot()
     val profile = data.value.profile

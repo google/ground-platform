@@ -53,6 +53,7 @@ import org.openforis.collectone.core.forms.ui.FormVariant
 import org.openforis.collectone.core.forms.ui.FormWizardStep
 import org.openforis.collectone.core.forms.ui.LocalFormVariant
 import org.openforis.collectone.core.forms.ui.MapDrawingRequestWidget
+import org.openforis.collectone.core.forms.ui.MapDrawingUnfinishedError
 import org.openforis.collectone.core.forms.ui.VariantIncompatibleQuestionWarning
 import org.openforis.collectone.core.forms.ui.breadcrumbsWithinEntry
 import org.openforis.collectone.core.forms.ui.choice.ChoiceColorPillsRow
@@ -249,13 +250,17 @@ fun CompactQuestionCard(
                 variant = variant,
                 fieldPath = control.canonicalPath,
               )
-            mapDrawing != null ->
+            mapDrawing != null -> {
               MapDrawingRequestWidget(
                 control = control,
                 controller = controller,
                 host = mapDrawing.host,
                 readOnly = readOnly,
               )
+              if (mapDrawing.submitHeldBackPath == control.canonicalPath) {
+                MapDrawingUnfinishedError(control = control, host = mapDrawing.host)
+              }
+            }
             readOnly -> ReadOnlyInputs { ControlWidget(control = control, controller = controller) }
             else -> ControlWidget(control = control, controller = controller)
           }

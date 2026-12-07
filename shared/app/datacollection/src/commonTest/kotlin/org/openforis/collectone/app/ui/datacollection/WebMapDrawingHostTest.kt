@@ -22,8 +22,10 @@ import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
 import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.core.forms.ui.UnfinishedMapDrawing
 import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
+import org.openforis.collectone.core.forms.ui.unfinishedMapDrawing
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 
@@ -270,6 +272,42 @@ class WebMapDrawingHostTest {
       framed.last().first,
     )
     assertTrue(host.canFrameGeometry)
+  }
+
+  @Test
+  fun anUnfinishedDrawing_holdsBackSubmitting_untilItIsFinishedOrCancelled() {
+    fun unfinished() = unfinishedMapDrawing(host, controller.formState.fieldStates)
+    assertTrue(host.blocksSubmitWhileUnfinished)
+    assertFalse(host.isDrawingUnfinished)
+    assertNull(unfinished())
+
+    // An open polygon holds back submitting and stays as drawn.
+    host.startDrawing(polygon, MapDrawingKind.POLYGON)
+    assertTrue(host.isDrawingUnfinished, "nothing drawn yet")
+    listOf(a, b, c).forEach(host::addVertex)
+    assertTrue(host.isDrawingUnfinished)
+    assertEquals(UnfinishedMapDrawing(polygon, MapDrawingKind.POLYGON), unfinished())
+    assertEquals(3, polygonVertices().size)
+
+    // Closing the ring finishes it, before Done is clicked.
+    host.addVertex(a)
+    assertTrue(host.isDrawing)
+    assertFalse(host.isDrawingUnfinished)
+    assertNull(unfinished())
+
+    // Reopening it holds back submitting again; cancelling ends that.
+    host.undoVertex()
+    assertEquals(UnfinishedMapDrawing(polygon, MapDrawingKind.POLYGON), unfinished())
+    host.cancelDrawing()
+    assertFalse(host.isDrawingUnfinished)
+    assertNull(unfinished())
+    assertTrue(polygonVertices().isEmpty())
+
+    // A point that is still to be placed.
+    host.startDrawing(point, MapDrawingKind.POINT)
+    assertEquals(UnfinishedMapDrawing(point, MapDrawingKind.POINT), unfinished())
+    host.addVertex(a)
+    assertNull(unfinished())
   }
 
   @Test

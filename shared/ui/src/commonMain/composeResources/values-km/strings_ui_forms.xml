@@ -303,6 +303,9 @@
   <string name="forms_map_instruction_point">ចុចលើផែនទី ដើម្បីដាក់ចំណុចនេះ។</string>
   <string name="forms_map_instruction_line">ចុចលើផែនទី ដើម្បីបន្ថែមចំណុចកំពូលនៃបន្ទាត់តាមលំដាប់ (យ៉ាងហោចណាស់ 2)។</string>
   <string name="forms_map_instruction_polygon">ចុចលើផែនទី ដើម្បីបន្ថែមជ្រុងនៃពហុកោណតាមលំដាប់ (យ៉ាងហោចណាស់ 3) រួចចុចលើជ្រុងទីមួយម្តងទៀត ដើម្បីបិទវា។</string>
+  <string name="forms_map_unfinished_point">ដាក់ចំណុចនេះមុនពេលដាក់ស្នើ៖ ចុចលើផែនទី ឬបោះបង់ការគូរ។</string>
+  <string name="forms_map_unfinished_line">បញ្ចប់បន្ទាត់នេះមុនពេលដាក់ស្នើ៖ បន្ថែមចំណុចកំពូលយ៉ាងហោចណាស់ 2 ឬបោះបង់ការគូរ។</string>
+  <string name="forms_map_unfinished_polygon">បញ្ចប់រូបរាងនេះមុនពេលដាក់ស្នើ៖ ចុចលើជ្រុងទីមួយម្តងទៀតដើម្បីបិទវា ឬបោះបង់ការគូរ។</string>
   <string name="forms_map_no_point">មិនទាន់មានចំណុច</string>
   <string name="forms_map_point_placed">បានដាក់ចំណុច</string>
   <string name="forms_drawing_on_map">កំពុងគូរលើផែនទី</string>

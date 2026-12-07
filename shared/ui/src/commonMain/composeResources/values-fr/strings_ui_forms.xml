@@ -318,6 +318,9 @@
   <string name="forms_map_instruction_point">Cliquez sur la carte pour placer ce point.</string>
   <string name="forms_map_instruction_line">Cliquez sur la carte pour ajouter les sommets de la ligne, dans l’ordre (au moins 2).</string>
   <string name="forms_map_instruction_polygon">Cliquez sur la carte pour ajouter les sommets du polygone, dans l’ordre (au moins 3), puis cliquez de nouveau sur le premier sommet pour le fermer.</string>
+  <string name="forms_map_unfinished_point">Placez ce point avant de soumettre : cliquez sur la carte ou annulez le dessin.</string>
+  <string name="forms_map_unfinished_line">Terminez cette ligne avant de soumettre : ajoutez au moins 2 sommets ou annulez le dessin.</string>
+  <string name="forms_map_unfinished_polygon">Terminez cette forme avant de soumettre : cliquez de nouveau sur le premier sommet pour la fermer ou annulez le dessin.</string>
   <string name="forms_map_no_point">Aucun point pour l’instant</string>
   <string name="forms_map_point_placed">Point placé</string>
   <string name="forms_drawing_on_map">Dessin sur la carte en cours</string>

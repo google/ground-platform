@@ -353,7 +353,11 @@ Open a survey from the **Surveys** page, or deep-link to `/surveys/<id>/dashboar
     crosshair cursor, and the in-progress vertices, line, or polygon are drawn above
     the map features in the draft style (`SurveyMapContent.draftGeometry`).
     One click places a point; lines and polygons collect vertices until
-    **Done**. While drawing, clicks on features add vertices instead of
+    **Done**. **Submit** is held back while a drawing is unfinished (an open
+    polygon, or too few vertices): nothing is submitted or discarded, drawing
+    goes on, and the question's card scrolls into view with a message asking to
+    finish or cancel the drawing (`unfinishedMapDrawing` in `shared/ui`); a
+    finished drawing is submitted as if **Done** had been clicked. While drawing, clicks on features add vertices instead of
     selecting them. Every geometry answer the open form already holds stays on
     the map in a settled "in-flow" style (`DataCollectionUiState.webFormGeometries`:
     same amber hue as the draft but solid outlines, light fill, white vertex

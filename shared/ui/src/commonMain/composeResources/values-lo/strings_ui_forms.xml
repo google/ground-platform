@@ -303,6 +303,9 @@
   <string name="forms_map_instruction_point">ຄລິກແຜນທີ່ເພື່ອວາງຈຸດນີ້.</string>
   <string name="forms_map_instruction_line">ຄລິກແຜນທີ່ເພື່ອເພີ່ມຈຸດຍອດຂອງເສັ້ນຕາມລຳດັບ (ຢ່າງໜ້ອຍ 2).</string>
   <string name="forms_map_instruction_polygon">ຄລິກແຜນທີ່ເພື່ອເພີ່ມມຸມຂອງຮູບຫຼາຍແຫຼ່ຽມຕາມລຳດັບ (ຢ່າງໜ້ອຍ 3), ຈາກນັ້ນຄລິກມຸມທຳອິດອີກຄັ້ງເພື່ອປິດຮູບ.</string>
+  <string name="forms_map_unfinished_point">ວາງຈຸດນີ້ກ່ອນສົ່ງ: ຄລິກແຜນທີ່ ຫຼື ຍົກເລີກການວາດ.</string>
+  <string name="forms_map_unfinished_line">ວາດເສັ້ນນີ້ໃຫ້ສຳເລັດກ່ອນສົ່ງ: ເພີ່ມຈຸດຍອດຢ່າງໜ້ອຍ 2 ຈຸດ ຫຼື ຍົກເລີກການວາດ.</string>
+  <string name="forms_map_unfinished_polygon">ວາດຮູບນີ້ໃຫ້ສຳເລັດກ່ອນສົ່ງ: ຄລິກມຸມທຳອິດອີກຄັ້ງເພື່ອປິດຮູບ ຫຼື ຍົກເລີກການວາດ.</string>
   <string name="forms_map_no_point">ຍັງບໍ່ມີຈຸດ</string>
   <string name="forms_map_point_placed">ວາງຈຸດແລ້ວ</string>
   <string name="forms_drawing_on_map">ກຳລັງວາດເທິງແຜນທີ່</string>
