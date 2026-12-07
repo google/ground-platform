@@ -134,8 +134,7 @@ private fun rememberHydratedEntityDetails(
 /**
  * Web dashboard's floating details card (upper-right corner of the map) for the selected entity,
  * with two tabs backed by the dashboard's [EntityDetailsPane]:
- * - `Data` ([EntityDetailsPane.PROPERTIES], default): a compact status chip and the entity's
- *   properties (its current state).
+ * - `Data` ([EntityDetailsPane.PROPERTIES], default): the entity's properties (its current state).
  * - `History` ([EntityDetailsPane.SUBMISSIONS]): the entity's submissions. An opened submission
  *   replaces the list in a document-style view, with back to the list. Opening a submission from
  *   elsewhere (e.g. `Uploads`) selects this tab, and switching to `Data` and back keeps it open.
@@ -178,7 +177,7 @@ internal fun WebEntityDetailsCard(
         entity = entity,
         onClose = { actions.selectEntity(null) },
         onCollapse = onCollapse,
-        // The status chip is shown, compact, at the top of the `Data` tab body instead.
+        // Status is shown as a field in the `Data` tab body instead.
         showStatus = false,
         trailingActions = {
           DetailsOverflowMenu(

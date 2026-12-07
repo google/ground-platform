@@ -186,6 +186,8 @@
   <string name="app_close_details">បិទព័ត៌មានលម្អិត</string>
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">សកម្មភាពបន្ថែម</string>
+  <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_status">ស្ថានភាព</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">ស្រទាប់</string>
   <!-- Fallback display label for a map layer whose name is blank. -->

@@ -36,6 +36,7 @@ import org.openforis.collectone.app.resources.app_details_geo_id
 import org.openforis.collectone.app.resources.app_details_geometry
 import org.openforis.collectone.app.resources.app_details_layer
 import org.openforis.collectone.app.resources.app_details_properties
+import org.openforis.collectone.app.resources.app_details_status
 import org.openforis.collectone.app.resources.app_details_survey_data
 import org.openforis.collectone.app.ui.common.GeoIdText
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
@@ -50,13 +51,12 @@ import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 /**
  * Entity properties pane: all data associated with the entity (its current state), arranged
  * vertically.
- * - [isWeb]: the body of the web card's `Data` tab. Starts with a compact status chip (the web
- *   header omits it), shows the "Show in table" button followed by any [trailingWebActions] at the
- *   bottom, and omits the actions row (QR code and Download PDF live in the web header's overflow
- *   menu), mobile-only field actions (`Navigate`, data collection launchers, and `Uploads` links),
- *   and the submissions click-through (submissions live in the web card's `History` tab).
- * - On mobile, status and sync status are chips in the header, and the pane ends with a
- *   click-through to the entity's submissions.
+ * - [isWeb]: the body of the web card's `Data` tab. Shows the "Show in table" button followed by
+ *   any [trailingWebActions] at the bottom, and omits the actions row (QR code and Download PDF
+ *   live in the web header's overflow menu), mobile-only field actions (`Navigate` and `Uploads`
+ *   links), and the submissions click-through (submissions live in the web card's `History` tab).
+ * - On mobile, sync status is shown inline in the header, and the pane ends with a click-through to
+ *   the entity's submissions.
  */
 @Composable
 fun EntityPropertiesPane(
@@ -68,7 +68,6 @@ fun EntityPropertiesPane(
   val entity = uiState.entity
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     if (isWeb) {
-      EntityStatusChip(entity = entity, compact = true)
       EntityDataCollectionLaunchers(
         entityId = entity.id,
         launchers = uiState.formLaunchers,
@@ -76,7 +75,11 @@ fun EntityPropertiesPane(
         notice = uiState.notice,
       )
     } else {
-      if (entity.hasWorkflowStatus) {
+      EntityActionsRow(uiState = uiState, actions = actions)
+    }
+
+    if (entity.hasWorkflowStatus) {
+      DetailsFieldRow(label = stringResource(Res.string.app_details_status)) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -92,7 +95,6 @@ fun EntityPropertiesPane(
           }
         }
       }
-      EntityActionsRow(uiState = uiState, actions = actions)
     }
 
     DetailsFieldRow(

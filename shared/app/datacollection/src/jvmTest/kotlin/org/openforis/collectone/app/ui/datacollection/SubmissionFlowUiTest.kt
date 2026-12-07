@@ -278,4 +278,108 @@ class SubmissionFlowUiTest {
       onNodeWithContentDescription("More submission actions").assertDoesNotExist()
       onNodeWithText("View PDF").assertExists()
     }
+
+  @Test
+  fun mobileProperties_showsStatusFieldAboveLayer_belowActions() = runComposeUiTest {
+    val statusDetails = detailsWithStatusAndLauncher()
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = statusDetails, actions = noOpEntityActions, isWeb = false)
+      }
+    }
+
+    val launcherBounds = onNodeWithText("Collect plot data").getUnclippedBoundsInRoot()
+    val statusLabelBounds = onNodeWithText("Status").getUnclippedBoundsInRoot()
+    val symbolBounds = onNodeWithText("✓").getUnclippedBoundsInRoot()
+    val statusValueBounds = onNodeWithText("Completed").getUnclippedBoundsInRoot()
+    val layerLabelBounds = onNodeWithText("Layer").getUnclippedBoundsInRoot()
+
+    assertTrue(
+      launcherBounds.bottom <= statusLabelBounds.top,
+      "Status sits below the action button ($launcherBounds vs $statusLabelBounds)",
+    )
+    assertTrue(
+      statusLabelBounds.bottom <= statusValueBounds.top,
+      "Status value sits under the Status label ($statusLabelBounds vs $statusValueBounds)",
+    )
+    assertTrue(
+      symbolBounds.right <= statusValueBounds.left,
+      "Status icon sits to the left of the status label ($symbolBounds vs $statusValueBounds)",
+    )
+    assertTrue(
+      statusValueBounds.bottom <= layerLabelBounds.top,
+      "Status sits above Layer ($statusValueBounds vs $layerLabelBounds)",
+    )
+  }
+
+  @Test
+  fun webProperties_showsStatusFieldAboveLayer_belowLaunchers() = runComposeUiTest {
+    val statusDetails = detailsWithStatusAndLauncher()
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = statusDetails, actions = noOpEntityActions, isWeb = true)
+      }
+    }
+
+    val launcherBounds = onNodeWithText("Collect plot data").getUnclippedBoundsInRoot()
+    val statusLabelBounds = onNodeWithText("Status").getUnclippedBoundsInRoot()
+    val symbolBounds = onNodeWithText("✓").getUnclippedBoundsInRoot()
+    val statusValueBounds = onNodeWithText("Completed").getUnclippedBoundsInRoot()
+    val layerLabelBounds = onNodeWithText("Layer").getUnclippedBoundsInRoot()
+
+    assertTrue(
+      launcherBounds.bottom <= statusLabelBounds.top,
+      "Status sits below the launcher button ($launcherBounds vs $statusLabelBounds)",
+    )
+    assertTrue(
+      statusLabelBounds.bottom <= statusValueBounds.top,
+      "Status value sits under the Status label ($statusLabelBounds vs $statusValueBounds)",
+    )
+    assertTrue(
+      symbolBounds.right <= statusValueBounds.left,
+      "Status icon sits to the left of the status label ($symbolBounds vs $statusValueBounds)",
+    )
+    assertTrue(
+      statusValueBounds.bottom <= layerLabelBounds.top,
+      "Status sits above Layer ($statusValueBounds vs $layerLabelBounds)",
+    )
+  }
+
+  @Test
+  fun properties_omitStatusFieldWhenEntityHasNoWorkflowStatus() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = details, actions = noOpEntityActions, isWeb = false)
+      }
+    }
+
+    onNodeWithText("Status").assertDoesNotExist()
+  }
+
+  private fun detailsWithStatusAndLauncher(): EntityDetailsUiState =
+    details.copy(
+      entity =
+        entity.copy(
+          properties =
+            entity.properties +
+              mapOf("status" to "Completed", "marker-symbol" to "✓", "marker-color" to "#1E8E3E")
+        ),
+      formLaunchers =
+        listOf(
+          FormLauncher(
+            form =
+              FormPreviewItem(
+                id = "form-1",
+                title = "Plot visit",
+                description = "",
+                version = "1",
+                targetDatasetId = "sample_plots",
+                targetDatasetName = "Sample Plots",
+                questionCount = 1,
+                ctaLabel = "Collect plot data",
+              ),
+            isEnabled = true,
+          )
+        ),
+    )
 }

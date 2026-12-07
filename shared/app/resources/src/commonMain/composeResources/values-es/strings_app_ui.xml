@@ -187,6 +187,8 @@
   <string name="app_close_details">Cerrar detalles</string>
   <!-- Accessibility label of the overflow (⋮) menu button. -->
   <string name="app_more_actions">Más acciones</string>
+  <!-- Field label: the workflow status of a map feature. -->
+  <string name="app_details_status">Estado</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Capa</string>
   <!-- Fallback display label for a map layer whose name is blank. -->
