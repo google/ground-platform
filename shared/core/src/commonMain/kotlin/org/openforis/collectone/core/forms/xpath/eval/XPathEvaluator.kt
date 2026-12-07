@@ -80,33 +80,42 @@ internal class XPathEvaluator : ExpressionEvaluator {
     return normalizeNodeSet(result)
   }
 
-  private fun evaluateBinary(expr: XPathExpr.BinaryExpr, context: EvaluationContext): XPathValue {
-    // Short-circuit logical operators
-    if (expr.op == BinaryOp.AND) {
-      val leftBool = evaluate(expr.left, context).toBoolean()
-      if (!leftBool) return XPathValue.Bool(false)
-      return XPathValue.Bool(evaluate(expr.right, context).toBoolean())
-    }
-    if (expr.op == BinaryOp.OR) {
-      val leftBool = evaluate(expr.left, context).toBoolean()
-      if (leftBool) return XPathValue.Bool(true)
-      return XPathValue.Bool(evaluate(expr.right, context).toBoolean())
-    }
-    if (expr.op == BinaryOp.UNION) {
-      val leftVal = evaluate(expr.left, context)
-      val rightVal = evaluate(expr.right, context)
-      if (leftVal !is XPathValue.NodeSet || rightVal !is XPathValue.NodeSet) {
-        throw XPathEvaluationException("Union operator '|' requires node-set operands")
-      }
-      // Note: a Set cannot be used to merge these, because XPathNode has identity equality and
-      // children() hands back fresh wrappers each call. See normalizeNodeSet.
-      return XPathValue.NodeSet(normalizeNodeSet(leftVal.nodes + rightVal.nodes))
+  private fun evaluateBinary(expr: XPathExpr.BinaryExpr, context: EvaluationContext): XPathValue =
+    when (expr.op) {
+      BinaryOp.AND ->
+        XPathValue.Bool(
+          evaluate(expr.left, context).toBoolean() && evaluate(expr.right, context).toBoolean()
+        )
+      BinaryOp.OR ->
+        XPathValue.Bool(
+          evaluate(expr.left, context).toBoolean() || evaluate(expr.right, context).toBoolean()
+        )
+      BinaryOp.UNION -> evaluateUnion(expr.left, expr.right, context)
+      else ->
+        evaluateEagerBinary(expr.op, evaluate(expr.left, context), evaluate(expr.right, context))
     }
 
-    val left = evaluate(expr.left, context)
-    val right = evaluate(expr.right, context)
+  private fun evaluateUnion(
+    leftExpr: XPathExpr,
+    rightExpr: XPathExpr,
+    context: EvaluationContext,
+  ): XPathValue {
+    val leftVal = evaluate(leftExpr, context)
+    val rightVal = evaluate(rightExpr, context)
+    if (leftVal !is XPathValue.NodeSet || rightVal !is XPathValue.NodeSet) {
+      throw XPathEvaluationException("Union operator '|' requires node-set operands")
+    }
+    // Note: a Set cannot be used to merge these, because XPathNode has identity equality and
+    // children() hands back fresh wrappers each call. See normalizeNodeSet.
+    return XPathValue.NodeSet(normalizeNodeSet(leftVal.nodes + rightVal.nodes))
+  }
 
-    return when (expr.op) {
+  private fun evaluateEagerBinary(
+    op: BinaryOp,
+    left: XPathValue,
+    right: XPathValue,
+  ): XPathValue =
+    when (op) {
       BinaryOp.ADD -> XPathValue.Number(left.toNumber() + right.toNumber())
       BinaryOp.SUB -> XPathValue.Number(left.toNumber() - right.toNumber())
       BinaryOp.MUL -> XPathValue.Number(left.toNumber() * right.toNumber())
@@ -117,12 +126,11 @@ internal class XPathEvaluator : ExpressionEvaluator {
       BinaryOp.LT,
       BinaryOp.LTE,
       BinaryOp.GT,
-      BinaryOp.GTE -> XPathValue.Bool(evaluateComparison(left, right, expr.op))
+      BinaryOp.GTE -> XPathValue.Bool(evaluateComparison(left, right, op))
       BinaryOp.AND,
       BinaryOp.OR,
-      BinaryOp.UNION -> throw XPathEvaluationException("Unhandled binary operator ${expr.op}")
+      BinaryOp.UNION -> throw XPathEvaluationException("Unhandled binary operator $op")
     }
-  }
 
   /**
    * Implements XPath 1.0 Section 3.4 existential comparison semantics with native support for
@@ -141,105 +149,98 @@ internal class XPathEvaluator : ExpressionEvaluator {
    *    'false'` must be true for a field whose value is false. Strict §3.4 would convert `'false'`
    *    to the boolean `true` (every non-empty string is true) and give the wrong answer.
    */
-  private fun evaluateComparison(left: XPathValue, right: XPathValue, op: BinaryOp): Boolean {
-    // 1. Both are NodeSets: true if ANY node in left and ANY node in right satisfy op
-    if (left is XPathValue.NodeSet && right is XPathValue.NodeSet) {
-      for (ln in left.nodes) {
-        for (rn in right.nodes) {
-          if (compareScalars(ln.extractValue(), rn.extractValue(), op)) {
-            return true
-          }
+  private fun evaluateComparison(left: XPathValue, right: XPathValue, op: BinaryOp): Boolean =
+    when {
+      left is XPathValue.NodeSet && right is XPathValue.NodeSet ->
+        left.nodes.any { ln ->
+          right.nodes.any { rn -> compareScalars(ln.extractValue(), rn.extractValue(), op) }
         }
-      }
-      return false
+      left is XPathValue.NodeSet -> compareNodeSetToScalar(left, right, op, nodeSetOnLeft = true)
+      right is XPathValue.NodeSet -> compareNodeSetToScalar(right, left, op, nodeSetOnLeft = false)
+      else -> compareScalars(left, right, op)
     }
 
-    // 2. Left is NodeSet, Right is Scalar
-    if (left is XPathValue.NodeSet) {
-      // Note: deliberately NOT `left.toBoolean()`, which applies a ProtoForms value-truthiness
-      // rule (see XPathValue.NodeSet.toBoolean). XPath's `boolean(node-set)` is purely existence.
-      if (right is XPathValue.Bool) {
-        return compareBooleans(left.nodes.isNotEmpty(), right.value, op)
+  private fun compareNodeSetToScalar(
+    nodeSet: XPathValue.NodeSet,
+    scalar: XPathValue,
+    op: BinaryOp,
+    nodeSetOnLeft: Boolean,
+  ): Boolean {
+    // Note: deliberately NOT `nodeSet.toBoolean()`, which applies a ProtoForms value-truthiness
+    // rule (see XPathValue.NodeSet.toBoolean). XPath's `boolean(node-set)` is purely existence.
+    if (scalar is XPathValue.Bool) {
+      val exists = nodeSet.nodes.isNotEmpty()
+      return if (nodeSetOnLeft) {
+        compareBooleans(exists, scalar.value, op)
+      } else {
+        compareBooleans(scalar.value, exists, op)
       }
-      for (ln in left.nodes) {
-        if (compareScalars(ln.extractValue(), right, op)) {
-          return true
-        }
-      }
-      return false
     }
-
-    // 3. Right is NodeSet, Left is Scalar
-    if (right is XPathValue.NodeSet) {
-      if (left is XPathValue.Bool) {
-        return compareBooleans(left.value, right.nodes.isNotEmpty(), op)
-      }
-      for (rn in right.nodes) {
-        if (compareScalars(left, rn.extractValue(), op)) {
-          return true
-        }
-      }
-      return false
+    return nodeSet.nodes.any { node ->
+      val nodeVal = node.extractValue()
+      if (nodeSetOnLeft) compareScalars(nodeVal, scalar, op)
+      else compareScalars(scalar, nodeVal, op)
     }
-
-    // 4. Both are non-NodeSet values
-    return compareScalars(left, right, op)
   }
 
-  private fun compareScalars(a: XPathValue, b: XPathValue, op: BinaryOp): Boolean {
-    // Relational operators (<, <=, >, >=)
-    if (op == BinaryOp.LT || op == BinaryOp.LTE || op == BinaryOp.GT || op == BinaryOp.GTE) {
-      val numA = a.toNumber()
-      val numB = b.toNumber()
-      if (numA.isNaN() || numB.isNaN()) return false
-      return when (op) {
-        BinaryOp.LT -> numA < numB
-        BinaryOp.LTE -> numA <= numB
-        BinaryOp.GT -> numA > numB
-        BinaryOp.GTE -> numA >= numB
-      }
+  private fun compareScalars(a: XPathValue, b: XPathValue, op: BinaryOp): Boolean =
+    if (isRelationalOp(op)) compareRelational(a, b, op) else compareEquality(a, b, op)
+
+  private fun isRelationalOp(op: BinaryOp): Boolean =
+    when (op) {
+      BinaryOp.LT,
+      BinaryOp.LTE,
+      BinaryOp.GT,
+      BinaryOp.GTE -> true
+      else -> false
     }
 
-    // Equality operators (=, !=)
+  private fun compareRelational(a: XPathValue, b: XPathValue, op: BinaryOp): Boolean {
+    val numA = a.toNumber()
+    val numB = b.toNumber()
+    if (numA.isNaN() || numB.isNaN()) return false
+    return when (op) {
+      BinaryOp.LT -> numA < numB
+      BinaryOp.LTE -> numA <= numB
+      BinaryOp.GT -> numA > numB
+      BinaryOp.GTE -> numA >= numB
+      else -> false
+    }
+  }
+
+  private fun compareEquality(a: XPathValue, b: XPathValue, op: BinaryOp): Boolean {
     // ODK/XForms represent booleans lexically, so `field = 'false'` must hold for a field whose
     // value is false. Comparing these as booleans would convert the non-empty string 'false' to
     // `true` and yield the opposite answer, so string literals win over boolean coercion here.
-    if (
-      (a is XPathValue.Bool && b is XPathValue.Str) || (a is XPathValue.Str && b is XPathValue.Bool)
-    ) {
-      val boolStr = a.toXPathString()
-      val otherStr = b.toXPathString()
-      return if (op == BinaryOp.EQ) boolStr == otherStr else boolStr != otherStr
-    }
-
-    if (a is XPathValue.Bool || b is XPathValue.Bool) {
-      return compareBooleans(a.toBoolean(), b.toBoolean(), op)
-    }
-
-    // Temporal comparison if either is DateVal or TimestampVal
-    if (
-      a is XPathValue.DateVal ||
-        b is XPathValue.DateVal ||
-        a is XPathValue.TimestampVal ||
-        b is XPathValue.TimestampVal
-    ) {
-      val daysA = a.toNumber()
-      val daysB = b.toNumber()
-      if (!daysA.isNaN() && !daysB.isNaN()) {
-        return if (op == BinaryOp.EQ) daysA == daysB else daysA != daysB
+    val equal =
+      when {
+        isBoolStringPair(a, b) -> a.toXPathString() == b.toXPathString()
+        a is XPathValue.Bool || b is XPathValue.Bool -> a.toBoolean() == b.toBoolean()
+        isTemporalScalar(a) || isTemporalScalar(b) -> compareTemporalEquality(a, b)
+        a is XPathValue.Number || b is XPathValue.Number -> a.toNumber() == b.toNumber()
+        else -> a.toXPathString() == b.toXPathString()
       }
-    }
-
-    if (a is XPathValue.Number || b is XPathValue.Number) {
-      val numA = a.toNumber()
-      val numB = b.toNumber()
-      return if (op == BinaryOp.EQ) numA == numB else numA != numB
-    }
-
-    val strA = a.toXPathString()
-    val strB = b.toXPathString()
-    return if (op == BinaryOp.EQ) strA == strB else strA != strB
+    return if (op == BinaryOp.EQ) equal else !equal
   }
+
+  private fun compareTemporalEquality(a: XPathValue, b: XPathValue): Boolean {
+    val daysA = a.toNumber()
+    val daysB = b.toNumber()
+    return when {
+      !daysA.isNaN() && !daysB.isNaN() -> daysA == daysB
+      a is XPathValue.Number || b is XPathValue.Number -> daysA == daysB
+      else -> a.toXPathString() == b.toXPathString()
+    }
+  }
+
+  private fun isBoolStringPair(a: XPathValue, b: XPathValue): Boolean {
+    val hasBool = a is XPathValue.Bool || b is XPathValue.Bool
+    val hasStr = a is XPathValue.Str || b is XPathValue.Str
+    return hasBool && hasStr
+  }
+
+  private fun isTemporalScalar(value: XPathValue): Boolean =
+    value is XPathValue.DateVal || value is XPathValue.TimestampVal
 
   private fun compareBooleans(a: Boolean, b: Boolean, op: BinaryOp): Boolean =
     when (op) {

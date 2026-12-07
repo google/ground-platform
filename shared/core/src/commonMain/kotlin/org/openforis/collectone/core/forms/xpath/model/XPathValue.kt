@@ -254,13 +254,7 @@ sealed interface XPathValue {
     override fun toNumber(): Double {
       val trimmed = value.trim()
       if (trimmed.isEmpty()) return Double.NaN
-      trimmed.toDoubleOrNull()?.let {
-        return it
-      }
-      XPathTemporal.tryParseToEpochDays(trimmed)?.let {
-        return it
-      }
-      return Double.NaN
+      return trimmed.toDoubleOrNull() ?: XPathTemporal.tryParseToEpochDays(trimmed) ?: Double.NaN
     }
 
     override fun toXPathString(): String = value
@@ -414,12 +408,15 @@ sealed interface XPathValue {
 
     fun parseGeoPointString(str: String): GeoPoint? {
       val tokens = str.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-      if (tokens.size < 2) return null
-      val lat = tokens[0].toDoubleOrNull() ?: return null
-      val lon = tokens[1].toDoubleOrNull() ?: return null
-      val alt = tokens.getOrNull(2)?.toDoubleOrNull() ?: 0.0
-      val acc = tokens.getOrNull(3)?.toDoubleOrNull() ?: 0.0
-      return GeoPoint(latitude = lat, longitude = lon, altitude_meters = alt, accuracy_meters = acc)
+      val lat = tokens.getOrNull(0)?.toDoubleOrNull()
+      val lon = tokens.getOrNull(1)?.toDoubleOrNull()
+      return if (lat != null && lon != null) {
+        val alt = tokens.getOrNull(2)?.toDoubleOrNull() ?: 0.0
+        val acc = tokens.getOrNull(3)?.toDoubleOrNull() ?: 0.0
+        GeoPoint(latitude = lat, longitude = lon, altitude_meters = alt, accuracy_meters = acc)
+      } else {
+        null
+      }
     }
 
     fun parseGeoTraceString(str: String): GeoTrace? {

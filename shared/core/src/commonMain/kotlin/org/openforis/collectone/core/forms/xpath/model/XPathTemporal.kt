@@ -83,15 +83,12 @@ internal object XPathTemporal {
   /** Parses an ISO-8601 date (`YYYY-MM-DD`) or date-time string into a [Date] if valid, or null. */
   fun tryParseDate(str: String): Date? {
     val trimmed = str.trim()
-    if (trimmed.length < 10) return null
-    val datePart = trimmed.substring(0, 10)
-    val parts = datePart.split('-')
-    if (parts.size != 3) return null
-    val y = parts[0].toIntOrNull() ?: return null
-    val m = parts[1].toIntOrNull() ?: return null
-    val d = parts[2].toIntOrNull() ?: return null
-    if (m !in 1..12 || d !in 1..31) return null
-    return Date(year = y, month = m, day = d)
+    val parts = trimmed.takeIf { it.length >= 10 }?.substring(0, 10)?.split('-')
+    if (parts == null || parts.size != 3) return null
+    val y = parts[0].toIntOrNull()
+    val m = parts[1].toIntOrNull()?.takeIf { it in 1..12 }
+    val d = parts[2].toIntOrNull()?.takeIf { it in 1..31 }
+    return if (y != null && m != null && d != null) Date(year = y, month = m, day = d) else null
   }
 
   /**
@@ -100,25 +97,34 @@ internal object XPathTemporal {
   fun tryParseTime(str: String): TimeOfDay? {
     val trimmed = str.trim()
     val timeOnly =
-      if (trimmed.contains('T'))
+      if (trimmed.contains('T')) {
         trimmed.substringAfter('T').substringBefore('Z').substringBefore('+')
-      else trimmed.substringBefore('Z').substringBefore('+')
+      } else {
+        trimmed.substringBefore('Z').substringBefore('+')
+      }
     val colonParts = timeOnly.split(':')
     if (colonParts.size < 2) return null
-    val h = colonParts[0].toIntOrNull() ?: return null
-    val m = colonParts[1].toIntOrNull() ?: return null
-    var s = 0
-    var nanos = 0
-    if (colonParts.size >= 3) {
-      val secParts = colonParts[2].split('.')
-      s = secParts[0].toIntOrNull() ?: return null
-      if (secParts.size > 1) {
-        val frac = secParts[1].take(9).padEnd(9, '0')
-        nanos = frac.toIntOrNull() ?: 0
-      }
+    val h = colonParts[0].toIntOrNull()?.takeIf { it in 0..23 }
+    val m = colonParts[1].toIntOrNull()?.takeIf { it in 0..59 }
+    val secAndNanos = parseSecondsAndNanos(colonParts.getOrNull(2))
+    return if (h != null && m != null && secAndNanos != null) {
+      TimeOfDay(hours = h, minutes = m, seconds = secAndNanos.first, nanos = secAndNanos.second)
+    } else {
+      null
     }
-    if (h !in 0..23 || m !in 0..59 || s !in 0..59) return null
-    return TimeOfDay(hours = h, minutes = m, seconds = s, nanos = nanos)
+  }
+
+  private fun parseSecondsAndNanos(secondsPart: String?): Pair<Int, Int>? {
+    if (secondsPart == null) return 0 to 0
+    val secParts = secondsPart.split('.')
+    val s = secParts[0].toIntOrNull()?.takeIf { it in 0..59 } ?: return null
+    val nanos =
+      if (secParts.size > 1) {
+        secParts[1].take(9).padEnd(9, '0').toIntOrNull() ?: 0
+      } else {
+        0
+      }
+    return s to nanos
   }
 
   /**
@@ -128,33 +134,32 @@ internal object XPathTemporal {
     val trimmed = str.trim()
     val date = tryParseDate(trimmed) ?: return null
     val baseDays = dateToEpochDays(date)
-    if (!trimmed.contains('T')) {
-      return baseDays
-    }
-    val afterT = trimmed.substringAfter('T')
-    var offsetSeconds = 0L
-    val timePart: String
-    if (afterT.endsWith('Z') || afterT.endsWith('z')) {
-      timePart = afterT.dropLast(1)
-    } else if (afterT.contains('+')) {
-      timePart = afterT.substringBefore('+')
-      offsetSeconds = parseIsoOffsetSeconds(afterT.substringAfter('+'))
-    } else if (afterT.lastIndexOf('-') > 0) {
-      val idx = afterT.lastIndexOf('-')
-      timePart = afterT.substring(0, idx)
-      offsetSeconds = -parseIsoOffsetSeconds(afterT.substring(idx + 1))
+    val timeAndOffset =
+      if (trimmed.contains('T')) splitTimeAndOffset(trimmed.substringAfter('T')) else null
+    val time = timeAndOffset?.let { tryParseTime(it.first) }
+    return if (timeAndOffset == null || time == null) {
+      baseDays
     } else {
-      timePart = afterT
+      val timeSec =
+        time.hours * 3600.0 +
+          time.minutes * 60.0 +
+          time.seconds.toDouble() +
+          time.nanos / 1_000_000_000.0
+      baseDays + (timeSec - timeAndOffset.second.toDouble()) / 86400.0
     }
-    val time = tryParseTime(timePart) ?: return baseDays
-    val timeSec =
-      time.hours * 3600.0 +
-        time.minutes * 60.0 +
-        time.seconds.toDouble() +
-        time.nanos / 1_000_000_000.0
-    val utcSec = timeSec - offsetSeconds.toDouble()
-    return baseDays + utcSec / 86400.0
   }
+
+  private fun splitTimeAndOffset(afterT: String): Pair<String, Long> =
+    when {
+      afterT.endsWith('Z') || afterT.endsWith('z') -> afterT.dropLast(1) to 0L
+      afterT.contains('+') ->
+        afterT.substringBefore('+') to parseIsoOffsetSeconds(afterT.substringAfter('+'))
+      afterT.lastIndexOf('-') > 0 -> {
+        val idx = afterT.lastIndexOf('-')
+        afterT.substring(0, idx) to -parseIsoOffsetSeconds(afterT.substring(idx + 1))
+      }
+      else -> afterT to 0L
+    }
 
   /**
    * Formats a date or date-time using XForms `format-date` / `format-date-time` pattern tokens:

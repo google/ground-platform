@@ -190,9 +190,8 @@ sealed interface XPathNode {
       val result = mutableListOf<XPathNode>()
 
       // 1. Expose <meta> block if requested or wildcard
-      if (
-        metadata != null && (nameFilter == null || nameFilter == "meta" || nameFilter == "orx:meta")
-      ) {
+      val matchesMeta = nameFilter == null || nameFilter == "meta" || nameFilter == "orx:meta"
+      if (metadata != null && matchesMeta) {
         result.add(MetadataGroupNode(this, metadata))
       }
 
@@ -340,33 +339,9 @@ sealed interface XPathNode {
       name: String,
       fieldValue: FieldValue?,
       fieldDef: FieldDefinition?,
-    ): List<XPathNode> {
-      if (fieldValue == null) {
-        // Unpopulated field in schema: if it's a repeat, it has 0 items; otherwise 1 empty node
-        if (fieldDef?.is_repeated == true) {
-          return emptyList()
-        }
-        if (fieldDef?.type == DataType.TYPE_MESSAGE) {
-          return listOf(
-            GroupOrRepeatNode(
-              name = name,
-              parent = parent,
-              recordNode = RecordNode(),
-              schemaFields = fieldDef.fields,
-            )
-          )
-        }
-        return listOf(
-          LeafFieldNode(
-            name = name,
-            parent = parent,
-            fieldValue = null,
-            schemaType = fieldDef?.type,
-          )
-        )
-      }
-
-      return when {
+    ): List<XPathNode> =
+      when {
+        fieldValue == null -> createUnpopulatedChildNodes(parent, name, fieldDef)
         fieldValue.repeat_value != null -> {
           val nodes = fieldValue.repeat_value.nodes
           val total = nodes.size
@@ -381,7 +356,7 @@ sealed interface XPathNode {
             )
           }
         }
-        fieldValue.node_value != null -> {
+        fieldValue.node_value != null ->
           listOf(
             GroupOrRepeatNode(
               name = name,
@@ -390,8 +365,7 @@ sealed interface XPathNode {
               schemaFields = fieldDef?.fields ?: emptyList(),
             )
           )
-        }
-        else -> {
+        else ->
           listOf(
             LeafFieldNode(
               name = name,
@@ -400,8 +374,34 @@ sealed interface XPathNode {
               schemaType = fieldDef?.type,
             )
           )
-        }
       }
-    }
+
+    private fun createUnpopulatedChildNodes(
+      parent: XPathNode,
+      name: String,
+      fieldDef: FieldDefinition?,
+    ): List<XPathNode> =
+      when {
+        // Unpopulated field in schema: if it's a repeat, it has 0 items; otherwise 1 empty node
+        fieldDef?.is_repeated == true -> emptyList()
+        fieldDef?.type == DataType.TYPE_MESSAGE ->
+          listOf(
+            GroupOrRepeatNode(
+              name = name,
+              parent = parent,
+              recordNode = RecordNode(),
+              schemaFields = fieldDef.fields,
+            )
+          )
+        else ->
+          listOf(
+            LeafFieldNode(
+              name = name,
+              parent = parent,
+              fieldValue = null,
+              schemaType = fieldDef?.type,
+            )
+          )
+      }
   }
 }
