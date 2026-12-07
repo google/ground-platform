@@ -69,5 +69,9 @@ gradlePlugin {
       id = "collectone.kover"
       implementationClass = "org.openforis.collectone.buildlogic.KoverConventionPlugin"
     }
+    register("moduleGraph") {
+      id = "collectone.module.graph"
+      implementationClass = "org.openforis.collectone.buildlogic.ModuleGraphConventionPlugin"
+    }
   }
 }

@@ -17,12 +17,13 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
  * The module graph of `docs/technical/client/modules.md`: which modules `:shared:app:domain`,
  * `:shared:app:data`, and the presentation modules split out of `:shared:app` build on, read from
- * their build scripts.
+ * the Gradle-resolved project dependency graph emitted by `collectone.module.graph`.
  *
  * A dependency that points back up (`:shared:app:domain` on `:shared:app:data` or `:shared:app`) is
  * a cycle, which Gradle rejects. This test catches the ones that aren't, such as
@@ -30,73 +31,73 @@ import kotlin.test.assertTrue
  * (`:shared:app:testing`, `:shared:app:ui-testing`) are test-only.
  */
 class ModuleGraphTest {
-  private val projectReference = Regex("""projects\.([A-Za-z.]+)""")
-  private val sourceSetBlock = Regex("""val (\w+) by getting""")
-
-  /**
-   * The project dependencies a build script declares, e.g. `shared.core`, without comments, by the
-   * source set (`commonMain`, `commonTest`, …) whose block declares them.
-   */
-  private fun projectDependenciesBySourceSet(buildScript: File): Map<String, Set<String>> {
-    var sourceSet = ""
-    val dependencies = mutableMapOf<String, MutableSet<String>>()
-    buildScript
-      .readLines()
-      .filterNot { it.trim().startsWith("//") }
-      .forEach { line ->
-        sourceSetBlock.find(line)?.let { sourceSet = it.groupValues[1] }
-        projectReference.findAll(line).forEach {
-          dependencies.getOrPut(sourceSet) { mutableSetOf() } += it.groupValues[1]
-        }
-      }
-    return dependencies
+  private data class ModuleInfo(
+    val path: String,
+    val usesCompose: Boolean,
+    val mainDependencies: Set<String>,
+    val testDependencies: Set<String>,
+  ) {
+    val allDependencies: Set<String>
+      get() = mainDependencies + testDependencies
   }
 
-  /** Every project dependency a build script declares. */
-  private fun projectDependencies(buildScript: File): Set<String> =
-    projectDependenciesBySourceSet(buildScript).values.flatten().toSet()
+  private val modules: Map<String, ModuleInfo> by lazy { loadModuleGraph() }
 
-  /** The project dependencies of a build script's production source sets (not `*Test`). */
-  private fun mainDependencies(buildScript: File): Set<String> =
-    projectDependenciesBySourceSet(buildScript)
-      .filterKeys { !it.endsWith("Test") }
-      .values
-      .flatten()
-      .toSet()
+  private fun loadModuleGraph(): Map<String, ModuleInfo> {
+    val path =
+      System.getProperty("collectone.moduleGraphFile")
+        ?: error(
+          "Missing -Dcollectone.moduleGraphFile; run via Gradle (:shared:app:jvmTest) with " +
+            "collectone.module.graph applied."
+        )
+    val file = File(path)
+    assertTrue(file.isFile, "Module graph file does not exist: $file")
+    return file
+      .readLines()
+      .filter { it.isNotBlank() }
+      .associate { line ->
+        val parts = line.split('|')
+        require(parts.size == 4) { "Malformed module graph entry: $line" }
+        val modulePath = parts[0]
+        val usesCompose = parts[1].removePrefix("compose=").toBooleanStrict()
+        val mainDeps = parsePathSet(parts[2].removePrefix("main="))
+        val testDeps = parsePathSet(parts[3].removePrefix("test="))
+        modulePath to ModuleInfo(modulePath, usesCompose, mainDeps, testDeps)
+      }
+  }
 
-  private fun buildScript(module: String): File =
-    File(module, "build.gradle.kts").also {
-      assertTrue(it.isFile, "Run from the shared/app project directory: $it")
-    }
+  private fun parsePathSet(csv: String): Set<String> =
+    if (csv.isBlank()) emptySet() else csv.split(',').toSet()
+
+  private fun module(path: String): ModuleInfo =
+    assertNotNull(modules[path], "Module $path not found in Gradle module graph")
 
   @Test
   fun domainBuildsOnlyOnCoreAndGeometry() {
     assertEquals(
-      setOf("shared.core", "shared.map.geometry", TEST_FIXTURES),
-      projectDependencies(buildScript("domain")),
+      setOf(":shared:core", ":shared:map:geometry", TEST_FIXTURES),
+      module(":shared:app:domain").allDependencies,
     )
   }
 
   @Test
   fun dataBuildsOnlyOnDomain() {
     assertEquals(
-      setOf("shared.app.domain", TEST_FIXTURES),
-      projectDependencies(buildScript("data")),
+      setOf(":shared:app:domain", TEST_FIXTURES),
+      module(":shared:app:data").allDependencies,
     )
   }
 
   @Test
   fun domainAndDataDoNotApplyCompose() {
-    listOf("domain", "data").forEach { module ->
-      val script = buildScript(module).readText()
-      assertFalse("collectone.kmp.compose" in script, "$module applies Compose")
-      assertFalse("compose." in script, "$module depends on Compose")
+    listOf(":shared:app:domain", ":shared:app:data").forEach { path ->
+      assertFalse(module(path).usesCompose, "$path applies or depends on Compose")
     }
   }
 
   @Test
   fun resourcesBuildOnNoOtherModule() {
-    assertEquals(emptySet(), projectDependencies(buildScript("resources")))
+    assertEquals(emptySet(), module(":shared:app:resources").allDependencies)
   }
 
   /**
@@ -106,8 +107,8 @@ class ModuleGraphTest {
   @Test
   fun uiCommonBuildsOnlyOnDomainResourcesAndUi() {
     assertEquals(
-      setOf("shared.app.domain", "shared.app.resources", "shared.ui"),
-      projectDependencies(buildScript("ui-common")),
+      setOf(":shared:app:domain", ":shared:app:resources", ":shared:ui"),
+      module(":shared:app:ui-common").allDependencies,
     )
   }
 
@@ -115,8 +116,8 @@ class ModuleGraphTest {
   @Test
   fun mapBuildsOnlyOnUiCommonAndTheMapRenderer() {
     assertEquals(
-      setOf("shared.app.uiCommon", "shared.map", TEST_FIXTURES),
-      projectDependencies(buildScript("map")),
+      setOf(":shared:app:ui-common", ":shared:map", TEST_FIXTURES),
+      module(":shared:app:map").allDependencies,
     )
   }
 
@@ -124,8 +125,8 @@ class ModuleGraphTest {
   @Test
   fun dataCollectionBuildsOnlyOnMapUiCommonAndData() {
     assertEquals(
-      setOf("shared.app.map", "shared.app.uiCommon", "shared.app.data", APP_TEST_FIXTURES),
-      projectDependencies(buildScript("datacollection")),
+      setOf(":shared:app:map", ":shared:app:ui-common", ":shared:app:data", APP_TEST_FIXTURES),
+      module(":shared:app:datacollection").allDependencies,
     )
   }
 
@@ -133,8 +134,8 @@ class ModuleGraphTest {
   @Test
   fun settingsBuildsOnlyOnUiCommon() {
     assertEquals(
-      setOf("shared.app.uiCommon", TEST_FIXTURES),
-      projectDependencies(buildScript("settings")),
+      setOf(":shared:app:ui-common", TEST_FIXTURES),
+      module(":shared:app:settings").allDependencies,
     )
   }
 
@@ -144,8 +145,8 @@ class ModuleGraphTest {
   @Test
   fun listSearchBuildsOnlyOnUiCommon() {
     assertEquals(
-      setOf("shared.app.uiCommon", APP_TEST_FIXTURES),
-      projectDependencies(buildScript("listsearch")),
+      setOf(":shared:app:ui-common", APP_TEST_FIXTURES),
+      module(":shared:app:listsearch").allDependencies,
     )
   }
 
@@ -156,8 +157,8 @@ class ModuleGraphTest {
   @Test
   fun onboardingBuildsOnlyOnUiCommonAndData() {
     assertEquals(
-      setOf("shared.app.uiCommon", "shared.app.data", TEST_FIXTURES),
-      projectDependencies(buildScript("onboarding")),
+      setOf(":shared:app:ui-common", ":shared:app:data", TEST_FIXTURES),
+      module(":shared:app:onboarding").allDependencies,
     )
   }
 
@@ -167,8 +168,8 @@ class ModuleGraphTest {
   @Test
   fun dashboardBuildsOnlyOnUiCommon() {
     assertEquals(
-      setOf("shared.app.uiCommon", TEST_FIXTURES),
-      projectDependencies(buildScript("dashboard")),
+      setOf(":shared:app:ui-common", TEST_FIXTURES),
+      module(":shared:app:dashboard").allDependencies,
     )
   }
 
@@ -176,8 +177,8 @@ class ModuleGraphTest {
   @Test
   fun dataTestFixturesBuildOnlyOnData() {
     assertEquals(
-      setOf("shared.app.data", "shared.ui.testing"),
-      projectDependencies(buildScript("testing")),
+      setOf(":shared:app:data", ":shared:ui:testing"),
+      module(":shared:app:testing").allDependencies,
     )
   }
 
@@ -185,30 +186,30 @@ class ModuleGraphTest {
   @Test
   fun testFixturesAreTestOnly() {
     listOf(
-        ".",
-        "domain",
-        "data",
-        "resources",
-        "ui-common",
-        "map",
-        "datacollection",
-        "dashboard",
-        "onboarding",
-        "listsearch",
-        "settings",
+        ":shared:app",
+        ":shared:app:domain",
+        ":shared:app:data",
+        ":shared:app:resources",
+        ":shared:app:ui-common",
+        ":shared:app:map",
+        ":shared:app:datacollection",
+        ":shared:app:dashboard",
+        ":shared:app:onboarding",
+        ":shared:app:listsearch",
+        ":shared:app:settings",
       )
-      .forEach { module ->
+      .forEach { path ->
         assertEquals(
           emptySet(),
-          mainDependencies(buildScript(module)) intersect setOf(TEST_FIXTURES, APP_TEST_FIXTURES),
-          ":shared:app:$module builds production code on test fixtures",
+          module(path).mainDependencies intersect setOf(TEST_FIXTURES, APP_TEST_FIXTURES),
+          "$path builds production code on test fixtures",
         )
       }
   }
 
   @Test
   fun appBuildsOnData() {
-    assertTrue("shared.app.data" in projectDependencies(buildScript(".")))
+    assertTrue(":shared:app:data" in module(":shared:app").allDependencies)
   }
 
   /**
@@ -218,22 +219,21 @@ class ModuleGraphTest {
    */
   @Test
   fun balloonFormAppBuildsOnlyOnCoreAndUi() {
-    val script = File("../..", "balloonFormApp/build.gradle.kts")
-    if (!script.isFile) return
-    assertEquals(setOf("shared.core", "shared.ui"), mainDependencies(script))
+    val balloon = modules[":balloonFormApp"] ?: return
+    assertEquals(setOf(":shared:core", ":shared:ui"), balloon.mainDependencies)
     assertEquals(
-      setOf("shared.core", "shared.ui", "shared.ui.testing"),
-      projectDependencies(script),
+      setOf(":shared:core", ":shared:ui", ":shared:ui:testing"),
+      balloon.allDependencies,
     )
   }
 
   private companion object {
     /** `:shared:app:testing`, the data-level fixtures the tests of every module may use. */
-    const val TEST_FIXTURES = "shared.app.testing"
+    const val TEST_FIXTURES = ":shared:app:testing"
 
     /**
      * `:shared:app:ui-testing`, the app-level fixtures (the assembled session) for presentation.
      */
-    const val APP_TEST_FIXTURES = "shared.app.uiTesting"
+    const val APP_TEST_FIXTURES = ":shared:app:ui-testing"
   }
 }

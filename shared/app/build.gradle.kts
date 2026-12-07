@@ -17,6 +17,7 @@ plugins {
   id("collectone.kmp.compose")
   id("collectone.detekt")
   id("collectone.kover")
+  id("collectone.module.graph")
 }
 
 val iosEnabled = providers.gradleProperty("collectone.ios").orNull == "true"
