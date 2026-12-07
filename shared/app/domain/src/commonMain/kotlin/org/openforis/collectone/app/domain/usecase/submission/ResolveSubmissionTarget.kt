@@ -35,7 +35,7 @@ import org.openforis.collectone.map.LatLng
 
 /** Normalized device location carried through the submission completion pipeline. */
 internal data class SubmissionLocation(
-  val coordinatesLabel: String,
+  val rawCoordinates: String,
   val normalizedX: Float,
   val normalizedY: Float,
   val gnssAccuracy: Measurement?,
@@ -51,9 +51,8 @@ internal data class SubmissionLocation(
   val recordedAccuracyMeters: Double?
     get() = if (latLng != null) accuracyMeters else null
 
-  /** Display coordinate text with any parenthesized accuracy suffix stripped. */
-  val coordinateSummary: String
-    get() = coordinatesLabel.substringBefore(" (").trim()
+  /** Raw coordinates string with any trailing parenthesized accuracy suffix stripped. */
+  fun coordinatesWithoutAccuracySuffix(): String = rawCoordinates.substringBefore(" (").trim()
 
   /** Placeholder geometry center for newly created entities that did not save a geometry. */
   fun placeholderCenter(surveyId: String): LatLng =
@@ -67,7 +66,7 @@ internal data class SubmissionLocation(
       unitSystem: MeasurementUnitSystem,
     ): SubmissionLocation =
       SubmissionLocation(
-        coordinatesLabel = snapshot.coordinatesLabel,
+        rawCoordinates = snapshot.coordinatesLabel,
         normalizedX = snapshot.normalizedX,
         normalizedY = snapshot.normalizedY,
         gnssAccuracy = snapshot.gnssAccuracyMeters?.let(unitSystem::gnssAccuracy),

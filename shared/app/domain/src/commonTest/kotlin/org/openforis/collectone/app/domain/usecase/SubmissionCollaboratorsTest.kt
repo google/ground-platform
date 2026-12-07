@@ -421,7 +421,7 @@ class SubmissionCollaboratorsTest {
     launchedWithoutEntity: Boolean = true,
     location: SubmissionLocation =
       SubmissionLocation(
-        coordinatesLabel = "",
+        rawCoordinates = "",
         normalizedX = 0.5f,
         normalizedY = 0.5f,
         gnssAccuracy = null,

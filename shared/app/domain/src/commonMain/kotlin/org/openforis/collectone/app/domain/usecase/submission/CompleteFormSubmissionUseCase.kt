@@ -172,7 +172,7 @@ class CompleteFormSubmissionUseCase(
           ),
         location =
           SubmissionLocation(
-            coordinatesLabel = userGpsCoordinatesLabel,
+            rawCoordinates = userGpsCoordinatesLabel,
             normalizedX = userGpsNormalizedX,
             normalizedY = userGpsNormalizedY,
             gnssAccuracy = gnssAccuracy,
@@ -237,7 +237,7 @@ class CompleteFormSubmissionUseCase(
             target = target,
             submission = submission,
             actorName = actorName,
-            coordSummary = request.location.coordinateSummary,
+            coordSummary = request.location.coordinatesWithoutAccuracySuffix(),
             opTime = opTime,
           )
         }
