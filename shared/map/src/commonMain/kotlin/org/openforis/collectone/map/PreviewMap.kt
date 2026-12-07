@@ -114,59 +114,86 @@ private fun DrawScope.drawFeature(
   cameraState: MapCameraState,
   textMeasurer: androidx.compose.ui.text.TextMeasurer,
 ) {
-  val props = feature.properties
-  val geometry = feature.geometry
-  fun px(p: LatLng) = cameraState.project(p).toPx(this)
+  val px: (LatLng) -> Offset = { cameraState.project(it).toPx(this) }
   when (layer) {
-    is MapLayer.Fill -> {
-      val color = layer.color.evaluate(props).copy(alpha = layer.opacity.evaluate(props))
-      geometry.parts.filterIsInstance<Geometry.Polygon>().forEach { polygon ->
-        val path = Path().apply { fillType = PathFillType.EvenOdd }
-        polygon.rings.forEach { ring -> path.addRing(ring.map(::px), close = true) }
-        drawPath(path, color)
-      }
+    is MapLayer.Fill -> drawFillFeature(layer, feature, px)
+    is MapLayer.Line -> drawLineFeature(layer, feature, px)
+    is MapLayer.Circle -> drawCircleFeature(layer, feature, px)
+    is MapLayer.Symbol -> drawSymbolFeature(layer, feature, px, textMeasurer)
+  }
+}
+
+private fun DrawScope.drawFillFeature(
+  layer: MapLayer.Fill,
+  feature: MapFeature,
+  px: (LatLng) -> Offset,
+) {
+  val props = feature.properties
+  val color = layer.color.evaluate(props).copy(alpha = layer.opacity.evaluate(props))
+  feature.geometry.parts.filterIsInstance<Geometry.Polygon>().forEach { polygon ->
+    val path = Path().apply { fillType = PathFillType.EvenOdd }
+    polygon.rings.forEach { ring -> path.addRing(ring.map(px), close = true) }
+    drawPath(path, color)
+  }
+}
+
+private fun DrawScope.drawLineFeature(
+  layer: MapLayer.Line,
+  feature: MapFeature,
+  px: (LatLng) -> Offset,
+) {
+  val props = feature.properties
+  val widthPx = layer.width.evaluate(props).toPx()
+  val effect =
+    layer.dashPattern?.let { dashes ->
+      PathEffect.dashPathEffect(dashes.map { it * widthPx }.toFloatArray())
     }
-    is MapLayer.Line -> {
-      val widthPx = layer.width.evaluate(props).toPx()
-      val effect =
-        layer.dashPattern?.let { dashes ->
-          PathEffect.dashPathEffect(dashes.map { it * widthPx }.toFloatArray())
-        }
-      val color = layer.color.evaluate(props).copy(alpha = layer.opacity.evaluate(props))
-      lineRings(geometry).forEach { ring ->
-        val path = Path().apply { addRing(ring.map(::px), close = false) }
-        drawPath(path, color, style = Stroke(width = widthPx, pathEffect = effect))
-      }
+  val color = layer.color.evaluate(props).copy(alpha = layer.opacity.evaluate(props))
+  lineRings(feature.geometry).forEach { ring ->
+    val path = Path().apply { addRing(ring.map(px), close = false) }
+    drawPath(path, color, style = Stroke(width = widthPx, pathEffect = effect))
+  }
+}
+
+private fun DrawScope.drawCircleFeature(
+  layer: MapLayer.Circle,
+  feature: MapFeature,
+  px: (LatLng) -> Offset,
+) {
+  val props = feature.properties
+  val radius = layer.radius.evaluate(props).toPx()
+  points(feature.geometry).forEach { position ->
+    val center = px(position)
+    drawCircle(layer.color.evaluate(props), radius, center)
+    if (layer.strokeWidth.value > 0) {
+      drawCircle(
+        layer.strokeColor.evaluate(props),
+        radius,
+        center,
+        style = Stroke(layer.strokeWidth.toPx()),
+      )
     }
-    is MapLayer.Circle -> {
-      val radius = layer.radius.evaluate(props).toPx()
-      points(geometry).forEach { position ->
-        val center = px(position)
-        drawCircle(layer.color.evaluate(props), radius, center)
-        if (layer.strokeWidth.value > 0) {
-          drawCircle(
-            layer.strokeColor.evaluate(props),
-            radius,
-            center,
-            style = Stroke(layer.strokeWidth.toPx()),
-          )
-        }
-      }
-    }
-    is MapLayer.Symbol -> {
-      val label = layer.textProperty?.let { props[it] }
-      points(geometry).forEach { position ->
-        val center = px(position)
-        if (layer.iconId != null) drawCircle(Color.DarkGray, 5.dp.toPx(), center)
-        if (label != null) {
-          drawText(
-            textMeasurer,
-            label,
-            topLeft = center + Offset(8.dp.toPx(), -8.dp.toPx()),
-            style = TextStyle(color = layer.textColor.evaluate(props), fontSize = 11.sp),
-          )
-        }
-      }
+  }
+}
+
+private fun DrawScope.drawSymbolFeature(
+  layer: MapLayer.Symbol,
+  feature: MapFeature,
+  px: (LatLng) -> Offset,
+  textMeasurer: androidx.compose.ui.text.TextMeasurer,
+) {
+  val props = feature.properties
+  val label = layer.textProperty?.let { props[it] }
+  points(feature.geometry).forEach { position ->
+    val center = px(position)
+    if (layer.iconId != null) drawCircle(Color.DarkGray, 5.dp.toPx(), center)
+    if (label != null) {
+      drawText(
+        textMeasurer,
+        label,
+        topLeft = center + Offset(8.dp.toPx(), -8.dp.toPx()),
+        style = TextStyle(color = layer.textColor.evaluate(props), fontSize = 11.sp),
+      )
     }
   }
 }

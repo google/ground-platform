@@ -311,7 +311,9 @@ private fun Modifier.sharePointerInput(): Modifier = this then SharePointerInput
 private data object SharePointerInputElement : ModifierNodeElement<SharePointerInputNode>() {
   override fun create() = SharePointerInputNode()
 
-  override fun update(node: SharePointerInputNode) {}
+  override fun update(node: SharePointerInputNode) {
+    // Stateless modifier node; nothing to update.
+  }
 }
 
 private class SharePointerInputNode : Modifier.Node(), PointerInputModifierNode {
@@ -321,7 +323,11 @@ private class SharePointerInputNode : Modifier.Node(), PointerInputModifierNode 
     pointerEvent: PointerEvent,
     pass: PointerEventPass,
     bounds: IntSize,
-  ) {}
+  ) {
+    // Pointer events are handled by siblings and inner modifiers.
+  }
 
-  override fun onCancelPointerInput() {}
+  override fun onCancelPointerInput() {
+    // No in-flight pointer state to cancel.
+  }
 }

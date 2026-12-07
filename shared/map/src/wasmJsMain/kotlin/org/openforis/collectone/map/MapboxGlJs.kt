@@ -18,9 +18,6 @@ import kotlin.js.Promise
 // Thin bindings to Mapbox GL JS (v1+), loaded by the host page as the global `mapboxgl`. Style
 // objects cross the boundary as JSON strings built by MapboxStyleSpec, so these stay one-liners.
 
-/** A map plus the DOM elements that hold it; opaque to Kotlin. */
-internal external interface MapboxHost : JsAny
-
 @JsFun("() => typeof window.mapboxgl !== 'undefined' && !!window.mapboxgl.Map")
 internal external fun isMapboxGlAvailable(): Boolean
 
@@ -119,8 +116,25 @@ internal external fun mapboxStyleReady(host: MapboxHost): Promise<JsAny?>
 )
 internal external fun mapboxSetStyle(host: MapboxHost, style: String)
 
+/** Positions the outer clip element, in CSS px. */
+@JsFun(
+  """(h, visible, cl, ct, cw, ch) => {
+    const o = h.outer.style;
+    o.visibility = visible ? 'visible' : 'hidden';
+    o.left = cl + 'px'; o.top = ct + 'px'; o.width = cw + 'px'; o.height = ch + 'px';
+  }"""
+)
+internal external fun mapboxSetClipBounds(
+  host: MapboxHost,
+  visible: Boolean,
+  clipLeft: Double,
+  clipTop: Double,
+  clipWidth: Double,
+  clipHeight: Double,
+)
+
 /**
- * Positions the clip (`c*`) and map (`i*`) elements, in CSS px; resizes the map if needed.
+ * Positions the inner map element, in CSS px; resizes the map if needed.
  *
  * Resizing the map resizes its WebGL canvas, which clears the drawing buffer, while Mapbox GL JS
  * only repaints on its next animation frame. Left alone, the browser composites one blank frame per
@@ -129,10 +143,8 @@ internal external fun mapboxSetStyle(host: MapboxHost, style: String)
  * `redraw()` where available (Mapbox GL JS v2+), else the same steps on v1's internal frame API.
  */
 @JsFun(
-  """(h, visible, cl, ct, cw, ch, il, it, iw, ih) => {
-    const o = h.outer.style, i = h.inner.style;
-    o.visibility = visible ? 'visible' : 'hidden';
-    o.left = cl + 'px'; o.top = ct + 'px'; o.width = cw + 'px'; o.height = ch + 'px';
+  """(h, il, it, iw, ih) => {
+    const i = h.inner.style;
     i.left = il + 'px'; i.top = it + 'px'; i.width = iw + 'px'; i.height = ih + 'px';
     if (iw >= 1 && ih >= 1 && (Math.abs(h.w - iw) > 0.05 || Math.abs(h.h - ih) > 0.05)) {
       h.w = iw; h.h = ih;
@@ -156,13 +168,8 @@ internal external fun mapboxSetStyle(host: MapboxHost, style: String)
     }
   }"""
 )
-internal external fun mapboxSetBounds(
+internal external fun mapboxSetInnerBounds(
   host: MapboxHost,
-  visible: Boolean,
-  clipLeft: Double,
-  clipTop: Double,
-  clipWidth: Double,
-  clipHeight: Double,
   left: Double,
   top: Double,
   width: Double,

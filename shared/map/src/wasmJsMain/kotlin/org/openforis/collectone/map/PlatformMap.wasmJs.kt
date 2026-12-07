@@ -33,6 +33,7 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import co.touchlab.kermit.Logger
 import kotlin.math.log2
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
 
 /** Tap tolerance for features, in CSS px. */
@@ -183,12 +184,12 @@ private class MapboxWebRenderer(initialBasemap: Basemap, initialCamera: CameraPo
           addUserLocationLayers()
         }
       }
-      try {
-        apply(op)
-      } catch (e: Throwable) {
-        // A bad layer shouldn't take the app down; the rest of the content still renders.
-        log.w(e) { "Failed to apply ${op::class.simpleName}" }
-      }
+      runCatching { apply(op) }
+        .onFailure { e ->
+          if (e is CancellationException) throw e
+          // A bad layer shouldn't take the app down; the rest of the content still renders.
+          log.w(e) { "Failed to apply ${op::class.simpleName}" }
+        }
     }
     shown = content
   }
@@ -196,26 +197,24 @@ private class MapboxWebRenderer(initialBasemap: Basemap, initialCamera: CameraPo
   /** Adds the [Basemap.MapboxStyle] overlays, raster and vector, above the style's own layers. */
   private fun addOverlayLayers() {
     for (overlay in MapboxStyleSpec.overlays(styleBasemap)) {
-      try {
+      runCatching {
         mapboxAddSource(host, overlay.sourceId, overlay.source.toString())
         mapboxAddLayer(host, overlay.layer.toString(), null, "")
-      } catch (e: Throwable) {
-        log.w(e) { "Failed to add overlay ${overlay.sourceId}" }
       }
+        .onFailure { e -> log.w(e) { "Failed to add overlay ${overlay.sourceId}" } }
     }
   }
 
   private fun addUserLocationLayers() {
-    try {
+    runCatching {
       mapboxAddSource(
         host,
         MapboxStyleSpec.USER_LOCATION_SOURCE,
         MapboxStyleSpec.userLocationSource().toString(),
       )
       MapboxStyleSpec.userLocationLayers().forEach { mapboxAddLayer(host, it.toString(), null, "") }
-    } catch (e: Throwable) {
-      log.w(e) { "Failed to add the user-location layers" }
     }
+      .onFailure { e -> log.w(e) { "Failed to add the user-location layers" } }
   }
 
   private suspend fun apply(op: MapOp) {
@@ -317,18 +316,8 @@ private class MapboxWebRenderer(initialBasemap: Basemap, initialCamera: CameraPo
       }
     if (bounds != lastBounds) {
       lastBounds = bounds
-      mapboxSetBounds(
-        host,
-        bounds[0] > 0,
-        bounds[1],
-        bounds[2],
-        bounds[3],
-        bounds[4],
-        bounds[5],
-        bounds[6],
-        bounds[7],
-        bounds[8],
-      )
+      mapboxSetClipBounds(host, bounds[0] > 0, bounds[1], bounds[2], bounds[3], bounds[4])
+      mapboxSetInnerBounds(host, bounds[5], bounds[6], bounds[7], bounds[8])
     }
     // The scale changes without the camera moving when the browser zoom or screen changes, which
     // would leave the map drawn at a different scale than the Compose overlays above it.

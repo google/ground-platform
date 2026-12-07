@@ -208,12 +208,11 @@ private class MapboxAndroidRenderer(
       }
       val style = styleReady.await()
       if (destroyed) return
-      try {
-        apply(style, op, content)
-      } catch (e: Exception) {
-        // A bad layer shouldn't take the app down; the rest of the content still renders.
-        log.w(e) { "Failed to apply ${op::class.simpleName}" }
-      }
+      runCatching { apply(style, op, content) }
+        .onFailure { e ->
+          // A bad layer shouldn't take the app down; the rest of the content still renders.
+          log.w(e) { "Failed to apply ${op::class.simpleName}" }
+        }
     }
     shown = content
   }
