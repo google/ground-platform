@@ -48,9 +48,6 @@ import org.openforis.collectone.map.GeometryType
  * `ConfigureWizardSurveyDraftUseCase`.
  */
 object WizardDraftEdits {
-  /** Name of the primary layer of a survey whose map features are drawn in the field. */
-  const val DEFAULT_FIELD_LAYER_NAME = "Survey sites"
-
   /** Name of the primary layer once it holds generated sample plots. */
   const val DEFAULT_SAMPLE_PLOTS_LAYER_NAME = "Sample plots"
 
@@ -118,9 +115,9 @@ object WizardDraftEdits {
   /**
    * Turns an existing, non-generated primary [layer] into an (empty) sample plot layer with the
    * default [SampleDesignConfig]: plots are generated, never created in the field, and keyed and
-   * labeled by their plot ID. A layer still carrying a default name is renamed to "Sample plots"; a
-   * name the organizer typed is kept. Existing rows and the Form link are dropped because they
-   * described field sites, not plots.
+   * labeled by their plot ID. A layer with a blank name or still using its generated ID is renamed
+   * to "Sample plots"; a name the organizer typed is kept. Existing rows and the Form link are
+   * dropped because they described field sites, not plots.
    */
   fun asSamplePlotsLayer(
     layer: EntityDataset,
@@ -129,7 +126,7 @@ object WizardDraftEdits {
     val design = SampleDesignConfig(subPlot = defaultSubPlot)
     return layer.copy(
       displayName =
-        if (layer.displayName == DEFAULT_FIELD_LAYER_NAME || layer.displayName == layer.id) {
+        if (layer.displayName.isBlank() || layer.displayName == layer.id) {
           DEFAULT_SAMPLE_PLOTS_LAYER_NAME
         } else {
           layer.displayName
@@ -148,8 +145,8 @@ object WizardDraftEdits {
 
   /**
    * Turns a generated sample plot [layer] back into an empty layer of map features that collectors
-   * draw in the field, named after [surveyTitle] (or "Survey sites") with the [geometryType] the
-   * purposes call for, keyed by a required `id` property.
+   * draw in the field, named after [surveyTitle] (or blank when [surveyTitle] is blank) with the
+   * [geometryType] the purposes call for, keyed by a required `id` property.
    */
   fun asFieldFreeformLayer(
     layer: EntityDataset,
@@ -157,7 +154,7 @@ object WizardDraftEdits {
     geometryType: GeometryType,
   ): EntityDataset =
     layer.copy(
-      displayName = surveyTitle.ifBlank { DEFAULT_FIELD_LAYER_NAME },
+      displayName = surveyTitle.ifBlank { "" },
       geometryType = geometryType,
       keyProperty = FIELD_KEY_PROPERTY,
       labelProperty = FIELD_KEY_PROPERTY,

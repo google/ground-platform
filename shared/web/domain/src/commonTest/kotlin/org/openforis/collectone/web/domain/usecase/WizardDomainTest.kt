@@ -82,7 +82,7 @@ class WizardDomainTest {
 
   private fun simpleLayer(
     key: String = "d1",
-    displayName: String = WizardDraftEdits.DEFAULT_FIELD_LAYER_NAME,
+    displayName: String = "",
     geometryType: GeometryType = GeometryType.POINT,
     rows: List<EntityRow> = emptyList(),
     generator: SampleDesignConfig? = null,
@@ -148,9 +148,17 @@ class WizardDomainTest {
         surveyTitle = "  ",
         geometryType = GeometryType.LINE_STRING,
       )
-    assertEquals(WizardDraftEdits.DEFAULT_FIELD_LAYER_NAME, backToField.displayName)
+    assertEquals("", backToField.displayName)
     assertEquals(GeometryType.LINE_STRING, backToField.geometryType)
     assertFalse(backToField.isGenerated)
+
+    val titledBackToField =
+      WizardDraftEdits.asFieldFreeformLayer(
+        customNamedPlotsLayer,
+        surveyTitle = "Mau Forest Inventory",
+        geometryType = GeometryType.POINT,
+      )
+    assertEquals("Mau Forest Inventory", titledBackToField.displayName)
 
     val formWithoutGeom =
       EditorForm("f1", "Form", listOf(EditorQuestion("q1", "notes", EditorQuestionType.TEXT, "N")))

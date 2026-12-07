@@ -25,6 +25,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
@@ -47,8 +48,7 @@ internal fun ConfirmDeleteDatasetDialog(
   onDismiss: () -> Unit,
 ) {
   val isMap = dataset.kind == DatasetKind.MAP_LAYER
-  val name =
-    dataset.displayName.ifBlank { stringResource(Res.string.surveyeditor_dataset_untitled) }
+  val name = dataset.displayLabel(Res.string.surveyeditor_dataset_untitled)
   val count = dataset.rows.size
   AlertDialog(
     onDismissRequest = onDismiss,

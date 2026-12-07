@@ -189,6 +189,8 @@
   <string name="app_more_actions">Plus d’actions</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Couche</string>
+  <!-- Fallback display label for a map layer whose name is blank. -->
+  <string name="app_untitled_map_layer">Couche cartographique sans titre</string>
   <!-- Field label: the shape summary of a map feature (e.g. polygon area). -->
   <string name="app_details_geometry">Géométrie</string>
   <!-- Field label: the map feature's GeoID registry identifier. -->

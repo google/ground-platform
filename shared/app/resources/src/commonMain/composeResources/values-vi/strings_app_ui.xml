@@ -188,6 +188,8 @@
   <string name="app_more_actions">Thao tác khác</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">Lớp</string>
+  <!-- Fallback display label for a map layer whose name is blank. -->
+  <string name="app_untitled_map_layer">Lớp bản đồ chưa đặt tên</string>
   <!-- Field label: the shape summary of a map feature (e.g. polygon area). -->
   <string name="app_details_geometry">Hình học</string>
   <!-- Field label: the map feature's GeoID registry identifier. -->

@@ -33,11 +33,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
+import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.common.PlatformMediaCaptureHandler
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.form.PublicDataInFormBanner
 import org.openforis.collectone.app.ui.datacollection.isWizardStepEntityRef
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.ui.CompactFormRunner
@@ -116,7 +118,11 @@ internal fun WebDataCollectionCard(
     title = title,
     subtitle =
       when {
-        entity != null -> "${entity.label} • ${entity.datasetName}"
+        entity != null -> {
+          val datasetLabel =
+            if (entity.hasGeometry) mapLayerDisplayName(entity.datasetName) else entity.datasetName
+          "${entity.label} • $datasetLabel"
+        }
         form != null && !form.requiresEntity ->
           if (userGpsCoordinatesLabel.isNotBlank()) {
             stringResource(Res.string.web_new_record_at_location, userGpsCoordinatesLabel)

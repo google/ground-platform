@@ -46,6 +46,7 @@ import org.openforis.collectone.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Tab
 import org.openforis.collectone.web.resources.Res
@@ -132,8 +133,11 @@ private fun DashboardDatasetTabBar(
           actions.updateDashboardTableExpanded(true)
         },
         text = {
+          val tabTitle =
+            if (tab.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(tab.title)
+            else tab.title
           Text(
-            text = stringResource(Res.string.web_table_tab_title, tab.title, tab.entities.size),
+            text = stringResource(Res.string.web_table_tab_title, tabTitle, tab.entities.size),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
           )

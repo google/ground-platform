@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.app.ui.text.singularRes
 import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
@@ -157,8 +158,7 @@ private fun DatasetHeaderTitleColumn(
       fontWeight = FontWeight.Bold,
     )
     Text(
-      text =
-        dataset.displayName.ifBlank { stringResource(Res.string.surveyeditor_dataset_untitled) },
+      text = dataset.displayLabel(Res.string.surveyeditor_dataset_untitled),
       style = MaterialTheme.typography.titleLarge,
       fontWeight = FontWeight.Bold,
       maxLines = 1,
@@ -206,7 +206,7 @@ private fun DatasetHeaderOverflowMenu(dataset: EntityDataset, onRequestDelete: (
         contentDescription =
           stringResource(
             Res.string.surveyeditor_dataset_more_options,
-            dataset.displayName.ifBlank { stringResource(dataset.kind.singularRes) },
+            dataset.displayLabel(dataset.kind.singularRes),
           ),
       )
     }

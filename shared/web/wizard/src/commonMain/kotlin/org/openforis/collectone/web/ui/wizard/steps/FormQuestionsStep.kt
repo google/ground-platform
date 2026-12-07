@@ -64,6 +64,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -448,7 +449,7 @@ private fun OutlineDatasetGroup(
   }
   datasets.forEach { dataset ->
     NavItem(
-      label = dataset.displayName.ifBlank { stringResource(Res.string.wizard_untitled) },
+      label = dataset.displayLabel(Res.string.wizard_untitled),
       icon = icon,
       selected = dataset.key == selectedDatasetKey,
       onClick = { onSelect(SurveyEditorSection.Dataset(dataset.key)) },

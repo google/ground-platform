@@ -39,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.hasGeometry
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
@@ -126,7 +127,7 @@ private fun LinkedDatasetCard(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-          stringResource(Res.string.formeditor_linked_to_dataset, linkedDataset.displayName),
+          stringResource(Res.string.formeditor_linked_to_dataset, linkedDataset.displayLabel()),
           style = MaterialTheme.typography.titleSmall,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -225,10 +226,11 @@ private fun TargetDatasetSummary(
 ) {
   Text(text = description, style = MaterialTheme.typography.bodyMedium)
   if (target != null) {
+    val targetLabel = target.displayLabel()
     AssistChip(
       onClick = { onOpenDataset?.invoke(target.id) },
       enabled = onOpenDataset != null,
-      label = { Text(target.displayName) },
+      label = { Text(targetLabel) },
       leadingIcon = {
         Icon(datasetIcon(target), contentDescription = null, modifier = Modifier.size(16.dp))
       },
@@ -237,8 +239,7 @@ private fun TargetDatasetSummary(
           {
             Icon(
               Icons.AutoMirrored.Outlined.OpenInNew,
-              contentDescription =
-                stringResource(Res.string.formeditor_open_dataset, target.displayName),
+              contentDescription = stringResource(Res.string.formeditor_open_dataset, targetLabel),
               modifier = Modifier.size(16.dp),
             )
           }

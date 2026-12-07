@@ -43,6 +43,7 @@ import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntityListRow
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
@@ -188,7 +189,7 @@ private fun EntityDatasetGroup(
                 group.entities.size,
                 layer?.pluralNoun?.takeIf { it.isNotBlank() }
                   ?: stringResource(Res.string.app_features_lowercase),
-                group.datasetName,
+                if (group.isMapLayer) mapLayerDisplayName(group.datasetName) else group.datasetName,
               ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSecondaryContainer,

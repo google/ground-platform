@@ -66,6 +66,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
@@ -133,7 +134,7 @@ internal fun MiniWidget(
             modifier = Modifier.size(12.dp),
           )
           Text(
-            text = dataset?.displayName ?: datasetId.orEmpty().ifBlank { fallbackLabel },
+            text = dataset?.displayLabel() ?: datasetId.orEmpty().ifBlank { fallbackLabel },
             style = MaterialTheme.typography.labelSmall,
             color = colors.primary,
             fontWeight = FontWeight.SemiBold,

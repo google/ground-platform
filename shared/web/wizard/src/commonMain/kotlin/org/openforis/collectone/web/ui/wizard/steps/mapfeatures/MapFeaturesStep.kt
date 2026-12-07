@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.text.UiText
+import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
@@ -183,6 +184,7 @@ internal fun MapFeaturesStepContent(
             value = primaryLayer.displayName,
             onValueChange = actions::updatePrimaryLayerDisplayName,
             label = { Text(stringResource(Res.string.wizard_map_layer_name)) },
+            placeholder = { Text(untitledMapLayerLabel()) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
           )

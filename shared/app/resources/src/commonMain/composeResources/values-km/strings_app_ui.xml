@@ -188,6 +188,8 @@
   <string name="app_more_actions">សកម្មភាពបន្ថែម</string>
   <!-- Field label: the map layer a map feature belongs to. -->
   <string name="app_details_layer">ស្រទាប់</string>
+  <!-- Fallback display label for a map layer whose name is blank. -->
+  <string name="app_untitled_map_layer">ស្រទាប់ផែនទីគ្មានចំណងជើង</string>
   <!-- Field label: the shape summary of a map feature (e.g. polygon area). -->
   <string name="app_details_geometry">ធរណីមាត្រ</string>
   <!-- Field label: the map feature's GeoID registry identifier. -->

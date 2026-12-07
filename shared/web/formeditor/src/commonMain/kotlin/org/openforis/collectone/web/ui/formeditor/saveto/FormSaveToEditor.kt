@@ -48,8 +48,10 @@ import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.hasGeometry
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
+import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.RadioButton
 import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
@@ -126,7 +128,7 @@ internal fun SaveToEditor(
       title = SaveToRules.createLabel(form.hasGeometry),
       description =
         linked?.let {
-          stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayName)
+          stringResource(Res.string.formeditor_save_to_create_linked_description, it.displayLabel())
         }
           ?: stringResource(
             if (form.hasGeometry) Res.string.formeditor_save_to_create_map_layer_description
@@ -189,7 +191,7 @@ private fun LabelFieldSelector(
       stringResource(
         if (options.isEmpty()) Res.string.formeditor_label_field_empty_help
         else Res.string.formeditor_label_field_help,
-        linked.displayName,
+        linked.displayLabel(),
       ),
   )
 }
@@ -245,11 +247,15 @@ private fun UpdateSettings(
   val choose = stringResource(Res.string.formeditor_choose)
   val mapLayerKind = stringResource(Res.string.formeditor_dataset_kind_map_layer)
   val dataTableKind = stringResource(Res.string.formeditor_dataset_kind_data_table)
+  val untitledMapLayer = untitledMapLayerLabel()
   DropdownSelector(
     label = stringResource(Res.string.formeditor_update_target_label),
-    selectedText = target?.displayName ?: choose,
+    selectedText = target?.displayLabel() ?: choose,
     options = targets,
-    optionText = { "${it.displayName} (${if (it.isMapLayer) mapLayerKind else dataTableKind})" },
+    optionText = {
+      val name = it.displayName.ifBlank { if (it.isMapLayer) untitledMapLayer else it.displayName }
+      "$name (${if (it.isMapLayer) mapLayerKind else dataTableKind})"
+    },
     optionIcon = { datasetIcon(it) },
     onSelect = { actions.setTargetDataset(it.id) },
     enabled = !uiState.isReadOnly,
@@ -456,7 +462,7 @@ internal fun saveToSummary(form: EditorForm, target: EditorDataset?): String {
           stringResource(
             Res.string.formeditor_save_to_summary_update_in,
             SaveToRules.updateLabel(it),
-            it.displayName,
+            it.displayLabel(),
           )
         } ?: SaveToRules.updateLabel(null)
     }

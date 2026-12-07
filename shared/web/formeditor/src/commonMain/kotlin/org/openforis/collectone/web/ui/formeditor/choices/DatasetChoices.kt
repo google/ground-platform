@@ -39,7 +39,9 @@ import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.labelRes
+import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.web.resources.Res
@@ -172,15 +174,18 @@ private fun ChoiceDatasetSelectorRow(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     if (availableDatasets.isNotEmpty()) {
+      val untitledMapLayer = untitledMapLayerLabel()
       Box(modifier = Modifier.weight(1f)) {
         DropdownSelector(
           label = stringResource(effectiveSource.labelRes),
           selectedText =
-            selectedDataset?.displayName
+            selectedDataset?.displayLabel()
               ?: question.choiceDatasetId?.takeIf { it.isNotBlank() }
               ?: stringResource(Res.string.formeditor_choose),
           options = availableDatasets,
-          optionText = { it.displayName },
+          optionText = {
+            it.displayName.ifBlank { if (it.isMapLayer) untitledMapLayer else it.displayName }
+          },
           optionIcon = ::datasetIcon,
           enabled = !uiState.isReadOnly,
           onSelect = { choiceActions.setChoiceDataset(key, it.id) },
@@ -221,6 +226,7 @@ private fun SelectedChoiceDataset(
     val count = selectedDataset.rows.size
     val noun =
       if (count == 1) selectedDataset.featureNounText() else selectedDataset.featureNounPluralText()
+    val selectedLabel = selectedDataset.displayLabel()
     Text(
       text =
         pluralStringResource(
@@ -228,7 +234,7 @@ private fun SelectedChoiceDataset(
           count,
           count,
           noun,
-          selectedDataset.displayName,
+          selectedLabel,
         ),
       style = MaterialTheme.typography.bodySmall,
       color = colors.onSurfaceVariant,
@@ -236,7 +242,7 @@ private fun SelectedChoiceDataset(
     if (onOpenDataset != null) {
       AssistChip(
         onClick = { onOpenDataset(selectedDataset.id) },
-        label = { Text(selectedDataset.displayName) },
+        label = { Text(selectedLabel) },
         leadingIcon = {
           Icon(
             datasetIcon(selectedDataset),

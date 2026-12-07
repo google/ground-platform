@@ -19,7 +19,14 @@ import kotlin.test.assertEquals
 class DatasetIdsTest {
   @Test
   fun latinName_becomesItsSlug() {
-    assertEquals("survey_sites", DatasetIds.forName("Survey sites", takenIds = emptyList()))
+    assertEquals("field_plots", DatasetIds.forName("Field plots", takenIds = emptyList()))
+  }
+
+  @Test
+  fun blankName_getsTheFallbackId() {
+    assertEquals("dataset_1", DatasetIds.forName("", takenIds = emptyList()))
+    assertEquals("dataset_1", DatasetIds.forName("   ", takenIds = emptyList()))
+    assertEquals("dataset_2", DatasetIds.forName("", takenIds = listOf("dataset_1")))
   }
 
   @Test

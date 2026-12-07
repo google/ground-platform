@@ -56,6 +56,7 @@ import org.openforis.collectone.app.resources.app_expand_dataset
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.map.LayerVisibilityToggle
 import org.openforis.collectone.app.ui.map.layerNameColor
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -116,7 +117,8 @@ internal fun EntityDatasetHeaderRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(if (isSidePanel) 6.dp else 8.dp),
     ) {
-      val datasetLabel = layer?.label ?: group.datasetName
+      val rawLabel = layer?.label?.ifBlank { null } ?: group.datasetName
+      val datasetLabel = if (group.isMapLayer) mapLayerDisplayName(rawLabel) else rawLabel
       if (isSidePanel) {
         DatasetCollapseChevron(
           datasetLabel = datasetLabel,

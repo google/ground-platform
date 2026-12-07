@@ -183,7 +183,7 @@ class ConfigureWizardSurveyDraftUseCase {
       val layerTitle =
         when (mapFeatureSource) {
           WizardMapFeatureSource.SAMPLE_PLOTS -> "Sample plots"
-          else -> current.details.title.ifBlank { "Survey sites" }
+          else -> current.details.title.ifBlank { "" }
         }
       val layerKey = newKey("d")
       primaryLayer =
@@ -212,7 +212,7 @@ class ConfigureWizardSurveyDraftUseCase {
       primaryLayer =
         primaryLayer.copy(
           displayName =
-            if (primaryLayer.displayName == "Survey sites" || primaryLayer.displayName.isBlank()) {
+            if (primaryLayer.displayName.isBlank()) {
               "Sample plots"
             } else {
               primaryLayer.displayName
@@ -242,7 +242,7 @@ class ConfigureWizardSurveyDraftUseCase {
     ) {
       primaryLayer =
         primaryLayer.copy(
-          displayName = current.details.title.ifBlank { "Survey sites" },
+          displayName = current.details.title.ifBlank { "" },
           geometryType = defaultGeomKind,
           keyProperty = "id",
           labelProperty = "id",
@@ -252,9 +252,14 @@ class ConfigureWizardSurveyDraftUseCase {
           generator = null,
         )
       datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
-    } else if (!primaryLayer.isGenerated && !isGeometryTypeOverridden) {
-      primaryLayer = primaryLayer.copy(geometryType = defaultGeomKind)
-      datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
+    } else if (!primaryLayer.isGenerated) {
+      val updatedName = primaryLayer.displayName.ifBlank { current.details.title.ifBlank { "" } }
+      val updatedGeom =
+        if (!isGeometryTypeOverridden) defaultGeomKind else primaryLayer.geometryType
+      if (updatedName != primaryLayer.displayName || updatedGeom != primaryLayer.geometryType) {
+        primaryLayer = primaryLayer.copy(displayName = updatedName, geometryType = updatedGeom)
+        datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
+      }
     }
 
     if (forms.isEmpty()) {

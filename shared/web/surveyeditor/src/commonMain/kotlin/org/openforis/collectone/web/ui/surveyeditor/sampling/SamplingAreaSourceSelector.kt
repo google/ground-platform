@@ -37,6 +37,7 @@ import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.ui.text.UiText
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.map.GeometryType
@@ -87,7 +88,11 @@ internal fun AreaSourceSelector(
   val surveyAreaLabel = stringResource(Res.string.surveyeditor_sampling_area_survey_area)
   val deletedLayerLabel = stringResource(Res.string.surveyeditor_sampling_area_deleted_layer)
   val strataFromLabels = strataLayers.associate {
-    it.key to stringResource(Res.string.surveyeditor_sampling_area_strata_from, it.displayName)
+    it.key to
+      stringResource(
+        Res.string.surveyeditor_sampling_area_strata_from,
+        mapLayerDisplayName(it.displayName),
+      )
   }
   fun labelOf(source: SampleAreaSource): String =
     when (source) {

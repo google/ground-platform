@@ -51,6 +51,7 @@ import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityProperty
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.ui.text.pluralRes
+import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
@@ -198,6 +199,7 @@ private fun LazyListScope.datasetIdentityItems(
       onValueChange = { v -> actions.updateDataset(key) { it.copy(displayName = v) } },
       enabled = !uiState.isReadOnly,
       label = { Text(stringResource(Res.string.surveyeditor_dataset_name)) },
+      placeholder = if (isMap) ({ Text(untitledMapLayerLabel()) }) else null,
       singleLine = true,
       modifier = Modifier.fillMaxWidth(),
     )

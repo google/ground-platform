@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.EntityPropertyLabels
+import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.domain.model.whisp.regularDisplayProperties
 import org.openforis.collectone.app.domain.model.whisp.whispAnalysis
 import org.openforis.collectone.app.resources.Res
@@ -42,6 +43,7 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.propertySyncStatuses
 import org.openforis.collectone.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.app.ui.text.entityGeometrySummaryText
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.core.forms.ui.choice.ChoiceColorPillsRow
 import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
 
@@ -95,7 +97,8 @@ fun EntityPropertiesPane(
 
     DetailsFieldRow(
       label = stringResource(Res.string.app_details_layer),
-      value = entity.datasetName,
+      value =
+        if (entity.hasGeometry) mapLayerDisplayName(entity.datasetName) else entity.datasetName,
     )
     DetailsFieldRow(
       label = stringResource(Res.string.app_details_geometry),

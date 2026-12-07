@@ -66,6 +66,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.ui.common.DragAxis
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -247,7 +248,7 @@ private fun DatasetNavGroup(
     readOnly = uiState.isReadOnly,
   ) { dataset, showHandle ->
     NavItem(
-      label = dataset.displayName.ifBlank { stringResource(Res.string.surveyeditor_untitled) },
+      label = dataset.displayLabel(Res.string.surveyeditor_untitled),
       icon = if (showHandle) Icons.Outlined.DragIndicator else icon,
       selected = uiState.section == SurveyEditorSection.Dataset(dataset.key),
       onClick = { navigationActions.select(SurveyEditorSection.Dataset(dataset.key)) },

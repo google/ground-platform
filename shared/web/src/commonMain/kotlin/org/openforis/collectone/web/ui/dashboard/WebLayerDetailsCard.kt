@@ -55,6 +55,7 @@ import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.datacollection.entity.EntityStatusChip
 import org.openforis.collectone.app.ui.map.LayerIcons
 import org.openforis.collectone.app.ui.map.contentColorOnArgb
+import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -188,8 +189,11 @@ internal fun WebLayerDetailsCard(
       ) {
         LayerSwatch(layer = layer, size = 18)
         Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+          val rawTitle = layer?.label?.ifBlank { null } ?: summary.title
           Text(
-            text = layer?.label ?: summary.title,
+            text =
+              if (summary.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(rawTitle)
+              else rawTitle,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
@@ -322,8 +326,9 @@ internal fun CollapsedLayerDetailsPill(
         modifier = Modifier.size(20.dp),
       )
       LayerSwatch(layer = layer, size = 14)
+      val rawTitle = layer?.label?.ifBlank { null } ?: title
       Text(
-        text = layer?.label ?: title,
+        text = if (layer != null) mapLayerDisplayName(rawTitle) else rawTitle,
         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
         color = MaterialTheme.colorScheme.onSurface,
         maxLines = 1,

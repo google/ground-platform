@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
+import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.core.forms.ui.controls.AssistChip
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -188,11 +189,12 @@ internal fun AllowAddEntityControl(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
           )
+          val datasetLabel = dataset.displayLabel()
           Text(
             text =
               stringResource(
                 Res.string.formeditor_dataset_has_no_form,
-                dataset.displayName,
+                datasetLabel,
                 dataset.featureNounPluralText(),
               ),
             style = MaterialTheme.typography.bodySmall,
@@ -207,7 +209,7 @@ internal fun AllowAddEntityControl(
             ) {
               Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(6.dp))
-              Text(stringResource(Res.string.formeditor_create_form_for, dataset.displayName))
+              Text(stringResource(Res.string.formeditor_create_form_for, datasetLabel))
             }
           }
         }

@@ -25,8 +25,8 @@ object DatasetIds {
 
   /**
    * The ID of a new dataset named [name], unique among [takenIds]: the Latin slug of the name (see
-   * [slugify]), e.g. `survey_sites` for "Survey sites", when it has one; otherwise, for names in
-   * other scripts such as Khmer or Thai, the first free `dataset_<n>`.
+   * [slugify]), e.g. `field_plots` for "Field plots", when it has one; otherwise, for blank names
+   * or names in other scripts such as Khmer or Thai, the first free `dataset_<n>`.
    */
   fun forName(name: String, takenIds: Collection<String>): String {
     val slug = slugify(name, fallback = "")
