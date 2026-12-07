@@ -50,6 +50,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: bash buildLogic/scripts/detekt-baseline-guard.sh --check
 
+      # Fails when any production Kotlin file (`src/main/kotlin/`, `src/*Main/kotlin/`) uses `!!`.
+      - name: Check no non-null assertions (!!) in main Kotlin sources
+        if: ${{ !cancelled() }}
+        run: bash buildLogic/scripts/no-non-null-assert-check.sh --check
+
   # The server tests that need the Spanner emulator. Its unit tests (in-memory fake store) run with
   # the coverage report in kmp-tests.
   server:
