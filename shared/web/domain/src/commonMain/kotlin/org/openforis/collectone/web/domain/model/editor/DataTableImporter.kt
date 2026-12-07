@@ -81,40 +81,12 @@ object DataTableImporter {
     header.forEach { column ->
       names += MapLayerImporter.uniqueName(MapLayerImporter.propertyName(column), names)
     }
-    val width = names.size
-    val ragged = body.count { it.size != width }
-    if (ragged > 0) {
-      notes += DataTableImportCountedNote.RAGGED_ROWS.message(ragged, ragged)
-    }
-    val cells: List<List<String>> = body.map { r ->
-      List(width) { i -> r.getOrNull(i)?.trim() ?: "" }
-    }
-
-    val idIndex = names.indexOf("id")
-    val idValues = if (idIndex >= 0) cells.map { it[idIndex] } else emptyList()
-    val idIsUsableKey =
-      idIndex >= 0 && idValues.none { it.isEmpty() } && idValues.toSet().size == idValues.size
-    if (idIndex >= 0 && !idIsUsableKey) {
-      notes += DataTableImportNote.ID_COLUMN_NOT_UNIQUE.message()
-    }
-    val keyProperty = if (idIsUsableKey) "id" else MapLayerImporter.uniqueName("row_id", names)
-
-    val guesses = names.mapIndexed { i, name ->
-      val column = cells.map { it[i] }
-      if (name == keyProperty) ColumnGuess(PropertyType.TEXT, column)
-      else guessColumn(column, dateOrder)
-    }
+    val cells = parseCells(body, names.size, notes)
+    val (keyProperty, idIsUsableKey) = resolveKeyProperty(names, cells, notes)
+    val guesses = guessColumns(names, cells, keyProperty, dateOrder)
     val labels = header.map { it.trim() }
     val properties = buildProperties(names, labels, guesses, keyProperty, idIsUsableKey)
-    val ambiguousDateColumns =
-      names.indices.filter { guesses[it].ambiguousDates }.map { labels[it].ifBlank { names[it] } }
-    if (ambiguousDateColumns.isNotEmpty()) {
-      notes +=
-        DataTableImportNote.AMBIGUOUS_DATES.message(
-          ambiguousDateColumns.joinToString { "\"$it\"" },
-          dateOrder.example,
-        )
-    }
+    val ambiguousDateColumns = collectAmbiguousDateColumns(names, labels, guesses, dateOrder, notes)
     val labelProperty = names.firstOrNull { it == "name" } ?: keyProperty
     val rows = buildRows(cells.size, names, guesses, keyProperty, idIsUsableKey)
     return DataTableImportResult(
@@ -129,6 +101,64 @@ object DataTableImporter {
       ),
       notes,
     )
+  }
+
+  private fun parseCells(
+    body: List<List<String>>,
+    width: Int,
+    notes: MutableList<DomainMessage>,
+  ): List<List<String>> {
+    val ragged = body.count { it.size != width }
+    if (ragged > 0) {
+      notes += DataTableImportCountedNote.RAGGED_ROWS.message(ragged, ragged)
+    }
+    return body.map { r -> List(width) { i -> r.getOrNull(i)?.trim() ?: "" } }
+  }
+
+  private fun resolveKeyProperty(
+    names: List<String>,
+    cells: List<List<String>>,
+    notes: MutableList<DomainMessage>,
+  ): Pair<String, Boolean> {
+    val idIndex = names.indexOf("id")
+    val idValues = if (idIndex >= 0) cells.map { it[idIndex] } else emptyList()
+    val idIsUsableKey =
+      idIndex >= 0 && idValues.none { it.isEmpty() } && idValues.toSet().size == idValues.size
+    if (idIndex >= 0 && !idIsUsableKey) {
+      notes += DataTableImportNote.ID_COLUMN_NOT_UNIQUE.message()
+    }
+    val keyProperty = if (idIsUsableKey) "id" else MapLayerImporter.uniqueName("row_id", names)
+    return keyProperty to idIsUsableKey
+  }
+
+  private fun guessColumns(
+    names: List<String>,
+    cells: List<List<String>>,
+    keyProperty: String,
+    dateOrder: DateOrder,
+  ): List<ColumnGuess> = names.mapIndexed { i, name ->
+    val column = cells.map { it[i] }
+    if (name == keyProperty) ColumnGuess(PropertyType.TEXT, column)
+    else guessColumn(column, dateOrder)
+  }
+
+  private fun collectAmbiguousDateColumns(
+    names: List<String>,
+    labels: List<String>,
+    guesses: List<ColumnGuess>,
+    dateOrder: DateOrder,
+    notes: MutableList<DomainMessage>,
+  ): List<String> {
+    val ambiguousDateColumns =
+      names.indices.filter { guesses[it].ambiguousDates }.map { labels[it].ifBlank { names[it] } }
+    if (ambiguousDateColumns.isNotEmpty()) {
+      notes +=
+        DataTableImportNote.AMBIGUOUS_DATES.message(
+          ambiguousDateColumns.joinToString { "\"$it\"" },
+          dateOrder.example,
+        )
+    }
+    return ambiguousDateColumns
   }
 
   private fun buildProperties(

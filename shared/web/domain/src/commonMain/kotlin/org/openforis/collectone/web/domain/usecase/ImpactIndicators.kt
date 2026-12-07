@@ -39,62 +39,10 @@ internal object ImpactIndicators {
     val first = rows.firstOrNull() ?: return null
     val unit = concept?.unit.orEmpty().let(ImpactFormat::unit)
     fun withUnit(value: String) = ImpactText.Plain(if (unit.isBlank()) value else "$value $unit")
-    fun features(n: Long) = ImpactText.count(ImpactCountedMessage.MAP_FEATURES, n)
     return when (concept?.aggregation) {
-      ConceptAggregation.COUNT_BY_CODE -> {
-        val total = rows.sumOf { it.featureCount }
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = features(total),
-          detail = ImpactText.of(ImpactMessage.DETAIL_BY, label.lowercase()),
-          breakdown =
-            rows
-              .sortedByDescending { it.featureCount }
-              .map { row ->
-                ImpactBreakdownItem(
-                  label = codeLabel(concept, row.code),
-                  valueText =
-                    if (row.areaHa > 0) {
-                      ImpactText.of(
-                        ImpactMessage.VALUE_WITH_AREA,
-                        features(row.featureCount),
-                        ImpactText.Measured(ImpactFormat.hectares(row.areaHa)),
-                      )
-                    } else {
-                      features(row.featureCount)
-                    },
-                  fraction = if (total > 0) row.featureCount.toFloat() / total else 0f,
-                )
-              },
-        )
-      }
-      ConceptAggregation.SHARE_BY_CODE -> {
-        val answered =
-          rows.firstOrNull { it.value > 0 }?.let { (it.featureCount / it.value).roundToLong() } ?: 0
-        val top = rows.maxByOrNull { it.value } ?: first
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText =
-            ImpactText.of(
-              ImpactMessage.SHARE_VALUE,
-              ImpactFormat.percent(top.value),
-              codeLabel(concept, top.code),
-            ),
-          detail = ImpactText.of(ImpactMessage.DETAIL_OF_ANSWERED, features(answered)),
-          breakdown =
-            rows
-              .sortedByDescending { it.value }
-              .map {
-                ImpactBreakdownItem(
-                  label = codeLabel(concept, it.code),
-                  valueText = ImpactText.Plain(ImpactFormat.percent(it.value)),
-                  fraction = it.value.toFloat(),
-                )
-              },
-        )
-      }
+      ConceptAggregation.COUNT_BY_CODE -> countByCodeIndicator(conceptId, label, concept, rows)
+      ConceptAggregation.SHARE_BY_CODE ->
+        shareByCodeIndicator(conceptId, label, concept, rows, first)
       ConceptAggregation.SUM ->
         ImpactIndicator(
           conceptId = conceptId,
@@ -109,23 +57,98 @@ internal object ImpactIndicators {
           valueText = withUnit(ImpactFormat.number(first.value)),
           detail = ImpactText.of(ImpactMessage.DETAIL_AVERAGE_OF, features(first.featureCount)),
         )
-      else ->
-        ImpactIndicator(
-          conceptId = conceptId,
-          label = label,
-          valueText = features(first.featureCount),
-          detail =
-            if (first.areaHa > 0) {
-              ImpactText.of(
-                ImpactMessage.DETAIL_COVERING,
-                ImpactText.Measured(ImpactFormat.hectares(first.areaHa)),
-              )
-            } else {
-              ImpactText.EMPTY
-            },
-        )
+      else -> defaultFeatureIndicator(conceptId, label, first)
     }
   }
+
+  private fun countByCodeIndicator(
+    conceptId: String,
+    label: String,
+    concept: LibraryConcept?,
+    rows: List<ImpactAggregateRow>,
+  ): ImpactIndicator {
+    val total = rows.sumOf { it.featureCount }
+    return ImpactIndicator(
+      conceptId = conceptId,
+      label = label,
+      valueText = features(total),
+      detail = ImpactText.of(ImpactMessage.DETAIL_BY, label.lowercase()),
+      breakdown =
+        rows
+          .sortedByDescending { it.featureCount }
+          .map { row ->
+            ImpactBreakdownItem(
+              label = codeLabel(concept, row.code),
+              valueText =
+                if (row.areaHa > 0) {
+                  ImpactText.of(
+                    ImpactMessage.VALUE_WITH_AREA,
+                    features(row.featureCount),
+                    ImpactText.Measured(ImpactFormat.hectares(row.areaHa)),
+                  )
+                } else {
+                  features(row.featureCount)
+                },
+              fraction = if (total > 0) row.featureCount.toFloat() / total else 0f,
+            )
+          },
+    )
+  }
+
+  private fun shareByCodeIndicator(
+    conceptId: String,
+    label: String,
+    concept: LibraryConcept?,
+    rows: List<ImpactAggregateRow>,
+    first: ImpactAggregateRow,
+  ): ImpactIndicator {
+    val answered =
+      rows.firstOrNull { it.value > 0 }?.let { (it.featureCount / it.value).roundToLong() } ?: 0
+    val top = rows.maxByOrNull { it.value } ?: first
+    return ImpactIndicator(
+      conceptId = conceptId,
+      label = label,
+      valueText =
+        ImpactText.of(
+          ImpactMessage.SHARE_VALUE,
+          ImpactFormat.percent(top.value),
+          codeLabel(concept, top.code),
+        ),
+      detail = ImpactText.of(ImpactMessage.DETAIL_OF_ANSWERED, features(answered)),
+      breakdown =
+        rows
+          .sortedByDescending { it.value }
+          .map {
+            ImpactBreakdownItem(
+              label = codeLabel(concept, it.code),
+              valueText = ImpactText.Plain(ImpactFormat.percent(it.value)),
+              fraction = it.value.toFloat(),
+            )
+          },
+    )
+  }
+
+  private fun defaultFeatureIndicator(
+    conceptId: String,
+    label: String,
+    first: ImpactAggregateRow,
+  ): ImpactIndicator =
+    ImpactIndicator(
+      conceptId = conceptId,
+      label = label,
+      valueText = features(first.featureCount),
+      detail =
+        if (first.areaHa > 0) {
+          ImpactText.of(
+            ImpactMessage.DETAIL_COVERING,
+            ImpactText.Measured(ImpactFormat.hectares(first.areaHa)),
+          )
+        } else {
+          ImpactText.EMPTY
+        },
+    )
+
+  private fun features(n: Long) = ImpactText.count(ImpactCountedMessage.MAP_FEATURES, n)
 
   /** Display label for categorical [code] in [concept]'s code list, falling back to [code]. */
   private fun codeLabel(concept: LibraryConcept?, code: String): String =

@@ -134,17 +134,27 @@ class GenerateSamplePlotsUseCase(
   ): Result {
     val design = config.toSampleDesign()
     val inputHash = SampleDesignInputs.hash(area, config)
-    val plots =
-      try {
-        collectPlots(area, design, onProgress)
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: SamplingException) {
-        return samplingFailure(e)
-      } catch (e: Exception) {
-        return unexpectedFailure(e)
-      }
-    return if (plots.isEmpty()) {
+    return try {
+      val plots = collectPlots(area, design, onProgress)
+      buildGeneratedResult(dataset, config, inputHash, plots)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SamplingException) {
+      samplingFailure(e)
+    } catch (e: IllegalArgumentException) {
+      unexpectedFailure(e)
+    } catch (e: IllegalStateException) {
+      unexpectedFailure(e)
+    }
+  }
+
+  private fun buildGeneratedResult(
+    dataset: EntityDataset,
+    config: SampleDesignConfig,
+    inputHash: String,
+    plots: List<GeneratedPlot>,
+  ): Result =
+    if (plots.isEmpty()) {
       Result.Failed(SamplingMessage.NO_PLOTS_FIT.message())
     } else {
       val generated =
@@ -156,7 +166,6 @@ class GenerateSamplePlotsUseCase(
         )
       Result.Generated(SamplePlotDatasets.normalizeSamplePlotDataset(generated), plots.size)
     }
-  }
 
   private suspend fun collectPlots(
     area: SamplingArea,

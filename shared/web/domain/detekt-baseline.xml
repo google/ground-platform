@@ -1,12 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ConfigureWizardSurveyDraftUseCase.kt$ConfigureWizardSurveyDraftUseCase$fun synchronizePrimaryLayerAndForms( current: SurveyEditorDraft, library: ResolvedLibrary, startMethod: WizardStartMethod, effectiveMode: SurveyCollectionMode, mapFeatureSource: WizardMapFeatureSource, isGeometryTypeOverridden: Boolean, isEudrPlotsUnderFourHaConfirmed: Boolean, hasPurposeSelectionChanged: Boolean, previousSeededFormKeys: Set&lt;String&gt;, /** Starter template chosen per selected purpose (others use their default). */ starterTemplateIds: Map&lt;String, String&gt; = emptyMap(), ): WizardDraftSyncResult</ID>
-    <ID>CyclomaticComplexMethod:DataTableImporter.kt$DataTableImporter$fun plan( fileName: String, text: String, dateOrder: DateOrder = DateOrder.DAY_FIRST, ): DataTableImportResult</ID>
-    <ID>LongMethod:ConfigureWizardSurveyDraftUseCase.kt$ConfigureWizardSurveyDraftUseCase$fun synchronizePrimaryLayerAndForms( current: SurveyEditorDraft, library: ResolvedLibrary, startMethod: WizardStartMethod, effectiveMode: SurveyCollectionMode, mapFeatureSource: WizardMapFeatureSource, isGeometryTypeOverridden: Boolean, isEudrPlotsUnderFourHaConfirmed: Boolean, hasPurposeSelectionChanged: Boolean, previousSeededFormKeys: Set&lt;String&gt;, /** Starter template chosen per selected purpose (others use their default). */ starterTemplateIds: Map&lt;String, String&gt; = emptyMap(), ): WizardDraftSyncResult</ID>
-    <ID>LongMethod:ImpactIndicators.kt$ImpactIndicators$fun indicator( snapshot: ImpactSnapshot, conceptId: String, rows: List&lt;ImpactAggregateRow&gt;, ): ImpactIndicator?</ID>
-    <ID>LongParameterList:ConfigureWizardSurveyDraftUseCase.kt$ConfigureWizardSurveyDraftUseCase$( current: SurveyEditorDraft, library: ResolvedLibrary, startMethod: WizardStartMethod, effectiveMode: SurveyCollectionMode, mapFeatureSource: WizardMapFeatureSource, isGeometryTypeOverridden: Boolean, isEudrPlotsUnderFourHaConfirmed: Boolean, hasPurposeSelectionChanged: Boolean, previousSeededFormKeys: Set&lt;String&gt;, /** Starter template chosen per selected purpose (others use their default). */ starterTemplateIds: Map&lt;String, String&gt; = emptyMap(), )</ID>
-    <ID>TooGenericExceptionCaught:GenerateSamplePlotsUseCase.kt$GenerateSamplePlotsUseCase$e: Exception</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

@@ -17,6 +17,7 @@ import org.openforis.collectone.app.domain.exporter.toEditorDataset
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorFieldMapping
+import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.EditorSaveTo
@@ -31,6 +32,7 @@ import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
+import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
@@ -108,20 +110,24 @@ class ConfigureWizardSurveyDraftUseCase {
     startMethod: WizardStartMethod,
     effectiveMode: SurveyCollectionMode,
     mapFeatureSource: WizardMapFeatureSource,
-    isGeometryTypeOverridden: Boolean,
-    isEudrPlotsUnderFourHaConfirmed: Boolean,
-    hasPurposeSelectionChanged: Boolean,
-    previousSeededFormKeys: Set<String>,
+    isGeometryTypeOverridden: Boolean = false,
+    isEudrPlotsUnderFourHaConfirmed: Boolean = false,
+    hasPurposeSelectionChanged: Boolean = false,
+    previousSeededFormKeys: Set<String> = emptySet(),
     /** Starter template chosen per selected purpose (others use their default). */
     starterTemplateIds: Map<String, String> = emptyMap(),
   ): WizardDraftSyncResult {
-    var datasets = current.datasets
-    var forms = current.forms
-    var nextId = current.nextKeyId
-    var seededFormKeys = previousSeededFormKeys
-    var newlySeededFormKeys = emptySet<String>()
-    fun newKey(prefix: String) = "$prefix${nextId++}"
-
+    val state =
+      DraftSyncState(
+        current = current,
+        datasets = current.datasets,
+        forms = current.forms,
+        nextId = current.nextKeyId,
+        seededFormKeys = previousSeededFormKeys,
+        effectiveMode = effectiveMode,
+        mapFeatureSource = mapFeatureSource,
+        startMethod = startMethod,
+      )
     val defaultGeomKind =
       SurveyWizardRules.defaultGeometryType(
         purposeIds = current.details.purposeIds,
@@ -129,97 +135,159 @@ class ConfigureWizardSurveyDraftUseCase {
         eudrPlotsUnderFourHaConfirmed = isEudrPlotsUnderFourHaConfirmed,
         starterTemplateIds = starterTemplateIds,
       )
-
-    var extraTemplates = emptyList<FormTemplate>()
-    if (hasPurposeSelectionChanged && startMethod == WizardStartMethod.FROM_SCRATCH) {
-      val nonOtherIds =
-        current.details.purposeIds.filter { it != SurveyWizardRules.OTHER_PURPOSE_ID }
-      val templates = library.templatesForPurposes(nonOtherIds, starterTemplateIds)
-      val primaryEntry = forms.firstOrNull()
-      val staleKeys = previousSeededFormKeys - setOfNotNull(primaryEntry?.key)
-      forms = forms.filterNot { it.key in staleKeys }
-      datasets = datasets.filterNot { d -> d.linkedFormKey?.let { it in staleKeys } == true }
-      if (templates.isNotEmpty()) {
-        val language = current.details.defaultLanguage.ifBlank { "en" }
-        val primaryTemplate = templates.first()
-        val baseTitle =
-          primaryTemplate.title
-            .get(language)
-            .ifBlank { primaryTemplate.form.title }
-            .ifBlank { "Site assessment" }
-        val questions =
-          primaryTemplate.form.questions.map { q ->
-            if (q.choiceDatasetId != null && datasets.none { it.id == q.choiceDatasetId }) {
-              q.copy(
-                choiceDatasetId = null,
-                choiceSource = ChoiceSource.MANUAL,
-                allowAddEntity = false,
-              )
-            } else {
-              q
-            }
-          }
-        val existingFormKey = primaryEntry?.key ?: newKey("f")
-        val seededForm =
-          primaryTemplate.form.copy(
-            formId = primaryEntry?.form?.formId ?: FormIds.newFormId(),
-            title = baseTitle,
-            questions = questions,
-            saveTo = EditorSaveTo(),
-            templateOrigin = TemplateOrigin.of(primaryTemplate),
-          )
-        forms = listOf(SurveyEditorForm(existingFormKey, seededForm)) + forms.drop(1)
-        extraTemplates = templates.drop(1)
-        seededFormKeys = setOf(existingFormKey)
-        newlySeededFormKeys = newlySeededFormKeys + existingFormKey
+    val extraTemplates =
+      if (hasPurposeSelectionChanged && startMethod == WizardStartMethod.FROM_SCRATCH) {
+        seedPurposeTemplates(state, library, previousSeededFormKeys, starterTemplateIds)
       } else {
-        if (primaryEntry != null && primaryEntry.key in previousSeededFormKeys) {
-          forms = forms.drop(1)
-        }
-        seededFormKeys = emptySet()
+        emptyList()
       }
-    }
+    ensurePrimaryMapLayer(
+      state = state,
+      defaultGeomKind = defaultGeomKind,
+      hasPurposeSelectionChanged = hasPurposeSelectionChanged,
+      isGeometryTypeOverridden = isGeometryTypeOverridden,
+    )
+    ensureInitialFormAndExtraTemplates(state, extraTemplates)
+    val activeLayer = state.datasets.first { it.kind == DatasetKind.MAP_LAYER }
+    configureFormsForLayer(state, activeLayer)
+    syncPrimaryLayerWithForm(state, activeLayer)
+    return WizardDraftSyncResult(
+      draft =
+        current.copy(forms = state.forms, datasets = state.datasets, nextKeyId = state.nextId),
+      seededFormKeys = state.seededFormKeys,
+    )
+  }
 
-    val defaultSubPlot = SurveyWizardRules.defaultSubPlotMode(current.details.purposeIds)
-    var primaryLayer = datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
-    if (primaryLayer == null) {
-      val layerTitle =
-        when (mapFeatureSource) {
-          WizardMapFeatureSource.SAMPLE_PLOTS -> "Sample plots"
-          else -> current.details.title.ifBlank { "" }
-        }
-      val layerKey = newKey("d")
-      primaryLayer =
-        if (mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS) {
-          WizardStarterContent.samplePlotsLayer(
-            layerKey,
-            layerTitle,
-            datasets,
-            defaultSubPlot,
-            effectiveMode,
-          )
-        } else {
-          WizardStarterContent.surveySitesLayer(
-            layerKey,
-            layerTitle,
-            datasets,
-            defaultGeomKind,
-            effectiveMode,
-          )
-        }
-      datasets = listOf(primaryLayer) + datasets
-    } else if (
-      mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS && !primaryLayer.isGenerated
-    ) {
-      val design = SampleDesignConfig(subPlot = defaultSubPlot)
-      primaryLayer =
-        primaryLayer.copy(
-          displayName =
-            if (primaryLayer.displayName.isBlank()) {
-              "Sample plots"
-            } else {
-              primaryLayer.displayName
-            },
+  private fun seedPurposeTemplates(
+    state: DraftSyncState,
+    library: ResolvedLibrary,
+    previousSeededFormKeys: Set<String>,
+    starterTemplateIds: Map<String, String>,
+  ): List<FormTemplate> {
+    val nonOtherIds =
+      state.current.details.purposeIds.filter { it != SurveyWizardRules.OTHER_PURPOSE_ID }
+    val templates = library.templatesForPurposes(nonOtherIds, starterTemplateIds)
+    val primaryEntry = state.forms.firstOrNull()
+    val staleKeys = previousSeededFormKeys - setOfNotNull(primaryEntry?.key)
+    state.forms = state.forms.filterNot { it.key in staleKeys }
+    state.datasets =
+      state.datasets.filterNot { d -> d.linkedFormKey?.let { it in staleKeys } == true }
+    if (templates.isEmpty()) {
+      if (primaryEntry != null && primaryEntry.key in previousSeededFormKeys) {
+        state.forms = state.forms.drop(1)
+      }
+      state.seededFormKeys = emptySet()
+      return emptyList()
+    }
+    val language = state.current.details.defaultLanguage.ifBlank { "en" }
+    val primaryTemplate = templates.first()
+    val baseTitle =
+      primaryTemplate.title
+        .get(language)
+        .ifBlank { primaryTemplate.form.title }
+        .ifBlank { "Site assessment" }
+    val questions = sanitizeChoiceDatasets(primaryTemplate.form.questions, state.datasets)
+    val existingFormKey = primaryEntry?.key ?: state.newKey("f")
+    val seededForm =
+      primaryTemplate.form.copy(
+        formId = primaryEntry?.form?.formId ?: FormIds.newFormId(),
+        title = baseTitle,
+        questions = questions,
+        saveTo = EditorSaveTo(),
+        templateOrigin = TemplateOrigin.of(primaryTemplate),
+      )
+    state.forms = listOf(SurveyEditorForm(existingFormKey, seededForm)) + state.forms.drop(1)
+    state.seededFormKeys = setOf(existingFormKey)
+    state.newlySeededFormKeys = state.newlySeededFormKeys + existingFormKey
+    return templates.drop(1)
+  }
+
+  private fun sanitizeChoiceDatasets(
+    questions: List<EditorQuestion>,
+    datasets: List<EntityDataset>,
+  ): List<EditorQuestion> = questions.map { q ->
+    if (q.choiceDatasetId != null && datasets.none { it.id == q.choiceDatasetId }) {
+      q.copy(
+        choiceDatasetId = null,
+        choiceSource = ChoiceSource.MANUAL,
+        allowAddEntity = false,
+      )
+    } else {
+      q
+    }
+  }
+
+  private fun ensurePrimaryMapLayer(
+    state: DraftSyncState,
+    defaultGeomKind: GeometryType,
+    hasPurposeSelectionChanged: Boolean,
+    isGeometryTypeOverridden: Boolean,
+  ) {
+    val defaultSubPlot = SurveyWizardRules.defaultSubPlotMode(state.current.details.purposeIds)
+    val existing = state.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
+    if (existing == null) {
+      val created = createPrimaryMapLayer(state, defaultSubPlot, defaultGeomKind)
+      state.datasets = listOf(created) + state.datasets
+      return
+    }
+    val updated =
+      updatePrimaryMapLayer(
+        existing = existing,
+        state = state,
+        defaultSubPlot = defaultSubPlot,
+        defaultGeomKind = defaultGeomKind,
+        hasPurposeSelectionChanged = hasPurposeSelectionChanged,
+        isGeometryTypeOverridden = isGeometryTypeOverridden,
+      )
+    if (updated !== existing) {
+      state.datasets = state.datasets.map { if (it.key == updated.key) updated else it }
+    }
+  }
+
+  private fun createPrimaryMapLayer(
+    state: DraftSyncState,
+    defaultSubPlot: SubPlotMode,
+    defaultGeomKind: GeometryType,
+  ): EntityDataset {
+    val layerTitle =
+      when (state.mapFeatureSource) {
+        WizardMapFeatureSource.SAMPLE_PLOTS -> "Sample plots"
+        else -> state.current.details.title.ifBlank { "" }
+      }
+    val layerKey = state.newKey("d")
+    return if (state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS) {
+      WizardStarterContent.samplePlotsLayer(
+        layerKey,
+        layerTitle,
+        state.datasets,
+        defaultSubPlot,
+        state.effectiveMode,
+      )
+    } else {
+      WizardStarterContent.surveySitesLayer(
+        layerKey,
+        layerTitle,
+        state.datasets,
+        defaultGeomKind,
+        state.effectiveMode,
+      )
+    }
+  }
+
+  private fun updatePrimaryMapLayer(
+    existing: EntityDataset,
+    state: DraftSyncState,
+    defaultSubPlot: SubPlotMode,
+    defaultGeomKind: GeometryType,
+    hasPurposeSelectionChanged: Boolean,
+    isGeometryTypeOverridden: Boolean,
+  ): EntityDataset {
+    val isSamplePlots = state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS
+    return when {
+      isSamplePlots && !existing.isGenerated -> {
+        val design = SampleDesignConfig(subPlot = defaultSubPlot)
+        existing.copy(
+          displayName = existing.displayName.ifBlank { "Sample plots" },
           description = "Sample plots generated from a statistical sample design.",
           geometryType = design.geometryType,
           keyProperty = SamplePlotProperties.PLOT_ID,
@@ -231,21 +299,12 @@ class ConfigureWizardSurveyDraftUseCase {
           rows = emptyList(),
           generator = design,
         )
-      datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
-    } else if (
-      mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS &&
-        hasPurposeSelectionChanged &&
-        primaryLayer.isGeneratedButNotRun
-    ) {
-      primaryLayer =
-        primaryLayer.copy(generator = primaryLayer.generator?.copy(subPlot = defaultSubPlot))
-      datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
-    } else if (
-      mapFeatureSource != WizardMapFeatureSource.SAMPLE_PLOTS && primaryLayer.isGenerated
-    ) {
-      primaryLayer =
-        primaryLayer.copy(
-          displayName = current.details.title.ifBlank { "" },
+      }
+      isSamplePlots && hasPurposeSelectionChanged && existing.isGeneratedButNotRun ->
+        existing.copy(generator = existing.generator?.copy(subPlot = defaultSubPlot))
+      !isSamplePlots && existing.isGenerated ->
+        existing.copy(
+          displayName = state.current.details.title.ifBlank { "" },
           geometryType = defaultGeomKind,
           keyProperty = "id",
           labelProperty = "id",
@@ -254,170 +313,221 @@ class ConfigureWizardSurveyDraftUseCase {
           rows = emptyList(),
           generator = null,
         )
-      datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
-    } else if (!primaryLayer.isGenerated) {
-      val updatedName = primaryLayer.displayName.ifBlank { current.details.title.ifBlank { "" } }
-      val updatedGeom =
-        if (!isGeometryTypeOverridden) defaultGeomKind else primaryLayer.geometryType
-      if (updatedName != primaryLayer.displayName || updatedGeom != primaryLayer.geometryType) {
-        primaryLayer = primaryLayer.copy(displayName = updatedName, geometryType = updatedGeom)
-        datasets = datasets.map { if (it.key == primaryLayer.key) primaryLayer else it }
+      !existing.isGenerated -> {
+        val updatedName =
+          existing.displayName.ifBlank { state.current.details.title.ifBlank { "" } }
+        val updatedGeom = if (!isGeometryTypeOverridden) defaultGeomKind else existing.geometryType
+        if (updatedName != existing.displayName || updatedGeom != existing.geometryType) {
+          existing.copy(displayName = updatedName, geometryType = updatedGeom)
+        } else {
+          existing
+        }
       }
+      else -> existing
     }
+  }
 
-    if (forms.isEmpty()) {
-      val formKey = newKey("f")
+  private fun ensureInitialFormAndExtraTemplates(
+    state: DraftSyncState,
+    extraTemplates: List<FormTemplate>,
+  ) {
+    if (state.forms.isEmpty()) {
+      val formKey = state.newKey("f")
       val formId = FormIds.newFormId()
       val formTitle =
-        when (effectiveMode) {
+        when (state.effectiveMode) {
           SurveyCollectionMode.VISUAL_CLASSIFICATION -> "Plot interpretation"
-          else -> current.details.title.ifBlank { "Site assessment" }
+          else -> state.current.details.title.ifBlank { "Site assessment" }
         }
-      val baseForm = WizardStarterContent.form(formId, formTitle, effectiveMode)
-      forms = listOf(SurveyEditorForm(formKey, baseForm))
-      newlySeededFormKeys = newlySeededFormKeys + formKey
+      val baseForm = WizardStarterContent.form(formId, formTitle, state.effectiveMode)
+      state.forms = listOf(SurveyEditorForm(formKey, baseForm))
+      state.newlySeededFormKeys = state.newlySeededFormKeys + formKey
     }
-
-    if (extraTemplates.isNotEmpty()) {
-      var seeded = current.copy(forms = forms, datasets = datasets, nextKeyId = nextId)
-      extraTemplates.forEach { template ->
-        val (next, formKey) = SurveyFormTemplates.addTemplate(seeded, template)
-        seeded = next
-        seededFormKeys = seededFormKeys + formKey
-        newlySeededFormKeys = newlySeededFormKeys + formKey
-      }
-      forms = seeded.forms
-      datasets = seeded.datasets
-      nextId = seeded.nextKeyId
+    if (extraTemplates.isEmpty()) return
+    var seeded =
+      state.current.copy(forms = state.forms, datasets = state.datasets, nextKeyId = state.nextId)
+    extraTemplates.forEach { template ->
+      val (next, formKey) = SurveyFormTemplates.addTemplate(seeded, template)
+      seeded = next
+      state.seededFormKeys = state.seededFormKeys + formKey
+      state.newlySeededFormKeys = state.newlySeededFormKeys + formKey
     }
+    state.forms = seeded.forms
+    state.datasets = seeded.datasets
+    state.nextId = seeded.nextKeyId
+  }
 
-    val activeLayer = datasets.first { it.kind == DatasetKind.MAP_LAYER }
+  private fun configureFormsForLayer(state: DraftSyncState, activeLayer: EntityDataset) {
     val usesUpdateMode =
-      mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS ||
-        mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE ||
-        effectiveMode.defaultSaveToMode == SaveToMode.UPDATE
+      state.mapFeatureSource == WizardMapFeatureSource.SAMPLE_PLOTS ||
+        state.mapFeatureSource == WizardMapFeatureSource.IMPORT_FILE ||
+        state.effectiveMode.defaultSaveToMode == SaveToMode.UPDATE
     // Plot review decides where its Forms are available, what they save, and their status rules.
     val reviewFormKeys =
-      PlotReviewWorkflow.setup(current.copy(forms = forms, datasets = datasets), activeLayer.key)
+      PlotReviewWorkflow.setup(
+          state.current.copy(forms = state.forms, datasets = state.datasets),
+          activeLayer.key,
+        )
         .let { setOfNotNull(it.deskFormKey, it.fieldFormKey) }
 
-    forms = forms.mapIndexed { index, entry ->
-      if (entry.key in reviewFormKeys) return@mapIndexed entry
-      val isNewlySeeded = entry.key in newlySeededFormKeys
-      var updatedForm =
-        if (isNewlySeeded) entry.form.copy(availability = effectiveMode.formAvailability)
-        else entry.form
-      val needsInitialGeometry =
-        index == 0 && !usesUpdateMode && startMethod == WizardStartMethod.FROM_SCRATCH
-      if (needsInitialGeometry && !updatedForm.hasGeometry) {
-        val geomType =
-          when (activeLayer.geometryType) {
-            GeometryType.POINT -> EditorQuestionType.LOCATION
-            GeometryType.LINE_STRING -> EditorQuestionType.LINE
-            GeometryType.POLYGON -> EditorQuestionType.POLYGON
-          }
-        val geomLabel =
-          when (activeLayer.geometryType) {
-            GeometryType.POLYGON -> "Record plot boundary"
-            GeometryType.LINE_STRING -> "Record transect line"
-            GeometryType.POINT -> "Record site location"
-          }
-        val geomQuestion =
-          EditorQuestion(
-            key = newKey("q"),
-            name = "location",
-            type = geomType,
-            label = geomLabel,
-            required = true,
-            capture =
-              if (updatedForm.availability.includesWeb) GeometryCapture.GPS_OR_MAP
-              else effectiveMode.defaultGeometryCapture,
-          )
-        updatedForm = updatedForm.copy(questions = listOf(geomQuestion) + updatedForm.questions)
+    state.forms =
+      state.forms.mapIndexed { index, entry ->
+        if (entry.key in reviewFormKeys) return@mapIndexed entry
+        configureFormEntry(state, entry, index == 0, usesUpdateMode, activeLayer)
       }
-      if (isNewlySeeded && updatedForm.availability.includesWeb) {
-        updatedForm =
-          updatedForm.copy(
-            questions =
-              updatedForm.questions.map { q ->
-                if (q.type.isGeometry && q.capture == GeometryCapture.GPS_ONLY) {
-                  q.copy(capture = GeometryCapture.GPS_OR_MAP)
-                } else {
-                  q
-                }
-              }
-          )
+  }
+
+  private fun configureFormEntry(
+    state: DraftSyncState,
+    entry: SurveyEditorForm,
+    isPrimary: Boolean,
+    usesUpdateMode: Boolean,
+    activeLayer: EntityDataset,
+  ): SurveyEditorForm {
+    val isNewlySeeded = entry.key in state.newlySeededFormKeys
+    var updatedForm =
+      if (isNewlySeeded) entry.form.copy(availability = state.effectiveMode.formAvailability)
+      else entry.form
+    val needsInitialGeometry =
+      isPrimary && !usesUpdateMode && state.startMethod == WizardStartMethod.FROM_SCRATCH
+    if (needsInitialGeometry && !updatedForm.hasGeometry) {
+      updatedForm = prependGeometryQuestion(state, updatedForm, activeLayer.geometryType)
+    }
+    if (isNewlySeeded && updatedForm.availability.includesWeb) {
+      updatedForm = widenWebGeometryCapture(updatedForm)
+    }
+    if (isPrimary) {
+      updatedForm = configurePrimarySaveTo(updatedForm, usesUpdateMode, activeLayer)
+    }
+    return entry.copy(form = updatedForm)
+  }
+
+  private fun prependGeometryQuestion(
+    state: DraftSyncState,
+    form: EditorForm,
+    geometryType: GeometryType,
+  ): EditorForm {
+    val geomType =
+      when (geometryType) {
+        GeometryType.POINT -> EditorQuestionType.LOCATION
+        GeometryType.LINE_STRING -> EditorQuestionType.LINE
+        GeometryType.POLYGON -> EditorQuestionType.POLYGON
       }
-      if (index == 0) {
-        if (usesUpdateMode) {
-          val geometryKey = updatedForm.primaryGeometryQuestion?.key
-          val mappings =
-            SaveToRules.savableQuestions(updatedForm).mapNotNull { q ->
-              val property =
-                when {
-                  q.key == geometryKey ->
-                    if (activeLayer.isGenerated) null else SaveToRules.GEOMETRY_PROPERTY
-                  q.type.isGeometry -> null
-                  else -> q.name
-                }
-              property?.let { EditorFieldMapping(q.key, it) }
-            }
-          updatedForm =
-            updatedForm.copy(
-              saveTo =
-                EditorSaveTo(
-                  mode = SaveToMode.UPDATE,
-                  targetDatasetId = activeLayer.id,
-                  mappings = mappings,
-                )
+    val geomLabel =
+      when (geometryType) {
+        GeometryType.POLYGON -> "Record plot boundary"
+        GeometryType.LINE_STRING -> "Record transect line"
+        GeometryType.POINT -> "Record site location"
+      }
+    val geomQuestion =
+      EditorQuestion(
+        key = state.newKey("q"),
+        name = "location",
+        type = geomType,
+        label = geomLabel,
+        required = true,
+        capture =
+          if (form.availability.includesWeb) GeometryCapture.GPS_OR_MAP
+          else state.effectiveMode.defaultGeometryCapture,
+      )
+    return form.copy(questions = listOf(geomQuestion) + form.questions)
+  }
+
+  private fun widenWebGeometryCapture(form: EditorForm): EditorForm =
+    form.copy(
+      questions =
+        form.questions.map { q ->
+          if (q.type.isGeometry && q.capture == GeometryCapture.GPS_ONLY) {
+            q.copy(capture = GeometryCapture.GPS_OR_MAP)
+          } else {
+            q
+          }
+        }
+    )
+
+  private fun configurePrimarySaveTo(
+    form: EditorForm,
+    usesUpdateMode: Boolean,
+    activeLayer: EntityDataset,
+  ): EditorForm {
+    if (!usesUpdateMode) {
+      return form.copy(saveTo = form.saveTo.copy(mode = SaveToMode.CREATE))
+    }
+    val geometryKey = form.primaryGeometryQuestion?.key
+    val mappings =
+      SaveToRules.savableQuestions(form).mapNotNull { q ->
+        val property =
+          when {
+            q.key == geometryKey ->
+              if (activeLayer.isGenerated) null else SaveToRules.GEOMETRY_PROPERTY
+            q.type.isGeometry -> null
+            else -> q.name
+          }
+        property?.let { EditorFieldMapping(q.key, it) }
+      }
+    return form.copy(
+      saveTo =
+        EditorSaveTo(
+          mode = SaveToMode.UPDATE,
+          targetDatasetId = activeLayer.id,
+          mappings = mappings,
+        )
+    )
+  }
+
+  private fun syncPrimaryLayerWithForm(state: DraftSyncState, activeLayer: EntityDataset) {
+    val firstForm = state.forms.first()
+    state.datasets =
+      state.datasets.map { d ->
+        if (d.key != activeLayer.key) d
+        else if (firstForm.form.saveTo.mode == SaveToMode.CREATE && !d.isGenerated) {
+          FormDatasetLinks.syncedWithForm(
+              d.copy(
+                linkedFormKey = firstForm.key,
+                fieldCreationEnabled = state.effectiveMode.defaultFieldCreationEnabled,
+              ),
+              firstForm.form,
+            )
+            .copy(
+              kind = DatasetKind.MAP_LAYER,
+              geometryType =
+                if (firstForm.form.hasGeometry) FormDatasetLinks.geometryTypeFor(firstForm.form)
+                else activeLayer.geometryType,
             )
         } else {
-          updatedForm = updatedForm.copy(saveTo = updatedForm.saveTo.copy(mode = SaveToMode.CREATE))
+          val withMapped = SurveyEditorDerivation.withMappedProperties(d, firstForm.form)
+          withMapped.copy(
+            kind = DatasetKind.MAP_LAYER,
+            linkedFormKey = null,
+            fieldCreationEnabled = state.effectiveMode.defaultFieldCreationEnabled,
+          )
         }
       }
-      entry.copy(form = updatedForm)
-    }
-
-    val firstForm = forms.first()
-    datasets = datasets.map { d ->
-      if (d.key != activeLayer.key) d
-      else if (firstForm.form.saveTo.mode == SaveToMode.CREATE && !d.isGenerated) {
-        FormDatasetLinks.syncedWithForm(
-            d.copy(
-              linkedFormKey = firstForm.key,
-              fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
-            ),
-            firstForm.form,
-          )
-          .copy(
-            kind = DatasetKind.MAP_LAYER,
-            geometryType =
-              if (firstForm.form.hasGeometry) FormDatasetLinks.geometryTypeFor(firstForm.form)
-              else activeLayer.geometryType,
-          )
-      } else {
-        val withMapped = SurveyEditorDerivation.withMappedProperties(d, firstForm.form)
-        withMapped.copy(
-          kind = DatasetKind.MAP_LAYER,
-          linkedFormKey = null,
-          fieldCreationEnabled = effectiveMode.defaultFieldCreationEnabled,
-        )
+    state.datasets = SaveToRules.inheritConcepts(firstForm.form, firstForm.key, state.datasets)
+    state.forms =
+      state.forms.map { entry ->
+        val catalog = state.datasets.map { it.toEditorDataset(entry.key, state.forms) }
+        if (entry.form.openInGoogleEarth && !entry.form.canOpenInGoogleEarth(catalog)) {
+          entry.copy(form = entry.form.copy(openInGoogleEarth = false))
+        } else {
+          entry
+        }
       }
-    }
-    datasets = SaveToRules.inheritConcepts(firstForm.form, firstForm.key, datasets)
-    forms = forms.map { entry ->
-      val catalog = datasets.map { it.toEditorDataset(entry.key, forms) }
-      if (entry.form.openInGoogleEarth && !entry.form.canOpenInGoogleEarth(catalog)) {
-        entry.copy(form = entry.form.copy(openInGoogleEarth = false))
-      } else {
-        entry
-      }
-    }
+  }
 
-    return WizardDraftSyncResult(
-      draft = current.copy(forms = forms, datasets = datasets, nextKeyId = nextId),
-      seededFormKeys = seededFormKeys,
-    )
+  private class DraftSyncState(
+    val current: SurveyEditorDraft,
+    var datasets: List<EntityDataset>,
+    var forms: List<SurveyEditorForm>,
+    var nextId: Int,
+    var seededFormKeys: Set<String>,
+    val effectiveMode: SurveyCollectionMode,
+    val mapFeatureSource: WizardMapFeatureSource,
+    val startMethod: WizardStartMethod,
+  ) {
+    var newlySeededFormKeys: Set<String> = emptySet()
+
+    fun newKey(prefix: String): String = "$prefix${nextId++}"
   }
 
   /**
