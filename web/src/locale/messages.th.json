@@ -115,7 +115,7 @@
     "app.dialogs.deleteSubmissions.content": "การดำเนินการนี้จะลบข้อมูลที่ส่งเหล่านี้ออกจากฐานข้อมูลอย่างถาวร คุณแน่ใจหรือไม่ว่าต้องการลบ?",
     "app.dialogs.deleteSurvey.title": "ลบแบบสำรวจ",
     "app.dialogs.deleteSurvey.content": "คุณแน่ใจหรือว่าต้องการลบแบบสำรวจนี้? ข้อมูลที่เกี่ยวข้องทั้งหมดจะสูญหาย และไม่สามารถกู้คืนได้",
-    "app.dialogs.disableFreeForm.title": "ปิดใช้งานการเก็บข้อมูลแบบป้อนเอง?",
+    "app.dialogs.disableFreeForm.title": "ปิดใช้งานการเก็บข้อมูลแบบอิสระ?",
     "app.dialogs.disableFreeForm.content": "ผู้เก็บข้อมูลจะไม่สามารถเพิ่มไซต์ใหม่สำหรับงานหลักนี้อีกต่อไป ข้อมูลจะถูกรวบรวมได้เฉพาะสำหรับไซต์ที่มีอยู่เท่านั้น",
     "app.dialogs.invalidSurvey.title": "แก้ไขปัญหาเกี่ยวกับแบบสำรวจ",
     "app.dialogs.invalidSurvey.content": "เพื่อเผยแพร่การเปลี่ยนแปลง ให้แก้ไขปัญหาที่ยังคงค้างอยู่ในแบบสำรวจของคุณ",

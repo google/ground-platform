@@ -6,7 +6,7 @@
     "app.texts.about.section2": "Dự án được cấp phép theo {$START_LINK}Giấy phép Apache, Phiên bản 2.0{$CLOSE_LINK}.",
     "app.texts.about.section3": "Bản quyền 2024 {$START_LINK}Các tác giả của Ground{$CLOSE_LINK}",
     "app.labels.version": "Phiên bản",
-    "app.labels.back": "Quay Lại",
+    "app.labels.back": "Quay lại",
     "app.texts.platformNotSupported.iosMessage": "{$START_TAG_STRONG}Nền tảng không được hỗ trợ:{$CLOSE_TAG_STRONG} Chúng tôi phát hiện bạn đang sử dụng thiết bị iOS. Hiện tại, {$START_TAG_STRONG}Ground chỉ khả dụng trên Android.{$CLOSE_TAG_STRONG}",
     "app.texts.launchingGround": "Đang khởi chạy {$START_TAG_STRONG}Ground{$CLOSE_TAG_STRONG}...",
     "app.texts.installRedirectMessage": "Nếu ứng dụng không tự động mở, bạn sẽ được chuyển hướng đến Google Play để cài đặt.",

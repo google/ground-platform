@@ -123,7 +123,7 @@
     "app.dialogs.surveyCreationDenied.content": "Vous n'avez pas la permission de créer des enquêtes. Cliquez sur \"Continuer\" pour demander l'accès.",
     "app.texts.generalAccess.restricted": "Seules les personnes avec accès peuvent l'ouvrir via le lien",
     "app.labels.restricted": "Restreint",
-    "app.texts.generalAccess.unlisted": "Toute personne disposant du QR code ou du lien de l'enquête peut collecter des données pour cette enquête",
+    "app.texts.generalAccess.unlisted": "Toute personne disposant du code QR ou du lien de l'enquête peut collecter des données pour cette enquête",
     "app.labels.unlisted": "Tous les utilisateurs disposant du lien",
     "app.texts.generalAccess.public": "Tout le monde peut trouver cette enquête et collecter des données pour celle-ci",
     "app.labels.public": "Public",
