@@ -4,6 +4,7 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:DrawerHeaderIllustration.kt$@Composable internal fun DrawerHeaderBackground( isDarkTheme: Boolean, scrimColor: Color, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:SurveyMapView.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun SurveyMapView( uiState: MainSurveyUiState, mapUiState: SurveyMapUiState, mapImageryUiState: SurveyMapImageryUiState, dataCollectionUiState: DataCollectionUiState, actions: MainSurveyActions, mapActions: SurveyMapActions, wayfindingActions: SurveyMapWayfindingActions, dataCollectionActions: DataCollectionActions, listActions: SearchableListActions, detailsActions: EntityDetailsActions, offlineAreaActions: OfflineAreaSelectionActions, )</ID>
+    <ID>CyclomaticComplexMethod:UploadsMutationsSubScreen.kt$@Composable internal fun UploadsMutationsSubScreen( uiState: UploadsUiState, actions: UploadsActions, onBack: () -&gt; Unit, onOpenSubmission: (submissionId: String) -&gt; Unit, onOpenEntity: (entityId: String) -&gt; Unit, onInspectLocalDatabase: (() -&gt; Unit)? = null, )</ID>
     <ID>EmptyFunctionBlock:DownloadSurveyEmptyStateTest.kt$DownloadSurveyEmptyStateTest.&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:MainSurveyEarthEngineBadgeTest.kt$&lt;no name provided&gt;${}</ID>
     <ID>EmptyFunctionBlock:MobileTermsOfServiceTest.kt$MobileTermsOfServiceTest.RecordingActions${}</ID>
@@ -23,9 +24,8 @@
     <ID>LongMethod:SwitchDownloadedSurveysSubScreen.kt$@Composable internal fun SwitchDownloadedSurveysSubScreen( downloadedSurveys: List&lt;SurveyPreviewItem&gt;, activeSurveyId: String, onOpenSurvey: (surveyId: String) -&gt; Unit, onBrowseMoreSurveys: () -&gt; Unit, onBack: (() -&gt; Unit)?, )</ID>
     <ID>LongMethod:TermsOfServiceScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun TermsOfServiceScreen( uiState: OnboardingUiState, actions: OnboardingActions, readOnly: Boolean = uiState.hasAcceptedTerms, onBack: () -&gt; Unit = actions::declineTermsOfService, )</ID>
     <ID>LongMethod:UploadsMutationsSubScreen.kt$@Composable internal fun UploadMutationRowCard( mutation: MutationLogItem, onOpen: () -&gt; Unit, onSyncNow: () -&gt; Unit, steps: List&lt;MutationLogItem&gt; = emptyList(), )</ID>
-    <ID>LongMethod:UploadsMutationsSubScreen.kt$@Composable internal fun UploadsMutationsSubScreen( uiState: UploadsUiState, actions: UploadsActions, onBack: () -&gt; Unit, onOpenSubmission: (submissionId: String) -&gt; Unit, onOpenEntity: (entityId: String) -&gt; Unit, )</ID>
+    <ID>LongMethod:UploadsMutationsSubScreen.kt$@Composable internal fun UploadsMutationsSubScreen( uiState: UploadsUiState, actions: UploadsActions, onBack: () -&gt; Unit, onOpenSubmission: (submissionId: String) -&gt; Unit, onOpenEntity: (entityId: String) -&gt; Unit, onInspectLocalDatabase: (() -&gt; Unit)? = null, )</ID>
     <ID>MatchingDeclarationName:SettingsScreen.kt$SettingsOption</ID>
-    <ID>MatchingDeclarationName:SignOutConfirmationDialog.kt$SignOutConfirmationStep</ID>
     <ID>TooManyFunctions:MobileAppState.kt$MobileAppState : MainSurveyActionsSessionShellAutoCloseable</ID>
     <ID>UnusedParameter:NavigationHudBanner.kt$targetTypeLabel: String</ID>
     <ID>UnusedParameter:SettingsScreen.kt$onVisitWebsiteClick: () -&gt; Unit</ID>
