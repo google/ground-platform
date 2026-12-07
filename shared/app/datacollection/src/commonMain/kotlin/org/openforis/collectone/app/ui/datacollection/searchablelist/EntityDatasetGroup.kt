@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,12 +28,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
-import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
+import org.openforis.collectone.app.domain.model.StatusFilterChip
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_features_lowercase
 import org.openforis.collectone.app.resources.app_showing_first_features
@@ -48,21 +46,18 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /**
  * Start indent of map feature rows in the web dashboard's left-hand panel list, lining their
- * geometry icon up under the dataset header's color swatch (right of the collapse chevron).
+ * geometry icon up under the start of the dataset header's name (right of the collapse chevron).
  */
 private val SidePanelEntityRowIndent = 30.dp
 
-/** A dataset section (`MAP LAYERS` or `DATA TABLES`): one [EntityDatasetGroup] per dataset. */
+/** A dataset section (the map layers or the data tables): one [EntityDatasetGroup] per dataset. */
 @Composable
 internal fun DatasetGroupsSection(
-  icon: ImageVector,
-  heading: String,
   groups: List<EntityDatasetFeaturesGroup>,
   uiState: SearchableListUiState,
   actions: SearchableListActions,
   isSidePanel: Boolean,
 ) {
-  ListSectionHeading(icon = icon, text = heading, isMajor = !isSidePanel)
   groups.forEach { group ->
     val datasetId = group.datasetId
     key(datasetId) {
@@ -71,9 +66,9 @@ internal fun DatasetGroupsSection(
         // Selecting and collapsing a dataset is only offered in the web side panel.
         isLayerSelected = isSidePanel && uiState.selectedLayerDatasetId == datasetId,
         isCollapsed = isSidePanel && datasetId in uiState.collapsedDatasetIds,
-        // While a search query or a status filter on this dataset is active, it stays expanded
-        // (see SearchableListUiState.collapsedDatasetIds) and its chevron is disabled.
-        canCollapse = uiState.query.isBlank() && group.selectedStatusFilter == null,
+        // While a search query or a status filter is active, every dataset stays expanded (see
+        // SearchableListUiState.collapsedDatasetIds) and its chevron is disabled.
+        canCollapse = uiState.query.isBlank() && uiState.selectedStatusFilter == null,
         selectedEntityId = uiState.selectedEntityId,
         actions = actions,
         isSidePanel = isSidePanel,
@@ -83,38 +78,22 @@ internal fun DatasetGroupsSection(
 }
 
 /**
- * Row of compact status filter chips shown beneath a map layer or data table header when that
- * dataset uses workflow status, allowing the user to filter its entities by status on both mobile
- * and web.
+ * The single, horizontally scrollable row of status filter chips above the datasets of the list, on
+ * both mobile and web: one text-only chip per distinct status label across every dataset. Selecting
+ * a chip filters every dataset to the entities with that status.
  */
 @Composable
-private fun EntityStatusFilterRow(
-  options: List<EntityStatusFilterOption>,
-  selectedStatus: String?,
-  onToggleStatus: (String) -> Unit,
-  isSidePanel: Boolean,
-) {
+internal fun StatusFilterChipRow(chips: List<StatusFilterChip>, onToggleStatus: (String) -> Unit) {
   Row(
-    modifier =
-      Modifier.fillMaxWidth()
-        .padding(
-          start = if (isSidePanel) 6.dp else 0.dp,
-          top = if (isSidePanel) 2.dp else 0.dp,
-          bottom = if (isSidePanel) 4.dp else 0.dp,
-        )
-        .horizontalScrollWithMouseDrag(rememberScrollState()),
+    modifier = Modifier.fillMaxWidth().horizontalScrollWithMouseDrag(rememberScrollState()),
     horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    options.forEach { option ->
-      val isSelected =
-        selectedStatus != null &&
-          (selectedStatus.equals(option.status, ignoreCase = true) ||
-            selectedStatus.equals(option.badgeText, ignoreCase = true))
+    chips.forEach { chip ->
       CompactFilterChip(
-        selected = isSelected,
-        onClick = { onToggleStatus(option.status) },
-        label = option.badgeText,
+        selected = chip.isSelected,
+        onClick = { onToggleStatus(chip.status) },
+        label = chip.status,
       )
     }
   }
@@ -152,14 +131,6 @@ private fun EntityDatasetGroup(
     )
 
     if (!isCollapsed) {
-      if (group.statusFilterOptions.isNotEmpty()) {
-        EntityStatusFilterRow(
-          options = group.statusFilterOptions,
-          selectedStatus = group.selectedStatusFilter,
-          onToggleStatus = { status -> actions.toggleListStatusFilter(group.datasetId, status) },
-          isSidePanel = isSidePanel,
-        )
-      }
       // One single-line row per entity record: layer marker, label, and status chip.
       Column(modifier = Modifier.fillMaxWidth()) {
         group.entities.take(MAX_LISTED_FEATURES_PER_DATASET).forEach { entity ->

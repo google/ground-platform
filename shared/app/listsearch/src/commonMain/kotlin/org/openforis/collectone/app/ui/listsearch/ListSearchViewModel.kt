@@ -31,15 +31,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
+import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.configuredDatasetStatusOptions
-import org.openforis.collectone.app.domain.model.datasetStatusFilterOptions
 import org.openforis.collectone.app.domain.model.entityDatasetLayersIn
 import org.openforis.collectone.app.domain.model.hasGeometry
-import org.openforis.collectone.app.domain.model.usesWorkflowStatus
+import org.openforis.collectone.app.domain.model.statusLabelKey
+import org.openforis.collectone.app.domain.model.surveyStatusFilterChips
 import org.openforis.collectone.app.domain.repository.ConnectivityRepository
 import org.openforis.collectone.app.domain.repository.PlaceRepository
 import org.openforis.collectone.app.domain.repository.SurveyContent
@@ -49,31 +50,28 @@ import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.saveInto
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 
-/** Intents of the searchable list's search field and per-dataset status filters. */
+/** Intents of the searchable list's search field and status filter. */
 interface ListSearchActions {
   /** Searches the map features and places for [query]; places are looked up live while online. */
   fun updateQuery(query: String)
 
-  /** Clears the query, listing every entity matching any active dataset status filters again. */
+  /** Clears the query, listing every entity matching the active status filter again. */
   fun clearQuery()
 
   /**
-   * Filters entities in [datasetId] by [status], or shows all statuses in [datasetId] when `null`
-   * or blank.
+   * Filters the entities of every dataset to those whose workflow status has the label [status], or
+   * shows all statuses when `null` or blank.
    */
-  fun updateStatusFilter(datasetId: String, status: String?)
+  fun updateStatusFilter(status: String?)
 
   /**
-   * Toggles filtering entities in [datasetId] by [status] (selecting it, or clearing it if already
-   * active on [datasetId]).
+   * Toggles filtering the entities of every dataset by the status label [status] (selecting it, or
+   * clearing the filter if it is already the active one).
    */
-  fun toggleStatusFilter(datasetId: String, status: String)
+  fun toggleStatusFilter(status: String)
 
-  /**
-   * Clears the active status filter on [datasetId], or clears status filters across every dataset
-   * when [datasetId] is `null`.
-   */
-  fun clearStatusFilter(datasetId: String? = null)
+  /** Clears the active status filter. */
+  fun clearStatusFilter()
 }
 
 /**
@@ -115,10 +113,10 @@ class ListSearchViewModel(
       get() = SurveyMapAnchor.forSurvey(activeSurveyId).center.let { it.longitude to it.latitude }
   }
 
-  /** Session (non-persisted, except the query and per-dataset status filters) state. */
+  /** Session (non-persisted, except the query and status filter) state. */
   private data class Session(
     val query: String = "",
-    val selectedStatuses: Map<String, String> = emptyMap(),
+    val selectedStatus: String? = null,
     val isSearchingPlaces: Boolean = false,
     val geocoderPlaces: List<SurveyPlaceItem> = emptyList(),
   )
@@ -146,7 +144,7 @@ class ListSearchViewModel(
     MutableStateFlow(
       Session(
         query = savedState[QUERY_KEY] ?: "",
-        selectedStatuses = decodeStatusFilters(savedState.get<String?>(STATUS_FILTERS_KEY)),
+        selectedStatus = savedState.get<String?>(STATUS_FILTER_KEY)?.takeIf { it.isNotBlank() },
       )
     )
 
@@ -159,7 +157,7 @@ class ListSearchViewModel(
 
   init {
     saveInto(savedState, QUERY_KEY, session) { it.query }
-    saveInto(savedState, STATUS_FILTERS_KEY, session) { encodeStatusFilters(it.selectedStatuses) }
+    saveInto(savedState, STATUS_FILTER_KEY, session) { it.selectedStatus }
     var previousSurveyId = data.value.activeSurveyId
     viewModelScope.launch {
       data.collect { latest ->
@@ -168,7 +166,7 @@ class ListSearchViewModel(
             latest.activeSurveyId.isNotEmpty() &&
             latest.activeSurveyId != previousSurveyId
         ) {
-          session.update { it.copy(selectedStatuses = emptyMap()) }
+          session.update { it.copy(selectedStatus = null) }
         }
         previousSurveyId = latest.activeSurveyId
         publish()
@@ -186,62 +184,40 @@ class ListSearchViewModel(
   private fun buildUiState(data: Data, session: Session): ListSearchUiState {
     val content = data.content
     val datasetLayers = content.entities.entityDatasetLayersIn(content.mapLayers)
-    val effectiveStatuses = LinkedHashMap<String, String>()
+    val statusFilterChips =
+      content.entities.surveyStatusFilterChips(
+        configuredOptions = configuredStatusOptions(content),
+        selectedStatus = session.selectedStatus,
+      )
+    // No chip is selected in a survey that does not use status, so a status kept from another
+    // survey filters nothing there.
+    val selectedStatus = statusFilterChips.firstOrNull { it.isSelected }?.status
     val matchedIds = HashSet<String>()
     val entityGroups = mutableListOf<EntityDatasetFeaturesGroup>()
 
     content.entities
       .groupBy { it.datasetId.ifBlank { it.datasetName } }
       .forEach { (datasetKey, allDatasetEntities) ->
-        val first = allDatasetEntities.first()
-        val datasetId = first.datasetId.ifBlank { datasetKey }
-        val configured =
-          configuredDatasetStatusOptions(
-            datasetId = datasetId,
-            forms = content.forms,
-            config = content.config,
-          )
-        val rawSelected = session.selectedStatuses[datasetId]
-        val statusOptions =
-          if (
-            rawSelected != null &&
-              (configured.isNotEmpty() || allDatasetEntities.usesWorkflowStatus)
-          ) {
-            allDatasetEntities.datasetStatusFilterOptions(
-              selectedStatus = rawSelected,
-              configuredOptions = configured,
-            )
-          } else {
-            allDatasetEntities.datasetStatusFilterOptions(
-              selectedStatus = null,
-              configuredOptions = configured,
-            )
-          }
-        val effectiveSelected = rawSelected?.takeIf { statusOptions.isNotEmpty() }
-        if (effectiveSelected != null) {
-          effectiveStatuses[datasetId] = effectiveSelected
-        }
-        val matched = matchingEntities(allDatasetEntities, session.query, effectiveSelected)
+        val matched = matchingEntities(allDatasetEntities, session.query, selectedStatus)
+        if (matched.isEmpty()) return@forEach
         matched.forEach { matchedIds += it.id }
-        if (matched.isNotEmpty() || effectiveSelected != null) {
-          val layer = datasetLayers.firstOrNull { it.id == first.layerId }
-          entityGroups +=
-            EntityDatasetFeaturesGroup(
-              layer = layer,
-              datasetName = first.datasetName,
-              entities = matched,
-              datasetId = datasetId,
-              isMapLayer = layer != null || allDatasetEntities.any { it.hasGeometry },
-              statusFilterOptions = statusOptions,
-              selectedStatusFilter = effectiveSelected,
-            )
-        }
+        val first = allDatasetEntities.first()
+        val layer = datasetLayers.firstOrNull { it.id == first.layerId }
+        entityGroups +=
+          EntityDatasetFeaturesGroup(
+            layer = layer,
+            datasetName = first.datasetName,
+            entities = matched,
+            datasetId = first.datasetId.ifBlank { datasetKey },
+            isMapLayer = layer != null || allDatasetEntities.any { it.hasGeometry },
+          )
       }
 
     val entities = content.entities.filter { it.id in matchedIds }
     return ListSearchUiState(
       query = session.query,
-      selectedStatuses = effectiveStatuses,
+      selectedStatus = selectedStatus,
+      statusFilterChips = statusFilterChips,
       isOnline = data.isOnline,
       isSearchingPlaces = session.isSearchingPlaces,
       geocoderPlaces = session.geocoderPlaces,
@@ -250,6 +226,19 @@ class ListSearchViewModel(
       places = matchingPlaces(data, session),
     )
   }
+
+  /** The status options the forms of [content] configure for any of its datasets. */
+  private fun configuredStatusOptions(content: SurveyContent): List<EntityStatusFilterOption> =
+    content.entities
+      .map { it.datasetId.ifBlank { it.datasetName } }
+      .distinct()
+      .flatMap { datasetId ->
+        configuredDatasetStatusOptions(
+          datasetId = datasetId,
+          forms = content.forms,
+          config = content.config,
+        )
+      }
 
   private fun matchingEntities(
     entities: List<GeospatialEntityItem>,
@@ -298,69 +287,39 @@ class ListSearchViewModel(
     clearGeocoderResults()
   }
 
-  override fun updateStatusFilter(datasetId: String, status: String?) {
-    val key = datasetId.trim()
-    if (key.isEmpty()) return
-    val resolved = resolveStatusKey(key, status)
+  override fun updateStatusFilter(status: String?) {
+    val resolved = resolveStatusLabel(status)
+    updateSession { it.copy(selectedStatus = resolved) }
+  }
+
+  override fun toggleStatusFilter(status: String) {
+    val resolved = resolveStatusLabel(status) ?: return
     updateSession { current ->
-      val next = LinkedHashMap(current.selectedStatuses)
-      if (resolved == null) next.remove(key) else next[key] = resolved
-      current.copy(selectedStatuses = next)
+      val isActive =
+        current.selectedStatus?.let { statusLabelKey(it) == statusLabelKey(resolved) } == true
+      current.copy(selectedStatus = if (isActive) null else resolved)
     }
   }
 
-  override fun toggleStatusFilter(datasetId: String, status: String) {
-    val key = datasetId.trim()
-    if (key.isEmpty()) return
-    val resolved = resolveStatusKey(key, status) ?: return
-    updateSession { current ->
-      val next = LinkedHashMap(current.selectedStatuses)
-      if (next[key]?.equals(resolved, ignoreCase = true) == true) {
-        next.remove(key)
-      } else {
-        next[key] = resolved
-      }
-      current.copy(selectedStatuses = next)
-    }
+  override fun clearStatusFilter() {
+    updateSession { it.copy(selectedStatus = null) }
   }
 
-  override fun clearStatusFilter(datasetId: String?) {
-    updateSession { current ->
-      val next =
-        if (datasetId == null) {
-          emptyMap()
-        } else {
-          current.selectedStatuses - datasetId.trim()
-        }
-      current.copy(selectedStatuses = next)
-    }
-  }
-
-  /** Clears any active status filters when switching surveys. */
+  /** Clears the active status filter when switching surveys. */
   fun onSurveyActivated() {
     clearStatusFilter()
   }
 
-  private fun resolveStatusKey(datasetId: String, status: String?): String? {
+  /**
+   * The label of the status filter chip [status] names (see [statusLabelKey]), [status] itself
+   * (trimmed) when no chip has that label, or `null` when it is `null` or blank.
+   */
+  private fun resolveStatusLabel(status: String?): String? {
     val trimmed = status?.trim().orEmpty()
     if (trimmed.isEmpty()) return null
-    val content = data.value.content
-    val datasetEntities =
-      content.entities.filter { it.datasetId.ifBlank { it.datasetName } == datasetId }
-    val configured =
-      configuredDatasetStatusOptions(
-        datasetId = datasetId,
-        forms = content.forms,
-        config = content.config,
-      )
-    val matchedOption =
-      datasetEntities
-        .datasetStatusFilterOptions(selectedStatus = null, configuredOptions = configured)
-        .firstOrNull { option ->
-          option.status.equals(trimmed, ignoreCase = true) ||
-            option.badgeText.equals(trimmed, ignoreCase = true)
-        }
-    return matchedOption?.status ?: trimmed
+    val key = statusLabelKey(trimmed)
+    return uiState.value.statusFilterChips.firstOrNull { statusLabelKey(it.status) == key }?.status
+      ?: trimmed
   }
 
   /** Looks [query] up with the live geocoder while online, or drops the previous results. */
@@ -426,28 +385,6 @@ class ListSearchViewModel(
 
   private companion object {
     const val QUERY_KEY = "listSearchQuery"
-    const val STATUS_FILTERS_KEY = "listSearchStatusFilters"
-
-    fun encodeStatusFilters(filters: Map<String, String>): String? =
-      filters.entries
-        .filter { it.key.isNotBlank() && it.value.isNotBlank() }
-        .joinToString("\n") { (datasetId, status) -> "$datasetId\t$status" }
-        .takeIf { it.isNotEmpty() }
-
-    fun decodeStatusFilters(encoded: String?): Map<String, String> {
-      if (encoded.isNullOrBlank()) return emptyMap()
-      val result = LinkedHashMap<String, String>()
-      encoded.lineSequence().forEach { line ->
-        val sep = line.indexOf('\t')
-        if (sep > 0 && sep < line.lastIndex) {
-          val datasetId = line.substring(0, sep).trim()
-          val status = line.substring(sep + 1).trim()
-          if (datasetId.isNotEmpty() && status.isNotEmpty()) {
-            result[datasetId] = status
-          }
-        }
-      }
-      return result
-    }
+    const val STATUS_FILTER_KEY = "listSearchStatusFilter"
   }
 }

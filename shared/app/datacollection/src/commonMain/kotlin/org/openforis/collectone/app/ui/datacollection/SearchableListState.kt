@@ -15,6 +15,7 @@
 package org.openforis.collectone.app.ui.datacollection
 
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
+import org.openforis.collectone.app.domain.model.StatusFilterChip
 import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
@@ -43,11 +44,12 @@ data class PlaceListItem(
  * - [hasMapLayers]: whether the survey has any entity-dataset map layers configured, distinguishing
  *   an empty survey ("No map layers yet.") from an empty map layer ("No map features yet.").
  * - [entityGroups]: the map features and data table records matching [query] and
- *   [activeStatusFilters], grouped by dataset, with each dataset carrying its own status filter
- *   options and selected status filter.
- * - [activeStatusFilters]: currently active workflow status filters keyed by `datasetId`.
+ *   [selectedStatusFilter], grouped by dataset.
+ * - [statusFilterChips]: the workflow status filter chips shown in one row above the datasets, one
+ *   per distinct status label across every dataset, sorted alphabetically.
+ * - [selectedStatusFilter]: label of the status the list is filtered to, or `null`.
  * - [collapsedDatasetIds]: datasets whose rows are hidden in the web panel's list (none while
- *   searching, and never a dataset whose status filter is currently active).
+ *   searching or filtering by status).
  * - [places]: the places matching [query].
  */
 data class SearchableListUiState(
@@ -59,15 +61,16 @@ data class SearchableListUiState(
   val entitiesCountNoun: MapFeatureNoun = MapFeatureNoun.Generic,
   val hasMapLayers: Boolean = false,
   val entityGroups: List<EntityDatasetFeaturesGroup> = emptyList(),
-  val activeStatusFilters: Map<String, String> = emptyMap(),
+  val statusFilterChips: List<StatusFilterChip> = emptyList(),
+  val selectedStatusFilter: String? = null,
   val collapsedDatasetIds: Set<String> = emptySet(),
   val selectedEntityId: String? = null,
   val selectedLayerDatasetId: String? = null,
   val places: List<PlaceListItem> = emptyList(),
 ) {
-  /** Whether any entity dataset in the active survey exposes status filter options. */
+  /** Whether the active survey offers workflow status filter chips. */
   val usesEntityStatus: Boolean
-    get() = entityGroups.any { it.statusFilterOptions.isNotEmpty() }
+    get() = statusFilterChips.isNotEmpty()
 }
 
 /** User intents of the searchable list of map features, data tables, and places. */
@@ -77,14 +80,11 @@ interface SearchableListActions {
 
   fun clearListSearchQuery()
 
-  /** Toggles filtering entities in [datasetId] by workflow [status]. */
-  fun toggleListStatusFilter(datasetId: String, status: String) {}
+  /** Toggles filtering the entities of every dataset by the workflow status label [status]. */
+  fun toggleListStatusFilter(status: String) {}
 
-  /**
-   * Clears the active workflow status filter on [datasetId], or across every dataset when
-   * [datasetId] is `null`.
-   */
-  fun clearListStatusFilter(datasetId: String? = null) {}
+  /** Clears the active workflow status filter. */
+  fun clearListStatusFilter() {}
 
   fun updateEntityBottomSheetExpanded(expanded: Boolean)
 

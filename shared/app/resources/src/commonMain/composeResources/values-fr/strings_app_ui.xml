@@ -297,9 +297,7 @@
   <string name="app_map_features_lowercase">entités cartographiques</string>
   <!-- Generic plural noun used inside sentences when a map layer has no feature name. -->
   <string name="app_features_lowercase">entités</string>
-  <!-- Section heading (all caps). -->
-  <string name="app_map_layers_heading">COUCHES CARTOGRAPHIQUES</string>
-  <!-- Small line above the survey's title at the top of the mobile survey sheet. -->
+  <!-- Heading above the survey's title at the top of the mobile survey sheet; shown in all caps. -->
   <string name="app_current_survey">Enquête actuelle</string>
   <!-- Accessibility label. %1$s = map layer name. -->
   <string name="app_expand_dataset">Développer %1$s</string>

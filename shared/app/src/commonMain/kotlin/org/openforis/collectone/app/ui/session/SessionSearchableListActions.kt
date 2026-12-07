@@ -30,11 +30,10 @@ class SessionSearchableListActions(private val viewModels: AppViewModels) : Sear
 
   override fun clearListSearchQuery() = viewModels.listSearch.clearQuery()
 
-  override fun toggleListStatusFilter(datasetId: String, status: String) =
-    viewModels.listSearch.toggleStatusFilter(datasetId, status)
+  override fun toggleListStatusFilter(status: String) =
+    viewModels.listSearch.toggleStatusFilter(status)
 
-  override fun clearListStatusFilter(datasetId: String?) =
-    viewModels.listSearch.clearStatusFilter(datasetId)
+  override fun clearListStatusFilter() = viewModels.listSearch.clearStatusFilter()
 
   override fun updateEntityBottomSheetExpanded(expanded: Boolean) =
     surveyMap.updateEntityBottomSheetExpanded(expanded)

@@ -195,22 +195,22 @@ data class GeospatialEntityItem(
     get() = workflowStatus.ifEmpty { markerSymbol }
 
   /**
-   * True when [status] is null/blank or matches this entity's workflow status ([statusFilterKey] or
-   * [mapStatusSummaryBadge], case-insensitively).
+   * True when [status] is null/blank or names this entity's workflow status ([statusFilterKey] or
+   * [mapStatusSummaryBadge]), compared by [statusLabelKey]: ignoring case, surrounding whitespace,
+   * and the amount of whitespace between words.
    */
   fun matchesStatusFilter(status: String?): Boolean {
-    val target = status?.trim().orEmpty()
+    val target = statusLabelKey(status.orEmpty())
     if (target.isEmpty()) return true
     if (!hasWorkflowStatus) return false
-    return statusFilterKey.equals(target, ignoreCase = true) ||
-      mapStatusSummaryBadge.equals(target, ignoreCase = true)
+    return statusLabelKey(statusFilterKey) == target ||
+      statusLabelKey(mapStatusSummaryBadge) == target
   }
 }
 
 /**
  * Grouping of [GeospatialEntityItem]s under an entity dataset (a [MapLayerItem] or a non-spatial
- * Data table) in the searchable list view, along with that dataset's status filter options and
- * active status filter when the dataset uses workflow status.
+ * Data table) in the searchable list view.
  */
 data class EntityDatasetFeaturesGroup(
   val layer: MapLayerItem?,
@@ -218,8 +218,6 @@ data class EntityDatasetFeaturesGroup(
   val entities: List<GeospatialEntityItem>,
   val datasetId: String = entities.firstOrNull()?.datasetId ?: layer?.datasetId ?: datasetName,
   val isMapLayer: Boolean = layer != null || entities.any { it.hasGeometry },
-  val statusFilterOptions: List<EntityStatusFilterOption> = emptyList(),
-  val selectedStatusFilter: String? = null,
 )
 
 /**

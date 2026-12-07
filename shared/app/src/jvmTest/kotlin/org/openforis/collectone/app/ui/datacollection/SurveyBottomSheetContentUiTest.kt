@@ -50,8 +50,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
-import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.LayerSourceType
 import org.openforis.collectone.app.domain.model.MapLayerItem
@@ -122,7 +120,9 @@ class SurveyBottomSheetContentUiTest {
     showSheet()
 
     onNodeWithText(session.activeSurveyAccess.activeSurvey.title).assertExists()
-    onNodeWithText("MAP LAYERS").assertExists()
+    onNodeWithText("CURRENT SURVEY").assertExists()
+    onNodeWithText("MAP LAYERS").assertDoesNotExist()
+    onNodeWithText(firstMapLayerLabel()).assertExists()
   }
 
   @Test
@@ -430,7 +430,7 @@ class SurveyBottomSheetContentUiTest {
     waitForIdle()
 
     assertEquals(null, session.viewModels.dataCollection.uiState.value.selection.selectedEntityId)
-    onNodeWithText("MAP LAYERS").assertExists()
+    onNodeWithText("CURRENT SURVEY").assertExists()
   }
 
   @Test
@@ -593,7 +593,7 @@ class SurveyBottomSheetContentUiTest {
       null,
       session.viewModels.dataCollection.uiState.value.selection.selectedSubmissionId,
     )
-    onNodeWithText("MAP LAYERS").assertExists()
+    onNodeWithText("CURRENT SURVEY").assertExists()
   }
 
   @Test
@@ -624,146 +624,6 @@ class SurveyBottomSheetContentUiTest {
     )
   }
 
-  @Test
-  fun mobileList_statusFilterChips_filterTargetDatasetAndHideWhenStatusNotUsed() =
-    runComposeUiTest {
-      showSheet(isSidePanel = false)
-
-      onNodeWithText("○ Pending").assertExists()
-      onNodeWithText("◐ In progress").assertExists()
-      onNodeWithText("✓ Completed").assertExists()
-      onNodeWithText("Plot NYR-104 • Kamau Family Parcel").assertExists()
-      onNodeWithText("Plot NYR-112 • Kariuki Hillside Parcel").assertExists()
-      onNodeWithText("Transect SHD-201 • Chinga North Agroforestry").assertExists()
-
-      onNodeWithText("○ Pending").performClick()
-      waitForIdle()
-
-      assertEquals(
-        "Pending",
-        session.viewModels.listSearch.uiState.value.selectedStatusForDataset("coffee_parcels"),
-      )
-      onNodeWithText("Plot NYR-112 • Kariuki Hillside Parcel").assertExists()
-      onNodeWithText("Plot NYR-104 • Kamau Family Parcel").assertDoesNotExist()
-      // Other layers stay unaffected because status filtering is scoped to coffee_parcels.
-      onNodeWithText("Transect SHD-201 • Chinga North Agroforestry").assertExists()
-
-      // Clicking the active status filter chip again clears the filter.
-      onNodeWithText("○ Pending").performClick()
-      waitForIdle()
-
-      assertEquals(
-        null,
-        session.viewModels.listSearch.uiState.value.selectedStatusForDataset("coffee_parcels"),
-      )
-      onNodeWithText("Plot NYR-104 • Kamau Family Parcel").assertExists()
-
-      // Switching to a survey where status is not used hides the status filter chips cleanly.
-      session.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
-      waitForIdle()
-
-      onNodeWithText("○ Pending").assertDoesNotExist()
-      onNodeWithText("◐ In progress").assertDoesNotExist()
-      onNodeWithText("✓ Completed").assertDoesNotExist()
-      onNodeWithText("Primary Forest").assertExists()
-    }
-
-  @Test
-  fun sidePanel_statusFilterChips_filterTargetDatasetAndHideWhenStatusNotUsed() = runComposeUiTest {
-    showSheet(isSidePanel = true)
-
-    onNodeWithText("○ Pending").assertExists()
-    onNodeWithText("◐ In progress").assertExists()
-    onNodeWithText("✓ Completed").assertExists()
-
-    onNodeWithText("✓ Completed").performClick()
-    waitForIdle()
-
-    assertEquals(
-      "Completed",
-      session.viewModels.listSearch.uiState.value.selectedStatusForDataset("coffee_parcels"),
-    )
-    onNodeWithText("Plot NYR-104 • Kamau Family Parcel").assertExists()
-    onNodeWithText("Plot NYR-112 • Kariuki Hillside Parcel").assertDoesNotExist()
-    onNodeWithText("Station WSH-01 • Gura River Wet Mill").assertExists()
-
-    session.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
-    waitForIdle()
-
-    onNodeWithText("○ Pending").assertDoesNotExist()
-    onNodeWithText("◐ In progress").assertDoesNotExist()
-    onNodeWithText("✓ Completed").assertDoesNotExist()
-    onNodeWithText("Primary Forest").assertExists()
-  }
-
-  @Test
-  fun dataTableDataset_showsStatusFilterChipsBelowDataTableHeader() = runComposeUiTest {
-    val baseEntity = session.viewModels.dataCollection.uiState.value.survey.entities.first()
-    val pendingFarmer =
-      baseEntity.copy(
-        id = "farmer-1",
-        label = "Farmer F-001 • Wanjiku",
-        datasetId = "farmers",
-        datasetName = "Farmers",
-        layerId = "",
-        geometry = null,
-        properties = mapOf("status" to "Pending", "marker-symbol" to "○"),
-      )
-    val verifiedFarmer =
-      baseEntity.copy(
-        id = "farmer-2",
-        label = "Farmer F-002 • Muthoni",
-        datasetId = "farmers",
-        datasetName = "Farmers",
-        layerId = "",
-        geometry = null,
-        properties = mapOf("status" to "Verified", "marker-symbol" to "✓"),
-      )
-    var toggledPair: Pair<String, String>? = null
-    setContent {
-      AppTheme {
-        BottomSheetSearchableListContent(
-          uiState =
-            SearchableListUiState(
-              surveyTitle = "Cooperative Roster",
-              entityGroups =
-                listOf(
-                  EntityDatasetFeaturesGroup(
-                    layer = null,
-                    datasetName = "Farmers",
-                    entities = listOf(pendingFarmer, verifiedFarmer),
-                    datasetId = "farmers",
-                    isMapLayer = false,
-                    statusFilterOptions =
-                      listOf(
-                        EntityStatusFilterOption(status = "Pending", symbol = "○", count = 1),
-                        EntityStatusFilterOption(status = "Verified", symbol = "✓", count = 1),
-                      ),
-                    selectedStatusFilter = null,
-                  )
-                ),
-            ),
-          actions =
-            object : SearchableListActions by session.searchableListActions {
-              override fun toggleListStatusFilter(datasetId: String, status: String) {
-                toggledPair = datasetId to status
-              }
-            },
-          modifier = Modifier.fillMaxSize(),
-          isSidePanel = true,
-        )
-      }
-    }
-
-    onNodeWithText("DATA TABLES").assertExists()
-    onNodeWithText("Farmers").assertExists()
-    onNodeWithText("○ Pending").assertExists()
-    onNodeWithText("✓ Verified").performClick()
-    waitForIdle()
-
-    assertEquals("farmers" to "Verified", toggledPair)
-  }
-
   /** The session's record surfaces, following its ViewModels as the clients' destinations do. */
   @Composable
   private fun collectRecords(): SurveyRecordsUiStates =
@@ -780,6 +640,12 @@ class SurveyBottomSheetContentUiTest {
       SyncStatus.SYNCED -> "All changes saved"
       SyncStatus.FAILED -> "Upload failed — tap to retry"
     }
+
+  /** The name the list shows for the first map layer of the active survey. */
+  private fun firstMapLayerLabel(): String =
+    session.viewModels.listSearch.uiState.value.entityGroups
+      .first { it.isMapLayer }
+      .let { it.layer?.label ?: it.datasetName }
 
   private companion object {
     const val COLLAPSE_LIST = "Collapse list sheet to map"

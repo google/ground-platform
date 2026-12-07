@@ -15,7 +15,6 @@
 package org.openforis.collectone.app.ui.datacollection.searchablelist
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -49,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
-import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collapse_dataset
 import org.openforis.collectone.app.resources.app_expand_dataset
@@ -69,11 +67,12 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
 internal val SidePanelListRowHeight = 40.dp
 
 /**
- * Header row of an entity dataset: its layer swatch in the web side panel (or a pin or table icon
- * without a layer), name, and layer visibility toggle (or its feature count without a layer). In
- * the web side panel clicking it selects the layer, the chevron left of the name collapses or
- * expands its map features (enabled when [canCollapse]), and the visibility toggle appears only
- * while the row is hovered or focused, or while the layer is hidden.
+ * Header row of an entity dataset: a pin or table icon when it has no layer, its name, and its
+ * layer visibility toggle (or its feature count without a layer). A layer is named without its
+ * color swatch, on mobile and web alike; its features carry the color. In the web side panel
+ * clicking it selects the layer, the chevron left of the name collapses or expands its map features
+ * (enabled when [canCollapse]), and the visibility toggle appears only while the row is hovered or
+ * focused, or while the layer is hidden.
  */
 @Composable
 internal fun EntityDatasetHeaderRow(
@@ -128,13 +127,9 @@ internal fun EntityDatasetHeaderRow(
           onClick = { actions.toggleListDatasetCollapsed(datasetId) },
         )
       }
-      // The mobile sheet names a layer without its color swatch; its features carry the color.
-      if (isSidePanel || layer == null) {
-        DatasetSwatch(
-          layer = layer,
-          isMapLayer = group.isMapLayer,
-          isLayerSelected = isLayerSelected,
-        )
+      // A layer is named without its color swatch; its features carry the color.
+      if (layer == null) {
+        DatasetKindIcon(isMapLayer = group.isMapLayer, isLayerSelected = isLayerSelected)
       }
       DatasetName(
         name = datasetLabel,
@@ -160,8 +155,8 @@ internal fun EntityDatasetHeaderRow(
 }
 
 /**
- * A dataset's [name]: on one line in the web side panel, and slightly larger on mobile, where it
- * heads its features in a touch-sized list.
+ * A dataset's [name], in the same style on mobile and web: on one line in the web side panel, and
+ * wrapping on mobile.
  */
 @Composable
 private fun DatasetName(
@@ -172,12 +167,7 @@ private fun DatasetName(
 ) {
   Text(
     text = name,
-    style =
-      if (isSidePanel) {
-        MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
-      } else {
-        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
-      },
+    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
     color =
       if (isLayerSelected) {
         MaterialTheme.colorScheme.onSecondaryContainer
@@ -226,30 +216,20 @@ private fun DatasetCollapseChevron(
   }
 }
 
-/** A dataset's [layer] color swatch, or a pin / table icon when the dataset has no map layer. */
+/** The pin (map features) or table (records) icon of a dataset that has no map layer. */
 @Composable
-private fun DatasetSwatch(layer: MapLayerItem?, isMapLayer: Boolean, isLayerSelected: Boolean) {
-  if (layer != null) {
-    Box(
-      modifier =
-        Modifier.size(14.dp)
-          .clip(MaterialTheme.shapes.extraSmall)
-          .background(Color(layer.colorHex).copy(alpha = 0.25f))
-          .border(2.dp, Color(layer.colorHex), MaterialTheme.shapes.extraSmall)
-    )
-  } else {
-    Icon(
-      imageVector = if (isMapLayer) Icons.Outlined.LocationOn else Icons.Outlined.TableRows,
-      contentDescription = null,
-      tint =
-        if (isLayerSelected) {
-          MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-          MaterialTheme.colorScheme.primary
-        },
-      modifier = Modifier.size(14.dp),
-    )
-  }
+private fun DatasetKindIcon(isMapLayer: Boolean, isLayerSelected: Boolean) {
+  Icon(
+    imageVector = if (isMapLayer) Icons.Outlined.LocationOn else Icons.Outlined.TableRows,
+    contentDescription = null,
+    tint =
+      if (isLayerSelected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+      } else {
+        MaterialTheme.colorScheme.primary
+      },
+    modifier = Modifier.size(14.dp),
+  )
 }
 
 /**

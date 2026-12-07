@@ -28,7 +28,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.TableRows
 import androidx.compose.material3.HorizontalDivider
@@ -50,7 +49,6 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_collapse_list_sheet
 import org.openforis.collectone.app.resources.app_current_survey
 import org.openforis.collectone.app.resources.app_device_offline
-import org.openforis.collectone.app.resources.app_map_layers_heading
 import org.openforis.collectone.app.resources.app_no_layers_or_places_match
 import org.openforis.collectone.app.resources.app_no_local_layers_match
 import org.openforis.collectone.app.resources.app_no_map_features_yet
@@ -72,9 +70,11 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
  *   bottom card heading; whenever the sheet is raised above collapsed, the host sets [onCollapse]
  *   and a circular Close button shows to the right of the title. Places results are shown in the
  *   full-screen search overlay rather than in the normal mobile bottom sheet.
- * - Expands to display **Map layers** (grouped by spatial layer with un-nested entity records,
- *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]), **Data tables** (tabular
- *   datasets), and (when [showPlaces] is `true`, e.g. in the web side panel) **Places**.
+ * - Expands to display the status filter chips ([StatusFilterChipRow]) when the survey uses
+ *   workflow status, the map layers (grouped by spatial layer with un-nested entity records,
+ *   reusing [EntitySummaryHeader] and [EntityMetadataAndActionsRow]) without a heading, **Data
+ *   tables** (tabular datasets), and (when [showPlaces] is `true`, e.g. in the web side panel)
+ *   **Places**.
  *
  * When [isSidePanel] is `true` (the web dashboard's left-hand panel), the header displays the
  * compact search field ([ListSearchField]), the Expand/Collapse sheet button is hidden, and the
@@ -116,9 +116,9 @@ fun BottomSheetSearchableListContent(
 }
 
 /**
- * Scrollable list of **Map layers**, **Data tables**, and (when [showPlaces] is `true` and the
- * device is online) **Places**, shared by [BottomSheetSearchableListContent] and the mobile
- * full-screen search overlay.
+ * Scrollable list of the status filter chips, the map layers, **Data tables**, and (when
+ * [showPlaces] is `true` and the device is online) **Places**, shared by
+ * [BottomSheetSearchableListContent] and the mobile full-screen search overlay.
  */
 @Composable
 fun SearchableListResultsBody(
@@ -144,10 +144,15 @@ fun SearchableListResultsBody(
         ),
     verticalArrangement = Arrangement.spacedBy(if (isSidePanel) 8.dp else 12.dp),
   ) {
+    if (uiState.statusFilterChips.isNotEmpty()) {
+      StatusFilterChipRow(
+        chips = uiState.statusFilterChips,
+        onToggleStatus = actions::toggleListStatusFilter,
+      )
+    }
+
     if (mapLayerGroups.isNotEmpty()) {
       DatasetGroupsSection(
-        icon = Icons.Outlined.Layers,
-        heading = stringResource(Res.string.app_map_layers_heading),
         groups = mapLayerGroups,
         uiState = uiState,
         actions = actions,
@@ -159,9 +164,12 @@ fun SearchableListResultsBody(
       if (mapLayerGroups.isNotEmpty()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       }
-      DatasetGroupsSection(
+      ListSectionHeading(
+        text = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
         icon = Icons.Outlined.TableRows,
-        heading = stringResource(Res.string.domain_dataset_kind_data_table_plural).uppercase(),
+        isMajor = true,
+      )
+      DatasetGroupsSection(
         groups = dataTableGroups,
         uiState = uiState,
         actions = actions,
@@ -181,8 +189,7 @@ fun SearchableListResultsBody(
 
     if (visiblePlaces.isEmpty() && groupedEntities.all { it.entities.isEmpty() }) {
       EmptySearchableListMessage(
-        query =
-          uiState.query.ifBlank { uiState.activeStatusFilters.values.firstOrNull().orEmpty() },
+        query = uiState.query.ifBlank { uiState.selectedStatusFilter.orEmpty() },
         isOnline = uiState.isOnline,
         hasMapLayers = uiState.hasMapLayers,
       )
@@ -230,10 +237,10 @@ private fun SearchableListHeader(
 }
 
 /**
- * The mobile sheet's heading: a small `Current survey` line, the survey [title] under it, on two
- * lines at most, and, when known, its area [location]. Whenever the sheet is raised above collapsed
- * ([onCollapse] is set), a circular Close button to the right of the title collapses it back to the
- * map.
+ * The mobile sheet's heading: a `CURRENT SURVEY` line in the list's section heading style, the
+ * survey [title] under it, on two lines at most, and, when known, its area [location]. Whenever the
+ * sheet is raised above collapsed ([onCollapse] is set), a circular Close button to the right of
+ * the title collapses it back to the map.
  */
 @Composable
 private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -> Unit)?) {
@@ -243,11 +250,7 @@ private fun SurveyPeekHeading(title: String, location: String, onCollapse: (() -
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      Text(
-        text = stringResource(Res.string.app_current_survey),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
+      ListSectionHeading(text = stringResource(Res.string.app_current_survey).uppercase())
       val titleStyle = MaterialTheme.typography.titleLarge
       Text(
         text = title,
@@ -336,23 +339,26 @@ fun OfflineSearchBanner(entitiesCountNoun: MapFeatureNoun, modifier: Modifier = 
 }
 
 /**
- * Heading of a section of the searchable list (`MAP LAYERS`, `PLACES`). A [isMajor] heading (the
- * mobile sheet's `MAP LAYERS` and `DATA TABLES`) is larger and in the text color, so it reads as
- * the heading of a whole part of the sheet rather than as a label.
+ * Heading of a section of the searchable list (`CURRENT SURVEY`, `PLACES`): an all-caps [text] in
+ * the primary color, after its [icon] when it has one. A [isMajor] heading (`DATA TABLES`) is
+ * larger and in the text color, so it reads as the heading of a whole part of the list rather than
+ * as a label.
  */
 @Composable
-internal fun ListSectionHeading(icon: ImageVector, text: String, isMajor: Boolean = false) {
+internal fun ListSectionHeading(text: String, icon: ImageVector? = null, isMajor: Boolean = false) {
   Row(
     modifier = Modifier.fillMaxWidth().padding(top = if (isMajor) 4.dp else 0.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(if (isMajor) 8.dp else 6.dp),
   ) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.primary,
-      modifier = Modifier.size(if (isMajor) 20.dp else 15.dp),
-    )
+    if (icon != null) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(if (isMajor) 20.dp else 15.dp),
+      )
+    }
     Text(
       text = text,
       style =

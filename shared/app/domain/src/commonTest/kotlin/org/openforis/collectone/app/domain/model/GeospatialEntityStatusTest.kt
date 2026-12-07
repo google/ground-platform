@@ -148,12 +148,115 @@ class GeospatialEntityStatusTest {
   }
 
   @Test
-  fun datasetStatusFilterOptions_mergesConfiguredOptionsAndHidesHomogeneousSingleStatus() {
-    val completedOnly = listOf(entity(mapOf("status" to "Completed", "marker-symbol" to "✓")))
-    assertTrue(completedOnly.datasetStatusFilterOptions().isEmpty())
+  fun matchesStatusFilter_ignoresCaseAndSurroundingAndRepeatedWhitespace() {
+    val inProgress = entity(mapOf("marker-symbol" to "◐", "status" to "In progress"))
+
+    assertTrue(inProgress.matchesStatusFilter("  IN PROGRESS "))
+    assertTrue(inProgress.matchesStatusFilter("in   progress"))
+    assertTrue(inProgress.matchesStatusFilter("In\tprogress"))
+    // Words are not joined: whitespace between words still separates them.
+    assertFalse(inProgress.matchesStatusFilter("Inprogress"))
+  }
+
+  @Test
+  fun statusLabelKey_ignoresCaseAndSurroundingAndRepeatedWhitespace() {
+    assertEquals("completed", statusLabelKey(" Completed  "))
+    assertEquals(statusLabelKey("In progress"), statusLabelKey("  in   PROGRESS"))
+    assertFalse(statusLabelKey("In progress") == statusLabelKey("Inprogress"))
+    assertEquals("", statusLabelKey("   "))
+  }
+
+  @Test
+  fun unionStatusFilterChips_showsOneChipPerLabelAcrossLayersSortedAlphabetically() {
+    val plotOptions =
+      listOf(
+        EntityStatusFilterOption(status = "Pending", symbol = "○"),
+        EntityStatusFilterOption(status = "Completed", symbol = "✓"),
+      )
+    val treeOptions =
+      listOf(
+        EntityStatusFilterOption(status = "Completed", symbol = "★"),
+        EntityStatusFilterOption(status = "Flagged", symbol = "✕"),
+        EntityStatusFilterOption(status = "approved"),
+      )
+
     assertEquals(
-      listOf("○ Pending", "✓ Completed"),
-      completedOnly.datasetStatusFilterOptions(selectedStatus = "Pending").map { it.badgeText },
+      listOf("approved", "Completed", "Flagged", "Pending"),
+      unionStatusFilterChips(plotOptions + treeOptions).map { it.status },
+    )
+  }
+
+  @Test
+  fun unionStatusFilterChips_mergesLabelsDifferingInCaseOrWhitespaceKeepingTheFirstSpelling() {
+    val options =
+      listOf(
+        EntityStatusFilterOption(status = "In progress"),
+        EntityStatusFilterOption(status = " in  PROGRESS "),
+        EntityStatusFilterOption(status = "  Done"),
+        EntityStatusFilterOption(status = "   "),
+      )
+
+    assertEquals(listOf("Done", "In progress"), unionStatusFilterChips(options).map { it.status })
+  }
+
+  @Test
+  fun unionStatusFilterChips_selectsTheChipOfTheSelectedStatusAndKeepsAnUnknownOne() {
+    val options =
+      listOf(
+        EntityStatusFilterOption(status = "Pending"),
+        EntityStatusFilterOption(status = "Completed"),
+      )
+
+    assertEquals(
+      listOf(StatusFilterChip("Completed", isSelected = true), StatusFilterChip("Pending")),
+      unionStatusFilterChips(options, selectedStatus = " completed"),
+    )
+    assertTrue(unionStatusFilterChips(options, selectedStatus = " ").none { it.isSelected })
+    // A selected status no option has (e.g. after its last entity changed status) keeps a chip, so
+    // the filter can be cleared.
+    assertEquals(
+      listOf(
+        StatusFilterChip("Completed"),
+        StatusFilterChip("Flagged", isSelected = true),
+        StatusFilterChip("Pending"),
+      ),
+      unionStatusFilterChips(options, selectedStatus = "Flagged"),
+    )
+  }
+
+  @Test
+  fun sameLabelWithDifferentColorsInTwoLayers_isOneChipMatchingBothLayers() {
+    val greenCompletedPlot =
+      entity(mapOf("status" to "Completed", "marker-symbol" to "✓", "marker-color" to "#2E7D32"))
+        .copy(id = "plot-1", datasetId = "plots")
+    val blueCompletedTree =
+      entity(mapOf("status" to "completed ", "marker-symbol" to "★", "marker-color" to "#1565C0"))
+        .copy(id = "tree-1", datasetId = "trees")
+    val pendingTree =
+      entity(mapOf("status" to "Pending", "marker-symbol" to "○"))
+        .copy(
+          id = "tree-2",
+          datasetId = "trees",
+        )
+    val entities = listOf(greenCompletedPlot, blueCompletedTree, pendingTree)
+    assertFalse(greenCompletedPlot.markerColorHex == blueCompletedTree.markerColorHex)
+
+    val chips = entities.surveyStatusFilterChips()
+
+    assertEquals(listOf("Completed", "Pending"), chips.map { it.status })
+    assertEquals(
+      listOf("plot-1", "tree-1"),
+      entities.filter { it.matchesStatusFilter(chips.first().status) }.map { it.id },
+    )
+  }
+
+  @Test
+  fun surveyStatusFilterChips_mergesConfiguredOptionsAndHidesAHomogeneousSingleStatus() {
+    val completedOnly = listOf(entity(mapOf("status" to "Completed", "marker-symbol" to "✓")))
+    assertTrue(completedOnly.surveyStatusFilterChips().isEmpty())
+    assertEquals(
+      listOf(StatusFilterChip("Completed"), StatusFilterChip("Pending", isSelected = true)),
+      completedOnly.surveyStatusFilterChips(selectedStatus = "Pending"),
     )
 
     val configured =
@@ -162,8 +265,8 @@ class GeospatialEntityStatusTest {
         EntityStatusFilterOption(status = "Completed", symbol = "✓"),
       )
     assertEquals(
-      listOf("○ Pending", "✓ Completed"),
-      completedOnly.datasetStatusFilterOptions(configuredOptions = configured).map { it.badgeText },
+      listOf("Completed", "Pending"),
+      completedOnly.surveyStatusFilterChips(configuredOptions = configured).map { it.status },
     )
 
     val mixedWithUnset =
@@ -171,9 +274,13 @@ class GeospatialEntityStatusTest {
         entity(mapOf("status" to "Completed", "marker-symbol" to "✓")),
         entity(emptyMap()),
       )
-    assertEquals(
-      listOf("✓ Completed"),
-      mixedWithUnset.datasetStatusFilterOptions().map { it.badgeText },
-    )
+    assertEquals(listOf("Completed"), mixedWithUnset.surveyStatusFilterChips().map { it.status })
+  }
+
+  @Test
+  fun surveyStatusFilterChips_areEmptyWhenStatusIsNotUsedEvenWithASelectedStatus() {
+    val entities = listOf(entity(mapOf("land_use" to "Cropland")))
+
+    assertTrue(entities.surveyStatusFilterChips(selectedStatus = "Pending").isEmpty())
   }
 }

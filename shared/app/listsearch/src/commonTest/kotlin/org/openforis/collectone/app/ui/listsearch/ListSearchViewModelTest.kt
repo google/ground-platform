@@ -175,46 +175,65 @@ class ListSearchViewModelTest {
   }
 
   @Test
-  fun statusFilter_filtersOnlyTargetDatasetAndCombinesWithSearchQuery() {
+  fun statusFilterChips_areTheUniqueStatusLabelsOfEveryDatasetSortedAlphabetically() {
     assertTrue(uiState.usesEntityStatus)
-    assertEquals(
-      listOf("○ Pending", "◐ In progress", "✓ Completed"),
-      uiState.statusOptionsForDataset("coffee_parcels").map { it.badgeText },
-    )
-    // Single-entity homogeneous layers do not expose redundant 1-chip filters.
-    assertTrue(uiState.statusOptionsForDataset("shade_monitoring_plots").isEmpty())
-
-    viewModel.toggleStatusFilter("coffee_parcels", "Pending")
-    assertEquals("Pending", uiState.selectedStatusForDataset("coffee_parcels"))
-    // coffee_parcels narrows to its 1 Pending parcel while the other 2 datasets remain listed.
-    assertEquals(3, uiState.entities.size)
-    val parcelsGroup = uiState.entityGroups.first { it.datasetId == "coffee_parcels" }
-    assertEquals(1, parcelsGroup.entities.size)
-    assertEquals("Pending", parcelsGroup.entities.single().workflowStatus)
-
-    // Toggling the same status again clears the dataset filter.
-    viewModel.toggleStatusFilter("coffee_parcels", "Pending")
-    assertNull(uiState.selectedStatusForDataset("coffee_parcels"))
-    assertEquals(5, uiState.entities.size)
-
-    // Combining dataset status filter with search query:
-    viewModel.toggleStatusFilter("coffee_parcels", "In progress")
-    assertEquals(3, uiState.entities.size)
-    viewModel.updateQuery("Njeri")
-    assertEquals(1, uiState.entities.size)
-    assertTrue(uiState.entities.single().label.contains("Njeri"))
+    val statuses = uiState.entities.map { it.workflowStatus }.filter { it.isNotEmpty() }.distinct()
+    assertEquals(statuses.sortedBy { it.lowercase() }, uiState.statusFilterChips.map { it.status })
+    assertTrue(uiState.statusFilterChips.none { it.isSelected })
   }
 
   @Test
-  fun surveyWithoutEntityStatus_hidesStatusOptionsAndClearsStatusFilter() = runTest {
-    viewModel.toggleStatusFilter("coffee_parcels", "Pending")
-    assertEquals("Pending", uiState.selectedStatusForDataset("coffee_parcels"))
+  fun statusFilter_filtersEveryDatasetAndCombinesWithSearchQuery() {
+    val allEntities = uiState.entities
+    assertEquals(5, allEntities.size)
+    val pending = allEntities.filter { it.workflowStatus == "Pending" }
+    assertTrue(pending.isNotEmpty())
+
+    // Labels match ignoring case and surrounding whitespace.
+    viewModel.toggleStatusFilter(" pending ")
+    assertEquals("Pending", uiState.selectedStatus)
+    assertEquals(
+      listOf("Pending"),
+      uiState.statusFilterChips.filter { it.isSelected }.map { it.status },
+    )
+    // Every dataset narrows to its Pending entities; datasets without any are not listed.
+    assertEquals(pending, uiState.entities)
+    assertEquals(pending.map { it.datasetId }.distinct(), uiState.entityGroups.map { it.datasetId })
+    assertEquals(pending, uiState.entityGroups.flatMap { it.entities })
+
+    // Toggling the same status again clears the filter.
+    viewModel.toggleStatusFilter("Pending")
+    assertNull(uiState.selectedStatus)
+    assertEquals(5, uiState.entities.size)
+
+    // Selecting another status replaces the active one.
+    viewModel.toggleStatusFilter("Pending")
+    viewModel.toggleStatusFilter("In progress")
+    assertEquals("In progress", uiState.selectedStatus)
+    assertTrue(uiState.entities.isNotEmpty())
+    assertTrue(uiState.entities.all { it.workflowStatus == "In progress" })
+
+    // Combining the status filter with a search query:
+    viewModel.updateQuery("Njeri")
+    assertEquals(1, uiState.entities.size)
+    assertTrue(uiState.entities.single().label.contains("Njeri"))
+
+    viewModel.clearQuery()
+    viewModel.updateStatusFilter(null)
+    assertNull(uiState.selectedStatus)
+    assertEquals(5, uiState.entities.size)
+  }
+
+  @Test
+  fun surveyWithoutEntityStatus_hidesStatusChipsAndClearsStatusFilter() = runTest {
+    viewModel.toggleStatusFilter("Pending")
+    assertEquals("Pending", uiState.selectedStatus)
 
     holder.surveyRepository.setActiveSurveyId("00000036-1a1c-5c51-997f-28b67d813aa3")
 
     assertFalse(uiState.usesEntityStatus)
-    assertTrue(uiState.selectedStatuses.isEmpty())
-    assertTrue(uiState.entityGroups.all { it.statusFilterOptions.isEmpty() })
+    assertNull(uiState.selectedStatus)
+    assertTrue(uiState.statusFilterChips.isEmpty())
     assertEquals(3, uiState.entities.size)
   }
 

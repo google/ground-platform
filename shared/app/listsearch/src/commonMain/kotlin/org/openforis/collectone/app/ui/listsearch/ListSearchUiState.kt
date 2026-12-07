@@ -15,35 +15,37 @@
 package org.openforis.collectone.app.ui.listsearch
 
 import org.openforis.collectone.app.domain.model.EntityDatasetFeaturesGroup
-import org.openforis.collectone.app.domain.model.EntityStatusFilterOption
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
+import org.openforis.collectone.app.domain.model.StatusFilterChip
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 
 /**
- * State of the searchable list's search (see `ListSearchViewModel`): the query, any per-dataset
- * workflow status filters, the active survey's map features and data table records they match, and
- * the places [query] matches in the survey's gazetteer and the live geocoder.
+ * State of the searchable list's search (see `ListSearchViewModel`): the query, the workflow status
+ * filter, the active survey's map features and data table records they match, and the places
+ * [query] matches in the survey's gazetteer and the live geocoder.
  */
 data class ListSearchUiState(
   val query: String = "",
   /**
-   * Currently selected workflow status filter per entity dataset (`datasetId -> status`), e.g.
-   * `"coffee_parcels" to "Pending"`. Empty when all statuses are shown across every dataset.
+   * Label of the workflow status the list is filtered to across every dataset (e.g. `"Pending"`),
+   * or `null` when all statuses are shown.
    */
-  val selectedStatuses: Map<String, String> = emptyMap(),
+  val selectedStatus: String? = null,
+  /**
+   * One chip per distinct status label across every dataset of the active survey, sorted
+   * alphabetically, with the one matching [selectedStatus] selected. Empty when the survey does not
+   * use workflow status.
+   */
+  val statusFilterChips: List<StatusFilterChip> = emptyList(),
   /** Whether the device is online; places are only searched online. */
   val isOnline: Boolean = true,
   /** Whether a live geocoder search for [query] is in flight. */
   val isSearchingPlaces: Boolean = false,
   /** The live geocoder's results for [query]. */
   val geocoderPlaces: List<SurveyPlaceItem> = emptyList(),
-  /** Entities matching [query] and [selectedStatuses]: every one while both are unset. */
+  /** Entities matching [query] and [selectedStatus]: every one while both are unset. */
   val entities: List<GeospatialEntityItem> = emptyList(),
-  /**
-   * [entities] grouped by their entity dataset (map layer or data table), each carrying its own
-   * [EntityDatasetFeaturesGroup.statusFilterOptions] and
-   * [EntityDatasetFeaturesGroup.selectedStatusFilter].
-   */
+  /** [entities] grouped by their entity dataset (map layer or data table). */
   val entityGroups: List<EntityDatasetFeaturesGroup> = emptyList(),
   /**
    * Places matching [query]: geocoder results, then gazetteer matches, led by a place for the
@@ -51,19 +53,9 @@ data class ListSearchUiState(
    */
   val places: List<SurveyPlaceItem> = emptyList(),
 ) {
-  /**
-   * Whether at least one entity dataset in the active survey exposes workflow status filter
-   * options.
-   */
+  /** Whether the active survey offers workflow status filter chips. */
   val usesEntityStatus: Boolean
-    get() = entityGroups.any { it.statusFilterOptions.isNotEmpty() }
-
-  /** Selected status filter for [datasetId], or `null` when none is active on that dataset. */
-  fun selectedStatusForDataset(datasetId: String): String? = selectedStatuses[datasetId]
-
-  /** Available status filter options for [datasetId], or empty when that dataset has none. */
-  fun statusOptionsForDataset(datasetId: String): List<EntityStatusFilterOption> =
-    entityGroups.firstOrNull { it.datasetId == datasetId }?.statusFilterOptions.orEmpty()
+    get() = statusFilterChips.isNotEmpty()
 
   /** The place with [placeId] among [geocoderPlaces] and [places], or `null`. */
   fun findPlace(placeId: String): SurveyPlaceItem? =

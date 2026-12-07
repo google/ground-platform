@@ -294,9 +294,7 @@
   <string name="app_map_features_lowercase">ອົງປະກອບແຜນທີ່</string>
   <!-- Generic plural noun used inside sentences when a map layer has no feature name. -->
   <string name="app_features_lowercase">ອົງປະກອບ</string>
-  <!-- Section heading (all caps). -->
-  <string name="app_map_layers_heading">ຊັ້ນແຜນທີ່</string>
-  <!-- Small line above the survey's title at the top of the mobile survey sheet. -->
+  <!-- Heading above the survey's title at the top of the mobile survey sheet; shown in all caps. -->
   <string name="app_current_survey">ແບບສຳຫຼວດປັດຈຸບັນ</string>
   <!-- Accessibility label. %1$s = map layer name. -->
   <string name="app_expand_dataset">ຂະຫຍາຍ %1$s</string>

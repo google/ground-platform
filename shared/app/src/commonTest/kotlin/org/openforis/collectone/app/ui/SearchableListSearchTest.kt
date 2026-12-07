@@ -131,40 +131,30 @@ class SearchableListSearchTest {
   }
 
   @Test
-  fun statusFilter_filtersTargetDatasetAndHidesOptionsWhenSurveyDoesNotUseStatus() {
-    assertTrue(session.viewModels.listSearch.uiState.value.usesEntityStatus)
-    assertEquals(
-      listOf("Pending", "In progress", "Completed"),
-      session.viewModels.listSearch.uiState.value.statusOptionsForDataset("coffee_parcels").map {
-        it.status
-      },
-    )
+  fun statusFilter_filtersEveryDatasetAndHidesChipsWhenSurveyDoesNotUseStatus() {
+    val listSearch = session.viewModels.listSearch.uiState
+    assertTrue(listSearch.value.usesEntityStatus)
+    val chipLabels = listSearch.value.statusFilterChips.map { it.status }
+    assertTrue(chipLabels.containsAll(listOf("Completed", "In progress", "Pending")))
+    assertEquals(chipLabels.sortedBy { it.lowercase() }, chipLabels)
+    val completed = listSearch.value.entities.filter { it.workflowStatus == "Completed" }
+    assertTrue(completed.isNotEmpty())
 
-    session.searchableListActions.toggleListStatusFilter("coffee_parcels", "Completed")
-    assertEquals(
-      "Completed",
-      session.viewModels.listSearch.uiState.value.selectedStatusForDataset("coffee_parcels"),
-    )
-    val parcelsGroup =
-      session.viewModels.listSearch.uiState.value.entityGroups.first {
-        it.datasetId == "coffee_parcels"
-      }
-    assertEquals(1, parcelsGroup.entities.size)
-    assertEquals("Completed", parcelsGroup.entities.single().workflowStatus)
-    // Other datasets remain unfiltered.
-    assertEquals(3, session.viewModels.listSearch.uiState.value.entities.size)
+    session.searchableListActions.toggleListStatusFilter("Completed")
+    assertEquals("Completed", listSearch.value.selectedStatus)
+    // Every dataset is filtered to its Completed entities.
+    assertEquals(completed, listSearch.value.entities)
+    assertEquals(completed, listSearch.value.entityGroups.flatMap { it.entities })
 
-    session.searchableListActions.clearListStatusFilter("coffee_parcels")
-    assertEquals(
-      null,
-      session.viewModels.listSearch.uiState.value.selectedStatusForDataset("coffee_parcels"),
-    )
-    assertEquals(5, session.viewModels.listSearch.uiState.value.entities.size)
+    session.searchableListActions.clearListStatusFilter()
+    assertEquals(null, listSearch.value.selectedStatus)
+    assertEquals(5, listSearch.value.entities.size)
 
     // Switch to Simple Point & Land Use Survey, where entities do not use workflow status.
+    session.searchableListActions.toggleListStatusFilter("Completed")
     session.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
-    assertFalse(session.viewModels.listSearch.uiState.value.usesEntityStatus)
-    assertTrue(session.viewModels.listSearch.uiState.value.selectedStatuses.isEmpty())
+    assertFalse(listSearch.value.usesEntityStatus)
+    assertEquals(null, listSearch.value.selectedStatus)
   }
 
   private companion object {

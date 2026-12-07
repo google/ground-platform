@@ -442,36 +442,41 @@ class MobileEntitiesTest {
   }
 
   @Test
-  fun statusFilter_filtersTargetDatasetOnMobileWhenStatusIsUsedAndHidesWhenNotUsed() {
+  fun statusFilter_filtersEveryDatasetOnMobileWhenStatusIsUsedAndHidesWhenNotUsed() {
     val initialList =
       state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
     assertTrue(initialList.usesEntityStatus)
-    val parcelsGroup = initialList.entityGroups.first { it.datasetId == "coffee_parcels" }
-    assertEquals(
-      listOf("○ Pending", "◐ In progress", "✓ Completed"),
-      parcelsGroup.statusFilterOptions.map { it.badgeText },
-    )
+    val chipLabels = initialList.statusFilterChips.map { it.status }
+    assertTrue(chipLabels.containsAll(listOf("Completed", "In progress", "Pending")))
+    assertEquals(chipLabels.sortedBy { it.lowercase() }, chipLabels)
+    val pendingIds =
+      initialList.entityGroups
+        .flatMap { it.entities }
+        .filter { it.workflowStatus == "Pending" }
+        .map { it.id }
+    assertTrue(NYR_112 in pendingIds)
 
-    state.searchableListActions.toggleListStatusFilter("coffee_parcels", "Pending")
+    state.searchableListActions.toggleListStatusFilter("Pending")
     val filteredList =
       state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
-    assertEquals("Pending", filteredList.activeStatusFilters["coffee_parcels"])
+    assertEquals("Pending", filteredList.selectedStatusFilter)
+    assertEquals(
+      listOf("Pending"),
+      filteredList.statusFilterChips.filter { it.isSelected }.map { it.status },
+    )
     assertEquals(
       listOf(NYR_112),
       filteredList.entityGroups.first { it.datasetId == "coffee_parcels" }.entities.map { it.id },
     )
-    // Other layers remain visible while filtering coffee_parcels.
-    assertEquals(
-      setOf(NYR_112, SHADE_201, STATION_01),
-      filteredList.entityGroups.flatMap { it.entities }.map { it.id }.toSet(),
-    )
+    // Every layer is filtered to its Pending map features.
+    assertEquals(pendingIds, filteredList.entityGroups.flatMap { it.entities }.map { it.id })
 
     state.viewModels.onboarding.openSurvey("00000036-1a1c-5c51-997f-28b67d813aa3")
     val noStatusList =
       state.surveyRecords.searchableListUiState(state.viewModels.surveyMapWayfinding)
     assertFalse(noStatusList.usesEntityStatus)
-    assertTrue(noStatusList.activeStatusFilters.isEmpty())
-    assertTrue(noStatusList.entityGroups.all { it.statusFilterOptions.isEmpty() })
+    assertEquals(null, noStatusList.selectedStatusFilter)
+    assertTrue(noStatusList.statusFilterChips.isEmpty())
     assertEquals(3, noStatusList.entityGroups.flatMap { it.entities }.size)
   }
 

@@ -53,14 +53,14 @@ class SavedUiStateTest {
 
   @Test
   fun listSearch_restoresAndSavesTheStatusFilter() {
-    val savedState = SavedStateHandle(mapOf("listSearchStatusFilters" to "coffee_parcels\tPending"))
+    val savedState = SavedStateHandle(mapOf("listSearchStatusFilter" to "Pending"))
     val viewModel = listSearch(savedState)
 
-    assertEquals(mapOf("coffee_parcels" to "Pending"), viewModel.uiState.value.selectedStatuses)
+    assertEquals("Pending", viewModel.uiState.value.selectedStatus)
 
     viewModel.clearStatusFilter()
 
-    assertNull(savedState["listSearchStatusFilters"])
+    assertNull(savedState["listSearchStatusFilter"])
   }
 
   @Test

@@ -189,9 +189,9 @@ fun SurveyRecordsUiStates.surveyBottomSheetUiState(
 }
 
 /**
- * The searchable list of map features, data tables, and places. While a query is active every
- * dataset shows expanded so matches are never hidden, and any dataset with an active status filter
- * stays expanded while its filter is set; collapsed datasets come back once cleared.
+ * The searchable list of map features, data tables, and places. While a query or a status filter is
+ * active every dataset shows expanded so matches are never hidden; collapsed datasets come back
+ * once both are cleared.
  */
 fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): SearchableListUiState =
   SearchableListUiState(
@@ -204,12 +204,13 @@ fun SurveyRecordsUiStates.searchableListUiState(badges: WayfindingBadges): Searc
     hasMapLayers =
       dashboard.survey.mapLayers.any { it.sourceType == LayerSourceType.ENTITY_DATASET },
     entityGroups = listSearch.entityGroups,
-    activeStatusFilters = listSearch.selectedStatuses,
+    statusFilterChips = listSearch.statusFilterChips,
+    selectedStatusFilter = listSearch.selectedStatus,
     collapsedDatasetIds =
-      if (listSearch.query.isNotBlank()) {
+      if (listSearch.query.isNotBlank() || listSearch.selectedStatus != null) {
         emptySet()
       } else {
-        dashboard.layout.collapsedListDatasetIds - listSearch.selectedStatuses.keys
+        dashboard.layout.collapsedListDatasetIds
       },
     selectedEntityId = dataCollection.selection.selectedEntityId,
     selectedLayerDatasetId = dashboard.layout.selectedLayerDatasetId,

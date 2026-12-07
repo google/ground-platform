@@ -89,64 +89,70 @@ fun List<GeospatialEntityItem>.statusFilterOptions(
 }
 
 /**
- * Workflow status filter options for a single entity dataset (map layer or data table), merging any
- * [configuredOptions] from forms targeting the dataset with statuses present on `this` dataset's
- * entities.
- *
- * Returns an empty list when the dataset does not use status, or when only a single homogeneous
- * status exists across every entity in the dataset (with no other configured status and no active
- * [selectedStatus] filter) so single-status datasets do not render a no-op filter chip.
+ * A workflow status filter chip of the searchable list: one per distinct [status] label (the
+ * author's status name, e.g. `"Completed"`) across every map layer and data table of the survey,
+ * shown as text only.
  */
-fun List<GeospatialEntityItem>.datasetStatusFilterOptions(
+data class StatusFilterChip(val status: String, val isSelected: Boolean = false)
+
+private val WhitespaceRun = Regex("\\s+")
+
+/** [label] without surrounding whitespace and with each inner whitespace run as one space. */
+private fun displayStatusLabel(label: String): String = label.trim().replace(WhitespaceRun, " ")
+
+/**
+ * The key two status labels share when they name the same status: labels are compared ignoring
+ * case, leading and trailing whitespace, and the amount of whitespace between words, so
+ * `"Completed"`, `" completed "`, and `"COMPLETED"` are one status, and so are `"In progress"` and
+ * `"in progress"`. Marker symbols and colors are not part of the key.
+ */
+fun statusLabelKey(label: String): String = displayStatusLabel(label).lowercase()
+
+/**
+ * The status filter chips for [options] gathered from every dataset of a survey: one chip per
+ * distinct status label ([statusLabelKey]), whatever symbol or color each dataset gives it, sorted
+ * alphabetically (ignoring case). A chip shows the first spelling of its label in [options].
+ *
+ * The chip matching [selectedStatus] is selected; when no option matches a non-blank
+ * [selectedStatus], a selected chip for it is added so the active filter can still be cleared.
+ */
+fun unionStatusFilterChips(
+  options: Iterable<EntityStatusFilterOption>,
   selectedStatus: String? = null,
+): List<StatusFilterChip> {
+  val labelsByKey = LinkedHashMap<String, String>()
+  options.forEach { option ->
+    val label = displayStatusLabel(option.status)
+    if (label.isNotEmpty()) labelsByKey.getOrPut(label.lowercase()) { label }
+  }
+  val selected = displayStatusLabel(selectedStatus.orEmpty())
+  val selectedKey = selected.lowercase()
+  if (selected.isNotEmpty()) labelsByKey.getOrPut(selectedKey) { selected }
+  return labelsByKey.entries.sortedWith(compareBy({ it.key }, { it.value })).map { (key, label) ->
+    StatusFilterChip(status = label, isSelected = selected.isNotEmpty() && key == selectedKey)
+  }
+}
+
+/**
+ * The status filter chips of a survey whose entities, across every dataset, are `this`: the union
+ * ([unionStatusFilterChips]) of the [configuredOptions] of the forms targeting its datasets and of
+ * the statuses its entities have.
+ *
+ * Returns an empty list when the survey does not use status (whatever [selectedStatus] is), or when
+ * every entity has the same single status (with no other configured status and no active
+ * [selectedStatus]), where a chip would filter nothing.
+ */
+fun List<GeospatialEntityItem>.surveyStatusFilterChips(
   configuredOptions: List<EntityStatusFilterOption> = emptyList(),
-): List<EntityStatusFilterOption> {
-  val presentByKey = statusFilterOptions().associateBy { it.status.lowercase() }
-  val mergedByKey = LinkedHashMap<String, EntityStatusFilterOption>()
-  configuredOptions.forEach { configured ->
-    val key = configured.status.lowercase()
-    val present = presentByKey[key]
-    mergedByKey[key] =
-      EntityStatusFilterOption(
-        status = present?.status ?: configured.status,
-        symbol = configured.symbol.ifEmpty { present?.symbol.orEmpty() },
-        count = present?.count ?: 0,
-      )
-  }
-  presentByKey.forEach { (key, present) ->
-    if (key !in mergedByKey) {
-      mergedByKey[key] = present
-    }
-  }
-  if (mergedByKey.isEmpty()) return emptyList()
-  val selected = selectedStatus?.trim().orEmpty()
-  if (
-    selected.isNotEmpty() &&
-      mergedByKey.values.none {
-        it.status.equals(selected, ignoreCase = true) ||
-          it.badgeText.equals(selected, ignoreCase = true)
-      }
-  ) {
-    mergedByKey[selected.lowercase()] =
-      EntityStatusFilterOption(
-        status = selected,
-        symbol = canonicalSymbolForStatus(selected),
-        count = 0,
-      )
-  }
-  val sorted =
-    mergedByKey.values
-      .mapIndexed { index, option -> index to option }
-      .sortedWith(
-        compareBy<Pair<Int, EntityStatusFilterOption>> { (_, option) ->
-            canonicalStatusOrder(option.status, option.symbol)
-          }
-          .thenBy { (index, _) -> index }
-      )
-      .map { (_, option) -> option }
+  selectedStatus: String? = null,
+): List<StatusFilterChip> {
+  if (configuredOptions.isEmpty() && !usesWorkflowStatus) return emptyList()
+  val chips = unionStatusFilterChips(configuredOptions + statusFilterOptions(), selectedStatus)
   val isFilterable =
-    sorted.size >= 2 || (sorted.size == 1 && any { !it.hasWorkflowStatus }) || selected.isNotEmpty()
-  return if (isFilterable) sorted else emptyList()
+    chips.size >= 2 ||
+      (chips.size == 1 && any { !it.hasWorkflowStatus }) ||
+      chips.any { it.isSelected }
+  return if (isFilterable) chips else emptyList()
 }
 
 private fun canonicalStatusOrder(status: String, symbol: String): Int =
