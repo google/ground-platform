@@ -64,6 +64,8 @@ sealed interface XPathValue {
    * Converts this evaluated value into a strongly-typed [TypedValue] suitable for writing to a
    * [openforis.collectone.v1.forms.RecordInstance] field (e.g., from a `calculate_expression`).
    */
+  // Exhaustive when table converting sealed XPathValue variants to TypedValue by DataType.
+  @Suppress("CyclomaticComplexMethod", "LongMethod")
   fun toTypedValue(targetType: DataType? = null): TypedValue? {
     val unwrapped = unwrapNodeSet()
     if (unwrapped.isEmptyValue() && targetType != DataType.TYPE_STRING) {

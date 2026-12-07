@@ -38,6 +38,8 @@ object LibraryMutations {
     return if (upsert != null) merge(afterDelete, upsert) else afterDelete
   }
 
+  // Flat delete mask mirroring OrganizationLibraryRecord; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod", "LongMethod")
   fun applyDelete(
     record: OrganizationLibraryRecord,
     delete: OrganizationLibraryRecord,

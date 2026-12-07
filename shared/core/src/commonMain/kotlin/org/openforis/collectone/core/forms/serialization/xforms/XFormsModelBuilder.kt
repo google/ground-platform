@@ -316,6 +316,8 @@ internal object XFormsModelBuilder {
     return XmlElement(name = "instance", attributes = attrs, children = children)
   }
 
+  // Flat field-by-field <itext> emitter mirroring LocalizedString and MediaRefs.
+  @Suppress("CyclomaticComplexMethod")
   private fun buildItextElement(catalog: TranslationCatalog, defaultLang: String): XmlElement {
     val transElements =
       catalog.languages.map { lang ->
@@ -380,6 +382,8 @@ internal object XFormsModelBuilder {
     return XmlElement(name = "submission", attributes = attrs)
   }
 
+  // Flat field-by-field <bind> attribute emitter mirroring FieldBinding.
+  @Suppress("CyclomaticComplexMethod")
   private fun buildBindElement(
     binding: FieldBinding,
     rootName: String,

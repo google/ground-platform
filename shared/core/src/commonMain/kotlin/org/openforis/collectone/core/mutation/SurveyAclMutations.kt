@@ -27,6 +27,8 @@ object SurveyAclMutations {
    * Clears what [delete] marks on [acl]. An entry mask with only its key removes the person; one
    * that also sets a role, invite token, or profile clears just those.
    */
+  // Flat field-by-field delete mask mirroring SurveyAcl; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl {
     var a = acl
     if (delete.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED) {
@@ -75,6 +77,8 @@ object SurveyAclMutations {
    * role keeps the stored invite token and profile; `default_role` accepts only
    * [SurveyMutations.SHARING_ROLES].
    */
+  // Flat field-by-field upsert merge mirroring SurveyAcl; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl {
     var a = base
     if (upsert.survey_id.isNotEmpty()) a = a.copy(survey_id = upsert.survey_id)

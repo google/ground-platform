@@ -169,6 +169,8 @@ internal object ProtoJsonTypedValueDecoder {
     }
   }
 
+  // Flat field-by-field TypedValue proto mapping for canonical and legacy JSON keys.
+  @Suppress("CyclomaticComplexMethod")
   private fun decodeObjectTypedValue(obj: JsonObject): TypedValue {
     if (obj.containsKey("latitude") && obj.containsKey("longitude")) {
       return TypedValue(geopoint_value = decodeGeoPoint(obj))

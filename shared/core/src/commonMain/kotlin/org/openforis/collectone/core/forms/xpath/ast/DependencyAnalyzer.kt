@@ -44,6 +44,8 @@ object DependencyAnalyzer {
     return dependencies
   }
 
+  // Exhaustive when AST visitor over sealed XPathExpr subtypes.
+  @Suppress("CyclomaticComplexMethod")
   private fun visit(expr: XPathExpr, out: MutableSet<XPathDependency>) {
     when (expr) {
       is XPathExpr.LiteralNumber,

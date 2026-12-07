@@ -35,6 +35,8 @@ internal object RecordInstanceXmlSerializer {
   }
 
   /** Serializes a [RecordInstance] into an [XmlElement] representing the root `<data>` element. */
+  // Flat field-by-field XML emitter mirroring RecordMetadata proto fields.
+  @Suppress("CyclomaticComplexMethod")
   fun serializeToElement(record: RecordInstance, rootElementName: String = "data"): XmlElement {
     val attrs = buildMap {
       if (record.form_id.isNotEmpty()) {

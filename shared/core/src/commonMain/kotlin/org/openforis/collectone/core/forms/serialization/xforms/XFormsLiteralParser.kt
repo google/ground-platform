@@ -35,6 +35,8 @@ internal object XFormsLiteralParser {
    * booleans false, but unparsable dates, times, and geometry are kept as the original string so no
    * authored text is lost on the round trip.
    */
+  // Flat when dispatcher mapping each DataType enum branch to its literal parser.
+  @Suppress("CyclomaticComplexMethod")
   internal fun parseTypedLiteral(text: String, dataType: DataType): TypedValue =
     when (dataType) {
       DataType.TYPE_INT32 -> TypedValue(int32_value = text.toIntOrNull() ?: 0)

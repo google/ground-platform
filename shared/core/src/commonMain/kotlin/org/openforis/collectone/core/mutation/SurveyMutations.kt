@@ -62,6 +62,8 @@ object SurveyMutations {
    * Clears what [delete] marks on [survey]. An empty sub-message (`QuotaLimits()`, `MapConfig()`, a
    * translation catalog without languages) clears the whole field; one with fields set recurses.
    */
+  // Flat field-by-field delete mask mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod", "LongMethod")
   fun applyDelete(survey: SurveyDef, delete: SurveyDef): SurveyDef {
     var s = survey
     if (delete.title.isNotEmpty()) s = s.copy(title = "")
@@ -179,6 +181,8 @@ object SurveyMutations {
    * `form_template_origins` replaces entries per Form, and `trash_time` keeps the first time a
    * survey was trashed (only a delete mask clears it).
    */
+  // Flat field-by-field upsert merge mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod", "LongMethod")
   fun merge(base: SurveyDef, upsert: SurveyDef): SurveyDef {
     var s = base
     if (upsert.survey_id.isNotEmpty()) s = s.copy(survey_id = upsert.survey_id)

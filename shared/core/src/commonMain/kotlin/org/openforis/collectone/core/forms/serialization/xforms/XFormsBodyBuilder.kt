@@ -118,6 +118,8 @@ internal object XFormsBodyBuilder {
     }
   }
 
+  // Flat field-by-field XML attribute and child emitter mirroring ControlDef.
+  @Suppress("CyclomaticComplexMethod")
   private fun buildControlElement(
     control: ControlDef,
     rootName: String,

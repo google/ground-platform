@@ -34,6 +34,8 @@ object OrganizationMutations {
     return if (upsert != null) merge(afterDelete, upsert) else afterDelete
   }
 
+  // Flat field-by-field delete mask mirroring Organization; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun applyDelete(org: Organization, delete: Organization): Organization {
     var o = org
     if (delete.name.isNotEmpty()) o = o.copy(name = "")
@@ -108,6 +110,8 @@ object OrganizationMutations {
     return o
   }
 
+  // Flat field-by-field upsert merge mirroring Organization; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun merge(base: Organization, upsert: Organization): Organization {
     var o = base
     if (upsert.organization_id.isNotEmpty()) o = o.copy(organization_id = upsert.organization_id)

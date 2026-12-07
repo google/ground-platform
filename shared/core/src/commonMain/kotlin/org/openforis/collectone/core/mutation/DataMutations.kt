@@ -40,6 +40,8 @@ object DataMutations {
    * every geometry field, so a record never keeps a stale legacy copy; properties are removed by
    * key.
    */
+  // Flat field-by-field delete mask mirroring EntityRecord; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun applyEntityDelete(record: EntityRecord, delete: EntityRecord): EntityRecord {
     var r = record
     if (delete.label.isNotEmpty()) r = r.copy(label = "")
@@ -65,6 +67,8 @@ object DataMutations {
   }
 
   /** Merges the fields [upsert] sets onto [base]; properties merge by key. */
+  // Flat field-by-field upsert merge mirroring EntityRecord; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun mergeEntity(base: EntityRecord, upsert: EntityRecord): EntityRecord {
     var r = base
     if (upsert.entity_id.isNotEmpty()) r = r.copy(entity_id = upsert.entity_id)
@@ -117,6 +121,8 @@ object DataMutations {
    * Clears what [delete] marks on [record]. Inside the record's answers, a field mask with no
    * children removes the answer, and repeat entries are matched by their node ID.
    */
+  // Flat field-by-field delete mask mirroring SubmissionRecord; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun applySubmissionDelete(record: SubmissionRecord, delete: SubmissionRecord): SubmissionRecord {
     var r = record
     if (delete.entity_id.isNotEmpty()) r = r.copy(entity_id = "")
@@ -204,6 +210,8 @@ object DataMutations {
   }
 
   /** Merges the fields [upsert] sets onto [base]; see [mergeRecordNode] for the answers. */
+  // Flat field-by-field upsert merge mirroring SubmissionRecord; guarded by ProtoFieldCoverageTest.
+  @Suppress("CyclomaticComplexMethod")
   fun mergeSubmission(base: SubmissionRecord, upsert: SubmissionRecord): SubmissionRecord {
     var r = base
     if (upsert.submission_id.isNotEmpty()) r = r.copy(submission_id = upsert.submission_id)
