@@ -178,10 +178,9 @@ export function onHttpsRequestAsync(
           await requireIdToken(req, res, async (idToken: DecodedIdToken) => {
             try {
               await invokeCallbackAsync(callback, req, res, idToken);
-            } catch (error) {
-              // invokeCallbackAsync has already sent the error response. Most
-              // are 4xx, and exceptions were already logged as errors.
-              console.warn(error);
+            } catch {
+              // The error response has already been sent, and the failure
+              // logged by invokeCallback or the callback itself.
             }
           })
       )

@@ -196,7 +196,6 @@ describe('handlers', () => {
     });
 
     it('responds with the status and message passed to error()', async () => {
-      spyOn(console, 'warn');
       const callback: HttpsRequestCallback = (
         _req,
         _res,
@@ -216,7 +215,6 @@ describe('handlers', () => {
 
     it('responds 500 when the callback throws', async () => {
       spyOn(console, 'error');
-      spyOn(console, 'warn');
       const callback: HttpsRequestCallback = () => {
         throw new Error('boom');
       };
