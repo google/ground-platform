@@ -30,7 +30,10 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.web.domain.model.OrganizationRelation
 import org.openforis.collectone.web.domain.usecase.InviteOrganizationMemberUseCase
+import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
+import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.org_error_concept_missing
 
 /** The English text of the organization pages' relation badges and refusals. */
 class OrganizationTextTest {
@@ -121,6 +124,26 @@ class OrganizationTextTest {
           "org.00000013-31cc-5c95-90ea-379f624a5c72.cherry_delivery_kg",
         )
       ),
+    )
+  }
+
+  @Test
+  fun imageryAndLibraryValidationErrorsResolveToMessages() {
+    assertEquals(
+      OrganizationMessage.Text("Enter a name for the imagery source."),
+      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED.toOrganizationMessage(),
+    )
+    assertEquals(
+      OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."),
+      ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL.toOrganizationMessage(),
+    )
+    assertEquals(
+      OrganizationMessage.Resource(Res.string.org_error_concept_missing),
+      ManageLibraryUseCase.ConceptError.NotFound.toOrganizationMessage(),
+    )
+    assertEquals(
+      OrganizationMessage.Text("Enter a title."),
+      ManageLibraryUseCase.TitleError.TITLE_REQUIRED.toOrganizationMessage(),
     )
   }
 }

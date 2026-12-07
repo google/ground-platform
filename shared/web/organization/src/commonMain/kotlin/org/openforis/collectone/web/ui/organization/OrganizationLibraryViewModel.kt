@@ -200,7 +200,7 @@ class OrganizationLibraryViewModel(
 
   /** [ManageLibraryUseCase.titleError] for [title], as an [OrganizationMessage]. */
   private fun titleError(title: String): OrganizationMessage? =
-    manageLibraryUseCase.titleError(title)?.let { OrganizationMessage.Text(it) }
+    manageLibraryUseCase.titleError(title)?.toOrganizationMessage()
 
   private fun library(organizationId: String): OrganizationLibrary =
     data.value.libraries[organizationId] ?: OrganizationLibrary(organizationId)
@@ -214,7 +214,7 @@ class OrganizationLibraryViewModel(
       return it
     }
     manageLibraryUseCase.conceptError(concept, library(concept.organizationId), isNew)?.let {
-      return OrganizationMessage.Text(it)
+      return it.toOrganizationMessage()
     }
     launchSaving { manageLibraryUseCase.saveConcept(concept) }
     return null

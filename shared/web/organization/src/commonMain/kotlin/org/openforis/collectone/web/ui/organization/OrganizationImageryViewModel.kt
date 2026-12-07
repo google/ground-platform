@@ -38,6 +38,7 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_not_found
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 import org.openforis.collectone.web.ui.text.organizationMessage
+import org.openforis.collectone.web.ui.text.toOrganizationMessage
 
 /** The imagery sources an organization offers its surveys. */
 interface OrganizationImageryActions {
@@ -133,7 +134,7 @@ class OrganizationImageryViewModel(
     expression: openforis.collectone.v1.earthengine.Expression?,
   ): OrganizationMessage? {
     manageImagerySourcesUseCase.validationError(name, urlTemplate, type)?.let {
-      return OrganizationMessage.Text(it)
+      return it.toOrganizationMessage()
     }
     val organization =
       organization(organizationId) ?: return organizationMessage(Res.string.org_error_not_found)
@@ -161,7 +162,7 @@ class OrganizationImageryViewModel(
     manageImagerySourcesUseCase
       .updateError(organization(organizationId), sourceId, name, urlTemplate)
       ?.let {
-        return OrganizationMessage.Text(it)
+        return it.toOrganizationMessage()
       }
     launchSaving {
       manageImagerySourcesUseCase.update(

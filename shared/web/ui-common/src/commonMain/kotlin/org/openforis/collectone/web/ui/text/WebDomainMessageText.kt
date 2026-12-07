@@ -24,6 +24,8 @@ import org.openforis.collectone.web.domain.model.editor.DataTableImportCountedNo
 import org.openforis.collectone.web.domain.model.editor.DataTableImportNote
 import org.openforis.collectone.web.domain.model.editor.SamplingMessage
 import org.openforis.collectone.web.domain.usecase.GenerateSamplePlotsUseCase
+import org.openforis.collectone.web.domain.usecase.ManageImagerySourcesUseCase
+import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
 import org.openforis.collectone.web.resources.org_error_already_member
@@ -56,6 +58,86 @@ fun DomainMessage.toOrganizationMessage(): OrganizationMessage =
   when (this) {
     is DomainMessage.Text -> OrganizationMessage.Resource(key.resource(), args)
     else -> throw IllegalArgumentException("Organization messages are plain text: $this")
+  }
+
+/**
+ * Resolves an imagery source validation error to an [OrganizationMessage].
+ *
+ * TODO(#2722): Move English fallbacks to Compose string resources
+ *   (`org_error_imagery_name_required`, `org_error_imagery_invalid_xyz_url`).
+ */
+fun ManageImagerySourcesUseCase.ValidationError.toOrganizationMessage(): OrganizationMessage =
+  when (this) {
+    ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED ->
+      OrganizationMessage.Text("Enter a name for the imagery source.")
+    ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL ->
+      OrganizationMessage.Text("Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.")
+  }
+
+/**
+ * Resolves a library concept validation error to an [OrganizationMessage].
+ *
+ * TODO(#2722): Move remaining English fallbacks to Compose string resources
+ *   (`org_error_concept_invalid_global_id`, `org_error_concept_invalid_org_id`,
+ *   `org_error_concept_label_required`, `org_error_concept_duplicate_id`,
+ *   `org_error_concept_empty_code_list`, `org_error_concept_invalid_code_value`,
+ *   `org_error_concept_duplicate_code_value`, `org_error_concept_blank_code_label`,
+ *   `org_error_concept_removed_code_values`, `org_error_concept_stable_meaning_changed`).
+ */
+fun ManageLibraryUseCase.ConceptError.toOrganizationMessage(): OrganizationMessage =
+  when (this) {
+    ManageLibraryUseCase.ConceptError.NotFound ->
+      OrganizationMessage.Resource(Res.string.org_error_concept_missing)
+    else -> OrganizationMessage.Text(toFallbackEnglish())
+  }
+
+/**
+ * Plain English text for [ManageLibraryUseCase.ConceptError] where a non-composable callback still
+ * expects `String?`.
+ *
+ * TODO(#2722): Replace callers with localized Compose resources once FormEditor accepts typed
+ *   messages.
+ */
+fun ManageLibraryUseCase.ConceptError.toFallbackEnglish(): String =
+  when (this) {
+    ManageLibraryUseCase.ConceptError.InvalidGlobalId ->
+      "Global concept IDs look like vocabulary.name, for example eudr.commodity."
+    is ManageLibraryUseCase.ConceptError.InvalidOrganizationId ->
+      "Concept IDs in this organization start with org.$organizationId."
+    ManageLibraryUseCase.ConceptError.LabelRequired -> "Enter a label."
+    is ManageLibraryUseCase.ConceptError.DuplicateId ->
+      "A concept with the ID $conceptId already exists."
+    ManageLibraryUseCase.ConceptError.NotFound -> "This concept no longer exists."
+    ManageLibraryUseCase.ConceptError.EmptyCodeList -> "Add at least one value to the list."
+    ManageLibraryUseCase.ConceptError.InvalidCodeListValue ->
+      "List values use lowercase letters, numbers, and underscores, for example oil_palm."
+    ManageLibraryUseCase.ConceptError.DuplicateCodeListValue -> "List values must be unique."
+    ManageLibraryUseCase.ConceptError.BlankCodeListLabel -> "Enter a label for every list value."
+    is ManageLibraryUseCase.ConceptError.RemovedCodeListValues ->
+      "List values can't be removed (${removedCodes.joinToString()}). Deprecate the concept " +
+        "and create a new one instead."
+    ManageLibraryUseCase.ConceptError.StableMeaningChanged ->
+      "Changing the data type, unit, or aggregation changes what the concept means. " +
+        "Create a new concept instead."
+  }
+
+/**
+ * Resolves a library title validation error to an [OrganizationMessage].
+ *
+ * TODO(#2722): Move English fallback to Compose string resource (`org_error_enter_title`).
+ */
+fun ManageLibraryUseCase.TitleError.toOrganizationMessage(): OrganizationMessage =
+  OrganizationMessage.Text(toFallbackEnglish())
+
+/**
+ * Plain English text for [ManageLibraryUseCase.TitleError] where a non-composable callback still
+ * expects `String?`.
+ *
+ * TODO(#2722): Replace callers with localized Compose resources (`org_error_enter_title`).
+ */
+fun ManageLibraryUseCase.TitleError.toFallbackEnglish(): String =
+  when (this) {
+    ManageLibraryUseCase.TitleError.TITLE_REQUIRED -> "Enter a title."
   }
 
 /** This Survey editor message as [EditorText]. */

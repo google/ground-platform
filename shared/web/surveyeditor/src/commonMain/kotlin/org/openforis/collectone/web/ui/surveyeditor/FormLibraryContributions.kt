@@ -23,6 +23,7 @@ import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.domain.model.library.OrganizationLibrary
 import org.openforis.collectone.web.domain.usecase.ManageLibraryUseCase
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
+import org.openforis.collectone.web.ui.text.toFallbackEnglish
 
 /**
  * Saves what the Form editors add to a library: a new organization concept, or a Form as a
@@ -41,7 +42,7 @@ internal class FormLibraryContributions(
     val organizationLibrary =
       librariesState.value[concept.organizationId] ?: OrganizationLibrary(concept.organizationId)
     manage.conceptError(concept, organizationLibrary, isNew = true)?.let {
-      return it
+      return it.toFallbackEnglish()
     }
     scope.launch { manage.saveConcept(concept) }
     return null
@@ -84,7 +85,7 @@ internal class FormLibraryContributions(
         organizationId == null && toGlobal ->
           "Only Managers of All users can add to the global library."
         organizationId == null -> "Only Managers of this survey's organization can save templates."
-        else -> manage.titleError(title)
+        else -> manage.titleError(title)?.toFallbackEnglish()
       }
     return if (refusal == null) organizationId to null else null to refusal
   }

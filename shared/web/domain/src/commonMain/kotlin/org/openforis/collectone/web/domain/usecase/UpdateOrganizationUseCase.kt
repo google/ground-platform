@@ -37,7 +37,7 @@ class UpdateOrganizationUseCase(private val organizationRepository: Organization
    * country must be blank or an ISO 3166-1 alpha-2 code (see
    * [CreateOrganizationUseCase.countryCodeError]).
    */
-  fun detailsError(countryCode: String?): String? =
+  fun detailsError(countryCode: String?): CreateOrganizationUseCase.CountryCodeError? =
     CreateOrganizationUseCase.countryCodeError(countryCode)
 
   /**

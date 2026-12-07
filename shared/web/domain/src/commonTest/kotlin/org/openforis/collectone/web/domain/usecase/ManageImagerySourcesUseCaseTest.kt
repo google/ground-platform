@@ -34,11 +34,11 @@ class ManageImagerySourcesUseCaseTest {
   fun validationError_requiresANameAndAnXyzTemplate() {
     val useCase = ManageImagerySourcesUseCase(OrganizationRepositoryImpl(seededStore()))
     assertEquals(
-      "Enter a name for the imagery source.",
+      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED,
       useCase.validationError("  ", url, ImagerySourceType.XYZ_TILES),
     )
     assertEquals(
-      "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}.",
+      ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL,
       useCase.validationError("Topo", "https://example.org/{z}/{x}", ImagerySourceType.XYZ_TILES),
     )
     assertNull(useCase.validationError("Topo", " $url ", ImagerySourceType.XYZ_TILES))
@@ -156,7 +156,7 @@ class ManageImagerySourcesUseCaseTest {
             ImagerySource(id = "ee", name = "Canopy", type = ImagerySourceType.EARTH_ENGINE),
           ),
       )
-    val xyzError = "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."
+    val xyzError = ManageImagerySourcesUseCase.ValidationError.INVALID_XYZ_URL
     val url = " https://tiles.example.org/{z}/{x}/{y}.png "
 
     assertNull(useCase.updateError(organization, "xyz", "Topo 2", url))
@@ -164,7 +164,7 @@ class ManageImagerySourcesUseCaseTest {
     // An Earth Engine source has no URL: only its name is checked.
     assertNull(useCase.updateError(organization, "ee", "Canopy 2", ""))
     assertEquals(
-      "Enter a name for the imagery source.",
+      ManageImagerySourcesUseCase.ValidationError.NAME_REQUIRED,
       useCase.updateError(organization, "ee", "  ", ""),
     )
     // A source or organization that isn't there is checked as an XYZ tile source.

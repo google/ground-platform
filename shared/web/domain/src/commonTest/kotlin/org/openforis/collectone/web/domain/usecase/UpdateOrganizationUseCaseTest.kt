@@ -50,8 +50,14 @@ class UpdateOrganizationUseCaseTest {
     assertNull(useCase.detailsError(null))
     assertNull(useCase.detailsError("  "))
     assertNull(useCase.detailsError(" ke "))
-    assertEquals(CreateOrganizationUseCase.INVALID_COUNTRY_ERROR, useCase.detailsError("Kenya"))
-    assertEquals(CreateOrganizationUseCase.INVALID_COUNTRY_ERROR, useCase.detailsError("XX"))
+    assertEquals(
+      CreateOrganizationUseCase.CountryCodeError.INVALID,
+      useCase.detailsError("Kenya"),
+    )
+    assertEquals(
+      CreateOrganizationUseCase.CountryCodeError.INVALID,
+      useCase.detailsError("XX"),
+    )
   }
 
   @Test

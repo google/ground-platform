@@ -101,18 +101,22 @@ class CreateOrganizationUseCase(
     data object NotStored : Creation
   }
 
+  /** Why a country code was refused when creating or editing an organization. */
+  enum class CountryCodeError {
+    /** The value is neither blank nor an assigned ISO 3166-1 alpha-2 code. */
+    INVALID
+  }
+
   companion object {
     const val DEFAULT_NAME = "Untitled organization"
 
-    /** Error shown for a country code that isn't on the ISO 3166-1 alpha-2 list. */
-    const val INVALID_COUNTRY_ERROR = "Choose a country from the list"
-
     /**
-     * [INVALID_COUNTRY_ERROR] if [countryCode] is neither blank (not specified) nor an assigned ISO
-     * 3166-1 alpha-2 code, otherwise `null`. Also used to validate edits on the Details tab.
+     * [CountryCodeError.INVALID] if [countryCode] is neither blank (not specified) nor an assigned
+     * ISO 3166-1 alpha-2 code, otherwise `null`. Also used to validate edits on the Details tab.
      */
-    fun countryCodeError(countryCode: String?): String? = INVALID_COUNTRY_ERROR.takeIf {
-      Countries.normalizeCode(countryCode) != null && !Countries.isValidCode(countryCode)
-    }
+    fun countryCodeError(countryCode: String?): CountryCodeError? =
+      CountryCodeError.INVALID.takeIf {
+        Countries.normalizeCode(countryCode) != null && !Countries.isValidCode(countryCode)
+      }
   }
 }

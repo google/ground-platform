@@ -150,11 +150,11 @@ class CreateOrganizationUseCaseTest {
     assertNull(CreateOrganizationUseCase.countryCodeError("KE"))
     assertNull(CreateOrganizationUseCase.countryCodeError(" vn "))
     assertEquals(
-      CreateOrganizationUseCase.INVALID_COUNTRY_ERROR,
+      CreateOrganizationUseCase.CountryCodeError.INVALID,
       CreateOrganizationUseCase.countryCodeError("ZZ"),
     )
     assertEquals(
-      CreateOrganizationUseCase.INVALID_COUNTRY_ERROR,
+      CreateOrganizationUseCase.CountryCodeError.INVALID,
       CreateOrganizationUseCase.countryCodeError("Kenya (KE)"),
     )
   }

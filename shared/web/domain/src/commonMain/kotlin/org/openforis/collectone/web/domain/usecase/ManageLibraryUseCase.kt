@@ -71,6 +71,48 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
       LibraryIds.organizationEntryId(organizationId, name.trim())
     }
 
+  /** Why a [LibraryConcept] cannot be saved to its library. */
+  sealed interface ConceptError {
+    /** A global concept ID does not match `<vocabulary>.<name>`. */
+    data object InvalidGlobalId : ConceptError
+
+    /** An organization concept ID does not start with `org.<organizationId>.`. */
+    data class InvalidOrganizationId(val organizationId: String) : ConceptError
+
+    /** The concept label is blank across all languages. */
+    data object LabelRequired : ConceptError
+
+    /** A new concept uses an ID already present in the library. */
+    data class DuplicateId(val conceptId: String) : ConceptError
+
+    /** An edit targets a concept that no longer exists in the library. */
+    data object NotFound : ConceptError
+
+    /** A code-list concept has no values. */
+    data object EmptyCodeList : ConceptError
+
+    /** A code-list entry code does not satisfy [LibraryIds.isValidName]. */
+    data object InvalidCodeListValue : ConceptError
+
+    /** Two code-list entries share the same code. */
+    data object DuplicateCodeListValue : ConceptError
+
+    /** A code-list entry has a blank label. */
+    data object BlankCodeListLabel : ConceptError
+
+    /** Existing code-list values were removed on update. */
+    data class RemovedCodeListValues(val removedCodes: List<String>) : ConceptError
+
+    /** A non-draft concept's data type, unit, or aggregation changed. */
+    data object StableMeaningChanged : ConceptError
+  }
+
+  /** Why a template or Purpose Pack title cannot be saved. */
+  enum class TitleError {
+    /** The title is blank. */
+    TITLE_REQUIRED
+  }
+
   /**
    * Why [concept] can't be saved to [library], or `null` if it can. [isNew] is true when creating.
    *
@@ -78,32 +120,42 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
    * allowed, and a stable concept's data type, unit, or aggregation can't change (that changes its
    * meaning, which needs a new concept).
    */
-  fun conceptError(concept: LibraryConcept, library: OrganizationLibrary, isNew: Boolean): String? {
-    val idError = LibraryIds.conceptIdError(concept.id, library.organizationId)
+  fun conceptError(
+    concept: LibraryConcept,
+    library: OrganizationLibrary,
+    isNew: Boolean,
+  ): ConceptError? {
+    val idError = conceptIdError(concept.id, library.organizationId)
     val existing = library.concept(concept.id)
     return idError
       ?: when {
-        concept.label.isBlank -> "Enter a label."
-        isNew && existing != null -> "A concept with the ID ${concept.id} already exists."
-        !isNew && existing == null -> "This concept no longer exists."
+        concept.label.isBlank -> ConceptError.LabelRequired
+        isNew && existing != null -> ConceptError.DuplicateId(concept.id)
+        !isNew && existing == null -> ConceptError.NotFound
         else -> codeListError(concept) ?: existing?.let { conceptUpdateError(it, concept) }
       }
   }
 
-  private fun codeListError(concept: LibraryConcept): String? {
+  private fun conceptIdError(id: String, libraryOrganizationId: String): ConceptError? =
+    if (LibraryIds.isGlobalLibrary(libraryOrganizationId)) {
+      if (LibraryIds.isValidGlobalConceptId(id)) null else ConceptError.InvalidGlobalId
+    } else {
+      if (LibraryIds.isValidOrganizationEntryId(id, libraryOrganizationId)) null
+      else ConceptError.InvalidOrganizationId(libraryOrganizationId)
+    }
+
+  private fun codeListError(concept: LibraryConcept): ConceptError? {
     val codes = concept.codeList.map { it.code }
     return when {
-      concept.dataType.hasCodeList && concept.codeList.isEmpty() ->
-        "Add at least one value to the list."
-      codes.any { !LibraryIds.isValidName(it) } ->
-        "List values use lowercase letters, numbers, and underscores, for example oil_palm."
-      codes.toSet().size != codes.size -> "List values must be unique."
-      concept.codeList.any { it.label.isBlank } -> "Enter a label for every list value."
+      concept.dataType.hasCodeList && concept.codeList.isEmpty() -> ConceptError.EmptyCodeList
+      codes.any { !LibraryIds.isValidName(it) } -> ConceptError.InvalidCodeListValue
+      codes.toSet().size != codes.size -> ConceptError.DuplicateCodeListValue
+      concept.codeList.any { it.label.isBlank } -> ConceptError.BlankCodeListLabel
       else -> null
     }
   }
 
-  private fun conceptUpdateError(existing: LibraryConcept, concept: LibraryConcept): String? {
+  private fun conceptUpdateError(existing: LibraryConcept, concept: LibraryConcept): ConceptError? {
     val codes = concept.codeList.map { it.code }.toSet()
     val removed = existing.codeList.map { it.code } - codes
     val changesMeaning =
@@ -111,12 +163,8 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
         existing.unit != concept.unit ||
         existing.aggregation != concept.aggregation
     return when {
-      removed.isNotEmpty() ->
-        "List values can't be removed (${removed.joinToString()}). Deprecate the concept " +
-          "and create a new one instead."
-      existing.status != LibraryStatus.DRAFT && changesMeaning ->
-        "Changing the data type, unit, or aggregation changes what the concept means. " +
-          "Create a new concept instead."
+      removed.isNotEmpty() -> ConceptError.RemovedCodeListValues(removed)
+      existing.status != LibraryStatus.DRAFT && changesMeaning -> ConceptError.StableMeaningChanged
       else -> null
     }
   }
@@ -167,7 +215,8 @@ class ManageLibraryUseCase(private val libraryRepository: LibraryRepository) {
     }
 
   /** Why [title] isn't a valid template or Purpose Pack title, or `null`. */
-  fun titleError(title: String): String? = if (title.isBlank()) "Enter a title." else null
+  fun titleError(title: String): TitleError? =
+    if (title.isBlank()) TitleError.TITLE_REQUIRED else null
 
   /**
    * The ID of a new template titled [title] in [library]: `org.<organizationId>.<name>` (or

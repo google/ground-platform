@@ -105,30 +105,43 @@ class ManageLibraryUseCaseTest {
     val f = Fixture()
     val library = f.libraries.getLibrary(kfs)
     // No shadowing of global IDs.
-    assertNotNull(f.useCase.conceptError(newConcept("eudr.commodity"), library, isNew = true))
-    assertNotNull(
-      f.useCase.conceptError(newConcept().copy(label = LocalizedText()), library, isNew = true)
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.InvalidOrganizationId(kfs),
+      f.useCase.conceptError(newConcept("eudr.commodity"), library, isNew = true),
+    )
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.LabelRequired,
+      f.useCase.conceptError(newConcept().copy(label = LocalizedText()), library, isNew = true),
     )
     val select = newConcept().copy(dataType = ConceptDataType.SELECT_ONE)
     assertEquals(
-      "Add at least one value to the list.",
+      ManageLibraryUseCase.ConceptError.EmptyCodeList,
       f.useCase.conceptError(select, library, isNew = true),
     )
     val badCode = select.copy(codeList = listOf(CodeListItem("Bad Code", LocalizedText.en("Bad"))))
-    assertNotNull(f.useCase.conceptError(badCode, library, isNew = true))
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.InvalidCodeListValue,
+      f.useCase.conceptError(badCode, library, isNew = true),
+    )
     val dupes =
       select.copy(
         codeList =
           listOf(CodeListItem("a", LocalizedText.en("A")), CodeListItem("a", LocalizedText.en("B")))
       )
     assertEquals(
-      "List values must be unique.",
+      ManageLibraryUseCase.ConceptError.DuplicateCodeListValue,
       f.useCase.conceptError(dupes, library, isNew = true),
     )
     val noLabel = select.copy(codeList = listOf(CodeListItem("a", LocalizedText())))
-    assertNotNull(f.useCase.conceptError(noLabel, library, isNew = true))
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.BlankCodeListLabel,
+      f.useCase.conceptError(noLabel, library, isNew = true),
+    )
     // Updating a concept that doesn't exist.
-    assertNotNull(f.useCase.conceptError(newConcept(), library, isNew = false))
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.NotFound,
+      f.useCase.conceptError(newConcept(), library, isNew = false),
+    )
   }
 
   @Test
@@ -138,8 +151,11 @@ class ManageLibraryUseCaseTest {
     val commodity = library.concept("eudr.commodity")!!
     // Removing a list value isn't allowed.
     val removed = commodity.copy(codeList = commodity.codeList.drop(1))
-    assertTrue(
-      f.useCase.conceptError(removed, library, isNew = false)!!.contains("can't be removed")
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.RemovedCodeListValues(
+        listOf(commodity.codeList.first().code)
+      ),
+      f.useCase.conceptError(removed, library, isNew = false),
     )
     // Adding one is.
     val added =
@@ -147,13 +163,17 @@ class ManageLibraryUseCaseTest {
     assertNull(f.useCase.conceptError(added, library, isNew = false))
     // Changing meaning (type, unit, aggregation) of a stable concept needs a new ID.
     val area = library.concept("core.area_ha")!!
-    assertNotNull(f.useCase.conceptError(area.copy(unit = "m2"), library, isNew = false))
-    assertNotNull(
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.StableMeaningChanged,
+      f.useCase.conceptError(area.copy(unit = "m2"), library, isNew = false),
+    )
+    assertEquals(
+      ManageLibraryUseCase.ConceptError.StableMeaningChanged,
       f.useCase.conceptError(
         area.copy(aggregation = ConceptAggregation.MEAN),
         library,
         isNew = false,
-      )
+      ),
     )
     // Drafts can still change.
     val draft =
@@ -190,7 +210,7 @@ class ManageLibraryUseCaseTest {
     val f = Fixture()
     val templateId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_member_plot_audit"
     val packId = "org.00000013-31cc-5c95-90ea-379f624a5c72.coop_certification_audit"
-    assertEquals("Enter a title.", f.useCase.titleError(" "))
+    assertEquals(ManageLibraryUseCase.TitleError.TITLE_REQUIRED, f.useCase.titleError(" "))
     f.useCase.renameTemplate(kfs, templateId, " Plot audit ", "New description")
     val renamed = f.libraries.getLibrary(kfs).formTemplate(templateId)!!
     assertEquals("Plot audit", renamed.title.text)

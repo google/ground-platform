@@ -27,14 +27,29 @@ import org.openforis.collectone.app.domain.repository.OrganizationRepository
  * show problems inline; the writes go through [OrganizationRepository.updateOrganization].
  */
 class ManageImagerySourcesUseCase(private val organizationRepository: OrganizationRepository) {
+  /** Why an imagery source draft cannot be saved. */
+  enum class ValidationError {
+    /** The source name is blank. */
+    NAME_REQUIRED,
+
+    /**
+     * An XYZ tile source URL is not an `http(s)://` template containing `{z}`, `{x}`, and `{y}`.
+     */
+    INVALID_XYZ_URL,
+  }
+
   /** Why [name] / [urlTemplate] don't describe a valid source of [type], or `null` if they do. */
-  fun validationError(name: String, urlTemplate: String, type: ImagerySourceType): String? {
-    if (name.isBlank()) return "Enter a name for the imagery source."
+  fun validationError(
+    name: String,
+    urlTemplate: String,
+    type: ImagerySourceType,
+  ): ValidationError? {
+    if (name.isBlank()) return ValidationError.NAME_REQUIRED
     if (
       type == ImagerySourceType.XYZ_TILES &&
         !ImagerySource.isValidXyzUrlTemplate(urlTemplate.trim())
     ) {
-      return "Enter an http(s):// XYZ tile URL containing {z}, {x}, and {y}."
+      return ValidationError.INVALID_XYZ_URL
     }
     return null
   }
@@ -50,7 +65,7 @@ class ManageImagerySourcesUseCase(private val organizationRepository: Organizati
     sourceId: String,
     name: String,
     urlTemplate: String,
-  ): String? {
+  ): ValidationError? {
     val type =
       organization?.imagerySources?.firstOrNull { it.id == sourceId }?.type
         ?: ImagerySourceType.XYZ_TILES
