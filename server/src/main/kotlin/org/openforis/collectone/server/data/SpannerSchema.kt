@@ -30,8 +30,24 @@ object SpannerSchema {
 
   private val logger = LoggerFactory.getLogger(SpannerSchema::class.java)
 
-  /** The schema's DDL statements, in order. */
+  /** The schema's DDL statements, in order, with `CREATE PROTO BUNDLE` transitively expanded. */
   val statements: List<String> by lazy {
+    rawStatements.map { statement ->
+      if (statement.startsWith("CREATE PROTO BUNDLE")) {
+        protoBundleTypes.joinToString(
+          separator = ",\n  ",
+          prefix = "CREATE PROTO BUNDLE (\n  ",
+          postfix = "\n)",
+        ) {
+          "`$it`"
+        }
+      } else {
+        statement
+      }
+    }
+  }
+
+  private val rawStatements: List<String> by lazy {
     resource(SCHEMA_RESOURCE)
       .decodeToString()
       .lines()
@@ -45,13 +61,49 @@ object SpannerSchema {
   /** `FileDescriptorSet` of the protos stored in `PROTO` columns. */
   val descriptors: ByteArray by lazy { resource(DESCRIPTORS_RESOURCE) }
 
-  /** Fully qualified proto types of the schema's `CREATE PROTO BUNDLE` statement. */
+  /**
+   * Fully qualified proto types included in `CREATE PROTO BUNDLE`: the root types declared in
+   * `schema.sql` plus every message and enum transitively referenced by their fields (excluding
+   * synthetic protobuf `map_entry` messages). Cloud Spanner requires this closure at DDL time even
+   * though the local emulator does not.
+   */
   val protoBundleTypes: List<String> by lazy {
-    bundleTypesIn(statements.first { it.startsWith("CREATE PROTO BUNDLE") })
+    val roots = bundleTypesIn(rawStatements.first { it.startsWith("CREATE PROTO BUNDLE") })
+    expandProtoBundle(roots, descriptors)
+  }
+
+  internal fun expandProtoBundle(roots: List<String>, descriptorSet: ByteArray): List<String> {
+    val fieldRefs = mutableMapOf<String, List<String>>()
+    val mapEntries = mutableSetOf<String>()
+    fun indexMessage(prefix: String, message: DescriptorProto) {
+      val name = if (prefix.isEmpty()) message.name else "$prefix.${message.name}"
+      if (message.options.mapEntry) mapEntries += name
+      fieldRefs[name] =
+        message.fieldList.mapNotNull { field ->
+          field.typeName.takeIf { it.isNotEmpty() }?.trimStart('.')
+        }
+      message.nestedTypeList.forEach { indexMessage(name, it) }
+    }
+    for (file in FileDescriptorSet.parseFrom(descriptorSet).fileList) {
+      file.messageTypeList.forEach { indexMessage(file.`package`, it) }
+    }
+    val visited = mutableSetOf<String>()
+    val queue = ArrayDeque(roots)
+    while (queue.isNotEmpty()) {
+      val type = queue.removeFirst()
+      if (!visited.add(type)) continue
+      fieldRefs[type].orEmpty().forEach { ref -> if (ref !in visited) queue.addLast(ref) }
+    }
+    return (visited - mapEntries).sorted()
   }
 
   private fun bundleTypesIn(statement: String): List<String> =
-    statement.substringAfter("(").substringBeforeLast(")").split(",").map { it.trim() }
+    statement
+      .substringAfter("(")
+      .substringBeforeLast(")")
+      .split(",")
+      .map { it.trim().trim('`') }
+      .filter { it.isNotEmpty() }
 
   /** Tables the schema creates. */
   val tables: List<String> by lazy {
@@ -107,8 +159,12 @@ object SpannerSchema {
       add(
         buildString {
           append("ALTER PROTO BUNDLE")
-          if (addedTypes.isNotEmpty()) append(" INSERT (${addedTypes.joinToString()})")
-          if (changedTypes.isNotEmpty()) append(" UPDATE (${changedTypes.joinToString()})")
+          if (addedTypes.isNotEmpty()) {
+            append(" INSERT (${addedTypes.joinToString { "`$it`" }})")
+          }
+          if (changedTypes.isNotEmpty()) {
+            append(" UPDATE (${changedTypes.joinToString { "`$it`" }})")
+          }
         }
       )
     }
