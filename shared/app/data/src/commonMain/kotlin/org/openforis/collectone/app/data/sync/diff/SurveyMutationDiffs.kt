@@ -192,7 +192,10 @@ internal object SurveyMutationDiffs {
       if (newMap.imagery_source_ids.isEmpty()) {
         emit(SurveyDef(map_config = MapConfig(imagery_source_ids = oldImagery)), null)
       } else {
-        emit(null, SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids)))
+        emit(
+          null,
+          SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids)),
+        )
       }
     }
     MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->
