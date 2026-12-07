@@ -128,119 +128,127 @@ internal fun TemplateUpdateReviewCard(
   }
 
   if (showDialog) {
-    AlertDialog(
-      onDismissRequest = { showDialog = false },
-      title = {
-        Text(stringResource(Res.string.formeditor_template_review_title, diff.templateTitle))
+    TemplateUpdateReviewDialog(
+      diff = diff,
+      selectedAdditions = selectedAdditions,
+      onSelectedAdditionsChange = { selectedAdditions = it },
+      selectedRemovals = selectedRemovals,
+      onSelectedRemovalsChange = { selectedRemovals = it },
+      onApply = {
+        val additions = diff.addedQuestions.filter { it.name in selectedAdditions }
+        actions.applyTemplateUpdate(additions, selectedRemovals)
+        showDialog = false
+        dismissedForTemplate = true
       },
-      text = {
-        Column(
-          modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Text(
-            text = stringResource(Res.string.formeditor_template_review_description),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          if (diff.addedQuestions.isNotEmpty()) {
-            Text(
-              text = stringResource(Res.string.formeditor_template_suggested_additions),
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.Bold,
-            )
-            diff.addedQuestions.forEach { q ->
-              val checked = q.name in selectedAdditions
-              Row(
-                modifier =
-                  Modifier.fillMaxWidth().clickable {
-                    selectedAdditions =
-                      if (checked) selectedAdditions - q.name else selectedAdditions + q.name
-                  },
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Checkbox(
-                  checked = checked,
-                  onCheckedChange = { isChecked ->
-                    selectedAdditions =
-                      if (isChecked) selectedAdditions + q.name else selectedAdditions - q.name
-                  },
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(
-                    text = q.label.ifBlank { q.name },
-                    style = MaterialTheme.typography.bodyMedium,
-                  )
-                  Text(
-                    text = "${stringResource(q.type.labelRes)} (${q.name})",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-            }
-          }
-          if (diff.removedQuestions.isNotEmpty()) {
-            Text(
-              text = stringResource(Res.string.formeditor_template_removed_questions),
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.Bold,
-            )
-            diff.removedQuestions.forEach { q ->
-              val checked = q.key in selectedRemovals
-              Row(
-                modifier =
-                  Modifier.fillMaxWidth().clickable {
-                    selectedRemovals =
-                      if (checked) selectedRemovals - q.key else selectedRemovals + q.key
-                  },
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Checkbox(
-                  checked = checked,
-                  onCheckedChange = { isChecked ->
-                    selectedRemovals =
-                      if (isChecked) selectedRemovals + q.key else selectedRemovals - q.key
-                  },
-                )
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(
-                    text =
-                      stringResource(
-                        Res.string.formeditor_template_remove_question,
-                        q.label.ifBlank { q.name },
-                      ),
-                    style = MaterialTheme.typography.bodyMedium,
-                  )
-                  Text(
-                    text = "${stringResource(q.type.labelRes)} (${q.name})",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                }
-              }
-            }
-          }
-        }
-      },
-      confirmButton = {
-        FilledTonalButton(
-          onClick = {
-            val additions = diff.addedQuestions.filter { it.name in selectedAdditions }
-            actions.applyTemplateUpdate(additions, selectedRemovals)
-            showDialog = false
-            dismissedForTemplate = true
-          },
-          enabled = selectedAdditions.isNotEmpty() || selectedRemovals.isNotEmpty(),
-        ) {
-          Text(stringResource(Res.string.formeditor_template_apply_selected))
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { showDialog = false }) {
-          Text(stringResource(Res.string.formeditor_cancel))
-        }
-      },
+      onDismiss = { showDialog = false },
     )
+  }
+}
+
+@Composable
+private fun TemplateUpdateReviewDialog(
+  diff: org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates.TemplateUpdateDiff,
+  selectedAdditions: Set<String>,
+  onSelectedAdditionsChange: (Set<String>) -> Unit,
+  selectedRemovals: Set<String>,
+  onSelectedRemovalsChange: (Set<String>) -> Unit,
+  onApply: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(stringResource(Res.string.formeditor_template_review_title, diff.templateTitle))
+    },
+    text = {
+      Column(
+        modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        Text(
+          text = stringResource(Res.string.formeditor_template_review_description),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (diff.addedQuestions.isNotEmpty()) {
+          Text(
+            text = stringResource(Res.string.formeditor_template_suggested_additions),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+          )
+          diff.addedQuestions.forEach { q ->
+            val checked = q.name in selectedAdditions
+            TemplateUpdateToggleRow(
+              title = q.label.ifBlank { q.name },
+              subtitle = "${stringResource(q.type.labelRes)} (${q.name})",
+              checked = checked,
+              onToggle = { isChecked ->
+                onSelectedAdditionsChange(
+                  if (isChecked) selectedAdditions + q.name else selectedAdditions - q.name
+                )
+              },
+            )
+          }
+        }
+        if (diff.removedQuestions.isNotEmpty()) {
+          Text(
+            text = stringResource(Res.string.formeditor_template_removed_questions),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+          )
+          diff.removedQuestions.forEach { q ->
+            val checked = q.key in selectedRemovals
+            TemplateUpdateToggleRow(
+              title =
+                stringResource(
+                  Res.string.formeditor_template_remove_question,
+                  q.label.ifBlank { q.name },
+                ),
+              subtitle = "${stringResource(q.type.labelRes)} (${q.name})",
+              checked = checked,
+              onToggle = { isChecked ->
+                onSelectedRemovalsChange(
+                  if (isChecked) selectedRemovals + q.key else selectedRemovals - q.key
+                )
+              },
+            )
+          }
+        }
+      }
+    },
+    confirmButton = {
+      FilledTonalButton(
+        onClick = onApply,
+        enabled = selectedAdditions.isNotEmpty() || selectedRemovals.isNotEmpty(),
+      ) {
+        Text(stringResource(Res.string.formeditor_template_apply_selected))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_cancel)) }
+    },
+  )
+}
+
+@Composable
+private fun TemplateUpdateToggleRow(
+  title: String,
+  subtitle: String,
+  checked: Boolean,
+  onToggle: (Boolean) -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth().clickable { onToggle(!checked) },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Checkbox(checked = checked, onCheckedChange = onToggle)
+    Column(modifier = Modifier.weight(1f)) {
+      Text(text = title, style = MaterialTheme.typography.bodyMedium)
+      Text(
+        text = subtitle,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }

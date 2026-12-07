@@ -95,18 +95,7 @@ internal fun ScreenPreviewCard(
   // dragging switches the whole canvas to a closed-hand grabbing cursor.
   OutlinedCard(
     onClick = onClick,
-    modifier =
-      modifier.width(CardWidth).height(CardHeight).pointerInput(Unit) {
-        awaitPointerEventScope {
-          while (true) {
-            val event = awaitPointerEvent()
-            when (event.type) {
-              PointerEventType.Enter -> isHovered = true
-              PointerEventType.Exit -> isHovered = false
-            }
-          }
-        }
-      },
+    modifier = modifier.width(CardWidth).height(CardHeight).trackHover { isHovered = it },
     shape = MaterialTheme.shapes.medium,
     colors =
       CardDefaults.outlinedCardColors(
@@ -122,93 +111,30 @@ internal fun ScreenPreviewCard(
       BorderStroke(
         width = if (isSelected || isDragged || isHoverHighlighted) 2.dp else 1.dp,
         color =
-          when {
-            isDragged -> colors.outline
-            hasIssues -> colors.error
-            isSelected -> colors.secondary
-            isHoverHighlighted -> colors.primary.copy(alpha = 0.65f)
-            else -> colors.outlineVariant
-          },
+          screenPreviewBorderColor(
+            isDragged = isDragged,
+            hasIssues = hasIssues,
+            isSelected = isSelected,
+            isHoverHighlighted = isHoverHighlighted,
+          ),
       ),
   ) {
     Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        if (showDragHandle) {
-          Icon(
-            Icons.Outlined.DragIndicator,
-            contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
-            tint =
-              when {
-                isSelected -> colors.onSecondaryContainer
-                isDragged -> colors.onSurface
-                else -> colors.onSurfaceVariant
-              },
-            modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
-          )
-        }
-        TonalBadge(
-          text = stringResource(Res.string.formeditor_question_number_badge, index + 1),
-          tone = BadgeTone.NEUTRAL,
-        )
-        val section =
-          if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
-        if (section != null) {
-          TonalBadge(
-            text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
-            tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
-          )
-        }
-        Icon(
-          questionTypeIcon(question.type),
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
-          tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        )
-        Text(
-          text = stringResource(question.type.labelRes),
-          style = MaterialTheme.typography.labelSmall,
-          color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-          modifier = Modifier.weight(1f),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        if (isLinked) {
-          Icon(
-            Icons.Outlined.Link,
-            contentDescription = stringResource(Res.string.formeditor_linked_to_standard_field),
-            tint = if (isSelected) colors.onSecondaryContainer else colors.primary,
-            modifier = Modifier.size(14.dp),
-          )
-        }
-        if (hasIssues) {
-          Icon(
-            Icons.Outlined.Warning,
-            contentDescription = stringResource(Res.string.formeditor_has_issues),
-            tint = colors.error,
-            modifier = Modifier.size(14.dp),
-          )
-        }
-      }
-      val isConditionallyShown = form.isShownConditionally(question)
-      Text(
-        text =
-          form.describeRelevance(question, datasets)
-            ?: stringResource(Res.string.formeditor_always_shown),
-        style = MaterialTheme.typography.labelSmall,
-        color =
-          when {
-            isSelected -> colors.onSecondaryContainer
-            isConditionallyShown -> colors.primary
-            else -> colors.onSurfaceVariant
-          },
-        fontWeight = if (isConditionallyShown) FontWeight.Bold else FontWeight.Normal,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+      ScreenPreviewCardHeader(
+        index = index,
+        question = question,
+        form = form,
+        isSelected = isSelected,
+        isDragged = isDragged,
+        isLinked = isLinked,
+        hasIssues = hasIssues,
+        showDragHandle = showDragHandle,
+      )
+      ScreenPreviewRelevanceLabel(
+        form = form,
+        question = question,
+        datasets = datasets,
+        isSelected = isSelected,
       )
 
       MiniScreen(
@@ -220,34 +146,159 @@ internal fun ScreenPreviewCard(
         modifier = Modifier.weight(1f).fillMaxWidth(),
       )
 
-      val validationSummary =
-        validationSummaryText(question.type, question.validation)?.resolve()?.takeIf {
-          it.isNotBlank()
+      ScreenPreviewCardFooter(question = question, isSelected = isSelected)
+    }
+  }
+}
+
+private fun Modifier.trackHover(onHoveredChange: (Boolean) -> Unit): Modifier =
+  pointerInput(Unit) {
+    awaitPointerEventScope {
+      while (true) {
+        when (awaitPointerEvent().type) {
+          PointerEventType.Enter -> onHoveredChange(true)
+          PointerEventType.Exit -> onHoveredChange(false)
         }
-      Text(
-        text =
-          buildString {
-            if (question.required) {
-              append(
-                stringResource(
-                  Res.string.formeditor_question_type_required,
-                  stringResource(question.type.labelRes),
-                )
-              )
-            } else {
-              append(stringResource(question.type.labelRes))
-            }
-            if (validationSummary != null) {
-              append(" · ")
-              append(validationSummary)
-            }
+      }
+    }
+  }
+
+@Composable
+private fun ScreenPreviewRelevanceLabel(
+  form: EditorForm,
+  question: EditorQuestion,
+  datasets: List<EditorDataset>,
+  isSelected: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  val isConditionallyShown = form.isShownConditionally(question)
+  Text(
+    text =
+      form.describeRelevance(question, datasets)
+        ?: stringResource(Res.string.formeditor_always_shown),
+    style = MaterialTheme.typography.labelSmall,
+    color =
+      when {
+        isSelected -> colors.onSecondaryContainer
+        isConditionallyShown -> colors.primary
+        else -> colors.onSurfaceVariant
+      },
+    fontWeight = if (isConditionallyShown) FontWeight.Bold else FontWeight.Normal,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+  )
+}
+
+@Composable
+private fun screenPreviewBorderColor(
+  isDragged: Boolean,
+  hasIssues: Boolean,
+  isSelected: Boolean,
+  isHoverHighlighted: Boolean,
+): androidx.compose.ui.graphics.Color {
+  val colors = MaterialTheme.colorScheme
+  return when {
+    isDragged -> colors.outline
+    hasIssues -> colors.error
+    isSelected -> colors.secondary
+    isHoverHighlighted -> colors.primary.copy(alpha = 0.65f)
+    else -> colors.outlineVariant
+  }
+}
+
+@Composable
+private fun ScreenPreviewCardHeader(
+  index: Int,
+  question: EditorQuestion,
+  form: EditorForm,
+  isSelected: Boolean,
+  isDragged: Boolean,
+  isLinked: Boolean,
+  hasIssues: Boolean,
+  showDragHandle: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    if (showDragHandle) {
+      Icon(
+        Icons.Outlined.DragIndicator,
+        contentDescription = stringResource(Res.string.formeditor_drag_to_reorder),
+        tint =
+          when {
+            isSelected -> colors.onSecondaryContainer
+            isDragged -> colors.onSurface
+            else -> colors.onSurfaceVariant
           },
-        style = MaterialTheme.typography.labelSmall,
-        color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        modifier = Modifier.size(16.dp).pointerHoverIcon(GrabPointerIcon),
+      )
+    }
+    TonalBadge(
+      text = stringResource(Res.string.formeditor_question_number_badge, index + 1),
+      tone = BadgeTone.NEUTRAL,
+    )
+    val section = if (question.sectionId.isNotBlank()) form.section(question.sectionId) else null
+    if (section != null) {
+      TonalBadge(
+        text = if (section.repeatable) "↻ ${section.title}" else "▤ ${section.title}",
+        tone = if (section.repeatable) BadgeTone.PRIMARY else BadgeTone.SECONDARY,
+      )
+    }
+    Icon(
+      questionTypeIcon(question.type),
+      contentDescription = null,
+      modifier = Modifier.size(14.dp),
+      tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+    )
+    Text(
+      text = stringResource(question.type.labelRes),
+      style = MaterialTheme.typography.labelSmall,
+      color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+      modifier = Modifier.weight(1f),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    if (isLinked) {
+      Icon(
+        Icons.Outlined.Link,
+        contentDescription = stringResource(Res.string.formeditor_linked_to_standard_field),
+        tint = if (isSelected) colors.onSecondaryContainer else colors.primary,
+        modifier = Modifier.size(14.dp),
+      )
+    }
+    if (hasIssues) {
+      Icon(
+        Icons.Outlined.Warning,
+        contentDescription = stringResource(Res.string.formeditor_has_issues),
+        tint = colors.error,
+        modifier = Modifier.size(14.dp),
       )
     }
   }
+}
+
+@Composable
+private fun ScreenPreviewCardFooter(question: EditorQuestion, isSelected: Boolean) {
+  val colors = MaterialTheme.colorScheme
+  val validationSummary =
+    validationSummaryText(question.type, question.validation)?.resolve()?.takeIf { it.isNotBlank() }
+  val typeText = stringResource(question.type.labelRes)
+  val baseText =
+    if (question.required) {
+      stringResource(Res.string.formeditor_question_type_required, typeText)
+    } else {
+      typeText
+    }
+  Text(
+    text = if (validationSummary != null) "$baseText · $validationSummary" else baseText,
+    style = MaterialTheme.typography.labelSmall,
+    color = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+  )
 }

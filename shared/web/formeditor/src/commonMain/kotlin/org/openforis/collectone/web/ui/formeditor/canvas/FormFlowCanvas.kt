@@ -136,39 +136,17 @@ private fun FlowCanvas(
   val selectedSlot =
     if (uiState.selectedIndex >= 0) FormFlowGraph.questionSlot(uiState.selectedIndex) else -1
 
-  // Keep the selected screen in view (e.g. after adding or reordering). This jumps rather than
-  // animating: while an animated scroll is in progress the scroll container consumes the next
-  // pointer down to stop it, which swallowed the user's next click on a screen card.
-  LaunchedEffect(selectedSlot, layout.slotCount) {
-    if (selectedSlot >= 0) {
-      val left = with(density) { (layout.x(selectedSlot) - SlotGap).roundToPx() }
-      val right = with(density) { (layout.x(selectedSlot) + CardWidth + SlotGap).roundToPx() }
-      val viewportEnd = horizontalScroll.value + horizontalScroll.viewportSize
-      when {
-        left < horizontalScroll.value -> horizontalScroll.scrollTo(left.coerceAtLeast(0))
-        right > viewportEnd && horizontalScroll.viewportSize > 0 ->
-          horizontalScroll.scrollTo(right - horizontalScroll.viewportSize)
-      }
-    }
-  }
+  FlowCanvasScrollToSelectionEffect(selectedSlot, layout, horizontalScroll)
 
-  val colors = MaterialTheme.colorScheme
   val drag = remember { DragReorderState() }
   var isPanning by remember { mutableStateOf(false) }
   var isCanvasHovered by remember { mutableStateOf(false) }
   val isGrabbing = isPanning || drag.isDragging
-  val showGrab = isCanvasHovered && uiState.isEnabledOnPreviewTarget
-  DisposableEffect(showGrab) {
-    if (showGrab) showPlatformGrabCursor(true)
-    onDispose { if (showGrab) showPlatformGrabCursor(false) }
-  }
-  DisposableEffect(isGrabbing) {
-    if (isGrabbing) showPlatformGrabbingCursor(true)
-    onDispose { if (isGrabbing) showPlatformGrabbingCursor(false) }
-  }
-  val pitchPx = with(density) { (CardWidth + SlotGap).toPx() }
+  FlowCanvasCursorEffects(
+    showGrab = isCanvasHovered && uiState.isEnabledOnPreviewTarget,
+    isGrabbing = isGrabbing,
+  )
   val cardWidthPx = with(density) { CardWidth.toPx() }
-  val edgeZonePx = with(density) { 56.dp.toPx() }
   val edgeAlpha by animateFloatAsState(if (drag.isDragging) 0.15f else 1f)
   val verticalScroll = rememberScrollState()
 
@@ -181,272 +159,436 @@ private fun FlowCanvas(
     if (draggingSlot >= 0) with(density) { layout.x(draggingSlot).toPx() } else 0f
   val draggedCenterXDp =
     with(density) { (draggingSlotLeftPx + drag.offset + cardWidthPx / 2).toDp() }
-
   val hoveredSectionId: String? =
     if (drag.isDragging) layout.hoveredSectionId(drag.targetIndex, draggedCenterXDp) else null
-  androidx.compose.runtime.CompositionLocalProvider(
-    LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes
-  ) {
+
+  CompositionLocalProvider(LocalDisabledQuestionTypes provides uiState.disabledQuestionTypes) {
     Box(
       modifier =
-        modifier
-          .pointerHoverIcon(
-            icon = if (isGrabbing) GrabbingPointerIcon else GrabPointerIcon,
-            overrideDescendants = isGrabbing,
-          )
-          .pointerInput(Unit) {
-            awaitPointerEventScope {
-              while (true) {
-                val event = awaitPointerEvent()
-                when (event.type) {
-                  PointerEventType.Enter -> isCanvasHovered = true
-                  PointerEventType.Exit -> isCanvasHovered = false
-                }
-              }
-            }
-          }
-          .horizontalScroll(horizontalScroll)
-          .verticalScroll(verticalScroll)
-          .pointerInput(drag.isDragging) {
-            // Pans the canvas. Like screen reordering, a pan only starts past [MouseDragSlop]:
-            // Compose's default mouse slop (0.125 dp) turned slightly-moving clicks on screen cards
-            // into pans that cancelled the click.
-            if (!drag.isDragging) {
-              awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val (start, travel) =
-                  awaitDragPastSlop(down, dragSlopFor(down), DragAxis.HORIZONTAL)
-                    ?: return@awaitEachGesture
-                isPanning = true
-                try {
-                  horizontalScroll.dispatchRawDelta(-travel.x)
-                  verticalScroll.dispatchRawDelta(-travel.y)
-                  horizontalDrag(start.id) { change ->
-                    val delta = change.positionChange()
-                    horizontalScroll.dispatchRawDelta(-delta.x)
-                    verticalScroll.dispatchRawDelta(-delta.y)
-                    change.consume()
-                  }
-                } finally {
-                  isPanning = false
-                }
-              }
-            }
-          }
+        modifier.flowCanvasInteractions(
+          isGrabbing = isGrabbing,
+          isDragging = drag.isDragging,
+          horizontalScroll = horizontalScroll,
+          verticalScroll = verticalScroll,
+          onHoveredChange = { isCanvasHovered = it },
+          onPanningChange = { isPanning = it },
+        )
     ) {
       // Clicking empty canvas selects the Form itself, showing Form properties.
-      Box(
-        modifier =
-          Modifier.width(layout.totalWidth)
-            .height(layout.totalHeight)
-            .backdropClickable(
-              indication = null,
-              interactionSource = remember { MutableInteractionSource() },
-              onClick = selectionActions::selectForm,
-            )
-      ) {
-        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = edgeAlpha }) {
-          edges.forEach { edge ->
-            val highlighted =
-              selectedSlot >= 0 && (edge.from == selectedSlot || edge.to == selectedSlot)
-            val baseColor =
-              when (edge.kind) {
-                FlowEdgeKind.NEXT -> colors.outline
-                FlowEdgeKind.CONDITIONAL -> colors.primary
-                FlowEdgeKind.SKIP -> colors.tertiary
-              }
-            val color =
-              if (selectedSlot >= 0 && !highlighted) baseColor.copy(alpha = 0.45f) else baseColor
-            drawFlowEdge(edge, layout, color, strokeWidthDp = if (highlighted) 3.dp else 2.dp)
-          }
-        }
-
-        // Section visual grouping frames
-        FlowSectionFrames(
-          uiState = uiState,
-          layout = layout,
-          hoveredSectionId = hoveredSectionId,
-          selectionActions = selectionActions,
-          questionActions = questionActions,
-          sectionActions = sectionActions,
-        )
-
-        // Condition pills on conditional flow edges
-        FlowConditionPills(uiState = uiState, edges = edges, layout = layout)
-
-        LaunchButtonNode(
-          text =
-            form.effectiveCtaLabel.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-          modifier = Modifier.offset(layout.x(0), layout.top(0)),
-          isSelected = uiState.isFormSelected,
-          onClick = selectionActions::selectForm,
-        )
-
-        val handleAddSection: (Int?) -> Unit = { idx ->
-          val secId = sectionActions.addSection("Section", repeatable = false, atIndex = idx)
-          selectionActions.selectSection(secId)
-        }
-        val handleAddRepeatedSection: (Int?) -> Unit = { idx ->
-          val secId = sectionActions.addSection("Section", repeatable = true, atIndex = idx)
-          selectionActions.selectSection(secId)
-        }
-
-        // Hoverable "+" between Start and Q1 (or Q0)
-        if (!uiState.isReadOnly) {
-          AddQuestionAffordance(
-            centerX = layout.x(0) + layout.width(0) + SlotGap / 2,
-            centerY = layout.midY,
-            atIndex = 0,
-            onAdd = { type, idx -> questionActions.addQuestion(type, idx, sectionId = "") },
-            onAddSection = handleAddSection,
-            onAddRepeatedSection = handleAddRepeatedSection,
-            alwaysVisible = false,
-          )
-        }
-
-        form.questions.forEachIndexed { index, question ->
-          val slot = FormFlowGraph.questionSlot(index)
-          key(question.key) {
-            val isDragged = drag.draggingKey == question.key
-            val shift by
-              animateFloatAsState(
-                targetValue = drag.shiftFor(index) * pitchPx,
-                animationSpec = if (drag.isDragging) spring() else snap(),
-              )
-            val slotLeftPx = with(density) { layout.x(slot).toPx() }
-            val baseCardModifier =
-              Modifier.offset(layout.x(slot), layout.top(slot))
-                .zIndex(if (isDragged) 1f else 0f)
-                .graphicsLayer {
-                  translationX = if (isDragged) drag.offset else shift
-                  val lift = if (isDragged) 1.04f else 1f
-                  scaleX = lift
-                  scaleY = lift
-                  shadowElevation = if (isDragged) 12.dp.toPx() else 0f
-                }
-            ScreenPreviewCard(
-              index = index,
-              question = question,
-              form = form,
-              datasets = uiState.datasets,
-              isSelected = question.key == uiState.selectedKey,
-              hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
-              isLinked = question.conceptLink != null,
-              isDragged = isDragged,
-              showDragHandle = !uiState.isReadOnly,
-              activeLanguage = uiState.activeLanguage,
-              defaultLanguage = uiState.defaultLanguage,
-              onClick = { selectionActions.select(question.key) },
-              modifier =
-                if (uiState.isReadOnly) {
-                  baseCardModifier
-                } else {
-                  baseCardModifier.dragToReorder(
-                    state = drag,
-                    key = question.key,
-                    index = index,
-                    count = form.questions.size,
-                    pitchPx = pitchPx,
-                    axis = DragAxis.HORIZONTAL,
-                    onMove = { key, to ->
-                      questionActions.moveQuestionTo(
-                        key,
-                        to,
-                        targetSectionId = hoveredSectionId ?: "",
-                      )
-                      selectionActions.select(key)
-                    },
-                    autoScroll = {
-                      val left = slotLeftPx + drag.offset - horizontalScroll.value
-                      val viewport = horizontalScroll.viewportSize.toFloat()
-                      val step =
-                        when {
-                          left < edgeZonePx -> -24f
-                          left + cardWidthPx > viewport - edgeZonePx -> 24f
-                          else -> 0f
-                        }
-                      if (step == 0f) 0f else horizontalScroll.dispatchRawDelta(step)
-                    },
-                  )
-                },
-            )
-
-            // Hover-only insertion affordance between question screens
-            if (!uiState.isReadOnly) {
-              AddQuestionAffordance(
-                centerX = layout.x(slot) + layout.width(slot) + SlotGap / 2,
-                centerY = layout.top(slot) + layout.height(slot) / 2,
-                atIndex = index + 1,
-                onAdd = { type, idx ->
-                  questionActions.addQuestion(type, idx, sectionId = question.sectionId)
-                },
-                onAddSection = handleAddSection,
-                onAddRepeatedSection = handleAddRepeatedSection,
-                alwaysVisible = false,
-              )
-            }
-          }
-        }
-        if (!uiState.isReadOnly) {
-          val lastEndSectionId = form.sections.lastOrNull()?.id
-          GhostQuestionCard(
-            atIndex = form.questions.size,
-            onAdd = { type, idx ->
-              questionActions.addQuestion(
-                type,
-                idx,
-                sectionId = "",
-                afterSectionId = lastEndSectionId,
-              )
-            },
-            onAddSection = { idx ->
-              val secId =
-                sectionActions.addSection(
-                  "Section",
-                  repeatable = false,
-                  atIndex = idx,
-                  afterSectionId = lastEndSectionId,
-                )
-              selectionActions.selectSection(secId)
-            },
-            onAddRepeatedSection = { idx ->
-              val secId =
-                sectionActions.addSection(
-                  "Section",
-                  repeatable = true,
-                  atIndex = idx,
-                  afterSectionId = lastEndSectionId,
-                )
-              selectionActions.selectSection(secId)
-            },
-            modifier = Modifier.offset(layout.ghostX, layout.cardTop),
-          )
-        }
-
-        // Drop indicator between question cards while dragging
-        FlowDropIndicator(uiState = uiState, drag = drag, layout = layout)
-
-        TerminalNode(
-          text = stringResource(Res.string.formeditor_review_and_submit),
-          isSelected = uiState.isFormSelected,
-          onClick = selectionActions::selectForm,
-          modifier = Modifier.offset(layout.x(layout.endSlot), layout.top(layout.endSlot)),
-        )
-        Text(
-          text = SaveToRules.outcome(form, uiState.saveTarget),
-          style = MaterialTheme.typography.labelSmall,
-          color = colors.onSurfaceVariant,
-          textAlign = TextAlign.Center,
-          modifier =
-            Modifier.offset(
-                layout.x(layout.endSlot) - SlotGap / 2,
-                layout.top(layout.endSlot) + TerminalHeight + 8.dp,
-              )
-              .width(TerminalWidth + SlotGap),
-        )
-      }
+      FlowCanvasBoard(
+        uiState = uiState,
+        edges = edges,
+        layout = layout,
+        selectedSlot = selectedSlot,
+        edgeAlpha = edgeAlpha,
+        drag = drag,
+        hoveredSectionId = hoveredSectionId,
+        horizontalScroll = horizontalScroll,
+        selectionActions = selectionActions,
+        questionActions = questionActions,
+        sectionActions = sectionActions,
+      )
     }
   }
+}
+
+@Composable
+private fun FlowCanvasBoard(
+  uiState: FormEditorUiState,
+  edges: List<FlowEdge>,
+  layout: FlowLayout,
+  selectedSlot: Int,
+  edgeAlpha: Float,
+  drag: DragReorderState,
+  hoveredSectionId: String?,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+) {
+  val form = uiState.form
+  val colors = MaterialTheme.colorScheme
+  Box(
+    modifier =
+      Modifier.width(layout.totalWidth)
+        .height(layout.totalHeight)
+        .backdropClickable(
+          indication = null,
+          interactionSource = remember { MutableInteractionSource() },
+          onClick = selectionActions::selectForm,
+        )
+  ) {
+    FlowCanvasEdgesLayer(
+      edges = edges,
+      layout = layout,
+      selectedSlot = selectedSlot,
+      edgeAlpha = edgeAlpha,
+    )
+    FlowSectionFrames(
+      uiState = uiState,
+      layout = layout,
+      hoveredSectionId = hoveredSectionId,
+      selectionActions = selectionActions,
+      questionActions = questionActions,
+      sectionActions = sectionActions,
+    )
+    FlowConditionPills(uiState = uiState, edges = edges, layout = layout)
+    LaunchButtonNode(
+      text = form.effectiveCtaLabel.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      modifier = Modifier.offset(layout.x(0), layout.top(0)),
+      isSelected = uiState.isFormSelected,
+      onClick = selectionActions::selectForm,
+    )
+    FlowCanvasQuestionCards(
+      uiState = uiState,
+      layout = layout,
+      drag = drag,
+      hoveredSectionId = hoveredSectionId,
+      horizontalScroll = horizontalScroll,
+      selectionActions = selectionActions,
+      questionActions = questionActions,
+      sectionActions = sectionActions,
+    )
+    FlowDropIndicator(uiState = uiState, drag = drag, layout = layout)
+    TerminalNode(
+      text = stringResource(Res.string.formeditor_review_and_submit),
+      isSelected = uiState.isFormSelected,
+      onClick = selectionActions::selectForm,
+      modifier = Modifier.offset(layout.x(layout.endSlot), layout.top(layout.endSlot)),
+    )
+    Text(
+      text = SaveToRules.outcome(form, uiState.saveTarget),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+      modifier =
+        Modifier.offset(
+            layout.x(layout.endSlot) - SlotGap / 2,
+            layout.top(layout.endSlot) + TerminalHeight + 8.dp,
+          )
+          .width(TerminalWidth + SlotGap),
+    )
+  }
+}
+
+@Composable
+private fun FlowCanvasScrollToSelectionEffect(
+  selectedSlot: Int,
+  layout: FlowLayout,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+) {
+  val density = LocalDensity.current
+  // Keep the selected screen in view (e.g. after adding or reordering). This jumps rather than
+  // animating: while an animated scroll is in progress the scroll container consumes the next
+  // pointer down to stop it, which swallowed the user's next click on a screen card.
+  LaunchedEffect(selectedSlot, layout.slotCount) {
+    if (selectedSlot < 0) return@LaunchedEffect
+    val left = with(density) { (layout.x(selectedSlot) - SlotGap).roundToPx() }
+    val right = with(density) { (layout.x(selectedSlot) + CardWidth + SlotGap).roundToPx() }
+    val viewportEnd = horizontalScroll.value + horizontalScroll.viewportSize
+    when {
+      left < horizontalScroll.value -> horizontalScroll.scrollTo(left.coerceAtLeast(0))
+      right > viewportEnd && horizontalScroll.viewportSize > 0 ->
+        horizontalScroll.scrollTo(right - horizontalScroll.viewportSize)
+    }
+  }
+}
+
+@Composable
+private fun FlowCanvasCursorEffects(showGrab: Boolean, isGrabbing: Boolean) {
+  DisposableEffect(showGrab) {
+    if (showGrab) showPlatformGrabCursor(true)
+    onDispose { if (showGrab) showPlatformGrabCursor(false) }
+  }
+  DisposableEffect(isGrabbing) {
+    if (isGrabbing) showPlatformGrabbingCursor(true)
+    onDispose { if (isGrabbing) showPlatformGrabbingCursor(false) }
+  }
+}
+
+private fun Modifier.flowCanvasInteractions(
+  isGrabbing: Boolean,
+  isDragging: Boolean,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+  verticalScroll: androidx.compose.foundation.ScrollState,
+  onHoveredChange: (Boolean) -> Unit,
+  onPanningChange: (Boolean) -> Unit,
+): Modifier =
+  this.pointerHoverIcon(
+      icon = if (isGrabbing) GrabbingPointerIcon else GrabPointerIcon,
+      overrideDescendants = isGrabbing,
+    )
+    .pointerInput(Unit) {
+      awaitPointerEventScope {
+        while (true) {
+          when (awaitPointerEvent().type) {
+            PointerEventType.Enter -> onHoveredChange(true)
+            PointerEventType.Exit -> onHoveredChange(false)
+          }
+        }
+      }
+    }
+    .horizontalScroll(horizontalScroll)
+    .verticalScroll(verticalScroll)
+    .pointerInput(isDragging) {
+      // Pans the canvas. Like screen reordering, a pan only starts past [MouseDragSlop]:
+      // Compose's default mouse slop (0.125 dp) turned slightly-moving clicks on screen cards
+      // into pans that cancelled the click.
+      if (isDragging) return@pointerInput
+      awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        val (start, travel) =
+          awaitDragPastSlop(down, dragSlopFor(down), DragAxis.HORIZONTAL) ?: return@awaitEachGesture
+        onPanningChange(true)
+        try {
+          horizontalScroll.dispatchRawDelta(-travel.x)
+          verticalScroll.dispatchRawDelta(-travel.y)
+          horizontalDrag(start.id) { change ->
+            val delta = change.positionChange()
+            horizontalScroll.dispatchRawDelta(-delta.x)
+            verticalScroll.dispatchRawDelta(-delta.y)
+            change.consume()
+          }
+        } finally {
+          onPanningChange(false)
+        }
+      }
+    }
+
+@Composable
+private fun FlowCanvasEdgesLayer(
+  edges: List<FlowEdge>,
+  layout: FlowLayout,
+  selectedSlot: Int,
+  edgeAlpha: Float,
+) {
+  val colors = MaterialTheme.colorScheme
+  Canvas(modifier = Modifier.fillMaxSize().graphicsLayer { alpha = edgeAlpha }) {
+    edges.forEach { edge ->
+      val highlighted = selectedSlot >= 0 && (edge.from == selectedSlot || edge.to == selectedSlot)
+      val baseColor =
+        when (edge.kind) {
+          FlowEdgeKind.NEXT -> colors.outline
+          FlowEdgeKind.CONDITIONAL -> colors.primary
+          FlowEdgeKind.SKIP -> colors.tertiary
+        }
+      val color =
+        if (selectedSlot >= 0 && !highlighted) baseColor.copy(alpha = 0.45f) else baseColor
+      drawFlowEdge(edge, layout, color, strokeWidthDp = if (highlighted) 3.dp else 2.dp)
+    }
+  }
+}
+
+@Composable
+private fun FlowCanvasQuestionCards(
+  uiState: FormEditorUiState,
+  layout: FlowLayout,
+  drag: DragReorderState,
+  hoveredSectionId: String?,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+) {
+  val form = uiState.form
+  val density = LocalDensity.current
+  val pitchPx = with(density) { (CardWidth + SlotGap).toPx() }
+  val cardWidthPx = with(density) { CardWidth.toPx() }
+  val edgeZonePx = with(density) { 56.dp.toPx() }
+  val handleAddSection: (Int?) -> Unit = { idx ->
+    selectionActions.selectSection(sectionActions.addSection("Section", false, atIndex = idx))
+  }
+  val handleAddRepeatedSection: (Int?) -> Unit = { idx ->
+    selectionActions.selectSection(sectionActions.addSection("Section", true, atIndex = idx))
+  }
+
+  // Hoverable "+" between Start and Q1 (or Q0)
+  if (!uiState.isReadOnly) {
+    AddQuestionAffordance(
+      centerX = layout.x(0) + layout.width(0) + SlotGap / 2,
+      centerY = layout.midY,
+      atIndex = 0,
+      onAdd = { type, idx -> questionActions.addQuestion(type, idx, sectionId = "") },
+      onAddSection = handleAddSection,
+      onAddRepeatedSection = handleAddRepeatedSection,
+      alwaysVisible = false,
+    )
+  }
+
+  form.questions.forEachIndexed { index, question ->
+    val slot = FormFlowGraph.questionSlot(index)
+    key(question.key) {
+      FlowCanvasQuestionCardItem(
+        index = index,
+        slot = slot,
+        question = question,
+        uiState = uiState,
+        layout = layout,
+        drag = drag,
+        hoveredSectionId = hoveredSectionId,
+        horizontalScroll = horizontalScroll,
+        pitchPx = pitchPx,
+        cardWidthPx = cardWidthPx,
+        edgeZonePx = edgeZonePx,
+        selectionActions = selectionActions,
+        questionActions = questionActions,
+        handleAddSection = handleAddSection,
+        handleAddRepeatedSection = handleAddRepeatedSection,
+      )
+    }
+  }
+  if (!uiState.isReadOnly) {
+    FlowCanvasGhostCard(form, layout, selectionActions, questionActions, sectionActions)
+  }
+}
+
+@Composable
+private fun FlowCanvasQuestionCardItem(
+  index: Int,
+  slot: Int,
+  question: org.openforis.collectone.app.domain.model.editor.EditorQuestion,
+  uiState: FormEditorUiState,
+  layout: FlowLayout,
+  drag: DragReorderState,
+  hoveredSectionId: String?,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+  pitchPx: Float,
+  cardWidthPx: Float,
+  edgeZonePx: Float,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  handleAddSection: (Int?) -> Unit,
+  handleAddRepeatedSection: (Int?) -> Unit,
+) {
+  val form = uiState.form
+  val density = LocalDensity.current
+  val isDragged = drag.draggingKey == question.key
+  val shift by
+    animateFloatAsState(
+      targetValue = drag.shiftFor(index) * pitchPx,
+      animationSpec = if (drag.isDragging) spring() else snap(),
+    )
+  val slotLeftPx = with(density) { layout.x(slot).toPx() }
+  val baseCardModifier =
+    Modifier.offset(layout.x(slot), layout.top(slot))
+      .zIndex(if (isDragged) 1f else 0f)
+      .graphicsLayer {
+        translationX = if (isDragged) drag.offset else shift
+        val lift = if (isDragged) 1.04f else 1f
+        scaleX = lift
+        scaleY = lift
+        shadowElevation = if (isDragged) 12.dp.toPx() else 0f
+      }
+  val cardModifier =
+    if (uiState.isReadOnly) {
+      baseCardModifier
+    } else {
+      baseCardModifier.dragToReorder(
+        state = drag,
+        key = question.key,
+        index = index,
+        count = form.questions.size,
+        pitchPx = pitchPx,
+        axis = DragAxis.HORIZONTAL,
+        onMove = { key, to ->
+          questionActions.moveQuestionTo(key, to, targetSectionId = hoveredSectionId ?: "")
+          selectionActions.select(key)
+        },
+        autoScroll = {
+          dispatchHorizontalAutoScroll(
+            slotLeftPx = slotLeftPx,
+            dragOffset = drag.offset,
+            cardWidthPx = cardWidthPx,
+            edgeZonePx = edgeZonePx,
+            horizontalScroll = horizontalScroll,
+          )
+        },
+      )
+    }
+  ScreenPreviewCard(
+    index = index,
+    question = question,
+    form = form,
+    datasets = uiState.datasets,
+    isSelected = question.key == uiState.selectedKey,
+    hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
+    isLinked = question.conceptLink != null,
+    isDragged = isDragged,
+    showDragHandle = !uiState.isReadOnly,
+    activeLanguage = uiState.activeLanguage,
+    defaultLanguage = uiState.defaultLanguage,
+    onClick = { selectionActions.select(question.key) },
+    modifier = cardModifier,
+  )
+  if (!uiState.isReadOnly) {
+    AddQuestionAffordance(
+      centerX = layout.x(slot) + layout.width(slot) + SlotGap / 2,
+      centerY = layout.top(slot) + layout.height(slot) / 2,
+      atIndex = index + 1,
+      onAdd = { type, idx ->
+        questionActions.addQuestion(type, idx, sectionId = question.sectionId)
+      },
+      onAddSection = handleAddSection,
+      onAddRepeatedSection = handleAddRepeatedSection,
+      alwaysVisible = false,
+    )
+  }
+}
+
+private fun dispatchHorizontalAutoScroll(
+  slotLeftPx: Float,
+  dragOffset: Float,
+  cardWidthPx: Float,
+  edgeZonePx: Float,
+  horizontalScroll: androidx.compose.foundation.ScrollState,
+): Float {
+  val left = slotLeftPx + dragOffset - horizontalScroll.value
+  val viewport = horizontalScroll.viewportSize.toFloat()
+  val step =
+    when {
+      left < edgeZonePx -> -24f
+      left + cardWidthPx > viewport - edgeZonePx -> 24f
+      else -> 0f
+    }
+  return if (step == 0f) 0f else horizontalScroll.dispatchRawDelta(step)
+}
+
+@Composable
+private fun FlowCanvasGhostCard(
+  form: org.openforis.collectone.app.domain.model.editor.EditorForm,
+  layout: FlowLayout,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+) {
+  val lastEndSectionId = form.sections.lastOrNull()?.id
+  GhostQuestionCard(
+    atIndex = form.questions.size,
+    onAdd = { type, idx ->
+      questionActions.addQuestion(type, idx, sectionId = "", afterSectionId = lastEndSectionId)
+    },
+    onAddSection = { idx ->
+      val secId =
+        sectionActions.addSection(
+          "Section",
+          repeatable = false,
+          atIndex = idx,
+          afterSectionId = lastEndSectionId,
+        )
+      selectionActions.selectSection(secId)
+    },
+    onAddRepeatedSection = { idx ->
+      val secId =
+        sectionActions.addSection(
+          "Section",
+          repeatable = true,
+          atIndex = idx,
+          afterSectionId = lastEndSectionId,
+        )
+      selectionActions.selectSection(secId)
+    },
+    modifier = Modifier.offset(layout.ghostX, layout.cardTop),
+  )
 }
 
 /** Marks where the dragged question would be dropped. */

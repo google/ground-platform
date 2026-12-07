@@ -88,110 +88,34 @@ internal fun DisplayLogicEditor(
     remember(key, sources.size, relevance != null) {
       mutableStateOf(false)
     }
-  val colors = MaterialTheme.colorScheme
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     SectionLabel(stringResource(Res.string.formeditor_display_logic))
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-      SegmentedButton(
-        selected = relevance == null && !showFirstQuestionNotice,
-        onClick = {
+    DisplayLogicModeToggle(
+      hasRelevance = relevance != null,
+      showFirstQuestionNotice = showFirstQuestionNotice,
+      enabled = !uiState.isReadOnly,
+      onAlwaysShow = {
+        showFirstQuestionNotice = false
+        actions.disableRelevance(key)
+      },
+      onShowOnlyIf = {
+        if (sources.isNotEmpty()) {
           showFirstQuestionNotice = false
-          actions.disableRelevance(key)
-        },
-        enabled = !uiState.isReadOnly,
-        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-        label = { Text(stringResource(Res.string.formeditor_always_show)) },
-      )
-      SegmentedButton(
-        selected = relevance != null || showFirstQuestionNotice,
-        onClick = {
-          if (sources.isNotEmpty()) {
-            showFirstQuestionNotice = false
-            if (relevance == null) actions.enableRelevance(key)
-          } else if (relevance == null) {
-            showFirstQuestionNotice = true
-          }
-        },
-        enabled = !uiState.isReadOnly,
-        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-        label = { Text(stringResource(Res.string.formeditor_show_only_if)) },
-      )
-    }
-    if (sources.isEmpty() && relevance == null) {
-      Surface(
-        color =
-          if (showFirstQuestionNotice) colors.secondaryContainer else colors.surfaceContainerHigh,
-        contentColor =
-          if (showFirstQuestionNotice) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        shape = MaterialTheme.shapes.small,
-        border =
-          BorderStroke(
-            1.dp,
-            if (showFirstQuestionNotice) colors.secondary else colors.outlineVariant,
-          ),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(12.dp),
-          verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            Icon(
-              Icons.Outlined.Info,
-              contentDescription = null,
-              modifier = Modifier.size(16.dp),
-            )
-            Text(
-              text = stringResource(Res.string.formeditor_first_screen_in_form),
-              style = MaterialTheme.typography.labelMedium,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-          Text(
-            text = stringResource(Res.string.formeditor_first_screen_display_logic_notice),
-            style = MaterialTheme.typography.bodySmall,
-          )
-          if (form.questions.size > 1 || !uiState.isReadOnly) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-              if (form.questions.size > 1) {
-                TextButton(
-                  onClick = {
-                    showFirstQuestionNotice = false
-                    selectionActions.select(form.questions[1].key)
-                  },
-                  contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                  Text(stringResource(Res.string.formeditor_select_question_2))
-                }
-                if (!uiState.isReadOnly) {
-                  TextButton(
-                    onClick = {
-                      showFirstQuestionNotice = false
-                      actions.moveQuestion(key, 1)
-                    },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                  ) {
-                    Text(stringResource(Res.string.formeditor_move_question_down))
-                  }
-                }
-              } else if (!uiState.isReadOnly) {
-                TextButton(
-                  onClick = {
-                    showFirstQuestionNotice = false
-                    actions.addQuestion(EditorQuestionType.TEXT, 1)
-                  },
-                  contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                  Text(stringResource(Res.string.formeditor_add_question_2))
-                }
-              }
-            }
-          }
+          if (relevance == null) actions.enableRelevance(key)
+        } else if (relevance == null) {
+          showFirstQuestionNotice = true
         }
-      }
+      },
+    )
+    if (sources.isEmpty() && relevance == null) {
+      FirstScreenDisplayLogicNotice(
+        uiState = uiState,
+        actions = actions,
+        selectionActions = selectionActions,
+        questionKey = key,
+        emphasized = showFirstQuestionNotice,
+        onDismissNotice = { showFirstQuestionNotice = false },
+      )
     }
     if (relevance != null) {
       ConditionRulePickers(
@@ -228,6 +152,109 @@ internal fun DisplayLogicEditor(
           )
         }
       }
+  }
+}
+
+@Composable
+private fun DisplayLogicModeToggle(
+  hasRelevance: Boolean,
+  showFirstQuestionNotice: Boolean,
+  enabled: Boolean,
+  onAlwaysShow: () -> Unit,
+  onShowOnlyIf: () -> Unit,
+) {
+  SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+    SegmentedButton(
+      selected = !hasRelevance && !showFirstQuestionNotice,
+      onClick = onAlwaysShow,
+      enabled = enabled,
+      shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+      label = { Text(stringResource(Res.string.formeditor_always_show)) },
+    )
+    SegmentedButton(
+      selected = hasRelevance || showFirstQuestionNotice,
+      onClick = onShowOnlyIf,
+      enabled = enabled,
+      shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+      label = { Text(stringResource(Res.string.formeditor_show_only_if)) },
+    )
+  }
+}
+
+@Composable
+private fun FirstScreenDisplayLogicNotice(
+  uiState: FormEditorUiState,
+  actions: QuestionActions,
+  selectionActions: FormSelectionActions,
+  questionKey: String,
+  emphasized: Boolean,
+  onDismissNotice: () -> Unit,
+) {
+  val form = uiState.form
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    color = if (emphasized) colors.secondaryContainer else colors.surfaceContainerHigh,
+    contentColor = if (emphasized) colors.onSecondaryContainer else colors.onSurfaceVariant,
+    shape = MaterialTheme.shapes.small,
+    border = BorderStroke(1.dp, if (emphasized) colors.secondary else colors.outlineVariant),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+        Text(
+          text = stringResource(Res.string.formeditor_first_screen_in_form),
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+        )
+      }
+      Text(
+        text = stringResource(Res.string.formeditor_first_screen_display_logic_notice),
+        style = MaterialTheme.typography.bodySmall,
+      )
+      if (form.questions.size > 1 || !uiState.isReadOnly) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          if (form.questions.size > 1) {
+            TextButton(
+              onClick = {
+                onDismissNotice()
+                selectionActions.select(form.questions[1].key)
+              },
+              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+              Text(stringResource(Res.string.formeditor_select_question_2))
+            }
+            if (!uiState.isReadOnly) {
+              TextButton(
+                onClick = {
+                  onDismissNotice()
+                  actions.moveQuestion(questionKey, 1)
+                },
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+              ) {
+                Text(stringResource(Res.string.formeditor_move_question_down))
+              }
+            }
+          } else if (!uiState.isReadOnly) {
+            TextButton(
+              onClick = {
+                onDismissNotice()
+                actions.addQuestion(EditorQuestionType.TEXT, 1)
+              },
+              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+              Text(stringResource(Res.string.formeditor_add_question_2))
+            }
+          }
+        }
+      }
+    }
   }
 }
 

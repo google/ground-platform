@@ -105,35 +105,14 @@ internal fun FormEditorToolbar(
     SaveAsTemplateDialog(uiState, templateActions, onDismiss = { savingTemplate = false })
   }
   if (confirmingDeleteForm && onDelete != null) {
-    AlertDialog(
-      onDismissRequest = { confirmingDeleteForm = false },
-      title = { Text(stringResource(Res.string.formeditor_delete_form_title)) },
-      text = {
-        Text(
-          stringResource(
-            Res.string.formeditor_delete_form_message,
-            uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-          )
-        )
+    DeleteFormConfirmationDialog(
+      formTitle =
+        uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      onConfirm = {
+        confirmingDeleteForm = false
+        onDelete()
       },
-      confirmButton = {
-        TextButton(
-          onClick = {
-            confirmingDeleteForm = false
-            onDelete()
-          }
-        ) {
-          Text(
-            stringResource(Res.string.formeditor_delete_form),
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { confirmingDeleteForm = false }) {
-          Text(stringResource(Res.string.formeditor_cancel))
-        }
-      },
+      onDismiss = { confirmingDeleteForm = false },
     )
   }
   Surface(
@@ -148,189 +127,264 @@ internal fun FormEditorToolbar(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column(modifier = Modifier.widthIn(max = if (isCompact) 200.dp else 300.dp)) {
-          Text(
-            text =
-              uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            text =
-              stringResource(
-                if (uiState.isTemplate) Res.string.formeditor_template_subtitle
-                else Res.string.formeditor_editor_subtitle
-              ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
+        FormEditorToolbarTitle(uiState = uiState, isCompact = isCompact)
         if (!uiState.isReadOnly) {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = undoRedoActions::undo, enabled = uiState.canUndo) {
-              Icon(
-                Icons.AutoMirrored.Outlined.Undo,
-                contentDescription = stringResource(Res.string.formeditor_undo),
-              )
-            }
-            IconButton(onClick = undoRedoActions::redo, enabled = uiState.canRedo) {
-              Icon(
-                Icons.AutoMirrored.Outlined.Redo,
-                contentDescription = stringResource(Res.string.formeditor_redo),
-              )
-            }
-          }
+          FormEditorUndoRedoButtons(uiState = uiState, undoRedoActions = undoRedoActions)
         }
         Spacer(Modifier.weight(1f))
         if (uiState.supportedLanguages.size > 1) {
           FormLanguageSelector(uiState, selectionActions)
         }
         // The linked map layer or data table is shown in Form settings, not here.
-        if (!isCompact) {
-          if (onCreateDataset != null) {
-            OutlinedButton(onClick = onCreateDataset) {
-              Icon(
-                Icons.Outlined.Layers,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(Modifier.width(6.dp))
-              Text(
-                stringResource(
-                  if (uiState.form.hasGeometry) Res.string.formeditor_create_map_layer
-                  else Res.string.formeditor_create_data_table
-                ),
-                softWrap = false,
-              )
-            }
-          }
-        }
-        // Every form action sits in this strip, in one button family: the platform toggle, then
-        // Preview (tonal), then Form settings (filled) as the trailing, primary action.
-        PreviewTargetToggle(uiState, selectionActions)
-        FilledTonalButton(onClick = previewActions::startPreview) {
-          Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(Res.string.formeditor_preview), softWrap = false)
-        }
-        if (!isCompact) {
-          Button(onClick = selectionActions::selectFormSettings) {
-            Icon(
-              Icons.Outlined.Settings,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.formeditor_form_settings), softWrap = false)
-          }
-        }
-        Box {
-          IconButton(onClick = { overflowExpanded = true }) {
-            Icon(
-              Icons.Outlined.MoreVert,
-              contentDescription = stringResource(Res.string.formeditor_more_options),
-            )
-          }
-          DropdownMenu(
-            expanded = overflowExpanded,
-            onDismissRequest = { overflowExpanded = false },
-          ) {
-            if (isCompact) {
-              DropdownMenuItem(
-                text = { Text(stringResource(Res.string.formeditor_form_settings)) },
-                leadingIcon = {
-                  Icon(
-                    Icons.Outlined.Settings,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                  )
-                },
-                onClick = {
-                  overflowExpanded = false
-                  selectionActions.selectFormSettings()
-                },
-              )
-              if (onCreateDataset != null) {
-                DropdownMenuItem(
-                  text = {
-                    Text(
-                      stringResource(
-                        if (uiState.form.hasGeometry) Res.string.formeditor_create_map_layer
-                        else Res.string.formeditor_create_data_table
-                      )
-                    )
-                  },
-                  leadingIcon = {
-                    Icon(
-                      Icons.Outlined.Layers,
-                      contentDescription = null,
-                      modifier = Modifier.size(18.dp),
-                    )
-                  },
-                  onClick = {
-                    overflowExpanded = false
-                    onCreateDataset()
-                  },
-                )
-              }
-            }
-            DropdownMenuItem(
-              text = { Text(stringResource(Res.string.formeditor_download_xforms_xml)) },
-              leadingIcon = {
-                Icon(
-                  Icons.Outlined.Description,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-              },
-              onClick = {
-                overflowExpanded = false
-                val baseName =
-                  slugify(uiState.form.title.ifBlank { uiState.form.formId }, fallback = "form")
-                downloadTextFile(
-                  fileName = "$baseName.xml",
-                  mimeType = "application/xml",
-                  content = uiState.xformsXml,
-                )
-              },
-            )
-            // A template is already in the library.
-            if (!uiState.isTemplate) {
-              SaveAsTemplateMenuItem(uiState) {
-                overflowExpanded = false
-                savingTemplate = true
-              }
-            }
-            if (onDelete != null) {
-              DropdownMenuItem(
-                text = {
-                  Text(
-                    stringResource(Res.string.formeditor_delete_form),
-                    color = MaterialTheme.colorScheme.error,
-                  )
-                },
-                leadingIcon = {
-                  Icon(
-                    Icons.Outlined.Delete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(18.dp),
-                  )
-                },
-                onClick = {
-                  overflowExpanded = false
-                  confirmingDeleteForm = true
-                },
-              )
-            }
-          }
-        }
+        FormEditorToolbarActionButtons(
+          uiState = uiState,
+          isCompact = isCompact,
+          selectionActions = selectionActions,
+          previewActions = previewActions,
+          onCreateDataset = onCreateDataset,
+        )
+        FormEditorOverflowMenu(
+          uiState = uiState,
+          isCompact = isCompact,
+          expanded = overflowExpanded,
+          onExpandedChange = { overflowExpanded = it },
+          selectionActions = selectionActions,
+          onCreateDataset = onCreateDataset,
+          onSaveAsTemplate = { savingTemplate = true },
+          onRequestDelete = onDelete?.let { { confirmingDeleteForm = true } },
+        )
       }
     }
+  }
+}
+
+@Composable
+private fun FormEditorToolbarActionButtons(
+  uiState: FormEditorUiState,
+  isCompact: Boolean,
+  selectionActions: FormSelectionActions,
+  previewActions: PreviewActions,
+  onCreateDataset: (() -> Unit)?,
+) {
+  if (!isCompact && onCreateDataset != null) {
+    OutlinedButton(onClick = onCreateDataset) {
+      Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(6.dp))
+      Text(
+        stringResource(
+          if (uiState.form.hasGeometry) Res.string.formeditor_create_map_layer
+          else Res.string.formeditor_create_data_table
+        ),
+        softWrap = false,
+      )
+    }
+  }
+  // Every form action sits in this strip, in one button family: the platform toggle, then
+  // Preview (tonal), then Form settings (filled) as the trailing, primary action.
+  PreviewTargetToggle(uiState, selectionActions)
+  FilledTonalButton(onClick = previewActions::startPreview) {
+    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(6.dp))
+    Text(stringResource(Res.string.formeditor_preview), softWrap = false)
+  }
+  if (!isCompact) {
+    Button(onClick = selectionActions::selectFormSettings) {
+      Icon(
+        Icons.Outlined.Settings,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(Modifier.width(6.dp))
+      Text(stringResource(Res.string.formeditor_form_settings), softWrap = false)
+    }
+  }
+}
+
+@Composable
+private fun DeleteFormConfirmationDialog(
+  formTitle: String,
+  onConfirm: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.formeditor_delete_form_title)) },
+    text = { Text(stringResource(Res.string.formeditor_delete_form_message, formTitle)) },
+    confirmButton = {
+      TextButton(onClick = onConfirm) {
+        Text(
+          stringResource(Res.string.formeditor_delete_form),
+          color = MaterialTheme.colorScheme.error,
+        )
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_cancel)) }
+    },
+  )
+}
+
+@Composable
+private fun FormEditorToolbarTitle(uiState: FormEditorUiState, isCompact: Boolean) {
+  Column(modifier = Modifier.widthIn(max = if (isCompact) 200.dp else 300.dp)) {
+    Text(
+      text = uiState.form.title.ifBlank { stringResource(Res.string.formeditor_untitled_form) },
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+    Text(
+      text =
+        stringResource(
+          if (uiState.isTemplate) Res.string.formeditor_template_subtitle
+          else Res.string.formeditor_editor_subtitle
+        ),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+}
+
+@Composable
+private fun FormEditorUndoRedoButtons(
+  uiState: FormEditorUiState,
+  undoRedoActions: FormUndoRedoActions,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    IconButton(onClick = undoRedoActions::undo, enabled = uiState.canUndo) {
+      Icon(
+        Icons.AutoMirrored.Outlined.Undo,
+        contentDescription = stringResource(Res.string.formeditor_undo),
+      )
+    }
+    IconButton(onClick = undoRedoActions::redo, enabled = uiState.canRedo) {
+      Icon(
+        Icons.AutoMirrored.Outlined.Redo,
+        contentDescription = stringResource(Res.string.formeditor_redo),
+      )
+    }
+  }
+}
+
+@Composable
+private fun FormEditorOverflowMenu(
+  uiState: FormEditorUiState,
+  isCompact: Boolean,
+  expanded: Boolean,
+  onExpandedChange: (Boolean) -> Unit,
+  selectionActions: FormSelectionActions,
+  onCreateDataset: (() -> Unit)?,
+  onSaveAsTemplate: () -> Unit,
+  onRequestDelete: (() -> Unit)?,
+) {
+  Box {
+    IconButton(onClick = { onExpandedChange(true) }) {
+      Icon(
+        Icons.Outlined.MoreVert,
+        contentDescription = stringResource(Res.string.formeditor_more_options),
+      )
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+      if (isCompact) {
+        CompactOverflowItems(
+          hasGeometry = uiState.form.hasGeometry,
+          onSelectSettings = {
+            onExpandedChange(false)
+            selectionActions.selectFormSettings()
+          },
+          onCreateDataset =
+            onCreateDataset?.let { create ->
+              {
+                onExpandedChange(false)
+                create()
+              }
+            },
+        )
+      }
+      DropdownMenuItem(
+        text = { Text(stringResource(Res.string.formeditor_download_xforms_xml)) },
+        leadingIcon = {
+          Icon(
+            Icons.Outlined.Description,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+        },
+        onClick = {
+          onExpandedChange(false)
+          val baseName =
+            slugify(uiState.form.title.ifBlank { uiState.form.formId }, fallback = "form")
+          downloadTextFile(
+            fileName = "$baseName.xml",
+            mimeType = "application/xml",
+            content = uiState.xformsXml,
+          )
+        },
+      )
+      // A template is already in the library.
+      if (!uiState.isTemplate) {
+        SaveAsTemplateMenuItem(uiState) {
+          onExpandedChange(false)
+          onSaveAsTemplate()
+        }
+      }
+      if (onRequestDelete != null) {
+        DropdownMenuItem(
+          text = {
+            Text(
+              stringResource(Res.string.formeditor_delete_form),
+              color = MaterialTheme.colorScheme.error,
+            )
+          },
+          leadingIcon = {
+            Icon(
+              Icons.Outlined.Delete,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.error,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
+            onExpandedChange(false)
+            onRequestDelete()
+          },
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun CompactOverflowItems(
+  hasGeometry: Boolean,
+  onSelectSettings: () -> Unit,
+  onCreateDataset: (() -> Unit)?,
+) {
+  DropdownMenuItem(
+    text = { Text(stringResource(Res.string.formeditor_form_settings)) },
+    leadingIcon = {
+      Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
+    },
+    onClick = onSelectSettings,
+  )
+  if (onCreateDataset != null) {
+    DropdownMenuItem(
+      text = {
+        Text(
+          stringResource(
+            if (hasGeometry) Res.string.formeditor_create_map_layer
+            else Res.string.formeditor_create_data_table
+          )
+        )
+      },
+      leadingIcon = {
+        Icon(Icons.Outlined.Layers, contentDescription = null, modifier = Modifier.size(18.dp))
+      },
+      onClick = onCreateDataset,
+    )
   }
 }
 

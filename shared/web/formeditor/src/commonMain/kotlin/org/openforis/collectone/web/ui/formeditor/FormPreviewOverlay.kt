@@ -214,25 +214,9 @@ private fun PreviewSidePanel(
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         if (uiState.supportedLanguages.size > 1) {
-          val languageOptionTexts =
-            uiState.supportedLanguages.associateWith { code ->
-              val name = languageDisplayName(code)
-              if (code == uiState.defaultLanguage) {
-                stringResource(Res.string.formeditor_language_default, name)
-              } else {
-                name
-              }
-            }
-          DropdownSelector(
-            label = stringResource(Res.string.formeditor_language),
-            selectedText = languageDisplayName(uiState.activeLanguage),
-            options = uiState.supportedLanguages,
-            optionText = { code -> languageOptionTexts.getValue(code) },
-            onSelect = { selectionActions.selectLanguage(it) },
-          )
+          PreviewLanguageDropdown(uiState = uiState, selectionActions = selectionActions)
         }
-        val error = previewUiState.previewError
-        if (error != null) {
+        previewUiState.previewError?.let { error ->
           Text(
             text = error.text(),
             style = MaterialTheme.typography.bodySmall,
@@ -242,81 +226,28 @@ private fun PreviewSidePanel(
         if (controller != null) {
           Text(
             text =
-              if (uiState.previewTarget == FormPreviewTarget.WEB) {
-                stringResource(Res.string.formeditor_preview_web_description)
-              } else {
-                stringResource(Res.string.formeditor_preview_mobile_description)
-              },
+              stringResource(
+                if (uiState.previewTarget == FormPreviewTarget.WEB) {
+                  Res.string.formeditor_preview_web_description
+                } else {
+                  Res.string.formeditor_preview_mobile_description
+                }
+              ),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
           )
           if (previewUiState.previewSubmitted) {
-            Surface(
-              color = colors.primaryContainer,
-              contentColor = colors.onPrimaryContainer,
-              shape = MaterialTheme.shapes.small,
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                // Filled: indicates the validation-passed uiState.
-                Icon(
-                  Icons.Filled.CheckCircle,
-                  contentDescription = null,
-                  tint = colors.onPrimaryContainer,
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                  stringResource(Res.string.formeditor_submission_passed_validation),
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = colors.onPrimaryContainer,
-                )
-              }
-            }
+            PreviewSubmittedBanner()
           }
           SectionLabel(stringResource(Res.string.formeditor_current_path))
           controller.steps.forEachIndexed { i, step ->
-            val isCurrent = i == controller.currentStepIndex
-            Row(
-              modifier =
-                Modifier.fillMaxWidth()
-                  .clip(MaterialTheme.shapes.small)
-                  .background(if (isCurrent) colors.secondaryContainer else Color.Transparent)
-                  .clickable { controller.jumpToStep(i) }
-                  .padding(horizontal = 8.dp, vertical = 6.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                text = if (step is FormWizardStep.SummaryStep) "✓" else "${i + 1}",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (isCurrent) colors.onSecondaryContainer else colors.primary,
-                modifier = Modifier.width(24.dp),
-              )
-              Text(
-                text = step.title.resolve(),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isCurrent) colors.onSecondaryContainer else colors.onSurface,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-              )
-              if (step is FormWizardStep.QuestionStep) {
-                val matchedQ =
-                  uiState.form.questions.firstOrNull {
-                    step.control.canonicalPath.endsWith("/${it.name}") ||
-                      step.control.canonicalPath == it.name
-                  }
-                val ruleSummary =
-                  matchedQ?.let { validationSummaryText(it.type, it.validation) }?.resolve()
-                if (!ruleSummary.isNullOrBlank()) {
-                  Spacer(Modifier.width(6.dp))
-                  TonalBadge(text = ruleSummary, tone = BadgeTone.NEUTRAL)
-                }
-              }
-            }
+            PreviewStepRow(
+              index = i,
+              step = step,
+              isCurrent = i == controller.currentStepIndex,
+              uiState = uiState,
+              onClick = { controller.jumpToStep(i) },
+            )
           }
         }
       }
@@ -329,6 +260,106 @@ private fun PreviewSidePanel(
         Button(onClick = previewActions::closePreview) {
           Text(stringResource(Res.string.formeditor_back_to_editor))
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PreviewLanguageDropdown(
+  uiState: FormEditorUiState,
+  selectionActions: FormSelectionActions,
+) {
+  val languageOptionTexts =
+    uiState.supportedLanguages.associateWith { code ->
+      val name = languageDisplayName(code)
+      if (code == uiState.defaultLanguage) {
+        stringResource(Res.string.formeditor_language_default, name)
+      } else {
+        name
+      }
+    }
+  DropdownSelector(
+    label = stringResource(Res.string.formeditor_language),
+    selectedText = languageDisplayName(uiState.activeLanguage),
+    options = uiState.supportedLanguages,
+    optionText = { code -> languageOptionTexts.getValue(code) },
+    onSelect = { selectionActions.selectLanguage(it) },
+  )
+}
+
+@Composable
+private fun PreviewSubmittedBanner() {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    color = colors.primaryContainer,
+    contentColor = colors.onPrimaryContainer,
+    shape = MaterialTheme.shapes.small,
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      // Filled: indicates the validation-passed uiState.
+      Icon(
+        Icons.Filled.CheckCircle,
+        contentDescription = null,
+        tint = colors.onPrimaryContainer,
+      )
+      Spacer(Modifier.width(8.dp))
+      Text(
+        stringResource(Res.string.formeditor_submission_passed_validation),
+        style = MaterialTheme.typography.bodyMedium,
+        color = colors.onPrimaryContainer,
+      )
+    }
+  }
+}
+
+@Composable
+private fun PreviewStepRow(
+  index: Int,
+  step: FormWizardStep,
+  isCurrent: Boolean,
+  uiState: FormEditorUiState,
+  onClick: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(MaterialTheme.shapes.small)
+        .background(if (isCurrent) colors.secondaryContainer else Color.Transparent)
+        .clickable(onClick = onClick)
+        .padding(horizontal = 8.dp, vertical = 6.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = if (step is FormWizardStep.SummaryStep) "✓" else "${index + 1}",
+      style = MaterialTheme.typography.labelMedium,
+      fontWeight = FontWeight.Bold,
+      color = if (isCurrent) colors.onSecondaryContainer else colors.primary,
+      modifier = Modifier.width(24.dp),
+    )
+    Text(
+      text = step.title.resolve(),
+      style = MaterialTheme.typography.bodySmall,
+      color = if (isCurrent) colors.onSecondaryContainer else colors.onSurface,
+      fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    if (step is FormWizardStep.QuestionStep) {
+      val matchedQ =
+        uiState.form.questions.firstOrNull {
+          step.control.canonicalPath.endsWith("/${it.name}") ||
+            step.control.canonicalPath == it.name
+        }
+      val ruleSummary = matchedQ?.let { validationSummaryText(it.type, it.validation) }?.resolve()
+      if (!ruleSummary.isNullOrBlank()) {
+        Spacer(Modifier.width(6.dp))
+        TonalBadge(text = ruleSummary, tone = BadgeTone.NEUTRAL)
       }
     }
   }

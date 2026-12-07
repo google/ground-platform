@@ -76,49 +76,12 @@ internal fun StatusMarkerEditor(uiState: FormEditorUiState, actions: StatusRuleA
   val colors = MaterialTheme.colorScheme
 
   SectionLabel(stringResource(Res.string.formeditor_status_marker))
-  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-    Row(
-      modifier =
-        Modifier.fillMaxWidth()
-          .toggleable(
-            value = status.enabled,
-            enabled = !uiState.isReadOnly,
-            role = Role.Switch,
-            onValueChange = actions::setStatusEnabled,
-          )
-          .padding(horizontal = 14.dp, vertical = 10.dp),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Icon(
-        imageVector = Icons.Outlined.Flag,
-        contentDescription = null,
-        tint = if (status.enabled) colors.primary else colors.onSurfaceVariant,
-        modifier = Modifier.size(20.dp),
-      )
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = stringResource(Res.string.formeditor_set_status_marker),
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = FontWeight.Medium,
-        )
-        Text(
-          text =
-            stringResource(
-              when {
-                status.enabled && isMapFeature -> Res.string.formeditor_status_marker_on_map_feature
-                status.enabled -> Res.string.formeditor_status_marker_on_table_row
-                isMapFeature -> Res.string.formeditor_status_marker_off_map_features
-                else -> Res.string.formeditor_status_marker_off_table_rows
-              }
-            ),
-          style = MaterialTheme.typography.bodySmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      Switch(checked = status.enabled, onCheckedChange = null, enabled = !uiState.isReadOnly)
-    }
-  }
+  StatusMarkerToggleCard(
+    enabled = status.enabled,
+    isMapFeature = isMapFeature,
+    isReadOnly = uiState.isReadOnly,
+    onToggle = actions::setStatusEnabled,
+  )
 
   if (!status.enabled) return
 
@@ -143,6 +106,78 @@ internal fun StatusMarkerEditor(uiState: FormEditorUiState, actions: StatusRuleA
     }
   }
 
+  DefaultStatusBadgeCard(
+    badge = status.defaultBadge,
+    isReadOnly = uiState.isReadOnly,
+    onUpdate = actions::updateDefaultStatusBadge,
+  )
+}
+
+@Composable
+private fun StatusMarkerToggleCard(
+  enabled: Boolean,
+  isMapFeature: Boolean,
+  isReadOnly: Boolean,
+  onToggle: (Boolean) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .toggleable(
+            value = enabled,
+            enabled = !isReadOnly,
+            role = Role.Switch,
+            onValueChange = onToggle,
+          )
+          .padding(horizontal = 14.dp, vertical = 10.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.Flag,
+        contentDescription = null,
+        tint = if (enabled) colors.primary else colors.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = stringResource(Res.string.formeditor_set_status_marker),
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.Medium,
+        )
+        Text(
+          text =
+            stringResource(
+              when {
+                enabled && isMapFeature -> Res.string.formeditor_status_marker_on_map_feature
+                enabled -> Res.string.formeditor_status_marker_on_table_row
+                isMapFeature -> Res.string.formeditor_status_marker_off_map_features
+                else -> Res.string.formeditor_status_marker_off_table_rows
+              }
+            ),
+          style = MaterialTheme.typography.bodySmall,
+          color = colors.onSurfaceVariant,
+        )
+      }
+      Switch(checked = enabled, onCheckedChange = null, enabled = !isReadOnly)
+    }
+  }
+}
+
+@Composable
+private fun DefaultStatusBadgeCard(
+  badge: org.openforis.collectone.app.domain.model.editor.EditorStatusBadge,
+  isReadOnly: Boolean,
+  onUpdate:
+    (
+      (
+        org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
+      ) -> org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
+    ) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
   OutlinedCard(modifier = Modifier.fillMaxWidth()) {
     Column(
       modifier = Modifier.padding(12.dp),
@@ -165,13 +200,13 @@ internal fun StatusMarkerEditor(uiState: FormEditorUiState, actions: StatusRuleA
             color = colors.onSurfaceVariant,
           )
         }
-        StatusBadgeChip(status.defaultBadge)
+        StatusBadgeChip(badge)
       }
       StatusBadgeEditor(
-        badge = status.defaultBadge,
+        badge = badge,
         colorDescription = stringResource(Res.string.formeditor_default_status_color),
-        onUpdate = actions::updateDefaultStatusBadge,
-        enabled = !uiState.isReadOnly,
+        onUpdate = onUpdate,
+        enabled = !isReadOnly,
       )
     }
   }

@@ -119,25 +119,11 @@ internal fun SaveAsTemplateDialog(
   var savedToGlobal by remember { mutableStateOf<Boolean?>(null) }
 
   savedToGlobal?.let { global ->
-    val templateName = title.trim()
-    val savedMessage =
-      when {
-        global -> stringResource(Res.string.formeditor_template_saved_global, templateName)
-        organizationName != null ->
-          stringResource(
-            Res.string.formeditor_template_saved_organization,
-            templateName,
-            organizationName,
-          )
-        else -> stringResource(Res.string.formeditor_template_saved_your_organization, templateName)
-      }
-    AlertDialog(
-      onDismissRequest = onDismiss,
-      title = { Text(stringResource(Res.string.formeditor_template_saved_title)) },
-      text = { Text(savedMessage) },
-      confirmButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_done)) }
-      },
+    TemplateSavedDialog(
+      templateName = title.trim(),
+      global = global,
+      organizationName = organizationName,
+      onDismiss = onDismiss,
     )
     return
   }
@@ -149,117 +135,29 @@ internal fun SaveAsTemplateDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.formeditor_save_as_template_title)) },
     text = {
-      Column(
-        modifier = Modifier.widthIn(max = 480.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        Text(
-          stringResource(Res.string.formeditor_save_as_template_intro),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        OutlinedTextField(
-          value = title,
-          onValueChange = {
-            title = it
-            error = null
-          },
-          label = { Text(stringResource(Res.string.formeditor_template_name)) },
-          singleLine = true,
-          isError = error != null,
-          modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-          value = description,
-          onValueChange = { description = it },
-          label = { Text(stringResource(Res.string.formeditor_template_description_optional)) },
-          minLines = 2,
-          modifier = Modifier.fillMaxWidth(),
-        )
-        if (library.canAddToDictionary && library.canSaveToGlobalLibrary) {
-          DestinationOption(
-            organizationName?.let {
-              stringResource(Res.string.formeditor_template_destination_organization, it)
-            } ?: stringResource(Res.string.formeditor_template_destination_your_organization),
-            selected = !toGlobal,
-          ) {
-            toGlobal = false
-          }
-          DestinationOption(
-            stringResource(Res.string.formeditor_template_destination_global),
-            selected = toGlobal,
-            trailing = { AdminOnlyBadge() },
-          ) {
-            toGlobal = true
-          }
-        } else if (library.canSaveToGlobalLibrary) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Text(
-              stringResource(Res.string.formeditor_saving_to_global_library),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AdminOnlyBadge()
-          }
-        }
-        Text(
-          if (linked > 0) {
-            pluralStringResource(
-              Res.plurals.formeditor_template_question_summary_linked,
-              questions,
-              questions,
-              linked,
-            )
-          } else {
-            pluralStringResource(
-              Res.plurals.formeditor_template_question_summary,
-              questions,
-              questions,
-            )
-          },
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (droppedLinks > 0) {
-          Text(
-            if (organizationName != null) {
-              pluralStringResource(
-                Res.plurals.formeditor_template_dropped_links,
-                droppedLinks,
-                droppedLinks,
-                organizationName,
-              )
-            } else {
-              pluralStringResource(
-                Res.plurals.formeditor_template_dropped_links_your_organization,
-                droppedLinks,
-                droppedLinks,
-              )
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        error?.let {
-          Text(
-            it,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-          )
-        }
-      }
+      SaveAsTemplateDialogContent(
+        library = library,
+        organizationName = organizationName,
+        title = title,
+        onTitleChange = {
+          title = it
+          error = null
+        },
+        description = description,
+        onDescriptionChange = { description = it },
+        toGlobal = toGlobal,
+        onToGlobalChange = { toGlobal = it },
+        questions = questions,
+        linked = linked,
+        droppedLinks = droppedLinks,
+        error = error,
+      )
     },
     confirmButton = {
       Button(
         onClick = {
           val result = actions.saveAsTemplate(title, description, toGlobal)
-          if (result == null) {
-            savedToGlobal = toGlobal
-          } else {
-            error = result
-          }
+          if (result == null) savedToGlobal = toGlobal else error = result
         },
         enabled = title.isNotBlank(),
       ) {
@@ -270,6 +168,175 @@ internal fun SaveAsTemplateDialog(
       TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_cancel)) }
     },
   )
+}
+
+@Composable
+private fun SaveAsTemplateDialogContent(
+  library: FormLibraryContext,
+  organizationName: String?,
+  title: String,
+  onTitleChange: (String) -> Unit,
+  description: String,
+  onDescriptionChange: (String) -> Unit,
+  toGlobal: Boolean,
+  onToGlobalChange: (Boolean) -> Unit,
+  questions: Int,
+  linked: Int,
+  droppedLinks: Int,
+  error: String?,
+) {
+  Column(
+    modifier = Modifier.widthIn(max = 480.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Text(
+      stringResource(Res.string.formeditor_save_as_template_intro),
+      style = MaterialTheme.typography.bodyMedium,
+    )
+    OutlinedTextField(
+      value = title,
+      onValueChange = onTitleChange,
+      label = { Text(stringResource(Res.string.formeditor_template_name)) },
+      singleLine = true,
+      isError = error != null,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+      value = description,
+      onValueChange = onDescriptionChange,
+      label = { Text(stringResource(Res.string.formeditor_template_description_optional)) },
+      minLines = 2,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    TemplateDestinationSelector(
+      library = library,
+      organizationName = organizationName,
+      toGlobal = toGlobal,
+      onToGlobalChange = onToGlobalChange,
+    )
+    TemplateSummaryNotes(
+      questions = questions,
+      linked = linked,
+      droppedLinks = droppedLinks,
+      organizationName = organizationName,
+    )
+    error?.let {
+      Text(
+        it,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+      )
+    }
+  }
+}
+
+@Composable
+private fun TemplateSavedDialog(
+  templateName: String,
+  global: Boolean,
+  organizationName: String?,
+  onDismiss: () -> Unit,
+) {
+  val savedMessage =
+    when {
+      global -> stringResource(Res.string.formeditor_template_saved_global, templateName)
+      organizationName != null ->
+        stringResource(
+          Res.string.formeditor_template_saved_organization,
+          templateName,
+          organizationName,
+        )
+      else -> stringResource(Res.string.formeditor_template_saved_your_organization, templateName)
+    }
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.formeditor_template_saved_title)) },
+    text = { Text(savedMessage) },
+    confirmButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.formeditor_done)) }
+    },
+  )
+}
+
+@Composable
+private fun TemplateDestinationSelector(
+  library: FormLibraryContext,
+  organizationName: String?,
+  toGlobal: Boolean,
+  onToGlobalChange: (Boolean) -> Unit,
+) {
+  if (library.canAddToDictionary && library.canSaveToGlobalLibrary) {
+    DestinationOption(
+      organizationName?.let {
+        stringResource(Res.string.formeditor_template_destination_organization, it)
+      } ?: stringResource(Res.string.formeditor_template_destination_your_organization),
+      selected = !toGlobal,
+    ) {
+      onToGlobalChange(false)
+    }
+    DestinationOption(
+      stringResource(Res.string.formeditor_template_destination_global),
+      selected = toGlobal,
+      trailing = { AdminOnlyBadge() },
+    ) {
+      onToGlobalChange(true)
+    }
+  } else if (library.canSaveToGlobalLibrary) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Text(
+        stringResource(Res.string.formeditor_saving_to_global_library),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      AdminOnlyBadge()
+    }
+  }
+}
+
+@Composable
+private fun TemplateSummaryNotes(
+  questions: Int,
+  linked: Int,
+  droppedLinks: Int,
+  organizationName: String?,
+) {
+  Text(
+    if (linked > 0) {
+      pluralStringResource(
+        Res.plurals.formeditor_template_question_summary_linked,
+        questions,
+        questions,
+        linked,
+      )
+    } else {
+      pluralStringResource(Res.plurals.formeditor_template_question_summary, questions, questions)
+    },
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  if (droppedLinks > 0) {
+    Text(
+      if (organizationName != null) {
+        pluralStringResource(
+          Res.plurals.formeditor_template_dropped_links,
+          droppedLinks,
+          droppedLinks,
+          organizationName,
+        )
+      } else {
+        pluralStringResource(
+          Res.plurals.formeditor_template_dropped_links_your_organization,
+          droppedLinks,
+          droppedLinks,
+        )
+      },
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
 }
 
 @Composable

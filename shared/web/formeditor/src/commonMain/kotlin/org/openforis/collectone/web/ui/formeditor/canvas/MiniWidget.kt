@@ -103,155 +103,32 @@ internal fun MiniWidget(
   activeLanguage: String = "en",
   defaultLanguage: String = "en",
 ) {
-  val colors = MaterialTheme.colorScheme
   when (question.type) {
     EditorQuestionType.TEXT -> MiniField(stringResource(Res.string.formeditor_answer), 26.dp)
     EditorQuestionType.LONG_TEXT -> MiniField(stringResource(Res.string.formeditor_answer), 52.dp)
     EditorQuestionType.NUMBER -> MiniField(if (question.decimalPlaces <= 0) "123" else "1.5", 26.dp)
     EditorQuestionType.DATE -> MiniField("YYYY-MM-DD", 26.dp, Icons.Outlined.DateRange)
     EditorQuestionType.SELECT_ONE,
-    EditorQuestionType.SELECT_MULTIPLE -> {
-      val round = question.type == EditorQuestionType.SELECT_ONE
-      val effectiveSource = question.effectiveChoiceSource(datasets)
-      val datasetId = question.choiceDatasetId
-      val dataset = datasetId?.let { id -> datasets.firstOrNull { it.id == id } }
-      if (question.usesDatasetChoices) {
-        val fallbackLabel =
-          if (effectiveSource == ChoiceSource.DATA_TABLE) {
-            stringResource(Res.string.formeditor_choose_data_table)
-          } else stringResource(Res.string.formeditor_choose_map_layer)
-        val defaultIcon =
-          if (effectiveSource == ChoiceSource.DATA_TABLE) Icons.Outlined.TableChart
-          else Icons.Outlined.Layers
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Icon(
-            dataset?.let(::datasetIcon) ?: defaultIcon,
-            contentDescription = null,
-            tint = colors.primary,
-            modifier = Modifier.size(12.dp),
-          )
-          Text(
-            text = dataset?.displayLabel() ?: datasetId.orEmpty().ifBlank { fallbackLabel },
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.primary,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
-      val previewChoices = question.resolvedChoices(datasets)
-      val maxItems = if (question.usesDatasetChoices) 3 else 4
-      previewChoices.take(maxItems).forEach { choice ->
-        val choiceColor = ChoiceImageRegistry.parseChoiceColor(choice.colorHex)
-        val colorStyle = choiceColor?.let {
-          ChoiceImageRegistry.choiceOptionColorStyle(
-            choiceColor = it,
-            isSelected = false,
-            surfaceColor = colors.surfaceContainerLow,
-            onSurfaceColor = colors.onSurface,
-            tintContainer = false,
-          )
-        }
-        if (colorStyle != null) {
-          Surface(
-            shape = RoundedCornerShape(6.dp),
-            color = colorStyle.containerColor,
-            border = BorderStroke(1.dp, colorStyle.borderColor),
-            modifier = Modifier.fillMaxWidth().testTag("preview-choice-color-card-${choice.value}"),
-          ) {
-            Row(
-              modifier = Modifier.heightIn(min = 22.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Box(
-                  modifier =
-                    Modifier.size(10.dp)
-                      .border(
-                        1.5.dp,
-                        colorStyle.accentStripeColor,
-                        if (round) CircleShape else RoundedCornerShape(2.dp),
-                      )
-                )
-                Spacer(Modifier.width(5.dp))
-                Box(
-                  modifier =
-                    Modifier.size(10.dp)
-                      .clip(RoundedCornerShape(3.dp))
-                      .background(colorStyle.swatchColor)
-                      .border(1.dp, colorStyle.swatchBorderColor, RoundedCornerShape(3.dp))
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                  text =
-                    choice.displayLabel(activeLanguage, defaultLanguage).ifBlank { choice.value },
-                  style = MaterialTheme.typography.labelSmall,
-                  fontWeight = FontWeight.Medium,
-                  color = colorStyle.contentColor,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-            }
-          }
-        } else {
-          Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-              modifier =
-                Modifier.size(10.dp)
-                  .border(
-                    1.5.dp,
-                    colors.primary,
-                    if (round) CircleShape else RoundedCornerShape(2.dp),
-                  )
-            )
-            Spacer(Modifier.width(6.dp))
-            choice.image?.let { image ->
-              rememberChoiceImageBitmap(image)?.let { bitmap ->
-                Image(
-                  bitmap = bitmap,
-                  contentDescription = null,
-                  contentScale = ContentScale.Crop,
-                  modifier = Modifier.size(14.dp).clip(RoundedCornerShape(2.dp)),
-                )
-                Spacer(Modifier.width(4.dp))
-              }
-            }
-            Text(
-              text = choice.displayLabel(activeLanguage, defaultLanguage).ifBlank { choice.value },
-              style = MaterialTheme.typography.labelSmall,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-        }
-      }
-      if (previewChoices.size > maxItems) {
-        Text(
-          text = stringResource(Res.string.formeditor_more_choices, previewChoices.size - maxItems),
-          style = MaterialTheme.typography.labelSmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      if (question.usesDatasetChoices && question.allowAddEntity) {
-        Text(
-          text =
-            if (dataset != null) {
-              stringResource(Res.string.formeditor_add_new_feature, dataset.featureNounText())
-            } else stringResource(Res.string.formeditor_add_new_item),
-          style = MaterialTheme.typography.labelSmall,
-          color = colors.primary,
-          fontWeight = FontWeight.SemiBold,
-        )
-      }
-    }
+    EditorQuestionType.SELECT_MULTIPLE ->
+      MiniSelectChoices(
+        question = question,
+        datasets = datasets,
+        activeLanguage = activeLanguage,
+        defaultLanguage = defaultLanguage,
+      )
+    EditorQuestionType.LOCATION,
+    EditorQuestionType.LINE,
+    EditorQuestionType.POLYGON -> MiniGeometryPlaceholder(question)
+    EditorQuestionType.PHOTO,
+    EditorQuestionType.VIDEO,
+    EditorQuestionType.AUDIO -> MiniMediaPlaceholder(question)
+    EditorQuestionType.NOTE -> MiniNoteWidget()
+  }
+}
+
+@Composable
+private fun MiniGeometryPlaceholder(question: EditorQuestion) {
+  when (question.type) {
     EditorQuestionType.LOCATION ->
       MiniPlaceholder(
         geometryPlaceholderText(
@@ -270,7 +147,7 @@ internal fun MiniWidget(
         ),
         Icons.Outlined.Timeline,
       )
-    EditorQuestionType.POLYGON ->
+    else ->
       MiniPlaceholder(
         geometryPlaceholderText(
           question,
@@ -279,6 +156,12 @@ internal fun MiniWidget(
         ),
         Icons.Outlined.Pentagon,
       )
+  }
+}
+
+@Composable
+private fun MiniMediaPlaceholder(question: EditorQuestion) {
+  when (question.type) {
     EditorQuestionType.PHOTO ->
       MiniPlaceholder(
         mediaPlaceholderText(
@@ -297,7 +180,7 @@ internal fun MiniWidget(
         ),
         Icons.Outlined.Videocam,
       )
-    EditorQuestionType.AUDIO ->
+    else ->
       MiniPlaceholder(
         mediaPlaceholderText(
           question,
@@ -306,21 +189,190 @@ internal fun MiniWidget(
         ),
         Icons.Outlined.Mic,
       )
-    EditorQuestionType.NOTE ->
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          Icons.Outlined.Info,
-          contentDescription = null,
-          tint = colors.onSurfaceVariant,
-          modifier = Modifier.size(12.dp),
+  }
+}
+
+@Composable
+private fun MiniNoteWidget() {
+  val colors = MaterialTheme.colorScheme
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Icon(
+      Icons.Outlined.Info,
+      contentDescription = null,
+      tint = colors.onSurfaceVariant,
+      modifier = Modifier.size(12.dp),
+    )
+    Spacer(Modifier.width(4.dp))
+    Text(
+      text = stringResource(Res.string.formeditor_read_only_note),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+    )
+  }
+}
+
+@Composable
+private fun MiniSelectChoices(
+  question: EditorQuestion,
+  datasets: List<EditorDataset>,
+  activeLanguage: String,
+  defaultLanguage: String,
+) {
+  val colors = MaterialTheme.colorScheme
+  val round = question.type == EditorQuestionType.SELECT_ONE
+  val datasetId = question.choiceDatasetId
+  val dataset = datasetId?.let { id -> datasets.firstOrNull { it.id == id } }
+  if (question.usesDatasetChoices) {
+    MiniDatasetChoiceHeader(
+      effectiveSource = question.effectiveChoiceSource(datasets),
+      dataset = dataset,
+      datasetId = datasetId,
+    )
+  }
+  val previewChoices = question.resolvedChoices(datasets)
+  val maxItems = if (question.usesDatasetChoices) 3 else 4
+  previewChoices.take(maxItems).forEach { choice ->
+    MiniChoicePreviewRow(
+      choice = choice,
+      round = round,
+      activeLanguage = activeLanguage,
+      defaultLanguage = defaultLanguage,
+    )
+  }
+  if (previewChoices.size > maxItems) {
+    Text(
+      text = stringResource(Res.string.formeditor_more_choices, previewChoices.size - maxItems),
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.onSurfaceVariant,
+    )
+  }
+  if (question.usesDatasetChoices && question.allowAddEntity) {
+    Text(
+      text =
+        if (dataset != null) {
+          stringResource(Res.string.formeditor_add_new_feature, dataset.featureNounText())
+        } else {
+          stringResource(Res.string.formeditor_add_new_item)
+        },
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.primary,
+      fontWeight = FontWeight.SemiBold,
+    )
+  }
+}
+
+@Composable
+private fun MiniDatasetChoiceHeader(
+  effectiveSource: ChoiceSource,
+  dataset: EditorDataset?,
+  datasetId: String?,
+) {
+  val colors = MaterialTheme.colorScheme
+  val fallbackLabel =
+    stringResource(
+      if (effectiveSource == ChoiceSource.DATA_TABLE) Res.string.formeditor_choose_data_table
+      else Res.string.formeditor_choose_map_layer
+    )
+  val defaultIcon =
+    if (effectiveSource == ChoiceSource.DATA_TABLE) Icons.Outlined.TableChart
+    else Icons.Outlined.Layers
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Icon(
+      dataset?.let(::datasetIcon) ?: defaultIcon,
+      contentDescription = null,
+      tint = colors.primary,
+      modifier = Modifier.size(12.dp),
+    )
+    Text(
+      text = dataset?.displayLabel() ?: datasetId.orEmpty().ifBlank { fallbackLabel },
+      style = MaterialTheme.typography.labelSmall,
+      color = colors.primary,
+      fontWeight = FontWeight.SemiBold,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+}
+
+@Composable
+private fun MiniChoicePreviewRow(
+  choice: org.openforis.collectone.app.domain.model.editor.EditorChoice,
+  round: Boolean,
+  activeLanguage: String,
+  defaultLanguage: String,
+) {
+  val colors = MaterialTheme.colorScheme
+  val label = choice.displayLabel(activeLanguage, defaultLanguage).ifBlank { choice.value }
+  val colorStyle =
+    ChoiceImageRegistry.parseChoiceColor(choice.colorHex)?.let { choiceColor ->
+      ChoiceImageRegistry.choiceOptionColorStyle(
+        choiceColor = choiceColor,
+        isSelected = false,
+        surfaceColor = colors.surfaceContainerLow,
+        onSurfaceColor = colors.onSurface,
+        tintContainer = false,
+      )
+    }
+  val indicatorShape = if (round) CircleShape else RoundedCornerShape(2.dp)
+  if (colorStyle != null) {
+    Surface(
+      shape = RoundedCornerShape(6.dp),
+      color = colorStyle.containerColor,
+      border = BorderStroke(1.dp, colorStyle.borderColor),
+      modifier = Modifier.fillMaxWidth().testTag("preview-choice-color-card-${choice.value}"),
+    ) {
+      Row(
+        modifier = Modifier.heightIn(min = 22.dp).padding(horizontal = 6.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Box(
+          modifier =
+            Modifier.size(10.dp).border(1.5.dp, colorStyle.accentStripeColor, indicatorShape)
         )
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(5.dp))
+        Box(
+          modifier =
+            Modifier.size(10.dp)
+              .clip(RoundedCornerShape(3.dp))
+              .background(colorStyle.swatchColor)
+              .border(1.dp, colorStyle.swatchBorderColor, RoundedCornerShape(3.dp))
+        )
+        Spacer(Modifier.width(5.dp))
         Text(
-          text = stringResource(Res.string.formeditor_read_only_note),
+          text = label,
           style = MaterialTheme.typography.labelSmall,
-          color = colors.onSurfaceVariant,
+          fontWeight = FontWeight.Medium,
+          color = colorStyle.contentColor,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
+    }
+  } else {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Box(modifier = Modifier.size(10.dp).border(1.5.dp, colors.primary, indicatorShape))
+      Spacer(Modifier.width(6.dp))
+      choice.image?.let { image ->
+        rememberChoiceImageBitmap(image)?.let { bitmap ->
+          Image(
+            bitmap = bitmap,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(14.dp).clip(RoundedCornerShape(2.dp)),
+          )
+          Spacer(Modifier.width(4.dp))
+        }
+      }
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
   }
 }
 

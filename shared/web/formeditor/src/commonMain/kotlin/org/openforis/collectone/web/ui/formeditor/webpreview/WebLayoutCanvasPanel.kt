@@ -163,81 +163,14 @@ internal fun WebLayoutCanvasPanel(
               modifier = Modifier.width(WebFormPanelWidth),
             ) {
               Box(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                  modifier = Modifier.fillMaxWidth().padding(14.dp),
-                  verticalArrangement = Arrangement.spacedBy(WebWireframeCardGap),
-                ) {
-                  form.questions.forEachIndexed { index, question ->
-                    key(question.key) {
-                      WebWireframeQuestionCard(
-                        index = index,
-                        question = question,
-                        form = form,
-                        datasets = uiState.datasets,
-                        isSelected = question.key == uiState.selectedKey,
-                        hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
-                        isLinked = question.conceptLink != null,
-                        activeLanguage = uiState.activeLanguage,
-                        defaultLanguage = uiState.defaultLanguage,
-                        isZoomedIn = isZoomedIn,
-                        onToggleZoom = { isZoomedIn = !isZoomedIn },
-                        onClick = { selectionActions.select(question.key) },
-                        onSelectSection = selectionActions::selectSection,
-                      )
-                    }
-                  }
-                  form.sections
-                    .filter { form.questionsIn(it.id).isEmpty() }
-                    .forEach { emptySection ->
-                      WebEmptySectionCard(
-                        section = emptySection,
-                        form = form,
-                        datasets = uiState.datasets,
-                        isSelected = uiState.selectedSectionId == emptySection.id,
-                        hasIssues = uiState.issuesForSection(emptySection.id).isNotEmpty(),
-                        onClick = { selectionActions.selectSection(emptySection.id) },
-                      )
-                    }
-                  if (!uiState.isReadOnly) {
-                    val lastEndSectionId = form.sections.lastOrNull()?.id
-                    WebGhostQuestionCard(
-                      atIndex = form.questions.size,
-                      onAdd = { type, idx ->
-                        questionActions.addQuestion(
-                          type,
-                          idx,
-                          sectionId = "",
-                          afterSectionId = lastEndSectionId,
-                        )
-                      },
-                      onAddSection = { idx ->
-                        val secId =
-                          sectionActions.addSection(
-                            "Section",
-                            repeatable = false,
-                            atIndex = idx,
-                            afterSectionId = lastEndSectionId,
-                          )
-                        selectionActions.selectSection(secId)
-                      },
-                      onAddRepeatedSection = { idx ->
-                        val secId =
-                          sectionActions.addSection(
-                            "Section",
-                            repeatable = true,
-                            atIndex = idx,
-                            afterSectionId = lastEndSectionId,
-                          )
-                        selectionActions.selectSection(secId)
-                      },
-                    )
-                  }
-                  WebWireframeSubmitFooter(
-                    questionCount = form.questions.size,
-                    isSelected = uiState.isFormSelected,
-                    onClick = selectionActions::selectForm,
-                  )
-                }
+                WebFormPanelCardsColumn(
+                  uiState = uiState,
+                  isZoomedIn = isZoomedIn,
+                  onToggleZoom = { isZoomedIn = !isZoomedIn },
+                  selectionActions = selectionActions,
+                  questionActions = questionActions,
+                  sectionActions = sectionActions,
+                )
                 WebStepInsertOverlay(
                   form = form,
                   isReadOnly = uiState.isReadOnly,
@@ -251,6 +184,88 @@ internal fun WebLayoutCanvasPanel(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun WebFormPanelCardsColumn(
+  uiState: FormEditorUiState,
+  isZoomedIn: Boolean,
+  onToggleZoom: () -> Unit,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+) {
+  val form = uiState.form
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(14.dp),
+    verticalArrangement = Arrangement.spacedBy(WebWireframeCardGap),
+  ) {
+    form.questions.forEachIndexed { index, question ->
+      key(question.key) {
+        WebWireframeQuestionCard(
+          index = index,
+          question = question,
+          form = form,
+          datasets = uiState.datasets,
+          isSelected = question.key == uiState.selectedKey,
+          hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
+          isLinked = question.conceptLink != null,
+          activeLanguage = uiState.activeLanguage,
+          defaultLanguage = uiState.defaultLanguage,
+          isZoomedIn = isZoomedIn,
+          onToggleZoom = onToggleZoom,
+          onClick = { selectionActions.select(question.key) },
+          onSelectSection = selectionActions::selectSection,
+        )
+      }
+    }
+    form.sections
+      .filter { form.questionsIn(it.id).isEmpty() }
+      .forEach { emptySection ->
+        WebEmptySectionCard(
+          section = emptySection,
+          form = form,
+          datasets = uiState.datasets,
+          isSelected = uiState.selectedSectionId == emptySection.id,
+          hasIssues = uiState.issuesForSection(emptySection.id).isNotEmpty(),
+          onClick = { selectionActions.selectSection(emptySection.id) },
+        )
+      }
+    if (!uiState.isReadOnly) {
+      val lastEndSectionId = form.sections.lastOrNull()?.id
+      WebGhostQuestionCard(
+        atIndex = form.questions.size,
+        onAdd = { type, idx ->
+          questionActions.addQuestion(type, idx, sectionId = "", afterSectionId = lastEndSectionId)
+        },
+        onAddSection = { idx ->
+          val secId =
+            sectionActions.addSection(
+              "Section",
+              repeatable = false,
+              atIndex = idx,
+              afterSectionId = lastEndSectionId,
+            )
+          selectionActions.selectSection(secId)
+        },
+        onAddRepeatedSection = { idx ->
+          val secId =
+            sectionActions.addSection(
+              "Section",
+              repeatable = true,
+              atIndex = idx,
+              afterSectionId = lastEndSectionId,
+            )
+          selectionActions.selectSection(secId)
+        },
+      )
+    }
+    WebWireframeSubmitFooter(
+      questionCount = form.questions.size,
+      isSelected = uiState.isFormSelected,
+      onClick = selectionActions::selectForm,
+    )
   }
 }
 
@@ -274,52 +289,65 @@ private fun WebFlowSkipRail(
 
   Canvas(modifier = modifier.width(WebSkipRailWidth).height(totalCardsHeight)) {
     val railRight = size.width - 4.dp.toPx()
-    fun slotY(slot: Int): Float =
+    val slotY: (Int) -> Float = { slot ->
       when {
         slot <= 0 -> (WebPanelHeaderOffset - 18.dp).toPx()
         slot in 1..questionCount ->
           (WebPanelHeaderOffset + stepPitch * (slot - 1) + WebWireframeCardHeight / 2).toPx()
         else -> (WebPanelHeaderOffset + stepPitch * questionCount + ghostExtra + 20.dp).toPx()
       }
-
+    }
     edges.forEach { edge ->
-      val highlighted = selectedSlot >= 0 && (edge.from == selectedSlot || edge.to == selectedSlot)
-      val baseColor =
-        when (edge.kind) {
-          FlowEdgeKind.NEXT -> colors.outline
-          FlowEdgeKind.CONDITIONAL -> colors.primary
-          FlowEdgeKind.SKIP -> colors.tertiary
-        }
-      val color =
-        if (selectedSlot >= 0 && !highlighted) baseColor.copy(alpha = 0.45f) else baseColor
-      val strokePx = (if (highlighted) 2.5.dp else 1.75.dp).toPx()
-      val dash =
-        if (edge.kind == FlowEdgeKind.NEXT) null
-        else PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
-
-      val sy = slotY(edge.from)
-      val ey = slotY(edge.to)
-      if (edge.span <= 1) {
-        val x = railRight - 8.dp.toPx()
-        val start = Offset(x, sy + 14.dp.toPx())
-        val end = Offset(x, ey - 14.dp.toPx())
-        if (end.y > start.y) {
-          drawLine(color, start, end, strokeWidth = strokePx, pathEffect = dash)
-          drawWebArrowHead(tip = end, from = start, color = color)
-        }
-      } else {
-        val depth = (18.dp + 10.dp * (edge.span - 2).coerceIn(0, 4)).toPx()
-        val apexX = (railRight - depth).coerceAtLeast(6.dp.toPx())
-        val path =
-          Path().apply {
-            moveTo(railRight, sy)
-            cubicTo(apexX, sy, apexX, ey, railRight, ey)
-          }
-        drawPath(path, color, style = Stroke(width = strokePx, pathEffect = dash))
-        drawWebArrowHead(tip = Offset(railRight, ey), from = Offset(apexX, ey), color = color)
-      }
+      drawWebSkipRailEdge(
+        edge = edge,
+        selectedSlot = selectedSlot,
+        railRight = railRight,
+        startY = slotY(edge.from),
+        endY = slotY(edge.to),
+        colors = colors,
+      )
     }
   }
+}
+
+private fun DrawScope.drawWebSkipRailEdge(
+  edge: FlowEdge,
+  selectedSlot: Int,
+  railRight: Float,
+  startY: Float,
+  endY: Float,
+  colors: androidx.compose.material3.ColorScheme,
+) {
+  val highlighted = selectedSlot >= 0 && (edge.from == selectedSlot || edge.to == selectedSlot)
+  val baseColor =
+    when (edge.kind) {
+      FlowEdgeKind.NEXT -> colors.outline
+      FlowEdgeKind.CONDITIONAL -> colors.primary
+      FlowEdgeKind.SKIP -> colors.tertiary
+    }
+  val color = if (selectedSlot >= 0 && !highlighted) baseColor.copy(alpha = 0.45f) else baseColor
+  val strokePx = (if (highlighted) 2.5.dp else 1.75.dp).toPx()
+  val dash =
+    if (edge.kind == FlowEdgeKind.NEXT) null else PathEffect.dashPathEffect(floatArrayOf(10f, 6f))
+  if (edge.span <= 1) {
+    val x = railRight - 8.dp.toPx()
+    val start = Offset(x, startY + 14.dp.toPx())
+    val end = Offset(x, endY - 14.dp.toPx())
+    if (end.y > start.y) {
+      drawLine(color, start, end, strokeWidth = strokePx, pathEffect = dash)
+      drawWebArrowHead(tip = end, from = start, color = color)
+    }
+    return
+  }
+  val depth = (18.dp + 10.dp * (edge.span - 2).coerceIn(0, 4)).toPx()
+  val apexX = (railRight - depth).coerceAtLeast(6.dp.toPx())
+  val path =
+    Path().apply {
+      moveTo(railRight, startY)
+      cubicTo(apexX, startY, apexX, endY, railRight, endY)
+    }
+  drawPath(path, color, style = Stroke(width = strokePx, pathEffect = dash))
+  drawWebArrowHead(tip = Offset(railRight, endY), from = Offset(apexX, endY), color = color)
 }
 
 private fun DrawScope.drawWebArrowHead(tip: Offset, from: Offset, color: Color) {

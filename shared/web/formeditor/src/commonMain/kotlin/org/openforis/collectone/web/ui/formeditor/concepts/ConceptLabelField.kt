@@ -113,6 +113,7 @@ internal fun ConceptLabelField(
       it.questionKey == key && !it.isExplicitSearch && !uiState.isReadOnly
     }
   Box {
+    val fieldLabel = conceptLabelText(isDefaultLang, isNote, activeLangName)
     OutlinedTextField(
       value = currentLabel,
       onValueChange = { v ->
@@ -120,54 +121,60 @@ internal fun ConceptLabelField(
         questionActions.updateQuestionLabel(key, v)
       },
       enabled = !uiState.isReadOnly,
-      label = {
-        Text(
-          when {
-            isDefaultLang ->
-              if (isNote) stringResource(Res.string.formeditor_note_text)
-              else stringResource(Res.string.formeditor_label)
-            else ->
-              if (isNote)
-                stringResource(Res.string.formeditor_note_text_in_language, activeLangName)
-              else stringResource(Res.string.formeditor_label_in_language, activeLangName)
-          }
-        )
-      },
+      label = { Text(fieldLabel) },
       placeholder =
-        if (!isDefaultLang && question.label.isNotBlank()) {
-          { Text(question.label) }
-        } else {
-          null
-        },
+        question.label.takeIf { !isDefaultLang && it.isNotBlank() }?.let { { Text(it) } },
       minLines = 2,
       modifier =
         Modifier.fillMaxWidth().onPreviewKeyEvent { event ->
-          if (
+          val shouldDismiss =
             suggestions != null && event.type == KeyEventType.KeyDown && event.key == Key.Escape
-          ) {
-            conceptLinkActions.dismissConceptSuggestions()
-            true
-          } else {
-            false
-          }
+          if (shouldDismiss) conceptLinkActions.dismissConceptSuggestions()
+          shouldDismiss
         },
     )
-    DropdownMenu(
-      expanded = suggestions != null,
-      onDismissRequest = conceptLinkActions::dismissConceptSuggestions,
-      // Non-focusable, so typing continues in the Label field while the list is open.
-      properties = PopupProperties(focusable = false),
-      modifier = Modifier.widthIn(min = 280.dp, max = 420.dp),
-    ) {
-      if (suggestions != null) {
-        Text(
-          text = stringResource(Res.string.formeditor_standard_fields),
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-        )
-        SuggestionItems(suggestions, uiState, conceptLinkActions)
-      }
+    ConceptSuggestionsDropdown(
+      suggestions = suggestions,
+      uiState = uiState,
+      conceptLinkActions = conceptLinkActions,
+    )
+  }
+}
+
+@Composable
+private fun conceptLabelText(
+  isDefaultLang: Boolean,
+  isNote: Boolean,
+  activeLangName: String,
+): String =
+  when {
+    isDefaultLang && isNote -> stringResource(Res.string.formeditor_note_text)
+    isDefaultLang -> stringResource(Res.string.formeditor_label)
+    isNote -> stringResource(Res.string.formeditor_note_text_in_language, activeLangName)
+    else -> stringResource(Res.string.formeditor_label_in_language, activeLangName)
+  }
+
+@Composable
+private fun ConceptSuggestionsDropdown(
+  suggestions: ConceptSuggestionsState?,
+  uiState: FormEditorUiState,
+  conceptLinkActions: ConceptLinkActions,
+) {
+  DropdownMenu(
+    expanded = suggestions != null,
+    onDismissRequest = conceptLinkActions::dismissConceptSuggestions,
+    // Non-focusable, so typing continues in the Label field while the list is open.
+    properties = PopupProperties(focusable = false),
+    modifier = Modifier.widthIn(min = 280.dp, max = 420.dp),
+  ) {
+    if (suggestions != null) {
+      Text(
+        text = stringResource(Res.string.formeditor_standard_fields),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+      )
+      SuggestionItems(suggestions, uiState, conceptLinkActions)
     }
   }
 }

@@ -215,6 +215,28 @@ private fun UpdateSettings(
   )
   if (target == null) return
 
+  EntityIdSourceSection(uiState = uiState, actions = actions, target = target, choose = choose)
+
+  SectionLabel(stringResource(Res.string.formeditor_fields_to_update))
+  val questions =
+    SaveToRules.savableQuestions(form).filterNot {
+      saveTo.idSource == EntityIdSource.QUESTION && it.key == saveTo.idQuestionKey
+    }
+  if (questions.isEmpty()) {
+    HelperText(stringResource(Res.string.formeditor_fields_to_update_empty))
+  }
+  questions.forEach { question -> FieldMappingRow(uiState, actions, question, target) }
+}
+
+@Composable
+private fun EntityIdSourceSection(
+  uiState: FormEditorUiState,
+  actions: SaveToActions,
+  target: EditorDataset,
+  choose: String,
+) {
+  val form = uiState.form
+  val saveTo = form.saveTo
   SectionLabel(
     stringResource(
       if (target.isMapLayer) Res.string.formeditor_find_map_feature_by
@@ -287,16 +309,6 @@ private fun UpdateSettings(
       )
     }
   }
-
-  SectionLabel(stringResource(Res.string.formeditor_fields_to_update))
-  val questions =
-    SaveToRules.savableQuestions(form).filterNot {
-      saveTo.idSource == EntityIdSource.QUESTION && it.key == saveTo.idQuestionKey
-    }
-  if (questions.isEmpty()) {
-    HelperText(stringResource(Res.string.formeditor_fields_to_update_empty))
-  }
-  questions.forEach { question -> FieldMappingRow(uiState, actions, question, target) }
 }
 
 /** One question and the property its answer updates. */

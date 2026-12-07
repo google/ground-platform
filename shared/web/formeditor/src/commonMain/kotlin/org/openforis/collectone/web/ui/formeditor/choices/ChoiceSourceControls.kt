@@ -125,93 +125,122 @@ internal fun AllowAddEntityControl(
       )
     }
     dataset.hasCreationForm || (dataset.key.isEmpty() && dataset.linkedFormKey == null) -> {
-      val formLabel = dataset.linkedFormTitle?.takeIf { it.isNotBlank() }
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(
-            text =
-              stringResource(Res.string.formeditor_allow_add_new, dataset.featureNounPluralText()),
-            style = MaterialTheme.typography.bodyMedium,
-          )
-          Text(
-            text =
-              if (formLabel != null) {
-                stringResource(
-                  Res.string.formeditor_uses_form_to_add_new,
-                  formLabel,
-                  dataset.featureNounPluralText(),
-                )
-              } else {
-                stringResource(
-                  Res.string.formeditor_collectors_can_add_new,
-                  dataset.featureNounText(),
-                )
-              },
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-          )
-        }
-        Switch(
-          checked = question.allowAddEntity,
-          enabled = enabled,
-          onCheckedChange = { actions.setAllowAddEntity(key, it) },
-        )
-      }
-      val linkedFormKey = dataset.linkedFormKey
-      if (onOpenForm != null && linkedFormKey != null) {
-        AssistChip(
-          onClick = { onOpenForm(linkedFormKey) },
-          label = { Text(formLabel ?: stringResource(Res.string.formeditor_open_form)) },
-          leadingIcon = {
-            Icon(
-              Icons.Outlined.Description,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-          },
-        )
-      }
+      AllowAddEntityToggle(
+        question = question,
+        dataset = dataset,
+        actions = actions,
+        onOpenForm = onOpenForm,
+        enabled = enabled,
+      )
     }
     dataset.canCreateForm -> {
-      Surface(
-        color = colors.surfaceContainerLow,
-        shape = MaterialTheme.shapes.small,
-        border = BorderStroke(1.dp, colors.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(12.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text =
-              stringResource(Res.string.formeditor_allow_add_new, dataset.featureNounPluralText()),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-          )
-          val datasetLabel = dataset.displayLabel()
-          Text(
-            text =
-              stringResource(
-                Res.string.formeditor_dataset_has_no_form,
-                datasetLabel,
-                dataset.featureNounPluralText(),
-              ),
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-          )
-          if (onCreateFormForDataset != null && dataset.key.isNotEmpty()) {
-            OutlinedButton(
-              onClick = {
-                onCreateFormForDataset(dataset.key)
-                actions.setAllowAddEntity(key, true)
-              }
-            ) {
-              Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(Modifier.width(6.dp))
-              Text(stringResource(Res.string.formeditor_create_form_for, datasetLabel))
-            }
+      CreateFormForDatasetCard(
+        questionKey = key,
+        dataset = dataset,
+        actions = actions,
+        onCreateFormForDataset = onCreateFormForDataset,
+      )
+    }
+  }
+}
+
+@Composable
+private fun AllowAddEntityToggle(
+  question: EditorQuestion,
+  dataset: EditorDataset,
+  actions: ChoiceActions,
+  onOpenForm: ((String) -> Unit)?,
+  enabled: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  val formLabel = dataset.linkedFormTitle?.takeIf { it.isNotBlank() }
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = stringResource(Res.string.formeditor_allow_add_new, dataset.featureNounPluralText()),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      Text(
+        text =
+          if (formLabel != null) {
+            stringResource(
+              Res.string.formeditor_uses_form_to_add_new,
+              formLabel,
+              dataset.featureNounPluralText(),
+            )
+          } else {
+            stringResource(Res.string.formeditor_collectors_can_add_new, dataset.featureNounText())
+          },
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+      )
+    }
+    Switch(
+      checked = question.allowAddEntity,
+      enabled = enabled,
+      onCheckedChange = { actions.setAllowAddEntity(question.key, it) },
+    )
+  }
+  val linkedFormKey = dataset.linkedFormKey
+  if (onOpenForm != null && linkedFormKey != null) {
+    AssistChip(
+      onClick = { onOpenForm(linkedFormKey) },
+      label = { Text(formLabel ?: stringResource(Res.string.formeditor_open_form)) },
+      leadingIcon = {
+        Icon(
+          Icons.Outlined.Description,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+      },
+    )
+  }
+}
+
+@Composable
+private fun CreateFormForDatasetCard(
+  questionKey: String,
+  dataset: EditorDataset,
+  actions: ChoiceActions,
+  onCreateFormForDataset: ((String) -> Unit)?,
+) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    color = colors.surfaceContainerLow,
+    shape = MaterialTheme.shapes.small,
+    border = BorderStroke(1.dp, colors.outlineVariant),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier.padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Text(
+        text = stringResource(Res.string.formeditor_allow_add_new, dataset.featureNounPluralText()),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+      )
+      val datasetLabel = dataset.displayLabel()
+      Text(
+        text =
+          stringResource(
+            Res.string.formeditor_dataset_has_no_form,
+            datasetLabel,
+            dataset.featureNounPluralText(),
+          ),
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+      )
+      if (onCreateFormForDataset != null && dataset.key.isNotEmpty()) {
+        OutlinedButton(
+          onClick = {
+            onCreateFormForDataset(dataset.key)
+            actions.setAllowAddEntity(questionKey, true)
           }
+        ) {
+          Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(Res.string.formeditor_create_form_for, datasetLabel))
         }
       }
     }

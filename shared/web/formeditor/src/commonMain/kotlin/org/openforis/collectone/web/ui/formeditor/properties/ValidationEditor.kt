@@ -142,37 +142,13 @@ internal fun ValidationEditor(
     val isActive = ValidationRules.isActive(type, question.validation, form, key)
     val conditionSources = form.eligibleRelevanceSources(key)
     if (isActive && (conditionSources.isNotEmpty() || validation.condition != null)) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text(
-          text = stringResource(Res.string.formeditor_only_validate_when),
-          style = MaterialTheme.typography.bodyMedium,
-          modifier = Modifier.weight(1f),
-        )
-        Switch(
-          checked = validation.condition != null,
-          enabled = enabled,
-          onCheckedChange = { checked ->
-            if (checked && conditionSources.isNotEmpty()) {
-              val cond = defaultConditionFor(conditionSources.first(), uiState.datasets)
-              update { it.copy(condition = cond) }
-            } else if (!checked) {
-              update { it.copy(condition = null) }
-            }
-          },
-        )
-      }
-      validation.condition?.let { cond ->
-        ConditionRulePickers(
-          uiState = uiState,
-          sources = conditionSources,
-          condition = cond,
-          enabled = enabled,
-          onChange = { updated -> update { it.copy(condition = updated) } },
-        )
-      }
+      ValidationConditionSection(
+        uiState = uiState,
+        conditionSources = conditionSources,
+        validation = validation,
+        update = ::update,
+        enabled = enabled,
+      )
     }
 
     if (isActive) {
@@ -184,6 +160,44 @@ internal fun ValidationEditor(
       )
       ShownErrorMessage(question, form, validation, ::update, enabled)
     }
+  }
+}
+
+@Composable
+private fun ValidationConditionSection(
+  uiState: FormEditorUiState,
+  conditionSources: List<EditorQuestion>,
+  validation: EditorValidation,
+  update: ((EditorValidation) -> EditorValidation) -> Unit,
+  enabled: Boolean,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    Text(
+      text = stringResource(Res.string.formeditor_only_validate_when),
+      style = MaterialTheme.typography.bodyMedium,
+      modifier = Modifier.weight(1f),
+    )
+    Switch(
+      checked = validation.condition != null,
+      enabled = enabled,
+      onCheckedChange = { checked ->
+        if (checked && conditionSources.isNotEmpty()) {
+          val cond = defaultConditionFor(conditionSources.first(), uiState.datasets)
+          update { it.copy(condition = cond) }
+        } else if (!checked) {
+          update { it.copy(condition = null) }
+        }
+      },
+    )
+  }
+  validation.condition?.let { cond ->
+    ConditionRulePickers(
+      uiState = uiState,
+      sources = conditionSources,
+      condition = cond,
+      enabled = enabled,
+      onChange = { updated -> update { it.copy(condition = updated) } },
+    )
   }
 }
 

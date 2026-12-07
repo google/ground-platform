@@ -170,42 +170,49 @@ internal fun ChoiceConceptLinkChip(
         }
       }
     }
-    DropdownMenu(expanded = expanded && enabled, onDismissRequest = { expanded = false }) {
+    ChoiceConceptLinkMenu(
+      concept = concept,
+      selectedCode = choice.code,
+      language = language,
+      expanded = expanded && enabled,
+      onDismiss = { expanded = false },
+      onSelect = { code ->
+        onSelect(code)
+        expanded = false
+      },
+    )
+  }
+}
+
+@Composable
+private fun ChoiceConceptLinkMenu(
+  concept: LibraryConcept,
+  selectedCode: String?,
+  language: String,
+  expanded: Boolean,
+  onDismiss: () -> Unit,
+  onSelect: (String?) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+    DropdownMenuItem(
+      text = { Text(stringResource(Res.string.formeditor_not_linked)) },
+      onClick = { onSelect(null) },
+    )
+    concept.codeList.forEach { item ->
+      val isSelected = item.code == selectedCode
       DropdownMenuItem(
-        text = { Text(stringResource(Res.string.formeditor_not_linked)) },
-        onClick = {
-          onSelect(null)
-          expanded = false
+        text = { Text("${item.label.get(language)} (${item.code})") },
+        leadingIcon = {
+          Icon(
+            if (isSelected) Icons.Outlined.Check else Icons.Outlined.Link,
+            contentDescription = null,
+            tint = if (isSelected) colors.primary else colors.onSurfaceVariant,
+            modifier = Modifier.size(16.dp),
+          )
         },
+        onClick = { onSelect(item.code) },
       )
-      concept.codeList.forEach { item ->
-        val itemLabel = "${item.label.get(language)} (${item.code})"
-        val isSelected = item.code == choice.code
-        DropdownMenuItem(
-          text = { Text(itemLabel) },
-          leadingIcon = {
-            if (isSelected) {
-              Icon(
-                Icons.Outlined.Check,
-                contentDescription = null,
-                tint = colors.primary,
-                modifier = Modifier.size(16.dp),
-              )
-            } else {
-              Icon(
-                Icons.Outlined.Link,
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-              )
-            }
-          },
-          onClick = {
-            onSelect(item.code)
-            expanded = false
-          },
-        )
-      }
     }
   }
 }
@@ -309,10 +316,29 @@ internal fun ChoiceImageButton(
     }
     return
   }
+  ChoiceImageThumbnail(
+    image = image,
+    enabled = enabled,
+    menuExpanded = menuExpanded,
+    onMenuExpandedChange = { menuExpanded = it },
+    onPick = pick,
+    onRemove = onRemove,
+  )
+}
+
+@Composable
+private fun ChoiceImageThumbnail(
+  image: EditorChoiceImage,
+  enabled: Boolean,
+  menuExpanded: Boolean,
+  onMenuExpandedChange: (Boolean) -> Unit,
+  onPick: () -> Unit,
+  onRemove: () -> Unit,
+) {
   Box {
     val bitmap = rememberChoiceImageBitmap(image)
     Surface(
-      onClick = { menuExpanded = true },
+      onClick = { onMenuExpandedChange(true) },
       enabled = enabled,
       shape = MaterialTheme.shapes.extraSmall,
       color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -336,21 +362,24 @@ internal fun ChoiceImageButton(
         }
       }
     }
-    DropdownMenu(expanded = menuExpanded && enabled, onDismissRequest = { menuExpanded = false }) {
+    DropdownMenu(
+      expanded = menuExpanded && enabled,
+      onDismissRequest = { onMenuExpandedChange(false) },
+    ) {
       DropdownMenuItem(
         text = { Text(stringResource(Res.string.formeditor_replace_image)) },
         leadingIcon = { Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null) },
         enabled = isPlatformMediaPickerAvailable,
         onClick = {
-          menuExpanded = false
-          pick()
+          onMenuExpandedChange(false)
+          onPick()
         },
       )
       DropdownMenuItem(
         text = { Text(stringResource(Res.string.formeditor_remove_image)) },
         leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
         onClick = {
-          menuExpanded = false
+          onMenuExpandedChange(false)
           onRemove()
         },
       )

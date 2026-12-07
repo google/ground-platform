@@ -100,67 +100,7 @@ internal fun SectionProperties(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text =
-            if (section.repeatable) stringResource(Res.string.formeditor_repeated_section)
-            else stringResource(Res.string.formeditor_section),
-          style = MaterialTheme.typography.titleMedium,
-          fontWeight = FontWeight.Bold,
-        )
-        Text(
-          text = stringResource(Res.string.formeditor_section_description),
-          style = MaterialTheme.typography.bodySmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (!uiState.isReadOnly) {
-          IconButton(
-            onClick = { actions.moveSection(section.id, -1) },
-            enabled = form.movingSection(section.id, -1) != form,
-          ) {
-            Icon(
-              Icons.Outlined.KeyboardArrowUp,
-              contentDescription = stringResource(Res.string.formeditor_move_section_up),
-            )
-          }
-          IconButton(
-            onClick = { actions.moveSection(section.id, 1) },
-            enabled = form.movingSection(section.id, 1) != form,
-          ) {
-            Icon(
-              Icons.Outlined.KeyboardArrowDown,
-              contentDescription = stringResource(Res.string.formeditor_move_section_down),
-            )
-          }
-          IconButton(onClick = { actions.duplicateSection(section.id) }) {
-            Icon(
-              Icons.Outlined.ContentCopy,
-              contentDescription = stringResource(Res.string.formeditor_duplicate),
-            )
-          }
-          IconButton(onClick = { actions.deleteSection(section.id) }) {
-            Icon(
-              Icons.Outlined.Delete,
-              contentDescription = stringResource(Res.string.formeditor_delete_section),
-              tint = colors.error,
-            )
-          }
-        }
-        IconButton(onClick = { actions.selectSection(null) }) {
-          Icon(
-            Icons.Outlined.Close,
-            contentDescription = stringResource(Res.string.formeditor_close_properties),
-          )
-        }
-      }
-    }
+    SectionPropertiesHeader(uiState = uiState, actions = actions, section = section)
 
     HorizontalDivider(color = colors.outlineVariant)
 
@@ -194,37 +134,13 @@ internal fun SectionProperties(
       modifier = Modifier.fillMaxWidth(),
     )
 
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text =
-            if (section.repeatable) stringResource(Res.string.formeditor_repeated_section)
-            else stringResource(Res.string.formeditor_single_section),
-          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-        )
-        Text(
-          text =
-            if (section.repeatable) {
-              stringResource(Res.string.formeditor_repeated_section_description)
-            } else {
-              stringResource(Res.string.formeditor_single_section_description)
-            },
-          style = MaterialTheme.typography.bodySmall,
-          color = colors.onSurfaceVariant,
-        )
-      }
-      Switch(
-        checked = section.repeatable,
-        enabled = !uiState.isReadOnly,
-        onCheckedChange = { isRep ->
-          actions.updateSection(section.id) { it.copy(repeatable = isRep) }
-        },
-      )
-    }
+    SectionRepeatableToggle(
+      repeatable = section.repeatable,
+      enabled = !uiState.isReadOnly,
+      onCheckedChange = { isRep ->
+        actions.updateSection(section.id) { it.copy(repeatable = isRep) }
+      },
+    )
 
     if (section.repeatable) {
       OutlinedTextField(
@@ -243,6 +159,110 @@ internal fun SectionProperties(
     HorizontalDivider(color = colors.outlineVariant)
 
     SectionConditionEditor(uiState, actions, section)
+  }
+}
+
+@Composable
+private fun SectionPropertiesHeader(
+  uiState: FormEditorUiState,
+  actions: SectionActions,
+  section: EditorSection,
+) {
+  val form = uiState.form
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text =
+          if (section.repeatable) stringResource(Res.string.formeditor_repeated_section)
+          else stringResource(Res.string.formeditor_section),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = stringResource(Res.string.formeditor_section_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+      )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+      if (!uiState.isReadOnly) {
+        IconButton(
+          onClick = { actions.moveSection(section.id, -1) },
+          enabled = form.movingSection(section.id, -1) != form,
+        ) {
+          Icon(
+            Icons.Outlined.KeyboardArrowUp,
+            contentDescription = stringResource(Res.string.formeditor_move_section_up),
+          )
+        }
+        IconButton(
+          onClick = { actions.moveSection(section.id, 1) },
+          enabled = form.movingSection(section.id, 1) != form,
+        ) {
+          Icon(
+            Icons.Outlined.KeyboardArrowDown,
+            contentDescription = stringResource(Res.string.formeditor_move_section_down),
+          )
+        }
+        IconButton(onClick = { actions.duplicateSection(section.id) }) {
+          Icon(
+            Icons.Outlined.ContentCopy,
+            contentDescription = stringResource(Res.string.formeditor_duplicate),
+          )
+        }
+        IconButton(onClick = { actions.deleteSection(section.id) }) {
+          Icon(
+            Icons.Outlined.Delete,
+            contentDescription = stringResource(Res.string.formeditor_delete_section),
+            tint = colors.error,
+          )
+        }
+      }
+      IconButton(onClick = { actions.selectSection(null) }) {
+        Icon(
+          Icons.Outlined.Close,
+          contentDescription = stringResource(Res.string.formeditor_close_properties),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SectionRepeatableToggle(
+  repeatable: Boolean,
+  enabled: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text =
+          if (repeatable) stringResource(Res.string.formeditor_repeated_section)
+          else stringResource(Res.string.formeditor_single_section),
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+      )
+      Text(
+        text =
+          if (repeatable) {
+            stringResource(Res.string.formeditor_repeated_section_description)
+          } else {
+            stringResource(Res.string.formeditor_single_section_description)
+          },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    Switch(checked = repeatable, enabled = enabled, onCheckedChange = onCheckedChange)
   }
 }
 

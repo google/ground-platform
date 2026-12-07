@@ -190,7 +190,6 @@ private fun QuestionProperties(
   onOpenForm: ((String) -> Unit)? = null,
   onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
 ) {
-  val form = uiState.form
   val index = uiState.selectedIndex
   val key = question.key
   val issues = uiState.issuesFor(key)
@@ -198,7 +197,6 @@ private fun QuestionProperties(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
-    var menuExpanded by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
     if (confirmingDelete) {
       DeleteQuestionDialog(
@@ -210,172 +208,30 @@ private fun QuestionProperties(
         onDismiss = { confirmingDelete = false },
       )
     }
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Text(
-        text =
-          stringResource(Res.string.formeditor_question_position, index + 1, form.questions.size),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-      )
-      Spacer(Modifier.weight(1f))
-      TextButton(
-        onClick = { selectionActions.select(form.questions.getOrNull(index - 1)?.key) },
-        enabled = index > 0,
-      ) {
-        Icon(
-          Icons.AutoMirrored.Outlined.ArrowBack,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(stringResource(Res.string.formeditor_previous))
-      }
-      TextButton(
-        onClick = { selectionActions.select(form.questions.getOrNull(index + 1)?.key) },
-        enabled = index < form.questions.lastIndex,
-      ) {
-        Text(stringResource(Res.string.formeditor_next))
-        Spacer(Modifier.width(4.dp))
-        Icon(
-          Icons.AutoMirrored.Outlined.ArrowForward,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
-      }
-      if (!uiState.isReadOnly) {
-        Box {
-          IconButton(onClick = { menuExpanded = true }) {
-            Icon(
-              Icons.Outlined.MoreVert,
-              contentDescription = stringResource(Res.string.formeditor_question_options),
-            )
-          }
-          val hasDependents =
-            form.questions.any {
-              it.relevance?.sourceQuestionKey == key || it.parentQuestionKey == key
-            }
-          DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-            DropdownMenuItem(
-              text = { Text(stringResource(Res.string.formeditor_duplicate)) },
-              leadingIcon = {
-                Icon(
-                  Icons.Outlined.ContentCopy,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-              },
-              onClick = {
-                menuExpanded = false
-                questionActions.duplicateQuestion(key)
-              },
-            )
-            if (hasDependents) {
-              DropdownMenuItem(
-                text = { Text(stringResource(Res.string.formeditor_duplicate_branch)) },
-                leadingIcon = {
-                  Icon(
-                    Icons.Outlined.ContentCopy,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                  )
-                },
-                onClick = {
-                  menuExpanded = false
-                  questionActions.duplicateQuestionBranch(key)
-                },
-              )
-            }
-            DropdownMenuItem(
-              text = {
-                Text(
-                  stringResource(Res.string.formeditor_delete),
-                  color = MaterialTheme.colorScheme.error,
-                )
-              },
-              leadingIcon = {
-                Icon(
-                  Icons.Outlined.Delete,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.error,
-                  modifier = Modifier.size(18.dp),
-                )
-              },
-              onClick = {
-                menuExpanded = false
-                confirmingDelete = true
-              },
-            )
-          }
-        }
-      }
-    }
+    QuestionPropertiesHeader(
+      uiState = uiState,
+      index = index,
+      questionKey = key,
+      selectionActions = selectionActions,
+      questionActions = questionActions,
+      onRequestDelete = { confirmingDelete = true },
+    )
 
     if (issues.isNotEmpty()) {
-      Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.small,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(
-          modifier = Modifier.padding(10.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          issues.forEach {
-            Text("• ${it.displayMessage()}", style = MaterialTheme.typography.bodySmall)
-          }
-        }
-      }
+      QuestionIssuesCard(issues)
     }
     ConceptWarnings(uiState.warningsFor(key))
 
-    DropdownSelector(
-      label = stringResource(Res.string.formeditor_question_type),
-      selectedText = stringResource(question.type.labelRes),
-      options = EditorQuestionType.entries,
-      optionText = { stringResource(it.labelRes) },
-      optionIcon = { questionTypeIcon(it) },
-      optionEnabled = uiState::isQuestionTypeAvailable,
-      selectedIcon = questionTypeIcon(question.type),
-      enabled = !uiState.isReadOnly,
-      onSelect = { questionActions.changeType(key, it) },
+    QuestionTypeAndContextSelectors(
+      uiState = uiState,
+      questionActions = questionActions,
+      sectionActions = sectionActions,
+      question = question,
     )
-
-    if (form.sections.isNotEmpty()) {
-      QuestionSectionSelector(uiState, sectionActions, question)
-    }
-
-    if (question.type.isGeometry) {
-      GeometryCaptureSelector(uiState, questionActions, question)
-    }
-    if (question.type.isMedia) {
-      MediaSourceSelector(uiState, questionActions, question)
-    }
 
     ConceptLabelField(uiState, conceptLinkUiState, questionActions, conceptLinkActions, question)
     ConceptLinkChip(uiState, conceptLinkActions, question)
-    val activeLang = uiState.activeLanguage
-    val defaultLang = uiState.defaultLanguage
-    val isDefaultLang = uiState.isDefaultLanguageSelected
-    val activeLangName = languageDisplayName(activeLang)
-    OutlinedTextField(
-      value = question.hintIn(activeLang, defaultLang),
-      onValueChange = { v -> questionActions.updateQuestionHint(key, v) },
-      enabled = !uiState.isReadOnly,
-      label = {
-        Text(
-          if (isDefaultLang) stringResource(Res.string.formeditor_hint_optional)
-          else stringResource(Res.string.formeditor_hint_in_language_optional, activeLangName)
-        )
-      },
-      placeholder =
-        if (!isDefaultLang && question.hint.isNotBlank()) ({ Text(question.hint) }) else null,
-      modifier = Modifier.fillMaxWidth(),
-    )
+    QuestionHintField(uiState = uiState, question = question, questionActions = questionActions)
 
     RequiredEditor(uiState, questionActions, question)
 
@@ -416,11 +272,7 @@ private fun QuestionProperties(
           ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         modifier = Modifier.fillMaxWidth(),
       ) {
-        Icon(
-          Icons.Outlined.Delete,
-          contentDescription = null,
-          modifier = Modifier.size(18.dp),
-        )
+        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.formeditor_delete_question))
       }
@@ -461,4 +313,212 @@ private fun MapFeatureLabelToggle(
     }
     Switch(checked = question.useAsLabel, onCheckedChange = null, enabled = enabled)
   }
+}
+
+@Composable
+private fun QuestionTypeAndContextSelectors(
+  uiState: FormEditorUiState,
+  questionActions: QuestionActions,
+  sectionActions: SectionActions,
+  question: EditorQuestion,
+) {
+  DropdownSelector(
+    label = stringResource(Res.string.formeditor_question_type),
+    selectedText = stringResource(question.type.labelRes),
+    options = EditorQuestionType.entries,
+    optionText = { stringResource(it.labelRes) },
+    optionIcon = { questionTypeIcon(it) },
+    optionEnabled = uiState::isQuestionTypeAvailable,
+    selectedIcon = questionTypeIcon(question.type),
+    enabled = !uiState.isReadOnly,
+    onSelect = { questionActions.changeType(question.key, it) },
+  )
+
+  if (uiState.form.sections.isNotEmpty()) {
+    QuestionSectionSelector(uiState, sectionActions, question)
+  }
+  if (question.type.isGeometry) {
+    GeometryCaptureSelector(uiState, questionActions, question)
+  }
+  if (question.type.isMedia) {
+    MediaSourceSelector(uiState, questionActions, question)
+  }
+}
+
+@Composable
+private fun QuestionPropertiesHeader(
+  uiState: FormEditorUiState,
+  index: Int,
+  questionKey: String,
+  selectionActions: FormSelectionActions,
+  questionActions: QuestionActions,
+  onRequestDelete: () -> Unit,
+) {
+  val form = uiState.form
+  var menuExpanded by remember { mutableStateOf(false) }
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text =
+        stringResource(Res.string.formeditor_question_position, index + 1, form.questions.size),
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+    )
+    Spacer(Modifier.weight(1f))
+    TextButton(
+      onClick = { selectionActions.select(form.questions.getOrNull(index - 1)?.key) },
+      enabled = index > 0,
+    ) {
+      Icon(
+        Icons.AutoMirrored.Outlined.ArrowBack,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+      Spacer(Modifier.width(4.dp))
+      Text(stringResource(Res.string.formeditor_previous))
+    }
+    TextButton(
+      onClick = { selectionActions.select(form.questions.getOrNull(index + 1)?.key) },
+      enabled = index < form.questions.lastIndex,
+    ) {
+      Text(stringResource(Res.string.formeditor_next))
+      Spacer(Modifier.width(4.dp))
+      Icon(
+        Icons.AutoMirrored.Outlined.ArrowForward,
+        contentDescription = null,
+        modifier = Modifier.size(18.dp),
+      )
+    }
+    if (!uiState.isReadOnly) {
+      QuestionOptionsMenu(
+        expanded = menuExpanded,
+        onExpandedChange = { menuExpanded = it },
+        hasDependents =
+          form.questions.any {
+            it.relevance?.sourceQuestionKey == questionKey || it.parentQuestionKey == questionKey
+          },
+        onDuplicate = { questionActions.duplicateQuestion(questionKey) },
+        onDuplicateBranch = { questionActions.duplicateQuestionBranch(questionKey) },
+        onRequestDelete = onRequestDelete,
+      )
+    }
+  }
+}
+
+@Composable
+private fun QuestionOptionsMenu(
+  expanded: Boolean,
+  onExpandedChange: (Boolean) -> Unit,
+  hasDependents: Boolean,
+  onDuplicate: () -> Unit,
+  onDuplicateBranch: () -> Unit,
+  onRequestDelete: () -> Unit,
+) {
+  Box {
+    IconButton(onClick = { onExpandedChange(true) }) {
+      Icon(
+        Icons.Outlined.MoreVert,
+        contentDescription = stringResource(Res.string.formeditor_question_options),
+      )
+    }
+    DropdownMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+      DropdownMenuItem(
+        text = { Text(stringResource(Res.string.formeditor_duplicate)) },
+        leadingIcon = {
+          Icon(
+            Icons.Outlined.ContentCopy,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+          )
+        },
+        onClick = {
+          onExpandedChange(false)
+          onDuplicate()
+        },
+      )
+      if (hasDependents) {
+        DropdownMenuItem(
+          text = { Text(stringResource(Res.string.formeditor_duplicate_branch)) },
+          leadingIcon = {
+            Icon(
+              Icons.Outlined.ContentCopy,
+              contentDescription = null,
+              modifier = Modifier.size(18.dp),
+            )
+          },
+          onClick = {
+            onExpandedChange(false)
+            onDuplicateBranch()
+          },
+        )
+      }
+      DropdownMenuItem(
+        text = {
+          Text(
+            stringResource(Res.string.formeditor_delete),
+            color = MaterialTheme.colorScheme.error,
+          )
+        },
+        leadingIcon = {
+          Icon(
+            Icons.Outlined.Delete,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(18.dp),
+          )
+        },
+        onClick = {
+          onExpandedChange(false)
+          onRequestDelete()
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun QuestionIssuesCard(
+  issues: List<org.openforis.collectone.app.domain.validation.EditorIssue>
+) {
+  Surface(
+    color = MaterialTheme.colorScheme.errorContainer,
+    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    shape = MaterialTheme.shapes.small,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+      issues.forEach {
+        Text("• ${it.displayMessage()}", style = MaterialTheme.typography.bodySmall)
+      }
+    }
+  }
+}
+
+@Composable
+private fun QuestionHintField(
+  uiState: FormEditorUiState,
+  question: EditorQuestion,
+  questionActions: QuestionActions,
+) {
+  val activeLang = uiState.activeLanguage
+  val defaultLang = uiState.defaultLanguage
+  val isDefaultLang = uiState.isDefaultLanguageSelected
+  val activeLangName = languageDisplayName(activeLang)
+  OutlinedTextField(
+    value = question.hintIn(activeLang, defaultLang),
+    onValueChange = { v -> questionActions.updateQuestionHint(question.key, v) },
+    enabled = !uiState.isReadOnly,
+    label = {
+      Text(
+        if (isDefaultLang) stringResource(Res.string.formeditor_hint_optional)
+        else stringResource(Res.string.formeditor_hint_in_language_optional, activeLangName)
+      )
+    },
+    placeholder =
+      if (!isDefaultLang && question.hint.isNotBlank()) ({ Text(question.hint) }) else null,
+    modifier = Modifier.fillMaxWidth(),
+  )
 }
