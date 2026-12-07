@@ -21,11 +21,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import okio.ByteString.Companion.encodeUtf8
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
@@ -90,7 +90,7 @@ class SubmissionMutationDiffsTest {
         collector_name = "Ana",
         collector_email = "ana@example.org",
         target_type_label = "Parcel",
-        location = Geometry(),
+        location = GeoPoint(latitude = -0.42, longitude = 36.95),
         metadata = RecordMetadata(instance_id = "uuid:1"),
         client_updated_at = ofEpochSecond(123L, 0L),
       )

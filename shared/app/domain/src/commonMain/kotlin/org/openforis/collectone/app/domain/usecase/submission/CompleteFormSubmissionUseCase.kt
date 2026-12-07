@@ -104,6 +104,8 @@ class CompleteFormSubmissionUseCase(
     userGpsNormalizedY: Float,
     gnssAccuracy: Measurement?,
     userLatLng: LatLng? = null,
+    userAltitudeMeters: Double? = null,
+    userAccuracyMeters: Double? = null,
   ): FormSubmissionCompletionResult? = transactionRunner {
     complete(
       recordInstance = recordInstance,
@@ -121,6 +123,8 @@ class CompleteFormSubmissionUseCase(
       userGpsNormalizedY = userGpsNormalizedY,
       gnssAccuracy = gnssAccuracy,
       userLatLng = userLatLng,
+      userAltitudeMeters = userAltitudeMeters,
+      userAccuracyMeters = userAccuracyMeters,
     )
   }
 
@@ -169,6 +173,8 @@ class CompleteFormSubmissionUseCase(
       userGpsNormalizedY = location.normalizedY,
       gnssAccuracy = location.gnssAccuracyMeters?.let(unitSystem::gnssAccuracy),
       userLatLng = location.latLngOrNull(),
+      userAltitudeMeters = location.altitudeMeters,
+      userAccuracyMeters = location.gnssAccuracyMeters,
     )
   }
 
@@ -188,7 +194,11 @@ class CompleteFormSubmissionUseCase(
     userGpsNormalizedY: Float,
     gnssAccuracy: Measurement?,
     userLatLng: LatLng? = null,
+    userAltitudeMeters: Double? = null,
+    userAccuracyMeters: Double? = null,
   ): FormSubmissionCompletionResult? {
+    val locationAltitudeMeters = if (userLatLng != null) userAltitudeMeters else null
+    val locationAccuracyMeters = if (userLatLng != null) userAccuracyMeters else null
     val entities = surveyRepository.getEntities()
     val forms = surveyRepository.getForms()
     val mapLayers = surveyRepository.getMapLayers()
@@ -326,6 +336,8 @@ class CompleteFormSubmissionUseCase(
           targetTypeNoun = form.targetTypeNoun,
           syncStatus = SyncStatus.UPLOADING,
           location = userLatLng,
+          locationAltitudeMeters = locationAltitudeMeters,
+          locationAccuracyMeters = locationAccuracyMeters,
         )
 
       val targetDatasetDashed = targetDataset.replace('_', '-')
@@ -459,6 +471,8 @@ class CompleteFormSubmissionUseCase(
           fields = extractedFields,
           syncStatus = SyncStatus.UPLOADING,
           location = userLatLng,
+          locationAltitudeMeters = locationAltitudeMeters,
+          locationAccuracyMeters = locationAccuracyMeters,
         )
       surveyRepository.setStandaloneSubmissions(
         listOf(newStandaloneSubmission) + standaloneSubmissions
@@ -512,6 +526,8 @@ class CompleteFormSubmissionUseCase(
         targetTypeNoun = entity.typeNoun,
         syncStatus = SyncStatus.UPLOADING,
         location = userLatLng,
+        locationAltitudeMeters = locationAltitudeMeters,
+        locationAccuracyMeters = locationAccuracyMeters,
       )
 
     val previousMarkerSymbol = entity.markerSymbol

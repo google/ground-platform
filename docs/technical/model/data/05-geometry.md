@@ -80,7 +80,6 @@ It maps one to one onto GeoJSON:
 | :--- | :--- |
 | `EntityRecord.geometry` | The geometry of a map feature; unset for rows of a Data table |
 | `LayerDef.geometry_type` | The type of the geometries a map layer draws |
-| `SubmissionRecord.location` | A Point: where the collector was when recording the submission |
 | `SubmissionGeometryPolygonDef.geometry` | A geometry answer recorded in a submission |
 | `DataTableRow.geometry` | A Map layer row of the Survey editor, of its dataset's type (a Point row with several vertices is a MultiPoint) |
 | `SurveyArea.boundary` | A MultiPolygon, one polygon per part, exterior rings only |
@@ -89,6 +88,10 @@ It maps one to one onto GeoJSON:
 Single positions use `Position` (longitude, latitude), the type of a Point's coordinates:
 `SurveyArea.center`, `MapConfig.initial_center`, `PlaceRecord.position`, and
 `EntityCluster.centroid`.
+
+Collector device fixes use `openforis.collectone.v1.forms.GeoPoint` (latitude, longitude, optional
+`altitude_meters`, and optional `accuracy_meters`): `SubmissionRecord.location` (unset when
+unknown, such as on web).
 
 Bounds use `BoundingBox`: `PlaceRecord.bounds` (the geocoder's box of a place),
 and the `bbox` filters of `ListEntitiesRequest` and `ListEntityClustersRequest`.

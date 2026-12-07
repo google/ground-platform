@@ -24,6 +24,7 @@ import openforis.collectone.v1.data.PlaceSource as PlaceSourceProto
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImpactEvent
@@ -153,7 +154,15 @@ object ProtoRecordMapper {
       collector_email = submission.collectorEmail,
       target_type_label = submission.targetTypeNoun,
       sync_status_key = submission.syncStatus.name,
-      location = submission.location?.let { GeometryProtos.point(it.latitude, it.longitude) },
+      location =
+        submission.location?.let {
+          GeoPoint(
+            latitude = it.latitude,
+            longitude = it.longitude,
+            altitude_meters = submission.locationAltitudeMeters,
+            accuracy_meters = submission.locationAccuracyMeters,
+          )
+        },
       field_entries =
         submission.fields.map { f ->
           SubmissionFieldEntryDef(
@@ -167,8 +176,9 @@ object ProtoRecordMapper {
       server_updated_at = submission.serverUpdatedAt?.toWireInstant(),
     )
 
-  fun submissionFromProto(proto: SubmissionRecord): SubmissionPreviewItem =
-    SubmissionPreviewItem(
+  fun submissionFromProto(proto: SubmissionRecord): SubmissionPreviewItem {
+    val validGeoPoint = validLocation(proto)
+    return SubmissionPreviewItem(
       id = proto.submission_id,
       entityId = proto.entity_id,
       entityLabel = proto.entity_label,
@@ -195,13 +205,17 @@ object ProtoRecordMapper {
       targetTypeNoun = proto.target_type_label.takeUnless { it in LEGACY_TYPE_NOUNS }.orEmpty(),
       syncStatus =
         SyncStatus.entries.firstOrNull { it.name == proto.sync_status_key } ?: SyncStatus.SYNCED,
-      location = locationOf(proto),
+      location =
+        validGeoPoint?.let { LatLng(it.latitude, it.longitude) }
+          ?: LegacySubmissionGeometry.locationOf(proto),
+      locationAltitudeMeters = validGeoPoint?.altitude_meters,
+      locationAccuracyMeters = validGeoPoint?.accuracy_meters,
     )
+  }
 
-  /** Where [proto] was recorded: its `location` point, else the position a legacy row stored. */
-  private fun locationOf(proto: SubmissionRecord): LatLng? =
-    proto.location?.let(GeometryMapper::fromProto)?.representativePoint
-      ?: LegacySubmissionGeometry.locationOf(proto)
+  /** The valid WGS 84 `location` fix of [proto], or `null` when absent or out of range. */
+  private fun validLocation(proto: SubmissionRecord): GeoPoint? =
+    proto.location?.takeIf { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
 
   fun geometryPolygonToProto(poly: SubmissionGeometryPolygon): SubmissionGeometryPolygonDef =
     SubmissionGeometryPolygonDef(

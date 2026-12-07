@@ -119,6 +119,18 @@ data class SubmissionPreviewItem(
    * Shown as coordinates for submissions without a map feature.
    */
   val location: LatLng? = null,
+  /**
+   * Altitude in meters above the WGS 84 reference ellipsoid recorded with [location]
+   * (`SubmissionRecord.location.altitude_meters`), or `null` when unavailable or when [location] is
+   * `null`.
+   */
+  val locationAltitudeMeters: Double? = null,
+  /**
+   * Estimated horizontal accuracy radius in meters recorded with [location]
+   * (`SubmissionRecord.location.accuracy_meters`), or `null` when unavailable or when [location] is
+   * `null`.
+   */
+  val locationAccuracyMeters: Double? = null,
 ) {
   /** True when this submission is linked to a persistent Geospatial Entity (`entityId != ""`). */
   val hasAttachedEntity: Boolean

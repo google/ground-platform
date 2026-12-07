@@ -606,7 +606,10 @@ class CompleteFormSubmissionUseCaseTest {
     // Standalone without fix -> null (never falls back to SurveyMapAnchor).
     surveys.forms = listOf(form(targetDatasetId = ""))
     complete(userLatLng = null)
-    assertNull(surveys.standaloneSubmissions.single().location)
+    val standaloneWithoutFix = surveys.standaloneSubmissions.single()
+    assertNull(standaloneWithoutFix.location)
+    assertNull(standaloneWithoutFix.locationAltitudeMeters)
+    assertNull(standaloneWithoutFix.locationAccuracyMeters)
 
     // Standalone with live fix -> stores the fix.
     val fix = LatLng(-1.2921, 36.8219)
@@ -621,6 +624,85 @@ class CompleteFormSubmissionUseCaseTest {
 
     complete(activeEntityId = created.id, launchedWithoutEntity = false, userLatLng = fix)
     assertEquals(fix, surveys.entities.single().submissions.first().location)
+  }
+
+  @Test
+  fun submit_preservesAltitudeAndAccuracyInMeters_onlyWhenCoordinatesPresent() {
+    surveys.forms = listOf(form(targetDatasetId = ""))
+    val fixSnapshot =
+      DeviceLocationSnapshot(
+        coordinatesLabel = "-1.2921, 36.8219 (±4.2 m)",
+        latitude = -1.2921,
+        longitude = 36.8219,
+        altitudeMeters = 1795.5,
+        gnssAccuracyMeters = 4.2,
+        isKnown = true,
+      )
+
+    // Even under imperial display units, stored accuracy remains raw meters.
+    runNow {
+      useCase.submit(
+        submission(record("/data/land_use" to "Forest"), formRunner = null),
+        collector = AuthProfile("Ana", "ana@example.org", ""),
+        location = fixSnapshot,
+        unitSystem = IMPERIAL,
+      )
+    }
+
+    val withFix = surveys.standaloneSubmissions.first()
+    assertEquals(LatLng(-1.2921, 36.8219), withFix.location)
+    assertEquals(1795.5, withFix.locationAltitudeMeters)
+    assertEquals(4.2, withFix.locationAccuracyMeters)
+
+    // Without lat/lon (e.g. web or simulated GPS), altitude and accuracy stay null too.
+    runNow {
+      useCase.submit(
+        submission(record("/data/land_use" to "Cropland"), formRunner = null),
+        collector = AuthProfile("Ana", "ana@example.org", ""),
+        location =
+          DeviceLocationSnapshot(
+            coordinatesLabel = "12.30, 4.50 (±3 m)",
+            altitudeMeters = 500.0,
+            gnssAccuracyMeters = 3.0,
+          ),
+        unitSystem = MeasurementUnitSystem.METRIC,
+      )
+    }
+
+    val withoutFix = surveys.standaloneSubmissions.first()
+    assertNull(withoutFix.location)
+    assertNull(withoutFix.locationAltitudeMeters)
+    assertNull(withoutFix.locationAccuracyMeters)
+
+    // New entity and existing entity submissions also carry altitude and accuracy when present.
+    surveys.forms = listOf(form(targetDatasetId = "plots", requiresEntity = false))
+    runNow {
+      useCase.submit(
+        submission(record("/data/land_use" to "Forest"), formRunner = null),
+        collector = AuthProfile("Ana", "ana@example.org", ""),
+        location = fixSnapshot,
+        unitSystem = MeasurementUnitSystem.METRIC,
+      )
+    }
+    val createdEntity = surveys.entities.single()
+    val createdSub = createdEntity.submissions.single()
+    assertEquals(LatLng(-1.2921, 36.8219), createdSub.location)
+    assertEquals(1795.5, createdSub.locationAltitudeMeters)
+    assertEquals(4.2, createdSub.locationAccuracyMeters)
+
+    runNow {
+      useCase.submit(
+        submission(record("/data/land_use" to "Shrubland"), formRunner = null)
+          .copy(activeEntityId = createdEntity.id, wasFormLaunchedWithoutEntity = false),
+        collector = AuthProfile("Ana", "ana@example.org", ""),
+        location = fixSnapshot,
+        unitSystem = MeasurementUnitSystem.METRIC,
+      )
+    }
+    val followupSub = surveys.entities.single().submissions.first()
+    assertEquals(LatLng(-1.2921, 36.8219), followupSub.location)
+    assertEquals(1795.5, followupSub.locationAltitudeMeters)
+    assertEquals(4.2, followupSub.locationAccuracyMeters)
   }
 
   @Test

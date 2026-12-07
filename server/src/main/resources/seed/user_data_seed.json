@@ -13669,11 +13669,8 @@
           "clientUpdatedAt": "2026-09-24T08:15:00Z",
           "serverUpdatedAt": "2026-09-24T08:17:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 36.677645967880494,
-              "latitude": -3.37935
-            }
+            "latitude": -3.37935,
+            "longitude": 36.677645967880494
           },
           "fieldEntries": [
             {
@@ -13760,11 +13757,8 @@
           "clientUpdatedAt": "2026-09-24T09:05:00Z",
           "serverUpdatedAt": "2026-09-24T09:07:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 36.68095163000575,
-              "latitude": -3.38205
-            }
+            "latitude": -3.38205,
+            "longitude": 36.68095163000575
           },
           "fieldEntries": [
             {
@@ -13851,11 +13845,8 @@
           "clientUpdatedAt": "2026-09-24T09:42:00Z",
           "serverUpdatedAt": "2026-09-24T09:44:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 36.682354032119505,
-              "latitude": -3.37795
-            }
+            "latitude": -3.37795,
+            "longitude": 36.682354032119505
           },
           "fieldEntries": [
             {
@@ -15686,11 +15677,8 @@
           "clientUpdatedAt": "2026-09-23T09:20:00Z",
           "serverUpdatedAt": "2026-09-23T09:22:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -62.21215386831702,
-              "latitude": -3.4581999999999997
-            }
+            "latitude": -3.4581999999999997,
+            "longitude": -62.21215386831702
           },
           "fieldEntries": [
             {
@@ -15803,11 +15791,8 @@
           "clientUpdatedAt": "2026-09-23T11:05:00Z",
           "serverUpdatedAt": "2026-09-23T11:07:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -62.2090482906809,
-              "latitude": -3.4596
-            }
+            "latitude": -3.4596,
+            "longitude": -62.2090482906809
           },
           "fieldEntries": [
             {
@@ -15910,11 +15895,8 @@
           "clientUpdatedAt": "2026-09-24T07:50:00Z",
           "serverUpdatedAt": "2026-09-24T07:52:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -62.21285512778324,
-              "latitude": -3.4614
-            }
+            "latitude": -3.4614,
+            "longitude": -62.21285512778324
           },
           "fieldEntries": [
             {
@@ -17298,11 +17280,8 @@
           "clientUpdatedAt": "2026-09-24T08:30:00Z",
           "serverUpdatedAt": "2026-09-24T08:32:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -1.6200631248159287,
-              "latitude": 6.689887306218213
-            }
+            "latitude": 6.689887306218213,
+            "longitude": -1.6200631248159287
           },
           "fieldEntries": [
             {
@@ -17404,11 +17383,8 @@
           "clientUpdatedAt": "2026-09-24T09:25:00Z",
           "serverUpdatedAt": "2026-09-24T09:27:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -1.6223788308946894,
-              "latitude": 6.688137306218213
-            }
+            "latitude": 6.688137306218213,
+            "longitude": -1.6223788308946894
           },
           "fieldEntries": [
             {
@@ -17505,11 +17481,8 @@
           "clientUpdatedAt": "2026-09-24T10:12:00Z",
           "serverUpdatedAt": "2026-09-24T10:14:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": -1.617848101610154,
-              "latitude": 6.6916373062182135
-            }
+            "latitude": 6.6916373062182135,
+            "longitude": -1.617848101610154
           },
           "fieldEntries": [
             {
@@ -19450,11 +19423,8 @@
           "clientUpdatedAt": "2026-09-23T14:10:00Z",
           "serverUpdatedAt": "2026-09-23T14:12:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 34.748150027613725,
-              "latitude": 0.2816
-            }
+            "latitude": 0.2816,
+            "longitude": 34.748150027613725
           },
           "fieldEntries": [
             {
@@ -19552,11 +19522,8 @@
           "clientUpdatedAt": "2026-09-23T14:28:00Z",
           "serverUpdatedAt": "2026-09-23T14:30:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 34.74875001865792,
-              "latitude": 0.2813
-            }
+            "latitude": 0.2813,
+            "longitude": 34.74875001865792
           },
           "fieldEntries": [
             {
@@ -19596,11 +19563,8 @@
           "clientUpdatedAt": "2026-09-23T15:40:00Z",
           "serverUpdatedAt": "2026-09-23T15:42:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 34.75124998134208,
-              "latitude": 0.2798
-            }
+            "latitude": 0.2798,
+            "longitude": 34.75124998134208
           },
           "fieldEntries": [
             {
@@ -19688,11 +19652,8 @@
           "clientUpdatedAt": "2026-09-24T08:10:00Z",
           "serverUpdatedAt": "2026-09-24T08:12:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 34.747450038062155,
-              "latitude": 0.2785
-            }
+            "latitude": 0.2785,
+            "longitude": 34.747450038062155
           },
           "fieldEntries": [
             {
@@ -28168,11 +28129,8 @@
           "clientUpdatedAt": "2026-09-19T11:20:00Z",
           "serverUpdatedAt": "2026-09-19T11:22:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 36.9521,
-              "latitude": -0.4204
-            }
+            "latitude": -0.4204,
+            "longitude": 36.9521
           },
           "fieldEntries": [
             {
@@ -28266,11 +28224,8 @@
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 36.9495,
-              "latitude": -0.4231
-            }
+            "latitude": -0.4231,
+            "longitude": 36.9495
           },
           "fieldEntries": [
             {
@@ -30225,11 +30180,8 @@
           "clientUpdatedAt": "2026-09-24T07:20:00Z",
           "serverUpdatedAt": "2026-09-24T07:21:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 113.91738000000001,
-              "latitude": -2.20856
-            }
+            "latitude": -2.20856,
+            "longitude": 113.91738000000001
           },
           "fieldEntries": [
             {
@@ -30289,11 +30241,8 @@
           "clientUpdatedAt": "2026-09-24T07:45:00Z",
           "serverUpdatedAt": "2026-09-24T07:46:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 113.92522,
-              "latitude": -2.20856
-            }
+            "latitude": -2.20856,
+            "longitude": 113.92522
           },
           "fieldEntries": [
             {
@@ -30353,11 +30302,8 @@
           "clientUpdatedAt": "2026-09-24T08:10:00Z",
           "serverUpdatedAt": "2026-09-24T08:11:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 113.9213,
-              "latitude": -2.2136
-            }
+            "latitude": -2.2136,
+            "longitude": 113.9213
           },
           "fieldEntries": [
             {
@@ -37984,11 +37930,8 @@
           "clientUpdatedAt": "2026-09-19T11:20:00Z",
           "serverUpdatedAt": "2026-09-19T11:22:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 106.33902237284705,
-              "latitude": 9.821671022274652
-            }
+            "latitude": 9.821671022274652,
+            "longitude": 106.33902237284705
           },
           "fieldEntries": [
             {
@@ -38082,11 +38025,8 @@
           "clientUpdatedAt": "2026-09-18T15:05:00Z",
           "serverUpdatedAt": "2026-09-18T15:07:00Z",
           "location": {
-            "type": "GEOMETRY_TYPE_POINT",
-            "point": {
-              "longitude": 106.33638378390614,
-              "latitude": 9.818971022274653
-            }
+            "latitude": 9.818971022274653,
+            "longitude": 106.33638378390614
           },
           "fieldEntries": [
             {

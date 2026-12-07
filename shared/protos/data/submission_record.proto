@@ -22,6 +22,7 @@ import "google/protobuf/timestamp.proto";
 import "shared/protos/data/audit_record.proto";
 import "shared/protos/data/geometry.proto";
 import "shared/protos/forms/record_instance.proto";
+import "shared/protos/forms/types.proto";
 
 // Organizer QA/QC review status for a submission.
 enum ReviewStatus {
@@ -182,8 +183,9 @@ message SubmissionRecord {
   // `commit_timestamp`, it is stored in the record.
   google.protobuf.Timestamp server_updated_at = 29;
 
-  // Where the collector was when they recorded this submission: a WGS 84
-  // point, or unset when unknown. Clients show it for submissions without a
-  // map feature and navigate to it.
-  Geometry location = 30;
+  // Where the collector was when they recorded this submission: a WGS 84 fix
+  // with optional `altitude_meters` and `accuracy_meters`, or unset when
+  // unknown (such as on web). Clients show it for submissions without a map
+  // feature and navigate to it.
+  openforis.collectone.v1.forms.GeoPoint location = 30;
 }

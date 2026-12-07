@@ -15,7 +15,9 @@ package org.openforis.collectone.app.data.mapper
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Instant
+import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.ImpactEvent
 import org.openforis.collectone.app.domain.model.ImpactEventType
@@ -59,7 +61,74 @@ class ProtoRecordMapperRoundTripTest {
   fun submission_roundTrips() {
     val proto = ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = submission)
 
+    assertEquals(GeoPoint(latitude = -0.4198, longitude = 36.9512), proto.location)
     assertEquals(submission, ProtoRecordMapper.submissionFromProto(proto))
+  }
+
+  @Test
+  fun submission_roundTripsLocationWithAltitudeAndAccuracy() {
+    val withTelemetry =
+      submission.copy(locationAltitudeMeters = 1785.25, locationAccuracyMeters = 3.4)
+
+    val proto =
+      ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = withTelemetry)
+
+    assertEquals(
+      GeoPoint(
+        latitude = -0.4198,
+        longitude = 36.9512,
+        altitude_meters = 1785.25,
+        accuracy_meters = 3.4,
+      ),
+      proto.location,
+    )
+    assertEquals(withTelemetry, ProtoRecordMapper.submissionFromProto(proto))
+  }
+
+  @Test
+  fun submission_roundTripsLocationWithPartialTelemetry() {
+    val altitudeOnly = submission.copy(locationAltitudeMeters = 1420.0)
+    val altitudeProto =
+      ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = altitudeOnly)
+    assertEquals(altitudeOnly, ProtoRecordMapper.submissionFromProto(altitudeProto))
+
+    val accuracyOnly = submission.copy(locationAccuracyMeters = 5.5)
+    val accuracyProto =
+      ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = accuracyOnly)
+    assertEquals(accuracyOnly, ProtoRecordMapper.submissionFromProto(accuracyProto))
+  }
+
+  @Test
+  fun submission_roundTripsNullLocation() {
+    val withoutLocation =
+      submission.copy(location = null, locationAltitudeMeters = null, locationAccuracyMeters = null)
+
+    val proto =
+      ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = withoutLocation)
+
+    assertNull(proto.location)
+    assertEquals(withoutLocation, ProtoRecordMapper.submissionFromProto(proto))
+  }
+
+  @Test
+  fun submission_dropsOutOfRangeGeoPointLocation() {
+    val proto =
+      ProtoRecordMapper.submissionToProto(surveyId = "survey-1", submission = submission)
+        .copy(
+          location =
+            GeoPoint(
+              latitude = 91.0,
+              longitude = 0.0,
+              altitude_meters = 100.0,
+              accuracy_meters = 2.0,
+            )
+        )
+
+    val decoded = ProtoRecordMapper.submissionFromProto(proto)
+
+    assertNull(decoded.location)
+    assertNull(decoded.locationAltitudeMeters)
+    assertNull(decoded.locationAccuracyMeters)
   }
 
   @Test

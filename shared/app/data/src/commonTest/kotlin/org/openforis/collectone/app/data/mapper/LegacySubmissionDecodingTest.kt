@@ -22,8 +22,8 @@ import okio.Buffer
 import okio.ByteString
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionRecord
+import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
-import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 
@@ -100,16 +100,31 @@ class LegacySubmissionDecodingTest {
 
   @Test
   fun rowWithoutAPosition_hasNoLocation() {
-    assertNull(ProtoRecordMapper.submissionFromProto(legacySubmission()).location)
+    val decoded = ProtoRecordMapper.submissionFromProto(legacySubmission())
+    assertNull(decoded.location)
+    assertNull(decoded.locationAltitudeMeters)
+    assertNull(decoded.locationAccuracyMeters)
   }
 
   @Test
   fun canonicalLocation_winsOverLegacyFields() {
     val record =
       legacySubmission(floatField(24, 0.25f), floatField(25, 0.75f))
-        .copy(location = GeometryProtos.point(latitude = -0.4182, longitude = 36.9491))
+        .copy(
+          location =
+            GeoPoint(
+              latitude = -0.4182,
+              longitude = 36.9491,
+              altitude_meters = 1785.5,
+              accuracy_meters = 4.2,
+            )
+        )
 
-    assertEquals(LatLng(-0.4182, 36.9491), ProtoRecordMapper.submissionFromProto(record).location)
+    val decoded = ProtoRecordMapper.submissionFromProto(record)
+
+    assertEquals(LatLng(-0.4182, 36.9491), decoded.location)
+    assertEquals(1785.5, decoded.locationAltitudeMeters)
+    assertEquals(4.2, decoded.locationAccuracyMeters)
   }
 
   @Test

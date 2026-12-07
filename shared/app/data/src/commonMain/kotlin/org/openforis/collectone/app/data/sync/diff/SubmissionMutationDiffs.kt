@@ -15,13 +15,13 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.ReviewStatus
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.AuditLog
 import openforis.collectone.v1.forms.FieldValue
+import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
@@ -123,7 +123,7 @@ internal object SubmissionMutationDiffs {
     builder.diffString(old.target_type_label, new.target_type_label) {
       copy(target_type_label = it)
     }
-    builder.diffMessage(old.location, new.location, ::Geometry) { copy(location = it) }
+    builder.diffMessage(old.location, new.location, ::GeoPoint) { copy(location = it) }
     builder.diffMessage(old.metadata, new.metadata, ::RecordMetadata) { copy(metadata = it) }
     if (old.client_updated_at != new.client_updated_at) {
       val next = new.client_updated_at
