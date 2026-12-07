@@ -58,7 +58,6 @@
     <ID>LoopWithTooManyJumpStatements:EntityStateEvaluator.kt$EntityStateEvaluator$for</ID>
     <ID>LoopWithTooManyJumpStatements:ImpactAggregator.kt$ImpactAggregator$for</ID>
     <ID>LoopWithTooManyJumpStatements:PlotGeometry.kt$PlotGeometry$while</ID>
-    <ID>LoopWithTooManyJumpStatements:XFormsModelParser.kt$XFormsModelParser$for</ID>
     <ID>LoopWithTooManyJumpStatements:XmlParser.kt$XmlTokenizer$while</ID>
     <ID>MatchingDeclarationName:ImpactCells.kt$CellAggregation</ID>
     <ID>MatchingDeclarationName:ImpactTestFixtures.kt$Fx</ID>

@@ -2,10 +2,10 @@
 # buildLogic/scripts/detekt-baseline-guard.sh, which fails when a baseline has more findings
 # than listed here. Lower the counts with `buildLogic/scripts/detekt-baseline-guard.sh --update`
 # after fixing findings; do not edit by hand.
-androidApp/detekt-baseline.xml 6
-balloonFormApp/detekt-baseline.xml 20
-mobileWebApp/workbench/detekt-baseline.xml 5
-server/detekt-baseline.xml 36
+androidApp/detekt-baseline.xml 0
+balloonFormApp/detekt-baseline.xml 4
+mobileWebApp/workbench/detekt-baseline.xml 1
+server/detekt-baseline.xml 11
 shared/app/dashboard/detekt-baseline.xml 0
 shared/app/data/detekt-baseline.xml 33
 shared/app/datacollection/detekt-baseline.xml 6
@@ -14,7 +14,7 @@ shared/app/domain/detekt-baseline.xml 64
 shared/app/map/detekt-baseline.xml 0
 shared/app/onboarding/detekt-baseline.xml 0
 shared/app/ui-common/detekt-baseline.xml 6
-shared/core/detekt-baseline.xml 116
+shared/core/detekt-baseline.xml 115
 shared/map/detekt-baseline.xml 12
 shared/mobile/detekt-baseline.xml 32
 shared/ui/detekt-baseline.xml 77
