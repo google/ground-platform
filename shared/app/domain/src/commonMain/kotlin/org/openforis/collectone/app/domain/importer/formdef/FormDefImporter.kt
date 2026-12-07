@@ -98,7 +98,7 @@ internal class FormDefImporter(private val formDef: FormDef) {
       if (isUpdate) importUpdateIdConfig(entity.entity_id_expression) else UpdateIdConfig()
     val mappings = if (isUpdate) importUpdateMappings() else emptyList()
     val effectiveFormId = formId.ifBlank { FormIds.newFormId() }
-    val resolvedWithLabel = applyEntityLabel(resolved, entity)
+    val resolvedWithLabel = applyEntityLabel(resolved, entity?.label_expression)
     val form =
       EditorForm(
         formId = effectiveFormId,
@@ -136,9 +136,9 @@ internal class FormDefImporter(private val formDef: FormDef) {
 
   private fun applyEntityLabel(
     resolved: List<EditorQuestion>,
-    entity: openforis.collectone.v1.forms.EntitySpec?,
+    rawLabelExpression: String?,
   ): List<EditorQuestion> {
-    val labelExpr = entity?.label_expression?.trim()?.takeIf { it.isNotEmpty() }
+    val labelExpr = rawLabelExpression?.trim()?.takeIf { it.isNotEmpty() }
     val labelKeyFromEntity = labelExpr?.let { expr ->
       resolved
         .firstOrNull { q -> q.type.canLabelMapFeature && "/$rootName/${pathByKey[q.key]}" == expr }
