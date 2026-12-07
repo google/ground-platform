@@ -68,6 +68,32 @@ class EntityDatasetEditsTest {
   }
 
   @Test
+  fun labelPropertyOptions_leaveOutTheKey() {
+    val remote = EntityProperty("region", "Region")
+
+    assertEquals(listOf("name"), table.labelPropertyOptions().map { it.name })
+    assertEquals(
+      listOf("name", "region"),
+      table.labelPropertyOptions(listOf(remote, EntityProperty("id", "ID"))).map { it.name },
+    )
+    // Whichever property is the key is the one left out.
+    assertEquals(
+      listOf("id"),
+      table.copy(keyProperty = "name").labelPropertyOptions().map { it.name },
+    )
+  }
+
+  @Test
+  fun withLabelProperty_addsAMissingProperty_andRefusesTheKey() {
+    val remote = EntityProperty("region", "Region")
+    val relabeled = table.withLabelProperty(remote)
+
+    assertEquals("region", relabeled.labelProperty)
+    assertEquals(listOf("id", "name", "region"), relabeled.properties.map { it.name })
+    assertSame(table, table.withLabelProperty(EntityProperty("id", "ID")))
+  }
+
+  @Test
   fun withNewRow_generatesAKeyValue_andOnlyMapLayersGetAShape() {
     val tableRow = table.withNewRow("r2", at = LatLng(1.0, 2.0), geometry = triangle).rows.last()
     val drawn = layer.withNewRow("r2", at = null, geometry = triangle).rows.last()

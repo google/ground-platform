@@ -50,6 +50,26 @@ fun EntityDataset.withoutProperty(index: Int): EntityDataset {
 }
 
 /**
+ * Properties an organizer can pick as this dataset's label: its own, then [extra] ones not in its
+ * schema yet. The key property isn't offered: IDs are opaque identifiers, not names to show.
+ */
+fun EntityDataset.labelPropertyOptions(
+  extra: List<EntityProperty> = emptyList()
+): List<EntityProperty> =
+  (properties + extra).distinctBy { it.name }.filter { it.name != keyProperty }
+
+/**
+ * This dataset labeled by [property], which joins the schema if it isn't in it yet. The key
+ * property can't be picked as the label, so that changes nothing.
+ */
+fun EntityDataset.withLabelProperty(property: EntityProperty): EntityDataset {
+  if (property.name == keyProperty) return this
+  val updated =
+    if (properties.any { it.name == property.name }) properties else properties + property
+  return copy(properties = updated, labelProperty = property.name)
+}
+
+/**
  * This dataset with a new row [rowKey] whose key property holds a generated value unique in the
  * dataset. In a Map layer the row gets [geometry], or a default shape around [at]; Data table rows
  * have no geometry.
