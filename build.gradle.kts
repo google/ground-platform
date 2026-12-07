@@ -60,7 +60,8 @@ kover {
   }
 }
 
-// Kotlin 2.4.20's default mocha (^11.7.6) pulls in serialize-javascript 6.0.2 (GHSA-5c6j-r48x-rmvq).
+// Kotlin 2.4.20's default mocha (^11.7.6) pulls in serialize-javascript 6.0.2
+// (GHSA-5c6j-r48x-rmvq).
 // Pin mocha >= 12.0.3 so kotlin-npm-tooling resolves serialize-javascript >= 7.1.1.
 plugins.withType<WasmNodeJsRootPlugin> {
   the<WasmNodeJsRootExtension>().versions.mocha.version = "^12.0.3"

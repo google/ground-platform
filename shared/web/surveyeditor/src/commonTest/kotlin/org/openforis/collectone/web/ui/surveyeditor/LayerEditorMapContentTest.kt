@@ -152,12 +152,14 @@ class LayerEditorMapContentTest {
     val example =
       layerEditorContent(dataset, null, Color.Red, Basemap.None(), isExamplePreview = true)
 
-    val normalLine = normal.layers.filterIsInstance<MapLayer.Line>().single {
-      it.id == "layer-editor-line"
-    }
-    val exampleLine = example.layers.filterIsInstance<MapLayer.Line>().single {
-      it.id == "layer-editor-line"
-    }
+    val normalLine =
+      normal.layers.filterIsInstance<MapLayer.Line>().single {
+        it.id == "layer-editor-line"
+      }
+    val exampleLine =
+      example.layers.filterIsInstance<MapLayer.Line>().single {
+        it.id == "layer-editor-line"
+      }
     assertNull(normalLine.dashPattern)
     assertEquals(EXAMPLE_PREVIEW_DASH_PATTERN, exampleLine.dashPattern)
 
