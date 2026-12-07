@@ -211,11 +211,9 @@ object OutboxCoalescer {
       if (s.program_ids.isNotEmpty()) keys += "program_ids"
       for (o in s.form_template_origins) keys += "form_template_origins/${o.form_id}"
       for (f in s.forms) {
-        val onlyComponents =
-          f.copy(view = null) == FormDef(form_id = f.form_id) &&
-            f.view?.components?.isNotEmpty() == true
-        if (onlyComponents) {
-          for (c in f.view!!.components) {
+        val components = f.view?.components.orEmpty()
+        if (components.isNotEmpty() && f.copy(view = null) == FormDef(form_id = f.form_id)) {
+          for (c in components) {
             keys += "forms/${f.form_id}/components/${MutationKeys.componentKey(c)}"
           }
         } else {

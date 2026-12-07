@@ -102,11 +102,11 @@ internal fun RecordingTransaction.recordSurvey(
     recorder.record(raw, target, key, MutationPayload.Survey(m))
   when {
     before == null && after == null -> Unit
+    after == null -> record(SurveyMutation(upsert = SurveyDef(trash_time = ofEpochSecond(1L, 0L))))
     before == null -> {
-      record(SurveyMutation(upsert = MutationDiffs.upsertOf(after!!.def)))
+      record(SurveyMutation(upsert = MutationDiffs.upsertOf(after.def)))
       record(SurveyMutation(acl_upsert = after.acl))
     }
-    after == null -> record(SurveyMutation(upsert = SurveyDef(trash_time = ofEpochSecond(1L, 0L))))
     else -> {
       val effectiveAfter =
         after.def.withLayerVisibilityFrom(before.def).let {
@@ -158,18 +158,17 @@ internal fun RecordingTransaction.recordData(
     val new = after.entities[id]
     val key = Rebaser.entityKey(id)
     val base = raw.entityBase(surveyId, id)?.revision ?: 0L
-    fun upsert() =
+    fun upsert(record: EntityRecord) =
       record(
         key,
         DataMutation(
           entity_mutation =
-            EntityMutation(entity_id = id, dataset_id = new!!.dataset_id, upsert = new)
+            EntityMutation(entity_id = id, dataset_id = record.dataset_id, upsert = record)
         ),
         base,
       )
     when {
       old == null && new == null -> Unit
-      old == null -> upsert()
       new == null ->
         record(
           key,
@@ -182,10 +181,11 @@ internal fun RecordingTransaction.recordData(
           ),
           base,
         )
+      old == null -> upsert(new)
       else -> {
         val diff = MutationDiffs.entity(old, new)
         when {
-          diff.requiresUpsert -> upsert()
+          diff.requiresUpsert -> upsert(new)
           !diff.diff.isEmpty ->
             record(
               key,
@@ -210,22 +210,21 @@ internal fun RecordingTransaction.recordData(
     val new = after.submissions[id]
     val key = Rebaser.submissionKey(id)
     val base = raw.submissionBase(surveyId, id)?.revision ?: 0L
-    fun upsert() =
+    fun upsert(record: SubmissionRecord) =
       record(
         key,
         DataMutation(
           submission_mutation =
             SubmissionMutation(
               submission_id = id,
-              form_id = new!!.form_id,
-              upsert = MutationDiffs.upsertOf(new),
+              form_id = record.form_id,
+              upsert = MutationDiffs.upsertOf(record),
             )
         ),
         base,
       )
     when {
       old == null && new == null -> Unit
-      old == null -> upsert()
       new == null ->
         record(
           key,
@@ -238,10 +237,11 @@ internal fun RecordingTransaction.recordData(
           ),
           base,
         )
+      old == null -> upsert(new)
       else -> {
         val diff = MutationDiffs.submission(old, new)
         when {
-          diff.requiresUpsert -> upsert()
+          diff.requiresUpsert -> upsert(new)
           !diff.diff.isEmpty ->
             record(
               key,

@@ -158,7 +158,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
 
   private val organizations = seed.organizations.toMutableList()
   private val libraries = seed.libraries.toMutableList()
-  private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.survey!!.survey_id }
+  private val surveys = seed.surveys.associateByTo(LinkedHashMap()) { it.requireSurvey().survey_id }
   private val places = seed.places
   private val mutationLogs = seed.mutation_logs
   internal var latestEpochSecond =
@@ -290,7 +290,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   private fun reviseSurvey(surveyId: String, revise: (SurveyDef, Instant) -> SurveyDef): Instant {
     val ts = nextTimestamp()
     updateSurvey(surveyId) { s ->
-      val survey = s.survey!!
+      val survey = s.requireSurvey()
       s.copy(
         survey =
           revise(survey, ts)
@@ -325,7 +325,7 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
           surveys.values
             .filter {
               request.organization_id.isBlank() ||
-                it.survey!!.organization_id == request.organization_id
+                it.requireSurvey().organization_id == request.organization_id
             }
             .map(::overviewOf),
         timestamp = SurveyOverview::commit_timestamp,
@@ -627,8 +627,11 @@ class SeedUserDataService(seed: UserDataSeed = UserDataSeedGenerator.generate())
   private fun unsupported(): Nothing =
     throw UnsupportedOperationException("Not served by SeedUserDataService; test it in server/")
 
+  private fun SurveySeed.requireSurvey(): SurveyDef =
+    checkNotNull(survey) { "SurveySeed is missing survey definition" }
+
   private fun overviewOf(seed: SurveySeed): SurveyOverview {
-    val surveyDef = seed.survey!!
+    val surveyDef = seed.requireSurvey()
     val mapLayers = ProtoSurveyMapper.mapLayersFromProto(surveyDef)
     val entities =
       seed.entities

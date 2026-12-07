@@ -429,19 +429,23 @@ internal class CoalescingTtlCache<K : Any, V : Any>(
   suspend fun getOrCompute(key: K, beforeCompute: () -> Unit = {}, compute: suspend () -> V): V {
     val now = clock()
     val entry =
-      entries.compute(key) { _, current ->
-        if (current != null && current.isUsable(now)) {
-          current
-        } else {
-          beforeCompute()
-          Entry<V>(now.plus(ttl)).also { created ->
-            created.result =
-              scope.async(start = CoroutineStart.LAZY) {
-                runCatching { compute() }.also { if (it.isFailure) created.failed = true }
-              }
+      checkNotNull(
+        entries.compute(key) { _, current ->
+          if (current != null && current.isUsable(now)) {
+            current
+          } else {
+            beforeCompute()
+            Entry<V>(now.plus(ttl)).also { created ->
+              created.result =
+                scope.async(start = CoroutineStart.LAZY) {
+                  runCatching { compute() }.also { if (it.isFailure) created.failed = true }
+                }
+            }
           }
         }
-      }!!
+      ) {
+        "ConcurrentHashMap.compute returned null for non-null remapping function"
+      }
     entry.result.start()
     val result = entry.result.await()
     result.exceptionOrNull()?.let { error ->

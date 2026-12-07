@@ -82,7 +82,9 @@ class FileSubmissionAttachmentRepository(
       content is FileMediaContent && content.isOn(fileSystem) && content.ownsFile ->
         content.moveTo(target)
       else -> {
-        val partial = target.parent!! / (target.name + PARTIAL_SUFFIX)
+        val parent =
+          checkNotNull(target.parent) { "Attachment target path has no parent directory: $target" }
+        val partial = parent / (target.name + PARTIAL_SUFFIX)
         fileSystem.write(partial) { content.source().use { writeAll(it) } }
         fileSystem.atomicMove(partial, target)
         content.discard()
