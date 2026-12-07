@@ -131,26 +131,15 @@ fun PurposePackGrid(
   enabled: Boolean = true,
 ) {
   if (isLoading) {
-    Row(
-      modifier = modifier.fillMaxWidth().padding(vertical = 32.dp),
-      horizontalArrangement = Arrangement.Center,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      // Spinner only; the label stays available to screen readers.
-      val loadingLabel = stringResource(Res.string.wizard_purpose_loading)
-      CircularProgressIndicator(
-        modifier = Modifier.size(24.dp).semantics { contentDescription = loadingLabel },
-        strokeWidth = 3.dp,
-      )
-    }
+    PurposePackLoadingRow(modifier = modifier)
     return
   }
   val otherSelected = SurveyWizardRules.OTHER_PURPOSE_ID in selectedIds
-  val otherBlankError = enabled && isError && otherSelected && otherPurposeText.isBlank()
+  val otherBlankError = isOtherPurposeBlankError(enabled, isError, otherSelected, otherPurposeText)
   val otherFocusRequester = remember { FocusRequester() }
 
   LaunchedEffect(enabled, otherSelected, otherBlankError) {
-    if (enabled && otherSelected && otherPurposeText.isBlank()) {
+    if (shouldFocusOtherPurpose(enabled, otherSelected, otherPurposeText)) {
       runCatching { otherFocusRequester.requestFocus() }
     }
   }
@@ -159,78 +148,162 @@ fun PurposePackGrid(
     modifier = modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    val canShowValidationBanner = enabled && showValidationBanner
-    if (canShowValidationBanner && isError && selectedIds.isEmpty()) {
+    if (shouldShowMissingPurposeBanner(enabled, showValidationBanner, isError, selectedIds)) {
       ValidationErrorBanner(message = stringResource(Res.string.wizard_validation_purpose_required))
     }
 
-    FlowRow(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      packs.forEach { pack ->
-        PurposePackCard(
-          pack = pack,
-          library = library,
-          sourceLabel =
-            if (showSourceBadge && library.isOrganizationEntry(pack.id)) {
-              organizationName ?: stringResource(Res.string.wizard_purpose_source_organization)
-            } else {
-              null
-            },
-          language = language,
-          selected = pack.id in selectedIds,
-          enabled = enabled,
-          onClick = { onToggle(pack.id) },
-        )
-      }
-      if (showOtherCard) {
-        OtherPurposeCard(
-          selected = otherSelected,
-          enabled = enabled,
-          onClick = { onToggle(SurveyWizardRules.OTHER_PURPOSE_ID) },
-        )
-      }
-    }
+    PurposePackCardsFlow(
+      packs = packs,
+      library = library,
+      organizationName = organizationName,
+      language = language,
+      selectedIds = selectedIds,
+      otherSelected = otherSelected,
+      showOtherCard = showOtherCard,
+      showSourceBadge = showSourceBadge,
+      enabled = enabled,
+      onToggle = onToggle,
+    )
 
     if (showOtherCard && otherSelected && onOtherPurposeTextChange != null) {
-      Column(
-        modifier =
-          Modifier.fillMaxWidth().onGloballyPositioned { coords ->
-            onOtherInputPositioned?.invoke(coords.positionInParent().y.toInt())
+      OtherPurposeInputSection(
+        otherPurposeText = otherPurposeText,
+        onOtherPurposeTextChange = onOtherPurposeTextChange,
+        enabled = enabled,
+        otherBlankError = otherBlankError,
+        focusRequester = otherFocusRequester,
+        onOtherInputPositioned = onOtherInputPositioned,
+      )
+    }
+  }
+}
+
+private fun isOtherPurposeBlankError(
+  enabled: Boolean,
+  isError: Boolean,
+  otherSelected: Boolean,
+  otherPurposeText: String,
+): Boolean = enabled && isError && otherSelected && otherPurposeText.isBlank()
+
+private fun shouldFocusOtherPurpose(
+  enabled: Boolean,
+  otherSelected: Boolean,
+  otherPurposeText: String,
+): Boolean = enabled && otherSelected && otherPurposeText.isBlank()
+
+private fun shouldShowMissingPurposeBanner(
+  enabled: Boolean,
+  showValidationBanner: Boolean,
+  isError: Boolean,
+  selectedIds: List<String>,
+): Boolean = enabled && showValidationBanner && isError && selectedIds.isEmpty()
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PurposePackCardsFlow(
+  packs: List<PurposePack>,
+  library: ResolvedLibrary,
+  organizationName: String?,
+  language: String,
+  selectedIds: List<String>,
+  otherSelected: Boolean,
+  showOtherCard: Boolean,
+  showSourceBadge: Boolean,
+  enabled: Boolean,
+  onToggle: (packId: String) -> Unit,
+) {
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    packs.forEach { pack ->
+      PurposePackCard(
+        pack = pack,
+        library = library,
+        sourceLabel =
+          if (showSourceBadge && library.isOrganizationEntry(pack.id)) {
+            organizationName ?: stringResource(Res.string.wizard_purpose_source_organization)
+          } else {
+            null
           },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        if (otherBlankError) {
-          ValidationErrorBanner(
-            message = stringResource(Res.string.wizard_validation_other_purpose_required)
-          )
-        }
-        OutlinedTextField(
-          value = otherPurposeText,
-          onValueChange = onOtherPurposeTextChange,
-          enabled = enabled,
-          label = { Text(stringResource(Res.string.wizard_purpose_other_label)) },
-          placeholder = { Text(stringResource(Res.string.wizard_purpose_other_placeholder)) },
-          singleLine = true,
-          isError = otherBlankError,
-          supportingText = {
-            Text(stringResource(Res.string.wizard_purpose_other_supporting))
-          },
-          modifier = Modifier.fillMaxWidth().focusRequester(otherFocusRequester),
-        )
-      }
+        language = language,
+        selected = pack.id in selectedIds,
+        enabled = enabled,
+        onClick = { onToggle(pack.id) },
+      )
+    }
+    if (showOtherCard) {
+      OtherPurposeCard(
+        selected = otherSelected,
+        enabled = enabled,
+        onClick = { onToggle(SurveyWizardRules.OTHER_PURPOSE_ID) },
+      )
     }
   }
 }
 
 @Composable
-private fun OtherPurposeCard(
+private fun PurposePackLoadingRow(modifier: Modifier = Modifier) {
+  Row(
+    modifier = modifier.fillMaxWidth().padding(vertical = 32.dp),
+    horizontalArrangement = Arrangement.Center,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    // Spinner only; the label stays available to screen readers.
+    val loadingLabel = stringResource(Res.string.wizard_purpose_loading)
+    CircularProgressIndicator(
+      modifier = Modifier.size(24.dp).semantics { contentDescription = loadingLabel },
+      strokeWidth = 3.dp,
+    )
+  }
+}
+
+@Composable
+private fun OtherPurposeInputSection(
+  otherPurposeText: String,
+  onOtherPurposeTextChange: (String) -> Unit,
+  enabled: Boolean,
+  otherBlankError: Boolean,
+  focusRequester: FocusRequester,
+  onOtherInputPositioned: ((Int) -> Unit)?,
+) {
+  Column(
+    modifier =
+      Modifier.fillMaxWidth().onGloballyPositioned { coords ->
+        onOtherInputPositioned?.invoke(coords.positionInParent().y.toInt())
+      },
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (otherBlankError) {
+      ValidationErrorBanner(
+        message = stringResource(Res.string.wizard_validation_other_purpose_required)
+      )
+    }
+    OutlinedTextField(
+      value = otherPurposeText,
+      onValueChange = onOtherPurposeTextChange,
+      enabled = enabled,
+      label = { Text(stringResource(Res.string.wizard_purpose_other_label)) },
+      placeholder = { Text(stringResource(Res.string.wizard_purpose_other_placeholder)) },
+      singleLine = true,
+      isError = otherBlankError,
+      supportingText = { Text(stringResource(Res.string.wizard_purpose_other_supporting)) },
+      modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+    )
+  }
+}
+
+@Composable
+private fun PurposeSelectionCard(
+  icon: ImageVector,
+  title: String,
+  description: String,
   selected: Boolean,
-  enabled: Boolean = true,
-  role: Role = Role.Checkbox,
+  enabled: Boolean,
+  role: Role,
   onClick: () -> Unit,
+  footer: @Composable () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
   OutlinedCard(
@@ -264,7 +337,7 @@ private fun OtherPurposeCard(
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
-          Icons.Outlined.EditNote,
+          icon,
           contentDescription = null,
           tint = if (selected) colors.onSecondaryContainer else colors.primary,
           modifier = Modifier.size(24.dp),
@@ -280,14 +353,14 @@ private fun OtherPurposeCard(
         }
       }
       Text(
-        stringResource(Res.string.wizard_purpose_other),
+        title,
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
       )
       Text(
-        stringResource(Res.string.wizard_purpose_other_description),
+        description,
         style = MaterialTheme.typography.bodySmall,
         color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         maxLines = 3,
@@ -298,12 +371,29 @@ private fun OtherPurposeCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
-        TonalBadge(
-          text = stringResource(Res.string.wizard_purpose_custom),
-          tone = BadgeTone.NEUTRAL,
-        )
+        footer()
       }
     }
+  }
+}
+
+@Composable
+private fun OtherPurposeCard(
+  selected: Boolean,
+  enabled: Boolean = true,
+  role: Role = Role.Checkbox,
+  onClick: () -> Unit,
+) {
+  PurposeSelectionCard(
+    icon = Icons.Outlined.EditNote,
+    title = stringResource(Res.string.wizard_purpose_other),
+    description = stringResource(Res.string.wizard_purpose_other_description),
+    selected = selected,
+    enabled = enabled,
+    role = role,
+    onClick = onClick,
+  ) {
+    TonalBadge(text = stringResource(Res.string.wizard_purpose_custom), tone = BadgeTone.NEUTRAL)
   }
 }
 
@@ -331,87 +421,26 @@ private fun PurposePackCard(
         },
       )
       .joinToString(" · ")
-  OutlinedCard(
-    onClick = onClick,
+  PurposeSelectionCard(
+    icon = purposePackIcon(pack.icon),
+    title = pack.title.get(language),
+    description = pack.description.get(language),
+    selected = selected,
     enabled = enabled,
-    modifier =
-      Modifier.width(232.dp).height(188.dp).semantics {
-        this.role = role
-        this.selected = selected
-      },
-    colors =
-      CardDefaults.outlinedCardColors(
-        containerColor = if (selected) colors.secondaryContainer else colors.surface,
-        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
-        disabledContainerColor =
-          if (selected) colors.secondaryContainer.copy(alpha = 0.6f)
-          else colors.surface.copy(alpha = 0.6f),
-        disabledContentColor =
-          if (selected) colors.onSecondaryContainer.copy(alpha = 0.7f)
-          else colors.onSurface.copy(alpha = 0.6f),
-      ),
-    border =
-      BorderStroke(
-        if (selected) 2.dp else 1.dp,
-        if (selected) colors.secondary else colors.outlineVariant,
-      ),
+    role = role,
+    onClick = onClick,
   ) {
-    Column(
-      modifier = Modifier.fillMaxSize().padding(14.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          purposePackIcon(pack.icon),
-          contentDescription = null,
-          tint = if (selected) colors.onSecondaryContainer else colors.primary,
-          modifier = Modifier.size(24.dp),
-        )
-        Spacer(Modifier.weight(1f))
-        if (selected) {
-          Icon(
-            Icons.Filled.CheckCircle,
-            contentDescription = stringResource(Res.string.wizard_purpose_selected),
-            tint = colors.secondary,
-            modifier = Modifier.size(20.dp),
-          )
-        }
-      }
+    if (sourceLabel != null) {
+      TonalBadge(text = sourceLabel, tone = BadgeTone.TERTIARY)
+    }
+    if (summary.isNotEmpty()) {
       Text(
-        pack.title.get(language),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-      Text(
-        pack.description.get(language),
-        style = MaterialTheme.typography.bodySmall,
+        summary,
+        style = MaterialTheme.typography.labelSmall,
         color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-        maxLines = 3,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-      Spacer(Modifier.weight(1f))
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        if (sourceLabel != null) {
-          TonalBadge(
-            text = sourceLabel,
-            tone = BadgeTone.TERTIARY,
-          )
-        }
-        if (summary.isNotEmpty()) {
-          Text(
-            summary,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-      }
     }
   }
 }

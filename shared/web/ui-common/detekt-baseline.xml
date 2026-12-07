@@ -1,11 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>CyclomaticComplexMethod:PurposePackGrid.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun PurposePackGrid( packs: List&lt;PurposePack&gt;, library: ResolvedLibrary, organizationName: String?, language: String, selectedIds: List&lt;String&gt;, onToggle: (packId: String) -&gt; Unit, modifier: Modifier = Modifier, otherPurposeText: String = "", onOtherPurposeTextChange: ((String) -&gt; Unit)? = null, isError: Boolean = false, onOtherInputPositioned: ((Int) -&gt; Unit)? = null, showOtherCard: Boolean = true, showSourceBadge: Boolean = true, showValidationBanner: Boolean = true, /** Shows a spinner instead of the cards while the purpose library is still loading. */ isLoading: Boolean = false, enabled: Boolean = true, )</ID>
-    <ID>LongMethod:PurposePackGrid.kt$@Composable private fun PurposePackCard( pack: PurposePack, library: ResolvedLibrary, /** Organization name of an organization pack, or `null` for a global pack. */ sourceLabel: String?, language: String, selected: Boolean, enabled: Boolean = true, role: Role = Role.Checkbox, onClick: () -&gt; Unit, )</ID>
-    <ID>LongMethod:PurposePackGrid.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun PurposePackGrid( packs: List&lt;PurposePack&gt;, library: ResolvedLibrary, organizationName: String?, language: String, selectedIds: List&lt;String&gt;, onToggle: (packId: String) -&gt; Unit, modifier: Modifier = Modifier, otherPurposeText: String = "", onOtherPurposeTextChange: ((String) -&gt; Unit)? = null, isError: Boolean = false, onOtherInputPositioned: ((Int) -&gt; Unit)? = null, showOtherCard: Boolean = true, showSourceBadge: Boolean = true, showValidationBanner: Boolean = true, /** Shows a spinner instead of the cards while the purpose library is still loading. */ isLoading: Boolean = false, enabled: Boolean = true, )</ID>
-    <ID>LongMethod:WizardIllustrations.kt$@Composable fun WizardOverviewHeroGraphic(modifier: Modifier = Modifier)</ID>
-    <ID>LongMethod:WizardIllustrations.kt$private fun DrawScope.drawFieldSurveyGraphic()</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

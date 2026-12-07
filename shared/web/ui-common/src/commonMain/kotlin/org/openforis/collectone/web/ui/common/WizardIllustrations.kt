@@ -67,204 +67,214 @@ fun WizardOverviewHeroGraphic(modifier: Modifier = Modifier) {
       }
 
     clipPath(clipRect) {
-      // 1. Warm morning sky gradient
-      drawRect(
-        brush =
-          Brush.verticalGradient(
-            colors = listOf(Color(0xFFD8EFE6), Color(0xFFF3F8EC), Color(0xFFFDF7E2)),
-            startY = 0f,
-            endY = h * 0.62f,
-          )
-      )
-
-      // Soft sun glow on the upper-left horizon
-      drawCircle(
-        brush =
-          Brush.radialGradient(
-            colors = listOf(Color(0xFFFFE082).copy(alpha = 0.65f), Color.Transparent),
-            center = Offset(w * 0.16f, h * 0.24f),
-            radius = 68f * s,
-          ),
-        radius = 68f * s,
-        center = Offset(w * 0.16f, h * 0.24f),
-      )
-
-      // Distant mountains
-      val farMountains =
-        Path().apply {
-          moveTo(0f, h * 0.52f)
-          cubicTo(w * 0.15f, h * 0.34f, w * 0.30f, h * 0.38f, w * 0.46f, h * 0.46f)
-          cubicTo(w * 0.64f, h * 0.30f, w * 0.82f, h * 0.34f, w, h * 0.44f)
-          lineTo(w, h)
-          lineTo(0f, h)
-          close()
-        }
-      drawPath(farMountains, color = Color(0xFF8AAFA0))
-
-      // Mid-ground sunlit hills
-      val leftHill =
-        Path().apply {
-          moveTo(0f, h * 0.56f)
-          cubicTo(w * 0.25f, h * 0.46f, w * 0.48f, h * 0.58f, w * 0.72f, h * 0.74f)
-          lineTo(w * 0.72f, h)
-          lineTo(0f, h)
-          close()
-        }
-      drawPath(
-        path = leftHill,
-        brush =
-          Brush.verticalGradient(
-            colors = listOf(Color(0xFF6B9E62), Color(0xFF3E6F46)),
-            startY = h * 0.46f,
-            endY = h,
-          ),
-      )
-
-      val rightHill =
-        Path().apply {
-          moveTo(w * 0.32f, h * 0.78f)
-          cubicTo(w * 0.54f, h * 0.54f, w * 0.78f, h * 0.48f, w, h * 0.58f)
-          lineTo(w, h)
-          lineTo(w * 0.32f, h)
-          close()
-        }
-      drawPath(
-        path = rightHill,
-        brush =
-          Brush.verticalGradient(
-            colors = listOf(Color(0xFF568B56), Color(0xFF285538)),
-            startY = h * 0.48f,
-            endY = h,
-          ),
-      )
-
-      // Meandering river
-      val river =
-        Path().apply {
-          moveTo(w * 0.46f, h * 0.46f)
-          cubicTo(w * 0.42f, h * 0.60f, w * 0.52f, h * 0.74f, w * 0.40f, h * 1.02f)
-        }
-      drawPath(
-        river,
-        color = Color(0xFFD7C293),
-        style = Stroke(width = 11f * s, cap = StrokeCap.Round),
-      )
-      drawPath(
-        river,
-        color = Color(0xFF3B8598),
-        style = Stroke(width = 7f * s, cap = StrokeCap.Round),
-      )
-
-      // Dashed survey area (AOI) polygon on the left hill
-      val aoiPts =
-        listOf(
-          Offset(w * 0.14f, h * 0.62f),
-          Offset(w * 0.27f, h * 0.54f),
-          Offset(w * 0.35f, h * 0.66f),
-          Offset(w * 0.23f, h * 0.78f),
-          Offset(w * 0.12f, h * 0.73f),
-        )
-      val aoiPath =
-        Path().apply {
-          aoiPts.forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) }
-          close()
-        }
-      drawPath(aoiPath, color = Color(0xFFA7F3D0).copy(alpha = 0.24f))
-      drawPath(
-        path = aoiPath,
-        color = Color(0xFFECFDF5),
-        style =
-          Stroke(
-            width = 1.8f * s,
-            join = StrokeJoin.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f * s, 3.5f * s), 0f),
-          ),
-      )
-      aoiPts.forEach { pt -> drawCircle(color = Color(0xFFECFDF5), radius = 2.5f * s, center = pt) }
-
-      // Sample plot square on the right slope
-      val plotTopLeft = Offset(w * 0.55f, h * 0.58f)
-      val plotSize = 26f * s
-      drawRoundRect(
-        color = Color(0xFFF9A825).copy(alpha = 0.22f),
-        topLeft = plotTopLeft,
-        size = Size(plotSize, plotSize),
-        cornerRadius = CornerRadius(3f * s, 3f * s),
-      )
-      drawRoundRect(
-        color = Color(0xFFFFE082),
-        topLeft = plotTopLeft,
-        size = Size(plotSize, plotSize),
-        cornerRadius = CornerRadius(3f * s, 3f * s),
-        style = Stroke(width = 1.7f * s),
-      )
-      for (r in 0..2) {
-        for (c in 0..2) {
-          val dotCenter =
-            Offset(
-              plotTopLeft.x + (c + 0.5f) * (plotSize / 3f),
-              plotTopLeft.y + (r + 0.5f) * (plotSize / 3f),
-            )
-          drawCircle(
-            color = if ((r + c) % 2 == 0) Color(0xFF66BB6A) else Color(0xFFFFCA28),
-            radius = 2.0f * s,
-            center = dotCenter,
-          )
-        }
-      }
-
-      // Savanna acacia & broadleaf trees
-      drawMiniAcacia(base = Offset(w * 0.07f, h * 0.84f), scale = s * 0.95f)
-      drawMiniBroadleaf(base = Offset(w * 0.68f, h * 0.64f), scale = s * 0.85f)
-
-      // App squircle pin inside the AOI
-      drawMiniAppPin(
-        tip = Offset(w * 0.24f, h * 0.67f),
-        fillColor = Color(0xFF2E7D32),
-        scale = s * 0.9f,
-        checked = true,
-      )
-
-      // Floating Form / Schema card on the right
-      val cardW = 112f * s
-      val cardH = 74f * s
-      val cardLeft = w - cardW - 22f * s
-      val cardTop = (h - cardH) / 2f
-      drawRoundRect(
-        color = Color.Black.copy(alpha = 0.14f),
-        topLeft = Offset(cardLeft + 2f * s, cardTop + 3f * s),
-        size = Size(cardW, cardH),
-        cornerRadius = CornerRadius(8f * s, 8f * s),
-      )
-      drawRoundRect(
-        color = Color(0xFFFFFDF9),
-        topLeft = Offset(cardLeft, cardTop),
-        size = Size(cardW, cardH),
-        cornerRadius = CornerRadius(8f * s, 8f * s),
-      )
-      // Card header bar
-      drawRoundRect(
-        color = Color(0xFF2E7D32),
-        topLeft = Offset(cardLeft + 8f * s, cardTop + 8f * s),
-        size = Size(cardW - 16f * s, 10f * s),
-        cornerRadius = CornerRadius(3f * s, 3f * s),
-      )
-      // Simulated form rows with check badges
-      for (row in 0..2) {
-        val rowY = cardTop + 26f * s + row * 15f * s
-        drawCircle(
-          color = if (row < 2) Color(0xFF2E7D32) else Color(0xFFF9A825),
-          radius = 4f * s,
-          center = Offset(cardLeft + 14f * s, rowY),
-        )
-        drawRoundRect(
-          color = Color(0xFFCBD5E1),
-          topLeft = Offset(cardLeft + 24f * s, rowY - 3f * s),
-          size = Size(cardW - 36f * s - (row * 10f * s), 6f * s),
-          cornerRadius = CornerRadius(3f * s, 3f * s),
-        )
-      }
+      drawOverviewLandscape(w, h, s)
+      drawOverviewSurveyOverlays(w, h, s)
+      drawOverviewFormCard(w, h, s)
     }
+  }
+}
+
+private fun DrawScope.drawOverviewLandscape(w: Float, h: Float, s: Float) {
+  // 1. Warm morning sky gradient
+  drawRect(
+    brush =
+      Brush.verticalGradient(
+        colors = listOf(Color(0xFFD8EFE6), Color(0xFFF3F8EC), Color(0xFFFDF7E2)),
+        startY = 0f,
+        endY = h * 0.62f,
+      )
+  )
+
+  // Soft sun glow on the upper-left horizon
+  drawCircle(
+    brush =
+      Brush.radialGradient(
+        colors = listOf(Color(0xFFFFE082).copy(alpha = 0.65f), Color.Transparent),
+        center = Offset(w * 0.16f, h * 0.24f),
+        radius = 68f * s,
+      ),
+    radius = 68f * s,
+    center = Offset(w * 0.16f, h * 0.24f),
+  )
+
+  // Distant mountains
+  val farMountains =
+    Path().apply {
+      moveTo(0f, h * 0.52f)
+      cubicTo(w * 0.15f, h * 0.34f, w * 0.30f, h * 0.38f, w * 0.46f, h * 0.46f)
+      cubicTo(w * 0.64f, h * 0.30f, w * 0.82f, h * 0.34f, w, h * 0.44f)
+      lineTo(w, h)
+      lineTo(0f, h)
+      close()
+    }
+  drawPath(farMountains, color = Color(0xFF8AAFA0))
+
+  // Mid-ground sunlit hills
+  val leftHill =
+    Path().apply {
+      moveTo(0f, h * 0.56f)
+      cubicTo(w * 0.25f, h * 0.46f, w * 0.48f, h * 0.58f, w * 0.72f, h * 0.74f)
+      lineTo(w * 0.72f, h)
+      lineTo(0f, h)
+      close()
+    }
+  drawPath(
+    path = leftHill,
+    brush =
+      Brush.verticalGradient(
+        colors = listOf(Color(0xFF6B9E62), Color(0xFF3E6F46)),
+        startY = h * 0.46f,
+        endY = h,
+      ),
+  )
+
+  val rightHill =
+    Path().apply {
+      moveTo(w * 0.32f, h * 0.78f)
+      cubicTo(w * 0.54f, h * 0.54f, w * 0.78f, h * 0.48f, w, h * 0.58f)
+      lineTo(w, h)
+      lineTo(w * 0.32f, h)
+      close()
+    }
+  drawPath(
+    path = rightHill,
+    brush =
+      Brush.verticalGradient(
+        colors = listOf(Color(0xFF568B56), Color(0xFF285538)),
+        startY = h * 0.48f,
+        endY = h,
+      ),
+  )
+
+  // Meandering river
+  val river =
+    Path().apply {
+      moveTo(w * 0.46f, h * 0.46f)
+      cubicTo(w * 0.42f, h * 0.60f, w * 0.52f, h * 0.74f, w * 0.40f, h * 1.02f)
+    }
+  drawPath(
+    river,
+    color = Color(0xFFD7C293),
+    style = Stroke(width = 11f * s, cap = StrokeCap.Round),
+  )
+  drawPath(
+    river,
+    color = Color(0xFF3B8598),
+    style = Stroke(width = 7f * s, cap = StrokeCap.Round),
+  )
+}
+
+private fun DrawScope.drawOverviewSurveyOverlays(w: Float, h: Float, s: Float) {
+  // Dashed survey area (AOI) polygon on the left hill
+  val aoiPts =
+    listOf(
+      Offset(w * 0.14f, h * 0.62f),
+      Offset(w * 0.27f, h * 0.54f),
+      Offset(w * 0.35f, h * 0.66f),
+      Offset(w * 0.23f, h * 0.78f),
+      Offset(w * 0.12f, h * 0.73f),
+    )
+  val aoiPath =
+    Path().apply {
+      aoiPts.forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) }
+      close()
+    }
+  drawPath(aoiPath, color = Color(0xFFA7F3D0).copy(alpha = 0.24f))
+  drawPath(
+    path = aoiPath,
+    color = Color(0xFFECFDF5),
+    style =
+      Stroke(
+        width = 1.8f * s,
+        join = StrokeJoin.Round,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f * s, 3.5f * s), 0f),
+      ),
+  )
+  aoiPts.forEach { pt -> drawCircle(color = Color(0xFFECFDF5), radius = 2.5f * s, center = pt) }
+
+  // Sample plot square on the right slope
+  val plotTopLeft = Offset(w * 0.55f, h * 0.58f)
+  val plotSize = 26f * s
+  drawRoundRect(
+    color = Color(0xFFF9A825).copy(alpha = 0.22f),
+    topLeft = plotTopLeft,
+    size = Size(plotSize, plotSize),
+    cornerRadius = CornerRadius(3f * s, 3f * s),
+  )
+  drawRoundRect(
+    color = Color(0xFFFFE082),
+    topLeft = plotTopLeft,
+    size = Size(plotSize, plotSize),
+    cornerRadius = CornerRadius(3f * s, 3f * s),
+    style = Stroke(width = 1.7f * s),
+  )
+  for (r in 0..2) {
+    for (c in 0..2) {
+      val dotCenter =
+        Offset(
+          plotTopLeft.x + (c + 0.5f) * (plotSize / 3f),
+          plotTopLeft.y + (r + 0.5f) * (plotSize / 3f),
+        )
+      drawCircle(
+        color = if ((r + c) % 2 == 0) Color(0xFF66BB6A) else Color(0xFFFFCA28),
+        radius = 2.0f * s,
+        center = dotCenter,
+      )
+    }
+  }
+
+  // Savanna acacia & broadleaf trees
+  drawMiniAcacia(base = Offset(w * 0.07f, h * 0.84f), scale = s * 0.95f)
+  drawMiniBroadleaf(base = Offset(w * 0.68f, h * 0.64f), scale = s * 0.85f)
+
+  // App squircle pin inside the AOI
+  drawMiniAppPin(
+    tip = Offset(w * 0.24f, h * 0.67f),
+    fillColor = Color(0xFF2E7D32),
+    scale = s * 0.9f,
+    checked = true,
+  )
+}
+
+private fun DrawScope.drawOverviewFormCard(w: Float, h: Float, s: Float) {
+  // Floating Form / Schema card on the right
+  val cardW = 112f * s
+  val cardH = 74f * s
+  val cardLeft = w - cardW - 22f * s
+  val cardTop = (h - cardH) / 2f
+  drawRoundRect(
+    color = Color.Black.copy(alpha = 0.14f),
+    topLeft = Offset(cardLeft + 2f * s, cardTop + 3f * s),
+    size = Size(cardW, cardH),
+    cornerRadius = CornerRadius(8f * s, 8f * s),
+  )
+  drawRoundRect(
+    color = Color(0xFFFFFDF9),
+    topLeft = Offset(cardLeft, cardTop),
+    size = Size(cardW, cardH),
+    cornerRadius = CornerRadius(8f * s, 8f * s),
+  )
+  // Card header bar
+  drawRoundRect(
+    color = Color(0xFF2E7D32),
+    topLeft = Offset(cardLeft + 8f * s, cardTop + 8f * s),
+    size = Size(cardW - 16f * s, 10f * s),
+    cornerRadius = CornerRadius(3f * s, 3f * s),
+  )
+  // Simulated form rows with check badges
+  for (row in 0..2) {
+    val rowY = cardTop + 26f * s + row * 15f * s
+    drawCircle(
+      color = if (row < 2) Color(0xFF2E7D32) else Color(0xFFF9A825),
+      radius = 4f * s,
+      center = Offset(cardLeft + 14f * s, rowY),
+    )
+    drawRoundRect(
+      color = Color(0xFFCBD5E1),
+      topLeft = Offset(cardLeft + 24f * s, rowY - 3f * s),
+      size = Size(cardW - 36f * s - (row * 10f * s), 6f * s),
+      cornerRadius = CornerRadius(3f * s, 3f * s),
+    )
   }
 }
 
@@ -367,7 +377,10 @@ private fun DrawScope.drawFieldSurveyGraphic() {
     checked = true,
   )
 
-  // Stylized mobile handset badge on the right
+  drawFieldSurveyHandsetBadge(w, h, s)
+}
+
+private fun DrawScope.drawFieldSurveyHandsetBadge(w: Float, h: Float, s: Float) {
   val phoneW = 26f * s
   val phoneH = 44f * s
   val phoneTopLeft = Offset(w * 0.76f, (h - phoneH) / 2f)
