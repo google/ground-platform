@@ -238,7 +238,7 @@ private fun QuestionProperties(
     val isLinkedToMapLayer =
       uiState.saveTarget?.isMapLayer == true ||
         uiState.datasets.any { it.isLinkedToThisForm && it.isMapLayer } ||
-        (uiState.datasets.isEmpty() && form.hasGeometry)
+        (uiState.datasets.isEmpty() && uiState.form.hasGeometry)
     if (question.type.canLabelMapFeature && isLinkedToMapLayer) {
       MapFeatureLabelToggle(uiState, questionActions, question)
     }
