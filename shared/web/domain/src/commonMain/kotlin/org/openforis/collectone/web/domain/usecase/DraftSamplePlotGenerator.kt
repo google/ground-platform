@@ -15,9 +15,7 @@ package org.openforis.collectone.web.domain.usecase
 
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,7 +53,7 @@ class DraftSamplePlotGenerator(
   private val draftEditing: SurveyDraftEditingRepository,
   private val generateSamplePlots: GenerateSamplePlotsUseCase,
   organizationRepository: OrganizationRepository,
-  scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+  scope: CoroutineScope,
 ) {
   private val organizations: StateFlow<List<Organization>> =
     organizationRepository

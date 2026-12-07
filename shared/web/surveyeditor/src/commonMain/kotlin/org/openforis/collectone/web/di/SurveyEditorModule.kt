@@ -16,6 +16,8 @@ package org.openforis.collectone.web.di
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.data.repository.InMemorySurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.domain.usecase.DraftSamplePlotGenerator
@@ -46,6 +48,7 @@ val surveyEditorModule: Module
         draftEditing = get(),
         generateSamplePlots = get(),
         organizationRepository = get(),
+        scope = viewModelScopeOn(ViewModelDispatcher),
       )
     }
     viewModel {

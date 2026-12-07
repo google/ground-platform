@@ -14,9 +14,7 @@
 package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +31,8 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
 import org.openforis.collectone.app.domain.repository.SurveyRepository
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
@@ -57,7 +57,7 @@ class InMemorySurveyDraftEditingRepository(
   surveyRepository: SurveyRepository,
   private val surveyEditorRepository: SurveyEditorRepository,
   impactEventRepository: ImpactEventRepository? = null,
-  scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+  scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : SurveyDraftEditingRepository {
   override val activeSurvey: StateFlow<ActiveSurveyDraft> =
     surveyRepository

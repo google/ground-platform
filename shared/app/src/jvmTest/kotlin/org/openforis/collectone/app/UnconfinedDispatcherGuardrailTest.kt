@@ -97,13 +97,7 @@ class UnconfinedDispatcherGuardrailTest {
   }
 
   /** Legacy `commonMain` sites still defaulting to `Dispatchers.Unconfined`. Shrink-only. */
-  private val allowlist: Set<String> =
-    setOf(
-      "balloonFormApp/src/commonMain/kotlin/org/openforis/collectone/balloon/BalloonFormViewModel.kt",
-      "shared/web/domain/src/commonMain/kotlin/org/openforis/collectone/web/domain/usecase/DraftSamplePlotGenerator.kt",
-      "shared/web/organization/src/commonMain/kotlin/org/openforis/collectone/web/data/repository/InMemoryOpenOrganizationRepository.kt",
-      "shared/web/surveyeditor/src/commonMain/kotlin/org/openforis/collectone/web/data/repository/InMemorySurveyDraftEditingRepository.kt",
-    )
+  private val allowlist: Set<String> = emptySet()
 
   private companion object {
     val IGNORED_DIRS = setOf(".git", ".gradle", ".idea", ".kotlin", "build", "node_modules")

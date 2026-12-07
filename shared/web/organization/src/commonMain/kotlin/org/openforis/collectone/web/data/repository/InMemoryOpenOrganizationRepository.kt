@@ -14,8 +14,6 @@
 package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,12 +21,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
+import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.web.domain.repository.OpenOrganizationRepository
 import org.openforis.collectone.web.domain.repository.OrganizationSessionState
 
 /** The [OpenOrganizationRepository] of one client session, kept in memory. */
-class InMemoryOpenOrganizationRepository : OpenOrganizationRepository {
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+class InMemoryOpenOrganizationRepository(
+  scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher)
+) : OpenOrganizationRepository {
   private val mutableSession = MutableStateFlow(OrganizationSessionState())
 
   override val session: StateFlow<OrganizationSessionState> = mutableSession.asStateFlow()

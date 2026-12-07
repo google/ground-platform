@@ -49,7 +49,7 @@ class BalloonFormViewModel(
   initialConfig: BalloonConfig,
   private val client: BalloonClient,
   var authPageUrl: String = "/balloon-auth.html",
-  dispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+  dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel(), BalloonFormActions {
 
   private val scope = CoroutineScope(SupervisorJob() + dispatcher)
