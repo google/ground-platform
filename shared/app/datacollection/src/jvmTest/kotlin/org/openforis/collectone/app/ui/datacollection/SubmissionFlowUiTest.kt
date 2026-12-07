@@ -15,6 +15,7 @@ package org.openforis.collectone.app.ui.datacollection
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,7 +24,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.app.domain.model.FormPreviewItem
+import org.openforis.collectone.app.domain.model.FormSubmissionsGroup
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
@@ -31,6 +35,7 @@ import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.ui.datacollection.entity.DETAILS_TABLE_TAG
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
+import org.openforis.collectone.app.ui.datacollection.entity.EntitySubmissionsPane
 import org.openforis.collectone.app.ui.datacollection.entity.FIELD_SYNC_STATUS_ICON_TAG
 import org.openforis.collectone.app.ui.datacollection.form.SubmissionSuccessScreen
 import org.openforis.collectone.core.forms.ui.AppTheme
@@ -176,4 +181,101 @@ class SubmissionFlowUiTest {
         .size,
     )
   }
+
+  private fun submissionGroups(): List<FormSubmissionsGroup> =
+    listOf(
+      FormSubmissionsGroup(
+        form =
+          FormPreviewItem(
+            id = "form-1",
+            title = "Plot visit",
+            description = "",
+            version = "1",
+            targetDatasetId = "sample_plots",
+            targetDatasetName = "Sample Plots",
+            questionCount = 1,
+            ctaLabel = "Record visit",
+          ),
+        submissions = entity.submissions,
+      )
+    )
+
+  @Test
+  fun webSubmissions_showOverflowMenuInExpandableCardHeader_andDownloadPdfWithoutToggling() =
+    runComposeUiTest {
+      var viewedPdfId: String? = null
+      var toggledSubmissionId: String? = null
+      val actions =
+        object : EntityDetailsActions by noOpEntityActions {
+          override fun selectSubmissionDetail(submissionId: String?) {
+            toggledSubmissionId = submissionId
+          }
+
+          override fun viewSubmissionPdf(submissionId: String) {
+            viewedPdfId = submissionId
+          }
+        }
+      val submission = entity.submissions.first()
+      val state =
+        details.copy(
+          submissionGroups = submissionGroups(),
+          openSubmission =
+            SubmissionDetailsUiState(submission = submission, viewer = details.viewer),
+        )
+
+      setContent {
+        AppTheme { EntitySubmissionsPane(uiState = state, actions = actions, isWeb = true) }
+      }
+
+      assertEquals(
+        1,
+        onAllNodesWithContentDescription("More submission actions").fetchSemanticsNodes().size,
+      )
+      val menuBounds =
+        onNodeWithContentDescription("More submission actions").getUnclippedBoundsInRoot()
+      val expandBounds =
+        onNodeWithContentDescription("Submission details").getUnclippedBoundsInRoot()
+      val answerBounds = onNodeWithText("Coffee", useUnmergedTree = true).getUnclippedBoundsInRoot()
+
+      assertEquals(
+        expandBounds.top,
+        menuBounds.top,
+        "Overflow menu shares the header row with the expand button",
+      )
+      assertTrue(
+        menuBounds.right <= expandBounds.left,
+        "Overflow menu sits to the left of the expand button ($menuBounds vs $expandBounds)",
+      )
+      assertTrue(
+        menuBounds.bottom < answerBounds.top,
+        "Overflow menu stays in the header above the expanded answers ($menuBounds vs $answerBounds)",
+      )
+
+      onNodeWithContentDescription("More submission actions").performClick()
+      onNodeWithText("Download PDF").performClick()
+
+      assertEquals("sub-1", viewedPdfId)
+      assertNull(toggledSubmissionId)
+    }
+
+  @Test
+  fun mobileSubmissions_omitOverflowMenuFromHeader_andShowViewPdfChipWhenExpanded() =
+    runComposeUiTest {
+      val submission = entity.submissions.first()
+      val state =
+        details.copy(
+          submissionGroups = submissionGroups(),
+          openSubmission =
+            SubmissionDetailsUiState(submission = submission, viewer = details.viewer),
+        )
+
+      setContent {
+        AppTheme {
+          EntitySubmissionsPane(uiState = state, actions = noOpEntityActions, isWeb = false)
+        }
+      }
+
+      onNodeWithContentDescription("More submission actions").assertDoesNotExist()
+      onNodeWithText("View PDF").assertExists()
+    }
 }

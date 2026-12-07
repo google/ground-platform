@@ -166,7 +166,7 @@ private fun ExpandableSubmissionCard(
     Column(modifier = Modifier.fillMaxWidth()) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         SubmissionRowSummary(
@@ -176,6 +176,12 @@ private fun ExpandableSubmissionCard(
           showTargetEntityLabel = showTargetEntityLabel,
           modifier = Modifier.weight(1f),
         )
+        if (isSidePanel && onViewPdf != null) {
+          DetailsOverflowMenu(
+            actions = listOf(downloadPdfMenuAction(onViewPdf)),
+            contentDescription = stringResource(Res.string.app_more_submission_actions),
+          )
+        }
         IconButton(onClick = onToggle, modifier = Modifier.size(32.dp)) {
           Icon(
             imageVector = if (isExpanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
@@ -298,18 +304,7 @@ private fun SubmissionInlineDetails(
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    if (isSidePanel && onViewPdf != null) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        DetailsOverflowMenu(
-          actions = listOf(downloadPdfMenuAction(onViewPdf)),
-          contentDescription = stringResource(Res.string.app_more_submission_actions),
-        )
-      }
-    } else if (!isSidePanel && (uiState.showsSyncStatus || onViewPdf != null)) {
+    if (!isSidePanel && (uiState.showsSyncStatus || onViewPdf != null)) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
