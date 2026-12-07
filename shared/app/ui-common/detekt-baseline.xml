@@ -2,8 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:Branding.kt$@Composable fun CloudAcaciaLogo(modifier: Modifier = Modifier)</ID>
-    <ID>LongMethod:MissionGraphic.kt$@Composable fun MissionGraphic(modifier: Modifier = Modifier)</ID>
     <ID>SpreadOperator:UiText.kt$UiText$(resource, *args.map { resolveArg(it) }.toTypedArray())</ID>
     <ID>SpreadOperator:UiText.kt$UiText$(resource, *args.map { resolveArgString(it) }.toTypedArray())</ID>
     <ID>SpreadOperator:UiText.kt$UiText$(resource, quantity, *args.map { resolveArg(it) }.toTypedArray())</ID>

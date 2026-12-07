@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -250,127 +251,111 @@ fun DevToolsFooterBar(
 fun CloudAcaciaLogo(modifier: Modifier = Modifier) {
   Canvas(modifier = modifier) {
     val s = size.minDimension / 512f
-    fun sx(x: Float) = x * s
-    fun sy(y: Float) = y * s
-
     val outerLensRing = Color(0xFF1259B8)
     val innerSageSky = Color(0xFF93C62D)
     val savannaSunAmber = Color(0xFFFFE082)
     val darkSilhouette = Color(0xFF14261E)
 
-    val aboveGroundClipPath =
-      Path().apply {
-        moveTo(sx(0f), sy(0f))
-        lineTo(sx(512f), sy(0f))
-        // Cut hidden under the base arch: right ring end, across the lens, left ring end.
-        lineTo(sx(512f), sy(445.8f))
-        lineTo(sx(394.81f), sy(421.49f))
-        cubicTo(sx(307.21f), sy(395.01f), sx(208.62f), sy(396.31f), sx(121.83f), sy(425.28f))
-        lineTo(sx(0f), sy(452.02f))
-        close()
-      }
-
-    val lensClipPath =
-      Path().apply {
-        addOval(
-          Rect(
-            left = sx(40f),
-            top = sy(40f),
-            right = sx(472f),
-            bottom = sy(472f),
-          )
-        )
-      }
-
-    clipPath(aboveGroundClipPath) {
+    clipPath(buildAboveGroundClipPath(s)) {
       // 1. Outer World Lens Ring (#1259B8, cx=256, cy=256, r=236)
-      drawCircle(
-        color = outerLensRing,
-        radius = sx(236f),
-        center = Offset(sx(256f), sy(256f)),
-      )
+      drawCircle(color = outerLensRing, radius = 236f * s, center = Offset(256f * s, 256f * s))
 
-      clipPath(lensClipPath) {
+      clipPath(buildLensClipPath(s)) {
         // 2. Inner Green Sky Lens (#93C62D, cx=256, cy=256, r=216)
-        drawCircle(
-          color = innerSageSky,
-          radius = sx(216f),
-          center = Offset(sx(256f), sy(256f)),
-        )
-
+        drawCircle(color = innerSageSky, radius = 216f * s, center = Offset(256f * s, 256f * s))
         // 3. Soft Savanna Sun-Amber Disc (#FFE082, cx=256, cy=288, r=142)
-        drawCircle(
-          color = savannaSunAmber,
-          radius = sx(142f),
-          center = Offset(sx(256f), sy(288f)),
-        )
-
-        // 4. Silhouette (#14261E): Windswept Umbrella Acacia Upper Crown
-        val upperCrownPath =
-          Path().apply {
-            moveTo(sx(94f), sy(186f))
-            cubicTo(sx(88f), sy(168f), sx(120f), sy(122f), sx(180f), sy(126f))
-            cubicTo(sx(208f), sy(94f), sx(272f), sy(90f), sx(310f), sy(122f))
-            cubicTo(sx(354f), sy(110f), sx(416f), sy(134f), sx(430f), sy(174f))
-            cubicTo(sx(434f), sy(186f), sx(420f), sy(194f), sx(394f), sy(192f))
-            cubicTo(sx(330f), sy(184f), sx(206f), sy(186f), sx(124f), sy(194f))
-            cubicTo(sx(104f), sy(196f), sx(96f), sy(194f), sx(94f), sy(186f))
-            close()
-          }
-        drawPath(path = upperCrownPath, color = darkSilhouette)
-
-        // 5. Silhouette (#14261E): Windswept Lower-Left Cloud Bough
-        val lowerLeftBoughPath =
-          Path().apply {
-            moveTo(sx(68f), sy(260f))
-            cubicTo(sx(64f), sy(242f), sx(92f), sy(212f), sx(136f), sy(216f))
-            cubicTo(sx(172f), sy(208f), sx(210f), sy(226f), sx(218f), sy(250f))
-            cubicTo(sx(222f), sy(264f), sx(206f), sy(272f), sx(184f), sy(270f))
-            cubicTo(sx(152f), sy(266f), sx(116f), sy(268f), sx(88f), sy(272f))
-            cubicTo(sx(74f), sy(274f), sx(70f), sy(268f), sx(68f), sy(260f))
-            close()
-          }
-        drawPath(path = lowerLeftBoughPath, color = darkSilhouette)
-
-        // 6. Silhouette (#14261E): Windswept S-Curve Trunk & Crescent Left Branch
-        val trunkPath =
-          Path().apply {
-            moveTo(sx(200f), sy(412f))
-            cubicTo(sx(222f), sy(376f), sx(235f), sy(340f), sx(240f), sy(308f))
-            cubicTo(sx(200f), sy(302f), sx(164f), sy(288f), sx(138f), sy(264f))
-            lineTo(sx(154f), sy(264f))
-            cubicTo(sx(178f), sy(280f), sx(212f), sy(286f), sx(246f), sy(286f))
-            cubicTo(sx(254f), sy(250f), sx(266f), sy(214f), sx(278f), sy(182f))
-            lineTo(sx(296f), sy(182f))
-            cubicTo(sx(282f), sy(218f), sx(273f), sy(256f), sx(271f), sy(298f))
-            cubicTo(sx(269f), sy(340f), sx(278f), sy(376f), sx(300f), sy(412f))
-            close()
-          }
-        drawPath(path = trunkPath, color = darkSilhouette)
+        drawCircle(color = savannaSunAmber, radius = 142f * s, center = Offset(256f * s, 288f * s))
+        drawAcaciaSilhouette(s = s, color = darkSilhouette)
       }
     }
 
-    // 7. Silhouette (#14261E): Tapered-Wingtip Savanna Base Arch (x=94..423)
-    val baseArchPath =
-      Path().apply {
-        moveTo(sx(93.93f), sy(427.6f))
-        cubicTo(sx(93.93f), sy(418f), sx(188.47f), sy(383.2f), sx(256f), sy(382f))
-        cubicTo(sx(325.43f), sy(380.8f), sx(422.63f), sy(413.2f), sx(422.63f), sy(422.8f))
-        cubicTo(sx(422.63f), sy(431.2f), sx(405.97f), sy(433.6f), sx(380.97f), sy(430f))
-        cubicTo(sx(314.32f), sy(419.2f), sx(199.27f), sy(421.6f), sx(134.45f), sy(433.6f))
-        cubicTo(sx(110.14f), sy(437.2f), sx(93.93f), sy(434.8f), sx(93.93f), sy(427.6f))
-        close()
-      }
-    drawPath(path = baseArchPath, color = darkSilhouette)
-
-    // 8. Inner Green Tone (#93C62D): Tapered Horizontal Accent Line
-    val horizonAccentPath =
-      Path().apply {
-        moveTo(sx(147.95f), sy(420.4f))
-        cubicTo(sx(208.73f), sy(397.6f), sx(301.82f), sy(395.2f), sx(364.31f), sy(415.6f))
-        cubicTo(sx(301.82f), sy(404.8f), sx(210.08f), sy(407.2f), sx(147.95f), sy(420.4f))
-        close()
-      }
-    drawPath(path = horizonAccentPath, color = innerSageSky)
+    drawSavannaBase(s = s, silhouetteColor = darkSilhouette, accentColor = innerSageSky)
   }
+}
+
+private fun buildAboveGroundClipPath(s: Float): Path =
+  Path().apply {
+    moveTo(0f, 0f)
+    lineTo(512f * s, 0f)
+    // Cut hidden under the base arch: right ring end, across the lens, left ring end.
+    lineTo(512f * s, 445.8f * s)
+    lineTo(394.81f * s, 421.49f * s)
+    cubicTo(307.21f * s, 395.01f * s, 208.62f * s, 396.31f * s, 121.83f * s, 425.28f * s)
+    lineTo(0f, 452.02f * s)
+    close()
+  }
+
+private fun buildLensClipPath(s: Float): Path =
+  Path().apply {
+    addOval(Rect(left = 40f * s, top = 40f * s, right = 472f * s, bottom = 472f * s))
+  }
+
+private fun DrawScope.drawAcaciaSilhouette(s: Float, color: Color) {
+  // 4. Silhouette (#14261E): Windswept Umbrella Acacia Upper Crown
+  val upperCrownPath =
+    Path().apply {
+      moveTo(94f * s, 186f * s)
+      cubicTo(88f * s, 168f * s, 120f * s, 122f * s, 180f * s, 126f * s)
+      cubicTo(208f * s, 94f * s, 272f * s, 90f * s, 310f * s, 122f * s)
+      cubicTo(354f * s, 110f * s, 416f * s, 134f * s, 430f * s, 174f * s)
+      cubicTo(434f * s, 186f * s, 420f * s, 194f * s, 394f * s, 192f * s)
+      cubicTo(330f * s, 184f * s, 206f * s, 186f * s, 124f * s, 194f * s)
+      cubicTo(104f * s, 196f * s, 96f * s, 194f * s, 94f * s, 186f * s)
+      close()
+    }
+  drawPath(path = upperCrownPath, color = color)
+
+  // 5. Silhouette (#14261E): Windswept Lower-Left Cloud Bough
+  val lowerLeftBoughPath =
+    Path().apply {
+      moveTo(68f * s, 260f * s)
+      cubicTo(64f * s, 242f * s, 92f * s, 212f * s, 136f * s, 216f * s)
+      cubicTo(172f * s, 208f * s, 210f * s, 226f * s, 218f * s, 250f * s)
+      cubicTo(222f * s, 264f * s, 206f * s, 272f * s, 184f * s, 270f * s)
+      cubicTo(152f * s, 266f * s, 116f * s, 268f * s, 88f * s, 272f * s)
+      cubicTo(74f * s, 274f * s, 70f * s, 268f * s, 68f * s, 260f * s)
+      close()
+    }
+  drawPath(path = lowerLeftBoughPath, color = color)
+
+  // 6. Silhouette (#14261E): Windswept S-Curve Trunk & Crescent Left Branch
+  val trunkPath =
+    Path().apply {
+      moveTo(200f * s, 412f * s)
+      cubicTo(222f * s, 376f * s, 235f * s, 340f * s, 240f * s, 308f * s)
+      cubicTo(200f * s, 302f * s, 164f * s, 288f * s, 138f * s, 264f * s)
+      lineTo(154f * s, 264f * s)
+      cubicTo(178f * s, 280f * s, 212f * s, 286f * s, 246f * s, 286f * s)
+      cubicTo(254f * s, 250f * s, 266f * s, 214f * s, 278f * s, 182f * s)
+      lineTo(296f * s, 182f * s)
+      cubicTo(282f * s, 218f * s, 273f * s, 256f * s, 271f * s, 298f * s)
+      cubicTo(269f * s, 340f * s, 278f * s, 376f * s, 300f * s, 412f * s)
+      close()
+    }
+  drawPath(path = trunkPath, color = color)
+}
+
+private fun DrawScope.drawSavannaBase(s: Float, silhouetteColor: Color, accentColor: Color) {
+  // 7. Silhouette (#14261E): Tapered-Wingtip Savanna Base Arch (x=94..423)
+  val baseArchPath =
+    Path().apply {
+      moveTo(93.93f * s, 427.6f * s)
+      cubicTo(93.93f * s, 418f * s, 188.47f * s, 383.2f * s, 256f * s, 382f * s)
+      cubicTo(325.43f * s, 380.8f * s, 422.63f * s, 413.2f * s, 422.63f * s, 422.8f * s)
+      cubicTo(422.63f * s, 431.2f * s, 405.97f * s, 433.6f * s, 380.97f * s, 430f * s)
+      cubicTo(314.32f * s, 419.2f * s, 199.27f * s, 421.6f * s, 134.45f * s, 433.6f * s)
+      cubicTo(110.14f * s, 437.2f * s, 93.93f * s, 434.8f * s, 93.93f * s, 427.6f * s)
+      close()
+    }
+  drawPath(path = baseArchPath, color = silhouetteColor)
+
+  // 8. Inner Green Tone (#93C62D): Tapered Horizontal Accent Line
+  val horizonAccentPath =
+    Path().apply {
+      moveTo(147.95f * s, 420.4f * s)
+      cubicTo(208.73f * s, 397.6f * s, 301.82f * s, 395.2f * s, 364.31f * s, 415.6f * s)
+      cubicTo(301.82f * s, 404.8f * s, 210.08f * s, 407.2f * s, 147.95f * s, 420.4f * s)
+      close()
+    }
+  drawPath(path = horizonAccentPath, color = accentColor)
 }
