@@ -85,86 +85,14 @@ internal object RecordInstanceXmlDeserializer {
   ): RecordInstance {
     val formId = root.attributes["id"] ?: formDef?.form_id ?: schema?.name ?: ""
     val formVersion = root.attributes["version"] ?: formDef?.version ?: ""
-
-    // Extract metadata from <meta> child and/or top-level preload nodes
-    val metaElement = root.childElements.firstOrNull { it.localName == "meta" }
-
-    val instanceId = findMetaText(metaElement, root, "instanceID")
-    val startTimeStr =
-      findMetaText(metaElement, root, "timeStart").ifEmpty {
-        findMetaText(metaElement, root, "start")
-      }
-    val endTimeStr =
-      findMetaText(metaElement, root, "timeEnd").ifEmpty { findMetaText(metaElement, root, "end") }
-    val todayStr = findMetaText(metaElement, root, "today")
-    val deviceId =
-      findMetaText(metaElement, root, "deviceID").ifEmpty {
-        findMetaText(metaElement, root, "deviceid")
-      }
-    val subscriberId =
-      findMetaText(metaElement, root, "subscriberID").ifEmpty {
-        findMetaText(metaElement, root, "subscriberid")
-      }
-    val simSerial =
-      findMetaText(metaElement, root, "simSerial").ifEmpty {
-        findMetaText(metaElement, root, "simserial")
-      }
-    val phoneNumber =
-      findMetaText(metaElement, root, "phoneNumber").ifEmpty {
-        findMetaText(metaElement, root, "phonenumber")
-      }
-    val auditUri = findMetaText(metaElement, root, "audit")
-
-    val metadata =
-      if (
-        instanceId.isNotEmpty() ||
-          startTimeStr.isNotEmpty() ||
-          endTimeStr.isNotEmpty() ||
-          todayStr.isNotEmpty() ||
-          deviceId.isNotEmpty() ||
-          subscriberId.isNotEmpty() ||
-          simSerial.isNotEmpty() ||
-          phoneNumber.isNotEmpty() ||
-          auditUri.isNotEmpty()
-      ) {
-        RecordMetadata(
-          instance_id = instanceId,
-          start_time =
-            startTimeStr
-              .takeIf { it.isNotEmpty() }
-              ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
-          end_time =
-            endTimeStr
-              .takeIf { it.isNotEmpty() }
-              ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
-          today =
-            todayStr.takeIf { it.isNotEmpty() }?.let { RecordInstanceScalarText.tryParseDate(it) },
-          device_id = deviceId,
-          subscriber_id = subscriberId,
-          sim_serial = simSerial,
-          phone_number = phoneNumber,
-          audit_file_uri = auditUri,
-        )
-      } else {
-        null
-      }
-
-    // Build field definitions map from schema and bindings
+    val metadata = extractMetadata(root)
     val schemaFieldsByName = schema?.fields?.associateBy { it.name } ?: emptyMap()
-    val bindingTypeByPath = buildMap {
-      formDef?.model?.bindings?.forEach { binding ->
-        if (binding.type != DataType.DATA_TYPE_UNSPECIFIED) {
-          put(binding.field_path, binding.type)
-          put(binding.field_path.substringAfterLast('/'), binding.type)
-        }
-      }
-    }
+    val bindingTypeByPath = buildBindingTypeMap(formDef)
 
-    val rootPath = "/${root.name}"
     val dataNode =
       parseRecordNode(
         parentElement = root,
-        currentPath = rootPath,
+        currentPath = "/${root.name}",
         fieldDefs = schemaFieldsByName,
         bindingTypes = bindingTypeByPath,
         isRoot = true,
@@ -176,6 +104,69 @@ internal object RecordInstanceXmlDeserializer {
       metadata = metadata,
       data_ = dataNode,
     )
+  }
+
+  private fun extractMetadata(root: XmlElement): RecordMetadata? {
+    val metaElement = root.childElements.firstOrNull { it.localName == "meta" }
+    val instanceId = findMetaText(metaElement, root, "instanceID")
+    val startTimeStr = firstMetaText(metaElement, root, "timeStart", "start")
+    val endTimeStr = firstMetaText(metaElement, root, "timeEnd", "end")
+    val todayStr = findMetaText(metaElement, root, "today")
+    val deviceId = firstMetaText(metaElement, root, "deviceID", "deviceid")
+    val subscriberId = firstMetaText(metaElement, root, "subscriberID", "subscriberid")
+    val simSerial = firstMetaText(metaElement, root, "simSerial", "simserial")
+    val phoneNumber = firstMetaText(metaElement, root, "phoneNumber", "phonenumber")
+    val auditUri = findMetaText(metaElement, root, "audit")
+
+    val allValues =
+      listOf(
+        instanceId,
+        startTimeStr,
+        endTimeStr,
+        todayStr,
+        deviceId,
+        subscriberId,
+        simSerial,
+        phoneNumber,
+        auditUri,
+      )
+    if (allValues.all { it.isEmpty() }) return null
+
+    return RecordMetadata(
+      instance_id = instanceId,
+      start_time =
+        startTimeStr
+          .takeIf { it.isNotEmpty() }
+          ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
+      end_time =
+        endTimeStr
+          .takeIf { it.isNotEmpty() }
+          ?.let { RecordInstanceScalarText.tryParseIsoInstant(it) },
+      today =
+        todayStr.takeIf { it.isNotEmpty() }?.let { RecordInstanceScalarText.tryParseDate(it) },
+      device_id = deviceId,
+      subscriber_id = subscriberId,
+      sim_serial = simSerial,
+      phone_number = phoneNumber,
+      audit_file_uri = auditUri,
+    )
+  }
+
+  private fun firstMetaText(
+    metaElement: XmlElement?,
+    root: XmlElement,
+    primary: String,
+    fallback: String,
+  ): String =
+    findMetaText(metaElement, root, primary).ifEmpty { findMetaText(metaElement, root, fallback) }
+
+  private fun buildBindingTypeMap(formDef: FormDef?): Map<String, DataType> = buildMap {
+    formDef?.model?.bindings?.forEach { binding ->
+      if (binding.type != DataType.DATA_TYPE_UNSPECIFIED) {
+        put(binding.field_path, binding.type)
+        put(binding.field_path.substringAfterLast('/'), binding.type)
+      }
+    }
   }
 
   private fun findMetaText(metaElement: XmlElement?, root: XmlElement, localName: String): String {
@@ -197,79 +188,88 @@ internal object RecordInstanceXmlDeserializer {
       parentElement.childElements.filter { child ->
         !isRoot || (child.name !in METADATA_TAG_NAMES && child.localName !in METADATA_TAG_NAMES)
       }
-
-    val groupedChildren = childElements.groupBy { it.name }
-
-    val fieldsMap = groupedChildren.mapValues { (fieldName, elements) ->
-      val childPath = "$currentPath/$fieldName"
-      val fieldDef = fieldDefs[fieldName]
-      val childFieldDefs = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-      val explicitType =
-        fieldDef?.type?.takeIf { it != DataType.DATA_TYPE_UNSPECIFIED }
-          ?: bindingTypes[childPath]
-          ?: bindingTypes[fieldName]
-
-      val isRepeatGroup =
-        elements.size > 1 ||
-          (fieldDef?.is_repeated == true &&
-            (fieldDef.type == DataType.TYPE_MESSAGE || fieldDef.fields.isNotEmpty())) ||
-          elements.any { it.attributes.containsKey("jr:template") }
-
-      if (isRepeatGroup) {
-        val repeatNodes =
-          elements
-            .filter {
-              !it.attributes.containsKey("jr:template") && !it.attributes.containsKey("template")
-            }
-            .map { elem ->
-              parseRecordNode(
-                parentElement = elem,
-                currentPath = childPath,
-                fieldDefs = childFieldDefs,
-                bindingTypes = bindingTypes,
-                isRoot = false,
-              )
-            }
-        FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
-      } else {
-        val singleElem = elements.first()
-        val hasElementChildren = singleElem.children.any { it is XmlElement }
-        val isGroup =
-          hasElementChildren ||
-            fieldDef?.type == DataType.TYPE_MESSAGE ||
-            fieldDef?.fields?.isNotEmpty() == true
-
-        if (isGroup) {
-          val nestedNode =
-            parseRecordNode(
-              parentElement = singleElem,
-              currentPath = childPath,
-              fieldDefs = childFieldDefs,
-              bindingTypes = bindingTypes,
-              isRoot = false,
-            )
-          FieldValue(node_value = nestedNode)
-        } else {
-          val text = singleElem.textContent.trim()
-          val isRepeatedScalar =
-            fieldDef?.is_repeated == true || explicitType == DataType.TYPE_SELECT_MULTIPLE
-          if (isRepeatedScalar) {
-            val items =
-              if (text.isEmpty()) {
-                emptyList()
-              } else {
-                text.split(RecordInstanceScalarText.WHITESPACE_REGEX).map { token ->
-                  RecordInstanceScalarText.parseScalarValue(token, explicitType)
-                }
-              }
-            FieldValue(list_value = TypedValueList(values = items))
-          } else {
-            FieldValue(scalar_value = RecordInstanceScalarText.parseScalarValue(text, explicitType))
-          }
+    val fieldsMap =
+      childElements
+        .groupBy { it.name }
+        .mapValues { (fieldName, elements) ->
+          parseFieldValue(fieldName, elements, currentPath, fieldDefs, bindingTypes)
         }
-      }
+    return RecordNode(fields = fieldsMap)
+  }
+
+  private fun parseFieldValue(
+    fieldName: String,
+    elements: List<XmlElement>,
+    currentPath: String,
+    fieldDefs: Map<String, FieldDefinition>,
+    bindingTypes: Map<String, DataType>,
+  ): FieldValue {
+    val childPath = "$currentPath/$fieldName"
+    val fieldDef = fieldDefs[fieldName]
+    val childFieldDefs = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
+    val explicitType =
+      fieldDef?.type?.takeIf { it != DataType.DATA_TYPE_UNSPECIFIED }
+        ?: bindingTypes[childPath]
+        ?: bindingTypes[fieldName]
+
+    if (isRepeatGroup(elements, fieldDef)) {
+      val repeatNodes =
+        elements
+          .filterNot { isTemplateElement(it) }
+          .map { elem ->
+            parseRecordNode(elem, childPath, childFieldDefs, bindingTypes, isRoot = false)
+          }
+      return FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
     }
 
-    return RecordNode(fields = fieldsMap)
+    val singleElem = elements.first()
+    return if (isNestedGroup(singleElem, fieldDef)) {
+      FieldValue(
+        node_value =
+          parseRecordNode(singleElem, childPath, childFieldDefs, bindingTypes, isRoot = false)
+      )
+    } else {
+      parseScalarOrListFieldValue(singleElem, fieldDef, explicitType)
+    }
+  }
+
+  private fun isRepeatGroup(elements: List<XmlElement>, fieldDef: FieldDefinition?): Boolean {
+    val isRepeatedMessage =
+      fieldDef?.is_repeated == true &&
+        (fieldDef.type == DataType.TYPE_MESSAGE || fieldDef.fields.isNotEmpty())
+    return elements.size > 1 ||
+      isRepeatedMessage ||
+      elements.any { it.attributes.containsKey("jr:template") }
+  }
+
+  private fun isTemplateElement(elem: XmlElement): Boolean =
+    elem.attributes.containsKey("jr:template") || elem.attributes.containsKey("template")
+
+  private fun isNestedGroup(elem: XmlElement, fieldDef: FieldDefinition?): Boolean =
+    elem.children.any { it is XmlElement } ||
+      fieldDef?.type == DataType.TYPE_MESSAGE ||
+      fieldDef?.fields?.isNotEmpty() == true
+
+  private fun parseScalarOrListFieldValue(
+    elem: XmlElement,
+    fieldDef: FieldDefinition?,
+    explicitType: DataType?,
+  ): FieldValue {
+    val text = elem.textContent.trim()
+    val isRepeatedScalar =
+      fieldDef?.is_repeated == true || explicitType == DataType.TYPE_SELECT_MULTIPLE
+    return if (isRepeatedScalar) {
+      val items =
+        if (text.isEmpty()) {
+          emptyList()
+        } else {
+          text.split(RecordInstanceScalarText.WHITESPACE_REGEX).map { token ->
+            RecordInstanceScalarText.parseScalarValue(token, explicitType)
+          }
+        }
+      FieldValue(list_value = TypedValueList(values = items))
+    } else {
+      FieldValue(scalar_value = RecordInstanceScalarText.parseScalarValue(text, explicitType))
+    }
   }
 }

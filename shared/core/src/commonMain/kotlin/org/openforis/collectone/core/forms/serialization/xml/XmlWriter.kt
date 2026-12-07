@@ -44,39 +44,37 @@ internal class XmlWriter(
     }
 
     append('>')
+    appendElementChildren(element, level)
+    append("</").append(element.name).append('>')
+  }
 
+  private fun StringBuilder.appendElementChildren(element: XmlElement, level: Int) {
+    val isPureText = element.children.all { it is XmlText }
     val isMixedContent =
       element.children.any { it is XmlText } && element.children.any { it is XmlElement }
-    val isPureText = element.children.all { it is XmlText }
-
-    if (isPureText) {
-      for (child in element.children.filterIsInstance<XmlText>()) {
-        append(escapeText(child.text))
-      }
-      append("</").append(element.name).append('>')
-    } else if (isMixedContent) {
-      // Do not add extra indentation inside mixed content (e.g. <label>Hello <output
-      // value="x"/>!</label>)
-      for (child in element.children) {
-        when (child) {
-          is XmlText -> append(escapeText(child.text))
-          is XmlElement -> appendInlineElement(child)
+    when {
+      isPureText ->
+        for (child in element.children.filterIsInstance<XmlText>()) {
+          append(escapeText(child.text))
         }
-      }
-      append("</").append(element.name).append('>')
-    } else {
-      // Element-only children
-      if (prettyPrint) append('\n')
-      for (child in element.children) {
-        if (child is XmlElement) {
+      isMixedContent ->
+        // Do not add extra indentation inside mixed content (e.g. <label>Hello <output
+        // value="x"/>!</label>)
+        for (child in element.children) {
+          when (child) {
+            is XmlText -> append(escapeText(child.text))
+            is XmlElement -> appendInlineElement(child)
+          }
+        }
+      else -> {
+        // Element-only children
+        if (prettyPrint) append('\n')
+        for (child in element.children.filterIsInstance<XmlElement>()) {
           appendElement(child, level + 1)
           if (prettyPrint) append('\n')
         }
+        if (prettyPrint) appendIndent(level)
       }
-      if (prettyPrint) {
-        appendIndent(level)
-      }
-      append("</").append(element.name).append('>')
     }
   }
 
@@ -122,8 +120,10 @@ internal class XmlWriter(
       }
     }
 
+    private const val ATTR_ESCAPE_CHARS = "&<>\""
+
     fun escapeAttribute(value: String): String {
-      if (value.none { it == '&' || it == '<' || it == '>' || it == '"' }) return value
+      if (value.none { it in ATTR_ESCAPE_CHARS }) return value
       return buildString(value.length + 8) {
         for (c in value) {
           when (c) {

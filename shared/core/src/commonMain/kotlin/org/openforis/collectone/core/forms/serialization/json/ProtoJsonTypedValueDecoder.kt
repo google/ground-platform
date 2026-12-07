@@ -102,10 +102,10 @@ internal object ProtoJsonTypedValueDecoder {
           TypedValue(geopoint_value = decodeGeoPointArray(element))
         } else if (is2DCoordinateArray(element)) {
           val pts = element.mapNotNull { (it as? JsonArray)?.let(::decodeGeoPointArray) }
-          if (
+          val isGeoShape =
             expectedType == DataType.TYPE_GEOSHAPE ||
-              (expectedType != DataType.TYPE_GEOTRACE && pts.size >= 4 && pts.first() == pts.last())
-          ) {
+              (expectedType != DataType.TYPE_GEOTRACE && isClosedGeoRing(pts))
+          if (isGeoShape) {
             TypedValue(geoshape_value = GeoShape(points = pts))
           } else {
             TypedValue(geotrace_value = GeoTrace(points = pts))
@@ -116,6 +116,9 @@ internal object ProtoJsonTypedValueDecoder {
       }
       is JsonObject -> decodeObjectTypedValue(element)
     }
+
+  private fun isClosedGeoRing(pts: List<GeoPoint>): Boolean =
+    pts.size >= 4 && pts.first() == pts.last()
 
   private fun decodePrimitiveTypedValue(
     prim: JsonPrimitive,

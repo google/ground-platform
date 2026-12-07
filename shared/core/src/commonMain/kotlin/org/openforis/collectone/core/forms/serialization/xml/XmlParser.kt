@@ -136,13 +136,27 @@ private class XmlTokenizer(private val src: String) {
   private fun parseElement(): XmlElement {
     expect('<')
     val name = readName()
-    val attributes = mutableMapOf<String, String>()
+    val attributes = parseAttributes()
 
-    while (pos < len) {
-      skipWhitespace()
-      if (pos >= len) break
-      val c = src[pos]
-      if (c == '/' || c == '>') break
+    if (pos < len && src[pos] == '/') {
+      pos++
+      expect('>')
+      return XmlElement(name = name, attributes = attributes, children = emptyList())
+    }
+
+    expect('>')
+    val rawChildren = parseChildren(name)
+    return XmlElement(
+      name = name,
+      attributes = attributes,
+      children = normalizeChildren(rawChildren),
+    )
+  }
+
+  private fun parseAttributes(): Map<String, String> {
+    val attributes = mutableMapOf<String, String>()
+    skipWhitespace()
+    while (pos < len && src[pos] != '/' && src[pos] != '>') {
       val attrName = readName()
       skipWhitespace()
       if (pos < len && src[pos] == '=') {
@@ -152,52 +166,45 @@ private class XmlTokenizer(private val src: String) {
       } else {
         attributes[attrName] = ""
       }
+      skipWhitespace()
     }
+    return attributes
+  }
 
-    if (pos < len && src[pos] == '/') {
-      pos++
-      expect('>')
-      return XmlElement(name = name, attributes = attributes, children = emptyList())
-    }
-
-    expect('>')
-
+  private fun parseChildren(name: String): List<XmlNode> {
     val rawChildren = mutableListOf<XmlNode>()
     var closed = false
-    while (pos < len) {
-      if (startsWith("</")) {
-        pos += 2
-        val closeName = readName()
-        skipWhitespace()
-        expect('>')
-        if (closeName != name) {
-          throw IllegalArgumentException(
-            "Mismatched XML closing tag: expected </$name> but found </$closeName>"
-          )
+    while (pos < len && !closed) {
+      when {
+        startsWith("</") -> {
+          consumeClosingTag(name)
+          closed = true
         }
-        closed = true
-        break
-      } else if (startsWith("<!--")) {
-        pos = endOfMarkup(terminator = "-->", from = pos + 4, what = "comment", inElement = name)
-      } else if (startsWith("<![CDATA[")) {
-        val end =
-          endOfMarkup(terminator = "]]>", from = pos + 9, what = "CDATA section", inElement = name)
-        rawChildren.add(XmlText(src.substring(pos + 9, end - 3)))
-        pos = end
-      } else if (startsWith("<?")) {
-        pos =
-          endOfMarkup(
-            terminator = "?>",
-            from = pos + 2,
-            what = "processing instruction",
-            inElement = name,
-          )
-      } else if (src[pos] == '<') {
-        rawChildren.add(parseElement())
-      } else {
-        val text = readText()
-        if (text.isNotEmpty()) {
-          rawChildren.add(XmlText(text))
+        startsWith("<!--") ->
+          pos = endOfMarkup(terminator = "-->", from = pos + 4, what = "comment", inElement = name)
+        startsWith("<![CDATA[") -> {
+          val end =
+            endOfMarkup(
+              terminator = "]]>",
+              from = pos + 9,
+              what = "CDATA section",
+              inElement = name,
+            )
+          rawChildren.add(XmlText(src.substring(pos + 9, end - 3)))
+          pos = end
+        }
+        startsWith("<?") ->
+          pos =
+            endOfMarkup(
+              terminator = "?>",
+              from = pos + 2,
+              what = "processing instruction",
+              inElement = name,
+            )
+        src[pos] == '<' -> rawChildren.add(parseElement())
+        else -> {
+          val text = readText()
+          if (text.isNotEmpty()) rawChildren.add(XmlText(text))
         }
       }
     }
@@ -208,25 +215,32 @@ private class XmlTokenizer(private val src: String) {
     require(closed) {
       "Unexpected end of XML document: element <$name> is not closed (missing </$name>)"
     }
+    return rawChildren
+  }
 
-    // Normalize children:
+  private fun consumeClosingTag(expectedName: String) {
+    pos += 2
+    val closeName = readName()
+    skipWhitespace()
+    expect('>')
+    require(closeName == expectedName) {
+      "Mismatched XML closing tag: expected </$expectedName> but found </$closeName>"
+    }
+  }
+
+  private fun normalizeChildren(rawChildren: List<XmlNode>): List<XmlNode> {
     // If there are child elements AND all text nodes are purely whitespace, discard pure-whitespace
     // text nodes so formatting indentation doesn't pollute element-only containers.
     // If any text node has non-whitespace characters (mixed content or pure text element), preserve
     // text nodes.
     val hasElements = rawChildren.any { it is XmlElement }
     val hasNonWhitespaceText = rawChildren.any { it is XmlText && it.text.isNotBlank() }
-
-    val finalChildren =
-      if (hasElements && !hasNonWhitespaceText) {
-        rawChildren.filterIsInstance<XmlElement>()
-      } else if (!hasElements && rawChildren.size > 1) {
+    return when {
+      hasElements && !hasNonWhitespaceText -> rawChildren.filterIsInstance<XmlElement>()
+      !hasElements && rawChildren.size > 1 ->
         listOf(XmlText(rawChildren.filterIsInstance<XmlText>().joinToString("") { it.text }))
-      } else {
-        rawChildren
-      }
-
-    return XmlElement(name = name, attributes = attributes, children = finalChildren)
+      else -> rawChildren
+    }
   }
 
   /**
@@ -247,13 +261,11 @@ private class XmlTokenizer(private val src: String) {
     val start = pos
     while (pos < len) {
       val c = src[pos]
-      if (c.isWhitespace() || c == '=' || c == '/' || c == '>' || c == '<') break
+      if (c.isWhitespace() || c in NAME_STOP_CHARS) break
       pos++
     }
-    if (pos == start) {
-      throw IllegalArgumentException(
-        "Expected XML name at position $pos near '${src.substring(pos, minOf(len, pos + 20))}'"
-      )
+    require(pos > start) {
+      "Expected XML name at position $pos near '${src.substring(pos, minOf(len, pos + 20))}'"
     }
     return src.substring(start, pos)
   }
@@ -274,12 +286,14 @@ private class XmlTokenizer(private val src: String) {
       XmlParser.unescapeXml(raw)
     } else {
       val start = pos
-      while (pos < len && !src[pos].isWhitespace() && src[pos] != '>' && src[pos] != '/') {
+      while (pos < len && isUnquotedAttrChar(src[pos])) {
         pos++
       }
       XmlParser.unescapeXml(src.substring(start, pos))
     }
   }
+
+  private fun isUnquotedAttrChar(c: Char): Boolean = !c.isWhitespace() && c != '>' && c != '/'
 
   private fun readText(): String {
     val start = pos
@@ -303,5 +317,9 @@ private class XmlTokenizer(private val src: String) {
       throw IllegalArgumentException("Expected '$expected' at position $pos but found $found")
     }
     pos++
+  }
+
+  private companion object {
+    const val NAME_STOP_CHARS = "=/><"
   }
 }

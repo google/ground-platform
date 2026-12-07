@@ -35,10 +35,8 @@ internal class TextProtoParser(private val input: String) {
   private fun parseField(): TextProtoField {
     skipWhitespaceAndComments()
     val name = parseIdentifier()
-    if (name.isEmpty()) {
-      throw IllegalArgumentException(
-        "Expected field name at line ${currentLine()}, col ${currentCol()} near '${snippet()}'"
-      )
+    require(name.isNotEmpty()) {
+      "Expected field name at line ${currentLine()}, col ${currentCol()} near '${snippet()}'"
     }
     skipWhitespaceAndComments()
     val hasColon =
@@ -50,9 +48,7 @@ internal class TextProtoParser(private val input: String) {
         false
       }
 
-    if (pos >= input.length) {
-      throw IllegalArgumentException("Unexpected end of input after field '$name'")
-    }
+    require(pos < input.length) { "Unexpected end of input after field '$name'" }
 
     val c = peek()
     val value: TextProtoValue =
@@ -60,10 +56,8 @@ internal class TextProtoParser(private val input: String) {
         c == '{' || c == '<' -> parseMessageBlock()
         c == '[' -> parseList()
         else -> {
-          if (!hasColon) {
-            throw IllegalArgumentException(
-              "Expected ':' or '{' after field name '$name' at line ${currentLine()}, col ${currentCol()}"
-            )
+          require(hasColon) {
+            "Expected ':' or '{' after field name '$name' at line ${currentLine()}, col ${currentCol()}"
           }
           parseScalarValue()
         }
@@ -77,10 +71,8 @@ internal class TextProtoParser(private val input: String) {
     pos++ // consume '{' or '<'
     val msg = parseMessage()
     skipWhitespaceAndComments()
-    if (pos >= input.length || peek() != close) {
-      throw IllegalArgumentException(
-        "Expected '$close' to close message block at line ${currentLine()}, col ${currentCol()}"
-      )
+    require(pos < input.length && peek() == close) {
+      "Expected '$close' to close message block at line ${currentLine()}, col ${currentCol()}"
     }
     pos++ // consume '}' or '>'
     return TextProtoValue.MessageVal(msg)
@@ -104,10 +96,8 @@ internal class TextProtoParser(private val input: String) {
         skipWhitespaceAndComments()
       }
     }
-    if (pos >= input.length || peek() != ']') {
-      throw IllegalArgumentException(
-        "Expected ']' to close list at line ${currentLine()}, col ${currentCol()}"
-      )
+    require(pos < input.length && peek() == ']') {
+      "Expected ']' to close list at line ${currentLine()}, col ${currentCol()}"
     }
     pos++ // consume ']'
     return TextProtoValue.ListVal(elements)
@@ -115,35 +105,37 @@ internal class TextProtoParser(private val input: String) {
 
   private fun parseScalarValue(): TextProtoValue {
     skipWhitespaceAndComments()
-    if (pos >= input.length) {
-      throw IllegalArgumentException("Unexpected end of input while parsing value")
-    }
+    require(pos < input.length) { "Unexpected end of input while parsing value" }
     val c = peek()
     if (c == '"' || c == '\'') {
-      val sb = StringBuilder()
-      while (pos < input.length && (peek() == '"' || peek() == '\'')) {
-        sb.append(parseQuotedString())
-        skipWhitespaceAndComments()
-      }
-      return TextProtoValue.StringVal(sb.toString())
+      return TextProtoValue.StringVal(parseConcatenatedString())
     }
     val token = parseRawToken()
-    if (token.isEmpty()) {
-      throw IllegalArgumentException(
-        "Unexpected character '${peek()}' at line ${currentLine()}, col ${currentCol()}"
-      )
+    require(token.isNotEmpty()) {
+      "Unexpected character '${peek()}' at line ${currentLine()}, col ${currentCol()}"
     }
-    // Check if token is numeric
+    return if (isNumericToken(token)) {
+      TextProtoValue.NumberVal(token)
+    } else {
+      TextProtoValue.IdentifierVal(token)
+    }
+  }
+
+  private fun parseConcatenatedString(): String {
+    val sb = StringBuilder()
+    while (pos < input.length && (peek() == '"' || peek() == '\'')) {
+      sb.append(parseQuotedString())
+      skipWhitespaceAndComments()
+    }
+    return sb.toString()
+  }
+
+  private fun isNumericToken(token: String): Boolean {
     val firstChar = token[0]
-    if (
-      firstChar.isDigit() ||
-        ((firstChar == '-' || firstChar == '+' || firstChar == '.') &&
-          token.length > 1 &&
-          (token[1].isDigit() || token.lowercase() == "-inf" || token.lowercase() == "-infinity"))
-    ) {
-      return TextProtoValue.NumberVal(token)
-    }
-    return TextProtoValue.IdentifierVal(token)
+    if (firstChar.isDigit()) return true
+    if (firstChar !in NUMERIC_PREFIX_CHARS || token.length <= 1) return false
+    val lower = token.lowercase()
+    return token[1].isDigit() || lower == "-inf" || lower == "-infinity"
   }
 
   private fun parseQuotedString(): String {
@@ -155,9 +147,7 @@ internal class TextProtoParser(private val input: String) {
         return sb.toString()
       }
       if (c == '\\') {
-        if (pos >= input.length) {
-          throw IllegalArgumentException("Unterminated escape sequence in string")
-        }
+        require(pos < input.length) { "Unterminated escape sequence in string" }
         when (val esc = input[pos++]) {
           'n' -> sb.append('\n')
           'r' -> sb.append('\r')
@@ -201,7 +191,7 @@ internal class TextProtoParser(private val input: String) {
     val start = pos
     while (pos < input.length) {
       val c = input[pos]
-      if (c.isLetterOrDigit() || c == '_' || c == '-' || c == '/' || c == '.') {
+      if (c.isLetterOrDigit() || c in IDENTIFIER_EXTRA_CHARS) {
         pos++
       } else {
         break
@@ -214,19 +204,7 @@ internal class TextProtoParser(private val input: String) {
     val start = pos
     while (pos < input.length) {
       val c = input[pos]
-      if (
-        c.isWhitespace() ||
-          c == '#' ||
-          c == '{' ||
-          c == '}' ||
-          c == '<' ||
-          c == '>' ||
-          c == '[' ||
-          c == ']' ||
-          c == ':' ||
-          c == ',' ||
-          c == ';'
-      ) {
+      if (c.isWhitespace() || c in RAW_TOKEN_DELIMITERS) {
         break
       }
       pos++
@@ -266,6 +244,10 @@ internal class TextProtoParser(private val input: String) {
   private fun Char.isHexDigit(): Boolean = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
   companion object {
+    private const val IDENTIFIER_EXTRA_CHARS = "_-/."
+    private const val RAW_TOKEN_DELIMITERS = "#{}<>[]:,;"
+    private const val NUMERIC_PREFIX_CHARS = "-+."
+
     fun parse(input: String): TextProtoMessage = TextProtoParser(input).parseMessage()
   }
 }

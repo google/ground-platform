@@ -73,20 +73,26 @@ internal object XFormsModelBuilder {
     private fun assignPrefix(prefix: String, uri: String): String {
       val usable = prefix.isNotEmpty() && prefix != "xmlns"
       if (usable) {
-        val boundUri = boundPrefixes[prefix]
-        if (boundUri == uri) return prefix
-        if (boundUri == null) return declare(prefix, uri)
+        tryClaimPrefix(prefix, uri)?.let {
+          return it
+        }
       }
       val base = if (usable) prefix else "ns"
       var suffix = if (usable) 2 else 1
       while (true) {
-        val candidate = "$base$suffix"
-        val boundUri = boundPrefixes[candidate]
-        if (boundUri == uri) return candidate
-        if (boundUri == null) return declare(candidate, uri)
+        tryClaimPrefix("$base$suffix", uri)?.let {
+          return it
+        }
         suffix++
       }
     }
+
+    private fun tryClaimPrefix(candidate: String, uri: String): String? =
+      when (boundPrefixes[candidate]) {
+        uri -> candidate
+        null -> declare(candidate, uri)
+        else -> null
+      }
 
     private fun declare(prefix: String, uri: String): String {
       boundPrefixes[prefix] = uri
@@ -238,54 +244,56 @@ internal object XFormsModelBuilder {
     entities: List<EntityDeclaration>,
   ): XmlElement {
     val metaChildren = mutableListOf<XmlNode>()
-    val addedTags = mutableSetOf<String>()
+    metaChildren.addAll(buildMetaTagElements(metaBindings))
+    for (entity in entities) {
+      metaChildren.add(buildEntityElement(entity))
+    }
+    return XmlElement(name = "meta", children = metaChildren)
+  }
 
+  private fun buildMetaTagElements(metaBindings: List<FieldBinding>): List<XmlElement> {
+    val elements = mutableListOf<XmlElement>()
+    val addedTags = mutableSetOf<String>()
     for (binding in metaBindings) {
       val subName = binding.field_path.substringAfter("meta/")
-      if (
-        subName.isNotEmpty() &&
-          subName !in addedTags &&
-          !subName.startsWith("entity") &&
-          !subName.startsWith("entities:entity")
-      ) {
-        addedTags.add(subName)
-        metaChildren.add(XmlElement(name = subName))
+      if (isStandardMetaTag(subName) && addedTags.add(subName)) {
+        elements.add(XmlElement(name = subName))
       }
     }
     if ("instanceID" !in addedTags) {
-      metaChildren.add(0, XmlElement(name = "instanceID"))
+      elements.add(0, XmlElement(name = "instanceID"))
     }
+    return elements
+  }
 
-    for (entity in entities) {
-      val entityAttrs = buildMap {
-        if (entity.dataset.isNotEmpty()) put("dataset", entity.dataset)
-        if (entity.entity_id_expression.isNotEmpty()) put("id", entity.entity_id_expression)
-        if (entity.create_condition.isNotEmpty()) put("create", entity.create_condition)
-        if (entity.update_condition.isNotEmpty()) put("update", entity.update_condition)
-        entity.sync_metadata?.let { sync ->
-          if (sync.base_version_expression.isNotEmpty()) {
-            put("baseVersion", sync.base_version_expression)
-          }
-          if (sync.trunk_version_expression.isNotEmpty()) {
-            put("trunkVersion", sync.trunk_version_expression)
-          }
-          if (sync.branch_id_expression.isNotEmpty()) {
-            put("branchId", sync.branch_id_expression)
-          }
+  private fun isStandardMetaTag(subName: String): Boolean =
+    subName.isNotEmpty() && !subName.startsWith("entity") && !subName.startsWith("entities:entity")
+
+  private fun buildEntityElement(entity: EntityDeclaration): XmlElement {
+    val entityAttrs = buildMap {
+      if (entity.dataset.isNotEmpty()) put("dataset", entity.dataset)
+      if (entity.entity_id_expression.isNotEmpty()) put("id", entity.entity_id_expression)
+      if (entity.create_condition.isNotEmpty()) put("create", entity.create_condition)
+      if (entity.update_condition.isNotEmpty()) put("update", entity.update_condition)
+      entity.sync_metadata?.let { sync ->
+        if (sync.base_version_expression.isNotEmpty()) {
+          put("baseVersion", sync.base_version_expression)
+        }
+        if (sync.trunk_version_expression.isNotEmpty()) {
+          put("trunkVersion", sync.trunk_version_expression)
+        }
+        if (sync.branch_id_expression.isNotEmpty()) {
+          put("branchId", sync.branch_id_expression)
         }
       }
-      val entityChildren =
-        if (entity.label_expression.isNotEmpty()) {
-          listOf(XmlElement(name = "label", children = listOf(XmlText(entity.label_expression))))
-        } else {
-          emptyList()
-        }
-      metaChildren.add(
-        XmlElement(name = "entity", attributes = entityAttrs, children = entityChildren)
-      )
     }
-
-    return XmlElement(name = "meta", children = metaChildren)
+    val entityChildren =
+      if (entity.label_expression.isNotEmpty()) {
+        listOf(XmlElement(name = "label", children = listOf(XmlText(entity.label_expression))))
+      } else {
+        emptyList()
+      }
+    return XmlElement(name = "entity", attributes = entityAttrs, children = entityChildren)
   }
 
   private fun buildSecondaryInstanceElement(sec: SecondaryInstance): XmlElement {

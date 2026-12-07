@@ -16,6 +16,7 @@ package org.openforis.collectone.core.forms.serialization
 import com.google.type.Date
 import com.squareup.wire.ProtoAdapter
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -127,7 +128,7 @@ object ProtoJsonSerializer {
     val element =
       try {
         compactJson.parseToJsonElement(json)
-      } catch (e: Exception) {
+      } catch (e: SerializationException) {
         throw IllegalArgumentException("Invalid JSON: ${e.message}", e)
       }
     return element as? JsonObject

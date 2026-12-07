@@ -52,88 +52,62 @@ internal object RecordInstanceScalarText {
     if (explicitType != null) {
       return parseExplicitTypedValue(text, explicitType)
     }
-
-    // Heuristic inference when no explicit schema DataType is provided
     if (text.isEmpty()) {
       return TypedValue(string_value = "")
     }
-
-    // Check for GeoShape / GeoTrace (semicolon-separated coordinate list)
-    if (text.contains(';')) {
-      val points =
-        text
-          .split(';')
-          .map { it.trim() }
-          .filter { it.isNotEmpty() }
-          .mapNotNull { tryParseGeoPoint(it) }
-      if (points.size >= 2 && points.size == text.split(';').count { it.isNotBlank() }) {
-        val first = points.first()
-        val last = points.last()
-        return if (
-          points.size >= 3 && first.latitude == last.latitude && first.longitude == last.longitude
-        ) {
-          TypedValue(geoshape_value = GeoShape(points = points))
-        } else {
-          TypedValue(geotrace_value = GeoTrace(points = points))
-        }
-      }
-    }
-
-    // Check for single GeoPoint ("lat lon alt acc" or "lat lon")
-    tryParseGeoPoint(text)?.let {
-      val tokens = text.trim().split(WHITESPACE_REGEX)
-      if (tokens.size == 4 || (tokens.size == 2 && tokens.all { t -> t.contains('.') })) {
-        return TypedValue(geopoint_value = it)
-      }
-    }
-
-    // Check for ISO-8601 DateTime (YYYY-MM-DDTHH:MM:SS...)
-    if (ISO_INSTANT_REGEX.matches(text)) {
-      tryParseIsoInstant(text)?.let {
-        return TypedValue(timestamp_value = it)
-      }
-    }
-
-    // Check for ISO Date (YYYY-MM-DD)
-    if (ISO_DATE_REGEX.matches(text)) {
-      tryParseDate(text)?.let {
-        return TypedValue(date_value = it)
-      }
-    }
-
-    // Check for ISO Time (HH:MM:SS or HH:MM:SS.sss)
-    if (ISO_TIME_REGEX.matches(text)) {
-      tryParseTimeOfDay(text)?.let {
-        return TypedValue(time_value = it)
-      }
-    }
-
-    // Check for Boolean
-    if (text == "true" || text == "false") {
-      return TypedValue(bool_value = text.toBoolean())
-    }
-
-    // Check for Integer
-    if (INT_REGEX.matches(text)) {
-      val longVal = text.toLongOrNull()
-      if (longVal != null) {
-        return if (longVal in Int.MIN_VALUE..Int.MAX_VALUE) {
-          TypedValue(int32_value = longVal.toInt())
-        } else {
-          TypedValue(int64_value = longVal)
-        }
-      }
-    }
-
-    // Check for Double
-    if (DECIMAL_REGEX.matches(text)) {
-      text.toDoubleOrNull()?.let {
-        return TypedValue(double_value = it)
-      }
-    }
-
-    return TypedValue(string_value = text)
+    return tryInferGeoList(text)
+      ?: tryInferSingleGeoPoint(text)
+      ?: tryInferTemporal(text)
+      ?: tryInferPrimitive(text)
+      ?: TypedValue(string_value = text)
   }
+
+  private fun tryInferGeoList(text: String): TypedValue? {
+    if (!text.contains(';')) return null
+    val rawParts = text.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+    val points = rawParts.mapNotNull { tryParseGeoPoint(it) }
+    if (points.size < 2 || points.size != rawParts.size) return null
+    val first = points.first()
+    val last = points.last()
+    val isClosedRing =
+      points.size >= 3 && first.latitude == last.latitude && first.longitude == last.longitude
+    return if (isClosedRing) {
+      TypedValue(geoshape_value = GeoShape(points = points))
+    } else {
+      TypedValue(geotrace_value = GeoTrace(points = points))
+    }
+  }
+
+  private fun tryInferSingleGeoPoint(text: String): TypedValue? {
+    val point = tryParseGeoPoint(text) ?: return null
+    val tokens = text.trim().split(WHITESPACE_REGEX)
+    val looksLikeGeoPoint = tokens.size == 4 || (tokens.size == 2 && tokens.all { '.' in it })
+    return if (looksLikeGeoPoint) TypedValue(geopoint_value = point) else null
+  }
+
+  private fun tryInferTemporal(text: String): TypedValue? =
+    when {
+      ISO_INSTANT_REGEX.matches(text) ->
+        tryParseIsoInstant(text)?.let { TypedValue(timestamp_value = it) }
+      ISO_DATE_REGEX.matches(text) -> tryParseDate(text)?.let { TypedValue(date_value = it) }
+      ISO_TIME_REGEX.matches(text) -> tryParseTimeOfDay(text)?.let { TypedValue(time_value = it) }
+      else -> null
+    }
+
+  private fun tryInferPrimitive(text: String): TypedValue? =
+    when {
+      text == "true" || text == "false" -> TypedValue(bool_value = text.toBoolean())
+      INT_REGEX.matches(text) ->
+        text.toLongOrNull()?.let { longVal ->
+          if (longVal in Int.MIN_VALUE..Int.MAX_VALUE) {
+            TypedValue(int32_value = longVal.toInt())
+          } else {
+            TypedValue(int64_value = longVal)
+          }
+        }
+      DECIMAL_REGEX.matches(text) -> text.toDoubleOrNull()?.let { TypedValue(double_value = it) }
+      else -> null
+    }
 
   internal fun formatScalarValue(typed: TypedValue): String =
     when {
@@ -229,27 +203,18 @@ internal object RecordInstanceScalarText {
 
   private fun tryParseGeoPoint(text: String): GeoPoint? {
     val parts = text.trim().split(WHITESPACE_REGEX)
-    if (parts.size < 2 || parts.size > 4) {
-      return null
-    }
-    val lat = parts[0].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
-    val lon = parts[1].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
-    if (lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0) {
-      return null
-    }
-    val alt =
-      if (parts.size >= 3) {
-        parts[2].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
-      } else {
-        null
-      }
-    val acc =
-      if (parts.size >= 4) {
-        parts[3].toDoubleOrNull()?.takeIf { it.isFinite() } ?: return null
-      } else {
-        null
-      }
-    return GeoPoint(latitude = lat, longitude = lon, altitude_meters = alt, accuracy_meters = acc)
+    val numbers = parts.mapNotNull { it.toDoubleOrNull()?.takeIf(Double::isFinite) }
+    if (parts.size !in 2..4 || numbers.size != parts.size) return null
+    val lat = numbers[0]
+    val lon = numbers[1]
+    return if (lat in -90.0..90.0 && lon in -180.0..180.0) {
+      GeoPoint(
+        latitude = lat,
+        longitude = lon,
+        altitude_meters = numbers.getOrNull(2),
+        accuracy_meters = numbers.getOrNull(3),
+      )
+    } else null
   }
 
   private fun tryParseGeoPoints(text: String): List<GeoPoint>? {

@@ -61,13 +61,11 @@ internal object XFormsItemsetParser {
 
   private fun extractInstanceId(nodeset: String): String {
     val instStart = nodeset.indexOf("instance(")
-    if (instStart == -1) return ""
-    val quoteStart = nodeset.indexOfAny(charArrayOf('\'', '"'), instStart + 9)
-    if (quoteStart == -1) return ""
-    val quoteChar = nodeset[quoteStart]
-    val quoteEnd = nodeset.indexOf(quoteChar, quoteStart + 1)
-    if (quoteEnd == -1) return ""
-    return nodeset.substring(quoteStart + 1, quoteEnd)
+    val quoteStart =
+      if (instStart != -1) nodeset.indexOfAny(charArrayOf('\'', '"'), instStart + 9) else -1
+    val quoteEnd =
+      if (quoteStart != -1) nodeset.indexOf(nodeset[quoteStart], quoteStart + 1) else -1
+    return if (quoteEnd != -1) nodeset.substring(quoteStart + 1, quoteEnd) else ""
   }
 
   private fun extractInstanceNodesetPath(nodeset: String): String {

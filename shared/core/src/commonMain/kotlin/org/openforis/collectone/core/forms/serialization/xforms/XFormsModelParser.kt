@@ -101,59 +101,48 @@ internal object XFormsModelParser {
     }
   }
 
-  internal fun parseTranslations(itextEl: XmlElement): TranslationCatalog {
-    val languages =
-      itextEl.childrenNamed("translation").map { transEl ->
-        val lang = transEl.attr("lang") ?: ""
-        val isDefault =
-          transEl.attr("default")?.let { it == "true()" || it == "true" || it == "" } ?: false
-        val strings = buildMap {
-          for (textEl in transEl.childrenNamed("text")) {
-            val textId = textEl.attr("id") ?: continue
-            val valuesByForm =
-              textEl.childrenNamed("value").associate { valEl ->
-                (valEl.attr("form") ?: "") to valEl.textContent.trim()
-              }
-            val defaultVal = valuesByForm[""] ?: ""
-            val shortVal = valuesByForm["short"] ?: ""
-            val guidanceVal = valuesByForm["guidance"] ?: ""
-            val imageUri = valuesByForm["image"] ?: ""
-            val bigImageUri = valuesByForm["big-image"] ?: ""
-            val audioUri = valuesByForm["audio"] ?: ""
-            val videoUri = valuesByForm["video"] ?: ""
+  internal fun parseTranslations(itextEl: XmlElement): TranslationCatalog =
+    TranslationCatalog(
+      languages = itextEl.childrenNamed("translation").map(::parseLanguageTranslation)
+    )
 
-            val hasMedia =
-              imageUri.isNotEmpty() ||
-                bigImageUri.isNotEmpty() ||
-                audioUri.isNotEmpty() ||
-                videoUri.isNotEmpty()
-            val media =
-              if (hasMedia) {
-                MediaRef(
-                  image_uri = imageUri,
-                  big_image_uri = bigImageUri,
-                  audio_uri = audioUri,
-                  video_uri = videoUri,
-                )
-              } else {
-                null
-              }
-
-            put(
-              textId,
-              LocalizedString(
-                value_ = defaultVal,
-                short_value = shortVal,
-                guidance_value = guidanceVal,
-                media = media,
-              ),
-            )
-          }
-        }
-
-        LanguageTranslation(language = lang, is_default = isDefault, strings = strings)
+  private fun parseLanguageTranslation(transEl: XmlElement): LanguageTranslation {
+    val lang = transEl.attr("lang") ?: ""
+    val isDefault =
+      transEl.attr("default")?.let { it == "true()" || it == "true" || it == "" } ?: false
+    val strings = buildMap {
+      for (textEl in transEl.childrenNamed("text")) {
+        val textId = textEl.attr("id") ?: continue
+        put(textId, parseLocalizedString(textEl))
       }
-    return TranslationCatalog(languages = languages)
+    }
+    return LanguageTranslation(language = lang, is_default = isDefault, strings = strings)
+  }
+
+  private fun parseLocalizedString(textEl: XmlElement): LocalizedString {
+    val valuesByForm =
+      textEl.childrenNamed("value").associate { valEl ->
+        (valEl.attr("form") ?: "") to valEl.textContent.trim()
+      }
+    val imageUri = valuesByForm["image"] ?: ""
+    val bigImageUri = valuesByForm["big-image"] ?: ""
+    val audioUri = valuesByForm["audio"] ?: ""
+    val videoUri = valuesByForm["video"] ?: ""
+    val media =
+      if (listOf(imageUri, bigImageUri, audioUri, videoUri).any { it.isNotEmpty() }) {
+        MediaRef(
+          image_uri = imageUri,
+          big_image_uri = bigImageUri,
+          audio_uri = audioUri,
+          video_uri = videoUri,
+        )
+      } else null
+    return LocalizedString(
+      value_ = valuesByForm[""] ?: "",
+      short_value = valuesByForm["short"] ?: "",
+      guidance_value = valuesByForm["guidance"] ?: "",
+      media = media,
+    )
   }
 
   internal fun parseSubmissionConfig(subEl: XmlElement): SubmissionConfig {
@@ -194,11 +183,8 @@ internal object XFormsModelParser {
     val foreignNames = foreignAttributes.map { it.qualified_name }.toSet()
     val bindEl =
       rawBindEl.copy(attributes = rawBindEl.attributes.filterKeys { it !in foreignNames })
-    val rawNodeset = bindEl.attr("nodeset") ?: bindEl.attr("ref") ?: ""
-    val fieldPath = XFormsParseRules.stripRootPrefix(rawNodeset, rootName)
-    val typeStr = bindEl.attr("type") ?: ""
-    val dataType = XFormsParseRules.mapXFormsTypeToDataType(typeStr)
-    val rawReadOnly = bindEl.attr("readonly")?.trim() ?: ""
+    val rawNodeset = bindEl.firstAttr("nodeset", "ref")
+    val rawReadOnly = bindEl.attr("readonly")?.trim().orEmpty()
     val readOnly = XFormsParseRules.parseBoolExpr(rawReadOnly)
     val readOnlyExpr =
       if (
@@ -208,44 +194,29 @@ internal object XFormsModelParser {
       } else {
         ""
       }
-    val relevantExpr = bindEl.attr("relevant") ?: ""
-    val calculateExpr = bindEl.attr("calculate") ?: ""
-    val constraintExpr = bindEl.attr("constraint") ?: ""
-    val requiredExpr = bindEl.attr("required") ?: ""
-    val constraintMsg = bindEl.attr("constraintMsg") ?: bindEl.attr("jr:constraintMsg") ?: ""
-    val requiredMsg = bindEl.attr("requiredMsg") ?: bindEl.attr("jr:requiredMsg") ?: ""
-    val smsTag =
-      bindEl.attr("smsTag")
-        ?: bindEl.attr("jr:smsTag")
-        ?: bindEl.attr("tag")
-        ?: bindEl.attr("jr:tag")
-        ?: bindEl.attr("odk:tag")
-        ?: ""
-    val entitySaveTo = bindEl.attr("saveto") ?: bindEl.attr("entities:saveto") ?: ""
-    val maxPixels = (bindEl.attr("max-pixels") ?: bindEl.attr("orx:max-pixels"))?.toIntOrNull() ?: 0
-    val preloadStr = bindEl.attr("preload") ?: bindEl.attr("jr:preload") ?: ""
-    val preloadType = XFormsParseRules.mapPreloadType(preloadStr)
-    val preloadParam = bindEl.attr("preloadParams") ?: bindEl.attr("jr:preloadParams") ?: ""
 
     return FieldBinding(
-      field_path = fieldPath,
-      type = dataType,
+      field_path = XFormsParseRules.stripRootPrefix(rawNodeset, rootName),
+      type = XFormsParseRules.mapXFormsTypeToDataType(bindEl.firstAttr("type")),
       read_only = readOnly,
       read_only_expression = readOnlyExpr,
-      relevant_expression = relevantExpr,
-      calculate_expression = calculateExpr,
-      constraint_expression = constraintExpr,
-      required_expression = requiredExpr,
-      constraint_message = constraintMsg,
-      required_message = requiredMsg,
-      sms_tag = smsTag,
-      entity_saveto = entitySaveTo,
-      max_pixels = maxPixels,
-      preload = preloadType,
-      preload_param = preloadParam,
+      relevant_expression = bindEl.firstAttr("relevant"),
+      calculate_expression = bindEl.firstAttr("calculate"),
+      constraint_expression = bindEl.firstAttr("constraint"),
+      required_expression = bindEl.firstAttr("required"),
+      constraint_message = bindEl.firstAttr("constraintMsg", "jr:constraintMsg"),
+      required_message = bindEl.firstAttr("requiredMsg", "jr:requiredMsg"),
+      sms_tag = bindEl.firstAttr("smsTag", "jr:smsTag", "tag", "jr:tag", "odk:tag"),
+      entity_saveto = bindEl.firstAttr("saveto", "entities:saveto"),
+      max_pixels = bindEl.firstAttr("max-pixels", "orx:max-pixels").toIntOrNull() ?: 0,
+      preload = XFormsParseRules.mapPreloadType(bindEl.firstAttr("preload", "jr:preload")),
+      preload_param = bindEl.firstAttr("preloadParams", "jr:preloadParams"),
       foreign_attributes = foreignAttributes,
     )
   }
+
+  private fun XmlElement.firstAttr(vararg names: String): String =
+    names.firstNotNullOfOrNull { attr(it) } ?: ""
 
   /**
    * Collects the `xmlns:<prefix>` declarations on [path] (outermost element first), with inner
@@ -446,84 +417,105 @@ internal object XFormsModelParser {
 
     for ((fieldName, elements) in groupedChildren) {
       val currentPath = if (parentPath.isEmpty()) fieldName else "$parentPath/$fieldName"
-      val hasTemplate = elements.any {
-        it.attr("template") != null || it.attr("jr:template") != null
-      }
+      val hasTemplate = elements.any(::isTemplateElement)
       val isRepeat = hasTemplate || elements.size > 1 || currentPath in repeatPaths
       val hasNestedElements = elements.any { it.childElements.isNotEmpty() }
       val boundType = bindingTypeMap[currentPath] ?: DataType.DATA_TYPE_UNSPECIFIED
 
-      if (hasNestedElements || (isRepeat && boundType == DataType.DATA_TYPE_UNSPECIFIED)) {
-        // Merge schema across all occurrences of this group/repeat
-        val nestedFieldsMap = linkedMapOf<String, FieldDefinition>()
-        val repeatNodes = mutableListOf<RecordNode>()
-
-        for (el in elements) {
-          val isTemplateNode = el.attr("template") != null || el.attr("jr:template") != null
-          val childParsed =
-            parsePrimaryInstanceTree(
-              parentEl = el,
-              parentPath = currentPath,
-              bindingTypeMap = bindingTypeMap,
-              repeatPaths = repeatPaths,
-            )
-          for (cd in childParsed.schemaFields) {
-            if (cd.name !in nestedFieldsMap) {
-              nestedFieldsMap[cd.name] = cd
-            }
-          }
-          if (
-            !isTemplateNode &&
-              (hasTemplate || elements.size > 1 || childParsed.defaultNode.fields.isNotEmpty())
-          ) {
-            repeatNodes.add(childParsed.defaultNode)
-          }
-        }
-
-        fields.add(
-          FieldDefinition(
-            name = fieldName,
-            type = DataType.TYPE_MESSAGE,
-            is_repeated = isRepeat,
-            fields = nestedFieldsMap.values.toList(),
+      val (fieldDef, defaultVal) =
+        if (hasNestedElements || (isRepeat && boundType == DataType.DATA_TYPE_UNSPECIFIED)) {
+          parseCompositePrimaryField(
+            fieldName,
+            currentPath,
+            elements,
+            hasTemplate,
+            isRepeat,
+            bindingTypeMap,
+            repeatPaths,
           )
-        )
-
-        if (isRepeat && repeatNodes.isNotEmpty()) {
-          defaultMap[fieldName] = FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
-        } else if (!isRepeat && repeatNodes.isNotEmpty()) {
-          defaultMap[fieldName] = FieldValue(node_value = repeatNodes.first())
+        } else {
+          parseScalarPrimaryField(fieldName, elements, boundType, isRepeat)
         }
-      } else {
-        val effectiveType =
-          if (boundType != DataType.DATA_TYPE_UNSPECIFIED) {
-            boundType
-          } else {
-            DataType.TYPE_STRING
-          }
-
-        fields.add(FieldDefinition(name = fieldName, type = effectiveType, is_repeated = isRepeat))
-
-        val nonTemplateEls = elements.filter {
-          it.attr("template") == null && it.attr("jr:template") == null
-        }
-        val firstText = nonTemplateEls.firstOrNull()?.textContent?.trim() ?: ""
-        if (firstText.isNotEmpty()) {
-          if (effectiveType == DataType.TYPE_SELECT_MULTIPLE) {
-            val listValues =
-              firstText
-                .split(XFormsParseRules.WHITESPACE_REGEX)
-                .filter { it.isNotEmpty() }
-                .map { TypedValue(string_value = it) }
-            defaultMap[fieldName] = FieldValue(list_value = TypedValueList(values = listValues))
-          } else {
-            val typedVal = XFormsLiteralParser.parseTypedLiteral(firstText, effectiveType)
-            defaultMap[fieldName] = FieldValue(scalar_value = typedVal)
-          }
-        }
-      }
+      fields.add(fieldDef)
+      if (defaultVal != null) defaultMap[fieldName] = defaultVal
     }
 
     return ParsedInstanceTree(schemaFields = fields, defaultNode = RecordNode(fields = defaultMap))
+  }
+
+  private fun isTemplateElement(el: XmlElement): Boolean =
+    el.attr("template") != null || el.attr("jr:template") != null
+
+  private fun parseCompositePrimaryField(
+    fieldName: String,
+    currentPath: String,
+    elements: List<XmlElement>,
+    hasTemplate: Boolean,
+    isRepeat: Boolean,
+    bindingTypeMap: Map<String, DataType>,
+    repeatPaths: Set<String>,
+  ): Pair<FieldDefinition, FieldValue?> {
+    // Merge schema across all occurrences of this group/repeat
+    val nestedFieldsMap = linkedMapOf<String, FieldDefinition>()
+    val repeatNodes = mutableListOf<RecordNode>()
+    val keepEmptyNode = hasTemplate || elements.size > 1
+
+    for (el in elements) {
+      val childParsed = parsePrimaryInstanceTree(el, currentPath, bindingTypeMap, repeatPaths)
+      for (cd in childParsed.schemaFields) {
+        nestedFieldsMap.putIfAbsentCompat(cd.name, cd)
+      }
+      if (
+        !isTemplateElement(el) && (keepEmptyNode || childParsed.defaultNode.fields.isNotEmpty())
+      ) {
+        repeatNodes.add(childParsed.defaultNode)
+      }
+    }
+
+    val fieldDef =
+      FieldDefinition(
+        name = fieldName,
+        type = DataType.TYPE_MESSAGE,
+        is_repeated = isRepeat,
+        fields = nestedFieldsMap.values.toList(),
+      )
+    val defaultVal =
+      when {
+        repeatNodes.isEmpty() -> null
+        isRepeat -> FieldValue(repeat_value = RecordNodeList(nodes = repeatNodes))
+        else -> FieldValue(node_value = repeatNodes.first())
+      }
+    return fieldDef to defaultVal
+  }
+
+  private fun parseScalarPrimaryField(
+    fieldName: String,
+    elements: List<XmlElement>,
+    boundType: DataType,
+    isRepeat: Boolean,
+  ): Pair<FieldDefinition, FieldValue?> {
+    val effectiveType =
+      if (boundType != DataType.DATA_TYPE_UNSPECIFIED) boundType else DataType.TYPE_STRING
+    val fieldDef = FieldDefinition(name = fieldName, type = effectiveType, is_repeated = isRepeat)
+    val firstText = elements.firstOrNull { !isTemplateElement(it) }?.textContent?.trim() ?: ""
+    val defaultVal =
+      when {
+        firstText.isEmpty() -> null
+        effectiveType == DataType.TYPE_SELECT_MULTIPLE -> {
+          val listValues =
+            firstText
+              .split(XFormsParseRules.WHITESPACE_REGEX)
+              .filter { it.isNotEmpty() }
+              .map { TypedValue(string_value = it) }
+          FieldValue(list_value = TypedValueList(values = listValues))
+        }
+        else ->
+          FieldValue(scalar_value = XFormsLiteralParser.parseTypedLiteral(firstText, effectiveType))
+      }
+    return fieldDef to defaultVal
+  }
+
+  private fun <K, V> MutableMap<K, V>.putIfAbsentCompat(key: K, value: V) {
+    if (key !in this) this[key] = value
   }
 }

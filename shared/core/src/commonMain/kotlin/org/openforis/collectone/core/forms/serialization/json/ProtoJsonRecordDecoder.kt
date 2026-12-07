@@ -119,70 +119,83 @@ internal object ProtoJsonRecordDecoder {
         ProtoJsonTypedValueDecoder.decodeTypedValueElement(element, expectedType)?.let {
           FieldValue(scalar_value = it)
         }
-      is JsonObject -> {
-        if (isLegacyFieldValueObject(element)) {
-          decodeLegacyFieldValue(element, fieldDef)
-        } else if (ProtoJsonTypedValueDecoder.isTypedScalarObject(element)) {
-          ProtoJsonTypedValueDecoder.decodeTypedValueElement(element, expectedType)?.let {
-            FieldValue(scalar_value = it)
-          }
-        } else {
-          val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-          FieldValue(node_value = decodeRecordNode(element, childSchema))
+      is JsonObject -> decodeObjectFieldValue(element, fieldDef, expectedType)
+      is JsonArray -> decodeArrayFieldValue(element, fieldDef, expectedType)
+    }
+  }
+
+  private fun decodeObjectFieldValue(
+    element: JsonObject,
+    fieldDef: FieldDefinition?,
+    expectedType: DataType?,
+  ): FieldValue? =
+    when {
+      isLegacyFieldValueObject(element) -> decodeLegacyFieldValue(element, fieldDef)
+      ProtoJsonTypedValueDecoder.isTypedScalarObject(element) ->
+        ProtoJsonTypedValueDecoder.decodeTypedValueElement(element, expectedType)?.let {
+          FieldValue(scalar_value = it)
         }
+      else -> {
+        val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
+        FieldValue(node_value = decodeRecordNode(element, childSchema))
       }
-      is JsonArray -> {
-        if (element.isEmpty()) {
-          if (fieldDef?.is_repeated == true && fieldDef.type == DataType.TYPE_MESSAGE) {
-            FieldValue(repeat_value = RecordNodeList(nodes = emptyList()))
-          } else {
-            FieldValue(list_value = TypedValueList(values = emptyList()))
-          }
-        } else if (
-          expectedType == DataType.TYPE_GEOPOINT ||
-            (expectedType != DataType.TYPE_SELECT_MULTIPLE &&
-              ProtoJsonTypedValueDecoder.isGeoPointCoordinateArray(element))
-        ) {
-          FieldValue(
-            scalar_value =
-              TypedValue(geopoint_value = ProtoJsonTypedValueDecoder.decodeGeoPointArray(element))
-          )
-        } else if (ProtoJsonTypedValueDecoder.is2DCoordinateArray(element)) {
-          val pts = element.mapNotNull {
-            (it as? JsonArray)?.let(ProtoJsonTypedValueDecoder::decodeGeoPointArray)
-          }
-          when {
-            expectedType == DataType.TYPE_GEOTRACE ->
-              FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
-            expectedType == DataType.TYPE_GEOSHAPE ->
-              FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
-            pts.size >= 4 && pts.first() == pts.last() ->
-              FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
-            else -> FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
-          }
-        } else if (
-          element.all { it is JsonObject && !ProtoJsonTypedValueDecoder.isTypedScalarObject(it) }
-        ) {
-          val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
-          FieldValue(
-            repeat_value =
-              RecordNodeList(
-                nodes =
-                  element.mapNotNull {
-                    (it as? JsonObject)?.let { o -> decodeRecordNode(o, childSchema) }
-                  }
-              )
-          )
+    }
+
+  private fun decodeArrayFieldValue(
+    element: JsonArray,
+    fieldDef: FieldDefinition?,
+    expectedType: DataType?,
+  ): FieldValue =
+    when {
+      element.isEmpty() ->
+        if (fieldDef?.is_repeated == true && fieldDef.type == DataType.TYPE_MESSAGE) {
+          FieldValue(repeat_value = RecordNodeList(nodes = emptyList()))
         } else {
-          FieldValue(
-            list_value =
-              TypedValueList(
-                values =
-                  element.mapNotNull { ProtoJsonTypedValueDecoder.decodeTypedValueElement(it) }
-              )
-          )
+          FieldValue(list_value = TypedValueList(values = emptyList()))
         }
+      isGeoPointFieldArray(element, expectedType) ->
+        FieldValue(
+          scalar_value =
+            TypedValue(geopoint_value = ProtoJsonTypedValueDecoder.decodeGeoPointArray(element))
+        )
+      ProtoJsonTypedValueDecoder.is2DCoordinateArray(element) ->
+        decode2DGeoFieldValue(element, expectedType)
+      element.all { it is JsonObject && !ProtoJsonTypedValueDecoder.isTypedScalarObject(it) } -> {
+        val childSchema = fieldDef?.fields?.associateBy { it.name } ?: emptyMap()
+        FieldValue(
+          repeat_value =
+            RecordNodeList(
+              nodes =
+                element.mapNotNull {
+                  (it as? JsonObject)?.let { o -> decodeRecordNode(o, childSchema) }
+                }
+            )
+        )
       }
+      else ->
+        FieldValue(
+          list_value =
+            TypedValueList(
+              values = element.mapNotNull { ProtoJsonTypedValueDecoder.decodeTypedValueElement(it) }
+            )
+        )
+    }
+
+  private fun isGeoPointFieldArray(element: JsonArray, expectedType: DataType?): Boolean =
+    expectedType == DataType.TYPE_GEOPOINT ||
+      (expectedType != DataType.TYPE_SELECT_MULTIPLE &&
+        ProtoJsonTypedValueDecoder.isGeoPointCoordinateArray(element))
+
+  private fun decode2DGeoFieldValue(element: JsonArray, expectedType: DataType?): FieldValue {
+    val pts = element.mapNotNull {
+      (it as? JsonArray)?.let(ProtoJsonTypedValueDecoder::decodeGeoPointArray)
+    }
+    return when {
+      expectedType == DataType.TYPE_GEOTRACE ->
+        FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
+      expectedType == DataType.TYPE_GEOSHAPE || (pts.size >= 4 && pts.first() == pts.last()) ->
+        FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = pts)))
+      else -> FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = pts)))
     }
   }
 

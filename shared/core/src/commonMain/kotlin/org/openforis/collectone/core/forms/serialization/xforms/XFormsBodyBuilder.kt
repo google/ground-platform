@@ -267,9 +267,10 @@ internal object XFormsBodyBuilder {
 
   private fun resolveFullPath(fieldRef: String, enclosingPath: String): String {
     val clean = fieldRef.trim().removePrefix("/")
-    if (clean.isEmpty()) return enclosingPath
-    if (enclosingPath.isEmpty()) return clean
-    if (clean.startsWith("$enclosingPath/")) return clean
-    return "$enclosingPath/$clean"
+    return when {
+      clean.isEmpty() -> enclosingPath
+      enclosingPath.isEmpty() || clean.startsWith("$enclosingPath/") -> clean
+      else -> "$enclosingPath/$clean"
+    }
   }
 }

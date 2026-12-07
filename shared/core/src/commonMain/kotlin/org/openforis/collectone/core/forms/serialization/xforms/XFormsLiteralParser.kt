@@ -70,11 +70,10 @@ internal object XFormsLiteralParser {
    */
   internal fun parseDateLiteral(text: String): Date? {
     val parts = text.trim().split('-')
-    if (parts.size < 3) return null
-    val y = parts[0].toIntOrNull() ?: return null
-    val m = parts[1].toIntOrNull() ?: return null
-    val d = parts[2].take(2).toIntOrNull() ?: return null
-    return Date(year = y, month = m, day = d)
+    val y = parts.getOrNull(0)?.toIntOrNull()
+    val m = parts.getOrNull(1)?.toIntOrNull()
+    val d = parts.getOrNull(2)?.take(2)?.toIntOrNull()
+    return if (y != null && m != null && d != null) Date(year = y, month = m, day = d) else null
   }
 
   /**
@@ -84,9 +83,9 @@ internal object XFormsLiteralParser {
   internal fun parseTimeLiteral(text: String): TimeOfDay? {
     val clean = text.trim().substringBefore('Z').substringBefore('+').substringBefore('-')
     val parts = clean.split(':')
-    if (parts.size < 2) return null
-    val h = parts[0].toIntOrNull() ?: return null
-    val m = parts[1].toIntOrNull() ?: return null
+    val h = parts.getOrNull(0)?.toIntOrNull()
+    val m = parts.getOrNull(1)?.toIntOrNull()
+    if (h == null || m == null) return null
     val secParts = if (parts.size >= 3) parts[2].split('.') else listOf("0")
     val s = secParts[0].toIntOrNull() ?: 0
     val nanos =
@@ -104,18 +103,17 @@ internal object XFormsLiteralParser {
    * bare date.
    */
   internal fun parseTimestampLiteral(text: String): Instant? {
-    return try {
-      val datePart = text.substringBefore('T')
-      val timePart = text.substringAfter('T', "")
-      if (timePart.isEmpty()) return null
-      val date = parseDateLiteral(datePart) ?: return null
-      val time = parseTimeLiteral(timePart) ?: return null
+    val datePart = text.substringBefore('T')
+    val timePart = text.substringAfter('T', "")
+    val date = if (timePart.isNotEmpty()) parseDateLiteral(datePart) else null
+    val time = if (date != null) parseTimeLiteral(timePart) else null
+    if (date == null || time == null) return null
+    return runCatching {
       val epochDays = date.toCivilDate().toEpochDays()
       val epochSeconds = epochDays * 86400L + time.hours * 3600L + time.minutes * 60L + time.seconds
       ofEpochSecond(epochSeconds - zoneOffsetSeconds(timePart), time.nanos.toLong())
-    } catch (_: Exception) {
-      null
     }
+      .getOrNull()
   }
 
   /**
@@ -139,12 +137,16 @@ internal object XFormsLiteralParser {
    */
   internal fun parseGeoPointString(text: String): GeoPoint? {
     val parts = text.trim().split(XFormsParseRules.WHITESPACE_REGEX).filter { it.isNotEmpty() }
-    if (parts.size < 2) return null
-    val lat = parts[0].toDoubleOrNull() ?: return null
-    val lon = parts[1].toDoubleOrNull() ?: return null
-    val alt = if (parts.size >= 3) parts[2].toDoubleOrNull() else null
-    val acc = if (parts.size >= 4) parts[3].toDoubleOrNull() else null
-    return GeoPoint(latitude = lat, longitude = lon, altitude_meters = alt, accuracy_meters = acc)
+    val lat = parts.getOrNull(0)?.toDoubleOrNull()
+    val lon = parts.getOrNull(1)?.toDoubleOrNull()
+    return if (lat != null && lon != null) {
+      GeoPoint(
+        latitude = lat,
+        longitude = lon,
+        altitude_meters = parts.getOrNull(2)?.toDoubleOrNull(),
+        accuracy_meters = parts.getOrNull(3)?.toDoubleOrNull(),
+      )
+    } else null
   }
 
   /** Parses ODK geotrace text: geopoints separated by `;`, skipping unparsable points. */
