@@ -17,8 +17,10 @@ import co.touchlab.kermit.Logger
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -106,10 +109,13 @@ class UserDataSynchronizer(
   }
 
   /** Disconnects the sync engine from platform lifecycle hooks, once started. */
-  private var stopSyncLifecycle: (() -> Unit)? = null
+  private val stopSyncLifecycle = MutableStateFlow<(() -> Unit)?>(null)
+
+  /** Ensures [start] registers collectors and starts initial sync at most once. */
+  private val isStarted = MutableStateFlow(false)
 
   /** Active initial sync job, cancelled when the user or role changes or on manual retry. */
-  private var initialSyncJob: Job? = null
+  private val initialSyncJob = MutableStateFlow<Job?>(null)
 
   private val mutableState =
     MutableStateFlow(
@@ -169,9 +175,10 @@ class UserDataSynchronizer(
    * survey the user had open. Call once.
    */
   fun start() {
+    if (!isStarted.compareAndSet(false, true)) return
     forgetActiveSurveyOnSignOut()
     if (!authClient.usesRealAccounts) {
-      initialSyncJob = scope.launch { syncFromUserDataService() }
+      launchInitialSync()
       return
     }
     if (authClient.currentUser.value == null) {
@@ -183,7 +190,7 @@ class UserDataSynchronizer(
       // the auth service confirming the account restored offline), which would discard its data.
       .distinctUntilChangedBy { it?.email to it?.devRole }
       .onEach { user ->
-        initialSyncJob?.cancel()
+        initialSyncJob.getAndUpdate { null }?.cancelAndJoin()
         // The engine belongs to the account that just left: a sync still in flight would fail
         // without its credentials (and be reported as an error), or write into the cleared store.
         // The initial sync below starts it again for the account that signed in.
@@ -193,7 +200,7 @@ class UserDataSynchronizer(
         if (user != null) {
           mutableHasCompletedInitialSync.value = false
           mutableHasLoadedLocalData.value = false
-          initialSyncJob = scope.launch { syncFromUserDataService() }
+          launchInitialSync()
         } else {
           mutableState.value = UserDataSyncState.Synced
           mutableHasCompletedInitialSync.value = true
@@ -218,10 +225,28 @@ class UserDataSynchronizer(
       .launchIn(scope)
   }
 
-  /** Retries the initial sync after a [UserDataSyncState.Failed]. */
+  /**
+   * Retries the initial sync after a [UserDataSyncState.Failed]. Ignored when an initial sync is
+   * already actively in flight (single-flight).
+   */
   override fun retry() {
-    initialSyncJob?.cancel()
-    initialSyncJob = scope.launch { syncFromUserDataService() }
+    if (mutableState.value == UserDataSyncState.Syncing && initialSyncJob.value?.isActive == true) {
+      return
+    }
+    val previous = initialSyncJob.getAndUpdate { null }
+    previous?.cancel()
+    launchInitialSync(previousToJoin = previous)
+  }
+
+  private fun launchInitialSync(previousToJoin: Job? = null) {
+    val next =
+      scope.launch(start = CoroutineStart.LAZY) {
+        previousToJoin?.join()
+        syncFromUserDataService()
+      }
+    val replaced = initialSyncJob.getAndUpdate { next }
+    replaced?.cancel()
+    next.start()
   }
 
   /**
@@ -272,7 +297,7 @@ class UserDataSynchronizer(
     // Nothing is stored on the device for this user: the initial download below fills the store.
     mutableHasLoadedLocalData.value = true
     try {
-      sampleDataRepository.seedIfNeeded()
+      seedInitialData()
       restoreActiveSurvey()
       syncStatePersistence?.start(account)
       syncCoordinator?.let(::startSyncEngine)
@@ -313,7 +338,7 @@ class UserDataSynchronizer(
       retryDelay(delayMillis)
       if (isSignedOut()) return
       try {
-        sampleDataRepository.seedIfNeeded()
+        seedInitialData()
         mutableState.value = UserDataSyncState.Synced
         return
       } catch (e: CancellationException) {
@@ -321,6 +346,15 @@ class UserDataSynchronizer(
       } catch (_: Exception) {
         delayMillis = (delayMillis * 2).coerceAtMost(MAX_SEED_RETRY_DELAY_MS)
       }
+    }
+  }
+
+  private suspend fun seedInitialData() {
+    val coordinator = syncCoordinator
+    if (coordinator != null) {
+      coordinator.runInitialSeed { sampleDataRepository.seedIfNeeded() }
+    } else {
+      sampleDataRepository.seedIfNeeded()
     }
   }
 
@@ -334,7 +368,9 @@ class UserDataSynchronizer(
   private fun startSyncEngine(coordinator: SyncCoordinator) {
     coordinator.start()
     topicSubscriptionManager?.start()
-    if (stopSyncLifecycle != null) return
+    if (stopSyncLifecycle.value != null) return
+    val placeholder: () -> Unit = {}
+    if (!stopSyncLifecycle.compareAndSet(null, placeholder)) return
     // Signing in or switching the simulated development role changes what the server returns.
     authClient.currentUser
       .drop(1)
@@ -362,7 +398,7 @@ class UserDataSynchronizer(
         .stateIn(scope, SharingStarted.Eagerly, false)
     val stopForeground = observeAppForeground(coordinator::setForeground)
     val stopGuard = guardUnsentChangesOnUnload { hasUnsentChanges.value }
-    stopSyncLifecycle = {
+    stopSyncLifecycle.value = {
       topicSubscriptionManager?.stop()
       stopForeground()
       stopGuard()

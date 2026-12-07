@@ -18,7 +18,9 @@ import com.squareup.wire.Instant
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
@@ -89,16 +91,11 @@ class SyncCoordinator(
   private val pushSubscriptionsActive = MutableStateFlow(false)
   private val focusedSurveyId = MutableStateFlow<String?>(null)
   private val mutableActivity = MutableStateFlow(SyncActivity())
-  private var jobs: List<Job> = emptyList()
+  private val activeJobs = MutableStateFlow<List<Job>>(emptyList())
+  private val scheduleState = MutableStateFlow(ScheduleState())
 
-  /** Syncs that failed in a row since the last one that succeeded. */
-  private var consecutiveFailures = 0
-
-  /** Retries the last failed sync once its backoff expires. */
-  private var retryJob: Job? = null
-
-  /** Wakes the loop when the earliest debounced or backing-off mutation becomes sendable. */
-  private var nextAttemptJob: Job? = null
+  /** Active initial seed deferred shared by concurrent [runInitialSeed] callers. */
+  private val inFlightSeed = MutableStateFlow<CompletableDeferred<Unit>?>(null)
 
   /** Current sync activity. */
   val activity: StateFlow<SyncActivity> = mutableActivity.asStateFlow()
@@ -122,16 +119,21 @@ class SyncCoordinator(
 
   /** Starts the sync loop, outbox watcher, connectivity watcher, and foreground polling. */
   fun start() {
-    if (jobs.isNotEmpty()) return
-    jobs =
+    if (activeJobs.value.isNotEmpty()) return
+    val launched =
       listOf(
-        scope.launch { for (ignored in triggers) runSync() },
-        scope.launch { watchOutbox() },
-        scope.launch {
+        scope.launch(start = CoroutineStart.LAZY) { for (ignored in triggers) runSync() },
+        scope.launch(start = CoroutineStart.LAZY) { watchOutbox() },
+        scope.launch(start = CoroutineStart.LAZY) {
           connectivity.observeIsOnline().collectLatest { online -> if (online) retryNow() }
         },
-        scope.launch { pollWhileForeground() },
+        scope.launch(start = CoroutineStart.LAZY) { pollWhileForeground() },
       )
+    if (!activeJobs.compareAndSet(emptyList(), launched)) {
+      launched.forEach { it.cancel() }
+      return
+    }
+    launched.forEach { it.start() }
   }
 
   /**
@@ -140,13 +142,7 @@ class SyncCoordinator(
    * gone. A sync in flight is cancelled without recording an error. [start] starts it again.
    */
   fun stop() {
-    jobs.forEach { it.cancel() }
-    jobs = emptyList()
-    retryJob?.cancel()
-    nextAttemptJob?.cancel()
-    pendingSync.value = PendingSyncState()
-    consecutiveFailures = 0
-    mutableActivity.value = SyncActivity()
+    stopJobs()
   }
 
   /**
@@ -154,9 +150,23 @@ class SyncCoordinator(
    * once this returns.
    */
   suspend fun stopAndJoin() {
-    val stopping = jobs
-    stop()
-    stopping.joinAll()
+    stopJobs().joinAll()
+  }
+
+  private fun stopJobs(): List<Job> {
+    val stopping = activeJobs.getAndUpdate { emptyList() }
+    stopping.forEach { it.cancel() }
+    val previousSchedule = scheduleState.getAndUpdate { current ->
+      ScheduleState(
+        lifecycleEpoch = current.lifecycleEpoch + 1,
+        backoffEpoch = current.backoffEpoch + 1,
+      )
+    }
+    previousSchedule.retryJob?.cancel()
+    previousSchedule.nextAttemptJob?.cancel()
+    pendingSync.value = PendingSyncState()
+    mutableActivity.value = SyncActivity()
+    return stopping
   }
 
   /** Asks for a full incremental sync soon. Requests made while one is running coalesce. */
@@ -211,8 +221,7 @@ class SyncCoordinator(
 
   /** Whether the app is in the foreground; polling only runs in the foreground. */
   fun setForeground(isForeground: Boolean) {
-    val wasForeground = foreground.value
-    foreground.value = isForeground
+    val wasForeground = foreground.getAndUpdate { isForeground }
     if (isForeground && !wasForeground) retryNow()
   }
 
@@ -237,8 +246,7 @@ class SyncCoordinator(
    */
   fun setFocusedSurvey(surveyId: String?) {
     val focused = surveyId?.takeIf { it.isNotBlank() }
-    val previous = focusedSurveyId.value
-    focusedSurveyId.value = focused
+    val previous = focusedSurveyId.getAndUpdate { focused }
     if (focused != null && focused != previous && collaborative.value) {
       pendingSync.update { it.withFocusedSync(focused) }
       triggers.trySend(Unit)
@@ -255,10 +263,36 @@ class SyncCoordinator(
    * list is caught up only while it's open, starting with a sync as soon as it opens.
    */
   fun setSurveyListOpen(isOpen: Boolean) {
-    val wasOpen = surveyListOpen.value
-    surveyListOpen.value = isOpen
+    val wasOpen = surveyListOpen.getAndUpdate { isOpen }
     syncDataSource.setSurveyListOpen(isOpen)
     if (isOpen && !wasOpen) requestSync()
+  }
+
+  /**
+   * Runs the initial seed sync serialized against all coordinator syncs behind [mutex]
+   * (single-flight). Concurrent callers invoked while a seed is already in flight wait for and
+   * share the active seed's outcome instead of issuing duplicate seed pulls.
+   */
+  suspend fun runInitialSeed(seed: suspend () -> Unit) {
+    val mine = CompletableDeferred<Unit>()
+    val existing = inFlightSeed.getAndUpdate { current -> current ?: mine }
+    if (existing != null) {
+      existing.await()
+      return
+    }
+    val result =
+      try {
+        runCatching { mutex.withLock { seed() } }
+      } finally {
+        inFlightSeed.compareAndSet(mine, null)
+      }
+    val failure = result.exceptionOrNull()
+    if (failure != null) {
+      if (failure is CancellationException) mine.cancel(failure)
+      else mine.completeExceptionally(failure)
+      throw failure
+    }
+    mine.complete(Unit)
   }
 
   /** Drains the outbox and pulls all remote changes now, unless offline. Single-flight. */
@@ -289,82 +323,126 @@ class SyncCoordinator(
   private suspend fun executePendingSync() {
     if (!connectivity.isOnline() || !canSync()) return
     mutex.withLock {
+      if (!connectivity.isOnline() || !canSync()) return
+      val syncEpoch = scheduleState.value.lifecycleEpoch
       val drainedPending = pendingSync.getAndUpdate { PendingSyncState() }
       if (drainedPending == PendingSyncState()) return
-      val defTargets = drainedPending.defSyncs
-      val entityTargets = drainedPending.entitySyncs
-      val focusedTargets = drainedPending.focusedSyncs
-      mutableActivity.value = mutableActivity.value.copy(isSyncing = true)
+      mutableActivity.update { it.copy(isSyncing = true) }
       // Only sends count as saving: a poll or catch-up that finds every mutation waiting
-      // (debounced,
-      // backing off, or behind one that is) sends nothing, however long its pull takes.
-      val markSending = { mutableActivity.update { it.copy(isSending = true) } }
+      // (debounced, backing off, or behind one that is) sends nothing, however long its pull
+      // takes.
+      val markSending = {
+        if (scheduleState.value.lifecycleEpoch == syncEpoch) {
+          mutableActivity.update { it.copy(isSending = true) }
+        }
+      }
       try {
         var drained = drainer.drain(onSend = markSending)
         // A stale base is resent after the pull below, so the save isn't over until then.
         if (!drained.needsPull) mutableActivity.update { it.copy(isSending = false) }
         uploadImpactEvents()
-        val runFull =
-          drainedPending.fullSync ||
-            drained.needsPull ||
-            drained.sent > 0 ||
-            (drainedPending.catchUpSync && !pulledRecently())
-        if (runFull) {
-          syncDataSource.pullIncrementalCatchUp(store)
-          drainer.pullCompleted()
-        } else {
-          for ((sid, minVersion) in defTargets) {
-            syncDataSource.pullSurveyDefinitionCatchUp(store, sid, minVersion)
-          }
-          for (sid in entityTargets) {
-            syncDataSource.pullSurveyEntitiesCatchUp(store, sid)
-          }
-          for (sid in focusedTargets) {
-            syncDataSource.pullIncrementalCatchUp(store, surveyId = sid)
-          }
-        }
+        pullRemoteChanges(drainedPending, drained)
         if (drained.needsPull) {
           store.transaction { clearSendBackoff() }
           drained = drainer.drain(onSend = markSending)
         }
-        scheduleNextAttempt(drained.nextAttemptAt)
-        resetRetryBackoff()
-        mutableActivity.value =
-          SyncActivity(
-            isSyncing = false,
-            isSending = false,
-            lastError = null,
-            lastSyncedAt = clock.now(),
-          )
+        completeSyncSuccess(drained, syncEpoch)
       } catch (e: CancellationException) {
         // A sync cancelled mid-send (the engine stopping) must not leave the status indicators on.
         mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
         throw e
       } catch (e: Exception) {
-        mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
-        // A sync stopped mid-call ([stop]) can fail with the call's own error: not one to report.
-        currentCoroutineContext().ensureActive()
-        if (canSync()) {
-          log.w { "Sync failed: $e" }
-          mutableActivity.update { it.copy(lastError = e.toDomainError()) }
-          scheduleRetry()
-        } else {
-          // The account went away mid-sync (signing out), so its calls lost their credentials:
-          // nothing to report to whoever signs in next, and nothing to retry.
-          log.i { "Sync ended by signing out: $e" }
-        }
+        handleSyncFailure(e, syncEpoch)
       }
     }
   }
 
+  private suspend fun pullRemoteChanges(drainedPending: PendingSyncState, drained: DrainResult) {
+    val runFull =
+      drainedPending.fullSync ||
+        drained.needsPull ||
+        drained.sent > 0 ||
+        (drainedPending.catchUpSync && !pulledRecently())
+    if (runFull) {
+      syncDataSource.pullIncrementalCatchUp(store)
+      drainer.pullCompleted()
+      return
+    }
+    for ((sid, minVersion) in drainedPending.defSyncs) {
+      syncDataSource.pullSurveyDefinitionCatchUp(store, sid, minVersion)
+    }
+    for (sid in drainedPending.entitySyncs) {
+      syncDataSource.pullSurveyEntitiesCatchUp(store, sid)
+    }
+    for (sid in drainedPending.focusedSyncs) {
+      syncDataSource.pullIncrementalCatchUp(store, surveyId = sid)
+    }
+  }
+
+  private fun completeSyncSuccess(drained: DrainResult, syncEpoch: Long) {
+    if (scheduleState.value.lifecycleEpoch != syncEpoch) {
+      mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
+      return
+    }
+    scheduleNextAttempt(drained.nextAttemptAt, syncEpoch)
+    resetRetryBackoff()
+    mutableActivity.value =
+      SyncActivity(
+        isSyncing = false,
+        isSending = false,
+        lastError = null,
+        lastSyncedAt = clock.now(),
+      )
+  }
+
+  private suspend fun handleSyncFailure(e: Exception, syncEpoch: Long) {
+    mutableActivity.update { it.copy(isSyncing = false, isSending = false) }
+    // A sync stopped mid-call ([stop]) can fail with the call's own error: not one to report.
+    currentCoroutineContext().ensureActive()
+    if (scheduleState.value.lifecycleEpoch != syncEpoch) return
+    if (canSync()) {
+      log.w { "Sync failed: $e" }
+      mutableActivity.update { it.copy(lastError = e.toDomainError()) }
+      scheduleRetry(syncEpoch)
+    } else {
+      // The account went away mid-sync (signing out), so its calls lost their credentials:
+      // nothing to report to whoever signs in next, and nothing to retry.
+      log.i { "Sync ended by signing out: $e" }
+    }
+  }
+
   /** Wakes the loop at [at], replacing the previous wake-up; none when [at] is null. */
-  private fun scheduleNextAttempt(at: Instant?) {
-    nextAttemptJob?.cancel()
-    nextAttemptJob = at?.let {
-      scope.launch {
-        delay(it.toKotlinInstant() - clock.now())
+  private fun scheduleNextAttempt(at: Instant?, expectedLifecycleEpoch: Long) {
+    if (at == null) {
+      val previous = scheduleState.getAndUpdate { current ->
+        if (current.lifecycleEpoch != expectedLifecycleEpoch) current
+        else current.copy(nextAttemptJob = null)
+      }
+      if (previous.lifecycleEpoch == expectedLifecycleEpoch) {
+        previous.nextAttemptJob?.cancel()
+      }
+      return
+    }
+    val newJob =
+      scope.launch(start = CoroutineStart.LAZY) {
+        delay(at.toKotlinInstant() - clock.now())
         requestSync()
       }
+    var kept = false
+    val previous = scheduleState.getAndUpdate { current ->
+      if (current.lifecycleEpoch == expectedLifecycleEpoch) {
+        kept = true
+        current.copy(nextAttemptJob = newJob)
+      } else {
+        kept = false
+        current
+      }
+    }
+    if (kept) {
+      previous.nextAttemptJob?.cancel()
+      newJob.start()
+    } else {
+      newJob.cancel()
     }
   }
 
@@ -373,21 +451,56 @@ class SyncCoordinator(
    * the server is unreachable and resume within a minute once it's back. Retries do nothing while
    * offline; coming back online syncs right away instead.
    */
-  private fun scheduleRetry() {
-    consecutiveFailures++
-    val waitMillis = retryBackoff.delayMillis(consecutiveFailures)
-    retryJob?.cancel()
-    retryJob = scope.launch {
-      delay(waitMillis)
-      requestSync()
+  private fun scheduleRetry(expectedLifecycleEpoch: Long) {
+    var failures = 0
+    var expectedBackoffEpoch = 0L
+    var installed = false
+    val previous = scheduleState.getAndUpdate { current ->
+      if (current.lifecycleEpoch != expectedLifecycleEpoch) {
+        installed = false
+        current
+      } else {
+        installed = true
+        failures = current.consecutiveFailures + 1
+        expectedBackoffEpoch = current.backoffEpoch
+        current.copy(consecutiveFailures = failures, retryJob = null)
+      }
     }
+    if (!installed) return
+    previous.retryJob?.cancel()
+    val waitMillis = retryBackoff.delayMillis(failures)
+    val newJob =
+      scope.launch(start = CoroutineStart.LAZY) {
+        delay(waitMillis)
+        requestSync()
+      }
+    var kept = false
+    scheduleState.update { current ->
+      val sameEpoch =
+        current.lifecycleEpoch == expectedLifecycleEpoch &&
+          current.backoffEpoch == expectedBackoffEpoch
+      val slotOpen = current.consecutiveFailures == failures && current.retryJob == null
+      if (sameEpoch && slotOpen) {
+        kept = true
+        current.copy(retryJob = newJob)
+      } else {
+        kept = false
+        current
+      }
+    }
+    if (kept) newJob.start() else newJob.cancel()
   }
 
   /** Forgets earlier failures, so the next failure retries after the shortest wait again. */
   private fun resetRetryBackoff() {
-    consecutiveFailures = 0
-    retryJob?.cancel()
-    retryJob = null
+    val previous = scheduleState.getAndUpdate { current ->
+      current.copy(
+        consecutiveFailures = 0,
+        backoffEpoch = current.backoffEpoch + 1,
+        retryJob = null,
+      )
+    }
+    previous.retryJob?.cancel()
   }
 
   /**
@@ -497,3 +610,17 @@ class SyncCoordinator(
     const val ENQUEUE_DELAY_MS = 300L
   }
 }
+
+/** Atomically updated backoff and timer state owned by [SyncCoordinator]. */
+private data class ScheduleState(
+  /** Syncs that failed in a row since the last one that succeeded. */
+  val consecutiveFailures: Int = 0,
+  /** Incremented on `stop` so an already-running sync cannot install stale timers or status. */
+  val lifecycleEpoch: Long = 0L,
+  /** Incremented on `stop` and `resetRetryBackoff` to discard stale retry timers. */
+  val backoffEpoch: Long = 0L,
+  /** Retries the last failed sync once its backoff expires. */
+  val retryJob: Job? = null,
+  /** Wakes the loop when the earliest debounced or backing-off mutation becomes sendable. */
+  val nextAttemptJob: Job? = null,
+)

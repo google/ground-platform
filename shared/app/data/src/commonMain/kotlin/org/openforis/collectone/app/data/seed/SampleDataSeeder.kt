@@ -13,6 +13,8 @@
  */
 package org.openforis.collectone.app.data.seed
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.openforis.collectone.app.data.datasource.local.store.LocalStore
 import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 
@@ -21,34 +23,43 @@ import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
  *
  * When no service is configured ([syncDataSource] is null), the store is left as is: the app starts
  * empty, and tests seed stores directly from the fixtures in `app-testing`.
+ *
+ * Concurrent [seedIfNeeded] and [reset] calls are serialized behind [seedMutex] so overlapping
+ * callers do not issue duplicate full seed pulls.
  */
 class SampleDataSeeder(
   private val store: LocalStore,
   private val syncDataSource: GrpcSyncDataSource?,
 ) {
+  private val seedMutex = Mutex()
+
   /** Pulls the initial state unless the store already holds the current seed version. */
   suspend fun seedIfNeeded() {
     val syncDataSource = syncDataSource ?: return
-    val currentVersion = store.transaction { preferences().seedVersion }
-    if (currentVersion != SEED_VERSION) {
+    seedMutex.withLock {
+      val currentVersion = store.transaction { preferences().seedVersion }
+      if (currentVersion != SEED_VERSION) {
+        syncDataSource.seedStoreFromGrpc(
+          store = store,
+          defaultActiveSurveyId = DEFAULT_ACTIVE_SURVEY_ID,
+          seedVersion = SEED_VERSION,
+        )
+      }
+    }
+  }
+
+  /** Deletes everything in the store, then pulls the initial state again if a service is set. */
+  suspend fun reset() {
+    seedMutex.withLock {
+      store.clear()
+      val syncDataSource = syncDataSource ?: return
+      syncDataSource.resetSyncTokens()
       syncDataSource.seedStoreFromGrpc(
         store = store,
         defaultActiveSurveyId = DEFAULT_ACTIVE_SURVEY_ID,
         seedVersion = SEED_VERSION,
       )
     }
-  }
-
-  /** Deletes everything in the store, then pulls the initial state again if a service is set. */
-  suspend fun reset() {
-    store.clear()
-    val syncDataSource = syncDataSource ?: return
-    syncDataSource.resetSyncTokens()
-    syncDataSource.seedStoreFromGrpc(
-      store = store,
-      defaultActiveSurveyId = DEFAULT_ACTIVE_SURVEY_ID,
-      seedVersion = SEED_VERSION,
-    )
   }
 
   companion object {
