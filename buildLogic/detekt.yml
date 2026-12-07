@@ -81,6 +81,29 @@ style:
         value: '\bTODO(?:\s*\((?!#\d+\))[^)]*\))?\s*:'
       - reason: 'Unfinished work needs a tracked issue, not a comment.'
         value: '(?i)not implemented yet'
+  # Note: detekt 1.23.x marks ForbiddenMethodCall @RequiresTypeResolution, so it runs under
+  # type-resolved tasks (e.g. `detektMain`, `detektJvmMain`) and IDE inspections rather than
+  # syntax-only `./gradlew detekt`. Companion JVM guardrail tests enforce these rules in CI today:
+  # `EnvAccessGuardrailTest` (server) and `UnconfinedDispatcherGuardrailTest` (commonMain).
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: 'Read environment variables only at configuration entrypoints (e.g. ServerInputs/ServerConfig) and inject values.'
+        value: 'java.lang.System.getenv'
+      - reason: 'Avoid Dispatchers.Unconfined in production code; inject AppDispatcher or ViewModelDispatcher instead.'
+        value: 'kotlinx.coroutines.Dispatchers.<get-Unconfined>'
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/jsTest/**'
+      - '**/wasmJsTest/**'
+      - '**/iosTest/**'
+      - '**/testing/**'
+      - '**/ui-testing/**'
   # Overlaps with ktfmt, which owns line layout.
   MaxLineLength:
     active: false
