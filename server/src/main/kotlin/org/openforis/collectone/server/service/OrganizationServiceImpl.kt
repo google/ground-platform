@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
 import openforis.collectone.v1.survey.GetOrganizationRequest
 import openforis.collectone.v1.survey.GetOrganizationResponse
 import openforis.collectone.v1.survey.JoinOrganizationRequest
@@ -37,6 +36,8 @@ import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.OrganizationInviteNotification
+import org.openforis.collectone.server.web.invalidArgument
+import org.openforis.collectone.server.web.permissionDenied
 
 /** `OrganizationService`: the organization directory, memberships, and organization invitations. */
 internal class OrganizationServiceImpl(
@@ -154,20 +155,18 @@ internal class OrganizationServiceImpl(
       if (oldEeSources != newEeSources) {
         val access = Access(tx, caller)
         if (!access.isAdmin) {
-          throw Status.PERMISSION_DENIED.withDescription(
-              "Only platform administrators may configure Earth Engine imagery sources"
-            )
-            .asRuntimeException()
+          throw permissionDenied(
+            "Only platform administrators may configure Earth Engine imagery sources"
+          )
         }
       }
       for (source in newEeSources) {
         val ee = source.earth_engine
         val expr = ee?.expression
         if (ee == null || expr == null || expr.result.isBlank() || expr.values.isEmpty()) {
-          throw Status.INVALID_ARGUMENT.withDescription(
-              "Earth Engine expression must have a non-empty result and values map"
-            )
-            .asRuntimeException()
+          throw invalidArgument(
+            "Earth Engine expression must have a non-empty result and values map"
+          )
         }
       }
       // Every write bumps the version by exactly one, however many mutations the request has.

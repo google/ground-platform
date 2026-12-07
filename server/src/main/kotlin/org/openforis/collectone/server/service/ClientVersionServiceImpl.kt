@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
-import io.grpc.StatusException
 import openforis.collectone.v1.userdata.ClientVersionPolicy
 import openforis.collectone.v1.userdata.ClientVersionServiceServer
 import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
@@ -24,6 +22,8 @@ import openforis.collectone.v1.userdata.UpdateClientVersionPolicyResponse
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.server.auth.currentCaller
 import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.web.invalidArgument
+import org.openforis.collectone.server.web.permissionDenied
 
 /**
  * Serves [ClientVersionServiceServer] and maintains an in-memory cache of the effective
@@ -63,16 +63,12 @@ internal class ClientVersionServiceImpl(
     val caller = currentCaller()
     val isAdmin = store.read { Access(it, caller).isAdmin }
     if (!isAdmin) {
-      throw StatusException(
-        Status.PERMISSION_DENIED.withDescription(
-          "Only platform administrators can update the mobile client version policy"
-        )
+      throw permissionDenied(
+        "Only platform administrators can update the mobile client version policy"
       )
     }
     val updated = request.policy.toDomain().normalized()
-    updated.validationError()?.let { message ->
-      throw StatusException(Status.INVALID_ARGUMENT.withDescription(message))
-    }
+    updated.validationError()?.let { message -> throw invalidArgument(message) }
     store.saveClientVersionPolicy(updated)
     cachedPolicy = updated
     return UpdateClientVersionPolicyResponse(policy = updated.toProto())

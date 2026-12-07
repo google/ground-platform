@@ -21,11 +21,12 @@ import io.grpc.Metadata
 import io.grpc.ServerCall
 import io.grpc.ServerCallHandler
 import io.grpc.ServerInterceptor
-import io.grpc.Status
 import io.grpc.StatusException
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.coroutineContext
+import org.openforis.collectone.server.web.permissionDenied
+import org.openforis.collectone.server.web.unauthenticated
 
 /**
  * The authenticated user making an RPC.
@@ -253,12 +254,6 @@ fun interface Authenticator {
         photoUrl = payload["picture"] as? String ?: "",
       )
     }
-
-    private fun unauthenticated(message: String) =
-      StatusException(Status.UNAUTHENTICATED.withDescription(message))
-
-    private fun permissionDenied(message: String) =
-      StatusException(Status.PERMISSION_DENIED.withDescription(message))
 
     /** Whether this caller's verified email is one of [adminEmails] (trimmed and lowercased). */
     private fun Caller.isNamedIn(adminEmails: Set<String>): Boolean =

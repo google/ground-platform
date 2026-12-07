@@ -14,7 +14,6 @@
 package org.openforis.collectone.server.service
 
 import io.grpc.Status
-import io.grpc.StatusException
 import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
 import openforis.collectone.v1.survey.AcceptSurveyInviteResponse
 import openforis.collectone.v1.survey.AclEntry
@@ -44,6 +43,7 @@ import org.openforis.collectone.server.data.UserDataReader
 import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
+import org.openforis.collectone.server.web.invalidArgument
 
 /**
  * `SurveyService`: survey catalogs and overviews, survey definitions and ACLs, survey mutations
@@ -206,9 +206,7 @@ internal class SurveyServiceImpl(
     request: AcceptSurveyInviteRequest
   ): AcceptSurveyInviteResponse {
     if (request.invite_token.isBlank()) {
-      throw StatusException(
-        Status.INVALID_ARGUMENT.withDescription("invite_token must not be blank")
-      )
+      throw invalidArgument("invite_token must not be blank")
     }
     val caller = currentCaller()?.takeUnless { it.isDefault }
     val userId = callerUserId(request.user_id)
@@ -245,10 +243,8 @@ internal class SurveyServiceImpl(
             }
           }
           if (joinedCount >= limits.max_surveys_per_user) {
-            throw StatusException(
-              Status.RESOURCE_EXHAUSTED.withDescription(
-                "Survey membership quota exceeded: maximum surveys per user reached (${limits.max_surveys_per_user})"
-              )
+            throw quotaExceeded(
+              "Survey membership quota exceeded: maximum surveys per user reached (${limits.max_surveys_per_user})"
             )
           }
         }

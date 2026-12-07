@@ -34,6 +34,30 @@ inline fun checkPrecondition(value: Boolean, lazyMessage: () -> String) {
   if (!value) throw FailedPreconditionException(lazyMessage())
 }
 
+/** An `INVALID_ARGUMENT` [StatusException] described by [message]. */
+internal fun invalidArgument(message: String): StatusException =
+  StatusException(Status.INVALID_ARGUMENT.withDescription(message))
+
+/** A `NOT_FOUND` [StatusException] described by [message]. */
+internal fun notFound(message: String): StatusException =
+  StatusException(Status.NOT_FOUND.withDescription(message))
+
+/** A `PERMISSION_DENIED` [StatusException] described by [message]. */
+internal fun permissionDenied(message: String): StatusException =
+  StatusException(Status.PERMISSION_DENIED.withDescription(message))
+
+/** An `UNAUTHENTICATED` [StatusException] described by [message]. */
+internal fun unauthenticated(message: String): StatusException =
+  StatusException(Status.UNAUTHENTICATED.withDescription(message))
+
+/** A `FAILED_PRECONDITION` [StatusException] described by [message]. */
+internal fun failedPrecondition(message: String): StatusException =
+  StatusException(Status.FAILED_PRECONDITION.withDescription(message))
+
+/** A `RESOURCE_EXHAUSTED` [StatusException] described by [message]. */
+internal fun resourceExhausted(message: String): StatusException =
+  StatusException(Status.RESOURCE_EXHAUSTED.withDescription(message))
+
 /**
  * Maps failures of RPC handlers to gRPC statuses, for whole calls ([toStatusException]) and for
  * single `SyncChanges` scopes ([scopeErrorCode]):

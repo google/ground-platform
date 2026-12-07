@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.survey.GeoDataServiceServer
@@ -39,6 +38,8 @@ import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
 import org.openforis.collectone.server.geo.PlotGeometry
 import org.openforis.collectone.server.geo.SceneKind
+import org.openforis.collectone.server.web.invalidArgument
+import org.openforis.collectone.server.web.notFound
 
 /** `GeoDataService`: imagery tile URLs and Earth Engine plot analytics for a survey's viewers. */
 internal class GeoDataServiceImpl(
@@ -51,10 +52,7 @@ internal class GeoDataServiceImpl(
     request: GetOverlayTileUrlRequest
   ): GetOverlayTileUrlResponse {
     if (request.survey_id.isBlank() || request.imagery_source_id.isBlank()) {
-      throw Status.INVALID_ARGUMENT.withDescription(
-          "survey_id and imagery_source_id must not be blank"
-        )
-        .asRuntimeException()
+      throw invalidArgument("survey_id and imagery_source_id must not be blank")
     }
     val caller = currentCaller()
     // Resolve the imagery source inside the read snapshot, but call Earth Engine outside it: the
@@ -71,10 +69,7 @@ internal class GeoDataServiceImpl(
         ?: surveyOrg?.imagery_sources?.firstOrNull {
           it.imagery_source_id == request.imagery_source_id
         }
-        ?: throw Status.NOT_FOUND.withDescription(
-            "Unknown imagery_source_id: ${request.imagery_source_id}"
-          )
-          .asRuntimeException()
+        ?: throw notFound("Unknown imagery_source_id: ${request.imagery_source_id}")
     }
 
     val eeExpr = source.earth_engine?.expression
@@ -88,10 +83,9 @@ internal class GeoDataServiceImpl(
         }
         xyz != null -> xyz.url_template to EarthEngineTileClient.DEFAULT_TTL_SECONDS
         else ->
-          throw Status.INVALID_ARGUMENT.withDescription(
-              "Imagery source ${request.imagery_source_id} has no valid tile configuration"
-            )
-            .asRuntimeException()
+          throw invalidArgument(
+            "Imagery source ${request.imagery_source_id} has no valid tile configuration"
+          )
       }
     return GetOverlayTileUrlResponse(
       url_template = urlTemplate,
@@ -110,7 +104,7 @@ internal class GeoDataServiceImpl(
     request: GetPlotTimeSeriesRequest
   ): GetPlotTimeSeriesResponse {
     if (request.source == TimeSeriesSource.TIME_SERIES_SOURCE_UNSPECIFIED) {
-      throw Status.INVALID_ARGUMENT.withDescription("source must be set").asRuntimeException()
+      throw invalidArgument("source must be set")
     }
     val (callerKey, plot) = resolvePlot(request.survey_id, request.plot)
     return imageryAnalytics.timeSeries(callerKey, plot, request.source, request.window)
@@ -150,10 +144,7 @@ internal class GeoDataServiceImpl(
   }
 
   private fun requireSurveyId(surveyId: String) {
-    if (surveyId.isBlank()) {
-      throw Status.INVALID_ARGUMENT.withDescription("survey_id must not be blank")
-        .asRuntimeException()
-    }
+    if (surveyId.isBlank()) throw invalidArgument("survey_id must not be blank")
   }
 
   /** Rate-limiting key of [caller]; signed-out viewers of public surveys share one budget. */
@@ -163,7 +154,7 @@ internal class GeoDataServiceImpl(
   private fun requireSurveyViewer(r: UserDataReader, surveyId: String, caller: Caller?): SurveyDef {
     val survey = r.survey(surveyId)
     if (survey == null || survey.trash_time != null || survey.state == SurveyState.DELETED) {
-      throw Status.NOT_FOUND.withDescription("Survey not found: $surveyId").asRuntimeException()
+      throw notFound("Survey not found: $surveyId")
     }
     val access = Access(r, caller)
     val role = access.surveyRole(survey, r.acl(surveyId))

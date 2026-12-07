@@ -39,7 +39,7 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
+import openforis.collectone.v1.survey.GetSceneTileUrlRequest
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.GetSurveyResponse
 import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
@@ -114,8 +114,10 @@ class UserDataServerTest {
   fun grpcWeb_reportsStatusRuntimeExceptionsWithTheirCode() {
     val response =
       grpcWeb(
-        "/openforis.collectone.v1.survey.GeoDataService/GetOverlayTileUrl",
-        GetOverlayTileUrlRequest.ADAPTER.encode(GetOverlayTileUrlRequest()),
+        "/openforis.collectone.v1.survey.GeoDataService/GetSceneTileUrl",
+        GetSceneTileUrlRequest.ADAPTER.encode(
+          GetSceneTileUrlRequest(survey_id = KENYA, scene_id = "bad")
+        ),
       )
     assertEquals(Status.Code.INVALID_ARGUMENT.value(), response.status)
   }

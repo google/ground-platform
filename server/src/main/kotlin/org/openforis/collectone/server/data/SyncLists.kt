@@ -14,10 +14,10 @@
 package org.openforis.collectone.server.data
 
 import com.squareup.wire.Instant
-import io.grpc.Status
-import io.grpc.StatusException
 import java.util.Base64
 import org.openforis.collectone.server.service.page
+import org.openforis.collectone.server.web.failedPrecondition
+import org.openforis.collectone.server.web.invalidArgument
 
 /*
  * Query and delta modes of the `List*` sync RPCs (`docs/technical/sync-engine.md`, "List RPCs:
@@ -352,11 +352,9 @@ internal class SyncLists(private val epoch: () -> String) {
       throw malformed()
     }
     if (fields[2] != epoch) {
-      throw StatusException(
-        Status.FAILED_PRECONDITION.withDescription(
-          "Token is no longer valid (the server's data was reset or your access changed); " +
-            "run a full sync"
-        )
+      throw failedPrecondition(
+        "Token is no longer valid (the server's data was reset or your access changed); " +
+          "run a full sync"
       )
     }
     if (fields[3] != scopeKey) {
@@ -366,9 +364,6 @@ internal class SyncLists(private val epoch: () -> String) {
   }
 
   private fun malformed() = invalidArgument("Malformed sync_token or page_token")
-
-  private fun invalidArgument(message: String) =
-    StatusException(Status.INVALID_ARGUMENT.withDescription(message))
 
   companion object {
     /** Page size when the request doesn't set one. */

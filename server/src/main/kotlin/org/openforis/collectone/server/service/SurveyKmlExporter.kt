@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
-import io.grpc.StatusException
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.forms.FormDef
@@ -29,6 +27,7 @@ import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
 import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.web.notFound
 
 /** Rendered KML document for a survey, served by `GET /kml/surveys/{surveyId}.kml`. */
 data class ExportedSurveyKml(
@@ -50,9 +49,7 @@ internal class SurveyKmlExporter(private val store: UserDataStore) {
     serviceUrl: String,
     forNetworkLink: Boolean = false,
   ): ExportedSurveyKml = store.read { r ->
-    val surveyDef =
-      r.survey(surveyId)
-        ?: throw StatusException(Status.NOT_FOUND.withDescription("Survey $surveyId not found"))
+    val surveyDef = r.survey(surveyId) ?: throw notFound("Survey $surveyId not found")
     r.checkNotTrashed(surveyId)
 
     val visibleEntities = r.entities(surveyId, includeDeleted = false).sortedBy { it.entity_id }
@@ -90,9 +87,7 @@ internal class SurveyKmlExporter(private val store: UserDataStore) {
     targetKmlUrl: String,
     refreshIntervalSeconds: Int = KmlBalloonWriter.DEFAULT_REFRESH_INTERVAL_SECONDS,
   ): ExportedSurveyKml = store.read { r ->
-    val surveyDef =
-      r.survey(surveyId)
-        ?: throw StatusException(Status.NOT_FOUND.withDescription("Survey $surveyId not found"))
+    val surveyDef = r.survey(surveyId) ?: throw notFound("Survey $surveyId not found")
     r.checkNotTrashed(surveyId)
 
     val visibleEntities = r.entities(surveyId, includeDeleted = false).sortedBy { it.entity_id }

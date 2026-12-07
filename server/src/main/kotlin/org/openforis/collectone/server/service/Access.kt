@@ -13,8 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
-import io.grpc.StatusException
 import openforis.collectone.v1.survey.AclEntry
 import openforis.collectone.v1.survey.CachedProfile
 import openforis.collectone.v1.survey.MembershipStatus
@@ -30,6 +28,7 @@ import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.web.permissionDenied
 
 typealias SurveyRole = org.openforis.collectone.core.access.SurveyRole
 
@@ -223,7 +222,6 @@ internal class Access(private val reader: UserDataReader, private val caller: Ca
     )
 
   companion object {
-    fun denied(what: String) =
-      StatusException(Status.PERMISSION_DENIED.withDescription("No access to $what"))
+    fun denied(what: String) = permissionDenied("No access to $what")
   }
 }

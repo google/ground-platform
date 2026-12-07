@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
 import io.grpc.StatusException
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.FormDef
@@ -25,6 +24,7 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.web.resourceExhausted
 
 internal fun UserDataReader.resolveEffectiveQuota(
   survey: SurveyDef?,
@@ -199,8 +199,7 @@ internal fun countPhotoQuestions(form: openforis.collectone.v1.forms.FormDef): I
 }
 
 /** The `RESOURCE_EXHAUSTED` error for a request that exceeds a quota, described by [message]. */
-internal fun quotaExceeded(message: String): StatusException =
-  StatusException(Status.RESOURCE_EXHAUSTED.withDescription(message))
+internal fun quotaExceeded(message: String): StatusException = resourceExhausted(message)
 
 /**
  * Fails with [quotaExceeded] when [design] (the saved revision or working copy a `MutateSurvey`

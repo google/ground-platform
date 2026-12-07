@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.server.service
 
-import io.grpc.Status
 import io.grpc.StatusException
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.server.data.UserDataReader
 import org.openforis.collectone.server.web.checkPrecondition
+import org.openforis.collectone.server.web.failedPrecondition
 
 /** Fails with `FAILED_PRECONDITION` when survey [surveyId] is in Trash or was purged. */
 internal fun UserDataReader.checkNotTrashed(surveyId: String) {
@@ -43,11 +43,7 @@ internal val SurveyDef.isClosedOrArchived: Boolean
 /** The `FAILED_PRECONDITION` error for a change that closed or archived [survey] refuses. */
 internal fun closedSurveyError(survey: SurveyDef, refusal: ClosedSurveyRefusal): StatusException {
   val stateLabel = if (survey.state == SurveyState.ARCHIVED) "archived" else "closed"
-  return StatusException(
-    Status.FAILED_PRECONDITION.withDescription(
-      "This survey is $stateLabel and ${refusal.consequence}"
-    )
-  )
+  return failedPrecondition("This survey is $stateLabel and ${refusal.consequence}")
 }
 
 /** Fails with [closedSurveyError] when [survey] is closed or archived. */
