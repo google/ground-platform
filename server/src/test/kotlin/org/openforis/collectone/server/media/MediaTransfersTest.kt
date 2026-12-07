@@ -40,6 +40,10 @@ class MediaTransfersTest {
     override suspend fun uploadUrl(key: String, contentType: String) = "PUT $key as $contentType"
 
     override suspend fun downloadUrl(key: String) = "GET $key"
+
+    override suspend fun delete(key: String) {
+      sizes.remove(key)
+    }
   }
 
   private val store = FakeStore()

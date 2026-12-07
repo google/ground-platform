@@ -63,8 +63,11 @@ class LocalMediaStoreTest {
     return store
   }
 
+  private val extraServers = mutableListOf<Server>()
+
   @AfterTest
   fun stop() {
+    extraServers.forEach { it.stop().join() }
     server?.stop()?.join()
     directory.toFile().deleteRecursively()
   }
@@ -173,6 +176,87 @@ class LocalMediaStoreTest {
     val store = startStore()
 
     assertEquals(404, get(store.downloadUrl(key)).statusCode())
+  }
+
+  @Test
+  fun delete_removesTheObject() = runTest {
+    val store = startStore()
+    put(store.uploadUrl(key, "image/jpeg"), "jpeg bytes")
+
+    store.delete(key)
+    store.delete(key)
+
+    assertNull(store.sizeOf(key))
+    assertEquals(404, get(store.downloadUrl(key)).statusCode())
+  }
+
+  @Test
+  fun selfCheck_passesOnAWorkingStore_andLeavesNothingBehind() = runTest {
+    val store = startStore()
+
+    val result = MediaStoreSelfCheck(store).run()
+
+    assertNull(result.problem)
+    assertEquals(
+      emptyList(),
+      Files.walk(directory).use { files -> files.filter(Files::isRegularFile).toList() },
+    )
+  }
+
+  @Test
+  fun selfCheck_reportsAStoreThatServesObjectsWithoutASignedUrl() = runTest {
+    val store = startStore()
+
+    val result = MediaStoreSelfCheck(PublicReads(store, directory)).run()
+
+    assertEquals("the object is readable without a signed URL", result.problem)
+  }
+
+  @Test
+  fun selfCheck_reportsAStoreThatCannotBeReached() = runTest {
+    // Nothing listens at this store's URL.
+    val unreachable = LocalMediaStore(directory, "http://127.0.0.1:1", clock)
+
+    val result = MediaStoreSelfCheck(unreachable).run()
+
+    assertTrue(result.problem.orEmpty().contains("Exception"), result.problem)
+  }
+
+  @Test
+  fun selfCheck_reportsAStoreThatCannotSign() = runTest {
+    val store = startStore()
+    val cannotSign =
+      object : MediaStore by store {
+        override suspend fun uploadUrl(key: String, contentType: String): String =
+          error("Signing key not provided")
+      }
+
+    val result = MediaStoreSelfCheck(cannotSign).run()
+
+    assertEquals("IllegalStateException: Signing key not provided", result.problem)
+  }
+
+  /**
+   * [store], except that its download URLs point at a second server that serves the directory's
+   * files to anyone, signed or not: what a publicly readable bucket does.
+   */
+  private inner class PublicReads(
+    private val store: LocalMediaStore,
+    directory: java.nio.file.Path,
+  ) : MediaStore by store {
+    private val publicPort = java.net.ServerSocket(0).use { it.localPort }
+
+    init {
+      extraServers +=
+        Server.builder()
+          .http(publicPort)
+          .serviceUnder("/", com.linecorp.armeria.server.file.FileService.of(directory))
+          .build()
+          .also { it.start().join() }
+    }
+
+    override suspend fun downloadUrl(key: String) =
+      "http://127.0.0.1:$publicPort/$key?" + store.downloadUrl(key).substringAfter('?')
   }
 
   @Test

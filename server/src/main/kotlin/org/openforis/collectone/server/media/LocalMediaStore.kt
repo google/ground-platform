@@ -67,6 +67,15 @@ class LocalMediaStore(
 
   override suspend fun downloadUrl(key: String): String = signedUrl(HttpMethod.GET, key, "")
 
+  override suspend fun delete(key: String) {
+    withContext(Dispatchers.IO) {
+      fileOf(key)?.let { file ->
+        Files.deleteIfExists(file)
+        Files.deleteIfExists(typeFileOf(file))
+      }
+    }
+  }
+
   private fun signedUrl(method: HttpMethod, key: String, contentType: String): String {
     val expires = clock.instant().plus(urlLifetime).epochSecond
     val signature = sign(method, key, contentType, expires)

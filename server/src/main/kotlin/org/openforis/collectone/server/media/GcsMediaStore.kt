@@ -76,6 +76,10 @@ class GcsMediaStore(
         .toString()
     }
 
+  override suspend fun delete(key: String) {
+    withContext(Dispatchers.IO) { storage.delete(blobId(key)) }
+  }
+
   private fun blobId(key: String): BlobId = BlobId.of(bucket, objectPrefix + key)
 
   private companion object {

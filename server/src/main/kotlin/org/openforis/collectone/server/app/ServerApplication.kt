@@ -15,11 +15,16 @@ package org.openforis.collectone.server.app
 
 import com.linecorp.armeria.server.Server
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.server.media.LocalMediaStore
+import org.openforis.collectone.server.media.MediaStoreSelfCheck
 import org.openforis.collectone.server.service.UserDataBackend
 import org.slf4j.LoggerFactory
 
 private val logger = LoggerFactory.getLogger(ServerApplication::class.java)
+
+/** How long the media storage check may take at startup. */
+private const val MEDIA_CHECK_TIMEOUT_MILLIS = 30_000L
 
 /**
  * The Collect One server, assembled from its [inputs], [database], and [collaborators]: the
@@ -71,15 +76,44 @@ constructor(
 
   /**
    * Brings the server up: loads the mobile client version policy, backfills the seed's survey areas
-   * ([backfillSeedSurveyAreas]), schedules the trash purge, starts listening, and logs
-   * [startupSummary].
+   * ([backfillSeedSurveyAreas]), schedules the trash purge, checks media storage, starts listening,
+   * and logs [startupSummary].
    */
   fun start() {
     runBlocking { backend.refreshMobileClientVersionPolicy() }
     backfillSeedSurveyAreas()
     trashPurge.schedule()
+    checkMediaStorage()
     server.start().join()
     startupSummary().forEach { logger.info(it) }
+  }
+
+  /**
+   * Checks cloud media storage ([MediaStoreSelfCheck]) and logs what it finds. A failure is logged,
+   * not fatal: everything but media keeps working.
+   *
+   * It runs before the server starts listening rather than in the background, for at most
+   * [MEDIA_CHECK_TIMEOUT_MILLIS]: on Cloud Run an instance only has CPU until it listens and then
+   * while it serves a request, so a later check would stall until requests arrive.
+   */
+  private fun checkMediaStorage() {
+    val store = collaborators.mediaStore ?: return
+    if (config.media.bucket.isEmpty()) return
+    val result = runBlocking {
+      withTimeoutOrNull(MEDIA_CHECK_TIMEOUT_MILLIS) { MediaStoreSelfCheck(store).run() }
+    }
+    when {
+      result == null ->
+        logger.error(
+          "Media storage self-check FAILED: no answer in {} ms",
+          MEDIA_CHECK_TIMEOUT_MILLIS,
+        )
+      result.isOk ->
+        logger.info(
+          "Media storage self-check passed: signed upload, signed download, no public read"
+        )
+      else -> logger.error("Media storage self-check FAILED: {}", result.problem)
+    }
   }
 
   /**

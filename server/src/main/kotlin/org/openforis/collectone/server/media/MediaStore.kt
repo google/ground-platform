@@ -39,4 +39,7 @@ interface MediaStore {
 
   /** A URL that answers `GET` with the object [key], until it expires. */
   suspend fun downloadUrl(key: String): String
+
+  /** Deletes the object [key], if it is stored. */
+  suspend fun delete(key: String)
 }
