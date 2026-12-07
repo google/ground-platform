@@ -147,49 +147,69 @@ internal fun WebAppHeader(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        // Right: save status, page actions, divider, language selector, and optional avatar.
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          if (showSaveStatus) {
-            WebSaveStatusIndicator(saveStatus = uiState.saveStatus)
-          }
-
-          if (actions != null) {
-            actions()
-
-            if (onSignOut != null || showLanguageSelector) {
-              VerticalDivider(
-                modifier = Modifier.height(24.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-              )
-            }
-          }
-
-          if (showLanguageSelector) {
-            WebCompactLanguageSelector(
-              currentLanguageCode = uiState.languageCode,
-              onLanguageChange = headerActions::updateLanguage,
-            )
-          }
-
-          if (onSignOut != null) {
-            WebUserAvatarProfileWidget(uiState = uiState, onSignOut = onSignOut)
-          }
-
-          if (onSignOut != null || overflowActions != null) {
-            WebHeaderOverflowMenu(
-              uiState = uiState,
-              headerActions = headerActions,
-              showAppItems = onSignOut != null,
-              overflowActions = overflowActions,
-            )
-          }
-        }
+        WebAppHeaderTrailingSection(
+          uiState = uiState,
+          headerActions = headerActions,
+          onSignOut = onSignOut,
+          showLanguageSelector = showLanguageSelector,
+          showSaveStatus = showSaveStatus,
+          actions = actions,
+          overflowActions = overflowActions,
+        )
       }
 
       DemoBadge(modifier = Modifier.align(Alignment.TopEnd))
+    }
+  }
+}
+
+@Composable
+private fun WebAppHeaderTrailingSection(
+  uiState: WebAppHeaderUiState,
+  headerActions: WebAppHeaderActions,
+  onSignOut: (() -> Unit)?,
+  showLanguageSelector: Boolean,
+  showSaveStatus: Boolean,
+  actions: (@Composable RowScope.() -> Unit)?,
+  overflowActions: (@Composable ColumnScope.(dismiss: () -> Unit) -> Unit)?,
+) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    if (showSaveStatus) {
+      WebSaveStatusIndicator(saveStatus = uiState.saveStatus)
+    }
+
+    if (actions != null) {
+      actions()
+
+      if (onSignOut != null || showLanguageSelector) {
+        VerticalDivider(
+          modifier = Modifier.height(24.dp),
+          color = MaterialTheme.colorScheme.outlineVariant,
+        )
+      }
+    }
+
+    if (showLanguageSelector) {
+      WebCompactLanguageSelector(
+        currentLanguageCode = uiState.languageCode,
+        onLanguageChange = headerActions::updateLanguage,
+      )
+    }
+
+    if (onSignOut != null) {
+      WebUserAvatarProfileWidget(uiState = uiState, onSignOut = onSignOut)
+    }
+
+    if (onSignOut != null || overflowActions != null) {
+      WebHeaderOverflowMenu(
+        uiState = uiState,
+        headerActions = headerActions,
+        showAppItems = onSignOut != null,
+        overflowActions = overflowActions,
+      )
     }
   }
 }

@@ -72,32 +72,7 @@ internal fun WebEntityRefPicker(
   val candidates = uiState.filteredEntityRefCandidates
   val total = uiState.allDatasetEntitiesForForm(form).size
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Surface(
-      shape = MaterialTheme.shapes.small,
-      color = MaterialTheme.colorScheme.secondaryContainer,
-      contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Icon(
-          imageVector = Icons.Outlined.TouchApp,
-          contentDescription = null,
-          modifier = Modifier.size(20.dp),
-        )
-        Text(
-          text =
-            stringResource(
-              Res.string.web_entity_ref_picker_instructions,
-              form.targetTypeText.resolve().lowercase(),
-            ),
-          style = MaterialTheme.typography.bodySmall,
-        )
-      }
-    }
+    EntityRefPickerInstructions(form)
     OutlinedTextField(
       value = uiState.openForm.entityRefSearchQuery,
       onValueChange = { actions.updateEntityRefSearchQuery(it) },
@@ -153,51 +128,92 @@ internal fun WebEntityRefPicker(
       )
     }
     candidates.take(40).forEach { candidate ->
-      val isEligible = uiState.isFormButtonEnabled(candidate, form)
-      OutlinedCard(
-        onClick = { actions.selectEntityRefForActiveForm(candidate.id) },
-        enabled = isEligible,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors =
-          CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          EntityGeometryIcon(entity = candidate, size = 18.dp)
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = candidate.label,
-              style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-            GeoIdText(
-              entity = candidate,
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          if (!isEligible || candidate.hasWorkflowStatus) {
-            TonalBadge(
-              text =
-                if (isEligible) candidate.mapStatusSummaryBadge
-                else stringResource(Res.string.web_completed),
-              tone =
-                when {
-                  !isEligible -> BadgeTone.NEUTRAL
-                  candidate.markerSymbol == "✓" -> BadgeTone.PRIMARY
-                  candidate.markerSymbol == "◐" -> BadgeTone.TERTIARY
-                  else -> BadgeTone.WARNING
-                },
-            )
-          }
-        }
+      EntityRefCandidateCard(
+        candidate = candidate,
+        isEligible = uiState.isFormButtonEnabled(candidate, form),
+        onSelect = { actions.selectEntityRefForActiveForm(candidate.id) },
+      )
+    }
+  }
+}
+
+@Composable
+private fun EntityRefPickerInstructions(form: FormPreviewItem) {
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.secondaryContainer,
+    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Icon(
+        imageVector = Icons.Outlined.TouchApp,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
+      )
+      Text(
+        text =
+          stringResource(
+            Res.string.web_entity_ref_picker_instructions,
+            form.targetTypeText.resolve().lowercase(),
+          ),
+        style = MaterialTheme.typography.bodySmall,
+      )
+    }
+  }
+}
+
+@Composable
+private fun EntityRefCandidateCard(
+  candidate: org.openforis.collectone.app.domain.model.GeospatialEntityItem,
+  isEligible: Boolean,
+  onSelect: () -> Unit,
+) {
+  OutlinedCard(
+    onClick = onSelect,
+    enabled = isEligible,
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      EntityGeometryIcon(entity = candidate, size = 18.dp)
+      Column(modifier = Modifier.weight(1f)) {
+        Text(
+          text = candidate.label,
+          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        GeoIdText(
+          entity = candidate,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      if (!isEligible || candidate.hasWorkflowStatus) {
+        TonalBadge(
+          text =
+            if (isEligible) candidate.mapStatusSummaryBadge
+            else stringResource(Res.string.web_completed),
+          tone =
+            when {
+              !isEligible -> BadgeTone.NEUTRAL
+              candidate.markerSymbol == "✓" -> BadgeTone.PRIMARY
+              candidate.markerSymbol == "◐" -> BadgeTone.TERTIARY
+              else -> BadgeTone.WARNING
+            },
+        )
       }
     }
   }

@@ -160,14 +160,7 @@ internal fun WebEntityDetailsCard(
     )
   val entity = effectiveDetails.entity
   val whispAnalysis = remember(entity.properties) { entity.whispAnalysis }
-  val visiblePanes =
-    remember(whispAnalysis != null) {
-      buildList {
-        add(EntityDetailsPane.PROPERTIES)
-        add(EntityDetailsPane.SUBMISSIONS)
-        if (whispAnalysis != null) add(EntityDetailsPane.RISK_ANALYSIS)
-      }
-    }
+  val visiblePanes = rememberVisibleEntityPanes(hasWhispAnalysis = whispAnalysis != null)
   val pane =
     if (effectiveDetails.pane in visiblePanes) effectiveDetails.pane
     else EntityDetailsPane.PROPERTIES
@@ -224,6 +217,16 @@ internal fun WebEntityDetailsCard(
     }
   }
 }
+
+@Composable
+private fun rememberVisibleEntityPanes(hasWhispAnalysis: Boolean): List<EntityDetailsPane> =
+  remember(hasWhispAnalysis) {
+    buildList {
+      add(EntityDetailsPane.PROPERTIES)
+      add(EntityDetailsPane.SUBMISSIONS)
+      if (hasWhispAnalysis) add(EntityDetailsPane.RISK_ANALYSIS)
+    }
+  }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

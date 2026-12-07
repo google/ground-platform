@@ -181,49 +181,12 @@ internal fun WebLayerDetailsCard(
     shadowElevation = 6.dp,
   ) {
     Column {
-      Row(
-        modifier =
-          Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        LayerSwatch(layer = layer, size = 18)
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-          val rawTitle = layer?.label?.ifBlank { null } ?: summary.title
-          Text(
-            text =
-              if (summary.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(rawTitle)
-              else rawTitle,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            text = stringResource(summary.kindLabel),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        if (onCollapse != null) {
-          IconButton(onClick = onCollapse, modifier = Modifier.size(32.dp)) {
-            Icon(
-              imageVector = Icons.Outlined.CollapseContent,
-              contentDescription = stringResource(Res.string.web_collapse_details),
-              tint = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.size(22.dp),
-            )
-          }
-        }
-        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-          Icon(
-            imageVector = Icons.Outlined.Close,
-            contentDescription = stringResource(Res.string.web_close_details),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-          )
-        }
-      }
+      WebLayerDetailsHeader(
+        summary = summary,
+        layer = layer,
+        onCollapse = onCollapse,
+        onClose = onClose,
+      )
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
       Column(
@@ -248,28 +211,7 @@ internal fun WebLayerDetailsCard(
         }
 
         if (summary.statusCounts.isNotEmpty()) {
-          Text(
-            text = stringResource(Res.string.web_by_status),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.primary,
-          )
-          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            summary.statusCounts.forEach { statusCount ->
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                EntityStatusChip(entity = statusCount.example, compact = true)
-                Text(
-                  text = "${statusCount.count}",
-                  style =
-                    MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                  color = MaterialTheme.colorScheme.onSurface,
-                )
-              }
-            }
-          }
+          WebLayerStatusBreakdown(summary.statusCounts)
         }
 
         OutlinedButton(
@@ -286,6 +228,83 @@ internal fun WebLayerDetailsCard(
             modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
           )
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun WebLayerDetailsHeader(
+  summary: DashboardLayerSummary,
+  layer: MapLayerItem?,
+  onCollapse: (() -> Unit)?,
+  onClose: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    LayerSwatch(layer = layer, size = 18)
+    Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+      val rawTitle = layer?.label?.ifBlank { null } ?: summary.title
+      Text(
+        text =
+          if (summary.kind == DashboardDataTableKind.MAP_LAYER) mapLayerDisplayName(rawTitle)
+          else rawTitle,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = stringResource(summary.kindLabel),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    if (onCollapse != null) {
+      IconButton(onClick = onCollapse, modifier = Modifier.size(32.dp)) {
+        Icon(
+          imageVector = Icons.Outlined.CollapseContent,
+          contentDescription = stringResource(Res.string.web_collapse_details),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(22.dp),
+        )
+      }
+    }
+    IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+      Icon(
+        imageVector = Icons.Outlined.Close,
+        contentDescription = stringResource(Res.string.web_close_details),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun WebLayerStatusBreakdown(statusCounts: List<DashboardLayerStatusCount>) {
+  Text(
+    text = stringResource(Res.string.web_by_status),
+    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+    color = MaterialTheme.colorScheme.primary,
+  )
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    statusCounts.forEach { statusCount ->
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        EntityStatusChip(entity = statusCount.example, compact = true)
+        Text(
+          text = "${statusCount.count}",
+          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+          color = MaterialTheme.colorScheme.onSurface,
+        )
       }
     }
   }

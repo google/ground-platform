@@ -2,17 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:DashboardMapArea.kt$@Composable internal fun DashboardMapArea( uiState: WebDashboardUiState, actions: WebDashboardActions, entityDetailsCard: DashboardRecordCard&lt;GeospatialEntityItem&gt;, submissionDetailsCard: DashboardRecordCard&lt;SubmissionPreviewItem&gt;, modifier: Modifier = Modifier, )</ID>
     <ID>LargeClass:CreateSurveyWizardViewModelTest.kt$CreateSurveyWizardViewModelTest</ID>
     <ID>LongMethod:CreateSurveyWizardViewModelTest.kt$CreateSurveyWizardViewModelTest$@Test fun finishWizard_withSyncEngineAndSyncedWorkingCopy_savesPurposePackFormsAndMapLayers()</ID>
     <ID>LongMethod:CreateSurveyWizardViewModelTest.kt$CreateSurveyWizardViewModelTest$@Test fun importCollectEarthCepBundle_parsesQuestionsRelevancePlotsAndAllowsProjectSwitch()</ID>
     <ID>LongMethod:CreateSurveyWizardViewModelTest.kt$CreateSurveyWizardViewModelTest$@Test fun sampleDesignPreview_withSyncEngineAndWorkingCopyAutosave_preservesAreaAndEnablesRegenerate()</ID>
-    <ID>LongMethod:DashboardMapArea.kt$@Composable internal fun DashboardMapArea( uiState: WebDashboardUiState, actions: WebDashboardActions, entityDetailsCard: DashboardRecordCard&lt;GeospatialEntityItem&gt;, submissionDetailsCard: DashboardRecordCard&lt;SubmissionPreviewItem&gt;, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:WebAppHeader.kt$@Composable internal fun WebAppHeader( uiState: WebAppHeaderUiState, headerActions: WebAppHeaderActions, onSignOut: (() -&gt; Unit)?, modifier: Modifier = Modifier, onLogoClick: (() -&gt; Unit)? = headerActions::openSurveys, showLanguageSelector: Boolean = true, showSaveStatus: Boolean = true, navigationIcon: (@Composable () -&gt; Unit)? = null, context: @Composable () -&gt; Unit = {}, actions: (@Composable RowScope.() -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:WebAppStateMapDrawingTest.kt$WebAppStateMapDrawingTest$@Test fun webFormGeometries_followTheOpenForm_andSkipTheOneBeingDrawn()</ID>
-    <ID>LongMethod:WebEntityDetailsCards.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun WebEntityDetailsCard( details: EntityDetailsUiState, actions: EntityDetailsActions, dashboard: DashboardActions, dataCollection: DataCollectionActions, modifier: Modifier = Modifier, onCollapse: (() -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:WebEntityRefPicker.kt$@Composable internal fun WebEntityRefPicker( uiState: DataCollectionUiState, actions: DataCollectionActions, form: FormPreviewItem, )</ID>
-    <ID>LongMethod:WebLayerDetailsCard.kt$@Composable internal fun WebLayerDetailsCard( summary: DashboardLayerSummary, layer: MapLayerItem?, onClose: () -&gt; Unit, onShowInTable: () -&gt; Unit, modifier: Modifier = Modifier, onCollapse: (() -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:WebSignInPage.kt$@Composable internal fun WebSignInPage( uiState: OnboardingUiState, actions: OnboardingActions, languageCode: String, notice: String?, onSignIn: () -&gt; Unit, onLanguageChange: (String) -&gt; Unit, header: @Composable (headerActions: @Composable RowScope.() -&gt; Unit) -&gt; Unit, )</ID>
   </CurrentIssues>
 </SmellBaseline>

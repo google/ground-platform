@@ -293,28 +293,7 @@ class WebAppStateMapDrawingTest {
     assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
 
     // Populate a point, a line, and a polygon.
-    controller.setMapDrawingVertices(
-      "/data/plot_center_gps",
-      MapDrawingKind.POINT,
-      listOf(GeoPoint(latitude = -1.292066, longitude = 36.821946)),
-    )
-    controller.setMapDrawingVertices(
-      "/data/riparian_transect",
-      MapDrawingKind.LINE,
-      listOf(
-        GeoPoint(latitude = -1.2921, longitude = 36.8219),
-        GeoPoint(latitude = -1.2924, longitude = 36.8222),
-      ),
-    )
-    controller.setMapDrawingVertices(
-      "/data/plot_boundary",
-      MapDrawingKind.POLYGON,
-      listOf(
-        GeoPoint(latitude = -1.2921, longitude = 36.8219),
-        GeoPoint(latitude = -1.2925, longitude = 36.8224),
-        GeoPoint(latitude = -1.2918, longitude = 36.8228),
-      ),
-    )
+    populateSampleFormGeometries(controller)
 
     val byPath =
       state.viewModels.dataCollection.uiState.value.webFormGeometries.associateBy { it.path }
@@ -353,6 +332,41 @@ class WebAppStateMapDrawingTest {
       state.viewModels.dataCollection.uiState.value.webFormGeometries.map { it.path }.toSet(),
     )
 
+    assertFormGeometriesOnMainMap(state, polygon.title)
+
+    // Closing the form clears the overlay.
+    state.viewModels.dataCollection.closeActiveFormRunner()
+    assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
+  }
+
+  private fun populateSampleFormGeometries(
+    controller: org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+  ) {
+    controller.setMapDrawingVertices(
+      "/data/plot_center_gps",
+      MapDrawingKind.POINT,
+      listOf(GeoPoint(latitude = -1.292066, longitude = 36.821946)),
+    )
+    controller.setMapDrawingVertices(
+      "/data/riparian_transect",
+      MapDrawingKind.LINE,
+      listOf(
+        GeoPoint(latitude = -1.2921, longitude = 36.8219),
+        GeoPoint(latitude = -1.2924, longitude = 36.8222),
+      ),
+    )
+    controller.setMapDrawingVertices(
+      "/data/plot_boundary",
+      MapDrawingKind.POLYGON,
+      listOf(
+        GeoPoint(latitude = -1.2921, longitude = 36.8219),
+        GeoPoint(latitude = -1.2925, longitude = 36.8224),
+        GeoPoint(latitude = -1.2918, longitude = 36.8228),
+      ),
+    )
+  }
+
+  private fun assertFormGeometriesOnMainMap(state: WebAppState, polygonTitle: String) {
     // The main map shows them as form-geometry features (above entities) with a title label.
     val map = state.viewModels.mainSurveyMap(showNavigation = false)
     val overlay =
@@ -372,14 +386,10 @@ class WebAppStateMapDrawingTest {
     )
     assertNotNull(overlay[SurveyMapIds.formGeometryVertex("/data/plot_boundary", 0)])
     val label = map.markers[SurveyMapIds.formGeometry("/data/plot_boundary")]
-    assertEquals(SurveyMarker.FormQuestion(polygon.title, MapDrawingKind.POLYGON), label)
+    assertEquals(SurveyMarker.FormQuestion(polygonTitle, MapDrawingKind.POLYGON), label)
     val layerIds = map.content.layers.map { it.id }
     assertTrue(layerIds.indexOf("form-geometry-outline") > layerIds.indexOf("entity-pins"))
     assertTrue(layerIds.indexOf("form-geometry-outline") < layerIds.indexOf("draft-outline"))
-
-    // Closing the form clears the overlay.
-    state.viewModels.dataCollection.closeActiveFormRunner()
-    assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
   }
 
   @Test
