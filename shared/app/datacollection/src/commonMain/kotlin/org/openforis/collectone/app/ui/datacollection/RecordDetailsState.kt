@@ -114,18 +114,44 @@ internal fun propertySyncStatuses(
   formDefs: List<FormDef>,
 ): Map<String, SyncStatus> {
   if (submissions.isEmpty()) return emptyMap()
+  val propertyKeyByLowercase = properties.keys.associateBy { it.trim().lowercase() }
   val savedPropertiesByQuestion =
     formDefs
-      .flatMap { it.model?.bindings.orEmpty() }
-      .filter { it.entity_saveto.isNotEmpty() }
-      .groupBy({ it.field_path.substringAfterLast('/') }, { it.entity_saveto })
+      .flatMap { formDef ->
+        val model = formDef.model
+        val fromBindings =
+          model
+            ?.bindings
+            .orEmpty()
+            .filter { it.entity_saveto.isNotBlank() }
+            .map {
+              it.field_path.trim().substringAfterLast('/').lowercase() to
+                it.entity_saveto.trim().lowercase()
+            }
+        val fromMappings =
+          model
+            ?.entities
+            .orEmpty()
+            .flatMap { it.property_mappings }
+            .filter { it.entity_property.isNotBlank() && it.source_field_path.isNotBlank() }
+            .map {
+              it.source_field_path.trim().substringAfterLast('/').lowercase() to
+                it.entity_property.trim().lowercase()
+            }
+        fromBindings + fromMappings
+      }
+      .groupBy({ it.first }, { it.second })
   val statuses = mutableMapOf<String, SyncStatus>()
   submissions.forEach { submission ->
     submission.fields.forEach { field ->
-      val question = field.questionName.substringAfterLast('/')
-      val written = savedPropertiesByQuestion[question] ?: listOf(question)
-      written.forEach { key ->
-        if (key in properties && key !in statuses) statuses[key] = submission.syncStatus
+      val fullName = field.questionName.trim().lowercase()
+      val question = fullName.substringAfterLast('/')
+      val written =
+        savedPropertiesByQuestion[question]
+          ?: if (fullName != question) listOf(fullName, question) else listOf(question)
+      written.forEach { target ->
+        val key = propertyKeyByLowercase[target]
+        if (key != null && key !in statuses) statuses[key] = submission.syncStatus
       }
     }
   }

@@ -26,6 +26,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import openforis.collectone.v1.forms.ControlDef
+import openforis.collectone.v1.forms.ControlType
+import openforis.collectone.v1.forms.EntityDeclaration
+import openforis.collectone.v1.forms.EntityPropertyMapping
+import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.LabelDef
+import openforis.collectone.v1.forms.ModelDef
+import openforis.collectone.v1.forms.ViewComponent
+import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.FormSubmissionsGroup
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
@@ -382,4 +391,63 @@ class SubmissionFlowUiTest {
           )
         ),
     )
+
+  @Test
+  fun properties_excludeFormMappedFieldsAndShowThemUnderSurveyData() = runComposeUiTest {
+    val formDef =
+      FormDef(
+        model =
+          ModelDef(
+            entities =
+              listOf(
+                EntityDeclaration(
+                  dataset = "sample_plots",
+                  property_mappings =
+                    listOf(
+                      EntityPropertyMapping(
+                        entity_property = "crop_prop",
+                        source_field_path = "/data/crop_q",
+                      )
+                    ),
+                )
+              )
+          ),
+        view =
+          ViewDef(
+            components =
+              listOf(
+                ViewComponent(
+                  control =
+                    ControlDef(
+                      field_ref = "/data/crop_q",
+                      type = ControlType.CONTROL_INPUT,
+                      label = LabelDef(text = "Primary Crop"),
+                    )
+                )
+              )
+          ),
+      )
+    val state =
+      details.copy(
+        entity =
+          entity.copy(
+            properties = mapOf("owner_col" to "Imported owner", "crop_prop" to "Coffee"),
+            submissions = emptyList(),
+          ),
+        formDefs = listOf(formDef),
+      )
+
+    setContent {
+      AppTheme {
+        EntityPropertiesPane(uiState = state, actions = noOpEntityActions, isWeb = false)
+      }
+    }
+
+    fun top(text: String) = onNodeWithText(text).getUnclippedBoundsInRoot().top
+    val table = onNodeWithTag(DETAILS_TABLE_TAG).getUnclippedBoundsInRoot()
+
+    assertTrue(top("owner_col") >= table.top && top("owner_col") < table.bottom)
+    assertTrue(table.bottom <= top("Survey data"))
+    assertTrue(top("Survey data") < top("Primary Crop"))
+  }
 }

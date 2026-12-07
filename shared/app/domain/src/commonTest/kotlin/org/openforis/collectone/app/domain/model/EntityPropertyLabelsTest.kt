@@ -21,6 +21,8 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
+import openforis.collectone.v1.forms.EntityDeclaration
+import openforis.collectone.v1.forms.EntityPropertyMapping
 import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.GroupDef
@@ -127,6 +129,64 @@ class EntityPropertyLabelsTest {
     assertTrue(labels.isWrittenByForm("shade_species"))
     assertTrue(labels.isWrittenByForm("shade_species_choice"))
     assertFalse(labels.isWrittenByForm("owner_name"))
+  }
+
+  @Test
+  fun propertiesMappedByEntityDeclaration_areWrittenByFormAndShowQuestionLabels() {
+    val formDef =
+      FormDef(
+        model =
+          ModelDef(
+            entities =
+              listOf(
+                EntityDeclaration(
+                  dataset = "plots",
+                  property_mappings =
+                    listOf(
+                      EntityPropertyMapping(
+                        entity_property = "shade_species",
+                        source_field_path = "/data/shade_species_choice",
+                      )
+                    ),
+                )
+              )
+          ),
+        view = ViewDef(components = listOf(shadeSpecies)),
+      )
+    val labels = EntityPropertyLabels.of(listOf(formDef))
+
+    assertTrue(labels.isWrittenByForm("shade_species"))
+    assertEquals("Dominant shade species", labels.label("shade_species"))
+    assertEquals("Inga edulis", labels.value("shade_species", "inga_edulis"))
+  }
+
+  @Test
+  fun calculatedSaveToPropertiesWithoutControl_areStillWrittenByForm() {
+    val labels =
+      EntityPropertyLabels.of(
+        listOf(
+          form(
+            bindings =
+              listOf(
+                FieldBinding(
+                  field_path = "/data/computed_score",
+                  entity_saveto = "risk_score",
+                )
+              )
+          )
+        )
+      )
+
+    assertTrue(labels.isWrittenByForm("risk_score"))
+    assertFalse(labels.isWrittenByForm("owner_name"))
+  }
+
+  @Test
+  fun nestedSectionPathProperty_matchesItsQuestionLabelAndIsWrittenByForm() {
+    val labels = EntityPropertyLabels.of(listOf(form(shadeSpecies)))
+
+    assertTrue(labels.isWrittenByForm("section_1/shade_species_choice"))
+    assertEquals("Dominant shade species", labels.label("section_1/shade_species_choice"))
   }
 
   @Test

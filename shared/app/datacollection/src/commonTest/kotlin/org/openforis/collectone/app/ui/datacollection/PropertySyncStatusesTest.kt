@@ -15,6 +15,8 @@ package org.openforis.collectone.app.ui.datacollection
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import openforis.collectone.v1.forms.EntityDeclaration
+import openforis.collectone.v1.forms.EntityPropertyMapping
 import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.ModelDef
@@ -101,5 +103,41 @@ class PropertySyncStatusesTest {
       )
 
     assertEquals(mapOf("crop" to SyncStatus.FAILED), statuses)
+  }
+
+  @Test
+  fun entityPropertyMappingsAndNestedSectionPaths_matchProperties() {
+    val formDef =
+      FormDef(
+        model =
+          ModelDef(
+            entities =
+              listOf(
+                EntityDeclaration(
+                  dataset = "plots",
+                  property_mappings =
+                    listOf(
+                      EntityPropertyMapping(
+                        entity_property = "crop_type",
+                        source_field_path = "/data/main_crop",
+                      )
+                    ),
+                )
+              )
+          )
+      )
+
+    val statuses =
+      propertySyncStatuses(
+        properties =
+          mapOf("crop_type" to "coffee", "section_1/trees" to "12", "owner" to "Imported"),
+        submissions = listOf(submission("s1", SyncStatus.UPLOADING, "main_crop", "section_1/trees")),
+        formDefs = listOf(formDef),
+      )
+
+    assertEquals(
+      mapOf("crop_type" to SyncStatus.UPLOADING, "section_1/trees" to SyncStatus.UPLOADING),
+      statuses,
+    )
   }
 }

@@ -34,10 +34,18 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
   fun label(key: String): String = question(key)?.text?.takeIf { it.isNotBlank() } ?: key
 
   /**
-   * Whether a question writes the property [key]: it holds survey data collectors fill in and can
-   * change, rather than a static value the map feature came with (an imported column).
+   * Whether a form writes the property [key]: it holds survey data collectors fill in or a form
+   * saves to the feature, rather than a static value the map feature came with (an imported
+   * column).
    */
-  fun isWrittenByForm(key: String): Boolean = question(key) != null
+  fun isWrittenByForm(key: String): Boolean {
+    if (question(key) != null) return true
+    val name = key.trim().lowercase()
+    val leaf = leafName(name)
+    return forms.any { form ->
+      name in form.questionByProperty || (leaf != name && leaf in form.questionByProperty)
+    }
+  }
 
   /**
    * The text to show for the [value] of the property [key]: the label of the choice it names, the
@@ -60,8 +68,10 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
 
   private fun question(key: String): Question? {
     val name = key.trim().lowercase()
+    val leaf = leafName(name)
     return forms.firstNotNullOfOrNull { form ->
       form.questions[form.questionByProperty[name] ?: name]
+        ?: if (leaf != name) form.questions[form.questionByProperty[leaf] ?: leaf] else null
     }
   }
 
@@ -114,14 +124,23 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
           Question(text = text(control.label).trim(), choices = choices)
         }
       }
-      val questionByProperty =
+      return FormQuestions(questions, questionByProperty(model))
+    }
+
+    private fun questionByProperty(model: openforis.collectone.v1.forms.ModelDef?): Map<String, String> =
+      buildMap {
+        model
+          ?.entities
+          .orEmpty()
+          .flatMap { it.property_mappings }
+          .filter { it.entity_property.isNotBlank() && it.source_field_path.isNotBlank() }
+          .forEach { put(it.entity_property.trim().lowercase(), leafName(it.source_field_path)) }
         model
           ?.bindings
           .orEmpty()
           .filter { it.entity_saveto.isNotBlank() }
-          .associate { it.entity_saveto.trim().lowercase() to leafName(it.field_path) }
-      return FormQuestions(questions, questionByProperty)
-    }
+          .forEach { put(it.entity_saveto.trim().lowercase(), leafName(it.field_path)) }
+      }
 
     private fun controls(components: List<ViewComponent>): List<ControlDef> =
       components.flatMap { component ->
