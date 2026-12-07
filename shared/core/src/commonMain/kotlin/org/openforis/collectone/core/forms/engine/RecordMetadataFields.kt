@@ -18,7 +18,7 @@ import com.squareup.wire.Instant
 import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.TypedValue
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
 /** Reads and writes the record metadata fields that forms address as paths. */
@@ -75,15 +75,15 @@ internal object RecordMetadataFields {
     val tsVal: Instant? =
       fv?.scalar_value?.timestamp_value
         ?: fv?.scalar_value?.date_value?.let {
-          TemporalUtils.epochDaysToInstant(TemporalUtils.dateToEpochDays(it))
+          XPathTemporal.epochDaysToInstant(XPathTemporal.dateToEpochDays(it))
         }
-        ?: TemporalUtils.tryParseToEpochDays(strVal)?.let { TemporalUtils.epochDaysToInstant(it) }
+        ?: XPathTemporal.tryParseToEpochDays(strVal)?.let { XPathTemporal.epochDaysToInstant(it) }
     val dateVal: Date? =
       fv?.scalar_value?.date_value
         ?: fv?.scalar_value?.timestamp_value?.let {
-          TemporalUtils.epochDaysToDate(TemporalUtils.timestampToEpochDays(it).toLong())
+          XPathTemporal.epochDaysToDate(XPathTemporal.timestampToEpochDays(it).toLong())
         }
-        ?: TemporalUtils.tryParseDate(strVal)
+        ?: XPathTemporal.tryParseDate(strVal)
 
     return when (fieldName) {
       "instanceID",

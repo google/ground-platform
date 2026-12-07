@@ -23,7 +23,7 @@ import okio.ByteString.Companion.toByteString
  * Pure Kotlin Multiplatform cryptographic digest (`digest()`), Base64 (`base64-decode()`), UUID
  * (`uuid()`), and Park-Miller seeded PRNG (`randomize()`) utilities.
  */
-internal object CryptoAndPrngUtils {
+internal object DigestAndPrng {
 
   private const val ALPHANUMERIC = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 

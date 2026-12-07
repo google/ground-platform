@@ -87,13 +87,13 @@ org.openforis.collectone.core.forms.xpath
 ├── model/
 │   ├── XPathNode.kt               # Virtual tree cursor over Wire protobuf messages
 │   ├── XPathValue.kt              # Rich runtime value ADT & coercion rules
-│   └── TemporalUtils.kt           # Civil date/time math, ISO-8601 & strftime formatting
+│   └── XPathTemporal.kt           # Civil date/time math, ISO-8601 & strftime formatting
 ├── eval/
 │   └── XPathEvaluator.kt          # AST evaluator & equality predicate pushdown optimizer
 └── functions/
     ├── XPathFunctionRegistry.kt   # Complete XForms standard function library
-    ├── GeoUtils.kt                # WGS84 Haversine distance, spherical area & geofencing
-    └── CryptoAndPrngUtils.kt      # Pure-Kotlin MD5/SHA-1/SHA-256/384/512 & Park-Miller PRNG
+    ├── GeodesicCalculations.kt    # WGS84 Haversine distance, spherical area & geofencing
+    └── DigestAndPrng.kt           # Pure-Kotlin MD5/SHA-1/SHA-256/384/512 & Park-Miller PRNG
 ```
 
 ### Virtual Tree Navigation (`XPathNode`)

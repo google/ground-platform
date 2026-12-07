@@ -16,7 +16,7 @@ package org.openforis.collectone.core.forms.serialization.json
 import com.google.type.TimeOfDay
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 /** ISO 8601 and RFC 3339 text of dates, times of day, and timestamps in proto JSON. */
 internal object ProtoJsonTemporal {
@@ -28,13 +28,13 @@ internal object ProtoJsonTemporal {
     Regex("""^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:[Zz]|[+-]\d{2}:\d{2})$""")
 
   internal fun isIsoDateLiteral(str: String): Boolean =
-    ISO_DATE_REGEX.matches(str) && TemporalUtils.tryParseDate(str) != null
+    ISO_DATE_REGEX.matches(str) && XPathTemporal.tryParseDate(str) != null
 
   internal fun isIsoTimeLiteral(str: String): Boolean =
-    ISO_TIME_REGEX.matches(str) && TemporalUtils.tryParseTime(str) != null
+    ISO_TIME_REGEX.matches(str) && XPathTemporal.tryParseTime(str) != null
 
   internal fun isRfc3339TimestampLiteral(str: String): Boolean =
-    RFC3339_TIMESTAMP_REGEX.matches(str) && TemporalUtils.tryParseDate(str) != null
+    RFC3339_TIMESTAMP_REGEX.matches(str) && XPathTemporal.tryParseDate(str) != null
 
   internal fun looksLikeTemporalLiteral(str: String): Boolean =
     isIsoDateLiteral(str) || isIsoTimeLiteral(str) || isRfc3339TimestampLiteral(str)
@@ -58,11 +58,11 @@ internal object ProtoJsonTemporal {
     val nano = instant.getNano()
     val days = if (epochSec >= 0L) epochSec / 86400L else ((epochSec + 1L) / 86400L) - 1L
     val remSec = ((epochSec % 86400L) + 86400L) % 86400L
-    val date = TemporalUtils.epochDaysToDate(days)
+    val date = XPathTemporal.epochDaysToDate(days)
     val hours = (remSec / 3600L).toInt()
     val minutes = ((remSec % 3600L) / 60L).toInt()
     val seconds = (remSec % 60L).toInt()
-    val dateStr = TemporalUtils.formatDate(date)
+    val dateStr = XPathTemporal.formatDate(date)
     val timeStr =
       "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
     val fracStr =
@@ -78,9 +78,9 @@ internal object ProtoJsonTemporal {
   internal fun parseRfc3339Timestamp(str: String): Instant {
     val trimmed = str.trim()
     val date =
-      TemporalUtils.tryParseDate(trimmed)
+      XPathTemporal.tryParseDate(trimmed)
         ?: throw IllegalArgumentException("Invalid RFC 3339 timestamp: $str")
-    val baseDays = TemporalUtils.dateToEpochDays(date.year, date.month, date.day)
+    val baseDays = XPathTemporal.dateToEpochDays(date.year, date.month, date.day)
     if (!trimmed.contains('T') && !trimmed.contains('t')) {
       return ofEpochSecond(baseDays * 86400L, 0L)
     }
@@ -100,7 +100,7 @@ internal object ProtoJsonTemporal {
       timePart = afterT
     }
     val time =
-      TemporalUtils.tryParseTime(timePart)
+      XPathTemporal.tryParseTime(timePart)
         ?: throw IllegalArgumentException("Invalid time in RFC 3339 timestamp: $str")
     val epochSec =
       baseDays * 86400L + time.hours * 3600L + time.minutes * 60L + time.seconds.toLong() -

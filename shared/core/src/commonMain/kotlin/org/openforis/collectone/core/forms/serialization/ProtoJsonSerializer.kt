@@ -37,7 +37,7 @@ import org.openforis.collectone.core.forms.serialization.json.ProtoJsonRecordEnc
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTemporal
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypeMapping
 import org.openforis.collectone.core.forms.serialization.json.ProtoJsonTypedValueDecoder
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 import org.openforis.collectone.core.proto.schema.CoreProtoSchema
 
 /**
@@ -168,7 +168,7 @@ object ProtoJsonSerializer {
       "google.type.Date" to
         typeMapping(
           Date.ADAPTER,
-          toJson = { date, _ -> JsonPrimitive(TemporalUtils.formatDate(date)) },
+          toJson = { date, _ -> JsonPrimitive(XPathTemporal.formatDate(date)) },
           fromJson = ProtoJsonTypedValueDecoder::decodeDateElement,
         ),
     )

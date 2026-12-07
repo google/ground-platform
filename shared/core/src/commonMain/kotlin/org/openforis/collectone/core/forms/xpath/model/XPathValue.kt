@@ -91,13 +91,13 @@ sealed interface XPathValue {
         when (unwrapped) {
           is DateVal -> TypedValue(date_value = unwrapped.value)
           is TimestampVal ->
-            TypedValue(date_value = TemporalUtils.epochDaysToDate(unwrapped.toNumber().toLong()))
+            TypedValue(date_value = XPathTemporal.epochDaysToDate(unwrapped.toNumber().toLong()))
           else -> {
-            val parsed = TemporalUtils.tryParseDate(unwrapped.toXPathString())
+            val parsed = XPathTemporal.tryParseDate(unwrapped.toXPathString())
             if (parsed != null) TypedValue(date_value = parsed)
             else {
               val num = unwrapped.toNumber()
-              if (!num.isNaN()) TypedValue(date_value = TemporalUtils.epochDaysToDate(num.toLong()))
+              if (!num.isNaN()) TypedValue(date_value = XPathTemporal.epochDaysToDate(num.toLong()))
               else null
             }
           }
@@ -107,7 +107,7 @@ sealed interface XPathValue {
         when (unwrapped) {
           is TimeVal -> TypedValue(time_value = unwrapped.value)
           else ->
-            TemporalUtils.tryParseTime(unwrapped.toXPathString())?.let {
+            XPathTemporal.tryParseTime(unwrapped.toXPathString())?.let {
               TypedValue(time_value = it)
             }
         }
@@ -116,11 +116,11 @@ sealed interface XPathValue {
         when (unwrapped) {
           is TimestampVal -> TypedValue(timestamp_value = unwrapped.value)
           is DateVal ->
-            TypedValue(timestamp_value = TemporalUtils.epochDaysToInstant(unwrapped.toNumber()))
+            TypedValue(timestamp_value = XPathTemporal.epochDaysToInstant(unwrapped.toNumber()))
           else -> {
-            val epochDays = TemporalUtils.tryParseToEpochDays(unwrapped.toXPathString())
+            val epochDays = XPathTemporal.tryParseToEpochDays(unwrapped.toXPathString())
             if (epochDays != null)
-              TypedValue(timestamp_value = TemporalUtils.epochDaysToInstant(epochDays))
+              TypedValue(timestamp_value = XPathTemporal.epochDaysToInstant(epochDays))
             else null
           }
         }
@@ -257,7 +257,7 @@ sealed interface XPathValue {
       trimmed.toDoubleOrNull()?.let {
         return it
       }
-      TemporalUtils.tryParseToEpochDays(trimmed)?.let {
+      XPathTemporal.tryParseToEpochDays(trimmed)?.let {
         return it
       }
       return Double.NaN
@@ -272,9 +272,9 @@ sealed interface XPathValue {
   data class DateVal(val value: Date) : XPathValue {
     override fun toBoolean(): Boolean = true
 
-    override fun toNumber(): Double = TemporalUtils.dateToEpochDays(value)
+    override fun toNumber(): Double = XPathTemporal.dateToEpochDays(value)
 
-    override fun toXPathString(): String = TemporalUtils.formatDate(value)
+    override fun toXPathString(): String = XPathTemporal.formatDate(value)
 
     override fun isEmptyValue(): Boolean = value.year == 0 && value.month == 0 && value.day == 0
   }
@@ -283,9 +283,9 @@ sealed interface XPathValue {
   data class TimeVal(val value: TimeOfDay) : XPathValue {
     override fun toBoolean(): Boolean = true
 
-    override fun toNumber(): Double = TemporalUtils.timeOfDayToDecimal(value)
+    override fun toNumber(): Double = XPathTemporal.timeOfDayToDecimal(value)
 
-    override fun toXPathString(): String = TemporalUtils.formatTime(value)
+    override fun toXPathString(): String = XPathTemporal.formatTime(value)
 
     override fun isEmptyValue(): Boolean = false
   }
@@ -294,9 +294,9 @@ sealed interface XPathValue {
   data class TimestampVal(val value: Instant) : XPathValue {
     override fun toBoolean(): Boolean = true
 
-    override fun toNumber(): Double = TemporalUtils.timestampToEpochDays(value)
+    override fun toNumber(): Double = XPathTemporal.timestampToEpochDays(value)
 
-    override fun toXPathString(): String = TemporalUtils.formatTimestamp(value)
+    override fun toXPathString(): String = XPathTemporal.formatTimestamp(value)
 
     override fun isEmptyValue(): Boolean = false
   }

@@ -29,7 +29,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * - `geofence(geopoint, geoshape)`
  * - `intersects(geoshape | geotrace)`
  */
-internal object GeoUtils {
+internal object GeodesicCalculations {
 
   // Standard WGS84 Equatorial Radius in meters used by JavaRosa / XForms
   const val EARTH_RADIUS_METERS = 6378137.0

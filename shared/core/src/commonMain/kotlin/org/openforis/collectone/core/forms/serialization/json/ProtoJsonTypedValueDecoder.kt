@@ -33,7 +33,7 @@ import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.forms.GeoTrace
 import openforis.collectone.v1.forms.TypedValue
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 /** Decodes the JSON of typed values: scalars, dates, times of day, timestamps, and geometries. */
 internal object ProtoJsonTypedValueDecoder {
@@ -127,8 +127,8 @@ internal object ProtoJsonTypedValueDecoder {
       return when (expectedType) {
         DataType.TYPE_STRING,
         DataType.TYPE_SELECT_ONE -> TypedValue(string_value = s)
-        DataType.TYPE_DATE -> TypedValue(date_value = TemporalUtils.tryParseDate(s))
-        DataType.TYPE_TIME -> TypedValue(time_value = TemporalUtils.tryParseTime(s))
+        DataType.TYPE_DATE -> TypedValue(date_value = XPathTemporal.tryParseDate(s))
+        DataType.TYPE_TIME -> TypedValue(time_value = XPathTemporal.tryParseTime(s))
         DataType.TYPE_DATETIME ->
           TypedValue(timestamp_value = ProtoJsonTemporal.parseRfc3339Timestamp(s))
         DataType.TYPE_INT32 -> TypedValue(int32_value = s.toIntOrNull())
@@ -139,11 +139,11 @@ internal object ProtoJsonTypedValueDecoder {
         else -> {
           when {
             ProtoJsonTemporal.isIsoDateLiteral(s) ->
-              TypedValue(date_value = TemporalUtils.tryParseDate(s))
+              TypedValue(date_value = XPathTemporal.tryParseDate(s))
             ProtoJsonTemporal.isRfc3339TimestampLiteral(s) ->
               TypedValue(timestamp_value = ProtoJsonTemporal.parseRfc3339Timestamp(s))
             ProtoJsonTemporal.isIsoTimeLiteral(s) ->
-              TypedValue(time_value = TemporalUtils.tryParseTime(s))
+              TypedValue(time_value = XPathTemporal.tryParseTime(s))
             else -> TypedValue(string_value = s)
           }
         }
@@ -287,7 +287,7 @@ internal object ProtoJsonTypedValueDecoder {
   internal fun decodeDateElement(element: JsonElement): Date? {
     return when (val el = element) {
       is JsonObject -> decodeDate(el)
-      is JsonPrimitive -> TemporalUtils.tryParseDate(el.content)
+      is JsonPrimitive -> XPathTemporal.tryParseDate(el.content)
       else -> null
     }
   }

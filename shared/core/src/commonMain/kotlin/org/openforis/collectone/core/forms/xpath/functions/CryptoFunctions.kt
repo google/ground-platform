@@ -23,18 +23,18 @@ internal object CryptoFunctions {
     define("uuid") {
       checkEagerArgCount(name, args, 0..1)
       val len = args.firstOrNull()?.toNumber()?.toInt()
-      XPathValue.Str(CryptoAndPrngUtils.generateUuidOrToken(len, context.randomSeed))
+      XPathValue.Str(DigestAndPrng.generateUuidOrToken(len, context.randomSeed))
     }
     define("digest") {
       checkEagerArgCount(name, args, 2..3)
       val payload = args[0].toXPathString()
       val algo = args[1].toXPathString()
       val encoding = args.getOrNull(2)?.toXPathString() ?: "hex"
-      XPathValue.Str(CryptoAndPrngUtils.digest(payload, algo, encoding))
+      XPathValue.Str(DigestAndPrng.digest(payload, algo, encoding))
     }
     define("base64-decode") {
       checkEagerArgCount(name, args, 1..1)
-      XPathValue.Str(CryptoAndPrngUtils.base64Decode(args[0].toXPathString()))
+      XPathValue.Str(DigestAndPrng.base64Decode(args[0].toXPathString()))
     }
   }
 }

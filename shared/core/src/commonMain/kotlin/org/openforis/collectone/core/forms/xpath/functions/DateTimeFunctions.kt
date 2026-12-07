@@ -15,7 +15,7 @@
 package org.openforis.collectone.core.forms.xpath.functions
 
 import kotlin.math.floor
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
 /** ODK date and time functions. */
@@ -27,13 +27,13 @@ internal object DateTimeFunctions {
       val epochMillis = context.clockEpochMillis()
       val localMillis = epochMillis + context.utcOffsetMillis(epochMillis)
       val epochDays = floor(localMillis / 86400000.0).toLong()
-      val date = TemporalUtils.epochDaysToDate(epochDays)
+      val date = XPathTemporal.epochDaysToDate(epochDays)
       XPathValue.DateVal(date)
     }
     define("now") {
       checkEagerArgCount(name, args, 0..0)
       val epochDays = context.clockEpochMillis() / 86400000.0
-      val instant = TemporalUtils.epochDaysToInstant(epochDays)
+      val instant = XPathTemporal.epochDaysToInstant(epochDays)
       XPathValue.TimestampVal(instant)
     }
     define("date") {
@@ -43,12 +43,12 @@ internal object DateTimeFunctions {
         is XPathValue.DateVal -> arg
         else -> {
           val str = arg.toXPathString()
-          TemporalUtils.tryParseDate(str)?.let {
+          XPathTemporal.tryParseDate(str)?.let {
             return@define XPathValue.DateVal(it)
           }
           val num = arg.toNumber()
           if (!num.isNaN()) {
-            XPathValue.DateVal(TemporalUtils.epochDaysToDate(floor(num).toLong()))
+            XPathValue.DateVal(XPathTemporal.epochDaysToDate(floor(num).toLong()))
           } else {
             XPathValue.Str("")
           }
@@ -61,11 +61,11 @@ internal object DateTimeFunctions {
       when (arg) {
         is XPathValue.TimestampVal -> arg
         is XPathValue.DateVal ->
-          XPathValue.TimestampVal(TemporalUtils.epochDaysToInstant(arg.toNumber()))
+          XPathValue.TimestampVal(XPathTemporal.epochDaysToInstant(arg.toNumber()))
         else -> {
-          val epochDays = TemporalUtils.tryParseToEpochDays(arg.toXPathString()) ?: arg.toNumber()
+          val epochDays = XPathTemporal.tryParseToEpochDays(arg.toXPathString()) ?: arg.toNumber()
           if (!epochDays.isNaN()) {
-            XPathValue.TimestampVal(TemporalUtils.epochDaysToInstant(epochDays))
+            XPathValue.TimestampVal(XPathTemporal.epochDaysToInstant(epochDays))
           } else {
             XPathValue.Str("")
           }
@@ -81,10 +81,10 @@ internal object DateTimeFunctions {
       checkEagerArgCount(name, args, 1..1)
       val arg = args[0].unwrapNodeSet()
       when (arg) {
-        is XPathValue.TimeVal -> XPathValue.Number(TemporalUtils.timeOfDayToDecimal(arg.value))
+        is XPathValue.TimeVal -> XPathValue.Number(XPathTemporal.timeOfDayToDecimal(arg.value))
         else -> {
-          val time = TemporalUtils.tryParseTime(arg.toXPathString())
-          if (time != null) XPathValue.Number(TemporalUtils.timeOfDayToDecimal(time))
+          val time = XPathTemporal.tryParseTime(arg.toXPathString())
+          if (time != null) XPathValue.Number(XPathTemporal.timeOfDayToDecimal(time))
           else XPathValue.Number(Double.NaN)
         }
       }
@@ -93,7 +93,7 @@ internal object DateTimeFunctions {
       checkEagerArgCount(name, args, 2..2)
       val epochDays = args[0].toNumber()
       val pattern = args[1].toXPathString()
-      XPathValue.Str(TemporalUtils.formatPattern(epochDays, pattern))
+      XPathValue.Str(XPathTemporal.formatPattern(epochDays, pattern))
     }
   }
 }

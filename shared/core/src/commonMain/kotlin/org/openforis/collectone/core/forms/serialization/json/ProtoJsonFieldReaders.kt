@@ -23,7 +23,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 internal fun JsonObject.getProtoStringOrNull(snakeName: String): String? =
   (getProtoElement(snakeName) as? JsonPrimitive)?.content
@@ -71,7 +71,7 @@ internal fun JsonObject.getProtoDate(snakeName: String): Date? =
 internal fun JsonObject.getProtoTimeOfDay(snakeName: String): TimeOfDay? {
   return when (val el = getProtoElement(snakeName)) {
     is JsonObject -> ProtoJsonTypedValueDecoder.decodeTimeOfDay(el)
-    is JsonPrimitive -> TemporalUtils.tryParseTime(el.content)
+    is JsonPrimitive -> XPathTemporal.tryParseTime(el.content)
     else -> null
   }
 }

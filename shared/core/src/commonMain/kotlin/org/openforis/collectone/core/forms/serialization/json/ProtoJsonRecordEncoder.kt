@@ -23,7 +23,7 @@ import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.TypedValue
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 /**
  * Encodes record nodes, field values, and typed values as the compact JSON of a record instance.
@@ -93,7 +93,7 @@ internal object ProtoJsonRecordEncoder {
       }
       msg.double_value != null -> formatDoublePrimitive(msg.double_value)
       msg.bool_value != null -> JsonPrimitive(msg.bool_value)
-      msg.date_value != null -> JsonPrimitive(TemporalUtils.formatDate(msg.date_value))
+      msg.date_value != null -> JsonPrimitive(XPathTemporal.formatDate(msg.date_value))
       msg.time_value != null -> JsonPrimitive(ProtoJsonTemporal.formatIsoTimeOfDay(msg.time_value))
       msg.timestamp_value != null ->
         JsonPrimitive(ProtoJsonTemporal.formatRfc3339Timestamp(msg.timestamp_value))

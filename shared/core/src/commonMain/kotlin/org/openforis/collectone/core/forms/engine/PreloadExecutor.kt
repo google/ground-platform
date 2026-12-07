@@ -24,7 +24,7 @@ import openforis.collectone.v1.forms.PreloadType
 import openforis.collectone.v1.forms.RecordMetadata
 import openforis.collectone.v1.forms.RecordNode
 import openforis.collectone.v1.forms.TypedValue
-import org.openforis.collectone.core.forms.xpath.model.TemporalUtils
+import org.openforis.collectone.core.forms.xpath.model.XPathTemporal
 
 /**
  * Fills `jr:preload` values and the OpenRosa `<orx:meta>` fields (`instanceID`, start/end times,
@@ -90,7 +90,7 @@ internal class PreloadExecutor(private val pass: EvaluationPass) {
     val localSeconds =
       floor((epochMillis + environment.utcOffsetMillis(epochMillis)) / 1000.0).toLong()
     val epochDays = floor(localSeconds / 86400.0).toLong()
-    val currentDate = TemporalUtils.epochDaysToDate(epochDays)
+    val currentDate = XPathTemporal.epochDaysToDate(epochDays)
     val remSec = ((localSeconds % 86400L) + 86400L) % 86400L
     val currentTime =
       TimeOfDay(

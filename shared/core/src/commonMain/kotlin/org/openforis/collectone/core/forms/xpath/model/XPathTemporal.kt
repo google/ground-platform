@@ -31,7 +31,7 @@ import org.openforis.collectone.core.forms.temporal.toProtoDate
  * arithmetic and XForms date formatting (`format-date`, `format-date-time`, `decimal-date-time`,
  * `decimal-time`, `today`, `now`).
  */
-internal object TemporalUtils {
+internal object XPathTemporal {
 
   private val SHORT_MONTH_NAMES =
     arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")

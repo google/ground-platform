@@ -88,7 +88,7 @@ internal object NodeSetFunctions {
         )
       }
       val seedStr = args.getOrNull(1)?.toXPathString()
-      val shuffled = CryptoAndPrngUtils.randomizeList(arg.nodes, seedStr, context.randomSeed)
+      val shuffled = DigestAndPrng.randomizeList(arg.nodes, seedStr, context.randomSeed)
       XPathValue.NodeSet(shuffled)
     }
   }

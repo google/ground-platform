@@ -22,19 +22,19 @@ internal object GeoFunctions {
   val table: Map<String, EagerXPathFunction> = xpathFunctionTable {
     define("area") {
       checkEagerArgCount(name, args, 1..1)
-      val points = GeoUtils.extractPoints(args[0])
-      XPathValue.Number(GeoUtils.calculateAreaSquareMeters(points))
+      val points = GeodesicCalculations.extractPoints(args[0])
+      XPathValue.Number(GeodesicCalculations.calculateAreaSquareMeters(points))
     }
     define("distance") {
       checkEagerArgCount(name, args, 1..Int.MAX_VALUE)
       if (args.size == 1) {
-        val points = GeoUtils.extractPoints(args[0])
-        XPathValue.Number(GeoUtils.totalDistanceMeters(points))
+        val points = GeodesicCalculations.extractPoints(args[0])
+        XPathValue.Number(GeodesicCalculations.totalDistanceMeters(points))
       } else {
         val points = mutableListOf<openforis.collectone.v1.forms.GeoPoint>()
         var missingArg = false
         for (arg in args) {
-          val extracted = GeoUtils.extractPoints(arg)
+          val extracted = GeodesicCalculations.extractPoints(arg)
           if (extracted.isEmpty()) {
             missingArg = true
             break
@@ -44,22 +44,23 @@ internal object GeoFunctions {
         if (missingArg || points.size < 2) {
           XPathValue.Number(0.0)
         } else {
-          XPathValue.Number(GeoUtils.totalDistanceMeters(points))
+          XPathValue.Number(GeodesicCalculations.totalDistanceMeters(points))
         }
       }
     }
     define("geofence") {
       checkEagerArgCount(name, args, 2..2)
-      val pt = GeoUtils.extractPoints(args[0]).firstOrNull()
-      val polygon = GeoUtils.extractPoints(args[1])
+      val pt = GeodesicCalculations.extractPoints(args[0]).firstOrNull()
+      val polygon = GeodesicCalculations.extractPoints(args[1])
       val inside =
-        if (pt != null && polygon.size >= 3) GeoUtils.isPointInPolygon(pt, polygon) else false
+        if (pt != null && polygon.size >= 3) GeodesicCalculations.isPointInPolygon(pt, polygon)
+        else false
       XPathValue.Bool(inside)
     }
     define("intersects") {
       checkEagerArgCount(name, args, 1..2)
-      val points = GeoUtils.extractPoints(args[0])
-      XPathValue.Bool(GeoUtils.hasSelfIntersection(points))
+      val points = GeodesicCalculations.extractPoints(args[0])
+      XPathValue.Bool(GeodesicCalculations.hasSelfIntersection(points))
     }
   }
 }
