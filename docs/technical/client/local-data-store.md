@@ -481,7 +481,7 @@ sync state behind it is kept on the device
     `OrganizationRepository`, and the signed-in user through `AuthRepository`;
     it generates sample plots with `GenerateSamplePlotsUseCase` and handles
     invites with `InviteCollaboratorUseCase`, and hands each Form to a
-    `FormEditorViewModel` (`FormEditorUiState` / `FormEditorActions`). Leaving
+    `FormEditorViewModel` (`FormEditorUiState` / `FormEditorActions.kt`). Leaving
     the editor after publishing or discarding is a `SurveyEditorEvent` the
     shell applies. `DataCollectionViewModel` (data collection: the selected
     record shown in the entity bottom sheet and the dashboard's details card,

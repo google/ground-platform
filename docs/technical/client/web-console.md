@@ -54,7 +54,7 @@ place; opening another page adds a browser history entry.
     `update`) for page changes; `WebNavigator` applies them to the back stack.
     ViewModel outcomes (opening an organization, publishing or closing the Survey
     editor, finishing or canceling the wizard) become page changes in
-    `navigation/WebNavigationRequests.kt`.
+    `navigation/NavigationRequest.kt`.
 -   **Browser history**: `BrowserHistoryBinding` writes each page's URL and stores
     the whole back stack with its history entry, so Back, Forward, and reloading
     restore it. `webApp` binds it to the browser window (`WindowBrowserHistory`);
@@ -127,7 +127,7 @@ accepts them; the page's URL stays, so it opens once they sign in and accept.
     linked Map layer or Data table) and records the purposes and programs
     (`SurveyDetails.purposeIds` / `programIds`, mirroring
     `SurveyDef.purpose_ids` / `program_ids`); **Skip** creates an empty
-    survey as before (`CreateSurveyUseCase`, `ui/dashboard/CreateSurveyDialog.kt`).
+    survey as before (`CreateSurveyUseCase`, `ui/surveys/CreateSurveyDialog.kt`).
     The new survey opens in the **Survey editor**. The organization page's
     **Create survey** uses the same dialog with the organization fixed.
 -   The Web dashboard and Survey editor redirect here when there is no survey
@@ -524,7 +524,7 @@ edits are ignored, **Publish changes** stays off, and the web toolbar's
 published state stamps the survey's closed time, records a `SURVEY_CLOSED`
 impact event covering its map features (counting plots that share a GeoID
 once), and then shows the inline **What happened with this data?** card
-(`ui/common/SurveyOutcomeCard.kt`): multi-select chips for the outcomes (*Not
+(`ui/surveyoutcome/SurveyOutcomeCard.kt`): multi-select chips for the outcomes (*Not
 yet* can't be combined with the others), an optional "Compared with your
 previous method, this took…" choice (less, about the same, or more time and
 cost), **Save**, and **Skip**. The survey is closed before the card appears,
@@ -586,7 +586,7 @@ regenerating, counted from `SurveyRepository`), invites go through
 `PlaceRepository` directly. The map inside the Map layer editor and the survey
 area **Draw** tab only need `MapFeatureEditor` (add a feature, replace its
 vertices), which `SurveyEditorActions` extends and the Draw tab backs with a
-scratch `DrawnPartsEditor`.
+scratch `SurveyAreaEditorViewModel.drawEditor`.
 
 The layer editor map and the survey area thumbnail are `AppMap`s from
 `shared/map`, like the survey map. Features are drawn as map style layers;
