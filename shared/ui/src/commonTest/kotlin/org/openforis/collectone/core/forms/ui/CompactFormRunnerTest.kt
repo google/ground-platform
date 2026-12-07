@@ -309,37 +309,7 @@ class CompactFormRunnerTest {
 
   @Test
   fun variantIncompatibility_marksQuestionsSkipped_andSkipsRequiredValidationOnVariant() {
-    val variantXml =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Variant Fallback</h:title>
-          <model>
-            <instance>
-              <data id="variant_fallback" version="1">
-                <species/>
-                <gps_point/>
-                <map_point/>
-                <tree_photo/>
-              </data>
-            </instance>
-            <bind nodeset="/data/species" type="string" required="true()"/>
-            <bind nodeset="/data/gps_point" type="geopoint" required="true()"/>
-            <bind nodeset="/data/map_point" type="geopoint"/>
-            <bind nodeset="/data/tree_photo" type="binary" required="true()"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/species"><label>Species</label></input>
-          <input ref="/data/gps_point"><label>GPS Stake</label></input>
-          <input ref="/data/map_point" appearance="placement-map"><label>Map Pin</label></input>
-          <upload ref="/data/tree_photo" mediatype="image/*"><label>Tree Photo</label></upload>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-    val formDef = XFormsXmlSerializer.deserializeFormDef(variantXml)
+    val formDef = variantFallbackFormDef()
 
     fun control(c: FormRunnerViewModel, path: String) =
       buildCompactFormItems(c.steps)
@@ -402,6 +372,17 @@ class CompactFormRunnerTest {
 
     // 3. Google Earth skips all geometry and media upload fields, allowing submission once
     // compatible required fields are answered.
+    assertGoogleEarthVariantSkipsIncompatibleQuestions(formDef, ::control)
+  }
+
+  private fun assertGoogleEarthVariantSkipsIncompatibleQuestions(
+    formDef: openforis.collectone.v1.forms.FormDef,
+    control:
+      (
+        FormRunnerViewModel,
+        String,
+      ) -> org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  ) {
     val earthController = FormRunnerViewModel(formDef = formDef, variant = FormVariant.GOOGLE_EARTH)
     earthController.updateString("/data/species", "Baobab")
     assertEquals(
@@ -436,4 +417,37 @@ class CompactFormRunnerTest {
     assertEquals(0, earthProgress.pending)
     assertIs<FinalizationResult.Success>(earthController.finalizeForm())
   }
+
+  private fun variantFallbackFormDef() =
+    XFormsXmlSerializer.deserializeFormDef(
+      """
+      <h:html xmlns="http://www.w3.org/2002/xforms"
+              xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Variant Fallback</h:title>
+          <model>
+            <instance>
+              <data id="variant_fallback" version="1">
+                <species/>
+                <gps_point/>
+                <map_point/>
+                <tree_photo/>
+              </data>
+            </instance>
+            <bind nodeset="/data/species" type="string" required="true()"/>
+            <bind nodeset="/data/gps_point" type="geopoint" required="true()"/>
+            <bind nodeset="/data/map_point" type="geopoint"/>
+            <bind nodeset="/data/tree_photo" type="binary" required="true()"/>
+          </model>
+        </h:head>
+        <h:body>
+          <input ref="/data/species"><label>Species</label></input>
+          <input ref="/data/gps_point"><label>GPS Stake</label></input>
+          <input ref="/data/map_point" appearance="placement-map"><label>Map Pin</label></input>
+          <upload ref="/data/tree_photo" mediatype="image/*"><label>Tree Photo</label></upload>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+    )
 }

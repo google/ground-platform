@@ -109,13 +109,15 @@ internal object CascadingSelects {
             keptEditorChildValues(session.state, child, parentValues)
           isItemsetChild(child, canonicalChanged) -> keptItemsetChildValues(session.state, child)
           else -> null
-        } ?: continue
-      if (kept.isEmpty()) {
-        session.clearField(child.canonicalPath)
-      } else {
-        session.updateMultiSelect(child.canonicalPath, kept)
+        }
+      if (kept != null) {
+        if (kept.isEmpty()) {
+          session.clearField(child.canonicalPath)
+        } else {
+          session.updateMultiSelect(child.canonicalPath, kept)
+        }
+        pruneChildAnswers(session, child.canonicalPath, visited)
       }
-      pruneChildAnswers(session, child.canonicalPath, visited)
     }
   }
 
@@ -179,7 +181,7 @@ internal object CascadingSelects {
     val fresh =
       allControls(state.rootComponents).firstOrNull { it.canonicalPath == child.canonicalPath }
         ?: child
-    val current = selectedValues(state.fieldStates[fresh.canonicalPath] ?: return null)
+    val current = selectedValues(state.fieldStates[fresh.canonicalPath])
     if (current.isEmpty()) return null
     if (parentValues.isEmpty()) return emptyList()
     val isFilteredItemset =

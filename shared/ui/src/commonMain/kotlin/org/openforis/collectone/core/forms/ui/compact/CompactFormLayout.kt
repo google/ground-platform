@@ -116,14 +116,18 @@ class CompactFormLayoutState(
         status == CompactQuestionStatus.ANSWERED
     if (shouldCollapse) {
       expanded[path] = false
-    } else if (
-      autoCollapseOnAnswer &&
-        previous == CompactQuestionStatus.ANSWERED &&
-        (status == CompactQuestionStatus.PENDING || status == CompactQuestionStatus.INVALID)
-    ) {
+    } else if (shouldAutoReexpand(previous, status)) {
       expanded[path] = true
     }
     return shouldCollapse
+  }
+
+  private fun shouldAutoReexpand(
+    previous: CompactQuestionStatus?,
+    status: CompactQuestionStatus,
+  ): Boolean {
+    if (!autoCollapseOnAnswer || previous != CompactQuestionStatus.ANSWERED) return false
+    return status == CompactQuestionStatus.PENDING || status == CompactQuestionStatus.INVALID
   }
 
   fun isSkipped(path: String): Boolean = skipped[path] == true

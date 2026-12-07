@@ -47,117 +47,129 @@ internal object FormWizardSteps {
    */
   fun buildSteps(state: FormState): List<FormWizardStep> {
     val result = mutableListOf<FormWizardStep>()
-
-    fun visitComponents(
-      components: List<ComponentState>,
-      breadcrumbs: List<String>,
-      repeatContext: RepeatStepContext?,
-    ) {
-      for (component in components) {
-        if (!component.isRelevant) continue
-        when (component) {
-          is ComponentState.ControlState -> {
-            result.add(
-              FormWizardStep.QuestionStep(
-                stepKey = component.canonicalPath,
-                breadcrumbs = breadcrumbs,
-                repeatContext = repeatContext,
-                control = component,
-              )
-            )
-          }
-          is ComponentState.GroupState -> {
-            val groupTitle =
-              component.label?.text?.takeIf { it.isNotBlank() }
-                ?: component.canonicalPath.substringAfterLast('/').takeIf { it.isNotBlank() }
-            val nextBreadcrumbs = if (groupTitle != null) breadcrumbs + groupTitle else breadcrumbs
-            val isFieldList = "field-list" in appearanceTokens(component.appearance)
-            if (isFieldList) {
-              val directControls = collectRelevantControls(component.children)
-              if (directControls.isNotEmpty()) {
-                result.add(
-                  FormWizardStep.FieldListGroupStep(
-                    stepKey = "group:${component.canonicalPath}",
-                    groupLabel = groupTitle,
-                    breadcrumbs = breadcrumbs,
-                    repeatContext = repeatContext,
-                    controls = directControls,
-                  )
-                )
-              }
-            } else {
-              visitComponents(component.children, nextBreadcrumbs, repeatContext)
-            }
-          }
-          is ComponentState.RepeatGroupState -> {
-            val repeatTitle =
-              component.label?.text?.takeIf { it.isNotBlank() }
-                ?: component.canonicalPath.substringAfterLast('/')
-            val relevantInstances = component.instances.filter { it.isRelevant }
-
-            for (instance in relevantInstances) {
-              val instanceTitle = repeatInstanceTitle(instance, repeatTitle)
-              val instanceContext =
-                RepeatStepContext(
-                  repeatGroupPath = component.canonicalPath,
-                  repeatGroupLabel = repeatTitle,
-                  instancePath = instance.canonicalPath,
-                  repeatIndex = instance.repeatIndex,
-                  totalInstances = relevantInstances.size,
-                  instanceLabel = instanceTitle,
-                  canAddInstance = component.canAddInstance,
-                  canRemoveInstance = component.canRemoveInstance,
-                  targetCount = component.targetCount,
-                )
-              visitComponents(
-                components = instance.children,
-                breadcrumbs = breadcrumbs + instanceTitle,
-                repeatContext = instanceContext,
-              )
-            }
-
-            val summaries = relevantInstances.map { instance ->
-              val instTitle = repeatInstanceTitle(instance, repeatTitle)
-              val controls = collectEntryControls(instance.children)
-              val answeredValues = controls.mapNotNull { formatControlPreview(it) }
-              RepeatInstanceSummary(
-                repeatIndex = instance.repeatIndex,
-                title = instTitle,
-                previewParts = answeredValues.take(3),
-                instancePath = instance.canonicalPath,
-                answeredCount = answeredValues.size,
-                status = RepeatEntryStatus.of(controls),
-              )
-            }
-
-            // Always provide a RepeatHubStep if the user can add/remove instances or if 0
-            // instances exist
-            if (
-              component.canAddInstance || component.canRemoveInstance || relevantInstances.isEmpty()
-            ) {
-              result.add(
-                FormWizardStep.RepeatHubStep(
-                  stepKey = "repeat-hub:${component.canonicalPath}",
-                  title = FormUiText.Verbatim("$repeatTitle (${relevantInstances.size})"),
-                  breadcrumbs = breadcrumbs,
-                  repeatContext = repeatContext,
-                  repeatGroup = component,
-                  summaries = summaries,
-                )
-              )
-            }
-          }
-        }
-      }
-    }
-
     visitComponents(
       components = state.rootComponents,
       breadcrumbs = emptyList(),
       repeatContext = null,
+      result = result,
     )
     result.add(FormWizardStep.SummaryStep())
     return result
+  }
+
+  private fun visitComponents(
+    components: List<ComponentState>,
+    breadcrumbs: List<String>,
+    repeatContext: RepeatStepContext?,
+    result: MutableList<FormWizardStep>,
+  ) {
+    for (component in components) {
+      if (!component.isRelevant) continue
+      when (component) {
+        is ComponentState.ControlState ->
+          result.add(
+            FormWizardStep.QuestionStep(
+              stepKey = component.canonicalPath,
+              breadcrumbs = breadcrumbs,
+              repeatContext = repeatContext,
+              control = component,
+            )
+          )
+        is ComponentState.GroupState -> visitGroup(component, breadcrumbs, repeatContext, result)
+        is ComponentState.RepeatGroupState ->
+          visitRepeatGroup(component, breadcrumbs, repeatContext, result)
+      }
+    }
+  }
+
+  private fun visitGroup(
+    component: ComponentState.GroupState,
+    breadcrumbs: List<String>,
+    repeatContext: RepeatStepContext?,
+    result: MutableList<FormWizardStep>,
+  ) {
+    val groupTitle =
+      component.label?.text?.takeIf { it.isNotBlank() }
+        ?: component.canonicalPath.substringAfterLast('/').takeIf { it.isNotBlank() }
+    val nextBreadcrumbs = if (groupTitle != null) breadcrumbs + groupTitle else breadcrumbs
+    if ("field-list" in appearanceTokens(component.appearance)) {
+      val directControls = collectRelevantControls(component.children)
+      if (directControls.isNotEmpty()) {
+        result.add(
+          FormWizardStep.FieldListGroupStep(
+            stepKey = "group:${component.canonicalPath}",
+            groupLabel = groupTitle,
+            breadcrumbs = breadcrumbs,
+            repeatContext = repeatContext,
+            controls = directControls,
+          )
+        )
+      }
+    } else {
+      visitComponents(component.children, nextBreadcrumbs, repeatContext, result)
+    }
+  }
+
+  private fun visitRepeatGroup(
+    component: ComponentState.RepeatGroupState,
+    breadcrumbs: List<String>,
+    repeatContext: RepeatStepContext?,
+    result: MutableList<FormWizardStep>,
+  ) {
+    val repeatTitle =
+      component.label?.text?.takeIf { it.isNotBlank() }
+        ?: component.canonicalPath.substringAfterLast('/')
+    val relevantInstances = component.instances.filter { it.isRelevant }
+
+    for (instance in relevantInstances) {
+      val instanceTitle = repeatInstanceTitle(instance, repeatTitle)
+      val instanceContext =
+        RepeatStepContext(
+          repeatGroupPath = component.canonicalPath,
+          repeatGroupLabel = repeatTitle,
+          instancePath = instance.canonicalPath,
+          repeatIndex = instance.repeatIndex,
+          totalInstances = relevantInstances.size,
+          instanceLabel = instanceTitle,
+          canAddInstance = component.canAddInstance,
+          canRemoveInstance = component.canRemoveInstance,
+          targetCount = component.targetCount,
+        )
+      visitComponents(
+        components = instance.children,
+        breadcrumbs = breadcrumbs + instanceTitle,
+        repeatContext = instanceContext,
+        result = result,
+      )
+    }
+
+    val summaries = relevantInstances.map { instance ->
+      val instTitle = repeatInstanceTitle(instance, repeatTitle)
+      val controls = collectEntryControls(instance.children)
+      val answeredValues = controls.mapNotNull { formatControlPreview(it) }
+      RepeatInstanceSummary(
+        repeatIndex = instance.repeatIndex,
+        title = instTitle,
+        previewParts = answeredValues.take(3),
+        instancePath = instance.canonicalPath,
+        answeredCount = answeredValues.size,
+        status = RepeatEntryStatus.of(controls),
+      )
+    }
+
+    // Always provide a RepeatHubStep if the user can add/remove instances or if 0 instances exist
+    if (component.canAddInstance || component.canRemoveInstance || relevantInstances.isEmpty()) {
+      result.add(
+        FormWizardStep.RepeatHubStep(
+          stepKey = "repeat-hub:${component.canonicalPath}",
+          title = FormUiText.Verbatim("$repeatTitle (${relevantInstances.size})"),
+          breadcrumbs = breadcrumbs,
+          repeatContext = repeatContext,
+          repeatGroup = component,
+          summaries = summaries,
+        )
+      )
+    }
   }
 
   /**
@@ -187,63 +199,61 @@ internal object FormWizardSteps {
   private fun formatControlPreviewText(control: ComponentState.ControlState): String? {
     val value = control.fieldState.value ?: return null
     val scalar = value.scalar_value
-    if (scalar != null) {
-      val str = scalar.string_value?.trim()
-      if (!str.isNullOrBlank()) {
-        val matchingOpt = control.options.firstOrNull { it.value == str }
-        return matchingOpt?.label?.text?.ifBlank { str } ?: str
-      }
-      if (scalar.int32_value != null) return scalar.int32_value.toString()
-      if (scalar.int64_value != null) return scalar.int64_value.toString()
-      val d = scalar.double_value
-      if (d != null) {
-        return if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
-      }
-      if (scalar.bool_value != null) return null
-      val date = scalar.date_value
-      if (date != null) {
-        return if (date.year > 0) {
-          "${date.year.toString().padStart(4, '0')}-${date.month.toString().padStart(2, '0')}-${date.day.toString().padStart(2, '0')}"
-        } else {
-          null
-        }
-      }
-      scalar.time_value?.let {
-        return formatIsoTime(it)
-      }
-      scalar.timestamp_value?.let {
-        return formatIsoInstant(it)
-      }
-      if (
-        scalar.geopoint_value != null ||
-          scalar.geotrace_value != null ||
-          scalar.geoshape_value != null
-      ) {
-        return null
-      }
+    if (scalar != null) return formatScalarPreviewText(control, scalar)
+    return formatListPreviewText(control, value.list_value)
+  }
+
+  private fun formatScalarPreviewText(
+    control: ComponentState.ControlState,
+    scalar: openforis.collectone.v1.forms.TypedValue,
+  ): String? {
+    val str = scalar.string_value?.trim()?.takeIf { it.isNotBlank() }
+    val strLabel = str?.let { s ->
+      control.options.firstOrNull { it.value == s }?.label?.text?.ifBlank { s } ?: s
     }
-    val list = value.list_value
-    if (list != null && list.values.isNotEmpty()) {
-      val labels =
-        list.values.mapNotNull { item ->
-          val v = item.string_value ?: return@mapNotNull null
-          control.options.firstOrNull { it.value == v }?.label?.text?.ifBlank { v } ?: v
-        }
-      if (labels.isNotEmpty()) return labels.joinToString(", ")
-    }
-    return null
+    return strLabel
+      ?: scalar.int32_value?.toString()
+      ?: scalar.int64_value?.toString()
+      ?: scalar.double_value?.let(::formatPreviewDouble)
+      ?: scalar.date_value?.let(::formatPreviewDate)
+      ?: scalar.time_value?.let(::formatIsoTime)
+      ?: scalar.timestamp_value?.let(::formatIsoInstant)
+  }
+
+  private fun formatPreviewDouble(d: Double): String =
+    if (d % 1.0 == 0.0) d.toLong().toString() else d.toString()
+
+  private fun formatPreviewDate(date: com.google.type.Date): String? =
+    date
+      .takeIf { it.year > 0 }
+      ?.let {
+        "${it.year.toString().padStart(4, '0')}-${it.month.toString().padStart(2, '0')}-${it.day.toString().padStart(2, '0')}"
+      }
+
+  private fun formatListPreviewText(
+    control: ComponentState.ControlState,
+    list: openforis.collectone.v1.forms.TypedValueList?,
+  ): String? {
+    if (list == null || list.values.isEmpty()) return null
+    val labels =
+      list.values.mapNotNull { item ->
+        val v = item.string_value ?: return@mapNotNull null
+        control.options.firstOrNull { it.value == v }?.label?.text?.ifBlank { v } ?: v
+      }
+    return labels.takeIf { it.isNotEmpty() }?.joinToString(", ")
   }
 
   /** Preview of [control]'s answer for values shown as a translated label (booleans, geometry). */
   private fun formatControlPreviewLabel(control: ComponentState.ControlState): StringResource? {
     val scalar = control.fieldState.value?.scalar_value ?: return null
-    scalar.bool_value?.let {
-      return if (it) Res.string.forms_yes else Res.string.forms_no
+    return when {
+      scalar.bool_value != null ->
+        if (scalar.bool_value == true) Res.string.forms_yes else Res.string.forms_no
+      scalar.geopoint_value != null -> Res.string.forms_preview_location_recorded
+      scalar.geotrace_value != null -> Res.string.forms_preview_trace_recorded
+      scalar.geoshape_value != null -> Res.string.forms_preview_shape_recorded
+      else -> null
     }
-    if (scalar.geopoint_value != null) return Res.string.forms_preview_location_recorded
-    if (scalar.geotrace_value != null) return Res.string.forms_preview_trace_recorded
-    if (scalar.geoshape_value != null) return Res.string.forms_preview_shape_recorded
-    return null
   }
 
   private fun collectRelevantControls(

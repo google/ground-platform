@@ -119,171 +119,231 @@ fun MobileFormRunner(
             subtitle =
               headerContext
                 ?: {
-                  Text(
-                    text =
-                      if (currentStep is FormWizardStep.SummaryStep) {
-                        pluralStringResource(
-                          Res.plurals.forms_review_and_finalize_summary,
-                          uiState.totalQuestionSteps,
-                          uiState.totalQuestionSteps,
-                        )
-                      } else {
-                        stringResource(Res.string.forms_step_of_total, stepIndex + 1, totalSteps)
-                      },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                  MobileFormDefaultSubtitle(
+                    currentStep = currentStep,
+                    stepIndex = stepIndex,
+                    totalSteps = totalSteps,
+                    totalQuestionSteps = uiState.totalQuestionSteps,
                   )
                 },
           ) {
             if (state.availableLanguages.size > 1) {
-              Row(
-                modifier =
-                  Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Icon(
-                  imageVector = LanguageIcon,
-                  contentDescription = stringResource(Res.string.forms_language),
-                  tint = onAppBarSecondary,
-                  modifier = Modifier.size(18.dp),
-                )
-                state.availableLanguages.forEach { lang ->
-                  val isActive = lang == state.activeLanguage
-                  FilterChip(
-                    selected = isActive,
-                    onClick = { controller.setLanguage(lang) },
-                    colors =
-                      androidx.compose.material3.FilterChipDefaults.filterChipColors(
-                        containerColor = appBarTonalContainer,
-                        labelColor = onAppBar,
-                        // Selected chips invert: the on-color becomes the fill, so the label has to
-                        // switch back to the bar's own color to stay legible.
-                        selectedContainerColor = onAppBar,
-                        selectedLabelColor = colors.primary,
-                      ),
-                    elevation =
-                      androidx.compose.material3.FilterChipDefaults.filterChipElevation(
-                        elevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp,
-                        draggedElevation = 0.dp,
-                        disabledElevation = 0.dp,
-                      ),
-                    label = {
-                      Text(
-                        text = lang,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        softWrap = false,
-                      )
-                    },
-                  )
-                }
-              }
+              MobileLanguageChipBar(
+                languages = state.availableLanguages,
+                activeLanguage = state.activeLanguage,
+                onSelectLanguage = controller::setLanguage,
+              )
             }
           }
           belowHeader?.invoke()
         }
       },
       bottomBar = {
-        MobileFormBottomBar(
-          backLabel = stringResource(Res.string.forms_back),
-          canGoBack = uiState.canGoBack,
-          onBack = { controller.previousStep() },
-          stepCounter = stringResource(Res.string.forms_step_counter, stepIndex + 1, totalSteps),
-          stepCounterDescription = stringResource(Res.string.forms_steps_count, totalSteps),
-          onOpenSteps = { controller.openOverview() },
-        ) {
-          if (currentStep is FormWizardStep.SummaryStep) {
-            MobileFormPrimaryButton(
-              label = stringResource(Res.string.forms_submit),
-              onClick = {
-                val res = controller.finalizeForm()
-                if (res is FinalizationResult.Success) {
-                  onSubmitted?.invoke(res)
-                }
-              },
-            )
-          } else {
-            // Next is the only way forward: it moves past an optional question left empty, and
-            // stays on a question whose answer is missing (when required) or invalid.
-            val isLastQuestionBeforeSummary = stepIndex == totalSteps - 2
-            MobileFormPrimaryButton(
-              label =
-                stringResource(
-                  if (isLastQuestionBeforeSummary) Res.string.forms_review
-                  else Res.string.forms_next
-                ),
-              onClick = { controller.nextStep(enforceValidation = true) },
-              enabled = !controller.isCurrentStepWaitingForLocationCapture,
-              showArrow = true,
-            )
-          }
-        }
+        MobileFormRunnerBottomBar(
+          uiState = uiState,
+          stepIndex = stepIndex,
+          totalSteps = totalSteps,
+          controller = controller,
+          onSubmitted = onSubmitted,
+        )
       },
     ) { innerPadding ->
-      Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-        // Inside a repeat entry, the entry's header (with its own actions) spans the screen and
-        // stays put above the step while the step scrolls.
-        val repeatContext = currentStep.repeatContext
-        if (repeatContext != null) {
-          RepeatEntryBar(
-            breadcrumbs = currentStep.breadcrumbs,
-            repeatContext = repeatContext,
-            controller = controller,
-          )
-        }
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-          // A map question takes the whole area between the bars instead of scrolling in it,
-          // unless the area is too short to leave the map a useful height.
-          val isImmersive =
-            isImmersiveQuestionStep(currentStep, uiState.variant) &&
-              maxHeight >= MinImmersiveStepHeight
-          if (isImmersive && currentStep is FormWizardStep.QuestionStep) {
-            CompositionLocalProvider(
-              LocalImmersiveQuestionLayout provides ImmersiveQuestionLayout(StepMargin)
-            ) {
-              Column(
-                modifier = Modifier.fillMaxSize().padding(StepMargin),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-              ) {
-                if (repeatContext == null && currentStep.breadcrumbs.isNotEmpty()) {
-                  BreadcrumbBar(breadcrumbs = currentStep.breadcrumbs)
-                }
-                QuestionControlCard(
-                  control = currentStep.control,
-                  controller = controller,
-                  showValidationErrors = uiState.showCurrentStepValidationWarning,
-                  modifier = Modifier.weight(1f),
-                )
-                StepBlockerNotice(uiState = uiState)
-              }
-            }
-          } else {
-            Column(
-              modifier =
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(StepMargin),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              // The groups enclosing a step outside any repeat entry.
-              if (repeatContext == null && currentStep.breadcrumbs.isNotEmpty()) {
-                BreadcrumbBar(breadcrumbs = currentStep.breadcrumbs)
-              }
-              StepContent(step = currentStep, controller = controller, uiState = uiState)
-              StepBlockerNotice(uiState = uiState)
-            }
-          }
-        }
-      }
+      MobileFormRunnerBody(
+        uiState = uiState,
+        controller = controller,
+        modifier = Modifier.fillMaxSize().padding(innerPadding),
+      )
     }
     if (uiState.isOverviewOpen) {
       ModalBottomSheetOverlay(onDismissRequest = { controller.closeOverview() }) {
         StepListSheetContent(controller = controller)
+      }
+    }
+  }
+}
+
+@Composable
+private fun MobileFormDefaultSubtitle(
+  currentStep: FormWizardStep,
+  stepIndex: Int,
+  totalSteps: Int,
+  totalQuestionSteps: Int,
+) {
+  Text(
+    text =
+      if (currentStep is FormWizardStep.SummaryStep) {
+        pluralStringResource(
+          Res.plurals.forms_review_and_finalize_summary,
+          totalQuestionSteps,
+          totalQuestionSteps,
+        )
+      } else {
+        stringResource(Res.string.forms_step_of_total, stepIndex + 1, totalSteps)
+      },
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+  )
+}
+
+@Composable
+private fun MobileLanguageChipBar(
+  languages: List<String>,
+  activeLanguage: String,
+  onSelectLanguage: (String) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val onAppBar = colors.onPrimary
+  val onAppBarSecondary = colors.onPrimary.copy(alpha = 0.80f)
+  val appBarTonalContainer = colors.onPrimary.copy(alpha = 0.16f)
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .horizontalScroll(rememberScrollState())
+        .padding(horizontal = 16.dp, vertical = 4.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Icon(
+      imageVector = LanguageIcon,
+      contentDescription = stringResource(Res.string.forms_language),
+      tint = onAppBarSecondary,
+      modifier = Modifier.size(18.dp),
+    )
+    languages.forEach { lang ->
+      FilterChip(
+        selected = lang == activeLanguage,
+        onClick = { onSelectLanguage(lang) },
+        colors =
+          androidx.compose.material3.FilterChipDefaults.filterChipColors(
+            containerColor = appBarTonalContainer,
+            labelColor = onAppBar,
+            // Selected chips invert: the on-color becomes the fill, so the label has to switch
+            // back to the bar's own color to stay legible.
+            selectedContainerColor = onAppBar,
+            selectedLabelColor = colors.primary,
+          ),
+        elevation =
+          androidx.compose.material3.FilterChipDefaults.filterChipElevation(
+            elevation = 0.dp,
+            pressedElevation = 0.dp,
+            focusedElevation = 0.dp,
+            hoveredElevation = 0.dp,
+            draggedElevation = 0.dp,
+            disabledElevation = 0.dp,
+          ),
+        label = {
+          Text(
+            text = lang,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
+          )
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun MobileFormRunnerBottomBar(
+  uiState: FormRunnerUiState,
+  stepIndex: Int,
+  totalSteps: Int,
+  controller: FormRunnerViewModel,
+  onSubmitted: ((FinalizationResult.Success) -> Unit)?,
+) {
+  MobileFormBottomBar(
+    backLabel = stringResource(Res.string.forms_back),
+    canGoBack = uiState.canGoBack,
+    onBack = { controller.previousStep() },
+    stepCounter = stringResource(Res.string.forms_step_counter, stepIndex + 1, totalSteps),
+    stepCounterDescription = stringResource(Res.string.forms_steps_count, totalSteps),
+    onOpenSteps = { controller.openOverview() },
+  ) {
+    if (uiState.currentStep is FormWizardStep.SummaryStep) {
+      MobileFormPrimaryButton(
+        label = stringResource(Res.string.forms_submit),
+        onClick = {
+          val res = controller.finalizeForm()
+          if (res is FinalizationResult.Success) {
+            onSubmitted?.invoke(res)
+          }
+        },
+      )
+    } else {
+      // Next is the only way forward: it moves past an optional question left empty, and stays on
+      // a question whose answer is missing (when required) or invalid.
+      val isLastQuestionBeforeSummary = stepIndex == totalSteps - 2
+      MobileFormPrimaryButton(
+        label =
+          stringResource(
+            if (isLastQuestionBeforeSummary) Res.string.forms_review else Res.string.forms_next
+          ),
+        onClick = { controller.nextStep(enforceValidation = true) },
+        enabled = !controller.isCurrentStepWaitingForLocationCapture,
+        showArrow = true,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MobileFormRunnerBody(
+  uiState: FormRunnerUiState,
+  controller: FormRunnerViewModel,
+  modifier: Modifier = Modifier,
+) {
+  val currentStep = uiState.currentStep
+  Column(modifier = modifier) {
+    // Inside a repeat entry, the entry's header (with its own actions) spans the screen and stays
+    // put above the step while the step scrolls.
+    val repeatContext = currentStep.repeatContext
+    if (repeatContext != null) {
+      RepeatEntryBar(
+        breadcrumbs = currentStep.breadcrumbs,
+        repeatContext = repeatContext,
+        controller = controller,
+      )
+    }
+    BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+      // A map question takes the whole area between the bars instead of scrolling in it, unless the
+      // area is too short to leave the map a useful height.
+      val isImmersive =
+        isImmersiveQuestionStep(currentStep, uiState.variant) && maxHeight >= MinImmersiveStepHeight
+      if (isImmersive && currentStep is FormWizardStep.QuestionStep) {
+        CompositionLocalProvider(
+          LocalImmersiveQuestionLayout provides ImmersiveQuestionLayout(StepMargin)
+        ) {
+          Column(
+            modifier = Modifier.fillMaxSize().padding(StepMargin),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            if (repeatContext == null && currentStep.breadcrumbs.isNotEmpty()) {
+              BreadcrumbBar(breadcrumbs = currentStep.breadcrumbs)
+            }
+            QuestionControlCard(
+              control = currentStep.control,
+              controller = controller,
+              showValidationErrors = uiState.showCurrentStepValidationWarning,
+              modifier = Modifier.weight(1f),
+            )
+            StepBlockerNotice(uiState = uiState)
+          }
+        }
+      } else {
+        Column(
+          modifier =
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(StepMargin),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          // The groups enclosing a step outside any repeat entry.
+          if (repeatContext == null && currentStep.breadcrumbs.isNotEmpty()) {
+            BreadcrumbBar(breadcrumbs = currentStep.breadcrumbs)
+          }
+          StepContent(step = currentStep, controller = controller, uiState = uiState)
+          StepBlockerNotice(uiState = uiState)
+        }
       }
     }
   }

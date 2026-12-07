@@ -14,7 +14,6 @@
 package org.openforis.collectone.core.forms.ui.choice
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -38,15 +36,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.core.forms.model.ResolvedChoiceOption
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
@@ -191,16 +185,7 @@ private fun LikertChoiceCardRow(
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
-  val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"])
-  val colorStyle = choiceColor?.let {
-    ChoiceImageRegistry.choiceOptionColorStyle(
-      choiceColor = it,
-      isSelected = isSelected,
-      surfaceColor = colors.surfaceContainerLow,
-      onSurfaceColor = colors.onSurface,
-      tintContainer = false,
-    )
-  }
+  val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
       imageUri = option.label.media?.image_uri,
@@ -214,11 +199,8 @@ private fun LikertChoiceCardRow(
     modifier =
       Modifier.fillMaxWidth()
         .then(
-          if (colorStyle != null) {
-            Modifier.testTag("choice-color-card-${option.value}")
-          } else {
-            Modifier
-          }
+          if (colorStyle != null) Modifier.testTag("choice-color-card-${option.value}")
+          else Modifier
         ),
     shape = MaterialTheme.shapes.medium,
     colors =
@@ -238,52 +220,18 @@ private fun LikertChoiceCardRow(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
-        modifier =
-          Modifier.weight(1f)
-            .padding(
-              start = 12.dp,
-              end = 12.dp,
-              top = 9.dp,
-              bottom = 9.dp,
-            ),
+        modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Surface(
-          modifier =
-            Modifier.size(28.dp)
-              .then(
-                if (colorStyle != null) {
-                  Modifier.testTag("choice-color-swatch-${option.value}")
-                } else {
-                  Modifier
-                }
-              ),
-          shape = CircleShape,
-          color = optionColors.badgeContainer,
-          contentColor = optionColors.badgeContent,
-          border = optionColors.badgeBorder?.let { BorderStroke(1.dp, it) },
-        ) {
-          Box(contentAlignment = Alignment.Center) {
-            Text(
-              text = stepNumber.toString(),
-              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-              color = optionColors.badgeContent,
-              maxLines = 1,
-              softWrap = false,
-            )
-          }
-        }
+        LikertStepBadge(
+          stepNumber = stepNumber,
+          optionValue = option.value,
+          optionColors = optionColors,
+          hasColorStyle = colorStyle != null,
+        )
         if (choiceBitmap != null) {
-          Image(
-            bitmap = choiceBitmap,
-            contentDescription = displayLabel,
-            contentScale = ContentScale.Crop,
-            modifier =
-              Modifier.size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)),
-          )
+          ChoiceThumbnailImage(choiceBitmap, displayLabel)
         }
         Column(
           modifier = Modifier.weight(1f),
@@ -304,34 +252,42 @@ private fun LikertChoiceCardRow(
               color = optionColors.supporting,
             )
           }
-          val media = option.label.media
-          if (media != null) {
-            val showImageBadge = choiceBitmap == null && media.image_uri.isNotBlank()
-            val hasBadges =
-              showImageBadge ||
-                media.big_image_uri.isNotBlank() ||
-                media.audio_uri.isNotBlank() ||
-                media.video_uri.isNotBlank()
-            if (hasBadges) {
-              Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (showImageBadge) {
-                  TonalBadge(media.image_uri, BadgeTone.PRIMARY)
-                }
-                if (media.big_image_uri.isNotBlank()) {
-                  TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
-                }
-                if (media.audio_uri.isNotBlank()) {
-                  TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
-                }
-                if (media.video_uri.isNotBlank()) {
-                  TonalBadge(media.video_uri, BadgeTone.TERTIARY)
-                }
-              }
-            }
+          option.label.media?.let { media ->
+            ChoiceMediaBadges(media = media, hasBitmap = choiceBitmap != null)
           }
         }
         if (isSelected) SelectedChoiceCheckMark()
       }
+    }
+  }
+}
+
+@Composable
+private fun LikertStepBadge(
+  stepNumber: Int,
+  optionValue: String,
+  optionColors: LikertOptionColors,
+  hasColorStyle: Boolean,
+) {
+  Surface(
+    modifier =
+      Modifier.size(28.dp)
+        .then(
+          if (hasColorStyle) Modifier.testTag("choice-color-swatch-$optionValue") else Modifier
+        ),
+    shape = CircleShape,
+    color = optionColors.badgeContainer,
+    contentColor = optionColors.badgeContent,
+    border = optionColors.badgeBorder?.let { BorderStroke(1.dp, it) },
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Text(
+        text = stepNumber.toString(),
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+        color = optionColors.badgeContent,
+        maxLines = 1,
+        softWrap = false,
+      )
     }
   }
 }

@@ -33,16 +33,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
-/** Semantic tonal color roles for M3 pill badges and status indicators. */
-enum class BadgeTone {
-  PRIMARY,
-  SECONDARY,
-  TERTIARY,
-  WARNING,
-  ERROR,
-  NEUTRAL,
-}
-
 /** Reusable Material 3 tonal pill badge backed by `MaterialTheme.colorScheme` container roles. */
 @Composable
 fun TonalBadge(

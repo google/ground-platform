@@ -86,69 +86,82 @@ internal fun StepListSheetContent(controller: FormRunnerViewModel) {
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       uiState.steps.forEachIndexed { idx, step ->
-        val isCurrent = idx == uiState.currentStepIndex
-        OutlinedCard(
+        StepListRowCard(
+          index = idx,
+          step = step,
+          isCurrent = idx == uiState.currentStepIndex,
           onClick = { controller.jumpToStep(idx) },
-          modifier = Modifier.fillMaxWidth(),
-          shape = MaterialTheme.shapes.medium,
-          colors =
-            CardDefaults.outlinedCardColors(
-              containerColor =
-                if (isCurrent) colors.primaryContainer else colors.surfaceContainerLowest,
-              contentColor = if (isCurrent) colors.onPrimaryContainer else colors.onSurface,
-            ),
-          border =
-            BorderStroke(
-              width = if (isCurrent) 2.dp else 1.dp,
-              color = if (isCurrent) colors.primary else colors.outlineVariant,
-            ),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Column(modifier = Modifier.weight(1f)) {
-              if (step.breadcrumbs.isNotEmpty()) {
-                Text(
-                  text = step.breadcrumbs.joinToString(" › "),
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(
-                      color = if (isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant
-                    ),
-                )
-              }
-              Text(
-                text =
-                  stringResource(Res.string.forms_step_list_item, idx + 1, step.title.resolve()),
-                style =
-                  MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isCurrent) colors.onPrimaryContainer else colors.onSurface,
-                  ),
-              )
-            }
-            if (step is FormWizardStep.QuestionStep) {
-              val fs = step.control.fieldState
-              val isInvalid = fs.validationStatus is ValidationStatus.Invalid
-              TonalBadge(
-                text =
-                  when {
-                    isInvalid -> "!"
-                    !fs.isEmpty -> "✓"
-                    fs.isRequired -> "*"
-                    else -> "•"
-                  },
-                tone =
-                  when {
-                    isInvalid -> BadgeTone.ERROR
-                    !fs.isEmpty -> BadgeTone.PRIMARY
-                    else -> BadgeTone.NEUTRAL
-                  },
-              )
-            }
-          }
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun StepListRowCard(
+  index: Int,
+  step: FormWizardStep,
+  isCurrent: Boolean,
+  onClick: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  OutlinedCard(
+    onClick = onClick,
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.outlinedCardColors(
+        containerColor = if (isCurrent) colors.primaryContainer else colors.surfaceContainerLowest,
+        contentColor = if (isCurrent) colors.onPrimaryContainer else colors.onSurface,
+      ),
+    border =
+      BorderStroke(
+        width = if (isCurrent) 2.dp else 1.dp,
+        color = if (isCurrent) colors.primary else colors.outlineVariant,
+      ),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Column(modifier = Modifier.weight(1f)) {
+        if (step.breadcrumbs.isNotEmpty()) {
+          Text(
+            text = step.breadcrumbs.joinToString(" › "),
+            style =
+              MaterialTheme.typography.labelSmall.copy(
+                color = if (isCurrent) colors.onPrimaryContainer else colors.onSurfaceVariant
+              ),
+          )
         }
+        Text(
+          text = stringResource(Res.string.forms_step_list_item, index + 1, step.title.resolve()),
+          style =
+            MaterialTheme.typography.bodyMedium.copy(
+              fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+              color = if (isCurrent) colors.onPrimaryContainer else colors.onSurface,
+            ),
+        )
+      }
+      if (step is FormWizardStep.QuestionStep) {
+        val fs = step.control.fieldState
+        val isInvalid = fs.validationStatus is ValidationStatus.Invalid
+        TonalBadge(
+          text =
+            when {
+              isInvalid -> "!"
+              !fs.isEmpty -> "✓"
+              fs.isRequired -> "*"
+              else -> "•"
+            },
+          tone =
+            when {
+              isInvalid -> BadgeTone.ERROR
+              !fs.isEmpty -> BadgeTone.PRIMARY
+              else -> BadgeTone.NEUTRAL
+            },
+        )
       }
     }
   }

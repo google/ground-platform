@@ -74,25 +74,16 @@ fun AppTheme(
     if (existingFontFamily !== FontFamily.Default) {
       existingFontFamily
     } else {
-      val regular = Font(Res.font.google_sans_flex_regular, FontWeight.Normal)
-      val medium = Font(Res.font.google_sans_flex_medium, FontWeight.Medium)
-      val semibold = Font(Res.font.google_sans_flex_semibold, FontWeight.SemiBold)
-      val bold = Font(Res.font.google_sans_flex_bold, FontWeight.Bold)
-      val extrabold = Font(Res.font.google_sans_flex_extrabold, FontWeight.ExtraBold)
-
-      if (
-        regular.isPlaceholderResourceFont() ||
-          medium.isPlaceholderResourceFont() ||
-          semibold.isPlaceholderResourceFont() ||
-          bold.isPlaceholderResourceFont() ||
-          extrabold.isPlaceholderResourceFont()
-      ) {
-        return
-      }
-
-      remember(regular, medium, semibold, bold, extrabold) {
-        FontFamily(regular, medium, semibold, bold, extrabold)
-      }
+      val brandFonts =
+        listOf(
+          Font(Res.font.google_sans_flex_regular, FontWeight.Normal),
+          Font(Res.font.google_sans_flex_medium, FontWeight.Medium),
+          Font(Res.font.google_sans_flex_semibold, FontWeight.SemiBold),
+          Font(Res.font.google_sans_flex_bold, FontWeight.Bold),
+          Font(Res.font.google_sans_flex_extrabold, FontWeight.ExtraBold),
+        )
+      if (brandFonts.any { it.isPlaceholderResourceFont() }) return
+      remember(brandFonts) { FontFamily(brandFonts) }
     }
 
   val existingMonospaceFontFamily = LocalAppMonospaceFontFamily.current

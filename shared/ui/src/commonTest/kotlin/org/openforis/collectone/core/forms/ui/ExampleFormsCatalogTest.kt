@@ -169,44 +169,50 @@ class ExampleFormsCatalogTest {
         "/data/calculated_shade_index",
       )
     for (example in WorkbenchExampleForm.entries) {
-      val session = FormSession(formDef = example.formDefinition.proto)
-      val controls = collectAllControls(session.state.rootComponents)
-      for (control in controls) {
-        if (control.canonicalPath in calculatedPaths) {
-          assertTrue(
-            control.fieldState.isReadOnly,
-            "Expected calculated/preloaded control ${control.canonicalPath} in ${example.name} to be read-only",
+      assertExampleFormStartsEmpty(example, calculatedPaths)
+    }
+    assertPreloadedEntityLookupsPopulate()
+  }
+
+  private fun assertExampleFormStartsEmpty(
+    example: WorkbenchExampleForm,
+    calculatedPaths: Set<String>,
+  ) {
+    val session = FormSession(formDef = example.formDefinition.proto)
+    for (control in collectAllControls(session.state.rootComponents)) {
+      if (control.canonicalPath in calculatedPaths) {
+        assertTrue(
+          control.fieldState.isReadOnly,
+          "Expected calculated/preloaded control ${control.canonicalPath} in ${example.name} to be read-only",
+        )
+        if (control.canonicalPath == "/data/calculated_shade_index") {
+          assertEquals(
+            "Species:  | Saplings:  | Canopy: %",
+            control.fieldState.value?.scalar_value?.string_value,
           )
-          if (control.canonicalPath == "/data/calculated_shade_index") {
-            assertEquals(
-              "Species:  | Saplings:  | Canopy: %",
-              control.fieldState.value?.scalar_value?.string_value,
-            )
-          } else {
-            // Entity lookup fields start blank until an entity is selected
-            assertEquals(
-              "",
-              control.fieldState.value?.scalar_value?.string_value.orEmpty(),
-              "Expected lookup field ${control.canonicalPath} in ${example.name} to be blank before entity selection",
-            )
-          }
         } else {
-          assertNull(
-            control.fieldState.value,
-            "Expected user-input control ${control.canonicalPath} in ${example.name} to start empty, but was ${control.fieldState.value}",
+          assertEquals(
+            "",
+            control.fieldState.value?.scalar_value?.string_value.orEmpty(),
+            "Expected lookup field ${control.canonicalPath} in ${example.name} to be blank before entity selection",
           )
         }
-      }
-      val repeatGroups = collectRepeatGroups(session.state.rootComponents)
-      for (repeatGroup in repeatGroups) {
-        assertTrue(
-          repeatGroup.instances.isEmpty(),
-          "Expected repeat group ${repeatGroup.canonicalPath} in ${example.name} to start with 0 instances",
+      } else {
+        assertNull(
+          control.fieldState.value,
+          "Expected user-input control ${control.canonicalPath} in ${example.name} to start empty, but was ${control.fieldState.value}",
         )
       }
     }
+    for (repeatGroup in collectRepeatGroups(session.state.rootComponents)) {
+      assertTrue(
+        repeatGroup.instances.isEmpty(),
+        "Expected repeat group ${repeatGroup.canonicalPath} in ${example.name} to start with 0 instances",
+      )
+    }
+  }
 
-    // Verify preloaded entity lookup fields populate when the user selects an entity
+  private fun assertPreloadedEntityLookupsPopulate() {
     val plotSession =
       FormSession(
         formDef = WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT.formDefinition.proto

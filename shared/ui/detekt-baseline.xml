@@ -2,80 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:AppTheme.kt$regular.isPlaceholderResourceFont() || medium.isPlaceholderResourceFont() || semibold.isPlaceholderResourceFont() || bold.isPlaceholderResourceFont() || extrabold.isPlaceholderResourceFont()</ID>
-    <ID>ComplexCondition:CompactFormLayout.kt$CompactFormLayoutState$autoCollapseOnAnswer &amp;&amp; previous == CompactQuestionStatus.ANSWERED &amp;&amp; (status == CompactQuestionStatus.PENDING || status == CompactQuestionStatus.INVALID)</ID>
-    <ID>ComplexCondition:CompactFormRunner.kt$!readOnly &amp;&amp; !isIncompatible &amp;&amp; isStepOptional(item.step) &amp;&amp; control.fieldState.isEmpty</ID>
-    <ID>ComplexCondition:CompactMapDrawing.kt$host != null &amp;&amp; !readOnly &amp;&amp; host.canFrameGeometry &amp;&amp; vertices.isNotEmpty()</ID>
-    <ID>ComplexCondition:ControlWidgets.kt$status is ValidationStatus.Invalid &amp;&amp; (showValidationErrors || (hasBlurred &amp;&amp; !hasFocus &amp;&amp; !fieldState.isEmpty))</ID>
-    <ID>ComplexCondition:DateTimeWidgets.kt$dateProto != null &amp;&amp; dateProto.year &gt; 0 &amp;&amp; dateProto.month in 1..12 &amp;&amp; dateProto.day in 1..daysInMonth(dateProto.year, dateProto.month)</ID>
-    <ID>ComplexCondition:InputParsing.kt$parts.size != 3 || parts[0].length != 4 || parts[1].length != 2 || parts[2].length != 2</ID>
-    <ID>ComplexCondition:InputParsing.kt$year == null || month == null || day == null || year !in 1..9999 || month !in 1..12 || day !in 1..daysInMonth(year, month)</ID>
-    <ID>CyclomaticComplexMethod:ChoiceCardRow.kt$@Composable internal fun ChoiceCardRow( option: ResolvedChoiceOption, isSelected: Boolean, @Suppress("UnusedParameter") isMultiSelect: Boolean, onClick: () -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:ChoiceColorCandidates.kt$ChoiceColorCandidates$internal fun collectCandidatesFromFormDef( formDef: FormDef, targetLeafName: String?, ): List&lt;ChoiceColorCandidate&gt;</ID>
-    <ID>CyclomaticComplexMethod:CompactFormRunner.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun CompactFormRunner( controller: FormRunnerViewModel, modifier: Modifier = Modifier, readOnly: Boolean = false, layoutState: CompactFormLayoutState = rememberCompactFormLayoutState(controller, autoCollapseOnAnswer = !readOnly), showHeader: Boolean = true, showFooter: Boolean = !readOnly, selectedPath: String? = null, onSelectQuestion: ((String) -&gt; Unit)? = null, onCancel: (() -&gt; Unit)? = null, onSubmitted: ((FinalizationResult.Success) -&gt; Unit)? = null, contentPadding: PaddingValues = PaddingValues(0.dp), questionFilter: (FormWizardStep.QuestionStep) -&gt; Boolean = { true }, geometryInput: CompactGeometryInput = CompactGeometryInput.Device, focusRequest: CompactFocusRequest? = null, variant: FormVariant = FormVariant.WEB, )</ID>
-    <ID>CyclomaticComplexMethod:CompactMapDrawing.kt$@Composable fun MapDrawingRequestWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, host: CompactMapDrawingHost?, readOnly: Boolean = false, modifier: Modifier = Modifier, )</ID>
-    <ID>CyclomaticComplexMethod:CompactQuestionCard.kt$@Composable fun CompactQuestionCard( step: FormWizardStep.QuestionStep, controller: FormRunnerViewModel, status: CompactQuestionStatus, expanded: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, questionNumber: Int? = null, onHeaderClick: () -&gt; Unit = onToggle, onSkip: (() -&gt; Unit)? = null, readOnly: Boolean = false, isSelected: Boolean = false, showValidationErrors: Boolean = false, geometryInput: CompactGeometryInput = CompactGeometryInput.Device, variant: FormVariant = LocalFormVariant.current, )</ID>
-    <ID>CyclomaticComplexMethod:ControlWidgets.kt$@Composable fun QuestionControlCard( control: ComponentState.ControlState, controller: FormRunnerViewModel, showValidationErrors: Boolean, modifier: Modifier = Modifier, )</ID>
-    <ID>CyclomaticComplexMethod:DateTimeWidgets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun DateInputWidget( path: String, fieldState: FieldState, controller: FormRunnerViewModel, )</ID>
-    <ID>CyclomaticComplexMethod:FieldValueFormatting.kt$private fun formatFieldValue( value: FieldValue?, dataType: DataType, words: FieldValueWords, ): String</ID>
-    <ID>CyclomaticComplexMethod:FormDatePickerDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun FormDatePickerDialog( initialSelectedDate: DateInput.Valid?, today: DateInput.Valid, onDismissRequest: () -&gt; Unit, onDateSelected: (DateInput.Valid) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:FormWizardSteps.kt$FormWizardSteps$fun buildSteps(state: FormState): List&lt;FormWizardStep&gt;</ID>
-    <ID>CyclomaticComplexMethod:FormWizardSteps.kt$FormWizardSteps$private fun formatControlPreviewText(control: ComponentState.ControlState): String?</ID>
-    <ID>CyclomaticComplexMethod:GeoGeometryWidget.kt$@Composable internal fun GeoGeometryDrawingWidget( vertices: List&lt;GeoPoint&gt;, isClosedShape: Boolean, panAllowed: Boolean, editState: GeoEditState, onVerticesChange: (List&lt;GeoPoint&gt;) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:GeoPointWidget.kt$@Composable internal fun GeoPointInputWidget( path: String, point: GeoPoint?, panAllowed: Boolean, accuracyThreshold: Double?, editState: GeoEditState, onPointChange: (GeoPoint?) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:LikertChoiceWidgets.kt$@Composable private fun LikertChoiceCardRow( stepNumber: Int, option: ResolvedChoiceOption, isSelected: Boolean, onClick: () -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:MediaCaptureWidgets.kt$@Composable internal fun MediaCaptureWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, )</ID>
-    <ID>CyclomaticComplexMethod:MobileFormRunner.kt$@Composable fun MobileFormRunner( controller: FormRunnerViewModel, modifier: Modifier = Modifier, onClose: (() -&gt; Unit)? = null, onSubmitted: ((FinalizationResult.Success) -&gt; Unit)? = null, headerContext: (@Composable () -&gt; Unit)? = null, belowHeader: (@Composable () -&gt; Unit)? = null, )</ID>
-    <ID>CyclomaticComplexMethod:RangeControlWidget.kt$@Composable internal fun RangeControlWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, )</ID>
-    <ID>CyclomaticComplexMethod:RankControlWidget.kt$@Composable internal fun RankControlWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, )</ID>
-    <ID>CyclomaticComplexMethod:RoundedSurfaceClickableClipGuardrailTest.kt$RoundedSurfaceClickableClipGuardrailTest$internal fun findViolationsInSource(path: String, source: String): List&lt;String&gt;</ID>
     <ID>FunctionOnlyReturningConstant:FormDensity.kt$@Suppress("UnusedParameter") fun showNumericSteppers(density: FormDensity): Boolean</ID>
-    <ID>LargeClass:CompactFormRunnerUiTest.kt$CompactFormRunnerUiTest</ID>
-    <ID>LongMethod:ChoiceCardRow.kt$@Composable internal fun ChoiceCardRow( option: ResolvedChoiceOption, isSelected: Boolean, @Suppress("UnusedParameter") isMultiSelect: Boolean, onClick: () -&gt; Unit, )</ID>
-    <ID>LongMethod:ChoiceOptionColorStyleTest.kt$ChoiceOptionColorStyleTest$@Test fun resolveChoiceAnswerColors_resolvesCustomFormDefAndBuiltInChoices()</ID>
-    <ID>LongMethod:ChoiceOptionColorStyleTest.kt$ChoiceOptionColorStyleTest$@Test fun selectOneAndCompactRunner_renderColorBorderedCardSwatchAndCollapsedPill()</ID>
     <ID>LongMethod:CompactFormRunner.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun CompactFormRunner( controller: FormRunnerViewModel, modifier: Modifier = Modifier, readOnly: Boolean = false, layoutState: CompactFormLayoutState = rememberCompactFormLayoutState(controller, autoCollapseOnAnswer = !readOnly), showHeader: Boolean = true, showFooter: Boolean = !readOnly, selectedPath: String? = null, onSelectQuestion: ((String) -&gt; Unit)? = null, onCancel: (() -&gt; Unit)? = null, onSubmitted: ((FinalizationResult.Success) -&gt; Unit)? = null, contentPadding: PaddingValues = PaddingValues(0.dp), questionFilter: (FormWizardStep.QuestionStep) -&gt; Boolean = { true }, geometryInput: CompactGeometryInput = CompactGeometryInput.Device, focusRequest: CompactFocusRequest? = null, variant: FormVariant = FormVariant.WEB, )</ID>
-    <ID>LongMethod:CompactFormRunnerTest.kt$CompactFormRunnerTest$@Test fun variantIncompatibility_marksQuestionsSkipped_andSkipsRequiredValidationOnVariant()</ID>
-    <ID>LongMethod:CompactFormRunnerUiTest.kt$CompactFormRunnerUiTest$@Test fun datePicker_inCompactKmlBalloonViewport_rendersWithoutOverlappingRowsOrButtons()</ID>
-    <ID>LongMethod:CompactMapDrawing.kt$@Composable fun MapDrawingRequestWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, host: CompactMapDrawingHost?, readOnly: Boolean = false, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:CompactQuestionCard.kt$@Composable fun CompactQuestionCard( step: FormWizardStep.QuestionStep, controller: FormRunnerViewModel, status: CompactQuestionStatus, expanded: Boolean, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, questionNumber: Int? = null, onHeaderClick: () -&gt; Unit = onToggle, onSkip: (() -&gt; Unit)? = null, readOnly: Boolean = false, isSelected: Boolean = false, showValidationErrors: Boolean = false, geometryInput: CompactGeometryInput = CompactGeometryInput.Device, variant: FormVariant = LocalFormVariant.current, )</ID>
-    <ID>LongMethod:ControlWidgets.kt$@Composable fun QuestionControlCard( control: ComponentState.ControlState, controller: FormRunnerViewModel, showValidationErrors: Boolean, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:DateTimeWidgets.kt$@Composable internal fun TimeInputWidget( path: String, fieldState: FieldState, controller: FormRunnerViewModel, )</ID>
-    <ID>LongMethod:DateTimeWidgets.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun DateInputWidget( path: String, fieldState: FieldState, controller: FormRunnerViewModel, )</ID>
-    <ID>LongMethod:ExampleFormsCatalogTest.kt$ExampleFormsCatalogTest$@Test fun allExampleForms_startEmptyExceptCalculatedAndPreloadedFields()</ID>
-    <ID>LongMethod:FormDatePickerDialog.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun FormDatePickerDialog( initialSelectedDate: DateInput.Valid?, today: DateInput.Valid, onDismissRequest: () -&gt; Unit, onDateSelected: (DateInput.Valid) -&gt; Unit, )</ID>
-    <ID>LongMethod:FormWizardControllerTest.kt$FormRunnerViewModelTest$@Test fun cascadingSelects_evaluatesParentInfoAndPrunesInvalidChildAnswers()</ID>
-    <ID>LongMethod:FormWizardControllerTest.kt$FormRunnerViewModelTest$@Test fun geoTraceAndGeoShapeCaptureGating_requiresMinimumVertices_andSupportsUndoAndSkip()</ID>
-    <ID>LongMethod:FormWizardSteps.kt$FormWizardSteps$fun visitComponents( components: List&lt;ComponentState&gt;, breadcrumbs: List&lt;String&gt;, repeatContext: RepeatStepContext?, )</ID>
-    <ID>LongMethod:GeoGeometryWidget.kt$@Composable internal fun GeoGeometryDrawingWidget( vertices: List&lt;GeoPoint&gt;, isClosedShape: Boolean, panAllowed: Boolean, editState: GeoEditState, onVerticesChange: (List&lt;GeoPoint&gt;) -&gt; Unit, )</ID>
-    <ID>LongMethod:GeoPointWidget.kt$@Composable internal fun GeoPointInputWidget( path: String, point: GeoPoint?, panAllowed: Boolean, accuracyThreshold: Double?, editState: GeoEditState, onPointChange: (GeoPoint?) -&gt; Unit, )</ID>
-    <ID>LongMethod:InteractivePointerIconTest.kt$InteractivePointerIconTest$@Test fun inputsChipsMenusTabsAndSliders_applyExpectedPointerIcons()</ID>
-    <ID>LongMethod:LikertChoiceWidgets.kt$@Composable private fun LikertChoiceCardRow( stepNumber: Int, option: ResolvedChoiceOption, isSelected: Boolean, onClick: () -&gt; Unit, )</ID>
-    <ID>LongMethod:MediaCaptureWidgets.kt$@Composable internal fun MediaCaptureWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, )</ID>
-    <ID>LongMethod:MobileFormRunner.kt$@Composable fun MobileFormRunner( controller: FormRunnerViewModel, modifier: Modifier = Modifier, onClose: (() -&gt; Unit)? = null, onSubmitted: ((FinalizationResult.Success) -&gt; Unit)? = null, headerContext: (@Composable () -&gt; Unit)? = null, belowHeader: (@Composable () -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:MobileFormSummaryScreen.kt$@Composable internal fun FormSummaryScreenContent(controller: FormRunnerViewModel)</ID>
-    <ID>LongMethod:MobileFormSummaryScreen.kt$@Composable private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerViewModel)</ID>
-    <ID>LongMethod:MobileRepeatEntryBar.kt$@Composable internal fun RepeatEntryBar( breadcrumbs: List&lt;String&gt;, repeatContext: RepeatStepContext, controller: FormRunnerViewModel, )</ID>
-    <ID>LongMethod:MobileStepListSheet.kt$@Composable internal fun StepListSheetContent(controller: FormRunnerViewModel)</ID>
-    <ID>LongMethod:RankControlWidget.kt$@Composable internal fun RankControlWidget( control: ComponentState.ControlState, controller: FormRunnerViewModel, )</ID>
-    <ID>LoopWithTooManyJumpStatements:CascadingSelects.kt$CascadingSelects$for</ID>
-    <ID>LoopWithTooManyJumpStatements:ChoiceColorCandidates.kt$ChoiceColorCandidates$for</ID>
-    <ID>LoopWithTooManyJumpStatements:RoundedSurfaceClickableClipGuardrailTest.kt$RoundedSurfaceClickableClipGuardrailTest$for</ID>
-    <ID>LoopWithTooManyJumpStatements:RoundedSurfaceClickableClipGuardrailTest.kt$RoundedSurfaceClickableClipGuardrailTest$while</ID>
-    <ID>MatchingDeclarationName:FormWizardControllerGeoEditStateTest.kt$FormRunnerViewModelGeoEditStateTest</ID>
-    <ID>MatchingDeclarationName:FormWizardControllerTest.kt$FormRunnerViewModelTest</ID>
-    <ID>MatchingDeclarationName:FormWizardControllerTextTest.kt$FormRunnerViewModelTextTest</ID>
-    <ID>MatchingDeclarationName:GeoPointWidget.kt$GeoPointMapViewportState</ID>
-    <ID>MatchingDeclarationName:TonalBadge.kt$BadgeTone</ID>
-    <ID>ReturnCount:CascadingSelects.kt$CascadingSelects$private fun keptEditorChildValues( state: FormState, child: ComponentState.ControlState, parentValues: Set&lt;String&gt;, ): List&lt;String&gt;?</ID>
-    <ID>ReturnCount:ChoiceColorCandidates.kt$ChoiceColorCandidates$internal fun matchSingleAnswer( rawAnswer: String, candidates: Map&lt;String, ChoiceColorCandidate&gt;, ): ResolvedChoiceAnswerColor?</ID>
-    <ID>ReturnCount:ChoiceImageRegistry.kt$ChoiceImageRegistry$fun parseChoiceColor(hex: String?): Color?</ID>
-    <ID>ReturnCount:ChoiceImageRegistry.kt$ChoiceImageRegistry$fun resolveChoiceAnswerColors( questionName: String, answerValue: String, formDefs: Iterable&lt;FormDef&gt; = emptyList(), ): List&lt;ResolvedChoiceAnswerColor&gt;</ID>
-    <ID>ReturnCount:FieldValueFormatting.kt$private fun formatFieldValue( value: FieldValue?, dataType: DataType, words: FieldValueWords, ): String</ID>
-    <ID>ReturnCount:FormRunnerViewModel.kt$FormRunnerViewModel$private fun findRepeatGroup( components: List&lt;ComponentState&gt;, targetPath: String, ): ComponentState.RepeatGroupState?</ID>
-    <ID>ReturnCount:FormWizardSteps.kt$FormWizardSteps$private fun formatControlPreviewLabel(control: ComponentState.ControlState): StringResource?</ID>
-    <ID>ReturnCount:FormWizardSteps.kt$FormWizardSteps$private fun formatControlPreviewText(control: ComponentState.ControlState): String?</ID>
-    <ID>ReturnCount:SpeciesTaxonomyExampleTest.kt$SpeciesTaxonomyExampleTest$fun walk(components: List&lt;ComponentState&gt;): ComponentState.ControlState?</ID>
     <ID>SpreadOperator:FormUiText.kt$(res, *args.toTypedArray())</ID>
     <ID>SpreadOperator:FormUiText.kt$(res, count, *args.toTypedArray())</ID>
     <ID>TooManyFunctions:FormRunnerViewModel.kt$FormRunnerViewModel : ViewModel</ID>

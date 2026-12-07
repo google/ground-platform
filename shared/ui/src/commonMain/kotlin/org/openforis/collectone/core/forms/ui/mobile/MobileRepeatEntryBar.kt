@@ -131,88 +131,112 @@ internal fun RepeatEntryBar(
           )
         }
       }
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Row(
-          modifier = Modifier.weight(1f),
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
-          verticalAlignment = Alignment.CenterVertically,
+      RepeatEntryStepperRow(
+        repeatContext = repeatContext,
+        within = within,
+        prevPath = prevPath,
+        nextPath = nextPath,
+        showEntryStepper = showEntryStepper,
+        hasList = hasList,
+        controller = controller,
+      )
+    }
+  }
+}
+
+@Composable
+private fun RepeatEntryStepperRow(
+  repeatContext: RepeatStepContext,
+  within: List<String>,
+  prevPath: String?,
+  nextPath: String?,
+  showEntryStepper: Boolean,
+  hasList: Boolean,
+  controller: FormRunnerViewModel,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(
+      modifier = Modifier.weight(1f),
+      horizontalArrangement = Arrangement.spacedBy(2.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      if (showEntryStepper) {
+        IconButton(
+          onClick = {
+            prevPath?.let { controller.openSiblingRepeatInstance(repeatContext.instancePath, it) }
+          },
+          enabled = prevPath != null,
+          modifier = Modifier.size(28.dp),
         ) {
-          if (showEntryStepper) {
-            IconButton(
-              onClick = {
-                prevPath?.let {
-                  controller.openSiblingRepeatInstance(repeatContext.instancePath, it)
-                }
-              },
-              enabled = prevPath != null,
-              modifier = Modifier.size(28.dp),
-            ) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = stringResource(Res.string.forms_repeat_previous_entry),
-                modifier = Modifier.size(18.dp),
-              )
-            }
-          }
-          Text(
-            text =
-              (listOf(
-                  stringResource(
-                    Res.string.forms_repeat_entry_position,
-                    repeatContext.repeatIndex,
-                    repeatContext.totalInstances,
-                  )
-                ) + within)
-                .joinToString(" • "),
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onSecondaryContainer.copy(alpha = 0.85f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            contentDescription = stringResource(Res.string.forms_repeat_previous_entry),
+            modifier = Modifier.size(18.dp),
           )
-          if (showEntryStepper) {
-            IconButton(
-              onClick = {
-                nextPath?.let {
-                  controller.openSiblingRepeatInstance(repeatContext.instancePath, it)
-                }
-              },
-              enabled = nextPath != null,
-              modifier = Modifier.size(28.dp),
-            ) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = stringResource(Res.string.forms_repeat_next_entry),
-                modifier = Modifier.size(18.dp),
-              )
-            }
-          }
         }
-        if (hasList) {
-          TextButton(
-            onClick = { controller.openRepeatHub(repeatContext.repeatGroupPath) },
-            colors = ButtonDefaults.textButtonColors(contentColor = colors.onSecondaryContainer),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-          ) {
-            Icon(
-              imageVector = Icons.AutoMirrored.Filled.List,
-              contentDescription = null,
-              modifier = Modifier.size(16.dp),
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-              text = stringResource(Res.string.forms_all_entries),
-              style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              softWrap = false,
-            )
-          }
+      }
+      Text(
+        text =
+          (listOf(
+              stringResource(
+                Res.string.forms_repeat_entry_position,
+                repeatContext.repeatIndex,
+                repeatContext.totalInstances,
+              )
+            ) + within)
+            .joinToString(" • "),
+        style = MaterialTheme.typography.labelSmall,
+        color = colors.onSecondaryContainer.copy(alpha = 0.85f),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (showEntryStepper) {
+        IconButton(
+          onClick = {
+            nextPath?.let { controller.openSiblingRepeatInstance(repeatContext.instancePath, it) }
+          },
+          enabled = nextPath != null,
+          modifier = Modifier.size(28.dp),
+        ) {
+          Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = stringResource(Res.string.forms_repeat_next_entry),
+            modifier = Modifier.size(18.dp),
+          )
         }
       }
     }
+    if (hasList) {
+      RepeatAllEntriesButton(onClick = { controller.openRepeatHub(repeatContext.repeatGroupPath) })
+    }
+  }
+}
+
+@Composable
+private fun RepeatAllEntriesButton(onClick: () -> Unit) {
+  val colors = MaterialTheme.colorScheme
+  TextButton(
+    onClick = onClick,
+    colors = ButtonDefaults.textButtonColors(contentColor = colors.onSecondaryContainer),
+    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+  ) {
+    Icon(
+      imageVector = Icons.AutoMirrored.Filled.List,
+      contentDescription = null,
+      modifier = Modifier.size(16.dp),
+    )
+    Spacer(modifier = Modifier.width(4.dp))
+    Text(
+      text = stringResource(Res.string.forms_all_entries),
+      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      softWrap = false,
+    )
   }
 }

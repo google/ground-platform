@@ -103,26 +103,27 @@ internal fun daysInMonth(year: Int, month: Int): Int =
  */
 internal fun parseDateInput(raw: String): DateInput {
   if (raw.isBlank()) return DateInput.Empty
-  val trimmed = raw.trim()
-  val parts = trimmed.split('-')
-  if (parts.size != 3 || parts[0].length != 4 || parts[1].length != 2 || parts[2].length != 2) {
+  val parts = raw.trim().split('-')
+  if (!hasIsoDatePartLengths(parts)) {
     return DateInput.Invalid(FormUiText.Resource(Res.string.forms_date_invalid))
   }
   val year = parts[0].toIntOrNull()
   val month = parts[1].toIntOrNull()
   val day = parts[2].toIntOrNull()
-  if (
-    year == null ||
-      month == null ||
-      day == null ||
-      year !in 1..9999 ||
-      month !in 1..12 ||
-      day !in 1..daysInMonth(year, month)
-  ) {
-    return DateInput.Invalid(FormUiText.Resource(Res.string.forms_date_invalid))
-  }
-  return DateInput.Valid(year, month, day)
+  val parsed =
+    if (year != null && month != null && day != null) {
+      DateInput.Valid(year, month, day).takeIf { isValidCalendarDate(year, month, day) }
+    } else {
+      null
+    }
+  return parsed ?: DateInput.Invalid(FormUiText.Resource(Res.string.forms_date_invalid))
 }
+
+private fun hasIsoDatePartLengths(parts: List<String>): Boolean =
+  parts.size == 3 && parts[0].length == 4 && parts[1].length == 2 && parts[2].length == 2
+
+private fun isValidCalendarDate(year: Int, month: Int, day: Int): Boolean =
+  year in 1..9999 && month in 1..12 && day in 1..daysInMonth(year, month)
 
 /**
  * Converts a proleptic Gregorian date ([year], [month], [day]) to UTC midnight epoch milliseconds

@@ -56,16 +56,7 @@ internal fun ChoiceCardRow(
   onClick: () -> Unit,
 ) {
   val colors = MaterialTheme.colorScheme
-  val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"])
-  val colorStyle = choiceColor?.let {
-    ChoiceImageRegistry.choiceOptionColorStyle(
-      choiceColor = it,
-      isSelected = isSelected,
-      surfaceColor = colors.surfaceContainerLow,
-      onSurfaceColor = colors.onSurface,
-      tintContainer = false,
-    )
-  }
+  val colorStyle = rememberChoiceOptionColorStyle(option, isSelected)
   val choiceBitmap =
     ChoiceImageRegistry.rememberChoiceImageBitmap(
       imageUri = option.label.media?.image_uri,
@@ -76,11 +67,8 @@ internal fun ChoiceCardRow(
     modifier =
       Modifier.fillMaxWidth()
         .then(
-          if (colorStyle != null) {
-            Modifier.testTag("choice-color-card-${option.value}")
-          } else {
-            Modifier
-          }
+          if (colorStyle != null) Modifier.testTag("choice-color-card-${option.value}")
+          else Modifier
         ),
     shape = MaterialTheme.shapes.medium,
     colors =
@@ -104,27 +92,12 @@ internal fun ChoiceCardRow(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(
-        modifier =
-          Modifier.weight(1f)
-            .padding(
-              start = 14.dp,
-              end = 14.dp,
-              top = 12.dp,
-              bottom = 12.dp,
-            ),
+        modifier = Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         if (choiceBitmap != null) {
-          Image(
-            bitmap = choiceBitmap,
-            contentDescription = option.label.text,
-            contentScale = ContentScale.Crop,
-            modifier =
-              Modifier.size(40.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .border(1.dp, colors.outlineVariant, RoundedCornerShape(8.dp)),
-          )
+          ChoiceThumbnailImage(choiceBitmap, option.label.text)
         }
         if (colorStyle != null) {
           Surface(
@@ -135,66 +108,111 @@ internal fun ChoiceCardRow(
             border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
           ) {}
         }
-        Column(
+        ChoiceCardTextColumn(
+          option = option,
+          isSelected = isSelected,
+          colorStyle = colorStyle,
+          hasBitmap = choiceBitmap != null,
           modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Text(
-            text = option.label.text,
-            style =
-              MaterialTheme.typography.bodyMedium.copy(
-                fontWeight =
-                  when {
-                    isSelected -> FontWeight.Bold
-                    colorStyle != null -> FontWeight.SemiBold
-                    else -> FontWeight.Medium
-                  },
-                color =
-                  colorStyle?.contentColor
-                    ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
-              ),
-          )
-          if (!option.label.guidanceText.isNullOrBlank()) {
-            Text(
-              text = option.label.guidanceText.orEmpty(),
-              style =
-                MaterialTheme.typography.bodySmall.copy(
-                  color =
-                    colorStyle?.secondaryContentColor
-                      ?: if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.8f)
-                      else colors.onSurfaceVariant
-                ),
-            )
-          }
-          val media = option.label.media
-          if (media != null) {
-            val showImageBadge = choiceBitmap == null && media.image_uri.isNotBlank()
-            val hasBadges =
-              showImageBadge ||
-                media.big_image_uri.isNotBlank() ||
-                media.audio_uri.isNotBlank() ||
-                media.video_uri.isNotBlank()
-            if (hasBadges) {
-              Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (showImageBadge) {
-                  TonalBadge(media.image_uri, BadgeTone.PRIMARY)
-                }
-                if (media.big_image_uri.isNotBlank()) {
-                  TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
-                }
-                if (media.audio_uri.isNotBlank()) {
-                  TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
-                }
-                if (media.video_uri.isNotBlank()) {
-                  TonalBadge(media.video_uri, BadgeTone.TERTIARY)
-                }
-              }
-            }
-          }
-        }
+        )
         if (isSelected) SelectedChoiceCheckMark()
       }
     }
+  }
+}
+
+@Composable
+internal fun rememberChoiceOptionColorStyle(
+  option: ResolvedChoiceOption,
+  isSelected: Boolean,
+): ChoiceOptionColorStyle? {
+  val colors = MaterialTheme.colorScheme
+  val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"]) ?: return null
+  return ChoiceImageRegistry.choiceOptionColorStyle(
+    choiceColor = choiceColor,
+    isSelected = isSelected,
+    surfaceColor = colors.surfaceContainerLow,
+    onSurfaceColor = colors.onSurface,
+    tintContainer = false,
+  )
+}
+
+@Composable
+internal fun ChoiceThumbnailImage(
+  bitmap: androidx.compose.ui.graphics.ImageBitmap,
+  contentDescription: String,
+) {
+  Image(
+    bitmap = bitmap,
+    contentDescription = contentDescription,
+    contentScale = ContentScale.Crop,
+    modifier =
+      Modifier.size(40.dp)
+        .clip(RoundedCornerShape(8.dp))
+        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp)),
+  )
+}
+
+@Composable
+private fun ChoiceCardTextColumn(
+  option: ResolvedChoiceOption,
+  isSelected: Boolean,
+  colorStyle: ChoiceOptionColorStyle?,
+  hasBitmap: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(
+      text = option.label.text,
+      style =
+        MaterialTheme.typography.bodyMedium.copy(
+          fontWeight =
+            when {
+              isSelected -> FontWeight.Bold
+              colorStyle != null -> FontWeight.SemiBold
+              else -> FontWeight.Medium
+            },
+          color =
+            colorStyle?.contentColor
+              ?: if (isSelected) colors.onPrimaryContainer else colors.onSurface,
+        ),
+    )
+    if (!option.label.guidanceText.isNullOrBlank()) {
+      Text(
+        text = option.label.guidanceText.orEmpty(),
+        style =
+          MaterialTheme.typography.bodySmall.copy(
+            color =
+              colorStyle?.secondaryContentColor
+                ?: if (isSelected) colors.onPrimaryContainer.copy(alpha = 0.8f)
+                else colors.onSurfaceVariant
+          ),
+      )
+    }
+    option.label.media?.let { media ->
+      ChoiceMediaBadges(media = media, hasBitmap = hasBitmap)
+    }
+  }
+}
+
+@Composable
+internal fun ChoiceMediaBadges(
+  media: openforis.collectone.v1.forms.MediaRef,
+  hasBitmap: Boolean,
+) {
+  val showImageBadge = !hasBitmap && media.image_uri.isNotBlank()
+  val hasBadges =
+    showImageBadge ||
+      media.big_image_uri.isNotBlank() ||
+      media.audio_uri.isNotBlank() ||
+      media.video_uri.isNotBlank()
+  if (!hasBadges) return
+  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (showImageBadge) TonalBadge(media.image_uri, BadgeTone.PRIMARY)
+    if (media.big_image_uri.isNotBlank()) TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
+    if (media.audio_uri.isNotBlank()) TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
+    if (media.video_uri.isNotBlank()) TonalBadge(media.video_uri, BadgeTone.TERTIARY)
   }
 }
 

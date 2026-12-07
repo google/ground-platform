@@ -133,20 +133,13 @@ internal fun GeoGeometryDrawingWidget(
 
   // Walking records the live fix as a vertex when walking starts and every 5 s after that, skipping
   // samples while there is no fix. It stops when the question leaves the screen.
-  val latestVertices by rememberUpdatedState(vertices)
-  val latestGpsVertex by rememberUpdatedState(gpsVertex)
-  LaunchedEffect(editState, isWalking) {
-    if (!isWalking) return@LaunchedEffect
-    if (latestVertices.isEmpty()) {
-      latestGpsVertex?.let { appendVertex(it, latestVertices) }
-    }
-    while (isActive && editState.isWalking) {
-      delay(5_000L)
-      if (!editState.isWalking) break
-      latestGpsVertex?.let { appendVertex(it, latestVertices) }
-    }
-  }
-  DisposableEffect(editState) { onDispose { editState.stopWalking() } }
+  GeoWalkingRecorderEffect(
+    editState = editState,
+    isWalking = isWalking,
+    vertices = vertices,
+    gpsVertex = gpsVertex,
+    onAppendVertex = ::appendVertex,
+  )
 
   val triggerLabel =
     stringResource(if (isPanned) Res.string.forms_add_point else Res.string.forms_capture_vertex)
@@ -155,204 +148,303 @@ internal fun GeoGeometryDrawingWidget(
     modifier = geoQuestionModifier(),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    // Concise status badge row (vertex count & walking state)
-    @OptIn(ExperimentalLayoutApi::class)
-    FlowRow(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      TonalBadge(
-        text =
-          pluralStringResource(
-            Res.plurals.forms_vertex_count,
-            vertices.size,
-            vertices.size,
-          ),
-        tone = if (hasMinVertices) BadgeTone.PRIMARY else BadgeTone.WARNING,
-      )
-      if (isWalking) {
-        TonalBadge(
-          text =
-            pluralStringResource(
-              Res.plurals.forms_geometry_walking,
-              vertices.size,
-              vertices.size,
-            ),
-          tone = BadgeTone.WARNING,
-        )
-      }
-    }
+    GeoGeometryStatusBadges(
+      vertexCount = vertices.size,
+      hasMinVertices = hasMinVertices,
+      isWalking = isWalking,
+    )
 
-    // Interactive Map Viewport with Vertices, Lines, Polygon Fill, Crosshair & GPS Dot
-    GeoMapFrame(height = 230.dp) {
-      GeoMapBasemap(
-        panOffsetLat = panOffsetLat,
-        panOffsetLon = panOffsetLon,
-        zoomLevel = zoomLevel,
-        panAllowed = panAllowed,
-        hasLiveFix = liveFix != null,
-        accuracyMeters = displayAcc,
-        showStream = false,
-        gestureKey = editState,
-        onPanDeltaPixels = { dxPx, dyPx, widthPx, heightPx ->
-          editState.panByPixels(dxPx, dyPx, widthPx, heightPx, panAllowed)
-        },
-      )
-      Canvas(modifier = Modifier.fillMaxSize()) {
-        drawGeometryDraft(
-          vertices = vertices.map { geoMapOffset(it, targetLat, targetLon, zoomLevel) },
-          isClosedShape = isClosedShape,
-        )
-        drawGeoReticle(isPanned = isPanned)
-      }
-
-      GeoMapStatusChip(
-        isPanned = isPanned,
-        accuracyMeters = displayAcc,
-        zoomLevel = zoomLevel,
-        onRecenter = editState::recenter,
-        lockedDescription =
-          if (panAllowed) null else stringResource(Res.string.forms_geometry_gps_stream_only),
-        walkingText =
-          if (isWalking) {
-            pluralStringResource(Res.plurals.forms_geometry_walking, vertices.size, vertices.size)
-          } else {
-            null
-          },
-      )
-      GeoMapZoomButtons(onZoomDelta = editState::zoomBy)
-    }
+    GeoGeometryMapViewport(
+      vertices = vertices,
+      isClosedShape = isClosedShape,
+      panAllowed = panAllowed,
+      isPanned = isPanned,
+      isWalking = isWalking,
+      targetLat = targetLat,
+      targetLon = targetLon,
+      hasLiveFix = liveFix != null,
+      accuracyMeters = displayAcc,
+      editState = editState,
+    )
 
     if (liveFix == null) GeoLocationWaitingText()
 
-    // Concise vertex requirement status (without duplicating live GPS accuracy / coordinates)
-    if (hasMinVertices) {
-      Text(
-        text =
-          if (isClosedShape) {
-            pluralStringResource(
-              Res.plurals.forms_geometry_polygon_ready,
-              vertices.size,
-              vertices.size,
-            )
-          } else {
-            pluralStringResource(
-              Res.plurals.forms_geometry_line_ready,
-              vertices.size,
-              vertices.size,
-            )
-          },
-        style =
-          MaterialTheme.typography.labelSmall.copy(
-            color = colors.primary,
-            fontWeight = FontWeight.Medium,
-          ),
+    GeoGeometryRequirementHint(
+      vertexCount = vertices.size,
+      minVerticesRequired = minVerticesRequired,
+      isClosedShape = isClosedShape,
+      triggerLabel = triggerLabel,
+    )
+
+    GeoGeometryControlsRow(
+      vertices = vertices,
+      panAllowed = panAllowed,
+      isPanned = isPanned,
+      isWalking = isWalking,
+      triggerLabel = triggerLabel,
+      gpsVertex = gpsVertex,
+      crosshairVertex = crosshairVertex,
+      editState = editState,
+      onAppendVertex = { appendVertex(it, vertices) },
+      onVerticesChange = onVerticesChange,
+    )
+  }
+}
+
+@Composable
+private fun GeoWalkingRecorderEffect(
+  editState: GeoEditState,
+  isWalking: Boolean,
+  vertices: List<GeoPoint>,
+  gpsVertex: GeoPoint?,
+  onAppendVertex: (GeoPoint, List<GeoPoint>) -> Unit,
+) {
+  val latestVertices by rememberUpdatedState(vertices)
+  val latestGpsVertex by rememberUpdatedState(gpsVertex)
+  LaunchedEffect(editState, isWalking) {
+    if (!isWalking) return@LaunchedEffect
+    if (latestVertices.isEmpty()) {
+      latestGpsVertex?.let { onAppendVertex(it, latestVertices) }
+    }
+    while (isActive && editState.isWalking) {
+      delay(5_000L)
+      if (!editState.isWalking) break
+      latestGpsVertex?.let { onAppendVertex(it, latestVertices) }
+    }
+  }
+  DisposableEffect(editState) { onDispose { editState.stopWalking() } }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.GeoGeometryMapViewport(
+  vertices: List<GeoPoint>,
+  isClosedShape: Boolean,
+  panAllowed: Boolean,
+  isPanned: Boolean,
+  isWalking: Boolean,
+  targetLat: Double,
+  targetLon: Double,
+  hasLiveFix: Boolean,
+  accuracyMeters: Double?,
+  editState: GeoEditState,
+) {
+  GeoMapFrame(height = 230.dp) {
+    GeoMapBasemap(
+      panOffsetLat = editState.panOffsetLat,
+      panOffsetLon = editState.panOffsetLon,
+      zoomLevel = editState.zoomLevel,
+      panAllowed = panAllowed,
+      hasLiveFix = hasLiveFix,
+      accuracyMeters = accuracyMeters,
+      showStream = false,
+      gestureKey = editState,
+      onPanDeltaPixels = { dxPx, dyPx, widthPx, heightPx ->
+        editState.panByPixels(dxPx, dyPx, widthPx, heightPx, panAllowed)
+      },
+    )
+    Canvas(modifier = Modifier.fillMaxSize()) {
+      drawGeometryDraft(
+        vertices = vertices.map { geoMapOffset(it, targetLat, targetLon, editState.zoomLevel) },
+        isClosedShape = isClosedShape,
+      )
+      drawGeoReticle(isPanned = isPanned)
+    }
+
+    GeoMapStatusChip(
+      isPanned = isPanned,
+      accuracyMeters = accuracyMeters,
+      zoomLevel = editState.zoomLevel,
+      onRecenter = editState::recenter,
+      lockedDescription =
+        if (panAllowed) null else stringResource(Res.string.forms_geometry_gps_stream_only),
+      walkingText =
+        if (isWalking) {
+          pluralStringResource(Res.plurals.forms_geometry_walking, vertices.size, vertices.size)
+        } else {
+          null
+        },
+    )
+    GeoMapZoomButtons(onZoomDelta = editState::zoomBy)
+  }
+}
+
+@Composable
+private fun GeoGeometryStatusBadges(
+  vertexCount: Int,
+  hasMinVertices: Boolean,
+  isWalking: Boolean,
+) {
+  @OptIn(ExperimentalLayoutApi::class)
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    TonalBadge(
+      text = pluralStringResource(Res.plurals.forms_vertex_count, vertexCount, vertexCount),
+      tone = if (hasMinVertices) BadgeTone.PRIMARY else BadgeTone.WARNING,
+    )
+    if (isWalking) {
+      TonalBadge(
+        text = pluralStringResource(Res.plurals.forms_geometry_walking, vertexCount, vertexCount),
+        tone = BadgeTone.WARNING,
+      )
+    }
+  }
+}
+
+@Composable
+private fun GeoGeometryRequirementHint(
+  vertexCount: Int,
+  minVerticesRequired: Int,
+  isClosedShape: Boolean,
+  triggerLabel: String,
+) {
+  val colors = MaterialTheme.colorScheme
+  if (vertexCount >= minVerticesRequired) {
+    Text(
+      text =
+        pluralStringResource(
+          if (isClosedShape) Res.plurals.forms_geometry_polygon_ready
+          else Res.plurals.forms_geometry_line_ready,
+          vertexCount,
+          vertexCount,
+        ),
+      style =
+        MaterialTheme.typography.labelSmall.copy(
+          color = colors.primary,
+          fontWeight = FontWeight.Medium,
+        ),
+    )
+  } else {
+    val needed = minVerticesRequired - vertexCount
+    Text(
+      text =
+        pluralStringResource(
+          if (isClosedShape) Res.plurals.forms_geometry_polygon_need_more
+          else Res.plurals.forms_geometry_line_need_more,
+          needed,
+          needed,
+          triggerLabel,
+        ),
+      style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
+    )
+  }
+}
+
+@Composable
+private fun GeoGeometryControlsRow(
+  vertices: List<GeoPoint>,
+  panAllowed: Boolean,
+  isPanned: Boolean,
+  isWalking: Boolean,
+  triggerLabel: String,
+  gpsVertex: GeoPoint?,
+  crosshairVertex: GeoPoint?,
+  editState: GeoEditState,
+  onAppendVertex: (GeoPoint) -> Unit,
+  onVerticesChange: (List<GeoPoint>) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    GeoUndoRedoButtons(
+      canUndo = editState.canUndo(vertices),
+      canRedo = editState.canRedo,
+      onUndo = { editState.undo(vertices)?.let(onVerticesChange) },
+      onRedo = { editState.redo(vertices)?.let(onVerticesChange) },
+    )
+
+    if (!panAllowed) {
+      GeoWalkingToggleButton(
+        isWalking = isWalking,
+        enabled = isWalking || gpsVertex != null,
+        onClick = editState::toggleWalking,
+        modifier = Modifier.weight(1f),
+      )
+    }
+
+    if (panAllowed) {
+      GeoCaptureButton(
+        label = triggerLabel,
+        isPanned = isPanned,
+        enabled = crosshairVertex != null,
+        onClick = { crosshairVertex?.let(onAppendVertex) },
+        modifier = Modifier.weight(1f),
       )
     } else {
-      val needed = minVerticesRequired - vertices.size
-      Text(
-        text =
-          pluralStringResource(
-            if (isClosedShape) Res.plurals.forms_geometry_polygon_need_more
-            else Res.plurals.forms_geometry_line_need_more,
-            needed,
-            needed,
-            triggerLabel,
-          ),
-        style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
-      )
-    }
-
-    // Single-row primary controls: [Undo] [Redo] [Start/Stop walking] [Add point / Capture vertex]
-    // [Clear]
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      GeoUndoRedoButtons(
-        canUndo = editState.canUndo(vertices),
-        canRedo = editState.canRedo,
-        onUndo = { editState.undo(vertices)?.let(onVerticesChange) },
-        onRedo = { editState.redo(vertices)?.let(onVerticesChange) },
-      )
-
-      if (!panAllowed) {
-        Button(
-          onClick = editState::toggleWalking,
-          enabled = isWalking || gpsVertex != null,
-          modifier = Modifier.weight(1f),
-          colors =
-            if (isWalking) {
-              ButtonDefaults.buttonColors(
-                containerColor = colors.error,
-                contentColor = colors.onError,
-              )
-            } else {
-              ButtonDefaults.buttonColors()
-            },
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-        ) {
-          Icon(
-            imageVector = if (isWalking) Icons.Default.Close else Icons.Default.LocationOn,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-          Spacer(modifier = Modifier.width(4.dp))
-          Text(
-            text =
-              stringResource(
-                if (isWalking) Res.string.forms_stop_walking else Res.string.forms_start_walking
-              ),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            softWrap = false,
-          )
-        }
-      }
-
-      if (panAllowed) {
-        GeoCaptureButton(
-          label = triggerLabel,
-          isPanned = isPanned,
-          enabled = crosshairVertex != null,
-          onClick = { crosshairVertex?.let { appendVertex(it, vertices) } },
-          modifier = Modifier.weight(1f),
+      OutlinedButton(
+        onClick = { gpsVertex?.let(onAppendVertex) },
+        enabled = gpsVertex != null,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+      ) {
+        Text(
+          text = stringResource(Res.string.forms_add_point),
+          style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+          softWrap = false,
         )
-      } else {
-        OutlinedButton(
-          onClick = { gpsVertex?.let { appendVertex(it, vertices) } },
-          enabled = gpsVertex != null,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-        ) {
-          Text(
-            text = stringResource(Res.string.forms_add_point),
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            softWrap = false,
-          )
-        }
-      }
-
-      if (vertices.isNotEmpty()) {
-        OutlinedIconButton(
-          onClick = {
-            editState.stopWalking()
-            editState.recordEdit(vertices)
-            onVerticesChange(emptyList())
-          }
-        ) {
-          Icon(
-            imageVector = Icons.Default.Close,
-            contentDescription = stringResource(Res.string.forms_clear_all_vertices),
-            modifier = Modifier.size(20.dp),
-          )
-        }
       }
     }
+
+    if (vertices.isNotEmpty()) {
+      OutlinedIconButton(
+        onClick = {
+          editState.stopWalking()
+          editState.recordEdit(vertices)
+          onVerticesChange(emptyList())
+        }
+      ) {
+        Icon(
+          imageVector = Icons.Default.Close,
+          contentDescription = stringResource(Res.string.forms_clear_all_vertices),
+          modifier = Modifier.size(20.dp),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun GeoWalkingToggleButton(
+  isWalking: Boolean,
+  enabled: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  Button(
+    onClick = onClick,
+    enabled = enabled,
+    modifier = modifier,
+    colors =
+      if (isWalking) {
+        ButtonDefaults.buttonColors(containerColor = colors.error, contentColor = colors.onError)
+      } else {
+        ButtonDefaults.buttonColors()
+      },
+    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+  ) {
+    Icon(
+      imageVector = if (isWalking) Icons.Default.Close else Icons.Default.LocationOn,
+      contentDescription = null,
+      modifier = Modifier.size(16.dp),
+    )
+    Spacer(modifier = Modifier.width(4.dp))
+    Text(
+      text =
+        stringResource(
+          if (isWalking) Res.string.forms_stop_walking else Res.string.forms_start_walking
+        ),
+      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      softWrap = false,
+    )
   }
 }
 

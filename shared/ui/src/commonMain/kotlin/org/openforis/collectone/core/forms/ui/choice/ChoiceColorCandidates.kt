@@ -38,37 +38,16 @@ internal object ChoiceColorCandidates {
   ): ResolvedChoiceAnswerColor? {
     val clean = rawAnswer.trim()
     if (clean.isEmpty()) return null
-    val byValue = candidates[clean.lowercase()]
-    if (byValue != null) {
-      return ResolvedChoiceAnswerColor(
-        label = clean,
-        color = byValue.color,
-        colorHex = byValue.colorHex,
-      )
+    val beforeParen = clean.substringBefore(" (").trim().takeIf { it != clean }
+    val matched =
+      candidates[clean.lowercase()]
+        ?: beforeParen?.let { candidates[it.lowercase()] }
+        ?: candidates.values.firstOrNull {
+          it.label.isNotBlank() && it.label.equals(clean, ignoreCase = true)
+        }
+    return matched?.let {
+      ResolvedChoiceAnswerColor(label = clean, color = it.color, colorHex = it.colorHex)
     }
-    val beforeParen = clean.substringBefore(" (").trim()
-    if (beforeParen != clean) {
-      val byPrefix = candidates[beforeParen.lowercase()]
-      if (byPrefix != null) {
-        return ResolvedChoiceAnswerColor(
-          label = clean,
-          color = byPrefix.color,
-          colorHex = byPrefix.colorHex,
-        )
-      }
-    }
-    val byLabel =
-      candidates.values.firstOrNull {
-        it.label.isNotBlank() && it.label.equals(clean, ignoreCase = true)
-      }
-    if (byLabel != null) {
-      return ResolvedChoiceAnswerColor(
-        label = clean,
-        color = byLabel.color,
-        colorHex = byLabel.colorHex,
-      )
-    }
-    return null
   }
 
   internal fun collectCandidatesFromFormDef(
@@ -81,7 +60,25 @@ internal object ChoiceColorCandidates {
       model?.translations?.languages?.firstOrNull { it.is_default }?.strings
         ?: model?.translations?.languages?.firstOrNull()?.strings
         ?: emptyMap()
+    val effectiveLeaf = resolveEffectiveLeaf(model, targetLeafName)
+    val controls = collectControls(formDef.view?.components.orEmpty())
+    val matchingInstanceIds =
+      collectControlChoiceCandidates(controls, effectiveLeaf, defaultTranslations, result)
+    collectSecondaryInstanceCandidates(
+      model?.secondary_instances.orEmpty(),
+      effectiveLeaf,
+      matchingInstanceIds,
+      defaultTranslations,
+      result,
+    )
+    return result
+  }
 
+  private fun resolveEffectiveLeaf(
+    model: openforis.collectone.v1.forms.ModelDef?,
+    targetLeafName: String?,
+  ): String? {
+    if (targetLeafName == null) return null
     val saveToFieldByProperty =
       model
         ?.bindings
@@ -91,70 +88,88 @@ internal object ChoiceColorCandidates {
           it.entity_saveto.trim().lowercase() to
             it.field_path.trim().substringAfterLast('/').lowercase()
         }
-    val effectiveLeaf = targetLeafName?.let { saveToFieldByProperty[it] ?: it }
+    return saveToFieldByProperty[targetLeafName] ?: targetLeafName
+  }
 
+  private fun collectControls(components: List<ViewComponent>): List<ControlDef> {
     val controls = mutableListOf<ControlDef>()
-    fun walkComponents(components: List<ViewComponent>) {
-      for (comp in components) {
+    fun walk(list: List<ViewComponent>) {
+      for (comp in list) {
         comp.control?.let { controls.add(it) }
-        comp.group?.let { walkComponents(it.components) }
-        comp.repeat?.let { walkComponents(it.components) }
+        comp.group?.let { walk(it.components) }
+        comp.repeat?.let { walk(it.components) }
       }
     }
-    walkComponents(formDef.view?.components.orEmpty())
+    walk(components)
+    return controls
+  }
 
+  private fun collectControlChoiceCandidates(
+    controls: List<ControlDef>,
+    effectiveLeaf: String?,
+    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    result: MutableList<ChoiceColorCandidate>,
+  ): Set<String> {
     val matchingInstanceIds = mutableSetOf<String>()
     for (control in controls) {
       val controlLeaf = control.field_ref.trim().substringAfterLast('/').lowercase()
       if (effectiveLeaf != null && controlLeaf != effectiveLeaf) continue
-      for (choice in control.choices) {
-        val hex = choice.properties["color"]?.trim()?.takeIf { it.isNotEmpty() } ?: continue
-        val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: continue
-        val label =
-          choice.label?.text?.takeIf { it.isNotBlank() }
-            ?: choice.label?.text_id?.let { defaultTranslations[it]?.value_ }
-            ?: choice.value_
-        result.add(
-          ChoiceColorCandidate(
-            value = choice.value_,
-            label = label,
-            colorHex = hex,
-            color = color,
-          )
-        )
+      control.choices.mapNotNullTo(result) { choice ->
+        choiceToCandidate(choice, defaultTranslations)
       }
       control.itemset?.instance_id?.takeIf { it.isNotBlank() }?.let { matchingInstanceIds.add(it) }
     }
+    return matchingInstanceIds
+  }
 
-    for (instance in model?.secondary_instances.orEmpty()) {
+  private fun choiceToCandidate(
+    choice: openforis.collectone.v1.forms.ChoiceItem,
+    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+  ): ChoiceColorCandidate? {
+    val hex = choice.properties["color"]?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: return null
+    val label =
+      choice.label?.text?.takeIf { it.isNotBlank() }
+        ?: choice.label?.text_id?.let { defaultTranslations[it]?.value_ }
+        ?: choice.value_
+    return ChoiceColorCandidate(value = choice.value_, label = label, colorHex = hex, color = color)
+  }
+
+  private fun collectSecondaryInstanceCandidates(
+    instances: List<openforis.collectone.v1.forms.SecondaryInstance>,
+    effectiveLeaf: String?,
+    matchingInstanceIds: Set<String>,
+    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+    result: MutableList<ChoiceColorCandidate>,
+  ) {
+    for (instance in instances) {
       val instanceLeaf = instance.id.trim().lowercase()
       val matches =
         effectiveLeaf == null || instanceLeaf == effectiveLeaf || instance.id in matchingInstanceIds
       if (!matches) continue
-      for (row in instance.rows) {
-        val hex =
-          row.fields["color"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
-            ?: continue
-        val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: continue
-        val name =
-          row.fields["name"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
-            ?: continue
-        val itextId = row.fields["itextId"]?.scalar_value?.string_value?.trim()
-        val label =
-          row.fields["label"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
-            ?: itextId?.let { defaultTranslations[it]?.value_ }?.takeIf { it.isNotBlank() }
-            ?: name
-        result.add(
-          ChoiceColorCandidate(
-            value = name,
-            label = label,
-            colorHex = hex,
-            color = color,
-          )
-        )
+      instance.rows.mapNotNullTo(result) { row ->
+        secondaryRowToCandidate(row, defaultTranslations)
       }
     }
-    return result
+  }
+
+  private fun secondaryRowToCandidate(
+    row: openforis.collectone.v1.forms.RecordNode,
+    defaultTranslations: Map<String, openforis.collectone.v1.forms.LocalizedString>,
+  ): ChoiceColorCandidate? {
+    val hex =
+      row.fields["color"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
+        ?: return null
+    val color = ChoiceImageRegistry.parseChoiceColor(hex) ?: return null
+    val name =
+      row.fields["name"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
+        ?: return null
+    val itextId = row.fields["itextId"]?.scalar_value?.string_value?.trim()
+    val label =
+      row.fields["label"]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }
+        ?: itextId?.let { defaultTranslations[it]?.value_ }?.takeIf { it.isNotBlank() }
+        ?: name
+    return ChoiceColorCandidate(value = name, label = label, colorHex = hex, color = color)
   }
 
   private fun candidate(value: String, label: String, color: Color): ChoiceColorCandidate =

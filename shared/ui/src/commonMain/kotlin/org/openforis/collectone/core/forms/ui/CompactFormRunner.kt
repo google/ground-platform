@@ -128,32 +128,19 @@ fun CompactFormRunner(
   val uiState by controller.uiState.collectAsState()
   val state = uiState.formState
   val drawingHost = (geometryInput as? CompactGeometryInput.MapDrawing)?.host
-  val items =
-    buildCompactFormItems(uiState.steps).filter {
-      it !is CompactFormItem.Question || questionFilter(it.step)
-    }
-  val blocks = buildCompactFormBlocks(items)
-  val questionNumbers = compactQuestionNumbers(blocks)
-  val questionPaths = items.filterIsInstance<CompactFormItem.Question>().map { it.step.stepKey }
-  val progress = compactFormProgress(items, layoutState::isSkipped, variant)
+  val derived = rememberCompactFormData(uiState.steps, questionFilter, layoutState, variant)
   var submitAttempted by remember(controller) { mutableStateOf(false) }
-  // The drawing that held back the last submit ([unfinishedMapDrawing]), as a request to bring its
-  // card into view. Its error shows while that drawing is still unfinished, and the request is
-  // dropped once the drawing is finished or cancelled.
   var heldBackByDrawing by remember(controller) { mutableStateOf<CompactFocusRequest?>(null) }
-  val unfinishedDrawing = unfinishedMapDrawing(drawingHost, state.fieldStates)
-  LaunchedEffect(unfinishedDrawing) {
-    if (unfinishedDrawing?.path != heldBackByDrawing?.path) heldBackByDrawing = null
-  }
   val cardGeometryInput =
-    (geometryInput as? CompactGeometryInput.MapDrawing)?.copy(
-      submitHeldBackPath = heldBackByDrawing?.path?.takeIf { it == unfinishedDrawing?.path }
-    ) ?: geometryInput
-  val submissionResult = uiState.submissionResult
+    rememberCardGeometryInput(
+      geometryInput = geometryInput,
+      drawingHost = drawingHost,
+      fieldStates = state.fieldStates,
+      heldBackByDrawing = heldBackByDrawing,
+      onClearHeldBack = { heldBackByDrawing = null },
+    )
   val formTitle = formDisplayTitle(state.formDef, untitled = Res.string.forms_untitled_form)
 
-  // Both the live web form and the designer's read-only preview render at compact density (no
-  // numeric steppers, slightly shorter text fields), so the preview matches what collectors get.
   CompositionLocalProvider(
     LocalFormDensity provides FormDensity.COMPACT,
     LocalFormVariant provides variant,
@@ -165,140 +152,272 @@ fun CompactFormRunner(
       if (showHeader) {
         CompactFormHeader(
           title = formTitle,
-          progress = progress,
+          progress = derived.progress,
           languages = state.availableLanguages,
           activeLanguage = state.activeLanguage,
           onLanguage = if (readOnly) null else controller::setLanguage,
-          onExpandAll = { layoutState.expandAll(questionPaths) },
-          onCollapseAll = { layoutState.collapseAll(questionPaths) },
+          onExpandAll = { layoutState.expandAll(derived.questionPaths) },
+          onCollapseAll = { layoutState.collapseAll(derived.questionPaths) },
         )
       }
-
-      // Each item renders the same wherever it sits; repeat entries only add a frame around theirs.
-      val renderItem: @Composable (CompactFormItem) -> Unit = { item ->
-        when (item) {
-          is CompactFormItem.GroupHeading ->
-            CompactSectionHeading(
-              text = item.step.title.resolve(),
-              breadcrumbs = breadcrumbsWithinEntry(item.step.breadcrumbs, item.step.repeatContext),
-            )
-          // Hubs are folded into their CompactFormBlock.RepeatSection.
-          is CompactFormItem.RepeatHub -> Unit
-          is CompactFormItem.Question -> {
-            val path = item.step.stepKey
-            val control = item.step.control
-            val status = compactQuestionStatus(control, layoutState.isSkipped(path), variant)
-            val isIncompatible = incompatibleQuestionTypeForVariant(control, variant) != null
-            key(path) {
-              // Whether an input inside the card has keyboard focus. Status changes are reported
-              // to the layout state only while the card is not being edited, so a text answer
-              // auto-collapses once the collector moves on rather than at the first keystroke. A
-              // geometry being drawn on the host's map counts as being edited too.
-              var hasFocus by remember { mutableStateOf(false) }
-              var hasBlurred by remember { mutableStateOf(false) }
-              val isDrawing = drawingHost?.activeDrawingPath == path
-              LaunchedEffect(status, hasFocus, isDrawing) {
-                if (!hasFocus && !isDrawing) layoutState.onStatusChanged(path, status)
-              }
-              // A request for this card (the host's, or a submit held back by its unfinished
-              // drawing): expand, scroll into view, flash the border.
-              val bringIntoView = remember { BringIntoViewRequester() }
-              var flashToken by remember { mutableStateOf<Long?>(null) }
-              val reveal: suspend (CompactFocusRequest?) -> Unit = { candidate ->
-                val request = candidate?.takeIf { it.targets(path) }
-                if (request != null) {
-                  layoutState.setExpanded(path, true)
-                  flashToken = request.token
-                  // Let the expanded card lay out before measuring where to scroll to.
-                  withFrameNanos {}
-                  withFrameNanos {}
-                  bringIntoView.bringIntoView()
-                  delay(FOCUS_FLASH_MILLIS)
-                  if (flashToken == request.token) flashToken = null
-                }
-              }
-              LaunchedEffect(focusRequest) { reveal(focusRequest) }
-              LaunchedEffect(heldBackByDrawing) { reveal(heldBackByDrawing) }
-              CompactQuestionCard(
-                step = item.step,
-                controller = controller,
-                status = status,
-                expanded = layoutState.isExpanded(path),
-                onToggle = { layoutState.toggle(path) },
-                modifier =
-                  Modifier.bringIntoViewRequester(bringIntoView)
-                    .onFocusChanged {
-                      if (hasFocus && !it.hasFocus) hasBlurred = true
-                      hasFocus = it.hasFocus
-                    }
-                    .focusGroup(),
-                questionNumber = questionNumbers[path],
-                // With a selection host, a header click selects the question instead of
-                // collapsing it.
-                onHeaderClick = {
-                  if (onSelectQuestion != null) onSelectQuestion(path) else layoutState.toggle(path)
-                },
-                onSkip =
-                  if (
-                    !readOnly &&
-                      !isIncompatible &&
-                      isStepOptional(item.step) &&
-                      control.fieldState.isEmpty
-                  ) {
-                    { layoutState.skip(path) }
-                  } else {
-                    null
-                  },
-                readOnly = readOnly,
-                isSelected = selectedPath == path || flashToken != null,
-                showValidationErrors =
-                  submitAttempted || (hasBlurred && !hasFocus && !control.fieldState.isEmpty),
-                geometryInput = cardGeometryInput,
-                variant = variant,
-              )
-            }
-          }
-        }
-      }
-
       CompactBlocks(
-        blocks = blocks,
+        blocks = derived.blocks,
         controller = controller,
         layoutState = layoutState,
         readOnly = readOnly,
-        renderItem = renderItem,
+        renderItem = { item ->
+          CompactFormItemRenderer(
+            item = item,
+            controller = controller,
+            layoutState = layoutState,
+            drawingHost = drawingHost,
+            questionNumbers = derived.questionNumbers,
+            selectedPath = selectedPath,
+            onSelectQuestion = onSelectQuestion,
+            readOnly = readOnly,
+            submitAttempted = submitAttempted,
+            cardGeometryInput = cardGeometryInput,
+            focusRequest = focusRequest,
+            heldBackByDrawing = heldBackByDrawing,
+            variant = variant,
+          )
+        },
       )
-
       if (showFooter) {
         CompactFormFooter(
-          progress = progress,
+          progress = derived.progress,
           isValid = state.isValid,
-          submissionResult = submissionResult,
+          submissionResult = uiState.submissionResult,
           onCancel = onCancel,
           onSubmit = {
-            val unfinished = unfinishedMapDrawing(drawingHost, controller.formState.fieldStates)
-            if (unfinished != null) {
-              // A shape still being drawn would be lost by submitting now. Keep drawing it and
-              // point the collector at its question, which asks to finish or cancel the drawing.
-              heldBackByDrawing =
-                CompactFocusRequest(unfinished.path, (heldBackByDrawing?.token ?: 0L) - 1)
-            } else {
-              submitAttempted = true
-              // Submitting ends a finished drawing the collector hasn't clicked Done on, keeping
-              // it (and, for hosts that don't hold back submitting, ends an unfinished one too).
-              drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()
-              val result = controller.finalizeForm()
-              if (result is FinalizationResult.Success) {
-                onSubmitted?.invoke(result)
-              } else if (result is FinalizationResult.ValidationFailure) {
-                // Open the offending cards so the errors are visible.
-                result.errors.forEach { layoutState.setExpanded(it.fieldPath, true) }
-              }
-            }
+            handleCompactFormSubmit(
+              controller = controller,
+              layoutState = layoutState,
+              drawingHost = drawingHost,
+              heldBackByDrawing = heldBackByDrawing,
+              onHoldBack = { heldBackByDrawing = it },
+              onSubmitAttempted = { submitAttempted = true },
+              onSubmitted = onSubmitted,
+            )
           },
         )
       }
     }
+  }
+}
+
+@Composable
+private fun rememberCardGeometryInput(
+  geometryInput: CompactGeometryInput,
+  drawingHost: CompactMapDrawingHost?,
+  fieldStates: Map<String, org.openforis.collectone.core.forms.model.FieldState>,
+  heldBackByDrawing: CompactFocusRequest?,
+  onClearHeldBack: () -> Unit,
+): CompactGeometryInput {
+  val unfinishedDrawing = unfinishedMapDrawing(drawingHost, fieldStates)
+  LaunchedEffect(unfinishedDrawing) {
+    if (unfinishedDrawing?.path != heldBackByDrawing?.path) onClearHeldBack()
+  }
+  return (geometryInput as? CompactGeometryInput.MapDrawing)?.copy(
+    submitHeldBackPath = heldBackByDrawing?.path?.takeIf { it == unfinishedDrawing?.path }
+  ) ?: geometryInput
+}
+
+private data class CompactFormDerivedData(
+  val blocks: List<CompactFormBlock>,
+  val questionNumbers: Map<String, Int>,
+  val questionPaths: List<String>,
+  val progress: org.openforis.collectone.core.forms.ui.compact.CompactFormProgress,
+)
+
+private fun rememberCompactFormData(
+  steps: List<FormWizardStep>,
+  questionFilter: (FormWizardStep.QuestionStep) -> Boolean,
+  layoutState: CompactFormLayoutState,
+  variant: FormVariant,
+): CompactFormDerivedData {
+  val items =
+    buildCompactFormItems(steps).filter {
+      it !is CompactFormItem.Question || questionFilter(it.step)
+    }
+  val blocks = buildCompactFormBlocks(items)
+  return CompactFormDerivedData(
+    blocks = blocks,
+    questionNumbers = compactQuestionNumbers(blocks),
+    questionPaths = items.filterIsInstance<CompactFormItem.Question>().map { it.step.stepKey },
+    progress = compactFormProgress(items, layoutState::isSkipped, variant),
+  )
+}
+
+@Composable
+private fun CompactFormItemRenderer(
+  item: CompactFormItem,
+  controller: FormRunnerViewModel,
+  layoutState: CompactFormLayoutState,
+  drawingHost: CompactMapDrawingHost?,
+  questionNumbers: Map<String, Int>,
+  selectedPath: String?,
+  onSelectQuestion: ((String) -> Unit)?,
+  readOnly: Boolean,
+  submitAttempted: Boolean,
+  cardGeometryInput: CompactGeometryInput,
+  focusRequest: CompactFocusRequest?,
+  heldBackByDrawing: CompactFocusRequest?,
+  variant: FormVariant,
+) {
+  when (item) {
+    is CompactFormItem.GroupHeading ->
+      CompactSectionHeading(
+        text = item.step.title.resolve(),
+        breadcrumbs = breadcrumbsWithinEntry(item.step.breadcrumbs, item.step.repeatContext),
+      )
+    // Hubs are folded into their CompactFormBlock.RepeatSection.
+    is CompactFormItem.RepeatHub -> Unit
+    is CompactFormItem.Question ->
+      CompactQuestionItem(
+        step = item.step,
+        controller = controller,
+        layoutState = layoutState,
+        drawingHost = drawingHost,
+        questionNumber = questionNumbers[item.step.stepKey],
+        selectedPath = selectedPath,
+        onSelectQuestion = onSelectQuestion,
+        readOnly = readOnly,
+        submitAttempted = submitAttempted,
+        cardGeometryInput = cardGeometryInput,
+        focusRequest = focusRequest,
+        heldBackByDrawing = heldBackByDrawing,
+        variant = variant,
+      )
+  }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CompactQuestionItem(
+  step: FormWizardStep.QuestionStep,
+  controller: FormRunnerViewModel,
+  layoutState: CompactFormLayoutState,
+  drawingHost: CompactMapDrawingHost?,
+  questionNumber: Int?,
+  selectedPath: String?,
+  onSelectQuestion: ((String) -> Unit)?,
+  readOnly: Boolean,
+  submitAttempted: Boolean,
+  cardGeometryInput: CompactGeometryInput,
+  focusRequest: CompactFocusRequest?,
+  heldBackByDrawing: CompactFocusRequest?,
+  variant: FormVariant,
+) {
+  val path = step.stepKey
+  val control = step.control
+  val status = compactQuestionStatus(control, layoutState.isSkipped(path), variant)
+  val isIncompatible = incompatibleQuestionTypeForVariant(control, variant) != null
+  key(path) {
+    var hasFocus by remember { mutableStateOf(false) }
+    var hasBlurred by remember { mutableStateOf(false) }
+    val isDrawing = drawingHost?.activeDrawingPath == path
+    LaunchedEffect(status, hasFocus, isDrawing) {
+      if (!hasFocus && !isDrawing) layoutState.onStatusChanged(path, status)
+    }
+    val bringIntoView = remember { BringIntoViewRequester() }
+    val isFlashing =
+      rememberQuestionRevealFlash(
+        path = path,
+        layoutState = layoutState,
+        bringIntoView = bringIntoView,
+        focusRequest = focusRequest,
+        heldBackByDrawing = heldBackByDrawing,
+      )
+    val canSkip = !readOnly && !isIncompatible && isStepOptional(step)
+    val onSkip: (() -> Unit)? =
+      if (canSkip && control.fieldState.isEmpty) {
+        { layoutState.skip(path) }
+      } else {
+        null
+      }
+    CompactQuestionCard(
+      step = step,
+      controller = controller,
+      status = status,
+      expanded = layoutState.isExpanded(path),
+      onToggle = { layoutState.toggle(path) },
+      modifier =
+        Modifier.bringIntoViewRequester(bringIntoView)
+          .onFocusChanged {
+            if (hasFocus && !it.hasFocus) hasBlurred = true
+            hasFocus = it.hasFocus
+          }
+          .focusGroup(),
+      questionNumber = questionNumber,
+      onHeaderClick = {
+        if (onSelectQuestion != null) onSelectQuestion(path) else layoutState.toggle(path)
+      },
+      onSkip = onSkip,
+      readOnly = readOnly,
+      isSelected = selectedPath == path || isFlashing,
+      showValidationErrors =
+        submitAttempted || (hasBlurred && !hasFocus && !control.fieldState.isEmpty),
+      geometryInput = cardGeometryInput,
+      variant = variant,
+    )
+  }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun rememberQuestionRevealFlash(
+  path: String,
+  layoutState: CompactFormLayoutState,
+  bringIntoView: BringIntoViewRequester,
+  focusRequest: CompactFocusRequest?,
+  heldBackByDrawing: CompactFocusRequest?,
+): Boolean {
+  var flashToken by remember { mutableStateOf<Long?>(null) }
+  val reveal: suspend (CompactFocusRequest?) -> Unit = { candidate ->
+    val request = candidate?.takeIf { it.targets(path) }
+    if (request != null) {
+      layoutState.setExpanded(path, true)
+      flashToken = request.token
+      // Let the expanded card lay out before measuring where to scroll to.
+      withFrameNanos {}
+      withFrameNanos {}
+      bringIntoView.bringIntoView()
+      delay(FOCUS_FLASH_MILLIS)
+      if (flashToken == request.token) flashToken = null
+    }
+  }
+  LaunchedEffect(focusRequest) { reveal(focusRequest) }
+  LaunchedEffect(heldBackByDrawing) { reveal(heldBackByDrawing) }
+  return flashToken != null
+}
+
+private fun handleCompactFormSubmit(
+  controller: FormRunnerViewModel,
+  layoutState: CompactFormLayoutState,
+  drawingHost: CompactMapDrawingHost?,
+  heldBackByDrawing: CompactFocusRequest?,
+  onHoldBack: (CompactFocusRequest) -> Unit,
+  onSubmitAttempted: () -> Unit,
+  onSubmitted: ((FinalizationResult.Success) -> Unit)?,
+) {
+  val unfinished = unfinishedMapDrawing(drawingHost, controller.formState.fieldStates)
+  if (unfinished != null) {
+    // A shape still being drawn would be lost by submitting now. Keep drawing it and point the
+    // collector at its question, which asks to finish or cancel the drawing.
+    onHoldBack(CompactFocusRequest(unfinished.path, (heldBackByDrawing?.token ?: 0L) - 1))
+    return
+  }
+  onSubmitAttempted()
+  // Submitting ends a finished drawing the collector hasn't clicked Done on, keeping it (and, for
+  // hosts that don't hold back submitting, ends an unfinished one too).
+  drawingHost?.takeIf { it.activeDrawingPath != null }?.stopDrawing()
+  val result = controller.finalizeForm()
+  if (result is FinalizationResult.Success) {
+    onSubmitted?.invoke(result)
+  } else if (result is FinalizationResult.ValidationFailure) {
+    // Open the offending cards so the errors are visible.
+    result.errors.forEach { layoutState.setExpanded(it.fieldPath, true) }
   }
 }
 

@@ -38,36 +38,54 @@ import org.openforis.collectone.core.forms.ui.resources.forms_range_max
 import org.openforis.collectone.core.forms.ui.resources.forms_range_min
 import org.openforis.collectone.core.forms.ui.resources.forms_range_selected
 
+private data class RangeSpec(val min: Double, val max: Double, val step: Double)
+
+private fun resolveRangeSpec(control: ComponentState.ControlState): RangeSpec {
+  val rangeCfg = control.controlDef.range_config
+  val min = rangeCfg?.start ?: 0.0
+  val max = (rangeCfg?.end ?: 100.0).let { if (it <= min) min + 10.0 else it }
+  val step = (rangeCfg?.step ?: 1.0).let { if (it <= 0.0) 1.0 else it }
+  return RangeSpec(min = min, max = max, step = step)
+}
+
+private fun currentRangeValue(control: ComponentState.ControlState, fallback: Double): Double {
+  val scalar = control.fieldState.value?.scalar_value
+  return scalar?.double_value
+    ?: scalar?.int64_value?.toDouble()
+    ?: scalar?.int32_value?.toDouble()
+    ?: fallback
+}
+
+private fun applyRangeValue(
+  control: ComponentState.ControlState,
+  controller: FormRunnerViewModel,
+  spec: RangeSpec,
+  nextVal: Double,
+) {
+  val snapped =
+    (spec.min + ((nextVal - spec.min) / spec.step).roundToInt() * spec.step).coerceIn(
+      spec.min,
+      spec.max,
+    )
+  val path = control.canonicalPath
+  if (
+    control.fieldState.dataType == DataType.TYPE_INT32 ||
+      control.fieldState.dataType == DataType.TYPE_INT64
+  ) {
+    controller.updateInt(path, snapped.roundToInt())
+  } else {
+    controller.updateDouble(path, (snapped * 1000.0).roundToInt() / 1000.0)
+  }
+}
+
 @Composable
 internal fun RangeControlWidget(
   control: ComponentState.ControlState,
   controller: FormRunnerViewModel,
 ) {
   val colors = MaterialTheme.colorScheme
-  val path = control.canonicalPath
-  val rangeCfg = control.controlDef.range_config
-  val min = rangeCfg?.start ?: 0.0
-  val max = (rangeCfg?.end ?: 100.0).let { if (it <= min) min + 10.0 else it }
-  val step = (rangeCfg?.step ?: 1.0).let { if (it <= 0.0) 1.0 else it }
-
-  val scalar = control.fieldState.value?.scalar_value
-  val currentVal =
-    scalar?.double_value
-      ?: scalar?.int64_value?.toDouble()
-      ?: scalar?.int32_value?.toDouble()
-      ?: min
-
-  fun applyRangeVal(nextVal: Double) {
-    val snapped = (min + ((nextVal - min) / step).roundToInt() * step).coerceIn(min, max)
-    if (
-      control.fieldState.dataType == DataType.TYPE_INT32 ||
-        control.fieldState.dataType == DataType.TYPE_INT64
-    ) {
-      controller.updateInt(path, snapped.roundToInt())
-    } else {
-      controller.updateDouble(path, (snapped * 1000.0).roundToInt() / 1000.0)
-    }
-  }
+  val spec = resolveRangeSpec(control)
+  val currentVal = currentRangeValue(control, spec.min)
 
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Row(
@@ -76,7 +94,7 @@ internal fun RangeControlWidget(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = stringResource(Res.string.forms_range_min, min.toString()),
+        text = stringResource(Res.string.forms_range_min, spec.min.toString()),
         style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
       )
       TonalBadge(
@@ -84,24 +102,28 @@ internal fun RangeControlWidget(
         tone = BadgeTone.PRIMARY,
       )
       Text(
-        text = stringResource(Res.string.forms_range_max, max.toString()),
+        text = stringResource(Res.string.forms_range_max, spec.max.toString()),
         style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
       )
     }
     Slider(
-      value = currentVal.toFloat().coerceIn(min.toFloat(), max.toFloat()),
-      onValueChange = { applyRangeVal(it.toDouble()) },
-      valueRange = min.toFloat()..max.toFloat(),
+      value = currentVal.toFloat().coerceIn(spec.min.toFloat(), spec.max.toFloat()),
+      onValueChange = { applyRangeValue(control, controller, spec, it.toDouble()) },
+      valueRange = spec.min.toFloat()..spec.max.toFloat(),
       thumbWidth = RangeThumbWidth,
     )
     // Like the number fields, the compact web layout relies on the slider alone.
     if (showNumericSteppers(LocalFormDensity.current)) {
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        OutlinedButton(onClick = { applyRangeVal(currentVal - step) }) {
-          Text("- $step", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+        OutlinedButton(
+          onClick = { applyRangeValue(control, controller, spec, currentVal - spec.step) }
+        ) {
+          Text("- ${spec.step}", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
         }
-        OutlinedButton(onClick = { applyRangeVal(currentVal + step) }) {
-          Text("+ $step", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+        OutlinedButton(
+          onClick = { applyRangeValue(control, controller, spec, currentVal + spec.step) }
+        ) {
+          Text("+ ${spec.step}", maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
         }
       }
     }

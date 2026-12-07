@@ -36,24 +36,15 @@ class SpeciesTaxonomyExampleTest {
     FormRunnerViewModel(formDef = WorkbenchExampleForm.ALL_FIELD_TYPES.formDefinition.proto)
 
   private fun FormRunnerViewModel.control(path: String): ComponentState.ControlState {
-    fun walk(components: List<ComponentState>): ComponentState.ControlState? {
-      for (component in components) {
+    fun walk(components: List<ComponentState>): ComponentState.ControlState? =
+      components.firstNotNullOfOrNull { component ->
         when (component) {
-          is ComponentState.ControlState -> if (component.canonicalPath == path) return component
-          is ComponentState.GroupState ->
-            walk(component.children)?.let {
-              return it
-            }
+          is ComponentState.ControlState -> component.takeIf { it.canonicalPath == path }
+          is ComponentState.GroupState -> walk(component.children)
           is ComponentState.RepeatGroupState ->
-            component.instances.forEach { instance ->
-              walk(instance.children)?.let {
-                return it
-              }
-            }
+            component.instances.firstNotNullOfOrNull { walk(it.children) }
         }
       }
-      return null
-    }
     return checkNotNull(walk(formState.rootComponents)) { "No question at $path" }
   }
 

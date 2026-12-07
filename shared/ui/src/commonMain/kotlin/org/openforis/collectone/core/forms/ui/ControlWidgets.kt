@@ -83,17 +83,9 @@ fun QuestionControlCard(
   showValidationErrors: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  val colors = MaterialTheme.colorScheme
   val fieldState = control.fieldState
   val variant = LocalFormVariant.current
   val incompatibleType = incompatibleQuestionTypeForVariant(control, variant)
-  val labelText =
-    control.label?.text?.takeIf { it.isNotBlank() } ?: control.canonicalPath.substringAfterLast('/')
-  val hintText = hintTextForVariant(control, variant)
-  val guidanceText =
-    control.label?.guidanceText?.takeIf { it.isNotBlank() }
-      ?: control.hint?.guidanceText?.takeIf { it.isNotBlank() }
-  var isGuidanceExpanded by remember(control.canonicalPath) { mutableStateOf(false) }
   var hasFocus by remember(control.canonicalPath) { mutableStateOf(false) }
   var hasBlurred by remember(control.canonicalPath) { mutableStateOf(false) }
 
@@ -108,128 +100,12 @@ fun QuestionControlCard(
         .padding(vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    // Top metadata badges (read-only / calculated). Required questions use an inline asterisk (*)
-    // on the title rather than a red top chip.
-    if (fieldState.isCalculated || fieldState.isReadOnly) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (fieldState.isCalculated) {
-          TonalBadge(
-            text = stringResource(Res.string.forms_badge_calculated),
-            tone = BadgeTone.TERTIARY,
-          )
-        } else if (fieldState.isReadOnly) {
-          TonalBadge(
-            text = stringResource(Res.string.forms_badge_read_only),
-            tone = BadgeTone.NEUTRAL,
-          )
-        }
-      }
-    }
+    QuestionPromptHeader(
+      control = control,
+      variant = variant,
+      isIncompatible = incompatibleType != null,
+    )
 
-    // Primary Question Prompt Label
-    Row(verticalAlignment = Alignment.Top) {
-      Text(
-        text =
-          if (fieldState.isRequired && incompatibleType == null) {
-            stringResource(Res.string.forms_required_label, labelText)
-          } else {
-            labelText
-          },
-        style =
-          MaterialTheme.typography.titleMedium.copy(
-            fontWeight = FontWeight.Bold,
-            color = colors.onSurface,
-            lineHeight = 22.sp,
-          ),
-        modifier = Modifier.weight(1f),
-      )
-    }
-
-    // Secondary Helper Hint
-    if (hintText != null) {
-      Text(
-        text = hintText,
-        style =
-          MaterialTheme.typography.bodyMedium.copy(
-            color = colors.onSurfaceVariant,
-            lineHeight = 20.sp,
-          ),
-      )
-    }
-
-    // Expandable Guidance Hint
-    if (guidanceText != null) {
-      Surface(
-        onClick = { isGuidanceExpanded = !isGuidanceExpanded },
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = colors.secondaryContainer,
-        contentColor = colors.onSecondaryContainer,
-      ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            Icon(
-              imageVector =
-                if (isGuidanceExpanded) Icons.Default.KeyboardArrowUp
-                else Icons.Default.KeyboardArrowDown,
-              contentDescription = null,
-              tint = colors.onSecondaryContainer,
-              modifier = Modifier.size(16.dp),
-            )
-            Text(
-              text =
-                stringResource(
-                  if (isGuidanceExpanded) Res.string.forms_hide_guidance
-                  else Res.string.forms_show_guidance
-                ),
-              style =
-                MaterialTheme.typography.labelMedium.copy(
-                  fontWeight = FontWeight.SemiBold,
-                  color = colors.onSecondaryContainer,
-                ),
-            )
-          }
-          if (isGuidanceExpanded) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-              text = guidanceText,
-              style = MaterialTheme.typography.bodySmall.copy(color = colors.onSecondaryContainer),
-            )
-          }
-        }
-      }
-    }
-
-    // Media Attachment Indicators (if present on label)
-    val media = control.label?.media
-    if (media != null) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        if (media.image_uri.isNotBlank()) {
-          TonalBadge(media.image_uri, BadgeTone.PRIMARY)
-        }
-        if (media.big_image_uri.isNotBlank()) {
-          TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
-        }
-        if (media.audio_uri.isNotBlank()) {
-          TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
-        }
-        if (media.video_uri.isNotBlank()) {
-          TonalBadge(media.video_uri, BadgeTone.TERTIARY)
-        }
-      }
-    }
-
-    // Interactive Control Widget (or variant-incompatibility fallback warning)
     if (incompatibleType != null) {
       VariantIncompatibleQuestionWarning(
         incompatibleType = incompatibleType,
@@ -244,46 +120,189 @@ fun QuestionControlCard(
       ControlWidget(control = control, controller = controller)
     }
 
-    // Validation Error Banner (shown on blur or Next/Submit rather than on every keystroke)
     val status = fieldState.validationStatus
-    if (
-      status is ValidationStatus.Invalid &&
-        (showValidationErrors || (hasBlurred && !hasFocus && !fieldState.isEmpty))
-    ) {
-      Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors =
-          CardDefaults.cardColors(
-            containerColor = colors.errorContainer,
-            contentColor = colors.onErrorContainer,
-          ),
+    val revealOnBlur = hasBlurred && !hasFocus && !fieldState.isEmpty
+    if (status is ValidationStatus.Invalid && (showValidationErrors || revealOnBlur)) {
+      QuestionValidationErrorBanner(status)
+    }
+  }
+}
+
+@Composable
+private fun QuestionPromptHeader(
+  control: ComponentState.ControlState,
+  variant: FormVariant,
+  isIncompatible: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  val fieldState = control.fieldState
+  val labelText =
+    control.label?.text?.takeIf { it.isNotBlank() } ?: control.canonicalPath.substringAfterLast('/')
+  val hintText = hintTextForVariant(control, variant)
+  val guidanceText =
+    control.label?.guidanceText?.takeIf { it.isNotBlank() }
+      ?: control.hint?.guidanceText?.takeIf { it.isNotBlank() }
+  var isGuidanceExpanded by remember(control.canonicalPath) { mutableStateOf(false) }
+
+  if (fieldState.isCalculated || fieldState.isReadOnly) {
+    QuestionMetadataBadges(fieldState)
+  }
+
+  Row(verticalAlignment = Alignment.Top) {
+    Text(
+      text =
+        if (fieldState.isRequired && !isIncompatible) {
+          stringResource(Res.string.forms_required_label, labelText)
+        } else {
+          labelText
+        },
+      style =
+        MaterialTheme.typography.titleMedium.copy(
+          fontWeight = FontWeight.Bold,
+          color = colors.onSurface,
+          lineHeight = 22.sp,
+        ),
+      modifier = Modifier.weight(1f),
+    )
+  }
+
+  if (hintText != null) {
+    Text(
+      text = hintText,
+      style =
+        MaterialTheme.typography.bodyMedium.copy(
+          color = colors.onSurfaceVariant,
+          lineHeight = 20.sp,
+        ),
+    )
+  }
+
+  if (guidanceText != null) {
+    ExpandableGuidanceBanner(
+      guidanceText = guidanceText,
+      expanded = isGuidanceExpanded,
+      onToggle = { isGuidanceExpanded = !isGuidanceExpanded },
+    )
+  }
+
+  control.label?.media?.let { QuestionLabelMediaBadges(it) }
+}
+
+@Composable
+private fun QuestionMetadataBadges(fieldState: FieldState) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (fieldState.isCalculated) {
+      TonalBadge(
+        text = stringResource(Res.string.forms_badge_calculated),
+        tone = BadgeTone.TERTIARY,
+      )
+    } else if (fieldState.isReadOnly) {
+      TonalBadge(
+        text = stringResource(Res.string.forms_badge_read_only),
+        tone = BadgeTone.NEUTRAL,
+      )
+    }
+  }
+}
+
+@Composable
+private fun ExpandableGuidanceBanner(
+  guidanceText: String,
+  expanded: Boolean,
+  onToggle: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    onClick = onToggle,
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.small,
+    color = colors.secondaryContainer,
+    contentColor = colors.onSecondaryContainer,
+  ) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(12.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
+        Icon(
+          imageVector =
+            if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+          contentDescription = null,
+          tint = colors.onSecondaryContainer,
+          modifier = Modifier.size(16.dp),
+        )
+        Text(
+          text =
+            stringResource(
+              if (expanded) Res.string.forms_hide_guidance else Res.string.forms_show_guidance
+            ),
+          style =
+            MaterialTheme.typography.labelMedium.copy(
+              fontWeight = FontWeight.SemiBold,
+              color = colors.onSecondaryContainer,
+            ),
+        )
+      }
+      if (expanded) {
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+          text = guidanceText,
+          style = MaterialTheme.typography.bodySmall.copy(color = colors.onSecondaryContainer),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun QuestionLabelMediaBadges(media: openforis.collectone.v1.forms.MediaRef) {
+  Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (media.image_uri.isNotBlank()) TonalBadge(media.image_uri, BadgeTone.PRIMARY)
+    if (media.big_image_uri.isNotBlank()) TonalBadge(media.big_image_uri, BadgeTone.PRIMARY)
+    if (media.audio_uri.isNotBlank()) TonalBadge(media.audio_uri, BadgeTone.SECONDARY)
+    if (media.video_uri.isNotBlank()) TonalBadge(media.video_uri, BadgeTone.TERTIARY)
+  }
+}
+
+@Composable
+private fun QuestionValidationErrorBanner(status: ValidationStatus.Invalid) {
+  val colors = MaterialTheme.colorScheme
+  Card(
+    modifier = Modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.cardColors(
+        containerColor = colors.errorContainer,
+        contentColor = colors.onErrorContainer,
+      ),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      status.errors.forEach { err ->
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          status.errors.forEach { err ->
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-              Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                tint = colors.onErrorContainer,
-                modifier = Modifier.size(16.dp),
-              )
-              Text(
-                text = err.message,
-                style =
-                  MaterialTheme.typography.bodySmall.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.onErrorContainer,
-                  ),
-              )
-            }
-          }
+          Icon(
+            imageVector = Icons.Default.Warning,
+            contentDescription = null,
+            tint = colors.onErrorContainer,
+            modifier = Modifier.size(16.dp),
+          )
+          Text(
+            text = err.message,
+            style =
+              MaterialTheme.typography.bodySmall.copy(
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onErrorContainer,
+              ),
+          )
         }
       }
     }

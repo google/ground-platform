@@ -33,9 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,44 +64,6 @@ import org.openforis.collectone.core.forms.ui.resources.forms_geo_status_capture
 import org.openforis.collectone.core.forms.ui.resources.forms_geo_waiting_for_location
 import org.openforis.collectone.core.forms.ui.resources.forms_gps_locked
 import org.openforis.collectone.core.forms.ui.resources.forms_recenter_on_gps
-
-/**
- * State passed to an optional host-provided map viewport ([LocalGeoPointMapViewport]) inside
- * [GeoPointInputWidget] so host apps (such as the mobile app and the web console) can render a live
- * Mapbox GL JS basemap synchronized with the question's pan/zoom and GPS state. The host map draws
- * [capturedPoint] too.
- */
-data class GeoPointMapViewportState(
-  val path: String,
-  val panAllowed: Boolean,
-  val isPanned: Boolean,
-  /** The live GPS fix, or `null` while the device has no location. */
-  val liveGpsLatitude: Double?,
-  val liveGpsLongitude: Double?,
-  val targetLatitude: Double,
-  val targetLongitude: Double,
-  /** Horizontal accuracy shown on the map, or `null` when unknown. */
-  val accuracyMeters: Double?,
-  val capturedPoint: GeoPoint?,
-  val panOffsetLat: Double,
-  val panOffsetLon: Double,
-  val zoomLevel: Float,
-  val onPanDeltaPixels: (dxPx: Float, dyPx: Float, widthPx: Float, heightPx: Float) -> Unit,
-  val onZoomDelta: (deltaZoom: Float) -> Unit,
-  val onRecenterGps: () -> Unit,
-)
-
-/**
- * Optional composition local allowing a host application (such as the mobile app and the web
- * console) to render a live platform basemap inside [GeoPointInputWidget]'s map viewport. When
- * `null`, [GeoPointInputWidget] renders its built-in interactive satellite/topographic Compose
- * `Canvas` basemap.
- */
-val LocalGeoPointMapViewport:
-  ProvidableCompositionLocal<(@Composable (GeoPointMapViewportState) -> Unit)?> =
-  compositionLocalOf {
-    null
-  }
 
 /**
  * Returns the primary action trigger label for a `geopoint` question:
@@ -164,72 +124,35 @@ internal fun GeoPointInputWidget(
   fun applyVertices(newVertices: List<GeoPoint>) = onPointChange(newVertices.lastOrNull())
 
   val liveFix by LocalGeoLocationSource.current.currentFix.collectAsState()
-  // Without a fix the map stays on the captured point, if any; nothing can be captured.
-  val anchorLat = liveFix?.latitude ?: point?.latitude ?: 0.0
-  val anchorLon = liveFix?.longitude ?: point?.longitude ?: 0.0
-  val liveGpsAcc = liveFix?.accuracyMeters
-  val panOffsetLat = editState.panOffsetLat
-  val panOffsetLon = editState.panOffsetLon
-
   val isPanned = editState.isPanned(panAllowed)
-  val targetLat = roundGeoCoord6(anchorLat + if (panAllowed) panOffsetLat else 0.0)
-  val targetLon = roundGeoCoord6(anchorLon + if (panAllowed) panOffsetLon else 0.0)
-  val capturePoint =
-    if (isPanned) geoCapturePoint(liveFix, panOffsetLat, panOffsetLon) else geoCapturePoint(liveFix)
-
-  val displayAcc = if (isPanned) liveGpsAcc else (point?.accuracy_meters ?: liveGpsAcc)
-  val requiredAccuracy = accuracyThreshold.takeIf { !panAllowed }
-  val meetsAccuracy =
-    requiredAccuracy == null || (displayAcc != null && displayAcc <= requiredAccuracy)
-  val triggerLabel = stringResource(geoPointPrimaryTriggerLabel(isPanned))
-
   val viewportState =
-    GeoPointMapViewportState(
+    buildGeoPointViewportState(
       path = path,
+      point = point,
+      liveFix = liveFix,
       panAllowed = panAllowed,
       isPanned = isPanned,
-      liveGpsLatitude = liveFix?.latitude,
-      liveGpsLongitude = liveFix?.longitude,
-      targetLatitude = targetLat,
-      targetLongitude = targetLon,
-      accuracyMeters = displayAcc,
-      capturedPoint = point,
-      panOffsetLat = panOffsetLat,
-      panOffsetLon = panOffsetLon,
-      zoomLevel = editState.zoomLevel,
-      onPanDeltaPixels = { dxPx, dyPx, widthPx, heightPx ->
-        editState.panByPixels(dxPx, dyPx, widthPx, heightPx, panAllowed)
-      },
-      onZoomDelta = editState::zoomBy,
-      onRecenterGps = editState::recenter,
+      editState = editState,
     )
+  val capturePoint =
+    if (isPanned) geoCapturePoint(liveFix, editState.panOffsetLat, editState.panOffsetLon)
+    else geoCapturePoint(liveFix)
+  val requiredAccuracy = accuracyThreshold.takeIf { !panAllowed }
+  val meetsAccuracy =
+    requiredAccuracy == null ||
+      (viewportState.accuracyMeters != null && viewportState.accuracyMeters <= requiredAccuracy)
+  val triggerLabel = stringResource(geoPointPrimaryTriggerLabel(isPanned))
 
   Column(
     modifier = geoQuestionModifier(),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     if (requiredAccuracy != null || point != null) {
-      @OptIn(ExperimentalLayoutApi::class)
-      FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        if (requiredAccuracy != null) {
-          TonalBadge(
-            text = stringResource(Res.string.forms_accuracy_required, requiredAccuracy.toString()),
-            icon = Icons.Default.Info,
-            tone = if (meetsAccuracy) BadgeTone.SECONDARY else BadgeTone.ERROR,
-          )
-        }
-        if (point != null) {
-          TonalBadge(
-            text = stringResource(Res.string.forms_geo_status_captured),
-            icon = Icons.Default.Check,
-            tone = BadgeTone.SECONDARY,
-          )
-        }
-      }
+      GeoPointStatusBadges(
+        requiredAccuracy = requiredAccuracy,
+        meetsAccuracy = meetsAccuracy,
+        hasCapturedPoint = point != null,
+      )
     }
 
     // Interactive Map Viewport for Add Point / Capture Location
@@ -237,85 +160,178 @@ internal fun GeoPointInputWidget(
 
     if (liveFix == null) GeoLocationWaitingText()
 
-    // Concise saved-point status or capture instruction (without duplicating map telemetry)
-    if (isPanned && point != null) {
-      Text(
-        text =
-          stringResource(
-            Res.string.forms_geo_saved_point,
-            point.latitude.toString(),
-            point.longitude.toString(),
-            formatGeoPointAccuracy(point.accuracy_meters),
-            stringResource(Res.string.forms_add_point),
-          ),
-        style =
-          MaterialTheme.typography.labelSmall.copy(
-            color = colors.primary,
-            fontWeight = FontWeight.Medium,
-          ),
-      )
-    } else if (point != null) {
-      Text(
-        text =
-          stringResource(
-            Res.string.forms_geo_location_captured,
-            point.latitude.toString(),
-            point.longitude.toString(),
-            formatGeoPointAccuracy(point.accuracy_meters),
-          ),
-        style =
-          MaterialTheme.typography.labelSmall.copy(
-            color = colors.primary,
-            fontWeight = FontWeight.Medium,
-          ),
-      )
-    } else {
-      Text(
-        text =
-          if (isPanned) {
-            stringResource(Res.string.forms_geo_map_panned_hint, triggerLabel)
-          } else {
-            stringResource(Res.string.forms_geo_capture_hint, triggerLabel)
-          },
-        style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
-      )
-    }
+    GeoPointStatusHint(point = point, isPanned = isPanned, triggerLabel = triggerLabel)
 
-    // Primary Action Row: [Undo] [Redo] [Capture location / Add point] [Recenter]
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      GeoUndoRedoButtons(
-        canUndo = editState.canUndo(vertices),
-        canRedo = editState.canRedo,
-        onUndo = { editState.undo(vertices)?.let(::applyVertices) },
-        onRedo = { editState.redo(vertices)?.let(::applyVertices) },
-      )
+    GeoPointActionRow(
+      vertices = vertices,
+      point = point,
+      isPanned = isPanned,
+      triggerLabel = triggerLabel,
+      capturePoint = capturePoint,
+      editState = editState,
+      onApplyVertices = ::applyVertices,
+      onPointChange = onPointChange,
+      onRecenterGps = viewportState.onRecenterGps,
+    )
+  }
+}
 
-      GeoCaptureButton(
-        label = triggerLabel,
-        isPanned = isPanned,
-        enabled = capturePoint != null && point == null,
-        onClick = {
-          val captured = capturePoint ?: return@GeoCaptureButton
-          editState.recordEdit(vertices)
-          onPointChange(captured)
-        },
-        modifier = Modifier.weight(1f),
-      )
+@Composable
+private fun GeoPointActionRow(
+  vertices: List<GeoPoint>,
+  point: GeoPoint?,
+  isPanned: Boolean,
+  triggerLabel: String,
+  capturePoint: GeoPoint?,
+  editState: GeoEditState,
+  onApplyVertices: (List<GeoPoint>) -> Unit,
+  onPointChange: (GeoPoint?) -> Unit,
+  onRecenterGps: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    GeoUndoRedoButtons(
+      canUndo = editState.canUndo(vertices),
+      canRedo = editState.canRedo,
+      onUndo = { editState.undo(vertices)?.let(onApplyVertices) },
+      onRedo = { editState.redo(vertices)?.let(onApplyVertices) },
+    )
 
-      if (isPanned) {
-        OutlinedIconButton(onClick = { viewportState.onRecenterGps() }) {
-          Icon(
-            imageVector = Icons.Default.Refresh,
-            contentDescription = stringResource(Res.string.forms_recenter_on_gps),
-            modifier = Modifier.size(20.dp),
-          )
-        }
+    GeoCaptureButton(
+      label = triggerLabel,
+      isPanned = isPanned,
+      enabled = capturePoint != null && point == null,
+      onClick = {
+        val captured = capturePoint ?: return@GeoCaptureButton
+        editState.recordEdit(vertices)
+        onPointChange(captured)
+      },
+      modifier = Modifier.weight(1f),
+    )
+
+    if (isPanned) {
+      OutlinedIconButton(onClick = onRecenterGps) {
+        Icon(
+          imageVector = Icons.Default.Refresh,
+          contentDescription = stringResource(Res.string.forms_recenter_on_gps),
+          modifier = Modifier.size(20.dp),
+        )
       }
     }
+  }
+}
+
+private fun buildGeoPointViewportState(
+  path: String,
+  point: GeoPoint?,
+  liveFix: org.openforis.collectone.core.forms.ui.GeoLocationFix?,
+  panAllowed: Boolean,
+  isPanned: Boolean,
+  editState: GeoEditState,
+): GeoPointMapViewportState {
+  val anchorLat = liveFix?.latitude ?: point?.latitude ?: 0.0
+  val anchorLon = liveFix?.longitude ?: point?.longitude ?: 0.0
+  val panOffsetLat = editState.panOffsetLat
+  val panOffsetLon = editState.panOffsetLon
+  val displayAcc =
+    if (isPanned) liveFix?.accuracyMeters else (point?.accuracy_meters ?: liveFix?.accuracyMeters)
+  return GeoPointMapViewportState(
+    path = path,
+    panAllowed = panAllowed,
+    isPanned = isPanned,
+    liveGpsLatitude = liveFix?.latitude,
+    liveGpsLongitude = liveFix?.longitude,
+    targetLatitude = roundGeoCoord6(anchorLat + if (panAllowed) panOffsetLat else 0.0),
+    targetLongitude = roundGeoCoord6(anchorLon + if (panAllowed) panOffsetLon else 0.0),
+    accuracyMeters = displayAcc,
+    capturedPoint = point,
+    panOffsetLat = panOffsetLat,
+    panOffsetLon = panOffsetLon,
+    zoomLevel = editState.zoomLevel,
+    onPanDeltaPixels = { dxPx, dyPx, widthPx, heightPx ->
+      editState.panByPixels(dxPx, dyPx, widthPx, heightPx, panAllowed)
+    },
+    onZoomDelta = editState::zoomBy,
+    onRecenterGps = editState::recenter,
+  )
+}
+
+@Composable
+private fun GeoPointStatusBadges(
+  requiredAccuracy: Double?,
+  meetsAccuracy: Boolean,
+  hasCapturedPoint: Boolean,
+) {
+  @OptIn(ExperimentalLayoutApi::class)
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    if (requiredAccuracy != null) {
+      TonalBadge(
+        text = stringResource(Res.string.forms_accuracy_required, requiredAccuracy.toString()),
+        icon = Icons.Default.Info,
+        tone = if (meetsAccuracy) BadgeTone.SECONDARY else BadgeTone.ERROR,
+      )
+    }
+    if (hasCapturedPoint) {
+      TonalBadge(
+        text = stringResource(Res.string.forms_geo_status_captured),
+        icon = Icons.Default.Check,
+        tone = BadgeTone.SECONDARY,
+      )
+    }
+  }
+}
+
+@Composable
+private fun GeoPointStatusHint(point: GeoPoint?, isPanned: Boolean, triggerLabel: String) {
+  val colors = MaterialTheme.colorScheme
+  if (isPanned && point != null) {
+    Text(
+      text =
+        stringResource(
+          Res.string.forms_geo_saved_point,
+          point.latitude.toString(),
+          point.longitude.toString(),
+          formatGeoPointAccuracy(point.accuracy_meters),
+          stringResource(Res.string.forms_add_point),
+        ),
+      style =
+        MaterialTheme.typography.labelSmall.copy(
+          color = colors.primary,
+          fontWeight = FontWeight.Medium,
+        ),
+    )
+  } else if (point != null) {
+    Text(
+      text =
+        stringResource(
+          Res.string.forms_geo_location_captured,
+          point.latitude.toString(),
+          point.longitude.toString(),
+          formatGeoPointAccuracy(point.accuracy_meters),
+        ),
+      style =
+        MaterialTheme.typography.labelSmall.copy(
+          color = colors.primary,
+          fontWeight = FontWeight.Medium,
+        ),
+    )
+  } else {
+    Text(
+      text =
+        if (isPanned) {
+          stringResource(Res.string.forms_geo_map_panned_hint, triggerLabel)
+        } else {
+          stringResource(Res.string.forms_geo_capture_hint, triggerLabel)
+        },
+      style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
+    )
   }
 }
 

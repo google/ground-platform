@@ -126,175 +126,222 @@ fun CompactQuestionCard(
     border = BorderStroke(if (isSelected) 2.dp else 1.dp, borderColor),
   ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-      // Skip the question card heading row (and its collapse/expand chevron below) during Tab /
-      // Shift+Tab keyboard traversal so collectors move directly between answer inputs. Pointer
-      // clicks, hover cursor styling, and accessibility click semantics remain intact.
-      Row(
-        modifier =
-          Modifier.fillMaxWidth()
-            .focusProperties { canFocus = false }
-            .clickable(onClick = onHeaderClick)
-            .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        CompactStatusIcon(status = status, questionNumber = questionNumber)
-        Column(modifier = Modifier.weight(1f)) {
-          // Inside a repeat entry the entry's frame names it, so only a group within the entry
-          // (if any) is worth repeating on the card.
-          val contextLabel =
-            breadcrumbsWithinEntry(step.breadcrumbs, step.repeatContext).lastOrNull()
-          if (contextLabel != null) {
-            Text(
-              text = contextLabel,
-              style = MaterialTheme.typography.labelSmall,
-              color = colors.onSurfaceVariant,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-          Text(
-            text =
-              if (fieldState.isRequired && incompatibleType == null) {
-                stringResource(Res.string.forms_required_label, step.questionLabel)
-              } else {
-                step.questionLabel
-              },
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.onSurface,
-            maxLines = if (expanded) Int.MAX_VALUE else 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-          // Collapsed cards summarize the answer on one line (or as color-coded pills when the
-          // selected choice options carry option colors).
-          if (!expanded) {
-            val selectedValues =
-              fieldState.value
-                ?.list_value
-                ?.values
-                ?.mapNotNull { it.string_value }
-                ?.filter { it.isNotBlank() }
-                ?: fieldState.value?.scalar_value?.string_value?.split(' ')?.filter {
-                  it.isNotBlank()
-                }
-                ?: emptyList()
-            val coloredSelections =
-              if (status == CompactQuestionStatus.ANSWERED) {
-                ChoiceImageRegistry.resolveSelectedOptionColors(control.options, selectedValues)
-              } else {
-                emptyList()
-              }
-            if (coloredSelections.isNotEmpty()) {
-              ChoiceColorPillsRow(
-                items = coloredSelections,
-                compact = true,
-                modifier = Modifier.padding(top = 2.dp),
-              )
-            } else {
-              val summary =
-                when (status) {
-                  CompactQuestionStatus.SKIPPED -> stringResource(Res.string.forms_status_skipped)
-                  CompactQuestionStatus.PENDING ->
-                    stringResource(Res.string.forms_status_not_answered)
-                  else -> fieldValueDisplayText(fieldState.value, fieldState.dataType)
-                }
-              Text(
-                text = summary,
-                style = MaterialTheme.typography.bodySmall,
-                color =
-                  when (status) {
-                    CompactQuestionStatus.ANSWERED -> colors.primary
-                    CompactQuestionStatus.INVALID -> colors.error
-                    else -> colors.onSurfaceVariant
-                  },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
+      CompactQuestionHeader(
+        step = step,
+        status = status,
+        expanded = expanded,
+        questionNumber = questionNumber,
+        isIncompatible = incompatibleType != null,
+        onHeaderClick = onHeaderClick,
+        onToggle = onToggle,
+      )
+      if (expanded) {
+        CompactQuestionBody(
+          control = control,
+          controller = controller,
+          hintText = hintText,
+          incompatibleType = incompatibleType,
+          mapDrawing = mapDrawing,
+          readOnly = readOnly,
+          showValidationErrors = showValidationErrors,
+          onSkip = onSkip,
+          variant = variant,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun CompactQuestionHeader(
+  step: FormWizardStep.QuestionStep,
+  status: CompactQuestionStatus,
+  expanded: Boolean,
+  questionNumber: Int?,
+  isIncompatible: Boolean,
+  onHeaderClick: () -> Unit,
+  onToggle: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val fieldState = step.control.fieldState
+  // Skip the question card heading row (and its collapse/expand chevron below) during Tab /
+  // Shift+Tab keyboard traversal so collectors move directly between answer inputs. Pointer clicks,
+  // hover cursor styling, and accessibility click semantics remain intact.
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .focusProperties { canFocus = false }
+        .clickable(onClick = onHeaderClick)
+        .padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    CompactStatusIcon(status = status, questionNumber = questionNumber)
+    Column(modifier = Modifier.weight(1f)) {
+      // Inside a repeat entry the entry's frame names it, so only a group within the entry (if any)
+      // is worth repeating on the card.
+      val contextLabel = breadcrumbsWithinEntry(step.breadcrumbs, step.repeatContext).lastOrNull()
+      if (contextLabel != null) {
+        Text(
+          text = contextLabel,
+          style = MaterialTheme.typography.labelSmall,
+          color = colors.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      Text(
+        text =
+          if (fieldState.isRequired && !isIncompatible) {
+            stringResource(Res.string.forms_required_label, step.questionLabel)
+          } else {
+            step.questionLabel
+          },
+        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+        color = colors.onSurface,
+        maxLines = if (expanded) Int.MAX_VALUE else 2,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (!expanded) {
+        CompactCollapsedSummary(control = step.control, status = status)
+      }
+    }
+    IconButton(
+      onClick = onToggle,
+      modifier = Modifier.size(32.dp).focusProperties { canFocus = false },
+    ) {
+      Icon(
+        imageVector =
+          if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+        contentDescription =
+          stringResource(
+            if (expanded) Res.string.forms_collapse_question else Res.string.forms_expand_question
+          ),
+        tint = colors.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun CompactCollapsedSummary(
+  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  status: CompactQuestionStatus,
+) {
+  val colors = MaterialTheme.colorScheme
+  val fieldState = control.fieldState
+  val selectedValues =
+    fieldState.value?.list_value?.values?.mapNotNull { it.string_value }?.filter { it.isNotBlank() }
+      ?: fieldState.value?.scalar_value?.string_value?.split(' ')?.filter { it.isNotBlank() }
+      ?: emptyList()
+  val coloredSelections =
+    if (status == CompactQuestionStatus.ANSWERED) {
+      ChoiceImageRegistry.resolveSelectedOptionColors(control.options, selectedValues)
+    } else {
+      emptyList()
+    }
+  if (coloredSelections.isNotEmpty()) {
+    ChoiceColorPillsRow(
+      items = coloredSelections,
+      compact = true,
+      modifier = Modifier.padding(top = 2.dp),
+    )
+    return
+  }
+  val summary =
+    when (status) {
+      CompactQuestionStatus.SKIPPED -> stringResource(Res.string.forms_status_skipped)
+      CompactQuestionStatus.PENDING -> stringResource(Res.string.forms_status_not_answered)
+      else -> fieldValueDisplayText(fieldState.value, fieldState.dataType)
+    }
+  Text(
+    text = summary,
+    style = MaterialTheme.typography.bodySmall,
+    color =
+      when (status) {
+        CompactQuestionStatus.ANSWERED -> colors.primary
+        CompactQuestionStatus.INVALID -> colors.error
+        else -> colors.onSurfaceVariant
+      },
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+  )
+}
+
+@Composable
+private fun CompactQuestionBody(
+  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  controller: FormRunnerViewModel,
+  hintText: String?,
+  incompatibleType: org.openforis.collectone.core.forms.ui.IncompatibleQuestionType?,
+  mapDrawing: CompactGeometryInput.MapDrawing?,
+  readOnly: Boolean,
+  showValidationErrors: Boolean,
+  onSkip: (() -> Unit)?,
+  variant: FormVariant,
+) {
+  val colors = MaterialTheme.colorScheme
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    if (hintText != null) {
+      Text(
+        text = hintText,
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+      )
+    }
+    when {
+      incompatibleType != null ->
+        VariantIncompatibleQuestionWarning(
+          incompatibleType = incompatibleType,
+          variant = variant,
+          fieldPath = control.canonicalPath,
+        )
+      mapDrawing != null -> {
+        MapDrawingRequestWidget(
+          control = control,
+          controller = controller,
+          host = mapDrawing.host,
+          readOnly = readOnly,
+        )
+        if (mapDrawing.submitHeldBackPath == control.canonicalPath) {
+          MapDrawingUnfinishedError(control = control, host = mapDrawing.host)
         }
-        IconButton(
-          onClick = onToggle,
-          modifier = Modifier.size(32.dp).focusProperties { canFocus = false },
+      }
+      readOnly -> ReadOnlyInputs { ControlWidget(control = control, controller = controller) }
+      else -> ControlWidget(control = control, controller = controller)
+    }
+    val validation = control.fieldState.validationStatus
+    if (validation is ValidationStatus.Invalid && showValidationErrors) {
+      validation.errors.forEach { err ->
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           Icon(
-            imageVector =
-              if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
-            contentDescription =
-              stringResource(
-                if (expanded) Res.string.forms_collapse_question
-                else Res.string.forms_expand_question
-              ),
-            tint = colors.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
+            imageVector = Icons.Default.Warning,
+            contentDescription = null,
+            tint = colors.error,
+            modifier = Modifier.size(14.dp),
+          )
+          Text(
+            text = err.message,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.error,
           )
         }
       }
-
-      if (expanded) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          if (hintText != null) {
-            Text(
-              text = hintText,
-              style = MaterialTheme.typography.bodySmall,
-              color = colors.onSurfaceVariant,
-            )
-          }
-          when {
-            incompatibleType != null ->
-              VariantIncompatibleQuestionWarning(
-                incompatibleType = incompatibleType,
-                variant = variant,
-                fieldPath = control.canonicalPath,
-              )
-            mapDrawing != null -> {
-              MapDrawingRequestWidget(
-                control = control,
-                controller = controller,
-                host = mapDrawing.host,
-                readOnly = readOnly,
-              )
-              if (mapDrawing.submitHeldBackPath == control.canonicalPath) {
-                MapDrawingUnfinishedError(control = control, host = mapDrawing.host)
-              }
-            }
-            readOnly -> ReadOnlyInputs { ControlWidget(control = control, controller = controller) }
-            else -> ControlWidget(control = control, controller = controller)
-          }
-          val validation = fieldState.validationStatus
-          if (validation is ValidationStatus.Invalid && showValidationErrors) {
-            validation.errors.forEach { err ->
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Default.Warning,
-                  contentDescription = null,
-                  tint = colors.error,
-                  modifier = Modifier.size(14.dp),
-                )
-                Text(
-                  text = err.message,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = colors.error,
-                )
-              }
-            }
-          }
-          if (onSkip != null) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-              TextButton(onClick = onSkip, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                Text(
-                  stringResource(Res.string.forms_skip),
-                  style = MaterialTheme.typography.labelMedium,
-                )
-              }
-            }
-          }
+    }
+    if (onSkip != null) {
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = onSkip, contentPadding = PaddingValues(horizontal = 10.dp)) {
+          Text(
+            stringResource(Res.string.forms_skip),
+            style = MaterialTheme.typography.labelMedium,
+          )
         }
       }
     }

@@ -647,26 +647,14 @@ class FormRunnerViewModel(
   private fun findRepeatGroup(
     components: List<ComponentState>,
     targetPath: String,
-  ): ComponentState.RepeatGroupState? {
-    for (component in components) {
-      when (component) {
-        is ComponentState.RepeatGroupState -> {
-          if (component.canonicalPath == targetPath) return component
-          for (inst in component.instances) {
-            findRepeatGroup(inst.children, targetPath)?.let {
-              return it
-            }
-          }
-        }
-        is ComponentState.GroupState -> {
-          findRepeatGroup(component.children, targetPath)?.let {
-            return it
-          }
-        }
-        is ComponentState.ControlState -> {}
-      }
+  ): ComponentState.RepeatGroupState? = components.firstNotNullOfOrNull { component ->
+    when (component) {
+      is ComponentState.RepeatGroupState ->
+        component.takeIf { it.canonicalPath == targetPath }
+          ?: component.instances.firstNotNullOfOrNull { findRepeatGroup(it.children, targetPath) }
+      is ComponentState.GroupState -> findRepeatGroup(component.children, targetPath)
+      is ComponentState.ControlState -> null
     }
-    return null
   }
 
   companion object {

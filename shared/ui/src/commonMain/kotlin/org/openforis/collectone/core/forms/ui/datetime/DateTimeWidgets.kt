@@ -112,72 +112,36 @@ internal fun DateInputWidget(
       value = text,
       onValueChange = { raw ->
         text = raw
-        when (val parsed = parseDateInput(raw)) {
-          is DateInput.Empty -> {
-            parseError = null
-            controller.clearField(path)
-          }
-          is DateInput.Invalid -> {
-            parseError = parsed.message
-          }
-          is DateInput.Valid -> {
-            parseError = null
-            controller.updateDate(path, parsed.year, parsed.month, parsed.day)
-          }
-        }
+        parseError = applyParsedDateInput(raw, path, controller)
       },
       modifier = Modifier.fillMaxWidth(),
       singleLine = true,
       isError = parseError != null,
       placeholder = { Text(stringResource(Res.string.forms_date_placeholder)) },
       trailingIcon = {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          if (text.isNotEmpty()) {
-            IconButton(
-              onClick = {
-                text = ""
-                parseError = null
-                controller.clearField(path)
-              }
-            ) {
-              Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = stringResource(Res.string.forms_clear_date),
-              )
-            }
-          }
-          IconButton(onClick = { showDatePicker = true }) {
-            Icon(
-              imageVector = Icons.Default.DateRange,
-              contentDescription = stringResource(Res.string.forms_select_date),
-            )
-          }
-        }
+        DateTrailingIcons(
+          hasText = text.isNotEmpty(),
+          onClear = {
+            text = ""
+            parseError = null
+            controller.clearField(path)
+          },
+          onOpenPicker = { showDatePicker = true },
+        )
       },
     )
-    if (parseError != null) {
+    parseError?.let { error ->
       Text(
-        text = parseError?.resolve() ?: "",
+        text = error.resolve(),
         style = MaterialTheme.typography.labelSmall.copy(color = colors.error),
       )
     }
   }
 
   if (showDatePicker) {
-    val initialSelectedDate =
-      if (
-        dateProto != null &&
-          dateProto.year > 0 &&
-          dateProto.month in 1..12 &&
-          dateProto.day in 1..daysInMonth(dateProto.year, dateProto.month)
-      ) {
-        DateInput.Valid(dateProto.year, dateProto.month, dateProto.day)
-      } else {
-        null
-      }
     val today = utcMillisToCivilDate(controller.session.environment.localClockEpochMillis())
     FormDatePickerDialog(
-      initialSelectedDate = initialSelectedDate,
+      initialSelectedDate = dateProto.toValidDateInput(),
       today = today,
       onDismissRequest = { showDatePicker = false },
       onDateSelected = { picked ->
@@ -188,6 +152,57 @@ internal fun DateInputWidget(
         showDatePicker = false
       },
     )
+  }
+}
+
+private fun applyParsedDateInput(
+  raw: String,
+  path: String,
+  controller: FormRunnerViewModel,
+): FormUiText? =
+  when (val parsed = parseDateInput(raw)) {
+    is DateInput.Empty -> {
+      controller.clearField(path)
+      null
+    }
+    is DateInput.Invalid -> parsed.message
+    is DateInput.Valid -> {
+      controller.updateDate(path, parsed.year, parsed.month, parsed.day)
+      null
+    }
+  }
+
+private fun com.google.type.Date?.toValidDateInput(): DateInput.Valid? {
+  val date = this ?: return null
+  val validYearAndMonth = date.year > 0 && date.month in 1..12
+  return if (validYearAndMonth && date.day in 1..daysInMonth(date.year, date.month)) {
+    DateInput.Valid(date.year, date.month, date.day)
+  } else {
+    null
+  }
+}
+
+@Composable
+private fun DateTrailingIcons(
+  hasText: Boolean,
+  onClear: () -> Unit,
+  onOpenPicker: () -> Unit,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    if (hasText) {
+      IconButton(onClick = onClear) {
+        Icon(
+          imageVector = Icons.Default.Close,
+          contentDescription = stringResource(Res.string.forms_clear_date),
+        )
+      }
+    }
+    IconButton(onClick = onOpenPicker) {
+      Icon(
+        imageVector = Icons.Default.DateRange,
+        contentDescription = stringResource(Res.string.forms_select_date),
+      )
+    }
   }
 }
 
@@ -206,58 +221,21 @@ internal fun TimeInputWidget(
   fieldState: FieldState,
   controller: FormRunnerViewModel,
 ) {
-  val colors = MaterialTheme.colorScheme
   val timeProto = fieldState.value?.scalar_value?.time_value
   val formatted = timeProto?.let { formatTimeOfDay(it.hours, it.minutes, it.seconds) }
   var showTimePicker by remember(path) { mutableStateOf(false) }
-  val selectTimeLabel = stringResource(Res.string.forms_select_time)
 
   Row(
     modifier = Modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    OutlinedCard(
-      onClick = { showTimePicker = true },
-      modifier = Modifier.weight(1f).testTag(TIME_FIELD_TAG),
-      shape = OutlinedTextFieldDefaults.shape,
-      colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
-      border = BorderStroke(1.dp, colors.outline),
-    ) {
-      Row(
-        modifier =
-          Modifier.fillMaxWidth()
-            .heightIn(min = if (isCompactDensity()) COMPACT_TEXT_FIELD_MIN_HEIGHT else 56.dp)
-            .padding(start = 16.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = formatted ?: selectTimeLabel,
-          style =
-            if (isCompactDensity()) MaterialTheme.typography.bodyMedium
-            else MaterialTheme.typography.bodyLarge,
-          color = if (formatted != null) colors.onSurface else colors.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f),
-        )
-        if (formatted != null) {
-          IconButton(onClick = { controller.clearField(path) }) {
-            Icon(
-              imageVector = Icons.Default.Close,
-              contentDescription = stringResource(Res.string.forms_clear_time),
-            )
-          }
-        }
-        Icon(
-          imageVector = TimeIcon,
-          // With an answer the field's text is the time, so the icon names the action.
-          contentDescription = if (formatted != null) selectTimeLabel else null,
-          tint = colors.onSurfaceVariant,
-          modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
-        )
-      }
-    }
+    TimeFieldCard(
+      formatted = formatted,
+      onOpenPicker = { showTimePicker = true },
+      onClear = { controller.clearField(path) },
+      modifier = Modifier.weight(1f),
+    )
     FilledTonalButton(
       onClick = {
         // The local time of day, not UTC's, to the minute.
@@ -287,6 +265,58 @@ internal fun TimeInputWidget(
         showTimePicker = false
       },
     )
+  }
+}
+
+@Composable
+private fun TimeFieldCard(
+  formatted: String?,
+  onOpenPicker: () -> Unit,
+  onClear: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  val selectTimeLabel = stringResource(Res.string.forms_select_time)
+  OutlinedCard(
+    onClick = onOpenPicker,
+    modifier = modifier.testTag(TIME_FIELD_TAG),
+    shape = OutlinedTextFieldDefaults.shape,
+    colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
+    border = BorderStroke(1.dp, colors.outline),
+  ) {
+    Row(
+      modifier =
+        Modifier.fillMaxWidth()
+          .heightIn(min = if (isCompactDensity()) COMPACT_TEXT_FIELD_MIN_HEIGHT else 56.dp)
+          .padding(start = 16.dp, end = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = formatted ?: selectTimeLabel,
+        style =
+          if (isCompactDensity()) MaterialTheme.typography.bodyMedium
+          else MaterialTheme.typography.bodyLarge,
+        color = if (formatted != null) colors.onSurface else colors.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+      if (formatted != null) {
+        IconButton(onClick = onClear) {
+          Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(Res.string.forms_clear_time),
+          )
+        }
+      }
+      Icon(
+        imageVector = TimeIcon,
+        // With an answer the field's text is the time, so the icon names the action.
+        contentDescription = if (formatted != null) selectTimeLabel else null,
+        tint = colors.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+      )
+    }
   }
 }
 

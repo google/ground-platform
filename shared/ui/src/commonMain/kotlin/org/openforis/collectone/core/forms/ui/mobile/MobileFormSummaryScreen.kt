@@ -115,81 +115,89 @@ internal fun FormSummaryScreenContent(controller: FormRunnerViewModel) {
       )
     }
 
-    // Submission Result Feedback Banner
     if (subResult != null) {
-      when (subResult) {
-        is FinalizationResult.Success -> {
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            colors =
-              CardDefaults.cardColors(
-                containerColor = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer,
-              ),
-          ) {
-            Column(
-              modifier = Modifier.fillMaxWidth().padding(12.dp),
-              verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-              Text(
-                text = stringResource(Res.string.forms_form_finalized),
-                style =
-                  MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onPrimaryContainer,
-                  ),
-              )
-            }
-          }
-        }
-        is FinalizationResult.ValidationFailure -> {
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium,
-            colors =
-              CardDefaults.cardColors(
-                containerColor = colors.errorContainer,
-                contentColor = colors.onErrorContainer,
-              ),
-          ) {
-            Column(
-              modifier = Modifier.fillMaxWidth().padding(12.dp),
-              verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-              Text(
-                text =
-                  pluralStringResource(
-                    Res.plurals.forms_cannot_submit_errors,
-                    subResult.errors.size,
-                    subResult.errors.size,
-                  ),
-                style =
-                  MaterialTheme.typography.bodySmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = colors.onErrorContainer,
-                  ),
-              )
-              subResult.errors.forEach { err ->
-                Text(
-                  text =
-                    stringResource(
-                      Res.string.forms_validation_error_item,
-                      controller.questionTitleFor(err.fieldPath).resolve(),
-                      err.message,
-                    ),
-                  style = MaterialTheme.typography.labelSmall.copy(color = colors.onErrorContainer),
-                  modifier = Modifier.clickable { controller.jumpToField(err.fieldPath) },
-                )
-              }
-            }
-          }
-        }
-      }
+      SubmissionResultBanner(subResult, controller)
     }
 
     // Every relevant question, one card per standalone question, repeat entry, and page group.
     reviewSections.forEach { section -> ReviewSectionCard(section, controller) }
+  }
+}
+
+@Composable
+private fun SubmissionResultBanner(
+  subResult: FinalizationResult,
+  controller: FormRunnerViewModel,
+) {
+  val colors = MaterialTheme.colorScheme
+  when (subResult) {
+    is FinalizationResult.Success -> {
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors =
+          CardDefaults.cardColors(
+            containerColor = colors.primaryContainer,
+            contentColor = colors.onPrimaryContainer,
+          ),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(12.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Text(
+            text = stringResource(Res.string.forms_form_finalized),
+            style =
+              MaterialTheme.typography.bodyMedium.copy(
+                fontWeight = FontWeight.Bold,
+                color = colors.onPrimaryContainer,
+              ),
+          )
+        }
+      }
+    }
+    is FinalizationResult.ValidationFailure -> {
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors =
+          CardDefaults.cardColors(
+            containerColor = colors.errorContainer,
+            contentColor = colors.onErrorContainer,
+          ),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(12.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+          Text(
+            text =
+              pluralStringResource(
+                Res.plurals.forms_cannot_submit_errors,
+                subResult.errors.size,
+                subResult.errors.size,
+              ),
+            style =
+              MaterialTheme.typography.bodySmall.copy(
+                fontWeight = FontWeight.Bold,
+                color = colors.onErrorContainer,
+              ),
+          )
+          subResult.errors.forEach { err ->
+            Text(
+              text =
+                stringResource(
+                  Res.string.forms_validation_error_item,
+                  controller.questionTitleFor(err.fieldPath).resolve(),
+                  err.message,
+                ),
+              style = MaterialTheme.typography.labelSmall.copy(color = colors.onErrorContainer),
+              modifier = Modifier.clickable { controller.jumpToField(err.fieldPath) },
+            )
+          }
+        }
+      }
+    }
   }
 }
 
@@ -252,8 +260,7 @@ private fun ReviewSectionCard(section: ReviewSection, controller: FormRunnerView
 private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerViewModel) {
   val colors = MaterialTheme.colorScheme
   val control = question.control
-  val fieldState = control.fieldState
-  val isInvalid = fieldState.validationStatus is ValidationStatus.Invalid
+  val isInvalid = control.fieldState.validationStatus is ValidationStatus.Invalid
   Row(
     modifier =
       Modifier.fillMaxWidth()
@@ -283,40 +290,7 @@ private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerVi
             color = if (isInvalid) colors.onErrorContainer else colors.onSurface,
           ),
       )
-      val selectedValues =
-        fieldState.value
-          ?.list_value
-          ?.values
-          ?.mapNotNull { it.string_value }
-          ?.filter { it.isNotBlank() }
-          ?: fieldState.value?.scalar_value?.string_value?.split(' ')?.filter { it.isNotBlank() }
-          ?: emptyList()
-      val coloredSelections =
-        if (!isInvalid && !fieldState.isEmpty) {
-          ChoiceImageRegistry.resolveSelectedOptionColors(control.options, selectedValues)
-        } else {
-          emptyList()
-        }
-      if (coloredSelections.isNotEmpty()) {
-        ChoiceColorPillsRow(
-          items = coloredSelections,
-          compact = true,
-          modifier = Modifier.padding(top = 4.dp),
-        )
-      } else {
-        Text(
-          text = fieldValueDisplayText(fieldState.value, fieldState.dataType),
-          style =
-            MaterialTheme.typography.bodySmall.copy(
-              color =
-                when {
-                  isInvalid -> colors.onErrorContainer.copy(alpha = 0.85f)
-                  fieldState.isEmpty -> colors.onSurfaceVariant
-                  else -> colors.primary
-                }
-            ),
-        )
-      }
+      ReviewQuestionAnswerValue(control = control, isInvalid = isInvalid)
     }
     if (isInvalid) {
       TonalBadge(
@@ -331,5 +305,44 @@ private fun ReviewQuestionRow(question: ReviewQuestion, controller: FormRunnerVi
         tint = if (isInvalid) colors.onErrorContainer else colors.primary,
       )
     }
+  }
+}
+
+@Composable
+private fun ReviewQuestionAnswerValue(
+  control: org.openforis.collectone.core.forms.model.ComponentState.ControlState,
+  isInvalid: Boolean,
+) {
+  val colors = MaterialTheme.colorScheme
+  val fieldState = control.fieldState
+  val selectedValues =
+    fieldState.value?.list_value?.values?.mapNotNull { it.string_value }?.filter { it.isNotBlank() }
+      ?: fieldState.value?.scalar_value?.string_value?.split(' ')?.filter { it.isNotBlank() }
+      ?: emptyList()
+  val coloredSelections =
+    if (!isInvalid && !fieldState.isEmpty) {
+      ChoiceImageRegistry.resolveSelectedOptionColors(control.options, selectedValues)
+    } else {
+      emptyList()
+    }
+  if (coloredSelections.isNotEmpty()) {
+    ChoiceColorPillsRow(
+      items = coloredSelections,
+      compact = true,
+      modifier = Modifier.padding(top = 4.dp),
+    )
+  } else {
+    Text(
+      text = fieldValueDisplayText(fieldState.value, fieldState.dataType),
+      style =
+        MaterialTheme.typography.bodySmall.copy(
+          color =
+            when {
+              isInvalid -> colors.onErrorContainer.copy(alpha = 0.85f)
+              fieldState.isEmpty -> colors.onSurfaceVariant
+              else -> colors.primary
+            }
+        ),
+    )
   }
 }

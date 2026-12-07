@@ -125,67 +125,71 @@ class RoundedSurfaceClickableClipGuardrailTest {
   }
 
   internal fun findViolationsInSource(path: String, source: String): List<String> {
-    val violations = mutableListOf<String>()
-
-    // 1. Check `Surface(...)` and `TonalBadge(...)` calls with a non-rectangle `shape` and an
-    // interactive `modifier`.
     val surfaceOrBadgeHead = Regex("""\b(Surface|TonalBadge)\s*\(""")
-    for (match in surfaceOrBadgeHead.findAll(source)) {
-      val callName = match.groupValues[1]
-      val argsStart = match.range.last
-      val argsEnd = findMatchingParen(source, argsStart) ?: continue
-      val argsBlock = source.substring(argsStart + 1, argsEnd)
-      val topArgs = splitTopLevelArgs(argsBlock)
-      val shapeArg =
-        if (callName == "TonalBadge") {
-          "CircleShape"
-        } else {
-          topArgs
-            .firstOrNull { it.trimStart().startsWith("shape") && '=' in it }
-            ?.substringAfter('=') ?: continue
-        }
-      if ("RectangleShape" in shapeArg) continue
-      val modifierArg =
-        topArgs
-          .firstOrNull { it.trimStart().startsWith("modifier") && '=' in it }
-          ?.substringAfter('=') ?: continue
-      val interactiveMatch = interactiveCall.find(modifierArg) ?: continue
-      val prefixBeforeInteractive = modifierArg.substring(0, interactiveMatch.range.first)
-      if (!Regex("""\.\s*clip\s*\(""").containsMatchIn(prefixBeforeInteractive)) {
-        val line = 1 + source.substring(0, match.range.first).count { it == '\n' }
-        violations +=
-          "$path:$line: $callName with shape=${shapeArg.trim()} has unclipped interactive modifier"
-      }
-    }
-
-    // 2. Check `.background(..., shape)` chains followed by an interactive modifier without
-    // `.clip`.
     val backgroundHead = Regex("""\.\s*background\s*\(""")
-    for (match in backgroundHead.findAll(source)) {
-      val argsStart = match.range.last
-      val argsEnd = findMatchingParen(source, argsStart) ?: continue
-      val bgArgs = splitTopLevelArgs(source.substring(argsStart + 1, argsEnd))
-      val hasShapeArg =
-        bgArgs.size >= 2 || bgArgs.any { it.trimStart().startsWith("shape") && '=' in it }
-      if (!hasShapeArg) continue
-      if (bgArgs.any { "RectangleShape" in it }) continue
+    val surfaceViolations =
+      surfaceOrBadgeHead.findAll(source).mapNotNull { checkSurfaceOrBadgeCall(path, source, it) }
+    val backgroundViolations =
+      backgroundHead.findAll(source).mapNotNull { checkShapedBackgroundCall(path, source, it) }
+    return (surfaceViolations + backgroundViolations).toList()
+  }
 
-      // Look back to the start of the `Modifier` chain and forward through chained calls.
-      val chainStart =
-        source.lastIndexOf("Modifier", match.range.first).takeIf { it >= 0 } ?: match.range.first
-      val chainTail = extractModifierChainTail(source, argsEnd + 1)
-      val interactiveMatch = interactiveCall.find(chainTail) ?: continue
-      val fullChainBeforeInteractive =
-        source.substring(chainStart, argsEnd + 1) +
-          chainTail.substring(0, interactiveMatch.range.first)
-      if (!Regex("""\.\s*clip\s*\(""").containsMatchIn(fullChainBeforeInteractive)) {
-        val line = 1 + source.substring(0, match.range.first).count { it == '\n' }
-        violations +=
-          "$path:$line: .background(..., shape) followed by unclipped interactive modifier"
+  private fun checkSurfaceOrBadgeCall(
+    path: String,
+    source: String,
+    match: MatchResult,
+  ): String? {
+    val callName = match.groupValues[1]
+    val argsStart = match.range.last
+    val argsEnd = findMatchingParen(source, argsStart) ?: return null
+    val topArgs = splitTopLevelArgs(source.substring(argsStart + 1, argsEnd))
+    val shapeArg =
+      if (callName == "TonalBadge") {
+        "CircleShape"
+      } else {
+        topArgs.firstOrNull { it.trimStart().startsWith("shape") && '=' in it }?.substringAfter('=')
       }
-    }
+    val modifierArg =
+      topArgs
+        .firstOrNull { it.trimStart().startsWith("modifier") && '=' in it }
+        ?.substringAfter('=')
+    val interactiveMatch = modifierArg?.let { interactiveCall.find(it) }
+    val hasRoundedShape = shapeArg != null && "RectangleShape" !in shapeArg
+    val isClipped =
+      modifierArg != null &&
+        interactiveMatch != null &&
+        Regex("""\.\s*clip\s*\(""")
+          .containsMatchIn(modifierArg.substring(0, interactiveMatch.range.first))
+    if (!hasRoundedShape || interactiveMatch == null || isClipped) return null
+    val line = 1 + source.substring(0, match.range.first).count { it == '\n' }
+    return "$path:$line: $callName with shape=${shapeArg.trim()} has unclipped interactive modifier"
+  }
 
-    return violations
+  private fun checkShapedBackgroundCall(
+    path: String,
+    source: String,
+    match: MatchResult,
+  ): String? {
+    val argsStart = match.range.last
+    val argsEnd = findMatchingParen(source, argsStart) ?: return null
+    val bgArgs = splitTopLevelArgs(source.substring(argsStart + 1, argsEnd))
+    val hasRoundedShape =
+      (bgArgs.size >= 2 || bgArgs.any { it.trimStart().startsWith("shape") && '=' in it }) &&
+        bgArgs.none { "RectangleShape" in it }
+    val chainTail = if (hasRoundedShape) extractModifierChainTail(source, argsEnd + 1) else ""
+    val interactiveMatch = if (hasRoundedShape) interactiveCall.find(chainTail) else null
+    if (interactiveMatch == null) return null
+    val chainStart =
+      source.lastIndexOf("Modifier", match.range.first).takeIf { it >= 0 } ?: match.range.first
+    val fullChainBeforeInteractive =
+      source.substring(chainStart, argsEnd + 1) +
+        chainTail.substring(0, interactiveMatch.range.first)
+    return if (Regex("""\.\s*clip\s*\(""").containsMatchIn(fullChainBeforeInteractive)) {
+      null
+    } else {
+      val line = 1 + source.substring(0, match.range.first).count { it == '\n' }
+      "$path:$line: .background(..., shape) followed by unclipped interactive modifier"
+    }
   }
 
   private fun findMatchingParen(text: String, openIndex: Int): Int? {
@@ -234,7 +238,8 @@ class RoundedSurfaceClickableClipGuardrailTest {
     val sb = StringBuilder()
     var i = startIndex
     var depth = 0
-    while (i < text.length) {
+    var done = false
+    while (i < text.length && !done) {
       val c = text[i]
       when {
         c == '(' || c == '{' -> {
@@ -242,11 +247,14 @@ class RoundedSurfaceClickableClipGuardrailTest {
           sb.append(c)
         }
         c == ')' || c == '}' -> {
-          if (depth == 0) break
-          depth--
-          sb.append(c)
+          if (depth == 0) {
+            done = true
+          } else {
+            depth--
+            sb.append(c)
+          }
         }
-        c == ',' && depth == 0 -> break
+        c == ',' && depth == 0 -> done = true
         else -> sb.append(c)
       }
       i++

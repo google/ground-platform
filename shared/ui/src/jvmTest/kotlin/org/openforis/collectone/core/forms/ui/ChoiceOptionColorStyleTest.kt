@@ -173,63 +173,7 @@ class ChoiceOptionColorStyleTest {
 
   @Test
   fun resolveChoiceAnswerColors_resolvesCustomFormDefAndBuiltInChoices() {
-    val customForm =
-      FormDef(
-        form_id = "custom",
-        title = "Custom Land Use",
-        model =
-          ModelDef(
-            primary_instance =
-              PrimaryInstance(
-                record_schema =
-                  RecordSchema(
-                    name = "data",
-                    fields =
-                      listOf(
-                        FieldDefinition(
-                          name = "canopy_status",
-                          type = DataType.TYPE_STRING,
-                        )
-                      ),
-                  )
-              ),
-            bindings =
-              listOf(
-                FieldBinding(
-                  field_path = "/data/canopy_status",
-                  type = DataType.TYPE_STRING,
-                  entity_saveto = "canopy_status_prop",
-                )
-              ),
-          ),
-        view =
-          ViewDef(
-            components =
-              listOf(
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/canopy_status",
-                      type = ControlType.CONTROL_SELECT_ONE,
-                      label = LabelDef(text = "Canopy status"),
-                      choices =
-                        listOf(
-                          ChoiceItem(
-                            value_ = "dense",
-                            label = LabelDef(text = "Dense canopy"),
-                            properties = mapOf("color" to "#1B5E20"),
-                          ),
-                          ChoiceItem(
-                            value_ = "sparse",
-                            label = LabelDef(text = "Sparse canopy"),
-                            properties = mapOf("color" to "#F9A825"),
-                          ),
-                        ),
-                    )
-                )
-              )
-          ),
-      )
+    val customForm = canopyStatusColorFormDef()
 
     // Lookup by field name
     val byField =
@@ -266,71 +210,7 @@ class ChoiceOptionColorStyleTest {
 
   @Test
   fun selectOneAndCompactRunner_renderColorBorderedCardSwatchAndCollapsedPill() = runComposeUiTest {
-    val formDef =
-      FormDef(
-        form_id = "color_form",
-        title = "Color Form",
-        model =
-          ModelDef(
-            primary_instance =
-              PrimaryInstance(
-                record_schema =
-                  RecordSchema(
-                    name = "data",
-                    fields =
-                      listOf(
-                        FieldDefinition(name = "land_use", type = DataType.TYPE_STRING),
-                        FieldDefinition(name = "notes", type = DataType.TYPE_STRING),
-                      ),
-                  )
-              ),
-            bindings =
-              listOf(
-                FieldBinding(field_path = "/data/land_use", type = DataType.TYPE_STRING),
-                FieldBinding(field_path = "/data/notes", type = DataType.TYPE_STRING),
-              ),
-          ),
-        view =
-          ViewDef(
-            components =
-              listOf(
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/land_use",
-                      type = ControlType.CONTROL_SELECT_ONE,
-                      label = LabelDef(text = "Land use class"),
-                      choices =
-                        listOf(
-                          ChoiceItem(
-                            value_ = "forest",
-                            label = LabelDef(text = "Forest land"),
-                            properties = mapOf("color" to "#1B5E20"),
-                          ),
-                          ChoiceItem(
-                            value_ = "cropland",
-                            label = LabelDef(text = "Annual cropland"),
-                            properties = mapOf("color" to "#FBC02D"),
-                          ),
-                          ChoiceItem(
-                            value_ = "uncolored",
-                            label = LabelDef(text = "Uncolored option"),
-                          ),
-                        ),
-                    )
-                ),
-                ViewComponent(
-                  control =
-                    ControlDef(
-                      field_ref = "/data/notes",
-                      type = ControlType.CONTROL_INPUT,
-                      label = LabelDef(text = "Field notes"),
-                    )
-                ),
-              )
-          ),
-      )
-    val controller = FormRunnerViewModel(formDef)
+    val controller = FormRunnerViewModel(landUseColorFormDef())
 
     setContent {
       MaterialTheme {
@@ -370,4 +250,122 @@ class ChoiceOptionColorStyleTest {
       )
     assertEquals(1, selectedColors.size)
   }
+
+  private fun canopyStatusColorFormDef(): FormDef =
+    FormDef(
+      form_id = "custom",
+      title = "Custom Land Use",
+      model =
+        ModelDef(
+          primary_instance =
+            PrimaryInstance(
+              record_schema =
+                RecordSchema(
+                  name = "data",
+                  fields =
+                    listOf(FieldDefinition(name = "canopy_status", type = DataType.TYPE_STRING)),
+                )
+            ),
+          bindings =
+            listOf(
+              FieldBinding(
+                field_path = "/data/canopy_status",
+                type = DataType.TYPE_STRING,
+                entity_saveto = "canopy_status_prop",
+              )
+            ),
+        ),
+      view =
+        ViewDef(
+          components =
+            listOf(
+              ViewComponent(
+                control =
+                  ControlDef(
+                    field_ref = "/data/canopy_status",
+                    type = ControlType.CONTROL_SELECT_ONE,
+                    label = LabelDef(text = "Canopy status"),
+                    choices =
+                      listOf(
+                        ChoiceItem(
+                          value_ = "dense",
+                          label = LabelDef(text = "Dense canopy"),
+                          properties = mapOf("color" to "#1B5E20"),
+                        ),
+                        ChoiceItem(
+                          value_ = "sparse",
+                          label = LabelDef(text = "Sparse canopy"),
+                          properties = mapOf("color" to "#F9A825"),
+                        ),
+                      ),
+                  )
+              )
+            )
+        ),
+    )
+
+  private fun landUseColorFormDef(): FormDef =
+    FormDef(
+      form_id = "color_form",
+      title = "Color Form",
+      model =
+        ModelDef(
+          primary_instance =
+            PrimaryInstance(
+              record_schema =
+                RecordSchema(
+                  name = "data",
+                  fields =
+                    listOf(
+                      FieldDefinition(name = "land_use", type = DataType.TYPE_STRING),
+                      FieldDefinition(name = "notes", type = DataType.TYPE_STRING),
+                    ),
+                )
+            ),
+          bindings =
+            listOf(
+              FieldBinding(field_path = "/data/land_use", type = DataType.TYPE_STRING),
+              FieldBinding(field_path = "/data/notes", type = DataType.TYPE_STRING),
+            ),
+        ),
+      view =
+        ViewDef(
+          components =
+            listOf(
+              ViewComponent(
+                control =
+                  ControlDef(
+                    field_ref = "/data/land_use",
+                    type = ControlType.CONTROL_SELECT_ONE,
+                    label = LabelDef(text = "Land use class"),
+                    choices =
+                      listOf(
+                        ChoiceItem(
+                          value_ = "forest",
+                          label = LabelDef(text = "Forest land"),
+                          properties = mapOf("color" to "#1B5E20"),
+                        ),
+                        ChoiceItem(
+                          value_ = "cropland",
+                          label = LabelDef(text = "Annual cropland"),
+                          properties = mapOf("color" to "#FBC02D"),
+                        ),
+                        ChoiceItem(
+                          value_ = "uncolored",
+                          label = LabelDef(text = "Uncolored option"),
+                        ),
+                      ),
+                  )
+              ),
+              ViewComponent(
+                control =
+                  ControlDef(
+                    field_ref = "/data/notes",
+                    type = ControlType.CONTROL_INPUT,
+                    label = LabelDef(text = "Field notes"),
+                  )
+              ),
+            )
+        ),
+    )
 }

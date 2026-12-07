@@ -228,84 +228,8 @@ class InteractivePointerIconTest {
     setContent {
       AppTheme {
         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-          AssistChip(onClick = {}, label = { Text("A") }, modifier = Modifier.testTag("assist"))
-          FilterChip(
-            selected = false,
-            onClick = {},
-            label = { Text("F") },
-            modifier = Modifier.testTag("filter"),
-          )
-          InputChip(
-            selected = true,
-            onClick = {},
-            label = { Text("I") },
-            modifier = Modifier.testTag("input"),
-          )
-          DropdownMenuItem(
-            text = { Text("Item") },
-            onClick = {},
-            modifier = Modifier.testTag("menu_on"),
-          )
-          DropdownMenuItem(
-            text = { Text("Disabled") },
-            onClick = {},
-            enabled = false,
-            modifier = Modifier.testTag("menu_off"),
-          )
-          Checkbox(checked = false, onCheckedChange = {}, modifier = Modifier.testTag("cb_on"))
-          Checkbox(
-            checked = false,
-            onCheckedChange = {},
-            enabled = false,
-            modifier = Modifier.testTag("cb_off"),
-          )
-          Checkbox(checked = true, onCheckedChange = null, modifier = Modifier.testTag("cb_null"))
-          RadioButton(selected = false, onClick = {}, modifier = Modifier.testTag("rb_on"))
-          RadioButton(selected = true, onClick = null, modifier = Modifier.testTag("rb_null"))
-          Switch(checked = false, onCheckedChange = {}, modifier = Modifier.testTag("sw_on"))
-          Switch(checked = true, onCheckedChange = null, modifier = Modifier.testTag("sw_null"))
-          Tab(
-            selected = false,
-            onClick = {},
-            text = { Text("T1") },
-            modifier = Modifier.testTag("tab_text"),
-          )
-          Tab(selected = true, onClick = {}, modifier = Modifier.testTag("tab_content")) {
-            Text("T2")
-          }
-          SingleChoiceSegmentedButtonRow {
-            SegmentedButton(
-              selected = true,
-              onClick = {},
-              shape = SegmentedButtonDefaults.itemShape(0, 1),
-              modifier = Modifier.testTag("seg_single"),
-            ) {
-              Text("S")
-            }
-          }
-          MultiChoiceSegmentedButtonRow {
-            SegmentedButton(
-              checked = false,
-              onCheckedChange = {},
-              shape = SegmentedButtonDefaults.itemShape(0, 1),
-              modifier = Modifier.testTag("seg_multi"),
-            ) {
-              Text("M")
-            }
-          }
-          NavigationDrawerItem(
-            label = { Text("Nav") },
-            selected = false,
-            onClick = {},
-            modifier = Modifier.testTag("drawer_item"),
-          )
-          Slider(value = 0.5f, onValueChange = {}, modifier = Modifier.testTag("slider_on"))
-          Slider(
-            value = 0.5f,
-            onValueChange = {},
-            enabled = false,
-            modifier = Modifier.testTag("slider_off"),
-          )
+          ChipsAndSelectionControlsSample()
+          TabsSegmentedAndSliderControlsSample()
         }
       }
     }
@@ -334,6 +258,86 @@ class InteractivePointerIconTest {
     for (tag in listOf("cb_null", "rb_null", "sw_null")) {
       onNodeWithTag(tag).assertHasNoPointerHoverIcon()
     }
+  }
+
+  @androidx.compose.runtime.Composable
+  private fun ChipsAndSelectionControlsSample() {
+    AssistChip(onClick = {}, label = { Text("A") }, modifier = Modifier.testTag("assist"))
+    FilterChip(
+      selected = false,
+      onClick = {},
+      label = { Text("F") },
+      modifier = Modifier.testTag("filter"),
+    )
+    InputChip(
+      selected = true,
+      onClick = {},
+      label = { Text("I") },
+      modifier = Modifier.testTag("input"),
+    )
+    DropdownMenuItem(text = { Text("Item") }, onClick = {}, modifier = Modifier.testTag("menu_on"))
+    DropdownMenuItem(
+      text = { Text("Disabled") },
+      onClick = {},
+      enabled = false,
+      modifier = Modifier.testTag("menu_off"),
+    )
+    Checkbox(checked = false, onCheckedChange = {}, modifier = Modifier.testTag("cb_on"))
+    Checkbox(
+      checked = false,
+      onCheckedChange = {},
+      enabled = false,
+      modifier = Modifier.testTag("cb_off"),
+    )
+    Checkbox(checked = true, onCheckedChange = null, modifier = Modifier.testTag("cb_null"))
+    RadioButton(selected = false, onClick = {}, modifier = Modifier.testTag("rb_on"))
+    RadioButton(selected = true, onClick = null, modifier = Modifier.testTag("rb_null"))
+    Switch(checked = false, onCheckedChange = {}, modifier = Modifier.testTag("sw_on"))
+    Switch(checked = true, onCheckedChange = null, modifier = Modifier.testTag("sw_null"))
+  }
+
+  @androidx.compose.runtime.Composable
+  private fun TabsSegmentedAndSliderControlsSample() {
+    Tab(
+      selected = false,
+      onClick = {},
+      text = { Text("T1") },
+      modifier = Modifier.testTag("tab_text"),
+    )
+    Tab(selected = true, onClick = {}, modifier = Modifier.testTag("tab_content")) { Text("T2") }
+    SingleChoiceSegmentedButtonRow {
+      SegmentedButton(
+        selected = true,
+        onClick = {},
+        shape = SegmentedButtonDefaults.itemShape(0, 1),
+        modifier = Modifier.testTag("seg_single"),
+      ) {
+        Text("S")
+      }
+    }
+    MultiChoiceSegmentedButtonRow {
+      SegmentedButton(
+        checked = false,
+        onCheckedChange = {},
+        shape = SegmentedButtonDefaults.itemShape(0, 1),
+        modifier = Modifier.testTag("seg_multi"),
+      ) {
+        Text("M")
+      }
+    }
+    NavigationDrawerItem(
+      label = { Text("Nav") },
+      selected = false,
+      onClick = {},
+      modifier = Modifier.testTag("drawer_item"),
+    )
+    Slider(value = 0.5f, onValueChange = {}, modifier = Modifier.testTag("slider_on"))
+    Slider(
+      value = 0.5f,
+      onValueChange = {},
+      enabled = false,
+      modifier = Modifier.testTag("slider_off"),
+    )
   }
 
   @Test

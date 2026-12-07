@@ -98,20 +98,11 @@ object ChoiceImageRegistry {
     val clean = hex?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val digits = clean.removePrefix("#")
     return when {
-      HEX_6_COLOR_REGEX.matches(clean) -> {
-        val rgb = digits.toLongOrNull(16) ?: return null
-        Color(0xFF000000L or rgb)
-      }
-      HEX_8_COLOR_REGEX.matches(clean) -> {
-        val argb = digits.toLongOrNull(16) ?: return null
-        Color(argb)
-      }
+      HEX_6_COLOR_REGEX.matches(clean) -> digits.toLongOrNull(16)?.let { Color(0xFF000000L or it) }
+      HEX_8_COLOR_REGEX.matches(clean) -> digits.toLongOrNull(16)?.let { Color(it) }
       HEX_3_COLOR_REGEX.matches(clean) -> {
-        val r = digits[0]
-        val g = digits[1]
-        val b = digits[2]
-        val rgb = "$r$r$g$g$b$b".toLongOrNull(16) ?: return null
-        Color(0xFF000000L or rgb)
+        val expanded = "${digits[0]}${digits[0]}${digits[1]}${digits[1]}${digits[2]}${digits[2]}"
+        expanded.toLongOrNull(16)?.let { Color(0xFF000000L or it) }
       }
       else -> null
     }
@@ -229,9 +220,17 @@ object ChoiceImageRegistry {
   ): List<ResolvedChoiceAnswerColor> {
     val trimmedAnswer = answerValue.trim()
     if (trimmedAnswer.isEmpty()) return emptyList()
-
     val leafName = questionName.trim().substringAfterLast('/').substringBefore('[').lowercase()
+    val candidates = collectAnswerColorCandidates(leafName, formDefs)
+    if (candidates.isEmpty()) return emptyList()
+    return ChoiceColorCandidates.matchSingleAnswer(trimmedAnswer, candidates)?.let(::listOf)
+      ?: matchMultiTokenAnswer(trimmedAnswer, candidates)
+  }
 
+  private fun collectAnswerColorCandidates(
+    leafName: String,
+    formDefs: Iterable<FormDef>,
+  ): Map<String, ChoiceColorCandidates.ChoiceColorCandidate> {
     val candidates = LinkedHashMap<String, ChoiceColorCandidates.ChoiceColorCandidate>()
     for (formDef in formDefs) {
       ChoiceColorCandidates.collectCandidatesFromFormDef(formDef, leafName).forEach { candidate ->
@@ -249,18 +248,15 @@ object ChoiceImageRegistry {
           }
       }
     }
-    if (candidates.isEmpty()) return emptyList()
+    return candidates
+  }
 
-    ChoiceColorCandidates.matchSingleAnswer(trimmedAnswer, candidates)?.let {
-      return listOf(it)
-    }
-
-    val tokens =
-      if (',' in trimmedAnswer) {
-        trimmedAnswer.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-      } else {
-        trimmedAnswer.split(' ').map { it.trim() }.filter { it.isNotEmpty() }
-      }
+  private fun matchMultiTokenAnswer(
+    trimmedAnswer: String,
+    candidates: Map<String, ChoiceColorCandidates.ChoiceColorCandidate>,
+  ): List<ResolvedChoiceAnswerColor> {
+    val delimiter = if (',' in trimmedAnswer) ',' else ' '
+    val tokens = trimmedAnswer.split(delimiter).map { it.trim() }.filter { it.isNotEmpty() }
     if (tokens.size <= 1) return emptyList()
     val matchedTokens = tokens.mapNotNull { token ->
       ChoiceColorCandidates.matchSingleAnswer(token, candidates)

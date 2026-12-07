@@ -296,41 +296,7 @@ class FormRunnerViewModelTest {
 
   @Test
   fun geoTraceAndGeoShapeCaptureGating_requiresMinimumVertices_andSupportsUndoAndSkip() {
-    val geometryFormXml =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Geometry Survey</h:title>
-          <model>
-            <instance>
-              <data id="geometry_survey" version="1">
-                <trail_path/>
-                <field_boundary/>
-                <notes/>
-              </data>
-            </instance>
-            <bind nodeset="/data/trail_path" type="geotrace" required="true()"/>
-            <bind nodeset="/data/field_boundary" type="geoshape"/>
-            <bind nodeset="/data/notes" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <input ref="/data/trail_path" appearance="placement-map">
-            <label>Trail Path</label>
-          </input>
-          <input ref="/data/field_boundary" appearance="walk-or-draw">
-            <label>Field Boundary</label>
-          </input>
-          <input ref="/data/notes">
-            <label>Notes</label>
-          </input>
-        </h:body>
-      </h:html>
-      """
-    val formDef = XFormsXmlSerializer.deserializeFormDef(geometryFormXml)
-    val controller = FormRunnerViewModel(formDef = formDef)
-
+    val controller = FormRunnerViewModel(formDef = geometrySurveyFormDef())
     val p1 =
       GeoPoint(
         latitude = -1.292066,
@@ -397,6 +363,41 @@ class FormRunnerViewModelTest {
     val step2 = assertIs<FormWizardStep.QuestionStep>(controller.currentStep)
     assertEquals("/data/notes", step2.control.canonicalPath)
   }
+
+  private fun geometrySurveyFormDef() =
+    XFormsXmlSerializer.deserializeFormDef(
+      """
+      <h:html xmlns="http://www.w3.org/2002/xforms"
+              xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Geometry Survey</h:title>
+          <model>
+            <instance>
+              <data id="geometry_survey" version="1">
+                <trail_path/>
+                <field_boundary/>
+                <notes/>
+              </data>
+            </instance>
+            <bind nodeset="/data/trail_path" type="geotrace" required="true()"/>
+            <bind nodeset="/data/field_boundary" type="geoshape"/>
+            <bind nodeset="/data/notes" type="string"/>
+          </model>
+        </h:head>
+        <h:body>
+          <input ref="/data/trail_path" appearance="placement-map">
+            <label>Trail Path</label>
+          </input>
+          <input ref="/data/field_boundary" appearance="walk-or-draw">
+            <label>Field Boundary</label>
+          </input>
+          <input ref="/data/notes">
+            <label>Notes</label>
+          </input>
+        </h:body>
+      </h:html>
+      """
+    )
 
   @Test
   fun booleanInputOptionsAndDisplay_usesYesAndNoWithoutTrueOrFalse() {
@@ -577,64 +578,7 @@ class FormRunnerViewModelTest {
 
   @Test
   fun cascadingSelects_evaluatesParentInfoAndPrunesInvalidChildAnswers() {
-    val cascadeXml =
-      """
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml">
-        <h:head>
-          <h:title>Cascade Test</h:title>
-          <model>
-            <instance>
-              <data id="cascade_test">
-                <country/>
-                <region/>
-              </data>
-            </instance>
-            <bind nodeset="/data/country" type="string"/>
-            <bind nodeset="/data/region" type="string"/>
-          </model>
-        </h:head>
-        <h:body>
-          <select1 ref="/data/country">
-            <label>Country</label>
-            <item><label>Kenya</label><value>kenya</value></item>
-            <item><label>Uganda</label><value>uganda</value></item>
-          </select1>
-          <select1 ref="/data/region">
-            <label>Region</label>
-            <item><label>Nairobi</label><value>nairobi</value></item>
-            <item><label>Mombasa</label><value>mombasa</value></item>
-            <item><label>Kampala</label><value>kampala</value></item>
-            <item><label>All</label><value>all_region</value></item>
-          </select1>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-    val baseDef = XFormsXmlSerializer.deserializeFormDef(cascadeXml)
-    val updatedComponents =
-      baseDef.view!!.components.map { comp ->
-        val ctrl = comp.control ?: return@map comp
-        if (ctrl.field_ref == "region") {
-          comp.copy(
-            control =
-              ctrl.copy(
-                parent_question_key = "country",
-                choices =
-                  ctrl.choices.map { choice ->
-                    when (choice.value_) {
-                      "nairobi",
-                      "mombasa" -> choice.copy(parent_value = "kenya")
-                      "kampala" -> choice.copy(parent_value = "uganda")
-                      else -> choice
-                    }
-                  },
-              )
-          )
-        } else comp
-      }
-    val formDef = baseDef.copy(view = baseDef.view!!.copy(components = updatedComponents))
-    val controller = FormRunnerViewModel(formDef = formDef)
+    val controller = FormRunnerViewModel(formDef = cascadingCountryRegionFormDef())
     val regionStep =
       controller.steps.filterIsInstance<FormWizardStep.QuestionStep>().first {
         it.control.canonicalPath == "/data/region"
@@ -709,5 +653,65 @@ class FormRunnerViewModelTest {
       "all_region",
       controller.formState.findFieldState("/data/region")?.value?.scalar_value?.string_value,
     )
+  }
+
+  private fun cascadingCountryRegionFormDef(): openforis.collectone.v1.forms.FormDef {
+    val cascadeXml =
+      """
+      <h:html xmlns="http://www.w3.org/2002/xforms"
+              xmlns:h="http://www.w3.org/1999/xhtml">
+        <h:head>
+          <h:title>Cascade Test</h:title>
+          <model>
+            <instance>
+              <data id="cascade_test">
+                <country/>
+                <region/>
+              </data>
+            </instance>
+            <bind nodeset="/data/country" type="string"/>
+            <bind nodeset="/data/region" type="string"/>
+          </model>
+        </h:head>
+        <h:body>
+          <select1 ref="/data/country">
+            <label>Country</label>
+            <item><label>Kenya</label><value>kenya</value></item>
+            <item><label>Uganda</label><value>uganda</value></item>
+          </select1>
+          <select1 ref="/data/region">
+            <label>Region</label>
+            <item><label>Nairobi</label><value>nairobi</value></item>
+            <item><label>Mombasa</label><value>mombasa</value></item>
+            <item><label>Kampala</label><value>kampala</value></item>
+            <item><label>All</label><value>all_region</value></item>
+          </select1>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+    val baseDef = XFormsXmlSerializer.deserializeFormDef(cascadeXml)
+    val updatedComponents =
+      baseDef.view!!.components.map { comp ->
+        val ctrl = comp.control ?: return@map comp
+        if (ctrl.field_ref == "region") {
+          comp.copy(
+            control =
+              ctrl.copy(
+                parent_question_key = "country",
+                choices =
+                  ctrl.choices.map { choice ->
+                    when (choice.value_) {
+                      "nairobi",
+                      "mombasa" -> choice.copy(parent_value = "kenya")
+                      "kampala" -> choice.copy(parent_value = "uganda")
+                      else -> choice
+                    }
+                  },
+              )
+          )
+        } else comp
+      }
+    return baseDef.copy(view = baseDef.view!!.copy(components = updatedComponents))
   }
 }

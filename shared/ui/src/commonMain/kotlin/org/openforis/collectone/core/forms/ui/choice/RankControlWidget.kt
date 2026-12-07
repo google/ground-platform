@@ -128,23 +128,7 @@ internal fun RankControlWidget(
     return
   }
   val options = CascadingSelects.allowedOptions(control.options, parentInfo?.selectedValues)
-  val currentRankedValues: List<String> =
-    (control.fieldState.value
-      ?.list_value
-      ?.values
-      ?.mapNotNull { it.string_value }
-      ?.takeIf { it.isNotEmpty() }
-      ?: control.fieldState.value
-        ?.scalar_value
-        ?.string_value
-        ?.trim()
-        ?.split(Regex("\\s+"))
-        ?.filter { it.isNotEmpty() }
-        ?.takeIf { it.isNotEmpty() }) ?: options.map { it.value }
-
-  val orderedOptions =
-    currentRankedValues.mapNotNull { code -> options.find { it.value == code } } +
-      options.filter { opt -> opt.value !in currentRankedValues }
+  val orderedOptions = resolveOrderedRankOptions(control, options)
 
   val drag = remember { RankReorderState() }
   // Every row is as tall as two lines of label text, whatever the label's length, so the list
@@ -179,134 +163,244 @@ internal fun RankControlWidget(
     )
     orderedOptions.forEachIndexed { index, option ->
       key(option.value) {
-        val isDragged = drag.draggingKey == option.value
-        val shift by
-          animateFloatAsState(
-            targetValue = drag.shiftFor(index) * pitchPx,
-            animationSpec = if (drag.isDragging) spring() else snap(),
-          )
-        val displayIndex = drag.displayIndexFor(index, option.value, orderedOptions.size)
-        val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"])
-        val colorStyle = choiceColor?.let {
-          ChoiceImageRegistry.choiceOptionColorStyle(
-            choiceColor = it,
-            isSelected = isDragged,
-            surfaceColor =
-              if (isDragged) colors.surfaceContainerHighest else colors.surfaceContainerLow,
-            onSurfaceColor = colors.onSurface,
-            tintContainer = false,
-          )
-        }
-
-        OutlinedCard(
-          modifier =
-            Modifier.fillMaxWidth()
-              .testTag(RANK_ITEM_TAG_PREFIX + option.value)
-              .onSizeChanged { size ->
-                if (size.height > 0) {
-                  itemHeightPx = size.height.toFloat()
-                }
-              }
-              .zIndex(if (isDragged) 1f else 0f)
-              .graphicsLayer {
-                translationY = if (isDragged) drag.offset else shift
-                val lift = if (isDragged) 1.02f else 1f
-                scaleX = lift
-                scaleY = lift
-                shadowElevation = if (isDragged) 8.dp.toPx() else 0f
-              }
-              .interactivePointerIcon()
-              .rankDragToReorder(
-                state = drag,
-                key = option.value,
-                index = index,
-                count = orderedOptions.size,
-                pitchPx = pitchPx,
-                onMove = moveOption,
-              )
-              .semantics {
-                customActions = buildList {
-                  if (index > 0) {
-                    add(
-                      CustomAccessibilityAction(moveUpLabel) {
-                        moveOption(index, index - 1)
-                        true
-                      }
-                    )
-                  }
-                  if (index < orderedOptions.lastIndex) {
-                    add(
-                      CustomAccessibilityAction(moveDownLabel) {
-                        moveOption(index, index + 1)
-                        true
-                      }
-                    )
-                  }
-                }
-              },
-          shape = MaterialTheme.shapes.medium,
-          colors =
-            CardDefaults.outlinedCardColors(
-              containerColor =
-                colorStyle?.containerColor
-                  ?: if (isDragged) colors.surfaceContainerHighest else colors.surfaceContainerLow,
-              contentColor = colorStyle?.contentColor ?: colors.onSurface,
-            ),
-          border =
-            BorderStroke(
-              width = colorStyle?.borderWidth ?: if (isDragged) 2.dp else 1.dp,
-              color =
-                colorStyle?.borderColor ?: if (isDragged) colors.primary else colors.outlineVariant,
-            ),
-        ) {
-          Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            Row(
-              modifier =
-                Modifier.weight(1f)
-                  .padding(horizontal = 12.dp, vertical = RankItemVerticalPadding)
-                  .height(labelAreaHeight),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-              Icon(
-                imageVector = RankDragHandleIcon,
-                contentDescription = stringResource(Res.string.forms_rank_drag_to_reorder),
-                tint =
-                  colorStyle?.contentColor
-                    ?: if (isDragged) colors.primary else colors.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-              )
-              TonalBadge(
-                text = stringResource(Res.string.forms_number_badge, displayIndex + 1),
-                tone = BadgeTone.PRIMARY,
-              )
-              if (colorStyle != null) {
-                Surface(
-                  modifier = Modifier.size(20.dp),
-                  shape = RoundedCornerShape(6.dp),
-                  color = colorStyle.swatchColor,
-                  border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
-                ) {}
-              }
-              Text(
-                text = option.label.text,
-                style =
-                  labelStyle.copy(
-                    fontWeight = if (colorStyle != null) FontWeight.SemiBold else FontWeight.Medium,
-                    color = colorStyle?.contentColor ?: colors.onSurface,
-                  ),
-                maxLines = RANK_LABEL_MAX_LINES,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-              )
-            }
-          }
-        }
+        RankOptionCard(
+          option = option,
+          index = index,
+          totalCount = orderedOptions.size,
+          drag = drag,
+          pitchPx = pitchPx,
+          labelStyle = labelStyle,
+          labelAreaHeight = labelAreaHeight,
+          moveUpLabel = moveUpLabel,
+          moveDownLabel = moveDownLabel,
+          onHeightMeasured = { itemHeightPx = it },
+          onMove = moveOption,
+        )
       }
     }
+  }
+}
+
+private fun resolveOrderedRankOptions(
+  control: ComponentState.ControlState,
+  options: List<org.openforis.collectone.core.forms.model.ResolvedChoiceOption>,
+): List<org.openforis.collectone.core.forms.model.ResolvedChoiceOption> {
+  val listValues =
+    control.fieldState.value
+      ?.list_value
+      ?.values
+      ?.mapNotNull { it.string_value }
+      ?.takeIf {
+        it.isNotEmpty()
+      }
+  val scalarValues =
+    control.fieldState.value
+      ?.scalar_value
+      ?.string_value
+      ?.trim()
+      ?.split(Regex("\\s+"))
+      ?.filter { it.isNotEmpty() }
+      ?.takeIf { it.isNotEmpty() }
+  val currentRankedValues = listValues ?: scalarValues ?: options.map { it.value }
+  return currentRankedValues.mapNotNull { code -> options.find { it.value == code } } +
+    options.filter { opt -> opt.value !in currentRankedValues }
+}
+
+@Composable
+private fun RankOptionCard(
+  option: org.openforis.collectone.core.forms.model.ResolvedChoiceOption,
+  index: Int,
+  totalCount: Int,
+  drag: RankReorderState,
+  pitchPx: Float,
+  labelStyle: androidx.compose.ui.text.TextStyle,
+  labelAreaHeight: androidx.compose.ui.unit.Dp,
+  moveUpLabel: String,
+  moveDownLabel: String,
+  onHeightMeasured: (Float) -> Unit,
+  onMove: (fromIndex: Int, toIndex: Int) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val isDragged = drag.draggingKey == option.value
+  val shift by
+    animateFloatAsState(
+      targetValue = drag.shiftFor(index) * pitchPx,
+      animationSpec = if (drag.isDragging) spring() else snap(),
+    )
+  val displayIndex = drag.displayIndexFor(index, option.value, totalCount)
+  val surfaceColor = if (isDragged) colors.surfaceContainerHighest else colors.surfaceContainerLow
+  val colorStyle = rememberRankOptionColorStyle(option, isDragged, surfaceColor)
+
+  OutlinedCard(
+    modifier =
+      rankOptionCardModifier(
+        optionValue = option.value,
+        index = index,
+        totalCount = totalCount,
+        isDragged = isDragged,
+        shift = shift,
+        drag = drag,
+        pitchPx = pitchPx,
+        moveUpLabel = moveUpLabel,
+        moveDownLabel = moveDownLabel,
+        onHeightMeasured = onHeightMeasured,
+        onMove = onMove,
+      ),
+    shape = MaterialTheme.shapes.medium,
+    colors =
+      CardDefaults.outlinedCardColors(
+        containerColor = colorStyle?.containerColor ?: surfaceColor,
+        contentColor = colorStyle?.contentColor ?: colors.onSurface,
+      ),
+    border =
+      BorderStroke(
+        width = colorStyle?.borderWidth ?: if (isDragged) 2.dp else 1.dp,
+        color = colorStyle?.borderColor ?: if (isDragged) colors.primary else colors.outlineVariant,
+      ),
+  ) {
+    RankOptionCardContent(
+      label = option.label.text,
+      displayIndex = displayIndex,
+      isDragged = isDragged,
+      colorStyle = colorStyle,
+      labelStyle = labelStyle,
+      labelAreaHeight = labelAreaHeight,
+    )
+  }
+}
+
+@Composable
+private fun rememberRankOptionColorStyle(
+  option: org.openforis.collectone.core.forms.model.ResolvedChoiceOption,
+  isDragged: Boolean,
+  surfaceColor: Color,
+): ChoiceOptionColorStyle? {
+  val choiceColor = ChoiceImageRegistry.parseChoiceColor(option.properties["color"]) ?: return null
+  return ChoiceImageRegistry.choiceOptionColorStyle(
+    choiceColor = choiceColor,
+    isSelected = isDragged,
+    surfaceColor = surfaceColor,
+    onSurfaceColor = MaterialTheme.colorScheme.onSurface,
+    tintContainer = false,
+  )
+}
+
+@Composable
+private fun rankOptionCardModifier(
+  optionValue: String,
+  index: Int,
+  totalCount: Int,
+  isDragged: Boolean,
+  shift: Float,
+  drag: RankReorderState,
+  pitchPx: Float,
+  moveUpLabel: String,
+  moveDownLabel: String,
+  onHeightMeasured: (Float) -> Unit,
+  onMove: (fromIndex: Int, toIndex: Int) -> Unit,
+): Modifier =
+  Modifier.fillMaxWidth()
+    .testTag(RANK_ITEM_TAG_PREFIX + optionValue)
+    .onSizeChanged { size -> if (size.height > 0) onHeightMeasured(size.height.toFloat()) }
+    .zIndex(if (isDragged) 1f else 0f)
+    .graphicsLayer {
+      translationY = if (isDragged) drag.offset else shift
+      val lift = if (isDragged) 1.02f else 1f
+      scaleX = lift
+      scaleY = lift
+      shadowElevation = if (isDragged) 8.dp.toPx() else 0f
+    }
+    .interactivePointerIcon()
+    .rankDragToReorder(
+      state = drag,
+      key = optionValue,
+      index = index,
+      count = totalCount,
+      pitchPx = pitchPx,
+      onMove = onMove,
+    )
+    .semantics {
+      customActions = buildRankCustomActions(index, totalCount, moveUpLabel, moveDownLabel, onMove)
+    }
+
+@Composable
+private fun RankOptionCardContent(
+  label: String,
+  displayIndex: Int,
+  isDragged: Boolean,
+  colorStyle: ChoiceOptionColorStyle?,
+  labelStyle: androidx.compose.ui.text.TextStyle,
+  labelAreaHeight: androidx.compose.ui.unit.Dp,
+) {
+  val colors = MaterialTheme.colorScheme
+  Row(
+    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(
+      modifier =
+        Modifier.weight(1f)
+          .padding(horizontal = 12.dp, vertical = RankItemVerticalPadding)
+          .height(labelAreaHeight),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      Icon(
+        imageVector = RankDragHandleIcon,
+        contentDescription = stringResource(Res.string.forms_rank_drag_to_reorder),
+        tint =
+          colorStyle?.contentColor ?: if (isDragged) colors.primary else colors.onSurfaceVariant,
+        modifier = Modifier.size(20.dp),
+      )
+      TonalBadge(
+        text = stringResource(Res.string.forms_number_badge, displayIndex + 1),
+        tone = BadgeTone.PRIMARY,
+      )
+      if (colorStyle != null) {
+        Surface(
+          modifier = Modifier.size(20.dp),
+          shape = RoundedCornerShape(6.dp),
+          color = colorStyle.swatchColor,
+          border = BorderStroke(1.dp, colorStyle.swatchBorderColor),
+        ) {}
+      }
+      Text(
+        text = label,
+        style =
+          labelStyle.copy(
+            fontWeight = if (colorStyle != null) FontWeight.SemiBold else FontWeight.Medium,
+            color = colorStyle?.contentColor ?: colors.onSurface,
+          ),
+        maxLines = RANK_LABEL_MAX_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f),
+      )
+    }
+  }
+}
+
+private fun buildRankCustomActions(
+  index: Int,
+  totalCount: Int,
+  moveUpLabel: String,
+  moveDownLabel: String,
+  onMove: (fromIndex: Int, toIndex: Int) -> Unit,
+): List<CustomAccessibilityAction> = buildList {
+  if (index > 0) {
+    add(
+      CustomAccessibilityAction(moveUpLabel) {
+        onMove(index, index - 1)
+        true
+      }
+    )
+  }
+  if (index < totalCount - 1) {
+    add(
+      CustomAccessibilityAction(moveDownLabel) {
+        onMove(index, index + 1)
+        true
+      }
+    )
   }
 }
 

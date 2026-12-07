@@ -94,28 +94,17 @@ internal fun MediaCaptureWidget(
   val launch: (MediaCaptureSource) -> Unit = { source ->
     errorMessage = null
     isCapturing = true
-    val request =
-      MediaCaptureRequest(
-        fieldPath = path,
-        spec = spec,
-        source = source,
-        suggestedFileName =
-          MediaCapture.generateFileName(
-            fieldPath = path,
-            mimeType = defaultMimeTypeFor(spec.kind),
-            epochMillis = controller.session.environment.clockEpochMillis(),
-          ),
-      )
-    handler.launch(request) { result ->
-      isCapturing = false
-      when (result) {
-        is MediaCaptureResult.Captured ->
-          errorMessage = controller.attachMedia(path, result.attachment)
-        is MediaCaptureResult.Cancelled -> Unit
-        is MediaCaptureResult.Failed ->
-          errorMessage = result.localizedMessage ?: FormUiText.Verbatim(result.message)
-      }
-    }
+    launchMediaCapture(
+      handler = handler,
+      controller = controller,
+      path = path,
+      spec = spec,
+      source = source,
+      onComplete = { error ->
+        isCapturing = false
+        if (error != null) errorMessage = error
+      },
+    )
   }
 
   // "Capture only" (ODK `new` appearance) locks the question to live camera / microphone capture;
@@ -137,135 +126,236 @@ internal fun MediaCaptureWidget(
       modifier = Modifier.fillMaxWidth().padding(14.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      MediaCaptureHeader(spec)
+      MediaCaptureCardContent(
+        spec = spec,
+        attachment = attachment,
+        fileName = fileName,
+        captureOnly = captureOnly,
+        canCapture = canCapture,
+        canPick = canPick,
+        isCapturing = isCapturing,
+        handlerDisplayName = handler.displayName,
+        errorMessage = errorMessage,
+        onLaunch = launch,
+        onRemove = {
+          errorMessage = null
+          controller.removeMedia(path)
+        },
+      )
+    }
+  }
+}
 
+@Composable
+private fun MediaCaptureCardContent(
+  spec: MediaCaptureSpec,
+  attachment: org.openforis.collectone.core.forms.media.MediaAttachment?,
+  fileName: String?,
+  captureOnly: Boolean,
+  canCapture: Boolean,
+  canPick: Boolean,
+  isCapturing: Boolean,
+  handlerDisplayName: String,
+  errorMessage: FormUiText?,
+  onLaunch: (MediaCaptureSource) -> Unit,
+  onRemove: () -> Unit,
+) {
+  MediaCaptureHeader(spec)
+  when {
+    attachment != null -> MediaAttachmentPreview(attachment)
+    fileName != null -> MediaUnavailableNotice(fileName = fileName, canCapture = canCapture)
+    else -> Unit
+  }
+  if (fileName == null) {
+    MediaEmptyCaptureActions(
+      spec = spec,
+      captureOnly = captureOnly,
+      canCapture = canCapture,
+      canPick = canPick,
+      isCapturing = isCapturing,
+      handlerDisplayName = handlerDisplayName,
+      onLaunch = onLaunch,
+    )
+  } else {
+    MediaAttachedActions(
+      spec = spec,
+      canCapture = canCapture,
+      canPick = canPick,
+      isCapturing = isCapturing,
+      onLaunch = onLaunch,
+      onRemove = onRemove,
+    )
+  }
+  errorMessage?.let { message ->
+    Text(
+      text = message.resolve(),
+      style =
+        MaterialTheme.typography.bodySmall.copy(
+          color = MaterialTheme.colorScheme.error,
+          fontWeight = FontWeight.SemiBold,
+        ),
+    )
+  }
+}
+
+@Composable
+private fun MediaUnavailableNotice(fileName: String, canCapture: Boolean) {
+  Text(
+    text =
+      stringResource(
+        if (canCapture) Res.string.forms_media_file_unavailable_capture
+        else Res.string.forms_media_file_unavailable_choose,
+        fileName,
+      ),
+    style =
+      MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+  )
+}
+
+@Composable
+private fun MediaEmptyCaptureActions(
+  spec: MediaCaptureSpec,
+  captureOnly: Boolean,
+  canCapture: Boolean,
+  canPick: Boolean,
+  isCapturing: Boolean,
+  handlerDisplayName: String,
+  onLaunch: (MediaCaptureSource) -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  if (canCapture) {
+    Button(
+      onClick = { onLaunch(MediaCaptureSource.CAPTURE) },
+      enabled = !isCapturing,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
+      Spacer(Modifier.width(8.dp))
+      Text(
+        stringResource(captureActionLabel(spec.kind)),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+  if (canPick) {
+    val pickLabel =
+      stringResource(
+        if (canCapture) Res.string.forms_media_choose_from_device
+        else Res.string.forms_media_choose_file
+      )
+    if (canCapture) {
+      OutlinedButton(
+        onClick = { onLaunch(MediaCaptureSource.EXISTING_FILE) },
+        enabled = !isCapturing,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Text(pickLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+      }
+    } else {
+      Button(
+        onClick = { onLaunch(MediaCaptureSource.EXISTING_FILE) },
+        enabled = !isCapturing,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(pickLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+      }
+    }
+  }
+  if (!canCapture && !canPick) {
+    Text(
+      text = stringResource(captureUnavailableMessage(spec.kind, captureOnly)),
+      style = MaterialTheme.typography.bodySmall.copy(color = colors.error),
+    )
+  }
+  Text(
+    text = handlerDisplayName,
+    style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
+  )
+}
+
+@Composable
+private fun MediaAttachedActions(
+  spec: MediaCaptureSpec,
+  canCapture: Boolean,
+  canPick: Boolean,
+  isCapturing: Boolean,
+  onLaunch: (MediaCaptureSource) -> Unit,
+  onRemove: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    // Capture-only questions may only be retaken live; never offer a file replace there.
+    val retakeSource =
       when {
-        attachment != null -> MediaAttachmentPreview(attachment)
-        fileName != null ->
-          Text(
-            text =
-              stringResource(
-                if (canCapture) Res.string.forms_media_file_unavailable_capture
-                else Res.string.forms_media_file_unavailable_choose,
-                fileName,
-              ),
-            style = MaterialTheme.typography.bodySmall.copy(color = colors.onSurfaceVariant),
-          )
-        else -> Unit
+        canCapture -> MediaCaptureSource.CAPTURE
+        canPick -> MediaCaptureSource.EXISTING_FILE
+        else -> null
       }
-
-      if (fileName == null) {
-        if (canCapture) {
-          Button(
-            onClick = { launch(MediaCaptureSource.CAPTURE) },
-            enabled = !isCapturing,
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(
-              stringResource(captureActionLabel(spec.kind)),
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
-        }
-        if (canPick) {
-          val pickLabel =
-            stringResource(
-              if (canCapture) Res.string.forms_media_choose_from_device
-              else Res.string.forms_media_choose_file
-            )
-          if (canCapture) {
-            OutlinedButton(
-              onClick = { launch(MediaCaptureSource.EXISTING_FILE) },
-              enabled = !isCapturing,
-              modifier = Modifier.fillMaxWidth(),
-            ) {
-              Text(pickLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-          } else {
-            Button(
-              onClick = { launch(MediaCaptureSource.EXISTING_FILE) },
-              enabled = !isCapturing,
-              modifier = Modifier.fillMaxWidth(),
-            ) {
-              Icon(mediaKindIcon(spec.kind), contentDescription = null, Modifier.size(18.dp))
-              Spacer(Modifier.width(8.dp))
-              Text(pickLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-          }
-        }
-        if (!canCapture && !canPick) {
-          Text(
-            text = stringResource(captureUnavailableMessage(spec.kind, captureOnly)),
-            style = MaterialTheme.typography.bodySmall.copy(color = colors.error),
-          )
-        }
+    if (retakeSource != null) {
+      OutlinedButton(
+        onClick = { onLaunch(retakeSource) },
+        enabled = !isCapturing,
+        modifier = Modifier.weight(1f),
+      ) {
         Text(
-          text = handler.displayName,
-          style = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant),
-        )
-      } else {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          // Capture-only questions may only be retaken live; never offer a file replace there.
-          val retakeSource =
-            when {
-              canCapture -> MediaCaptureSource.CAPTURE
-              canPick -> MediaCaptureSource.EXISTING_FILE
-              else -> null
-            }
-          if (retakeSource != null) {
-            OutlinedButton(
-              onClick = { launch(retakeSource) },
-              enabled = !isCapturing,
-              modifier = Modifier.weight(1f),
-            ) {
-              Text(
-                stringResource(
-                  if (retakeSource == MediaCaptureSource.CAPTURE) retakeActionLabel(spec.kind)
-                  else Res.string.forms_media_replace_file
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-          }
-          if (canCapture && canPick) {
-            TextButton(
-              onClick = { launch(MediaCaptureSource.EXISTING_FILE) },
-              enabled = !isCapturing,
-            ) {
-              Text(stringResource(Res.string.forms_media_upload), maxLines = 1)
-            }
-          }
-          TextButton(
-            onClick = {
-              errorMessage = null
-              controller.removeMedia(path)
-            },
-            enabled = !isCapturing,
-          ) {
-            Text(stringResource(Res.string.forms_media_remove), maxLines = 1)
-          }
-        }
-      }
-
-      errorMessage?.let { message ->
-        Text(
-          text = message.resolve(),
-          style =
-            MaterialTheme.typography.bodySmall.copy(
-              color = colors.error,
-              fontWeight = FontWeight.SemiBold,
-            ),
+          stringResource(
+            if (retakeSource == MediaCaptureSource.CAPTURE) retakeActionLabel(spec.kind)
+            else Res.string.forms_media_replace_file
+          ),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
     }
+    if (canCapture && canPick) {
+      TextButton(
+        onClick = { onLaunch(MediaCaptureSource.EXISTING_FILE) },
+        enabled = !isCapturing,
+      ) {
+        Text(stringResource(Res.string.forms_media_upload), maxLines = 1)
+      }
+    }
+    TextButton(onClick = onRemove, enabled = !isCapturing) {
+      Text(stringResource(Res.string.forms_media_remove), maxLines = 1)
+    }
+  }
+}
+
+private fun launchMediaCapture(
+  handler: org.openforis.collectone.core.forms.ui.MediaCaptureHandler,
+  controller: FormRunnerViewModel,
+  path: String,
+  spec: MediaCaptureSpec,
+  source: MediaCaptureSource,
+  onComplete: (FormUiText?) -> Unit,
+) {
+  val request =
+    MediaCaptureRequest(
+      fieldPath = path,
+      spec = spec,
+      source = source,
+      suggestedFileName =
+        MediaCapture.generateFileName(
+          fieldPath = path,
+          mimeType = defaultMimeTypeFor(spec.kind),
+          epochMillis = controller.session.environment.clockEpochMillis(),
+        ),
+    )
+  handler.launch(request) { result ->
+    val error =
+      when (result) {
+        is MediaCaptureResult.Captured -> controller.attachMedia(path, result.attachment)
+        is MediaCaptureResult.Cancelled -> null
+        is MediaCaptureResult.Failed ->
+          result.localizedMessage ?: FormUiText.Verbatim(result.message)
+      }
+    onComplete(error)
   }
 }
 

@@ -85,50 +85,58 @@ private fun formatFieldValue(
   dataType: DataType,
   words: FieldValueWords,
 ): String {
-  val unanswered = words.unanswered
-  if (value == null) return unanswered
-  value.list_value?.let { list ->
-    if (list.values.isEmpty()) return unanswered
-    return list.values.mapNotNull { it.string_value }.joinToString(", ")
+  if (value == null) return words.unanswered
+  val list = value.list_value
+  if (list != null) {
+    return if (list.values.isEmpty()) words.unanswered
+    else list.values.mapNotNull { it.string_value }.joinToString(", ")
   }
-  val scalar = value.scalar_value ?: return unanswered
-  return when (dataType) {
-    DataType.TYPE_BOOLEAN ->
-      scalar.bool_value?.let { if (it) words.yes else words.no } ?: unanswered
-    DataType.TYPE_INT32 ->
-      (scalar.int32_value ?: scalar.int64_value?.toInt())?.toString() ?: unanswered
-    DataType.TYPE_INT64 ->
-      (scalar.int64_value ?: scalar.int32_value?.toLong())?.toString() ?: unanswered
-    DataType.TYPE_DOUBLE -> scalar.double_value?.toString() ?: unanswered
-    DataType.TYPE_DATE ->
-      scalar.date_value?.let { d ->
-        if (d.year > 0) {
-          "${d.year.toString().padStart(4, '0')}-${d.month.toString().padStart(2, '0')}-${d.day.toString().padStart(2, '0')}"
-        } else {
-          unanswered
-        }
-      } ?: unanswered
+  val scalar = value.scalar_value ?: return words.unanswered
+  return formatScalarValue(value, scalar, dataType, words) ?: words.unanswered
+}
+
+private fun formatScalarValue(
+  value: FieldValue,
+  scalar: openforis.collectone.v1.forms.TypedValue,
+  dataType: DataType,
+  words: FieldValueWords,
+): String? =
+  when (dataType) {
+    DataType.TYPE_BOOLEAN -> scalar.bool_value?.let { if (it) words.yes else words.no }
+    DataType.TYPE_INT32 -> (scalar.int32_value ?: scalar.int64_value?.toInt())?.toString()
+    DataType.TYPE_INT64 -> (scalar.int64_value ?: scalar.int32_value?.toLong())?.toString()
+    DataType.TYPE_DOUBLE -> scalar.double_value?.toString()
+    DataType.TYPE_DATE -> formatDateScalar(scalar.date_value)
     DataType.TYPE_TIME ->
-      scalar.time_value?.let { t -> formatTimeOfDay(t.hours, t.minutes, t.seconds) } ?: unanswered
-    DataType.TYPE_DATETIME -> scalar.timestamp_value?.let(::formatIsoInstant) ?: unanswered
+      scalar.time_value?.let { t -> formatTimeOfDay(t.hours, t.minutes, t.seconds) }
+    DataType.TYPE_DATETIME -> scalar.timestamp_value?.let(::formatIsoInstant)
     DataType.TYPE_GEOPOINT ->
       scalar.geopoint_value?.let { gp ->
         "${gp.latitude}, ${gp.longitude} (±${gp.accuracy_meters}m)"
-      } ?: unanswered
-    DataType.TYPE_GEOTRACE ->
-      scalar.geotrace_value?.let { gt -> words.tracePoints(gt.points.size) } ?: unanswered
+      }
+    DataType.TYPE_GEOTRACE -> scalar.geotrace_value?.let { gt -> words.tracePoints(gt.points.size) }
     DataType.TYPE_GEOSHAPE ->
-      scalar.geoshape_value?.let { gs -> words.polygonVertices(gs.points.size) } ?: unanswered
-    DataType.TYPE_BINARY -> MediaCapture.attachmentFileName(value) ?: unanswered
-    else ->
-      scalar.string_value?.takeIf { it.isNotEmpty() }
-        ?: scalar.int64_value?.toString()
-        ?: scalar.int32_value?.toString()
-        ?: scalar.double_value?.toString()
-        ?: scalar.bool_value?.let { if (it) words.yes else words.no }
-        ?: unanswered
+      scalar.geoshape_value?.let { gs -> words.polygonVertices(gs.points.size) }
+    DataType.TYPE_BINARY -> MediaCapture.attachmentFileName(value)
+    else -> formatFallbackScalar(scalar, words)
   }
-}
+
+private fun formatDateScalar(date: com.google.type.Date?): String? =
+  date
+    ?.takeIf { it.year > 0 }
+    ?.let { d ->
+      "${d.year.toString().padStart(4, '0')}-${d.month.toString().padStart(2, '0')}-${d.day.toString().padStart(2, '0')}"
+    }
+
+private fun formatFallbackScalar(
+  scalar: openforis.collectone.v1.forms.TypedValue,
+  words: FieldValueWords,
+): String? =
+  scalar.string_value?.takeIf { it.isNotEmpty() }
+    ?: scalar.int64_value?.toString()
+    ?: scalar.int32_value?.toString()
+    ?: scalar.double_value?.toString()
+    ?: scalar.bool_value?.let { if (it) words.yes else words.no }
 
 /**
  * A time of day as collectors read it: 24-hour `HH:MM`, or `HH:MM:SS` when [seconds] isn't zero.

@@ -353,130 +353,176 @@ fun MapDrawingRequestWidget(
   val isComplete =
     if (isDrawing) host.canFinishDrawing(kind, vertices) else vertices.size >= kind.minVertices
   val interactive = host != null && !readOnly
-  val colors = MaterialTheme.colorScheme
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     // Shown only while drawing: before that, the Draw on map button below says all there is to say.
     if (isDrawing) {
-      Surface(
-        shape = MaterialTheme.shapes.small,
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Default.Place,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-          )
-          Text(
-            text = stringResource(mapDrawingInstruction(kind)),
-            style = MaterialTheme.typography.bodySmall,
-          )
-        }
-      }
+      MapDrawingInstructionBanner(kind)
     }
+    MapDrawingStatusBadges(
+      kind = kind,
+      vertices = vertices,
+      isComplete = isComplete,
+      isDrawing = isDrawing,
+    )
+    MapDrawingActionRow(
+      path = path,
+      kind = kind,
+      vertices = vertices,
+      isDrawing = isDrawing,
+      isComplete = isComplete,
+      interactive = interactive,
+      host = host,
+      controller = controller,
+    )
+  }
+}
 
-    @OptIn(ExperimentalLayoutApi::class)
-    FlowRow(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-      TonalBadge(
-        text = mapDrawingSummary(kind, vertices.size).resolve(),
-        icon = if (isComplete) Icons.Default.Check else null,
-        tone =
-          when {
-            isComplete -> BadgeTone.PRIMARY
-            vertices.isNotEmpty() -> BadgeTone.WARNING
-            else -> BadgeTone.NEUTRAL
-          },
-      )
-      if (isDrawing) {
-        TonalBadge(
-          text = stringResource(Res.string.forms_drawing_on_map),
-          icon = Icons.Outlined.Edit,
-          tone = BadgeTone.TERTIARY,
-        )
-      }
-      if (kind == MapDrawingKind.POINT && vertices.isNotEmpty()) {
-        val point = vertices.first()
-        TonalBadge(
-          text = formatGeoPointCoordinates(point.latitude, point.longitude),
-          tone = BadgeTone.NEUTRAL,
-          monospace = true,
-        )
-      }
-    }
-
+@Composable
+private fun MapDrawingInstructionBanner(kind: MapDrawingKind) {
+  val colors = MaterialTheme.colorScheme
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = colors.primaryContainer,
+    contentColor = colors.onPrimaryContainer,
+    modifier = Modifier.fillMaxWidth(),
+  ) {
     Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
       verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      if (isDrawing) {
-        Button(onClick = { host.stopDrawing() }, enabled = interactive && isComplete) {
-          Text(stringResource(Res.string.forms_done))
-        }
-        OutlinedButton(
-          onClick = { if (!host.undoDrawingStep()) controller.undoMapDrawingVertex(path, kind) },
-          enabled = interactive && vertices.isNotEmpty(),
-        ) {
-          Text(stringResource(Res.string.forms_undo))
-        }
-        // The only way out of drawing a point before it is placed, and of a shape begun by mistake.
-        TextButton(onClick = { host.cancelDrawing() }, enabled = interactive) {
-          Text(stringResource(Res.string.forms_cancel))
-        }
-      } else {
-        FilledTonalButton(onClick = { host?.startDrawing(path, kind) }, enabled = interactive) {
-          Icon(
-            imageVector = Icons.Outlined.Edit,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-          )
-          Text(
-            text =
-              stringResource(
-                if (vertices.isEmpty()) Res.string.forms_draw_on_map else Res.string.forms_redraw
-              ),
-            modifier = Modifier.padding(start = 6.dp),
-          )
-        }
+      Icon(
+        imageVector = Icons.Default.Place,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
+      )
+      Text(
+        text = stringResource(mapDrawingInstruction(kind)),
+        style = MaterialTheme.typography.bodySmall,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MapDrawingStatusBadges(
+  kind: MapDrawingKind,
+  vertices: List<GeoPoint>,
+  isComplete: Boolean,
+  isDrawing: Boolean,
+) {
+  @OptIn(ExperimentalLayoutApi::class)
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    TonalBadge(
+      text = mapDrawingSummary(kind, vertices.size).resolve(),
+      icon = if (isComplete) Icons.Default.Check else null,
+      tone =
+        when {
+          isComplete -> BadgeTone.PRIMARY
+          vertices.isNotEmpty() -> BadgeTone.WARNING
+          else -> BadgeTone.NEUTRAL
+        },
+    )
+    if (isDrawing) {
+      TonalBadge(
+        text = stringResource(Res.string.forms_drawing_on_map),
+        icon = Icons.Outlined.Edit,
+        tone = BadgeTone.TERTIARY,
+      )
+    }
+    if (kind == MapDrawingKind.POINT && vertices.isNotEmpty()) {
+      val point = vertices.first()
+      TonalBadge(
+        text = formatGeoPointCoordinates(point.latitude, point.longitude),
+        tone = BadgeTone.NEUTRAL,
+        monospace = true,
+      )
+    }
+  }
+}
+
+@Composable
+private fun MapDrawingActionRow(
+  path: String,
+  kind: MapDrawingKind,
+  vertices: List<GeoPoint>,
+  isDrawing: Boolean,
+  isComplete: Boolean,
+  interactive: Boolean,
+  host: CompactMapDrawingHost?,
+  controller: FormRunnerViewModel,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (isDrawing && host != null) {
+      Button(onClick = { host.stopDrawing() }, enabled = interactive && isComplete) {
+        Text(stringResource(Res.string.forms_done))
       }
-      if (vertices.isNotEmpty()) {
-        TextButton(
-          onClick = { controller.setMapDrawingVertices(path, kind, emptyList()) },
-          enabled = interactive,
-        ) {
-          Text(stringResource(Res.string.forms_clear))
-        }
+      OutlinedButton(
+        onClick = { if (!host.undoDrawingStep()) controller.undoMapDrawingVertex(path, kind) },
+        enabled = interactive && vertices.isNotEmpty(),
+      ) {
+        Text(stringResource(Res.string.forms_undo))
       }
-      // Zoom to fit: centre whatever has been drawn in the host's map, for any geometry kind (a
-      // point or line can be off-screen just as easily as a polygon).
-      if (host != null && !readOnly && host.canFrameGeometry && vertices.isNotEmpty()) {
-        Spacer(modifier = Modifier.weight(1f))
-        @OptIn(ExperimentalMaterial3Api::class)
-        TooltipBox(
-          positionProvider =
-            TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-          tooltip = { PlainTooltip { Text(stringResource(Res.string.forms_zoom_to_fit)) } },
-          state = rememberTooltipState(),
-        ) {
-          IconButton(onClick = { host.frameGeometry(path, kind) }) {
-            Icon(
-              imageVector = FitScreenIcon,
-              contentDescription = stringResource(Res.string.forms_zoom_to_fit),
-            )
-          }
-        }
+      // The only way out of drawing a point before it is placed, and of a shape begun by mistake.
+      TextButton(onClick = { host.cancelDrawing() }, enabled = interactive) {
+        Text(stringResource(Res.string.forms_cancel))
       }
+    } else {
+      FilledTonalButton(onClick = { host?.startDrawing(path, kind) }, enabled = interactive) {
+        Icon(
+          imageVector = Icons.Outlined.Edit,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+        )
+        Text(
+          text =
+            stringResource(
+              if (vertices.isEmpty()) Res.string.forms_draw_on_map else Res.string.forms_redraw
+            ),
+          modifier = Modifier.padding(start = 6.dp),
+        )
+      }
+    }
+    if (vertices.isNotEmpty()) {
+      TextButton(
+        onClick = { controller.setMapDrawingVertices(path, kind, emptyList()) },
+        enabled = interactive,
+      ) {
+        Text(stringResource(Res.string.forms_clear))
+      }
+    }
+    // Zoom to fit: centre whatever has been drawn in the host's map, for any geometry kind (a
+    // point or line can be off-screen just as easily as a polygon).
+    val zoomHost = host?.takeIf { interactive && it.canFrameGeometry }
+    if (zoomHost != null && vertices.isNotEmpty()) {
+      Spacer(modifier = Modifier.weight(1f))
+      MapDrawingZoomToFitButton(onClick = { zoomHost.frameGeometry(path, kind) })
+    }
+  }
+}
+
+@Composable
+private fun MapDrawingZoomToFitButton(onClick: () -> Unit) {
+  @OptIn(ExperimentalMaterial3Api::class)
+  TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+    tooltip = { PlainTooltip { Text(stringResource(Res.string.forms_zoom_to_fit)) } },
+    state = rememberTooltipState(),
+  ) {
+    IconButton(onClick = onClick) {
+      Icon(
+        imageVector = FitScreenIcon,
+        contentDescription = stringResource(Res.string.forms_zoom_to_fit),
+      )
     }
   }
 }
