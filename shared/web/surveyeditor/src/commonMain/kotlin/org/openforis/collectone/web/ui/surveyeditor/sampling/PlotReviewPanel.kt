@@ -140,40 +140,18 @@ internal fun PlotReviewPanel(
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
-      ToggleRow(
-        icon = previewTargetIcon(FormPreviewTarget.WEB),
-        title = stringResource(Res.string.surveyeditor_plot_review_desk),
-        caption =
-          stringResource(
-            if (setup.isEnabled) Res.string.surveyeditor_plot_review_desk_on
-            else Res.string.surveyeditor_plot_review_desk_off
-          ),
-        checked = setup.isEnabled,
-        onCheckedChange = { on ->
-          if (on) actions.updatePlotReview(key, options) else removal = PlotReviewRemoval.ALL
-        },
-        enabled = enabled,
-      )
-      if (setup.isEnabled) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ToggleRow(
-          icon = previewTargetIcon(FormPreviewTarget.MOBILE),
-          title = stringResource(Res.string.surveyeditor_plot_review_field),
-          caption =
-            stringResource(
-              if (options.fieldValidation) Res.string.surveyeditor_plot_review_field_on
-              else Res.string.surveyeditor_plot_review_field_off
-            ),
-          checked = options.fieldValidation,
-          onCheckedChange = { on ->
-            if (on) actions.updatePlotReview(key, options.copy(fieldValidation = true))
-            else removal = PlotReviewRemoval.FIELD
-          },
-          enabled = enabled,
-        )
-      }
-    }
+    PlotReviewTogglesCard(
+      isEnabled = setup.isEnabled,
+      fieldValidation = options.fieldValidation,
+      enabled = enabled,
+      onDeskChange = { on ->
+        if (on) actions.updatePlotReview(key, options) else removal = PlotReviewRemoval.ALL
+      },
+      onFieldChange = { on ->
+        if (on) actions.updatePlotReview(key, options.copy(fieldValidation = true))
+        else removal = PlotReviewRemoval.FIELD
+      },
+    )
     if (setup.isEnabled && options.fieldValidation) {
       FieldValidationOptions(
         dataset,
@@ -183,24 +161,75 @@ internal fun PlotReviewPanel(
       )
     }
     if (setup.isEnabled) {
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        listOfNotNull(setup.deskFormKey, setup.fieldFormKey).forEach { formKey ->
-          val title = uiState.form(formKey)?.form?.title.orEmpty()
-          OutlinedButton(
-            onClick = { navigationActions.select(SurveyEditorSection.Form(formKey)) }
-          ) {
-            Icon(
-              Icons.AutoMirrored.Outlined.OpenInNew,
-              contentDescription = null,
-              modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.surveyeditor_plot_review_open_form, title))
-          }
-        }
+      PlotReviewFormLinks(
+        formKeys = listOfNotNull(setup.deskFormKey, setup.fieldFormKey),
+        uiState = uiState,
+        navigationActions = navigationActions,
+      )
+    }
+  }
+}
+
+@Composable
+private fun PlotReviewTogglesCard(
+  isEnabled: Boolean,
+  fieldValidation: Boolean,
+  enabled: Boolean,
+  onDeskChange: (Boolean) -> Unit,
+  onFieldChange: (Boolean) -> Unit,
+) {
+  OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+    ToggleRow(
+      icon = previewTargetIcon(FormPreviewTarget.WEB),
+      title = stringResource(Res.string.surveyeditor_plot_review_desk),
+      caption =
+        stringResource(
+          if (isEnabled) Res.string.surveyeditor_plot_review_desk_on
+          else Res.string.surveyeditor_plot_review_desk_off
+        ),
+      checked = isEnabled,
+      onCheckedChange = onDeskChange,
+      enabled = enabled,
+    )
+    if (isEnabled) {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      ToggleRow(
+        icon = previewTargetIcon(FormPreviewTarget.MOBILE),
+        title = stringResource(Res.string.surveyeditor_plot_review_field),
+        caption =
+          stringResource(
+            if (fieldValidation) Res.string.surveyeditor_plot_review_field_on
+            else Res.string.surveyeditor_plot_review_field_off
+          ),
+        checked = fieldValidation,
+        onCheckedChange = onFieldChange,
+        enabled = enabled,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlotReviewFormLinks(
+  formKeys: List<String>,
+  uiState: SurveyDatasetsUiState,
+  navigationActions: SurveyNavigationActions,
+) {
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    formKeys.forEach { formKey ->
+      val title = uiState.form(formKey)?.form?.title.orEmpty()
+      OutlinedButton(onClick = { navigationActions.select(SurveyEditorSection.Form(formKey)) }) {
+        Icon(
+          Icons.AutoMirrored.Outlined.OpenInNew,
+          contentDescription = null,
+          modifier = Modifier.size(16.dp),
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(Res.string.surveyeditor_plot_review_open_form, title))
       }
     }
   }

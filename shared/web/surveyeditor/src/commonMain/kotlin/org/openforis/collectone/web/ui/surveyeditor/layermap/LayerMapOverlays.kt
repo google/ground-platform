@@ -75,131 +75,176 @@ internal fun MapOverlays(
     modifier =
       Modifier.fillMaxSize().padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 26.dp)
   ) {
-    // Basemap picker.
-    Surface(
+    BasemapPickerOverlay(
+      basemap = basemap,
+      onBasemap = onBasemap,
+      shape = pill,
+      overlayColor = overlayColor,
       modifier = Modifier.align(Alignment.TopStart),
-      shape = pill,
-      color = overlayColor,
-      shadowElevation = 2.dp,
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        Icon(
-          Icons.Outlined.Layers,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-          tint = colors.onSurfaceVariant,
-        )
-        EditorBasemap.entries.forEach { option ->
-          FlatFilterChip(
-            selected = basemap == option,
-            onClick = { onBasemap(option) },
-            label = {
-              Text(
-                text = option.displayLabel,
-                style = MaterialTheme.typography.labelSmall,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-              )
-            },
-            modifier = Modifier.height(28.dp),
-          )
-        }
-      }
-    }
-
-    // Zoom / fit controls.
-    Surface(
+    )
+    MapZoomControlsOverlay(
+      overlayColor = overlayColor,
+      onZoomIn = onZoomIn,
+      onZoomOut = onZoomOut,
+      onFit = onFit,
       modifier = Modifier.align(Alignment.TopEnd),
-      shape = RoundedCornerShape(12.dp),
-      color = overlayColor,
-      shadowElevation = 2.dp,
-    ) {
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        IconButton(onClick = onZoomIn, modifier = Modifier.size(36.dp)) {
-          Icon(
-            Icons.Outlined.Add,
-            contentDescription = stringResource(Res.string.surveyeditor_map_zoom_in),
-            modifier = Modifier.size(18.dp),
-          )
-        }
-        HorizontalDivider(modifier = Modifier.width(24.dp))
-        IconButton(onClick = onZoomOut, modifier = Modifier.size(36.dp)) {
-          Icon(
-            Icons.Outlined.Remove,
-            contentDescription = stringResource(Res.string.surveyeditor_map_zoom_out),
-            modifier = Modifier.size(18.dp),
-          )
-        }
-        HorizontalDivider(modifier = Modifier.width(24.dp))
-        IconButton(onClick = onFit, modifier = Modifier.size(36.dp)) {
-          Icon(
-            Icons.Outlined.ZoomOutMap,
-            contentDescription = stringResource(Res.string.surveyeditor_map_fit_to_features),
-            modifier = Modifier.size(18.dp),
-          )
-        }
-      }
-    }
-
-    // Scale bar, zoom level and cursor coordinates.
-    val scale = ScaleBar.forCamera(camera)
-    Surface(
+    )
+    MapScaleAndCoordsOverlay(
+      camera = camera,
+      hoverLatLng = hoverLatLng,
+      shape = pill,
+      overlayColor = overlayColor,
       modifier = Modifier.align(Alignment.BottomStart),
+    )
+    MapHintOverlay(
+      hint = hint,
       shape = pill,
-      color = overlayColor,
-      shadowElevation = 2.dp,
+      overlayColor = overlayColor,
+      modifier = Modifier.align(Alignment.BottomEnd).padding(start = 280.dp),
+    )
+  }
+}
+
+@Composable
+private fun BasemapPickerOverlay(
+  basemap: EditorBasemap,
+  onBasemap: (EditorBasemap) -> Unit,
+  shape: RoundedCornerShape,
+  overlayColor: androidx.compose.ui.graphics.Color,
+  modifier: Modifier = Modifier,
+) {
+  Surface(modifier = modifier, shape = shape, color = overlayColor, shadowElevation = 2.dp) {
+    Row(
+      modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        Column {
-          Text(scale.length.toUiText().resolve(), style = MaterialTheme.typography.labelSmall)
-          Box(
-            modifier =
-              Modifier.width(scale.widthPx.toFloat().dp)
-                .height(5.dp)
-                .border(1.5.dp, colors.onSurface)
-                .background(colors.onSurface.copy(alpha = 0.15f))
-          )
-        }
-        Text(
-          stringResource(Res.string.surveyeditor_map_zoom_level, formatFixed(camera.zoom, 1)),
-          style = MaterialTheme.typography.labelSmall,
-          color = colors.onSurfaceVariant,
+      Icon(
+        Icons.Outlined.Layers,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      EditorBasemap.entries.forEach { option ->
+        FlatFilterChip(
+          selected = basemap == option,
+          onClick = { onBasemap(option) },
+          label = {
+            Text(
+              text = option.displayLabel,
+              style = MaterialTheme.typography.labelSmall,
+              maxLines = 1,
+              softWrap = false,
+              overflow = TextOverflow.Ellipsis,
+            )
+          },
+          modifier = Modifier.height(28.dp),
         )
-        if (hoverLatLng != null) {
-          Text(
-            "${formatFixed(hoverLatLng.latitude, 5)}, ${formatFixed(hoverLatLng.longitude, 5)}",
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = appMonospaceFontFamily(),
-            color = colors.onSurfaceVariant,
-          )
-        }
       }
     }
+  }
+}
 
-    // Contextual hint.
-    Surface(
-      modifier = Modifier.align(Alignment.BottomEnd).padding(start = 280.dp),
-      shape = pill,
-      color = overlayColor,
-      shadowElevation = 2.dp,
+@Composable
+private fun MapZoomControlsOverlay(
+  overlayColor: androidx.compose.ui.graphics.Color,
+  onZoomIn: () -> Unit,
+  onZoomOut: () -> Unit,
+  onFit: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    modifier = modifier,
+    shape = RoundedCornerShape(12.dp),
+    color = overlayColor,
+    shadowElevation = 2.dp,
+  ) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+      IconButton(onClick = onZoomIn, modifier = Modifier.size(36.dp)) {
+        Icon(
+          Icons.Outlined.Add,
+          contentDescription = stringResource(Res.string.surveyeditor_map_zoom_in),
+          modifier = Modifier.size(18.dp),
+        )
+      }
+      HorizontalDivider(modifier = Modifier.width(24.dp))
+      IconButton(onClick = onZoomOut, modifier = Modifier.size(36.dp)) {
+        Icon(
+          Icons.Outlined.Remove,
+          contentDescription = stringResource(Res.string.surveyeditor_map_zoom_out),
+          modifier = Modifier.size(18.dp),
+        )
+      }
+      HorizontalDivider(modifier = Modifier.width(24.dp))
+      IconButton(onClick = onFit, modifier = Modifier.size(36.dp)) {
+        Icon(
+          Icons.Outlined.ZoomOutMap,
+          contentDescription = stringResource(Res.string.surveyeditor_map_fit_to_features),
+          modifier = Modifier.size(18.dp),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun MapScaleAndCoordsOverlay(
+  camera: CameraPosition,
+  hoverLatLng: LatLng?,
+  shape: RoundedCornerShape,
+  overlayColor: androidx.compose.ui.graphics.Color,
+  modifier: Modifier = Modifier,
+) {
+  val colors = MaterialTheme.colorScheme
+  val scale = ScaleBar.forCamera(camera)
+  Surface(modifier = modifier, shape = shape, color = overlayColor, shadowElevation = 2.dp) {
+    Row(
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+      Column {
+        Text(scale.length.toUiText().resolve(), style = MaterialTheme.typography.labelSmall)
+        Box(
+          modifier =
+            Modifier.width(scale.widthPx.toFloat().dp)
+              .height(5.dp)
+              .border(1.5.dp, colors.onSurface)
+              .background(colors.onSurface.copy(alpha = 0.15f))
+        )
+      }
       Text(
-        hint,
+        stringResource(Res.string.surveyeditor_map_zoom_level, formatFixed(camera.zoom, 1)),
         style = MaterialTheme.typography.labelSmall,
         color = colors.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
       )
+      if (hoverLatLng != null) {
+        Text(
+          "${formatFixed(hoverLatLng.latitude, 5)}, ${formatFixed(hoverLatLng.longitude, 5)}",
+          style = MaterialTheme.typography.labelSmall,
+          fontFamily = appMonospaceFontFamily(),
+          color = colors.onSurfaceVariant,
+        )
+      }
     }
+  }
+}
+
+@Composable
+private fun MapHintOverlay(
+  hint: String,
+  shape: RoundedCornerShape,
+  overlayColor: androidx.compose.ui.graphics.Color,
+  modifier: Modifier = Modifier,
+) {
+  Surface(modifier = modifier, shape = shape, color = overlayColor, shadowElevation = 2.dp) {
+    Text(
+      hint,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+    )
   }
 }

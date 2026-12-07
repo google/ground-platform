@@ -100,123 +100,152 @@ internal fun SurveyShareLinkAndQrCard(
         modifier =
           Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)).clickable { showQrDialog = true },
       )
-      Column(
+      ShareLinkMetadataColumn(
+        shareUrl = shareUrl,
+        isUnlisted = isUnlisted,
         modifier = Modifier.weight(1f),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        Row(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            text = stringResource(Res.string.surveyeditor_sharing_share_link_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-          )
-          TonalBadge(
-            text =
-              if (isUnlisted) stringResource(Res.string.surveyeditor_sharing_badge_unlisted)
-              else stringResource(Res.string.surveyeditor_sharing_badge_public),
-            tone = if (isUnlisted) BadgeTone.NEUTRAL else BadgeTone.PRIMARY,
-          )
-        }
-        Text(
-          text = shareUrl,
-          style = MaterialTheme.typography.bodySmall.copy(fontFamily = appMonospaceFontFamily()),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
-          onClick = {
-            clipboard.setText(AnnotatedString(shareUrl))
-            copyFeedback.markCopied()
-          }
-        ) {
-          CopyButtonContent(
-            copied = copyFeedback.copied,
-            copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
-            copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
-          )
-        }
-        OutlinedButton(onClick = { showQrDialog = true }) {
-          Text(stringResource(Res.string.surveyeditor_sharing_show_qr))
-        }
-      }
+      )
+      ShareLinkActionButtons(
+        copied = copyFeedback.copied,
+        onCopy = {
+          clipboard.setText(AnnotatedString(shareUrl))
+          copyFeedback.markCopied()
+        },
+        onShowQr = { showQrDialog = true },
+      )
     }
   }
 
   if (showQrDialog) {
-    AlertDialog(
-      onDismissRequest = { showQrDialog = false },
-      title = {
-        Text(
-          text =
-            if (surveyTitle.isNotBlank()) {
-              stringResource(Res.string.surveyeditor_sharing_qr_title, surveyTitle)
-            } else {
-              stringResource(Res.string.surveyeditor_sharing_qr_title_untitled)
-            }
-        )
+    SurveyQrCodeDialog(
+      surveyTitle = surveyTitle,
+      shareUrl = shareUrl,
+      copied = copyFeedback.copied,
+      onCopy = {
+        clipboard.setText(AnnotatedString(shareUrl))
+        copyFeedback.markCopied()
       },
-      text = {
-        Column(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-          SurveyQrCodeCanvas(
-            data = shareUrl,
-            modifier =
-              Modifier.size(216.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
-          )
-          Text(
-            text = stringResource(Res.string.surveyeditor_sharing_qr_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-          )
-          Surface(
-            shape = RoundedCornerShape(6.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Text(
-              text = shareUrl,
-              style =
-                MaterialTheme.typography.bodySmall.copy(fontFamily = appMonospaceFontFamily()),
-              color = MaterialTheme.colorScheme.onSurface,
-              textAlign = TextAlign.Center,
-              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-          }
-        }
-      },
-      confirmButton = {
-        Button(
-          onClick = {
-            clipboard.setText(AnnotatedString(shareUrl))
-            copyFeedback.markCopied()
-          }
-        ) {
-          CopyButtonContent(
-            copied = copyFeedback.copied,
-            copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
-            copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
-          )
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { showQrDialog = false }) {
-          Text(stringResource(Res.string.surveyeditor_close))
-        }
-      },
+      onDismiss = { showQrDialog = false },
     )
   }
+}
+
+@Composable
+private fun ShareLinkMetadataColumn(
+  shareUrl: String,
+  isUnlisted: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = stringResource(Res.string.surveyeditor_sharing_share_link_title),
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.SemiBold,
+      )
+      TonalBadge(
+        text =
+          if (isUnlisted) stringResource(Res.string.surveyeditor_sharing_badge_unlisted)
+          else stringResource(Res.string.surveyeditor_sharing_badge_public),
+        tone = if (isUnlisted) BadgeTone.NEUTRAL else BadgeTone.PRIMARY,
+      )
+    }
+    Text(
+      text = shareUrl,
+      style = MaterialTheme.typography.bodySmall.copy(fontFamily = appMonospaceFontFamily()),
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
+  }
+}
+
+@Composable
+private fun ShareLinkActionButtons(copied: Boolean, onCopy: () -> Unit, onShowQr: () -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    OutlinedButton(onClick = onCopy) {
+      CopyButtonContent(
+        copied = copied,
+        copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
+        copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
+      )
+    }
+    OutlinedButton(onClick = onShowQr) {
+      Text(stringResource(Res.string.surveyeditor_sharing_show_qr))
+    }
+  }
+}
+
+@Composable
+private fun SurveyQrCodeDialog(
+  surveyTitle: String,
+  shareUrl: String,
+  copied: Boolean,
+  onCopy: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        text =
+          if (surveyTitle.isNotBlank()) {
+            stringResource(Res.string.surveyeditor_sharing_qr_title, surveyTitle)
+          } else {
+            stringResource(Res.string.surveyeditor_sharing_qr_title_untitled)
+          }
+      )
+    },
+    text = {
+      Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        SurveyQrCodeCanvas(
+          data = shareUrl,
+          modifier =
+            Modifier.size(216.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
+        )
+        Text(
+          text = stringResource(Res.string.surveyeditor_sharing_qr_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+        Surface(
+          shape = RoundedCornerShape(6.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text(
+            text = shareUrl,
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = appMonospaceFontFamily()),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+          )
+        }
+      }
+    },
+    confirmButton = {
+      Button(onClick = onCopy) {
+        CopyButtonContent(
+          copied = copied,
+          copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
+          copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
+        )
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_close)) }
+    },
+  )
 }
 
 @Composable

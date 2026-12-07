@@ -75,13 +75,46 @@ internal fun AreaSourceSelector(
   pickTextFile: TextFilePicker,
 ) {
   val strataLayers = uiState.strataLayers
-  var uploadError by remember { mutableStateOf<UiText?>(null) }
+  val hasStrataSelection =
+    strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer
+  if (hasStrataSelection) {
+    AreaSourceDropdown(
+      strataLayers = strataLayers,
+      currentSource = config.areaSource,
+      enabled = !uiState.isReadOnly,
+      onSelect = { source -> update { it.copy(areaSource = source) } },
+    )
+  }
+  val showStrataUpload = config.method == SampleMethod.STRATIFIED_RANDOM || hasStrataSelection
+  if (!uiState.isReadOnly && showStrataUpload) {
+    StrataUploadControl(actions = actions, update = update, pickTextFile = pickTextFile)
+  }
+  val source = config.areaSource as? SampleAreaSource.StrataLayer ?: return
+  val layer = strataLayers.firstOrNull { it.key == source.datasetKey } ?: return
+  StratumPropertySelector(
+    layer = layer,
+    source = source,
+    config = config,
+    allDatasets = allDatasets,
+    enabled = !uiState.isReadOnly,
+    update = update,
+  )
+}
+
+@Composable
+private fun AreaSourceDropdown(
+  strataLayers: List<EntityDataset>,
+  currentSource: SampleAreaSource,
+  enabled: Boolean,
+  onSelect: (SampleAreaSource) -> Unit,
+) {
+  val currentStrata = currentSource as? SampleAreaSource.StrataLayer
   val options: List<SampleAreaSource> =
     listOf(SampleAreaSource.SurveyArea) +
       strataLayers.map { layer ->
-        val current = config.areaSource as? SampleAreaSource.StrataLayer
         val property =
-          current?.takeIf { it.datasetKey == layer.key }?.stratumProperty ?: layer.labelProperty
+          currentStrata?.takeIf { it.datasetKey == layer.key }?.stratumProperty
+            ?: layer.labelProperty
         SampleAreaSource.StrataLayer(layer.key, property)
       }
   val surveyAreaLabel = stringResource(Res.string.surveyeditor_sampling_area_survey_area)
@@ -98,60 +131,76 @@ internal fun AreaSourceSelector(
       SampleAreaSource.SurveyArea -> surveyAreaLabel
       is SampleAreaSource.StrataLayer -> strataFromLabels[source.datasetKey] ?: deletedLayerLabel
     }
-  val hasStrataSelection =
-    strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer
-  if (hasStrataSelection) {
-    DropdownSelector(
-      label = stringResource(Res.string.surveyeditor_sampling_area),
-      selectedText = labelOf(config.areaSource),
-      options = options,
-      optionText = { labelOf(it) },
-      enabled = !uiState.isReadOnly,
-      onSelect = { source -> update { it.copy(areaSource = source) } },
+  DropdownSelector(
+    label = stringResource(Res.string.surveyeditor_sampling_area),
+    selectedText = labelOf(currentSource),
+    options = options,
+    optionText = { labelOf(it) },
+    enabled = enabled,
+    onSelect = onSelect,
+  )
+}
+
+@Composable
+private fun StrataUploadControl(
+  actions: DatasetActions,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  pickTextFile: TextFilePicker,
+) {
+  var uploadError by remember { mutableStateOf<UiText?>(null) }
+  OutlinedButton(
+    onClick = {
+      uploadError = null
+      pickTextFile(GEOMETRY_FILE_ACCEPT) { result ->
+        uploadError = applyPickedStrataFile(result, actions, update)
+      }
+    },
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(6.dp))
+    Text(stringResource(Res.string.surveyeditor_sampling_upload_strata_file))
+  }
+  uploadError?.let { msg ->
+    Text(
+      text = msg.resolve(),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.error,
     )
   }
-  val showStrataUpload = config.method == SampleMethod.STRATIFIED_RANDOM || hasStrataSelection
-  if (!uiState.isReadOnly && showStrataUpload) {
-    OutlinedButton(
-      onClick = {
-        uploadError = null
-        pickTextFile(GEOMETRY_FILE_ACCEPT) { result ->
-          when (result) {
-            is TextFilePickResult.Picked ->
-              when (
-                val check =
-                  checkStrataFile(actions.previewMapLayerImport(result.fileName, result.text))
-              ) {
-                is StrataFileCheck.Unusable -> uploadError = check.reason
-                is StrataFileCheck.Usable -> {
-                  val plan = check.plan
-                  val newKey = actions.importMapLayer(plan, selectAfterImport = false)
-                  update {
-                    it.copy(areaSource = SampleAreaSource.StrataLayer(newKey, plan.labelProperty))
-                  }
-                }
-              }
-            is TextFilePickResult.Failed -> uploadError = result.message
-            TextFilePickResult.Cancelled -> Unit
-          }
+}
+
+private fun applyPickedStrataFile(
+  result: TextFilePickResult,
+  actions: DatasetActions,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+): UiText? =
+  when (result) {
+    is TextFilePickResult.Picked ->
+      when (
+        val check = checkStrataFile(actions.previewMapLayerImport(result.fileName, result.text))
+      ) {
+        is StrataFileCheck.Unusable -> check.reason
+        is StrataFileCheck.Usable -> {
+          val plan = check.plan
+          val newKey = actions.importMapLayer(plan, selectAfterImport = false)
+          update { it.copy(areaSource = SampleAreaSource.StrataLayer(newKey, plan.labelProperty)) }
+          null
         }
-      },
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
-      Spacer(Modifier.width(6.dp))
-      Text(stringResource(Res.string.surveyeditor_sampling_upload_strata_file))
-    }
-    uploadError?.let { msg ->
-      Text(
-        text = msg.resolve(),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.error,
-      )
-    }
+      }
+    is TextFilePickResult.Failed -> result.message
+    TextFilePickResult.Cancelled -> null
   }
-  val source = config.areaSource as? SampleAreaSource.StrataLayer ?: return
-  val layer = strataLayers.firstOrNull { it.key == source.datasetKey } ?: return
+
+@Composable
+private fun StratumPropertySelector(
+  layer: EntityDataset,
+  source: SampleAreaSource.StrataLayer,
+  config: SampleDesignConfig,
+  allDatasets: List<EntityDataset>,
+  enabled: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+) {
   DropdownSelector(
     label = stringResource(Res.string.surveyeditor_sampling_stratum_property),
     selectedText =
@@ -159,7 +208,7 @@ internal fun AreaSourceSelector(
         ?: stringResource(Res.string.surveyeditor_sampling_choose),
     options = layer.properties,
     optionText = { it.label },
-    enabled = !uiState.isReadOnly,
+    enabled = enabled,
     onSelect = { p -> update { it.copy(areaSource = source.copy(stratumProperty = p.name)) } },
   )
   val strata = SamplingAreas.strataIds(config, allDatasets)

@@ -104,25 +104,16 @@ internal fun PurposeFormsDialog(
           showValidationBanner = false,
         )
         if (pack != null) {
-          Text(
-            stringResource(Res.string.wizard_starter_template_title),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-          )
-          StarterTemplatePicker(
+          PurposeStarterConfigSection(
             pack = pack,
-            library = library.library,
-            language = library.language,
-            selectedId = starterTemplateId,
-            onSelect = { id ->
+            library = library,
+            starterTemplateId = starterTemplateId,
+            programIds = programIds,
+            onSelectStarter = { id ->
               starterTemplateId = id
               programIds = pack.starterTemplate(id).programIds
             },
-          )
-          ProgramPickerSection(
-            programIds = pack.programIds,
-            selectedIds = programIds,
-            onToggle = { id ->
+            onToggleProgram = { id ->
               programIds = if (id in programIds) programIds - id else programIds + id
             },
           )
@@ -140,5 +131,33 @@ internal fun PurposeFormsDialog(
     dismissButton = {
       TextButton(onClick = onBack) { Text(stringResource(Res.string.surveyeditor_back)) }
     },
+  )
+}
+
+@Composable
+private fun PurposeStarterConfigSection(
+  pack: org.openforis.collectone.app.domain.model.library.PurposePack,
+  library: FormLibraryContext,
+  starterTemplateId: String,
+  programIds: List<String>,
+  onSelectStarter: (String) -> Unit,
+  onToggleProgram: (String) -> Unit,
+) {
+  Text(
+    stringResource(Res.string.wizard_starter_template_title),
+    style = MaterialTheme.typography.titleSmall,
+    fontWeight = FontWeight.SemiBold,
+  )
+  StarterTemplatePicker(
+    pack = pack,
+    library = library.library,
+    language = library.language,
+    selectedId = starterTemplateId,
+    onSelect = onSelectStarter,
+  )
+  ProgramPickerSection(
+    programIds = pack.programIds,
+    selectedIds = programIds,
+    onToggle = onToggleProgram,
   )
 }

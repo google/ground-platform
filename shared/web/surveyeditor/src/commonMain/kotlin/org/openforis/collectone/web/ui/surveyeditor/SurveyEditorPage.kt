@@ -170,85 +170,126 @@ fun SurveyEditorPage(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             color = MaterialTheme.colorScheme.surface,
           ) {
-            when (val section = uiState.section) {
-              SurveyEditorSection.Details ->
-                SurveyDetailsPane(
-                  uiState = detailsUiState,
-                  issueCount = uiState.issueCount,
-                  detailsActions = detailsActions,
-                  purposeActions = purposeActions,
-                  lifecycleActions = lifecycleActions,
-                  navigationActions = navigationActions,
-                )
-              SurveyEditorSection.Sharing -> SharingPane(sharingUiState, sharingActions)
-              is SurveyEditorSection.Form -> {
-                val entry = uiState.selectedForm
-                if (entry != null) {
-                  key(entry.key) {
-                    val formEditor = remember(entry.key) { navigationActions.formEditor(entry.key) }
-                    FormEditorPage(
-                      viewModels = formEditor,
-                      isDarkTheme = isDarkTheme,
-                      onCreateDataset =
-                        if (uiState.isReadOnly) null
-                        else {
-                          { formDatasetLinkActions.createDatasetForForm(entry.key) }
-                        },
-                      onDelete =
-                        if (uiState.isReadOnly) null
-                        else {
-                          { formCatalogActions.deleteForm(entry.key) }
-                        },
-                      onSaveToModeChange = {
-                        formDatasetLinkActions.setFormSaveToMode(entry.key, it)
-                      },
-                      onOpenDataset = { id ->
-                        uiState.datasets
-                          .firstOrNull { it.id == id }
-                          ?.let { navigationActions.select(SurveyEditorSection.Dataset(it.key)) }
-                      },
-                      onUnlinkDataset =
-                        if (uiState.isReadOnly) null
-                        else { datasetKey -> formDatasetLinkActions.unlinkDataset(datasetKey) },
-                      onCreateFormForDataset =
-                        if (uiState.isReadOnly) null
-                        else
-                          { datasetKey ->
-                            formDatasetLinkActions.createFormForDataset(datasetKey, open = false)
-                          },
-                      onOpenForm = { formKey ->
-                        navigationActions.select(SurveyEditorSection.Form(formKey))
-                      },
-                      onCreateChoiceDataset =
-                        if (uiState.isReadOnly) null
-                        else
-                          { kind, questionKey ->
-                            choiceDatasetCreation.request(entry.key, questionKey, kind)
-                          },
-                    )
-                  }
-                }
-              }
-              is SurveyEditorSection.Dataset -> {
-                val dataset = uiState.selectedDataset
-                if (dataset != null) {
-                  key(section.key) {
-                    EntityDatasetEditor(
-                      uiState = datasetsUiState,
-                      dataset = dataset,
-                      datasetActions = datasetActions,
-                      samplePlotActions = samplePlotActions,
-                      plotReviewActions = plotReviewActions,
-                      formDatasetLinkActions = formDatasetLinkActions,
-                      navigationActions = navigationActions,
-                    )
-                  }
-                }
-              }
-            }
+            SurveyEditorSectionContent(
+              uiState = uiState,
+              detailsUiState = detailsUiState,
+              sharingUiState = sharingUiState,
+              datasetsUiState = datasetsUiState,
+              navigationActions = navigationActions,
+              lifecycleActions = lifecycleActions,
+              detailsActions = detailsActions,
+              purposeActions = purposeActions,
+              sharingActions = sharingActions,
+              datasetActions = datasetActions,
+              samplePlotActions = samplePlotActions,
+              plotReviewActions = plotReviewActions,
+              formCatalogActions = formCatalogActions,
+              formDatasetLinkActions = formDatasetLinkActions,
+              choiceDatasetCreation = choiceDatasetCreation,
+              isDarkTheme = isDarkTheme,
+            )
           }
         }
       }
     }
+  }
+}
+
+@Composable
+private fun SurveyEditorSectionContent(
+  uiState: SurveyEditorUiState,
+  detailsUiState: SurveyDetailsUiState,
+  sharingUiState: SurveySharingUiState,
+  datasetsUiState: SurveyDatasetsUiState,
+  navigationActions: SurveyNavigationActions,
+  lifecycleActions: SurveyLifecycleActions,
+  detailsActions: SurveyDetailsActions,
+  purposeActions: PurposeActions,
+  sharingActions: SharingActions,
+  datasetActions: DatasetActions,
+  samplePlotActions: SamplePlotActions,
+  plotReviewActions: PlotReviewActions,
+  formCatalogActions: FormCatalogActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  choiceDatasetCreation: ChoiceDatasetCreationState,
+  isDarkTheme: Boolean,
+) {
+  when (val section = uiState.section) {
+    SurveyEditorSection.Details ->
+      SurveyDetailsPane(
+        uiState = detailsUiState,
+        issueCount = uiState.issueCount,
+        detailsActions = detailsActions,
+        purposeActions = purposeActions,
+        lifecycleActions = lifecycleActions,
+        navigationActions = navigationActions,
+      )
+    SurveyEditorSection.Sharing -> SharingPane(sharingUiState, sharingActions)
+    is SurveyEditorSection.Form ->
+      uiState.selectedForm?.let { entry ->
+        SurveyFormSectionContent(
+          entryKey = entry.key,
+          uiState = uiState,
+          navigationActions = navigationActions,
+          formCatalogActions = formCatalogActions,
+          formDatasetLinkActions = formDatasetLinkActions,
+          choiceDatasetCreation = choiceDatasetCreation,
+          isDarkTheme = isDarkTheme,
+        )
+      }
+    is SurveyEditorSection.Dataset ->
+      uiState.selectedDataset?.let { dataset ->
+        key(section.key) {
+          EntityDatasetEditor(
+            uiState = datasetsUiState,
+            dataset = dataset,
+            datasetActions = datasetActions,
+            samplePlotActions = samplePlotActions,
+            plotReviewActions = plotReviewActions,
+            formDatasetLinkActions = formDatasetLinkActions,
+            navigationActions = navigationActions,
+          )
+        }
+      }
+  }
+}
+
+@Composable
+private fun SurveyFormSectionContent(
+  entryKey: String,
+  uiState: SurveyEditorUiState,
+  navigationActions: SurveyNavigationActions,
+  formCatalogActions: FormCatalogActions,
+  formDatasetLinkActions: FormDatasetLinkActions,
+  choiceDatasetCreation: ChoiceDatasetCreationState,
+  isDarkTheme: Boolean,
+) {
+  key(entryKey) {
+    val formEditor = remember(entryKey) { navigationActions.formEditor(entryKey) }
+    FormEditorPage(
+      viewModels = formEditor,
+      isDarkTheme = isDarkTheme,
+      onCreateDataset =
+        if (uiState.isReadOnly) null
+        else ({ formDatasetLinkActions.createDatasetForForm(entryKey) }),
+      onDelete = if (uiState.isReadOnly) null else ({ formCatalogActions.deleteForm(entryKey) }),
+      onSaveToModeChange = { formDatasetLinkActions.setFormSaveToMode(entryKey, it) },
+      onOpenDataset = { id ->
+        uiState.datasets
+          .firstOrNull { it.id == id }
+          ?.let { navigationActions.select(SurveyEditorSection.Dataset(it.key)) }
+      },
+      onUnlinkDataset =
+        if (uiState.isReadOnly) null
+        else ({ datasetKey -> formDatasetLinkActions.unlinkDataset(datasetKey) }),
+      onCreateFormForDataset =
+        if (uiState.isReadOnly) null
+        else
+          ({ datasetKey -> formDatasetLinkActions.createFormForDataset(datasetKey, open = false) }),
+      onOpenForm = { formKey -> navigationActions.select(SurveyEditorSection.Form(formKey)) },
+      onCreateChoiceDataset =
+        if (uiState.isReadOnly) null
+        else ({ kind, questionKey -> choiceDatasetCreation.request(entryKey, questionKey, kind) }),
+    )
   }
 }

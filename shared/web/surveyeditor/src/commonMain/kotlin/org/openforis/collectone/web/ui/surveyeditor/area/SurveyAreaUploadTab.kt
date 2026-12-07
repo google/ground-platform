@@ -93,59 +93,76 @@ internal fun UploadTab(
       )
       uiState.uploadMessage?.let { message -> InfoLine(message.resolve()) }
     }
-    Column(
-      modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      if (upload == null) {
-        Text(
-          stringResource(Res.string.surveyeditor_area_upload_empty),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        return@Column
-      }
+    UploadPreviewColumn(
+      editor = editor,
+      uiState = uiState,
+      modifier = Modifier.weight(1f).fillMaxHeight(),
+    )
+  }
+}
+
+@Composable
+private fun UploadPreviewColumn(
+  editor: SurveyAreaEditorViewModel,
+  uiState: SurveyAreaEditorUiState,
+  modifier: Modifier = Modifier,
+) {
+  val upload = uiState.upload
+  val area = uiState.uploadedArea()
+  Column(
+    modifier = modifier.verticalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    if (upload == null) {
       Text(
-        upload.fileName,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
+        stringResource(Res.string.surveyeditor_area_upload_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (area != null) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-          SurveyAreaThumbnail(
-            area = area,
-            modifier = Modifier.size(width = 280.dp, height = 200.dp),
-          )
-          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(area.name, style = MaterialTheme.typography.titleSmall)
-            Text(areaSummaryText(area), style = MaterialTheme.typography.bodySmall)
-            if (area.vertexCount <= MAX_DRAW_EDIT_VERTICES) {
-              OutlinedButton(onClick = editor::editUploadInDrawTab) {
-                Text(stringResource(Res.string.surveyeditor_area_edit_in_draw_tab))
-              }
+      return
+    }
+    Text(
+      upload.fileName,
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+    )
+    if (area != null) {
+      Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        SurveyAreaThumbnail(area = area, modifier = Modifier.size(width = 280.dp, height = 200.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          Text(area.name, style = MaterialTheme.typography.titleSmall)
+          Text(areaSummaryText(area), style = MaterialTheme.typography.bodySmall)
+          if (area.vertexCount <= MAX_DRAW_EDIT_VERTICES) {
+            OutlinedButton(onClick = editor::editUploadInDrawTab) {
+              Text(stringResource(Res.string.surveyeditor_area_edit_in_draw_tab))
             }
           }
         }
       }
-      val ignored = uiState.ignoredUploadFeatures
-      val issues = buildList {
-        upload.result.errors.mapTo(this) { it.toIssueLine() }
-        upload.result.warnings.mapTo(this) { it.toIssueLine() }
-        if (ignored > 0) {
-          add(
-            IssueLine(
-              GeoIssueSeverity.WARNING,
-              Res.plurals.surveyeditor_area_ignored_features.toUiText(ignored, ignored),
-            )
-          )
-        }
-        if (area == null && upload.result.errors.isEmpty()) {
-          add(
-            IssueLine(GeoIssueSeverity.ERROR, Res.string.surveyeditor_area_no_polygons.toUiText())
-          )
-        }
-      }
-      IssueList(issues)
+    }
+    IssueList(buildUploadIssues(uiState, area != null))
+  }
+}
+
+private fun buildUploadIssues(
+  uiState: SurveyAreaEditorUiState,
+  hasArea: Boolean,
+): List<IssueLine> {
+  val upload = uiState.upload ?: return emptyList()
+  val ignored = uiState.ignoredUploadFeatures
+  return buildList {
+    upload.result.errors.mapTo(this) { it.toIssueLine() }
+    upload.result.warnings.mapTo(this) { it.toIssueLine() }
+    if (ignored > 0) {
+      add(
+        IssueLine(
+          GeoIssueSeverity.WARNING,
+          Res.plurals.surveyeditor_area_ignored_features.toUiText(ignored, ignored),
+        )
+      )
+    }
+    if (!hasArea && upload.result.errors.isEmpty()) {
+      add(IssueLine(GeoIssueSeverity.ERROR, Res.string.surveyeditor_area_no_polygons.toUiText()))
     }
   }
 }

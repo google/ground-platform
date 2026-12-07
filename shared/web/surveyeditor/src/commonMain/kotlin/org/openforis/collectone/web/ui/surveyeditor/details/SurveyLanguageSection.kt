@@ -131,87 +131,116 @@ fun LanguageSelectorSection(uiState: SurveyDetailsUiState, actions: SurveyDetail
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-    // Supported languages chips and Add button
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Text(
-        stringResource(Res.string.surveyeditor_language_supported),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.Medium,
-      )
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        supported.forEach { code ->
-          val lang = IsoLanguages.findByCode(code)
-          val displayName = lang?.name ?: code
-          val isDefault = code.equals(defaultLang, ignoreCase = true)
-          InputChip(
-            selected = isDefault,
-            onClick = { actions.setDefaultLanguage(code) },
-            enabled = !uiState.isReadOnly,
-            label = {
-              Text(
-                if (supported.size > 1 && isDefault) {
-                  stringResource(Res.string.surveyeditor_language_default_chip, displayName)
-                } else {
-                  displayName
-                }
-              )
-            },
-            modifier = Modifier.height(32.dp),
-            trailingIcon =
-              if (!uiState.isReadOnly && supported.size > 1) {
-                {
-                  IconButton(
-                    onClick = { actions.removeSupportedLanguage(code) },
-                    modifier = Modifier.size(18.dp),
-                  ) {
-                    Icon(
-                      Icons.Outlined.Close,
-                      contentDescription =
-                        stringResource(Res.string.surveyeditor_details_remove_item, displayName),
-                      modifier = Modifier.size(14.dp),
-                    )
-                  }
-                }
-              } else {
-                null
-              },
-          )
-        }
-        if (!uiState.isReadOnly) {
-          OutlinedButton(
-            onClick = { showPicker = true },
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.height(32.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
-          ) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.surveyeditor_language_add))
-          }
-        }
-      }
-    }
+    SupportedLanguagesChipsSection(
+      supported = supported,
+      defaultLang = defaultLang,
+      isReadOnly = uiState.isReadOnly,
+      onSetDefault = actions::setDefaultLanguage,
+      onRemove = actions::removeSupportedLanguage,
+      onOpenPicker = { showPicker = true },
+    )
 
     // Default language selector (only needed when more than one language is supported)
     if (supported.size > 1) {
-      val defaultLanguageObject = IsoLanguages.findByCode(defaultLang)
-      val defaultLabel =
-        defaultLanguageObject?.name
-          ?: defaultLang.ifEmpty { stringResource(Res.string.surveyeditor_language_none_selected) }
-      Box(modifier = Modifier.widthIn(max = 380.dp)) {
-        DropdownSelector(
-          label = stringResource(Res.string.surveyeditor_language_default),
-          selectedText = defaultLabel,
-          options = supported,
-          optionText = { code -> IsoLanguages.findByCode(code)?.name ?: code },
-          enabled = !uiState.isReadOnly,
-          onSelect = { pickedCode -> actions.setDefaultLanguage(pickedCode) },
+      DefaultLanguageDropdown(
+        supported = supported,
+        defaultLang = defaultLang,
+        isReadOnly = uiState.isReadOnly,
+        onSetDefault = actions::setDefaultLanguage,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SupportedLanguagesChipsSection(
+  supported: List<String>,
+  defaultLang: String,
+  isReadOnly: Boolean,
+  onSetDefault: (String) -> Unit,
+  onRemove: (String) -> Unit,
+  onOpenPicker: () -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(
+      stringResource(Res.string.surveyeditor_language_supported),
+      style = MaterialTheme.typography.labelMedium,
+      fontWeight = FontWeight.Medium,
+    )
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      supported.forEach { code ->
+        val displayName = IsoLanguages.findByCode(code)?.name ?: code
+        val isDefault = code.equals(defaultLang, ignoreCase = true)
+        InputChip(
+          selected = isDefault,
+          onClick = { onSetDefault(code) },
+          enabled = !isReadOnly,
+          label = {
+            Text(
+              if (supported.size > 1 && isDefault) {
+                stringResource(Res.string.surveyeditor_language_default_chip, displayName)
+              } else {
+                displayName
+              }
+            )
+          },
+          modifier = Modifier.height(32.dp),
+          trailingIcon =
+            if (!isReadOnly && supported.size > 1) {
+              {
+                IconButton(onClick = { onRemove(code) }, modifier = Modifier.size(18.dp)) {
+                  Icon(
+                    Icons.Outlined.Close,
+                    contentDescription =
+                      stringResource(Res.string.surveyeditor_details_remove_item, displayName),
+                    modifier = Modifier.size(14.dp),
+                  )
+                }
+              }
+            } else {
+              null
+            },
         )
       }
+      if (!isReadOnly) {
+        OutlinedButton(
+          onClick = onOpenPicker,
+          shape = RoundedCornerShape(8.dp),
+          modifier = Modifier.height(32.dp),
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+        ) {
+          Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(Res.string.surveyeditor_language_add))
+        }
+      }
     }
+  }
+}
+
+@Composable
+private fun DefaultLanguageDropdown(
+  supported: List<String>,
+  defaultLang: String,
+  isReadOnly: Boolean,
+  onSetDefault: (String) -> Unit,
+) {
+  val defaultLabel =
+    IsoLanguages.findByCode(defaultLang)?.name
+      ?: defaultLang.ifEmpty { stringResource(Res.string.surveyeditor_language_none_selected) }
+  Box(modifier = Modifier.widthIn(max = 380.dp)) {
+    DropdownSelector(
+      label = stringResource(Res.string.surveyeditor_language_default),
+      selectedText = defaultLabel,
+      options = supported,
+      optionText = { code -> IsoLanguages.findByCode(code)?.name ?: code },
+      enabled = !isReadOnly,
+      onSelect = onSetDefault,
+    )
   }
 }
 
@@ -248,32 +277,11 @@ private fun LanguagePickerDialog(
         modifier = Modifier.fillMaxWidth().heightIn(min = 360.dp, max = 500.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        OutlinedTextField(
-          value = searchQuery,
-          onValueChange = { searchQuery = it },
-          label = { Text(stringResource(Res.string.surveyeditor_language_search_label)) },
-          placeholder = {
-            Text(stringResource(Res.string.surveyeditor_language_search_placeholder))
-          },
-          leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-          trailingIcon = {
-            if (searchQuery.isNotEmpty()) {
-              IconButton(onClick = { searchQuery = "" }) {
-                Icon(
-                  Icons.Outlined.Close,
-                  contentDescription = stringResource(Res.string.surveyeditor_clear_search),
-                )
-              }
-            }
-          },
-          singleLine = true,
-          colors =
-            OutlinedTextFieldDefaults.colors(
-              focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-            ),
-          modifier = Modifier.fillMaxWidth(),
+        LanguageSearchField(
+          searchQuery = searchQuery,
+          onQueryChange = { searchQuery = it },
+          onClear = { searchQuery = "" },
         )
-
         Text(
           text =
             if (searchQuery.isBlank()) {
@@ -288,71 +296,16 @@ private fun LanguagePickerDialog(
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-
-        Surface(
-          shape = RoundedCornerShape(8.dp),
-          color = MaterialTheme.colorScheme.surfaceContainerLow,
+        LanguageSearchResultsSurface(
+          searchQuery = searchQuery,
+          searchResults = searchResults,
+          selectedCodes = selectedCodes,
+          onSelect = { lang ->
+            onAddLanguage(lang)
+            onDismiss()
+          },
           modifier = Modifier.weight(1f).fillMaxWidth(),
-        ) {
-          if (searchResults.isEmpty()) {
-            Box(
-              modifier = Modifier.fillMaxSize().padding(24.dp),
-              contentAlignment = Alignment.Center,
-            ) {
-              Text(
-                stringResource(Res.string.surveyeditor_language_no_matches, searchQuery.trim()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-              items(searchResults, key = { it.id }) { lang ->
-                val isAlreadySelected = selectedCodes.any {
-                  it.equals(lang.code, ignoreCase = true) || it.equals(lang.id, ignoreCase = true)
-                }
-                Row(
-                  modifier =
-                    Modifier.fillMaxWidth()
-                      .clickable(enabled = !isAlreadySelected) {
-                        onAddLanguage(lang)
-                        onDismiss()
-                      }
-                      .padding(horizontal = 14.dp, vertical = 10.dp),
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                  Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                      text = lang.name,
-                      style = MaterialTheme.typography.bodyMedium,
-                      fontWeight = FontWeight.Medium,
-                    )
-                  }
-                  if (isAlreadySelected) {
-                    TonalBadge(
-                      text = stringResource(Res.string.surveyeditor_language_added),
-                      tone = BadgeTone.PRIMARY,
-                    )
-                  } else {
-                    OutlinedButton(
-                      onClick = {
-                        onAddLanguage(lang)
-                        onDismiss()
-                      },
-                      shape = RoundedCornerShape(6.dp),
-                    ) {
-                      Text(stringResource(Res.string.surveyeditor_select))
-                    }
-                  }
-                }
-                HorizontalDivider(
-                  color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                )
-              }
-            }
-          }
-        }
+        )
       }
     },
     confirmButton = {},
@@ -360,4 +313,95 @@ private fun LanguagePickerDialog(
       TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_close)) }
     },
   )
+}
+
+@Composable
+private fun LanguageSearchField(
+  searchQuery: String,
+  onQueryChange: (String) -> Unit,
+  onClear: () -> Unit,
+) {
+  OutlinedTextField(
+    value = searchQuery,
+    onValueChange = onQueryChange,
+    label = { Text(stringResource(Res.string.surveyeditor_language_search_label)) },
+    placeholder = { Text(stringResource(Res.string.surveyeditor_language_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+    trailingIcon = {
+      if (searchQuery.isNotEmpty()) {
+        IconButton(onClick = onClear) {
+          Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.surveyeditor_clear_search),
+          )
+        }
+      }
+    },
+    singleLine = true,
+    colors =
+      OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+      ),
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun LanguageSearchResultsSurface(
+  searchQuery: String,
+  searchResults: List<IsoLanguage>,
+  selectedCodes: Set<String>,
+  onSelect: (IsoLanguage) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    shape = RoundedCornerShape(8.dp),
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = modifier,
+  ) {
+    if (searchResults.isEmpty()) {
+      Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Text(
+          stringResource(Res.string.surveyeditor_language_no_matches, searchQuery.trim()),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    } else {
+      LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(searchResults, key = { it.id }) { lang ->
+          val isAlreadySelected = selectedCodes.any {
+            it.equals(lang.code, ignoreCase = true) || it.equals(lang.id, ignoreCase = true)
+          }
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .clickable(enabled = !isAlreadySelected) { onSelect(lang) }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = lang.name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+              )
+            }
+            if (isAlreadySelected) {
+              TonalBadge(
+                text = stringResource(Res.string.surveyeditor_language_added),
+                tone = BadgeTone.PRIMARY,
+              )
+            } else {
+              OutlinedButton(onClick = { onSelect(lang) }, shape = RoundedCornerShape(6.dp)) {
+                Text(stringResource(Res.string.surveyeditor_select))
+              }
+            }
+          }
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
+      }
+    }
+  }
 }

@@ -137,34 +137,38 @@ internal fun hitTestFeature(
   var bestDistance = Double.MAX_VALUE
   for (row in dataset.rows) {
     if (row.geometry.isEmpty()) continue
-    val pts = row.geometry.map(project)
-    val d2 =
-      when {
-        dataset.geometryType == GeometryType.POLYGON &&
-          pts.size >= 3 &&
-          polygonContains(pts, tap) -> 0.0
-        pts.size == 1 -> (pts[0].x - tap.x).let { it * it } + (pts[0].y - tap.y).let { it * it }
-        else -> {
-          val closed = dataset.geometryType == GeometryType.POLYGON
-          val segments =
-            pts.zipWithNext() + if (closed) listOf(pts.last() to pts.first()) else emptyList()
-          val segmentDist2 = segments.minOf { (a, b) -> distanceToSegmentSquared(tap, a, b) }
-          val center = row.geometry.centroidOrNull()?.let(project)
-          val centerDist2 =
-            if (center != null) {
-              (center.x - tap.x).let { it * it } + (center.y - tap.y).let { it * it }
-            } else {
-              Double.MAX_VALUE
-            }
-          minOf(segmentDist2, centerDist2)
-        }
-      }
+    val d2 = distanceSquaredToFeature(dataset.geometryType, row.geometry, project, tap)
     if (d2 <= tol2 && d2 <= bestDistance) {
       best = row.key
       bestDistance = d2
     }
   }
   return best
+}
+
+private fun distanceSquaredToFeature(
+  geometryType: GeometryType,
+  geometry: List<LatLng>,
+  project: (LatLng) -> ScreenPoint,
+  tap: ScreenPoint,
+): Double {
+  val pts = geometry.map(project)
+  if (geometryType == GeometryType.POLYGON && pts.size >= 3 && polygonContains(pts, tap)) {
+    return 0.0
+  }
+  if (pts.size == 1) return pts[0].distanceSquaredTo(tap)
+  val closed = geometryType == GeometryType.POLYGON
+  val segments = pts.zipWithNext() + if (closed) listOf(pts.last() to pts.first()) else emptyList()
+  val segmentDist2 = segments.minOf { (a, b) -> distanceToSegmentSquared(tap, a, b) }
+  val centerDist2 =
+    geometry.centroidOrNull()?.let(project)?.distanceSquaredTo(tap) ?: Double.MAX_VALUE
+  return minOf(segmentDist2, centerDist2)
+}
+
+private fun ScreenPoint.distanceSquaredTo(other: ScreenPoint): Double {
+  val dx = x - other.x
+  val dy = y - other.y
+  return dx * dx + dy * dy
 }
 
 /** Midpoints of each segment, used as "insert vertex" handles. */

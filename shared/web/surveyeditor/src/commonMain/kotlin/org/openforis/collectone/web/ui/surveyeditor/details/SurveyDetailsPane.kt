@@ -137,39 +137,7 @@ internal fun SurveyDetailsPane(
       SurveyImagerySection(uiState = uiState, actions = detailsActions)
     }
 
-    SectionLabel(stringResource(Res.string.surveyeditor_details_contents))
-    FlowRow(
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      SummaryCard(stringResource(Res.string.surveyeditor_nav_forms), uiState.forms.size) {
-        uiState.forms.firstOrNull()?.let {
-          navigationActions.select(SurveyEditorSection.Form(it.key))
-        }
-      }
-      SummaryCard(
-        stringResource(Res.string.surveyeditor_details_map_layers),
-        uiState.mapLayers.size,
-      ) {
-        uiState.mapLayers.firstOrNull()?.let {
-          navigationActions.select(SurveyEditorSection.Dataset(it.key))
-        }
-      }
-      SummaryCard(
-        stringResource(Res.string.surveyeditor_details_data_tables),
-        uiState.dataTables.size,
-      ) {
-        uiState.dataTables.firstOrNull()?.let {
-          navigationActions.select(SurveyEditorSection.Dataset(it.key))
-        }
-      }
-      SummaryCard(
-        stringResource(Res.string.surveyeditor_details_people),
-        uiState.sharing.collaborators.size + 1,
-      ) {
-        navigationActions.select(SurveyEditorSection.Sharing)
-      }
-    }
+    SurveyContentsSummarySection(uiState = uiState, navigationActions = navigationActions)
 
     if (uiState.activity.isNotEmpty()) ActivitySection(uiState.activity)
     if (uiState.canManageSurvey) {
@@ -178,6 +146,47 @@ internal fun SurveyDetailsPane(
         isSaving = uiState.isSaving,
         onDelete = lifecycleActions::deleteSurvey,
       )
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SurveyContentsSummarySection(
+  uiState: SurveyDetailsUiState,
+  navigationActions: SurveyNavigationActions,
+) {
+  SectionLabel(stringResource(Res.string.surveyeditor_details_contents))
+  FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    SummaryCard(stringResource(Res.string.surveyeditor_nav_forms), uiState.forms.size) {
+      uiState.forms.firstOrNull()?.let {
+        navigationActions.select(SurveyEditorSection.Form(it.key))
+      }
+    }
+    SummaryCard(
+      stringResource(Res.string.surveyeditor_details_map_layers),
+      uiState.mapLayers.size,
+    ) {
+      uiState.mapLayers.firstOrNull()?.let {
+        navigationActions.select(SurveyEditorSection.Dataset(it.key))
+      }
+    }
+    SummaryCard(
+      stringResource(Res.string.surveyeditor_details_data_tables),
+      uiState.dataTables.size,
+    ) {
+      uiState.dataTables.firstOrNull()?.let {
+        navigationActions.select(SurveyEditorSection.Dataset(it.key))
+      }
+    }
+    SummaryCard(
+      stringResource(Res.string.surveyeditor_details_people),
+      uiState.sharing.collaborators.size + 1,
+    ) {
+      navigationActions.select(SurveyEditorSection.Sharing)
     }
   }
 }

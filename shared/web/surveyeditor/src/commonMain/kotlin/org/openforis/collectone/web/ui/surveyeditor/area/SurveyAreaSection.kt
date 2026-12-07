@@ -133,130 +133,135 @@ fun SurveyAreaSection(
     }
 
     if (area != null) {
-      OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          horizontalArrangement = Arrangement.spacedBy(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          // Small static, non-pan/zoomable map thumbnail preview
-          SurveyAreaThumbnail(
-            area = area,
-            modifier = Modifier.size(width = 160.dp, height = 120.dp),
-          )
+      SurveyAreaDefinedCard(
+        area = area,
+        isReadOnly = uiState.isReadOnly,
+        onEdit = { showEditor = true },
+      )
+    } else {
+      SurveyAreaEmptyCard(
+        isReadOnly = uiState.isReadOnly,
+        isError = isError,
+        onSetArea = { showEditor = true },
+      )
+    }
+  }
+}
 
-          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Icon(
-                Icons.Outlined.LocationOn,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-              )
-              Text(
-                text = area.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
-            }
-            val summary = areaSummaryText(area)
-            Text(
-              text = summary,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!uiState.isReadOnly) {
-              Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 4.dp),
-              ) {
-                OutlinedButton(
-                  onClick = { showEditor = true },
-                  shape = RoundedCornerShape(8.dp),
-                ) {
-                  Icon(
-                    Icons.Outlined.Edit,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                  )
-                  Spacer(Modifier.width(6.dp))
-                  Text(stringResource(Res.string.surveyeditor_details_area_edit))
-                }
-              }
+@Composable
+private fun SurveyAreaDefinedCard(
+  area: org.openforis.collectone.app.domain.model.editor.SurveyArea,
+  isReadOnly: Boolean,
+  onEdit: () -> Unit,
+) {
+  OutlinedCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      // Small static, non-pan/zoomable map thumbnail preview
+      SurveyAreaThumbnail(area = area, modifier = Modifier.size(width = 160.dp, height = 120.dp))
+
+      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          Icon(
+            Icons.Outlined.LocationOn,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+          )
+          Text(
+            text = area.name,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        Text(
+          text = areaSummaryText(area),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!isReadOnly) {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 4.dp),
+          ) {
+            OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(8.dp)) {
+              Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(stringResource(Res.string.surveyeditor_details_area_edit))
             }
           }
         }
       }
-    } else {
-      val effectiveError = !uiState.isReadOnly && isError
-      if (effectiveError) {
-        ValidationErrorBanner(
-          message = stringResource(Res.string.surveyeditor_details_area_required)
+    }
+  }
+}
+
+@Composable
+private fun SurveyAreaEmptyCard(isReadOnly: Boolean, isError: Boolean, onSetArea: () -> Unit) {
+  val effectiveError = !isReadOnly && isError
+  if (effectiveError) {
+    ValidationErrorBanner(message = stringResource(Res.string.surveyeditor_details_area_required))
+  }
+  OutlinedCard(
+    modifier = Modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(12.dp),
+    border =
+      if (effectiveError) BorderStroke(1.5.dp, MaterialTheme.colorScheme.error)
+      else CardDefaults.outlinedCardBorder(),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      horizontalArrangement = Arrangement.spacedBy(16.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Box(
+        modifier =
+          Modifier.size(width = 160.dp, height = 100.dp)
+            .background(
+              color = MaterialTheme.colorScheme.surfaceContainerHigh,
+              shape = RoundedCornerShape(8.dp),
+            ),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          Icons.Outlined.Map,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+          modifier = Modifier.size(36.dp),
         )
       }
-      OutlinedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        border =
-          if (effectiveError) BorderStroke(1.5.dp, MaterialTheme.colorScheme.error)
-          else CardDefaults.outlinedCardBorder(),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(16.dp),
-          horizontalArrangement = Arrangement.spacedBy(16.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Box(
-            modifier =
-              Modifier.size(width = 160.dp, height = 100.dp)
-                .background(
-                  color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                  shape = RoundedCornerShape(8.dp),
-                ),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              Icons.Outlined.Map,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-              modifier = Modifier.size(36.dp),
-            )
-          }
 
-          Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-              text = stringResource(Res.string.surveyeditor_details_area_empty_title),
-              style = MaterialTheme.typography.titleSmall,
-              fontWeight = FontWeight.SemiBold,
-              color =
-                if (effectiveError) MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-              text = stringResource(Res.string.surveyeditor_details_area_empty_hint),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!uiState.isReadOnly) {
-              OutlinedButton(
-                onClick = { showEditor = true },
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.padding(top = 4.dp),
-              ) {
-                Icon(
-                  Icons.Outlined.Map,
-                  contentDescription = null,
-                  modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.surveyeditor_details_area_set))
-              }
-            }
+      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+          text = stringResource(Res.string.surveyeditor_details_area_empty_title),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+          color =
+            if (effectiveError) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = stringResource(Res.string.surveyeditor_details_area_empty_hint),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!isReadOnly) {
+          OutlinedButton(
+            onClick = onSetArea,
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.padding(top = 4.dp),
+          ) {
+            Icon(Icons.Outlined.Map, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(Res.string.surveyeditor_details_area_set))
           }
         }
       }

@@ -117,74 +117,21 @@ internal fun SearchTab(
       customCoordinatesCategory,
       customCoordinatesSubtitle,
     ) {
-      val q = searchQuery.trim()
-      val directCoords = parsePlaceCoordinates(q)
-      val customPlace =
-        if (directCoords != null) {
-          val (lat, lng) = directCoords
-          SurveyPlaceItem(
-            id = "custom-coords",
-            name = "GPS: ${formatFixed(lat, 4)}°, ${formatFixed(lng, 4)}°",
-            categoryLabel = customCoordinatesCategory,
-            regionSubtitle = customCoordinatesSubtitle,
-            normalizedX = 0.5f,
-            normalizedY = 0.5f,
-            position = directCoords,
-            source = null,
-          )
-        } else {
-          null
-        }
-
-      if (q.isEmpty()) {
-        emptyList()
-      } else {
-        // Remote results come first; the local gazetteer fills in only when there are none (it is
-        // empty where a live geocoder is configured).
-        val combined = LinkedHashMap<String, SurveyPlaceItem>()
-        if (customPlace != null) {
-          combined[customPlace.id] = customPlace
-        }
-        for (apiPlace in remotePlaces) {
-          combined[apiPlace.id] = apiPlace
-        }
-        if (remotePlaces.isEmpty()) {
-          val filteredLocal = localPlaces.filter { place -> place.matches(q) }
-          for (localPlace in filteredLocal) {
-            if (combined.values.none { it.name.equals(localPlace.name, ignoreCase = true) }) {
-              combined[localPlace.id] = localPlace
-            }
-          }
-        }
-        combined.values.toList()
-      }
+      combineMatchingPlaces(
+        query = searchQuery.trim(),
+        remotePlaces = remotePlaces,
+        localPlaces = localPlaces,
+        customCoordinatesCategory = customCoordinatesCategory,
+        customCoordinatesSubtitle = customCoordinatesSubtitle,
+      )
     }
 
   Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    OutlinedTextField(
-      value = searchQuery,
-      onValueChange = { searchQuery = it },
-      label = { Text(stringResource(Res.string.surveyeditor_area_search_label)) },
-      placeholder = { Text(stringResource(Res.string.surveyeditor_area_search_placeholder)) },
-      leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-      trailingIcon = {
-        if (isSearching) {
-          CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-        } else if (searchQuery.isNotEmpty()) {
-          IconButton(onClick = { searchQuery = "" }) {
-            Icon(
-              Icons.Outlined.Close,
-              contentDescription = stringResource(Res.string.surveyeditor_clear_search),
-            )
-          }
-        }
-      },
-      singleLine = true,
-      colors =
-        OutlinedTextFieldDefaults.colors(
-          focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-        ),
-      modifier = Modifier.fillMaxWidth(),
+    PlaceSearchField(
+      searchQuery = searchQuery,
+      isSearching = isSearching,
+      onQueryChange = { searchQuery = it },
+      onClear = { searchQuery = "" },
     )
     if (searchQuery.isNotBlank()) {
       Text(
@@ -198,92 +145,195 @@ internal fun SearchTab(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
-    Surface(
-      shape = MaterialTheme.shapes.small,
-      color = MaterialTheme.colorScheme.surfaceContainerLow,
+    PlaceSearchResultsSurface(
+      matchingPlaces = matchingPlaces,
+      isSearching = isSearching,
+      searchQuery = searchQuery,
+      currentAreaName = currentAreaName,
+      onSelect = onSelect,
       modifier = Modifier.weight(1f).fillMaxWidth(),
-    ) {
-      if (matchingPlaces.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-          Text(
-            when {
-              isSearching -> stringResource(Res.string.surveyeditor_area_searching_places)
-              searchQuery.isBlank() ->
-                stringResource(Res.string.surveyeditor_area_search_placeholder)
-              else ->
-                stringResource(Res.string.surveyeditor_area_no_places_matching, searchQuery.trim())
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+private fun combineMatchingPlaces(
+  query: String,
+  remotePlaces: List<SurveyPlaceItem>,
+  localPlaces: List<SurveyPlaceItem>,
+  customCoordinatesCategory: String,
+  customCoordinatesSubtitle: String,
+): List<SurveyPlaceItem> {
+  if (query.isEmpty()) return emptyList()
+  val combined = LinkedHashMap<String, SurveyPlaceItem>()
+  parsePlaceCoordinates(query)?.let { directCoords ->
+    val (lat, lng) = directCoords
+    val customPlace =
+      SurveyPlaceItem(
+        id = "custom-coords",
+        name = "GPS: ${formatFixed(lat, 4)}°, ${formatFixed(lng, 4)}°",
+        categoryLabel = customCoordinatesCategory,
+        regionSubtitle = customCoordinatesSubtitle,
+        normalizedX = 0.5f,
+        normalizedY = 0.5f,
+        position = directCoords,
+        source = null,
+      )
+    combined[customPlace.id] = customPlace
+  }
+  for (apiPlace in remotePlaces) {
+    combined[apiPlace.id] = apiPlace
+  }
+  // Remote results come first; the local gazetteer fills in only when there are none (it is
+  // empty where a live geocoder is configured).
+  if (remotePlaces.isEmpty()) {
+    for (localPlace in localPlaces) {
+      if (
+        localPlace.matches(query) &&
+          combined.values.none { it.name.equals(localPlace.name, ignoreCase = true) }
+      ) {
+        combined[localPlace.id] = localPlace
+      }
+    }
+  }
+  return combined.values.toList()
+}
+
+@Composable
+private fun PlaceSearchField(
+  searchQuery: String,
+  isSearching: Boolean,
+  onQueryChange: (String) -> Unit,
+  onClear: () -> Unit,
+) {
+  OutlinedTextField(
+    value = searchQuery,
+    onValueChange = onQueryChange,
+    label = { Text(stringResource(Res.string.surveyeditor_area_search_label)) },
+    placeholder = { Text(stringResource(Res.string.surveyeditor_area_search_placeholder)) },
+    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+    trailingIcon = {
+      if (isSearching) {
+        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+      } else if (searchQuery.isNotEmpty()) {
+        IconButton(onClick = onClear) {
+          Icon(
+            Icons.Outlined.Close,
+            contentDescription = stringResource(Res.string.surveyeditor_clear_search),
           )
         }
-      } else {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-          items(matchingPlaces, key = { it.id }) { place ->
-            val isSelected =
-              currentAreaName != null && place.name.equals(currentAreaName, ignoreCase = true)
-            Row(
-              modifier =
-                Modifier.fillMaxWidth()
-                  .clickable(enabled = !isSelected) { onSelect(place) }
-                  .padding(horizontal = 14.dp, vertical = 10.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              Icon(
-                Icons.Outlined.LocationOn,
-                contentDescription = null,
-                tint =
-                  if (isSelected) MaterialTheme.colorScheme.primary
-                  else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-              )
-              Column(modifier = Modifier.weight(1f)) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                  Text(
-                    text = place.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                  )
-                  val source = place.source
-                  if (source != null) {
-                    Text(
-                      text = "• ${stringResource(source.labelRes)}",
-                      style = MaterialTheme.typography.labelSmall,
-                      color = MaterialTheme.colorScheme.primary,
-                    )
-                  }
-                }
-                Text(
-                  text = "${place.categoryLabel} • ${place.regionSubtitle}",
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                  text = coordinatesText(place.position).resolve(),
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(fontFamily = appMonospaceFontFamily()),
-                  color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                )
-              }
-              if (isSelected) {
-                TonalBadge(
-                  text = stringResource(Res.string.surveyeditor_area_selected),
-                  tone = BadgeTone.PRIMARY,
-                )
-              } else {
-                OutlinedButton(onClick = { onSelect(place) }) {
-                  Text(stringResource(Res.string.surveyeditor_select))
-                }
-              }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-          }
+      }
+    },
+    singleLine = true,
+    colors =
+      OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+      ),
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+@Composable
+private fun PlaceSearchResultsSurface(
+  matchingPlaces: List<SurveyPlaceItem>,
+  isSearching: Boolean,
+  searchQuery: String,
+  currentAreaName: String?,
+  onSelect: (SurveyPlaceItem) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    shape = MaterialTheme.shapes.small,
+    color = MaterialTheme.colorScheme.surfaceContainerLow,
+    modifier = modifier,
+  ) {
+    if (matchingPlaces.isEmpty()) {
+      Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Text(
+          when {
+            isSearching -> stringResource(Res.string.surveyeditor_area_searching_places)
+            searchQuery.isBlank() -> stringResource(Res.string.surveyeditor_area_search_placeholder)
+            else ->
+              stringResource(Res.string.surveyeditor_area_no_places_matching, searchQuery.trim())
+          },
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    } else {
+      LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(matchingPlaces, key = { it.id }) { place ->
+          val isSelected =
+            currentAreaName != null && place.name.equals(currentAreaName, ignoreCase = true)
+          PlaceSearchResultRow(
+            place = place,
+            isSelected = isSelected,
+            onSelect = { onSelect(place) },
+          )
+          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun PlaceSearchResultRow(
+  place: SurveyPlaceItem,
+  isSelected: Boolean,
+  onSelect: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(enabled = !isSelected, onClick = onSelect)
+        .padding(horizontal = 14.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Icon(
+      Icons.Outlined.LocationOn,
+      contentDescription = null,
+      tint =
+        if (isSelected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(24.dp),
+    )
+    Column(modifier = Modifier.weight(1f)) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        Text(
+          text = place.name,
+          style = MaterialTheme.typography.bodyMedium,
+          fontWeight = FontWeight.Medium,
+        )
+        place.source?.let { source ->
+          Text(
+            text = "• ${stringResource(source.labelRes)}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+          )
+        }
+      }
+      Text(
+        text = "${place.categoryLabel} • ${place.regionSubtitle}",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = coordinatesText(place.position).resolve(),
+        style = MaterialTheme.typography.labelSmall.copy(fontFamily = appMonospaceFontFamily()),
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+      )
+    }
+    if (isSelected) {
+      TonalBadge(
+        text = stringResource(Res.string.surveyeditor_area_selected),
+        tone = BadgeTone.PRIMARY,
+      )
+    } else {
+      OutlinedButton(onClick = onSelect) { Text(stringResource(Res.string.surveyeditor_select)) }
     }
   }
 }

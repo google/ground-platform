@@ -116,36 +116,13 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
-          itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            stringResource(Res.string.surveyeditor_details_cost_tier_override),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-          )
-          FlatFilterChip(
-            selected = limits.tier == QuotaTier.UNSPECIFIED,
-            onClick = { actions.updateQuotaLimits { it.copy(tier = QuotaTier.UNSPECIFIED) } },
-            enabled = !uiState.isReadOnly,
-            label = stringResource(Res.string.surveyeditor_details_cost_tier_inherit),
-          )
-          FlatFilterChip(
-            selected = limits.tier == QuotaTier.BASIC,
-            onClick = { actions.updateQuotaLimits { QuotaLimitsConfig.BASIC } },
-            enabled = !uiState.isReadOnly,
-            label = stringResource(Res.string.surveyeditor_details_cost_tier_basic),
-          )
-          FlatFilterChip(
-            selected = limits.tier == QuotaTier.SPONSORED,
-            onClick = { actions.updateQuotaLimits { QuotaLimitsConfig.SPONSORED } },
-            enabled = !uiState.isReadOnly,
-            label = stringResource(Res.string.surveyeditor_details_cost_tier_sponsored),
-          )
-        }
+        QuotaTierSelectorRow(
+          tier = limits.tier,
+          isReadOnly = uiState.isReadOnly,
+          onSelectInherit = { actions.updateQuotaLimits { it.copy(tier = QuotaTier.UNSPECIFIED) } },
+          onSelectBasic = { actions.updateQuotaLimits { QuotaLimitsConfig.BASIC } },
+          onSelectSponsored = { actions.updateQuotaLimits { QuotaLimitsConfig.SPONSORED } },
+        )
 
         TextButton(onClick = { expanded = !expanded }) {
           Text(
@@ -155,119 +132,136 @@ internal fun CostAndQuotaSection(uiState: SurveyDetailsUiState, actions: SurveyD
         }
 
         if (expanded) {
-          Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              OutlinedTextField(
-                value = limits.maxFormsPerSurvey.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits { it.copy(maxFormsPerSurvey = str.toIntOrNull() ?: 0) }
-                },
-                enabled = !uiState.isReadOnly,
-                label = { Text(stringResource(Res.string.surveyeditor_details_cost_max_forms)) },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-              OutlinedTextField(
-                value = limits.maxQuestionsPerForm.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits {
-                    it.copy(maxQuestionsPerForm = str.toIntOrNull() ?: 0)
-                  }
-                },
-                enabled = !uiState.isReadOnly,
-                label = {
-                  Text(stringResource(Res.string.surveyeditor_details_cost_max_questions_per_form))
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-            }
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              OutlinedTextField(
-                value = limits.maxPhotoQuestionsPerForm.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits {
-                    it.copy(maxPhotoQuestionsPerForm = str.toIntOrNull() ?: 0)
-                  }
-                },
-                enabled = !uiState.isReadOnly,
-                label = {
-                  Text(
-                    stringResource(
-                      Res.string.surveyeditor_details_cost_max_photo_questions_per_form
-                    )
-                  )
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-              OutlinedTextField(
-                value = limits.maxPredefinedEntities.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits {
-                    it.copy(maxPredefinedEntities = str.toIntOrNull() ?: 0)
-                  }
-                },
-                enabled = !uiState.isReadOnly,
-                label = {
-                  Text(stringResource(Res.string.surveyeditor_details_cost_max_predefined_entities))
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-            }
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              OutlinedTextField(
-                value = limits.maxGeneratedEntities.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits {
-                    it.copy(maxGeneratedEntities = str.toIntOrNull() ?: 0)
-                  }
-                },
-                enabled = !uiState.isReadOnly,
-                label = {
-                  Text(stringResource(Res.string.surveyeditor_details_cost_max_sample_plots))
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-              OutlinedTextField(
-                value = limits.maxAreaVertices.toString(),
-                onValueChange = { str ->
-                  actions.updateQuotaLimits { it.copy(maxAreaVertices = str.toIntOrNull() ?: 0) }
-                },
-                enabled = !uiState.isReadOnly,
-                label = {
-                  Text(stringResource(Res.string.surveyeditor_details_cost_max_area_vertices))
-                },
-                singleLine = true,
-                modifier = Modifier.weight(1f),
-              )
-            }
-            OutlinedTextField(
-              value = limits.maxAclUsers.toString(),
-              onValueChange = { str ->
-                actions.updateQuotaLimits { it.copy(maxAclUsers = str.toIntOrNull() ?: 0) }
-              },
-              enabled = !uiState.isReadOnly,
-              label = {
-                Text(stringResource(Res.string.surveyeditor_details_cost_max_acl_collaborators))
-              },
-              singleLine = true,
-              modifier = Modifier.fillMaxWidth(),
-            )
-          }
+          CustomQuotaLimitsFields(
+            limits = limits,
+            isReadOnly = uiState.isReadOnly,
+            onUpdateLimits = actions::updateQuotaLimits,
+          )
         }
       }
     }
   }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun QuotaTierSelectorRow(
+  tier: QuotaTier,
+  isReadOnly: Boolean,
+  onSelectInherit: () -> Unit,
+  onSelectBasic: () -> Unit,
+  onSelectSponsored: () -> Unit,
+) {
+  FlowRow(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      stringResource(Res.string.surveyeditor_details_cost_tier_override),
+      style = MaterialTheme.typography.bodyMedium,
+      fontWeight = FontWeight.Medium,
+    )
+    FlatFilterChip(
+      selected = tier == QuotaTier.UNSPECIFIED,
+      onClick = onSelectInherit,
+      enabled = !isReadOnly,
+      label = stringResource(Res.string.surveyeditor_details_cost_tier_inherit),
+    )
+    FlatFilterChip(
+      selected = tier == QuotaTier.BASIC,
+      onClick = onSelectBasic,
+      enabled = !isReadOnly,
+      label = stringResource(Res.string.surveyeditor_details_cost_tier_basic),
+    )
+    FlatFilterChip(
+      selected = tier == QuotaTier.SPONSORED,
+      onClick = onSelectSponsored,
+      enabled = !isReadOnly,
+      label = stringResource(Res.string.surveyeditor_details_cost_tier_sponsored),
+    )
+  }
+}
+
+@Composable
+private fun CustomQuotaLimitsFields(
+  limits: QuotaLimitsConfig,
+  isReadOnly: Boolean,
+  onUpdateLimits: ((QuotaLimitsConfig) -> QuotaLimitsConfig) -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      QuotaIntField(
+        value = limits.maxFormsPerSurvey,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_forms),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxFormsPerSurvey = v) } },
+        modifier = Modifier.weight(1f),
+      )
+      QuotaIntField(
+        value = limits.maxQuestionsPerForm,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_questions_per_form),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxQuestionsPerForm = v) } },
+        modifier = Modifier.weight(1f),
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      QuotaIntField(
+        value = limits.maxPhotoQuestionsPerForm,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_photo_questions_per_form),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxPhotoQuestionsPerForm = v) } },
+        modifier = Modifier.weight(1f),
+      )
+      QuotaIntField(
+        value = limits.maxPredefinedEntities,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_predefined_entities),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxPredefinedEntities = v) } },
+        modifier = Modifier.weight(1f),
+      )
+    }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      QuotaIntField(
+        value = limits.maxGeneratedEntities,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_sample_plots),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxGeneratedEntities = v) } },
+        modifier = Modifier.weight(1f),
+      )
+      QuotaIntField(
+        value = limits.maxAreaVertices,
+        label = stringResource(Res.string.surveyeditor_details_cost_max_area_vertices),
+        enabled = !isReadOnly,
+        onValueChange = { v -> onUpdateLimits { it.copy(maxAreaVertices = v) } },
+        modifier = Modifier.weight(1f),
+      )
+    }
+    QuotaIntField(
+      value = limits.maxAclUsers,
+      label = stringResource(Res.string.surveyeditor_details_cost_max_acl_collaborators),
+      enabled = !isReadOnly,
+      onValueChange = { v -> onUpdateLimits { it.copy(maxAclUsers = v) } },
+      modifier = Modifier.fillMaxWidth(),
+    )
+  }
+}
+
+@Composable
+private fun QuotaIntField(
+  value: Int,
+  label: String,
+  enabled: Boolean,
+  onValueChange: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  OutlinedTextField(
+    value = value.toString(),
+    onValueChange = { str -> onValueChange(str.toIntOrNull() ?: 0) },
+    enabled = enabled,
+    label = { Text(label) },
+    singleLine = true,
+    modifier = modifier,
+  )
 }

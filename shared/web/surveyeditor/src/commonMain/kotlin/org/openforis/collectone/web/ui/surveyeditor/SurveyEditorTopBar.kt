@@ -87,153 +87,198 @@ internal fun SurveyEditorTopBar(
       headerActions: @Composable () -> Unit,
     ) -> Unit,
 ) {
-  val hasChanges = uiState.hasUnpublishedChanges
-  val issueCount = uiState.issueCount
   var isConfirmingDiscard by remember { mutableStateOf(false) }
 
   header(
     {},
+    { SurveyEditorHeaderContext(uiState = uiState, actions = actions) },
     {
-      WebHeaderContext(
-        title =
-          uiState.details.title.ifBlank { stringResource(Res.string.surveyeditor_untitled_survey) },
-        titleTrailing = {
-          SurveyStatusBadgeMenu(
-            lifecycleState = uiState.lifecycleState,
-            canManageSurvey = uiState.canManageSurvey,
-            hasUnpublishedChanges = hasChanges,
-            onSelectState = actions::setLifecycleState,
-          )
-        },
-      ) {
-        WebHeaderSupportingText(
-          stringResource(Res.string.surveyeditor_header_survey_editor),
-          color = MaterialTheme.colorScheme.primary,
-        )
-        WebHeaderSupportingText("·")
-        uiState.organization(uiState.details.organizationId)?.let { organization ->
-          WebHeaderSupportingText(organization.name)
-          WebHeaderSupportingText("·")
-        }
-        when {
-          uiState.isReadOnly ->
-            WebHeaderSupportingText(stringResource(uiState.lifecycleState.labelRes))
-          issueCount > 0 ->
-            WebHeaderSupportingText(
-              pluralStringResource(
-                if (uiState.isDraft) Res.plurals.surveyeditor_header_fix_issues_to_save
-                else Res.plurals.surveyeditor_header_fix_issues_to_publish,
-                issueCount,
-                issueCount,
-              ),
-              color = MaterialTheme.colorScheme.error,
-            )
-          hasChanges ->
-            WebHeaderSupportingText(
-              if (uiState.isDraft) stringResource(Res.string.surveyeditor_header_unsaved_changes)
-              else stringResource(Res.string.surveyeditor_header_unpublished_changes)
-            )
-          else ->
-            WebHeaderSupportingText(
-              if (uiState.isDraft) stringResource(Res.string.surveyeditor_header_draft_saved)
-              else stringResource(Res.string.surveyeditor_header_all_changes_published)
-            )
-        }
-      }
-    },
-    {
-      if (uiState.isReadOnly && uiState.canManageSurvey) {
-        OutlinedButton(onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) }) {
-          Text(stringResource(Res.string.surveyeditor_lifecycle_reopen))
-        }
-      }
-      if (!hasChanges) {
-        OutlinedButton(onClick = actions::close) {
-          Text(stringResource(Res.string.surveyeditor_close))
-        }
-      } else {
-        TextButton(onClick = { isConfirmingDiscard = true }, enabled = !uiState.isSaving) {
-          Text(stringResource(Res.string.surveyeditor_header_discard))
-        }
-        val canSaveOrPublish =
-          if (uiState.isDraft) !uiState.isReadOnly && issueCount == 0 && !uiState.isSaving
-          else uiState.canPublish && !uiState.isSaving
-        Button(onClick = actions::publish, enabled = canSaveOrPublish) {
-          if (uiState.isSaving) {
-            CircularProgressIndicator(
-              modifier = Modifier.size(16.dp),
-              strokeWidth = 2.dp,
-              color = MaterialTheme.colorScheme.onPrimary,
-            )
-            Spacer(Modifier.width(8.dp))
-          }
-          Text(stringResource(uiState.saveActionLabel))
-        }
-      }
+      SurveyEditorHeaderActions(
+        uiState = uiState,
+        actions = actions,
+        onRequestDiscard = { isConfirmingDiscard = true },
+      )
     },
   )
 
   if (isConfirmingDiscard) {
-    AlertDialog(
-      onDismissRequest = { isConfirmingDiscard = false },
-      title = {
-        Text(
-          if (uiState.isDraft) stringResource(Res.string.surveyeditor_header_discard_unsaved_title)
-          else stringResource(Res.string.surveyeditor_header_discard_unpublished_title)
-        )
+    ConfirmDiscardDialog(
+      isDraft = uiState.isDraft,
+      onDiscard = {
+        isConfirmingDiscard = false
+        actions.close()
       },
-      text = {
-        Text(
-          if (uiState.isDraft) {
-            stringResource(Res.string.surveyeditor_header_discard_unsaved_message)
-          } else {
-            stringResource(Res.string.surveyeditor_header_discard_unpublished_message)
-          }
-        )
-      },
-      confirmButton = {
-        TextButton(
-          onClick = {
-            isConfirmingDiscard = false
-            actions.close()
-          }
-        ) {
-          Text(stringResource(Res.string.surveyeditor_header_discard))
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = { isConfirmingDiscard = false }) {
-          Text(stringResource(Res.string.surveyeditor_header_keep_editing))
-        }
-      },
+      onDismiss = { isConfirmingDiscard = false },
     )
   }
 
   if (uiState.isPromptingWorkingCopy) {
-    AlertDialog(
-      onDismissRequest = actions::continueWorkingCopy,
-      title = { Text(stringResource(Res.string.surveyeditor_working_copy_prompt_title)) },
-      text = {
-        Text(
-          if (uiState.isDraft) {
-            stringResource(Res.string.surveyeditor_working_copy_prompt_draft_message)
-          } else {
-            stringResource(Res.string.surveyeditor_working_copy_prompt_published_message)
-          }
-        )
-      },
-      confirmButton = {
-        TextButton(onClick = actions::continueWorkingCopy) {
-          Text(stringResource(Res.string.surveyeditor_working_copy_continue))
-        }
-      },
-      dismissButton = {
-        TextButton(onClick = actions::discardChanges) {
-          Text(stringResource(Res.string.surveyeditor_working_copy_discard))
-        }
-      },
+    WorkingCopyPromptDialog(
+      isDraft = uiState.isDraft,
+      onContinue = actions::continueWorkingCopy,
+      onDiscard = actions::discardChanges,
     )
   }
+}
+
+@Composable
+private fun SurveyEditorHeaderContext(
+  uiState: SurveyEditorUiState,
+  actions: SurveyLifecycleActions,
+) {
+  val hasChanges = uiState.hasUnpublishedChanges
+  val issueCount = uiState.issueCount
+  WebHeaderContext(
+    title =
+      uiState.details.title.ifBlank { stringResource(Res.string.surveyeditor_untitled_survey) },
+    titleTrailing = {
+      SurveyStatusBadgeMenu(
+        lifecycleState = uiState.lifecycleState,
+        canManageSurvey = uiState.canManageSurvey,
+        hasUnpublishedChanges = hasChanges,
+        onSelectState = actions::setLifecycleState,
+      )
+    },
+  ) {
+    WebHeaderSupportingText(
+      stringResource(Res.string.surveyeditor_header_survey_editor),
+      color = MaterialTheme.colorScheme.primary,
+    )
+    WebHeaderSupportingText("·")
+    uiState.organization(uiState.details.organizationId)?.let { organization ->
+      WebHeaderSupportingText(organization.name)
+      WebHeaderSupportingText("·")
+    }
+    SurveyEditorStatusText(uiState = uiState, issueCount = issueCount, hasChanges = hasChanges)
+  }
+}
+
+@Composable
+private fun SurveyEditorStatusText(
+  uiState: SurveyEditorUiState,
+  issueCount: Int,
+  hasChanges: Boolean,
+) {
+  when {
+    uiState.isReadOnly -> WebHeaderSupportingText(stringResource(uiState.lifecycleState.labelRes))
+    issueCount > 0 ->
+      WebHeaderSupportingText(
+        pluralStringResource(
+          if (uiState.isDraft) Res.plurals.surveyeditor_header_fix_issues_to_save
+          else Res.plurals.surveyeditor_header_fix_issues_to_publish,
+          issueCount,
+          issueCount,
+        ),
+        color = MaterialTheme.colorScheme.error,
+      )
+    hasChanges ->
+      WebHeaderSupportingText(
+        if (uiState.isDraft) stringResource(Res.string.surveyeditor_header_unsaved_changes)
+        else stringResource(Res.string.surveyeditor_header_unpublished_changes)
+      )
+    else ->
+      WebHeaderSupportingText(
+        if (uiState.isDraft) stringResource(Res.string.surveyeditor_header_draft_saved)
+        else stringResource(Res.string.surveyeditor_header_all_changes_published)
+      )
+  }
+}
+
+@Composable
+private fun SurveyEditorHeaderActions(
+  uiState: SurveyEditorUiState,
+  actions: SurveyLifecycleActions,
+  onRequestDiscard: () -> Unit,
+) {
+  if (uiState.isReadOnly && uiState.canManageSurvey) {
+    OutlinedButton(onClick = { actions.setLifecycleState(SurveyLifecycleState.PUBLISHED) }) {
+      Text(stringResource(Res.string.surveyeditor_lifecycle_reopen))
+    }
+  }
+  if (!uiState.hasUnpublishedChanges) {
+    OutlinedButton(onClick = actions::close) {
+      Text(stringResource(Res.string.surveyeditor_close))
+    }
+    return
+  }
+  TextButton(onClick = onRequestDiscard, enabled = !uiState.isSaving) {
+    Text(stringResource(Res.string.surveyeditor_header_discard))
+  }
+  val canSaveOrPublish =
+    if (uiState.isDraft) !uiState.isReadOnly && uiState.issueCount == 0 && !uiState.isSaving
+    else uiState.canPublish && !uiState.isSaving
+  Button(onClick = actions::publish, enabled = canSaveOrPublish) {
+    if (uiState.isSaving) {
+      CircularProgressIndicator(
+        modifier = Modifier.size(16.dp),
+        strokeWidth = 2.dp,
+        color = MaterialTheme.colorScheme.onPrimary,
+      )
+      Spacer(Modifier.width(8.dp))
+    }
+    Text(stringResource(uiState.saveActionLabel))
+  }
+}
+
+@Composable
+private fun ConfirmDiscardDialog(
+  isDraft: Boolean,
+  onDiscard: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        if (isDraft) stringResource(Res.string.surveyeditor_header_discard_unsaved_title)
+        else stringResource(Res.string.surveyeditor_header_discard_unpublished_title)
+      )
+    },
+    text = {
+      Text(
+        if (isDraft) stringResource(Res.string.surveyeditor_header_discard_unsaved_message)
+        else stringResource(Res.string.surveyeditor_header_discard_unpublished_message)
+      )
+    },
+    confirmButton = {
+      TextButton(onClick = onDiscard) {
+        Text(stringResource(Res.string.surveyeditor_header_discard))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(Res.string.surveyeditor_header_keep_editing))
+      }
+    },
+  )
+}
+
+@Composable
+private fun WorkingCopyPromptDialog(
+  isDraft: Boolean,
+  onContinue: () -> Unit,
+  onDiscard: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onContinue,
+    title = { Text(stringResource(Res.string.surveyeditor_working_copy_prompt_title)) },
+    text = {
+      Text(
+        if (isDraft) stringResource(Res.string.surveyeditor_working_copy_prompt_draft_message)
+        else stringResource(Res.string.surveyeditor_working_copy_prompt_published_message)
+      )
+    },
+    confirmButton = {
+      TextButton(onClick = onContinue) {
+        Text(stringResource(Res.string.surveyeditor_working_copy_continue))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDiscard) {
+        Text(stringResource(Res.string.surveyeditor_working_copy_discard))
+      }
+    },
+  )
 }
 
 /** Banner shown while the survey is closed or archived, with Reopen for people who manage it. */

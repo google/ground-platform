@@ -147,6 +147,40 @@ fun AddFormDialog(
     return
   }
 
+  AddFormChooserDialog(
+    library = library,
+    message = message,
+    onAddEmpty = {
+      actions.addForm()
+      onDismiss()
+    },
+    onChooseTemplate = { choosingTemplate = true },
+    onChoosePurpose = { choosingPurpose = true },
+    onImportFile = {
+      message = null
+      pickTextFile(XFORMS_FILE_ACCEPT) { result ->
+        when (result) {
+          is TextFilePickResult.Picked ->
+            preview = FormImportPreview.of(result.fileName, result.text)
+          is TextFilePickResult.Failed -> message = result.message
+          TextFilePickResult.Cancelled -> Unit
+        }
+      }
+    },
+    onDismiss = onDismiss,
+  )
+}
+
+@Composable
+private fun AddFormChooserDialog(
+  library: FormLibraryContext,
+  message: UiText?,
+  onAddEmpty: () -> Unit,
+  onChooseTemplate: () -> Unit,
+  onChoosePurpose: () -> Unit,
+  onImportFile: () -> Unit,
+  onDismiss: () -> Unit,
+) {
   AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(Res.string.surveyeditor_add_form_title)) },
@@ -159,10 +193,7 @@ fun AddFormDialog(
           icon = Icons.Outlined.Add,
           title = stringResource(Res.string.surveyeditor_add_form_empty),
           body = stringResource(Res.string.surveyeditor_add_form_empty_body),
-          onClick = {
-            actions.addForm()
-            onDismiss()
-          },
+          onClick = onAddEmpty,
         )
         val templateCount = library.library.pickableFormTemplates.size
         AddOption(
@@ -174,7 +205,7 @@ fun AddFormDialog(
               else Res.string.surveyeditor_add_form_templates_body
             ),
           enabled = templateCount > 0,
-          onClick = { choosingTemplate = true },
+          onClick = onChooseTemplate,
         )
         val purposeCount = library.library.pickablePurposePacks.size
         AddOption(
@@ -186,23 +217,13 @@ fun AddFormDialog(
               else Res.string.surveyeditor_add_form_for_purpose_body
             ),
           enabled = purposeCount > 0,
-          onClick = { choosingPurpose = true },
+          onClick = onChoosePurpose,
         )
         AddOption(
           icon = Icons.Outlined.UploadFile,
           title = stringResource(Res.string.surveyeditor_add_form_import_file),
           body = stringResource(Res.string.surveyeditor_add_form_import_file_body),
-          onClick = {
-            message = null
-            pickTextFile(XFORMS_FILE_ACCEPT) { result ->
-              when (result) {
-                is TextFilePickResult.Picked ->
-                  preview = FormImportPreview.of(result.fileName, result.text)
-                is TextFilePickResult.Failed -> message = result.message
-                TextFilePickResult.Cancelled -> Unit
-              }
-            }
-          },
+          onClick = onImportFile,
         )
         message?.let { InfoLine(it.resolve()) }
       }

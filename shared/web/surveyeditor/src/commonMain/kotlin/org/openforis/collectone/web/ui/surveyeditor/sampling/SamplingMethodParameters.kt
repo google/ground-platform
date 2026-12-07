@@ -62,50 +62,8 @@ internal fun MethodParameters(
   update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
   enabled: Boolean = true,
 ) {
-  @Composable
-  fun minDistance() =
-    DecimalField(
-      label = stringResource(Res.string.surveyeditor_sampling_min_distance),
-      value = config.minDistanceM,
-      min = 0.0,
-      enabled = enabled,
-      onValue = { v -> update { it.copy(minDistanceM = v) } },
-    )
-
   when (config.method) {
-    SampleMethod.SYSTEMATIC_GRID -> {
-      val suggested =
-        (areaResult as? SamplingAreaResult.Ready)?.let {
-          SuggestedGridSpacing.forArea(it.area)
-        }
-      DecimalField(
-        label = stringResource(Res.string.surveyeditor_sampling_grid_spacing),
-        value = config.gridSpacingM,
-        min = 1.0,
-        enabled = enabled,
-        supportingText =
-          if (config.gridSpacingAuto && suggested != null) {
-            stringResource(
-              Res.string.surveyeditor_sampling_grid_spacing_auto_description,
-              SuggestedGridSpacing.TARGET_PLOTS,
-            )
-          } else {
-            stringResource(Res.string.surveyeditor_sampling_grid_spacing_description)
-          },
-        onValue = { v -> update { it.copy(gridSpacingM = v) } },
-      )
-      val canEditManualSpacing = enabled && !config.gridSpacingAuto
-      if (canEditManualSpacing && suggested != null && suggested != config.gridSpacingM) {
-        TextButton(onClick = { update { it.copy(gridSpacingAuto = true) } }) {
-          Text(
-            stringResource(
-              Res.string.surveyeditor_sampling_match_area_size,
-              formatNumber(suggested),
-            )
-          )
-        }
-      }
-    }
+    SampleMethod.SYSTEMATIC_GRID -> SystematicGridParameters(areaResult, config, update, enabled)
     SampleMethod.SIMPLE_RANDOM -> {
       IntegerField(
         label = stringResource(Res.string.surveyeditor_sampling_number_of_plots),
@@ -114,94 +72,168 @@ internal fun MethodParameters(
         enabled = enabled,
         onValue = { v -> update { it.copy(count = v.toInt()) } },
       )
-      minDistance()
+      MinDistanceField(config, enabled, update)
     }
-    SampleMethod.STRATIFIED_RANDOM -> {
-      if (config.areaSource == SampleAreaSource.SurveyArea) {
-        Text(
-          stringResource(Res.string.surveyeditor_sampling_survey_area_one_stratum),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+    SampleMethod.STRATIFIED_RANDOM ->
+      StratifiedRandomParameters(allDatasets, config, update, enabled)
+    SampleMethod.CLUSTER -> ClusterParameters(config, update, enabled)
+  }
+}
+
+@Composable
+private fun MinDistanceField(
+  config: SampleDesignConfig,
+  enabled: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+) {
+  DecimalField(
+    label = stringResource(Res.string.surveyeditor_sampling_min_distance),
+    value = config.minDistanceM,
+    min = 0.0,
+    enabled = enabled,
+    onValue = { v -> update { it.copy(minDistanceM = v) } },
+  )
+}
+
+@Composable
+private fun SystematicGridParameters(
+  areaResult: SamplingAreaResult,
+  config: SampleDesignConfig,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  enabled: Boolean,
+) {
+  val suggested =
+    (areaResult as? SamplingAreaResult.Ready)?.let { SuggestedGridSpacing.forArea(it.area) }
+  DecimalField(
+    label = stringResource(Res.string.surveyeditor_sampling_grid_spacing),
+    value = config.gridSpacingM,
+    min = 1.0,
+    enabled = enabled,
+    supportingText =
+      if (config.gridSpacingAuto && suggested != null) {
+        stringResource(
+          Res.string.surveyeditor_sampling_grid_spacing_auto_description,
+          SuggestedGridSpacing.TARGET_PLOTS,
         )
-      }
-      DropdownSelector(
-        label = stringResource(Res.string.surveyeditor_sampling_allocation),
-        selectedText = stringResource(config.allocation.labelRes),
-        options = AllocationMode.entries,
-        optionText = { stringResource(it.labelRes) },
-        enabled = enabled,
-        onSelect = { a -> update { it.copy(allocation = a) } },
-      )
-      if (config.allocation == AllocationMode.CUSTOM) {
-        val strata = SamplingAreas.strataIds(config, allDatasets).ifEmpty { listOf("") }
-        strata.take(MAX_CUSTOM_STRATA_SHOWN).forEach { id ->
-          IntegerField(
-            label =
-              if (id.isBlank()) {
-                stringResource(Res.string.surveyeditor_sampling_plots_in_survey_area)
-              } else {
-                stringResource(Res.string.surveyeditor_sampling_plots_in_stratum, id)
-              },
-            value = (config.customCounts[id] ?: 0).toLong(),
-            min = 0,
-            enabled = enabled,
-            onValue = { v ->
-              update { it.copy(customCounts = it.customCounts + (id to v.toInt())) }
-            },
-          )
-        }
-        if (strata.size > MAX_CUSTOM_STRATA_SHOWN) {
-          Text(
-            pluralStringResource(
-              Res.plurals.surveyeditor_sampling_more_strata,
-              strata.size - MAX_CUSTOM_STRATA_SHOWN,
-              strata.size - MAX_CUSTOM_STRATA_SHOWN,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
       } else {
-        IntegerField(
-          label = stringResource(Res.string.surveyeditor_sampling_total_plots),
-          value = config.count.toLong(),
-          min = 1,
-          enabled = enabled,
-          onValue = { v -> update { it.copy(count = v.toInt()) } },
-        )
-      }
-      minDistance()
-    }
-    SampleMethod.CLUSTER -> {
-      IntegerField(
-        label = stringResource(Res.string.surveyeditor_sampling_number_of_clusters),
-        value = config.clusterCount.toLong(),
-        min = 1,
-        enabled = enabled,
-        onValue = { v -> update { it.copy(clusterCount = v.toInt()) } },
+        stringResource(Res.string.surveyeditor_sampling_grid_spacing_description)
+      },
+    onValue = { v -> update { it.copy(gridSpacingM = v) } },
+  )
+  val canEditManualSpacing = enabled && !config.gridSpacingAuto
+  if (canEditManualSpacing && suggested != null && suggested != config.gridSpacingM) {
+    TextButton(onClick = { update { it.copy(gridSpacingAuto = true) } }) {
+      Text(
+        stringResource(Res.string.surveyeditor_sampling_match_area_size, formatNumber(suggested))
       )
-      IntegerField(
-        label = stringResource(Res.string.surveyeditor_sampling_plots_per_side),
-        value = config.plotsPerSide.toLong(),
-        min = 1,
-        max = 20,
-        enabled = enabled,
-        supportingText =
-          pluralStringResource(
-            Res.plurals.surveyeditor_sampling_plots_per_cluster,
-            config.plotsPerSide * config.plotsPerSide,
-            config.plotsPerSide * config.plotsPerSide,
-          ),
-        onValue = { v -> update { it.copy(plotsPerSide = v.toInt()) } },
-      )
-      DecimalField(
-        label = stringResource(Res.string.surveyeditor_sampling_cluster_spacing),
-        value = config.clusterSpacingM,
-        min = 1.0,
-        enabled = enabled,
-        onValue = { v -> update { it.copy(clusterSpacingM = v) } },
-      )
-      minDistance()
     }
   }
+}
+
+@Composable
+private fun StratifiedRandomParameters(
+  allDatasets: List<EntityDataset>,
+  config: SampleDesignConfig,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  enabled: Boolean,
+) {
+  if (config.areaSource == SampleAreaSource.SurveyArea) {
+    Text(
+      stringResource(Res.string.surveyeditor_sampling_survey_area_one_stratum),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+  DropdownSelector(
+    label = stringResource(Res.string.surveyeditor_sampling_allocation),
+    selectedText = stringResource(config.allocation.labelRes),
+    options = AllocationMode.entries,
+    optionText = { stringResource(it.labelRes) },
+    enabled = enabled,
+    onSelect = { a -> update { it.copy(allocation = a) } },
+  )
+  if (config.allocation == AllocationMode.CUSTOM) {
+    CustomStrataAllocationFields(allDatasets, config, update, enabled)
+  } else {
+    IntegerField(
+      label = stringResource(Res.string.surveyeditor_sampling_total_plots),
+      value = config.count.toLong(),
+      min = 1,
+      enabled = enabled,
+      onValue = { v -> update { it.copy(count = v.toInt()) } },
+    )
+  }
+  MinDistanceField(config, enabled, update)
+}
+
+@Composable
+private fun CustomStrataAllocationFields(
+  allDatasets: List<EntityDataset>,
+  config: SampleDesignConfig,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  enabled: Boolean,
+) {
+  val strata = SamplingAreas.strataIds(config, allDatasets).ifEmpty { listOf("") }
+  strata.take(MAX_CUSTOM_STRATA_SHOWN).forEach { id ->
+    IntegerField(
+      label =
+        if (id.isBlank()) {
+          stringResource(Res.string.surveyeditor_sampling_plots_in_survey_area)
+        } else {
+          stringResource(Res.string.surveyeditor_sampling_plots_in_stratum, id)
+        },
+      value = (config.customCounts[id] ?: 0).toLong(),
+      min = 0,
+      enabled = enabled,
+      onValue = { v -> update { it.copy(customCounts = it.customCounts + (id to v.toInt())) } },
+    )
+  }
+  if (strata.size > MAX_CUSTOM_STRATA_SHOWN) {
+    Text(
+      pluralStringResource(
+        Res.plurals.surveyeditor_sampling_more_strata,
+        strata.size - MAX_CUSTOM_STRATA_SHOWN,
+        strata.size - MAX_CUSTOM_STRATA_SHOWN,
+      ),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+}
+
+@Composable
+private fun ClusterParameters(
+  config: SampleDesignConfig,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  enabled: Boolean,
+) {
+  IntegerField(
+    label = stringResource(Res.string.surveyeditor_sampling_number_of_clusters),
+    value = config.clusterCount.toLong(),
+    min = 1,
+    enabled = enabled,
+    onValue = { v -> update { it.copy(clusterCount = v.toInt()) } },
+  )
+  IntegerField(
+    label = stringResource(Res.string.surveyeditor_sampling_plots_per_side),
+    value = config.plotsPerSide.toLong(),
+    min = 1,
+    max = 20,
+    enabled = enabled,
+    supportingText =
+      pluralStringResource(
+        Res.plurals.surveyeditor_sampling_plots_per_cluster,
+        config.plotsPerSide * config.plotsPerSide,
+        config.plotsPerSide * config.plotsPerSide,
+      ),
+    onValue = { v -> update { it.copy(plotsPerSide = v.toInt()) } },
+  )
+  DecimalField(
+    label = stringResource(Res.string.surveyeditor_sampling_cluster_spacing),
+    value = config.clusterSpacingM,
+    min = 1.0,
+    enabled = enabled,
+    onValue = { v -> update { it.copy(clusterSpacingM = v) } },
+  )
+  MinDistanceField(config, enabled, update)
 }

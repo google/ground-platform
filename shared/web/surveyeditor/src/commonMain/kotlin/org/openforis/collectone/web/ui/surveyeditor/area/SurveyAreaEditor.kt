@@ -110,25 +110,7 @@ internal fun SurveyAreaEditorDialog(
       modifier = Modifier.widthIn(max = 1080.dp).fillMaxWidth(0.94f).fillMaxHeight(0.9f),
     ) {
       Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-          Icon(
-            Icons.Outlined.Map,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-          )
-          Spacer(Modifier.width(8.dp))
-          Text(
-            stringResource(Res.string.surveyeditor_area_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.weight(1f),
-          )
-          IconButton(onClick = onDismiss) {
-            Icon(
-              Icons.Outlined.Close,
-              contentDescription = stringResource(Res.string.surveyeditor_area_close_editor),
-            )
-          }
-        }
+        SurveyAreaDialogHeader(onDismiss = onDismiss)
         PrimaryTabRow(
           selectedTabIndex = uiState.tab.ordinal,
           containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -160,32 +142,63 @@ internal fun SurveyAreaEditorDialog(
             SurveyAreaEditorTab.UPLOAD -> UploadTab(editor, uiState, pickTextFile)
           }
         }
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          if (pending != null) {
-            Text(
-              areaSummaryText(pending),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.weight(1f),
-            )
-          }
-          TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_cancel)) }
-          if (uiState.tab != SurveyAreaEditorTab.SEARCH) {
-            Button(
-              onClick = {
-                pending?.let(onSave)
-                onDismiss()
-              },
-              enabled = pending != null,
-            ) {
-              Text(stringResource(Res.string.surveyeditor_area_save))
-            }
-          }
-        }
+        SurveyAreaDialogFooter(
+          tab = uiState.tab,
+          pending = pending,
+          onSave = {
+            pending?.let(onSave)
+            onDismiss()
+          },
+          onDismiss = onDismiss,
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SurveyAreaDialogHeader(onDismiss: () -> Unit) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Icon(Icons.Outlined.Map, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Spacer(Modifier.width(8.dp))
+    Text(
+      stringResource(Res.string.surveyeditor_area_title),
+      style = MaterialTheme.typography.headlineSmall,
+      modifier = Modifier.weight(1f),
+    )
+    IconButton(onClick = onDismiss) {
+      Icon(
+        Icons.Outlined.Close,
+        contentDescription = stringResource(Res.string.surveyeditor_area_close_editor),
+      )
+    }
+  }
+}
+
+@Composable
+private fun SurveyAreaDialogFooter(
+  tab: SurveyAreaEditorTab,
+  pending: SurveyArea?,
+  onSave: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  Row(
+    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (pending != null) {
+      Text(
+        areaSummaryText(pending),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.weight(1f),
+      )
+    }
+    TextButton(onClick = onDismiss) { Text(stringResource(Res.string.surveyeditor_cancel)) }
+    if (tab != SurveyAreaEditorTab.SEARCH) {
+      Button(onClick = onSave, enabled = pending != null) {
+        Text(stringResource(Res.string.surveyeditor_area_save))
       }
     }
   }

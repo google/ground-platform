@@ -159,15 +159,7 @@ internal fun DatasetSettingsPanel(
             else expandedRemotePropertyGroups + groupId
         },
       )
-      if (!dataset.isLinkedToForm && !uiState.isReadOnly) {
-        item(key = "add-property") {
-          TextButton(onClick = { datasetActions.addProperty(key) }) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(Res.string.surveyeditor_dataset_add_property))
-          }
-        }
-      }
+      datasetAddPropertyItem(uiState, datasetActions, dataset)
       item(key = "advanced") {
         DatasetAdvancedSettingsSection(
           dataset = dataset,
@@ -178,6 +170,22 @@ internal fun DatasetSettingsPanel(
           onUpdateId = { v -> datasetActions.updateDataset(key) { it.copy(id = v.trim()) } },
           onRequestDelete = { confirmDelete = true },
         )
+      }
+    }
+  }
+}
+
+private fun LazyListScope.datasetAddPropertyItem(
+  uiState: SurveyDatasetsUiState,
+  datasetActions: DatasetActions,
+  dataset: EntityDataset,
+) {
+  if (!dataset.isLinkedToForm && !uiState.isReadOnly) {
+    item(key = "add-property") {
+      TextButton(onClick = { datasetActions.addProperty(dataset.key) }) {
+        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(stringResource(Res.string.surveyeditor_dataset_add_property))
       }
     }
   }

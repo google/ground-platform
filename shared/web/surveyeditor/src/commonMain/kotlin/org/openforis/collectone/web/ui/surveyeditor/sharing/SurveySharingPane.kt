@@ -172,183 +172,206 @@ fun SharingContent(
 ) {
   val sharing = uiState.sharing
   val organization = uiState.organization(uiState.details.organizationId)
-  Column(
-    modifier = modifier,
-    verticalArrangement = Arrangement.spacedBy(20.dp),
-  ) {
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-      Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        SectionLabel(stringResource(Res.string.surveyeditor_sharing_people_with_access))
-        if (!uiState.isReadOnly) {
-          InviteRow(onInvite = actions::inviteCollaborator)
-        }
-        PersonRow(
-          displayName = sharing.ownerProfile?.displayName ?: sharing.ownerEmail,
-          email = sharing.ownerEmail,
-          photoUrl = sharing.ownerProfile?.photoUrl,
-          detail = stringResource(Res.string.surveyeditor_sharing_owner_detail),
-        ) {
-          Text(
-            stringResource(Res.string.surveyeditor_sharing_owner),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 10.dp, end = 12.dp),
-          )
-        }
-        sharing.collaborators.forEach { person ->
-          key(person.email) {
-            val pending = person.status == InvitationStatus.PENDING
-            PersonRow(
-              displayName = person.displayName,
-              email = person.email,
-              photoUrl = person.profile?.photoUrl,
-              pending = pending,
-              detail =
-                when {
-                  pending -> stringResource(Res.string.surveyeditor_sharing_pending_detail)
-                  person.profile?.cachedOn.isNullOrBlank() ->
-                    stringResource(Res.string.surveyeditor_sharing_joined_now)
-                  else ->
-                    stringResource(
-                      Res.string.surveyeditor_sharing_joined,
-                      person.profile?.cachedOn.orEmpty(),
-                    )
-                },
-              footer =
-                person.inviteToken
-                  ?.takeIf { pending }
-                  ?.let { token ->
-                    {
-                      PendingInviteLinkRow(
-                        token = token,
-                        onResetLink =
-                          if (uiState.isReadOnly) null
-                          else {
-                            { actions.resetInviteLink(person.email) }
-                          },
-                      )
-                    }
-                  },
-            ) {
-              Box(modifier = Modifier.width(190.dp)) {
-                DropdownSelector(
-                  label = stringResource(Res.string.surveyeditor_sharing_role),
-                  selectedText = stringResource(person.role.labelRes),
-                  options = CollaboratorRole.entries,
-                  optionText = { stringResource(it.labelRes) },
-                  enabled = !uiState.isReadOnly,
-                  onSelect = { actions.setCollaboratorRole(person.email, it) },
-                )
-              }
-              if (!uiState.isReadOnly) {
-                IconButton(onClick = { actions.removeCollaborator(person.email) }) {
-                  Icon(
-                    Icons.Outlined.Close,
-                    contentDescription =
-                      stringResource(
-                        Res.string.surveyeditor_details_remove_item,
-                        person.displayName,
-                      ),
-                  )
-                }
-              }
-            }
-          }
-        }
-        Text(
-          stringResource(Res.string.surveyeditor_sharing_profile_note),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-    }
-
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    PeopleWithAccessCard(uiState = uiState, actions = actions)
     if (organization != null) InheritedManagersCard(organization)
+    DataAccessCard(uiState = uiState, organization = organization, actions = actions)
+    CollectorConsentCard(
+      sharing = sharing,
+      isReadOnly = uiState.isReadOnly,
+      onUpdateSharing = actions::updateSharing,
+    )
+  }
+}
 
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-      Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+@Composable
+private fun PeopleWithAccessCard(uiState: SurveySharingUiState, actions: SharingActions) {
+  val sharing = uiState.sharing
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+  ) {
+    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      SectionLabel(stringResource(Res.string.surveyeditor_sharing_people_with_access))
+      if (!uiState.isReadOnly) {
+        InviteRow(onInvite = actions::inviteCollaborator)
+      }
+      PersonRow(
+        displayName = sharing.ownerProfile?.displayName ?: sharing.ownerEmail,
+        email = sharing.ownerEmail,
+        photoUrl = sharing.ownerProfile?.photoUrl,
+        detail = stringResource(Res.string.surveyeditor_sharing_owner_detail),
       ) {
-        SectionLabel(stringResource(Res.string.surveyeditor_sharing_data_access))
-        uiState.sharingIssues.forEach { issue ->
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-          ) {
-            Icon(
-              Icons.Outlined.Warning,
-              contentDescription = null,
-              tint = MaterialTheme.colorScheme.error,
-              modifier = Modifier.size(18.dp),
-            )
-            Text(
-              issue.toUiText().resolve(),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.error,
+        Text(
+          stringResource(Res.string.surveyeditor_sharing_owner),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(top = 10.dp, end = 12.dp),
+        )
+      }
+      sharing.collaborators.forEach { person ->
+        key(person.email) {
+          CollaboratorAccessRow(
+            person = person,
+            isReadOnly = uiState.isReadOnly,
+            actions = actions,
+          )
+        }
+      }
+      Text(
+        stringResource(Res.string.surveyeditor_sharing_profile_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun CollaboratorAccessRow(
+  person: org.openforis.collectone.app.domain.model.editor.Collaborator,
+  isReadOnly: Boolean,
+  actions: SharingActions,
+) {
+  val pending = person.status == InvitationStatus.PENDING
+  PersonRow(
+    displayName = person.displayName,
+    email = person.email,
+    photoUrl = person.profile?.photoUrl,
+    pending = pending,
+    detail =
+      when {
+        pending -> stringResource(Res.string.surveyeditor_sharing_pending_detail)
+        person.profile?.cachedOn.isNullOrBlank() ->
+          stringResource(Res.string.surveyeditor_sharing_joined_now)
+        else ->
+          stringResource(Res.string.surveyeditor_sharing_joined, person.profile?.cachedOn.orEmpty())
+      },
+    footer =
+      person.inviteToken
+        ?.takeIf { pending }
+        ?.let { token ->
+          {
+            PendingInviteLinkRow(
+              token = token,
+              onResetLink =
+                if (isReadOnly) null
+                else {
+                  { actions.resetInviteLink(person.email) }
+                },
             )
           }
-        }
-        GeneralAccessPermissionSliders(
-          sharing = sharing,
-          organization = organization,
-          onUpdateSharing = actions::updateSharing,
-          surveyId = uiState.surveyId,
-          surveyTitle = uiState.details.title,
-          enabled = !uiState.isReadOnly,
+        },
+  ) {
+    Box(modifier = Modifier.width(190.dp)) {
+      DropdownSelector(
+        label = stringResource(Res.string.surveyeditor_sharing_role),
+        selectedText = stringResource(person.role.labelRes),
+        options = CollaboratorRole.entries,
+        optionText = { stringResource(it.labelRes) },
+        enabled = !isReadOnly,
+        onSelect = { actions.setCollaboratorRole(person.email, it) },
+      )
+    }
+    if (!isReadOnly) {
+      IconButton(onClick = { actions.removeCollaborator(person.email) }) {
+        Icon(
+          Icons.Outlined.Close,
+          contentDescription =
+            stringResource(Res.string.surveyeditor_details_remove_item, person.displayName),
         )
       }
     }
+  }
+}
 
-    ElevatedCard(
-      colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
+@Composable
+private fun DataAccessCard(
+  uiState: SurveySharingUiState,
+  organization: Organization?,
+  actions: SharingActions,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+  ) {
+    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      SectionLabel(stringResource(Res.string.surveyeditor_sharing_data_access))
+      uiState.sharingIssues.forEach { issue ->
         Row(
-          modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Column(modifier = Modifier.weight(1f)) {
-            SectionLabel(stringResource(Res.string.wizard_consent_title))
-            Text(
-              text = stringResource(Res.string.wizard_consent_supporting),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Switch(
-            checked = sharing.collectorConsentRequired,
-            enabled = !uiState.isReadOnly,
-            onCheckedChange = { required ->
-              actions.updateSharing { current ->
-                current.copy(collectorConsentRequired = required)
-              }
-            },
+          Icon(
+            Icons.Outlined.Warning,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(18.dp),
+          )
+          Text(
+            issue.toUiText().resolve(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
           )
         }
-        if (sharing.collectorConsentRequired) {
-          OutlinedTextField(
-            value = sharing.collectorConsentText,
-            onValueChange = { text ->
-              actions.updateSharing { current -> current.copy(collectorConsentText = text) }
-            },
-            enabled = !uiState.isReadOnly,
-            label = { Text(stringResource(Res.string.wizard_consent_terms_label)) },
-            minLines = 2,
-            maxLines = 4,
-            modifier = Modifier.fillMaxWidth(),
+      }
+      GeneralAccessPermissionSliders(
+        sharing = uiState.sharing,
+        organization = organization,
+        onUpdateSharing = actions::updateSharing,
+        surveyId = uiState.surveyId,
+        surveyTitle = uiState.details.title,
+        enabled = !uiState.isReadOnly,
+      )
+    }
+  }
+}
+
+@Composable
+private fun CollectorConsentCard(
+  sharing: org.openforis.collectone.app.domain.model.editor.SharingSettings,
+  isReadOnly: Boolean,
+  onUpdateSharing:
+    (
+      (
+        org.openforis.collectone.app.domain.model.editor.SharingSettings
+      ) -> org.openforis.collectone.app.domain.model.editor.SharingSettings
+    ) -> Unit,
+) {
+  ElevatedCard(
+    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(20.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+          SectionLabel(stringResource(Res.string.wizard_consent_title))
+          Text(
+            text = stringResource(Res.string.wizard_consent_supporting),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
+        Switch(
+          checked = sharing.collectorConsentRequired,
+          enabled = !isReadOnly,
+          onCheckedChange = { required ->
+            onUpdateSharing { current -> current.copy(collectorConsentRequired = required) }
+          },
+        )
+      }
+      if (sharing.collectorConsentRequired) {
+        OutlinedTextField(
+          value = sharing.collectorConsentText,
+          onValueChange = { text ->
+            onUpdateSharing { current -> current.copy(collectorConsentText = text) }
+          },
+          enabled = !isReadOnly,
+          label = { Text(stringResource(Res.string.wizard_consent_terms_label)) },
+          minLines = 2,
+          maxLines = 4,
+          modifier = Modifier.fillMaxWidth(),
+        )
       }
     }
   }

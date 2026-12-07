@@ -57,6 +57,7 @@ import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.web.domain.model.editor.SampleDesignInputs
+import org.openforis.collectone.web.domain.model.editor.SampleGenerationProgress
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SamplingAreas
 import org.openforis.collectone.web.resources.Res
@@ -162,33 +163,7 @@ fun SamplingDesignPanel(
   val error = uiState.generationError(key)?.resolve()
 
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    if (stale && blockedReason == null) {
-      Banner(
-        icon = Icons.Outlined.Warning,
-        title = stringResource(Res.string.surveyeditor_sampling_stale_title),
-        body = stringResource(Res.string.surveyeditor_sampling_stale_body),
-        container = MaterialTheme.colorScheme.tertiaryContainer,
-        content = MaterialTheme.colorScheme.onTertiaryContainer,
-      )
-    }
-    if (blockedReason != null) {
-      Banner(
-        icon = Icons.Outlined.Lock,
-        title = stringResource(Res.string.surveyeditor_sampling_in_use_title),
-        body = blockedReason,
-        container = MaterialTheme.colorScheme.surfaceContainerHigh,
-        content = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-    if (error != null) {
-      Banner(
-        icon = Icons.Outlined.Warning,
-        title = stringResource(Res.string.surveyeditor_sampling_generate_failed_title),
-        body = error,
-        container = MaterialTheme.colorScheme.errorContainer,
-        content = MaterialTheme.colorScheme.onErrorContainer,
-      )
-    }
+    SamplingStatusBanners(stale = stale, blockedReason = blockedReason, error = error)
 
     AreaSourceSelector(uiState, datasetActions, config, allDatasets, ::update, pickTextFile)
     if (areaResult is SamplingAreaResult.Unavailable) {
@@ -199,211 +174,308 @@ fun SamplingDesignPanel(
       )
     }
 
-    ThumbnailSelector(
-      label = stringResource(Res.string.surveyeditor_sampling_method),
-      options = SampleMethod.entries,
-      selected = config.method,
-      optionText = { it.cardLabel },
-      onSelect = { m -> update { it.copy(method = m) } },
-      thumbnail = { m, colors -> drawSampleMethodThumbnail(m, colors) },
+    SamplingMethodSection(
+      areaResult = areaResult,
+      allDatasets = allDatasets,
+      config = config,
       enabled = !uiState.isReadOnly,
+      update = ::update,
     )
-    Text(
-      stringResource(
-        Res.string.surveyeditor_sampling_method_description,
-        stringResource(config.method.labelRes),
-        stringResource(config.method.descriptionRes),
-      ),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    PlotShapeAndSubPlotSection(config = config, enabled = !uiState.isReadOnly, update = ::update)
+    ShuffleAndSeedSection(
+      config = config,
+      isReadOnly = uiState.isReadOnly,
+      busy = busy,
+      update = ::update,
+      onRerollSeed = { samplePlotActions.rerollSeed(key) },
     )
-    MethodParameters(areaResult, allDatasets, config, ::update, enabled = !uiState.isReadOnly)
-
-    ThumbnailSelector(
-      label = stringResource(Res.string.surveyeditor_sampling_plot_shape),
-      options = PlotShapeOption.entries,
-      selected = config.plotShape,
-      optionText = { it.cardLabel },
-      onSelect = { s ->
-        update {
-          it.copy(
-            plotShape = s,
-            subPlot = if (s == PlotShapeOption.POINT) SubPlotMode.NONE else it.subPlot,
-          )
-        }
-      },
-      thumbnail = { s, colors -> drawPlotShapeThumbnail(s, colors) },
-      enabled = !uiState.isReadOnly,
-    )
-    val isPointPlot = config.plotShape == PlotShapeOption.POINT
-    if (!isPointPlot) {
-      DecimalField(
-        label =
-          stringResource(
-            if (config.plotShape == PlotShapeOption.CIRCLE) {
-              Res.string.surveyeditor_sampling_plot_diameter
-            } else {
-              Res.string.surveyeditor_sampling_plot_side
-            }
-          ),
-        value = config.plotSizeM,
-        min = 1.0,
-        enabled = !uiState.isReadOnly,
-        onValue = { v -> update { it.copy(plotSizeM = v) } },
-      )
-    }
-
-    ThumbnailSelector(
-      label = stringResource(Res.string.surveyeditor_sampling_sample_points),
-      options = SubPlotMode.entries,
-      selected = if (isPointPlot) SubPlotMode.NONE else config.subPlot,
-      optionText = { it.cardLabel },
-      onSelect = { m -> update { it.copy(subPlot = m) } },
-      thumbnail = { m, colors -> drawSubPlotThumbnail(m, config.plotShape, colors) },
-      enabled = !isPointPlot && !uiState.isReadOnly,
-      supportingText =
-        if (isPointPlot) {
-          stringResource(Res.string.surveyeditor_sampling_sample_points_require_shape)
-        } else {
-          null
-        },
-    )
-    if (!isPointPlot) {
-      when (config.subPlot) {
-        SubPlotMode.GRID -> {
-          IntegerField(
-            label = stringResource(Res.string.surveyeditor_sampling_points_per_side),
-            value = config.subPlotGridN.toLong(),
-            min = 1,
-            max = 10,
-            enabled = !uiState.isReadOnly,
-            supportingText =
-              pluralStringResource(
-                Res.plurals.surveyeditor_sampling_points_per_plot,
-                config.subPlotGridN * config.subPlotGridN,
-                config.subPlotGridN * config.subPlotGridN,
-              ),
-            onValue = { v -> update { it.copy(subPlotGridN = v.toInt()) } },
-          )
-          DecimalField(
-            label = stringResource(Res.string.surveyeditor_sampling_point_spacing),
-            value = config.subPlotSpacingM,
-            min = 0.1,
-            enabled = !uiState.isReadOnly,
-            onValue = { v -> update { it.copy(subPlotSpacingM = v) } },
-          )
-        }
-        SubPlotMode.RANDOM ->
-          IntegerField(
-            label = stringResource(Res.string.surveyeditor_sampling_number_of_points),
-            value = config.subPlotRandomCount.toLong(),
-            min = 1,
-            max = 100,
-            enabled = !uiState.isReadOnly,
-            onValue = { v -> update { it.copy(subPlotRandomCount = v.toInt()) } },
-          )
-        SubPlotMode.NONE,
-        SubPlotMode.CENTER -> Unit
-      }
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          stringResource(Res.string.surveyeditor_sampling_shuffle),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-          stringResource(Res.string.surveyeditor_sampling_shuffle_description),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(
-        checked = config.shuffle,
-        enabled = !uiState.isReadOnly,
-        onCheckedChange = { v -> update { it.copy(shuffle = v) } },
-      )
-    }
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      IntegerField(
-        label = stringResource(Res.string.surveyeditor_sampling_random_seed),
-        value = config.seed,
-        min = 0,
-        enabled = !uiState.isReadOnly,
-        supportingText = stringResource(Res.string.surveyeditor_sampling_random_seed_description),
-        onValue = { v -> update { it.copy(seed = v) } },
-        modifier = Modifier.weight(1f),
-      )
-      if (!uiState.isReadOnly) {
-        IconButton(onClick = { samplePlotActions.rerollSeed(key) }, enabled = !busy) {
-          Icon(
-            Icons.Outlined.Casino,
-            contentDescription = stringResource(Res.string.surveyeditor_sampling_reroll_seed),
-          )
-        }
-      }
-    }
-
     EstimateLine(uiState, samplePlotActions, dataset, config, areaResult)
+    GenerationPreviewSection(
+      progress = progress,
+      isReadOnly = uiState.isReadOnly,
+      busy = busy,
+      blockedReason = blockedReason,
+      areaReady = areaResult is SamplingAreaResult.Ready,
+      hasGeneratedPlots = hasGeneratedPlots,
+      lastRunCount = lastRun?.featureCount,
+      onGenerate = { samplePlotActions.generateSamplePlots(key) },
+      onCancel = samplePlotActions::cancelGeneration,
+    )
+  }
+}
 
-    if (progress != null) {
-      val fraction = progress.fraction
-      if (fraction != null) {
-        LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
-      } else {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+@Composable
+private fun SamplingStatusBanners(stale: Boolean, blockedReason: String?, error: String?) {
+  if (stale && blockedReason == null) {
+    Banner(
+      icon = Icons.Outlined.Warning,
+      title = stringResource(Res.string.surveyeditor_sampling_stale_title),
+      body = stringResource(Res.string.surveyeditor_sampling_stale_body),
+      container = MaterialTheme.colorScheme.tertiaryContainer,
+      content = MaterialTheme.colorScheme.onTertiaryContainer,
+    )
+  }
+  if (blockedReason != null) {
+    Banner(
+      icon = Icons.Outlined.Lock,
+      title = stringResource(Res.string.surveyeditor_sampling_in_use_title),
+      body = blockedReason,
+      container = MaterialTheme.colorScheme.surfaceContainerHigh,
+      content = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+  }
+  if (error != null) {
+    Banner(
+      icon = Icons.Outlined.Warning,
+      title = stringResource(Res.string.surveyeditor_sampling_generate_failed_title),
+      body = error,
+      container = MaterialTheme.colorScheme.errorContainer,
+      content = MaterialTheme.colorScheme.onErrorContainer,
+    )
+  }
+}
+
+@Composable
+private fun SamplingMethodSection(
+  areaResult: SamplingAreaResult,
+  allDatasets: List<EntityDataset>,
+  config: SampleDesignConfig,
+  enabled: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+) {
+  ThumbnailSelector(
+    label = stringResource(Res.string.surveyeditor_sampling_method),
+    options = SampleMethod.entries,
+    selected = config.method,
+    optionText = { it.cardLabel },
+    onSelect = { m -> update { it.copy(method = m) } },
+    thumbnail = { m, colors -> drawSampleMethodThumbnail(m, colors) },
+    enabled = enabled,
+  )
+  Text(
+    stringResource(
+      Res.string.surveyeditor_sampling_method_description,
+      stringResource(config.method.labelRes),
+      stringResource(config.method.descriptionRes),
+    ),
+    style = MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+  MethodParameters(areaResult, allDatasets, config, update, enabled = enabled)
+}
+
+@Composable
+private fun PlotShapeAndSubPlotSection(
+  config: SampleDesignConfig,
+  enabled: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+) {
+  ThumbnailSelector(
+    label = stringResource(Res.string.surveyeditor_sampling_plot_shape),
+    options = PlotShapeOption.entries,
+    selected = config.plotShape,
+    optionText = { it.cardLabel },
+    onSelect = { s ->
+      update {
+        it.copy(
+          plotShape = s,
+          subPlot = if (s == PlotShapeOption.POINT) SubPlotMode.NONE else it.subPlot,
+        )
       }
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        val plotsSoFar = SurveyAreaGeometry.groupThousands(progress.plotsSoFar.toLong())
-        Text(
-          if (progress.expectedPlots > 0) {
-            pluralStringResource(
-              Res.plurals.surveyeditor_sampling_generating_of_about,
-              progress.expectedPlots,
-              plotsSoFar,
-              SurveyAreaGeometry.groupThousands(progress.expectedPlots.toLong()),
-            )
+    },
+    thumbnail = { s, colors -> drawPlotShapeThumbnail(s, colors) },
+    enabled = enabled,
+  )
+  val isPointPlot = config.plotShape == PlotShapeOption.POINT
+  if (!isPointPlot) {
+    DecimalField(
+      label =
+        stringResource(
+          if (config.plotShape == PlotShapeOption.CIRCLE) {
+            Res.string.surveyeditor_sampling_plot_diameter
           } else {
-            pluralStringResource(
-              Res.plurals.surveyeditor_sampling_generating,
-              progress.plotsSoFar,
-              plotsSoFar,
-            )
-          },
-          style = MaterialTheme.typography.bodySmall,
-          modifier = Modifier.weight(1f),
-        )
-        OutlinedButton(onClick = samplePlotActions::cancelGeneration) {
-          Text(stringResource(Res.string.surveyeditor_cancel))
-        }
-      }
-    } else if (!uiState.isReadOnly) {
-      Button(
-        onClick = { samplePlotActions.generateSamplePlots(key) },
-        enabled = !busy && blockedReason == null && areaResult is SamplingAreaResult.Ready,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text(
-          stringResource(
-            if (hasGeneratedPlots) Res.string.surveyeditor_sampling_update_preview
-            else Res.string.surveyeditor_sampling_show_preview
-          )
-        )
-      }
-    }
-    if (lastRun != null && hasGeneratedPlots) {
-      Text(
-        pluralStringResource(
-          Res.plurals.surveyeditor_sampling_previewing_plots,
-          lastRun.featureCount,
-          SurveyAreaGeometry.groupThousands(lastRun.featureCount.toLong()),
+            Res.string.surveyeditor_sampling_plot_side
+          }
         ),
+      value = config.plotSizeM,
+      min = 1.0,
+      enabled = enabled,
+      onValue = { v -> update { it.copy(plotSizeM = v) } },
+    )
+  }
+  ThumbnailSelector(
+    label = stringResource(Res.string.surveyeditor_sampling_sample_points),
+    options = SubPlotMode.entries,
+    selected = if (isPointPlot) SubPlotMode.NONE else config.subPlot,
+    optionText = { it.cardLabel },
+    onSelect = { m -> update { it.copy(subPlot = m) } },
+    thumbnail = { m, colors -> drawSubPlotThumbnail(m, config.plotShape, colors) },
+    enabled = !isPointPlot && enabled,
+    supportingText =
+      if (isPointPlot) stringResource(Res.string.surveyeditor_sampling_sample_points_require_shape)
+      else null,
+  )
+  if (!isPointPlot) {
+    SubPlotParameters(config = config, enabled = enabled, update = update)
+  }
+}
+
+@Composable
+private fun SubPlotParameters(
+  config: SampleDesignConfig,
+  enabled: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+) {
+  when (config.subPlot) {
+    SubPlotMode.GRID -> {
+      IntegerField(
+        label = stringResource(Res.string.surveyeditor_sampling_points_per_side),
+        value = config.subPlotGridN.toLong(),
+        min = 1,
+        max = 10,
+        enabled = enabled,
+        supportingText =
+          pluralStringResource(
+            Res.plurals.surveyeditor_sampling_points_per_plot,
+            config.subPlotGridN * config.subPlotGridN,
+            config.subPlotGridN * config.subPlotGridN,
+          ),
+        onValue = { v -> update { it.copy(subPlotGridN = v.toInt()) } },
+      )
+      DecimalField(
+        label = stringResource(Res.string.surveyeditor_sampling_point_spacing),
+        value = config.subPlotSpacingM,
+        min = 0.1,
+        enabled = enabled,
+        onValue = { v -> update { it.copy(subPlotSpacingM = v) } },
+      )
+    }
+    SubPlotMode.RANDOM ->
+      IntegerField(
+        label = stringResource(Res.string.surveyeditor_sampling_number_of_points),
+        value = config.subPlotRandomCount.toLong(),
+        min = 1,
+        max = 100,
+        enabled = enabled,
+        onValue = { v -> update { it.copy(subPlotRandomCount = v.toInt()) } },
+      )
+    SubPlotMode.NONE,
+    SubPlotMode.CENTER -> Unit
+  }
+}
+
+@Composable
+private fun ShuffleAndSeedSection(
+  config: SampleDesignConfig,
+  isReadOnly: Boolean,
+  busy: Boolean,
+  update: ((SampleDesignConfig) -> SampleDesignConfig) -> Unit,
+  onRerollSeed: () -> Unit,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        stringResource(Res.string.surveyeditor_sampling_shuffle),
+        style = MaterialTheme.typography.bodyMedium,
+      )
+      Text(
+        stringResource(Res.string.surveyeditor_sampling_shuffle_description),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
+    Switch(
+      checked = config.shuffle,
+      enabled = !isReadOnly,
+      onCheckedChange = { v -> update { it.copy(shuffle = v) } },
+    )
+  }
+  Row(verticalAlignment = Alignment.CenterVertically) {
+    IntegerField(
+      label = stringResource(Res.string.surveyeditor_sampling_random_seed),
+      value = config.seed,
+      min = 0,
+      enabled = !isReadOnly,
+      supportingText = stringResource(Res.string.surveyeditor_sampling_random_seed_description),
+      onValue = { v -> update { it.copy(seed = v) } },
+      modifier = Modifier.weight(1f),
+    )
+    if (!isReadOnly) {
+      IconButton(onClick = onRerollSeed, enabled = !busy) {
+        Icon(
+          Icons.Outlined.Casino,
+          contentDescription = stringResource(Res.string.surveyeditor_sampling_reroll_seed),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun GenerationPreviewSection(
+  progress: SampleGenerationProgress?,
+  isReadOnly: Boolean,
+  busy: Boolean,
+  blockedReason: String?,
+  areaReady: Boolean,
+  hasGeneratedPlots: Boolean,
+  lastRunCount: Int?,
+  onGenerate: () -> Unit,
+  onCancel: () -> Unit,
+) {
+  if (progress != null) {
+    val fraction = progress.fraction
+    if (fraction != null) {
+      LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth())
+    } else {
+      LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      val plotsSoFar = SurveyAreaGeometry.groupThousands(progress.plotsSoFar.toLong())
+      Text(
+        if (progress.expectedPlots > 0) {
+          pluralStringResource(
+            Res.plurals.surveyeditor_sampling_generating_of_about,
+            progress.expectedPlots,
+            plotsSoFar,
+            SurveyAreaGeometry.groupThousands(progress.expectedPlots.toLong()),
+          )
+        } else {
+          pluralStringResource(
+            Res.plurals.surveyeditor_sampling_generating,
+            progress.plotsSoFar,
+            plotsSoFar,
+          )
+        },
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.weight(1f),
+      )
+      OutlinedButton(onClick = onCancel) { Text(stringResource(Res.string.surveyeditor_cancel)) }
+    }
+  } else if (!isReadOnly) {
+    Button(
+      onClick = onGenerate,
+      enabled = !busy && blockedReason == null && areaReady,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Text(
+        stringResource(
+          if (hasGeneratedPlots) Res.string.surveyeditor_sampling_update_preview
+          else Res.string.surveyeditor_sampling_show_preview
+        )
+      )
+    }
+  }
+  if (lastRunCount != null && hasGeneratedPlots) {
+    Text(
+      pluralStringResource(
+        Res.plurals.surveyeditor_sampling_previewing_plots,
+        lastRunCount,
+        SurveyAreaGeometry.groupThousands(lastRunCount.toLong()),
+      ),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }
 

@@ -226,92 +226,26 @@ fun SurveyStatusBadgeMenu(
     return
   }
 
-  val colors = MaterialTheme.colorScheme
-  val (containerColor, contentColor) =
-    when (lifecycleState.badgeTone()) {
-      BadgeTone.PRIMARY -> colors.primaryContainer to colors.onPrimaryContainer
-      BadgeTone.SECONDARY -> colors.secondaryContainer to colors.onSecondaryContainer
-      BadgeTone.TERTIARY,
-      BadgeTone.WARNING -> colors.tertiaryContainer to colors.onTertiaryContainer
-      BadgeTone.ERROR -> colors.errorContainer to colors.onErrorContainer
-      BadgeTone.NEUTRAL -> colors.surfaceContainerHigh to colors.onSurfaceVariant
-    }
-
   Box(modifier = modifier) {
-    Surface(
-      shape = CircleShape,
-      color = containerColor,
-      contentColor = contentColor,
-      modifier =
-        Modifier.clip(CircleShape)
-          .clickable { isOpen = !isOpen }
-          .semantics {
-            contentDescription = badgeDescription
-          },
-    ) {
-      Row(
-        modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-      ) {
-        Text(
-          text = stringResource(lifecycleState.labelRes),
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-          maxLines = 1,
-          softWrap = false,
-        )
-        Icon(
-          imageVector = Icons.Outlined.ArrowDropDown,
-          contentDescription = null,
-          modifier = Modifier.size(16.dp),
-        )
-      }
-    }
-
-    DropdownMenu(
+    SurveyStatusBadgeTrigger(
+      lifecycleState = lifecycleState,
+      badgeDescription = badgeDescription,
+      onClick = { isOpen = !isOpen },
+    )
+    SurveyLifecycleDropdownMenu(
+      lifecycleState = lifecycleState,
+      options = options,
       expanded = isOpen,
-      onDismissRequest = { isOpen = false },
-      modifier = Modifier.width(300.dp),
-    ) {
-      Text(
-        text =
-          stringResource(
-            Res.string.surveyeditor_lifecycle_status_label,
-            stringResource(lifecycleState.labelRes),
-          ),
-        style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-      )
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      options.forEach { option ->
-        DropdownMenuItem(
-          text = {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-              Text(
-                text = stringResource(option.label),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-              )
-              Text(
-                text = stringResource(option.description),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          },
-          onClick = {
-            isOpen = false
-            if (option.requiresConfirmation) {
-              confirmingState = option.targetState
-            } else {
-              onSelectState(option.targetState)
-            }
-          },
-        )
-      }
-    }
+      onDismiss = { isOpen = false },
+      onSelectOption = { option ->
+        isOpen = false
+        if (option.requiresConfirmation) {
+          confirmingState = option.targetState
+        } else {
+          onSelectState(option.targetState)
+        }
+      },
+    )
   }
 
   confirmingState?.let { state ->
@@ -324,6 +258,98 @@ fun SurveyStatusBadgeMenu(
       },
       onDismiss = { confirmingState = null },
     )
+  }
+}
+
+@Composable
+private fun SurveyStatusBadgeTrigger(
+  lifecycleState: SurveyLifecycleState,
+  badgeDescription: String,
+  onClick: () -> Unit,
+) {
+  val colors = MaterialTheme.colorScheme
+  val (containerColor, contentColor) =
+    when (lifecycleState.badgeTone()) {
+      BadgeTone.PRIMARY -> colors.primaryContainer to colors.onPrimaryContainer
+      BadgeTone.SECONDARY -> colors.secondaryContainer to colors.onSecondaryContainer
+      BadgeTone.TERTIARY,
+      BadgeTone.WARNING -> colors.tertiaryContainer to colors.onTertiaryContainer
+      BadgeTone.ERROR -> colors.errorContainer to colors.onErrorContainer
+      BadgeTone.NEUTRAL -> colors.surfaceContainerHigh to colors.onSurfaceVariant
+    }
+  Surface(
+    shape = CircleShape,
+    color = containerColor,
+    contentColor = contentColor,
+    modifier =
+      Modifier.clip(CircleShape).clickable(onClick = onClick).semantics {
+        contentDescription = badgeDescription
+      },
+  ) {
+    Row(
+      modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+      Text(
+        text = stringResource(lifecycleState.labelRes),
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+        maxLines = 1,
+        softWrap = false,
+      )
+      Icon(
+        imageVector = Icons.Outlined.ArrowDropDown,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+      )
+    }
+  }
+}
+
+@Composable
+private fun SurveyLifecycleDropdownMenu(
+  lifecycleState: SurveyLifecycleState,
+  options: List<SurveyLifecycleActionOption>,
+  expanded: Boolean,
+  onDismiss: () -> Unit,
+  onSelectOption: (SurveyLifecycleActionOption) -> Unit,
+) {
+  DropdownMenu(
+    expanded = expanded,
+    onDismissRequest = onDismiss,
+    modifier = Modifier.width(300.dp),
+  ) {
+    Text(
+      text =
+        stringResource(
+          Res.string.surveyeditor_lifecycle_status_label,
+          stringResource(lifecycleState.labelRes),
+        ),
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.Bold,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+    )
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    options.forEach { option ->
+      DropdownMenuItem(
+        text = {
+          Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+              text = stringResource(option.label),
+              style = MaterialTheme.typography.bodyMedium,
+              fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+              text = stringResource(option.description),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+        },
+        onClick = { onSelectOption(option) },
+      )
+    }
   }
 }
 

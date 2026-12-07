@@ -99,135 +99,167 @@ internal fun DrawTab(
         draftVertexCount = count
       },
     )
-    Column(
-      modifier = Modifier.width(280.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      OutlinedTextField(
-        value = uiState.drawName,
-        onValueChange = editor::updateDrawName,
-        label = { Text(stringResource(Res.string.surveyeditor_area_name)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-      )
-      InfoLine(stringResource(Res.string.surveyeditor_area_draw_instructions))
+    DrawPartsSidebar(
+      drawName = uiState.drawName,
+      onDrawNameChange = editor::updateDrawName,
+      rows = dataset.rows,
+      selectedPart = selectedPart,
+      isDrawing = isDrawing,
+      draftVertexCount = draftVertexCount,
+      onSelectPart = { selectedPart = it },
+      onDeletePart = { index ->
+        if (dataset.rows.getOrNull(index)?.key == selectedPart) selectedPart = null
+        editor.deleteDrawnPart(index)
+      },
+      onAddPart = { drawRequestToken++ },
+    )
+  }
+}
+
+@Composable
+private fun DrawPartsSidebar(
+  drawName: String,
+  onDrawNameChange: (String) -> Unit,
+  rows: List<org.openforis.collectone.app.domain.model.editor.EntityRow>,
+  selectedPart: String?,
+  isDrawing: Boolean,
+  draftVertexCount: Int,
+  onSelectPart: (String?) -> Unit,
+  onDeletePart: (Int) -> Unit,
+  onAddPart: () -> Unit,
+) {
+  Column(
+    modifier = Modifier.width(280.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    OutlinedTextField(
+      value = drawName,
+      onValueChange = onDrawNameChange,
+      label = { Text(stringResource(Res.string.surveyeditor_area_name)) },
+      singleLine = true,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    InfoLine(stringResource(Res.string.surveyeditor_area_draw_instructions))
+    Text(
+      stringResource(Res.string.surveyeditor_area_parts),
+      style = MaterialTheme.typography.titleSmall,
+      fontWeight = FontWeight.Bold,
+    )
+    if (rows.isEmpty() && !isDrawing) {
       Text(
-        stringResource(Res.string.surveyeditor_area_parts),
-        style = MaterialTheme.typography.titleSmall,
-        fontWeight = FontWeight.Bold,
+        stringResource(Res.string.surveyeditor_area_no_parts),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (dataset.rows.isEmpty() && !isDrawing) {
-        Text(
-          stringResource(Res.string.surveyeditor_area_no_parts),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+    }
+    rows.forEachIndexed { index, row ->
+      val selected = row.key == selectedPart
+      DrawnPartRow(
+        index = index,
+        geometry = row.geometry,
+        selected = selected,
+        onToggleSelect = { onSelectPart(if (selected) null else row.key) },
+        onDelete = { onDeletePart(index) },
+      )
+    }
+    if (isDrawing) {
+      DrawingPartIndicator(partNumber = rows.size + 1, draftVertexCount = draftVertexCount)
+    }
+    OutlinedButton(
+      onClick = onAddPart,
+      enabled = !isDrawing,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+      Spacer(Modifier.width(6.dp))
+      Text(stringResource(Res.string.surveyeditor_map_add_part))
+    }
+  }
+}
+
+@Composable
+private fun DrawnPartRow(
+  index: Int,
+  geometry: List<LatLng>,
+  selected: Boolean,
+  onToggleSelect: () -> Unit,
+  onDelete: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(MaterialTheme.shapes.small)
+        .background(
+          if (selected) MaterialTheme.colorScheme.secondaryContainer
+          else MaterialTheme.colorScheme.surfaceContainerLow,
+          MaterialTheme.shapes.small,
         )
-      }
-      dataset.rows.forEachIndexed { index, row ->
-        val selected = row.key == selectedPart
-        Row(
-          modifier =
-            Modifier.fillMaxWidth()
-              .clip(MaterialTheme.shapes.small)
-              .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer
-                else MaterialTheme.colorScheme.surfaceContainerLow,
-                MaterialTheme.shapes.small,
-              )
-              .clickable { selectedPart = if (selected) null else row.key }
-              .padding(start = 12.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              stringResource(Res.string.surveyeditor_area_part_number, index + 1),
-              style = MaterialTheme.typography.bodyMedium,
-              color =
-                if (selected) {
-                  MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                  MaterialTheme.colorScheme.onSurface
-                },
-            )
-            Text(
-              pluralStringResource(
-                Res.plurals.surveyeditor_area_part_vertices_area,
-                row.geometry.size,
-                row.geometry.size,
-                surveyAreaText(SurveyAreaGeometry.ringAreaSquareMeters(row.geometry)).resolve(),
-              ),
-              style = MaterialTheme.typography.bodySmall,
-              color =
-                if (selected) {
-                  MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
-                } else {
-                  MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-          }
-          IconButton(
-            onClick = {
-              if (selected) selectedPart = null
-              editor.deleteDrawnPart(index)
-            }
-          ) {
-            Icon(
-              Icons.Outlined.Delete,
-              contentDescription =
-                stringResource(Res.string.surveyeditor_area_delete_part, index + 1),
-              tint =
-                if (selected) {
-                  MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                  MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-          }
-        }
-      }
-      if (isDrawing) {
-        Row(
-          modifier =
-            Modifier.fillMaxWidth()
-              .background(
-                MaterialTheme.colorScheme.secondaryContainer,
-                MaterialTheme.shapes.small,
-              )
-              .padding(horizontal = 12.dp, vertical = 10.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              stringResource(Res.string.surveyeditor_area_part_number, dataset.rows.size + 1),
-              style = MaterialTheme.typography.bodyMedium,
-              fontWeight = FontWeight.SemiBold,
-              color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Text(
-              if (draftVertexCount == 0) {
-                stringResource(Res.string.surveyeditor_area_draw_boundary_hint)
-              } else {
-                pluralStringResource(
-                  Res.plurals.surveyeditor_area_drawing_corners,
-                  draftVertexCount,
-                  draftVertexCount,
-                )
-              },
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
-            )
-          }
-        }
-      }
-      OutlinedButton(
-        onClick = { drawRequestToken++ },
-        enabled = !isDrawing,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(stringResource(Res.string.surveyeditor_map_add_part))
-      }
+        .clickable(onClick = onToggleSelect)
+        .padding(start = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        stringResource(Res.string.surveyeditor_area_part_number, index + 1),
+        style = MaterialTheme.typography.bodyMedium,
+        color =
+          if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+          else MaterialTheme.colorScheme.onSurface,
+      )
+      Text(
+        pluralStringResource(
+          Res.plurals.surveyeditor_area_part_vertices_area,
+          geometry.size,
+          geometry.size,
+          surveyAreaText(SurveyAreaGeometry.ringAreaSquareMeters(geometry)).resolve(),
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color =
+          if (selected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    IconButton(onClick = onDelete) {
+      Icon(
+        Icons.Outlined.Delete,
+        contentDescription = stringResource(Res.string.surveyeditor_area_delete_part, index + 1),
+        tint =
+          if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+          else MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+  }
+}
+
+@Composable
+private fun DrawingPartIndicator(partNumber: Int, draftVertexCount: Int) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small)
+        .padding(horizontal = 12.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        stringResource(Res.string.surveyeditor_area_part_number, partNumber),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+      )
+      Text(
+        if (draftVertexCount == 0) {
+          stringResource(Res.string.surveyeditor_area_draw_boundary_hint)
+        } else {
+          pluralStringResource(
+            Res.plurals.surveyeditor_area_drawing_corners,
+            draftVertexCount,
+            draftVertexCount,
+          )
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
+      )
     }
   }
 }
