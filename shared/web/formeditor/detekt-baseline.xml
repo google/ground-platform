@@ -15,7 +15,6 @@
     <ID>CyclomaticComplexMethod:StatusRuleCard.kt$@Composable internal fun StatusRuleCard( uiState: FormEditorUiState, actions: StatusRuleActions, index: Int, totalRules: Int, rule: EditorStatusRule, target: EditorDataset?, )</ID>
     <ID>CyclomaticComplexMethod:WebLayoutCanvasPanel.kt$@Composable private fun WebFlowSkipRail( questionCount: Int, edges: List&lt;FlowEdge&gt;, selectedIndex: Int, includeGhost: Boolean = true, modifier: Modifier = Modifier, )</ID>
     <ID>LargeClass:FormEditorClickTest.kt$FormEditorClickTest</ID>
-    <ID>LargeClass:FormEditorTest.kt$FormEditorTest</ID>
     <ID>LargeClass:FormEditorViewModelTest.kt$FormEditorViewModelTest</ID>
     <ID>LongMethod:ChoiceRowControls.kt$@Composable internal fun ChoiceConceptLinkChip( concept: LibraryConcept, choice: EditorChoice, language: String, onSelect: (String?) -&gt; Unit, enabled: Boolean = true, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ChoiceRowControls.kt$@Composable internal fun ChoiceImageButton( image: EditorChoiceImage?, onPicked: (EditorChoiceImage) -&gt; Unit, onRemove: () -&gt; Unit, onError: (String) -&gt; Unit, enabled: Boolean = true, )</ID>

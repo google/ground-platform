@@ -14,7 +14,6 @@
     <ID>EmptyFunctionBlock:InviteNotifier.kt$NoopInviteNotifier${}</ID>
     <ID>EmptyFunctionBlock:SurveyTopicNotifier.kt$NoopSurveyTopicNotifier${}</ID>
     <ID>LargeClass:AuthorizationTest.kt$AuthorizationTest</ID>
-    <ID>LongMethod:AuthorizationTest.kt$AuthorizationTest$@Test fun mutateData_enforcesCreatorOwnershipAndPredefinedEntityProtection()</ID>
     <ID>LongMethod:GeoDataServiceTest.kt$GeoDataServiceTest$@Test fun mutateOrganization_adminGuardForEarthEngineSources()</ID>
     <ID>LongMethod:InviteNotificationTest.kt$InviteNotificationTest$@Test fun mutateSurvey_notifiesOnlyNewlyAddedOrRotatedPendingInvites()</ID>
     <ID>LongMethod:OrganizationServiceImpl.kt$OrganizationServiceImpl$override suspend fun MutateOrganization( request: MutateOrganizationRequest ): MutateOrganizationResponse</ID>
