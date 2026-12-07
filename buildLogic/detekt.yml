@@ -50,6 +50,23 @@ exceptions:
   SwallowedException:
     active: true
 
+potential-bugs:
+  # Forbid non-null assertions (`!!`) in production code; test source sets are excluded.
+  # Note: detekt 1.23.x marks this rule @RequiresTypeResolution, so it runs under type-resolved
+  # tasks (e.g. `detektMain`, `detektJvmMain`) and IDE inspections rather than syntax-only `detekt`.
+  UnsafeCallOnNullableType:
+    active: true
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/jsTest/**'
+      - '**/wasmJsTest/**'
+      - '**/iosTest/**'
+
 style:
   ForbiddenComment:
     active: true
