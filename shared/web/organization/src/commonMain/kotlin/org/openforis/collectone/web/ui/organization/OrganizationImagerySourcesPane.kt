@@ -26,20 +26,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -48,11 +47,11 @@ import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.common.displayLabel
+import org.openforis.collectone.app.ui.map.CompactImageryList
+import org.openforis.collectone.app.ui.map.CompactImageryRow
 import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
@@ -112,20 +111,16 @@ internal fun ImagerySourcesPane(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       } else {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-          organization.imagerySources.forEach { source ->
-            key(source.id) {
-              ImagerySourceRow(
-                actions = actions,
-                organization = organization,
-                source = source,
-                isManager = isManager,
-                isEditing = editingSourceId == source.id,
-                onStartEdit = { editingSourceId = source.id },
-                onDoneEdit = { editingSourceId = null },
-              )
-            }
-          }
+        CompactImageryList(items = organization.imagerySources, itemKey = { it.id }) { source ->
+          ImagerySourceRow(
+            actions = actions,
+            organization = organization,
+            source = source,
+            isManager = isManager,
+            isEditing = editingSourceId == source.id,
+            onStartEdit = { editingSourceId = source.id },
+            onDoneEdit = { editingSourceId = null },
+          )
         }
       }
     }
@@ -136,6 +131,11 @@ internal fun ImagerySourcesPane(
   }
 }
 
+/**
+ * One imagery source in the list's container: a compact row with the source's offline switch and
+ * its edit and remove actions at the end, or, while a manager edits it, the edit form in the row's
+ * place.
+ */
 @Composable
 private fun ImagerySourceRow(
   actions: OrganizationImageryActions,
@@ -152,202 +152,147 @@ private fun ImagerySourceRow(
     remember(source.id, source.allowOfflineDownload) { mutableStateOf(source.allowOfflineDownload) }
   var editError by remember(source.id) { mutableStateOf<OrganizationMessage?>(null) }
 
-  OutlinedCard(
-    modifier = Modifier.fillMaxWidth(),
-    colors =
-      CardDefaults.outlinedCardColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-      ),
-  ) {
+  if (isEditing && isManager) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(16.dp),
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      if (isEditing && isManager) {
+      OutlinedTextField(
+        value = editName,
+        onValueChange = {
+          editName = it
+          editError = null
+        },
+        label = { Text(stringResource(Res.string.org_imagery_source_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+      )
+      if (source.type != ImagerySourceType.EARTH_ENGINE) {
         OutlinedTextField(
-          value = editName,
+          value = editUrl,
           onValueChange = {
-            editName = it
+            editUrl = it
             editError = null
           },
-          label = { Text(stringResource(Res.string.org_imagery_source_name)) },
+          label = { Text(stringResource(Res.string.org_imagery_url)) },
+          placeholder = { Text("https://tile.opentopomap.org/{z}/{x}/{y}.png") },
           singleLine = true,
+          isError = editError != null,
+          supportingText =
+            editError?.let { { Text(it.asString()) } }
+              ?: {
+                Text(stringResource(Res.string.org_imagery_url_help_edit))
+              },
+          textStyle =
+            MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
           modifier = Modifier.fillMaxWidth(),
         )
-        if (source.type != ImagerySourceType.EARTH_ENGINE) {
-          OutlinedTextField(
-            value = editUrl,
-            onValueChange = {
-              editUrl = it
-              editError = null
-            },
-            label = { Text(stringResource(Res.string.org_imagery_url)) },
-            placeholder = { Text("https://tile.opentopomap.org/{z}/{x}/{y}.png") },
-            singleLine = true,
-            isError = editError != null,
-            supportingText =
-              editError?.let { { Text(it.asString()) } }
-                ?: {
-                  Text(stringResource(Res.string.org_imagery_url_help_edit))
-                },
-            textStyle =
-              MaterialTheme.typography.bodyMedium.copy(fontFamily = appMonospaceFontFamily()),
-            modifier = Modifier.fillMaxWidth(),
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            stringResource(Res.string.org_imagery_offline_title),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+          )
+          Text(
+            stringResource(Res.string.org_imagery_offline_help_edit),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              stringResource(Res.string.org_imagery_offline_title),
-              style = MaterialTheme.typography.bodyMedium,
-              fontWeight = FontWeight.Medium,
-            )
-            Text(
-              stringResource(Res.string.org_imagery_offline_help_edit),
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Switch(checked = editOffline, onCheckedChange = { editOffline = it })
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Button(
-            onClick = {
-              val err =
-                actions.updateImagerySource(
-                  organizationId = organization.id,
-                  sourceId = source.id,
-                  name = editName,
-                  urlTemplate = editUrl,
-                  allowOfflineDownload = editOffline,
-                )
-              if (err == null) {
-                onDoneEdit()
-              } else {
-                editError = err
-              }
-            }
-          ) {
-            Text(stringResource(Res.string.org_save))
-          }
-          TextButton(
-            onClick = {
-              editName = source.name
-              editUrl = source.urlTemplate
-              editOffline = source.allowOfflineDownload
-              editError = null
+        Switch(checked = editOffline, onCheckedChange = { editOffline = it })
+      }
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(
+          onClick = {
+            val err =
+              actions.updateImagerySource(
+                organizationId = organization.id,
+                sourceId = source.id,
+                name = editName,
+                urlTemplate = editUrl,
+                allowOfflineDownload = editOffline,
+              )
+            if (err == null) {
               onDoneEdit()
+            } else {
+              editError = err
             }
-          ) {
-            Text(stringResource(Res.string.org_cancel))
+          }
+        ) {
+          Text(stringResource(Res.string.org_save))
+        }
+        TextButton(
+          onClick = {
+            editName = source.name
+            editUrl = source.urlTemplate
+            editOffline = source.allowOfflineDownload
+            editError = null
+            onDoneEdit()
+          }
+        ) {
+          Text(stringResource(Res.string.org_cancel))
+        }
+      }
+    }
+  } else {
+    val offlineLabel = stringResource(Res.string.org_imagery_offline_title)
+    CompactImageryRow(
+      title = source.name,
+      supportingText =
+        if (source.type == ImagerySourceType.EARTH_ENGINE) {
+          stringResource(Res.string.org_imagery_ee_description)
+        } else {
+          source.urlTemplate
+        },
+      secondarySupportingText =
+        if (source.allowOfflineDownload) {
+          stringResource(Res.string.org_imagery_offline_allowed)
+        } else {
+          stringResource(Res.string.org_imagery_offline_disabled)
+        },
+      badge = source.type.displayLabel(),
+    ) {
+      if (isManager) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Switch(
+            checked = source.allowOfflineDownload,
+            onCheckedChange = { allowed ->
+              actions.setImagerySourceOfflineAllowed(
+                organizationId = organization.id,
+                sourceId = source.id,
+                allowOfflineDownload = allowed,
+              )
+            },
+            // The row has no room for the setting's title, so the switch carries it.
+            modifier = Modifier.semantics { contentDescription = offlineLabel },
+          )
+          IconButton(onClick = onStartEdit) {
+            Icon(
+              Icons.Outlined.Edit,
+              contentDescription = stringResource(Res.string.org_edit_item, source.name),
+            )
+          }
+          IconButton(onClick = { actions.removeImagerySource(organization.id, source.id) }) {
+            Icon(
+              Icons.Outlined.Close,
+              contentDescription =
+                stringResource(Res.string.org_remove_imagery_source, source.name),
+            )
           }
         }
       } else {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.Top,
-        ) {
-          Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-          ) {
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Text(
-                source.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-              )
-              Surface(
-                shape = MaterialTheme.shapes.extraSmall,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-              ) {
-                Text(
-                  source.type.displayLabel(),
-                  style = MaterialTheme.typography.labelSmall,
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-              }
-            }
-            Text(
-              if (source.type == ImagerySourceType.EARTH_ENGINE) {
-                stringResource(Res.string.org_imagery_ee_description)
-              } else {
-                source.urlTemplate
-              },
-              style =
-                MaterialTheme.typography.bodySmall.copy(fontFamily = appMonospaceFontFamily()),
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          if (isManager) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-              IconButton(onClick = onStartEdit) {
-                Icon(
-                  Icons.Outlined.Edit,
-                  contentDescription = stringResource(Res.string.org_edit_item, source.name),
-                )
-              }
-              IconButton(onClick = { actions.removeImagerySource(organization.id, source.id) }) {
-                Icon(
-                  Icons.Outlined.Close,
-                  contentDescription =
-                    stringResource(Res.string.org_remove_imagery_source, source.name),
-                )
-              }
-            }
-          }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              stringResource(Res.string.org_imagery_offline_title),
-              style = MaterialTheme.typography.bodySmall,
-              fontWeight = FontWeight.Medium,
-            )
-            Text(
-              if (source.allowOfflineDownload) {
-                stringResource(Res.string.org_imagery_offline_allowed)
-              } else {
-                stringResource(Res.string.org_imagery_offline_disabled)
-              },
-              style = MaterialTheme.typography.labelSmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          if (isManager) {
-            Switch(
-              checked = source.allowOfflineDownload,
-              onCheckedChange = { allowed ->
-                actions.setImagerySourceOfflineAllowed(
-                  organizationId = organization.id,
-                  sourceId = source.id,
-                  allowOfflineDownload = allowed,
-                )
-              },
-            )
-          } else {
-            Text(
-              if (source.allowOfflineDownload) stringResource(Res.string.org_imagery_permitted)
-              else stringResource(Res.string.org_imagery_not_permitted),
-              style = MaterialTheme.typography.labelMedium,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-        }
+        Text(
+          if (source.allowOfflineDownload) stringResource(Res.string.org_imagery_permitted)
+          else stringResource(Res.string.org_imagery_not_permitted),
+          style = MaterialTheme.typography.labelMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
     }
   }

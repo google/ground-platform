@@ -15,8 +15,10 @@ package org.openforis.collectone.app.ui.map
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -25,9 +27,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,37 +71,97 @@ fun ImageryOptionList(
   onToggle: (key: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  CompactImageryList(items = options, modifier = modifier) { option ->
+    CompactImageryRow(
+      title = option.title,
+      supportingText = option.supportingText,
+      modifier =
+        Modifier.toggleable(
+          value = option.isChecked,
+          enabled = option.enabled,
+          role = Role.Switch,
+          onValueChange = { onToggle(option.key) },
+        ),
+      badge = option.badge,
+      badgeTone = option.badgeTone,
+    ) {
+      // The row handles the click, so the switch has no touch target of its own to pad the row.
+      Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
+    }
+  }
+}
+
+/**
+ * The container of a compact imagery list: one outlined surface holding an [item] per entry of
+ * [items], separated by dividers. An item is usually a [CompactImageryRow], but can be any content
+ * that takes the row's place (e.g. an inline edit form). Exposed to accessibility services as a
+ * single-column collection.
+ *
+ * @param itemKey a stable identity for an item, so its state survives the list changing around it.
+ */
+@Composable
+fun <T> CompactImageryList(
+  items: List<T>,
+  modifier: Modifier = Modifier,
+  itemKey: ((T) -> Any)? = null,
+  item: @Composable (T) -> Unit,
+) {
   Surface(
     modifier = modifier.fillMaxWidth(),
     shape = MaterialTheme.shapes.medium,
     color = MaterialTheme.colorScheme.surfaceContainer,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
   ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-      options.forEachIndexed { index, option ->
+    Column(
+      modifier =
+        Modifier.fillMaxWidth().semantics {
+          collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
+        }
+    ) {
+      items.forEachIndexed { index, entry ->
         if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ImageryOptionRow(option = option, onToggle = { onToggle(option.key) })
+        key(itemKey?.invoke(entry) ?: index) {
+          Box(
+            modifier =
+              Modifier.fillMaxWidth().semantics {
+                collectionItemInfo =
+                  CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
+              }
+          ) {
+            item(entry)
+          }
+        }
       }
     }
   }
 }
 
-private val ImageryOptionRowMinHeight = 48.dp
+private val CompactImageryRowMinHeight = 48.dp
 
+/**
+ * A dense row of a [CompactImageryList]: a title with an optional badge, supporting text below it,
+ * and [trailing] content (a switch, actions) at the end.
+ *
+ * @param modifier applied to the whole row, inside its padding (e.g. to make the row clickable).
+ * @param secondarySupportingText a second line of supporting text, or `null` for none.
+ */
 @Composable
-private fun ImageryOptionRow(option: ImageryOption, onToggle: () -> Unit) {
+fun CompactImageryRow(
+  title: String,
+  supportingText: String,
+  modifier: Modifier = Modifier,
+  secondarySupportingText: String? = null,
+  badge: String? = null,
+  badgeTone: BadgeTone = BadgeTone.NEUTRAL,
+  trailing: @Composable RowScope.() -> Unit = {},
+) {
   Row(
     modifier =
       Modifier.fillMaxWidth()
-        .toggleable(
-          value = option.isChecked,
-          enabled = option.enabled,
-          role = Role.Switch,
-          onValueChange = { onToggle() },
-        )
+        .then(modifier)
         // A badge is taller than the title, so the padding is kept small for rows with one, and the
         // minimum height keeps rows without one a comfortable touch target.
-        .heightIn(min = ImageryOptionRowMinHeight)
+        .heightIn(min = CompactImageryRowMinHeight)
         .padding(horizontal = 12.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -104,22 +172,28 @@ private fun ImageryOptionRow(option: ImageryOption, onToggle: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Text(
-          text = option.title,
+          text = title,
           style = MaterialTheme.typography.labelLarge,
           fontWeight = FontWeight.SemiBold,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f, fill = false),
         )
-        option.badge?.let { TonalBadge(text = it, tone = option.badgeTone) }
+        badge?.let { TonalBadge(text = it, tone = badgeTone) }
       }
       Text(
-        text = option.supportingText,
+        text = supportingText,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+      secondarySupportingText?.let {
+        Text(
+          text = it,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
-    // The row handles the click, so the switch has no touch target of its own to pad the row.
-    Switch(checked = option.isChecked, onCheckedChange = null, enabled = option.enabled)
+    trailing()
   }
 }
