@@ -96,76 +96,116 @@ internal fun conceptRows(
   scopeId: String,
   winners: List<FeatureRef>,
   concept: ImpactConcept,
-): List<ImpactAggregateRow> {
-  fun row(code: String = "", featureCount: Long, areaHa: Double, value: Double = 0.0) =
-    ImpactAggregateRow(
-      scopeType = scopeType,
-      scopeId = scopeId,
-      metric = ImpactMetric.CONCEPT,
-      conceptId = concept.id,
-      code = code,
-      featureCount = featureCount,
-      areaHa = areaHa,
-      value = value,
-    )
-  return when (concept.aggregation) {
-    ImpactAggregation.COUNT_DISTINCT_FEATURES -> {
-      var count = 0L
-      var area = 0.0
-      for (winner in winners) {
-        if (winner.value(concept)?.text?.isNotBlank() == true) {
-          count++
-          area += winner.areaHa
-        }
-      }
-      listOf(row(featureCount = count, areaHa = area))
-    }
+): List<ImpactAggregateRow> =
+  when (concept.aggregation) {
+    ImpactAggregation.COUNT_DISTINCT_FEATURES ->
+      listOf(countDistinctFeaturesRow(scopeType, scopeId, winners, concept))
     ImpactAggregation.COUNT_BY_CODE,
-    ImpactAggregation.SHARE_BY_CODE -> {
-      val counts = HashMap<String, Long>()
-      val areas = HashMap<String, Double>()
-      var withAnyCode = 0L
-      for (winner in winners) {
-        val codes = codesOf(winner.value(concept))
-        if (codes.isEmpty()) continue
-        withAnyCode++
-        for (code in codes) {
-          counts[code] = (counts[code] ?: 0L) + 1
-          areas[code] = (areas[code] ?: 0.0) + winner.areaHa
-        }
-      }
-      val share = concept.aggregation == ImpactAggregation.SHARE_BY_CODE
-      counts.keys.sorted().map { code ->
-        val count = counts.getValue(code)
-        row(
-          code = code,
-          featureCount = count,
-          areaHa = areas.getValue(code),
-          value = if (share) count.toDouble() / withAnyCode else 0.0,
-        )
-      }
-    }
+    ImpactAggregation.SHARE_BY_CODE -> codeConceptRows(scopeType, scopeId, winners, concept)
     ImpactAggregation.SUM,
-    ImpactAggregation.MEAN -> {
-      var count = 0L
-      var area = 0.0
-      var sum = 0.0
-      for (winner in winners) {
-        val number = winner.numbers[concept.id] ?: continue
-        count++
-        area += winner.areaHa
-        sum += number
-      }
-      val value =
-        when {
-          concept.aggregation == ImpactAggregation.SUM -> sum
-          count > 0 -> sum / count
-          else -> 0.0
-        }
-      listOf(row(featureCount = count, areaHa = area, value = value))
-    }
+    ImpactAggregation.MEAN -> listOf(numericConceptRow(scopeType, scopeId, winners, concept))
     ImpactAggregation.NONE -> emptyList()
   }
+
+private fun conceptRow(
+  scopeType: ImpactScopeType,
+  scopeId: String,
+  conceptId: String,
+  code: String = "",
+  featureCount: Long,
+  areaHa: Double,
+  value: Double = 0.0,
+) =
+  ImpactAggregateRow(
+    scopeType = scopeType,
+    scopeId = scopeId,
+    metric = ImpactMetric.CONCEPT,
+    conceptId = conceptId,
+    code = code,
+    featureCount = featureCount,
+    areaHa = areaHa,
+    value = value,
+  )
+
+private fun countDistinctFeaturesRow(
+  scopeType: ImpactScopeType,
+  scopeId: String,
+  winners: List<FeatureRef>,
+  concept: ImpactConcept,
+): ImpactAggregateRow {
+  var count = 0L
+  var area = 0.0
+  for (winner in winners) {
+    if (winner.value(concept)?.text?.isNotBlank() == true) {
+      count++
+      area += winner.areaHa
+    }
+  }
+  return conceptRow(scopeType, scopeId, concept.id, featureCount = count, areaHa = area)
+}
+
+private fun codeConceptRows(
+  scopeType: ImpactScopeType,
+  scopeId: String,
+  winners: List<FeatureRef>,
+  concept: ImpactConcept,
+): List<ImpactAggregateRow> {
+  val counts = HashMap<String, Long>()
+  val areas = HashMap<String, Double>()
+  var withAnyCode = 0L
+  for (winner in winners) {
+    val codes = codesOf(winner.value(concept))
+    if (codes.isEmpty()) continue
+    withAnyCode++
+    for (code in codes) {
+      counts[code] = (counts[code] ?: 0L) + 1
+      areas[code] = (areas[code] ?: 0.0) + winner.areaHa
+    }
+  }
+  val share = concept.aggregation == ImpactAggregation.SHARE_BY_CODE
+  return counts.keys.sorted().map { code ->
+    val count = counts.getValue(code)
+    conceptRow(
+      scopeType = scopeType,
+      scopeId = scopeId,
+      conceptId = concept.id,
+      code = code,
+      featureCount = count,
+      areaHa = areas.getValue(code),
+      value = if (share) count.toDouble() / withAnyCode else 0.0,
+    )
+  }
+}
+
+private fun numericConceptRow(
+  scopeType: ImpactScopeType,
+  scopeId: String,
+  winners: List<FeatureRef>,
+  concept: ImpactConcept,
+): ImpactAggregateRow {
+  var count = 0L
+  var area = 0.0
+  var sum = 0.0
+  for (winner in winners) {
+    val number = winner.numbers[concept.id] ?: continue
+    count++
+    area += winner.areaHa
+    sum += number
+  }
+  val value =
+    when {
+      concept.aggregation == ImpactAggregation.SUM -> sum
+      count > 0 -> sum / count
+      else -> 0.0
+    }
+  return conceptRow(
+    scopeType,
+    scopeId,
+    concept.id,
+    featureCount = count,
+    areaHa = area,
+    value = value,
+  )
 }
 
 /**

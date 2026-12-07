@@ -61,123 +61,33 @@ class ListBackedSyncService(
 
   private suspend fun changes(cursor: ScopeCursor, request: SyncChangesRequest): ScopeChanges {
     val scope = cursor.scope ?: SyncScope()
-    return try {
-      page(scope, cursor, request)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Throwable) {
-      val code = scopeErrorCode(e) ?: throw e
-      ScopeChanges(scope = scope, error_code = code, error_message = e.message.orEmpty())
-    }
+    return runCatching { page(scope, cursor, request) }
+      .getOrElse { e ->
+        if (e is CancellationException) throw e
+        val code = scopeErrorCode(e) ?: throw e
+        ScopeChanges(scope = scope, error_code = code, error_message = e.message.orEmpty())
+      }
   }
+
+  private class PageParams(val pageSize: Int, val pageToken: String, val syncToken: String)
 
   private suspend fun page(
     scope: SyncScope,
     cursor: ScopeCursor,
     request: SyncChangesRequest,
   ): ScopeChanges {
-    val pageSize = request.page_size.coerceAtLeast(0)
-    val pageToken = cursor.page_token
-    val syncToken = cursor.sync_token
-    fun changes(records: ScopeRecords, nextPageToken: String, nextSyncToken: String) =
-      ScopeChanges(
-        scope = scope,
-        records = records,
-        next_page_token = nextPageToken,
-        next_sync_token = nextSyncToken,
-      )
+    val params =
+      PageParams(request.page_size.coerceAtLeast(0), cursor.page_token, cursor.sync_token)
     val surveyEntities = scope.survey_entities
     val surveySubmissions = scope.survey_submissions
     return when {
-      scope.organizations != null ->
-        organizationService
-          .ListOrganizations(
-            ListOrganizationsRequest(
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-            )
-          )
-          .let {
-            changes(
-              ScopeRecords(organizations = it.organizations),
-              it.next_page_token,
-              it.next_sync_token,
-            )
-          }
-      scope.libraries != null ->
-        libraryService
-          .ListLibraries(
-            ListLibrariesRequest(
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-            )
-          )
-          .let {
-            changes(ScopeRecords(libraries = it.libraries), it.next_page_token, it.next_sync_token)
-          }
+      scope.organizations != null -> pageOrganizations(scope, params)
+      scope.libraries != null -> pageLibraries(scope, params)
       scope.survey_overviews != null ->
-        surveyService
-          .ListSurveyOverviews(
-            ListSurveyOverviewsRequest(
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-            )
-          )
-          .let {
-            val definitions =
-              if (request.include_survey_definitions) definitionsOf(it.overviews) else emptyMap()
-            changes(
-              ScopeRecords(survey_overviews = it.overviews, survey_definitions = definitions),
-              it.next_page_token,
-              it.next_sync_token,
-            )
-          }
-      surveyEntities != null ->
-        dataService
-          .ListEntities(
-            ListEntitiesRequest(
-              survey_id = surveyEntities,
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-              field_mask = cursor.field_mask,
-            )
-          )
-          .let {
-            changes(ScopeRecords(entities = it.entities), it.next_page_token, it.next_sync_token)
-          }
-      surveySubmissions != null ->
-        dataService
-          .ListSubmissions(
-            ListSubmissionsRequest(
-              survey_id = surveySubmissions,
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-            )
-          )
-          .let {
-            changes(
-              ScopeRecords(submissions = it.submissions),
-              it.next_page_token,
-              it.next_sync_token,
-            )
-          }
-      scope.impact_events != null ->
-        dataService
-          .ListImpactEvents(
-            ListImpactEventsRequest(
-              page_size = pageSize,
-              page_token = pageToken,
-              sync_token = syncToken,
-            )
-          )
-          .let {
-            changes(ScopeRecords(impact_events = it.events), it.next_page_token, it.next_sync_token)
-          }
+        pageSurveyOverviews(scope, params, request.include_survey_definitions)
+      surveyEntities != null -> pageEntities(scope, surveyEntities, cursor, params)
+      surveySubmissions != null -> pageSubmissions(scope, surveySubmissions, params)
+      scope.impact_events != null -> pageImpactEvents(scope, params)
       else ->
         ScopeChanges(
           scope = scope,
@@ -186,6 +96,144 @@ class ListBackedSyncService(
         )
     }
   }
+
+  private suspend fun pageOrganizations(scope: SyncScope, params: PageParams): ScopeChanges =
+    organizationService
+      .ListOrganizations(
+        ListOrganizationsRequest(
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+        )
+      )
+      .let {
+        scopeChanges(
+          scope,
+          ScopeRecords(organizations = it.organizations),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private suspend fun pageLibraries(scope: SyncScope, params: PageParams): ScopeChanges =
+    libraryService
+      .ListLibraries(
+        ListLibrariesRequest(
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+        )
+      )
+      .let {
+        scopeChanges(
+          scope,
+          ScopeRecords(libraries = it.libraries),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private suspend fun pageSurveyOverviews(
+    scope: SyncScope,
+    params: PageParams,
+    includeDefinitions: Boolean,
+  ): ScopeChanges =
+    surveyService
+      .ListSurveyOverviews(
+        ListSurveyOverviewsRequest(
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+        )
+      )
+      .let {
+        val definitions = if (includeDefinitions) definitionsOf(it.overviews) else emptyMap()
+        scopeChanges(
+          scope,
+          ScopeRecords(survey_overviews = it.overviews, survey_definitions = definitions),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private suspend fun pageEntities(
+    scope: SyncScope,
+    surveyId: String,
+    cursor: ScopeCursor,
+    params: PageParams,
+  ): ScopeChanges =
+    dataService
+      .ListEntities(
+        ListEntitiesRequest(
+          survey_id = surveyId,
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+          field_mask = cursor.field_mask,
+        )
+      )
+      .let {
+        scopeChanges(
+          scope,
+          ScopeRecords(entities = it.entities),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private suspend fun pageSubmissions(
+    scope: SyncScope,
+    surveyId: String,
+    params: PageParams,
+  ): ScopeChanges =
+    dataService
+      .ListSubmissions(
+        ListSubmissionsRequest(
+          survey_id = surveyId,
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+        )
+      )
+      .let {
+        scopeChanges(
+          scope,
+          ScopeRecords(submissions = it.submissions),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private suspend fun pageImpactEvents(scope: SyncScope, params: PageParams): ScopeChanges =
+    dataService
+      .ListImpactEvents(
+        ListImpactEventsRequest(
+          page_size = params.pageSize,
+          page_token = params.pageToken,
+          sync_token = params.syncToken,
+        )
+      )
+      .let {
+        scopeChanges(
+          scope,
+          ScopeRecords(impact_events = it.events),
+          it.next_page_token,
+          it.next_sync_token,
+        )
+      }
+
+  private fun scopeChanges(
+    scope: SyncScope,
+    records: ScopeRecords,
+    nextPageToken: String,
+    nextSyncToken: String,
+  ): ScopeChanges =
+    ScopeChanges(
+      scope = scope,
+      records = records,
+      next_page_token = nextPageToken,
+      next_sync_token = nextSyncToken,
+    )
 
   /**
    * The saved revisions of the [overviews] that aren't deleted, leaving out those that fail with a
@@ -196,16 +244,12 @@ class ListBackedSyncService(
   ): Map<String, GetSurveyResponse> = buildMap {
     for (overview in overviews) {
       if (overview.state == SurveyState.DELETED) continue
-      try {
-        put(
-          overview.survey_id,
-          surveyService.GetSurvey(GetSurveyRequest(survey_id = overview.survey_id)),
-        )
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: Throwable) {
-        scopeErrorCode(e) ?: throw e
-      }
+      runCatching { surveyService.GetSurvey(GetSurveyRequest(survey_id = overview.survey_id)) }
+        .onSuccess { put(overview.survey_id, it) }
+        .onFailure { e ->
+          if (e is CancellationException) throw e
+          scopeErrorCode(e) ?: throw e
+        }
     }
   }
 

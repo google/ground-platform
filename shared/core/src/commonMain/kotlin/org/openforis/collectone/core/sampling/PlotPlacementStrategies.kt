@@ -41,54 +41,75 @@ internal object PlotPlacementStrategies {
   }
 
   private fun validate(area: SamplingArea, design: SampleDesign): String? {
-    if (area.strata.isEmpty()) return "The sampling area is empty"
-    if (design.plotShape != PlotShape.POINT && !(design.plotSizeM > 0)) {
-      return "Plot size must be greater than 0 m"
-    }
-    when (val sub = design.subPlot) {
-      is SubPlotLayout.Grid -> {
-        if (sub.n < 1) return "Sub-plot grid size must be at least 1"
-        if (sub.n * sub.n > DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT) {
-          return "At most $DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT samples per plot are supported"
-        }
-        if (sub.spacingM < 0) return "Sub-plot spacing must not be negative"
+    val basicError =
+      when {
+        area.strata.isEmpty() -> "The sampling area is empty"
+        design.plotShape != PlotShape.POINT && !(design.plotSizeM > 0) ->
+          "Plot size must be greater than 0 m"
+        else -> null
       }
-      is SubPlotLayout.Random -> {
-        if (sub.count < 0) return "Sub-plot sample count must not be negative"
-        if (sub.count > DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT) {
-          return "At most $DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT samples per plot are supported"
+    return basicError
+      ?: validateSubPlot(design.subPlot)
+      ?: validateLayout(design.layout)
+      ?: validateEstimate(area, design)
+  }
+
+  private fun validateSubPlot(sub: SubPlotLayout): String? =
+    when (sub) {
+      is SubPlotLayout.Grid ->
+        when {
+          sub.n < 1 -> "Sub-plot grid size must be at least 1"
+          sub.n * sub.n > DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT ->
+            "At most $DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT samples per plot are supported"
+          sub.spacingM < 0 -> "Sub-plot spacing must not be negative"
+          else -> null
         }
-      }
+      is SubPlotLayout.Random ->
+        when {
+          sub.count < 0 -> "Sub-plot sample count must not be negative"
+          sub.count > DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT ->
+            "At most $DefaultSamplingEngine.MAX_SAMPLES_PER_PLOT samples per plot are supported"
+          else -> null
+        }
       SubPlotLayout.Center,
-      SubPlotLayout.None -> Unit
+      SubPlotLayout.None -> null
     }
-    when (val layout = design.layout) {
+
+  private fun validateLayout(layout: PlotLayout): String? =
+    when (layout) {
       is PlotLayout.SystematicGrid ->
-        if (!(layout.spacingM > 0)) return "Grid spacing must be greater than 0 m"
-      is PlotLayout.SimpleRandom -> {
-        if (layout.count < 0) return "Plot count must not be negative"
-        if (layout.minDistanceM < 0) return "Minimum distance must not be negative"
-      }
+        if (!(layout.spacingM > 0)) "Grid spacing must be greater than 0 m" else null
+      is PlotLayout.SimpleRandom ->
+        when {
+          layout.count < 0 -> "Plot count must not be negative"
+          layout.minDistanceM < 0 -> "Minimum distance must not be negative"
+          else -> null
+        }
       is PlotLayout.StratifiedRandom -> {
-        if (layout.totalCount < 0) return "Plot count must not be negative"
-        if (layout.minDistanceM < 0) return "Minimum distance must not be negative"
         val allocation = layout.allocation
-        if (allocation is Allocation.Custom && allocation.countsByStratum.values.any { it < 0 }) {
-          return "Plot counts per stratum must not be negative"
+        when {
+          layout.totalCount < 0 -> "Plot count must not be negative"
+          layout.minDistanceM < 0 -> "Minimum distance must not be negative"
+          allocation is Allocation.Custom && allocation.countsByStratum.values.any { it < 0 } ->
+            "Plot counts per stratum must not be negative"
+          else -> null
         }
       }
-      is PlotLayout.Cluster -> {
-        if (layout.clusterCount < 0) return "Cluster count must not be negative"
-        if (layout.plotsPerSide < 1) return "Plots per cluster side must be at least 1"
-        if (layout.plotSpacingM < 0) return "Plot spacing must not be negative"
-        if (layout.minDistanceM < 0) return "Minimum distance must not be negative"
-      }
+      is PlotLayout.Cluster ->
+        when {
+          layout.clusterCount < 0 -> "Cluster count must not be negative"
+          layout.plotsPerSide < 1 -> "Plots per cluster side must be at least 1"
+          layout.plotSpacingM < 0 -> "Plot spacing must not be negative"
+          layout.minDistanceM < 0 -> "Minimum distance must not be negative"
+          else -> null
+        }
     }
+
+  private fun validateEstimate(area: SamplingArea, design: SampleDesign): String? {
     val estimate = DefaultSamplingEngine.estimate(area, design).estimatedPlotCount
-    if (estimate > DefaultSamplingEngine.MAX_PLOTS) {
-      return "This design would produce about $estimate plots; the maximum is $DefaultSamplingEngine.MAX_PLOTS"
-    }
-    return null
+    return if (estimate > DefaultSamplingEngine.MAX_PLOTS) {
+      "This design would produce about $estimate plots; the maximum is $DefaultSamplingEngine.MAX_PLOTS"
+    } else null
   }
 
   internal fun place(
@@ -159,23 +180,29 @@ internal object PlotPlacementStrategies {
     return null
   }
 
+  private class RejectionSampleRequest(
+    val area: PreparedArea,
+    val bb: XyBounds,
+    val count: Int,
+    val rng: SplitMix64,
+    val hash: PointSpatialHash,
+    val minDistanceM: Double,
+    val isCancelled: () -> Boolean,
+  )
+
   /**
-   * Rejection-samples up to [count] centers inside the projected box [bb], accepting points for
-   * which [accept] returns a stratum index ≥ 0 and that respect [hash]. Returns null on success.
+   * Rejection-samples up to [request].count centers inside the projected box [request].bb,
+   * accepting points for which [accept] returns a stratum index ≥ 0 and that respect
+   * [request].hash. Returns null on success.
    */
   private inline fun rejectionSample(
-    area: PreparedArea,
-    bb: XyBounds,
-    count: Int,
-    rng: SplitMix64,
-    hash: PointSpatialHash,
-    minDistanceM: Double,
-    isCancelled: () -> Boolean,
+    request: RejectionSampleRequest,
     onPlaced: (placed: Int) -> Unit,
     accept: (lat: Double, lng: Double) -> Int,
     emit: (lat: Double, lng: Double, stratum: Int) -> Unit,
   ): PlaceOutcome? {
-    if (count == 0) return null
+    val count = request.count
+    val bb = request.bb
     val ll = DoubleArray(2)
     val maxAttempts = count.toLong() * DefaultSamplingEngine.MAX_ATTEMPTS_PER_PLOT
     var attempts = 0L
@@ -183,25 +210,25 @@ internal object PlotPlacementStrategies {
     while (placed < count) {
       if (attempts >= maxAttempts) {
         return PlaceOutcome.Failed(
-          if (minDistanceM > 0) {
-            "Cannot fit $count plots at least ${formatMeters(minDistanceM)} m apart in the " +
+          if (request.minDistanceM > 0) {
+            "Cannot fit $count plots at least ${formatMeters(request.minDistanceM)} m apart in the " +
               "sampling area (placed $placed after $attempts attempts)"
           } else {
             "Cannot place $count plots in the sampling area (placed $placed after $attempts attempts)"
           }
         )
       }
-      if (attempts % DefaultSamplingEngine.CHECK_INTERVAL == 0L && isCancelled())
+      if (attempts % DefaultSamplingEngine.CHECK_INTERVAL == 0L && request.isCancelled())
         return PlaceOutcome.Cancelled
       attempts++
-      val x = bb.minX + rng.nextDouble() * (bb.maxX - bb.minX)
-      val y = bb.minY + rng.nextDouble() * (bb.maxY - bb.minY)
-      area.projection.inverse(x, y, ll)
+      val x = bb.minX + request.rng.nextDouble() * (bb.maxX - bb.minX)
+      val y = bb.minY + request.rng.nextDouble() * (bb.maxY - bb.minY)
+      request.area.projection.inverse(x, y, ll)
       val lat = quantizeDegrees(ll[0])
       val lng = quantizeDegrees(ll[1])
       val stratum = accept(lat, lng)
-      if (stratum < 0 || hash.hasNeighborWithin(lat, lng)) continue
-      hash.insert(lat, lng)
+      if (stratum < 0 || request.hash.hasNeighborWithin(lat, lng)) continue
+      request.hash.insert(lat, lng)
       emit(lat, lng, stratum)
       placed++
       if (placed % DefaultSamplingEngine.CHECK_INTERVAL == 0) onPlaced(placed)
@@ -220,13 +247,15 @@ internal object PlotPlacementStrategies {
     val rng = SplitMix64(SplitMix64.derive(seed, STREAM_RANDOM))
     val hash = PointSpatialHash(area.index.bounds, layout.minDistanceM)
     return rejectionSample(
-      area,
-      area.xyBounds,
-      layout.count,
-      rng,
-      hash,
-      layout.minDistanceM,
-      isCancelled,
+      RejectionSampleRequest(
+        area,
+        area.xyBounds,
+        layout.count,
+        rng,
+        hash,
+        layout.minDistanceM,
+        isCancelled,
+      ),
       onPlaced = { onProgress(it.toDouble() / layout.count) },
       accept = { lat, lng -> area.stratumOf(lat, lng) },
       emit = { lat, lng, stratum -> out.add(lat, lng, stratum, -1) },
@@ -259,13 +288,7 @@ internal object PlotPlacementStrategies {
       val base = done
       val failure =
         rejectionSample(
-          area,
-          bb,
-          n,
-          rng,
-          hash,
-          layout.minDistanceM,
-          isCancelled,
+          RejectionSampleRequest(area, bb, n, rng, hash, layout.minDistanceM, isCancelled),
           onPlaced = { onProgress((base + it).toDouble() / total) },
           accept = { lat, lng -> if (area.stratumOf(lat, lng) == s) s else -1 },
           emit = { lat, lng, stratum -> out.add(lat, lng, stratum, -1) },
@@ -295,13 +318,15 @@ internal object PlotPlacementStrategies {
     var k = 0
     val failure =
       rejectionSample(
-        area,
-        area.xyBounds,
-        layout.clusterCount,
-        rng,
-        hash,
-        layout.minDistanceM,
-        isCancelled,
+        RejectionSampleRequest(
+          area,
+          area.xyBounds,
+          layout.clusterCount,
+          rng,
+          hash,
+          layout.minDistanceM,
+          isCancelled,
+        ),
         onPlaced = { onProgress(0.5 * it / layout.clusterCount) },
         accept = { lat, lng -> area.stratumOf(lat, lng) },
         emit = { lat, lng, _ ->

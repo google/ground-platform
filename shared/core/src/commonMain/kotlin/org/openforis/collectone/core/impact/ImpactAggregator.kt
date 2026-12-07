@@ -54,6 +54,17 @@ package org.openforis.collectone.core.impact
  * Runs in O(n log n) in the number of features, so clients can recompute on every change.
  */
 object ImpactAggregator {
+  private data class OrganizationAggregates(
+    val rows: List<ImpactAggregateRow>,
+    val winners: Map<String, List<FeatureRef>>,
+    val concepts: Map<String, Map<String, ImpactConcept>>,
+  )
+
+  private data class CountryAggregates(
+    val rows: List<ImpactAggregateRow>,
+    val suppressedCount: Int,
+  )
+
   fun run(input: ImpactInput, config: ImpactConfig = ImpactConfig()): ImpactRunResult {
     val conceptsById = firstById(input.concepts) { it.id }
     val organizationsById = firstById(input.organizations) { it.id }
@@ -79,11 +90,60 @@ object ImpactAggregator {
     }
 
     val rows = mutableListOf<ImpactAggregateRow>()
+    rows += surveyScopeRows(surveys, featuresBySurvey, attributions, config)
 
+    val orgAggregates = organizationScopeRows(surveys, featuresBySurvey, attributions, config)
+    rows += orgAggregates.rows
+
+    // Platform-wide scopes: opted-out organizations never contribute.
+    val eligible = surveys.indices.filter { surveys[it].isPlatformEligible }
+    val eligibleSurveys = eligible.map { surveys[it] }
+    val globalWinners = dedup(eligible.flatMap { featuresBySurvey[it] })
+
+    val countryAggregates = countryScopeRows(globalWinners, config)
+    rows += countryAggregates.rows
+
+    rows +=
+      globalScopeRows(
+        eligibleSurveys,
+        globalWinners,
+        attributions,
+        orgAggregates.winners,
+        orgAggregates.concepts,
+        surveys,
+        config,
+      )
+
+    val cells = cellAggregation(globalWinners, config)
+    rows += cells.rows
+
+    return ImpactRunResult(
+      rows = rows,
+      diagnostics =
+        ImpactDiagnostics(
+          skippedLinks = skippedLinks,
+          unnormalizableValues =
+            unnormalizable.sortedWith(
+              compareBy({ it.surveyId }, { it.entityId }, { it.conceptId })
+            ),
+          suppressedCellCount = cells.suppressedCellCount,
+          suppressedCellFeatureCount = cells.suppressedCellFeatureCount,
+          suppressedCountryCount = countryAggregates.suppressedCount,
+        ),
+      attributions = attributions,
+    )
+  }
+
+  private fun surveyScopeRows(
+    surveys: List<SurveyContext>,
+    featuresBySurvey: List<List<FeatureRef>>,
+    attributions: Map<String, ImpactAttribution>,
+    config: ImpactConfig,
+  ): List<ImpactAggregateRow> = buildList {
     // Survey scope: everything the survey links, including SENSITIVE and organization concepts.
     for ((i, survey) in surveys.withIndex()) {
       val winners = dedup(featuresBySurvey[i])
-      rows +=
+      addAll(
         scopeRows(
           ImpactScopeType.SURVEY,
           survey.id,
@@ -93,13 +153,22 @@ object ImpactAggregator {
           listOf(survey),
           listOf(attributions.getValue(survey.id)),
         )
+      )
     }
+  }
 
+  private fun organizationScopeRows(
+    surveys: List<SurveyContext>,
+    featuresBySurvey: List<List<FeatureRef>>,
+    attributions: Map<String, ImpactAttribution>,
+    config: ImpactConfig,
+  ): OrganizationAggregates {
     // Organization scope: all the organization's surveys, deduplicated together.
     val surveyIndicesByOrganization =
       surveys.indices
         .mapNotNull { index -> surveys[index].survey.organizationId?.let { it to index } }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })
+    val rows = mutableListOf<ImpactAggregateRow>()
     val organizationWinners = HashMap<String, List<FeatureRef>>()
     val organizationConcepts = HashMap<String, Map<String, ImpactConcept>>()
     for (organizationId in surveyIndicesByOrganization.keys.sorted()) {
@@ -120,18 +189,20 @@ object ImpactAggregator {
           organizationSurveys.map { attributions.getValue(it.id) },
         )
     }
+    return OrganizationAggregates(rows, organizationWinners, organizationConcepts)
+  }
 
-    // Platform-wide scopes: opted-out organizations never contribute.
-    val eligible = surveys.indices.filter { surveys[it].isPlatformEligible }
-    val eligibleSurveys = eligible.map { surveys[it] }
-    val globalWinners = dedup(eligible.flatMap { featuresBySurvey[it] })
-
+  private fun countryScopeRows(
+    globalWinners: List<FeatureRef>,
+    config: ImpactConfig,
+  ): CountryAggregates {
     // Country scope: global winners grouped by country, so each plot counts in one country.
     val winnersByCountry = HashMap<String, MutableList<FeatureRef>>()
     for (winner in globalWinners) {
       val country = countryOf(winner) ?: continue
       winnersByCountry.getOrPut(country) { mutableListOf() } += winner
     }
+    val rows = mutableListOf<ImpactAggregateRow>()
     var suppressedCountryCount = 0
     for (country in winnersByCountry.keys.sorted()) {
       val winners = winnersByCountry.getValue(country)
@@ -144,58 +215,44 @@ object ImpactAggregator {
             metric = ImpactMetric.FEATURES,
             suppressed = true,
           )
-        continue
+      } else {
+        val contributing = winners.map { it.survey }.distinctBy { it.id }
+        rows +=
+          scopeRows(
+            ImpactScopeType.COUNTRY,
+            country,
+            winners,
+            platformConcepts(unionConcepts(contributing)),
+            config,
+            surveys = null,
+            attributions = null,
+          )
       }
-      val contributing = winners.map { it.survey }.distinctBy { it.id }
-      rows +=
-        scopeRows(
-          ImpactScopeType.COUNTRY,
-          country,
-          winners,
-          platformConcepts(unionConcepts(contributing)),
-          config,
-          surveys = null,
-          attributions = null,
-        )
     }
-
-    // Global scope.
-    val globalScope = ImpactScopeType.GLOBAL
-    val globalRows =
-      scopeRows(
-        globalScope,
-        "",
-        globalWinners,
-        platformConcepts(unionConcepts(eligibleSurveys)),
-        config,
-        eligibleSurveys,
-        eligibleSurveys
-          .filter { survey -> survey.survey.purposes.any { it.isGlobal } }
-          .map { attributions.getValue(it.id) },
-        suggested = organizationSuggestedRows(organizationWinners, organizationConcepts, surveys),
-      )
-    rows += globalRows
-
-    // Cell scope.
-    val cells = cellAggregation(globalWinners, config)
-    rows += cells.rows
-
-    return ImpactRunResult(
-      rows = rows,
-      diagnostics =
-        ImpactDiagnostics(
-          skippedLinks = skippedLinks,
-          unnormalizableValues =
-            unnormalizable.sortedWith(
-              compareBy({ it.surveyId }, { it.entityId }, { it.conceptId })
-            ),
-          suppressedCellCount = cells.suppressedCellCount,
-          suppressedCellFeatureCount = cells.suppressedCellFeatureCount,
-          suppressedCountryCount = suppressedCountryCount,
-        ),
-      attributions = attributions,
-    )
+    return CountryAggregates(rows, suppressedCountryCount)
   }
+
+  private fun globalScopeRows(
+    eligibleSurveys: List<SurveyContext>,
+    globalWinners: List<FeatureRef>,
+    attributions: Map<String, ImpactAttribution>,
+    organizationWinners: Map<String, List<FeatureRef>>,
+    organizationConcepts: Map<String, Map<String, ImpactConcept>>,
+    surveys: List<SurveyContext>,
+    config: ImpactConfig,
+  ): List<ImpactAggregateRow> =
+    scopeRows(
+      ImpactScopeType.GLOBAL,
+      "",
+      globalWinners,
+      platformConcepts(unionConcepts(eligibleSurveys)),
+      config,
+      eligibleSurveys,
+      eligibleSurveys
+        .filter { survey -> survey.survey.purposes.any { it.isGlobal } }
+        .map { attributions.getValue(it.id) },
+      suggested = organizationSuggestedRows(organizationWinners, organizationConcepts, surveys),
+    )
 
   private fun featureRef(
     survey: SurveyContext,
@@ -204,15 +261,14 @@ object ImpactAggregator {
   ): FeatureRef {
     val numbers = HashMap<String, Double>()
     for (concept in survey.concepts.values) {
-      if (
-        concept.aggregation != ImpactAggregation.SUM &&
-          concept.aggregation != ImpactAggregation.MEAN
-      ) {
-        continue
-      }
-      val value = feature.values[concept.id] ?: continue
-      normalizeNumber(survey.id, feature.entityId, concept, value, unnormalizable)?.let {
-        numbers[concept.id] = it
+      val isNumeric =
+        concept.aggregation == ImpactAggregation.SUM ||
+          concept.aggregation == ImpactAggregation.MEAN
+      val value = if (isNumeric) feature.values[concept.id] else null
+      if (value != null) {
+        normalizeNumber(survey.id, feature.entityId, concept, value, unnormalizable)?.let {
+          numbers[concept.id] = it
+        }
       }
     }
     return FeatureRef(

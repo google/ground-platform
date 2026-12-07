@@ -86,21 +86,27 @@ object DefaultSamplingEngine : SamplingEngine {
     design: SampleDesign,
     onProgress: (Double) -> Unit,
     isCancelled: () -> Boolean,
+  ): SamplingResult =
+    when (
+      val p =
+        PlotPlacementStrategies.place(
+          area,
+          design,
+          { onProgress(it * PLACEMENT_SHARE) },
+          isCancelled,
+        )
+    ) {
+      is PlotPlacementStrategies.PlaceOutcome.Placed ->
+        materializePlots(p.placement, onProgress, isCancelled)
+      is PlotPlacementStrategies.PlaceOutcome.Failed -> SamplingResult.Failure(p.message)
+      PlotPlacementStrategies.PlaceOutcome.Cancelled -> SamplingResult.Cancelled
+    }
+
+  private fun materializePlots(
+    placement: Placement,
+    onProgress: (Double) -> Unit,
+    isCancelled: () -> Boolean,
   ): SamplingResult {
-    val placement =
-      when (
-        val p =
-          PlotPlacementStrategies.place(
-            area,
-            design,
-            { onProgress(it * PLACEMENT_SHARE) },
-            isCancelled,
-          )
-      ) {
-        is PlotPlacementStrategies.PlaceOutcome.Placed -> p.placement
-        is PlotPlacementStrategies.PlaceOutcome.Failed -> return SamplingResult.Failure(p.message)
-        PlotPlacementStrategies.PlaceOutcome.Cancelled -> return SamplingResult.Cancelled
-      }
     val n = placement.size
     val plots = ArrayList<GeneratedPlot>(n)
     for (i in 0 until n) {

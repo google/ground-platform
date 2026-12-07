@@ -51,14 +51,15 @@ object SampleEncoding {
    */
   fun decodeSamples(value: String): List<GeoCoord>? {
     if (value.isBlank()) return emptyList()
-    return value.split(';').map { point ->
-      val parts = point.trim().split(WHITESPACE)
-      if (parts.size !in 2..4) return null
-      val lat = parts[0].toDoubleOrNull() ?: return null
-      val lng = parts[1].toDoubleOrNull() ?: return null
-      if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return null
-      GeoCoord(lat, lng)
-    }
+    return value.split(';').map { point -> decodeSamplePoint(point) ?: return null }
+  }
+
+  private fun decodeSamplePoint(point: String): GeoCoord? {
+    val parts = point.trim().split(WHITESPACE)
+    val lat = parts.getOrNull(0)?.toDoubleOrNull() ?: return null
+    val lng = parts.getOrNull(1)?.toDoubleOrNull() ?: return null
+    val valid = parts.size in 2..4 && lat in -90.0..90.0 && lng in -180.0..180.0
+    return if (valid) GeoCoord(lat, lng) else null
   }
 
   /** Decodes space-separated sample IDs. */

@@ -183,14 +183,15 @@ object PlotGeometry {
       if (attempts++ >= maxAttempts) {
         // Degenerate (e.g. sub-centimeter) plots: fall back to the center, which is inside.
         out.add(center)
-        continue
+      } else {
+        val east = (2 * rng.nextDouble() - 1) * h
+        val north = (2 * rng.nextDouble() - 1) * h
+        val lat = quantizeDegrees(frame.lat(north))
+        val lng = quantizeDegrees(frame.lng(east))
+        if (ring == null || ring.contains(lat, lng)) {
+          out.add(GeoCoord(lat, lng))
+        }
       }
-      val east = (2 * rng.nextDouble() - 1) * h
-      val north = (2 * rng.nextDouble() - 1) * h
-      val lat = quantizeDegrees(frame.lat(north))
-      val lng = quantizeDegrees(frame.lng(east))
-      if (ring != null && !ring.contains(lat, lng)) continue
-      out.add(GeoCoord(lat, lng))
     }
     return out
   }

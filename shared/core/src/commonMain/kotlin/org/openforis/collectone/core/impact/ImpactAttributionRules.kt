@@ -51,30 +51,21 @@ private val PARTNER_OUTCOMES =
  */
 internal fun attributionBasis(survey: ImpactSurvey, config: ImpactConfig): AttributionBasis {
   val outcome = survey.outcome.orEmpty()
-  if (outcome.any { it in OFFICIAL_OUTCOMES }) return AttributionBasis.OFFICIAL_SUBMISSION
-  if (
-    survey.events.any { it.kind == ImpactEventKind.PARTNER_PUSH } ||
-      outcome.any { it in PARTNER_OUTCOMES }
-  ) {
-    return AttributionBasis.PARTNER_USE
-  }
   val enabledProfiles = survey.purposes.flatMapTo(HashSet()) { it.exportProfileIds }
-  if (
+  return when {
+    outcome.any { it in OFFICIAL_OUTCOMES } -> AttributionBasis.OFFICIAL_SUBMISSION
+    survey.events.any { it.kind == ImpactEventKind.PARTNER_PUSH } ||
+      outcome.any { it in PARTNER_OUTCOMES } -> AttributionBasis.PARTNER_USE
     survey.events.any {
       it.kind == ImpactEventKind.EXPORT &&
         it.exportProfileId != null &&
         it.exportProfileId in enabledProfiles
-    }
-  ) {
-    return AttributionBasis.PURPOSE_EXPORT
+    } -> AttributionBasis.PURPOSE_EXPORT
+    survey.purposes.isEmpty() && survey.features.size < config.exploratoryMaxFeatures ->
+      AttributionBasis.EXPLORATORY
+    survey.features.isNotEmpty() || survey.submissionCount > 0 -> AttributionBasis.DATA_COLLECTED
+    else -> AttributionBasis.EXPLORATORY
   }
-  if (survey.purposes.isEmpty() && survey.features.size < config.exploratoryMaxFeatures) {
-    return AttributionBasis.EXPLORATORY
-  }
-  if (survey.features.isNotEmpty() || survey.submissionCount > 0) {
-    return AttributionBasis.DATA_COLLECTED
-  }
-  return AttributionBasis.EXPLORATORY
 }
 
 /**
