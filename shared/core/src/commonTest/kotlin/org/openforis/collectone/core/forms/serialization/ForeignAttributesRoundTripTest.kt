@@ -383,6 +383,102 @@ class ForeignAttributesRoundTripTest {
   }
 
   @Test
+  fun testUnprefixedUnknownBindAttributesRoundTrip() {
+    val xml =
+      form(
+        rootNamespaces = """xmlns:acme="$acmeNamespace"""",
+        binds =
+          """
+          <bind id="b_notes" nodeset="/data/notes" type="string" required="true()" saveIncomplete="true()" acme:hint-style="bold" customFlag=""/>
+          """,
+      )
+
+    val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
+    val notes = formDef.binding("notes")
+    assertEquals("true()", notes.required_expression)
+    assertEquals(
+      listOf(
+        ForeignAttribute("", "saveIncomplete", "true()"),
+        ForeignAttribute(acmeNamespace, "acme:hint-style", "bold"),
+        ForeignAttribute("", "customFlag", ""),
+      ),
+      notes.foreign_attributes,
+    )
+
+    val outXml = assertStableRoundTrip(formDef)
+    val bind = parseXml(outXml).bind("/data/notes")
+    assertEquals("true()", bind.attrExact("saveIncomplete"))
+    assertEquals("bold", bind.attrExact("acme:hint-style"))
+    assertEquals("", bind.attrExact("customFlag"))
+    assertNull(bind.attrExact("id"))
+    assertEquals(
+      listOf("saveIncomplete", "acme:hint-style", "customFlag"),
+      bind.attributes.keys.toList().takeLast(3),
+    )
+
+    // Survives TextProto and ProtoJSON serialization without losing empty namespace_uri.
+    val viaTextProto =
+      TextProtoSerializer.deserializeFormDef(TextProtoSerializer.serializeFormDef(formDef))
+    val viaJson =
+      ProtoJsonSerializer.deserializeFormDef(ProtoJsonSerializer.serializeFormDef(viaTextProto))
+    assertEquals(formDef, viaJson)
+  }
+
+  @Test
+  fun testUploadMaxPixelsFallbackHonorsBindPrecedenceAndNamespaces() {
+    val xml =
+      """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:orx="http://openrosa.org/xforms" xmlns:acme="$acmeNamespace">
+        <h:head>
+          <h:title>Upload max-pixels</h:title>
+          <model odk:xforms-version="1.0.0">
+            <instance>
+              <data id="upload_max_pixels">
+                <from_odk/>
+                <from_custom_prefix/>
+                <from_unprefixed/>
+                <bind_wins/>
+                <foreign_ignored/>
+              </data>
+            </instance>
+            <bind nodeset="/data/from_odk" type="binary"/>
+            <bind nodeset="/data/from_custom_prefix" type="binary"/>
+            <bind nodeset="/data/from_unprefixed" type="binary"/>
+            <bind nodeset="/data/bind_wins" type="binary" orx:max-pixels="1024"/>
+            <bind nodeset="/data/foreign_ignored" type="binary"/>
+          </model>
+        </h:head>
+        <h:body>
+          <upload ref="/data/from_odk" mediatype="image/*" odk:max-pixels="2048"><label>ODK</label></upload>
+          <group xmlns:openrosa="$OPENROSA_XFORMS_NAMESPACE">
+            <upload ref="/data/from_custom_prefix" mediatype="image/*" openrosa:max-pixels="1600"><label>Custom</label></upload>
+          </group>
+          <upload ref="/data/from_unprefixed" mediatype="image/*" max-pixels="800"><label>Unprefixed</label></upload>
+          <upload ref="/data/bind_wins" mediatype="image/*" odk:max-pixels="4096"><label>Bind wins</label></upload>
+          <upload ref="/data/foreign_ignored" mediatype="image/*" acme:max-pixels="512"><label>Foreign</label></upload>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+
+    val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
+    assertEquals(2048, formDef.binding("from_odk").max_pixels)
+    assertEquals(1600, formDef.binding("from_custom_prefix").max_pixels)
+    assertEquals(800, formDef.binding("from_unprefixed").max_pixels)
+    assertEquals(1024, formDef.binding("bind_wins").max_pixels)
+    assertEquals(0, formDef.binding("foreign_ignored").max_pixels)
+
+    val outXml = assertStableRoundTrip(formDef)
+    val root = parseXml(outXml)
+    assertEquals("2048", root.bind("/data/from_odk").attrExact("orx:max-pixels"))
+    assertEquals("1600", root.bind("/data/from_custom_prefix").attrExact("orx:max-pixels"))
+    assertEquals("800", root.bind("/data/from_unprefixed").attrExact("orx:max-pixels"))
+    assertEquals("1024", root.bind("/data/bind_wins").attrExact("orx:max-pixels"))
+    assertNull(root.bind("/data/foreign_ignored").attrExact("orx:max-pixels"))
+  }
+
+  @Test
   fun testForeignAttributesSurviveXmlTextProtoJsonChain() {
     val xml =
       form(

@@ -187,21 +187,15 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
             """+ /h:html/h:head/model/@odk:xforms-version="1.0.0"""",
             // <meta> is written last in the primary instance; no node is added or removed.
             """~ /h:html/h:head/model/instance/data[id=bio_monitoring] child order: [meta, plot_center, canopy_cover, plot_photo, plot_count, subplot_group] -> [plot_center, canopy_cover, plot_photo, plot_count, subplot_group, meta]""",
+            // The ODK XForms spec ("Bind Attributes") puts `orx:max-pixels` on <bind>; an
+            // author-provided `max-pixels` on <upload> is read into `FieldBinding.max_pixels`
+            // (when <bind> omits it) and written at the canonical spec location.
+            """+ /h:html/h:head/model/bind[nodeset=/data/plot_photo]/@orx:max-pixels="2048"""",
+            """- /h:html/h:body/upload[ref=/data/plot_photo]/@odk:max-pixels="2048"""",
             // Whole numbers are written without a fraction; the value is the same.
             """~ /h:html/h:body/input[ref=/data/plot_center]/@accuracyThreshold: "5.0" -> "5"""",
             """~ /h:html/h:body/input[ref=/data/plot_center]/@unacceptableAccuracyThreshold: "15.0" -> "15"""",
-          ),
-        knownLosses =
-          listOf(
-            // `max-pixels` is read on <bind> only (as `orx:max-pixels`, where the ODK XForms spec
-            // puts it). On a body control it is dropped like any other attribute the body parser
-            // does not model.
-            KnownLoss(
-              name = "upload-max-pixels-attribute",
-              differences =
-                listOf("""- /h:html/h:body/upload[ref=/data/plot_photo]/@odk:max-pixels="2048""""),
-            )
-          ),
+          )
       ),
     "5. Encrypted Longitudinal Entity Tracking Form with Actions" to
       AcceptedDifferences(
@@ -219,8 +213,9 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
           ),
         knownLosses =
           listOf(
-            // ProtoForms has no field for the ODK Entities spec version a form declares, so no
-            // reader or writer handles the attribute.
+            // Requires a `.proto` field on `ModelDef` (e.g. `entities_version` or
+            // `foreign_attributes`). `ModelDef.custom_extensions` is `google.protobuf.Any`, which
+            // is excluded by client codecs and `ProtoFormsBoundaryTest`.
             KnownLoss(
               name = "model-entities-version",
               differences =
@@ -237,10 +232,12 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
           ),
         knownLosses =
           listOf(
-            // The tag is read from several spellings and always written as `jr:smsTag`, so a tool
-            // that reads the input spelling no longer finds it. Neither spelling is the one in the
-            // ODK XForms spec ("Compact Record Representation"), which puts `odk:tag` on the
-            // instance node.
+            // `FieldBinding.sms_tag` stores the tag value, not which input attribute spelling
+            // carried it (`jr:tag`, `jr:smsTag`, `odk:tag`, `tag`, `smsTag`), and always writes
+            // `jr:smsTag`. Neither spelling matches the ODK XForms spec ("Compact Record
+            // Representation"), which puts `odk:tag` on the instance node; preserving the source
+            // spelling requires a `.proto` field (or migrating compact SMS output to instance-node
+            // `odk:tag`).
             KnownLoss(
               name = "bind-sms-tag-attribute-renamed",
               differences =
@@ -262,14 +259,16 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
           ),
         knownLosses =
           listOf(
-            // The version the form declares is not read; the serializer always writes 1.0.0.
+            // Requires a `.proto` field on `ModelDef` (e.g. `xforms_version`); `FormDef.version`
+            // holds `<data version>`, so the serializer currently emits `"1.0.0"`.
             KnownLoss(
               name = "model-xforms-version-overwritten",
               differences =
                 listOf("""~ /h:html/h:head/model/@odk:xforms-version: "1.2.0" -> "1.0.0""""),
             ),
-            // Only the default form and `short`, `guidance`, `image`, `big-image`, `audio`, and
-            // `video` are modeled; a <value> with any other `form` is dropped.
+            // Requires a `.proto` field on `LocalizedString` (e.g. `map<string, string>
+            // extra_forms`); only the default form and `short`, `guidance`, `image`, `big-image`,
+            // `audio`, and `video` are modeled in `translation.proto`.
             KnownLoss(
               name = "itext-value-unknown-form",
               differences =
@@ -277,16 +276,8 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
                   """- /h:html/h:head/model/itext/translation[lang=English]/text[id=asset_code:label]/value[form=markdown]"""
                 ),
             ),
-            // Unknown <bind> attributes are kept as foreign attributes only when they are in a
-            // namespace ProtoForms does not model; unprefixed ones are dropped.
-            KnownLoss(
-              name = "bind-unprefixed-unknown-attribute",
-              differences =
-                listOf(
-                  """- /h:html/h:head/model/bind[nodeset=/data/asset_code]/@saveIncomplete="true()""""
-                ),
-            ),
-            // `barcode` is read as a string and the original type name is not kept.
+            // Requires a `.proto` schema addition (`DataType.TYPE_BARCODE` in `types.proto` or a
+            // raw type field on `FieldBinding`); `barcode` currently maps to `TYPE_STRING`.
             KnownLoss(
               name = "bind-type-barcode",
               differences =
@@ -294,13 +285,17 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
                   """~ /h:html/h:head/model/bind[nodeset=/data/asset_code]/@type: "barcode" -> "string""""
                 ),
             ),
-            // The body parser reads a fixed list of control attributes and drops the rest.
+            // Requires `repeated ForeignAttribute foreign_attributes` on `ControlDef` (and
+            // similarly `GroupDef` / `RepeatDef`) in `view_def.proto`. Only `FieldBinding` carries
+            // `foreign_attributes`; `ControlDef.custom_extensions` is `google.protobuf.Any`, which
+            // is excluded by client codecs and `ProtoFormsBoundaryTest`.
             KnownLoss(
               name = "control-unknown-attribute",
               differences = listOf("""- /h:html/h:body/input[ref=/data/asset_code]/@rows="3""""),
             ),
-            // Body elements other than the modeled controls, groups, and repeats are skipped, with
-            // everything inside them.
+            // Requires a `.proto` schema addition in `view_def.proto` (e.g. a raw XML variant on
+            // `ViewComponent.component` or `ControlType.CONTROL_SECRET`); unmodeled body elements
+            // are currently skipped with their subtree.
             KnownLoss(
               name = "body-unknown-element",
               differences = listOf("""- /h:html/h:body/secret[ref=/data/access_pin]"""),
@@ -336,11 +331,12 @@ private val RECORD_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
   )
 
 /**
- * A form built from constructs ProtoForms does not model, so that each one's loss is recorded in
+ * A form built from constructs ProtoForms does not model directly, so that any loss is recorded in
  * [FORM_ACCEPTED_DIFFERENCES] instead of going unseen: a declared `odk:xforms-version` other than
  * the one the serializer writes, an itext `<value>` with an unknown `form`, an unprefixed unknown
- * `<bind>` attribute, the `barcode` bind type, an unknown control attribute, and a body element
- * that is not a modeled control (`<secret>`, a W3C XForms 1.0 form control).
+ * `<bind>` attribute (`saveIncomplete`, now preserved via `FieldBinding.foreign_attributes`), the
+ * `barcode` bind type, an unknown control attribute, and a body element that is not a modeled
+ * control (`<secret>`, a W3C XForms 1.0 form control).
  *
  * The translation is marked `default="true()"` on purpose. Without it the serializer adds the
  * attribute, and the second parse then differs from the first (`is_default`), which fails the

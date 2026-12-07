@@ -412,6 +412,9 @@ class XFormsDataDrivenRoundTripTest {
             assertEquals(5.0, rangeCtrl?.range_config?.step)
             assertEquals(10.0, rangeCtrl?.range_config?.tick_interval)
 
+            val photoBind = form.model?.bindings?.first { it.field_path == "plot_photo" }
+            assertEquals(2048, photoBind?.max_pixels)
+
             val groupComp = form.view?.components?.get(3)?.group
             assertNotNull(groupComp)
             assertEquals("field-list", groupComp.appearance)
@@ -530,6 +533,11 @@ class XFormsDataDrivenRoundTripTest {
           verify = { form ->
             assertEquals("asset_check", form.form_id)
             assertEquals(3, form.model?.bindings?.size)
+            val assetBind = form.model?.bindings?.first { it.field_path == "asset_code" }
+            assertEquals(
+              listOf("saveIncomplete" to "true()"),
+              assetBind?.foreign_attributes?.map { it.qualified_name to it.value_ },
+            )
             // <secret> is not a modeled control, so only two of the three controls are read.
             assertEquals(2, form.view?.components?.size)
           },

@@ -60,14 +60,10 @@ internal object FormDefXmlDeserializer {
     val modelActions = parseModelActions(modelEl, header.rootName, bindIdToNodeset)
 
     // Parse view hierarchy (<h:body>) first so we can infer Repeat/Select types and control
-    // bindings.
-    val parsedBody = parseBody(body, header.rootName, bindIdToNodeset)
-    val bindings =
-      upgradeSelectBindingTypes(
-        rawBindings = rawBindings,
-        selectOnePaths = parsedBody.selectOnePaths,
-        selectMultiplePaths = parsedBody.selectMultiplePaths,
-      )
+    // bindings (including `<upload max-pixels>` fallback when absent on `<bind>`).
+    val rootNamespaces = XFormsModelParser.inScopeNamespaces(listOf(root))
+    val parsedBody = parseBody(body, header.rootName, bindIdToNodeset, rootNamespaces)
+    val bindings = upgradeBindingsFromBody(rawBindings = rawBindings, parsedBody = parsedBody)
     val bindingTypeMap = bindings.associate { it.field_path to it.type }
     val entities =
       XFormsModelParser.parseEntityDeclarations(header.rootEl?.firstChildNamed("meta"), bindings)
@@ -152,10 +148,12 @@ internal object FormDefXmlDeserializer {
     bodyEl: XmlElement?,
     rootName: String,
     bindIdToNodeset: Map<String, String>,
+    rootNamespaces: Map<String, String>,
   ): ParsedBody {
     val repeatPaths = mutableSetOf<String>()
     val selectOnePaths = mutableSetOf<String>()
     val selectMultiplePaths = mutableSetOf<String>()
+    val uploadMaxPixels = mutableMapOf<String, Int>()
     val viewDef =
       bodyEl?.let {
         XFormsBodyParser.parseViewDef(
@@ -165,26 +163,33 @@ internal object FormDefXmlDeserializer {
           repeatPaths = repeatPaths,
           selectOnePaths = selectOnePaths,
           selectMultiplePaths = selectMultiplePaths,
+          uploadMaxPixels = uploadMaxPixels,
+          inheritedNamespaces = rootNamespaces,
         )
       } ?: ViewDef()
-    return ParsedBody(viewDef, repeatPaths, selectOnePaths, selectMultiplePaths)
+    return ParsedBody(viewDef, repeatPaths, selectOnePaths, selectMultiplePaths, uploadMaxPixels)
   }
 
-  // Upgrade binding types based on UI controls (e.g. select1 -> TYPE_SELECT_ONE, select ->
-  // TYPE_SELECT_MULTIPLE).
-  private fun upgradeSelectBindingTypes(
+  // Upgrade binding types (e.g. select1 -> TYPE_SELECT_ONE, select -> TYPE_SELECT_MULTIPLE) and
+  // preserve `<upload>` `max-pixels` fallback when `<bind>` does not specify one.
+  private fun upgradeBindingsFromBody(
     rawBindings: List<FieldBinding>,
-    selectOnePaths: Set<String>,
-    selectMultiplePaths: Set<String>,
+    parsedBody: ParsedBody,
   ): List<FieldBinding> = rawBindings.map { binding ->
     val updatedType =
       when {
         !isUpgradeableSelectType(binding.type) -> binding.type
-        binding.field_path in selectOnePaths -> DataType.TYPE_SELECT_ONE
-        binding.field_path in selectMultiplePaths -> DataType.TYPE_SELECT_MULTIPLE
+        binding.field_path in parsedBody.selectOnePaths -> DataType.TYPE_SELECT_ONE
+        binding.field_path in parsedBody.selectMultiplePaths -> DataType.TYPE_SELECT_MULTIPLE
         else -> binding.type
       }
-    binding.copy(type = updatedType)
+    val updatedMaxPixels =
+      if (binding.max_pixels > 0) {
+        binding.max_pixels
+      } else {
+        parsedBody.uploadMaxPixels[binding.field_path] ?: 0
+      }
+    binding.copy(type = updatedType, max_pixels = updatedMaxPixels)
   }
 
   private fun isUpgradeableSelectType(type: DataType): Boolean =
@@ -235,5 +240,6 @@ internal object FormDefXmlDeserializer {
     val repeatPaths: Set<String>,
     val selectOnePaths: Set<String>,
     val selectMultiplePaths: Set<String>,
+    val uploadMaxPixels: Map<String, Int>,
   )
 }

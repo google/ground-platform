@@ -260,13 +260,40 @@ internal object XFormsModelParser {
   }
 
   /**
-   * Returns [bindEl]'s attributes in namespaces ProtoForms doesn't model, in document order, so
-   * they round-trip as `FieldBinding.foreign_attributes` (e.g. `collectone:concept`, see
-   * `docs/technical/model/library/01-concepts.md`, "Linking Form Fields").
+   * Unprefixed `<bind>` attributes consumed directly by ProtoForms (`indexBindNodesets` and
+   * [parseFieldBinding]). Any other unprefixed attribute on `<bind>` (for example `saveIncomplete`)
+   * is preserved in `FieldBinding.foreign_attributes` with an empty `namespace_uri`.
+   */
+  private val MODELED_UNPREFIXED_BIND_ATTRS: Set<String> =
+    setOf(
+      "id",
+      "nodeset",
+      "ref",
+      "type",
+      "readonly",
+      "relevant",
+      "calculate",
+      "constraint",
+      "required",
+      "constraintMsg",
+      "requiredMsg",
+      "smsTag",
+      "tag",
+      "saveto",
+      "max-pixels",
+      "preload",
+      "preloadParams",
+    )
+
+  /**
+   * Returns [bindEl]'s unmodeled attributes in document order so they round-trip as
+   * `FieldBinding.foreign_attributes` (e.g. `collectone:concept`, see
+   * `docs/technical/model/library/01-concepts.md`, "Linking Form Fields", and unprefixed unknown
+   * attributes such as `saveIncomplete`).
    *
-   * Not foreign:
-   * - Unprefixed attributes. Namespaces in XML 1.0, section 6.2: they are in no namespace and are
-   *   interpreted by the element (`nodeset`, `type`, `required`, ...).
+   * Not preserved here:
+   * - Modeled unprefixed attributes in [MODELED_UNPREFIXED_BIND_ATTRS] (`nodeset`, `type`,
+   *   `required`, ...), which are read into typed `FieldBinding` fields.
    * - Namespace declarations (`xmlns`, `xmlns:*`). The serializer re-declares the namespaces it
    *   needs on the root element.
    * - Attributes in [MODELED_XFORMS_NAMESPACES] (XForms, `jr`, `odk`, `orx`, `entities`, `h`, `ev`,
@@ -275,24 +302,38 @@ internal object XFormsModelParser {
    * - Undeclared [CONVENTIONAL_XFORMS_PREFIXES] (e.g. `jr:` without `xmlns:jr`), treated as their
    *   conventional namespace.
    *
-   * Any other prefix without an in-scope declaration is preserved with an empty `namespace_uri` and
+   * Unprefixed unknown attributes (Namespaces in XML 1.0, section 6.2: in no namespace) and any
+   * other prefix without an in-scope declaration are preserved with an empty `namespace_uri` and
    * re-emitted as written, without a declaration.
    */
   private fun extractForeignAttributes(
     bindEl: XmlElement,
     namespaces: Map<String, String>,
-  ): List<ForeignAttribute> = buildList {
-    for ((name, value) in bindEl.attributes) {
-      if (name == "xmlns" || name.startsWith("xmlns:")) continue
-      val prefix = name.substringBefore(':', missingDelimiterValue = "")
-      if (prefix.isEmpty()) continue
-      val namespaceUri =
-        when (prefix) {
-          "xml" -> XML_NAMESPACE
-          else -> namespaces[prefix] ?: CONVENTIONAL_XFORMS_PREFIXES[prefix] ?: ""
-        }
-      if (namespaceUri in MODELED_XFORMS_NAMESPACES) continue
-      add(ForeignAttribute(namespace_uri = namespaceUri, qualified_name = name, value_ = value))
+  ): List<ForeignAttribute> =
+    bindEl.attributes.entries.mapNotNull { (name, value) ->
+      toForeignAttribute(name, value, namespaces)
+    }
+
+  private fun toForeignAttribute(
+    name: String,
+    value: String,
+    namespaces: Map<String, String>,
+  ): ForeignAttribute? {
+    if (name == "xmlns" || name.startsWith("xmlns:")) return null
+    val prefix = name.substringBefore(':', missingDelimiterValue = "")
+    val namespaceUri =
+      when (prefix) {
+        "" -> ""
+        "xml" -> XML_NAMESPACE
+        else -> namespaces[prefix] ?: CONVENTIONAL_XFORMS_PREFIXES[prefix] ?: ""
+      }
+    val isModeled =
+      (prefix.isEmpty() && name in MODELED_UNPREFIXED_BIND_ATTRS) ||
+        namespaceUri in MODELED_XFORMS_NAMESPACES
+    return if (isModeled) {
+      null
+    } else {
+      ForeignAttribute(namespace_uri = namespaceUri, qualified_name = name, value_ = value)
     }
   }
 
