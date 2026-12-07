@@ -25,6 +25,8 @@ import kotlin.test.assertTrue
  * `shared/app`, `shared/web`, and `shared/mobile`:
  * - **State types are immutable.** A `…UiState` class is a data class, and the constructor
  *   properties of `…UiState`, `…Session`, and `…Data` data classes are `val`s of read-only types.
+ * - **UI state holds no ViewModels.** A `…UiState` class (and any `…State` data class it composes)
+ *   has no constructor parameter or property typed as a `*ViewModel`.
  * - **Mutable flows stay private.** A `MutableStateFlow` or `MutableSharedFlow` is a private
  *   property of the class that owns it; others read a `StateFlow` and ask the owner to change it.
  * - **ViewModels hold no Compose state.** A `…ViewModel.kt` file publishes `StateFlow`s, not
@@ -63,6 +65,31 @@ class StateOwnershipArchitectureTest {
             emptyList()
           }
         notData + mutableProperties
+      }
+      .toSet()
+
+  private fun uiStateViewModelViolations(): Set<String> =
+    uiFiles
+      .flatMap { it.classes(includeNested = true) }
+      .filter { declaration ->
+        declaration.name.endsWith("UiState") ||
+          (declaration.hasDataModifier && declaration.name.endsWith("State"))
+      }
+      .flatMap { declaration ->
+        val name = declaration.name
+        val constructors =
+          listOfNotNull(declaration.primaryConstructor) + declaration.secondaryConstructors
+        val ctorHits =
+          constructors
+            .flatMap { it.parameters }
+            .filter { VIEW_MODEL_TYPE.containsMatchIn(it.type.name) }
+            .map { "$name.${it.name}: ${it.type.name}" }
+        val bodyHits =
+          declaration.properties(includeNested = false).mapNotNull { prop ->
+            val typeName = prop.type?.name ?: return@mapNotNull null
+            if (VIEW_MODEL_TYPE.containsMatchIn(typeName)) "$name.${prop.name}: $typeName" else null
+          }
+        ctorHits + bodyHits
       }
       .toSet()
 
@@ -135,6 +162,15 @@ class StateOwnershipArchitectureTest {
   }
 
   @Test
+  fun uiStatesHoldNoViewModels() {
+    assertNoneBeyond(
+      uiStateViewModelAllowlist,
+      uiStateViewModelViolations(),
+      "UI state must hold plain immutable values, not ViewModel instances",
+    )
+  }
+
+  @Test
   fun mutableFlowsStayWithTheirOwner() {
     assertNoneBeyond(
       exposedMutableFlowAllowlist,
@@ -174,6 +210,7 @@ class StateOwnershipArchitectureTest {
   fun allowlistsHaveNoStaleEntries() {
     val stale =
       (stateTypeAllowlist - stateTypeViolations()) +
+        (uiStateViewModelAllowlist - uiStateViewModelViolations()) +
         (exposedMutableFlowAllowlist - exposedMutableFlows()) +
         (composeStateViewModelAllowlist - viewModelsWithComposeState()) +
         (protoImportAllowlist - filesImportingProtos()) +
@@ -188,6 +225,13 @@ class StateOwnershipArchitectureTest {
 
   /** State types that aren't immutable data classes yet. */
   private val stateTypeAllowlist: Set<String> = emptySet()
+
+  /** UI state classes (or embedded `*State` data classes) that still hold a `*ViewModel`. */
+  private val uiStateViewModelAllowlist: Set<String> =
+    setOf(
+      // Embedded form runner controller inside DataCollectionUiState.openForm; tracked for removal.
+      "OpenFormState.activeFormRunnerViewModel: FormRunnerViewModel"
+    )
 
   /** Mutable flows that another class can reach, keyed `File.kt: property`. */
   private val exposedMutableFlowAllowlist: Set<String> = emptySet()
@@ -272,5 +316,7 @@ class StateOwnershipArchitectureTest {
     val PROTO_PACKAGES = listOf("openforis.collectone.v1.")
 
     val DOMAIN_DEPENDENCY = Regex("""\b\w+(Repository|UseCase)\b""")
+
+    val VIEW_MODEL_TYPE = Regex("""\b\w*ViewModels?\b""")
   }
 }
