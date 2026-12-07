@@ -97,116 +97,138 @@ object QuotaAndCostEnforcer {
     val hasOrg =
       (organization != null && !organization.isSynthetic) ||
         (!orgId.isNullOrBlank() && orgId != Organization.ALL_USERS_ID)
-    val effectiveLimits =
+    val limits =
       resolveEffectiveQuotaLimits(
         global = globalLimits,
         organization = organization?.quotaLimits,
         survey = draft.details.quotaLimits,
         hasOrganization = hasOrg,
       )
+    return checkFormQuota(draft, limits)
+      ?: checkEntityQuota(draft, limits)
+      ?: checkVertexQuota(draft, limits)
+      ?: checkCollaboratorQuota(draft, limits)
+      ?: QuotaCheckResult.Allowed
+  }
 
-    // Check forms count
+  private fun checkFormQuota(
+    draft: SurveyEditorDraft,
+    limits: QuotaLimitsConfig,
+  ): QuotaCheckResult.Exceeded? {
     val formCount = draft.forms.size
-    if (effectiveLimits.maxFormsPerSurvey in 1 until formCount) {
+    if (limits.maxFormsPerSurvey in 1 until formCount) {
       return QuotaCheckResult.Exceeded(
         QuotaCountedMessage.MAX_FORMS.message(
           formCount,
           formCount,
-          effectiveLimits.maxFormsPerSurvey,
-          DomainMessage.Label(effectiveLimits.tier),
+          limits.maxFormsPerSurvey,
+          DomainMessage.Label(limits.tier),
         )
       )
     }
-
-    // Check questions per form & photo questions per form
-    draft.forms.forEach { editorForm ->
+    return draft.forms.firstNotNullOfOrNull { editorForm ->
       val qCount = editorForm.form.questions.size
-      if (effectiveLimits.maxQuestionsPerForm in 1 until qCount) {
-        return QuotaCheckResult.Exceeded(
-          QuotaCountedMessage.MAX_QUESTIONS.message(
-            qCount,
-            editorForm.form.title,
-            qCount,
-            effectiveLimits.maxQuestionsPerForm,
+      val photoQCount = editorForm.form.questions.count { it.type == EditorQuestionType.PHOTO }
+      when {
+        limits.maxQuestionsPerForm in 1 until qCount ->
+          QuotaCheckResult.Exceeded(
+            QuotaCountedMessage.MAX_QUESTIONS.message(
+              qCount,
+              editorForm.form.title,
+              qCount,
+              limits.maxQuestionsPerForm,
+            )
+          )
+        limits.maxPhotoQuestionsPerForm in 1 until photoQCount ->
+          QuotaCheckResult.Exceeded(
+            QuotaCountedMessage.MAX_PHOTO_QUESTIONS.message(
+              photoQCount,
+              editorForm.form.title,
+              photoQCount,
+              limits.maxPhotoQuestionsPerForm,
+            )
+          )
+        else -> null
+      }
+    }
+  }
+
+  private fun checkEntityQuota(
+    draft: SurveyEditorDraft,
+    limits: QuotaLimitsConfig,
+  ): QuotaCheckResult.Exceeded? {
+    val predefined = draft.datasets.filter { !it.isGenerated }.sumOf { it.rows.size }
+    val generated = draft.datasets.filter { it.isGenerated }.sumOf { it.rows.size }
+    return when {
+      limits.maxPredefinedEntities in 1 until predefined ->
+        QuotaCheckResult.Exceeded(
+          QuotaCountedMessage.MAX_PREDEFINED_ENTITIES.message(
+            predefined,
+            predefined,
+            limits.maxPredefinedEntities,
           )
         )
-      }
-      val photoQCount = editorForm.form.questions.count { q -> q.type == EditorQuestionType.PHOTO }
-      if (effectiveLimits.maxPhotoQuestionsPerForm in 1 until photoQCount) {
-        return QuotaCheckResult.Exceeded(
-          QuotaCountedMessage.MAX_PHOTO_QUESTIONS.message(
-            photoQCount,
-            editorForm.form.title,
-            photoQCount,
-            effectiveLimits.maxPhotoQuestionsPerForm,
+      limits.maxGeneratedEntities in 1 until generated ->
+        QuotaCheckResult.Exceeded(
+          QuotaCountedMessage.MAX_GENERATED_ENTITIES.message(
+            generated,
+            generated,
+            limits.maxGeneratedEntities,
           )
         )
-      }
+      else -> null
     }
+  }
 
-    // Check predefined entities and generated entities
-    val predefinedEntitiesCount = draft.datasets.filter { !it.isGenerated }.sumOf { it.rows.size }
-    if (effectiveLimits.maxPredefinedEntities in 1 until predefinedEntitiesCount) {
-      return QuotaCheckResult.Exceeded(
-        QuotaCountedMessage.MAX_PREDEFINED_ENTITIES.message(
-          predefinedEntitiesCount,
-          predefinedEntitiesCount,
-          effectiveLimits.maxPredefinedEntities,
-        )
-      )
-    }
-
-    val generatedEntitiesCount = draft.datasets.filter { it.isGenerated }.sumOf { it.rows.size }
-    if (effectiveLimits.maxGeneratedEntities in 1 until generatedEntitiesCount) {
-      return QuotaCheckResult.Exceeded(
-        QuotaCountedMessage.MAX_GENERATED_ENTITIES.message(
-          generatedEntitiesCount,
-          generatedEntitiesCount,
-          effectiveLimits.maxGeneratedEntities,
-        )
-      )
-    }
-
-    // Check area vertices on survey area and polygon datasets
+  private fun checkVertexQuota(
+    draft: SurveyEditorDraft,
+    limits: QuotaLimitsConfig,
+  ): QuotaCheckResult.Exceeded? {
     val areaVertices = draft.details.surveyArea?.vertexCount ?: 0
-    if (effectiveLimits.maxAreaVertices in 1 until areaVertices) {
+    if (limits.maxAreaVertices in 1 until areaVertices) {
       return QuotaCheckResult.Exceeded(
         QuotaCountedMessage.MAX_AREA_VERTICES.message(
           areaVertices,
           areaVertices,
-          effectiveLimits.maxAreaVertices,
+          limits.maxAreaVertices,
         )
       )
     }
-    draft.datasets
+    return draft.datasets
       .filter { it.geometryType == GeometryType.POLYGON }
-      .forEach { ds ->
+      .firstNotNullOfOrNull { ds ->
         val maxPolygonRowVertices = ds.rows.maxOfOrNull { it.geometry.size } ?: 0
-        if (effectiveLimits.maxAreaVertices in 1 until maxPolygonRowVertices) {
-          return QuotaCheckResult.Exceeded(
+        if (limits.maxAreaVertices in 1 until maxPolygonRowVertices) {
+          QuotaCheckResult.Exceeded(
             QuotaCountedMessage.MAX_DATASET_POLYGON_VERTICES.message(
               maxPolygonRowVertices,
               ds.displayName,
               maxPolygonRowVertices,
-              effectiveLimits.maxAreaVertices,
+              limits.maxAreaVertices,
             )
           )
+        } else {
+          null
         }
       }
+  }
 
-    // Check ACL users
+  private fun checkCollaboratorQuota(
+    draft: SurveyEditorDraft,
+    limits: QuotaLimitsConfig,
+  ): QuotaCheckResult.Exceeded? {
     val aclUsersCount = draft.sharing.collaborators.size
-    if (effectiveLimits.maxAclUsers in 1 until aclUsersCount) {
-      return QuotaCheckResult.Exceeded(
+    return if (limits.maxAclUsers in 1 until aclUsersCount) {
+      QuotaCheckResult.Exceeded(
         QuotaCountedMessage.MAX_COLLABORATORS.message(
           aclUsersCount,
           aclUsersCount,
-          effectiveLimits.maxAclUsers,
+          limits.maxAclUsers,
         )
       )
+    } else {
+      null
     }
-
-    return QuotaCheckResult.Allowed
   }
 
   /**
@@ -274,36 +296,32 @@ object QuotaAndCostEnforcer {
         hasOrganization = hasOrg,
       )
 
-    if (effectiveLimits.maxSurveysPerUser in 1 until userActiveSurveysCount) {
-      return QuotaCheckResult.Exceeded(
-        QuotaCountedMessage.MAX_SURVEYS_PER_USER.message(
-          userActiveSurveysCount,
-          userActiveSurveysCount,
-          effectiveLimits.maxSurveysPerUser,
+    return when {
+      effectiveLimits.maxSurveysPerUser in 1 until userActiveSurveysCount ->
+        QuotaCheckResult.Exceeded(
+          QuotaCountedMessage.MAX_SURVEYS_PER_USER.message(
+            userActiveSurveysCount,
+            userActiveSurveysCount,
+            effectiveLimits.maxSurveysPerUser,
+          )
         )
-      )
-    }
-
-    if (isNewAdhocEntity && effectiveLimits.maxAdhocEntitiesPerUser in 1..userAdhocEntitiesCount) {
-      return QuotaCheckResult.Exceeded(
-        QuotaCountedMessage.MAX_ADHOC_ENTITIES.message(
-          userAdhocEntitiesCount,
-          userAdhocEntitiesCount,
-          effectiveLimits.maxAdhocEntitiesPerUser,
+      isNewAdhocEntity && effectiveLimits.maxAdhocEntitiesPerUser in 1..userAdhocEntitiesCount ->
+        QuotaCheckResult.Exceeded(
+          QuotaCountedMessage.MAX_ADHOC_ENTITIES.message(
+            userAdhocEntitiesCount,
+            userAdhocEntitiesCount,
+            effectiveLimits.maxAdhocEntitiesPerUser,
+          )
         )
-      )
-    }
-
-    if (effectiveLimits.maxSubmissionsPerEntityPerUser in 1..userSubmissionsForEntityCount) {
-      return QuotaCheckResult.Exceeded(
-        QuotaCountedMessage.MAX_SUBMISSIONS_PER_ENTITY.message(
-          userSubmissionsForEntityCount,
-          userSubmissionsForEntityCount,
-          effectiveLimits.maxSubmissionsPerEntityPerUser,
+      effectiveLimits.maxSubmissionsPerEntityPerUser in 1..userSubmissionsForEntityCount ->
+        QuotaCheckResult.Exceeded(
+          QuotaCountedMessage.MAX_SUBMISSIONS_PER_ENTITY.message(
+            userSubmissionsForEntityCount,
+            userSubmissionsForEntityCount,
+            effectiveLimits.maxSubmissionsPerEntityPerUser,
+          )
         )
-      )
+      else -> QuotaCheckResult.Allowed
     }
-
-    return QuotaCheckResult.Allowed
   }
 }

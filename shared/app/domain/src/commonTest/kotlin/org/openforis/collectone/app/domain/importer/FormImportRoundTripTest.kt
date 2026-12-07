@@ -154,116 +154,110 @@ class FormImportRoundTripTest {
 
   @Test
   fun forestStructureDisplayLogic_importsRelativeSelectedOnSelectOneWithoutWarnings() {
-    val xml =
-      """
-      <?xml version="1.0"?>
-      <h:html xmlns="http://www.w3.org/2002/xforms"
-              xmlns:h="http://www.w3.org/1999/xhtml"
-              xmlns:jr="http://openrosa.org/javarosa">
-        <h:head>
-          <h:title>Forest Structure Form</h:title>
-          <model>
-            <itext>
-              <translation lang="English">
-                <text id="habitat"><value>Habitat</value></text>
-                <text id="other_describe"><value>Other (describe)</value></text>
-                <text id="other_habitat_description"><value>Describe other habitat</value></text>
-                <text id="evidence_of_logging"><value>Evidence of logging</value></text>
-                <text id="evidence_of_logging_description"><value>Describe logging evidence</value></text>
-                <text id="evidence_of_fire"><value>Evidence of fire/burning</value></text>
-                <text id="evidence_of_fire_description"><value>Describe fire/burning evidence</value></text>
-                <text id="evidence_of_grazing"><value>Evidence of grazing</value></text>
-                <text id="evidence_of_grazing_description"><value>Describe grazing evidence</value></text>
-                <text id="yes"><value>Yes</value></text>
-                <text id="no"><value>No</value></text>
-              </translation>
-            </itext>
-            <instance>
-              <Data id="ForestStructure">
-                <Habitat/>
-                <OtherHabitatDescription/>
-                <EvidenceOfLogging/>
-                <EvidenceOfLoggingDescription/>
-                <EvidenceOfFire/>
-                <EvidenceOfFireDescription/>
-                <EvidenceOfGrazing/>
-                <EvidenceOfGrazingDescription/>
-              </Data>
-            </instance>
-            <bind nodeset="Habitat" type="select1" required="false()"/>
-            <bind nodeset="OtherHabitatDescription" type="string" required="false()" relevant="selected(../Habitat, 'OTR')"/>
-            <bind nodeset="EvidenceOfLogging" type="select1" required="false()"/>
-            <bind nodeset="EvidenceOfLoggingDescription" type="string" required="false()" relevant="selected(../EvidenceOfLogging, 'Y')"/>
-            <bind nodeset="EvidenceOfFire" type="select1" required="false()"/>
-            <bind nodeset="EvidenceOfFireDescription" type="string" required="false()" relevant="selected(../EvidenceOfFire, 'Y')"/>
-            <bind nodeset="EvidenceOfGrazing" type="select1" required="false()"/>
-            <bind nodeset="EvidenceOfGrazingDescription" type="string" required="false()" relevant="selected(../EvidenceOfGrazing, 'Y')"/>
-          </model>
-        </h:head>
-        <h:body>
-          <group>
-            <select1 ref="Habitat">
-              <label ref="jr:itext('habitat')"/>
-              <item><label ref="jr:itext('other_describe')"/><value>OTR</value></item>
-            </select1>
-            <input ref="OtherHabitatDescription">
-              <label ref="jr:itext('other_habitat_description')"/>
-            </input>
-          </group>
-          <select1 ref="EvidenceOfLogging">
-            <label ref="jr:itext('evidence_of_logging')"/>
-            <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-            <item><label ref="jr:itext('no')"/><value>N</value></item>
-          </select1>
-          <input ref="EvidenceOfLoggingDescription">
-            <label ref="jr:itext('evidence_of_logging_description')"/>
-          </input>
-          <select1 ref="EvidenceOfFire">
-            <label ref="jr:itext('evidence_of_fire')"/>
-            <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-            <item><label ref="jr:itext('no')"/><value>N</value></item>
-          </select1>
-          <input ref="EvidenceOfFireDescription">
-            <label ref="jr:itext('evidence_of_fire_description')"/>
-          </input>
-          <select1 ref="EvidenceOfGrazing">
-            <label ref="jr:itext('evidence_of_grazing')"/>
-            <item><label ref="jr:itext('yes')"/><value>Y</value></item>
-            <item><label ref="jr:itext('no')"/><value>N</value></item>
-          </select1>
-          <input ref="EvidenceOfGrazingDescription">
-            <label ref="jr:itext('evidence_of_grazing_description')"/>
-          </input>
-        </h:body>
-      </h:html>
-      """
-        .trimIndent()
-
-    val imported = assertNotNull(FormImport.fromXml(xml))
+    val imported = assertNotNull(FormImport.fromXml(forestStructureDisplayLogicXml))
     assertEquals(emptyList(), imported.notes)
     assertEquals(emptyList(), FormEditorValidator.validate(imported.form))
     val byName = imported.form.questions.associateBy { it.name }
 
-    val otherHabitat = byName.getValue("OtherHabitatDescription")
-    assertEquals(byName.getValue("Habitat").key, otherHabitat.relevance?.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, otherHabitat.relevance?.operator)
-    assertEquals("OTR", otherHabitat.relevance?.value)
-
-    val loggingDesc = byName.getValue("EvidenceOfLoggingDescription")
-    assertEquals(byName.getValue("EvidenceOfLogging").key, loggingDesc.relevance?.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, loggingDesc.relevance?.operator)
-    assertEquals("Y", loggingDesc.relevance?.value)
-
-    val fireDesc = byName.getValue("EvidenceOfFireDescription")
-    assertEquals(byName.getValue("EvidenceOfFire").key, fireDesc.relevance?.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, fireDesc.relevance?.operator)
-    assertEquals("Y", fireDesc.relevance?.value)
-
-    val grazingDesc = byName.getValue("EvidenceOfGrazingDescription")
-    assertEquals(byName.getValue("EvidenceOfGrazing").key, grazingDesc.relevance?.sourceQuestionKey)
-    assertEquals(RelevanceOperator.EQUALS, grazingDesc.relevance?.operator)
-    assertEquals("Y", grazingDesc.relevance?.value)
+    val expectedRules =
+      listOf(
+        Triple("OtherHabitatDescription", "Habitat", "OTR"),
+        Triple("EvidenceOfLoggingDescription", "EvidenceOfLogging", "Y"),
+        Triple("EvidenceOfFireDescription", "EvidenceOfFire", "Y"),
+        Triple("EvidenceOfGrazingDescription", "EvidenceOfGrazing", "Y"),
+      )
+    for ((targetName, sourceName, expectedValue) in expectedRules) {
+      val relevance = byName.getValue(targetName).relevance
+      assertEquals(byName.getValue(sourceName).key, relevance?.sourceQuestionKey)
+      assertEquals(RelevanceOperator.EQUALS, relevance?.operator)
+      assertEquals(expectedValue, relevance?.value)
+    }
   }
+
+  private val forestStructureDisplayLogicXml: String =
+    """
+    <?xml version="1.0"?>
+    <h:html xmlns="http://www.w3.org/2002/xforms"
+            xmlns:h="http://www.w3.org/1999/xhtml"
+            xmlns:jr="http://openrosa.org/javarosa">
+      <h:head>
+        <h:title>Forest Structure Form</h:title>
+        <model>
+          <itext>
+            <translation lang="English">
+              <text id="habitat"><value>Habitat</value></text>
+              <text id="other_describe"><value>Other (describe)</value></text>
+              <text id="other_habitat_description"><value>Describe other habitat</value></text>
+              <text id="evidence_of_logging"><value>Evidence of logging</value></text>
+              <text id="evidence_of_logging_description"><value>Describe logging evidence</value></text>
+              <text id="evidence_of_fire"><value>Evidence of fire/burning</value></text>
+              <text id="evidence_of_fire_description"><value>Describe fire/burning evidence</value></text>
+              <text id="evidence_of_grazing"><value>Evidence of grazing</value></text>
+              <text id="evidence_of_grazing_description"><value>Describe grazing evidence</value></text>
+              <text id="yes"><value>Yes</value></text>
+              <text id="no"><value>No</value></text>
+            </translation>
+          </itext>
+          <instance>
+            <Data id="ForestStructure">
+              <Habitat/>
+              <OtherHabitatDescription/>
+              <EvidenceOfLogging/>
+              <EvidenceOfLoggingDescription/>
+              <EvidenceOfFire/>
+              <EvidenceOfFireDescription/>
+              <EvidenceOfGrazing/>
+              <EvidenceOfGrazingDescription/>
+            </Data>
+          </instance>
+          <bind nodeset="Habitat" type="select1" required="false()"/>
+          <bind nodeset="OtherHabitatDescription" type="string" required="false()" relevant="selected(../Habitat, 'OTR')"/>
+          <bind nodeset="EvidenceOfLogging" type="select1" required="false()"/>
+          <bind nodeset="EvidenceOfLoggingDescription" type="string" required="false()" relevant="selected(../EvidenceOfLogging, 'Y')"/>
+          <bind nodeset="EvidenceOfFire" type="select1" required="false()"/>
+          <bind nodeset="EvidenceOfFireDescription" type="string" required="false()" relevant="selected(../EvidenceOfFire, 'Y')"/>
+          <bind nodeset="EvidenceOfGrazing" type="select1" required="false()"/>
+          <bind nodeset="EvidenceOfGrazingDescription" type="string" required="false()" relevant="selected(../EvidenceOfGrazing, 'Y')"/>
+        </model>
+      </h:head>
+      <h:body>
+        <group>
+          <select1 ref="Habitat">
+            <label ref="jr:itext('habitat')"/>
+            <item><label ref="jr:itext('other_describe')"/><value>OTR</value></item>
+          </select1>
+          <input ref="OtherHabitatDescription">
+            <label ref="jr:itext('other_habitat_description')"/>
+          </input>
+        </group>
+        <select1 ref="EvidenceOfLogging">
+          <label ref="jr:itext('evidence_of_logging')"/>
+          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
+          <item><label ref="jr:itext('no')"/><value>N</value></item>
+        </select1>
+        <input ref="EvidenceOfLoggingDescription">
+          <label ref="jr:itext('evidence_of_logging_description')"/>
+        </input>
+        <select1 ref="EvidenceOfFire">
+          <label ref="jr:itext('evidence_of_fire')"/>
+          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
+          <item><label ref="jr:itext('no')"/><value>N</value></item>
+        </select1>
+        <input ref="EvidenceOfFireDescription">
+          <label ref="jr:itext('evidence_of_fire_description')"/>
+        </input>
+        <select1 ref="EvidenceOfGrazing">
+          <label ref="jr:itext('evidence_of_grazing')"/>
+          <item><label ref="jr:itext('yes')"/><value>Y</value></item>
+          <item><label ref="jr:itext('no')"/><value>N</value></item>
+        </select1>
+        <input ref="EvidenceOfGrazingDescription">
+          <label ref="jr:itext('evidence_of_grazing_description')"/>
+        </input>
+      </h:body>
+    </h:html>
+    """
+      .trimIndent()
 
   @Test
   fun validationAndCustomRootRelevance_importCleanlyAndRoundTrip() {

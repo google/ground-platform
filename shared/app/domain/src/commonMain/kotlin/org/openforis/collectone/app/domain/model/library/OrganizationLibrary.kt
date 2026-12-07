@@ -95,7 +95,9 @@ data class OrganizationLibrary(
    * must be unique per kind, and template and Purpose Pack IDs must not collide (they share
    * [OrganizationLibrarySettings.hiddenGlobalEntryIds]).
    */
-  fun integrityError(): String? {
+  fun integrityError(): String? = findOwnershipOrIdError() ?: findDuplicateIdError()
+
+  private fun findOwnershipOrIdError(): String? {
     val entries =
       concepts.map { Triple("concept", it.id, it.organizationId) } +
         formTemplates.map { Triple("template", it.id, it.organizationId) } +
@@ -108,20 +110,19 @@ data class OrganizationLibrary(
         else LibraryIds.entryIdError(id, organizationId)
       if (error != null) return error
     }
-    listOf(
+    return null
+  }
+
+  private fun findDuplicateIdError(): String? {
+    val idGroups =
+      listOf(
         concepts.map { it.id },
         formTemplates.map { it.id } + purposePacks.map { it.id },
         exportProfiles.map { it.id },
       )
-      .forEach { ids ->
-        ids
-          .groupBy { it }
-          .entries
-          .firstOrNull { it.value.size > 1 }
-          ?.let {
-            return "The ID \"${it.key}\" is used more than once."
-          }
-      }
-    return null
+    val duplicateId = idGroups.firstNotNullOfOrNull { ids ->
+      ids.groupBy { it }.entries.firstOrNull { it.value.size > 1 }?.key
+    }
+    return duplicateId?.let { "The ID \"$it\" is used more than once." }
   }
 }

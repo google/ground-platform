@@ -124,23 +124,24 @@ class ResolveFormDefForLaunchUseCase(
     candidateEntities: List<GeospatialEntityItem> = emptyList(),
     defaultSelectedEntityId: String = "",
   ): FormDef {
-    if (!form.requiresEntity) return baseFormDef
-    val entityRefPaths =
-      setOf(
-        "/data/target_entity",
-        "target_entity",
-        "/data/sample_plot_entity",
-        "sample_plot_entity",
-        "/data/past_individual_id",
-        "past_individual_id",
-        "/data/primary_respondent_id",
-        "primary_respondent_id",
-      )
-    val hasExistingEntityStep =
-      baseFormDef.model?.bindings.orEmpty().any { it.field_path in entityRefPaths } ||
-        hasEntityStepInComponents(baseFormDef.view?.components.orEmpty(), entityRefPaths)
-    if (hasExistingEntityStep) return baseFormDef
+    if (!form.requiresEntity || hasExistingEntityStep(baseFormDef)) return baseFormDef
+    val selectComponent = buildEntitySelectComponent(form, candidateEntities)
+    val updatedModel =
+      withTargetEntityModel(baseFormDef.model ?: ModelDef(), defaultSelectedEntityId)
+    val existingView = baseFormDef.view ?: ViewDef()
+    val updatedView =
+      existingView.copy(components = listOf(selectComponent) + existingView.components)
+    return baseFormDef.copy(model = updatedModel, view = updatedView)
+  }
 
+  private fun hasExistingEntityStep(baseFormDef: FormDef): Boolean =
+    baseFormDef.model?.bindings.orEmpty().any { it.field_path in ENTITY_REF_PATHS } ||
+      hasEntityStepInComponents(baseFormDef.view?.components.orEmpty(), ENTITY_REF_PATHS)
+
+  private fun buildEntitySelectComponent(
+    form: FormPreviewItem,
+    candidateEntities: List<GeospatialEntityItem>,
+  ): ViewComponent {
     val choices =
       if (candidateEntities.isNotEmpty()) {
         candidateEntities.map { ent ->
@@ -157,40 +158,25 @@ class ResolveFormDefForLaunchUseCase(
           )
         )
       }
+    return ViewComponent(
+      control =
+        ControlDef(
+          field_ref = "/data/target_entity",
+          type = ControlType.CONTROL_SELECT_ONE,
+          appearance = "map-select",
+          label = LabelDef(text = selectTargetLabel(form)),
+          choices = choices,
+        )
+    )
+  }
 
-    val selectComponent =
-      ViewComponent(
-        control =
-          ControlDef(
-            field_ref = "/data/target_entity",
-            type = ControlType.CONTROL_SELECT_ONE,
-            appearance = "map-select",
-            label = LabelDef(text = selectTargetLabel(form)),
-            choices = choices,
-          )
-      )
-
-    val existingModel = baseFormDef.model ?: ModelDef()
+  private fun withTargetEntityModel(
+    existingModel: ModelDef,
+    defaultSelectedEntityId: String,
+  ): ModelDef {
     val existingPrimary = existingModel.primary_instance ?: PrimaryInstance()
     val existingSchema = existingPrimary.record_schema ?: RecordSchema(name = "data")
-    val targetFieldSchema =
-      FieldDefinition(
-        name = "target_entity",
-        type = DataType.TYPE_STRING,
-      )
-    val updatedSchemaFields =
-      if (existingSchema.fields.any { it.name == "target_entity" }) {
-        existingSchema.fields
-      } else {
-        val metaIdx = existingSchema.fields.indexOfFirst { it.name == "meta" }
-        if (metaIdx >= 0) {
-          existingSchema.fields.take(metaIdx + 1) +
-            listOf(targetFieldSchema) +
-            existingSchema.fields.drop(metaIdx + 1)
-        } else {
-          listOf(targetFieldSchema) + existingSchema.fields
-        }
-      }
+    val updatedSchemaFields = insertTargetEntityField(existingSchema.fields)
     val existingDefaults = existingPrimary.default_values ?: RecordNode()
     val updatedDefaults =
       existingDefaults.copy(
@@ -211,12 +197,18 @@ class ResolveFormDefForLaunchUseCase(
           type = DataType.TYPE_STRING,
           required_expression = "true()",
         )
-    val updatedModel =
-      existingModel.copy(primary_instance = updatedPrimary, bindings = updatedBindings)
-    val existingView = baseFormDef.view ?: ViewDef()
-    val updatedView =
-      existingView.copy(components = listOf(selectComponent) + existingView.components)
-    return baseFormDef.copy(model = updatedModel, view = updatedView)
+    return existingModel.copy(primary_instance = updatedPrimary, bindings = updatedBindings)
+  }
+
+  private fun insertTargetEntityField(fields: List<FieldDefinition>): List<FieldDefinition> {
+    if (fields.any { it.name == "target_entity" }) return fields
+    val targetFieldSchema = FieldDefinition(name = "target_entity", type = DataType.TYPE_STRING)
+    val metaIdx = fields.indexOfFirst { it.name == "meta" }
+    return if (metaIdx >= 0) {
+      fields.take(metaIdx + 1) + listOf(targetFieldSchema) + fields.drop(metaIdx + 1)
+    } else {
+      listOf(targetFieldSchema) + fields
+    }
   }
 
   private fun hasEntityStepInComponents(
@@ -244,4 +236,18 @@ class ResolveFormDefForLaunchUseCase(
   private fun selectTargetLabel(form: FormPreviewItem): String =
     if (form.targetTypeNoun.isBlank()) "Select ${form.targetDatasetName}"
     else "Select ${form.targetTypeNoun} (${form.targetDatasetName})"
+
+  private companion object {
+    val ENTITY_REF_PATHS =
+      setOf(
+        "/data/target_entity",
+        "target_entity",
+        "/data/sample_plot_entity",
+        "sample_plot_entity",
+        "/data/past_individual_id",
+        "past_individual_id",
+        "/data/primary_respondent_id",
+        "primary_respondent_id",
+      )
+  }
 }

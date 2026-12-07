@@ -125,44 +125,69 @@ internal object StatusRulesImport {
     val values = mutableListOf<String>()
     var rest = expression.trim()
     while (rest.startsWith("if(") && rest.endsWith(")")) {
-      val args = splitArguments(rest.substring(3, rest.length - 1)) ?: return null
-      if (args.size != 3) return null
-      conditions += args[0]
-      values += unquote(args[1]) ?: return null
-      rest = args[2]
+      val step = parseIfStep(rest) ?: return null
+      conditions += step.first
+      values += step.second
+      rest = step.third
     }
-    return Chain(conditions, values, unquote(rest) ?: return null)
+    return unquote(rest)?.let { Chain(conditions, values, it) }
+  }
+
+  private fun parseIfStep(expression: String): Triple<String, String, String>? {
+    val args = splitArguments(expression.substring(3, expression.length - 1)) ?: return null
+    if (args.size != 3) return null
+    val value = unquote(args[1]) ?: return null
+    return Triple(args[0], value, args[2])
   }
 
   /** The rule [condition] was written for, without its badge, or `null` if it isn't recognized. */
-  private fun rule(condition: String, questionKey: (String) -> String?): EditorStatusRule? {
+  private fun rule(condition: String, questionKey: (String) -> String?): EditorStatusRule? =
+    submissionsRule(condition)
+      ?: selectedRule(condition, questionKey)
+      ?: comparisonRule(condition, questionKey)
+
+  private fun submissionsRule(condition: String): EditorStatusRule? =
     when (condition) {
-      "true()" -> return EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = 1)
+      "true()" -> EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = 1)
       // More than one submission can't match a Form that adds features.
-      "false()" -> return EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = 2)
+      "false()" -> EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = 2)
+      else ->
+        VERSION_AT_LEAST.matchEntire(condition)?.groupValues?.get(1)?.toIntOrNull()?.let {
+          EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = it)
+        }
     }
-    VERSION_AT_LEAST.matchEntire(condition)?.let { match ->
-      val count = match.groupValues[1].toIntOrNull() ?: return null
-      return EditorStatusRule(StatusConditionSubject.SUBMISSIONS, minSubmissions = count)
-    }
-    if (condition.startsWith("selected(") && condition.endsWith(")")) {
-      val args = splitArguments(condition.substring(9, condition.length - 1)) ?: return null
-      if (args.size != 2) return null
-      val value = unquote(args[1]) ?: return null
-      return comparing(args[0], RelevanceOperator.INCLUDES, value, questionKey)
-    }
+
+  private fun selectedRule(
+    condition: String,
+    questionKey: (String) -> String?,
+  ): EditorStatusRule? {
+    if (!condition.startsWith("selected(") || !condition.endsWith(")")) return null
+    val args = splitArguments(condition.substring(9, condition.length - 1)) ?: return null
+    if (args.size != 2) return null
+    val value = unquote(args[1]) ?: return null
+    return comparing(args[0], RelevanceOperator.INCLUDES, value, questionKey)
+  }
+
+  private fun comparisonRule(
+    condition: String,
+    questionKey: (String) -> String?,
+  ): EditorStatusRule? {
     val (left, operator, right) = comparison(condition) ?: return null
-    if (
-      operator == RelevanceOperator.GREATER_THAN &&
-        right == "0" &&
-        left.startsWith("string-length(") &&
-        left.endsWith(")")
-    ) {
+    if (isStringLengthPositiveCheck(left, operator, right)) {
       val ref = left.substring(14, left.length - 1)
       return comparing(ref, RelevanceOperator.IS_ANSWERED, "", questionKey)
     }
     val value = unquote(right) ?: right.takeIf { it.toDoubleOrNull() != null } ?: return null
     return comparing(left, operator, value, questionKey)
+  }
+
+  private fun isStringLengthPositiveCheck(
+    left: String,
+    operator: RelevanceOperator,
+    right: String,
+  ): Boolean {
+    if (operator != RelevanceOperator.GREATER_THAN || right != "0") return false
+    return left.startsWith("string-length(") && left.endsWith(")")
   }
 
   /** A rule comparing the question or feature property [ref] reads with [value]. */
@@ -246,10 +271,10 @@ internal object StatusRulesImport {
   }
 
   /** The text of XPath string literal [text], or `null` if it isn't one. */
-  private fun unquote(text: String): String? =
-    if (text.length >= 2 && (text[0] == '\'' || text[0] == '"') && text.last() == text[0]) {
-      text.substring(1, text.length - 1)
-    } else {
-      null
-    }
+  private fun unquote(text: String): String? {
+    if (text.length < 2) return null
+    val quote = text[0]
+    val isQuote = quote == '\'' || quote == '"'
+    return if (isQuote && text.last() == quote) text.substring(1, text.length - 1) else null
+  }
 }

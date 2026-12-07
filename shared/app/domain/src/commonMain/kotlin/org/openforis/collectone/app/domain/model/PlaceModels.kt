@@ -22,41 +22,40 @@ import org.openforis.collectone.map.LngLatBounds
  * or `"-0.5012, 36.9324"`) into a position, or `null` when [text] is not a valid coordinate pair.
  */
 fun parsePlaceCoordinates(text: String): LatLng? {
-  val cleaned = text.trim()
-  if (cleaned.isEmpty()) return null
-  val parts = cleaned.split(Regex("""\s*[,;/]\s*|\s{2,}""")).filter { it.isNotBlank() }
-  if (parts.size < 2) return null
-
-  fun parseComponent(raw: String): Pair<Double, Char?>? {
-    val upper = raw.trim().uppercase()
-    val dirMatch = Regex("""([NSEW])\b""").find(upper)
-    val dir = dirMatch?.groupValues?.get(1)?.firstOrNull()
-    val numMatch = Regex("""[+-]?\d+(?:\.\d+)?""").find(upper) ?: return null
-    val rawValue = numMatch.value.toDoubleOrNull() ?: return null
-    val signedValue =
-      when (dir) {
-        'S',
-        'W' -> -abs(rawValue)
-        'N',
-        'E' -> abs(rawValue)
-        else -> rawValue
-      }
-    return signedValue to dir
-  }
-
-  val first = parseComponent(parts[0]) ?: return null
-  val second = parseComponent(parts[1]) ?: return null
+  val parts = text.trim().split(COORDINATE_SPLIT_REGEX).filter { it.isNotBlank() }
+  val first = parts.getOrNull(0)?.let(::parseCoordinateComponent)
+  val second = parts.getOrNull(1)?.let(::parseCoordinateComponent)
+  if (first == null || second == null) return null
   val (lat, lng) =
-    if (
-      first.second == 'E' || first.second == 'W' || second.second == 'N' || second.second == 'S'
-    ) {
+    if (isLngFirst(first.second, second.second)) {
       second.first to first.first
     } else {
       first.first to second.first
     }
-  if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return null
-  return LatLng(lat, lng)
+  return LatLng(lat, lng).takeIf { lat in -90.0..90.0 && lng in -180.0..180.0 }
 }
+
+private val COORDINATE_SPLIT_REGEX = Regex("""\s*[,;/]\s*|\s{2,}""")
+private val CARDINAL_DIR_REGEX = Regex("""([NSEW])\b""")
+private val NUMBER_REGEX = Regex("""[+-]?\d+(?:\.\d+)?""")
+
+private fun parseCoordinateComponent(raw: String): Pair<Double, Char?>? {
+  val upper = raw.trim().uppercase()
+  val dir = CARDINAL_DIR_REGEX.find(upper)?.groupValues?.get(1)?.firstOrNull()
+  val rawValue = NUMBER_REGEX.find(upper)?.value?.toDoubleOrNull() ?: return null
+  val signedValue =
+    when (dir) {
+      'S',
+      'W' -> -abs(rawValue)
+      'N',
+      'E' -> abs(rawValue)
+      else -> rawValue
+    }
+  return signedValue to dir
+}
+
+private fun isLngFirst(firstDir: Char?, secondDir: Char?): Boolean =
+  firstDir in setOf('E', 'W') || secondDir in setOf('N', 'S')
 
 /**
  * Target zoom (`[PlaceFraming.MIN_ZOOM, PlaceFraming.MAX_ZOOM]`) for a place: from its geocoder

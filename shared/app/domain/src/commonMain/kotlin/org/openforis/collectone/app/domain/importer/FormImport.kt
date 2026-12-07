@@ -42,18 +42,8 @@ object FormImport {
     fallbackTitle: String = "",
     availability: FormAvailability = FormAvailability.MOBILE,
   ): ImportedForm? {
-    val formDef =
-      try {
-        XFormsXmlSerializer.deserializeFormDef(xml)
-      } catch (e: Exception) {
-        null
-      }
-    if (
-      formDef != null &&
-        (!formDef.view?.components.isNullOrEmpty() ||
-          !formDef.model?.bindings.isNullOrEmpty() ||
-          formDef.title.isNotBlank())
-    ) {
+    val formDef = runCatching { XFormsXmlSerializer.deserializeFormDef(xml) }.getOrNull()
+    if (formDef != null && formDef.hasImportableContent()) {
       val resolvedFormId = formId.ifBlank { formDef.form_id.takeIf { it != "data" }.orEmpty() }
       val imported = fromFormDef(formDef, resolvedFormId, fallbackTitle, availability)
       if (
@@ -98,4 +88,7 @@ object FormImport {
     fallbackTitle: String = "",
     availability: FormAvailability = FormAvailability.MOBILE,
   ): ImportedForm = FormDefImporter(formDef).run(formId, fallbackTitle, availability)
+
+  private fun FormDef.hasImportableContent(): Boolean =
+    !view?.components.isNullOrEmpty() || !model?.bindings.isNullOrEmpty() || title.isNotBlank()
 }

@@ -16,7 +16,7 @@ package org.openforis.collectone.app.domain.model.editor
 /** Derives the graph of potential screen-to-screen transitions from display logic. */
 object FormFlowGraph {
 
-  fun startSlot(): Int = 0
+  const val START_SLOT: Int = 0
 
   fun endSlot(form: EditorForm): Int = form.questions.size + 1
 

@@ -46,48 +46,60 @@ internal fun FormDefImporter.rootRelative(path: String): String {
 }
 
 internal fun FormDefImporter.resolvePath(rawRef: String, contextPath: String): String? {
-  var ref = stripOuterParens(rawRef)
-  if (ref.isEmpty()) return null
-  if (ref.startsWith("'") || ref.startsWith("\"")) return null
-  if (ref.startsWith("\${") && ref.endsWith("}")) {
-    val varName = ref.substring(2, ref.length - 1).trim()
-    return resolveByShortName(varName, contextPath)
+  val stripped = stripOuterParens(rawRef)
+  if (stripped.isEmpty() || stripped.startsWith("'") || stripped.startsWith("\"")) return null
+  if (stripped.startsWith("\${") && stripped.endsWith("}")) {
+    return resolveByShortName(stripped.substring(2, stripped.length - 1).trim(), contextPath)
   }
-  if (ref.startsWith("current()/")) {
-    ref = ref.removePrefix("current()/")
-  } else if (ref == "current()") {
-    ref = "."
+  val ref = normalizeCurrentPrefix(stripped)
+  val resolved = resolveNormalizedPath(ref, contextPath)
+  return if (keyByPath.containsKey(resolved)) resolved
+  else resolveByShortName(resolved, contextPath)
+}
+
+private fun normalizeCurrentPrefix(ref: String): String =
+  when {
+    ref.startsWith("current()/") -> ref.removePrefix("current()/")
+    ref == "current()" -> "."
+    else -> ref
   }
-  val resolved =
-    if (ref.startsWith("/")) {
-      val trimmed = ref.removePrefix("/")
-      when {
-        trimmed.startsWith("$rootName/") -> trimmed.removePrefix("$rootName/")
-        trimmed.startsWith("data/") -> trimmed.removePrefix("data/")
-        else -> trimmed
-      }
-    } else if (ref.startsWith("$rootName/") && !keyByPath.containsKey(join(contextPath, ref))) {
-      ref.removePrefix("$rootName/")
-    } else if (ref.startsWith("data/") && !keyByPath.containsKey(join(contextPath, ref))) {
-      ref.removePrefix("data/")
-    } else {
-      val baseSegments = contextPath.split('/').filter { it.isNotEmpty() }.toMutableList()
-      val relSegments = ref.split('/').filter { it.isNotEmpty() }
-      // In XForms `<bind nodeset="foo" relevant="../bar"/>`, `..` steps to the parent of `foo`.
-      if (relSegments.firstOrNull() == ".." || relSegments.firstOrNull() == ".") {
-        if (baseSegments.isNotEmpty()) baseSegments.removeAt(baseSegments.lastIndex)
-      }
-      for (seg in relSegments) {
-        when (seg) {
-          "." -> Unit
-          ".." -> if (baseSegments.isNotEmpty()) baseSegments.removeAt(baseSegments.lastIndex)
-          else -> baseSegments.add(seg)
-        }
-      }
-      baseSegments.joinToString("/")
+
+private fun FormDefImporter.resolveNormalizedPath(ref: String, contextPath: String): String =
+  when {
+    ref.startsWith("/") -> stripKnownRootPrefix(ref.removePrefix("/"))
+    hasUnmatchedRootPrefix(ref, contextPath, "$rootName/") -> ref.removePrefix("$rootName/")
+    hasUnmatchedRootPrefix(ref, contextPath, "data/") -> ref.removePrefix("data/")
+    else -> resolveRelativeSegments(ref, contextPath)
+  }
+
+private fun FormDefImporter.stripKnownRootPrefix(trimmed: String): String =
+  when {
+    trimmed.startsWith("$rootName/") -> trimmed.removePrefix("$rootName/")
+    trimmed.startsWith("data/") -> trimmed.removePrefix("data/")
+    else -> trimmed
+  }
+
+private fun FormDefImporter.hasUnmatchedRootPrefix(
+  ref: String,
+  contextPath: String,
+  prefix: String,
+): Boolean = ref.startsWith(prefix) && !keyByPath.containsKey(join(contextPath, ref))
+
+private fun resolveRelativeSegments(ref: String, contextPath: String): String {
+  val baseSegments = contextPath.split('/').filter { it.isNotEmpty() }.toMutableList()
+  val relSegments = ref.split('/').filter { it.isNotEmpty() }
+  // In XForms `<bind nodeset="foo" relevant="../bar"/>`, `..` steps to the parent of `foo`.
+  if (relSegments.firstOrNull() in setOf("..", ".") && baseSegments.isNotEmpty()) {
+    baseSegments.removeAt(baseSegments.lastIndex)
+  }
+  for (seg in relSegments) {
+    when (seg) {
+      "." -> Unit
+      ".." -> if (baseSegments.isNotEmpty()) baseSegments.removeAt(baseSegments.lastIndex)
+      else -> baseSegments.add(seg)
     }
-  if (keyByPath.containsKey(resolved)) return resolved
-  return resolveByShortName(resolved, contextPath)
+  }
+  return baseSegments.joinToString("/")
 }
 
 internal fun FormDefImporter.resolveByShortName(name: String, contextPath: String): String? {

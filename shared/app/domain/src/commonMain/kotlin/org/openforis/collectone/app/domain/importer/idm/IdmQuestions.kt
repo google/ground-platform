@@ -64,165 +64,131 @@ internal object IdmQuestions {
     schemaBody: String,
     codeLists: Map<String, List<EditorChoice>>,
   ): List<EditorQuestion> {
-    val candidates = mutableListOf<ParsedAttributeCandidate>()
     var keyIdx = 1
-    attributeRegex.findAll(schemaBody).forEach { match ->
-      val tag = match.groupValues[1]
-      val attrs = match.groupValues[2]
-      val body = match.groupValues[3]
-      val name = nameAttrRegex.find(attrs)?.groupValues?.get(1)?.trim().orEmpty()
-      if (name.isBlank()) return@forEach
-
-      val relevantExpr = relevantAttrRegex.find(attrs)?.groupValues?.get(1)?.trim().orEmpty()
-      val isHidden =
-        relevantExpr.equals("false()", ignoreCase = true) ||
-          relevantExpr.equals("false", ignoreCase = true) ||
-          uiHideAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true" ||
-          calculatedAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
-      if (isHidden) return@forEach
-
-      val isFromCsv = fromCsvAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
-      val isKey = keyAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
-      val isSystemOrCsv =
-        isFromCsv ||
-          name in SYSTEM_PLOT_ATTRIBUTES ||
-          (name == "id" && isKey) ||
-          (name == "location" && tag == "coordinate")
-
-      val (parsedLabel, labelTranslations) = IdmCodeLists.parseLabels(body)
-      val label = parsedLabel.ifBlank { name }
-      val hint = descriptionRegex.find(body)?.groupValues?.get(1)?.trim().orEmpty()
-      val isRequired = requiredAttrRegex.find(attrs)?.groupValues?.get(1) == "true"
-      val key = "cep_${keyIdx++}_$name"
-
-      val question =
-        when (tag) {
-          "text",
-          "time",
-          "taxon" ->
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.TEXT,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              labelTranslations = labelTranslations,
-            )
-          "number",
-          "range" -> {
-            val numType = typeAttrRegex.find(attrs)?.groupValues?.get(1).orEmpty()
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.NUMBER,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              decimalPlaces =
-                if (numType.equals("real", ignoreCase = true)) {
-                  EditorQuestion.DEFAULT_DECIMAL_PLACES
-                } else {
-                  0
-                },
-              labelTranslations = labelTranslations,
-            )
-          }
-          "code" -> {
-            val listName = listAttrRegex.find(attrs)?.groupValues?.get(1).orEmpty()
-            val isMultiple = multipleAttrRegex.find(attrs)?.groupValues?.get(1) == "true"
-            val choices =
-              codeLists[listName]
-                ?: listOf(
-                  EditorChoice(value = "option_1", label = "Option 1", code = "1"),
-                  EditorChoice(value = "option_2", label = "Option 2", code = "2"),
-                )
-            EditorQuestion(
-              key = key,
-              name = name,
-              type =
-                if (isMultiple) EditorQuestionType.SELECT_MULTIPLE
-                else EditorQuestionType.SELECT_ONE,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              choices = choices,
-              labelTranslations = labelTranslations,
-            )
-          }
-          "boolean" ->
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.SELECT_ONE,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              choices =
-                listOf(
-                  EditorChoice(value = "yes", label = "Yes", code = "yes"),
-                  EditorChoice(value = "no", label = "No", code = "no"),
-                ),
-              labelTranslations = labelTranslations,
-            )
-          "date" ->
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.DATE,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              labelTranslations = labelTranslations,
-            )
-          "coordinate" ->
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.LOCATION,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              labelTranslations = labelTranslations,
-            )
-          "file" ->
-            EditorQuestion(
-              key = key,
-              name = name,
-              type = EditorQuestionType.PHOTO,
-              label = label,
-              hint = hint,
-              required = isRequired,
-              labelTranslations = labelTranslations,
-            )
-          else -> null
-        }
-
-      if (question != null) {
-        candidates.add(
-          ParsedAttributeCandidate(
-            question = question,
-            rawRelevant = relevantExpr,
-            isBoolean = tag == "boolean",
-            isSystemOrCsvField = isSystemOrCsv,
+    val candidates =
+      attributeRegex
+        .findAll(schemaBody)
+        .mapNotNull { match ->
+          parseAttributeCandidate(
+            tag = match.groupValues[1],
+            attrs = match.groupValues[2],
+            body = match.groupValues[3],
+            codeLists = codeLists,
+            nextKey = { name -> "cep_${keyIdx++}_$name" },
           )
-        )
-      }
-    }
+        }
+        .toList()
 
     val activeCandidates = candidates.filterNot { it.isSystemOrCsvField }.ifEmpty { candidates }
     val byName = mutableMapOf<String, ParsedAttributeCandidate>()
     return activeCandidates.map { candidate ->
       val resolvedRelevance = resolveIdmRelevance(candidate.rawRelevant, byName)
       val updated =
-        if (resolvedRelevance != null) {
-          candidate.question.copy(relevance = resolvedRelevance)
-        } else {
-          candidate.question
-        }
+        resolvedRelevance?.let { candidate.question.copy(relevance = it) } ?: candidate.question
       byName[updated.name] = candidate.copy(question = updated)
       updated
     }
+  }
+
+  private fun parseAttributeCandidate(
+    tag: String,
+    attrs: String,
+    body: String,
+    codeLists: Map<String, List<EditorChoice>>,
+    nextKey: (String) -> String,
+  ): ParsedAttributeCandidate? {
+    val name = nameAttrRegex.find(attrs)?.groupValues?.get(1)?.trim().orEmpty()
+    val relevantExpr = relevantAttrRegex.find(attrs)?.groupValues?.get(1)?.trim().orEmpty()
+    if (name.isBlank() || isHiddenAttribute(attrs, relevantExpr)) return null
+
+    val isSystemOrCsv = isSystemOrCsvAttribute(name, tag, attrs)
+    val (parsedLabel, labelTranslations) = IdmCodeLists.parseLabels(body)
+    val base =
+      EditorQuestion(
+        key = nextKey(name),
+        name = name,
+        type = EditorQuestionType.TEXT,
+        label = parsedLabel.ifBlank { name },
+        hint = descriptionRegex.find(body)?.groupValues?.get(1)?.trim().orEmpty(),
+        required = requiredAttrRegex.find(attrs)?.groupValues?.get(1) == "true",
+        labelTranslations = labelTranslations,
+      )
+    val question = buildEditorQuestion(tag, attrs, base, codeLists) ?: return null
+    return ParsedAttributeCandidate(
+      question = question,
+      rawRelevant = relevantExpr,
+      isBoolean = tag == "boolean",
+      isSystemOrCsvField = isSystemOrCsv,
+    )
+  }
+
+  private fun isHiddenAttribute(attrs: String, relevantExpr: String): Boolean =
+    relevantExpr.equals("false()", ignoreCase = true) ||
+      relevantExpr.equals("false", ignoreCase = true) ||
+      uiHideAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true" ||
+      calculatedAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
+
+  private fun isSystemOrCsvAttribute(name: String, tag: String, attrs: String): Boolean {
+    val isFromCsv = fromCsvAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
+    val isKey = keyAttrRegex.find(attrs)?.groupValues?.get(1)?.trim() == "true"
+    return isFromCsv ||
+      name in SYSTEM_PLOT_ATTRIBUTES ||
+      (name == "id" && isKey) ||
+      (name == "location" && tag == "coordinate")
+  }
+
+  private fun buildEditorQuestion(
+    tag: String,
+    attrs: String,
+    base: EditorQuestion,
+    codeLists: Map<String, List<EditorChoice>>,
+  ): EditorQuestion? =
+    when (tag) {
+      "text",
+      "time",
+      "taxon" -> base
+      "number",
+      "range" -> {
+        val isReal =
+          typeAttrRegex.find(attrs)?.groupValues?.get(1).equals("real", ignoreCase = true)
+        base.copy(
+          type = EditorQuestionType.NUMBER,
+          decimalPlaces = if (isReal) EditorQuestion.DEFAULT_DECIMAL_PLACES else 0,
+        )
+      }
+      "code" -> buildCodeQuestion(base, attrs, codeLists)
+      "boolean" ->
+        base.copy(
+          type = EditorQuestionType.SELECT_ONE,
+          choices =
+            listOf(
+              EditorChoice(value = "yes", label = "Yes", code = "yes"),
+              EditorChoice(value = "no", label = "No", code = "no"),
+            ),
+        )
+      "date" -> base.copy(type = EditorQuestionType.DATE)
+      "coordinate" -> base.copy(type = EditorQuestionType.LOCATION)
+      "file" -> base.copy(type = EditorQuestionType.PHOTO)
+      else -> null
+    }
+
+  private fun buildCodeQuestion(
+    base: EditorQuestion,
+    attrs: String,
+    codeLists: Map<String, List<EditorChoice>>,
+  ): EditorQuestion {
+    val listName = listAttrRegex.find(attrs)?.groupValues?.get(1).orEmpty()
+    val isMultiple = multipleAttrRegex.find(attrs)?.groupValues?.get(1) == "true"
+    val choices =
+      codeLists[listName]
+        ?: listOf(
+          EditorChoice(value = "option_1", label = "Option 1", code = "1"),
+          EditorChoice(value = "option_2", label = "Option 2", code = "2"),
+        )
+    return base.copy(
+      type = if (isMultiple) EditorQuestionType.SELECT_MULTIPLE else EditorQuestionType.SELECT_ONE,
+      choices = choices,
+    )
   }
 
   private fun resolveIdmRelevance(
@@ -231,63 +197,71 @@ internal object IdmQuestions {
   ): EditorRelevance? {
     val expr = rawExpr.trim()
     if (expr.isEmpty()) return null
+    return resolveNotRelevance(expr, earlierByName)
+      ?: resolveComparisonRelevance(expr, earlierByName)
+      ?: resolveIdentifierRelevance(expr, earlierByName)
+  }
 
-    // Handle `not(field_name)`
-    val notMatch = Regex("""^not\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)$""").matchEntire(expr)
-    if (notMatch != null) {
-      val src = earlierByName[notMatch.groupValues[1]] ?: return null
-      return if (src.isBoolean) {
-        EditorRelevance(
-          sourceQuestionKey = src.question.key,
-          operator = RelevanceOperator.EQUALS,
-          value = "no",
-        )
-      } else {
-        null
+  private fun resolveNotRelevance(
+    expr: String,
+    earlierByName: Map<String, ParsedAttributeCandidate>,
+  ): EditorRelevance? {
+    val match = NOT_EXPR_REGEX.matchEntire(expr) ?: return null
+    val src = earlierByName[match.groupValues[1]]?.takeIf { it.isBoolean } ?: return null
+    return EditorRelevance(
+      sourceQuestionKey = src.question.key,
+      operator = RelevanceOperator.EQUALS,
+      value = "no",
+    )
+  }
+
+  private fun resolveComparisonRelevance(
+    expr: String,
+    earlierByName: Map<String, ParsedAttributeCandidate>,
+  ): EditorRelevance? {
+    val match = CMP_EXPR_REGEX.matchEntire(expr) ?: return null
+    val src = earlierByName[match.groupValues[1]] ?: return null
+    val opToken = match.groupValues[2]
+    val rawLiteral = match.groupValues[3].trim().removeSurrounding("'").removeSurrounding("\"")
+    val literal =
+      when (rawLiteral.lowercase()) {
+        "true()",
+        "true",
+        "1" -> if (src.isBoolean) "yes" else rawLiteral
+        "false()",
+        "false",
+        "0" -> if (src.isBoolean) "no" else rawLiteral
+        else -> rawLiteral
       }
-    }
+    val operator = if (opToken == "!=") RelevanceOperator.NOT_EQUALS else RelevanceOperator.EQUALS
+    return EditorRelevance(
+      sourceQuestionKey = src.question.key,
+      operator = operator,
+      value = literal,
+    )
+  }
 
-    // Handle `field_name = 'val'` or `field_name != 'val'`
-    val cmpMatch = Regex("""^([A-Za-z_][A-Za-z0-9_]*)\s*(!=|=)\s*(.+)$""").matchEntire(expr)
-    if (cmpMatch != null) {
-      val src = earlierByName[cmpMatch.groupValues[1]] ?: return null
-      val opToken = cmpMatch.groupValues[2]
-      val rawLiteral = cmpMatch.groupValues[3].trim().removeSurrounding("'").removeSurrounding("\"")
-      val literal =
-        when (rawLiteral.lowercase()) {
-          "true()",
-          "true",
-          "1" -> if (src.isBoolean) "yes" else rawLiteral
-          "false()",
-          "false",
-          "0" -> if (src.isBoolean) "no" else rawLiteral
-          else -> rawLiteral
-        }
-      val operator = if (opToken == "!=") RelevanceOperator.NOT_EQUALS else RelevanceOperator.EQUALS
-      return EditorRelevance(
+  private fun resolveIdentifierRelevance(
+    expr: String,
+    earlierByName: Map<String, ParsedAttributeCandidate>,
+  ): EditorRelevance? {
+    val match = IDENT_EXPR_REGEX.matchEntire(expr) ?: return null
+    val src = earlierByName[match.groupValues[1]] ?: return null
+    return if (src.isBoolean) {
+      EditorRelevance(
         sourceQuestionKey = src.question.key,
-        operator = operator,
-        value = literal,
+        operator = RelevanceOperator.EQUALS,
+        value = "yes",
+      )
+    } else {
+      EditorRelevance(
+        sourceQuestionKey = src.question.key,
+        operator = RelevanceOperator.IS_ANSWERED,
       )
     }
-
-    // Handle bare identifier `forest_loss`
-    val identMatch = Regex("""^([A-Za-z_][A-Za-z0-9_]*)$""").matchEntire(expr)
-    if (identMatch != null) {
-      val src = earlierByName[identMatch.groupValues[1]] ?: return null
-      return if (src.isBoolean) {
-        EditorRelevance(
-          sourceQuestionKey = src.question.key,
-          operator = RelevanceOperator.EQUALS,
-          value = "yes",
-        )
-      } else {
-        EditorRelevance(
-          sourceQuestionKey = src.question.key,
-          operator = RelevanceOperator.IS_ANSWERED,
-        )
-      }
-    }
-    return null
   }
+
+  private val NOT_EXPR_REGEX = Regex("""^not\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)$""")
+  private val CMP_EXPR_REGEX = Regex("""^([A-Za-z_][A-Za-z0-9_]*)\s*(!=|=)\s*(.+)$""")
+  private val IDENT_EXPR_REGEX = Regex("""^([A-Za-z_][A-Za-z0-9_]*)$""")
 }

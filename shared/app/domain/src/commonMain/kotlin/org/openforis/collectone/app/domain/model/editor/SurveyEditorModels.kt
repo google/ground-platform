@@ -247,17 +247,17 @@ object GeometryText {
   /** Returns the parsed vertices, or `null` if any pair is malformed or out of range. */
   fun parse(text: String): List<LatLng>? {
     if (text.isBlank()) return emptyList()
-    return text
-      .split(';')
-      .filter { it.isNotBlank() }
-      .map { pair ->
-        val parts = pair.split(',').map { it.trim() }
-        if (parts.size != 2) return null
-        val lat = parts[0].toDoubleOrNull() ?: return null
-        val lng = parts[1].toDoubleOrNull() ?: return null
-        if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return null
-        LatLng(lat, lng)
-      }
+    val rawPairs = text.split(';').filter { it.isNotBlank() }
+    val parsed = rawPairs.mapNotNull(::parsePair)
+    return parsed.takeIf { it.size == rawPairs.size }
+  }
+
+  private fun parsePair(pair: String): LatLng? {
+    val parts = pair.split(',').map { it.trim() }
+    val lat = parts.getOrNull(0)?.toDoubleOrNull()
+    val lng = parts.getOrNull(1)?.toDoubleOrNull()
+    if (parts.size != 2 || lat == null || lng == null) return null
+    return LatLng(lat, lng).takeIf { lat in -90.0..90.0 && lng in -180.0..180.0 }
   }
 
   private fun round6(v: Double): String {

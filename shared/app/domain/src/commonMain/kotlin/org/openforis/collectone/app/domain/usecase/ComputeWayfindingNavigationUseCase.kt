@@ -247,19 +247,29 @@ class ComputeWayfindingNavigationUseCase {
   ): Triple<Float, Float, SubmissionGeometryPolygon?>? {
     val sub = allSubmissions.firstOrNull { it.id == submissionId } ?: return null
     val geom = submissionGeometries.firstOrNull { it.submissionId == sub.id }
-    if (geom != null) {
-      val (x, y) = anchor.positionOf(geom.geometry.representativePoint)
-      return Triple(x, y, geom)
+    return when {
+      geom != null -> {
+        val (x, y) = anchor.positionOf(geom.geometry.representativePoint)
+        Triple(x, y, geom)
+      }
+      sub.location != null -> {
+        val (x, y) = anchor.positionOf(sub.location)
+        Triple(x.coerceIn(0.08f, 0.92f), y.coerceIn(0.08f, 0.92f), null)
+      }
+      else -> resolveEntityOffsetGeometry(sub, entities, anchor)
     }
-    if (sub.location != null) {
-      val (x, y) = anchor.positionOf(sub.location)
-      return Triple(x.coerceIn(0.08f, 0.92f), y.coerceIn(0.08f, 0.92f), null)
-    }
+  }
+
+  private fun resolveEntityOffsetGeometry(
+    sub: SubmissionPreviewItem,
+    entities: List<GeospatialEntityItem>,
+    anchor: SurveyMapAnchor,
+  ): Triple<Float, Float, SubmissionGeometryPolygon?>? {
     val parentEntity = entities.firstOrNull { it.id == sub.entityId } ?: return null
     val (parentX, parentY) = anchor.positionOf(parentEntity.position ?: return null)
     val subIndex = parentEntity.submissions.indexOfFirst { it.id == sub.id }.coerceAtLeast(0)
-    val offsetX = (subIndex * 0.014f)
-    val offsetY = (subIndex * 0.012f)
+    val offsetX = subIndex * 0.014f
+    val offsetY = subIndex * 0.012f
     return Triple(
       (parentX + offsetX).coerceIn(0.08f, 0.92f),
       (parentY + offsetY).coerceIn(0.08f, 0.92f),
@@ -311,106 +321,145 @@ class ComputeWayfindingNavigationUseCase {
     val targetId = navigationTargetId ?: return null
     val origin =
       fromLatLng ?: anchor.toLatLng(fromNormalizedX.toDouble(), fromNormalizedY.toDouble())
+    val request =
+      NavigationOriginContext(origin, fromNormalizedX, fromNormalizedY, unitSystem, anchor)
     return when (kind) {
-      NavigationTargetKind.ENTITY -> {
-        val entity = entities.firstOrNull { it.id == targetId } ?: return null
-        val targetPos = entity.position ?: return null
-        val (targetX, targetY) = anchor.positionOf(targetPos)
-        val vector =
-          invoke(
-            from = origin,
-            to = targetPos,
-            unitSystem = unitSystem,
-            fromNormalizedX = fromNormalizedX,
-            fromNormalizedY = fromNormalizedY,
-            targetNormalizedX = targetX,
-            targetNormalizedY = targetY,
-          )
-        StraightLineNavigationState(
-          targetKind = NavigationTargetKind.ENTITY,
-          targetId = entity.id,
-          entityId = entity.id,
-          submissionId = null,
-          geometryId = null,
-          targetTitle = entity.label,
-          targetSubtitle = "${entity.datasetName} • GeoID: ${entity.geoId}",
-          colorHex = entity.colorHex,
-          vector = vector,
+      NavigationTargetKind.ENTITY -> resolveEntityNavigationState(targetId, entities, request)
+      NavigationTargetKind.SUBMISSION ->
+        resolveSubmissionNavigationState(
+          targetId,
+          entities,
+          allSubmissions,
+          submissionGeometries,
+          request,
         )
-      }
-      NavigationTargetKind.SUBMISSION -> {
-        val sub = allSubmissions.firstOrNull { it.id == targetId } ?: return null
-        val parentEntity = entities.firstOrNull { it.id == sub.entityId }
-        val (tx, ty, geom) =
-          resolveSubmissionTargetGeometry(
-            submissionId = sub.id,
-            allSubmissions = allSubmissions,
-            submissionGeometries = submissionGeometries,
-            entities = entities,
-            anchor = anchor,
-          ) ?: return null
-        val targetPos =
-          geom?.geometry?.representativePoint
-            ?: sub.location
-            ?: anchor.toLatLng(tx.toDouble(), ty.toDouble())
-        val vector =
-          invoke(
-            from = origin,
-            to = targetPos,
-            unitSystem = unitSystem,
-            fromNormalizedX = fromNormalizedX,
-            fromNormalizedY = fromNormalizedY,
-            targetNormalizedX = tx,
-            targetNormalizedY = ty,
-          )
-        StraightLineNavigationState(
-          targetKind = NavigationTargetKind.SUBMISSION,
-          targetId = sub.id,
-          entityId = parentEntity?.id.orEmpty(),
-          submissionId = sub.id,
-          geometryId = geom?.id,
-          targetTitle =
-            geom?.shortMapBadge
-              ?: if (parentEntity != null) {
-                "${sub.formTitle} (${parentEntity.label.substringBefore(" •")})"
-              } else {
-                sub.formTitle
-              },
-          targetSubtitle =
-            if (sub.hasAttachedEntity) {
-              "${sub.entityLabel} • ${sub.collectorName} (${sub.updatedAtLabel})"
-            } else {
-              "Standalone submission • ${sub.collectorName} (${sub.updatedAtLabel})"
-            },
-          colorHex = geom?.colorHex ?: parentEntity?.colorHex ?: 0xFFAB47BC,
-          vector = vector,
-        )
-      }
-      NavigationTargetKind.PLACE -> {
-        val place = findPlaceById(targetId) ?: return null
-        val vector =
-          invoke(
-            from = origin,
-            to = place.position,
-            unitSystem = unitSystem,
-            fromNormalizedX = fromNormalizedX,
-            fromNormalizedY = fromNormalizedY,
-            targetNormalizedX = place.normalizedX,
-            targetNormalizedY = place.normalizedY,
-          )
-        StraightLineNavigationState(
-          targetKind = NavigationTargetKind.PLACE,
-          targetId = place.id,
-          entityId = "",
-          submissionId = null,
-          geometryId = null,
-          targetTitle = place.name,
-          targetSubtitle = "${place.categoryLabel} • ${place.regionSubtitle}",
-          colorHex = 0xFF0288D1,
-          vector = vector,
-        )
-      }
+      NavigationTargetKind.PLACE -> resolvePlaceNavigationState(targetId, findPlaceById, request)
     }
+  }
+
+  private data class NavigationOriginContext(
+    val origin: LatLng,
+    val fromNormalizedX: Float,
+    val fromNormalizedY: Float,
+    val unitSystem: MeasurementUnitSystem,
+    val anchor: SurveyMapAnchor,
+  )
+
+  private fun resolveEntityNavigationState(
+    targetId: String,
+    entities: List<GeospatialEntityItem>,
+    ctx: NavigationOriginContext,
+  ): StraightLineNavigationState? {
+    val entity = entities.firstOrNull { it.id == targetId } ?: return null
+    val targetPos = entity.position ?: return null
+    val (targetX, targetY) = ctx.anchor.positionOf(targetPos)
+    val vector =
+      invoke(
+        from = ctx.origin,
+        to = targetPos,
+        unitSystem = ctx.unitSystem,
+        fromNormalizedX = ctx.fromNormalizedX,
+        fromNormalizedY = ctx.fromNormalizedY,
+        targetNormalizedX = targetX,
+        targetNormalizedY = targetY,
+      )
+    return StraightLineNavigationState(
+      targetKind = NavigationTargetKind.ENTITY,
+      targetId = entity.id,
+      entityId = entity.id,
+      submissionId = null,
+      geometryId = null,
+      targetTitle = entity.label,
+      targetSubtitle = "${entity.datasetName} • GeoID: ${entity.geoId}",
+      colorHex = entity.colorHex,
+      vector = vector,
+    )
+  }
+
+  private fun resolveSubmissionNavigationState(
+    targetId: String,
+    entities: List<GeospatialEntityItem>,
+    allSubmissions: List<SubmissionPreviewItem>,
+    submissionGeometries: List<SubmissionGeometryPolygon>,
+    ctx: NavigationOriginContext,
+  ): StraightLineNavigationState? {
+    val sub = allSubmissions.firstOrNull { it.id == targetId } ?: return null
+    val parentEntity = entities.firstOrNull { it.id == sub.entityId }
+    val (tx, ty, geom) =
+      resolveSubmissionTargetGeometry(
+        submissionId = sub.id,
+        allSubmissions = allSubmissions,
+        submissionGeometries = submissionGeometries,
+        entities = entities,
+        anchor = ctx.anchor,
+      ) ?: return null
+    val targetPos =
+      geom?.geometry?.representativePoint
+        ?: sub.location
+        ?: ctx.anchor.toLatLng(tx.toDouble(), ty.toDouble())
+    val vector =
+      invoke(
+        from = ctx.origin,
+        to = targetPos,
+        unitSystem = ctx.unitSystem,
+        fromNormalizedX = ctx.fromNormalizedX,
+        fromNormalizedY = ctx.fromNormalizedY,
+        targetNormalizedX = tx,
+        targetNormalizedY = ty,
+      )
+    val targetTitle =
+      geom?.shortMapBadge
+        ?: if (parentEntity != null) {
+          "${sub.formTitle} (${parentEntity.label.substringBefore(" •")})"
+        } else {
+          sub.formTitle
+        }
+    val targetSubtitle =
+      if (sub.hasAttachedEntity) {
+        "${sub.entityLabel} • ${sub.collectorName} (${sub.updatedAtLabel})"
+      } else {
+        "Standalone submission • ${sub.collectorName} (${sub.updatedAtLabel})"
+      }
+    return StraightLineNavigationState(
+      targetKind = NavigationTargetKind.SUBMISSION,
+      targetId = sub.id,
+      entityId = parentEntity?.id.orEmpty(),
+      submissionId = sub.id,
+      geometryId = geom?.id,
+      targetTitle = targetTitle,
+      targetSubtitle = targetSubtitle,
+      colorHex = geom?.colorHex ?: parentEntity?.colorHex ?: 0xFFAB47BC,
+      vector = vector,
+    )
+  }
+
+  private fun resolvePlaceNavigationState(
+    targetId: String,
+    findPlaceById: (String) -> SurveyPlaceItem?,
+    ctx: NavigationOriginContext,
+  ): StraightLineNavigationState? {
+    val place = findPlaceById(targetId) ?: return null
+    val vector =
+      invoke(
+        from = ctx.origin,
+        to = place.position,
+        unitSystem = ctx.unitSystem,
+        fromNormalizedX = ctx.fromNormalizedX,
+        fromNormalizedY = ctx.fromNormalizedY,
+        targetNormalizedX = place.normalizedX,
+        targetNormalizedY = place.normalizedY,
+      )
+    return StraightLineNavigationState(
+      targetKind = NavigationTargetKind.PLACE,
+      targetId = place.id,
+      entityId = "",
+      submissionId = null,
+      geometryId = null,
+      targetTitle = place.name,
+      targetSubtitle = "${place.categoryLabel} • ${place.regionSubtitle}",
+      colorHex = 0xFF0288D1,
+      vector = vector,
+    )
   }
 
   private companion object {

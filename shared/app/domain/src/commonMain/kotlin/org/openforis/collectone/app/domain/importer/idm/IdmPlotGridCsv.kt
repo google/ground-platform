@@ -31,6 +31,24 @@ import org.openforis.collectone.map.LatLng
  * Parses the plot grid CSV of a Collect Earth project into its sample plot dataset and survey area.
  */
 internal object IdmPlotGridCsv {
+  private val LAT_HEADERS = setOf("ycoordinate", "latitude", "lat", "y")
+  private val LNG_HEADERS = setOf("xcoordinate", "longitude", "lon", "lng", "x")
+  private val HALF_SIDE_REGEX =
+    Regex("""^distance_to_plot_boundaries\s*=\s*(\d+(?:\.\d+)?)""", RegexOption.MULTILINE)
+
+  private data class GridColumns(
+    val idIdx: Int,
+    val latIdx: Int,
+    val lngIdx: Int,
+    val extraProperties: List<Pair<Int, EntityProperty>>,
+  )
+
+  private data class ParsedPlot(
+    val lat: Double,
+    val lng: Double,
+    val row: EntityRow,
+  )
+
   internal fun parsePlotGridCsv(
     csvText: String,
     propertiesText: String,
@@ -39,96 +57,88 @@ internal object IdmPlotGridCsv {
     val lines = csvText.lines().map { it.trim() }.filter { it.isNotEmpty() }
     if (lines.size < 2) return null to null
 
-    val headers = parseCsvRow(lines.first())
-    val idIdx = headers.indexOfFirst { it.equals("id", ignoreCase = true) }.takeIf { it >= 0 } ?: 0
-    val latIdx =
-      headers
-        .indexOfFirst {
-          it.equals("YCoordinate", ignoreCase = true) ||
-            it.equals("latitude", ignoreCase = true) ||
-            it.equals("lat", ignoreCase = true) ||
-            it.equals("y", ignoreCase = true)
-        }
-        .takeIf { it >= 0 } ?: 1
-    val lngIdx =
-      headers
-        .indexOfFirst {
-          it.equals("XCoordinate", ignoreCase = true) ||
-            it.equals("longitude", ignoreCase = true) ||
-            it.equals("lon", ignoreCase = true) ||
-            it.equals("lng", ignoreCase = true) ||
-            it.equals("x", ignoreCase = true)
-        }
-        .takeIf { it >= 0 } ?: 2
-
-    val extraAttrIndices =
-      headers.indices.filter { idx -> idx != idIdx && idx != latIdx && idx != lngIdx }
-    val extraProperties = extraAttrIndices.map { idx ->
-      val rawName = headers[idx].trim().ifBlank { "attr_$idx" }
-      val cleanName = slugify(rawName).ifBlank { "attr_$idx" }
-      val displayLabel =
-        rawName.replace('_', ' ').replaceFirstChar {
-          if (it.isLowerCase()) it.titlecase() else it.toString()
-        }
-      idx to EntityProperty(name = cleanName, label = displayLabel, type = PropertyType.TEXT)
-    }
-
-    val halfSideMeters =
-      Regex("""^distance_to_plot_boundaries\s*=\s*(\d+(?:\.\d+)?)""", RegexOption.MULTILINE)
-        .find(propertiesText)
-        ?.groupValues
-        ?.get(1)
-        ?.toDoubleOrNull()
-        ?.coerceIn(10.0, 500.0) ?: 35.0
-
-    val rows = mutableListOf<EntityRow>()
-    var minLat = Double.POSITIVE_INFINITY
-    var maxLat = Double.NEGATIVE_INFINITY
-    var minLng = Double.POSITIVE_INFINITY
-    var maxLng = Double.NEGATIVE_INFINITY
-
-    lines.drop(1).take(150).forEachIndexed { idx, line ->
-      val cols = parseCsvRow(line)
-      if (cols.size <= maxOf(latIdx, lngIdx)) return@forEachIndexed
-      val lat = cols[latIdx].toDoubleOrNull() ?: return@forEachIndexed
-      val lng = cols[lngIdx].toDoubleOrNull() ?: return@forEachIndexed
-      if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return@forEachIndexed
-
-      val rawId = cols.getOrNull(idIdx)?.trim().orEmpty().ifBlank { "${idx + 1}" }
-      minLat = minOf(minLat, lat)
-      maxLat = maxOf(maxLat, lat)
-      minLng = minOf(minLng, lng)
-      maxLng = maxOf(maxLng, lng)
-
-      val dLat = halfSideMeters / 111_320.0
-      val cosLat = cos(lat * PI / 180.0).coerceAtLeast(0.01)
-      val dLng = halfSideMeters / (111_320.0 * cosLat)
-      val squareRing =
-        listOf(
-          LatLng.coerced(lat - dLat, lng - dLng),
-          LatLng.coerced(lat - dLat, lng + dLng),
-          LatLng.coerced(lat + dLat, lng + dLng),
-          LatLng.coerced(lat + dLat, lng - dLng),
-        )
-
-      val values = buildMap {
-        put("id", rawId)
-        extraProperties.forEach { (colIdx, prop) ->
-          val cell = cols.getOrNull(colIdx)?.trim().orEmpty()
-          if (cell.isNotEmpty()) put(prop.name, cell)
-        }
+    val columns = resolveColumns(parseCsvRow(lines.first()))
+    val halfSideMeters = parseHalfSideMeters(propertiesText)
+    val parsedPlots =
+      lines.drop(1).take(150).mapIndexedNotNull { idx, line ->
+        parsePlotLine(idx, line, columns, halfSideMeters)
       }
-      rows.add(
-        EntityRow(
-          key = "cep_plot_${idx + 1}",
-          values = values,
-          geometry = squareRing,
-        )
-      )
+    if (parsedPlots.isEmpty()) return null to null
+
+    val surveyArea = buildSurveyArea(parsedPlots, projectTitle)
+    val dataset = buildPlotDataset(parsedPlots.map { it.row }, columns.extraProperties)
+    return dataset to surveyArea
+  }
+
+  private fun resolveColumns(headers: List<String>): GridColumns {
+    val idIdx = headers.indexOfFirst { it.equals("id", ignoreCase = true) }.takeIf { it >= 0 } ?: 0
+    val latIdx = headers.indexOfFirst { it.lowercase() in LAT_HEADERS }.takeIf { it >= 0 } ?: 1
+    val lngIdx = headers.indexOfFirst { it.lowercase() in LNG_HEADERS }.takeIf { it >= 0 } ?: 2
+    val extraProperties =
+      headers.indices
+        .filter { idx -> idx != idIdx && idx != latIdx && idx != lngIdx }
+        .map { idx ->
+          val rawName = headers[idx].trim().ifBlank { "attr_$idx" }
+          val cleanName = slugify(rawName).ifBlank { "attr_$idx" }
+          val displayLabel =
+            rawName.replace('_', ' ').replaceFirstChar {
+              if (it.isLowerCase()) it.titlecase() else it.toString()
+            }
+          idx to EntityProperty(name = cleanName, label = displayLabel, type = PropertyType.TEXT)
+        }
+    return GridColumns(idIdx, latIdx, lngIdx, extraProperties)
+  }
+
+  private fun parseHalfSideMeters(propertiesText: String): Double =
+    HALF_SIDE_REGEX.find(propertiesText)
+      ?.groupValues
+      ?.get(1)
+      ?.toDoubleOrNull()
+      ?.coerceIn(10.0, 500.0) ?: 35.0
+
+  private fun parsePlotLine(
+    idx: Int,
+    line: String,
+    columns: GridColumns,
+    halfSideMeters: Double,
+  ): ParsedPlot? {
+    val cols = parseCsvRow(line)
+    val lat =
+      cols.getOrNull(columns.latIdx)?.toDoubleOrNull()?.takeIf { it in -90.0..90.0 } ?: return null
+    val lng =
+      cols.getOrNull(columns.lngIdx)?.toDoubleOrNull()?.takeIf { it in -180.0..180.0 }
+        ?: return null
+
+    val rawId = cols.getOrNull(columns.idIdx)?.trim().orEmpty().ifBlank { "${idx + 1}" }
+    val squareRing = buildPlotSquare(lat, lng, halfSideMeters)
+    val values = buildMap {
+      put("id", rawId)
+      columns.extraProperties.forEach { (colIdx, prop) ->
+        val cell = cols.getOrNull(colIdx)?.trim().orEmpty()
+        if (cell.isNotEmpty()) put(prop.name, cell)
+      }
     }
+    val row = EntityRow(key = "cep_plot_${idx + 1}", values = values, geometry = squareRing)
+    return ParsedPlot(lat, lng, row)
+  }
 
-    if (rows.isEmpty()) return null to null
+  private fun buildPlotSquare(lat: Double, lng: Double, halfSideMeters: Double): List<LatLng> {
+    val dLat = halfSideMeters / 111_320.0
+    val cosLat = cos(lat * PI / 180.0).coerceAtLeast(0.01)
+    val dLng = halfSideMeters / (111_320.0 * cosLat)
+    return listOf(
+      LatLng.coerced(lat - dLat, lng - dLng),
+      LatLng.coerced(lat - dLat, lng + dLng),
+      LatLng.coerced(lat + dLat, lng + dLng),
+      LatLng.coerced(lat + dLat, lng - dLng),
+    )
+  }
 
+  private fun buildSurveyArea(plots: List<ParsedPlot>, projectTitle: String): SurveyArea {
+    val minLat = plots.minOf { it.lat }
+    val maxLat = plots.maxOf { it.lat }
+    val minLng = plots.minOf { it.lng }
+    val maxLng = plots.maxOf { it.lng }
     val latPad = ((maxLat - minLat) * 0.04).coerceAtLeast(0.02)
     val lngPad = ((maxLng - minLng) * 0.04).coerceAtLeast(0.02)
     val bMinLat = (minLat - latPad).coerceIn(-85.0, 85.0)
@@ -142,33 +152,33 @@ internal object IdmPlotGridCsv {
         LatLng(bMaxLat, bMaxLng),
         LatLng(bMaxLat, bMinLng),
       )
-    val surveyArea =
-      SurveyArea(
-        name = "$projectTitle study area",
-        parts = listOf(areaRing),
-        source = SurveyAreaSource.CollectEarthGrid(rows.size),
-      )
-
-    val dataset =
-      EntityDataset(
-        key = "d1",
-        kind = DatasetKind.MAP_LAYER,
-        id = "sample_plots",
-        displayName = "Sample plots",
-        description = "Predefined sample plots imported from Collect Earth (.cep) grid.",
-        geometryType = GeometryType.POLYGON,
-        keyProperty = "id",
-        labelProperty = "id",
-        fieldCreationEnabled = false,
-        properties =
-          listOf(EntityProperty("id", "Plot ID", PropertyType.TEXT, required = true)) +
-            extraProperties.map { it.second },
-        rows = rows,
-        style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.18),
-      )
-
-    return dataset to surveyArea
+    return SurveyArea(
+      name = "$projectTitle study area",
+      parts = listOf(areaRing),
+      source = SurveyAreaSource.CollectEarthGrid(plots.size),
+    )
   }
+
+  private fun buildPlotDataset(
+    rows: List<EntityRow>,
+    extraProperties: List<Pair<Int, EntityProperty>>,
+  ): EntityDataset =
+    EntityDataset(
+      key = "d1",
+      kind = DatasetKind.MAP_LAYER,
+      id = "sample_plots",
+      displayName = "Sample plots",
+      description = "Predefined sample plots imported from Collect Earth (.cep) grid.",
+      geometryType = GeometryType.POLYGON,
+      keyProperty = "id",
+      labelProperty = "id",
+      fieldCreationEnabled = false,
+      properties =
+        listOf(EntityProperty("id", "Plot ID", PropertyType.TEXT, required = true)) +
+          extraProperties.map { it.second },
+      rows = rows,
+      style = LayerStyle(colorHex = "#F9A825", fillOpacity = 0.18),
+    )
 
   private fun parseCsvRow(line: String): List<String> {
     val result = mutableListOf<String>()

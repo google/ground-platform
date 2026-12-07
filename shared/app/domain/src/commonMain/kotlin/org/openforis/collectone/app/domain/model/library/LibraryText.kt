@@ -106,7 +106,7 @@ object LibraryText {
       for (j in 1..b.length) {
         val cost = if (a[i - 1] == b[j - 1]) 0 else 1
         var value = minOf(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
-        if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+        if (isAdjacentTransposition(a, b, i, j)) {
           value = minOf(value, prevPrev[j - 2] + 1)
         }
         curr[j] = value
@@ -119,5 +119,10 @@ object LibraryText {
       curr = recycled
     }
     return prev[b.length].coerceAtMost(max + 1)
+  }
+
+  private fun isAdjacentTransposition(a: String, b: String, i: Int, j: Int): Boolean {
+    if (i <= 1 || j <= 1) return false
+    return a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]
   }
 }

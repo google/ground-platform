@@ -111,75 +111,10 @@ class ClusterMapFeaturesUseCase {
   ): List<MapFeatureCluster> {
     if (features.isEmpty() || radiusNormalized <= 0f) return emptyList()
 
-    // 1. For large datasets (>64 features), pre-aggregate points into a fine sub-radius spatial
-    // hash grid (cell <= 0.25 * radiusNormalized) so points within the same micro-cell are
-    // combined in O(N) time without introducing coarse grid-boundary artifacts.
     val sortedFeatures = features.sortedBy { it.id }
     val fineCell = (radiusNormalized * 0.25f).coerceAtLeast(0.02f)
-    var working: MutableList<WorkingCluster> =
-      if (sortedFeatures.size > 64) {
-        val buckets = LinkedHashMap<Long, WorkingCluster>()
-        for (feat in sortedFeatures) {
-          val gx = floor(feat.normalizedX / fineCell).toInt()
-          val gy = floor(feat.normalizedY / fineCell).toInt()
-          val key = (gx.toLong() shl 32) or (gy.toLong() and 0xFFFFFFFFL)
-          val existing = buckets[key]
-          if (existing != null) {
-            existing.members.add(feat)
-            existing.sumX += feat.normalizedX
-            existing.sumY += feat.normalizedY
-            if (feat.normalizedX < existing.minX) existing.minX = feat.normalizedX
-            if (feat.normalizedX > existing.maxX) existing.maxX = feat.normalizedX
-            if (feat.normalizedY < existing.minY) existing.minY = feat.normalizedY
-            if (feat.normalizedY > existing.maxY) existing.maxY = feat.normalizedY
-          } else {
-            val list = ArrayList<MapClusterFeatureItem>()
-            list.add(feat)
-            buckets[key] =
-              WorkingCluster(
-                members = list,
-                sumX = feat.normalizedX,
-                sumY = feat.normalizedY,
-                minX = feat.normalizedX,
-                maxX = feat.normalizedX,
-                minY = feat.normalizedY,
-                maxY = feat.normalizedY,
-              )
-          }
-        }
-        buckets.values
-          .sortedWith(
-            compareByDescending<WorkingCluster> { it.members.size }
-              .thenBy { it.members.minOf { m -> m.id } }
-          )
-          .toMutableList()
-      } else {
-        sortedFeatures
-          .map { feat ->
-            WorkingCluster(
-              members = mutableListOf(feat),
-              sumX = feat.normalizedX,
-              sumY = feat.normalizedY,
-              minX = feat.normalizedX,
-              maxX = feat.normalizedX,
-              minY = feat.normalizedY,
-              maxY = feat.normalizedY,
-            )
-          }
-          .toMutableList()
-      }
-
-    // 2. Build bottom-up hierarchical pyramid radii (stepping by 0.75 zoom levels = 2^0.75x) ending
-    // at radiusNormalized, matching Supercluster's fine-to-coarse zoom hierarchy.
-    val pyramidRadii = ArrayList<Float>()
-    var stepR = radiusNormalized
-    val minPyramidR = maxOf(BASE_CLUSTER_RADIUS_NORMALIZED, fineCell * 1.5f)
-    while (stepR > minPyramidR * 1.05f) {
-      pyramidRadii.add(stepR)
-      stepR *= ZOOM_STEP_RADIUS_DECAY
-    }
-    pyramidRadii.add(stepR.coerceAtMost(radiusNormalized))
-    pyramidRadii.reverse()
+    var working = buildInitialClusters(sortedFeatures, fineCell)
+    val pyramidRadii = buildPyramidRadii(radiusNormalized, fineCell)
 
     for ((levelIndex, levelRadius) in pyramidRadii.withIndex()) {
       if (working.size <= 1) break
@@ -190,139 +125,227 @@ class ClusterMapFeaturesUseCase {
       val ry = levelRadius
       val maxSpanX = rx * diameterFactor
       val maxSpanY = ry * diameterFactor
-
-      // Pass A: Density-seeded sphere-of-influence clustering (prevents centroid-drift chaining).
-      working.sortWith(
-        compareByDescending<WorkingCluster> { it.members.size }
-          .thenBy { it.members.minOf { m -> m.id } }
-      )
-      val absorbed = BooleanArray(working.size)
-      val seeded = ArrayList<WorkingCluster>(working.size)
-      for (i in 0 until working.size) {
-        if (absorbed[i]) continue
-        val seed = working[i]
-        val seedX = seed.cx
-        val seedY = seed.cy
-        for (j in i + 1 until working.size) {
-          if (absorbed[j]) continue
-          val candidate = working[j]
-          val dx = abs(candidate.cx - seedX)
-          val dy = abs(candidate.cy - seedY)
-          if (dx <= rx && dy <= ry) {
-            val combinedSpanX = maxOf(seed.maxX, candidate.maxX) - minOf(seed.minX, candidate.minX)
-            val combinedSpanY = maxOf(seed.maxY, candidate.maxY) - minOf(seed.minY, candidate.minY)
-            if (combinedSpanX <= maxSpanX && combinedSpanY <= maxSpanY) {
-              seed.absorb(candidate)
-              absorbed[j] = true
-            }
-          }
-        }
-        seeded.add(seed)
-      }
-      working = seeded
-
-      // Pass B: Bounded-diameter closest-pair consolidation (resolves close boundary pairs while
-      // enforcing maxSpanX / maxSpanY so clusters never snowball across the map).
-      while (working.size > 1) {
-        var bestI = -1
-        var bestJ = -1
-        var bestMetric = Float.MAX_VALUE
-
-        for (i in 0 until working.size) {
-          val ci = working[i]
-          for (j in i + 1 until working.size) {
-            val cj = working[j]
-            val gapX = maxOf(0f, maxOf(ci.minX, cj.minX) - minOf(ci.maxX, cj.maxX))
-            val gapY = maxOf(0f, maxOf(ci.minY, cj.minY) - minOf(ci.maxY, cj.maxY))
-            val reachFactor =
-              if (
-                gapX <= rx * ADJACENT_BLOCK_GAP_FACTOR && gapY <= ry * ADJACENT_BLOCK_GAP_FACTOR
-              ) {
-                ADJACENT_BLOCK_CENTROID_FACTOR
-              } else {
-                1.0f
-              }
-            val dx = abs(ci.cx - cj.cx)
-            val dy = abs(ci.cy - cj.cy)
-            if (dx > rx * reachFactor || dy > ry * reachFactor) continue
-            val metric = hypot(dx / rx, dy / ry)
-            if (metric < bestMetric) {
-              val combinedMinX = minOf(ci.minX, cj.minX)
-              val combinedMaxX = maxOf(ci.maxX, cj.maxX)
-              val combinedMinY = minOf(ci.minY, cj.minY)
-              val combinedMaxY = maxOf(ci.maxY, cj.maxY)
-              val combinedSpanX = combinedMaxX - combinedMinX
-              val combinedSpanY = combinedMaxY - combinedMinY
-              if (combinedSpanX <= maxSpanX && combinedSpanY <= maxSpanY) {
-                bestMetric = metric
-                bestI = i
-                bestJ = j
-              }
-            }
-          }
-        }
-
-        if (bestI < 0 || bestJ < 0) break
-
-        val target = working[bestI]
-        val merged = working.removeAt(bestJ)
-        target.absorb(merged)
-      }
+      working = runSeededPass(working, rx, ry, maxSpanX, maxSpanY)
+      consolidateClosestPairs(working, rx, ry, maxSpanX, maxSpanY)
     }
 
-    // 3. Pass C: On dense multi-cluster surveys, absorb small interstitial remnants (singletons and
-    // pairs) that were left between grid clusters into their nearest neighbor within
-    // SINGLETON_CAPTURE_FACTOR, as long as the combined cluster remains within maxSpanX / maxSpanY.
     if (features.size > DENSE_SURVEY_FEATURE_THRESHOLD && working.size > 4) {
-      val captureRx = radiusNormalized * BALLOON_ASPECT_X * SINGLETON_CAPTURE_FACTOR
-      val captureRy = radiusNormalized * SINGLETON_CAPTURE_FACTOR
-      val maxSpanX = radiusNormalized * BALLOON_ASPECT_X * MAX_CLUSTER_DIAMETER_FACTOR
-      val maxSpanY = radiusNormalized * MAX_CLUSTER_DIAMETER_FACTOR
-      var mergedRemnant = true
-      while (mergedRemnant && working.size > 1) {
-        mergedRemnant = false
-        for (i in working.indices.reversed()) {
-          val remnant = working[i]
-          if (remnant.members.size <= SMALL_REMNANT_MAX_SIZE) {
-            val bestIdx =
-              findBestRemnantMergeTarget(
-                working = working,
-                remnantIndex = i,
-                captureRx = captureRx,
-                captureRy = captureRy,
-                maxSpanX = maxSpanX,
-                maxSpanY = maxSpanY,
-              )
-            if (bestIdx >= 0) {
-              val target = working[bestIdx]
-              working.removeAt(i)
-              target.absorb(remnant)
-              mergedRemnant = true
-              break
-            }
+      absorbSmallRemnants(working, radiusNormalized)
+    }
+
+    return working.sortedWith(WORKING_CLUSTER_ORDER).mapIndexed { index, cluster ->
+      MapFeatureCluster(
+        id = "cluster-${index + 1}",
+        normalizedX = cluster.cx,
+        normalizedY = cluster.cy,
+        features = cluster.members.sortedBy { it.id },
+        symbolGroups = groupClusterFeaturesByMarkerSymbol(cluster.members),
+        minNormalizedX = cluster.minX,
+        maxNormalizedX = cluster.maxX,
+        minNormalizedY = cluster.minY,
+        maxNormalizedY = cluster.maxY,
+      )
+    }
+  }
+
+  private fun buildInitialClusters(
+    sortedFeatures: List<MapClusterFeatureItem>,
+    fineCell: Float,
+  ): MutableList<WorkingCluster> {
+    if (sortedFeatures.size <= 64) {
+      return sortedFeatures.map(::singleFeatureCluster).toMutableList()
+    }
+    // For large datasets (>64 features), pre-aggregate points into a fine sub-radius spatial
+    // hash grid (cell <= 0.25 * radiusNormalized) so points within the same micro-cell are
+    // combined in O(N) time without introducing coarse grid-boundary artifacts.
+    val buckets = LinkedHashMap<Long, WorkingCluster>()
+    for (feat in sortedFeatures) {
+      val gx = floor(feat.normalizedX / fineCell).toInt()
+      val gy = floor(feat.normalizedY / fineCell).toInt()
+      val key = (gx.toLong() shl 32) or (gy.toLong() and 0xFFFFFFFFL)
+      val existing = buckets[key]
+      if (existing != null) {
+        existing.addFeature(feat)
+      } else {
+        buckets[key] = singleFeatureCluster(feat)
+      }
+    }
+    return buckets.values.sortedWith(WORKING_CLUSTER_ORDER).toMutableList()
+  }
+
+  private fun singleFeatureCluster(feat: MapClusterFeatureItem): WorkingCluster =
+    WorkingCluster(
+      members = mutableListOf(feat),
+      sumX = feat.normalizedX,
+      sumY = feat.normalizedY,
+      minX = feat.normalizedX,
+      maxX = feat.normalizedX,
+      minY = feat.normalizedY,
+      maxY = feat.normalizedY,
+    )
+
+  private fun WorkingCluster.addFeature(feat: MapClusterFeatureItem) {
+    members.add(feat)
+    sumX += feat.normalizedX
+    sumY += feat.normalizedY
+    if (feat.normalizedX < minX) minX = feat.normalizedX
+    if (feat.normalizedX > maxX) maxX = feat.normalizedX
+    if (feat.normalizedY < minY) minY = feat.normalizedY
+    if (feat.normalizedY > maxY) maxY = feat.normalizedY
+  }
+
+  private fun buildPyramidRadii(radiusNormalized: Float, fineCell: Float): List<Float> {
+    // Build bottom-up hierarchical pyramid radii (stepping by 0.75 zoom levels = 2^0.75x) ending
+    // at radiusNormalized, matching Supercluster's fine-to-coarse zoom hierarchy.
+    val pyramidRadii = ArrayList<Float>()
+    var stepR = radiusNormalized
+    val minPyramidR = maxOf(BASE_CLUSTER_RADIUS_NORMALIZED, fineCell * 1.5f)
+    while (stepR > minPyramidR * 1.05f) {
+      pyramidRadii.add(stepR)
+      stepR *= ZOOM_STEP_RADIUS_DECAY
+    }
+    pyramidRadii.add(stepR.coerceAtMost(radiusNormalized))
+    pyramidRadii.reverse()
+    return pyramidRadii
+  }
+
+  /** Pass A: Density-seeded sphere-of-influence clustering (prevents centroid-drift chaining). */
+  private fun runSeededPass(
+    working: MutableList<WorkingCluster>,
+    rx: Float,
+    ry: Float,
+    maxSpanX: Float,
+    maxSpanY: Float,
+  ): MutableList<WorkingCluster> {
+    working.sortWith(WORKING_CLUSTER_ORDER)
+    val absorbed = BooleanArray(working.size)
+    val seeded = ArrayList<WorkingCluster>(working.size)
+    for (i in 0 until working.size) {
+      if (absorbed[i]) continue
+      val seed = working[i]
+      val seedX = seed.cx
+      val seedY = seed.cy
+      for (j in i + 1 until working.size) {
+        if (absorbed[j]) continue
+        val candidate = working[j]
+        if (
+          abs(candidate.cx - seedX) <= rx &&
+            abs(candidate.cy - seedY) <= ry &&
+            fitsCombinedSpan(seed, candidate, maxSpanX, maxSpanY)
+        ) {
+          seed.absorb(candidate)
+          absorbed[j] = true
+        }
+      }
+      seeded.add(seed)
+    }
+    return seeded
+  }
+
+  /**
+   * Pass B: Bounded-diameter closest-pair consolidation (resolves close boundary pairs while
+   * enforcing maxSpanX / maxSpanY so clusters never snowball across the map).
+   */
+  private fun consolidateClosestPairs(
+    working: MutableList<WorkingCluster>,
+    rx: Float,
+    ry: Float,
+    maxSpanX: Float,
+    maxSpanY: Float,
+  ) {
+    while (working.size > 1) {
+      val pair = findClosestMergeablePair(working, rx, ry, maxSpanX, maxSpanY) ?: break
+      val target = working[pair.first]
+      val merged = working.removeAt(pair.second)
+      target.absorb(merged)
+    }
+  }
+
+  private fun findClosestMergeablePair(
+    working: List<WorkingCluster>,
+    rx: Float,
+    ry: Float,
+    maxSpanX: Float,
+    maxSpanY: Float,
+  ): Pair<Int, Int>? {
+    var bestI = -1
+    var bestJ = -1
+    var bestMetric = Float.MAX_VALUE
+    for (i in 0 until working.size) {
+      val ci = working[i]
+      for (j in i + 1 until working.size) {
+        val metric = pairMergeMetric(ci, working[j], rx, ry, maxSpanX, maxSpanY)
+        if (metric < bestMetric) {
+          bestMetric = metric
+          bestI = i
+          bestJ = j
+        }
+      }
+    }
+    return if (bestI >= 0 && bestJ >= 0) bestI to bestJ else null
+  }
+
+  private fun pairMergeMetric(
+    ci: WorkingCluster,
+    cj: WorkingCluster,
+    rx: Float,
+    ry: Float,
+    maxSpanX: Float,
+    maxSpanY: Float,
+  ): Float {
+    val gapX = maxOf(0f, maxOf(ci.minX, cj.minX) - minOf(ci.maxX, cj.maxX))
+    val gapY = maxOf(0f, maxOf(ci.minY, cj.minY) - minOf(ci.maxY, cj.maxY))
+    val reachFactor =
+      if (gapX <= rx * ADJACENT_BLOCK_GAP_FACTOR && gapY <= ry * ADJACENT_BLOCK_GAP_FACTOR) {
+        ADJACENT_BLOCK_CENTROID_FACTOR
+      } else {
+        1.0f
+      }
+    val dx = abs(ci.cx - cj.cx)
+    val dy = abs(ci.cy - cj.cy)
+    if (dx > rx * reachFactor || dy > ry * reachFactor) return Float.MAX_VALUE
+    if (!fitsCombinedSpan(ci, cj, maxSpanX, maxSpanY)) return Float.MAX_VALUE
+    return hypot(dx / rx, dy / ry)
+  }
+
+  /**
+   * Pass C: On dense multi-cluster surveys, absorb small interstitial remnants (singletons and
+   * pairs) into their nearest neighbor within SINGLETON_CAPTURE_FACTOR.
+   */
+  private fun absorbSmallRemnants(working: MutableList<WorkingCluster>, radiusNormalized: Float) {
+    val captureRx = radiusNormalized * BALLOON_ASPECT_X * SINGLETON_CAPTURE_FACTOR
+    val captureRy = radiusNormalized * SINGLETON_CAPTURE_FACTOR
+    val maxSpanX = radiusNormalized * BALLOON_ASPECT_X * MAX_CLUSTER_DIAMETER_FACTOR
+    val maxSpanY = radiusNormalized * MAX_CLUSTER_DIAMETER_FACTOR
+    var mergedRemnant = true
+    while (mergedRemnant && working.size > 1) {
+      mergedRemnant = false
+      for (i in working.indices.reversed()) {
+        val remnant = working[i]
+        if (remnant.members.size <= SMALL_REMNANT_MAX_SIZE) {
+          val bestIdx =
+            findBestRemnantMergeTarget(working, i, captureRx, captureRy, maxSpanX, maxSpanY)
+          if (bestIdx >= 0) {
+            val target = working[bestIdx]
+            working.removeAt(i)
+            target.absorb(remnant)
+            mergedRemnant = true
+            break
           }
         }
       }
     }
+  }
 
-    return working
-      .sortedWith(
-        compareByDescending<WorkingCluster> { it.members.size }
-          .thenBy { it.members.minOf { m -> m.id } }
-      )
-      .mapIndexed { index, cluster ->
-        MapFeatureCluster(
-          id = "cluster-${index + 1}",
-          normalizedX = cluster.cx,
-          normalizedY = cluster.cy,
-          features = cluster.members.sortedBy { it.id },
-          symbolGroups = groupClusterFeaturesByMarkerSymbol(cluster.members),
-          minNormalizedX = cluster.minX,
-          maxNormalizedX = cluster.maxX,
-          minNormalizedY = cluster.minY,
-          maxNormalizedY = cluster.maxY,
-        )
-      }
+  private fun fitsCombinedSpan(
+    a: WorkingCluster,
+    b: WorkingCluster,
+    maxSpanX: Float,
+    maxSpanY: Float,
+  ): Boolean {
+    val combinedSpanX = maxOf(a.maxX, b.maxX) - minOf(a.minX, b.minX)
+    val combinedSpanY = maxOf(a.maxY, b.maxY) - minOf(a.minY, b.minY)
+    return combinedSpanX <= maxSpanX && combinedSpanY <= maxSpanY
   }
 
   private fun findBestRemnantMergeTarget(
@@ -481,5 +504,9 @@ class ClusterMapFeaturesUseCase {
      * pairs of sub-clusters from the previous step to merge without exceeding max span).
      */
     private const val ZOOM_STEP_RADIUS_DECAY = 0.45f
+
+    private val WORKING_CLUSTER_ORDER =
+      compareByDescending<WorkingCluster> { it.members.size }
+        .thenBy { it.members.minOf { m -> m.id } }
   }
 }

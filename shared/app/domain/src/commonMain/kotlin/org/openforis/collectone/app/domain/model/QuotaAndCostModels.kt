@@ -102,47 +102,37 @@ fun resolveEffectiveQuotaLimits(
       ?: QuotaTier.BASIC
 
   val base = QuotaLimitsConfig.forTier(effectiveTier)
+  val withGlobal = overlayQuotaLimits(base, global, effectiveTier)
+  val withOrg = overlayQuotaLimits(withGlobal, organization, effectiveTier)
+  return overlayQuotaLimits(withOrg, survey, effectiveTier)
+}
 
-  fun overlay(current: QuotaLimitsConfig, override: QuotaLimitsConfig?): QuotaLimitsConfig {
-    if (override == null) return current
-    return current.copy(
-      tier = effectiveTier,
-      maxSurveysPerOwner =
-        if (override.maxSurveysPerOwner > 0) override.maxSurveysPerOwner
-        else current.maxSurveysPerOwner,
-      maxFormsPerSurvey =
-        if (override.maxFormsPerSurvey > 0) override.maxFormsPerSurvey
-        else current.maxFormsPerSurvey,
-      maxQuestionsPerForm =
-        if (override.maxQuestionsPerForm > 0) override.maxQuestionsPerForm
-        else current.maxQuestionsPerForm,
-      maxPhotoQuestionsPerForm =
-        if (override.maxPhotoQuestionsPerForm > 0) override.maxPhotoQuestionsPerForm
-        else current.maxPhotoQuestionsPerForm,
-      maxPredefinedEntities =
-        if (override.maxPredefinedEntities > 0) override.maxPredefinedEntities
-        else current.maxPredefinedEntities,
-      maxAclUsers = if (override.maxAclUsers > 0) override.maxAclUsers else current.maxAclUsers,
-      maxSurveysPerUser =
-        if (override.maxSurveysPerUser > 0) override.maxSurveysPerUser
-        else current.maxSurveysPerUser,
-      maxAdhocEntitiesPerUser =
-        if (override.maxAdhocEntitiesPerUser > 0) override.maxAdhocEntitiesPerUser
-        else current.maxAdhocEntitiesPerUser,
-      maxSubmissionsPerEntityPerUser =
-        if (override.maxSubmissionsPerEntityPerUser > 0) override.maxSubmissionsPerEntityPerUser
-        else current.maxSubmissionsPerEntityPerUser,
-      maxGeneratedEntities =
-        if (override.maxGeneratedEntities > 0) override.maxGeneratedEntities
-        else current.maxGeneratedEntities,
-      maxAreaVertices =
-        if (override.maxAreaVertices > 0) override.maxAreaVertices else current.maxAreaVertices,
-    )
-  }
+private fun Int.positiveOr(fallback: Int): Int = if (this > 0) this else fallback
 
-  val withGlobal = overlay(base, global)
-  val withOrg = overlay(withGlobal, organization)
-  return overlay(withOrg, survey)
+private fun overlayQuotaLimits(
+  current: QuotaLimitsConfig,
+  override: QuotaLimitsConfig?,
+  effectiveTier: QuotaTier,
+): QuotaLimitsConfig {
+  if (override == null) return current
+  return current.copy(
+    tier = effectiveTier,
+    maxSurveysPerOwner = override.maxSurveysPerOwner.positiveOr(current.maxSurveysPerOwner),
+    maxFormsPerSurvey = override.maxFormsPerSurvey.positiveOr(current.maxFormsPerSurvey),
+    maxQuestionsPerForm = override.maxQuestionsPerForm.positiveOr(current.maxQuestionsPerForm),
+    maxPhotoQuestionsPerForm =
+      override.maxPhotoQuestionsPerForm.positiveOr(current.maxPhotoQuestionsPerForm),
+    maxPredefinedEntities =
+      override.maxPredefinedEntities.positiveOr(current.maxPredefinedEntities),
+    maxAclUsers = override.maxAclUsers.positiveOr(current.maxAclUsers),
+    maxSurveysPerUser = override.maxSurveysPerUser.positiveOr(current.maxSurveysPerUser),
+    maxAdhocEntitiesPerUser =
+      override.maxAdhocEntitiesPerUser.positiveOr(current.maxAdhocEntitiesPerUser),
+    maxSubmissionsPerEntityPerUser =
+      override.maxSubmissionsPerEntityPerUser.positiveOr(current.maxSubmissionsPerEntityPerUser),
+    maxGeneratedEntities = override.maxGeneratedEntities.positiveOr(current.maxGeneratedEntities),
+    maxAreaVertices = override.maxAreaVertices.positiveOr(current.maxAreaVertices),
+  )
 }
 
 /** Breakdown of resource usage and quota utilization for an individual survey. */

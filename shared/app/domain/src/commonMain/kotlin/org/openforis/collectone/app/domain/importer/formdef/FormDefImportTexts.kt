@@ -34,49 +34,59 @@ internal fun FormDefImporter.choicesFromInstance(
   if (rows.isEmpty()) return emptyList()
   val valueTag = itemset.value_ref.trim().ifEmpty { "name" }
   val rawLabelRef = itemset.label_ref.trim().ifEmpty { "label" }
-  val itextColumnMatch = JR_ITEXT.matchEntire(rawLabelRef)
-  val itextColumn = itextColumnMatch?.let { unquote(it.groupValues[1]) }
+  val itextColumn = JR_ITEXT.matchEntire(rawLabelRef)?.let { unquote(it.groupValues[1]) }
   val labelTag = itextColumn ?: rawLabelRef
-  return rows
-    .mapNotNull { row ->
-      val value = rowField(row, valueTag) ?: rowField(row, "name") ?: return@mapNotNull null
-      val itextId =
-        if (itextColumn != null) {
-          rowField(row, itextColumn)
-        } else {
-          rowField(row, "itextId")
-        }
-      val label =
-        if (itextColumn != null) {
-          itextId?.let { strings[it] ?: it } ?: rowField(row, "label") ?: value
-        } else {
-          rowField(row, labelTag) ?: rowField(row, "label") ?: itextId?.let { strings[it] } ?: value
-        }
-      val imageUri = itextId?.let { mediaByTextId[it]?.image_uri }?.takeIf { it.isNotBlank() }
-      val inlineImageUri = rowField(row, EditorXFormsGenerator.CHOICE_IMAGE_COLUMN)
-      val choiceImage =
-        (ChoiceImages.lookup(inlineImageUri) ?: ChoiceImages.lookup(imageUri))?.let { media ->
-          EditorChoiceImage(mimeType = media.mimeType, base64 = media.base64)
-        }
-      val parentVal =
-        (parentColumn?.let { rowField(row, it) })
-          ?: rowField(row, "parent_value")
-          ?: rowField(row, "parent")
-          ?: ""
-      EditorChoice(
-        value = value,
-        label = label,
-        colorHex = rowField(row, EditorXFormsGenerator.CHOICE_COLOR_COLUMN),
-        image = choiceImage,
-        code =
-          rowField(row, EditorXFormsGenerator.CHOICE_CODE_COLUMN)
-            ?: rowField(row, EditorXFormsGenerator.LEGACY_CHOICE_CODE_COLUMN),
-        labelTranslations = translationsForTextId(itextId),
-        parentValue = parentVal,
-      )
-    }
-    .toList()
+  return rows.mapNotNull { row ->
+    choiceFromRow(row, valueTag, itextColumn, labelTag, parentColumn)
+  }
 }
+
+private fun FormDefImporter.choiceFromRow(
+  row: RecordNode,
+  valueTag: String,
+  itextColumn: String?,
+  labelTag: String,
+  parentColumn: String?,
+): EditorChoice? {
+  val value = rowField(row, valueTag) ?: rowField(row, "name") ?: return null
+  val itextId = rowField(row, itextColumn ?: "itextId")
+  val label = resolveChoiceLabel(row, value, itextColumn, labelTag, itextId)
+  val imageUri = itextId?.let { mediaByTextId[it]?.image_uri }?.takeIf { it.isNotBlank() }
+  val inlineImageUri = rowField(row, EditorXFormsGenerator.CHOICE_IMAGE_COLUMN)
+  val choiceImage =
+    (ChoiceImages.lookup(inlineImageUri) ?: ChoiceImages.lookup(imageUri))?.let { media ->
+      EditorChoiceImage(mimeType = media.mimeType, base64 = media.base64)
+    }
+  val parentVal =
+    parentColumn?.let { rowField(row, it) }
+      ?: rowField(row, "parent_value")
+      ?: rowField(row, "parent")
+      ?: ""
+  return EditorChoice(
+    value = value,
+    label = label,
+    colorHex = rowField(row, EditorXFormsGenerator.CHOICE_COLOR_COLUMN),
+    image = choiceImage,
+    code =
+      rowField(row, EditorXFormsGenerator.CHOICE_CODE_COLUMN)
+        ?: rowField(row, EditorXFormsGenerator.LEGACY_CHOICE_CODE_COLUMN),
+    labelTranslations = translationsForTextId(itextId),
+    parentValue = parentVal,
+  )
+}
+
+private fun FormDefImporter.resolveChoiceLabel(
+  row: RecordNode,
+  value: String,
+  itextColumn: String?,
+  labelTag: String,
+  itextId: String?,
+): String =
+  if (itextColumn != null) {
+    itextId?.let { strings[it] ?: it } ?: rowField(row, "label") ?: value
+  } else {
+    rowField(row, labelTag) ?: rowField(row, "label") ?: itextId?.let { strings[it] } ?: value
+  }
 
 internal fun FormDefImporter.rowField(row: RecordNode, name: String): String? =
   row.fields[name]?.scalar_value?.string_value?.trim()?.takeIf { it.isNotEmpty() }

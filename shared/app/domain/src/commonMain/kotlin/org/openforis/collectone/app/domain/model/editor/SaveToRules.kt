@@ -279,58 +279,81 @@ object SaveToRules {
     rule: EditorStatusRule,
   ): String? =
     when (rule.subject) {
-      StatusConditionSubject.SUBMISSIONS ->
-        when {
-          rule.minSubmissions < 1 -> null
-          rule.minSubmissions == 1 -> "true()"
-          form.saveTo.mode == SaveToMode.UPDATE && target != null -> {
-            val idExpr = entityIdExpression(form, target)?.takeIf { it.isNotEmpty() } ?: return null
-            "number(instance('${target.id}')/root/item[name = $idExpr]/__version) >= ${rule.minSubmissions}"
-          }
-          else -> "false()"
-        }
-      StatusConditionSubject.QUESTION -> {
-        val question =
-          form.find(rule.questionKey)?.takeIf { it.type != EditorQuestionType.NOTE } ?: return null
-        if (rule.operator !in RelevanceOperator.availableFor(question.type)) return null
-        if (rule.operator.needsValue && rule.value.isBlank()) return null
-        if (
-          question.type.isNumeric && rule.operator.needsValue && rule.value.toDoubleOrNull() == null
-        ) {
-          return null
-        }
-        comparisonExpression(
-          ref = form.instancePath(question),
-          operator = rule.operator,
-          value = rule.value,
-          isNumeric = question.type.isNumeric,
-        )
+      StatusConditionSubject.SUBMISSIONS -> submissionStatusCondition(form, target, rule)
+      StatusConditionSubject.QUESTION -> questionStatusCondition(form, rule)
+      StatusConditionSubject.ENTITY_PROPERTY -> entityPropertyStatusCondition(form, target, rule)
+    }
+
+  private fun submissionStatusCondition(
+    form: EditorForm,
+    target: EditorDataset?,
+    rule: EditorStatusRule,
+  ): String? =
+    when {
+      rule.minSubmissions < 1 -> null
+      rule.minSubmissions == 1 -> "true()"
+      form.saveTo.mode == SaveToMode.UPDATE && target != null -> {
+        val idExpr = entityIdExpression(form, target)?.takeIf { it.isNotEmpty() } ?: return null
+        "number(instance('${target.id}')/root/item[name = $idExpr]/__version) >= ${rule.minSubmissions}"
       }
-      StatusConditionSubject.ENTITY_PROPERTY -> {
-        val dataset = target ?: return null
-        val prop = dataset.property(rule.property) ?: return null
-        val column = dataset.columnFor(rule.property) ?: return null
-        if (rule.operator !in operatorsForProperty(prop.kind)) return null
-        if (rule.operator.needsValue && rule.value.isBlank()) return null
-        val isNumeric =
-          prop.kind == EditorPropertyKind.INTEGER || prop.kind == EditorPropertyKind.DECIMAL
-        if (isNumeric && rule.operator.needsValue && rule.value.toDoubleOrNull() == null) {
-          return null
-        }
-        val ref =
-          if (form.saveTo.mode == SaveToMode.UPDATE) {
-            val idExpr =
-              entityIdExpression(form, dataset)?.takeIf { it.isNotEmpty() } ?: return null
-            "instance('${dataset.id}')/root/item[name = $idExpr]/$column"
-          } else {
-            val q =
-              form.questions.firstOrNull {
-                it.name == prop.name && it.type != EditorQuestionType.NOTE
-              } ?: return null
-            form.instancePath(q)
-          }
-        comparisonExpression(ref, rule.operator, rule.value, isNumeric)
-      }
+      else -> "false()"
+    }
+
+  private fun questionStatusCondition(form: EditorForm, rule: EditorStatusRule): String? {
+    val question =
+      form.find(rule.questionKey)?.takeIf { it.type != EditorQuestionType.NOTE } ?: return null
+    val isValidValue = isValidConditionValue(rule, question.type.isNumeric)
+    if (rule.operator !in RelevanceOperator.availableFor(question.type) || !isValidValue) {
+      return null
+    }
+    return comparisonExpression(
+      ref = form.instancePath(question),
+      operator = rule.operator,
+      value = rule.value,
+      isNumeric = question.type.isNumeric,
+    )
+  }
+
+  private fun entityPropertyStatusCondition(
+    form: EditorForm,
+    target: EditorDataset?,
+    rule: EditorStatusRule,
+  ): String? {
+    val dataset = target ?: return null
+    val prop = dataset.property(rule.property) ?: return null
+    val column = dataset.columnFor(rule.property) ?: return null
+    val isNumeric =
+      prop.kind == EditorPropertyKind.INTEGER || prop.kind == EditorPropertyKind.DECIMAL
+    if (
+      rule.operator !in operatorsForProperty(prop.kind) || !isValidConditionValue(rule, isNumeric)
+    ) {
+      return null
+    }
+    val ref = resolveEntityPropertyRef(form, dataset, prop.name, column) ?: return null
+    return comparisonExpression(ref, rule.operator, rule.value, isNumeric)
+  }
+
+  private fun isValidConditionValue(rule: EditorStatusRule, isNumeric: Boolean): Boolean {
+    if (!rule.operator.needsValue) return true
+    if (rule.value.isBlank()) return false
+    return !isNumeric || rule.value.toDoubleOrNull() != null
+  }
+
+  private fun resolveEntityPropertyRef(
+    form: EditorForm,
+    dataset: EditorDataset,
+    propertyName: String,
+    column: String,
+  ): String? =
+    if (form.saveTo.mode == SaveToMode.UPDATE) {
+      val idExpr = entityIdExpression(form, dataset)?.takeIf { it.isNotEmpty() } ?: return null
+      "instance('${dataset.id}')/root/item[name = $idExpr]/$column"
+    } else {
+      val q =
+        form.questions.firstOrNull {
+          it.name == propertyName && it.type != EditorQuestionType.NOTE
+        } ?: return null
+      form.instancePath(q)
     }
 
   /**

@@ -45,78 +45,84 @@ internal class SubmissionFieldExtractor(
     form: FormPreviewItem,
     gnssAccuracy: Measurement?,
   ): List<SubmissionFieldEntry> {
-    val evaluatedState: FormState =
-      if (formRunner != null && formRunner.formState.recordInstance == recordInstance) {
-        formRunner.formState
-      } else {
-        FormSession(
-            formDef = formRunner?.formState?.formDef ?: resolvedFormDef,
-            existingRecord = recordInstance,
-            isFirstLoad = false,
-            environment = deviceFormEnvironment(clock),
-          )
-          .state
-      }
+    val evaluatedState = evaluateFormState(recordInstance, formRunner, resolvedFormDef)
     val controlLabelsByPath = answerDisplay.questionLabels(evaluatedState)
-    val orderedPaths = controlLabelsByPath.keys
+    val orderedFieldStates = collectOrderedFieldStates(evaluatedState, controlLabelsByPath.keys)
+    val entries = orderedFieldStates.mapNotNull { toSubmissionFieldEntry(it, controlLabelsByPath) }
+    return entries.ifEmpty { listOf(fallbackSubmissionEntry(form, gnssAccuracy)) }
+  }
 
+  private fun evaluateFormState(
+    recordInstance: RecordInstance,
+    formRunner: FormRunner?,
+    resolvedFormDef: FormDef,
+  ): FormState =
+    if (formRunner != null && formRunner.formState.recordInstance == recordInstance) {
+      formRunner.formState
+    } else {
+      FormSession(
+          formDef = formRunner?.formState?.formDef ?: resolvedFormDef,
+          existingRecord = recordInstance,
+          isFirstLoad = false,
+          environment = deviceFormEnvironment(clock),
+        )
+        .state
+    }
+
+  private fun collectOrderedFieldStates(
+    evaluatedState: FormState,
+    orderedPaths: Set<String>,
+  ): List<org.openforis.collectone.core.forms.model.FieldState> {
     val seenCanonicalPaths = mutableSetOf<String>()
-    val orderedFieldStates = buildList {
+    return buildList {
       for (path in orderedPaths) {
         val fs = evaluatedState.fieldStates[path] ?: continue
-        if (seenCanonicalPaths.add(fs.canonicalPath)) {
-          add(fs)
-        }
+        if (seenCanonicalPaths.add(fs.canonicalPath)) add(fs)
       }
       for (fs in evaluatedState.fieldStates.values) {
-        if (seenCanonicalPaths.add(fs.canonicalPath)) {
-          add(fs)
-        }
+        if (seenCanonicalPaths.add(fs.canonicalPath)) add(fs)
       }
     }
-
-    val entries = mutableListOf<SubmissionFieldEntry>()
-    orderedFieldStates.forEach { fs ->
-      val isEntityRefField =
-        fs.canonicalPath == CompleteFormSubmissionUseCase.ENTITY_REF_FIELD_PATH ||
-          fs.relativePath == "target_entity"
-      if (fs.isAnsweredQuestion && !isEntityRefField) {
-        val canonicalWithoutRoot =
-          fs.canonicalPath.trimStart('/').substringAfter('/', missingDelimiterValue = "")
-        val questionName =
-          if (canonicalWithoutRoot.contains('[')) {
-            canonicalWithoutRoot
-          } else {
-            fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
-          }
-        val questionLabel = controlLabelsByPath[fs.canonicalPath] ?: fs.fallbackQuestionLabel
-        val formattedValue = answerDisplay.displayValue(fs.value, fs.dataType)
-        entries.add(
-          SubmissionFieldEntry(
-            questionName = questionName,
-            questionLabel = questionLabel,
-            answerValue = formattedValue,
-          )
-        )
-      }
-    }
-
-    if (entries.isEmpty()) {
-      entries.add(
-        SubmissionFieldEntry(
-          questionName = "organizer_action_cta",
-          questionLabel = "Completed Form Action (${form.ctaLabel})",
-          // Stored in the record, so in English whatever the UI language.
-          answerValue =
-            if (gnssAccuracy != null) {
-              "Verified in field (±${gnssAccuracy.value} ${gnssAccuracy.unit.symbol})"
-            } else {
-              "Verified in field"
-            },
-        )
-      )
-    }
-
-    return entries
   }
+
+  private fun toSubmissionFieldEntry(
+    fs: org.openforis.collectone.core.forms.model.FieldState,
+    controlLabelsByPath: Map<String, String>,
+  ): SubmissionFieldEntry? {
+    val isEntityRefField =
+      fs.canonicalPath == CompleteFormSubmissionUseCase.ENTITY_REF_FIELD_PATH ||
+        fs.relativePath == "target_entity"
+    if (!fs.isAnsweredQuestion || isEntityRefField) return null
+    val canonicalWithoutRoot =
+      fs.canonicalPath.trimStart('/').substringAfter('/', missingDelimiterValue = "")
+    val questionName =
+      if (canonicalWithoutRoot.contains('[')) {
+        canonicalWithoutRoot
+      } else {
+        fs.relativePath.ifBlank { fs.canonicalPath.trimStart('/') }
+      }
+    val questionLabel = controlLabelsByPath[fs.canonicalPath] ?: fs.fallbackQuestionLabel
+    val formattedValue = answerDisplay.displayValue(fs.value, fs.dataType)
+    return SubmissionFieldEntry(
+      questionName = questionName,
+      questionLabel = questionLabel,
+      answerValue = formattedValue,
+    )
+  }
+
+  private fun fallbackSubmissionEntry(
+    form: FormPreviewItem,
+    gnssAccuracy: Measurement?,
+  ): SubmissionFieldEntry =
+    SubmissionFieldEntry(
+      questionName = "organizer_action_cta",
+      questionLabel = "Completed Form Action (${form.ctaLabel})",
+      // Stored in the record, so in English whatever the UI language.
+      answerValue =
+        if (gnssAccuracy != null) {
+          "Verified in field (±${gnssAccuracy.value} ${gnssAccuracy.unit.symbol})"
+        } else {
+          "Verified in field"
+        },
+    )
 }

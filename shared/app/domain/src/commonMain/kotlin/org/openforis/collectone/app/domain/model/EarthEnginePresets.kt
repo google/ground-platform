@@ -173,19 +173,21 @@ object EarthEnginePresets {
   ): ValueNode =
     call(
       "Image.visualize",
-      *listOfNotNull(
-          "image" to image,
-          bands?.let { "bands" to constant(it) },
-          "min" to constant(min),
-          "max" to constant(max),
-          palette?.let { "palette" to constant(it) },
-        )
-        .toTypedArray(),
+      buildMap {
+        put("image", image)
+        bands?.let { put("bands", constant(it)) }
+        put("min", constant(min))
+        put("max", constant(max))
+        palette?.let { put("palette", constant(it)) }
+      },
     )
 
   private fun call(name: String, vararg args: Pair<String, ValueNode>): ValueNode =
+    call(name, args.toMap())
+
+  private fun call(name: String, arguments: Map<String, ValueNode>): ValueNode =
     ValueNode(
-      function_invocation_value = FunctionInvocation(function_name = name, arguments = args.toMap())
+      function_invocation_value = FunctionInvocation(function_name = name, arguments = arguments)
     )
 
   private fun constant(value: Any): ValueNode = ValueNode(constant_value = value)

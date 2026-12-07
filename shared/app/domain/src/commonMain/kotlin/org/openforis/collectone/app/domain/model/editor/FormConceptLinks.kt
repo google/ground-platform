@@ -257,76 +257,80 @@ object ConceptLinkValidator {
     form: EditorForm,
     lookup: (conceptId: String) -> LibraryConcept?,
   ): List<EditorIssue> {
-    val warnings = mutableListOf<EditorIssue>()
     val linkCounts =
       form.questions.mapNotNull { it.conceptLink?.conceptId }.groupingBy { it }.eachCount()
-    for (question in form.questions) {
-      ConceptLinkAttributes.unlinkedConceptIds(question).forEach { id ->
-        warnings +=
-          warning(
-            question,
-            EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY.message(id),
-          )
-      }
-      val link = question.conceptLink ?: continue
-      val concept = lookup(link.conceptId)
-      if (concept == null) {
-        warnings +=
-          warning(
-            question,
-            EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY.message(link.conceptId),
-          )
-        continue
-      }
-      val label = concept.label.text
-      if (!concept.dataType.isCompatibleWith(question)) {
-        val isDecimal = question.type == EditorQuestionType.NUMBER && question.decimalPlaces > 0
-        val actualType: Enum<*> = if (isDecimal) ConceptDataType.DECIMAL else question.type
-        warnings +=
-          warning(
-            question,
-            EditorIssueMessage.CONCEPT_TYPE_MISMATCH.message(
-              label,
-              DomainMessage.Lowercase(DomainMessage.Label(concept.dataType)),
-              DomainMessage.Lowercase(DomainMessage.Label(actualType)),
-            ),
-          )
-      }
-      if (concept.isDeprecated) {
-        warnings +=
-          warning(
-            question,
-            EditorIssueMessage.CONCEPT_DEPRECATED.message(label),
-          )
-      }
-      if ((linkCounts[link.conceptId] ?: 0) > 1) {
-        warnings +=
-          warning(
-            question,
-            EditorIssueMessage.CONCEPT_LINKED_TWICE.message(label),
-          )
-      }
-      if (
-        question.type.hasChoices && !question.usesDatasetChoices && concept.codeList.isNotEmpty()
-      ) {
-        val codes = concept.codeList.map { it.code }.toSet()
-        val unmapped = question.choices.filter { it.code == null || it.code !in codes }
-        if (unmapped.isNotEmpty()) {
-          val unmappedLabels = unmapped.joinToString { it.label.ifBlank { it.value } }
-          warnings +=
-            warning(
-              question,
-              EditorIssueCountedMessage.CONCEPT_UNMAPPED_CHOICES.message(
-                unmapped.size,
-                unmapped.size,
-                label,
-                unmappedLabels,
-              ),
-            )
-        }
-      }
+    return form.questions.flatMap { question ->
+      validateQuestion(question, linkCounts, lookup)
     }
-    return warnings
+  }
+
+  private fun validateQuestion(
+    question: EditorQuestion,
+    linkCounts: Map<String, Int>,
+    lookup: (conceptId: String) -> LibraryConcept?,
+  ): List<EditorIssue> = buildList {
+    ConceptLinkAttributes.unlinkedConceptIds(question).forEach { id ->
+      add(warning(question, EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY.message(id)))
+    }
+    val link = question.conceptLink ?: return@buildList
+    val concept = lookup(link.conceptId)
+    if (concept == null) {
+      add(warning(question, EditorIssueMessage.CONCEPT_NOT_IN_DICTIONARY.message(link.conceptId)))
+      return@buildList
+    }
+    addAll(validateLinkedConcept(question, concept, linkCounts[link.conceptId] ?: 0))
+  }
+
+  private fun validateLinkedConcept(
+    question: EditorQuestion,
+    concept: LibraryConcept,
+    linkCount: Int,
+  ): List<EditorIssue> = buildList {
+    val label = concept.label.text
+    if (!concept.dataType.isCompatibleWith(question)) {
+      val isDecimal = question.type == EditorQuestionType.NUMBER && question.decimalPlaces > 0
+      val actualType: Enum<*> = if (isDecimal) ConceptDataType.DECIMAL else question.type
+      add(
+        warning(
+          question,
+          EditorIssueMessage.CONCEPT_TYPE_MISMATCH.message(
+            label,
+            DomainMessage.Lowercase(DomainMessage.Label(concept.dataType)),
+            DomainMessage.Lowercase(DomainMessage.Label(actualType)),
+          ),
+        )
+      )
+    }
+    if (concept.isDeprecated) {
+      add(warning(question, EditorIssueMessage.CONCEPT_DEPRECATED.message(label)))
+    }
+    if (linkCount > 1) {
+      add(warning(question, EditorIssueMessage.CONCEPT_LINKED_TWICE.message(label)))
+    }
+    unmappedChoiceWarning(question, concept, label)?.let(::add)
+  }
+
+  private fun unmappedChoiceWarning(
+    question: EditorQuestion,
+    concept: LibraryConcept,
+    label: String,
+  ): EditorIssue? {
+    if (!question.type.hasChoices || question.usesDatasetChoices || concept.codeList.isEmpty()) {
+      return null
+    }
+    val codes = concept.codeList.map { it.code }.toSet()
+    val unmapped = question.choices.filter { it.code == null || it.code !in codes }
+    if (unmapped.isEmpty()) return null
+    val unmappedLabels = unmapped.joinToString { it.label.ifBlank { it.value } }
+    return warning(
+      question,
+      EditorIssueCountedMessage.CONCEPT_UNMAPPED_CHOICES.message(
+        unmapped.size,
+        unmapped.size,
+        label,
+        unmappedLabels,
+      ),
+    )
   }
 
   private fun warning(question: EditorQuestion, message: DomainMessage) =

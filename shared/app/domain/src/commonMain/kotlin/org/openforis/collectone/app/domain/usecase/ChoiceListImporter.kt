@@ -65,80 +65,67 @@ object ChoiceListImporter {
    */
   fun parseChoices(content: String, fileName: String = ""): List<EditorChoice> {
     val trimmedContent = content.trim()
-    if (trimmedContent.isEmpty()) return emptyList()
-
-    val lines = splitCsvLines(trimmedContent)
-    if (lines.isEmpty()) return emptyList()
-
+    val lines = if (trimmedContent.isEmpty()) emptyList() else splitCsvLines(trimmedContent)
     val isTsv =
       fileName.endsWith(".tsv", ignoreCase = true) ||
         (trimmedContent.contains('\t') && !trimmedContent.contains(','))
     val delimiter = if (isTsv) '\t' else ','
-
     val parsedRows =
       lines
         .map { parseDelimitedRow(it, delimiter) }
         .filter { row -> row.isNotEmpty() && !row.all { it.isBlank() } }
     if (parsedRows.isEmpty()) return emptyList()
 
-    val firstRow = parsedRows.first()
-    val headerIndices = detectHeader(firstRow)
+    val layout = resolveColumnLayout(parsedRows)
+    return buildChoices(layout)
+  }
 
-    val (dataRows, valIdx, lblIdx, parentIdx) =
-      if (headerIndices != null) {
-        val (v, l, p) = headerIndices
-        Quadruple(parsedRows.drop(1), v, l, p)
-      } else {
-        // Without header: determine roles by column count
-        val colCount = parsedRows.maxOf { it.size }
-        when {
-          colCount <= 1 -> Quadruple(parsedRows, -1, 0, -1)
-          colCount == 2 -> Quadruple(parsedRows, 0, 1, -1)
-          colCount == 3 -> {
-            // Check if column 0 has identical value across all rows (indicates XLSForm list_name,
-            // not a parent)
-            val firstColValues =
-              parsedRows.mapNotNull { it.getOrNull(0)?.trim() }.filter { it.isNotEmpty() }
-            val isConstantListColumn =
-              firstColValues.size > 1 && firstColValues.distinct().size == 1
-            if (isConstantListColumn) {
-              // Ignore column 0 (list_name), map column 1 -> value, column 2 -> label
-              Quadruple(parsedRows, 1, 2, -1)
-            } else {
-              Quadruple(parsedRows, 1, 2, 0) // parentValue, value, label
-            }
-          }
-          else -> Quadruple(parsedRows, 1, 2, 0) // parentValue, value, label
-        }
-      }
+  private fun resolveColumnLayout(parsedRows: List<List<String>>): ColumnLayout {
+    val headerIndices = detectHeader(parsedRows.first())
+    if (headerIndices != null) {
+      val (v, l, p) = headerIndices
+      return ColumnLayout(parsedRows.drop(1), v, l, p)
+    }
+    // Without header: determine roles by column count
+    val colCount = parsedRows.maxOf { it.size }
+    return when {
+      colCount <= 1 -> ColumnLayout(parsedRows, -1, 0, -1)
+      colCount == 2 -> ColumnLayout(parsedRows, 0, 1, -1)
+      colCount == 3 && hasConstantFirstColumn(parsedRows) ->
+        // Ignore column 0 (XLSForm list_name), map column 1 -> value, column 2 -> label
+        ColumnLayout(parsedRows, 1, 2, -1)
+      else -> ColumnLayout(parsedRows, 1, 2, 0) // parentValue, value, label
+    }
+  }
 
+  private fun hasConstantFirstColumn(parsedRows: List<List<String>>): Boolean {
+    val firstColValues =
+      parsedRows.mapNotNull { it.getOrNull(0)?.trim() }.filter { it.isNotEmpty() }
+    return firstColValues.size > 1 && firstColValues.distinct().size == 1
+  }
+
+  private fun buildChoices(layout: ColumnLayout): List<EditorChoice> {
     val usedValues = mutableSetOf<String>()
     val result = mutableListOf<EditorChoice>()
-
-    for (row in dataRows) {
-      val rawLabel = if (lblIdx in row.indices) row[lblIdx].trim() else ""
-      val rawVal = if (valIdx in row.indices) row[valIdx].trim() else ""
-      val rawParent = if (parentIdx in row.indices) row[parentIdx].trim() else ""
-
+    for (row in layout.dataRows) {
+      val rawLabel = row.getOrNull(layout.lblIdx)?.trim().orEmpty()
+      val rawVal = row.getOrNull(layout.valIdx)?.trim().orEmpty()
+      val rawParent = row.getOrNull(layout.parentIdx)?.trim().orEmpty()
       if (rawLabel.isEmpty() && rawVal.isEmpty()) continue
 
       val label = rawLabel.ifEmpty { rawVal }
-      var value = rawVal.ifEmpty { slugify(label) }
-
-      // Ensure choice value is unique
-      if (value in usedValues) {
-        var n = 2
-        while ("${value}_$n" in usedValues) {
-          n++
-        }
-        value = "${value}_$n"
-      }
+      val value = uniqueChoiceValue(rawVal.ifEmpty { slugify(label) }, usedValues)
       usedValues += value
-
       result += EditorChoice(value = value, label = label, parentValue = rawParent)
     }
-
     return result
+  }
+
+  private fun uniqueChoiceValue(baseValue: String, usedValues: Set<String>): String {
+    if (baseValue !in usedValues) return baseValue
+    var n = 2
+    while ("${baseValue}_$n" in usedValues) n++
+    return "${baseValue}_$n"
   }
 
   private fun detectHeader(row: List<String>): Triple<Int, Int, Int>? {
@@ -158,23 +145,18 @@ object ChoiceListImporter {
     }
 
     // A valid header must match at least label or value, or list_name with another column
-    if (valIdx != -1 || lblIdx != -1 || (listNameIdx != -1 && row.size >= 2)) {
-      val effectiveLabel =
-        when {
-          lblIdx != -1 -> lblIdx
-          valIdx != -1 -> valIdx
-          else -> if (listNameIdx == 0) 1 else 0
-        }
-      val effectiveVal =
-        when {
-          valIdx != -1 -> valIdx
-          else -> -1
-        }
-      return Triple(effectiveVal, effectiveLabel, parentIdx)
-    }
-
-    return null
+    if (!hasHeaderMatch(valIdx, lblIdx, listNameIdx, row.size)) return null
+    val effectiveLabel =
+      when {
+        lblIdx != -1 -> lblIdx
+        valIdx != -1 -> valIdx
+        else -> if (listNameIdx == 0) 1 else 0
+      }
+    return Triple(valIdx, effectiveLabel, parentIdx)
   }
+
+  private fun hasHeaderMatch(valIdx: Int, lblIdx: Int, listNameIdx: Int, rowSize: Int): Boolean =
+    valIdx != -1 || lblIdx != -1 || (listNameIdx != -1 && rowSize >= 2)
 
   /** Splits a CSV string into logical lines, preserving embedded newlines inside quoted fields. */
   private fun splitCsvLines(content: String): List<String> {
@@ -190,27 +172,26 @@ object ChoiceListImporter {
           inQuotes = !inQuotes
           currentLine.append(c)
         }
-        (c == '\r' || c == '\n') && !inQuotes -> {
-          if (c == '\r' && i + 1 < content.length && content[i + 1] == '\n') {
-            i++
-          }
-          val line = currentLine.toString().trim()
-          if (line.isNotEmpty() && !line.startsWith("#") && !line.startsWith("//")) {
-            lines += line
-          }
+        isLineBreak(c) && !inQuotes -> {
+          if (c == '\r' && content.getOrNull(i + 1) == '\n') i++
+          appendContentLine(lines, currentLine.toString())
           currentLine.clear()
         }
         else -> currentLine.append(c)
       }
       i++
     }
-
-    val finalLine = currentLine.toString().trim()
-    if (finalLine.isNotEmpty() && !finalLine.startsWith("#") && !finalLine.startsWith("//")) {
-      lines += finalLine
-    }
-
+    appendContentLine(lines, currentLine.toString())
     return lines
+  }
+
+  private fun isLineBreak(c: Char): Boolean = c == '\r' || c == '\n'
+
+  private fun appendContentLine(lines: MutableList<String>, raw: String) {
+    val trimmed = raw.trim()
+    if (trimmed.isNotEmpty() && !trimmed.startsWith("#") && !trimmed.startsWith("//")) {
+      lines += trimmed
+    }
   }
 
   /** Parses a single row into cells, taking quotes into account. */
@@ -245,10 +226,10 @@ object ChoiceListImporter {
     return cells
   }
 
-  private data class Quadruple<A, B, C, D>(
-    val first: A,
-    val second: B,
-    val third: C,
-    val fourth: D,
+  private data class ColumnLayout(
+    val dataRows: List<List<String>>,
+    val valIdx: Int,
+    val lblIdx: Int,
+    val parentIdx: Int,
   )
 }
