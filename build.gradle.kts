@@ -14,6 +14,10 @@
 
 import kotlinx.kover.gradle.plugin.dsl.AggregationType
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
 
 // Loads every Gradle plugin the modules use once, at the catalog's version, so all modules share
 // one copy of each. Modules apply them by id (or through the collectone.* conventions).
@@ -54,4 +58,14 @@ kover {
       }
     }
   }
+}
+
+// Kotlin 2.4.20's default mocha (^11.7.6) pulls in serialize-javascript 6.0.2 (GHSA-5c6j-r48x-rmvq).
+// Pin mocha >= 12.0.3 so kotlin-npm-tooling resolves serialize-javascript >= 7.1.1.
+plugins.withType<WasmNodeJsRootPlugin> {
+  the<WasmNodeJsRootExtension>().versions.mocha.version = "^12.0.3"
+}
+
+plugins.withType<NodeJsRootPlugin> {
+  the<NodeJsRootExtension>().versions.mocha.version = "^12.0.3"
 }
