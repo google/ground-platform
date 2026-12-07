@@ -140,7 +140,7 @@ private fun WebConsoleContent(state: WebAppState, browserHistory: BrowserHistory
       when (link) {
         is WebLink.Page -> navigator.open(link.route)
         is WebLink.Invite ->
-          state.redeemInviteDeepLink(link.invite, organization, organizationMembers) {
+          state.redeemInviteDeepLink(link.invite, organization) {
             redeemedInvites.trySend(link.invite.route)
           }
         WebLink.Unknown -> navigator.redirect(SurveysRoute, NavigationNotice.LINK_UNAVAILABLE)

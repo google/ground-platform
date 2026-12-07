@@ -20,9 +20,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import kotlinx.coroutines.flow.first
 import org.openforis.collectone.app.di.AppData
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.app.domain.error.getOrNull
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
-import org.openforis.collectone.app.domain.repository.InviteRedemption
 import org.openforis.collectone.app.domain.repository.Invitee
 import org.openforis.collectone.app.domain.repository.NoticeRepository
 import org.openforis.collectone.app.ui.AppViewModels
@@ -32,7 +30,6 @@ import org.openforis.collectone.app.ui.session.SessionEntityDetailsActions
 import org.openforis.collectone.app.ui.session.SessionSearchableListActions
 import org.openforis.collectone.app.ui.session.SessionShell
 import org.openforis.collectone.web.ui.organization.OrganizationActions
-import org.openforis.collectone.web.ui.organization.OrganizationMembershipActions
 import org.openforis.collectone.web.ui.shell.WebShellViewModel
 import org.openforis.collectone.web.ui.surveys.CreateSurveyRequest
 
@@ -148,7 +145,6 @@ class WebAppState(
   fun redeemInviteDeepLink(
     invite: InviteDeepLink,
     organization: OrganizationActions,
-    membership: OrganizationMembershipActions,
     onRedeemed: () -> Unit,
   ) {
     dataHolder.launch {
@@ -170,15 +166,7 @@ class WebAppState(
           openSurveyOnWeb(invite.targetId)
         }
         InviteDeepLink.Kind.ORGANIZATION -> {
-          val redemption = invites.joinOrganization(invite.targetId, invite.token, invitee)
-          if (redemption.getOrNull() == InviteRedemption.NO_SERVICE) {
-            membership.acceptInvite(
-              organizationId = invite.targetId,
-              email = invitee.email,
-              displayName = invitee.displayName,
-              photoUrl = invitee.photoUrl,
-            )
-          }
+          invites.joinOrganization(invite.targetId, invite.token, invitee)
           organization.openOrganization(invite.targetId)
         }
       }

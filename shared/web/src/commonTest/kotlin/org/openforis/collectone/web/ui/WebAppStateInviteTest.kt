@@ -38,7 +38,6 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
       state.organization,
-      state.organizationMembers,
     ) {
       isRedeemed = true
     }
@@ -57,7 +56,6 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       ORGANIZATION_INVITE,
       state.organization,
-      state.organizationMembers,
     ) {
       isRedeemed = true
     }
@@ -75,7 +73,6 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       ORGANIZATION_INVITE,
       state.organization,
-      state.organizationMembers,
     ) {
       isRedeemed = true
     }
@@ -93,7 +90,6 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       ORGANIZATION_INVITE,
       state.organization,
-      state.organizationMembers,
     ) {
       isRedeemed = true
     }
@@ -116,7 +112,6 @@ class WebAppStateInviteTest {
     state.redeemInviteDeepLink(
       InviteDeepLink(kind = InviteDeepLink.Kind.SURVEY, targetId = invited.id, token = "token"),
       state.organization,
-      state.organizationMembers,
     ) {
       isRedeemed = true
     }

@@ -7,10 +7,10 @@ balloonFormApp/detekt-baseline.xml 20
 mobileWebApp/workbench/detekt-baseline.xml 5
 server/detekt-baseline.xml 36
 shared/app/dashboard/detekt-baseline.xml 0
-shared/app/data/detekt-baseline.xml 35
+shared/app/data/detekt-baseline.xml 33
 shared/app/datacollection/detekt-baseline.xml 6
 shared/app/detekt-baseline.xml 1
-shared/app/domain/detekt-baseline.xml 70
+shared/app/domain/detekt-baseline.xml 64
 shared/app/map/detekt-baseline.xml 0
 shared/app/onboarding/detekt-baseline.xml 0
 shared/app/ui-common/detekt-baseline.xml 6
@@ -23,8 +23,8 @@ shared/web/domain/detekt-baseline.xml 6
 shared/web/formeditor/detekt-baseline.xml 34
 shared/web/impact/detekt-baseline.xml 3
 shared/web/organization/detekt-baseline.xml 18
-shared/web/surveyeditor/detekt-baseline.xml 37
+shared/web/surveyeditor/detekt-baseline.xml 36
 shared/web/surveys/detekt-baseline.xml 3
 shared/web/timeseries/detekt-baseline.xml 1
-shared/web/ui-common/detekt-baseline.xml 6
+shared/web/ui-common/detekt-baseline.xml 5
 shared/web/wizard/detekt-baseline.xml 10

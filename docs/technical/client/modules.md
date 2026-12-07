@@ -293,8 +293,9 @@ flowchart TD
     module (`:shared:app:testing`, `:shared:app:ui-testing`,
     `:shared:web:testing`). Neither test reads the build scripts outside
     `shared/app` and `shared/web`, so `:shared:ui:testing` isn't in that list:
-    `:mobileWebApp:workbench` depends on it from `commonMain`, and nothing pins
-    what `:balloonFormApp`, `:shared:mobile`, or the hosts build on.
+    `:mobileWebApp:workbench` depends on it from `commonMain`. `ModuleGraphTest`
+    also pins `:balloonFormApp` to `:shared:core` and `:shared:ui`; nothing pins
+    what `:shared:mobile` or the other hosts build on.
 -   **`LayerDependencyArchitectureTest`** (Konsist) checks the rules that remain
     inside a module: no Compose imports in `domain` or `data`, no `di` in
     `data/`, only `di/` imports `data/` in the presentation modules, views
