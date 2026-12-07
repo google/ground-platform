@@ -58,7 +58,6 @@ import org.openforis.collectone.web.resources.surveyeditor_details_area_empty_ti
 import org.openforis.collectone.web.resources.surveyeditor_details_area_hint
 import org.openforis.collectone.web.resources.surveyeditor_details_area_required
 import org.openforis.collectone.web.resources.surveyeditor_details_area_set
-import org.openforis.collectone.web.resources.surveyeditor_details_area_source
 import org.openforis.collectone.web.resources.surveyeditor_details_area_title
 import org.openforis.collectone.web.ui.common.ValidationErrorBanner
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsActions
@@ -168,12 +167,6 @@ fun SurveyAreaSection(
             val summary = areaSummaryText(area)
             Text(
               text = summary,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-              text =
-                stringResource(Res.string.surveyeditor_details_area_source, area.source.text()),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

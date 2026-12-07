@@ -17,7 +17,6 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CardDefaults
@@ -29,20 +28,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.ImagerySource
+import org.openforis.collectone.app.ui.map.ImageryOption
+import org.openforis.collectone.app.ui.map.ImageryOptionList
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_imagery_added_by
@@ -166,73 +162,31 @@ internal fun SurveyAreaStepContent(
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       } else {
-        allSources.forEach { source ->
-          val isOrgSource = orgImagery.any { it.id == source.id }
-          ImagerySourceToggleRow(
-            source = source,
-            sourceBadge =
-              if (isOrgSource) {
-                uiState.selectedOrganization?.name
-                  ?: stringResource(Res.string.wizard_purpose_source_organization)
-              } else {
-                stringResource(Res.string.wizard_imagery_source_all_users)
-              },
-            isBuiltIn = !isOrgSource,
-            enabled = mapImagery.isImagerySourceEnabled(source.id),
-            onToggle = { onToggleImagerySource(source.id) },
-          )
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun ImagerySourceToggleRow(
-  source: ImagerySource,
-  sourceBadge: String,
-  /** Whether [source] is built-in platform imagery (available to all users). */
-  isBuiltIn: Boolean,
-  enabled: Boolean,
-  onToggle: () -> Unit,
-) {
-  OutlinedCard(
-    onClick = onToggle,
-    modifier = Modifier.fillMaxWidth(),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-      Checkbox(checked = enabled, onCheckedChange = { onToggle() })
-      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text = source.name,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-          )
-          TonalBadge(
-            text = sourceBadge,
-            tone = if (isBuiltIn) BadgeTone.NEUTRAL else BadgeTone.TERTIARY,
-          )
-        }
-        val addedBy =
-          if (isBuiltIn) stringResource(Res.string.wizard_imagery_built_in)
-          else stringResource(Res.string.wizard_imagery_added_by, sourceBadge)
-        val offlineNote =
-          stringResource(
-            if (source.allowOfflineDownload) Res.string.wizard_imagery_offline_available
-            else Res.string.wizard_imagery_online_only
-          )
-        Text(
-          text = "$addedBy · $offlineNote",
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val organizationBadge =
+          uiState.selectedOrganization?.name
+            ?: stringResource(Res.string.wizard_purpose_source_organization)
+        val allUsersBadge = stringResource(Res.string.wizard_imagery_source_all_users)
+        val builtIn = stringResource(Res.string.wizard_imagery_built_in)
+        val addedByOrganization =
+          stringResource(Res.string.wizard_imagery_added_by, organizationBadge)
+        val offlineAvailable = stringResource(Res.string.wizard_imagery_offline_available)
+        val onlineOnly = stringResource(Res.string.wizard_imagery_online_only)
+        ImageryOptionList(
+          options =
+            allSources.map { source ->
+              val isOrgSource = orgImagery.any { it.id == source.id }
+              val addedBy = if (isOrgSource) addedByOrganization else builtIn
+              val offlineNote = if (source.allowOfflineDownload) offlineAvailable else onlineOnly
+              ImageryOption(
+                key = source.id,
+                title = source.name,
+                supportingText = "$addedBy · $offlineNote",
+                isChecked = mapImagery.isImagerySourceEnabled(source.id),
+                badge = if (isOrgSource) organizationBadge else allUsersBadge,
+                badgeTone = if (isOrgSource) BadgeTone.TERTIARY else BadgeTone.NEUTRAL,
+              )
+            },
+          onToggle = onToggleImagerySource,
         )
       }
     }

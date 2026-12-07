@@ -269,8 +269,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">ພື້ນທີ່ສຳຫຼວດ *</string>
   <string name="surveyeditor_details_area_hint">ຂອບເຂດທາງພູມສາດ ແລະ ເສັ້ນຂອບເຂດສຳລັບການເກັບຂໍ້ມູນໃນແບບສຳຫຼວດນີ້.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">ແຫຼ່ງທີ່ມາ: %1$s</string>
   <string name="surveyeditor_details_area_edit">ແກ້ໄຂພື້ນທີ່ສຳຫຼວດ</string>
   <string name="surveyeditor_details_area_required">ເລືອກ ຫຼື ແຕ້ມພື້ນທີ່ສຳຫຼວດເພື່ອສືບຕໍ່.</string>
   <string name="surveyeditor_details_area_empty_title">ຍັງບໍ່ໄດ້ກຳນົດພື້ນທີ່ສຳຫຼວດ</string>
@@ -834,15 +832,6 @@
   <string name="geo_issue_outline_closed">ເສັ້ນຂອບຂອງອົງປະກອບທີ %1$d ບໍ່ໄດ້ປິດ, ຈຶ່ງຖືກປິດອັດຕະໂນມັດ.</string>
   <string name="geo_issue_self_intersection">ເສັ້ນຂອບຂອງອົງປະກອບທີ %1$d ຕັດກັນເອງ. ເນື້ອທີ່ ແລະ ແປງຕົວຢ່າງອາດບໍ່ຖືກຕ້ອງ; ແກ້ໄຂຂອບເຂດໃນເຄື່ອງມື GIS ແລ້ວອັບໂຫຼດໃໝ່.</string>
   <string name="geo_issue_may_cross_antimeridian">ອົງປະກອບທີ %1$d ອາດຂ້າມເສັ້ນແວງ 180° ເຊິ່ງຍັງບໍ່ຮອງຮັບ. ແບ່ງມັນເປັນສ່ວນຢູ່ທັງສອງຂ້າງຂອງເສັ້ນແວງ.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">ຂອບເຂດທີ່ເລືອກ</string>
-  <string name="surveyeditor_area_source_drawn">ແຕ້ມໃສ່ແຜນທີ່</string>
-  <string name="surveyeditor_area_source_uploaded">ອັບໂຫຼດແລ້ວ: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">ພິກັດ</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="other">ຕາຂ່າຍແປງຕົວຢ່າງ Collect Earth (%1$d ແປງ)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">ເຂດອັນຕະລາຍ</string>

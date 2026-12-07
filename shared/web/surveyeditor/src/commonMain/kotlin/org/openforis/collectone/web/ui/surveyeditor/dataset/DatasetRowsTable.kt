@@ -64,7 +64,6 @@ import org.openforis.collectone.web.resources.surveyeditor_dataset_rows
 import org.openforis.collectone.web.ui.common.table.ColumnPrefixGroupChipsRow
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 internal data class DatasetTableColumn(
   val property: EntityProperty,

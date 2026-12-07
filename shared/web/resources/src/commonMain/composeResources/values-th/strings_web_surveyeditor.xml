@@ -269,8 +269,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">พื้นที่สำรวจ *</string>
   <string name="surveyeditor_details_area_hint">ขอบเขตทางภูมิศาสตร์และขีดจำกัดพื้นที่สำหรับการเก็บข้อมูลในแบบสำรวจนี้</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">แหล่งที่มา: %1$s</string>
   <string name="surveyeditor_details_area_edit">แก้ไขพื้นที่สำรวจ</string>
   <string name="surveyeditor_details_area_required">เลือกหรือวาดพื้นที่สำรวจเพื่อดำเนินการต่อ</string>
   <string name="surveyeditor_details_area_empty_title">ยังไม่ได้กำหนดพื้นที่สำรวจ</string>
@@ -834,15 +832,6 @@
   <string name="geo_issue_outline_closed">เส้นขอบของฟีเจอร์ที่ %1$d ไม่ได้ปิด จึงปิดให้โดยอัตโนมัติ</string>
   <string name="geo_issue_self_intersection">เส้นขอบของฟีเจอร์ที่ %1$d ตัดกันเอง พื้นที่และแปลงตัวอย่างอาจไม่ถูกต้อง แก้ไขขอบเขตในเครื่องมือ GIS แล้วอัปโหลดอีกครั้ง</string>
   <string name="geo_issue_may_cross_antimeridian">ฟีเจอร์ที่ %1$d อาจข้ามเส้นเมริเดียน 180° ซึ่งยังไม่รองรับ แบ่งออกเป็นส่วนต่าง ๆ ทั้งสองฝั่งของเส้นเมริเดียน</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">ขอบเขตที่เลือก</string>
-  <string name="surveyeditor_area_source_drawn">วาดบนแผนที่</string>
-  <string name="surveyeditor_area_source_uploaded">อัปโหลดแล้ว: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">พิกัด</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="other">กริดแปลงตัวอย่างของ Collect Earth (%1$d แปลง)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">โซนอันตราย</string>

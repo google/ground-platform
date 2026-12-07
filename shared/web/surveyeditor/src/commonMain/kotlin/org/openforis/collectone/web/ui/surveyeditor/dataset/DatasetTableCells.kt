@@ -60,7 +60,6 @@ import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_count
 import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_none
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 internal val CellWidth = 160.dp
 

@@ -63,7 +63,6 @@ import org.openforis.collectone.web.resources.surveyeditor_dataset_rows_count
 import org.openforis.collectone.web.resources.surveyeditor_dataset_untitled
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 @Composable
 internal fun DatasetHeader(

@@ -279,8 +279,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Eneo la utafiti *</string>
   <string name="surveyeditor_details_area_hint">Eneo la kijiografia na mipaka ya ukusanyaji wa data katika utafiti huu.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Chanzo: %1$s</string>
   <string name="surveyeditor_details_area_edit">Hariri eneo la utafiti</string>
   <string name="surveyeditor_details_area_required">Chagua au chora eneo la utafiti ili kuendelea.</string>
   <string name="surveyeditor_details_area_empty_title">Hakuna eneo la utafiti lililowekwa</string>
@@ -873,16 +871,6 @@
   <string name="geo_issue_outline_closed">Mpaka wa kipengele %1$d haukuwa umefungwa, kwa hivyo ulifungwa kiotomatiki.</string>
   <string name="geo_issue_self_intersection">Mpaka wa kipengele %1$d unajikata wenyewe. Maeneo na viwanja vya sampuli vinaweza kuwa si sahihi; rekebisha mpaka katika zana ya GIS kisha uupakie tena.</string>
   <string name="geo_issue_may_cross_antimeridian">Kipengele %1$d kinaweza kuvuka meridiani ya 180°, jambo ambalo bado halitumiki. Kigawe katika sehemu za pande zote mbili za meridiani.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Mpaka uliochaguliwa</string>
-  <string name="surveyeditor_area_source_drawn">Imechorwa kwenye ramani</string>
-  <string name="surveyeditor_area_source_uploaded">Imepakiwa: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Viwianishi</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="one">Gridi ya viwanja vya Collect Earth (kiwanja %1$d)</item>
-    <item quantity="other">Gridi ya viwanja vya Collect Earth (viwanja %1$d)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Eneo la hatari</string>

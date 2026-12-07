@@ -52,7 +52,6 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.text.EditorDefaultNames
 import org.openforis.collectone.web.ui.text.EditorText
 import org.openforis.collectone.web.ui.text.loadEditorDefaultNames

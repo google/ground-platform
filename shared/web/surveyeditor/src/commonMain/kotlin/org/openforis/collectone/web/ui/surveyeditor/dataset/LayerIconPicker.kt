@@ -45,7 +45,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_icon_no_icon
 import org.openforis.collectone.web.resources.surveyeditor_icon_none
 import org.openforis.collectone.web.resources.surveyeditor_icon_pin_icon
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /**
  * Picker for the icon shown inside a Point layer's map pins: a preview of the pin's icon on the

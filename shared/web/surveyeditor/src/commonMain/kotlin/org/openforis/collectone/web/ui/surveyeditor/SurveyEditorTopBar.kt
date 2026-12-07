@@ -68,7 +68,6 @@ import org.openforis.collectone.web.resources.surveyeditor_working_copy_prompt_p
 import org.openforis.collectone.web.resources.surveyeditor_working_copy_prompt_title
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyStatusBadgeMenu
 
 /**

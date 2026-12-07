@@ -38,7 +38,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_sampling_enter_number_at_least
 import org.openforis.collectone.web.resources.surveyeditor_sampling_enter_whole_number_at_least
 import org.openforis.collectone.web.resources.surveyeditor_sampling_enter_whole_number_range
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /** A text field for a decimal number ≥ [min]; invalid text is shown as an error and not applied. */
 @Composable

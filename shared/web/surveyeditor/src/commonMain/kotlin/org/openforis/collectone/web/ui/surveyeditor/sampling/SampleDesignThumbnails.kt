@@ -58,7 +58,6 @@ import org.openforis.collectone.web.resources.surveyeditor_thumbnail_grid
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_point
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_random
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_stratified
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /**
  * A single-choice picker that shows each option as a selectable card with a drawn thumbnail above

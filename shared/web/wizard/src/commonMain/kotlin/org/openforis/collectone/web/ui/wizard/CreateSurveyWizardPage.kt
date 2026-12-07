@@ -171,7 +171,7 @@ fun CreateSurveyWizardPage(
         }
         CreateSurveyWizardStep.SURVEY_AREA -> {
           val scrollState = rememberScrollState()
-          WizardStepContainer(maxWidth = WizardWideContentMaxWidth, scrollState = scrollState) {
+          WizardStepContainer(scrollState = scrollState) {
             SurveyAreaStepContent(
               uiState = uiState,
               editorUiState = editorUiState,

@@ -34,7 +34,6 @@ import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_done
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.EntityDatasetEditor

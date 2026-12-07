@@ -269,8 +269,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">តំបន់ស្ទង់មតិ *</string>
   <string name="surveyeditor_details_area_hint">វិសាលភាពភូមិសាស្ត្រ និងព្រំដែនសម្រាប់ការប្រមូលទិន្នន័យក្នុងការស្ទង់មតិនេះ។</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">ប្រភព៖ %1$s</string>
   <string name="surveyeditor_details_area_edit">កែសម្រួលតំបន់ស្ទង់មតិ</string>
   <string name="surveyeditor_details_area_required">សូមជ្រើសរើស ឬគូរតំបន់ស្ទង់មតិ ដើម្បីបន្ត។</string>
   <string name="surveyeditor_details_area_empty_title">មិនទាន់កំណត់តំបន់ស្ទង់មតិ</string>
@@ -834,15 +832,6 @@
   <string name="geo_issue_outline_closed">គ្រោងរបស់ធាតុទី %1$d មិនបានបិទ ដូច្នេះវាត្រូវបានបិទដោយស្វ័យប្រវត្តិ។</string>
   <string name="geo_issue_self_intersection">គ្រោងរបស់ធាតុទី %1$d កាត់ខ្លួនឯង។ ផ្ទៃក្រឡា និងឡូតិ៍គំរូអាចខុស សូមកែព្រំដែននៅក្នុងឧបករណ៍ GIS ហើយផ្ទុកឡើងម្ដងទៀត។</string>
   <string name="geo_issue_may_cross_antimeridian">ធាតុទី %1$d អាចកាត់ខ្សែវង់ 180° ដែលមិនទាន់គាំទ្រនៅឡើយ។ សូមបំបែកវាជាផ្នែកនៅសងខាងខ្សែវង់។</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">ព្រំដែនដែលបានជ្រើស</string>
-  <string name="surveyeditor_area_source_drawn">បានគូរលើផែនទី</string>
-  <string name="surveyeditor_area_source_uploaded">បានផ្ទុកឡើង៖ %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">កូអរដោនេ</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="other">ក្រឡាចត្រង្គឡូតិ៍ Collect Earth (%1$d ឡូតិ៍)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">តំបន់គ្រោះថ្នាក់</string>

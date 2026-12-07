@@ -88,7 +88,6 @@ import org.openforis.collectone.web.ui.formeditor.previewTargetIcon
 import org.openforis.collectone.web.ui.surveyeditor.PlotReviewActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /** Review Forms a confirmation dialog of [PlotReviewPanel] is about to remove. */
 private enum class PlotReviewRemoval {

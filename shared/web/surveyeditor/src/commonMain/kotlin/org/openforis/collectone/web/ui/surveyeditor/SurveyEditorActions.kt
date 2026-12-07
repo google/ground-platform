@@ -41,7 +41,6 @@ import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.ui.formeditor.FormEditorViewModels
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyoutcome.SurveyOutcomeActions
 
 /**

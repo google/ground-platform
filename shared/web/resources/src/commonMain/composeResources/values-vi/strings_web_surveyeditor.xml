@@ -269,8 +269,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Khu vực khảo sát *</string>
   <string name="surveyeditor_details_area_hint">Phạm vi địa lý và ranh giới thu thập dữ liệu của khảo sát này.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Nguồn: %1$s</string>
   <string name="surveyeditor_details_area_edit">Chỉnh sửa khu vực khảo sát</string>
   <string name="surveyeditor_details_area_required">Hãy chọn hoặc vẽ khu vực khảo sát để tiếp tục.</string>
   <string name="surveyeditor_details_area_empty_title">Chưa đặt khu vực khảo sát</string>
@@ -834,15 +832,6 @@
   <string name="geo_issue_outline_closed">Đường viền của đối tượng %1$d chưa khép kín nên đã được tự động khép lại.</string>
   <string name="geo_issue_self_intersection">Đường viền của đối tượng %1$d tự cắt nhau. Diện tích và ô mẫu có thể sai; hãy sửa ranh giới trong công cụ GIS rồi tải lên lại.</string>
   <string name="geo_issue_may_cross_antimeridian">Đối tượng %1$d có thể cắt qua kinh tuyến 180°, điều này chưa được hỗ trợ. Hãy chia nó thành các phần ở hai bên kinh tuyến.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Ranh giới đã chọn</string>
-  <string name="surveyeditor_area_source_drawn">Vẽ trên bản đồ</string>
-  <string name="surveyeditor_area_source_uploaded">Đã tải lên: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Tọa độ</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="other">Lưới ô mẫu Collect Earth (%1$d ô)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Vùng nguy hiểm</string>

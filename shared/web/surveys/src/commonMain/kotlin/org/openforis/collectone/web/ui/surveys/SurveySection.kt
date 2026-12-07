@@ -50,6 +50,9 @@ import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
 
 internal val SurveyCardSpacing = 16.dp
 
+/** Reads the "Create survey" card after the section heading (0) and before its surveys (1...). */
+private const val CREATE_SURVEY_CARD_TRAVERSAL_INDEX = 0.5f
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SurveySection(
@@ -61,6 +64,10 @@ internal fun SurveySection(
   outcomePromptSurveyIds: Set<String>,
   onOutcomePromptClick: (String) -> Unit,
   traversalIndex: Float = 0f,
+  /**
+   * Starts a new survey from a placeholder card ahead of the section's surveys; `null` hides it.
+   */
+  onCreateSurvey: (() -> Unit)? = null,
 ) {
   Column(
     modifier =
@@ -75,6 +82,13 @@ internal fun SurveySection(
       horizontalArrangement = Arrangement.spacedBy(SurveyCardSpacing),
       verticalArrangement = Arrangement.spacedBy(SurveyCardSpacing),
     ) {
+      if (onCreateSurvey != null) {
+        CreateSurveyCard(
+          onClick = onCreateSurvey,
+          modifier = Modifier.fillMaxRowHeight(),
+          traversalIndex = CREATE_SURVEY_CARD_TRAVERSAL_INDEX,
+        )
+      }
       section.surveys.forEachIndexed { index, survey ->
         WebSurveyCard(
           survey = survey,

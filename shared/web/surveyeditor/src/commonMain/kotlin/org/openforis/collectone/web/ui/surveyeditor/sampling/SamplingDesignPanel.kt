@@ -98,7 +98,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.surveyAreaText
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.toDatasetsUiState
 import org.openforis.collectone.web.ui.text.resolve
 import org.openforis.collectone.web.ui.text.toEditorText

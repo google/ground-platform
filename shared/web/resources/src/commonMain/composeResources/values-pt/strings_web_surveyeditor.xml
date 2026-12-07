@@ -279,8 +279,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Área da pesquisa *</string>
   <string name="surveyeditor_details_area_hint">Cobertura geográfica e limites para a coleta de dados nesta pesquisa.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Origem: %1$s</string>
   <string name="surveyeditor_details_area_edit">Editar área da pesquisa</string>
   <string name="surveyeditor_details_area_required">Selecione ou desenhe uma área da pesquisa para continuar.</string>
   <string name="surveyeditor_details_area_empty_title">Nenhuma área da pesquisa definida</string>
@@ -873,16 +871,6 @@
   <string name="geo_issue_outline_closed">O contorno da feição %1$d não estava fechado, então foi fechado automaticamente.</string>
   <string name="geo_issue_self_intersection">O contorno da feição %1$d cruza a si mesmo. As áreas e as parcelas de amostragem podem estar erradas; corrija o limite em uma ferramenta SIG e envie-o novamente.</string>
   <string name="geo_issue_may_cross_antimeridian">A feição %1$d pode cruzar o meridiano de 180°, o que ainda não é compatível. Divida-a em partes de cada lado do meridiano.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Limite selecionado</string>
-  <string name="surveyeditor_area_source_drawn">Desenhada no mapa</string>
-  <string name="surveyeditor_area_source_uploaded">Enviada: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Coordenadas</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="one">Grade de parcelas do Collect Earth (%1$d parcela)</item>
-    <item quantity="other">Grade de parcelas do Collect Earth (%1$d parcelas)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Zona de perigo</string>

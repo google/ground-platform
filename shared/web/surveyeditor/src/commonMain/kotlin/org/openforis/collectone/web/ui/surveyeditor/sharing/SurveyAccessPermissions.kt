@@ -83,7 +83,6 @@ import org.openforis.collectone.web.resources.surveyeditor_access_who_can_collec
 import org.openforis.collectone.web.resources.surveyeditor_access_who_can_find
 import org.openforis.collectone.web.resources.surveyeditor_access_who_can_view
 import org.openforis.collectone.web.ui.common.DropdownSelector
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 private enum class AccessAudienceStop(val label: StringResource) {
   CONTRIBUTORS_AND_ORGANIZERS(Res.string.surveyeditor_access_contributors_and_organizers),

@@ -67,7 +67,8 @@ import org.openforis.collectone.web.resources.surveyeditor_sharing_qr_title
 import org.openforis.collectone.web.resources.surveyeditor_sharing_qr_title_untitled
 import org.openforis.collectone.web.resources.surveyeditor_sharing_share_link_title
 import org.openforis.collectone.web.resources.surveyeditor_sharing_show_qr
-import org.openforis.collectone.web.ui.surveyeditor.area.text
+import org.openforis.collectone.web.ui.common.CopyButtonContent
+import org.openforis.collectone.web.ui.common.rememberCopyFeedback
 
 @Composable
 internal fun SurveyShareLinkAndQrCard(
@@ -79,7 +80,7 @@ internal fun SurveyShareLinkAndQrCard(
   val shareUrl = remember(surveyId) { InviteLinks.surveyUrl(surveyId) }
   // LocalClipboard has no commonMain ClipEntry factory yet.
   @Suppress("DEPRECATION") val clipboard = LocalClipboardManager.current
-  var copied by remember(shareUrl) { mutableStateOf(false) }
+  val copyFeedback = rememberCopyFeedback(shareUrl)
   var showQrDialog by remember { mutableStateOf(false) }
 
   OutlinedCard(
@@ -131,12 +132,13 @@ internal fun SurveyShareLinkAndQrCard(
         OutlinedButton(
           onClick = {
             clipboard.setText(AnnotatedString(shareUrl))
-            copied = true
+            copyFeedback.markCopied()
           }
         ) {
-          Text(
-            if (copied) stringResource(Res.string.surveyeditor_sharing_copied)
-            else stringResource(Res.string.surveyeditor_sharing_copy_link)
+          CopyButtonContent(
+            copied = copyFeedback.copied,
+            copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
+            copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
           )
         }
         OutlinedButton(onClick = { showQrDialog = true }) {
@@ -198,12 +200,13 @@ internal fun SurveyShareLinkAndQrCard(
         Button(
           onClick = {
             clipboard.setText(AnnotatedString(shareUrl))
-            copied = true
+            copyFeedback.markCopied()
           }
         ) {
-          Text(
-            if (copied) stringResource(Res.string.surveyeditor_sharing_copied)
-            else stringResource(Res.string.surveyeditor_sharing_copy_link)
+          CopyButtonContent(
+            copied = copyFeedback.copied,
+            copyLabel = stringResource(Res.string.surveyeditor_sharing_copy_link),
+            copiedLabel = stringResource(Res.string.surveyeditor_sharing_copied),
           )
         }
       },

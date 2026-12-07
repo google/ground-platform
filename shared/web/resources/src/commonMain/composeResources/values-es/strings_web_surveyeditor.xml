@@ -279,8 +279,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Área de la encuesta *</string>
   <string name="surveyeditor_details_area_hint">Cobertura geográfica y límites para la recolección de datos en esta encuesta.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Origen: %1$s</string>
   <string name="surveyeditor_details_area_edit">Editar área de la encuesta</string>
   <string name="surveyeditor_details_area_required">Seleccione o dibuje un área de la encuesta para continuar.</string>
   <string name="surveyeditor_details_area_empty_title">No se definió el área de la encuesta</string>
@@ -873,16 +871,6 @@
   <string name="geo_issue_outline_closed">El contorno de la entidad %1$d no estaba cerrado, así que se cerró automáticamente.</string>
   <string name="geo_issue_self_intersection">El contorno de la entidad %1$d se cruza consigo mismo. Las áreas y las parcelas de muestreo pueden ser incorrectas; corrige el límite en una herramienta SIG y vuelve a subirlo.</string>
   <string name="geo_issue_may_cross_antimeridian">La entidad %1$d puede cruzar el meridiano de 180°, lo que aún no es compatible. Divídela en partes a cada lado del meridiano.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Límite seleccionado</string>
-  <string name="surveyeditor_area_source_drawn">Dibujada en el mapa</string>
-  <string name="surveyeditor_area_source_uploaded">Subida: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Coordenadas</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="one">Cuadrícula de parcelas de Collect Earth (%1$d parcela)</item>
-    <item quantity="other">Cuadrícula de parcelas de Collect Earth (%1$d parcelas)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Zona de peligro</string>

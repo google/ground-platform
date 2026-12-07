@@ -56,7 +56,6 @@ import org.openforis.collectone.web.resources.surveyeditor_add_form_template_org
 import org.openforis.collectone.web.resources.surveyeditor_add_form_template_title
 import org.openforis.collectone.web.resources.surveyeditor_back
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /**
  * The templates of [FormLibraryContext.library] a survey can pick, or with [kind] only those whose

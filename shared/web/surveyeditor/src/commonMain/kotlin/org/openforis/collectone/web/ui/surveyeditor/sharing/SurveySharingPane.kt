@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -31,6 +33,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -86,7 +89,6 @@ import org.openforis.collectone.web.ui.common.people.PersonRow
 import org.openforis.collectone.web.ui.surveyeditor.SharingActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveySharingUiState
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.care.CareCardPosition
 import org.openforis.collectone.web.ui.surveyeditor.care.CareConformityCard
 import org.openforis.collectone.web.ui.surveyeditor.care.CareStickyChip
@@ -186,7 +188,7 @@ fun SharingContent(
       ) {
         SectionLabel(stringResource(Res.string.surveyeditor_sharing_people_with_access))
         if (!uiState.isReadOnly) {
-          InviteRow(actions)
+          InviteRow(onInvite = actions::inviteCollaborator)
         }
         PersonRow(
           displayName = sharing.ownerProfile?.displayName ?: sharing.ownerEmail,
@@ -355,8 +357,18 @@ fun SharingContent(
   }
 }
 
+/**
+ * Top inset of an outlined text field with a label: the space the label takes when it floats on the
+ * outline (half of its `bodySmall` line).
+ */
+private val OutlinedFieldLabelInset = 8.dp
+
+/**
+ * "Add people by email": the email field, the role to give, and the Invite button, on one line.
+ * [onInvite] returns an error to show under the email field, or `null` once the person is invited.
+ */
 @Composable
-private fun InviteRow(actions: SharingActions) {
+internal fun InviteRow(onInvite: (email: String, role: CollaboratorRole) -> StringResource?) {
   var email by remember { mutableStateOf("") }
   var role by remember { mutableStateOf(CollaboratorRole.DATA_COLLECTOR) }
   var error by remember { mutableStateOf<StringResource?>(null) }
@@ -373,7 +385,9 @@ private fun InviteRow(actions: SharingActions) {
       supportingText = error?.let { { Text(stringResource(it)) } },
       modifier = Modifier.weight(1f),
     )
-    Box(modifier = Modifier.width(190.dp).padding(top = 6.dp)) {
+    // The role selector is an outlined text field like the email field, so it needs no offset to
+    // line up with it.
+    Box(modifier = Modifier.width(190.dp)) {
       DropdownSelector(
         label = stringResource(Res.string.surveyeditor_sharing_role),
         selectedText = stringResource(role.labelRes),
@@ -384,11 +398,15 @@ private fun InviteRow(actions: SharingActions) {
     }
     Button(
       onClick = {
-        error = actions.inviteCollaborator(email, role)
+        error = onInvite(email, role)
         if (error == null) email = ""
       },
       enabled = email.isNotBlank(),
-      modifier = Modifier.padding(top = 10.dp),
+      // Centers the button on the fields' outlines, which start below the label inset.
+      modifier =
+        Modifier.padding(top = OutlinedFieldLabelInset)
+          .height(OutlinedTextFieldDefaults.MinHeight)
+          .wrapContentHeight(),
     ) {
       Text(stringResource(Res.string.surveyeditor_sharing_invite))
     }

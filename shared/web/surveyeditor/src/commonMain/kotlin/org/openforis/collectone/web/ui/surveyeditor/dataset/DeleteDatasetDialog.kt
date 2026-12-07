@@ -39,7 +39,6 @@ import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_la
 import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_layer_menu
 import org.openforis.collectone.web.resources.surveyeditor_dataset_delete_map_layer_title
 import org.openforis.collectone.web.resources.surveyeditor_dataset_untitled
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 @Composable
 internal fun ConfirmDeleteDatasetDialog(

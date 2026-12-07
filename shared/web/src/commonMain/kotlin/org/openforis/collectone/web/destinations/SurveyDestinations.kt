@@ -15,8 +15,6 @@
 package org.openforis.collectone.web.destinations
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -31,13 +29,11 @@ import org.openforis.collectone.web.navigation.SurveyDashboardRoute
 import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.web_create_survey
 import org.openforis.collectone.web.resources.web_organization_count
 import org.openforis.collectone.web.resources.web_survey_count
 import org.openforis.collectone.web.resources.web_surveys
 import org.openforis.collectone.web.resources.web_surveys_header_summary
 import org.openforis.collectone.web.ui.WebAppState
-import org.openforis.collectone.web.ui.common.WebHeaderButton
 import org.openforis.collectone.web.ui.common.WebHeaderContext
 import org.openforis.collectone.web.ui.common.WebHeaderSupportingText
 import org.openforis.collectone.web.ui.header.WebAppHeader
@@ -80,7 +76,7 @@ internal fun WebSurveysDestination(
     outcomePrompt = outcomePrompt,
     outcomeActions = outcomePromptViewModel,
     isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),
-    header = { onCreateSurveyClick ->
+    header = {
       WebConsoleHeader(
         web = web,
         navigation = navigation,
@@ -102,14 +98,6 @@ internal fun WebSurveysDestination(
               )
             )
           }
-        },
-        actions = {
-          WebHeaderButton(
-            text = stringResource(Res.string.web_create_survey),
-            icon = Icons.Outlined.Add,
-            onClick = onCreateSurveyClick,
-            tonal = true,
-          )
         },
       )
     },

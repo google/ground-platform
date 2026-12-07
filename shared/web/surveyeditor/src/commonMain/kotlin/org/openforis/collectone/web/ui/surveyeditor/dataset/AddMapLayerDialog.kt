@@ -85,7 +85,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.addform.TemplatePickerDialog
 import org.openforis.collectone.web.ui.surveyeditor.addform.templatesFeeding
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.sampling.InfoLine
 import org.openforis.collectone.web.ui.surveyeditor.toDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.toIssueLine

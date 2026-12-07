@@ -80,7 +80,6 @@ import org.openforis.collectone.web.ui.common.SectionLabel
 import org.openforis.collectone.web.ui.common.table.CollapsiblePropertyGroupRow
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 private val PropertyTypeColumnWidth = 84.dp
 

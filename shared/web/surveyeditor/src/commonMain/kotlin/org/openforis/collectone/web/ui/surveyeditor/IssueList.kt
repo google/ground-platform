@@ -39,7 +39,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_area_issue_error
 import org.openforis.collectone.web.resources.surveyeditor_area_issue_warning
 import org.openforis.collectone.web.resources.surveyeditor_area_more_issues
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.text.resolve
 
 /** Errors first, then warnings, capped so huge files don't flood the dialog. */

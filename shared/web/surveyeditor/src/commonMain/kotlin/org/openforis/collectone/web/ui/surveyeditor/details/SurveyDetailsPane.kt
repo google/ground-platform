@@ -85,7 +85,6 @@ import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyLifecycleActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyNavigationActions
 import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.text.resolve
 
 @OptIn(ExperimentalLayoutApi::class)

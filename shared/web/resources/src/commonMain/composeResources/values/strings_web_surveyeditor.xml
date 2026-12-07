@@ -279,8 +279,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Survey area *</string>
   <string name="surveyeditor_details_area_hint">Geographic coverage and boundary limits for data collection in this survey.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Source: %1$s</string>
   <string name="surveyeditor_details_area_edit">Edit survey area</string>
   <string name="surveyeditor_details_area_required">Select or draw a survey area to continue.</string>
   <string name="surveyeditor_details_area_empty_title">No survey area set</string>
@@ -879,16 +877,6 @@
   <string name="geo_issue_outline_closed">Feature %1$d's outline wasn't closed, so it was closed automatically.</string>
   <string name="geo_issue_self_intersection">Feature %1$d's outline crosses itself. Areas and sample plots may be wrong; fix the boundary in a GIS tool and upload it again.</string>
   <string name="geo_issue_may_cross_antimeridian">Feature %1$d may cross the 180° meridian, which isn't supported yet. Split it into parts on either side of the meridian.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Selected boundary</string>
-  <string name="surveyeditor_area_source_drawn">Drawn on map</string>
-  <string name="surveyeditor_area_source_uploaded">Uploaded: %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Coordinates</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="one">Collect Earth plot grid (%1$d plot)</item>
-    <item quantity="other">Collect Earth plot grid (%1$d plots)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Danger zone</string>

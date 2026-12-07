@@ -44,7 +44,6 @@ import org.openforis.collectone.web.ui.common.purpose.ProgramPickerSection
 import org.openforis.collectone.web.ui.common.purpose.PurposePackGrid
 import org.openforis.collectone.web.ui.common.purpose.StarterTemplatePicker
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /**
  * Picks a purpose, one of its starting templates, and the programs to tag (preset by the template),

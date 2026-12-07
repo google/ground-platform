@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -59,46 +61,50 @@ fun ProgramPicker(
   enabled: Boolean = true,
 ) {
   if (programIds.isEmpty()) return
-  FlowRow(
-    modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    programIds.forEach { id ->
-      val selected = id in selectedIds
-      val description = LibraryPrograms.description(id)
-      val chip: @Composable () -> Unit = {
-        FlatFilterChip(
-          selected = selected,
-          onClick = { onToggle(id) },
-          enabled = enabled,
-          label = LibraryPrograms.label(id),
-          leadingIcon =
-            if (selected) {
-              {
-                Icon(
-                  Icons.Outlined.Check,
-                  contentDescription = null,
-                  modifier = Modifier.size(18.dp),
-                )
-              }
-            } else {
-              null
-            },
-        )
-      }
-      if (description.isEmpty()) {
-        chip()
-      } else {
-        TooltipBox(
-          positionProvider =
-            TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-          tooltip = {
-            PlainTooltip(modifier = Modifier.widthIn(max = 320.dp)) { Text(description) }
-          },
-          state = rememberTooltipState(),
-        ) {
+  // Without this, each chip's minimum touch target pads it vertically, so wrapped rows end up
+  // further apart than the chips of one row.
+  CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+    FlowRow(
+      modifier = modifier,
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      programIds.forEach { id ->
+        val selected = id in selectedIds
+        val description = LibraryPrograms.description(id)
+        val chip: @Composable () -> Unit = {
+          FlatFilterChip(
+            selected = selected,
+            onClick = { onToggle(id) },
+            enabled = enabled,
+            label = LibraryPrograms.label(id),
+            leadingIcon =
+              if (selected) {
+                {
+                  Icon(
+                    Icons.Outlined.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                  )
+                }
+              } else {
+                null
+              },
+          )
+        }
+        if (description.isEmpty()) {
           chip()
+        } else {
+          TooltipBox(
+            positionProvider =
+              TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = {
+              PlainTooltip(modifier = Modifier.widthIn(max = 320.dp)) { Text(description) }
+            },
+            state = rememberTooltipState(),
+          ) {
+            chip()
+          }
         }
       }
     }

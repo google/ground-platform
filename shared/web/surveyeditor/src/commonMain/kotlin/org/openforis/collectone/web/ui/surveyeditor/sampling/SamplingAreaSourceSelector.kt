@@ -61,7 +61,6 @@ import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.surveyeditor.DatasetActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDatasetsUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.GEOMETRY_FILE_ACCEPT
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.text.geoIssueText
 import org.openforis.collectone.web.ui.text.resolve
 

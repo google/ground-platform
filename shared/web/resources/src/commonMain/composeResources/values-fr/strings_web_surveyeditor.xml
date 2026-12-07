@@ -279,8 +279,6 @@
   <!-- Title of the required survey area section; * marks a required field. -->
   <string name="surveyeditor_details_area_title">Zone d’enquête *</string>
   <string name="surveyeditor_details_area_hint">Couverture géographique et limites de la collecte de données pour cette enquête.</string>
-  <!-- %1$s describes where the survey area came from, e.g. an uploaded file. -->
-  <string name="surveyeditor_details_area_source">Source : %1$s</string>
   <string name="surveyeditor_details_area_edit">Modifier la zone d’enquête</string>
   <string name="surveyeditor_details_area_required">Sélectionnez ou dessinez une zone d’enquête pour continuer.</string>
   <string name="surveyeditor_details_area_empty_title">Aucune zone d’enquête définie</string>
@@ -873,16 +871,6 @@
   <string name="geo_issue_outline_closed">Le contour de l'entité %1$d n'était pas fermé ; il a été fermé automatiquement.</string>
   <string name="geo_issue_self_intersection">Le contour de l'entité %1$d se recoupe. Les surfaces et les placettes d'échantillonnage peuvent être fausses ; corrigez la limite dans un outil SIG et importez-la à nouveau.</string>
   <string name="geo_issue_may_cross_antimeridian">L'entité %1$d traverse peut-être le méridien de 180°, ce qui n'est pas encore pris en charge. Divisez-la en parties de chaque côté du méridien.</string>
-  <!-- How a survey's area was defined, after "Source:". "Places API" is the name of the place search service. -->
-  <string name="surveyeditor_area_source_selected_boundary">Limite sélectionnée</string>
-  <string name="surveyeditor_area_source_drawn">Dessinée sur la carte</string>
-  <string name="surveyeditor_area_source_uploaded">Importée : %1$s</string>
-  <string name="surveyeditor_area_source_place_search">Places API</string>
-  <string name="surveyeditor_area_source_coordinates">Coordonnées</string>
-  <plurals name="surveyeditor_area_source_collect_earth_grid">
-    <item quantity="one">Grille de placettes Collect Earth (%1$d placette)</item>
-    <item quantity="other">Grille de placettes Collect Earth (%1$d placettes)</item>
-  </plurals>
 
   <!-- Survey details: Danger zone, where organizers delete the survey. -->
   <string name="surveyeditor_danger_zone">Zone de danger</string>

@@ -80,7 +80,6 @@ import org.openforis.collectone.web.resources.surveyeditor_lifecycle_switch_to_d
 import org.openforis.collectone.web.resources.surveyeditor_lifecycle_switch_to_draft_from_archived_description
 import org.openforis.collectone.web.resources.surveyeditor_lifecycle_switch_to_draft_from_closed_description
 import org.openforis.collectone.web.resources.surveyeditor_lifecycle_switch_to_draft_from_published_description
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 /** Semantic badge tone for each [SurveyLifecycleState]. */
 internal fun SurveyLifecycleState.badgeTone(): BadgeTone =

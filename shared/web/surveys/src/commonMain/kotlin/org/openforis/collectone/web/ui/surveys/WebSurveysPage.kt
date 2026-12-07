@@ -18,17 +18,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,12 +55,10 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.dashboard.DashboardSurveysUiState
-import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_clear_search
-import org.openforis.collectone.web.resources.web_create_survey
 import org.openforis.collectone.web.resources.web_no_surveys_match_search
 import org.openforis.collectone.web.resources.web_no_surveys_yet
 import org.openforis.collectone.web.resources.web_search_surveys
@@ -86,23 +80,24 @@ private val PageContentWidth =
 /**
  * Landing page of the Collect One web app: every survey the signed-in user can open, grouped by
  * organization, with search and filter chips (`All`, `My surveys`, one per organization). Selecting
- * a card opens the survey in the dashboard; "Create survey" opens a new survey in the Survey
- * editor.
+ * a card opens the survey in the dashboard; the "Create survey" placeholder card opens a new survey
+ * in the Survey editor.
  *
  * The page shows the survey cards grouped by organization from [uiState], with search and filter
- * chips and the "Create survey" dialog.
+ * chips and the "Create survey" dialog. The "Create survey" card is the first card of the first
+ * section, or sits under the empty-list message when no survey is listed.
  *
  * Closed surveys whose outcome question is due again ([SurveyOutcomePromptUiState.dueSurveyIds])
  * show a "Was this data used?" badge that opens the "What happened with this data?" card.
  *
- * @param header the page header; it receives the click handler of its "Create survey" button.
+ * @param header the page header.
  */
 @Composable
 fun WebSurveysPage(
   uiState: DashboardSurveysUiState,
   onOpenSurvey: (surveyId: String) -> Unit,
   onCreateSurvey: (CreateSurveyRequest) -> Unit,
-  header: @Composable (onCreateSurveyClick: () -> Unit) -> Unit,
+  header: @Composable () -> Unit,
   onOpenCreateSurveyWizard: (() -> Unit)? = null,
   outcomePrompt: SurveyOutcomePromptUiState = SurveyOutcomePromptUiState(),
   outcomeActions: SurveyOutcomePromptActions? = null,
@@ -130,7 +125,7 @@ fun WebSurveysPage(
     color = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
-      header(openCreateSurvey)
+      header()
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
       Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -178,6 +173,7 @@ fun WebSurveysPage(
                 if (outcomeActions != null) outcomePrompt.dueSurveyIds else emptySet(),
               onOutcomePromptClick = { surveyId -> outcomeActions?.openOutcomeCard(surveyId) },
               traversalIndex = (index + 1).toFloat(),
+              onCreateSurvey = openCreateSurvey.takeIf { index == 0 },
             )
           }
         }
@@ -308,14 +304,6 @@ private fun EmptySurveysMessage(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       textAlign = TextAlign.Center,
     )
-    Button(onClick = onCreateSurvey) {
-      Icon(
-        imageVector = Icons.Outlined.Add,
-        contentDescription = null,
-        modifier = Modifier.size(18.dp),
-      )
-      Spacer(Modifier.width(8.dp))
-      Text(stringResource(Res.string.web_create_survey))
-    }
+    CreateSurveyCard(onClick = onCreateSurvey)
   }
 }

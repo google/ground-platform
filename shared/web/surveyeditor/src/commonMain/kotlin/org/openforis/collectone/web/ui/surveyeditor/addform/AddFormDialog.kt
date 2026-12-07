@@ -72,7 +72,6 @@ import org.openforis.collectone.web.ui.common.TextFilePicker
 import org.openforis.collectone.web.ui.common.openPlatformTextFilePicker
 import org.openforis.collectone.web.ui.formeditor.FormLibraryContext
 import org.openforis.collectone.web.ui.surveyeditor.FormCatalogActions
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddOption
 import org.openforis.collectone.web.ui.surveyeditor.sampling.InfoLine
 

@@ -26,10 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -48,6 +44,8 @@ import org.openforis.collectone.web.resources.surveyeditor_people_copied
 import org.openforis.collectone.web.resources.surveyeditor_people_copy_link
 import org.openforis.collectone.web.resources.surveyeditor_people_invited
 import org.openforis.collectone.web.resources.surveyeditor_people_new_link
+import org.openforis.collectone.web.ui.common.CopyButtonContent
+import org.openforis.collectone.web.ui.common.rememberCopyFeedback
 
 /**
  * One row in "People with access". Joined people show their cached full name and photo; pending
@@ -109,8 +107,8 @@ fun PersonRow(
 fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
   // LocalClipboard has no commonMain ClipEntry factory yet.
   @Suppress("DEPRECATION") val clipboard = LocalClipboardManager.current
-  var copied by remember(token) { mutableStateOf(false) }
   val url = InviteLinks.url(token)
+  val copyFeedback = rememberCopyFeedback(url)
   Column(modifier = Modifier.padding(top = 4.dp)) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
@@ -136,16 +134,16 @@ fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
       TextButton(
         onClick = {
           clipboard.setText(AnnotatedString(url))
-          copied = true
+          copyFeedback.markCopied()
         },
         contentPadding = padding,
       ) {
-        Text(
-          stringResource(
-            if (copied) Res.string.surveyeditor_people_copied
-            else Res.string.surveyeditor_people_copy_link
-          ),
-          style = MaterialTheme.typography.labelMedium,
+        CopyButtonContent(
+          copied = copyFeedback.copied,
+          copyLabel = stringResource(Res.string.surveyeditor_people_copy_link),
+          copiedLabel = stringResource(Res.string.surveyeditor_people_copied),
+          iconSize = 16.dp,
+          textStyle = MaterialTheme.typography.labelMedium,
         )
       }
       if (onResetLink != null) {

@@ -89,7 +89,6 @@ import org.openforis.collectone.web.ui.common.NavItem
 import org.openforis.collectone.web.ui.formeditor.canvas.DragReorderState
 import org.openforis.collectone.web.ui.formeditor.canvas.dragToReorder
 import org.openforis.collectone.web.ui.surveyeditor.addform.AddFormDialog
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddDataTableDialog
 import org.openforis.collectone.web.ui.surveyeditor.dataset.AddMapLayerDialog
 

@@ -89,7 +89,6 @@ import org.openforis.collectone.web.ui.common.IsoLanguages
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyDetailsUiState
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
-import org.openforis.collectone.web.ui.surveyeditor.area.text
 
 @Composable
 fun LanguageSelectorSection(uiState: SurveyEditorUiState, actions: SurveyDetailsActions) =

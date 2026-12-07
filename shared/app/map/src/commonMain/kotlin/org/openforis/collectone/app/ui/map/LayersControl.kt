@@ -16,7 +16,6 @@ package org.openforis.collectone.app.ui.map
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,20 +27,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddLocationAlt
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.DataSize
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.resources.Res
@@ -60,8 +56,6 @@ import org.openforis.collectone.app.resources.app_save_an_area
 import org.openforis.collectone.app.ui.common.displayLabel
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 
 /** Small primary-colored section heading in the basemap selector (`Type`, ...). */
@@ -116,14 +110,18 @@ fun LayersSelectorContent(
     if (imagerySources.isNotEmpty()) {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasemapSectionHeading(text = stringResource(Res.string.app_imagery_heading))
-        imagerySources.forEach { source ->
-          ImagerySourceLayerCard(
-            source = source,
-            isEnabled = uiState.isImagerySourceEnabled(source.id),
-            isMobile = isMobile,
-            onToggle = { actions.toggleImagerySource(source.id) },
-          )
-        }
+        ImageryOptionList(
+          options =
+            imagerySources.map { source ->
+              ImageryOption(
+                key = source.id,
+                title = source.name,
+                supportingText = source.layerSubtitle(isMobile),
+                isChecked = uiState.isImagerySourceEnabled(source.id),
+              )
+            },
+          onToggle = actions::toggleImagerySource,
+        )
       }
     }
 
@@ -146,15 +144,36 @@ fun DownloadedImageryLayersSection(
 ) {
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     BasemapSectionHeading(text = stringResource(Res.string.app_downloaded_imagery_heading))
-    OfflineImageryType.entries.forEach { type ->
-      DownloadedImageryRow(
-        type = type,
-        areas = uiState.savedAreas(type).size,
-        size = uiState.savedSize(type),
-        isVisible = imagery.isDownloadedVisible(type),
-        onToggle = { actions.toggleDownloadedImagery(type) },
-      )
-    }
+    ImageryOptionList(
+      options =
+        OfflineImageryType.entries.map { type ->
+          val areas = uiState.savedAreas(type).size
+          ImageryOption(
+            key = type.name,
+            title =
+              stringResource(
+                when (type) {
+                  OfflineImageryType.SATELLITE -> Res.string.app_downloaded_satellite
+                  OfflineImageryType.TERRAIN -> Res.string.app_downloaded_terrain
+                }
+              ),
+            supportingText =
+              if (areas > 0) {
+                pluralStringResource(
+                  Res.plurals.app_downloaded_imagery_summary,
+                  areas,
+                  areas,
+                  uiState.savedSize(type).toUiText().resolve(),
+                )
+              } else {
+                stringResource(Res.string.app_downloaded_imagery_none)
+              },
+            isChecked = imagery.isDownloadedVisible(type),
+            enabled = areas > 0,
+          )
+        },
+      onToggle = { key -> actions.toggleDownloadedImagery(OfflineImageryType.valueOf(key)) },
+    )
     if (onSaveArea != null) {
       TextButton(onClick = onSaveArea) {
         Icon(
@@ -169,105 +188,17 @@ fun DownloadedImageryLayersSection(
   }
 }
 
+/** What the basemap selector says under an imagery layer's name. */
 @Composable
-private fun DownloadedImageryRow(
-  type: OfflineImageryType,
-  areas: Int,
-  size: DataSize,
-  isVisible: Boolean,
-  onToggle: () -> Unit,
-) {
-  val hasAreas = areas > 0
-  OutlinedCard(
-    onClick = onToggle,
-    enabled = hasAreas,
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    colors =
-      CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text =
-            stringResource(
-              when (type) {
-                OfflineImageryType.SATELLITE -> Res.string.app_downloaded_satellite
-                OfflineImageryType.TERRAIN -> Res.string.app_downloaded_terrain
-              }
-            ),
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-          text =
-            if (hasAreas) {
-              pluralStringResource(
-                Res.plurals.app_downloaded_imagery_summary,
-                areas,
-                areas,
-                size.toUiText().resolve(),
-              )
-            } else {
-              stringResource(Res.string.app_downloaded_imagery_none)
-            },
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(checked = isVisible, onCheckedChange = { onToggle() }, enabled = hasAreas)
-    }
+private fun ImagerySource.layerSubtitle(isMobile: Boolean): String =
+  if (isMobile) {
+    stringResource(
+      if (allowOfflineDownload) Res.string.app_offline_download_permitted
+      else Res.string.app_online_only_offline_disabled
+    )
+  } else {
+    type.displayLabel()
   }
-}
-
-@Composable
-private fun ImagerySourceLayerCard(
-  source: ImagerySource,
-  isEnabled: Boolean,
-  isMobile: Boolean,
-  onToggle: () -> Unit,
-) {
-  val subtitle =
-    if (isMobile) {
-      stringResource(
-        if (source.allowOfflineDownload) Res.string.app_offline_download_permitted
-        else Res.string.app_online_only_offline_disabled
-      )
-    } else {
-      source.type.displayLabel()
-    }
-  OutlinedCard(
-    onClick = onToggle,
-    modifier = Modifier.fillMaxWidth(),
-    shape = MaterialTheme.shapes.medium,
-    colors =
-      CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-  ) {
-    Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(
-          text = source.name,
-          style = MaterialTheme.typography.labelMedium,
-          fontWeight = FontWeight.SemiBold,
-        )
-        Text(
-          text = subtitle,
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(checked = isEnabled, onCheckedChange = { onToggle() })
-    }
-  }
-}
 
 /**
  * Modal dialog opened by the web dashboard's [BasemapPreviewCard] to select the basemap type (`Map`
