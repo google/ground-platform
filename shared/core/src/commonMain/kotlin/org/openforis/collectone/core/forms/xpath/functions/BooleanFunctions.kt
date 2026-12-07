@@ -6,43 +6,33 @@
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
-/** XPath 1.0 boolean functions (section 4.3) and the ODK boolean extensions. */
+/** XPath 1.0 boolean functions (§4.3) and ODK XForms boolean extensions (§6.1–§6.2). */
 internal object BooleanFunctions {
 
-  val table: Map<String, EagerXPathFunction> = xpathFunctionTable {
-    define("true") {
-      checkEagerArgCount(name, args, 0..0)
-      XPathValue.Bool(true)
-    }
-    define("false") {
-      checkEagerArgCount(name, args, 0..0)
-      XPathValue.Bool(false)
-    }
-    define("boolean") {
-      checkEagerArgCount(name, args, 1..1)
+  val table: Map<String, EagerFunctionSpec> = xpathFunctionTable {
+    define("true", arity = 0..0) { XPathValue.Bool(true) }
+    define("false", arity = 0..0) { XPathValue.Bool(false) }
+    define("boolean", arity = 1..1) {
+      // XPath 1.0 §4.3: any non-empty node-set is true. Divergence: XPathValue.NodeSet.toBoolean()
+      // treats empty scalar nodes and a single typed Bool(false) as false for ProtoForms records.
       XPathValue.Bool(args[0].toBoolean())
     }
-    define("boolean-from-string") {
-      checkEagerArgCount(name, args, 1..1)
+    define("boolean-from-string", arity = 1..1) {
+      // ODK XForms §6.1: returns true for 'true' or '1'; trims surrounding whitespace.
       val str = args[0].toXPathString().trim()
       XPathValue.Bool(str == "true" || str == "1")
     }
-    define("not") {
-      checkEagerArgCount(name, args, 1..1)
-      XPathValue.Bool(!args[0].toBoolean())
-    }
-    define("regex") {
-      checkEagerArgCount(name, args, 2..2)
+    define("not", arity = 1..1) { XPathValue.Bool(!args[0].toBoolean()) }
+    define("regex", arity = 2..2) {
       val target = args[0].toXPathString()
       val pattern = args[1].toXPathString()
       // ODK XForms spec, regex(): the expression string becomes a regular expression that is
@@ -51,8 +41,7 @@ internal object BooleanFunctions {
       // match. Authors anchor with ^...$ when they need the whole value to match.
       XPathValue.Bool(compiledRegex(pattern)?.containsMatchIn(target) ?: false)
     }
-    define("checklist") {
-      checkEagerArgCount(name, args, 2..Int.MAX_VALUE)
+    define("checklist", arity = 2..Int.MAX_VALUE) {
       val min = args[0].toNumber().toInt()
       val max = args[1].toNumber().toInt()
       var truthyCount = 0
@@ -68,8 +57,7 @@ internal object BooleanFunctions {
       val maxOk = max < 0 || truthyCount <= max
       XPathValue.Bool(minOk && maxOk)
     }
-    define("weighted-checklist") {
-      checkEagerArgCount(name, args, 2..Int.MAX_VALUE)
+    define("weighted-checklist", arity = 2..Int.MAX_VALUE) {
       val min = args[0].toNumber()
       val max = args[1].toNumber()
       var totalWeight = 0.0

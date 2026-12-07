@@ -6,27 +6,27 @@
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
 import kotlin.math.round
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
-/** XPath 1.0 string functions (section 4.2) and the ODK string extensions. */
+/** XPath 1.0 string functions (§4.2) and ODK XForms string extensions (§6.2). */
 internal object StringFunctions {
 
-  val table: Map<String, EagerXPathFunction> = xpathFunctionTable {
-    define("string") {
-      checkEagerArgCount(name, args, 0..1)
+  val table: Map<String, EagerFunctionSpec> = xpathFunctionTable {
+    define("string", arity = 0..1) {
       val target = args.firstOrNull() ?: XPathValue.NodeSet(listOf(context.contextNode))
       XPathValue.Str(target.toXPathString())
     }
-    define("concat") {
+    define("concat", arity = 0..Int.MAX_VALUE) {
+      // XPath 1.0 §4.2 requires >= 2 args and reads only a node-set's first node.
+      // JavaRosa / ODK XForms §6.2 divergence: accepts 0+ args and flattens all nodes in order.
       val sb = StringBuilder()
       for (arg in args) {
         if (arg is XPathValue.NodeSet) {
@@ -39,8 +39,7 @@ internal object StringFunctions {
       }
       XPathValue.Str(sb.toString())
     }
-    define("join") {
-      checkEagerArgCount(name, args, 1..Int.MAX_VALUE)
+    define("join", arity = 1..Int.MAX_VALUE) {
       val sep = args[0].toXPathString()
       val tokens = mutableListOf<String>()
       for (i in 1 until args.size) {
@@ -53,8 +52,8 @@ internal object StringFunctions {
       }
       XPathValue.Str(tokens.joinToString(sep))
     }
-    define("substr") {
-      checkEagerArgCount(name, args, 2..3)
+    define("substr", arity = 2..3) {
+      // ODK XForms §6.2: 0-based, half-open [start, end); negative indices offset from length.
       val str = args[0].toXPathString()
       val len = str.length
       val rawStart = args[1].toNumber().toInt()
@@ -68,9 +67,9 @@ internal object StringFunctions {
         }
       XPathValue.Str(str.substring(start, end))
     }
-    define("substring") {
-      // Standard XPath 1.0 1-based substring(str, start, length?)
-      checkEagerArgCount(name, args, 2..3)
+    define("substring", arity = 2..3) {
+      // XPath 1.0 §4.2: 1-based substring(str, start, length?). Note: kotlin.math.round uses
+      // IEEE round-half-to-even rather than XPath §4.4 round-half-toward-+Infinity on .5 ties.
       val str = args[0].toXPathString()
       val startNum = round(args[1].toNumber())
       val lenNum = if (args.size >= 3) round(args[2].toNumber()) else Double.POSITIVE_INFINITY
@@ -92,23 +91,20 @@ internal object StringFunctions {
         else XPathValue.Str(str.substring(startIdx, endIdx))
       }
     }
-    define("substring-before") {
-      checkEagerArgCount(name, args, 2..2)
+    define("substring-before", arity = 2..2) {
       val target = args[0].toXPathString()
       val prefix = args[1].toXPathString()
       if (prefix.isEmpty() || !target.contains(prefix)) XPathValue.Str("")
       else XPathValue.Str(target.substringBefore(prefix))
     }
-    define("substring-after") {
-      checkEagerArgCount(name, args, 2..2)
+    define("substring-after", arity = 2..2) {
       val target = args[0].toXPathString()
       val suffix = args[1].toXPathString()
       if (suffix.isEmpty()) XPathValue.Str(target)
       else if (!target.contains(suffix)) XPathValue.Str("")
       else XPathValue.Str(target.substringAfter(suffix))
     }
-    define("translate") {
-      checkEagerArgCount(name, args, 3..3)
+    define("translate", arity = 3..3) {
       val src = args[0].toXPathString()
       val fromChars = args[1].toXPathString()
       val toChars = args[2].toXPathString()
@@ -123,27 +119,23 @@ internal object StringFunctions {
       }
       XPathValue.Str(sb.toString())
     }
-    define("string-length") {
-      checkEagerArgCount(name, args, 0..1)
+    define("string-length", arity = 0..1) {
+      // XPath 1.0 §4.2 counts Unicode characters; matches JavaRosa JVM behavior (UTF-16 units).
       val target = args.firstOrNull() ?: XPathValue.NodeSet(listOf(context.contextNode))
       XPathValue.Number(target.toXPathString().length.toDouble())
     }
-    define("normalize-space") {
-      checkEagerArgCount(name, args, 0..1)
+    define("normalize-space", arity = 0..1) {
       val target = args.firstOrNull() ?: XPathValue.NodeSet(listOf(context.contextNode))
       val normalized = target.toXPathString().trim().replace(Regex("\\s+"), " ")
       XPathValue.Str(normalized)
     }
-    define("contains") {
-      checkEagerArgCount(name, args, 2..2)
+    define("contains", arity = 2..2) {
       XPathValue.Bool(args[0].toXPathString().contains(args[1].toXPathString()))
     }
-    define("starts-with") {
-      checkEagerArgCount(name, args, 2..2)
+    define("starts-with", arity = 2..2) {
       XPathValue.Bool(args[0].toXPathString().startsWith(args[1].toXPathString()))
     }
-    define("ends-with") {
-      checkEagerArgCount(name, args, 2..2)
+    define("ends-with", arity = 2..2) {
       XPathValue.Bool(args[0].toXPathString().endsWith(args[1].toXPathString()))
     }
   }

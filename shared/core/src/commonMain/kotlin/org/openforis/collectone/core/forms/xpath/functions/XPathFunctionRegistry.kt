@@ -17,6 +17,7 @@ package org.openforis.collectone.core.forms.xpath.functions
 
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.XPathEvaluationException
+import org.openforis.collectone.core.forms.xpath.XPathFunctionIssue
 import org.openforis.collectone.core.forms.xpath.ast.XPathExpr
 import org.openforis.collectone.core.forms.xpath.model.XPathNode
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
@@ -24,8 +25,14 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
 /** Registry and implementation of all standard XPath 1.0 and XForms functions. */
 internal object XPathFunctionRegistry {
 
+  private val lazyArityRanges: Map<String, IntRange> =
+    mapOf("if" to 3..3, "once" to 1..1, "coalesce" to 1..Int.MAX_VALUE)
+
+  private const val INDEXED_REPEAT_NAME = "indexed-repeat"
+  private const val INDEXED_REPEAT_EXPECTED_ARITY = "odd count >= 3"
+
   /** Eagerly evaluated functions by name, merged from the per-family tables. */
-  private val eagerFunctions: Map<String, EagerXPathFunction> =
+  private val eagerFunctions: Map<String, EagerFunctionSpec> =
     mergeFunctionTables(
       StringFunctions.table,
       CryptoFunctions.table,
@@ -37,6 +44,28 @@ internal object XPathFunctionRegistry {
       SelectFunctions.table,
       GeoFunctions.table,
     )
+
+  /** All registered function names (both lazy control-flow and eager family functions). */
+  val registeredFunctionNames: Set<String> =
+    eagerFunctions.keys + lazyArityRanges.keys + INDEXED_REPEAT_NAME
+
+  /** Validates a function call's [name] and [argCount] without evaluating arguments. */
+  fun validateCall(name: String, argCount: Int): XPathFunctionIssue? {
+    if (name == INDEXED_REPEAT_NAME) {
+      return if (argCount >= 3 && argCount % 2 == 1) {
+        null
+      } else {
+        XPathFunctionIssue.InvalidArity(name, argCount, INDEXED_REPEAT_EXPECTED_ARITY)
+      }
+    }
+    val expectedRange = lazyArityRanges[name] ?: eagerFunctions[name]?.arity
+    return when {
+      expectedRange == null -> XPathFunctionIssue.UnknownFunction(name, argCount)
+      argCount !in expectedRange ->
+        XPathFunctionIssue.InvalidArity(name, argCount, formatArityRange(expectedRange))
+      else -> null
+    }
+  }
 
   /** Evaluates a function call expression [name] with raw AST [args] in [context]. */
   fun invoke(
@@ -66,6 +95,7 @@ internal object XPathFunctionRegistry {
         }
       }
       "coalesce" -> {
+        // ODK XForms §6.1 specifies 2 args; extended to 1+ args evaluated lazily left-to-right.
         checkArgCount(name, args, 1..Int.MAX_VALUE)
         for (arg in args) {
           val v = evaluator.evaluate(arg, context)
@@ -90,9 +120,10 @@ internal object XPathFunctionRegistry {
     args: List<XPathValue>,
     context: EvaluationContext,
   ): XPathValue {
-    val function =
+    val spec =
       eagerFunctions[name] ?: throw XPathEvaluationException("Unknown XPath function '$name()'")
-    return EagerCall(name, args, context).function()
+    checkEagerArgCount(name, args, spec.arity)
+    return spec.body.invoke(EagerCall(name, args, context))
   }
 
   private fun evaluateIndexedRepeat(

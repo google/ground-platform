@@ -35,6 +35,12 @@ class CompiledXPathExpression internal constructor(val source: String, val ast: 
    */
   val dependencies: Set<XPathDependency> by lazy { DependencyAnalyzer.extractDependencies(ast) }
 
+  /**
+   * Checks every function call in [ast] against the registered XPath 1.0 / ODK XForms function
+   * names and arity rules.
+   */
+  fun validateFunctions(): List<XPathFunctionIssue> = XPathFunctionValidator.validate(ast)
+
   /** Evaluates this expression against [context] and returns the raw [XPathValue] ADT result. */
   fun evaluate(context: EvaluationContext): XPathValue = evaluator.evaluate(ast, context)
 

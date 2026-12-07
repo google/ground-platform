@@ -21,27 +21,22 @@ import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
-/** ODK functions that look values up in secondary instances and translations. */
+/** ODK XForms functions that look values up in secondary instances and translations (§6.8). */
 internal object LookupFunctions {
 
-  val table: Map<String, EagerXPathFunction> = xpathFunctionTable {
-    define("pulldata") {
-      checkEagerArgCount(name, args, 4..4)
+  val table: Map<String, EagerFunctionSpec> = xpathFunctionTable {
+    define("pulldata", arity = 4..4) {
       val instanceId = args[0].toXPathString()
       val returnField = args[1].toXPathString()
       val keyField = args[2].toXPathString()
       val keyVal = args[3].toXPathString()
       evaluatePullData(instanceId, returnField, keyField, keyVal, context)
     }
-    define("jr:itext") {
-      checkEagerArgCount(name, args, 1..1)
+    define("jr:itext", arity = 1..1) {
       val textId = args[0].toXPathString()
       XPathValue.Str(resolveItext(textId, context))
     }
-    define("jr:choice-name") {
-      checkEagerArgCount(name, args, 2..2)
-      evaluateChoiceName(args[0], args[1], context)
-    }
+    define("jr:choice-name", arity = 2..2) { evaluateChoiceName(args[0], args[1], context) }
   }
 
   private fun evaluatePullData(
@@ -90,8 +85,8 @@ internal object LookupFunctions {
     arg1: XPathValue,
     context: EvaluationContext,
   ): XPathValue {
-    // Supports both JavaRosa/XForms signature: jr:choice-name(choice_val, 'field_path')
-    // and ProtoForms doc signature: jr:choice-name(node_target, choice_val)
+    // ODK XForms §6.8 / JavaRosa divergence: accepts both jr:choice-name(choice_val, 'field_path')
+    // and reversed (node_target, choice_val), and falls back to choiceVal instead of "".
     val controls = collectControls(context.formDef?.view?.components.orEmpty())
     val (choiceVal, fieldPath) = resolveChoiceNameArgs(arg0, arg1, controls)
     val targetFieldName = fieldPath.substringAfterLast('/')

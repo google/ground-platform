@@ -6,11 +6,10 @@
  *
  *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
  */
 package org.openforis.collectone.core.forms.xpath.functions
 
@@ -28,35 +27,43 @@ internal class EagerCall(
 /** Implementation of an XPath function whose arguments are all evaluated before the call. */
 internal typealias EagerXPathFunction = EagerCall.() -> XPathValue
 
+/** An eagerly evaluated XPath function paired with its accepted argument-count [arity] range. */
+internal class EagerFunctionSpec(val arity: IntRange, val body: EagerXPathFunction)
+
 /** Collects the functions of one family, rejecting names defined twice. */
 internal class XPathFunctionTableBuilder {
-  private val functions = LinkedHashMap<String, EagerXPathFunction>()
+  private val functions = LinkedHashMap<String, EagerFunctionSpec>()
 
-  /** Registers [body] under every name in [names]. */
-  fun define(vararg names: String, body: EagerXPathFunction) {
+  /** Registers [body] with accepted argument count [arity] under every name in [names]. */
+  fun define(
+    vararg names: String,
+    arity: IntRange = 0..Int.MAX_VALUE,
+    body: EagerXPathFunction,
+  ) {
+    val spec = EagerFunctionSpec(arity, body)
     for (name in names) {
       require(name !in functions) { "XPath function '$name()' is defined twice" }
-      functions[name] = body
+      functions[name] = spec
     }
   }
 
-  fun build(): Map<String, EagerXPathFunction> = functions.toMap()
+  fun build(): Map<String, EagerFunctionSpec> = functions.toMap()
 }
 
-/** Builds a name-to-implementation table for one family of XPath functions. */
+/** Builds a name-to-specification table for one family of XPath functions. */
 internal fun xpathFunctionTable(
   build: XPathFunctionTableBuilder.() -> Unit
-): Map<String, EagerXPathFunction> = XPathFunctionTableBuilder().apply(build).build()
+): Map<String, EagerFunctionSpec> = XPathFunctionTableBuilder().apply(build).build()
 
 /** Merges per-family tables, rejecting a name that two families both define. */
 internal fun mergeFunctionTables(
-  vararg tables: Map<String, EagerXPathFunction>
-): Map<String, EagerXPathFunction> {
-  val merged = LinkedHashMap<String, EagerXPathFunction>()
+  vararg tables: Map<String, EagerFunctionSpec>
+): Map<String, EagerFunctionSpec> {
+  val merged = LinkedHashMap<String, EagerFunctionSpec>()
   for (table in tables) {
-    for ((name, function) in table) {
+    for ((name, spec) in table) {
       require(name !in merged) { "XPath function '$name()' is defined by two families" }
-      merged[name] = function
+      merged[name] = spec
     }
   }
   return merged
@@ -70,3 +77,11 @@ internal fun checkEagerArgCount(name: String, args: List<XPathValue>, range: Int
     throw XPathEvaluationException("Function '$name' expects $range arguments, got ${args.size}")
   }
 }
+
+/** Formats an [IntRange] arity for diagnostic messages. */
+internal fun formatArityRange(range: IntRange): String =
+  when {
+    range.last == Int.MAX_VALUE -> "at least ${range.first}"
+    range.first == range.last -> "${range.first}"
+    else -> "${range.first}..${range.last}"
+  }
