@@ -266,17 +266,21 @@ private fun QuestionProperties(
 
     if (!uiState.isReadOnly) {
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-      OutlinedButton(
-        onClick = { confirmingDelete = true },
-        colors =
-          ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(Res.string.formeditor_delete_question))
-      }
+      DeleteQuestionButton(onClick = { confirmingDelete = true })
     }
+  }
+}
+
+@Composable
+private fun DeleteQuestionButton(onClick: () -> Unit) {
+  OutlinedButton(
+    onClick = onClick,
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+    modifier = Modifier.fillMaxWidth(),
+  ) {
+    Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(8.dp))
+    Text(stringResource(Res.string.formeditor_delete_question))
   }
 }
 
