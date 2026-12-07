@@ -150,10 +150,7 @@ internal fun ConceptLinkChip(
       }
     }
     if (
-      !uiState.isReadOnly &&
-        standardLabel != null &&
-        standardLabel.isNotBlank() &&
-        standardLabel != currentQuestionLabel
+      !uiState.isReadOnly && !standardLabel.isNullOrBlank() && standardLabel != currentQuestionLabel
     ) {
       TextButton(onClick = { actions.useStandardLabel(question.key) }) {
         Text(

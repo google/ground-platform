@@ -179,6 +179,31 @@ fun InteractiveLayerMapCard(
     tool = MapTool.SELECT
   }
 
+  fun insertMidpointIfHit(
+    ds: EntityDataset,
+    rowKey: String,
+    geometry: List<LatLng>,
+    pts: List<ScreenPoint>,
+    p: ScreenPoint,
+  ): Pair<Int, List<LatLng>>? {
+    if (ds.geometryType == GeometryType.POINT) return null
+    val mids = midpoints(pts, closed = ds.geometryType == GeometryType.POLYGON)
+    val mid = mids.indexOfFirst { it.isNear(p, MIDPOINT_HIT_PX) }
+    if (mid < 0) return null
+    val inserted = geometry.toMutableList().apply { add(mid + 1, unproject(mids[mid])) }
+    editor.updateGeometry(ds.key, rowKey, inserted)
+    return (mid + 1) to inserted
+  }
+
+  fun tryInsertMidpointOnSelected(ds: EntityDataset, p: ScreenPoint): Boolean {
+    val sel = currentSelected?.takeIf { currentEditable } ?: return false
+    val row =
+      ds.rows.firstOrNull { it.key == sel }?.takeIf { it.geometry.isNotEmpty() } ?: return false
+    val pts = row.geometry.map(::project)
+    return pts.none { it.isNear(p, VERTEX_HIT_PX) } &&
+      insertMidpointIfHit(ds, sel, row.geometry, pts, p) != null
+  }
+
   fun handleTap(p: ScreenPoint) {
     val ds = currentDataset
     val kind = ds.geometryType
@@ -195,23 +220,7 @@ fun InteractiveLayerMapCard(
         }
       }
       MapTool.SELECT -> {
-        val sel = currentSelected
-        if (currentEditable && sel != null && kind != GeometryType.POINT) {
-          val row = ds.rows.firstOrNull { it.key == sel }
-          if (row != null && row.geometry.isNotEmpty()) {
-            val pts = row.geometry.map(::project)
-            if (pts.none { it.isNear(p, VERTEX_HIT_PX) }) {
-              val mids = midpoints(pts, closed = kind == GeometryType.POLYGON)
-              val mid = mids.indexOfFirst { it.isNear(p, MIDPOINT_HIT_PX) }
-              if (mid >= 0) {
-                val inserted =
-                  row.geometry.toMutableList().apply { add(mid + 1, unproject(mids[mid])) }
-                editor.updateGeometry(ds.key, sel, inserted)
-                return
-              }
-            }
-          }
-        }
+        if (tryInsertMidpointOnSelected(ds, p)) return
         currentOnSelect(hitTestFeature(ds, ::project, p))
       }
     }
@@ -254,26 +263,23 @@ fun InteractiveLayerMapCard(
   /** Claims drags on the selected feature's handles or body; anything else pans the map. */
   fun pickDrag(p: ScreenPoint): MapDrag? {
     val ds = currentDataset
-    val sel = currentSelected
-    if (!currentEditable || tool != MapTool.SELECT || sel == null) return null
-    val row = ds.rows.firstOrNull { it.key == sel } ?: return null
-    if (row.geometry.isEmpty()) return null
+    val sel = currentSelected?.takeIf { currentEditable && tool == MapTool.SELECT } ?: return null
+    val row =
+      ds.rows.firstOrNull { it.key == sel }?.takeIf { it.geometry.isNotEmpty() } ?: return null
     val pts = row.geometry.map(::project)
     val vertex = pts.indexOfFirst { it.isNear(p, VERTEX_HIT_PX) }
-    if (vertex >= 0) return vertexDrag(sel, vertex, row.geometry)
-    if (ds.geometryType != GeometryType.POINT) {
-      val mids = midpoints(pts, closed = ds.geometryType == GeometryType.POLYGON)
-      val mid = mids.indexOfFirst { it.isNear(p, MIDPOINT_HIT_PX) }
-      if (mid >= 0) {
-        val inserted = row.geometry.toMutableList().apply { add(mid + 1, unproject(mids[mid])) }
-        editor.updateGeometry(ds.key, sel, inserted)
-        return vertexDrag(sel, mid + 1, inserted)
+    return if (vertex >= 0) {
+      vertexDrag(sel, vertex, row.geometry)
+    } else {
+      insertMidpointIfHit(ds, sel, row.geometry, pts, p)?.let { (index, inserted) ->
+        vertexDrag(sel, index, inserted)
       }
+        ?: if (hitTestFeature(ds, ::project, p) == sel) {
+          featureDrag(sel, unproject(p), row.geometry)
+        } else {
+          null
+        }
     }
-    if (hitTestFeature(ds, ::project, p) == sel) {
-      return featureDrag(sel, unproject(p), row.geometry)
-    }
-    return null
   }
 
   // Fit to the layer's features once the viewport size is known (and when switching layers or
@@ -283,7 +289,8 @@ fun InteractiveLayerMapCard(
   val hasRows = dataset.rows.isNotEmpty()
   val lastRun = dataset.generator?.lastRun
   LaunchedEffect(dataset.key, viewportReady, hasRows, lastRun, backdropPolygons) {
-    if (viewportReady && (!fitted || (dataset.isGenerated && hasRows))) {
+    val shouldRefit = !fitted || (dataset.isGenerated && hasRows)
+    if (viewportReady && shouldRefit) {
       fitAll(durationMs = 0)
       fitted = true
     }

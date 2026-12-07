@@ -2,11 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:InteractiveLayerMap.kt$viewportReady &amp;&amp; (!fitted || (dataset.isGenerated &amp;&amp; hasRows))</ID>
-    <ID>ComplexCondition:SamplingAreaSourceSelector.kt$!uiState.isReadOnly &amp;&amp; (config.method == SampleMethod.STRATIFIED_RANDOM || strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer)</ID>
-    <ID>ComplexCondition:SamplingMethodParameters.kt$enabled &amp;&amp; !config.gridSpacingAuto &amp;&amp; suggested != null &amp;&amp; suggested != config.gridSpacingM</ID>
-    <ID>ComplexCondition:SurveyShareLinkCard.kt$dr == -1 || dr == 7 || dc == -1 || dc == 7</ID>
-    <ID>ComplexCondition:SurveyShareLinkCard.kt$dr == 0 || dr == 6 || dc == 0 || dc == 6</ID>
     <ID>CyclomaticComplexMethod:InteractiveLayerMap.kt$@Composable fun InteractiveLayerMapCard( editor: MapFeatureEditor, dataset: EntityDataset, selectedRow: String?, onSelectRow: (String?) -&gt; Unit, modifier: Modifier = Modifier, geometryEditable: Boolean = !dataset.isGenerated, featureNoun: MapFeatureNoun? = null, showLabels: Boolean = true, emptyCamera: CameraPosition = DEFAULT_EDITOR_CAMERA, startInDrawMode: Boolean = false, showAddButtonInHeader: Boolean = true, drawRequestToken: Int = 0, onDrawStateChange: ((isDrawing: Boolean, draftVertexCount: Int) -&gt; Unit)? = null, backdropPolygons: List&lt;List&lt;LatLng&gt;&gt; = emptyList(), )</ID>
     <ID>CyclomaticComplexMethod:LayerEditorGeometry.kt$internal fun hitTestFeature( dataset: EntityDataset, project: (LatLng) -&gt; ScreenPoint, tap: ScreenPoint, tolerancePx: Double = 12.0, ): String?</ID>
     <ID>CyclomaticComplexMethod:SamplingAreaSourceSelector.kt$@Composable internal fun AreaSourceSelector( uiState: SurveyDatasetsUiState, actions: DatasetActions, config: SampleDesignConfig, allDatasets: List&lt;EntityDataset&gt;, update: ((SampleDesignConfig) -&gt; SampleDesignConfig) -&gt; Unit, pickTextFile: TextFilePicker, )</ID>
@@ -17,7 +12,6 @@
     <ID>CyclomaticComplexMethod:SurveyAreaSearchTab.kt$@Composable internal fun SearchTab( surveyId: String, surveyLocationLabel: String, surveyCenter: LatLng, currentAreaName: String?, localPlaces: List&lt;SurveyPlaceItem&gt;, searchPlaces: PlaceSearch, onSelect: (SurveyPlaceItem) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:SurveyEditorPage.kt$@Composable fun SurveyEditorPage( uiState: SurveyEditorUiState, detailsUiState: SurveyDetailsUiState, sharingUiState: SurveySharingUiState, datasetsUiState: SurveyDatasetsUiState, navigationActions: SurveyNavigationActions, lifecycleActions: SurveyLifecycleActions, outcomeActions: SurveyOutcomeActions, detailsActions: SurveyDetailsActions, purposeActions: PurposeActions, sharingActions: SharingActions, datasetActions: DatasetActions, samplePlotActions: SamplePlotActions, plotReviewActions: PlotReviewActions, formCatalogActions: FormCatalogActions, formDatasetLinkActions: FormDatasetLinkActions, isDarkTheme: Boolean, modifier: Modifier = Modifier, isLoading: Boolean = false, header: @Composable ( navigationIcon: @Composable () -&gt; Unit, context: @Composable () -&gt; Unit, headerActions: @Composable () -&gt; Unit, ) -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:SurveyEditorTopBar.kt$@Composable internal fun SurveyEditorTopBar( uiState: SurveyEditorUiState, actions: SurveyLifecycleActions, header: @Composable ( navigationIcon: @Composable () -&gt; Unit, context: @Composable () -&gt; Unit, headerActions: @Composable () -&gt; Unit, ) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:SurveyShareLinkCard.kt$@Composable private fun SurveyQrCodeCanvas(data: String, modifier: Modifier = Modifier)</ID>
     <ID>CyclomaticComplexMethod:SurveySharingPane.kt$@Composable fun SharingContent( uiState: SurveySharingUiState, actions: SharingActions, modifier: Modifier = Modifier, )</ID>
     <ID>LargeClass:SurveyEditorTest.kt$SurveyEditorTest</ID>
     <ID>LongMethod:AddFormDialog.kt$@Composable fun AddFormDialog( actions: FormCatalogActions, onDismiss: () -&gt; Unit, library: FormLibraryContext = FormLibraryContext(), pickTextFile: TextFilePicker = ::openPlatformTextFilePicker, )</ID>
@@ -45,8 +39,5 @@
     <ID>LongMethod:SurveyLifecycleMenu.kt$@Composable fun SurveyStatusBadgeMenu( lifecycleState: SurveyLifecycleState, canManageSurvey: Boolean, hasUnpublishedChanges: Boolean = false, onSelectState: (SurveyLifecycleState) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SurveyShareLinkCard.kt$@Composable internal fun SurveyShareLinkAndQrCard( surveyId: String, surveyTitle: String, isUnlisted: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SurveySharingPane.kt$@Composable fun SharingContent( uiState: SurveySharingUiState, actions: SharingActions, modifier: Modifier = Modifier, )</ID>
-    <ID>NestedBlockDepth:InteractiveLayerMap.kt$@Composable fun InteractiveLayerMapCard( editor: MapFeatureEditor, dataset: EntityDataset, selectedRow: String?, onSelectRow: (String?) -&gt; Unit, modifier: Modifier = Modifier, geometryEditable: Boolean = !dataset.isGenerated, featureNoun: MapFeatureNoun? = null, showLabels: Boolean = true, emptyCamera: CameraPosition = DEFAULT_EDITOR_CAMERA, startInDrawMode: Boolean = false, showAddButtonInHeader: Boolean = true, drawRequestToken: Int = 0, onDrawStateChange: ((isDrawing: Boolean, draftVertexCount: Int) -&gt; Unit)? = null, backdropPolygons: List&lt;List&lt;LatLng&gt;&gt; = emptyList(), )</ID>
-    <ID>ReturnCount:InteractiveLayerMap.kt$fun pickDrag(p: ScreenPoint): MapDrag?</ID>
-    <ID>ReturnCount:SurveyShareLinkCard.kt$fun isFinderModule(r: Int, c: Int, topR: Int, topC: Int): Boolean?</ID>
   </CurrentIssues>
 </SmellBaseline>

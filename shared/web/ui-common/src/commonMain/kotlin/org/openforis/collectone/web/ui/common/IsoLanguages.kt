@@ -94,15 +94,13 @@ object IsoLanguages {
     findByCode(q)?.let { matches.add(it) }
     for (lang in all) {
       if (matches.size >= limit) break
-      if (matches.contains(lang)) continue
-      if (
-        lang.id.lowercase().startsWith(q) ||
-          lang.part1.lowercase().startsWith(q) ||
-          lang.name.lowercase().contains(q)
-      ) {
+      if (lang !in matches && lang.matchesQuery(q)) {
         matches.add(lang)
       }
     }
     return matches
   }
+
+  private fun IsoLanguage.matchesQuery(q: String): Boolean =
+    id.lowercase().startsWith(q) || part1.lowercase().startsWith(q) || name.lowercase().contains(q)
 }

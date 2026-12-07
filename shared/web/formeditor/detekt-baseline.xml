@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:ConceptLinkChip.kt$!uiState.isReadOnly &amp;&amp; standardLabel != null &amp;&amp; standardLabel.isNotBlank() &amp;&amp; standardLabel != currentQuestionLabel</ID>
     <ID>CyclomaticComplexMethod:ConceptLabelField.kt$@Composable internal fun ConceptLabelField( uiState: FormEditorUiState, conceptLinkUiState: FormConceptLinkUiState, questionActions: QuestionActions, conceptLinkActions: ConceptLinkActions, question: EditorQuestion, )</ID>
     <ID>CyclomaticComplexMethod:DisplayLogicEditor.kt$@Composable internal fun DisplayLogicEditor( uiState: FormEditorUiState, actions: QuestionActions, selectionActions: FormSelectionActions, question: EditorQuestion, )</ID>
     <ID>CyclomaticComplexMethod:FormEditorToolbar.kt$@Composable internal fun FormEditorToolbar( uiState: FormEditorUiState, selectionActions: FormSelectionActions, undoRedoActions: FormUndoRedoActions, previewActions: PreviewActions, templateActions: TemplateActions, onCreateDataset: (() -&gt; Unit)?, onDelete: (() -&gt; Unit)?, )</ID>

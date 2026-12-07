@@ -94,9 +94,8 @@ internal fun MethodParameters(
           },
         onValue = { v -> update { it.copy(gridSpacingM = v) } },
       )
-      if (
-        enabled && !config.gridSpacingAuto && suggested != null && suggested != config.gridSpacingM
-      ) {
+      val canEditManualSpacing = enabled && !config.gridSpacingAuto
+      if (canEditManualSpacing && suggested != null && suggested != config.gridSpacingM) {
         TextButton(onClick = { update { it.copy(gridSpacingAuto = true) } }) {
           Text(
             stringResource(

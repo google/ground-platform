@@ -94,7 +94,9 @@ internal fun AreaSourceSelector(
       SampleAreaSource.SurveyArea -> surveyAreaLabel
       is SampleAreaSource.StrataLayer -> strataFromLabels[source.datasetKey] ?: deletedLayerLabel
     }
-  if (strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer) {
+  val hasStrataSelection =
+    strataLayers.isNotEmpty() || config.areaSource is SampleAreaSource.StrataLayer
+  if (hasStrataSelection) {
     DropdownSelector(
       label = stringResource(Res.string.surveyeditor_sampling_area),
       selectedText = labelOf(config.areaSource),
@@ -104,12 +106,8 @@ internal fun AreaSourceSelector(
       onSelect = { source -> update { it.copy(areaSource = source) } },
     )
   }
-  if (
-    !uiState.isReadOnly &&
-      (config.method == SampleMethod.STRATIFIED_RANDOM ||
-        strataLayers.isNotEmpty() ||
-        config.areaSource is SampleAreaSource.StrataLayer)
-  ) {
+  val showStrataUpload = config.method == SampleMethod.STRATIFIED_RANDOM || hasStrataSelection
+  if (!uiState.isReadOnly && showStrataUpload) {
     OutlinedButton(
       onClick = {
         uploadError = null

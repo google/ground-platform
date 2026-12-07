@@ -150,7 +150,7 @@ fun PurposePackGrid(
   val otherFocusRequester = remember { FocusRequester() }
 
   LaunchedEffect(enabled, otherSelected, otherBlankError) {
-    if (enabled && otherSelected && (otherPurposeText.isBlank() || otherBlankError)) {
+    if (enabled && otherSelected && otherPurposeText.isBlank()) {
       runCatching { otherFocusRequester.requestFocus() }
     }
   }
@@ -159,7 +159,8 @@ fun PurposePackGrid(
     modifier = modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    if (enabled && showValidationBanner && isError && selectedIds.isEmpty()) {
+    val canShowValidationBanner = enabled && showValidationBanner
+    if (canShowValidationBanner && isError && selectedIds.isEmpty()) {
       ValidationErrorBanner(message = stringResource(Res.string.wizard_validation_purpose_required))
     }
 

@@ -228,11 +228,13 @@ private fun SurveyQrCodeCanvas(data: String, modifier: Modifier = Modifier) {
     fun isFinderModule(r: Int, c: Int, topR: Int, topC: Int): Boolean? {
       val dr = r - topR
       val dc = c - topC
-      if (dr !in -1..7 || dc !in -1..7) return null
-      if (dr == -1 || dr == 7 || dc == -1 || dc == 7) return false
-      if (dr == 0 || dr == 6 || dc == 0 || dc == 6) return true
-      if (dr in 2..4 && dc in 2..4) return true
-      return false
+      return when {
+        dr !in -1..7 || dc !in -1..7 -> null
+        dr !in 0..6 || dc !in 0..6 -> false
+        dr !in 1..5 || dc !in 1..5 -> true
+        dr in 2..4 && dc in 2..4 -> true
+        else -> false
+      }
     }
 
     for (r in 0 until matrixSize) {

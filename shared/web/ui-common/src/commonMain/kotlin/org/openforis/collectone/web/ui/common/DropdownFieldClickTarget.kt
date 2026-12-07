@@ -74,13 +74,14 @@ fun BoxScope.DropdownFieldClickTarget(
           val wasExpanded = currentExpanded
           val slop = dragSlopFor(down)
           var travel = Offset.Zero
-          while (true) {
+          var pressed = true
+          while (pressed) {
             val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
             travel += change.positionChange()
             change.consume()
-            if (!change.pressed) {
-              if (travel.getDistance() <= slop) currentOnExpandedChange(!wasExpanded)
-              break
+            pressed = change.pressed
+            if (!pressed && travel.getDistance() <= slop) {
+              currentOnExpandedChange(!wasExpanded)
             }
           }
         }
