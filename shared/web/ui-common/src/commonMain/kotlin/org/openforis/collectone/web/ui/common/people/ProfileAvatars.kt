@@ -42,7 +42,7 @@ import org.openforis.collectone.app.ui.common.rememberProfileImageBitmap
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
 /** Prefix of the placeholder photo URLs drawn as illustrated portraits. */
-internal const val AVATAR_SCHEME = "avatar:"
+private const val AVATAR_SCHEME = "avatar:"
 
 private data class PortraitPalette(
   val background: Color,
@@ -63,9 +63,6 @@ private val Portraits =
     PortraitPalette(Color(0xFFB2DFDB), Color(0xFFFFDBAC), Color(0xFFD4A017), Color(0xFF37474F), 1),
     PortraitPalette(Color(0xFFCFD8DC), Color(0xFFA0522D), Color(0xFF3E2723), Color(0xFF558B2F), 0),
   )
-
-/** Number of placeholder photos offered on the invite acceptance screen. */
-internal val PortraitCount = Portraits.size
 
 private val InitialsColors =
   listOf(

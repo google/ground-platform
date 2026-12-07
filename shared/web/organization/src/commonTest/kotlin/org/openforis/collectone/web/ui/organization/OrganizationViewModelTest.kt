@@ -33,7 +33,6 @@ import org.openforis.collectone.web.domain.model.OrganizationRelation
 import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_error_already_invited
-import org.openforis.collectone.web.resources.org_error_enter_name
 import org.openforis.collectone.web.resources.org_error_invalid_email
 import org.openforis.collectone.web.resources.org_error_not_found
 import org.openforis.collectone.web.resources.org_notice_create_failed_country
@@ -342,7 +341,7 @@ class OrganizationViewModelTest {
   }
 
   @Test
-  fun inviteMember_validatesTheAddress_thenAddsAnInvite_whichCanBeResetAndAccepted() {
+  fun inviteMember_validatesTheAddress_thenAddsAnInvite_whichCanBeReset() {
     val f = OrganizationTestFixture()
     val orgId = f.kfs.id
     assertEquals(
@@ -373,16 +372,6 @@ class OrganizationViewModelTest {
     val reset = f.kfs.member(invited.email)!!
     assertEquals(MembershipStatus.INVITED, reset.status)
     assertNotEquals(token, assertNotNull(reset.inviteToken))
-
-    assertEquals(
-      organizationMessage(Res.string.org_error_enter_name),
-      f.membersViewModel.acceptInvite(orgId, invited.email, "  ", null),
-    )
-    assertNull(f.membersViewModel.acceptInvite(orgId, invited.email, " New Person ", "avatar:4"))
-    val accepted = f.kfs.member(invited.email)!!
-    assertEquals(MembershipStatus.ACTIVE, accepted.status)
-    assertEquals("New Person", accepted.displayName)
-    assertEquals("uid-new-person", accepted.userId)
   }
 
   @Test

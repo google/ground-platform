@@ -230,13 +230,6 @@ class OrganizationLogoUploadTest {
 
     override fun resetInviteLink(organizationId: String, email: String) = Unit
 
-    override fun acceptInvite(
-      organizationId: String,
-      email: String,
-      displayName: String,
-      photoUrl: String?,
-    ) = null
-
     override fun requestToJoin(organizationId: String) = Unit
 
     override fun approveRequest(organizationId: String, email: String) = Unit

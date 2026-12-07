@@ -19,8 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
-import org.openforis.collectone.app.domain.model.InvitationStatus
-import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase
@@ -29,19 +27,7 @@ import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase.Out
 /** The English text of the refusals on a survey's access list. */
 class SurveyAccessTextTest {
   private val useCase = InviteCollaboratorUseCase(newInviteToken = { "token" })
-  private val sharing =
-    SharingSettings(
-      ownerEmail = "owner@example.org",
-      collaborators =
-        listOf(
-          Collaborator("pending@example.org", CollaboratorRole.DATA_COLLECTOR, inviteToken = "t"),
-          Collaborator(
-            "joined@example.org",
-            CollaboratorRole.DATA_COLLECTOR,
-            status = InvitationStatus.ACCEPTED,
-          ),
-        ),
-    )
+  private val sharing = SharingSettings(ownerEmail = "owner@example.org")
 
   private fun english(outcome: Outcome): String = runBlocking {
     getString(assertIs<Outcome.Rejected>(outcome).reason.messageRes)
@@ -56,22 +42,6 @@ class SurveyAccessTextTest {
     assertEquals(
       "That's the survey owner.",
       english(useCase.invite(sharing, "Owner@Example.org", CollaboratorRole.DATA_COLLECTOR)),
-    )
-  }
-
-  @Test
-  fun acceptRefusals() {
-    assertEquals(
-      "Enter a name.",
-      english(useCase.acceptInvite(sharing, "pending@example.org", " ", null)),
-    )
-    assertEquals(
-      "Not invited.",
-      english(useCase.acceptInvite(sharing, "stranger@example.org", "Sam", null)),
-    )
-    assertEquals(
-      "Already joined.",
-      english(useCase.acceptInvite(sharing, "joined@example.org", "Jo", null)),
     )
   }
 }

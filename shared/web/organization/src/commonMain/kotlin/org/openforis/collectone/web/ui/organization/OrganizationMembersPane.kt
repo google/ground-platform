@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.ui.text.descriptionRes
@@ -57,7 +56,6 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_approve
 import org.openforis.collectone.web.resources.org_cancel
 import org.openforis.collectone.web.resources.org_decline
-import org.openforis.collectone.web.resources.org_error_enter_name
 import org.openforis.collectone.web.resources.org_field_role
 import org.openforis.collectone.web.resources.org_invite
 import org.openforis.collectone.web.resources.org_invite_label
@@ -71,7 +69,6 @@ import org.openforis.collectone.web.resources.org_members_asked_to_join
 import org.openforis.collectone.web.resources.org_members_invite_pending
 import org.openforis.collectone.web.resources.org_members_invited_title
 import org.openforis.collectone.web.resources.org_members_manager_help
-import org.openforis.collectone.web.resources.org_members_page_name
 import org.openforis.collectone.web.resources.org_members_requested
 import org.openforis.collectone.web.resources.org_members_requests_body
 import org.openforis.collectone.web.resources.org_members_requests_title
@@ -81,7 +78,6 @@ import org.openforis.collectone.web.resources.org_revoke_invite
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.SectionLabel
-import org.openforis.collectone.web.ui.common.people.AcceptInviteDialog
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
 import org.openforis.collectone.web.ui.text.OrganizationMessage
@@ -95,28 +91,7 @@ internal fun MembersPane(
 ) {
   val email = uiState.signedInUserEmail
   val view = uiState.membersView(organization)
-  var acceptingEmail by remember { mutableStateOf<String?>(null) }
   var leaving by remember { mutableStateOf(false) }
-  val enterNameError = stringResource(Res.string.org_error_enter_name)
-
-  organization
-    .member(acceptingEmail.orEmpty())
-    ?.takeIf { it.status == MembershipStatus.INVITED }
-    ?.let { invitee ->
-      AcceptInviteDialog(
-        title = organization.name,
-        inviteeEmail = invitee.email,
-        roleLabel = stringResource(invitee.role.labelRes),
-        peopleListName = stringResource(Res.string.org_members_page_name),
-        onAccept = { name, photo ->
-          // The only refusal is a blank name (InviteOrganizationMemberUseCase.acceptError).
-          actions.acceptInvite(organization.id, invitee.email, name, photo)?.let {
-            (it as? OrganizationMessage.Text)?.text ?: enterNameError
-          }
-        },
-        onDismiss = { acceptingEmail = null },
-      )
-    }
   if (leaving) {
     AlertDialog(
       onDismissRequest = { leaving = false },
@@ -270,7 +245,6 @@ internal fun MembersPane(
                     PendingInviteLinkRow(
                       token = token,
                       onResetLink = { actions.resetInviteLink(organization.id, person.email) },
-                      onOpenAsInvitee = { acceptingEmail = person.email },
                     )
                   }
                 },

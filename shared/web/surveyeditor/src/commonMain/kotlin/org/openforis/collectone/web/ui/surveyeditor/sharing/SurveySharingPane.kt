@@ -81,7 +81,6 @@ import org.openforis.collectone.web.resources.wizard_consent_title
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.PaneScaffold
 import org.openforis.collectone.web.ui.common.SectionLabel
-import org.openforis.collectone.web.ui.common.people.AcceptInviteDialog
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
 import org.openforis.collectone.web.ui.surveyeditor.SharingActions
@@ -174,19 +173,6 @@ fun SharingContent(
 ) {
   val sharing = uiState.sharing
   val organization = uiState.organization(uiState.details.organizationId)
-  var acceptingEmail by remember { mutableStateOf<String?>(null) }
-  if (!uiState.isReadOnly) {
-    sharing.collaborators
-      .firstOrNull { it.email == acceptingEmail && it.status == InvitationStatus.PENDING }
-      ?.let { invitee ->
-        AcceptInviteDialog(
-          surveyTitle = uiState.details.title,
-          invitee = invitee,
-          onAccept = { name, photo -> actions.acceptInvite(invitee.email, name, photo) },
-          onDismiss = { acceptingEmail = null },
-        )
-      }
-  }
   Column(
     modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -245,11 +231,6 @@ fun SharingContent(
                           if (uiState.isReadOnly) null
                           else {
                             { actions.resetInviteLink(person.email) }
-                          },
-                        onOpenAsInvitee =
-                          if (uiState.isReadOnly) null
-                          else {
-                            { acceptingEmail = person.email }
                           },
                       )
                     }

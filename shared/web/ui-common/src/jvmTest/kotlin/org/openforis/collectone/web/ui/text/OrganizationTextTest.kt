@@ -106,11 +106,6 @@ class OrganizationTextTest {
   }
 
   @Test
-  fun acceptRefusal() {
-    assertEquals("Enter a name.", english(inviteMember.acceptError(" ")))
-  }
-
-  @Test
   fun conceptDeletionRefusals() = runNow {
     val library =
       LibraryRepositoryImpl(store).getLibrary(SampleOrganizationsData.KENYA_FOREST_SERVICE)

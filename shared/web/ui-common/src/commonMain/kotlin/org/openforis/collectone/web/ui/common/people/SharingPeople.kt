@@ -48,7 +48,6 @@ import org.openforis.collectone.web.resources.surveyeditor_people_copied
 import org.openforis.collectone.web.resources.surveyeditor_people_copy_link
 import org.openforis.collectone.web.resources.surveyeditor_people_invited
 import org.openforis.collectone.web.resources.surveyeditor_people_new_link
-import org.openforis.collectone.web.resources.surveyeditor_people_open_as_invitee
 
 /**
  * One row in "People with access". Joined people show their cached full name and photo; pending
@@ -105,13 +104,9 @@ fun PersonRow(
   }
 }
 
-/** Invite link of a pending collaborator, with copy / new link / simulated acceptance. */
+/** Invite link of a pending collaborator, with copy and new link actions. */
 @Composable
-fun PendingInviteLinkRow(
-  token: String,
-  onResetLink: (() -> Unit)? = null,
-  onOpenAsInvitee: (() -> Unit)? = null,
-) {
+fun PendingInviteLinkRow(token: String, onResetLink: (() -> Unit)? = null) {
   // LocalClipboard has no commonMain ClipEntry factory yet.
   @Suppress("DEPRECATION") val clipboard = LocalClipboardManager.current
   var copied by remember(token) { mutableStateOf(false) }
@@ -158,15 +153,6 @@ fun PendingInviteLinkRow(
           Text(
             stringResource(Res.string.surveyeditor_people_new_link),
             style = MaterialTheme.typography.labelMedium,
-          )
-        }
-      }
-      if (onOpenAsInvitee != null) {
-        TextButton(onClick = onOpenAsInvitee, contentPadding = padding) {
-          Text(
-            stringResource(Res.string.surveyeditor_people_open_as_invitee),
-            style = MaterialTheme.typography.labelMedium,
-            maxLines = 1,
           )
         }
       }

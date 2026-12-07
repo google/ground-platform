@@ -175,18 +175,6 @@ interface SharingActions {
   /** Invalidates the old invite link of a pending collaborator and issues a new one. */
   fun resetInviteLink(email: String)
 
-  /**
-   * Simulates the invitee opening their invite link, signing in, and accepting. Their account's
-   * name and photo are cached on the ACL entry for display in the Sharing pane. Returns an error
-   * message, or `null`.
-   */
-  fun acceptInvite(
-    email: String,
-    displayName: String,
-    photoUrl: String?,
-    cachedOn: String = "",
-  ): StringResource?
-
   fun setCollaboratorRole(email: String, role: CollaboratorRole)
 
   fun removeCollaborator(email: String)

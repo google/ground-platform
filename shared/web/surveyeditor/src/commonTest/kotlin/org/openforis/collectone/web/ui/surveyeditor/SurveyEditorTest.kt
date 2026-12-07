@@ -49,9 +49,9 @@ import org.openforis.collectone.app.domain.validation.EntityDatasetValidator
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
+import org.openforis.collectone.web.domain.usecase.SimulatedCollaboratorAcceptance
+import org.openforis.collectone.web.domain.usecase.simulateAcceptInvite
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_invite_already_joined
-import org.openforis.collectone.web.resources.surveyeditor_invite_enter_name
 import org.openforis.collectone.web.resources.surveyeditor_survey_area_required
 import org.openforis.collectone.web.ui.common.IsoLanguages
 import org.openforis.collectone.web.ui.surveyeditor.addform.FormImportPreview
@@ -216,10 +216,19 @@ class SurveyEditorTest {
     assertNotNull(reset)
 
     assertEquals(
-      Res.string.surveyeditor_invite_enter_name,
-      state.acceptInvite(invited.email, "  ", null),
+      SimulatedCollaboratorAcceptance.Rejected(
+        SimulatedCollaboratorAcceptance.Rejection.NAME_REQUIRED
+      ),
+      state.ui.sharing.simulateAcceptInvite(invited.email, "  ", null),
     )
-    assertNull(state.acceptInvite(invited.email, "Wanjiku Mwangi", "avatar:2", "2026-09-27"))
+    val accepted =
+      state.ui.sharing.simulateAcceptInvite(
+        invited.email,
+        "Wanjiku Mwangi",
+        "avatar:2",
+        "2026-09-27",
+      ) as SimulatedCollaboratorAcceptance.Updated
+    state.updateSharing { accepted.sharing }
     val joined = state.ui.sharing.collaborators.first { it.email == invited.email }
     assertEquals(InvitationStatus.ACCEPTED, joined.status)
     assertNull(joined.inviteToken)
@@ -227,8 +236,10 @@ class SurveyEditorTest {
     assertEquals(CachedProfile("Wanjiku Mwangi", "avatar:2", "2026-09-27"), joined.profile)
     assertEquals("Wanjiku Mwangi", joined.displayName)
     assertEquals(
-      Res.string.surveyeditor_invite_already_joined,
-      state.acceptInvite(invited.email, "Someone", null),
+      SimulatedCollaboratorAcceptance.Rejected(
+        SimulatedCollaboratorAcceptance.Rejection.ALREADY_JOINED
+      ),
+      state.ui.sharing.simulateAcceptInvite(invited.email, "Someone", null),
     )
 
     // Changing the role keeps the cached profile.

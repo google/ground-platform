@@ -30,7 +30,6 @@ import org.openforis.collectone.web.resources.org_error_already_member
 import org.openforis.collectone.web.resources.org_error_already_requested
 import org.openforis.collectone.web.resources.org_error_concept_missing
 import org.openforis.collectone.web.resources.org_error_concept_not_draft
-import org.openforis.collectone.web.resources.org_error_enter_name
 import org.openforis.collectone.web.resources.org_error_invalid_email
 import org.openforis.collectone.web.resources.org_error_invite_all_users
 import org.openforis.collectone.web.resources.org_error_not_found
@@ -97,7 +96,6 @@ private val OrganizationError.resource: StringResource
       OrganizationError.ALREADY_MEMBER -> Res.string.org_error_already_member
       OrganizationError.ALREADY_INVITED -> Res.string.org_error_already_invited
       OrganizationError.ALREADY_REQUESTED -> Res.string.org_error_already_requested
-      OrganizationError.NAME_REQUIRED -> Res.string.org_error_enter_name
       OrganizationError.CONCEPT_MISSING -> Res.string.org_error_concept_missing
       OrganizationError.CONCEPT_NOT_DRAFT -> Res.string.org_error_concept_not_draft
     }

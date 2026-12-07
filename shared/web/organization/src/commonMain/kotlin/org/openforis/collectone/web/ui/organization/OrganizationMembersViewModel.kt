@@ -114,19 +114,6 @@ class OrganizationMembersViewModel(
     launchSaving { inviteMemberUseCase.resetInviteLink(organizationId, email) }
   }
 
-  override fun acceptInvite(
-    organizationId: String,
-    email: String,
-    displayName: String,
-    photoUrl: String?,
-  ): OrganizationMessage? {
-    inviteMemberUseCase.acceptError(displayName)?.let {
-      return it.toOrganizationMessage()
-    }
-    launchSaving { inviteMemberUseCase.acceptInvite(organizationId, email, displayName, photoUrl) }
-    return null
-  }
-
   override fun requestToJoin(organizationId: String) {
     launchSaving {
       manageMembersUseCase.requestToJoin(organizationId, signedInEmail, signedInProfile)

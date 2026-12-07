@@ -121,31 +121,6 @@ class SurveySharingViewModel(
     inviteCollaboratorUseCase.resetInviteLink(it, email)
   }
 
-  override fun acceptInvite(
-    email: String,
-    displayName: String,
-    photoUrl: String?,
-    cachedOn: String,
-  ): StringResource? {
-    if (draftEditing.isReadOnly) return null
-    return when (
-      val outcome =
-        inviteCollaboratorUseCase.acceptInvite(
-          draftEditing.draft.sharing,
-          email,
-          displayName,
-          photoUrl,
-          cachedOn,
-        )
-    ) {
-      is InviteCollaboratorUseCase.Outcome.Rejected -> outcome.reason.messageRes
-      is InviteCollaboratorUseCase.Outcome.Updated -> {
-        updateSharing { outcome.sharing }
-        null
-      }
-    }
-  }
-
   override fun setCollaboratorRole(email: String, role: CollaboratorRole) = updateSharing {
     it.withCollaboratorRole(email, role)
   }

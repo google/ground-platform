@@ -99,12 +99,19 @@ interface OrganizationMembershipActions {
 
   fun resetInviteLink(organizationId: String, email: String)
 
+  /**
+   * Temporary no-op kept until the `InviteRedemption.NO_SERVICE` fallback in
+   * `WebAppState.redeemInviteDeepLink` is removed. Production code no longer simulates accepting
+   * invites locally.
+   *
+   * TODO(#2722): Remove once `WebAppState.redeemInviteDeepLink` drops its `NO_SERVICE` branch.
+   */
   fun acceptInvite(
     organizationId: String,
     email: String,
     displayName: String,
     photoUrl: String? = null,
-  ): OrganizationMessage?
+  ): OrganizationMessage? = null
 
   fun requestToJoin(organizationId: String)
 

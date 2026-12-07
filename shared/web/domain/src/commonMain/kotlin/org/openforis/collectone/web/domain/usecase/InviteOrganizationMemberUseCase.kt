@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.domain.model.MembershipStatus
@@ -24,11 +23,10 @@ import org.openforis.collectone.app.domain.repository.OrganizationRepository
 import org.openforis.collectone.web.domain.model.OrganizationError
 
 /**
- * Invites a person to an organization by email, and simulates the invite lifecycle (re-issuing the
- * link and the invitee accepting it).
+ * Invites a person to an organization by email and re-issues pending invite links.
  *
  * Validation ([inviteError]) is pure so the form can show the problem inline; the writes ([invoke],
- * [resetInviteLink], [acceptInvite]) go through [OrganizationRepository].
+ * [resetInviteLink]) go through [OrganizationRepository].
  */
 class InviteOrganizationMemberUseCase(private val organizationRepository: OrganizationRepository) {
   /**
@@ -82,36 +80,9 @@ class InviteOrganizationMemberUseCase(private val organizationRepository: Organi
       token = InviteLinks.newToken(),
     )
 
-  /** Why the (simulated) invitee can't accept with [displayName], or `null` when they can. */
-  fun acceptError(displayName: String): DomainMessage? =
-    if (displayName.isBlank()) OrganizationError.NAME_REQUIRED.message() else null
-
-  /**
-   * Records [email] accepting their invite to [organizationId] as [displayName] (validated with
-   * [acceptError]) with an account ID derived from the address.
-   *
-   * TODO(#2722): Move simulated invite acceptance out of production domain code into test/workbench
-   *   fixtures.
-   */
-  suspend fun acceptInvite(
-    organizationId: String,
-    email: String,
-    displayName: String,
-    photoUrl: String?,
-  ): Organization? =
-    organizationRepository.acceptInvite(
-      organizationId,
-      email,
-      userId = userIdFor(email),
-      profile = CachedProfile(displayName.trim(), photoUrl, ""),
-    )
-
   companion object {
     private val EMAIL_PATTERN = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
     fun normalizeEmail(email: String): String = email.trim().lowercase()
-
-    /** The fake auth client's stand-in account ID for [email] (`uid-<local part>`). */
-    fun userIdFor(email: String): String = "uid-${email.substringBefore('@').replace('.', '-')}"
   }
 }

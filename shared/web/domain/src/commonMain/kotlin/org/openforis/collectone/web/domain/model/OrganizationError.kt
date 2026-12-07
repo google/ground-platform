@@ -28,7 +28,6 @@ enum class OrganizationError : MessageKey {
   ALREADY_INVITED,
   /** The person's display name. */
   ALREADY_REQUESTED,
-  NAME_REQUIRED,
   CONCEPT_MISSING,
   CONCEPT_NOT_DRAFT,
 }

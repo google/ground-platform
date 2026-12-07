@@ -13,7 +13,6 @@
  */
 package org.openforis.collectone.web.domain.usecase
 
-import org.openforis.collectone.app.domain.model.CachedProfile
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.domain.model.editor.Collaborator
@@ -21,9 +20,9 @@ import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
 
 /**
- * Rules for the people on a survey's access list: inviting them (with a fresh invite link),
- * reissuing links, and accepting invites. Pure transformations of [SharingSettings]; the Survey
- * editor keeps the result in its draft until it's published.
+ * Rules for the people on a survey's access list: inviting them (with a fresh invite link) and
+ * reissuing links. Pure transformations of [SharingSettings]; the Survey editor keeps the result in
+ * its draft until it's published.
  */
 class InviteCollaboratorUseCase(private val newInviteToken: () -> String = InviteLinks::newToken) {
 
@@ -40,10 +39,6 @@ class InviteCollaboratorUseCase(private val newInviteToken: () -> String = Invit
     INVALID_EMAIL,
     /** The address is the survey owner's. */
     IS_OWNER,
-    NAME_REQUIRED,
-    /** The person accepting isn't on the access list. */
-    NOT_INVITED,
-    ALREADY_JOINED,
   }
 
   /**
@@ -68,49 +63,16 @@ class InviteCollaboratorUseCase(private val newInviteToken: () -> String = Invit
 
   /** Invalidates the old invite link of pending collaborator [email] and issues a new one. */
   fun resetInviteLink(sharing: SharingSettings, email: String): SharingSettings =
-    sharing.update(email) {
-      if (it.status == InvitationStatus.PENDING) it.copy(inviteToken = newInviteToken()) else it
-    }
-
-  /**
-   * Simulates invitee [email] opening their invite link, signing in, and accepting. Their account's
-   * [displayName] and [photoUrl] are cached on the access list entry for display.
-   *
-   * TODO(#2722): Move simulated invite acceptance out of production domain code into test/workbench
-   *   fixtures.
-   */
-  fun acceptInvite(
-    sharing: SharingSettings,
-    email: String,
-    displayName: String,
-    photoUrl: String?,
-    cachedOn: String = "",
-  ): Outcome {
-    val name = displayName.trim()
-    val person = sharing.collaborators.firstOrNull { it.email == email }
-    return when {
-      name.isEmpty() -> Outcome.Rejected(Rejection.NAME_REQUIRED)
-      person == null -> Outcome.Rejected(Rejection.NOT_INVITED)
-      person.status == InvitationStatus.ACCEPTED -> Outcome.Rejected(Rejection.ALREADY_JOINED)
-      else ->
-        Outcome.Updated(
-          sharing.update(email) {
-            it.copy(
-              status = InvitationStatus.ACCEPTED,
-              inviteToken = null,
-              userId = "uid-${email.substringBefore('@').replace('.', '-')}",
-              profile = CachedProfile(name, photoUrl, cachedOn),
-            )
+    sharing.copy(
+      collaborators =
+        sharing.collaborators.map {
+          if (it.email == email && it.status == InvitationStatus.PENDING) {
+            it.copy(inviteToken = newInviteToken())
+          } else {
+            it
           }
-        )
-    }
-  }
-
-  private fun SharingSettings.update(
-    email: String,
-    transform: (Collaborator) -> Collaborator,
-  ): SharingSettings =
-    copy(collaborators = collaborators.map { if (it.email == email) transform(it) else it })
+        }
+    )
 
   private companion object {
     val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")

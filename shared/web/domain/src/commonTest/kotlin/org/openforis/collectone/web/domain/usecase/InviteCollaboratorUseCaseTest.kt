@@ -17,8 +17,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.InvitationStatus
 import org.openforis.collectone.app.domain.model.editor.Collaborator
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
@@ -78,26 +76,5 @@ class InviteCollaboratorUseCaseTest {
     assertNotEquals("old", updated.collaborators[0].inviteToken)
     val unchanged = useCase.resetInviteLink(updated, "a@example.org")
     assertEquals(updated, unchanged)
-  }
-
-  @Test
-  fun acceptInvite_requiresANameAndAPendingInvite() {
-    val pending = Collaborator("p@example.org", CollaboratorRole.DATA_COLLECTOR, inviteToken = "t")
-    val withPending = sharing.copy(collaborators = listOf(pending))
-    assertIs<Outcome.Rejected>(useCase.acceptInvite(withPending, "p@example.org", "  ", null))
-    assertIs<Outcome.Rejected>(useCase.acceptInvite(withPending, "x@example.org", "X", null))
-
-    val accepted =
-      assertIs<Outcome.Updated>(
-        useCase.acceptInvite(withPending, "p@example.org", "Pat", "avatar:1", "2026-01-01")
-      )
-    val person = accepted.sharing.collaborators.single()
-    assertEquals(InvitationStatus.ACCEPTED, person.status)
-    assertNull(person.inviteToken)
-    assertEquals("uid-p", person.userId)
-    assertEquals("Pat", person.profile?.displayName)
-    assertTrue(
-      useCase.acceptInvite(accepted.sharing, "p@example.org", "Pat", null) is Outcome.Rejected
-    )
   }
 }

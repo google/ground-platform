@@ -82,21 +82,15 @@ class InviteOrganizationMemberUseCaseTest {
   }
 
   @Test
-  fun helpers_normalizeEmails_deriveUserIds_andValidateAcceptance() {
+  fun normalizeEmail_trimsAndLowercasesAddresses() {
     assertEquals(
       "a.b@example.org",
       InviteOrganizationMemberUseCase.normalizeEmail(" A.B@Example.ORG "),
     )
-    assertEquals(
-      "uid-grace-njeri",
-      InviteOrganizationMemberUseCase.userIdFor("grace.njeri@example.org"),
-    )
-    assertEquals(OrganizationError.NAME_REQUIRED.message(), useCase.acceptError("  "))
-    assertNull(useCase.acceptError("Grace"))
   }
 
   @Test
-  fun invoke_resetInviteLink_andAcceptInvite_walkTheInviteLifecycle() {
+  fun invoke_andResetInviteLink_issueAndRotatePendingInviteTokens() {
     val repository = OrganizationRepositoryImpl(seededStore())
     val useCase = InviteOrganizationMemberUseCase(repository)
     val orgId = SampleOrganizationsData.KENYA_FOREST_SERVICE
@@ -114,16 +108,5 @@ class InviteOrganizationMemberUseCaseTest {
     assertEquals(MembershipStatus.INVITED, reset.status)
     val newToken = assertNotNull(reset.inviteToken)
     kotlin.test.assertNotEquals(token, newToken)
-
-    val accepted =
-      assertNotNull(
-          runNow { useCase.acceptInvite(orgId, invited.email, " New Person ", "avatar:4") }
-        )
-        .member(invited.email)!!
-    assertEquals(MembershipStatus.ACTIVE, accepted.status)
-    assertEquals("New Person", accepted.displayName)
-    assertEquals("avatar:4", accepted.profile?.photoUrl)
-    assertEquals("uid-new-person", accepted.userId)
-    assertNull(accepted.inviteToken)
   }
 }

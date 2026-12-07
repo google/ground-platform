@@ -17,11 +17,8 @@ package org.openforis.collectone.web.ui.text
 import org.jetbrains.compose.resources.StringResource
 import org.openforis.collectone.web.domain.usecase.InviteCollaboratorUseCase.Rejection
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_invite_already_joined
-import org.openforis.collectone.web.resources.surveyeditor_invite_enter_name
 import org.openforis.collectone.web.resources.surveyeditor_invite_invalid_email
 import org.openforis.collectone.web.resources.surveyeditor_invite_is_owner
-import org.openforis.collectone.web.resources.surveyeditor_invite_not_invited
 
 /** The message shown to the person editing a survey's access list when a change is refused. */
 val Rejection.messageRes: StringResource
@@ -29,7 +26,4 @@ val Rejection.messageRes: StringResource
     when (this) {
       Rejection.INVALID_EMAIL -> Res.string.surveyeditor_invite_invalid_email
       Rejection.IS_OWNER -> Res.string.surveyeditor_invite_is_owner
-      Rejection.NAME_REQUIRED -> Res.string.surveyeditor_invite_enter_name
-      Rejection.NOT_INVITED -> Res.string.surveyeditor_invite_not_invited
-      Rejection.ALREADY_JOINED -> Res.string.surveyeditor_invite_already_joined
     }

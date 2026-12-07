@@ -367,15 +367,9 @@ class SurveyEditorLifecycleTest {
     assertEquals(savedFormTitle, closedFormEditor.ui.form.title)
     assertEquals(originalQuestionsCount, closedFormEditor.ui.form.questions.size)
 
-    // Collaborator invites and invite acceptance are ignored while closed.
+    // Collaborator invites are ignored while closed.
     val collabsBefore = f.ui.sharing.collaborators
     f.viewModel.inviteCollaborator("another@example.org", CollaboratorRole.VIEWER)
-    f.viewModel.acceptInvite(
-      email = "pending@example.org",
-      displayName = "Pending User",
-      photoUrl = null,
-      cachedOn = "2026-10-30T00:00:00Z",
-    )
     assertEquals(collabsBefore, f.ui.sharing.collaborators)
 
     // Reopening restores FormEditorViewModel mutability reactively.
