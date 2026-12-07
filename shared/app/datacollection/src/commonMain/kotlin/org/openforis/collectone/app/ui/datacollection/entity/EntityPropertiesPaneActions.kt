@@ -144,14 +144,14 @@ internal fun EntityActionsRow(uiState: EntityDetailsUiState, actions: EntityDeta
 }
 
 /**
- * Colors of the data collection buttons of a map feature: a light surface container tone, so
- * several of them side by side don't outweigh the feature's details.
+ * Colors of the data collection trigger buttons of a map feature: `primaryContainer` with
+ * `onPrimaryContainer` content, shared by the mobile and web feature sheets.
  */
 @Composable
 private fun dataCollectionButtonColors(): ButtonColors =
   ButtonDefaults.filledTonalButtonColors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-    contentColor = MaterialTheme.colorScheme.onSurface,
+    containerColor = MaterialTheme.colorScheme.primaryContainer,
+    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
   )
 
 /**
