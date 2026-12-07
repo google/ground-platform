@@ -38,6 +38,7 @@ see [`CONTRIBUTING.md`](../../CONTRIBUTING.md#checks-to-run-before-submitting).
 | Run the Playwright golden-screenshot suite | `cd e2eTests && npm ci && npm run setup && npm test` |
 | Write the merged coverage report | `./gradlew :koverHtmlReportJvmTests` |
 | Check the merged coverage minimum | `./gradlew :koverVerifyJvmTests` |
+| Check one module's coverage minimum | `./gradlew :shared:core:koverVerifyJvmTests` |
 
 ## Kinds of Tests
 
@@ -224,6 +225,18 @@ the minimum set in the root [`build.gradle.kts`](../../build.gradle.kts) (80% at
 the time of writing). When a change raises coverage, raise the minimum to the
 new line coverage rounded down, minus 1.
 
+Three modules also have their own minimum, set a few points below the module's
+measured line coverage in its build script, so a drop in one of them fails even
+when the merged coverage stays above its minimum:
+
+| Module | Check | Minimum at the time of writing |
+| :--- | :--- | :--- |
+| `:shared:core` ([`build.gradle.kts`](../../shared/core/build.gradle.kts)) | `./gradlew :shared:core:koverVerifyJvmTests` | 90% |
+| `:shared:app:data` ([`build.gradle.kts`](../../shared/app/data/build.gradle.kts)) | `./gradlew :shared:app:data:koverVerifyJvmTests` | 83% |
+| `:server` ([`build.gradle.kts`](../../server/build.gradle.kts)) | `./gradlew :server:koverVerifyJvmTests` | 73% |
+
+The server's coverage counts its unit tests only, not the Spanner or load tests.
+
 New modules with tests apply `collectone.kover`, which adds them to the root
 merged report. The test fixture modules and the resources modules don't apply
 it.
@@ -232,9 +245,11 @@ it.
 
 [`.github/workflows/check.yml`](../../.github/workflows/check.yml) runs on every
 push to `c1` or `wip/baobab` and every pull request, drafts included: formatting
-and license checks, the JVM tests with the merged coverage report and
-`:koverVerifyJvmTests`, detekt, the server's Spanner tests, the Android unit
-tests, and a Wasm compile of the web console and the mobile web app. Each run
+and license checks, a check that rejects non-null assertions (`!!`) in
+production Kotlin sources, the JVM tests with the merged coverage report, the
+merged and per-module `koverVerifyJvmTests` checks, detekt, the server's Spanner
+tests, the Android unit tests, and a Wasm compile of the web console and the
+mobile web app. Each run
 uploads the coverage report as the `coverage-report` artifact and shows the
 totals in the run summary.
 
