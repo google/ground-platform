@@ -734,14 +734,19 @@ export class DataStoreService {
     if (survey instanceof Error) return '';
 
     const auditInfo = this.newAuditInfo();
+    const organizers = survey.acl.filter(
+      role => role === Role.SURVEY_ORGANIZER
+    );
     const newSurvey = surveyToDocument(
       newSurveyId,
       {
         ...survey,
         id: newSurveyId,
         title: 'Copy of ' + survey.title,
-        acl: survey.acl.filter(role => role === Role.SURVEY_ORGANIZER),
-        // Whoever makes the copy owns it, not the owner of the original.
+        // Whoever makes the copy owns and organizes it, as with a new survey.
+        acl: auditInfo.emailAddress
+          ? organizers.set(auditInfo.emailAddress, Role.SURVEY_ORGANIZER)
+          : organizers,
         ownerId: auditInfo.userId,
       },
       { created: auditInfo, lastModified: auditInfo }
