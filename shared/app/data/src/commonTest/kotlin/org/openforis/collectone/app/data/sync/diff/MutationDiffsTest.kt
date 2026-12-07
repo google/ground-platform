@@ -495,6 +495,35 @@ class MutationDiffsTest {
   }
 
   @Test
+  fun survey_imagerySourceIdsEdits_staySparseWithinTheMapConfig() {
+    val withImagery =
+      survey.copy(
+        map_config = survey.map_config!!.copy(imagery_source_ids = listOf("img-1", "img-2"))
+      )
+    val added = SurveyMutationDiffs.survey(survey, withImagery)
+    assertEquals(
+      listOf(
+        SurveyMutation(
+          upsert = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-1", "img-2")))
+        )
+      ),
+      added,
+    )
+    assertEquals(withImagery, survey.applying(added))
+
+    val cleared = SurveyMutationDiffs.survey(withImagery, survey)
+    assertEquals(
+      listOf(
+        SurveyMutation(
+          delete = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-1", "img-2")))
+        )
+      ),
+      cleared,
+    )
+    assertEquals(survey, withImagery.applying(cleared))
+  }
+
+  @Test
   fun survey_otherMapConfigEdit_upsertsTheWholeMapConfig() {
     val edited = survey.copy(map_config = survey.map_config!!.copy(initial_zoom = 9.0))
 

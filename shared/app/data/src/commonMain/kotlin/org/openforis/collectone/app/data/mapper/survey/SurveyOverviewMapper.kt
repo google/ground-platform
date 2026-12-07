@@ -289,15 +289,16 @@ object SurveyOverviewMapper {
     entities: List<GeospatialEntityItem> = emptyList(),
   ): SurveyPreviewItem =
     surveyPreviewFromOverviewProto(
-      overview =
-        surveyOverviewFromDef(
-            surveyDef = surveyDef,
-            acl = acl,
-            mapLayers = mapLayers,
-            entities = entities,
-          )
-          .let { o -> o.copy(owner_id = o.owner_id.ifBlank { acl?.owner_id.orEmpty() }) },
-      mapLayers = mapLayers,
-      entities = entities,
-    )
+        overview =
+          surveyOverviewFromDef(
+              surveyDef = surveyDef,
+              acl = acl,
+              mapLayers = mapLayers,
+              entities = entities,
+            )
+            .let { o -> o.copy(owner_id = o.owner_id.ifBlank { acl?.owner_id.orEmpty() }) },
+        mapLayers = mapLayers,
+        entities = entities,
+      )
+      .copy(imagerySourceIds = surveyDef.map_config?.imagery_source_ids.orEmpty())
 }

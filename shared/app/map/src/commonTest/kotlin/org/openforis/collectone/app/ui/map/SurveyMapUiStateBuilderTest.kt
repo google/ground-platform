@@ -171,10 +171,13 @@ class SurveyMapUiStateBuilderTest {
           SurveyMapSession(),
         )
 
-    fun imageryFor(organizationId: String?) =
+    fun imageryFor(organizationId: String?, imagerySourceIds: List<String> = listOf("all", "org")) =
       surveyMapImageryUiState(
         SurveyMapImageryData(
-          surveys = listOf(survey.copy(organizationId = organizationId)),
+          surveys =
+            listOf(
+              survey.copy(organizationId = organizationId, imagerySourceIds = imagerySourceIds)
+            ),
           activeSurveyId = data.activeSurveyId,
           organizations = listOf(allUsers, org),
         ),
@@ -186,6 +189,14 @@ class SurveyMapUiStateBuilderTest {
     val inOrgImagery = imageryFor("org-1")
     assertEquals(listOf(allUsersSource), inOrgImagery.allUsersImagerySources)
     assertEquals(listOf(orgSource), inOrgImagery.activeSurveyOrganizationImagerySources)
+
+    // Only imagery sources selected for the survey appear in the map layers selector.
+    val orgOnlyImagery = imageryFor("org-1", imagerySourceIds = listOf("org"))
+    assertTrue(orgOnlyImagery.allUsersImagerySources.isEmpty())
+    assertEquals(listOf(orgSource), orgOnlyImagery.activeSurveyOrganizationImagerySources)
+
+    val noneImagery = imageryFor("org-1", imagerySourceIds = emptyList())
+    assertTrue(noneImagery.availableImagerySources.isEmpty())
 
     // A survey shared with all users has no organization of its own to name.
     val shared = stateFor(Organization.ALL_USERS_ID)

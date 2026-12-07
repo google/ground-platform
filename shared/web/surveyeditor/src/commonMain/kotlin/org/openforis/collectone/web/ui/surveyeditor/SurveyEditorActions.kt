@@ -137,6 +137,9 @@ interface SurveyDetailsActions {
   /** Sets or clears the survey area and boundaries. */
   fun setSurveyArea(area: SurveyArea?)
 
+  /** Enables or disables imagery source [sourceId] for this survey. */
+  fun toggleImagerySource(sourceId: String)
+
   /**
    * Moves the survey into [organizationId], or makes it a personal survey when `null`. Clearing the
    * organization while general access is [SharingPolicy.ORGANIZATION] falls back to

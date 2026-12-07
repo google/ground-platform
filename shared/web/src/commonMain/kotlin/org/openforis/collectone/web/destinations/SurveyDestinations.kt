@@ -120,7 +120,6 @@ internal fun CreateSurveyWizardDestination(
   val surveyEditor = surveyEditorViewModels.editor
   val wizardState by wizard.uiState.collectAsState()
   val editorState by surveyEditor.uiState.collectAsState()
-  val mapImagery by web.viewModels.surveyMapImagery.uiState.collectAsState()
   val settingsUiState by web.viewModels.settings.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
 
@@ -130,8 +129,6 @@ internal fun CreateSurveyWizardDestination(
     actions = wizard,
     editorUiState = editorState,
     editorActions = surveyEditorViewModels,
-    mapImagery = mapImagery,
-    onToggleImagerySource = web.viewModels.surveyMapImagery::toggleImagerySource,
     isDarkTheme = settingsUiState.isDarkTheme,
     modifier = modifier,
     header = { navigationIcon, context ->

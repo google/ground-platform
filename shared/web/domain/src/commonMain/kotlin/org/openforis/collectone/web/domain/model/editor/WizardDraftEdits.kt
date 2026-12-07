@@ -213,6 +213,7 @@ object WizardDraftEdits {
           ?: organization?.country?.name
           ?: NO_SURVEY_AREA_LOCATION,
       surveyArea = savedDraft.details.surveyArea ?: preview.surveyArea,
+      imagerySourceIds = savedDraft.details.imagerySourceIds,
       state = SurveyLifecycleState.DRAFT,
       sharingPolicy = savedDraft.sharing.policy,
       peerDataVisibility = savedDraft.sharing.peerDataVisibility,

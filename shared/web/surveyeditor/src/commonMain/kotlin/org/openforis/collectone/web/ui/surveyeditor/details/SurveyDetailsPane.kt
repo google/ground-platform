@@ -134,6 +134,7 @@ internal fun SurveyDetailsPane(
         localPlaces = uiState.localPlaces,
         searchPlaces = detailsActions::searchPlaces,
       )
+      SurveyImagerySection(uiState = uiState, actions = detailsActions)
     }
 
     SectionLabel(stringResource(Res.string.surveyeditor_details_contents))

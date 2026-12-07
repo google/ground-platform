@@ -34,29 +34,20 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.ui.map.ImageryOption
-import org.openforis.collectone.app.ui.map.ImageryOptionList
-import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
-import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyCollectionMode
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.wizard_imagery_added_by
-import org.openforis.collectone.web.resources.wizard_imagery_built_in
-import org.openforis.collectone.web.resources.wizard_imagery_default_only
-import org.openforis.collectone.web.resources.wizard_imagery_offline_available
-import org.openforis.collectone.web.resources.wizard_imagery_online_only
-import org.openforis.collectone.web.resources.wizard_imagery_source_all_users
 import org.openforis.collectone.web.resources.wizard_imagery_supporting_field
 import org.openforis.collectone.web.resources.wizard_imagery_supporting_visual
 import org.openforis.collectone.web.resources.wizard_imagery_title
-import org.openforis.collectone.web.resources.wizard_purpose_source_organization
 import org.openforis.collectone.web.resources.wizard_step_survey_area
 import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_field
 import org.openforis.collectone.web.resources.wizard_survey_area_subtitle_visual
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorActions
 import org.openforis.collectone.web.ui.surveyeditor.SurveyEditorUiState
 import org.openforis.collectone.web.ui.surveyeditor.area.SurveyAreaSection
+import org.openforis.collectone.web.ui.surveyeditor.details.SurveyImageryOptionList
 import org.openforis.collectone.web.ui.wizard.CreateSurveyWizardUiState
 
 // ---------------------------------------------------------------------------------------------
@@ -68,8 +59,6 @@ internal fun SurveyAreaStepContent(
   uiState: CreateSurveyWizardUiState,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  mapImagery: SurveyMapImageryUiState,
-  onToggleImagerySource: (String) -> Unit,
   scrollState: ScrollState,
 ) {
   var surveyAreaCardY by remember { mutableStateOf(0) }
@@ -131,9 +120,12 @@ internal fun SurveyAreaStepContent(
     }
   }
 
-  val orgImagery = uiState.selectedOrganization?.imagerySources.orEmpty()
-  val globalImagery = mapImagery.allUsersImagerySources
-  val allSources = remember(globalImagery, orgImagery) { globalImagery + orgImagery }
+  val orgImagery = uiState.selectedOrganization?.takeIf { !it.isAllUsers }?.imagerySources.orEmpty()
+  val globalImagery =
+    (editorUiState.organizations.firstOrNull { it.id == Organization.ALL_USERS_ID }
+        ?: editorUiState.organizations.firstOrNull { it.isSynthetic })
+      ?.imagerySources
+      .orEmpty()
 
   ElevatedCard(
     colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -155,40 +147,14 @@ internal fun SurveyAreaStepContent(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (allSources.isEmpty()) {
-        Text(
-          text = stringResource(Res.string.wizard_imagery_default_only),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      } else {
-        val organizationBadge =
-          uiState.selectedOrganization?.name
-            ?: stringResource(Res.string.wizard_purpose_source_organization)
-        val allUsersBadge = stringResource(Res.string.wizard_imagery_source_all_users)
-        val builtIn = stringResource(Res.string.wizard_imagery_built_in)
-        val addedByOrganization =
-          stringResource(Res.string.wizard_imagery_added_by, organizationBadge)
-        val offlineAvailable = stringResource(Res.string.wizard_imagery_offline_available)
-        val onlineOnly = stringResource(Res.string.wizard_imagery_online_only)
-        ImageryOptionList(
-          options =
-            allSources.map { source ->
-              val isOrgSource = orgImagery.any { it.id == source.id }
-              val addedBy = if (isOrgSource) addedByOrganization else builtIn
-              val offlineNote = if (source.allowOfflineDownload) offlineAvailable else onlineOnly
-              ImageryOption(
-                key = source.id,
-                title = source.name,
-                supportingText = "$addedBy · $offlineNote",
-                isChecked = mapImagery.isImagerySourceEnabled(source.id),
-                badge = if (isOrgSource) organizationBadge else allUsersBadge,
-                badgeTone = if (isOrgSource) BadgeTone.TERTIARY else BadgeTone.NEUTRAL,
-              )
-            },
-          onToggle = onToggleImagerySource,
-        )
-      }
+      SurveyImageryOptionList(
+        allUsersImagerySources = globalImagery,
+        organizationImagerySources = orgImagery,
+        organizationName = uiState.selectedOrganization?.name,
+        selectedSourceIds = editorUiState.details.imagerySourceIds,
+        onToggle = editorActions::toggleImagerySource,
+        enabled = !editorUiState.isReadOnly,
+      )
     }
   }
 }

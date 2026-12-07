@@ -79,6 +79,11 @@ data class SurveyDetails(
   val supportedLanguages: List<String> = listOf("en"),
   val surveyArea: SurveyArea? = null,
   /**
+   * IDs of platform ("All users") or organization imagery sources made available to collectors for
+   * this survey (`SurveyDef.map_config.imagery_source_ids`).
+   */
+  val imagerySourceIds: List<String> = emptyList(),
+  /**
    * Organization this survey belongs to (`SurveyDef.organization_id`), or `null` for a personal
    * survey. Managers of the organization inherit survey organizer access.
    */

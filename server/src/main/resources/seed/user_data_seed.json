@@ -12924,6 +12924,16 @@
               "pluralItemLabel": "land-use observations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -14016,6 +14026,15 @@
               "pluralItemLabel": "sample plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -16077,6 +16096,15 @@
               "pluralItemLabel": "commodity plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -17692,6 +17720,16 @@
               "pluralItemLabel": "past individuals",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -19837,6 +19875,16 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -23662,6 +23710,16 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-kfs-hillshade"
           ]
         },
         "defaultLanguage": "en",
@@ -28399,6 +28457,15 @@
               "pluralItemLabel": "interpretation plots",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -30519,6 +30586,16 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-mma-osm"
           ]
         },
         "defaultLanguage": "en",
@@ -33886,6 +33963,16 @@
               "pluralItemLabel": "washing stations",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world",
+            "imagery-mma-osm"
           ]
         },
         "defaultLanguage": "en",
@@ -38159,6 +38246,15 @@
               "entityDatasetId": "producer_farm_registration",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -39418,6 +39514,15 @@
               "entityDatasetId": "deforestation_compliance_plot_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -40953,6 +41058,15 @@
               "entityDatasetId": "uk_forest_risk_commodity_legality_check",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -42108,6 +42222,15 @@
               "entityDatasetId": "ecosystem_restoration_site_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -43783,6 +43906,15 @@
               "entityDatasetId": "protected_area_patrol_threat_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -45676,6 +45808,15 @@
               "entityDatasetId": "community_land_resource_mapping",
               "geometryType": "GEOMETRY_TYPE_POLYGON"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -47445,6 +47586,15 @@
               "entityDatasetId": "land_cover_crop_reference_observation",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -49272,6 +49422,15 @@
               "entityDatasetId": "forest_change_activity_data_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -51741,6 +51900,15 @@
               "entityDatasetId": "forest_carbon_biomass_inventory_plot",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",
@@ -53534,6 +53702,15 @@
               "entityDatasetId": "timber_harvest_chain_of_custody_check",
               "geometryType": "GEOMETRY_TYPE_POINT"
             }
+          ],
+          "imagerySourceIds": [
+            "imagery-all-users-opentopomap",
+            "imagery-all-users-ee-s2-true-color",
+            "imagery-all-users-ee-s2-false-color-ir",
+            "imagery-all-users-ee-s2-agriculture",
+            "imagery-all-users-ee-s2-ndvi",
+            "imagery-all-users-ee-s1-sar",
+            "imagery-all-users-ee-dynamic-world"
           ]
         },
         "defaultLanguage": "en",

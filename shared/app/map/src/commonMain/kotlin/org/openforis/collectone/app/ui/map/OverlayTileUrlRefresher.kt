@@ -54,9 +54,11 @@ internal class OverlayTileUrlRefresher(
   fun start(data: StateFlow<SurveyMapImageryData>) {
     scope.launch {
       combine(
-          data.map { it.activeSurveyId to it.organizations },
+          data.map {
+            Triple(it.activeSurveyId, it.organizations, it.activeSurvey?.imagerySourceIds.orEmpty())
+          },
           session.map { it.enabledImagerySourceIds },
-        ) { (activeSurveyId, orgs), enabledIds ->
+        ) { (activeSurveyId, orgs, _), enabledIds ->
           Triple(activeSurveyId, orgs, enabledIds)
         }
         .collect { (activeSurveyId, orgs, enabledIds) ->
@@ -79,9 +81,10 @@ internal class OverlayTileUrlRefresher(
     }
     if (activeSurveyId.isBlank()) return
 
+    val configuredIds = data.activeSurvey?.imagerySourceIds.orEmpty().toSet()
     val activeEeSources =
       imagerySourcesOf(orgs, data.activeSurvey?.organizationId).filter {
-        it.type == ImagerySourceType.EARTH_ENGINE && it.id in enabledIds
+        it.type == ImagerySourceType.EARTH_ENGINE && it.id in configuredIds && it.id in enabledIds
       }
     val activeEeIds = activeEeSources.map { it.id }.toSet()
 

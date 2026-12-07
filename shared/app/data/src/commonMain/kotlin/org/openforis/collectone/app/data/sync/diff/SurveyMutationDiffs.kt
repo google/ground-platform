@@ -140,10 +140,15 @@ internal object SurveyMutationDiffs {
       } else {
         // Clients no longer read or write `offline_tile_packages` (deprecated), so a survey's
         // packages never cause a change here.
-        val withoutLayersAndArea = { m: MapConfig? ->
-          m?.copy(layers = emptyList(), survey_area = null, offline_tile_packages = emptyList())
+        val withoutSparseFields = { m: MapConfig? ->
+          m?.copy(
+            layers = emptyList(),
+            survey_area = null,
+            offline_tile_packages = emptyList(),
+            imagery_source_ids = emptyList(),
+          )
         }
-        if (withoutLayersAndArea(oldMap) != withoutLayersAndArea(newMap)) {
+        if (withoutSparseFields(oldMap) != withoutSparseFields(newMap)) {
           emit(upsert = SurveyDef(map_config = newMap))
         } else {
           if (oldMap?.survey_area != newMap.survey_area) {
@@ -151,6 +156,17 @@ internal object SurveyMutationDiffs {
               emit(delete = SurveyDef(map_config = MapConfig(survey_area = SurveyArea())))
             } else {
               emit(upsert = SurveyDef(map_config = MapConfig(survey_area = newMap.survey_area)))
+            }
+          }
+          val oldImagery = oldMap?.imagery_source_ids.orEmpty()
+          if (oldImagery != newMap.imagery_source_ids) {
+            if (newMap.imagery_source_ids.isEmpty()) {
+              emit(delete = SurveyDef(map_config = MapConfig(imagery_source_ids = oldImagery)))
+            } else {
+              emit(
+                upsert =
+                  SurveyDef(map_config = MapConfig(imagery_source_ids = newMap.imagery_source_ids))
+              )
             }
           }
           MutationDiffs.keyed(oldMap?.layers.orEmpty(), newMap.layers, { it.id }) { id, v ->

@@ -77,6 +77,11 @@ data class SurveyPreviewItem(
    * coordinates are its [SurveyArea.centroid].
    */
   val surveyArea: SurveyArea? = null,
+  /**
+   * IDs of platform or organization imagery sources enabled for this survey
+   * (`SurveyDef.map_config.imagery_source_ids`). Empty means only the default basemaps are offered.
+   */
+  val imagerySourceIds: List<String> = emptyList(),
   /** Email of the survey's owner (`SurveyDef.owner_id`), or empty if unknown. */
   val ownerEmail: String = "",
   /** Organization the survey belongs to (`SurveyDef.organization_id`), or `null` if personal. */

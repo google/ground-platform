@@ -157,10 +157,13 @@ internal fun surveyMapImageryUiState(
       ?.organizationId
       ?.let { id -> organizations.firstOrNull { it.id == id } }
       ?.takeIf { !it.isAllUsers }
+  val configuredIds = data.activeSurvey?.imagerySourceIds.orEmpty().toSet()
   return SurveyMapImageryUiState(
     selectedBasemapType = session.selectedBasemapType,
-    allUsersImagerySources = allUsersOrganization?.imagerySources.orEmpty(),
-    activeSurveyOrganizationImagerySources = surveyOrganization?.imagerySources.orEmpty(),
+    allUsersImagerySources =
+      allUsersOrganization?.imagerySources.orEmpty().filter { it.id in configuredIds },
+    activeSurveyOrganizationImagerySources =
+      surveyOrganization?.imagerySources.orEmpty().filter { it.id in configuredIds },
     enabledImagerySourceIds = session.enabledImagerySourceIds,
     resolvedOverlayTileUrls = session.resolvedOverlayTileUrls,
     pinnedSceneOverlay = session.pinnedSceneOverlay,

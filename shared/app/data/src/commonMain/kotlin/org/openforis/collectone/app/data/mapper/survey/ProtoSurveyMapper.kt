@@ -79,6 +79,7 @@ object ProtoSurveyMapper {
     // Without an editor draft, the survey list's copy of the area is the survey's area.
     val surveyArea = if (editorDraft != null) editorDraft.details.surveyArea else survey.surveyArea
     val surveyAreaProto = surveyArea?.let(SurveyDatasetMapper::surveyAreaToProto)
+    val imagerySourceIds = editorDraft?.details?.imagerySourceIds ?: survey.imagerySourceIds
 
     val purposeIds = editorDraft?.details?.purposeIds ?: config?.purposeIds.orEmpty()
     val programIds = editorDraft?.details?.programIds ?: config?.programIds.orEmpty()
@@ -106,6 +107,7 @@ object ProtoSurveyMapper {
             initial_zoom = surveyAreaProto?.zoom ?: 0.0,
             layers = layerDefs,
             survey_area = surveyAreaProto,
+            imagery_source_ids = imagerySourceIds,
           ),
         default_language = editorDraft?.details?.defaultLanguage ?: "en",
         supported_languages = editorDraft?.details?.supportedLanguages ?: listOf("en"),

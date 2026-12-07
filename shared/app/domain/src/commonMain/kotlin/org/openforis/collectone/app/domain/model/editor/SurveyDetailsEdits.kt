@@ -64,6 +64,15 @@ fun SurveyDetails.withPurposeToggled(packId: String): SurveyDetails =
 fun SurveyDetails.withProgramToggled(programId: String): SurveyDetails =
   copy(programIds = if (programId in programIds) programIds - programId else programIds + programId)
 
+/**
+ * These details with imagery source [sourceId] removed if the survey enables it, added otherwise.
+ */
+fun SurveyDetails.withImagerySourceToggled(sourceId: String): SurveyDetails =
+  copy(
+    imagerySourceIds =
+      if (sourceId in imagerySourceIds) imagerySourceIds - sourceId else imagerySourceIds + sourceId
+  )
+
 /** These details with purpose pack [packId] and [programIds] added, each listed once. */
 fun SurveyDetails.withPurpose(packId: String, programIds: List<String>): SurveyDetails =
   copy(

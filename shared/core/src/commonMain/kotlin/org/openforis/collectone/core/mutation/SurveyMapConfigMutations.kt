@@ -58,6 +58,9 @@ internal object SurveyMapConfigMutations {
             )
         )
     }
+    if (del.imagery_source_ids.isNotEmpty()) {
+      mc = mc.copy(imagery_source_ids = emptyList())
+    }
     return mc
   }
 
@@ -89,6 +92,9 @@ internal object SurveyMapConfigMutations {
               orderOf = { it.sort_order },
             )
         )
+    }
+    if (up.imagery_source_ids.isNotEmpty()) {
+      mc = mc.copy(imagery_source_ids = up.imagery_source_ids)
     }
     return mc
   }

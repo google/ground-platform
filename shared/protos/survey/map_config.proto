@@ -47,6 +47,12 @@ message MapConfig {
   // Default initial map center in WGS 84. When unset, clients derive it from
   // the bounding box of `survey_area`; an explicit value overrides it.
   openforis.collectone.v1.data.Position initial_center = 6;
+
+  // IDs of platform ("All users") or organization imagery sources
+  // (`ImagerySource.id`) made available for this survey. Collectors and
+  // interpreters can toggle these layers in the map layers selector; when
+  // empty, only the default basemaps are offered.
+  repeated string imagery_source_ids = 7;
 }
 
 // Geographic extent of a survey, made of one or more polygon parts (e.g. a

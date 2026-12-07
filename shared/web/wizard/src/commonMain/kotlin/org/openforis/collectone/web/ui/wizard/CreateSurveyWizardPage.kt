@@ -44,7 +44,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.editor.CreateSurveyWizardStep
@@ -102,8 +101,6 @@ fun CreateSurveyWizardPage(
   actions: CreateSurveyWizardActions,
   editorUiState: SurveyEditorUiState,
   editorActions: SurveyEditorActions,
-  mapImagery: SurveyMapImageryUiState = SurveyMapImageryUiState(),
-  onToggleImagerySource: (String) -> Unit = {},
   isDarkTheme: Boolean = false,
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
   /** Whether the purpose library is still loading (Step 2 shows a spinner instead of cards). */
@@ -176,8 +173,6 @@ fun CreateSurveyWizardPage(
               uiState = uiState,
               editorUiState = editorUiState,
               editorActions = editorActions,
-              mapImagery = mapImagery,
-              onToggleImagerySource = onToggleImagerySource,
               scrollState = scrollState,
             )
           }

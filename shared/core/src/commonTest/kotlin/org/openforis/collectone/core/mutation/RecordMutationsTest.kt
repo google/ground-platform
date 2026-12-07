@@ -167,6 +167,25 @@ class RecordMutationsTest {
   }
 
   @Test
+  fun surveyPatch_imagerySourceIds_upsertReplacesAndDeleteClears() {
+    val withImagery =
+      SurveyMutations.apply(
+        survey,
+        delete = null,
+        upsert = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-a", "img-b"))),
+      )
+    assertEquals(listOf("img-a", "img-b"), withImagery.map_config?.imagery_source_ids)
+
+    val cleared =
+      SurveyMutations.apply(
+        withImagery,
+        delete = SurveyDef(map_config = MapConfig(imagery_source_ids = listOf("img-a", "img-b"))),
+        upsert = null,
+      )
+    assertEquals(emptyList(), cleared.map_config?.imagery_source_ids)
+  }
+
+  @Test
   fun surveyPatches_branchDeleteClearsNestedFieldsWithoutDroppingParentItem() {
     val deleteFormTitleOnly = SurveyDef(forms = listOf(FormDef(form_id = "f1", title = "x")))
     val result = SurveyMutations.apply(survey, delete = deleteFormTitleOnly, upsert = null)

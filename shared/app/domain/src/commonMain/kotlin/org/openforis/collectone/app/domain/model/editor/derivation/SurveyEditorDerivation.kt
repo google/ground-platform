@@ -178,6 +178,7 @@ object SurveyEditorDerivation {
                 survey?.surveyArea
                   ?: if (survey?.isDraft == true || survey?.location == "No survey area yet") null
                   else defaultSurveyArea(survey, anchor),
+              imagerySourceIds = survey?.imagerySourceIds.orEmpty(),
               purposeIds = purposeIds,
               programIds = programIds,
             ),

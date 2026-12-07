@@ -110,6 +110,7 @@ object SurveyEditorDraftMapper {
           defaultLanguage = surveyDef.default_language.ifBlank { "en" },
           supportedLanguages = surveyDef.supported_languages.ifEmpty { listOf("en") },
           surveyArea = surveyArea ?: base.details.surveyArea.takeIf { !surveyPreview.isDraft },
+          imagerySourceIds = surveyDef.map_config?.imagery_source_ids.orEmpty(),
           organizationId = surveyDef.organization_id.takeIf { it.isNotBlank() },
           purposeIds = surveyDef.purpose_ids,
           otherPurpose = surveyDef.other_purpose,

@@ -215,6 +215,7 @@ class SurveyEditorRepositoryImpl(
           entityCount = projected.entities.size,
           quotaLimits = draft.details.quotaLimits,
           surveyArea = draft.details.surveyArea ?: item.surveyArea,
+          imagerySourceIds = draft.details.imagerySourceIds,
           location = draft.details.surveyArea?.name?.ifBlank { null } ?: item.location,
           thumbnail =
             SurveyThumbnailGenerator.fromDraftAndRuntime(

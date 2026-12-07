@@ -123,10 +123,31 @@ class WebSurveyMapContentTest {
       )
     assertEquals(null, err)
     val added =
-      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.first {
-        it.name == "USGS Topo"
+      state.dataHolder.appData.value.organizations
+        .first { it.id == Organization.ALL_USERS_ID }
+        .imagerySources
+        .first { it.name == "USGS Topo" }
+    // A newly added organization source does not appear on a survey's map until enabled for it.
+    assertTrue(
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.none {
+        it.id == added.id
       }
-    assertFalse(added.allowOfflineDownload)
+    )
+
+    val editor = surveyEditorViewModel(state.dataHolder.appData.value.editorDraft)
+    editor.toggleImagerySource(added.id)
+    state.dataHolder.launch {
+      state.dataHolder.surveyEditorRepository.saveDraft(
+        state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
+        editor.ui.draft,
+      )
+    }
+
+    val enabledOnSurvey =
+      state.viewModels.surveyMapImagery.uiState.value.allUsersImagerySources.first {
+        it.id == added.id
+      }
+    assertFalse(enabledOnSurvey.allowOfflineDownload)
     state.organizationImagery.setImagerySourceOfflineAllowed(
       organizationId = Organization.ALL_USERS_ID,
       sourceId = added.id,
