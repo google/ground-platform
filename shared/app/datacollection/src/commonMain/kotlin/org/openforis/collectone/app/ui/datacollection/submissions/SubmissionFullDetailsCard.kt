@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -104,159 +105,197 @@ fun SubmissionFullDetailsCard(
     colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-      // Header: back arrow navigation, form title, and (side panel) overflow menu. Hosts that
-      // already show the form title and actions (e.g. a tab or their own header) hide it.
       if (showHeader) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          if (showBackButton) {
-            IconButton(onClick = { onBack() }, modifier = Modifier.size(28.dp)) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                contentDescription = backLabel,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(18.dp),
-              )
-            }
-          }
-          if (showTitle) {
-            Text(
-              text = submission.formTitle,
-              style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-              color = MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.weight(1f),
-            )
-          } else {
-            Spacer(modifier = Modifier.weight(1f))
-          }
-          if (isSidePanel) {
-            DetailsOverflowMenu(
-              actions = listOf(downloadPdfMenuAction(onViewPdf)),
-              contentDescription = stringResource(Res.string.app_more_submission_actions),
-            )
-          }
-        }
-      }
-
-      // Actions & Sync Status Row
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (!isSidePanel) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            // The cloud icon is for this device's own uploads, not for what others uploaded.
-            if (uiState.showsSyncStatus) {
-              SyncStatusIndicatorBadge(
-                syncStatus = submission.syncStatus,
-                onClick = onCycleSyncStatus,
-              )
-            }
-
-            AssistChip(
-              onClick = { onViewPdf() },
-              label = {
-                Text(
-                  text = stringResource(Res.string.app_view_pdf),
-                  style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                  softWrap = false,
-                )
-              },
-              leadingIcon = {
-                Icon(
-                  imageVector = Icons.Outlined.PictureAsPdf,
-                  contentDescription = null,
-                  modifier = Modifier.size(12.dp),
-                )
-              },
-            )
-          }
-        }
-
-        Text(
-          text = stringResource(Res.string.app_schema_version, submission.formVersion),
-          style = MaterialTheme.typography.labelSmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          softWrap = false,
+        SubmissionDetailsHeader(
+          formTitle = submission.formTitle,
+          backLabel = backLabel,
+          onBack = onBack,
+          onViewPdf = onViewPdf,
+          isSidePanel = isSidePanel,
+          showBackButton = showBackButton,
+          showTitle = showTitle,
         )
       }
 
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        val location = submission.location
-        val detailTargetLabel =
-          if (submission.hasAttachedEntity) {
-            stringResource(
-              Res.string.app_target_with_entity,
-              submission.targetTypeText.resolve(),
-              submission.entityLabel,
-            )
-          } else if (location != null) {
-            stringResource(
-              Res.string.app_target_no_feature_with_location,
-              submission.targetTypeText.resolve(),
-              coordinatesText(location).resolve(),
-            )
-          } else {
-            stringResource(Res.string.app_target_no_feature, submission.targetTypeText.resolve())
-          }
-        Text(
-          text = detailTargetLabel,
-          style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-          color = MaterialTheme.colorScheme.primary,
-        )
-        Row(
-          verticalAlignment = Alignment.Top,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.Person,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = MetadataIconTopInset).size(12.dp),
-          )
-          Text(
-            text =
-              stringResource(
-                Res.string.app_data_collector,
-                collectorAttributionText(uiState.viewer, submission).resolve(),
-              ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        Row(
-          verticalAlignment = Alignment.Top,
-          horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Icon(
-            imageVector = Icons.Outlined.Schedule,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = MetadataIconTopInset).size(12.dp),
-          )
-          Text(
-            text = stringResource(Res.string.app_collected_at, submission.updatedAtLabel),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-      }
+      SubmissionActionsRow(
+        uiState = uiState,
+        isSidePanel = isSidePanel,
+        onViewPdf = onViewPdf,
+        onCycleSyncStatus = onCycleSyncStatus,
+      )
+
+      SubmissionMetadataSection(uiState = uiState)
 
       HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
       SubmissionFieldsList(uiState = uiState, isSidePanel = isSidePanel)
     }
+  }
+}
+
+@Composable
+private fun SubmissionDetailsHeader(
+  formTitle: String,
+  backLabel: String,
+  onBack: () -> Unit,
+  onViewPdf: () -> Unit,
+  isSidePanel: Boolean,
+  showBackButton: Boolean,
+  showTitle: Boolean,
+) {
+  // Header: back arrow navigation, form title, and (side panel) overflow menu. Hosts that already
+  // show the form title and actions (e.g. a tab or their own header) hide it.
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+  ) {
+    if (showBackButton) {
+      IconButton(onClick = { onBack() }, modifier = Modifier.size(28.dp)) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+          contentDescription = backLabel,
+          tint = MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.size(18.dp),
+        )
+      }
+    }
+    if (showTitle) {
+      Text(
+        text = formTitle,
+        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.weight(1f),
+      )
+    } else {
+      Spacer(modifier = Modifier.weight(1f))
+    }
+    if (isSidePanel) {
+      DetailsOverflowMenu(
+        actions = listOf(downloadPdfMenuAction(onViewPdf)),
+        contentDescription = stringResource(Res.string.app_more_submission_actions),
+      )
+    }
+  }
+}
+
+@Composable
+private fun SubmissionActionsRow(
+  uiState: SubmissionDetailsUiState,
+  isSidePanel: Boolean,
+  onViewPdf: () -> Unit,
+  onCycleSyncStatus: () -> Unit,
+) {
+  val submission = uiState.submission
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (!isSidePanel) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        // The cloud icon is for this device's own uploads, not for what others uploaded.
+        if (uiState.showsSyncStatus) {
+          SyncStatusIndicatorBadge(
+            syncStatus = submission.syncStatus,
+            onClick = onCycleSyncStatus,
+          )
+        }
+
+        AssistChip(
+          onClick = { onViewPdf() },
+          label = {
+            Text(
+              text = stringResource(Res.string.app_view_pdf),
+              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              softWrap = false,
+            )
+          },
+          leadingIcon = {
+            Icon(
+              imageVector = Icons.Outlined.PictureAsPdf,
+              contentDescription = null,
+              modifier = Modifier.size(12.dp),
+            )
+          },
+        )
+      }
+    }
+
+    Text(
+      text = stringResource(Res.string.app_schema_version, submission.formVersion),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      softWrap = false,
+    )
+  }
+}
+
+@Composable
+private fun SubmissionMetadataSection(uiState: SubmissionDetailsUiState) {
+  val submission = uiState.submission
+  Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val location = submission.location
+    val detailTargetLabel =
+      if (submission.hasAttachedEntity) {
+        stringResource(
+          Res.string.app_target_with_entity,
+          submission.targetTypeText.resolve(),
+          submission.entityLabel,
+        )
+      } else if (location != null) {
+        stringResource(
+          Res.string.app_target_no_feature_with_location,
+          submission.targetTypeText.resolve(),
+          coordinatesText(location).resolve(),
+        )
+      } else {
+        stringResource(Res.string.app_target_no_feature, submission.targetTypeText.resolve())
+      }
+    Text(
+      text = detailTargetLabel,
+      style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+      color = MaterialTheme.colorScheme.primary,
+    )
+    SubmissionMetadataRow(
+      icon = Icons.Outlined.Person,
+      text =
+        stringResource(
+          Res.string.app_data_collector,
+          collectorAttributionText(uiState.viewer, submission).resolve(),
+        ),
+    )
+    SubmissionMetadataRow(
+      icon = Icons.Outlined.Schedule,
+      text = stringResource(Res.string.app_collected_at, submission.updatedAtLabel),
+    )
+  }
+}
+
+@Composable
+private fun SubmissionMetadataRow(icon: ImageVector, text: String) {
+  Row(
+    verticalAlignment = Alignment.Top,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.padding(top = MetadataIconTopInset).size(12.dp),
+    )
+    Text(
+      text = text,
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
   }
 }
 

@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -66,43 +67,13 @@ internal fun SyncStatusIndicatorBadge(
   onClick: (() -> Unit)? = null,
 ) {
   var showPopup by remember { mutableStateOf(false) }
-
-  val (icon, tint, desc) =
-    when (syncStatus) {
-      SyncStatus.UPLOADING ->
-        Triple(
-          Icons.Outlined.CloudUpload,
-          MaterialTheme.colorScheme.primary,
-          stringResource(Res.string.app_sync_uploading_changes),
-        )
-      SyncStatus.SYNCED ->
-        Triple(
-          Icons.Outlined.CloudDone,
-          MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-          stringResource(Res.string.app_sync_all_changes_saved),
-        )
-      SyncStatus.FAILED ->
-        Triple(
-          Icons.Outlined.CloudOff,
-          MaterialTheme.colorScheme.error,
-          stringResource(Res.string.app_sync_upload_failed_retry),
-        )
-    }
+  val visuals = syncStatusVisuals(syncStatus)
 
   Box(modifier = modifier) {
     Surface(
       shape = CircleShape,
-      color =
-        if (isHighlighted) {
-          when (syncStatus) {
-            SyncStatus.UPLOADING -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
-            SyncStatus.SYNCED -> MaterialTheme.colorScheme.surfaceContainerHigh
-            SyncStatus.FAILED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
-          }
-        } else {
-          Color.Transparent
-        },
-      contentColor = tint,
+      color = syncStatusContainerColor(syncStatus, isHighlighted),
+      contentColor = visuals.tint,
       modifier =
         Modifier.clip(CircleShape).clickable {
           if (onClick != null) {
@@ -118,48 +89,106 @@ internal fun SyncStatusIndicatorBadge(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Icon(
-          imageVector = icon,
-          contentDescription = desc,
-          tint = tint,
+          imageVector = visuals.icon,
+          contentDescription = visuals.title,
+          tint = visuals.tint,
           modifier = Modifier.size(16.dp),
         )
         if (countSuffix != null) {
           Text(
             text = countSuffix,
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = tint,
+            color = visuals.tint,
           )
         }
       }
     }
 
     if (showPopup) {
-      DropdownMenu(
+      SyncStatusPopupMenu(
         expanded = showPopup,
-        onDismissRequest = { showPopup = false },
-      ) {
-        DropdownMenuItem(
-          text = {
-            Column(modifier = Modifier.padding(4.dp)) {
-              Text(
-                text = desc,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-              )
-              Text(
-                text = syncStatusDescription(syncStatus),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
-          },
-          onClick = {
-            showPopup = false
-            onClick?.invoke()
-          },
-        )
-      }
+        title = visuals.title,
+        syncStatus = syncStatus,
+        onDismiss = { showPopup = false },
+        onClick = onClick,
+      )
     }
+  }
+}
+
+private data class SyncStatusVisuals(
+  val icon: ImageVector,
+  val tint: Color,
+  val title: String,
+)
+
+@Composable
+private fun syncStatusVisuals(syncStatus: SyncStatus): SyncStatusVisuals =
+  when (syncStatus) {
+    SyncStatus.UPLOADING ->
+      SyncStatusVisuals(
+        icon = Icons.Outlined.CloudUpload,
+        tint = MaterialTheme.colorScheme.primary,
+        title = stringResource(Res.string.app_sync_uploading_changes),
+      )
+    SyncStatus.SYNCED ->
+      SyncStatusVisuals(
+        icon = Icons.Outlined.CloudDone,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+        title = stringResource(Res.string.app_sync_all_changes_saved),
+      )
+    SyncStatus.FAILED ->
+      SyncStatusVisuals(
+        icon = Icons.Outlined.CloudOff,
+        tint = MaterialTheme.colorScheme.error,
+        title = stringResource(Res.string.app_sync_upload_failed_retry),
+      )
+  }
+
+@Composable
+private fun syncStatusContainerColor(syncStatus: SyncStatus, isHighlighted: Boolean): Color =
+  if (!isHighlighted) {
+    Color.Transparent
+  } else {
+    when (syncStatus) {
+      SyncStatus.UPLOADING -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+      SyncStatus.SYNCED -> MaterialTheme.colorScheme.surfaceContainerHigh
+      SyncStatus.FAILED -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+    }
+  }
+
+@Composable
+private fun SyncStatusPopupMenu(
+  expanded: Boolean,
+  title: String,
+  syncStatus: SyncStatus,
+  onDismiss: () -> Unit,
+  onClick: (() -> Unit)?,
+) {
+  DropdownMenu(
+    expanded = expanded,
+    onDismissRequest = onDismiss,
+  ) {
+    DropdownMenuItem(
+      text = {
+        Column(modifier = Modifier.padding(4.dp)) {
+          Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          Text(
+            text = syncStatusDescription(syncStatus),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      },
+      onClick = {
+        onDismiss()
+        onClick?.invoke()
+      },
+    )
   }
 }
 

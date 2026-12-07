@@ -97,35 +97,11 @@ internal fun ListSearchField(
       singleLine = true,
       visualTransformation = VisualTransformation.None,
       interactionSource = interactionSource,
-      placeholder = {
-        Text(
-          text = stringResource(Res.string.app_search_placeholder),
-          style =
-            if (compact) MaterialTheme.typography.bodyMedium
-            else MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      },
-      leadingIcon = {
-        Icon(
-          imageVector = Icons.Outlined.Search,
-          contentDescription = stringResource(Res.string.app_search),
-          tint = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(18.dp),
-        )
-      },
+      placeholder = { ListSearchFieldPlaceholder(compact = compact) },
+      leadingIcon = { ListSearchFieldLeadingIcon() },
       trailingIcon =
         if (query.isNotEmpty()) {
-          {
-            IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
-              Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = stringResource(Res.string.app_clear_search_title_case),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-              )
-            }
-          }
+          { ListSearchFieldClearButton(onClear = onClear) }
         } else {
           null
         },
@@ -140,6 +116,38 @@ internal fun ListSearchField(
           shape = shape,
         )
       },
+    )
+  }
+}
+
+@Composable
+private fun ListSearchFieldPlaceholder(compact: Boolean) {
+  Text(
+    text = stringResource(Res.string.app_search_placeholder),
+    style =
+      if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+  )
+}
+
+@Composable
+private fun ListSearchFieldLeadingIcon() {
+  Icon(
+    imageVector = Icons.Outlined.Search,
+    contentDescription = stringResource(Res.string.app_search),
+    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier.size(18.dp),
+  )
+}
+
+@Composable
+private fun ListSearchFieldClearButton(onClear: () -> Unit) {
+  IconButton(onClick = onClear, modifier = Modifier.size(32.dp)) {
+    Icon(
+      imageVector = Icons.Outlined.Close,
+      contentDescription = stringResource(Res.string.app_clear_search_title_case),
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(16.dp),
     )
   }
 }

@@ -293,8 +293,7 @@ class PdfReportLayout(
     val maxLng = all.maxOf { it.first }
     val minLat = all.minOf { it.second }
     val maxLat = all.maxOf { it.second }
-    val midLat = (minLat + maxLat) / 2
-    val lngScale = cos(midLat * PI / 180).coerceAtLeast(0.01)
+    val lngScale = cos((minLat + maxLat) / 2 * PI / 180).coerceAtLeast(0.01)
     // Equirectangular projection: x = lng * cos(midLat), y = lat (degrees). A minimum span keeps
     // points and tiny features from being scaled up without limit.
     val spanX = max((maxLng - minLng) * lngScale, MIN_SPAN_DEGREES)
@@ -305,12 +304,28 @@ class PdfReportLayout(
     val centerY = (minLat + maxLat) / 2
     val boxCenterX = left + contentWidth / 2f
     val boxCenterY = boxTop + height / 2f
-    fun project(p: Pair<Double, Double>): Pair<Float, Float> =
+    val project: (Pair<Double, Double>) -> Pair<Float, Float> = { p ->
       (boxCenterX + ((p.first * lngScale - centerX) * scale).toFloat()) to
         (boxCenterY - ((p.second - centerY) * scale).toFloat())
+    }
 
+    drawGeometryPaths(paths, closed, color, project)
+    drawNorthArrow(boxTop)
+    drawScaleBar(boxTop, height, scale)
+
+    y = boxTop + height + 4f
+    val bounds = formatGeometryBounds(all, minLat, maxLat, minLng, maxLng)
+    paragraph(bounds, size = 8f, color = PdfPalette.onSurfaceVariant)
+  }
+
+  private fun drawGeometryPaths(
+    paths: List<List<Pair<Double, Double>>>,
+    closed: Boolean,
+    color: PdfColor,
+    project: (Pair<Double, Double>) -> Pair<Float, Float>,
+  ) {
     paths.forEach { path ->
-      val points = path.map(::project)
+      val points = path.map(project)
       if (points.size == 1) {
         val (px, py) = points.first()
         page.circle(px, py, 9f, fill = color.tint(0.6f), stroke = null)
@@ -328,8 +343,9 @@ class PdfReportLayout(
         }
       }
     }
+  }
 
-    // North arrow (upper right).
+  private fun drawNorthArrow(boxTop: Float) {
     val nx = right - 16f
     val ny = boxTop + 12f
     page.polyline(
@@ -339,8 +355,10 @@ class PdfReportLayout(
       fill = PdfPalette.onSurfaceVariant,
     )
     page.text(nx - 3f, ny + 25f, "N", PdfFont.BOLD, 8f, PdfPalette.onSurfaceVariant)
+  }
 
-    // Scale bar (lower left): a "nice" length close to a quarter of the box width.
+  private fun drawScaleBar(boxTop: Float, height: Float, scale: Double) {
+    // A "nice" length close to a quarter of the box width.
     val metersPerPoint = METERS_PER_DEGREE / scale
     val targetMeters = metersPerPoint * contentWidth / 4
     val magnitude = 10.0.pow(floor(log10(targetMeters)))
@@ -352,26 +370,30 @@ class PdfReportLayout(
     page.fillRect(bx, by - 3f, barWidth, 3f, PdfPalette.onSurfaceVariant)
     val scaleLabel = strings.measurementText(scaleBarLength(niceMeters))
     page.text(bx, by - 6f, scaleLabel, PdfFont.REGULAR, 7.5f, PdfPalette.onSurfaceVariant)
-
-    y = boxTop + height + 4f
-    val bounds =
-      if (all.size == 1) {
-        formatTemplate(
-          strings.locationPoint,
-          formatCoordinate(all.first().second),
-          formatCoordinate(all.first().first),
-        )
-      } else {
-        formatTemplate(
-          strings.bounds,
-          formatCoordinate(minLat),
-          formatCoordinate(maxLat),
-          formatCoordinate(minLng),
-          formatCoordinate(maxLng),
-        )
-      }
-    paragraph(bounds, size = 8f, color = PdfPalette.onSurfaceVariant)
   }
+
+  private fun formatGeometryBounds(
+    all: List<Pair<Double, Double>>,
+    minLat: Double,
+    maxLat: Double,
+    minLng: Double,
+    maxLng: Double,
+  ): String =
+    if (all.size == 1) {
+      formatTemplate(
+        strings.locationPoint,
+        formatCoordinate(all.first().second),
+        formatCoordinate(all.first().first),
+      )
+    } else {
+      formatTemplate(
+        strings.bounds,
+        formatCoordinate(minLat),
+        formatCoordinate(maxLat),
+        formatCoordinate(minLng),
+        formatCoordinate(maxLng),
+      )
+    }
 
   /** Lays out every page's running header and `Page n of N` footer, then serializes the file. */
   fun finish(fileName: String): GeneratedPdf {

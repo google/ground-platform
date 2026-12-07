@@ -84,73 +84,23 @@ internal fun EntityListRow(
     if (statusText.isNotEmpty()) Modifier.semantics { stateDescription = statusText } else Modifier
   val rowContent: @Composable () -> Unit = {
     if (compact) {
-      Row(
-        modifier =
-          Modifier.fillMaxWidth()
-            .height(compactHeight)
-            .clip(MaterialTheme.shapes.small)
-            .background(
-              if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-            )
-            .clickable(onClick = onClick)
-            .then(statusSemantics)
-            .padding(start = compactStartIndent, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        EntityLayerMarker(entity = entity, layer = layer, size = 18.dp)
-        Text(
-          text = entity.displayTitle,
-          style = MaterialTheme.typography.bodyMedium,
-          fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-          color =
-            if (isSelected) {
-              MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-              MaterialTheme.colorScheme.onSurface
-            },
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f),
-        )
-        EntityStatusBalloon(entity = entity, size = 18.dp)
-      }
+      CompactEntityListRowContent(
+        entity = entity,
+        layer = layer,
+        isSelected = isSelected,
+        compactHeight = compactHeight,
+        compactStartIndent = compactStartIndent,
+        statusSemantics = statusSemantics,
+        onClick = onClick,
+      )
     } else {
-      val mobileInteractionSource = remember { MutableInteractionSource() }
-      Row(
-        modifier =
-          Modifier.fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .background(
-              if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-            )
-            .clickable(
-              interactionSource = mobileInteractionSource,
-              indication = null,
-              onClick = onClick,
-            )
-            .then(statusSemantics)
-            .padding(horizontal = 4.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
-        EntityLayerMarker(entity = entity, layer = layer)
-        Text(
-          text = entity.displayTitle,
-          style = MaterialTheme.typography.bodyLarge,
-          fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-          color =
-            if (isSelected) {
-              MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-              MaterialTheme.colorScheme.onSurface
-            },
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.weight(1f),
-        )
-        EntityStatusBalloon(entity = entity)
-      }
+      StandardEntityListRowContent(
+        entity = entity,
+        layer = layer,
+        isSelected = isSelected,
+        statusSemantics = statusSemantics,
+        onClick = onClick,
+      )
     }
   }
 
@@ -167,5 +117,93 @@ internal fun EntityListRow(
     }
   } else {
     Box(modifier = outerModifier) { rowContent() }
+  }
+}
+
+@Composable
+private fun CompactEntityListRowContent(
+  entity: GeospatialEntityItem,
+  layer: MapLayerItem?,
+  isSelected: Boolean,
+  compactHeight: Dp,
+  compactStartIndent: Dp,
+  statusSemantics: Modifier,
+  onClick: () -> Unit,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .height(compactHeight)
+        .clip(MaterialTheme.shapes.small)
+        .background(
+          if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+        )
+        .clickable(onClick = onClick)
+        .then(statusSemantics)
+        .padding(start = compactStartIndent, end = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    EntityLayerMarker(entity = entity, layer = layer, size = 18.dp)
+    Text(
+      text = entity.displayTitle,
+      style = MaterialTheme.typography.bodyMedium,
+      fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+      color =
+        if (isSelected) {
+          MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+          MaterialTheme.colorScheme.onSurface
+        },
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    EntityStatusBalloon(entity = entity, size = 18.dp)
+  }
+}
+
+@Composable
+private fun StandardEntityListRowContent(
+  entity: GeospatialEntityItem,
+  layer: MapLayerItem?,
+  isSelected: Boolean,
+  statusSemantics: Modifier,
+  onClick: () -> Unit,
+) {
+  val mobileInteractionSource = remember { MutableInteractionSource() }
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clip(MaterialTheme.shapes.small)
+        .background(
+          if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+        )
+        .clickable(
+          interactionSource = mobileInteractionSource,
+          indication = null,
+          onClick = onClick,
+        )
+        .then(statusSemantics)
+        .padding(horizontal = 4.dp, vertical = 10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    EntityLayerMarker(entity = entity, layer = layer)
+    Text(
+      text = entity.displayTitle,
+      style = MaterialTheme.typography.bodyLarge,
+      fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+      color =
+        if (isSelected) {
+          MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+          MaterialTheme.colorScheme.onSurface
+        },
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    EntityStatusBalloon(entity = entity)
   }
 }

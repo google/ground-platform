@@ -58,15 +58,6 @@ internal fun EntityRefCandidateOptionCard(
 ) {
   val containerColor =
     if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-  val primaryTextColor =
-    if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-    else MaterialTheme.colorScheme.onSurface
-  val accentTextColor =
-    if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-    else MaterialTheme.colorScheme.primary
-  val secondaryTextColor =
-    if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
-    else MaterialTheme.colorScheme.onSurfaceVariant
 
   Row(
     modifier =
@@ -78,58 +69,12 @@ internal fun EntityRefCandidateOptionCard(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-      @OptIn(ExperimentalLayoutApi::class)
-      FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-      ) {
-        Text(
-          text =
-            listOf(candidate.markerSymbol, candidate.label)
-              .filter { it.isNotEmpty() }
-              .joinToString(" "),
-          style = MaterialTheme.typography.labelLarge,
-          fontWeight = FontWeight.Bold,
-          color = primaryTextColor,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          softWrap = false,
-        )
-        if (candidate.hasWorkflowStatus) {
-          TonalBadge(
-            text = candidate.mapStatusSummaryBadge,
-            tone =
-              when (candidate.markerSymbol) {
-                "✓" -> BadgeTone.PRIMARY
-                "◐" -> BadgeTone.TERTIARY
-                else -> BadgeTone.WARNING
-              },
-          )
-        }
-        SyncStatusIndicatorBadge(syncStatus = candidate.syncStatus)
-      }
-      val (geoIdPrefix, geoIdSuffix) = geoIdLabelAffixes()
-      GeoIdText(
-        entity = candidate,
-        prefix = geoIdPrefix,
-        suffix =
-          if (wayfindingBadge.isNotEmpty()) "$geoIdSuffix • $wayfindingBadge" else geoIdSuffix,
-        style = MaterialTheme.typography.labelSmall,
-        color = accentTextColor,
-      )
-      Text(
-        text =
-          candidate.geometry?.type?.let { "${stringResource(it.labelRes)} • " }.orEmpty() +
-            pluralStringResource(
-              Res.plurals.app_submission_count,
-              candidate.submissionCount,
-              candidate.submissionCount,
-            ),
-        style = MaterialTheme.typography.labelSmall,
-        color = secondaryTextColor,
-      )
-    }
+    EntityRefCandidateDetails(
+      candidate = candidate,
+      wayfindingBadge = wayfindingBadge,
+      isSelected = isSelected,
+      modifier = Modifier.weight(1f),
+    )
 
     if (isSelected || !isEligible) {
       Spacer(modifier = Modifier.width(8.dp))
@@ -145,5 +90,80 @@ internal fun EntityRefCandidateOptionCard(
         )
       }
     }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EntityRefCandidateDetails(
+  candidate: GeospatialEntityItem,
+  wayfindingBadge: String,
+  isSelected: Boolean,
+  modifier: Modifier = Modifier,
+) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    FlowRow(
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+      verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+      Text(
+        text =
+          listOf(candidate.markerSymbol, candidate.label)
+            .filter { it.isNotEmpty() }
+            .joinToString(" "),
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
+        color =
+          if (isSelected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+          } else {
+            MaterialTheme.colorScheme.onSurface
+          },
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        softWrap = false,
+      )
+      if (candidate.hasWorkflowStatus) {
+        TonalBadge(
+          text = candidate.mapStatusSummaryBadge,
+          tone =
+            when (candidate.markerSymbol) {
+              "✓" -> BadgeTone.PRIMARY
+              "◐" -> BadgeTone.TERTIARY
+              else -> BadgeTone.WARNING
+            },
+        )
+      }
+      SyncStatusIndicatorBadge(syncStatus = candidate.syncStatus)
+    }
+    val (geoIdPrefix, geoIdSuffix) = geoIdLabelAffixes()
+    GeoIdText(
+      entity = candidate,
+      prefix = geoIdPrefix,
+      suffix = if (wayfindingBadge.isNotEmpty()) "$geoIdSuffix • $wayfindingBadge" else geoIdSuffix,
+      style = MaterialTheme.typography.labelSmall,
+      color =
+        if (isSelected) {
+          MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+          MaterialTheme.colorScheme.primary
+        },
+    )
+    Text(
+      text =
+        candidate.geometry?.type?.let { "${stringResource(it.labelRes)} • " }.orEmpty() +
+          pluralStringResource(
+            Res.plurals.app_submission_count,
+            candidate.submissionCount,
+            candidate.submissionCount,
+          ),
+      style = MaterialTheme.typography.labelSmall,
+      color =
+        if (isSelected) {
+          MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+        } else {
+          MaterialTheme.colorScheme.onSurfaceVariant
+        },
+    )
   }
 }
