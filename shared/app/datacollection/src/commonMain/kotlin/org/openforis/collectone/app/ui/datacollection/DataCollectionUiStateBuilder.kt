@@ -104,18 +104,15 @@ internal sealed interface TestingFormLaunch {
 }
 
 /**
- * The seeded sample map feature the workbench opens a form on when nothing is selected, so its
- * shortcut shows the same feature every time.
- */
-internal const val WORKBENCH_DEFAULT_ENTITY_ID = "0000000a-56d7-5c1d-9457-7457267120a3"
-
-/**
  * The form the workbench's shortcut opens in [ui], or `null` when the survey has no forms. In order
- * of preference: the first enabled form on the selected feature (or [WORKBENCH_DEFAULT_ENTITY_ID],
- * or the first feature); the first enabled form on any feature; a standalone form. A survey without
- * features opens its first form that needs no target, or else its first form.
+ * of preference: the first enabled form on the selected feature (or [defaultEntityId], or the first
+ * feature); the first enabled form on any feature; a standalone form. A survey without features
+ * opens its first form that needs no target, or else its first form.
  */
-internal fun chooseTestingFormLaunch(ui: DataCollectionUiState): TestingFormLaunch? {
+internal fun chooseTestingFormLaunch(
+  ui: DataCollectionUiState,
+  defaultEntityId: String? = null,
+): TestingFormLaunch? {
   val entities = ui.survey.entities
   val forms = ui.survey.forms
   if (entities.isEmpty()) {
@@ -130,7 +127,7 @@ internal fun chooseTestingFormLaunch(ui: DataCollectionUiState): TestingFormLaun
   }
   val currentEntity =
     ui.selectedEntity
-      ?: entities.firstOrNull { it.id == WORKBENCH_DEFAULT_ENTITY_ID }
+      ?: defaultEntityId?.let { id -> entities.firstOrNull { it.id == id } }
       ?: entities.firstOrNull()
   return enabledLaunchOn(currentEntity)
     ?: entities.firstNotNullOfOrNull { enabledLaunchOn(it) }

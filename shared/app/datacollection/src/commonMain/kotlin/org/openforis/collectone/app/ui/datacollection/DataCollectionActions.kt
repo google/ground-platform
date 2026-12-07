@@ -89,9 +89,10 @@ interface DataCollectionFormActions {
 
   /**
    * Workbench shortcut (`▶ Test / Launch Form Now`): opens the first form enabled on the selected
-   * feature (or a fallback feature), or a standalone form when the survey has no features.
+   * feature (or [defaultEntityId] if present, or a fallback feature), or a standalone form when the
+   * survey has no features.
    */
-  fun launchActiveOrDefaultFormForTesting()
+  fun launchActiveOrDefaultFormForTesting(defaultEntityId: String? = null)
 
   /** Closes the open form without recording anything. */
   fun closeActiveFormRunner()

@@ -227,11 +227,11 @@ class SurveyThumbnailTest {
         SurveyThumbnailGenerator.MIN_FEATURE_FRAME_SPAN_DEG
     )
 
-    val anchorFramed = SurveyThumbnailGenerator.forNewSurvey("survey-andean-watershed")
+    val anchorFramed = SurveyThumbnailGenerator.forNewSurvey("00000037-7e4a-5b2c-9d18-3f8a61c4e902")
     assertTrue(anchorFramed.areaParts.isEmpty())
     assertTrue(anchorFramed.features.isEmpty())
-    assertTrue(abs(anchorFramed.center.latitude - (-13.532)) < 0.02)
-    assertTrue(abs(anchorFramed.center.longitude - (-71.9675)) < 0.02)
+    assertTrue(abs(anchorFramed.center.latitude - (-2.2136)) < 0.02)
+    assertTrue(abs(anchorFramed.center.longitude - 113.9213) < 0.02)
   }
 
   @Test

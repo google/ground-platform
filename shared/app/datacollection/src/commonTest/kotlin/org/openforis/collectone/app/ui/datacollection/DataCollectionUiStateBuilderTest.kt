@@ -292,21 +292,24 @@ class DataCollectionUiStateBuilderTest {
   fun testingLaunch_prefersTheSelectedFeature_thenTheWorkbenchDefault_thenAnyFeature() {
     val forms = listOf(form("plot-form", "plots"))
     val first = entity("first")
-    val default = entity(WORKBENCH_DEFAULT_ENTITY_ID)
+    val default = entity("default-feature")
     val selected = entity("selected")
     val entities = listOf(first, default, selected)
 
     assertEquals(
       TestingFormLaunch.ForEntity("selected", "plot-form"),
-      chooseTestingFormLaunch(ui(entities, forms, selectedEntityId = "selected")),
+      chooseTestingFormLaunch(
+        ui(entities, forms, selectedEntityId = "selected"),
+        defaultEntityId = default.id,
+      ),
     )
     assertEquals(
-      TestingFormLaunch.ForEntity(WORKBENCH_DEFAULT_ENTITY_ID, "plot-form"),
-      chooseTestingFormLaunch(ui(entities, forms)),
+      TestingFormLaunch.ForEntity(default.id, "plot-form"),
+      chooseTestingFormLaunch(ui(entities, forms), defaultEntityId = default.id),
     )
     assertEquals(
       TestingFormLaunch.ForEntity("first", "plot-form"),
-      chooseTestingFormLaunch(ui(listOf(first, selected), forms)),
+      chooseTestingFormLaunch(ui(listOf(first, selected), forms), defaultEntityId = default.id),
     )
   }
 

@@ -192,8 +192,6 @@ class SampleDataGuardrailTest {
       "shared/app/data/src/commonMain/kotlin/org/openforis/collectone/app/data/mapper/survey/ProtoSurveyMapper.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
       // Default active survey opened on initial seed pull.
       "shared/app/data/src/commonMain/kotlin/org/openforis/collectone/app/data/seed/SampleDataSeeder.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
-      // Default seeded entity used by the workbench launch shortcut helper.
-      "shared/app/datacollection/src/commonMain/kotlin/org/openforis/collectone/app/ui/datacollection/DataCollectionUiStateBuilder.kt: 0000000a-56d7-5c1d-9457-7457267120a3",
       // Fallback normalized map anchors keyed by sample survey ID.
       "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000031-ffc6-5c8e-934c-d14ec07533ad",
       "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000032-8d62-5717-8074-f4917e0cd76d",

@@ -64,12 +64,8 @@ data class SurveyMapAnchor(val center: LatLng, val zoom: Double, val label: Stri
         DEFAULT_SURVEY_ID to anchor(-0.4198, 36.9512, 15.3, "Nyeri 0.42°S, 36.95°E"),
         "00000037-7e4a-5b2c-9d18-3f8a61c4e902" to
           anchor(-2.2136, 113.9213, 15.1, "Sebangau Peatland 2.21°S, 113.92°E"),
-        "survey-amazon-canopy" to anchor(-3.4653, -62.2159, 15.0, "Pará 3.46°S, 62.21°W"),
         "00000035-caf4-571e-b907-f506f92666ab" to
           anchor(-2.3333, 34.8328, 14.8, "Serengeti 2.33°S, 34.83°E"),
-        "survey-mekong-mangroves" to anchor(9.8249, 106.3422, 15.0, "Cần Thơ 9.82°N, 106.34°E"),
-        "survey-andean-watershed" to anchor(-13.532, -71.9675, 15.1, "Cusco 13.53°S, 71.97°W"),
-        "survey-borneo-peatland" to anchor(-2.2136, 113.9213, 14.9, "Kalteng 2.21°S, 113.92°E"),
       )
 
     /** Anchor for [surveyId], falling back to the default survey's. */

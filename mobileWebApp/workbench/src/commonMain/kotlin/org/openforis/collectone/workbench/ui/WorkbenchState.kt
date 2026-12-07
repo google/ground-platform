@@ -120,7 +120,9 @@ private constructor(
       is WorkbenchEvent.ExampleSurveySelected -> {
         onboarding.openSurvey(event.surveyId)
         if (event.launchImmediately) {
-          dataCollection.launchActiveOrDefaultFormForTesting()
+          dataCollection.launchActiveOrDefaultFormForTesting(
+            defaultEntityId = WORKBENCH_DEFAULT_ENTITY_ID
+          )
         }
       }
       is WorkbenchEvent.DefaultSurveyRestored -> onboarding.openSurvey(event.surveyId)
@@ -128,5 +130,13 @@ private constructor(
       is WorkbenchEvent.ConnectivityChanged -> mobile.onConnectivityChanged(event.isOnline)
       is WorkbenchEvent.Notice -> mobile.notices.show(event.message)
     }
+  }
+
+  private companion object {
+    /**
+     * The seeded sample map feature the workbench opens a form on when nothing is selected, so its
+     * shortcut shows the same feature every time.
+     */
+    const val WORKBENCH_DEFAULT_ENTITY_ID = "0000000a-56d7-5c1d-9457-7457267120a3"
   }
 }

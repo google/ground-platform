@@ -432,8 +432,8 @@ class DataCollectionViewModel(
     }
   }
 
-  override fun launchActiveOrDefaultFormForTesting() {
-    when (val launch = chooseTestingFormLaunch(ui)) {
+  override fun launchActiveOrDefaultFormForTesting(defaultEntityId: String?) {
+    when (val launch = chooseTestingFormLaunch(ui, defaultEntityId)) {
       is TestingFormLaunch.ForEntity -> launchFormForEntity(launch.entityId, launch.formId)
       is TestingFormLaunch.FromFab -> launchFormFromFab(launch.formId)
       null -> Unit
