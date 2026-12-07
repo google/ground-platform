@@ -90,6 +90,24 @@ class ImageryOptionListUiTest {
     assertTrue(second.top - first.bottom <= 1.dp, "gap between rows ${second.top - first.bottom}")
   }
 
+  @Test
+  fun rowWithBadge_staysDense() = runComposeUiTest {
+    setContent {
+      AppTheme {
+        ImageryOptionList(
+          options =
+            listOf(option("planet", "Planet NICFI", isChecked = true).copy(badge = "All users")),
+          onToggle = {},
+        )
+      }
+    }
+
+    val row = onNodeWithText("Planet NICFI").getUnclippedBoundsInRoot()
+    val height = row.bottom - row.top
+    // The badge is taller than the title, but must not make the row much taller than a plain one.
+    assertTrue(height >= 48.dp && height <= 50.dp, "row height $height")
+  }
+
   private fun option(key: String, title: String, isChecked: Boolean, enabled: Boolean = true) =
     ImageryOption(
       key = key,

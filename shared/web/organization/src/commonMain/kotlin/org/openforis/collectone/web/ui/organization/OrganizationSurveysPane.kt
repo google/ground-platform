@@ -18,16 +18,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,11 +32,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.org_create_survey
 import org.openforis.collectone.web.resources.org_surveys_empty
-import org.openforis.collectone.web.resources.org_surveys_empty_member
 import org.openforis.collectone.web.ui.common.WizardOverviewHeroGraphic
 import org.openforis.collectone.web.ui.surveys.WebSurveyCard
 import org.openforis.collectone.web.ui.surveys.WebSurveysList
@@ -52,9 +43,7 @@ import org.openforis.collectone.web.ui.surveys.WebSurveysList
 internal fun SurveysPane(
   uiState: OrganizationUiState,
   organization: Organization,
-  isMember: Boolean,
   onOpenSurvey: (String) -> Unit,
-  onCreateSurvey: () -> Unit,
   isLoading: Boolean = false,
 ) {
   val surveys = uiState.surveysInOrganization(organization.id)
@@ -72,22 +61,10 @@ internal fun SurveysPane(
     ) {
       WizardOverviewHeroGraphic(modifier = Modifier.widthIn(max = 460.dp))
       Text(
-        if (isMember) stringResource(Res.string.org_surveys_empty_member, organization.name)
-        else stringResource(Res.string.org_surveys_empty),
+        stringResource(Res.string.org_surveys_empty),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (isMember) {
-        Button(onClick = onCreateSurvey) {
-          Icon(
-            imageVector = Icons.Outlined.Add,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-          )
-          Spacer(Modifier.width(8.dp))
-          Text(stringResource(Res.string.org_create_survey))
-        }
-      }
     }
     return
   }

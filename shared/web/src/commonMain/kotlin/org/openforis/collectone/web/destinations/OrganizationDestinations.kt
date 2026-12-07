@@ -30,17 +30,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.web.navigation.CreateSurveyRoute
 import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.SurveyDashboardRoute
-import org.openforis.collectone.web.navigation.SurveyEditorRoute
 import org.openforis.collectone.web.navigation.SurveysRoute
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_back_to_organizations
 import org.openforis.collectone.web.resources.org_back_to_surveys
 import org.openforis.collectone.web.resources.org_create_organization
-import org.openforis.collectone.web.resources.org_create_survey
 import org.openforis.collectone.web.resources.org_directory_summary
 import org.openforis.collectone.web.resources.org_organization_label
 import org.openforis.collectone.web.resources.org_organizations_title
@@ -142,7 +139,6 @@ internal fun OrganizationDestination(
   val uiState by organizationViewModel.uiState.collectAsState()
   val libraryUiState by libraryViewModel.uiState.collectAsState()
   val dashboardState by web.viewModels.dashboard.uiState.collectAsState()
-  val dashboardSurveysState by web.viewModels.dashboardSurveys.uiState.collectAsState()
   val hasCompletedInitialSync by web.dataHolder.hasCompletedInitialSync.collectAsState()
   val isLoading = !hasCompletedInitialSync
   Box(modifier = Modifier.fillMaxSize()) {
@@ -162,24 +158,16 @@ internal fun OrganizationDestination(
         sidePanelWidthDp = dashboardState.layout.sidePanelWidthDp,
         onSidePanelWidthChange = web.viewModels.dashboard::updateSidePanelWidth,
         onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
-        onCreateSurvey = { request ->
-          navigation.open(SurveyEditorRoute(web.createSurvey(request)))
-        },
-        onOpenCreateSurveyWizard = { organizationId ->
-          navigation.open(CreateSurveyRoute(organizationId))
-        },
-        surveyLibrary = dashboardSurveysState::surveyLibrary,
         isLoading = isLoading,
         initialTab = initialTab,
         onTabChange = onTabChange,
-        header = { onCreateSurveyClick ->
+        header = {
           OrganizationPageHeader(
             web = web,
             navigation = navigation,
             onSignOut = onSignOut,
             uiState = uiState,
             onBack = organizationViewModel::openOrganizations,
-            onCreateSurveyClick = onCreateSurveyClick,
           )
         },
       )
@@ -195,7 +183,6 @@ private fun OrganizationPageHeader(
   onSignOut: () -> Unit,
   uiState: OrganizationUiState,
   onBack: () -> Unit,
-  onCreateSurveyClick: () -> Unit,
 ) {
   val organization = uiState.openOrganization
   WebConsoleHeader(
@@ -226,15 +213,6 @@ private fun OrganizationPageHeader(
           text = stringResource(Res.string.org_view_impact),
           icon = Icons.Outlined.Insights,
           onClick = { navigation.open(ImpactRoute(organization.id)) },
-        )
-      }
-      // Nobody creates surveys in "All users": isMemberOf is false for it.
-      if (organization != null && uiState.isMemberOf(organization)) {
-        WebHeaderButton(
-          text = stringResource(Res.string.org_create_survey),
-          icon = Icons.Outlined.Add,
-          onClick = onCreateSurveyClick,
-          tonal = true,
         )
       }
     },

@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -33,7 +31,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +52,6 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Switch
@@ -84,6 +80,7 @@ import org.openforis.collectone.web.resources.wizard_consent_title
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.PaneScaffold
 import org.openforis.collectone.web.ui.common.SectionLabel
+import org.openforis.collectone.web.ui.common.people.InviteByEmailRow
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
 import org.openforis.collectone.web.ui.surveyeditor.SharingActions
@@ -358,12 +355,6 @@ fun SharingContent(
 }
 
 /**
- * Top inset of an outlined text field with a label: the space the label takes when it floats on the
- * outline (half of its `bodySmall` line).
- */
-private val OutlinedFieldLabelInset = 8.dp
-
-/**
  * "Add people by email": the email field, the role to give, and the Invite button, on one line.
  * [onInvite] returns an error to show under the email field, or `null` once the person is invited.
  */
@@ -372,45 +363,25 @@ internal fun InviteRow(onInvite: (email: String, role: CollaboratorRole) -> Stri
   var email by remember { mutableStateOf("") }
   var role by remember { mutableStateOf(CollaboratorRole.DATA_COLLECTOR) }
   var error by remember { mutableStateOf<StringResource?>(null) }
-  Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-    OutlinedTextField(
-      value = email,
-      onValueChange = {
-        email = it
-        error = null
-      },
-      label = { Text(stringResource(Res.string.surveyeditor_sharing_add_by_email)) },
-      singleLine = true,
-      isError = error != null,
-      supportingText = error?.let { { Text(stringResource(it)) } },
-      modifier = Modifier.weight(1f),
-    )
-    // The role selector is an outlined text field like the email field, so it needs no offset to
-    // line up with it.
-    Box(modifier = Modifier.width(190.dp)) {
-      DropdownSelector(
-        label = stringResource(Res.string.surveyeditor_sharing_role),
-        selectedText = stringResource(role.labelRes),
-        options = CollaboratorRole.entries,
-        optionText = { stringResource(it.labelRes) },
-        onSelect = { role = it },
-      )
-    }
-    Button(
-      onClick = {
-        error = onInvite(email, role)
-        if (error == null) email = ""
-      },
-      enabled = email.isNotBlank(),
-      // Centers the button on the fields' outlines, which start below the label inset.
-      modifier =
-        Modifier.padding(top = OutlinedFieldLabelInset)
-          .height(OutlinedTextFieldDefaults.MinHeight)
-          .wrapContentHeight(),
-    ) {
-      Text(stringResource(Res.string.surveyeditor_sharing_invite))
-    }
-  }
+  InviteByEmailRow(
+    email = email,
+    onEmailChange = {
+      email = it
+      error = null
+    },
+    emailLabel = stringResource(Res.string.surveyeditor_sharing_add_by_email),
+    errorText = error?.let { stringResource(it) },
+    role = role,
+    roles = CollaboratorRole.entries,
+    roleLabel = stringResource(Res.string.surveyeditor_sharing_role),
+    roleText = { stringResource(it.labelRes) },
+    onRoleChange = { role = it },
+    inviteLabel = stringResource(Res.string.surveyeditor_sharing_invite),
+    onInvite = {
+      error = onInvite(email, role)
+      if (error == null) email = ""
+    },
+  )
 }
 
 /**

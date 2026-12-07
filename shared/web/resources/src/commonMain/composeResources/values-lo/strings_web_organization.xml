@@ -120,7 +120,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">ອົງກອນ</string>
   <string name="org_view_impact">ເບິ່ງຜົນກະທົບ</string>
-  <string name="org_create_survey">ສ້າງແບບສຳຫຼວດ</string>
   <string name="org_admin_panel_subtitle">ການບໍລິຫານແພລັດຟອມ ແລະ ຄັງສ່ວນກາງ</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -151,8 +150,6 @@
   <string name="org_missing_body">ອາດຖືກລຶບແລ້ວ ຫຼື ລິ້ງບໍ່ຖືກຕ້ອງ.</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">ຍັງບໍ່ມີແບບສຳຫຼວດ. ສ້າງແບບສຳຫຼວດທຳອິດສຳລັບ %1$s.</string>
   <string name="org_surveys_empty">ຍັງບໍ່ມີແບບສຳຫຼວດ.</string>
 
   <!-- Members section -->

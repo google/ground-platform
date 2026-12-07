@@ -124,7 +124,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Shirika</string>
   <string name="org_view_impact">Angalia athari</string>
-  <string name="org_create_survey">Unda utafiti</string>
   <string name="org_admin_panel_subtitle">Usimamizi wa jukwaa na maktaba ya kimataifa</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -155,8 +154,6 @@
   <string name="org_missing_body">Huenda limefutwa, au kiungo si sahihi.</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">Bado hakuna tafiti. Unda utafiti wa kwanza wa %1$s.</string>
   <string name="org_surveys_empty">Bado hakuna tafiti.</string>
 
   <!-- Members section -->

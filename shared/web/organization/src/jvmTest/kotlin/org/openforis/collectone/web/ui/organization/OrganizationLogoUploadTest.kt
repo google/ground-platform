@@ -31,7 +31,6 @@ import org.openforis.collectone.app.domain.model.MembershipStatus
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.web.ui.common.ImageFilePickResult
 import org.openforis.collectone.web.ui.common.people.OrganizationAvatar
 
@@ -96,8 +95,6 @@ class OrganizationLogoUploadTest {
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
-        onCreateSurvey = {},
-        surveyLibrary = { ResolvedLibrary(organizationId = it) },
         header = {},
         imageFilePicker = { _, onResult ->
           onResult(ImageFilePickResult.Picked("kfs.png", uploadedLogo))
@@ -158,8 +155,6 @@ class OrganizationLogoUploadTest {
         sidePanelWidthDp = 260f,
         onSidePanelWidthChange = {},
         onOpenSurvey = {},
-        onCreateSurvey = {},
-        surveyLibrary = { ResolvedLibrary(organizationId = it) },
         header = {},
       )
     }

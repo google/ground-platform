@@ -120,7 +120,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">ស្ថាប័ន</string>
   <string name="org_view_impact">មើលផលប៉ះពាល់</string>
-  <string name="org_create_survey">បង្កើតការស្ទង់មតិ</string>
   <string name="org_admin_panel_subtitle">ការគ្រប់គ្រងប្រព័ន្ធ និងបណ្ណាល័យសកល</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -151,8 +150,6 @@
   <string name="org_missing_body">វាអាចត្រូវបានលុប ឬតំណភ្ជាប់មិនត្រឹមត្រូវ។</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">មិនទាន់មានការស្ទង់មតិនៅឡើយទេ។ បង្កើតការស្ទង់មតិដំបូងសម្រាប់ %1$s។</string>
   <string name="org_surveys_empty">មិនទាន់មានការស្ទង់មតិនៅឡើយទេ។</string>
 
   <!-- Members section -->

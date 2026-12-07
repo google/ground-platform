@@ -16,7 +16,6 @@ package org.openforis.collectone.web.ui.organization
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -30,7 +29,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +36,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -78,6 +75,7 @@ import org.openforis.collectone.web.resources.org_revoke_invite
 import org.openforis.collectone.web.resources.org_tab_members
 import org.openforis.collectone.web.ui.common.DropdownSelector
 import org.openforis.collectone.web.ui.common.SectionLabel
+import org.openforis.collectone.web.ui.common.people.InviteByEmailRow
 import org.openforis.collectone.web.ui.common.people.PendingInviteLinkRow
 import org.openforis.collectone.web.ui.common.people.PersonRow
 import org.openforis.collectone.web.ui.text.OrganizationMessage
@@ -158,7 +156,12 @@ internal fun MembersPane(
       if (organization.isSynthetic) stringResource(Res.string.org_platform_admins)
       else stringResource(Res.string.org_tab_members)
     ) {
-      if (isManager) InviteMemberRow(actions, organization)
+      if (isManager) {
+        InviteMemberRow(
+          organization = organization,
+          onInvite = { email, role -> actions.inviteMember(organization.id, email, role) },
+        )
+      }
       if (organization.isSynthetic) {
         Text(
           stringResource(Res.string.org_members_admins_help),
@@ -284,49 +287,42 @@ private fun MembersCard(title: String, content: @Composable () -> Unit) {
   }
 }
 
+/**
+ * "Invite people by email": the email field, the role to give, and the Invite button, on one line.
+ * [onInvite] returns an error to show under the email field, or `null` once the person is invited.
+ */
 @Composable
-private fun InviteMemberRow(actions: OrganizationMembershipActions, organization: Organization) {
+internal fun InviteMemberRow(
+  organization: Organization,
+  onInvite: (email: String, role: OrganizationRole) -> OrganizationMessage?,
+) {
   // Everyone is implicitly a member of "All users", so only Managers are invited to it.
   val roles =
     if (organization.isSynthetic) listOf(OrganizationRole.MANAGER) else OrganizationRole.entries
   var email by remember { mutableStateOf("") }
   var role by remember(organization.id) { mutableStateOf(roles.first()) }
   var error by remember { mutableStateOf<OrganizationMessage?>(null) }
-  Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-    OutlinedTextField(
-      value = email,
-      onValueChange = {
-        email = it
-        error = null
-      },
-      label = { Text(stringResource(Res.string.org_invite_label)) },
-      singleLine = true,
-      isError = error != null,
-      supportingText = error?.let { { Text(it.asString()) } },
-      modifier = Modifier.weight(1f),
-    )
-    Box(modifier = Modifier.width(170.dp).padding(top = 6.dp)) {
-      DropdownSelector(
-        label = stringResource(Res.string.org_field_role),
-        selectedText = stringResource(role.labelRes),
-        options = roles,
-        optionText = { stringResource(it.labelRes) },
-        onSelect = { role = it },
-      )
-    }
-    Button(
-      onClick = {
-        error = actions.inviteMember(organization.id, email, role)
-        if (error == null) email = ""
-      },
-      enabled = email.isNotBlank(),
-      modifier = Modifier.padding(top = 10.dp),
-    ) {
-      Icon(Icons.Outlined.PersonAdd, contentDescription = null)
-      Spacer(Modifier.width(6.dp))
-      Text(stringResource(Res.string.org_invite))
-    }
-  }
+  InviteByEmailRow(
+    email = email,
+    onEmailChange = {
+      email = it
+      error = null
+    },
+    emailLabel = stringResource(Res.string.org_invite_label),
+    errorText = error?.asString(),
+    role = role,
+    roles = roles,
+    roleLabel = stringResource(Res.string.org_field_role),
+    roleText = { stringResource(it.labelRes) },
+    onRoleChange = { role = it },
+    inviteLabel = stringResource(Res.string.org_invite),
+    onInvite = {
+      error = onInvite(email, role)
+      if (error == null) email = ""
+    },
+    roleWidth = 170.dp,
+    inviteIcon = Icons.Outlined.PersonAdd,
+  )
 }
 
 // ---------------------------------------------------------------------------------------------

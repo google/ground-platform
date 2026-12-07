@@ -120,7 +120,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">องค์กร</string>
   <string name="org_view_impact">ดูผลกระทบ</string>
-  <string name="org_create_survey">สร้างแบบสำรวจ</string>
   <string name="org_admin_panel_subtitle">การดูแลแพลตฟอร์มและคลังส่วนกลาง</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -151,8 +150,6 @@
   <string name="org_missing_body">องค์กรอาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">ยังไม่มีแบบสำรวจ สร้างแบบสำรวจแรกสำหรับ %1$s</string>
   <string name="org_surveys_empty">ยังไม่มีแบบสำรวจ</string>
 
   <!-- Members section -->

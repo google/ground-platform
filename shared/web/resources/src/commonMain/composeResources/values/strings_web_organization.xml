@@ -124,7 +124,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Organization</string>
   <string name="org_view_impact">View impact</string>
-  <string name="org_create_survey">Create survey</string>
   <string name="org_admin_panel_subtitle">Platform administration and global library</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -155,8 +154,6 @@
   <string name="org_missing_body">It may have been deleted, or the link is wrong.</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">No surveys yet. Create the first one for %1$s.</string>
   <string name="org_surveys_empty">No surveys yet.</string>
 
   <!-- Members section -->

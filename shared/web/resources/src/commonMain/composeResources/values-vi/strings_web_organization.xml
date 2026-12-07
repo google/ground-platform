@@ -120,7 +120,6 @@
   <!-- Label saying that the page is an organization. -->
   <string name="org_organization_label">Tổ chức</string>
   <string name="org_view_impact">Xem tác động</string>
-  <string name="org_create_survey">Tạo khảo sát</string>
   <string name="org_admin_panel_subtitle">Quản trị nền tảng và thư viện chung</string>
 
   <!-- Section subtitles. %1$s: organization name. -->
@@ -151,8 +150,6 @@
   <string name="org_missing_body">Tổ chức có thể đã bị xóa hoặc liên kết không đúng.</string>
 
   <!-- Surveys section -->
-  <!-- %1$s: organization name. -->
-  <string name="org_surveys_empty_member">Chưa có khảo sát nào. Hãy tạo khảo sát đầu tiên cho %1$s.</string>
   <string name="org_surveys_empty">Chưa có khảo sát nào.</string>
 
   <!-- Members section -->

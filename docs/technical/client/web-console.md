@@ -128,8 +128,7 @@ accepts them; the page's URL stays, so it opens once they sign in and accept.
     (`SurveyDetails.purposeIds` / `programIds`, mirroring
     `SurveyDef.purpose_ids` / `program_ids`); **Skip** creates an empty
     survey as before (`CreateSurveyUseCase`, `ui/surveys/CreateSurveyDialog.kt`).
-    The new survey opens in the **Survey editor**. The organization page's
-    **Create survey** uses the same dialog with the organization fixed.
+    The new survey opens in the **Survey editor**.
 -   The Web dashboard and Survey editor redirect here when there is no survey
     to open, and **Sign out** from any web page returns here.
 
@@ -150,7 +149,7 @@ surveys in it and find them in their list.
     Manager).
 -   **Organization page**: Laid out like the survey editor, with a resizable
     left panel that switches between **Organization details**, **Surveys**
-    (cards like the Surveys page, plus **Create survey** for members),
+    (cards like the Surveys page; surveys are created from the Surveys page),
     **Impact**, **Members**, **Imagery sources**, and the organization's
     library:
     **Purposes**, **Dictionary**, and **Templates**. Each pane opens with a

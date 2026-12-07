@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
 import org.openforis.collectone.app.ui.common.AdminOnlyBadge
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
@@ -69,8 +68,6 @@ import org.openforis.collectone.web.ui.organization.directory.organizationCounts
 import org.openforis.collectone.web.ui.organization.library.DictionaryPane
 import org.openforis.collectone.web.ui.organization.library.PurposesPane
 import org.openforis.collectone.web.ui.organization.library.TemplatesPane
-import org.openforis.collectone.web.ui.surveys.CreateSurveyDialog
-import org.openforis.collectone.web.ui.surveys.CreateSurveyRequest
 import org.openforis.collectone.web.ui.text.OrganizationMessage
 
 /** The organization's logo, name, and summary line in the web header. */
@@ -126,18 +123,16 @@ fun OrganizationHeaderContext(organization: Organization, surveyCount: Int) {
  * Organization details, Surveys, Members, Imagery, and the library's Purposes, Dictionary, and
  * Templates, and the content pane shows the selected section. Its impact numbers, which every
  * organization publishes, are on the Impact page (stringResource(Res.string.org_view_impact)).
- * Members can create surveys in it; Managers can also edit and delete the organization, invite
- * people, approve join requests, change roles, remove members, and edit its library. The last
- * Manager can't be demoted or removed.
+ * Managers can edit and delete the organization, invite people, approve join requests, change
+ * roles, remove members, and edit its library. The last Manager can't be demoted or removed.
+ * Surveys are created from the Surveys page, not here.
  *
- * The page shows the open organization of [uiState] with its navigation panel, section panes,
- * notice banner, and stringResource(Res.string.org_create_survey) dialog; [library] is that
- * organization's library, edited through [libraryActions], and [imageryActions] edit its imagery
- * sources.
+ * The page shows the open organization of [uiState] with its navigation panel, section panes, and
+ * notice banner; [library] is that organization's library, edited through [libraryActions], and
+ * [imageryActions] edit its imagery sources.
  *
  * @param sidePanelWidthDp width of the left panel, shared with the dashboard and Survey editor.
- * @param header the page header; it receives the click handler of its
- *   stringResource(Res.string.org_create_survey) button.
+ * @param header the page header.
  * @param onOpenImpact opens the Impact page on an organization's published numbers.
  * @param initialTab the section to open on, instead of the default one.
  * @param onTabChange receives each section the user switches to.
@@ -155,10 +150,7 @@ fun OrganizationPage(
   sidePanelWidthDp: Float,
   onSidePanelWidthChange: (Float) -> Unit,
   onOpenSurvey: (surveyId: String) -> Unit,
-  onCreateSurvey: (CreateSurveyRequest) -> Unit,
-  surveyLibrary: (organizationId: String?) -> ResolvedLibrary,
-  header: @Composable (onCreateSurveyClick: () -> Unit) -> Unit,
-  onOpenCreateSurveyWizard: ((organizationId: String?) -> Unit)? = null,
+  header: @Composable () -> Unit,
   onOpenImpact: (organizationId: String) -> Unit = {},
   isLoading: Boolean = false,
   initialTab: OrganizationTab? = null,
@@ -168,20 +160,10 @@ fun OrganizationPage(
 ) {
   val organization = uiState.openOrganization
   val isManager = organization != null && uiState.managesOrganization(organization)
-  val isMember = organization != null && uiState.isMemberOf(organization)
   var tab by rememberOrganizationTab(organization, isManager, initialTab)
-  var isCreatingSurvey by remember { mutableStateOf(false) }
-
-  val triggerCreateSurvey: () -> Unit = {
-    if (onOpenCreateSurveyWizard != null) {
-      onOpenCreateSurveyWizard(organization?.id)
-    } else {
-      isCreatingSurvey = true
-    }
-  }
 
   Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-    header(triggerCreateSurvey)
+    header()
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
     if (organization == null) {
@@ -222,28 +204,13 @@ fun OrganizationPage(
           libraryActions = libraryActions,
           organization = organization,
           isManager = isManager,
-          isMember = isMember,
           onOpenSurvey = onOpenSurvey,
-          onCreateSurvey = triggerCreateSurvey,
           onOpenImpact = onOpenImpact,
           isLoading = isLoading,
           imageFilePicker = imageFilePicker,
         )
       }
     }
-  }
-
-  if (isCreatingSurvey && organization != null) {
-    CreateSurveyDialog(
-      organizations = listOf(organization),
-      surveyLibrary = surveyLibrary,
-      onCreate = { request ->
-        isCreatingSurvey = false
-        onCreateSurvey(request)
-      },
-      onDismiss = { isCreatingSurvey = false },
-      organization = organization,
-    )
   }
 }
 
@@ -285,9 +252,7 @@ private fun OrganizationTabContent(
   libraryActions: OrganizationLibraryActions,
   organization: Organization,
   isManager: Boolean,
-  isMember: Boolean,
   onOpenSurvey: (surveyId: String) -> Unit,
-  onCreateSurvey: () -> Unit,
   onOpenImpact: (organizationId: String) -> Unit,
   isLoading: Boolean,
   imageFilePicker: ImageFilePicker,
@@ -310,8 +275,7 @@ private fun OrganizationTabContent(
           imageFilePicker = imageFilePicker,
           isSaving = isSaving,
         )
-      OrganizationTab.SURVEYS ->
-        SurveysPane(uiState, organization, isMember, onOpenSurvey, onCreateSurvey, isLoading)
+      OrganizationTab.SURVEYS -> SurveysPane(uiState, organization, onOpenSurvey, isLoading)
       OrganizationTab.MEMBERS -> MembersPane(uiState, membershipActions, organization, isManager)
       OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(imageryActions, organization, isManager)
       OrganizationTab.PURPOSES -> PurposesPane(library, libraryActions, organization, isLoading)

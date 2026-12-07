@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +78,8 @@ fun ImageryOptionList(
   }
 }
 
+private val ImageryOptionRowMinHeight = 48.dp
+
 @Composable
 private fun ImageryOptionRow(option: ImageryOption, onToggle: () -> Unit) {
   Row(
@@ -88,7 +91,10 @@ private fun ImageryOptionRow(option: ImageryOption, onToggle: () -> Unit) {
           role = Role.Switch,
           onValueChange = { onToggle() },
         )
-        .padding(horizontal = 12.dp, vertical = 6.dp),
+        // A badge is taller than the title, so the padding is kept small for rows with one, and the
+        // minimum height keeps rows without one a comfortable touch target.
+        .heightIn(min = ImageryOptionRowMinHeight)
+        .padding(horizontal = 12.dp, vertical = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
