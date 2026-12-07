@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -71,11 +72,16 @@ internal fun LayerMapEditingChrome(
   tool: MapTool,
   draft: List<LatLng>,
   hover: ScreenPoint?,
+  isExamplePreview: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
   val textMeasurer = rememberTextMeasurer()
   val labelStyle =
-    MaterialTheme.typography.labelSmall.copy(color = colors.onSurface, fontWeight = FontWeight.Bold)
+    MaterialTheme.typography.labelSmall.copy(
+      color = colors.onSurface,
+      fontWeight = if (isExamplePreview) FontWeight.Medium else FontWeight.Bold,
+      fontStyle = if (isExamplePreview) FontStyle.Italic else FontStyle.Normal,
+    )
 
   Canvas(modifier = Modifier.fillMaxSize()) {
     val zoom = cameraState.position.zoom // Redraw on every camera change.
@@ -86,9 +92,17 @@ internal fun LayerMapEditingChrome(
         drawSelectedFeatureHandles(selected, dataset, layerColor, colors)
       }
 
-      // Feature labels on pills of the layer color, like the survey map's feature chips.
-      if (showLabels && zoom >= LABEL_MIN_ZOOM) {
-        drawFeatureLabels(dataset, layerColor, textMeasurer, labelStyle)
+      // Feature labels on pills of the layer color (or ghosted dashed pills for example features,
+      // which stay visible at every zoom level so they are never mistaken for real saved data).
+      if (showLabels && (isExamplePreview || zoom >= LABEL_MIN_ZOOM)) {
+        drawFeatureLabels(
+          dataset = dataset,
+          layerColor = layerColor,
+          colors = colors,
+          textMeasurer = textMeasurer,
+          labelStyle = labelStyle,
+          isExamplePreview = isExamplePreview,
+        )
       }
 
       // In-progress drawing.
@@ -130,14 +144,30 @@ private fun LayerMapDrawScope.drawSelectedFeatureHandles(
   }
 }
 
-/** The features' labels, on pills of the layer color below each feature. */
+/**
+ * The features' labels, on pills of the layer color below each feature (or ghosted dashed-outline
+ * pills when [isExamplePreview] is true).
+ */
 private fun LayerMapDrawScope.drawFeatureLabels(
   dataset: EntityDataset,
   layerColor: Color,
+  colors: ColorScheme,
   textMeasurer: TextMeasurer,
   labelStyle: TextStyle,
+  isExamplePreview: Boolean,
 ) {
   val onLayerColor = Color(contentColorOnArgb(layerColor.toArgb().toLong() and 0xFFFFFFFFL))
+  val pillColor = if (isExamplePreview) colors.surface.copy(alpha = 0.88f) else layerColor
+  val textColor = if (isExamplePreview) colors.onSurfaceVariant else onLayerColor
+  val dashedBorder =
+    if (isExamplePreview) {
+      Stroke(
+        width = 1.25.dp.toPx(),
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f)),
+      )
+    } else {
+      null
+    }
   dataset.rows.forEach { row ->
     val pts = row.geometry.map(::proj)
     if (pts.isEmpty()) return@forEach
@@ -153,13 +183,25 @@ private fun LayerMapDrawScope.drawFeatureLabels(
     val padX = 6.dp.toPx()
     val padY = 2.dp.toPx()
     val topLeft = Offset(anchorX - measured.size.width / 2f, anchorY)
+    val pillTopLeft = Offset(topLeft.x - padX, topLeft.y - padY)
+    val pillSize = Size(measured.size.width + 2 * padX, measured.size.height + 2 * padY)
+    val cornerRadius = CornerRadius(8.dp.toPx())
     drawRoundRect(
-      color = layerColor,
-      topLeft = Offset(topLeft.x - padX, topLeft.y - padY),
-      size = Size(measured.size.width + 2 * padX, measured.size.height + 2 * padY),
-      cornerRadius = CornerRadius(8.dp.toPx()),
+      color = pillColor,
+      topLeft = pillTopLeft,
+      size = pillSize,
+      cornerRadius = cornerRadius,
     )
-    drawText(measured, color = onLayerColor, topLeft = topLeft)
+    if (dashedBorder != null) {
+      drawRoundRect(
+        color = layerColor.copy(alpha = 0.75f),
+        topLeft = pillTopLeft,
+        size = pillSize,
+        cornerRadius = cornerRadius,
+        style = dashedBorder,
+      )
+    }
+    drawText(measured, color = textColor, topLeft = topLeft)
   }
 }
 

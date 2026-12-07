@@ -472,6 +472,10 @@
   <string name="wizard_geometry_type">Type de géométrie</string>
   <string name="wizard_allow_field_creation">Autoriser les collecteurs à ajouter de nouvelles entités cartographiques sur le terrain</string>
   <string name="wizard_allow_field_creation_supporting">Si cette option est activée, les collecteurs de données peuvent placer des points ou parcourir le périmètre des parcelles pour créer de nouvelles entités cartographiques.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">La carte affiche des exemples de %1$s (avec des contours en pointillés) pour prévisualiser ce que les collecteurs ajouteront sur le terrain. Ces exemples sont purement illustratifs et ne seront pas enregistrés dans votre enquête.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">Exemple %1$d</string>
   <string name="wizard_sample_design_title">Plan d’échantillonnage statistique et points de sous-placettes</string>
   <string name="wizard_sample_design_supporting">Configurez des placettes en grille systématique, aléatoires simples ou aléatoires stratifiées, leur forme (point, carré, cercle) et les grilles internes de points d’échantillonnage des sous-placettes.</string>
   <string name="wizard_import_features_title">Importer des entités cartographiques depuis un fichier GeoJSON ou KML</string>

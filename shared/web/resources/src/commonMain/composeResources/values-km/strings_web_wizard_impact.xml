@@ -456,6 +456,10 @@
   <string name="wizard_geometry_type">ប្រភេទធរណីមាត្រ</string>
   <string name="wizard_allow_field_creation">អនុញ្ញាតឱ្យអ្នកប្រមូលទិន្នន័យបន្ថែមធាតុផែនទីថ្មីនៅទីវាល</string>
   <string name="wizard_allow_field_creation_supporting">នៅពេលបើក អ្នកប្រមូលទិន្នន័យអាចកំណត់ទីតាំង ឬដើរជុំវិញបរិវេណក្បាលដី ដើម្បីបង្កើតធាតុផែនទីថ្មី។</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">ផែនទីបង្ហាញឧទាហរណ៍ %1$s (គូសដោយបន្ទាត់ដាច់ៗ) ដើម្បីមើលជាមុននូវអ្វីដែលអ្នកប្រមូលទិន្នន័យនឹងបន្ថែមនៅលើទីវាល។ ឧទាហរណ៍ទាំងនេះគ្រាន់តែសម្រាប់មើលជាមុនប៉ុណ្ណោះ ហើយនឹងមិនត្រូវបានរក្សាទុកក្នុងការស្ទង់មតិរបស់អ្នកទេ។</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">ឧទាហរណ៍ %1$d</string>
   <string name="wizard_sample_design_title">ការរចនាសំណាកស្ថិតិ និងចំណុចក្បាលដីរង</string>
   <string name="wizard_sample_design_supporting">កំណត់ក្បាលដីតាមក្រឡាជាប្រព័ន្ធ ចៃដន្យសាមញ្ញ ឬចៃដន្យតាមស្រទាប់ រាងក្បាលដី (ចំណុច ការ៉េ រង្វង់) និងក្រឡាចំណុចសំណាកក្បាលដីរងខាងក្នុង។</string>
   <string name="wizard_import_features_title">នាំចូលធាតុផែនទីពី GeoJSON ឬ KML</string>

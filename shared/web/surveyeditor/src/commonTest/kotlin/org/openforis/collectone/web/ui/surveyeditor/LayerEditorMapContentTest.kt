@@ -16,6 +16,8 @@ package org.openforis.collectone.web.ui.surveyeditor
 import androidx.compose.ui.graphics.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -30,6 +32,9 @@ import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapContent
+import org.openforis.collectone.map.MapLayer
+import org.openforis.collectone.map.StyleValue
+import org.openforis.collectone.web.ui.surveyeditor.layermap.EXAMPLE_PREVIEW_DASH_PATTERN
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_BACKDROP_SOURCE
 import org.openforis.collectone.web.ui.surveyeditor.layermap.LAYER_EDITOR_SAMPLES_SOURCE
 import org.openforis.collectone.web.ui.surveyeditor.layermap.groundSquare
@@ -138,5 +143,33 @@ class LayerEditorMapContentTest {
     assertEquals(listOf("sample-1", "sample-2"), source.features.map { it.id })
     assertTrue(source.features.all { it.geometry is Geometry.Polygon })
     assertTrue(overlaid.layers.takeLast(2).all { it.sourceId == LAYER_EDITOR_SAMPLES_SOURCE })
+  }
+
+  @Test
+  fun layerEditorContent_examplePreviewUsesDashedLinesSofterFillAndDashedPin() {
+    val dataset = plots("a" to null)
+    val normal = layerEditorContent(dataset, null, Color.Red, Basemap.None())
+    val example =
+      layerEditorContent(dataset, null, Color.Red, Basemap.None(), isExamplePreview = true)
+
+    val normalLine = normal.layers.filterIsInstance<MapLayer.Line>().single {
+      it.id == "layer-editor-line"
+    }
+    val exampleLine = example.layers.filterIsInstance<MapLayer.Line>().single {
+      it.id == "layer-editor-line"
+    }
+    assertNull(normalLine.dashPattern)
+    assertEquals(EXAMPLE_PREVIEW_DASH_PATTERN, exampleLine.dashPattern)
+
+    val normalFill = normal.layers.filterIsInstance<MapLayer.Fill>().single()
+    val exampleFill = example.layers.filterIsInstance<MapLayer.Fill>().single()
+    val normalOpacity = (normalFill.opacity as StyleValue.Constant).value
+    val exampleOpacity = (exampleFill.opacity as StyleValue.Constant).value
+    assertTrue(exampleOpacity < normalOpacity, "Expected softer fill for example preview")
+
+    val normalPinSvg = normal.icons.single().svg
+    val examplePinSvg = example.icons.single().svg
+    assertFalse("stroke-dasharray" in normalPinSvg)
+    assertTrue("stroke-dasharray" in examplePinSvg)
   }
 }

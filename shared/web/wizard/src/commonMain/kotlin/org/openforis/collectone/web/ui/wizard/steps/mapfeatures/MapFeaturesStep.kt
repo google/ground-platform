@@ -52,6 +52,7 @@ import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.wizard_freeform_example_label
 import org.openforis.collectone.web.resources.wizard_map_features_subtitle
 import org.openforis.collectone.web.resources.wizard_map_layer_name
 import org.openforis.collectone.web.resources.wizard_other_datasets_note
@@ -122,13 +123,21 @@ internal fun MapFeaturesStepContent(
 
   if (primaryLayer != null) {
     val surveyArea = editorUiState.details.surveyArea
+    val showingExampleFeatures =
+      uiState.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM &&
+        primaryLayer.rows.isEmpty()
+    val exampleLabels =
+      if (showingExampleFeatures) {
+        List(3) { index -> stringResource(Res.string.wizard_freeform_example_label, index + 1) }
+      } else {
+        emptyList()
+      }
     val mapDataset =
-      remember(primaryLayer, uiState.mapFeatureSource, surveyArea) {
-        if (
-          uiState.mapFeatureSource == WizardMapFeatureSource.FIELD_FREEFORM &&
-            primaryLayer.rows.isEmpty()
-        ) {
-          seedPreviewFeaturesForFreeformLayer(primaryLayer, surveyArea)
+      remember(primaryLayer, showingExampleFeatures, surveyArea, exampleLabels) {
+        if (showingExampleFeatures) {
+          seedPreviewFeaturesForFreeformLayer(primaryLayer, surveyArea) { number ->
+            exampleLabels.getOrElse(number - 1) { "Example $number" }
+          }
         } else {
           primaryLayer
         }
@@ -155,6 +164,7 @@ internal fun MapFeaturesStepContent(
                 uiState.mapFeatureSource != WizardMapFeatureSource.FIELD_FREEFORM,
             showAddButtonInHeader = false,
             backdropPolygons = surveyArea?.parts.orEmpty(),
+            isExamplePreview = showingExampleFeatures,
           )
         }
       }
@@ -184,6 +194,7 @@ internal fun MapFeaturesStepContent(
                 actions = actions,
                 primaryLayer = primaryLayer,
                 requiresEudrGuardrail = requiresEudrGuardrail,
+                showingExampleFeatures = showingExampleFeatures,
               )
 
             WizardMapFeatureSource.SAMPLE_PLOTS ->

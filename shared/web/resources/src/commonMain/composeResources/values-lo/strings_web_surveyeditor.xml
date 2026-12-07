@@ -577,6 +577,10 @@
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">ແຜນທີ່</string>
+  <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
+  <string name="surveyeditor_map_example_title">ຕົວຢ່າງການສະແດງຜົນແຜນທີ່</string>
+  <!-- Badge shown in the map toolbar when the features on the map are illustrative examples only. -->
+  <string name="surveyeditor_map_example_badge">ຕົວຢ່າງເທົ່ານັ້ນ · ບໍ່ໄດ້ບັນທຶກ</string>
   <string name="surveyeditor_map_generated_locked">ບໍ່ສາມາດແກ້ໄຂຮູບເລຂາຄະນິດທີ່ສ້າງຂຶ້ນອັດຕະໂນມັດໄດ້</string>
   <!-- Vertex progress while drawing. %1$d is the number of vertices placed, %2$d the minimum needed. -->
   <string name="surveyeditor_map_draft_vertices">%1$d / %2$d+ ຈຸດຍອດ</string>
@@ -599,6 +603,7 @@
   <!-- Current map zoom level, shown next to the scale bar. %1$s is the zoom level (e.g. "12.5"). -->
   <string name="surveyeditor_map_zoom_level">z %1$s</string>
   <!-- Map hints shown in a pill at the bottom of the map. -->
+  <string name="surveyeditor_map_hint_example">ຕົວຢ່າງປະກອບເທົ່ານັ້ນ — ຜູ້ເກັບກຳຂໍ້ມູນຈະແຕ້ມຄຸນລັກສະນະຕົວຈິງຢູ່ພາກສະໜາມ</string>
   <string name="surveyeditor_map_hint_locked">ລາກເພື່ອເລື່ອນ • ເລື່ອນລໍ້ ຫຼື ບີບເພື່ອຊູມ • ຄລິກແປງເພື່ອເບິ່ງຈຸດຕົວຢ່າງ</string>
   <string name="surveyeditor_map_hint_place_point">ຄລິກແຜນທີ່ເພື່ອວາງຈຸດ</string>
   <string name="surveyeditor_map_hint_start_line">ຄລິກເພື່ອເລີ່ມເສັ້ນ</string>

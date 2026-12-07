@@ -456,6 +456,10 @@
   <string name="wizard_geometry_type">ประเภทรูปทรงเรขาคณิต</string>
   <string name="wizard_allow_field_creation">อนุญาตให้ผู้เก็บข้อมูลเพิ่มฟีเจอร์แผนที่ใหม่ในภาคสนาม</string>
   <string name="wizard_allow_field_creation_supporting">เมื่อเปิดใช้ ผู้เก็บข้อมูลจะปักหมุดหรือเดินรอบขอบแปลงเพื่อสร้างฟีเจอร์แผนที่ใหม่ได้</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">แผนที่แสดงตัวอย่าง %1$s (วาดด้วยเส้นประ) เพื่อแสดงตัวอย่างสิ่งที่ผู้เก็บข้อมูลจะเพิ่มในภาคสนาม ตัวอย่างเหล่านี้มีไว้เพื่อดูตัวอย่างเท่านั้นและจะไม่ถูกบันทึกลงในแบบสำรวจของคุณ</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">ตัวอย่าง %1$d</string>
   <string name="wizard_sample_design_title">การออกแบบตัวอย่างทางสถิติและจุดในแปลงย่อย</string>
   <string name="wizard_sample_design_supporting">กำหนดค่าแปลงแบบตารางมีระบบ แบบสุ่มอย่างง่าย หรือแบบสุ่มแบ่งชั้น รูปร่างแปลง (จุด สี่เหลี่ยมจัตุรัส วงกลม) และตารางจุดตัวอย่างในแปลงย่อย</string>
   <string name="wizard_import_features_title">นำเข้าฟีเจอร์แผนที่จาก GeoJSON หรือ KML</string>

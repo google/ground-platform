@@ -58,6 +58,7 @@ import org.openforis.collectone.map.MapDragHandler
 import org.openforis.collectone.map.MapEvent
 import org.openforis.collectone.map.MapInsets
 import org.openforis.collectone.web.resources.Res
+import org.openforis.collectone.web.resources.surveyeditor_map_hint_example
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_locked
 import org.openforis.collectone.web.ui.formeditor.canvas.moved
 import org.openforis.collectone.web.ui.surveyeditor.MapFeatureEditor
@@ -107,6 +108,7 @@ fun InteractiveLayerMapCard(
   drawRequestToken: Int = 0,
   onDrawStateChange: ((isDrawing: Boolean, draftVertexCount: Int) -> Unit)? = null,
   backdropPolygons: List<List<LatLng>> = emptyList(),
+  isExamplePreview: Boolean = false,
 ) {
   val colors = MaterialTheme.colorScheme
   val density = LocalDensity.current.density
@@ -321,8 +323,14 @@ fun InteractiveLayerMapCard(
       EditorBasemap.NONE -> Basemap.None(colors.surfaceContainerHigh)
     }
   val baseContent =
-    remember(dataset, selectedRow, layerColor, mapBasemap) {
-      layerEditorContent(dataset, selectedRow, layerColor, mapBasemap)
+    remember(dataset, selectedRow, layerColor, mapBasemap, isExamplePreview) {
+      layerEditorContent(
+        dataset = dataset,
+        selectedRow = selectedRow,
+        layerColor = layerColor,
+        basemap = mapBasemap,
+        isExamplePreview = isExamplePreview,
+      )
     }
   val withBackdrop =
     remember(baseContent, backdropPolygons, colors.primary) {
@@ -346,6 +354,7 @@ fun InteractiveLayerMapCard(
       MapToolbar(
         dataset = dataset,
         editable = geometryEditable,
+        isExamplePreview = isExamplePreview,
         featureNoun = featureNoun,
         showAddButtonInHeader = showAddButtonInHeader,
         tool = tool,
@@ -412,6 +421,7 @@ fun InteractiveLayerMapCard(
           tool = tool,
           draft = draft,
           hover = hover,
+          isExamplePreview = isExamplePreview,
         )
 
         MapOverlays(
@@ -421,9 +431,12 @@ fun InteractiveLayerMapCard(
           hoverLatLng = hover?.let(::unproject),
           hint =
             stringResource(
-              if (geometryEditable)
-                hintFor(tool, dataset.geometryType, selectedRow != null, draft.size)
-              else Res.string.surveyeditor_map_hint_locked
+              when {
+                isExamplePreview -> Res.string.surveyeditor_map_hint_example
+                geometryEditable ->
+                  hintFor(tool, dataset.geometryType, selectedRow != null, draft.size)
+                else -> Res.string.surveyeditor_map_hint_locked
+              }
             ),
           onZoomIn = {
             scope.launch {

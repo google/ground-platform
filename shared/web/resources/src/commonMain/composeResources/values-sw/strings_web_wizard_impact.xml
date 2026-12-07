@@ -472,6 +472,10 @@
   <string name="wizard_geometry_type">Aina ya jiometri</string>
   <string name="wizard_allow_field_creation">Ruhusu wakusanyaji kuongeza vipengele vipya vya ramani uwandani</string>
   <string name="wizard_allow_field_creation_supporting">Kikiwashwa, wakusanyaji data wanaweza kuweka pini au kutembea kuzunguka mipaka ya viwanja ili kuunda vipengele vipya vya ramani.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">Ramani inaonyesha mifano ya %1$s (iliyochorwa kwa mistari ya nukta) ili kuonyesha kile wakusanyaji watakachoongeza uwanjani. Mifano hii ni ya mwonekano wa awali pekee na haitahifadhiwa kwenye utafiti wako.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">Mfano %1$d</string>
   <string name="wizard_sample_design_title">Muundo wa kitakwimu wa sampuli na nukta za viwanja vidogo</string>
   <string name="wizard_sample_design_supporting">Weka viwanja vya gridi ya kimfumo, nasibu rahisi, au nasibu ya matabaka, umbo la kiwanja (Nukta, Mraba, Duara), na gridi za ndani za nukta za sampuli za viwanja vidogo.</string>
   <string name="wizard_import_features_title">Leta vipengele vya ramani kutoka GeoJSON au KML</string>

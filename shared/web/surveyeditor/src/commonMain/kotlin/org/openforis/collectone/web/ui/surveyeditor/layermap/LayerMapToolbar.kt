@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.ui.common.FlatFilterChip
+import org.openforis.collectone.core.forms.ui.BadgeTone
+import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.map.GeometryType
@@ -48,6 +50,8 @@ import org.openforis.collectone.web.resources.surveyeditor_map_add_part
 import org.openforis.collectone.web.resources.surveyeditor_map_add_point
 import org.openforis.collectone.web.resources.surveyeditor_map_add_polygon
 import org.openforis.collectone.web.resources.surveyeditor_map_draft_vertices
+import org.openforis.collectone.web.resources.surveyeditor_map_example_badge
+import org.openforis.collectone.web.resources.surveyeditor_map_example_title
 import org.openforis.collectone.web.resources.surveyeditor_map_finish_line
 import org.openforis.collectone.web.resources.surveyeditor_map_finish_part
 import org.openforis.collectone.web.resources.surveyeditor_map_finish_point
@@ -71,6 +75,7 @@ enum class MapFeatureNoun {
 internal fun MapToolbar(
   dataset: EntityDataset,
   editable: Boolean,
+  isExamplePreview: Boolean = false,
   featureNoun: MapFeatureNoun?,
   showAddButtonInHeader: Boolean,
   tool: MapTool,
@@ -80,32 +85,26 @@ internal fun MapToolbar(
   onFinish: () -> Unit,
   onCancel: () -> Unit,
 ) {
-  val addLabel =
-    when {
-      featureNoun == MapFeatureNoun.PART -> Res.string.surveyeditor_map_add_part
-      dataset.geometryType == GeometryType.POINT -> Res.string.surveyeditor_map_add_point
-      dataset.geometryType == GeometryType.LINE_STRING -> Res.string.surveyeditor_map_add_line
-      else -> Res.string.surveyeditor_map_add_polygon
-    }
-  val finishLabel =
-    when {
-      featureNoun == MapFeatureNoun.PART -> Res.string.surveyeditor_map_finish_part
-      dataset.geometryType == GeometryType.POINT -> Res.string.surveyeditor_map_finish_point
-      dataset.geometryType == GeometryType.LINE_STRING -> Res.string.surveyeditor_map_finish_line
-      else -> Res.string.surveyeditor_map_finish_polygon
-    }
   Row(
     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     Text(
-      stringResource(Res.string.surveyeditor_map_title),
+      stringResource(
+        if (isExamplePreview) Res.string.surveyeditor_map_example_title
+        else Res.string.surveyeditor_map_title
+      ),
       style = MaterialTheme.typography.titleSmall,
       fontWeight = FontWeight.Bold,
       modifier = Modifier.weight(1f),
     )
-    if (!editable) {
+    if (isExamplePreview) {
+      TonalBadge(
+        text = stringResource(Res.string.surveyeditor_map_example_badge),
+        tone = BadgeTone.NEUTRAL,
+      )
+    } else if (!editable) {
       Icon(
         Icons.Outlined.Lock,
         contentDescription = null,
@@ -118,32 +117,19 @@ internal fun MapToolbar(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     } else if (tool == MapTool.DRAW) {
-      val min = dataset.geometryType.minVertices
-      if (dataset.geometryType != GeometryType.POINT) {
-        Text(
-          stringResource(Res.string.surveyeditor_map_draft_vertices, draftSize, min),
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(onClick = onUndo, enabled = draftSize > 0) {
-          Text(stringResource(Res.string.surveyeditor_map_undo))
-        }
-        Button(onClick = onFinish, enabled = draftSize >= min) {
-          Icon(Icons.Outlined.Done, contentDescription = null, modifier = Modifier.size(16.dp))
-          Spacer(Modifier.width(6.dp))
-          Text(stringResource(finishLabel))
-        }
-      }
-      TextButton(onClick = onCancel) {
-        Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(stringResource(Res.string.surveyeditor_cancel))
-      }
+      DrawToolControls(
+        geometryType = dataset.geometryType,
+        featureNoun = featureNoun,
+        draftSize = draftSize,
+        onUndo = onUndo,
+        onFinish = onFinish,
+        onCancel = onCancel,
+      )
     } else if (showAddButtonInHeader) {
       FlatFilterChip(
         selected = false,
         onClick = onStartDrawing,
-        label = stringResource(addLabel),
+        label = stringResource(addFeatureLabel(dataset.geometryType, featureNoun)),
         leadingIcon = {
           Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
         },
@@ -151,3 +137,51 @@ internal fun MapToolbar(
     }
   }
 }
+
+@Composable
+private fun DrawToolControls(
+  geometryType: GeometryType,
+  featureNoun: MapFeatureNoun?,
+  draftSize: Int,
+  onUndo: () -> Unit,
+  onFinish: () -> Unit,
+  onCancel: () -> Unit,
+) {
+  val min = geometryType.minVertices
+  if (geometryType != GeometryType.POINT) {
+    Text(
+      stringResource(Res.string.surveyeditor_map_draft_vertices, draftSize, min),
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TextButton(onClick = onUndo, enabled = draftSize > 0) {
+      Text(stringResource(Res.string.surveyeditor_map_undo))
+    }
+    Button(onClick = onFinish, enabled = draftSize >= min) {
+      Icon(Icons.Outlined.Done, contentDescription = null, modifier = Modifier.size(16.dp))
+      Spacer(Modifier.width(6.dp))
+      Text(stringResource(finishFeatureLabel(geometryType, featureNoun)))
+    }
+  }
+  TextButton(onClick = onCancel) {
+    Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+    Spacer(Modifier.width(4.dp))
+    Text(stringResource(Res.string.surveyeditor_cancel))
+  }
+}
+
+private fun addFeatureLabel(geometryType: GeometryType, featureNoun: MapFeatureNoun?) =
+  when {
+    featureNoun == MapFeatureNoun.PART -> Res.string.surveyeditor_map_add_part
+    geometryType == GeometryType.POINT -> Res.string.surveyeditor_map_add_point
+    geometryType == GeometryType.LINE_STRING -> Res.string.surveyeditor_map_add_line
+    else -> Res.string.surveyeditor_map_add_polygon
+  }
+
+private fun finishFeatureLabel(geometryType: GeometryType, featureNoun: MapFeatureNoun?) =
+  when {
+    featureNoun == MapFeatureNoun.PART -> Res.string.surveyeditor_map_finish_part
+    geometryType == GeometryType.POINT -> Res.string.surveyeditor_map_finish_point
+    geometryType == GeometryType.LINE_STRING -> Res.string.surveyeditor_map_finish_line
+    else -> Res.string.surveyeditor_map_finish_polygon
+  }

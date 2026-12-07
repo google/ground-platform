@@ -456,6 +456,10 @@
   <string name="wizard_geometry_type">Loại hình học</string>
   <string name="wizard_allow_field_creation">Cho phép người thu thập dữ liệu thêm đối tượng bản đồ mới tại thực địa</string>
   <string name="wizard_allow_field_creation_supporting">Khi được bật, người thu thập dữ liệu có thể ghim điểm hoặc đi vòng quanh ranh giới lô để tạo đối tượng bản đồ mới.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">Bản đồ hiển thị các ví dụ về %1$s (vẽ bằng đường nét đứt) để xem trước những gì người thu thập dữ liệu sẽ thêm ngoài thực địa. Các ví dụ này chỉ để xem trước và sẽ không được lưu vào khảo sát của bạn.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">Ví dụ %1$d</string>
   <string name="wizard_sample_design_title">Thiết kế mẫu thống kê &amp; điểm lô phụ</string>
   <string name="wizard_sample_design_supporting">Cấu hình lô theo Lưới hệ thống, Ngẫu nhiên đơn giản hoặc Ngẫu nhiên phân tầng, hình dạng lô (Điểm, Hình vuông, Hình tròn) và lưới điểm mẫu lô phụ bên trong.</string>
   <string name="wizard_import_features_title">Nhập đối tượng bản đồ từ GeoJSON hoặc KML</string>

@@ -476,6 +476,10 @@
   <string name="wizard_geometry_type">Geometry type</string>
   <string name="wizard_allow_field_creation">Allow collectors to add new map features in the field</string>
   <string name="wizard_allow_field_creation_supporting">When enabled, data collectors can drop pins or walk plot perimeters to create new map features.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">The map shows example %1$s (drawn with dashed outlines) to preview what collectors will add in the field. These examples are for preview only and won't be saved to your survey.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">Example %1$d</string>
   <string name="wizard_sample_design_title">Statistical sample design &amp; sub-plot points</string>
   <string name="wizard_sample_design_supporting">Configure Systematic grid, Simple random, or Stratified random plots, plot shape (Point, Square, Circle), and internal sub-plot sample point grids.</string>
   <string name="wizard_import_features_title">Import map features from GeoJSON or KML</string>

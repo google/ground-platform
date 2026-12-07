@@ -599,6 +599,10 @@
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Ramani</string>
+  <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
+  <string name="surveyeditor_map_example_title">Mwonekano wa ramani ya mfano</string>
+  <!-- Badge shown in the map toolbar when the features on the map are illustrative examples only. -->
+  <string name="surveyeditor_map_example_badge">Mifano pekee · Haijahifadhiwa</string>
   <string name="surveyeditor_map_generated_locked">Jiometri iliyozalishwa haiwezi kuhaririwa</string>
   <!-- Vertex progress while drawing. %1$d is the number of vertices placed, %2$d the minimum needed. -->
   <string name="surveyeditor_map_draft_vertices">vipeo %1$d / %2$d+</string>
@@ -621,6 +625,7 @@
   <!-- Current map zoom level, shown next to the scale bar. %1$s is the zoom level (e.g. "12.5"). -->
   <string name="surveyeditor_map_zoom_level">z %1$s</string>
   <!-- Map hints shown in a pill at the bottom of the map. -->
+  <string name="surveyeditor_map_hint_example">Mifano ya kuonyesha pekee — wakusanyaji watachora vipengele halisi uwanjani</string>
   <string name="surveyeditor_map_hint_locked">Buruta ili kusogeza • Sogeza gurudumu au bana ili kukuza • Bofya kiwanja ili kuona nukta zake za sampuli</string>
   <string name="surveyeditor_map_hint_place_point">Bofya ramani ili kuweka nukta</string>
   <string name="surveyeditor_map_hint_start_line">Bofya ili kuanza mstari</string>

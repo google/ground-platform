@@ -18,9 +18,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +43,7 @@ import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.core.forms.ui.BadgeTone
 import org.openforis.collectone.core.forms.ui.TonalBadge
 import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.Switch
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
@@ -50,6 +53,7 @@ import org.openforis.collectone.web.resources.wizard_allow_field_creation
 import org.openforis.collectone.web.resources.wizard_allow_field_creation_supporting
 import org.openforis.collectone.web.resources.wizard_also_allow_field_creation
 import org.openforis.collectone.web.resources.wizard_also_allow_field_creation_supporting
+import org.openforis.collectone.web.resources.wizard_freeform_example_preview_note
 import org.openforis.collectone.web.resources.wizard_geometry_type
 import org.openforis.collectone.web.resources.wizard_import_features_choose_file
 import org.openforis.collectone.web.resources.wizard_import_features_loaded
@@ -82,6 +86,7 @@ internal fun FreeformLayerSettings(
   actions: CreateSurveyWizardActions,
   primaryLayer: EntityDataset,
   requiresEudrGuardrail: Boolean,
+  showingExampleFeatures: Boolean = false,
 ) {
   val allowedGeometries =
     if (requiresEudrGuardrail && !uiState.eudrPlotsUnderFourHaConfirmed) {
@@ -96,6 +101,35 @@ internal fun FreeformLayerSettings(
     optionText = { stringResource(it.pluralRes) },
     onSelect = actions::updatePrimaryLayerGeometryType,
   )
+  if (showingExampleFeatures) {
+    Surface(
+      color = MaterialTheme.colorScheme.surfaceContainerLow,
+      shape = MaterialTheme.shapes.small,
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Row(
+        modifier = Modifier.padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top,
+      ) {
+        Icon(
+          Icons.Outlined.Info,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text =
+            stringResource(
+              Res.string.wizard_freeform_example_preview_note,
+              stringResource(primaryLayer.geometryType.pluralRes).lowercase(),
+            ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+  }
   Row(
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,

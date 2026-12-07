@@ -29,6 +29,7 @@ import org.openforis.collectone.map.LatLng
 internal fun seedPreviewFeaturesForFreeformLayer(
   dataset: EntityDataset,
   surveyArea: SurveyArea?,
+  exampleLabel: (Int) -> String = { "Example $it" },
 ): EntityDataset {
   val areaPoints = surveyArea?.parts?.flatten().orEmpty()
   val centerLat: Double
@@ -78,7 +79,7 @@ internal fun seedPreviewFeaturesForFreeformLayer(
       values =
         mapOf(
           dataset.keyProperty to "example_${idx + 1}",
-          dataset.labelProperty to "Example ${idx + 1}",
+          dataset.labelProperty to exampleLabel(idx + 1),
         ),
       geometry = geometry,
     )

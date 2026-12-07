@@ -456,6 +456,10 @@
   <string name="wizard_geometry_type">ປະເພດຮູບເລຂາຄະນິດ</string>
   <string name="wizard_allow_field_creation">ອະນຸຍາດໃຫ້ຜູ້ເກັບຂໍ້ມູນເພີ່ມອົງປະກອບແຜນທີ່ໃໝ່ໃນພາກສະໜາມ</string>
   <string name="wizard_allow_field_creation_supporting">ເມື່ອເປີດໃຊ້ ຜູ້ເກັບຂໍ້ມູນສາມາດປັກໝຸດ ຫຼື ເດີນຮອບຂອບເຂດແປງດິນ ເພື່ອສ້າງອົງປະກອບແຜນທີ່ໃໝ່.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">ແຜນທີ່ສະແດງຕົວຢ່າງ %1$s (ແຕ້ມດ້ວຍເສັ້ນປະ) ເພື່ອສະແດງຕົວຢ່າງສິ່ງທີ່ຜູ້ເກັບກຳຂໍ້ມູນຈະເພີ່ມຢູ່ພາກສະໜາມ. ຕົວຢ່າງເຫຼົ່ານີ້ແມ່ນເພື່ອເບິ່ງຕົວຢ່າງເທົ່ານັ້ນ ແລະ ຈະບໍ່ຖືກບັນທຶກໄວ້ໃນການສຳຫຼວດຂອງທ່ານ.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">ຕົວຢ່າງ %1$d</string>
   <string name="wizard_sample_design_title">ແບບແຜນການສຸ່ມຕົວຢ່າງທາງສະຖິຕິ ແລະ ຈຸດແປງຍ່ອຍ</string>
   <string name="wizard_sample_design_supporting">ຕັ້ງຄ່າແປງແບບຕາໜ່າງເປັນລະບົບ, ແບບສຸ່ມງ່າຍ ຫຼື ແບບສຸ່ມແບ່ງຊັ້ນ, ຮູບຮ່າງແປງ (ຈຸດ, ສີ່ຫຼ່ຽມ, ວົງມົນ) ແລະ ຕາໜ່າງຈຸດຕົວຢ່າງແປງຍ່ອຍພາຍໃນ.</string>
   <string name="wizard_import_features_title">ນຳເຂົ້າອົງປະກອບແຜນທີ່ຈາກ GeoJSON ຫຼື KML</string>

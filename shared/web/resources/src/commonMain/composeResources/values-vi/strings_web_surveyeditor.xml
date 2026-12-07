@@ -577,6 +577,10 @@
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Bản đồ</string>
+  <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
+  <string name="surveyeditor_map_example_title">Xem trước bản đồ ví dụ</string>
+  <!-- Badge shown in the map toolbar when the features on the map are illustrative examples only. -->
+  <string name="surveyeditor_map_example_badge">Chỉ là ví dụ · Không được lưu</string>
   <string name="surveyeditor_map_generated_locked">Không thể chỉnh sửa hình học được tạo tự động</string>
   <!-- Vertex progress while drawing. %1$d is the number of vertices placed, %2$d the minimum needed. -->
   <string name="surveyeditor_map_draft_vertices">%1$d / %2$d+ đỉnh</string>
@@ -599,6 +603,7 @@
   <!-- Current map zoom level, shown next to the scale bar. %1$s is the zoom level (e.g. "12.5"). -->
   <string name="surveyeditor_map_zoom_level">z %1$s</string>
   <!-- Map hints shown in a pill at the bottom of the map. -->
+  <string name="surveyeditor_map_hint_example">Chỉ là ví dụ minh họa — người thu thập dữ liệu sẽ vẽ các đối tượng thực ngoài thực địa</string>
   <string name="surveyeditor_map_hint_locked">Kéo để di chuyển • Cuộn hoặc chụm để thu phóng • Nhấp vào một lô để xem các điểm mẫu</string>
   <string name="surveyeditor_map_hint_place_point">Nhấp vào bản đồ để đặt điểm</string>
   <string name="surveyeditor_map_hint_start_line">Nhấp để bắt đầu vẽ đường</string>

@@ -599,6 +599,10 @@
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">Carte</string>
+  <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
+  <string name="surveyeditor_map_example_title">Aperçu cartographique d'exemple</string>
+  <!-- Badge shown in the map toolbar when the features on the map are illustrative examples only. -->
+  <string name="surveyeditor_map_example_badge">Exemples uniquement · Non enregistré</string>
   <string name="surveyeditor_map_generated_locked">La géométrie générée ne peut pas être modifiée</string>
   <!-- Vertex progress while drawing. %1$d is the number of vertices placed, %2$d the minimum needed. -->
   <string name="surveyeditor_map_draft_vertices">%1$d / %2$d+ sommets</string>
@@ -621,6 +625,7 @@
   <!-- Current map zoom level, shown next to the scale bar. %1$s is the zoom level (e.g. "12.5"). -->
   <string name="surveyeditor_map_zoom_level">z %1$s</string>
   <!-- Map hints shown in a pill at the bottom of the map. -->
+  <string name="surveyeditor_map_hint_example">Exemples illustratifs uniquement — les collecteurs traceront de vraies entités sur le terrain</string>
   <string name="surveyeditor_map_hint_locked">Faites glisser pour vous déplacer • Faites défiler ou pincez pour zoomer • Cliquez sur une placette pour voir ses points d’échantillonnage</string>
   <string name="surveyeditor_map_hint_place_point">Cliquez sur la carte pour placer le point</string>
   <string name="surveyeditor_map_hint_start_line">Cliquez pour commencer la ligne</string>

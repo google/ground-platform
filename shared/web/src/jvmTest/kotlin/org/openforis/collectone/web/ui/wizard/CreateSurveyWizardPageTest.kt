@@ -492,4 +492,42 @@ class CreateSurveyWizardPageTest {
 
       onAllNodesWithText(organizationHint, substring = true).assertCountEquals(0)
     }
+
+  @Test
+  fun mapFeaturesStep_freeformExamplePreviewClarifiesExamplesAreNotSaved() =
+    runDesktopComposeUiTest(width = 1280, height = 1400) {
+      val state = WebAppState(dataHolder = sampleDataHolder())
+      val wizard = state.createSurveyWizard
+      wizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      wizard.updateTitle("Freeform example preview test")
+      wizard.nextStep() // MODE_AND_PURPOSE
+      wizard.togglePurposePack("eudr_due_diligence")
+      wizard.nextStep() // SURVEY_AREA
+      wizard.nextStep() // MAP_FEATURES
+      assertEquals(CreateSurveyWizardStep.MAP_FEATURES, wizard.uiState.value.currentStep)
+      wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
+
+      setContent {
+        MaterialTheme {
+          ProvideWebSession(state) {
+            CreateSurveyWizardDestination(
+              web = state,
+              navigation = RecordingPageNavigation(),
+              onSignOut = {},
+            )
+          }
+        }
+      }
+      waitForIdle()
+
+      onNodeWithText("Example map preview").assertIsDisplayed()
+      onNodeWithText("Examples only · Not saved").assertIsDisplayed()
+      onAllNodesWithText("Generated geometry can't be edited").assertCountEquals(0)
+      onNodeWithText(
+          "Illustrative examples only — collectors will draw real features in the field"
+        )
+        .assertIsDisplayed()
+      onNodeWithText("These examples are for preview only and won't be saved", substring = true)
+        .assertIsDisplayed()
+    }
 }

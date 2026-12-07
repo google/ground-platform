@@ -472,6 +472,10 @@
   <string name="wizard_geometry_type">Tipo de geometria</string>
   <string name="wizard_allow_field_creation">Permitir que os coletores adicionem novos elementos do mapa em campo</string>
   <string name="wizard_allow_field_creation_supporting">Quando ativado, os coletores de dados podem marcar pontos ou percorrer o perímetro das parcelas para criar novos elementos do mapa.</string>
+  <!-- Info note explaining that the freeform map shows illustrative examples. %1$s: plural geometry type in lower case (e.g. "polygons"). -->
+  <string name="wizard_freeform_example_preview_note">O mapa mostra exemplos de %1$s (com contornos tracejados) para visualizar o que os coletores adicionarão em campo. Estes exemplos são apenas para prévia e não serão salvos na sua pesquisa.</string>
+  <!-- Label drawn next to an illustrative example feature on the map preview. %1$d: 1-based example number. -->
+  <string name="wizard_freeform_example_label">Exemplo %1$d</string>
   <string name="wizard_sample_design_title">Desenho amostral estatístico e pontos de subparcela</string>
   <string name="wizard_sample_design_supporting">Configure parcelas em grade sistemática, aleatórias simples ou aleatórias estratificadas, o formato da parcela (ponto, quadrado, círculo) e as grades internas de pontos amostrais de subparcela.</string>
   <string name="wizard_import_features_title">Importar elementos do mapa de GeoJSON ou KML</string>

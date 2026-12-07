@@ -48,9 +48,21 @@ internal const val LAYER_EDITOR_SELECTED = "selected"
 
 internal const val LAYER_EDITOR_CENTROIDS_SOURCE = "layer-editor-centroids"
 
+/** Dash pattern applied to illustrative example lines and polygon outlines. */
+internal val EXAMPLE_PREVIEW_DASH_PATTERN = listOf(4f, 3f)
+
+private const val EXAMPLE_FILL_OPACITY_SCALE = 0.45f
+private const val EXAMPLE_MAX_FILL_OPACITY = 0.16f
+private const val EXAMPLE_LINE_OPACITY = 0.8f
+private const val EXAMPLE_CENTROID_ALPHA = 0.55f
+
 /**
  * What [InteractiveLayerMapCard] draws with the map's style layers: every row of [dataset] as a
  * feature styled like the layer, with the [selectedRow] haloed and on top.
+ *
+ * When [isExamplePreview] is true, features are rendered in a softer placeholder style (dashed
+ * lines, lighter fills, and dashed translucent pins) so they are unmistakably illustrative examples
+ * rather than saved survey features.
  *
  * Non-point features also emit a centroid point in [LAYER_EDITOR_CENTROIDS_SOURCE] rendered with a
  * [MapLayer.Circle] so small polygons (such as 30 m × 30 m sample plots spaced across a region or
@@ -62,6 +74,7 @@ internal fun layerEditorContent(
   selectedRow: String?,
   layerColor: Color,
   basemap: Basemap,
+  isExamplePreview: Boolean = false,
 ): MapContent {
   val sortedRows = dataset.rows.sortedBy { it.key == selectedRow }
   val features = sortedRows.mapNotNull { row ->
@@ -89,8 +102,8 @@ internal fun layerEditorContent(
   val iconName = dataset.style.iconName
   val pin =
     MapIcon(
-      AppPin.iconId(pinColor, iconName, isPending = false),
-      AppPin.svg(pinColor, iconName, isPending = false),
+      AppPin.iconId(pinColor, iconName, isPending = isExamplePreview),
+      AppPin.svg(pinColor, iconName, isPending = isExamplePreview),
     )
   return MapContent(
     basemap = basemap,
@@ -99,7 +112,7 @@ internal fun layerEditorContent(
         GeoJsonSource(LAYER_EDITOR_SOURCE, features),
         GeoJsonSource(LAYER_EDITOR_CENTROIDS_SOURCE, centroidFeatures),
       ),
-    layers = layerEditorStyleLayers(dataset, layerColor, pin),
+    layers = layerEditorStyleLayers(dataset, layerColor, pin, isExamplePreview),
     icons = listOf(pin),
   )
 }
@@ -112,20 +125,34 @@ private fun layerEditorStyleLayers(
   dataset: EntityDataset,
   layerColor: Color,
   pin: MapIcon,
+  isExamplePreview: Boolean,
 ): List<MapLayer> {
   val stroke = dataset.style.strokeWidth.toFloat().dp
   val src = LAYER_EDITOR_SOURCE
   val points = FeatureFilter.GeometryTypeIs(GeometryType.POINT)
   val notPoints = FeatureFilter.Not(points)
   val isSelected = FeatureFilter.Equals(LAYER_EDITOR_SELECTED, "true")
-  val casing = Color.Black.copy(alpha = 0.35f)
+  val casing =
+    if (isExamplePreview) Color.White.copy(alpha = 0.7f) else Color.Black.copy(alpha = 0.35f)
   val halo = Color.White.copy(alpha = 0.9f)
+  val fillOpacity =
+    if (isExamplePreview) {
+      (dataset.style.fillOpacity.toFloat() * EXAMPLE_FILL_OPACITY_SCALE).coerceAtMost(
+        EXAMPLE_MAX_FILL_OPACITY
+      )
+    } else {
+      dataset.style.fillOpacity.toFloat()
+    }
+  val dashPattern = if (isExamplePreview) EXAMPLE_PREVIEW_DASH_PATTERN else null
+  val lineOpacity = if (isExamplePreview) EXAMPLE_LINE_OPACITY else 1f
+  val centroidColor =
+    if (isExamplePreview) layerColor.copy(alpha = EXAMPLE_CENTROID_ALPHA) else layerColor
   return listOf(
     MapLayer.Fill(
       id = "layer-editor-fill",
       sourceId = src,
       color = StyleValue.Constant(layerColor),
-      opacity = StyleValue.Constant(dataset.style.fillOpacity.toFloat()),
+      opacity = StyleValue.Constant(fillOpacity),
     ),
     MapLayer.Line(
       id = "layer-editor-halo",
@@ -140,6 +167,8 @@ private fun layerEditorStyleLayers(
       filter = notPoints,
       color = StyleValue.Constant(casing),
       width = StyleValue.Constant(stroke + 2.dp),
+      dashPattern = dashPattern,
+      opacity = StyleValue.Constant(lineOpacity),
     ),
     MapLayer.Line(
       id = "layer-editor-line",
@@ -147,11 +176,13 @@ private fun layerEditorStyleLayers(
       filter = notPoints,
       color = StyleValue.Constant(layerColor),
       width = StyleValue.Constant(stroke),
+      dashPattern = dashPattern,
+      opacity = StyleValue.Constant(lineOpacity),
     ),
     MapLayer.Circle(
       id = "layer-editor-centroid",
       sourceId = LAYER_EDITOR_CENTROIDS_SOURCE,
-      color = StyleValue.Constant(layerColor),
+      color = StyleValue.Constant(centroidColor),
       radius = StyleValue.Match(LAYER_EDITOR_SELECTED, mapOf("true" to 6.dp), 4.dp),
       strokeColor = StyleValue.Constant(Color.White),
       strokeWidth = 1.5.dp,

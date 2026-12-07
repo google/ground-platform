@@ -577,6 +577,10 @@
   <!-- Interactive layer map (InteractiveLayerMap.kt). -->
   <!-- Title of the map card in the map layer and survey area editors. -->
   <string name="surveyeditor_map_title">แผนที่</string>
+  <!-- Title of the map card when displaying illustrative example features instead of saved data. -->
+  <string name="surveyeditor_map_example_title">ตัวอย่างแผนที่</string>
+  <!-- Badge shown in the map toolbar when the features on the map are illustrative examples only. -->
+  <string name="surveyeditor_map_example_badge">ตัวอย่างเท่านั้น · ไม่ได้บันทึก</string>
   <string name="surveyeditor_map_generated_locked">ไม่สามารถแก้ไขรูปทรงเรขาคณิตที่สร้างขึ้นได้</string>
   <!-- Vertex progress while drawing. %1$d is the number of vertices placed, %2$d the minimum needed. -->
   <string name="surveyeditor_map_draft_vertices">%1$d / %2$d+ จุดยอด</string>
@@ -599,6 +603,7 @@
   <!-- Current map zoom level, shown next to the scale bar. %1$s is the zoom level (e.g. "12.5"). -->
   <string name="surveyeditor_map_zoom_level">z %1$s</string>
   <!-- Map hints shown in a pill at the bottom of the map. -->
+  <string name="surveyeditor_map_hint_example">เป็นเพียงตัวอย่างประกอบเท่านั้น — ผู้เก็บข้อมูลจะวาดฟีเจอร์จริงในภาคสนาม</string>
   <string name="surveyeditor_map_hint_locked">ลากเพื่อเลื่อน • เลื่อนเมาส์หรือบีบนิ้วเพื่อซูม • คลิกแปลงเพื่อดูจุดตัวอย่าง</string>
   <string name="surveyeditor_map_hint_place_point">คลิกแผนที่เพื่อวางจุด</string>
   <string name="surveyeditor_map_hint_start_line">คลิกเพื่อเริ่มเส้น</string>
