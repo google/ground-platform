@@ -37,6 +37,7 @@ import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.EarthEngineValueClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
+import org.openforis.collectone.server.media.MediaStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.NoopInviteNotifier
 import org.openforis.collectone.server.messaging.NoopSurveyTopicNotifier
@@ -109,6 +110,7 @@ private constructor(
     val inviteNotifier: InviteNotifier,
     val entityEnricher: EntityEnricher,
     val geoIdRegistrar: GeoIdRegistrar,
+    val mediaStore: MediaStore?,
   )
 
   constructor(
@@ -121,9 +123,11 @@ private constructor(
     entityEnricher: EntityEnricher = NoopEntityEnricher,
     geoIdRegistrar: GeoIdRegistrar = NoopGeoIdRegistrar,
     defaultMobileClientVersionPolicy: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
+    /** Where submission media is kept; null leaves the media transfer RPCs unimplemented. */
+    mediaStore: MediaStore? = null,
   ) : this(
     store,
-    Collaborators(topicNotifier, inviteNotifier, entityEnricher, geoIdRegistrar),
+    Collaborators(topicNotifier, inviteNotifier, entityEnricher, geoIdRegistrar, mediaStore),
     earthEngineTileClient,
     imageryAnalytics,
     SyncLists { store.dataEpoch },
@@ -149,6 +153,7 @@ private constructor(
       collaborators.topicNotifier,
       collaborators.entityEnricher,
       collaborators.geoIdRegistrar,
+      collaborators.mediaStore,
     ),
     GeoDataServiceImpl(store, earthEngineTileClient, imageryAnalytics),
     ClientVersionServiceImpl(store, defaultMobileClientVersionPolicy),

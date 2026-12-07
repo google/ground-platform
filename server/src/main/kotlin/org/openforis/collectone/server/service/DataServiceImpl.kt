@@ -52,6 +52,8 @@ import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.data.changedAfter
+import org.openforis.collectone.server.media.MediaStore
+import org.openforis.collectone.server.media.MediaTransfers
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
@@ -65,7 +67,10 @@ internal class DataServiceImpl(
   private val topicNotifier: SurveyTopicNotifier,
   private val entityEnricher: EntityEnricher = NoopEntityEnricher,
   private val geoIdRegistrar: GeoIdRegistrar = NoopGeoIdRegistrar,
+  /** Where submission media is kept, or null when the server has no media storage. */
+  mediaStore: MediaStore? = null,
 ) : DataServiceServer {
+  private val mediaTransfers = mediaStore?.let(::MediaTransfers)
   private val plotLocks = PlotLocks(store, topicNotifier)
   private val reports = DataReports(store, syncLists)
 
@@ -381,14 +386,16 @@ internal class DataServiceImpl(
     request: PrepareMediaUploadRequest
   ): PrepareMediaUploadResponse {
     store.requireSurveyRole(request.survey_id, SurveyRole.DATA_COLLECTOR)
-    throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
+    val transfers = mediaTransfers ?: throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
+    return transfers.prepareUpload(request)
   }
 
   override suspend fun GetMediaDownloadUrl(
     request: GetMediaDownloadUrlRequest
   ): GetMediaDownloadUrlResponse {
     store.requireSurveyRole(request.survey_id, SurveyRole.VIEWER)
-    throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
+    val transfers = mediaTransfers ?: throw UnsupportedOperationException(MEDIA_STORAGE_UNAVAILABLE)
+    return transfers.downloadUrl(request)
   }
 
   override suspend fun RecordImpactEvents(request: RecordImpactEventsRequest) =
@@ -422,7 +429,7 @@ internal class DataServiceImpl(
   }
 }
 
-private const val MEDIA_STORAGE_UNAVAILABLE = "Media storage isn't available yet"
+private const val MEDIA_STORAGE_UNAVAILABLE = "This server has no media storage"
 
 private data class AppliedDataMutations(
   val results: List<Pair<DataMutationResult, Boolean>>,

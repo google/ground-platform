@@ -15,6 +15,7 @@ package org.openforis.collectone.server.app
 
 import com.linecorp.armeria.server.Server
 import kotlinx.coroutines.runBlocking
+import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.service.UserDataBackend
 import org.slf4j.LoggerFactory
 
@@ -45,6 +46,7 @@ constructor(
       entityEnricher = collaborators.entityEnricher,
       geoIdRegistrar = collaborators.geoIdRegistrar,
       defaultMobileClientVersionPolicy = config.mobileClientVersion,
+      mediaStore = collaborators.mediaStore,
     )
 
   private val trashPurge = TrashPurgeJob(backend)
@@ -60,6 +62,7 @@ constructor(
       dataResetEnabled = config.debugResetEnabled,
       rpcParallelism = config.rpcParallelism,
       publicWebUrl = config.email.publicWebUrl,
+      localMediaStore = collaborators.mediaStore as? LocalMediaStore,
     )
 
   /** The port the server listens on, once [start]ed. */
@@ -109,6 +112,12 @@ constructor(
           "enabled (${config.whisp.apiUrl}, prefix=${config.whisp.prefix})"
         } else {
           "disabled (WHISP_API_KEY unset)"
+        },
+      "Media storage: " +
+        when {
+          config.media.bucket.isNotEmpty() -> "gs://${config.media.bucket}/${config.media.prefix}"
+          config.media.localDirectory.isNotEmpty() -> "local (${config.media.localDirectory})"
+          else -> "none (MEDIA_BUCKET and MEDIA_LOCAL_DIR unset)"
         },
     )
 

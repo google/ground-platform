@@ -16,9 +16,12 @@ package org.openforis.collectone.server.service
 import com.squareup.wire.ofEpochSecond
 import io.grpc.Status
 import io.grpc.StatusException
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import openforis.collectone.v1.data.EntityRecord
@@ -44,6 +47,7 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
 import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.web.StatusMapper
 
 /**
@@ -163,6 +167,61 @@ class DataReportsTest {
 
     assertEquals(emptyList(), response.events)
     assertEquals(emptyList(), backend.ListImpactEvents(ListImpactEventsRequest()).events)
+  }
+
+  @Test
+  fun withMediaStorage_aCollectorUploads_andAViewerDownloadsOnceItHasArrived() = runTest {
+    val directory = Files.createTempDirectory("collect-one-media-rpcs")
+    try {
+      val media = LocalMediaStore(directory, "http://localhost:1")
+      val backend = UserDataBackend(InMemoryUserDataStore(seed), mediaStore = media)
+      val sha = "ab".repeat(32)
+      val upload =
+        PrepareMediaUploadRequest(
+          survey_id = SURVEY,
+          sha256_hash = sha,
+          mime_type = "image/jpeg",
+          byte_size = 4,
+        )
+      val download = GetMediaDownloadUrlRequest(survey_id = SURVEY, media_uri = "")
+
+      assertDenied { asCaller(VIEWER) { backend.PrepareMediaUpload(upload) } }
+      val prepared = asCaller(COLLECTOR) { backend.PrepareMediaUpload(upload) }
+      assertFalse(prepared.already_exists)
+      assertTrue(
+        prepared.upload_url.startsWith("http://localhost:1/media/objects/surveys/$SURVEY/")
+      )
+      // Not there yet.
+      val notFound =
+        assertFailsWith<StatusException> {
+          asCaller(VIEWER) {
+            backend.GetMediaDownloadUrl(download.copy(media_uri = prepared.media_uri))
+          }
+        }
+      assertEquals(Status.Code.NOT_FOUND, notFound.status.code)
+
+      // The client uploads to the URL; here the object is put in place directly.
+      val file = directory.resolve("surveys/$SURVEY/$sha")
+      Files.createDirectories(file.parent)
+      Files.writeString(file, "jpeg")
+
+      assertTrue(asCaller(COLLECTOR) { backend.PrepareMediaUpload(upload) }.already_exists)
+      val url =
+        asCaller(VIEWER) {
+          backend.GetMediaDownloadUrl(download.copy(media_uri = prepared.media_uri))
+        }
+      assertTrue(url.download_url.startsWith("http://localhost:1/media/objects/surveys/$SURVEY/"))
+      // A role on this survey doesn't reach another survey's media.
+      assertFailsWith<IllegalArgumentException> {
+        asCaller(VIEWER) {
+          backend.GetMediaDownloadUrl(
+            download.copy(media_uri = media.uriOf("surveys/$OTHER_SURVEY/$sha"))
+          )
+        }
+      }
+    } finally {
+      directory.toFile().deleteRecursively()
+    }
   }
 
   @Test

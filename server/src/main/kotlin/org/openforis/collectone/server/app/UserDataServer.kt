@@ -40,6 +40,7 @@ import org.openforis.collectone.server.debug.MessagesDebugWebService
 import org.openforis.collectone.server.debug.RpcCallRecorder
 import org.openforis.collectone.server.debug.SpannerDebug
 import org.openforis.collectone.server.debug.SpannerDebugWebService
+import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.messaging.MessageLogRecorder
 import org.openforis.collectone.server.service.UserDataBackend
 import org.openforis.collectone.server.web.BalloonAuthStore
@@ -54,6 +55,9 @@ const val DEFAULT_RPC_PARALLELISM = 8
 
 /** The most RPC handlers `RPC_PARALLELISM` may let run at once in one instance. */
 const val MAX_RPC_PARALLELISM = 64
+
+/** How long an upload to or download from a local media store may take. */
+private const val LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS = 10 * 60 * 1000L
 
 /**
  * Builds the HTTP server for Collect One.
@@ -73,6 +77,9 @@ const val MAX_RPC_PARALLELISM = 64
  * With [dataResetEnabled] (development only, independent of [debugUiEnabled]), `POST /debug/reset`
  * also restores the store's initial data, as tests that change data need between runs.
  *
+ * With a [LocalMediaStore] (servers without cloud storage), it also serves the store's objects
+ * under `/media/objects/`, at the signed URLs the store hands out.
+ *
  * Up to `rpcParallelism` RPC handlers run at once in this instance (`RPC_PARALLELISM`). Stopping
  * the server cancels the handlers that are still running.
  */
@@ -88,6 +95,7 @@ object UserDataServer {
     dataResetEnabled: Boolean = false,
     rpcParallelism: Int = DEFAULT_RPC_PARALLELISM,
     publicWebUrl: String = "",
+    localMediaStore: LocalMediaStore? = null,
   ): Server {
     require(rpcParallelism in 1..MAX_RPC_PARALLELISM) {
       "rpcParallelism must be from 1 to $MAX_RPC_PARALLELISM, not $rpcParallelism"
@@ -158,6 +166,7 @@ object UserDataServer {
         .service("/client-errors", ClientErrorWebService.decoratedService())
         .serverListener(ServerListener.builder().whenStopped { scope.cancel() }.build())
     registerBalloonServices(server, backend, authenticator, scope, publicWebUrl)
+    localMediaStore?.let { registerLocalMediaStore(server, it) }
     if (debugUiEnabled) {
       registerDebugUiServices(server, rpcRecorder, messageLogRecorder, spannerDebug)
     }
@@ -168,6 +177,17 @@ object UserDataServer {
       )
     }
     return server.build()
+  }
+
+  /** Serves [store]'s objects under `/media/objects/`. */
+  private fun registerLocalMediaStore(server: ServerBuilder, store: LocalMediaStore) {
+    // Uploads are far larger than the server's default request limit, and may take a while.
+    server
+      .route()
+      .pathPrefix(LocalMediaStore.PATH_PREFIX)
+      .maxRequestLength(LocalMediaStore.MAX_UPLOAD_BYTES)
+      .requestTimeoutMillis(LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS)
+      .build(store.httpService)
   }
 
   private fun registerDebugUiServices(

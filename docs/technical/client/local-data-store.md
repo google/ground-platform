@@ -243,9 +243,10 @@ has to fit in memory (`MediaContent` in `shared/core`).
     form stays open with a notice. A directory without a manifest is a save
     that didn't finish and reads as no media.
 -   **Kept until uploaded**: the media stays on the device across restarts
-    and after the submission's record has synced, because nothing uploads
-    media to the server yet (`PrepareMediaUpload` is a stub); until an
-    uploader exists, the device holds the only copy. `delete(submissionId)`
+    and after the submission's record has synced, because the apps don't
+    upload media yet (the server can store it: `PrepareMediaUpload` hands
+    out signed upload URLs when it has media storage); until an uploader
+    exists, the device holds the only copy. `delete(submissionId)`
     is there for it, and for deleting a submission, which the apps can't do
     yet.
 -   **Deleted with the account's sync state**: like the outbox, the media

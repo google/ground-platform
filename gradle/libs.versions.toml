@@ -104,6 +104,7 @@ firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", ve
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
 google-cloud-libraries-bom = { module = "com.google.cloud:libraries-bom", version.ref = "google-cloud-libraries" }
 google-cloud-spanner = { module = "com.google.cloud:google-cloud-spanner" }
+google-cloud-storage = { module = "com.google.cloud:google-cloud-storage" }
 google-common-protos = { module = "com.google.api.grpc:proto-google-common-protos", version.ref = "google-common-protos" }
 google-identity-googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "google-identity-googleid" }
 grpc-okhttp = { module = "io.grpc:grpc-okhttp", version.ref = "grpc" }

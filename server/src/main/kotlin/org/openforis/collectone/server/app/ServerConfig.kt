@@ -50,6 +50,7 @@ internal data class ServerConfig(
   val agStack: AgStackConfig = AgStackConfig(),
   val earthEngine: EarthEngineSettings = EarthEngineSettings(),
   val mobileClientVersion: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
+  val media: MediaConfig = MediaConfig(),
 ) {
   companion object {
     /**
@@ -123,10 +124,40 @@ internal data class ServerConfig(
             minRequiredVersion = setting("MIN_REQUIRED_MOBILE_VERSION"),
             updateUrl = setting("MOBILE_UPDATE_URL"),
           ),
+        media =
+          MediaConfig(
+            bucket = env("MEDIA_BUCKET")?.trim().orEmpty(),
+            prefix =
+              env("MEDIA_PREFIX")?.trim()?.trim('/')?.takeIf { it.isNotEmpty() }
+                ?: MediaConfig.DEFAULT_PREFIX,
+            localDirectory = env("MEDIA_LOCAL_DIR")?.trim().orEmpty(),
+            publicServerUrl = env("PUBLIC_SERVER_URL")?.trim()?.trimEnd('/').orEmpty(),
+          ),
       )
     }
 
     private const val DEFAULT_PORT = 8080
+  }
+}
+
+/**
+ * Where the media of submissions is kept:
+ * - `MEDIA_BUCKET` names a Cloud Storage bucket; objects go under `MEDIA_PREFIX` in it (by default
+ *   [DEFAULT_PREFIX]), so the bucket can hold other data too.
+ * - Otherwise `MEDIA_LOCAL_DIR` names a directory of the server's disk, for local development and
+ *   tests; clients reach its objects through this server at `PUBLIC_SERVER_URL` (by default
+ *   `http://localhost:<port>`).
+ * - With neither, the server has no media storage and the media transfer RPCs answer
+ *   `UNIMPLEMENTED`.
+ */
+internal data class MediaConfig(
+  val bucket: String = "",
+  val prefix: String = DEFAULT_PREFIX,
+  val localDirectory: String = "",
+  val publicServerUrl: String = "",
+) {
+  companion object {
+    const val DEFAULT_PREFIX = "collect-one/media"
   }
 }
 

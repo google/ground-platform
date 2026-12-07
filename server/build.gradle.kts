@@ -36,6 +36,8 @@ dependencies {
   // client's OpenTelemetry spans to show database operations.
   implementation(platform(libs.google.cloud.libraries.bom))
   implementation(libs.google.cloud.spanner)
+  // Cloud Storage, where the media of submissions is kept and signed URLs come from.
+  implementation(libs.google.cloud.storage)
   implementation(platform(libs.opentelemetry.bom))
   implementation(libs.opentelemetry.sdk)
   implementation(libs.slf4j.api)

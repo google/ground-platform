@@ -18,8 +18,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.messaging.InviteEmailTemplates
 import org.openforis.collectone.server.messaging.OutboundEmail
 
@@ -161,6 +163,42 @@ class ServerConfigTest {
       setOf("ana@example.org"),
       ServerConfig.from({ null }, builtInAdminEmails = "ana@example.org").adminEmails,
     )
+  }
+
+  @Test
+  fun withoutMediaSettings_thereIsNoMediaStorage() {
+    assertEquals(MediaConfig(), config().media)
+    assertNull(mediaStore(config().media, port = 8080))
+  }
+
+  @Test
+  fun aMediaBucket_selectsCloudStorageUnderThePrefix() {
+    val media = config("MEDIA_BUCKET" to " example.appspot.com ").media
+
+    assertEquals("example.appspot.com", media.bucket)
+    assertEquals("collect-one/media", media.prefix)
+    assertEquals(
+      "other/place",
+      config("MEDIA_BUCKET" to "b", "MEDIA_PREFIX" to "/other/place/").media.prefix,
+    )
+  }
+
+  @Test
+  fun aMediaDirectory_selectsTheLocalStore_reachedThroughThisServer() {
+    val media = config("MEDIA_LOCAL_DIR" to "/tmp/collect-one-media").media
+
+    val store = assertIs<LocalMediaStore>(mediaStore(media, port = 8123))
+    assertEquals("local-media://surveys/s/h", store.uriOf("surveys/s/h"))
+    val url = kotlinx.coroutines.runBlocking { store.downloadUrl("surveys/s/h") }
+    assertTrue(url.startsWith("http://localhost:8123/media/objects/surveys/s/h?"), url)
+    val public =
+      mediaStore(
+        config("MEDIA_LOCAL_DIR" to "/tmp/m", "PUBLIC_SERVER_URL" to "https://dev.example.org/")
+          .media,
+        port = 8123,
+      )
+    val publicUrl = kotlinx.coroutines.runBlocking { public!!.downloadUrl("surveys/s/h") }
+    assertTrue(publicUrl.startsWith("https://dev.example.org/media/objects/"), publicUrl)
   }
 
   @Test

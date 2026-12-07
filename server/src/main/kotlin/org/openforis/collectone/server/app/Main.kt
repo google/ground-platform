@@ -72,6 +72,13 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   and the project fall back to the system property of the same name, then to the value in
  *   `local.properties` when the server was built. Without a key, the Earth Engine RPCs fail with
  *   `UNAVAILABLE`.
+ * - `MEDIA_BUCKET`, `MEDIA_PREFIX`: the Cloud Storage bucket that keeps the media of submissions,
+ *   and the prefix of its objects in it (`collect-one/media` by default). Clients upload and
+ *   download through signed URLs, which the server's service account must be allowed to sign.
+ * - `MEDIA_LOCAL_DIR`, `PUBLIC_SERVER_URL`: without a bucket, a directory of the server's disk that
+ *   keeps the media instead (local development and tests), and the URL clients reach this server at
+ *   (`http://localhost:<port>` by default). With neither a bucket nor a directory, the media
+ *   transfer RPCs answer `UNIMPLEMENTED`.
  * - `LATEST_MOBILE_VERSION`, `MIN_REQUIRED_MOBILE_VERSION`, `MOBILE_UPDATE_URL`: the mobile client
  *   version policy served until an administrator saves one: the newest version, the oldest one
  *   still accepted, and where to get an update.

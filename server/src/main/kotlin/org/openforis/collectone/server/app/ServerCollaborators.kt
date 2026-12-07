@@ -14,6 +14,7 @@
 package org.openforis.collectone.server.app
 
 import java.net.URI
+import java.nio.file.Path
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.EmailPasslist
@@ -28,6 +29,9 @@ import org.openforis.collectone.server.geo.EarthEngineValueClient
 import org.openforis.collectone.server.geo.HttpAgStackRegistryClient
 import org.openforis.collectone.server.geo.HttpWhispClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
+import org.openforis.collectone.server.media.GcsMediaStore
+import org.openforis.collectone.server.media.LocalMediaStore
+import org.openforis.collectone.server.media.MediaStore
 import org.openforis.collectone.server.messaging.BrevoHttpEmailSender
 import org.openforis.collectone.server.messaging.DebouncedSurveyTopicNotifier
 import org.openforis.collectone.server.messaging.EmailInviteNotifier
@@ -60,6 +64,8 @@ internal class ServerCollaborators(
   val earthEngineTiles: EarthEngineTileClient,
   val imageryAnalytics: ImageryAnalytics,
   val authenticator: Authenticator,
+  /** Where submission media is kept, or null when the server has no media storage. */
+  val mediaStore: MediaStore? = null,
 ) {
   companion object {
     /** The collaborators [inputs] select, working on [store]. */
@@ -88,12 +94,25 @@ internal class ServerCollaborators(
             earthEngineTiles,
           ),
         authenticator = authenticator(config, inputs.passlist),
+        mediaStore = mediaStore(config.media, config.port),
       )
     }
   }
 }
 
 private val logger = LoggerFactory.getLogger(ServerCollaborators::class.java)
+
+/** The media store [media] selects (see [MediaConfig]), for a server listening on [port]. */
+internal fun mediaStore(media: MediaConfig, port: Int): MediaStore? =
+  when {
+    media.bucket.isNotEmpty() -> GcsMediaStore(media.bucket, media.prefix)
+    media.localDirectory.isNotEmpty() ->
+      LocalMediaStore(
+        directory = Path.of(media.localDirectory),
+        serverUrl = media.publicServerUrl.ifEmpty { "http://localhost:$port" },
+      )
+    else -> null
+  }
 
 internal fun entityEnricher(
   store: UserDataStore,
