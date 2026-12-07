@@ -179,8 +179,9 @@ export function onHttpsRequestAsync(
             try {
               await invokeCallbackAsync(callback, req, res, idToken);
             } catch (error) {
-              // invokeCallbackAsync has already sent the error response.
-              console.error(error);
+              // invokeCallbackAsync has already sent the error response. Most
+              // are 4xx, and exceptions were already logged as errors.
+              console.warn(error);
             }
           })
       )
