@@ -316,13 +316,15 @@ class TimeSeriesViewModel(
   }
 
   /** [block]'s result as [Loadable.Loaded], or the reason it failed; cancellation propagates. */
-  private suspend fun <T> loadCatching(block: suspend () -> T): Loadable<T> =
-    try {
-      Loadable.Loaded(block())
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      PlotImageryRepository.failure(e)
+  private suspend fun <T> loadCatching(block: suspend () -> T): Loadable<T> = runCatching {
+    Loadable.Loaded(block())
+  }
+    .getOrElse { error ->
+      when (error) {
+        is CancellationException -> throw error
+        is Exception -> PlotImageryRepository.failure(error)
+        else -> throw error
+      }
     }
 
   companion object {
