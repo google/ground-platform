@@ -45,7 +45,7 @@ function toGeoJsonPoint(pb: Pb.IPoint): Point {
 function toGeoJsonPosition(coordinates: Pb.ICoordinates): Position {
   // 0 is a valid coordinate (the equator or the prime meridian).
   if (coordinates.longitude == null || coordinates.latitude == null)
-    throw new Error('Invalid Point: coordinates missing');
+    throw new Error('Invalid position: coordinates missing');
   return [coordinates.longitude, coordinates.latitude];
 }
 
