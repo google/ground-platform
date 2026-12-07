@@ -27,6 +27,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.MapConfig
@@ -218,15 +222,17 @@ class ServerApplicationTest {
   fun close_cancelsTheImageryComputations() {
     val inputs = inputs()
     val store = InMemoryUserDataStore(inputs.seed)
-    val collaborators = ServerCollaborators.from(inputs, store)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val collaborators = ServerCollaborators.from(inputs, store, scope = appScope)
     val application =
-      ServerApplication(inputs, ServerDatabase(store, "in memory"), collaborators).also {
+      ServerApplication(inputs, ServerDatabase(store, "in memory"), collaborators, appScope).also {
         application = it
       }
     application.start()
 
     application.close()
 
+    assertFalse(appScope.isActive)
     assertFailsWith<CancellationException> {
       runBlocking {
         collaborators.imageryAnalytics.sceneTileUrl(

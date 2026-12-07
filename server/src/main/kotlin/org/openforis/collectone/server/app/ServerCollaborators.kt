@@ -15,6 +15,9 @@ package org.openforis.collectone.server.app
 
 import java.net.URI
 import java.nio.file.Path
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.EmailPasslist
@@ -68,8 +71,12 @@ internal class ServerCollaborators(
   val mediaStore: MediaStore? = null,
 ) {
   companion object {
-    /** The collaborators [inputs] select, working on [store]. */
-    fun from(inputs: ServerInputs, store: UserDataStore): ServerCollaborators {
+    /** The collaborators [inputs] select, working on [store] under [scope]. */
+    fun from(
+      inputs: ServerInputs,
+      store: UserDataStore,
+      scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    ): ServerCollaborators {
       val config = inputs.config
       val topicNotifier = topicNotifier(config)
       val messageLog = MessageLogRecorder()
@@ -92,6 +99,7 @@ internal class ServerCollaborators(
           ImageryAnalytics(
             EarthEngineValueClient.fromSettings(config.earthEngine),
             earthEngineTiles,
+            scope = scope,
           ),
         authenticator = authenticator(config, inputs.passlist),
         mediaStore = mediaStore(config.media, config.port),

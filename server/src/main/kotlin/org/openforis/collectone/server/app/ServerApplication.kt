@@ -14,6 +14,10 @@
 package org.openforis.collectone.server.app
 
 import com.linecorp.armeria.server.Server
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.server.media.LocalMediaStore
@@ -37,6 +41,7 @@ constructor(
   private val inputs: ServerInputs,
   private val database: ServerDatabase,
   private val collaborators: ServerCollaborators,
+  private val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : AutoCloseable {
   private val config = inputs.config
 
@@ -173,13 +178,21 @@ constructor(
     collaborators.entityEnricher.close()
     server.stop().join()
     collaborators.imageryAnalytics.close()
+    applicationScope.cancel()
     database.close()
   }
 
   companion object {
     /** The server over [database], with the collaborators [inputs] select. */
-    fun create(inputs: ServerInputs, database: ServerDatabase): ServerApplication =
-      ServerApplication(inputs, database, ServerCollaborators.from(inputs, database.store))
+    fun create(inputs: ServerInputs, database: ServerDatabase): ServerApplication {
+      val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+      return ServerApplication(
+        inputs,
+        database,
+        ServerCollaborators.from(inputs, database.store, scope = applicationScope),
+        applicationScope = applicationScope,
+      )
+    }
 
     private fun enabledText(enabled: Boolean) = if (enabled) "enabled" else "disabled"
   }

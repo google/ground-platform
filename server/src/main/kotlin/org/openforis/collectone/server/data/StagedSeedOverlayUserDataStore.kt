@@ -64,17 +64,53 @@ private constructor(
     var requiresPrimaryWrite = false
     primary.read { p ->
       overlay.readSync { o ->
-        val probe = ProbeDryRunWriter(p, o) { requiresPrimaryWrite = true }
+        val probe =
+          OverlayRoutingWriter(
+            p = p,
+            o = o,
+            now = maxInstant(p.snapshotTimestamp, o.snapshotTimestamp),
+            strategy =
+              WriteStrategy(
+                overlay = {},
+                primary = { requiresPrimaryWrite = true },
+                user = {},
+              ),
+          )
         runCatching { block(probe) }
       }
     }
     if (!requiresPrimaryWrite) {
       return primary.read { p ->
-        overlay.writeSync { o -> block(ProbeWriter(p, o) {}) }
+        overlay.writeSync { o ->
+          block(
+            OverlayRoutingWriter(
+              p = p,
+              o = o,
+              now = o.now,
+              strategy = WriteStrategy(overlay = { o.it() }, primary = {}, user = { o.it() }),
+            )
+          )
+        }
       }
     }
     return primary.write { pTx ->
-      overlay.writeSync { oTx -> block(RoutingWriter(pTx, oTx)) }.value
+      overlay
+        .writeSync { oTx ->
+          block(
+            OverlayRoutingWriter(
+              p = pTx,
+              o = oTx,
+              now = pTx.now,
+              strategy =
+                WriteStrategy(
+                  overlay = { oTx.it() },
+                  primary = { pTx.it() },
+                  user = { pTx.it() },
+                ),
+            )
+          )
+        }
+        .value
     }
   }
 
@@ -263,191 +299,60 @@ private constructor(
           scope == "libraries/$id"
       }
 
-  private inner class ProbeDryRunWriter(
+  private class WriteStrategy(
+    val overlay: (UserDataWriter.() -> Unit) -> Unit,
+    val primary: (UserDataWriter.() -> Unit) -> Unit,
+    val user: (UserDataWriter.() -> Unit) -> Unit,
+  )
+
+  private inner class OverlayRoutingWriter(
     p: UserDataReader,
     o: UserDataReader,
-    private val onPrimaryWrite: () -> Unit,
+    override val now: Instant,
+    private val strategy: WriteStrategy,
   ) : MergedReader(p, o), UserDataWriter {
-    override val now: Instant = snapshotTimestamp
-
-    override fun putOrganization(organization: Organization) {
-      if (organization.organization_id !in overlayOrganizationIds) onPrimaryWrite()
+    private fun route(toOverlay: Boolean, write: UserDataWriter.() -> Unit) {
+      if (toOverlay) strategy.overlay(write) else strategy.primary(write)
     }
 
-    override fun putLibrary(library: OrganizationLibraryRecord) {
-      if (library.organization_id !in overlayOrganizationIds) onPrimaryWrite()
-    }
+    override fun putOrganization(organization: Organization) =
+      route(organization.organization_id in overlayOrganizationIds) {
+        putOrganization(organization)
+      }
 
-    override fun putSurvey(survey: SurveyDef) {
-      if (survey.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putLibrary(library: OrganizationLibraryRecord) =
+      route(library.organization_id in overlayOrganizationIds) { putLibrary(library) }
 
-    override fun putSurveyRevision(survey: SurveyDef) {
-      if (survey.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putSurvey(survey: SurveyDef) =
+      route(survey.survey_id in overlaySurveyIds) { putSurvey(survey) }
 
-    override fun purgeSurvey(tombstone: SurveyDef) {
-      if (tombstone.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putSurveyRevision(survey: SurveyDef) =
+      route(survey.survey_id in overlaySurveyIds) { putSurveyRevision(survey) }
 
-    override fun putWorkingCopy(surveyId: String, workingCopy: SurveyDef?) {
-      if (surveyId !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun purgeSurvey(tombstone: SurveyDef) =
+      route(tombstone.survey_id in overlaySurveyIds) { purgeSurvey(tombstone) }
 
-    override fun putAcl(acl: SurveyAcl) {
-      if (acl.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putWorkingCopy(surveyId: String, workingCopy: SurveyDef?) =
+      route(surveyId in overlaySurveyIds) { putWorkingCopy(surveyId, workingCopy) }
 
-    override fun putEntity(entity: EntityRecord) {
-      if (entity.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putAcl(acl: SurveyAcl) = route(acl.survey_id in overlaySurveyIds) { putAcl(acl) }
 
-    override fun putSubmission(submission: SubmissionRecord) {
-      if (submission.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putEntity(entity: EntityRecord) =
+      route(entity.survey_id in overlaySurveyIds) { putEntity(entity) }
 
-    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) {
-      if (surveyId !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putSubmission(submission: SubmissionRecord) =
+      route(submission.survey_id in overlaySurveyIds) { putSubmission(submission) }
 
-    override fun putImpactEvent(event: ImpactEvent) {
-      if (event.survey_id !in overlaySurveyIds) onPrimaryWrite()
-    }
+    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) =
+      route(surveyId in overlaySurveyIds) { putPlotLock(surveyId, entityId, lock) }
 
-    override fun putUser(user: UserAccount) = Unit
+    override fun putImpactEvent(event: ImpactEvent) =
+      route(event.survey_id in overlaySurveyIds) { putImpactEvent(event) }
 
-    override fun recordApplied(scope: String, clientId: String, clientSeq: Long) {
-      if (!isOverlayScope(scope)) onPrimaryWrite()
-    }
-  }
+    override fun putUser(user: UserAccount) = strategy.user { putUser(user) }
 
-  private inner class ProbeWriter(
-    p: UserDataReader,
-    private val oTx: UserDataWriter,
-    private val onPrimaryWrite: () -> Unit,
-  ) : MergedReader(p, oTx), UserDataWriter {
-    override val now: Instant = oTx.now
-
-    override fun putOrganization(organization: Organization) {
-      if (organization.organization_id in overlayOrganizationIds) oTx.putOrganization(organization)
-      else onPrimaryWrite()
-    }
-
-    override fun putLibrary(library: OrganizationLibraryRecord) {
-      if (library.organization_id in overlayOrganizationIds) oTx.putLibrary(library)
-      else onPrimaryWrite()
-    }
-
-    override fun putSurvey(survey: SurveyDef) {
-      if (survey.survey_id in overlaySurveyIds) oTx.putSurvey(survey) else onPrimaryWrite()
-    }
-
-    override fun putSurveyRevision(survey: SurveyDef) {
-      if (survey.survey_id in overlaySurveyIds) oTx.putSurveyRevision(survey) else onPrimaryWrite()
-    }
-
-    override fun purgeSurvey(tombstone: SurveyDef) {
-      if (tombstone.survey_id in overlaySurveyIds) oTx.purgeSurvey(tombstone) else onPrimaryWrite()
-    }
-
-    override fun putWorkingCopy(surveyId: String, workingCopy: SurveyDef?) {
-      if (surveyId in overlaySurveyIds) oTx.putWorkingCopy(surveyId, workingCopy)
-      else onPrimaryWrite()
-    }
-
-    override fun putAcl(acl: SurveyAcl) {
-      if (acl.survey_id in overlaySurveyIds) oTx.putAcl(acl) else onPrimaryWrite()
-    }
-
-    override fun putEntity(entity: EntityRecord) {
-      if (entity.survey_id in overlaySurveyIds) oTx.putEntity(entity) else onPrimaryWrite()
-    }
-
-    override fun putSubmission(submission: SubmissionRecord) {
-      if (submission.survey_id in overlaySurveyIds) oTx.putSubmission(submission)
-      else onPrimaryWrite()
-    }
-
-    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) {
-      if (surveyId in overlaySurveyIds) oTx.putPlotLock(surveyId, entityId, lock)
-      else onPrimaryWrite()
-    }
-
-    override fun putImpactEvent(event: ImpactEvent) {
-      if (event.survey_id in overlaySurveyIds) oTx.putImpactEvent(event) else onPrimaryWrite()
-    }
-
-    override fun putUser(user: UserAccount) = oTx.putUser(user)
-
-    override fun recordApplied(scope: String, clientId: String, clientSeq: Long) {
-      if (isOverlayScope(scope)) oTx.recordApplied(scope, clientId, clientSeq) else onPrimaryWrite()
-    }
-  }
-
-  private inner class RoutingWriter(
-    private val pTx: UserDataWriter,
-    private val oTx: UserDataWriter,
-  ) : MergedReader(pTx, oTx), UserDataWriter {
-    override val now: Instant = pTx.now
-
-    override fun putOrganization(organization: Organization) {
-      if (organization.organization_id in overlayOrganizationIds) oTx.putOrganization(organization)
-      else pTx.putOrganization(organization)
-    }
-
-    override fun putLibrary(library: OrganizationLibraryRecord) {
-      if (library.organization_id in overlayOrganizationIds) oTx.putLibrary(library)
-      else pTx.putLibrary(library)
-    }
-
-    override fun putSurvey(survey: SurveyDef) {
-      if (survey.survey_id in overlaySurveyIds) oTx.putSurvey(survey) else pTx.putSurvey(survey)
-    }
-
-    override fun putSurveyRevision(survey: SurveyDef) {
-      if (survey.survey_id in overlaySurveyIds) oTx.putSurveyRevision(survey)
-      else pTx.putSurveyRevision(survey)
-    }
-
-    override fun purgeSurvey(tombstone: SurveyDef) {
-      if (tombstone.survey_id in overlaySurveyIds) oTx.purgeSurvey(tombstone)
-      else pTx.purgeSurvey(tombstone)
-    }
-
-    override fun putWorkingCopy(surveyId: String, workingCopy: SurveyDef?) {
-      if (surveyId in overlaySurveyIds) oTx.putWorkingCopy(surveyId, workingCopy)
-      else pTx.putWorkingCopy(surveyId, workingCopy)
-    }
-
-    override fun putAcl(acl: SurveyAcl) {
-      if (acl.survey_id in overlaySurveyIds) oTx.putAcl(acl) else pTx.putAcl(acl)
-    }
-
-    override fun putEntity(entity: EntityRecord) {
-      if (entity.survey_id in overlaySurveyIds) oTx.putEntity(entity) else pTx.putEntity(entity)
-    }
-
-    override fun putSubmission(submission: SubmissionRecord) {
-      if (submission.survey_id in overlaySurveyIds) oTx.putSubmission(submission)
-      else pTx.putSubmission(submission)
-    }
-
-    override fun putPlotLock(surveyId: String, entityId: String, lock: PlotLock?) {
-      if (surveyId in overlaySurveyIds) oTx.putPlotLock(surveyId, entityId, lock)
-      else pTx.putPlotLock(surveyId, entityId, lock)
-    }
-
-    override fun putImpactEvent(event: ImpactEvent) {
-      if (event.survey_id in overlaySurveyIds) oTx.putImpactEvent(event)
-      else pTx.putImpactEvent(event)
-    }
-
-    override fun putUser(user: UserAccount) = pTx.putUser(user)
-
-    override fun recordApplied(scope: String, clientId: String, clientSeq: Long) {
-      if (isOverlayScope(scope)) oTx.recordApplied(scope, clientId, clientSeq)
-      else pTx.recordApplied(scope, clientId, clientSeq)
-    }
+    override fun recordApplied(scope: String, clientId: String, clientSeq: Long) =
+      route(isOverlayScope(scope)) { recordApplied(scope, clientId, clientSeq) }
   }
 
   companion object {

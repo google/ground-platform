@@ -28,9 +28,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import openforis.collectone.v1.data.EntityRecord
@@ -61,8 +61,10 @@ class ImageryAnalytics(
   private val clock: () -> Instant = { Instant.now() },
   maxConcurrentComputations: Int = 8,
   requestsPerMinute: Int = 60,
+  scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : AutoCloseable {
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val job = SupervisorJob(scope.coroutineContext[Job])
+  private val scope = CoroutineScope(scope.coroutineContext + job)
   private val computations = Semaphore(maxConcurrentComputations)
   private val rateLimiter = RateLimiter(requestsPerMinute, clock)
   private val templates: Map<String, EarthEngineTemplate> by lazy {
@@ -73,14 +75,14 @@ class ImageryAnalytics(
       ttl = Duration.ofHours(24),
       maxEntries = 5_000,
       clock = clock,
-      scope = scope,
+      scope = this.scope,
     )
   private val seriesCache =
     CoalescingTtlCache<String, GetPlotTimeSeriesResponse>(
       ttl = Duration.ofHours(6),
       maxEntries = 500,
       clock = clock,
-      scope = scope,
+      scope = this.scope,
     )
 
   /**
@@ -88,7 +90,7 @@ class ImageryAnalytics(
    * calls made afterwards, fail with a `CancellationException`.
    */
   override fun close() {
-    scope.cancel()
+    job.cancel()
   }
 
   /** Elevation and population of [plot], for the caller identified by [callerKey]. */

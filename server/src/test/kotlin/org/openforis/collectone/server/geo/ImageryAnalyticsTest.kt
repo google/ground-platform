@@ -26,8 +26,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.data.EntityRecord
 import openforis.collectone.v1.earthengine.Expression
@@ -46,6 +50,7 @@ class ImageryAnalyticsTest {
 
   private fun analytics(
     requestsPerMinute: Int = 60,
+    scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     respond: (Expression) -> Any? = { landsatResult },
   ) =
     ImageryAnalytics(
@@ -60,6 +65,7 @@ class ImageryAnalyticsTest {
         },
       clock = { now },
       requestsPerMinute = requestsPerMinute,
+      scope = scope,
     )
 
   private val square =
@@ -87,6 +93,19 @@ class ImageryAnalyticsTest {
         "v" to mapOf("NDVI" to 0.32, "NDFI" to null, "SWIR1" to 0.27),
       ),
     )
+
+  @Test
+  fun cancellingParentScope_failsLaterCalls_withoutClosingAnalytics() = runTest {
+    val parentScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val analytics = analytics(scope = parentScope)
+
+    parentScope.cancel()
+
+    assertFailsWith<CancellationException> {
+      analytics.timeSeries("user", square, TimeSeriesSource.LANDSAT, window = null)
+    }
+    assertEquals(emptyList(), computed)
+  }
 
   @Test
   fun close_failsLaterCalls_withoutComputingAnything() = runTest {

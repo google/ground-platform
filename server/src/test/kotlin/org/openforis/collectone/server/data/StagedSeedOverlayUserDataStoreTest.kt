@@ -137,4 +137,28 @@ class StagedSeedOverlayUserDataStoreTest {
     val orgSurveys = store.read { it.surveysInOrganization(templateOrgId) }
     assertEquals(10, orgSurveys.size)
   }
+
+  @Test
+  fun writesToPrimarySurveyRouteToPrimaryStore() = runTest {
+    val primarySeed =
+      fullSeed.copy(surveys = fullSeed.surveys.filterNot { it.survey?.survey_id == earthSurveyId })
+    val primarySurveyId = assertNotNull(primarySeed.surveys.first().survey?.survey_id)
+    var primaryWriteCalls = 0
+    val basePrimary = InMemoryUserDataStore(primarySeed)
+    val countingPrimary =
+      object : UserDataStore by basePrimary {
+        override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> {
+          primaryWriteCalls++
+          return basePrimary.write(block)
+        }
+      }
+
+    val store = StagedSeedOverlayUserDataStore.create(primary = countingPrimary, seed = fullSeed)
+    val original = assertNotNull(basePrimary.read { it.survey(primarySurveyId) })
+
+    store.write { tx -> tx.putSurvey(original.copy(title = "Updated Primary Title")) }
+
+    assertEquals(1, primaryWriteCalls)
+    assertEquals("Updated Primary Title", basePrimary.read { it.survey(primarySurveyId) }?.title)
+  }
 }
