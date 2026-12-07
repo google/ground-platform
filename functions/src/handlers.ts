@@ -50,7 +50,13 @@ async function requireIdToken(
     console.warn('Local emulator detected. Bypassing authentication.');
     return next(new EmulatorIdToken());
   }
-  const token = await getDecodedIdToken(req);
+  let token: DecodedIdToken | undefined;
+  try {
+    token = await getDecodedIdToken(req);
+  } catch (error) {
+    // Invalid, expired or revoked credentials.
+    console.warn(error);
+  }
   if (token) {
     return next(token);
   } else {
@@ -170,7 +176,12 @@ export function onHttpsRequestAsync(
         res as any,
         async () =>
           await requireIdToken(req, res, async (idToken: DecodedIdToken) => {
-            await invokeCallbackAsync(callback, req, res, idToken);
+            try {
+              await invokeCallbackAsync(callback, req, res, idToken);
+            } catch {
+              // The error response has already been sent, and the failure
+              // logged by invokeCallback or the callback itself.
+            }
           })
       )
     )
