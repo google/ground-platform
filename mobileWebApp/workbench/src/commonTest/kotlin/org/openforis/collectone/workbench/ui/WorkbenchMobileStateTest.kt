@@ -83,42 +83,7 @@ class WorkbenchMobileStateTest {
     val state = workbench.mobile
     state.setMainSurveyViewMode(MainSurveyViewMode.LIST)
 
-    assertEquals(
-      MapFeatureNoun.Generic,
-      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
-    )
-    assertEquals(
-      "Coffee Parcel",
-      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
-        "00000007-640e-5ed7-9874-4d6b6717f21d"
-      ),
-    )
-    assertEquals(
-      "Shade Tree Monitoring Plot",
-      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
-        "0000000a-56d7-5c1d-9457-7457267120a3"
-      ),
-    )
-    assertEquals(
-      "Cooperative Washing Station",
-      state.viewModels.dataCollection.uiState.value.survey.entities.typeNounOf(
-        "0000000b-7633-5116-9d6d-50581002d8cf"
-      ),
-    )
-
-    // When filtered down to a single visible entity dataset layer, dynamic domain naming activates
-    state.searchableListActions.toggleLayerVisibility("layer-shade-transects")
-    state.searchableListActions.toggleLayerVisibility("layer-water-points")
-    assertEquals(
-      MapFeatureNoun.OfLayer("coffee parcel", "coffee parcels"),
-      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
-    )
-    state.searchableListActions.toggleLayerVisibility("layer-shade-transects")
-    state.searchableListActions.toggleLayerVisibility("layer-water-points")
-    assertEquals(
-      MapFeatureNoun.Generic,
-      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
-    )
+    assertDynamicEntityNouns(state)
 
     // Unfiltered counts: 0 places when search query is blank, 5 entities grouped across 3 datasets
     assertEquals(0, state.viewModels.listSearch.uiState.value.places.size)
@@ -135,6 +100,43 @@ class WorkbenchMobileStateTest {
     )
     assertTrue(state.viewModels.listSearch.uiState.value.entities.isEmpty())
 
+    assertPlaceCoordinateParsingAndWayfinding(state)
+    assertListSearchQueriesAndLivePlaces(state)
+    assertOfflinePlacesSearchBehavior(workbench, state)
+  }
+
+  private fun assertDynamicEntityNouns(state: MobileAppState) {
+    assertEquals(
+      MapFeatureNoun.Generic,
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
+    )
+    val entities = state.viewModels.dataCollection.uiState.value.survey.entities
+    assertEquals("Coffee Parcel", entities.typeNounOf("00000007-640e-5ed7-9874-4d6b6717f21d"))
+    assertEquals(
+      "Shade Tree Monitoring Plot",
+      entities.typeNounOf("0000000a-56d7-5c1d-9457-7457267120a3"),
+    )
+    assertEquals(
+      "Cooperative Washing Station",
+      entities.typeNounOf("0000000b-7633-5116-9d6d-50581002d8cf"),
+    )
+
+    // When filtered down to a single visible entity dataset layer, dynamic domain naming activates
+    state.searchableListActions.toggleLayerVisibility("layer-shade-transects")
+    state.searchableListActions.toggleLayerVisibility("layer-water-points")
+    assertEquals(
+      MapFeatureNoun.OfLayer("coffee parcel", "coffee parcels"),
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
+    )
+    state.searchableListActions.toggleLayerVisibility("layer-shade-transects")
+    state.searchableListActions.toggleLayerVisibility("layer-water-points")
+    assertEquals(
+      MapFeatureNoun.Generic,
+      state.viewModels.surveyMap.uiState.value.survey.activeEntitiesCountNoun,
+    )
+  }
+
+  private fun assertPlaceCoordinateParsingAndWayfinding(state: MobileAppState) {
     // Verify coordinate parsing helper handles both degree/cardinal and signed decimal strings
     val parsedCardinal = assertNotNull(parsePlaceCoordinates("0.5012° S, 36.9324° E"))
     assertEquals(-0.5012, parsedCardinal.latitude, 0.0001)
@@ -144,8 +146,7 @@ class WorkbenchMobileStateTest {
     assertEquals(36.9324, parsedDecimal.longitude, 0.0001)
 
     // Selecting a place centers/zooms the map on the place's bounds, switches locationLockState to
-    // PANNED,
-    // and collapses the bottom sheet. A country zooms out much farther than a village/forest.
+    // PANNED, and collapses the bottom sheet. A country zooms out much farther than a village.
     state.searchableListActions.selectPlace("place-kenya-country")
     val kenyaZoom =
       assertNotNull(state.viewModels.surveyMap.uiState.value.selection.selectedPlace).targetZoom
@@ -186,7 +187,9 @@ class WorkbenchMobileStateTest {
     assertEquals("place-karima-forest", placeNav.targetId)
     state.viewModels.surveyMapWayfinding.stopNavigation()
     state.viewModels.surveyMap.clearSelectedPlace()
+  }
 
+  private suspend fun assertListSearchQueriesAndLivePlaces(state: MobileAppState) {
     // Search for decimal coordinates creates an ad-hoc coordinate place match
     state.searchableListActions.updateListSearchQuery("-0.4210, 36.9520")
     assertTrue(
@@ -231,7 +234,9 @@ class WorkbenchMobileStateTest {
         it.name == "Aberdare National Park" && it.source == PlaceSource.PLACES_API
       }
     )
+  }
 
+  private fun assertOfflinePlacesSearchBehavior(workbench: WorkbenchState, state: MobileAppState) {
     // Workbench offline simulation disables Mapbox Places search while keeping local map features
     // searchable
     workbench.updateAirplaneMode(true)
@@ -345,111 +350,9 @@ class WorkbenchMobileStateTest {
     val state = workbench.mobile
     state.setMainSurveyViewMode(MainSurveyViewMode.LIST)
 
-    // 1. Default entities cover Uploading, Synced, and Failed states
-    val nyr104 =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "00000007-640e-5ed7-9874-4d6b6717f21d"
-      }
-    val shade201 =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "0000000a-56d7-5c1d-9457-7457267120a3"
-      }
-    val nyr108 =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "00000008-15d0-51f2-84eb-a72dfea5a747"
-      }
-    val nyr112 =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d"
-      }
-    val station01 =
-      state.viewModels.dataCollection.uiState.value.survey.entities.first {
-        it.id == "0000000b-7633-5116-9d6d-50581002d8cf"
-      }
-
-    assertEquals(SyncStatus.SYNCED, nyr104.syncStatus)
-    assertTrue(nyr104.isSynced)
-    assertEquals(SyncStatus.UPLOADING, shade201.syncStatus)
-    assertTrue(shade201.isUploading)
-    assertEquals(SyncStatus.UPLOADING, nyr108.syncStatus)
-    assertEquals(SyncStatus.FAILED, nyr112.syncStatus)
-    assertTrue(nyr112.isFailed)
-    assertEquals(SyncStatus.FAILED, station01.syncStatus)
-
-    assertEquals(
-      2,
-      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isUploading },
-    )
-    assertEquals(
-      1,
-      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isSynced },
-    )
-    assertEquals(
-      2,
-      state.viewModels.dataCollection.uiState.value.survey.entities.count { it.isFailed },
-    )
-
-    // 2. Default submissions cover Uploading, Synced, and Failed states
-    val subNyr104 =
-      state.viewModels.dataCollection.uiState.value.allSubmissions.first {
-        it.id == "00000022-c99b-5e7e-b810-c506ebf06f19"
-      }
-    val subShadeWave3 =
-      state.viewModels.dataCollection.uiState.value.allSubmissions.first {
-        it.id == "00000026-cca2-5594-b83f-02266f40048e"
-      }
-    val subShadeWave2 =
-      state.viewModels.dataCollection.uiState.value.allSubmissions.first {
-        it.id == "00000025-7bc5-5b86-839c-a76cee54cc81"
-      }
-    val subWshSep =
-      state.viewModels.dataCollection.uiState.value.allSubmissions.first {
-        it.id == "00000030-ca50-56e0-8458-9c5728954d52"
-      }
-
-    assertEquals(SyncStatus.SYNCED, subNyr104.syncStatus)
-    assertTrue(subNyr104.isSynced)
-    assertEquals(SyncStatus.UPLOADING, subShadeWave3.syncStatus)
-    assertTrue(subShadeWave3.isUploading)
-    assertEquals(SyncStatus.SYNCED, subShadeWave2.syncStatus)
-    assertEquals(SyncStatus.FAILED, subWshSep.syncStatus)
-    assertTrue(subWshSep.isFailed)
-
-    assertEquals(
-      3,
-      state.viewModels.dataCollection.uiState.value.allSubmissions.count { it.isUploading },
-    )
-    assertEquals(
-      5,
-      state.viewModels.dataCollection.uiState.value.allSubmissions.count { it.isSynced },
-    )
-    assertEquals(
-      1,
-      state.viewModels.dataCollection.uiState.value.allSubmissions.count { it.isFailed },
-    )
-
-    // 3. Filtering lists by syncStatus label ("Uploading", "Synced", "Failed") filters entities
-    state.searchableListActions.updateListSearchQuery("Uploading")
-    assertEquals(2, state.viewModels.listSearch.uiState.value.entities.size)
-    assertTrue(
-      state.viewModels.listSearch.uiState.value.entities.all {
-        it.syncStatus == SyncStatus.UPLOADING
-      }
-    )
-
-    state.searchableListActions.updateListSearchQuery("Failed")
-    assertEquals(2, state.viewModels.listSearch.uiState.value.entities.size)
-    assertTrue(
-      state.viewModels.listSearch.uiState.value.entities.all { it.syncStatus == SyncStatus.FAILED }
-    )
-
-    state.searchableListActions.updateListSearchQuery("Synced")
-    assertEquals(1, state.viewModels.listSearch.uiState.value.entities.size)
-    assertEquals(
-      "00000007-640e-5ed7-9874-4d6b6717f21d",
-      state.viewModels.listSearch.uiState.value.entities.first().id,
-    )
-    state.searchableListActions.clearListSearchQuery()
+    assertDefaultEntitySyncStatuses(state)
+    assertDefaultSubmissionSyncStatuses(state)
+    assertSyncStatusSearchFilters(state)
 
     // 4. Cycling / updating submission and entity sync statuses updates parent entity aggregate
     // state
@@ -479,6 +382,70 @@ class WorkbenchMobileStateTest {
         it.syncStatus == SyncStatus.SYNCED
       }
     )
+  }
+
+  private fun assertDefaultEntitySyncStatuses(state: MobileAppState) {
+    val entities = state.viewModels.dataCollection.uiState.value.survey.entities
+    val nyr104 = entities.first { it.id == "00000007-640e-5ed7-9874-4d6b6717f21d" }
+    val shade201 = entities.first { it.id == "0000000a-56d7-5c1d-9457-7457267120a3" }
+    val nyr108 = entities.first { it.id == "00000008-15d0-51f2-84eb-a72dfea5a747" }
+    val nyr112 = entities.first { it.id == "00000009-1699-51bb-b7a3-f90a60bedd4d" }
+    val station01 = entities.first { it.id == "0000000b-7633-5116-9d6d-50581002d8cf" }
+
+    assertEquals(SyncStatus.SYNCED, nyr104.syncStatus)
+    assertTrue(nyr104.isSynced)
+    assertEquals(SyncStatus.UPLOADING, shade201.syncStatus)
+    assertTrue(shade201.isUploading)
+    assertEquals(SyncStatus.UPLOADING, nyr108.syncStatus)
+    assertEquals(SyncStatus.FAILED, nyr112.syncStatus)
+    assertTrue(nyr112.isFailed)
+    assertEquals(SyncStatus.FAILED, station01.syncStatus)
+    assertEquals(2, entities.count { it.isUploading })
+    assertEquals(1, entities.count { it.isSynced })
+    assertEquals(2, entities.count { it.isFailed })
+  }
+
+  private fun assertDefaultSubmissionSyncStatuses(state: MobileAppState) {
+    val submissions = state.viewModels.dataCollection.uiState.value.allSubmissions
+    val subNyr104 = submissions.first { it.id == "00000022-c99b-5e7e-b810-c506ebf06f19" }
+    val subShadeWave3 = submissions.first { it.id == "00000026-cca2-5594-b83f-02266f40048e" }
+    val subShadeWave2 = submissions.first { it.id == "00000025-7bc5-5b86-839c-a76cee54cc81" }
+    val subWshSep = submissions.first { it.id == "00000030-ca50-56e0-8458-9c5728954d52" }
+
+    assertEquals(SyncStatus.SYNCED, subNyr104.syncStatus)
+    assertTrue(subNyr104.isSynced)
+    assertEquals(SyncStatus.UPLOADING, subShadeWave3.syncStatus)
+    assertTrue(subShadeWave3.isUploading)
+    assertEquals(SyncStatus.SYNCED, subShadeWave2.syncStatus)
+    assertEquals(SyncStatus.FAILED, subWshSep.syncStatus)
+    assertTrue(subWshSep.isFailed)
+    assertEquals(3, submissions.count { it.isUploading })
+    assertEquals(5, submissions.count { it.isSynced })
+    assertEquals(1, submissions.count { it.isFailed })
+  }
+
+  private fun assertSyncStatusSearchFilters(state: MobileAppState) {
+    state.searchableListActions.updateListSearchQuery("Uploading")
+    assertEquals(2, state.viewModels.listSearch.uiState.value.entities.size)
+    assertTrue(
+      state.viewModels.listSearch.uiState.value.entities.all {
+        it.syncStatus == SyncStatus.UPLOADING
+      }
+    )
+
+    state.searchableListActions.updateListSearchQuery("Failed")
+    assertEquals(2, state.viewModels.listSearch.uiState.value.entities.size)
+    assertTrue(
+      state.viewModels.listSearch.uiState.value.entities.all { it.syncStatus == SyncStatus.FAILED }
+    )
+
+    state.searchableListActions.updateListSearchQuery("Synced")
+    assertEquals(1, state.viewModels.listSearch.uiState.value.entities.size)
+    assertEquals(
+      "00000007-640e-5ed7-9874-4d6b6717f21d",
+      state.viewModels.listSearch.uiState.value.entities.first().id,
+    )
+    state.searchableListActions.clearListSearchQuery()
   }
 
   @Test

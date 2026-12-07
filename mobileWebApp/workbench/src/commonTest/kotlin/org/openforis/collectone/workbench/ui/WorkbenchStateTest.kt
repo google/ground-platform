@@ -22,8 +22,6 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
-import org.openforis.collectone.app.ui.map.SurveyMap
-import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.ui.FormWizardStep
 import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
@@ -31,8 +29,6 @@ import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 
 class WorkbenchStateTest {
-  private fun SurveyMap.entityFeatures() =
-    content.sources.first { it.id == SurveyMapContent.ENTITY_SOURCE }.features
 
   @Test
   fun deviceFormFactor_togglesBetweenMobileAndTablet() {
@@ -167,63 +163,45 @@ class WorkbenchStateTest {
       WorkbenchState(
         MobileAppState(initialRoute = MobileRoute.MainSurvey, dataHolder = sampleDataHolder())
       )
-    val state = workbench.mobile
     assertEquals(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.ALL_FIELD_TYPES,
+      WorkbenchExampleForm.ALL_FIELD_TYPES,
       workbench.viewModel.uiState.value.selectedWorkbenchExampleForm,
     )
+    assertGeometryExampleForms(workbench)
+    assertEntityAndShowcaseExampleForms(workbench)
+  }
 
+  private fun assertGeometryExampleForms(workbench: WorkbenchState) {
     // 1. Simple Single-Point & Land Use Survey (pan allowed via placement-map, 10m accuracy
     // required, 3 entities via save_to, 0 standalone submissions)
-    workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.SINGLE_POINT_LAND_USE,
-      launchImmediately = true,
+    workbench.assertExampleFormLoaded(
+      example = WorkbenchExampleForm.SINGLE_POINT_LAND_USE,
+      surveyId = "00000036-1a1c-5c51-997f-28b67d813aa3",
+      expectedTitle = "Simple Point & Land Use Observation",
+      entityCount = 3,
+      submissionCount = 3,
+      geometryCount = 3,
+      standaloneCount = 0,
+      requiresEntity = false,
     )
-    assertEquals(
-      "00000036-1a1c-5c51-997f-28b67d813aa3",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-    )
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertFalse(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    val singlePointFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("Simple Point & Land Use Observation", singlePointFormDef.title)
-    val samplePointCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
-        .steps
-        .filterIsInstance<org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep>()
-        .map { it.control }
-        .first { it.canonicalPath == "/data/sample_point" }
+    assertTrue(workbench.mobile.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
+    val samplePointCtrl = workbench.mobile.questionControl("/data/sample_point")
     assertTrue(samplePointCtrl.appearance.contains("placement-map"))
     assertEquals(10.0, samplePointCtrl.controlDef.geo_config?.accuracy_threshold_meters)
 
     // 2. Predefined Sample Plots & Forest Assessment Survey (5 sample_plots entities, 3 preloaded
     // assessments)
-    workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT,
-      launchImmediately = true,
-    )
-    assertEquals(
-      "00000034-c088-5ab9-8b98-e6bccb3dca71",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-    )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(
-      "00000016-cc1f-5125-8841-166ab5b5f68f",
-      state.viewModels.dataCollection.uiState.value.survey.entities.first().id,
-    )
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val samplePlotsFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("Sample Plot Entity & Forest Stand Assessment", samplePlotsFormDef.title)
+    val samplePlotsFormDef =
+      workbench.assertExampleFormLoaded(
+        example = WorkbenchExampleForm.SAMPLE_PLOTS_FOREST_ASSESSMENT,
+        surveyId = "00000034-c088-5ab9-8b98-e6bccb3dca71",
+        expectedTitle = "Sample Plot Entity & Forest Stand Assessment",
+        entityCount = 5,
+        firstEntityId = "00000016-cc1f-5125-8841-166ab5b5f68f",
+        submissionCount = 3,
+        geometryCount = 3,
+        requiresEntity = true,
+      )
     assertTrue(
       samplePlotsFormDef.model?.secondary_instances?.any { sec ->
         sec.id == "sample_plots" &&
@@ -232,114 +210,107 @@ class WorkbenchStateTest {
           }
       } == true
     )
-    val plotSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
-        .steps
-        .filterIsInstance<org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep>()
-        .map { it.control }
-        .first { it.canonicalPath == "/data/sample_plot_entity" }
+    val plotSelectCtrl = workbench.mobile.questionControl("/data/sample_plot_entity")
     assertEquals(5, plotSelectCtrl.options.size)
     assertEquals("00000016-cc1f-5125-8841-166ab5b5f68f", plotSelectCtrl.options.first().value)
 
     // 3. Commodity Plot Perimeter (walk + pan override) & Plot Center (no pan, <= 5m GPS accuracy,
     // 3 entities via save_to, 0 standalone submissions)
-    workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.COMMODITY_PERIMETER_AND_CENTER,
-      launchImmediately = true,
+    workbench.assertExampleFormLoaded(
+      example = WorkbenchExampleForm.COMMODITY_PERIMETER_AND_CENTER,
+      surveyId = "00000031-ffc6-5c8e-934c-d14ec07533ad",
+      expectedTitle = "Forest-Risk Commodity Plot Perimeter & Center Mapping",
+      entityCount = 3,
+      submissionCount = 3,
+      geometryCount = 3,
+      standaloneCount = 0,
+      requiresEntity = false,
     )
-    assertEquals(
-      "00000031-ffc6-5c8e-934c-d14ec07533ad",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-    )
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(0, state.viewModels.dataCollection.uiState.value.survey.standaloneSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertFalse(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val commodityFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("Forest-Risk Commodity Plot Perimeter & Center Mapping", commodityFormDef.title)
-    val commodityQuestionControls =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
-        .steps
-        .filterIsInstance<org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep>()
-        .map { it.control }
-    val perimeterCtrl = commodityQuestionControls.first {
-      it.canonicalPath == "/data/plot_perimeter"
-    }
-    val centerCtrl = commodityQuestionControls.first {
-      it.canonicalPath == "/data/plot_center_point"
-    }
+    val perimeterCtrl = workbench.mobile.questionControl("/data/plot_perimeter")
+    val centerCtrl = workbench.mobile.questionControl("/data/plot_center_point")
     assertTrue(perimeterCtrl.appearance.contains("placement-map"))
     assertFalse(centerCtrl.appearance.contains("placement-map"))
     assertEquals(5.0, centerCtrl.controlDef.geo_config?.accuracy_threshold_meters)
+  }
 
+  private fun assertEntityAndShowcaseExampleForms(workbench: WorkbenchState) {
     // 4. Household Survey (6 preloaded past_individuals entities, 4 follow-up submissions)
-    workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.HOUSEHOLD_SURVEY_PAST_INDIVIDUALS,
-      launchImmediately = true,
+    workbench.assertExampleFormLoaded(
+      example = WorkbenchExampleForm.HOUSEHOLD_SURVEY_PAST_INDIVIDUALS,
+      surveyId = "00000032-8d62-5717-8074-f4917e0cd76d",
+      expectedTitle = "Household Panel Survey (Preloaded Past Individuals)",
+      entityCount = 6,
+      firstEntityId = "0000000c-a9ae-59f6-ac51-7f5a8777598f",
+      submissionCount = 4,
+      geometryCount = 2,
+      requiresEntity = true,
     )
-    assertEquals(
-      "00000032-8d62-5717-8074-f4917e0cd76d",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-    )
-    assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(
-      "0000000c-a9ae-59f6-ac51-7f5a8777598f",
-      state.viewModels.dataCollection.uiState.value.survey.entities.first().id,
-    )
-    assertEquals(4, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(2, state.viewModels.dataCollection.uiState.value.survey.submissionGeometries.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val householdFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("Household Panel Survey (Preloaded Past Individuals)", householdFormDef.title)
-    val respondentSelectCtrl =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
-        .steps
-        .filterIsInstance<org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep>()
-        .map { it.control }
-        .first { it.canonicalPath == "/data/primary_respondent_id" }
+    val respondentSelectCtrl = workbench.mobile.questionControl("/data/primary_respondent_id")
     assertEquals(6, respondentSelectCtrl.options.size)
     assertEquals("0000000c-a9ae-59f6-ac51-7f5a8777598f", respondentSelectCtrl.options.first().value)
 
     // 5. All Form Field Types Showcase ("EUDR & Shade-Tree Field Survey", 5 entities, 6 forms)
-    workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.ALL_FIELD_TYPES,
-      launchImmediately = true,
-    )
-    assertEquals(
-      "00000033-6b50-51cd-ac94-baea2ea06d65",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
-    )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(6, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val allTypesFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("EUDR & Shade-Tree Field Survey", allTypesFormDef.title)
+    val allTypesFormDef =
+      workbench.assertExampleFormLoaded(
+        example = WorkbenchExampleForm.ALL_FIELD_TYPES,
+        surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65",
+        expectedTitle = "EUDR & Shade-Tree Field Survey",
+        entityCount = 5,
+        formCount = 6,
+      )
     assertTrue((allTypesFormDef.model?.bindings?.size ?: 0) >= 18)
 
     // 6. Google Earth Sample-Plot Interpretation ("Peatland & Canopy Change Interpretation",
     // 5 polygon plots, 3 preloaded submissions, strictly Earth-compatible fields)
-    workbench.selectWorkbenchExampleForm(
-      WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION,
-      launchImmediately = true,
+    workbench.assertExampleFormLoaded(
+      example = WorkbenchExampleForm.GOOGLE_EARTH_PLOT_INTERPRETATION,
+      surveyId = "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
+      expectedTitle = "Peatland & Canopy Change Interpretation (Google Earth)",
+      entityCount = 5,
+      submissionCount = 3,
+      requiresEntity = true,
     )
-    assertEquals(
-      "00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-      state.viewModels.dashboardSurveys.uiState.value.activeSurveyId,
+    assertTrue(
+      workbench.mobile.viewModels.dataCollection.uiState.value.survey.forms
+        .first()
+        .openInGoogleEarth
     )
-    assertEquals(5, state.viewModels.dataCollection.uiState.value.survey.entities.size)
-    assertEquals(3, state.viewModels.dataCollection.uiState.value.allSubmissions.size)
-    assertEquals(1, state.viewModels.dataCollection.uiState.value.survey.forms.size)
-    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().openInGoogleEarth)
-    assertTrue(state.viewModels.dataCollection.uiState.value.survey.forms.first().requiresEntity)
-    assertEquals(null, workbench.viewModel.uiState.value.xformsXmlError)
-    val earthFormDef = state.viewModels.dataCollection.uiState.value.openForm.customFormDef!!
-    assertEquals("Peatland & Canopy Change Interpretation (Google Earth)", earthFormDef.title)
   }
+
+  private fun WorkbenchState.assertExampleFormLoaded(
+    example: WorkbenchExampleForm,
+    surveyId: String,
+    expectedTitle: String,
+    entityCount: Int,
+    formCount: Int = 1,
+    firstEntityId: String? = null,
+    submissionCount: Int? = null,
+    geometryCount: Int? = null,
+    standaloneCount: Int? = null,
+    requiresEntity: Boolean? = null,
+  ) = run {
+    selectWorkbenchExampleForm(example, launchImmediately = true)
+    val dc = mobile.viewModels.dataCollection.uiState.value
+    assertEquals(surveyId, mobile.viewModels.dashboardSurveys.uiState.value.activeSurveyId)
+    assertEquals(entityCount, dc.survey.entities.size)
+    firstEntityId?.let { assertEquals(it, dc.survey.entities.first().id) }
+    standaloneCount?.let { assertEquals(it, dc.survey.standaloneSubmissions.size) }
+    submissionCount?.let { assertEquals(it, dc.allSubmissions.size) }
+    geometryCount?.let { assertEquals(it, dc.survey.submissionGeometries.size) }
+    assertEquals(formCount, dc.survey.forms.size)
+    requiresEntity?.let { assertEquals(it, dc.survey.forms.first().requiresEntity) }
+    assertEquals(null, viewModel.uiState.value.xformsXmlError)
+    val formDef = assertNotNull(dc.openForm.customFormDef)
+    assertEquals(expectedTitle, formDef.title)
+    formDef
+  }
+
+  private fun MobileAppState.questionControl(canonicalPath: String) =
+    assertNotNull(viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel)
+      .steps
+      .filterIsInstance<FormWizardStep.QuestionStep>()
+      .map { it.control }
+      .first { it.canonicalPath == canonicalPath }
 
   @Test
   fun geoPointStepInDataCollectionForm_showsMapAndSupportsCaptureLocationAndAddPointTriggers() {
