@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.core.forms.ui.AppAccentColors
+import org.openforis.collectone.core.forms.ui.AppStaticColors
 
 /**
  * The colors known for the answers of a form's choice questions: candidates collected from the form
@@ -155,33 +157,49 @@ internal object ChoiceColorCandidates {
     return result
   }
 
-  private fun candidate(value: String, label: String, colorHex: String): ChoiceColorCandidate =
+  private fun candidate(value: String, label: String, color: Color): ChoiceColorCandidate =
     ChoiceColorCandidate(
       value = value,
       label = label,
-      colorHex = colorHex,
-      color = requireNotNull(ChoiceImageRegistry.parseChoiceColor(colorHex)),
+      colorHex = AppAccentColors.toHexRgb(color),
+      color = color,
     )
 
   private val LAND_USE_CANDIDATES =
     listOf(
-      candidate("primary_forest", "Primary / Intact Natural Forest", "#1B5E20"),
-      candidate("secondary_forest", "Secondary / Regenerating Forest", "#388E3C"),
-      candidate("agroforestry_shade", "Agroforestry / Shade-Grown Tree Crop", "#689F38"),
-      candidate("annual_cropland", "Annual Cropland", "#FBC02D"),
-      candidate("pasture_grassland", "Pasture / Managed Grassland", "#AED581"),
-      candidate("wetland_riparian", "Wetland / Riparian Buffer", "#0288D1"),
-      candidate("settlement", "Settlement / Built-up Infrastructure", "#E64A19"),
-      candidate("forest_land", "Forest land", "#3C8D40"),
-      candidate("forest", "Forest land (≥10% canopy)", "#1B5E20"),
-      candidate("agroforestry", "Shade agroforestry / perennial crop", "#689F38"),
-      candidate("cropland", "Cropland", "#F9BF40"),
-      candidate("grassland", "Grassland", "#F37C22"),
-      candidate("wetlands", "Wetlands", "#2278CF"),
-      candidate("wetland", "Wetland / riparian", "#0288D1"),
-      candidate("settlements", "Settlements", "#D13135"),
-      candidate("other_land", "Other land", "#8D6E63"),
-      candidate("non_forest", "Non-forest", "#F37C22"),
+      candidate(
+        "primary_forest",
+        "Primary / Intact Natural Forest",
+        AppAccentColors.DeepForestGreen,
+      ),
+      candidate("secondary_forest", "Secondary / Regenerating Forest", AppAccentColors.CanopyGreen),
+      candidate(
+        "agroforestry_shade",
+        "Agroforestry / Shade-Grown Tree Crop",
+        AppAccentColors.AgroforestryGreen,
+      ),
+      candidate("annual_cropland", "Annual Cropland", AppAccentColors.CroplandYellow),
+      candidate("pasture_grassland", "Pasture / Managed Grassland", AppAccentColors.PastureGreen),
+      candidate("wetland_riparian", "Wetland / Riparian Buffer", AppAccentColors.SkyBlue),
+      candidate(
+        "settlement",
+        "Settlement / Built-up Infrastructure",
+        AppAccentColors.SettlementOrange,
+      ),
+      candidate("forest_land", "Forest land", AppStaticColors.Green),
+      candidate("forest", "Forest land (≥10% canopy)", AppAccentColors.DeepForestGreen),
+      candidate(
+        "agroforestry",
+        "Shade agroforestry / perennial crop",
+        AppAccentColors.AgroforestryGreen,
+      ),
+      candidate("cropland", "Cropland", AppStaticColors.Yellow),
+      candidate("grassland", "Grassland", AppStaticColors.Orange),
+      candidate("wetlands", "Wetlands", AppStaticColors.Blue),
+      candidate("wetland", "Wetland / riparian", AppAccentColors.SkyBlue),
+      candidate("settlements", "Settlements", AppStaticColors.Red),
+      candidate("other_land", "Other land", AppAccentColors.TimberBrown),
+      candidate("non_forest", "Non-forest", AppStaticColors.Orange),
     )
 
   internal val FALLBACK_CHOICE_COLORS_BY_QUESTION: Map<String, List<ChoiceColorCandidate>> =
@@ -196,78 +214,142 @@ internal object ChoiceColorCandidates {
       "land_cover" to LAND_USE_CANDIDATES,
       "disturbance_indicators" to
         listOf(
-          candidate("none", "None — Undisturbed Stand", "#2E7D32"),
-          candidate("selective_logging", "Selective Pole / Timber Cutting", "#8D6E63"),
-          candidate("fire_charcoal", "Charcoal Kiln / Fire Scars", "#D84315"),
-          candidate("livestock_grazing", "Livestock Browsing / Trampling", "#F9A825"),
-          candidate("invasive_species", "Invasive Understory Shrubs (e.g., Lantana)", "#7B1FA2"),
+          candidate("none", "None — Undisturbed Stand", AppAccentColors.ForestGreen),
+          candidate(
+            "selective_logging",
+            "Selective Pole / Timber Cutting",
+            AppAccentColors.TimberBrown,
+          ),
+          candidate("fire_charcoal", "Charcoal Kiln / Fire Scars", AppAccentColors.FireOrange),
+          candidate(
+            "livestock_grazing",
+            "Livestock Browsing / Trampling",
+            AppAccentColors.AmberYellow,
+          ),
+          candidate(
+            "invasive_species",
+            "Invasive Understory Shrubs (e.g., Lantana)",
+            AppAccentColors.DeepPurple,
+          ),
         ),
       "disturbance_drivers" to
         listOf(
-          candidate("agricultural_expansion", "Agricultural expansion", "#F9A825"),
-          candidate("selective_logging", "Selective logging", "#8D6E63"),
-          candidate("fire", "Fire / burn scar", "#D84315"),
-          candidate("road_access", "New road or track", "#5C6BC0"),
+          candidate(
+            "agricultural_expansion",
+            "Agricultural expansion",
+            AppAccentColors.AmberYellow,
+          ),
+          candidate("selective_logging", "Selective logging", AppAccentColors.TimberBrown),
+          candidate("fire", "Fire / burn scar", AppAccentColors.FireOrange),
+          candidate("road_access", "New road or track", AppAccentColors.SoftIndigo),
         ),
       "deforestation_free" to
         listOf(
-          candidate("yes", "Yes — intact or established prior to 2020", "#2E7D32"),
-          candidate("no", "No — clearing detected after 2020", "#C62828"),
-          candidate("uncertain", "Uncertain — cloud cover / needs field check", "#F9A825"),
-          candidate("unknown", "Unknown", "#F9BF40"),
+          candidate(
+            "yes",
+            "Yes — intact or established prior to 2020",
+            AppAccentColors.ForestGreen,
+          ),
+          candidate("no", "No — clearing detected after 2020", AppAccentColors.CrimsonRed),
+          candidate(
+            "uncertain",
+            "Uncertain — cloud cover / needs field check",
+            AppAccentColors.AmberYellow,
+          ),
+          candidate("unknown", "Unknown", AppStaticColors.Yellow),
         ),
       "soil_moisture_class" to
         listOf(
-          candidate("dry", "Dry / Cracked Surface", "#D84315"),
-          candidate("moist_well_drained", "Moist & Well-Drained Loam", "#2E7D32"),
-          candidate("saturated", "Waterlogged / Hydric", "#0277BD"),
+          candidate("dry", "Dry / Cracked Surface", AppAccentColors.FireOrange),
+          candidate("moist_well_drained", "Moist & Well-Drained Loam", AppAccentColors.ForestGreen),
+          candidate("saturated", "Waterlogged / Hydric", AppAccentColors.DeepWaterBlue),
         ),
       "canopy_health_rating" to
         listOf(
-          candidate("very_poor", "1 - Severe Dieback", "#C62828"),
-          candidate("poor", "2 - Moderate Stress", "#EF6C00"),
-          candidate("fair", "3 - Acceptable", "#F9A825"),
-          candidate("good", "4 - Vigorous Crown", "#689F38"),
-          candidate("excellent", "5 - Optimal Closed Canopy", "#1B5E20"),
+          candidate("very_poor", "1 - Severe Dieback", AppAccentColors.CrimsonRed),
+          candidate("poor", "2 - Moderate Stress", AppAccentColors.DegradationOrange),
+          candidate("fair", "3 - Acceptable", AppAccentColors.AmberYellow),
+          candidate("good", "4 - Vigorous Crown", AppAccentColors.AgroforestryGreen),
+          candidate("excellent", "5 - Optimal Closed Canopy", AppAccentColors.DeepForestGreen),
         ),
       "respondent_residency_status" to
         listOf(
           candidate(
             "resident_full_time",
             "Full-Time Resident (Present >= 9 months/year)",
-            "#2E7D32",
+            AppAccentColors.ForestGreen,
           ),
           candidate(
             "seasonal_migrant",
             "Seasonal Labor Migrant (Present 3-8 months/year)",
-            "#F9A825",
+            AppAccentColors.AmberYellow,
           ),
-          candidate("relocated", "Relocated to Another Village / Urban Center", "#1565C0"),
+          candidate(
+            "relocated",
+            "Relocated to Another Village / Urban Center",
+            AppAccentColors.CobaltBlue,
+          ),
         ),
       "primary_livelihood_sources" to
         listOf(
-          candidate("agroforestry_cocoa", "Shade Coffee / Cocoa Agroforestry", "#388E3C"),
-          candidate("annual_food_crops", "Food Crops (Maize, Beans, Cassava)", "#FBC02D"),
-          candidate("beekeeping", "Apiculture / Forest Honey & Non-Timber Products", "#FFA000"),
+          candidate(
+            "agroforestry_cocoa",
+            "Shade Coffee / Cocoa Agroforestry",
+            AppAccentColors.CanopyGreen,
+          ),
+          candidate(
+            "annual_food_crops",
+            "Food Crops (Maize, Beans, Cassava)",
+            AppAccentColors.CroplandYellow,
+          ),
+          candidate(
+            "beekeeping",
+            "Apiculture / Forest Honey & Non-Timber Products",
+            AppAccentColors.HoneyAmber,
+          ),
           candidate(
             "tree_nursery_pes",
             "Tree Seedling Nursery / Restoration Payments (PES)",
-            "#00897B",
+            AppAccentColors.Teal,
           ),
-          candidate("off_farm_wage", "Local Off-Farm Wage Labor / Trade", "#5C6BC0"),
+          candidate(
+            "off_farm_wage",
+            "Local Off-Farm Wage Labor / Trade",
+            AppAccentColors.SoftIndigo,
+          ),
         ),
       "certification_schemes" to
         listOf(
-          candidate("rainforest_alliance", "Rainforest Alliance / UTZ", "#2E7D32"),
-          candidate("organic_eu", "EU / USDA Certified Organic", "#689F38"),
-          candidate("fairtrade", "Fairtrade International", "#0288D1"),
-          candidate("carbon_verified", "Plan Vivo / Gold Standard Carbon", "#00897B"),
+          candidate(
+            "rainforest_alliance",
+            "Rainforest Alliance / UTZ",
+            AppAccentColors.ForestGreen,
+          ),
+          candidate(
+            "organic_eu",
+            "EU / USDA Certified Organic",
+            AppAccentColors.AgroforestryGreen,
+          ),
+          candidate("fairtrade", "Fairtrade International", AppAccentColors.SkyBlue),
+          candidate(
+            "carbon_verified",
+            "Plan Vivo / Gold Standard Carbon",
+            AppAccentColors.Teal,
+          ),
         ),
       "alert_cause" to
         listOf(
-          candidate("windthrow", "Natural Windthrow / Storm Branch Fall", "#0288D1"),
-          candidate("pruning", "Scheduled Shade Tree Pollarding / Pruning", "#689F38"),
-          candidate("clearing", "Unauthorized Canopy Clearing / Encroachment", "#C62828"),
+          candidate("windthrow", "Natural Windthrow / Storm Branch Fall", AppAccentColors.SkyBlue),
+          candidate(
+            "pruning",
+            "Scheduled Shade Tree Pollarding / Pruning",
+            AppAccentColors.AgroforestryGreen,
+          ),
+          candidate(
+            "clearing",
+            "Unauthorized Canopy Clearing / Encroachment",
+            AppAccentColors.CrimsonRed,
+          ),
         ),
     )
 }

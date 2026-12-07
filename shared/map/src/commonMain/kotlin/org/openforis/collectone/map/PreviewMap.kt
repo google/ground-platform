@@ -81,13 +81,11 @@ internal fun PreviewMap(
     }
     content.userLocation?.let { loc ->
       val p = cameraState.project(loc).toPx(this)
-      drawCircle(Color.White, radius = 9.dp.toPx(), center = p)
-      drawCircle(USER_LOCATION_BLUE, radius = 6.dp.toPx(), center = p)
+      drawCircle(MapColors.UserLocationStroke, radius = 9.dp.toPx(), center = p)
+      drawCircle(MapColors.UserLocationBlue, radius = 6.dp.toPx(), center = p)
     }
   }
 }
-
-private val USER_LOCATION_BLUE = Color(0xFF1A73E8)
 
 private fun DrawScope.drawBasemap(basemap: Basemap, cameraState: MapCameraState) {
   val background = basemap.backgroundColor

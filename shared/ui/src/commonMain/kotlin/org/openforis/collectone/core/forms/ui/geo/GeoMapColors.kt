@@ -13,58 +13,59 @@
  */
 package org.openforis.collectone.core.forms.ui.geo
 
-import androidx.compose.ui.graphics.Color
+import org.openforis.collectone.core.forms.ui.AppAccentColors
 import org.openforis.collectone.core.forms.ui.AppFixedColors
 
 /**
  * Fixed dark palette for the built-in geo question maps ([GeoPointInputWidget] and
- * [GeoGeometryDrawingWidget]). The map is always dark, whatever the app theme, so these colors do
- * not follow the Material color scheme.
+ * [GeoGeometryDrawingWidget]). The map is always dark, whatever the app theme, so these colors
+ * alias static tokens from [AppAccentColors] and [AppFixedColors] rather than the Material color
+ * scheme.
  */
 internal object GeoMapColors {
   /** Map canvas background. */
-  val Background = Color(0xFF10261C)
+  val Background = AppAccentColors.MapCanvasBackground
   /** Field parcels painted on the placeholder basemap. */
-  val FieldParcelLight = Color(0xFF173828)
-  val FieldParcelLighter = Color(0xFF1C422F)
-  val FieldParcelDark = Color(0xFF153324)
+  val FieldParcelLight = AppAccentColors.MapParcelLight
+  val FieldParcelLighter = AppAccentColors.MapParcelLighter
+  val FieldParcelDark = AppAccentColors.MapParcelDark
   /** Stream drawn across the placeholder basemap. */
-  val Stream = Color(0xFF4FC3F7)
+  val Stream = AppAccentColors.MapStreamCyan
 
   /** Map frame and overlay chip borders. */
-  val Border = Color(0xFF2D5944)
+  val Border = AppAccentColors.MapBorder
   /** Background of the status and zoom chips drawn over the map. */
-  val OverlaySurface = Color(0xFF0A1F16)
+  val OverlaySurface = AppAccentColors.MapOverlaySurface
   /** Reticle while the map follows GPS. */
-  val Accent = Color(0xFF8BD6B1)
+  val Accent = AppAccentColors.MapMint
   /** Reticle and pending segment while the map is panned away from GPS. */
-  val PannedAccent = Color(0xFFFFD54F)
+  val PannedAccent = AppAccentColors.MapPannedGold
   /** Dark outline under the reticle and vertices. */
-  val Shadow = Color(0xFF091812)
+  val Shadow = AppAccentColors.MapShadow
   /** Reticle center dot while the map follows GPS. */
-  val CenterDot = Color(0xFF00E676)
+  val CenterDot = AppAccentColors.MapEmerald
   /** Reticle center dot while the map is panned away from GPS. */
-  val PannedCenterDot = Color(0xFFFFB300)
+  val PannedCenterDot = AppAccentColors.MapPannedAmber
   /** Status chip text while the map follows GPS. */
   val StatusText = AppFixedColors.primaryFixed
   /** Status chip text while panned or walking. */
-  val ActiveStatusText = Color(0xFFFFE082)
+  val ActiveStatusText = AppAccentColors.MapSunAmber
 
   /** Saved geopoint marker and its halo. */
-  val SavedPoint = Color(0xFF00C853)
-  val SavedPointHalo = Color(0xFF00E676)
+  val SavedPoint = AppAccentColors.MapSavedGreen
+  val SavedPointHalo = AppAccentColors.MapEmerald
 
   /** Collector's live GPS position: accuracy halo, ring and dot. */
-  val GpsAccuracyHalo = Color(0xFF42A5F5)
-  val GpsAccuracyRing = Color(0xFF64B5F6)
-  val GpsDot = Color(0xFF1E88E5)
+  val GpsAccuracyHalo = AppAccentColors.MapGpsHaloBlue
+  val GpsAccuracyRing = AppAccentColors.MapGpsRingBlue
+  val GpsDot = AppAccentColors.MapGpsDotBlue
 
   /** Geotrace line and geoshape polygon. */
-  val TraceLine = Color(0xFF29B6F6)
-  val PolygonFill = Color(0xFF4CAF50)
-  val PolygonOutline = Color(0xFF81C784)
+  val TraceLine = AppAccentColors.MapTraceBlue
+  val PolygonFill = AppAccentColors.MapPolygonGreen
+  val PolygonOutline = AppAccentColors.MapPolygonOutlineGreen
   /** Vertex markers: the first, the last, and every one in between. */
-  val FirstVertex = Color(0xFF00C853)
-  val LastVertex = Color(0xFFFF9100)
-  val Vertex = Color(0xFF0288D1)
+  val FirstVertex = AppAccentColors.MapSavedGreen
+  val LastVertex = AppAccentColors.MapLastVertexOrange
+  val Vertex = AppAccentColors.SkyBlue
 }

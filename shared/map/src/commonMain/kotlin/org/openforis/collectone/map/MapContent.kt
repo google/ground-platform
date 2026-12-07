@@ -75,7 +75,7 @@ sealed interface Basemap {
   data class MapboxStyle(
     val styleUrl: String,
     override val attribution: String = MAPBOX_ATTRIBUTION,
-    override val backgroundColor: Color = LIGHT_BACKGROUND,
+    override val backgroundColor: Color = MapColors.LightBasemapBackground,
     val overlays: List<BasemapOverlay> = emptyList(),
   ) : Basemap
 
@@ -83,25 +83,24 @@ sealed interface Basemap {
   data class RasterTiles(
     val layers: List<RasterTileLayer>,
     override val attribution: String,
-    override val backgroundColor: Color = LIGHT_BACKGROUND,
+    override val backgroundColor: Color = MapColors.LightBasemapBackground,
   ) : Basemap
 
   /** No imagery, e.g. offline without downloaded tiles. */
-  data class None(override val backgroundColor: Color = Color(0xFFE6E6E6)) : Basemap {
+  data class None(override val backgroundColor: Color = MapColors.NoneBasemapBackground) : Basemap {
     override val attribution: String
       get() = ""
   }
 
   companion object {
     private const val MAPBOX_ATTRIBUTION = "© Mapbox © OpenStreetMap"
-    private val LIGHT_BACKGROUND = Color(0xFFF2EFE9)
 
     val MapboxOutdoors = MapboxStyle("mapbox://styles/mapbox/outdoors-v12")
     val MapboxSatelliteStreets =
       MapboxStyle(
         "mapbox://styles/mapbox/satellite-streets-v12",
         attribution = "$MAPBOX_ATTRIBUTION © Maxar",
-        backgroundColor = Color(0xFF142E21),
+        backgroundColor = MapColors.SatelliteBasemapBackground,
       )
   }
 }

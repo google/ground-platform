@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -123,9 +122,9 @@ fun AppMap(
       BasicText(
         attribution,
         Modifier.align(Alignment.BottomEnd)
-          .background(Color.White.copy(alpha = 0.7f))
+          .background(MapColors.AttributionBackground)
           .padding(horizontal = 4.dp, vertical = 1.dp),
-        style = TextStyle(color = Color(0xFF333333), fontSize = 10.sp),
+        style = TextStyle(color = MapColors.AttributionText, fontSize = 10.sp),
       )
     }
   }

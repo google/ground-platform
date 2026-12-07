@@ -91,16 +91,16 @@ internal object MapboxStyleSpec {
       circleLayer(
         USER_LOCATION_HALO_LAYER,
         radius = 24.0,
-        color = "rgba(66, 133, 244, 0.24)",
+        color = rgba(MapColors.UserLocationHaloBlue, MapColors.USER_LOCATION_HALO_ALPHA),
         strokeWidth = 1.2,
-        strokeColor = "#4285F4",
+        strokeColor = color(MapColors.UserLocationHaloBlue),
       ),
       circleLayer(
         USER_LOCATION_DOT_LAYER,
         radius = 7.5,
-        color = "#1A73E8",
+        color = color(MapColors.UserLocationBlue),
         strokeWidth = 2.5,
-        strokeColor = "#FFFFFF",
+        strokeColor = color(MapColors.UserLocationStroke),
       ),
     )
 
@@ -256,12 +256,13 @@ internal object MapboxStyleSpec {
     }
 
   /** CSS `rgba()` for [color], which every Mapbox SDK parses. */
-  fun color(color: Color): JsonPrimitive {
+  fun color(color: Color): JsonPrimitive = rgba(color, (color.alpha * 1000).roundToInt() / 1000.0)
+
+  private fun rgba(color: Color, alpha: Double): JsonPrimitive {
     val r = (color.red * 255).roundToInt()
     val g = (color.green * 255).roundToInt()
     val b = (color.blue * 255).roundToInt()
-    val a = (color.alpha * 1000).roundToInt() / 1000.0
-    return JsonPrimitive("rgba($r, $g, $b, $a)")
+    return JsonPrimitive("rgba($r, $g, $b, $alpha)")
   }
 
   private fun dp(value: Dp) = JsonPrimitive(value.value)
@@ -446,9 +447,9 @@ internal object MapboxStyleSpec {
   private fun circleLayer(
     id: String,
     radius: Double,
-    color: String,
+    color: JsonPrimitive,
     strokeWidth: Double,
-    strokeColor: String,
+    strokeColor: JsonPrimitive,
   ) = buildJsonObject {
     put("id", id)
     put("type", "circle")

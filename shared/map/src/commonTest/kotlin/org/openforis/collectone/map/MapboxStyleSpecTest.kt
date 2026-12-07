@@ -247,6 +247,10 @@ class MapboxStyleSpecTest {
       layers.map { it.str("id") },
     )
     layers.forEach { assertEquals(MapboxStyleSpec.USER_LOCATION_SOURCE, it.str("source")) }
+    assertEquals("rgba(66, 133, 244, 0.24)", layers[0].obj("paint").str("circle-color"))
+    assertEquals("rgba(66, 133, 244, 1.0)", layers[0].obj("paint").str("circle-stroke-color"))
+    assertEquals("rgba(26, 115, 232, 1.0)", layers[1].obj("paint").str("circle-color"))
+    assertEquals("rgba(255, 255, 255, 1.0)", layers[1].obj("paint").str("circle-stroke-color"))
     assertEquals("geojson", MapboxStyleSpec.userLocationSource().str("type"))
   }
 
