@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,11 +32,19 @@ import androidx.compose.material.icons.outlined.ChevronLeft
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,7 +54,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -58,10 +68,8 @@ import org.openforis.collectone.app.ui.text.pluralRes
 import org.openforis.collectone.core.forms.ui.controls.Button
 import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.wizard_add_another_form
 import org.openforis.collectone.web.resources.wizard_add_form
 import org.openforis.collectone.web.resources.wizard_hide_forms_and_layers
 import org.openforis.collectone.web.resources.wizard_show_forms_and_layers
@@ -154,74 +162,180 @@ internal fun FormQuestionsStepContent(
         onCollapse = { showOutline = false },
         modifier = Modifier.width(264.dp).fillMaxHeight(),
       )
-      VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    } else {
+      WizardSurveyOutlineRail(
+        editorUiState = editorUiState,
+        selectedFormKey = selectedForm?.key,
+        selectedDatasetKey = selectedDataset?.key,
+        onExpand = { showOutline = true },
+        modifier = Modifier.width(64.dp).fillMaxHeight(),
+      )
     }
-    Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-      if (!showOutline) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          TextButton(onClick = { showOutline = true }) {
-            Icon(
-              Icons.Outlined.ChevronRight,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
+    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+      when {
+        selectedDataset != null ->
+          key(selectedDataset.key) {
+            EntityDatasetEditor(editorUiState, editorActions, selectedDataset)
+          }
+        selectedForm != null ->
+          key(selectedForm.key) {
+            val formEditor =
+              remember(selectedForm.key) { editorActions.formEditor(selectedForm.key) }
+            FormEditorPage(
+              viewModels = formEditor,
+              isDarkTheme = isDarkTheme,
+              modifier = Modifier.fillMaxSize(),
+              onCreateDataset = { editorActions.createDatasetForForm(selectedForm.key) },
+              // The primary Form is wired to the primary Map layer, so only others can be
+              // deleted.
+              onDelete =
+                if (selectedForm.key != primaryForm?.key) {
+                  { editorActions.deleteForm(selectedForm.key) }
+                } else {
+                  null
+                },
+              onSaveToModeChange = { editorActions.setFormSaveToMode(selectedForm.key, it) },
+              onOpenDataset = { id ->
+                editorUiState.datasets
+                  .firstOrNull { it.id == id }
+                  ?.let { editorActions.select(SurveyEditorSection.Dataset(it.key)) }
+              },
+              onOpenForm = { formKey -> editorActions.select(SurveyEditorSection.Form(formKey)) },
+              onCreateChoiceDataset = { kind, questionKey ->
+                showOutline = true
+                choiceDatasetCreation.request(selectedForm.key, questionKey, kind)
+              },
             )
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(Res.string.wizard_show_forms_and_layers))
           }
-          TextButton(onClick = { showAddForm = true }) {
-            Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(Res.string.wizard_add_another_form))
+        else ->
+          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Button(onClick = { editorActions.addForm() }) {
+              Text(stringResource(Res.string.wizard_add_form))
+            }
           }
-        }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       }
-      Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        when {
-          selectedDataset != null ->
-            key(selectedDataset.key) {
-              EntityDatasetEditor(editorUiState, editorActions, selectedDataset)
-            }
-          selectedForm != null ->
-            key(selectedForm.key) {
-              val formEditor =
-                remember(selectedForm.key) { editorActions.formEditor(selectedForm.key) }
-              FormEditorPage(
-                viewModels = formEditor,
-                isDarkTheme = isDarkTheme,
-                modifier = Modifier.fillMaxSize(),
-                onCreateDataset = { editorActions.createDatasetForForm(selectedForm.key) },
-                // The primary Form is wired to the primary Map layer, so only others can be
-                // deleted.
-                onDelete =
-                  if (selectedForm.key != primaryForm?.key) {
-                    { editorActions.deleteForm(selectedForm.key) }
-                  } else {
-                    null
-                  },
-                onSaveToModeChange = { editorActions.setFormSaveToMode(selectedForm.key, it) },
-                onOpenDataset = { id ->
-                  editorUiState.datasets
-                    .firstOrNull { it.id == id }
-                    ?.let { editorActions.select(SurveyEditorSection.Dataset(it.key)) }
+    }
+  }
+}
+
+/**
+ * Collapsed left navigation rail for the Forms step: an expand button and icon badges showing the
+ * counts of Forms, Map layers, and Data tables. Clicking any item expands [WizardSurveyOutline].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WizardSurveyOutlineRail(
+  editorUiState: SurveyEditorUiState,
+  selectedFormKey: String?,
+  selectedDatasetKey: String?,
+  onExpand: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val expandLabel = stringResource(Res.string.wizard_show_forms_and_layers)
+  val isMapLayerSelected =
+    selectedDatasetKey != null && editorUiState.mapLayers.any { it.key == selectedDatasetKey }
+  val isDataTableSelected =
+    selectedDatasetKey != null && editorUiState.dataTables.any { it.key == selectedDatasetKey }
+  Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
+    Column(
+      modifier = Modifier.fillMaxSize().padding(vertical = 8.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      TooltipBox(
+        positionProvider =
+          TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.End),
+        tooltip = { PlainTooltip { Text(expandLabel) } },
+        state = rememberTooltipState(),
+      ) {
+        IconButton(onClick = onExpand) {
+          Icon(Icons.Outlined.ChevronRight, contentDescription = expandLabel)
+        }
+      }
+      HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 12.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+      )
+      OutlineRailItem(
+        label = stringResource(Res.string.wizard_step_forms),
+        icon = Icons.Outlined.Description,
+        count = editorUiState.forms.size,
+        selected = selectedFormKey != null,
+        hasIssues = editorUiState.forms.any { editorUiState.formIssues(it).isNotEmpty() },
+        onClick = onExpand,
+      )
+      OutlineRailItem(
+        label = stringResource(DatasetKind.MAP_LAYER.pluralRes),
+        icon = Icons.Outlined.Layers,
+        count = editorUiState.mapLayers.size,
+        selected = isMapLayerSelected,
+        hasIssues = editorUiState.mapLayers.any { editorUiState.datasetIssueCount(it) > 0 },
+        onClick = onExpand,
+      )
+      OutlineRailItem(
+        label = stringResource(DatasetKind.DATA_TABLE.pluralRes),
+        icon = Icons.AutoMirrored.Outlined.List,
+        count = editorUiState.dataTables.size,
+        selected = isDataTableSelected,
+        hasIssues = editorUiState.dataTables.any { editorUiState.datasetIssueCount(it) > 0 },
+        onClick = onExpand,
+      )
+    }
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OutlineRailItem(
+  label: String,
+  icon: ImageVector,
+  count: Int,
+  selected: Boolean,
+  hasIssues: Boolean,
+  onClick: () -> Unit,
+) {
+  val description = "$label ($count)"
+  TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.End),
+    tooltip = { PlainTooltip { Text(description) } },
+    state = rememberTooltipState(),
+  ) {
+    Surface(
+      selected = selected,
+      onClick = onClick,
+      shape = MaterialTheme.shapes.extraLarge,
+      color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+      contentColor =
+        if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier =
+        Modifier.size(width = 52.dp, height = 40.dp).semantics(mergeDescendants = true) {
+          contentDescription = description
+        },
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        BadgedBox(
+          badge = {
+            Badge(
+              containerColor =
+                when {
+                  hasIssues -> MaterialTheme.colorScheme.errorContainer
+                  selected -> MaterialTheme.colorScheme.primary
+                  else -> MaterialTheme.colorScheme.surfaceContainerHighest
                 },
-                onOpenForm = { formKey -> editorActions.select(SurveyEditorSection.Form(formKey)) },
-                onCreateChoiceDataset = { kind, questionKey ->
-                  showOutline = true
-                  choiceDatasetCreation.request(selectedForm.key, questionKey, kind)
+              contentColor =
+                when {
+                  hasIssues -> MaterialTheme.colorScheme.onErrorContainer
+                  selected -> MaterialTheme.colorScheme.onPrimary
+                  else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },
-              )
+            ) {
+              Text("$count")
             }
-          else ->
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-              Button(onClick = { editorActions.addForm() }) {
-                Text(stringResource(Res.string.wizard_add_form))
-              }
-            }
+          }
+        ) {
+          Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
         }
       }
     }

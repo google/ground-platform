@@ -523,11 +523,64 @@ class CreateSurveyWizardPageTest {
       onNodeWithText("Example map preview").assertIsDisplayed()
       onNodeWithText("Examples only · Not saved").assertIsDisplayed()
       onAllNodesWithText("Generated geometry can't be edited").assertCountEquals(0)
-      onNodeWithText(
-          "Illustrative examples only — collectors will draw real features in the field"
-        )
+      onNodeWithText("Illustrative examples only — collectors will draw real features in the field")
         .assertIsDisplayed()
       onNodeWithText("These examples are for preview only and won't be saved", substring = true)
         .assertIsDisplayed()
+    }
+
+  @Test
+  fun formsStep_showsCollapsedLeftNavigationRailWithCountsAndExpandAction() =
+    runDesktopComposeUiTest(width = 1280, height = 1000) {
+      val state = WebAppState(dataHolder = sampleDataHolder())
+      state.createSurveyWizard.startWizard(SampleOrganizationsData.KENYA_FOREST_SERVICE)
+      val wizard = state.createSurveyWizard
+      wizard.updateTitle("Forms rail test")
+      wizard.nextStep() // MODE_AND_PURPOSE
+      wizard.togglePurposePack("eudr_due_diligence")
+      wizard.nextStep() // SURVEY_AREA
+      state.surveyEditor.setSurveyArea(SampleSurveyEditorData.kenyaSurveyArea())
+      wizard.nextStep() // MAP_FEATURES
+      wizard.selectMapFeatureSource(WizardMapFeatureSource.FIELD_FREEFORM)
+      wizard.nextStep() // FORM_QUESTIONS
+      assertEquals(CreateSurveyWizardStep.FORM_QUESTIONS, wizard.uiState.value.currentStep)
+
+      val formCount = state.surveyEditor.uiState.value.forms.size
+      val mapLayerCount = state.surveyEditor.uiState.value.mapLayers.size
+      val dataTableCount = state.surveyEditor.uiState.value.dataTables.size
+
+      setContent {
+        MaterialTheme {
+          ProvideWebSession(state) {
+            CreateSurveyWizardDestination(
+              web = state,
+              navigation = RecordingPageNavigation(),
+              onSignOut = {},
+            )
+          }
+        }
+      }
+      waitForIdle()
+
+      // The old top toolbar row is gone; the collapsed left navigation rail is shown instead.
+      onAllNodesWithText("Show all forms & layers").assertCountEquals(0)
+      onAllNodesWithText("Add another form").assertCountEquals(0)
+      onNodeWithContentDescription("Show all forms & layers").assertIsDisplayed()
+      onNodeWithContentDescription("Forms ($formCount)").assertIsDisplayed()
+      onNodeWithContentDescription("Map layers ($mapLayerCount)").assertIsDisplayed()
+      onNodeWithContentDescription("Data tables ($dataTableCount)").assertIsDisplayed()
+
+      // Expanding via the rail expand icon reveals the full outline panel.
+      onNodeWithContentDescription("Show all forms & layers").performClick()
+      waitForIdle()
+      onNodeWithContentDescription("Hide forms & layers").assertIsDisplayed()
+      onNodeWithContentDescription("Show all forms & layers").assertDoesNotExist()
+
+      // Collapsing returns to the navigation rail, and clicking a category icon expands it again.
+      onNodeWithContentDescription("Hide forms & layers").performClick()
+      waitForIdle()
+      onNodeWithContentDescription("Map layers ($mapLayerCount)").assertIsDisplayed().performClick()
+      waitForIdle()
+      onNodeWithContentDescription("Hide forms & layers").assertIsDisplayed()
     }
 }
