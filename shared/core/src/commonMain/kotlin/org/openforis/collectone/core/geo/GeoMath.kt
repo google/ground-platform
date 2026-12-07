@@ -52,9 +52,9 @@ object Wgs84 {
   private const val DEG = PI / 180
 
   // Snyder eq. 3-18 series coefficients (authalic → geodetic latitude).
-  private val C2: Double = E2 / 3 + 31 * E2 * E2 / 180 + 517 * E2 * E2 * E2 / 5040
-  private val C4: Double = 23 * E2 * E2 / 360 + 251 * E2 * E2 * E2 / 3780
-  private val C6: Double = 761 * E2 * E2 * E2 / 45360
+  private const val C2: Double = E2 / 3 + 31 * E2 * E2 / 180 + 517 * E2 * E2 * E2 / 5040
+  private const val C4: Double = 23 * E2 * E2 / 360 + 251 * E2 * E2 * E2 / 3780
+  private const val C6: Double = 761 * E2 * E2 * E2 / 45360
 
   /** Snyder eq. 3-12, as a function of sin(φ). */
   private fun q(sinPhi: Double): Double {

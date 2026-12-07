@@ -13,6 +13,7 @@
  */
 package org.openforis.collectone.core.geo.io
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -43,7 +44,7 @@ object GeoJsonReader {
     val root =
       try {
         json.parseToJsonElement(text)
-      } catch (e: Exception) {
+      } catch (_: SerializationException) {
         return GeoReadResult.failure(GeoIssue.UnreadableGeoJson)
       }
     val reader = Reader()

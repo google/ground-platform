@@ -207,11 +207,13 @@ internal object S2 {
     val sign = if (x < 0) -1.0 else 1.0
     val ax = abs(x)
     val half = 0.5 * y
-    if (ax <= half) return x // quotient 0 (a tie at exactly y/2 rounds to the even quotient 0)
     val r1 = ax - y // quotient 1
-    if (r1 < half) return sign * r1
-    if (r1 == half) return sign * -half // tie between quotients 1 and 2 → even quotient 2
-    return sign * (ax - 2 * y) // quotient 2 (a tie with 3 rounds to the even quotient 2)
+    return when {
+      ax <= half -> x // quotient 0 (a tie at exactly y/2 rounds to the even quotient 0)
+      r1 < half -> sign * r1
+      r1 == half -> sign * -half // tie between quotients 1 and 2 → even quotient 2
+      else -> sign * (ax - 2 * y) // quotient 2 (a tie with 3 rounds to the even quotient 2)
+    }
   }
 
   /**

@@ -31,61 +31,18 @@ object KmlReader {
 
   fun read(text: String): GeoReadResult {
     val doc = stripComments(text)
-    if (!Regex("<(?:\\w+:)?kml\\b", RegexOption.IGNORE_CASE).containsMatchIn(doc)) {
-      if (!doc.trimStart().startsWith("<")) {
-        return GeoReadResult.failure(GeoIssue.InvalidKml)
-      }
+    if (
+      !Regex("<(?:\\w+:)?kml\\b", RegexOption.IGNORE_CASE).containsMatchIn(doc) &&
+        !doc.trimStart().startsWith("<")
+    ) {
+      return GeoReadResult.failure(GeoIssue.InvalidKml)
     }
     val features = mutableListOf<GeoFeature>()
     val issues = mutableListOf<GeoIssue>()
     val placemarks = elements(doc, "Placemark")
     val blocks = placemarks.ifEmpty { listOf(doc) }
     blocks.forEachIndexed { index, block ->
-      val props = if (placemarks.isEmpty()) emptyMap() else placemarkProperties(block)
-      val before = features.size
-      // Geometry elements in document order.
-      geometryRegex.findAll(block).forEach { m ->
-        val tag = m.groupValues[1]
-        val body = m.groupValues[2]
-        when (tag) {
-          "Point" -> {
-            val c = coordinates(body).firstOrNull()
-            if (c == null || !RingValidator.isValidCoord(c)) {
-              issues += badCoordinates(index)
-            } else {
-              features += GeoFeature(GeoGeometry.Point(c), props, index)
-            }
-          }
-          "LineString" -> {
-            val cs = coordinates(body)
-            if (cs.size < 2 || cs.any { !RingValidator.isValidCoord(it) }) {
-              issues += badCoordinates(index)
-            } else {
-              features += GeoFeature(GeoGeometry.LineString(cs), props, index)
-            }
-          }
-          "Polygon" -> {
-            val outer = elements(body, "outerBoundaryIs").firstOrNull()
-            if (outer == null) {
-              issues += badCoordinates(index)
-            } else {
-              val normalized = RingValidator.normalize(coordinates(outer), index)
-              issues += normalized.issues
-              normalized.ring?.let { ring ->
-                val holes = elements(body, "innerBoundaryIs").size
-                features += GeoFeature(GeoGeometry.Polygon(ring, holes), props, index)
-              }
-            }
-          }
-        }
-      }
-      if (
-        placemarks.isNotEmpty() &&
-          features.size == before &&
-          issues.none { it.featureIndex == index }
-      ) {
-        issues += GeoIssue.FeatureWithoutGeometry(index)
-      }
+      readBlock(block, index, placemarks.isNotEmpty(), features, issues)
     }
     if (features.isEmpty() && issues.none { it.severity == GeoIssueSeverity.ERROR }) {
       issues += GeoIssue.NoGeometry
@@ -95,6 +52,89 @@ object KmlReader {
       issues += GeoIssue.HolesRemoved(holes)
     }
     return GeoReadResult(features, issues)
+  }
+
+  private fun readBlock(
+    block: String,
+    index: Int,
+    hasPlacemarks: Boolean,
+    features: MutableList<GeoFeature>,
+    issues: MutableList<GeoIssue>,
+  ) {
+    val props = if (hasPlacemarks) placemarkProperties(block) else emptyMap()
+    val before = features.size
+    // Geometry elements in document order.
+    geometryRegex.findAll(block).forEach { m ->
+      readGeometry(m.groupValues[1], m.groupValues[2], props, index, features, issues)
+    }
+    if (hasPlacemarks && features.size == before && issues.none { it.featureIndex == index }) {
+      issues += GeoIssue.FeatureWithoutGeometry(index)
+    }
+  }
+
+  private fun readGeometry(
+    tag: String,
+    body: String,
+    props: Map<String, String>,
+    index: Int,
+    features: MutableList<GeoFeature>,
+    issues: MutableList<GeoIssue>,
+  ) {
+    when (tag) {
+      "Point" -> readPoint(body, props, index, features, issues)
+      "LineString" -> readLineString(body, props, index, features, issues)
+      "Polygon" -> readPolygon(body, props, index, features, issues)
+    }
+  }
+
+  private fun readPoint(
+    body: String,
+    props: Map<String, String>,
+    index: Int,
+    features: MutableList<GeoFeature>,
+    issues: MutableList<GeoIssue>,
+  ) {
+    val c = coordinates(body).firstOrNull()
+    if (c == null || !RingValidator.isValidCoord(c)) {
+      issues += badCoordinates(index)
+    } else {
+      features += GeoFeature(GeoGeometry.Point(c), props, index)
+    }
+  }
+
+  private fun readLineString(
+    body: String,
+    props: Map<String, String>,
+    index: Int,
+    features: MutableList<GeoFeature>,
+    issues: MutableList<GeoIssue>,
+  ) {
+    val cs = coordinates(body)
+    if (cs.size < 2 || cs.any { !RingValidator.isValidCoord(it) }) {
+      issues += badCoordinates(index)
+    } else {
+      features += GeoFeature(GeoGeometry.LineString(cs), props, index)
+    }
+  }
+
+  private fun readPolygon(
+    body: String,
+    props: Map<String, String>,
+    index: Int,
+    features: MutableList<GeoFeature>,
+    issues: MutableList<GeoIssue>,
+  ) {
+    val outer = elements(body, "outerBoundaryIs").firstOrNull()
+    if (outer == null) {
+      issues += badCoordinates(index)
+    } else {
+      val normalized = RingValidator.normalize(coordinates(outer), index)
+      issues += normalized.issues
+      normalized.ring?.let { ring ->
+        val holes = elements(body, "innerBoundaryIs").size
+        features += GeoFeature(GeoGeometry.Polygon(ring, holes), props, index)
+      }
+    }
   }
 
   /** Matches `Point`, `LineString` and `Polygon` elements (with optional namespace prefix). */

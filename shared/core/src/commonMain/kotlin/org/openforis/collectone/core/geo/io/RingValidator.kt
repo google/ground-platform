@@ -93,16 +93,33 @@ object RingValidator {
    * Edges are bucketed into a uniform grid so large rings (tens of thousands of vertices) are
    * checked in roughly linear time.
    */
-  fun findSelfIntersection(ring: Ring): Pair<Int, Int>? {
-    val n = ring.size
-    if (n < 4) return null
-    if (n <= 64) {
-      for (i in 0 until n) for (j in i + 2 until n) {
-        if (adjacent(i, j, n)) continue
-        if (edgesIntersect(ring, i, j)) return i to j
-      }
-      return null
+  fun findSelfIntersection(ring: Ring): Pair<Int, Int>? =
+    when {
+      ring.size < 4 -> null
+      ring.size <= 64 -> findSelfIntersectionDirect(ring)
+      else -> findSelfIntersectionGrid(ring)
     }
+
+  private fun findSelfIntersectionDirect(ring: Ring): Pair<Int, Int>? {
+    val n = ring.size
+    for (i in 0 until n) for (j in i + 2 until n) {
+      if (!adjacent(i, j, n) && edgesIntersect(ring, i, j)) return i to j
+    }
+    return null
+  }
+
+  private fun findSelfIntersectionGrid(ring: Ring): Pair<Int, Int>? {
+    val cells = bucketRingEdges(ring)
+    for (edges in cells.values) {
+      findBucketIntersection(ring, edges)?.let {
+        return it
+      }
+    }
+    return null
+  }
+
+  private fun bucketRingEdges(ring: Ring): Map<Int, MutableList<Int>> {
+    val n = ring.size
     var minX = Double.MAX_VALUE
     var minY = Double.MAX_VALUE
     var maxX = -Double.MAX_VALUE
@@ -130,13 +147,15 @@ object RingValidator {
         cells.getOrPut(cy * side + cx) { mutableListOf() } += i
       }
     }
-    for (edges in cells.values) {
-      for (p in edges.indices) for (q in p + 1 until edges.size) {
-        val i = edges[p]
-        val j = edges[q]
-        if (adjacent(i, j, n)) continue
-        if (edgesIntersect(ring, i, j)) return min(i, j) to max(i, j)
-      }
+    return cells
+  }
+
+  private fun findBucketIntersection(ring: Ring, edges: List<Int>): Pair<Int, Int>? {
+    val n = ring.size
+    for (p in edges.indices) for (q in p + 1 until edges.size) {
+      val i = edges[p]
+      val j = edges[q]
+      if (!adjacent(i, j, n) && edgesIntersect(ring, i, j)) return min(i, j) to max(i, j)
     }
     return null
   }
@@ -157,14 +176,17 @@ object RingValidator {
     val d2 = orientation(q1, q2, p2)
     val d3 = orientation(p1, p2, q1)
     val d4 = orientation(p1, p2, q2)
-    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
-      return true
-    }
-    return (d1 == 0.0 && onSegment(q1, q2, p1)) ||
-      (d2 == 0.0 && onSegment(q1, q2, p2)) ||
-      (d3 == 0.0 && onSegment(p1, p2, q1)) ||
-      (d4 == 0.0 && onSegment(p1, p2, q2))
+    return (oppositeSigns(d1, d2) && oppositeSigns(d3, d4)) ||
+      collinearOnSegment(d1, q1, q2, p1) ||
+      collinearOnSegment(d2, q1, q2, p2) ||
+      collinearOnSegment(d3, p1, p2, q1) ||
+      collinearOnSegment(d4, p1, p2, q2)
   }
+
+  private fun oppositeSigns(a: Double, b: Double): Boolean = (a > 0 && b < 0) || (a < 0 && b > 0)
+
+  private fun collinearOnSegment(d: Double, a: GeoCoord, b: GeoCoord, p: GeoCoord): Boolean =
+    d == 0.0 && onSegment(a, b, p)
 
   private fun orientation(a: GeoCoord, b: GeoCoord, c: GeoCoord): Double =
     (b.lng - a.lng) * (c.lat - a.lat) - (b.lat - a.lat) * (c.lng - a.lng)

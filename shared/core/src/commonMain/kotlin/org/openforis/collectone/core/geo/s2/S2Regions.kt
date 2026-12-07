@@ -283,17 +283,17 @@ private constructor(
     private const val MAX_ERROR = 1.0 / 2251799813685248.0 // 2^-51
 
     fun fromCellId(id: S2CellId): S2Cell {
-      val (face, i, j, orientation) = id.toFaceIjOrientation()
+      val fio = id.toFaceIjOrientation()
       val level = id.level()
       val cellSize = S2CellId.sizeIj(level)
       val uv = arrayOf(DoubleArray(2), DoubleArray(2))
-      for ((axis, ij) in intArrayOf(i, j).withIndex()) {
+      for ((axis, ij) in intArrayOf(fio.i, fio.j).withIndex()) {
         val ijLo = ij and -cellSize
         val ijHi = ijLo + cellSize
         uv[axis][0] = S2.stToUv((1.0 / S2.MAX_SIZE) * ijLo)
         uv[axis][1] = S2.stToUv((1.0 / S2.MAX_SIZE) * ijHi)
       }
-      return S2Cell(id, face, level, orientation, uv)
+      return S2Cell(id, fio.face, level, fio.orientation, uv)
     }
 
     fun face(face: Int): S2Cell = fromCellId(S2CellId.fromFacePosLevel(face, 0uL, 0))

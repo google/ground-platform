@@ -85,15 +85,15 @@ internal data class S2CellId(val id: ULong) : Comparable<S2CellId> {
 
   /** Center of the cell in (u, v) coordinates (`S2CellId::GetCenterUV`). */
   fun centerUv(): Pair<Double, Double> {
-    val (_, i, j, _) = toFaceIjOrientation()
+    val fio = toFaceIjOrientation()
     val delta =
       when {
         isLeaf() -> 1L
-        ((i.toULong() xor (id shr 2)) and 1uL) != 0uL -> 2L
+        ((fio.i.toULong() xor (id shr 2)) and 1uL) != 0uL -> 2L
         else -> 0L
       }
-    val si = 2L * i + delta
-    val ti = 2L * j + delta
+    val si = 2L * fio.i + delta
+    val ti = 2L * fio.j + delta
     return Pair(
       S2.stToUv((0.5 / S2.MAX_SIZE) * si.toDouble()),
       S2.stToUv((0.5 / S2.MAX_SIZE) * ti.toDouble()),
@@ -107,7 +107,10 @@ internal data class S2CellId(val id: ULong) : Comparable<S2CellId> {
    */
   fun vertexNeighbors(level: Int): List<S2CellId> {
     require(level < level()) { "level $level must be less than ${level()}" }
-    val (face, i, j, _) = toFaceIjOrientation()
+    val fio = toFaceIjOrientation()
+    val face = fio.face
+    val i = fio.i
+    val j = fio.j
     val halfSize = sizeIj(level + 1)
     val size = halfSize shl 1
     val iOffset: Int
