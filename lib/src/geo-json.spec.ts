@@ -27,6 +27,6 @@ describe('toGeoJsonGeometry()', () => {
   it('rejects points with a missing coordinate', () => {
     expect(() =>
       toGeoJsonGeometry({ point: { coordinates: { longitude: 10 } } })
-    ).toThrowError('Invalid Point: coordinates missing');
+    ).toThrowError('Invalid position: coordinates missing');
   });
 });
