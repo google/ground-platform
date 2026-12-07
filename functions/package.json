@@ -20,7 +20,7 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "command": "rm -rf dist *.log"
+          "command": "rimraf --glob dist *.log"
         }
       },
       "lint": {

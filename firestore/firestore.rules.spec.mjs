@@ -15,19 +15,16 @@
  */
 
 import { Buffer } from 'buffer';
-import { spawn } from 'child_process';
-import fs from 'fs';
 import http from 'http';
-import net from 'net';
-import os from 'os';
-import path from 'path';
 import process from 'process';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const PROJECT_ID = `demo-firestore-rules-${process.pid}`;
+const { GCLOUD_PROJECT: PROJECT_ID, FIRESTORE_EMULATOR_HOST } = process.env;
+if (!PROJECT_ID || !FIRESTORE_EMULATOR_HOST) {
+  throw new Error(
+    'Run these specs with `node run-rules-tests.mjs` (`nx run firestore:test`).'
+  );
+}
+const firestorePort = Number(FIRESTORE_EMULATOR_HOST.split(':').pop());
 
 // Proto field numbers from proto/src/ground/v1beta1/*.proto.
 const SURVEY = {
@@ -89,28 +86,6 @@ const VICTIM = {
   email: 'victim@corp.example',
   name: 'Victim Name',
 };
-
-/**
- * Allocates `count` distinct free ephemeral TCP ports on 127.0.0.1.
- */
-async function getFreePorts(count) {
-  const servers = [];
-  try {
-    for (let i = 0; i < count; i++) {
-      const server = net.createServer();
-      await new Promise((resolve, reject) => {
-        server.once('error', reject);
-        server.listen(0, '127.0.0.1', resolve);
-      });
-      servers.push(server);
-    }
-    return servers.map(server => server.address().port);
-  } finally {
-    await Promise.all(
-      servers.map(server => new Promise(resolve => server.close(resolve)))
-    );
-  }
-}
 
 /**
  * Performs an HTTP request against the local Firestore emulator.
@@ -253,10 +228,6 @@ function makeSubmission({
 }
 
 describe('firestore.rules submission AuditInfo validation', () => {
-  let firestorePort;
-  let emulatorProcess;
-  let tmpDir;
-
   const docsBasePath = `/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 
   function authHeaders(token) {
@@ -319,112 +290,6 @@ describe('firestore.rules submission AuditInfo validation', () => {
       headers: authHeaders(token),
     });
   }
-
-  beforeAll(async () => {
-    const [fsPort, wsPort, hubPort, logPort] = await getFreePorts(4);
-    firestorePort = fsPort;
-
-    tmpDir = fs.mkdtempSync(
-      path.join(os.tmpdir(), 'ground-firestore-rules-test-')
-    );
-    const configPath = path.join(tmpDir, 'firebase.json');
-    fs.writeFileSync(
-      configPath,
-      JSON.stringify(
-        {
-          firestore: {
-            rules: path.resolve(__dirname, 'firestore.rules'),
-          },
-          emulators: {
-            firestore: {
-              host: '127.0.0.1',
-              port: firestorePort,
-              websocketPort: wsPort,
-            },
-            hub: {
-              host: '127.0.0.1',
-              port: hubPort,
-            },
-            logging: {
-              host: '127.0.0.1',
-              port: logPort,
-            },
-            ui: {
-              enabled: false,
-            },
-          },
-        },
-        null,
-        2
-      )
-    );
-
-    const firebaseBin = path.resolve(
-      __dirname,
-      '../node_modules/.bin/firebase'
-    );
-    let emulatorLogs = '';
-    emulatorProcess = spawn(
-      firebaseBin,
-      [
-        'emulators:start',
-        '--only',
-        'firestore',
-        '--project',
-        PROJECT_ID,
-        '--config',
-        configPath,
-      ],
-      {
-        cwd: tmpDir,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }
-    );
-    emulatorProcess.stdout.on('data', chunk => {
-      emulatorLogs += chunk.toString();
-    });
-    emulatorProcess.stderr.on('data', chunk => {
-      emulatorLogs += chunk.toString();
-    });
-
-    const deadline = Date.now() + 45_000;
-    let ready = false;
-    while (Date.now() < deadline) {
-      if (emulatorProcess.exitCode !== null) {
-        throw new Error(
-          `Firestore emulator exited early (${emulatorProcess.exitCode}):\n${emulatorLogs}`
-        );
-      }
-      try {
-        const res = await httpRequest(firestorePort, 'GET', '/');
-        if (res.status === 200) {
-          ready = true;
-          break;
-        }
-      } catch {
-        // Emulator still starting up.
-      }
-      await new Promise(resolve => setTimeout(resolve, 150));
-    }
-
-    if (!ready) {
-      throw new Error(
-        `Timed out waiting for Firestore emulator on port ${firestorePort}:\n${emulatorLogs}`
-      );
-    }
-  }, 60_000);
-
-  afterAll(async () => {
-    if (emulatorProcess && emulatorProcess.exitCode === null) {
-      await new Promise(resolve => {
-        emulatorProcess.once('exit', resolve);
-        emulatorProcess.kill('SIGTERM');
-      });
-    }
-    if (tmpDir) {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  }, 30_000);
 
   beforeEach(async () => {
     const clearRes = await httpRequest(

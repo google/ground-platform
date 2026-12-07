@@ -26,37 +26,126 @@ Read through our [contributing guidelines](CONTRIBUTING.md) to learn about our s
 
 ## Quick start
 
+### Requirements
+
+- [Node.js](https://nodejs.org) **22**
+- Java JDK **21 or later**
+- [Firebase CLI](https://firebase.google.com/docs/cli)
+- [Nx](https://nx.dev)
+- [pnpm](https://pnpm.io)
+
 ### One time setup
 
-1. Install [nvm](https://github.com/nvm-sh/nvm)
-2. Install and use Node.js **22**:
+Follow the steps for your operating system to install the requirements:
+
+- [Linux](#linux)
+- [macOS](#macos)
+- [Windows](#windows)
+
+#### Linux
+
+1. Install [nvm](https://github.com/nvm-sh/nvm), then install and use Node.js 22:
 
 ```bash
 nvm install 22
 nvm use 22
 ```
 
-3. Install [Firebase CLI](https://firebase.google.com/docs/cli) and [Nx](https://nx.dev):
+2. Install a Java JDK. For example, on Debian or Ubuntu:
+
+```bash
+sudo apt install openjdk-21-jdk
+```
+
+3. Install the Firebase CLI, Nx and pnpm:
 
 ```bash
 npm install -g firebase-tools nx pnpm
 ```
 
+#### macOS
+
+1. Install [nvm](https://github.com/nvm-sh/nvm), then install and use Node.js 22:
+
+```bash
+nvm install 22
+nvm use 22
+```
+
+2. Install the Java JDK with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask temurin@21
+```
+
+3. Install the Firebase CLI, Nx and pnpm:
+
+```bash
+npm install -g firebase-tools nx pnpm
+```
+
+**Note**: AirPlay Receiver listens on port 5000, which the Firebase Hosting
+emulator needs, so `nx start` fails with
+`Could not start Hosting Emulator, port taken` while it's on. Turn it off in
+**System Settings → General → AirDrop & Handoff**.
+
+#### Windows
+
+The commands in this README work in Command Prompt, Windows PowerShell and
+PowerShell 7.
+
+1. Install [nvm for Windows](https://github.com/coreybutler/nvm-windows), then
+   install and use Node.js 22:
+
+```shell
+nvm install 22
+nvm use 22
+```
+
+2. Install the Java JDK with winget:
+
+```shell
+winget install EclipseAdoptium.Temurin.21.JDK
+```
+
+If you already have Oracle's JDK, note that its installer adds
+`C:\Program Files\Common Files\Oracle\Java\javapath` to `PATH`. Make sure a
+JDK's `bin` directory (for example `C:\Program Files\Java\jdk-21\bin`) comes
+before it. Otherwise, emulators started by the rules tests can be left running
+after the tests finish.
+
+3. Install the Firebase CLI, Nx and pnpm:
+
+```shell
+npm install -g firebase-tools nx pnpm
+```
+
+**Note**: The repo's `.gitattributes` makes Git check out files with LF line
+endings, which Prettier and ESLint expect. If you cloned before it was added,
+commit or stash your changes, then re-checkout with LF endings:
+
+```shell
+git rm --cached -r .
+git reset --hard
+```
+
 ### Build and run locally
 
-4. Install dependencies:
+These steps are the same on every operating system.
+
+1. Install dependencies:
 
 ```bash
 pnpm install
 ```
 
-5. Build and start local Firebase emulator and Angular dev server:
+2. Build and start local Firebase emulator and Angular dev server:
 
 ```bash
 nx start
 ```
 
-6. Once started, the app will be available at http://localhost:4200. For development, and testing, the Firebase Emulator Suite UI is accessible at http://localhost:4000. Changes to the web app in `web/` and to the Cloud Functions in `functions/` are automatically rebuilt and reloaded on save.
+3. Once started, the app will be available at http://localhost:4200. For development, and testing, the Firebase Emulator Suite UI is accessible at http://localhost:4000. Changes to the web app in `web/` and to the Cloud Functions in `functions/` are automatically rebuilt and reloaded on save.
 
 **Note**: The local build variant doesn't require API keys to run, but warnings related to missing Maps API keys will appear in the console. Authentication is also disabled.
 
@@ -86,8 +175,8 @@ http://localhost:4000 is not used in this mode.
 
 **Prerequisites:**
 
-- Install dependencies first with `pnpm install` (see
-  [One time setup](#one-time-setup)).
+- Complete the [One time setup](#one-time-setup) and install dependencies with
+  `pnpm install` (see [Build and run locally](#build-and-run-locally)).
 - Unlike the local emulator, this mode has real authentication enabled. To sign
   in and access surveys you need a Google account that has been added to the
   `ground-dev-sig` passlist. Ask a member of the core maintainers team to grant

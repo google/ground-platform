@@ -7,17 +7,11 @@
         "executor": "nx:run-commands",
         "options": {
           "cwd": "{projectRoot}",
-          "commands": [
-            "mkdir -p dist && pnpm exec pbjs -p src src/ground/v1beta1/*.proto -t static-module --root ground -o dist/ground-protos.js",
-            "mkdir -p dist && pnpm exec pbjs -p src src/ground/v1beta1/*.proto -t json -o dist/ground-protos.json",
-            "pnpm exec pbts dist/ground-protos.js -o dist/ground-protos.d.ts",
-            "cp src/index.* dist/"
-          ],
-          "parallel": false
+          "command": "node scripts/build.mjs"
         }
       },
       "clean": {
-        "command": "rm -rf dist"
+        "command": "rimraf dist"
       },
       "lint": {
         "command": "node scripts/lint.js"
@@ -38,5 +32,8 @@
   "devDependencies": {
     "@bufbuild/buf": "catalog:dev",
     "protobufjs-cli": "catalog:dev"
+  },
+  "engines": {
+    "node": "22"
   }
 }
