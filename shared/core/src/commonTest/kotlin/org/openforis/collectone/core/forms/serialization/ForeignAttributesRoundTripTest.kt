@@ -497,4 +497,138 @@ class ForeignAttributesRoundTripTest {
       XFormsXmlSerializer.serializeFormDef(viaJson),
     )
   }
+
+  private fun assertSurvivesTextProtoAndJson(formDef: FormDef) {
+    val viaTextProto =
+      TextProtoSerializer.deserializeFormDef(TextProtoSerializer.serializeFormDef(formDef))
+    val viaJson =
+      ProtoJsonSerializer.deserializeFormDef(ProtoJsonSerializer.serializeFormDef(viaTextProto))
+    assertEquals(formDef, viaJson)
+  }
+
+  @Test
+  fun testModelAndBodyElementForeignAttributesRoundTrip() {
+    val xml =
+      """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:entities="http://www.opendatakit.org/xforms/entities" xmlns:acme="$acmeNamespace">
+        <h:head>
+          <h:title>Model and Body Foreign Attributes</h:title>
+          <model odk:xforms-version="1.1.0" entities:entities-version="2024.1.0" acme:schema-tag="v2" customModelAttr="yes">
+            <instance><data id="body_attrs"><note/><section><item_repeat jr:template=""><item_name/></item_repeat></section></data></instance>
+            <bind nodeset="/data/note" type="string"/>
+            <bind nodeset="/data/section/item_repeat/item_name" type="string"/>
+          </model>
+        </h:head>
+        <h:body>
+          <input ref="/data/note" rows="4" acme:appearance="custom-only" acme:widget="textarea"><label>Note</label></input>
+          <group ref="/data/section" acme:layout="two-column" data-section="main">
+            <label>Section</label>
+            <repeat nodeset="/data/section/item_repeat" acme:collapse="true" customRepeat="1">
+              <input ref="/data/section/item_repeat/item_name"><label>Item</label></input>
+            </repeat>
+          </group>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+
+    val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
+    val model = formDef.model!!
+    assertEquals("1.1.0", model.xforms_version)
+    assertEquals("2024.1.0", model.entities_version)
+    assertEquals(
+      listOf(
+        ForeignAttribute(acmeNamespace, "acme:schema-tag", "v2"),
+        ForeignAttribute("", "customModelAttr", "yes"),
+      ),
+      model.foreign_attributes,
+    )
+    val view = formDef.view!!
+    val noteControl = view.components[0].control!!
+    assertEquals("", noteControl.appearance)
+    assertEquals(
+      listOf(
+        ForeignAttribute("", "rows", "4"),
+        ForeignAttribute(acmeNamespace, "acme:appearance", "custom-only"),
+        ForeignAttribute(acmeNamespace, "acme:widget", "textarea"),
+      ),
+      noteControl.foreign_attributes,
+    )
+    val sectionGroup = view.components[1].group!!
+    assertEquals(
+      listOf(
+        ForeignAttribute(acmeNamespace, "acme:layout", "two-column"),
+        ForeignAttribute("", "data-section", "main"),
+      ),
+      sectionGroup.foreign_attributes,
+    )
+    assertEquals(
+      listOf(
+        ForeignAttribute(acmeNamespace, "acme:collapse", "true"),
+        ForeignAttribute("", "customRepeat", "1"),
+      ),
+      sectionGroup.components[0].repeat!!.foreign_attributes,
+    )
+    val outXml = assertStableRoundTrip(formDef)
+    assertEquals(emptyList(), XmlFidelityDiff.diff(inputXml = xml, outputXml = outXml))
+    assertSurvivesTextProtoAndJson(formDef)
+  }
+
+  @Test
+  fun testUnknownBodyElementsRoundTripWithNamespacesAndNesting() {
+    val xml =
+      """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml" xmlns:jr="http://openrosa.org/javarosa" xmlns:odk="http://www.opendatakit.org/xforms" xmlns:acme="$acmeNamespace">
+        <h:head>
+          <h:title>Unknown Body Elements</h:title>
+          <model odk:xforms-version="1.0.0">
+            <instance>
+              <data id="unknown_body">
+                <pin/>
+                <details>
+                  <note/>
+                </details>
+              </data>
+            </instance>
+            <bind nodeset="/data/pin" type="string"/>
+            <bind nodeset="/data/details/note" type="string"/>
+          </model>
+        </h:head>
+        <h:body>
+          <secret ref="/data/pin">
+            <label>PIN</label>
+          </secret>
+          <group ref="/data/details">
+            <label>Details</label>
+            <acme:callout acme:tone="info">Remember to <b>verify</b> ID.</acme:callout>
+            <input ref="/data/details/note">
+              <label>Note</label>
+            </input>
+          </group>
+        </h:body>
+      </h:html>
+      """
+        .trimIndent()
+
+    val formDef = XFormsXmlSerializer.deserializeFormDef(xml)
+    val view = formDef.view!!
+    val secretEl = view.components[0].raw_element!!
+    assertEquals("secret", secretEl.tag_name)
+    assertTrue(secretEl.namespaces.isEmpty())
+
+    val calloutEl = view.components[1].group!!.components[0].raw_element!!
+    assertEquals("acme:callout", calloutEl.tag_name)
+    assertEquals(mapOf("acme" to acmeNamespace), calloutEl.namespaces)
+
+    val outXml = assertStableRoundTrip(formDef)
+    assertEquals(emptyList(), XmlFidelityDiff.diff(inputXml = xml, outputXml = outXml))
+
+    val viaTextProto =
+      TextProtoSerializer.deserializeFormDef(TextProtoSerializer.serializeFormDef(formDef))
+    val viaJson =
+      ProtoJsonSerializer.deserializeFormDef(ProtoJsonSerializer.serializeFormDef(viaTextProto))
+    assertEquals(formDef, viaJson)
+  }
 }

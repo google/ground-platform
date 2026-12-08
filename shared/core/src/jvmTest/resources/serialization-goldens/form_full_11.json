@@ -195,92 +195,27 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
-    }
+    },
+    "xformsVersion": "xforms_version-value",
+    "entitiesVersion": "entities_version-value",
+    "foreignAttributes": [
+      {
+        "namespaceUri": "namespace_uri-value",
+        "qualifiedName": "qualified_name-value",
+        "value": "value-value",
+        "id": "id-value"
+      }
+    ]
   },
   "view": {
     "components": [
       {
-        "repeat": {
-          "fieldRef": "field_ref-value",
-          "label": {
-            "text": "text-value",
-            "textId": "text_id-value",
-            "outputs": [
-              {
-                "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
-              }
-            ]
-          },
-          "appearance": "appearance-value",
-          "countExpression": "count_expression-value",
-          "noAddRemove": true,
-          "components": [
-            {
-              "repeat": {
-                "fieldRef": "field_ref-value",
-                "label": {
-                  "text": "text-value",
-                  "textId": "text_id-value",
-                  "outputs": [
-                    {
-                      "placeholderId": "placeholder_id-value",
-                      "valueExpression": "value_expression-value",
-                      "id": "id-value"
-                    }
-                  ]
-                },
-                "appearance": "appearance-value",
-                "countExpression": "count_expression-value",
-                "noAddRemove": true,
-                "actions": [
-                  {
-                    "events": [
-                      "EVENT_INSTANCE_FIRST_LOAD"
-                    ],
-                    "type": "ACTION_SET_VALUE",
-                    "targetField": "target_field-value",
-                    "literalValue": {
-                      "geoshape": [
-                        [
-                          2.25,
-                          2.25,
-                          2.25,
-                          2.25
-                        ]
-                      ]
-                    },
-                    "id": "id-value",
-                    "sortOrder": 7
-                  }
-                ]
-              },
-              "id": "id-value",
-              "sortOrder": 7
-            }
-          ],
-          "actions": [
-            {
-              "events": [
-                "EVENT_INSTANCE_FIRST_LOAD"
-              ],
-              "type": "ACTION_SET_VALUE",
-              "targetField": "target_field-value",
-              "literalValue": {
-                "geoshape": [
-                  [
-                    2.25,
-                    2.25,
-                    2.25,
-                    2.25
-                  ]
-                ]
-              },
-              "id": "id-value",
-              "sortOrder": 7
-            }
-          ]
+        "rawElement": {
+          "tagName": "tag_name-value",
+          "rawXml": "raw_xml-value",
+          "namespaces": {
+            "namespaces-value": "namespaces-value"
+          }
         },
         "id": "id-value",
         "sortOrder": 7

@@ -250,6 +250,14 @@ form_templates {
         auto_delete: true
         client_editable: true
       }
+      xforms_version: "xforms_version-value"
+      entities_version: "entities_version-value"
+      foreign_attributes {
+        namespace_uri: "namespace_uri-value"
+        qualified_name: "qualified_name-value"
+        value: "value-value"
+        id: "id-value"
+      }
     }
     view {
       components {
@@ -290,6 +298,12 @@ form_templates {
                 id: "id-value"
                 sort_order: 7
               }
+              foreign_attributes {
+                namespace_uri: "namespace_uri-value"
+                qualified_name: "qualified_name-value"
+                value: "value-value"
+                id: "id-value"
+              }
             }
             id: "id-value"
             sort_order: 7
@@ -301,6 +315,12 @@ form_templates {
             value_expression: "value_expression-value"
             id: "id-value"
             sort_order: 7
+          }
+          foreign_attributes {
+            namespace_uri: "namespace_uri-value"
+            qualified_name: "qualified_name-value"
+            value: "value-value"
+            id: "id-value"
           }
         }
         id: "id-value"

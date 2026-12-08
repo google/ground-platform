@@ -19,6 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.forms;
 
 import "google/protobuf/any.proto";
+import "shared/protos/forms/field_binding.proto";
 import "shared/protos/forms/model_def.proto";
 
 // Interactive UI widgets and question display types available in the form view.
@@ -260,6 +261,10 @@ message ControlDef {
   // Optional parent question key/name whose selection controls this question's
   // choice options (cascading select).
   string parent_question_key = 14;
+
+  // Unmodeled attributes on this control element (both foreign-namespace and
+  // unprefixed unknown attributes), preserved for XForms round-trip fidelity.
+  repeated ForeignAttribute foreign_attributes = 15;
 }
 
 // Logical and visual grouping of related form components.
@@ -285,6 +290,10 @@ message GroupDef {
   // Ordered sequence of child components (controls, subgroups, repeats) inside
   // this group.
   repeated ViewComponent components = 5;
+
+  // Unmodeled attributes on `<group>`, preserved for XForms round-trip
+  // fidelity.
+  repeated ForeignAttribute foreign_attributes = 6;
 }
 
 // Repeatable section allowing enumerators to collect zero, one, or multiple
@@ -318,6 +327,25 @@ message RepeatDef {
   // Lifecycle actions nested directly inside the repeat block (e.g.,
   // `<setvalue event="odk-new-repeat"/>` or `<odk:setgeopoint event="odk-new-repeat"/>`).
   repeated ActionDef actions = 7;
+
+  // Unmodeled attributes on `<repeat>`, preserved for XForms round-trip
+  // fidelity.
+  repeated ForeignAttribute foreign_attributes = 8;
+}
+
+// Unmodeled XML element inside `<h:body>` (or a nested group/repeat), preserved
+// verbatim for XForms round-trip fidelity (e.g., W3C XForms `<secret>` or
+// third-party extension widgets).
+message RawXmlElement {
+  // Element qualified tag name as written (e.g., "secret" or "acme:widget").
+  string tag_name = 1;
+
+  // Raw XML serialization of the element and its subtree.
+  string raw_xml = 2;
+
+  // Non-standard XML namespace declarations (prefix -> URI) inherited from
+  // enclosing elements and referenced by this element or its subtree.
+  map<string, string> namespaces = 3;
 }
 
 // Polymorphic UI element within the form view hierarchy.
@@ -332,6 +360,9 @@ message ViewComponent {
 
     // Repeatable section container.
     RepeatDef repeat = 3;
+
+    // Unmodeled body element preserved verbatim for XForms round-trip fidelity.
+    RawXmlElement raw_element = 6;
   }
 
   // Stable identifier for sparse mutation addressing (defaults to the nested

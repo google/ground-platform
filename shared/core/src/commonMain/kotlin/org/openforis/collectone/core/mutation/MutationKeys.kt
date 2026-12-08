@@ -58,7 +58,11 @@ public object MutationKeys {
 
   public fun componentKey(c: ViewComponent): String =
     c.id.ifBlank {
-      c.control?.field_ref ?: c.group?.field_ref ?: c.repeat?.field_ref ?: ""
+      c.control?.field_ref
+        ?: c.group?.field_ref
+        ?: c.repeat?.field_ref
+        ?: c.raw_element?.tag_name
+        ?: ""
     }
 
   public fun propDefKey(p: EntityPropertyDefinition): String = p.id.ifBlank { p.name }

@@ -35,6 +35,8 @@ import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.forms.TypedValueList
 import org.openforis.collectone.core.forms.serialization.CONVENTIONAL_XFORMS_PREFIXES
 import org.openforis.collectone.core.forms.serialization.MODELED_XFORMS_NAMESPACES
+import org.openforis.collectone.core.forms.serialization.ODK_ENTITIES_NAMESPACE
+import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.XML_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 
@@ -257,14 +259,65 @@ internal object XFormsModelParser {
     )
 
   /**
-   * Returns [bindEl]'s unmodeled attributes in document order so they round-trip as
-   * `FieldBinding.foreign_attributes` (e.g. `collectone:concept`, see
+   * Unprefixed `<model>` attributes consumed directly by ProtoForms (`xforms_version` and
+   * `entities_version`).
+   */
+  internal val MODELED_UNPREFIXED_MODEL_ATTRS: Set<String> =
+    setOf("xforms-version", "entities-version")
+
+  internal fun parseModelVersionAttr(
+    modelEl: XmlElement,
+    namespaces: Map<String, String>,
+    targetNamespace: String,
+    localName: String,
+  ): String {
+    var namespacedValue: String? = null
+    var unprefixedValue: String? = null
+    for ((name, value) in modelEl.attributes) {
+      if (name.substringAfter(':') != localName) continue
+      val prefix = name.substringBefore(':', missingDelimiterValue = "")
+      if (prefix.isEmpty()) {
+        unprefixedValue = value
+      } else {
+        val uri = namespaces[prefix] ?: CONVENTIONAL_XFORMS_PREFIXES[prefix] ?: ""
+        if (uri == targetNamespace) {
+          namespacedValue = value
+        }
+      }
+    }
+    return (namespacedValue ?: unprefixedValue)?.trim().orEmpty()
+  }
+
+  internal fun parseModelXFormsVersion(
+    modelEl: XmlElement,
+    namespaces: Map<String, String>,
+  ): String =
+    parseModelVersionAttr(
+      modelEl = modelEl,
+      namespaces = namespaces,
+      targetNamespace = ODK_XFORMS_NAMESPACE,
+      localName = "xforms-version",
+    )
+
+  internal fun parseModelEntitiesVersion(
+    modelEl: XmlElement,
+    namespaces: Map<String, String>,
+  ): String =
+    parseModelVersionAttr(
+      modelEl = modelEl,
+      namespaces = namespaces,
+      targetNamespace = ODK_ENTITIES_NAMESPACE,
+      localName = "entities-version",
+    )
+
+  /**
+   * Returns [element]'s unmodeled attributes in document order so they round-trip as
+   * `foreign_attributes` (e.g. `collectone:concept`, see
    * `docs/technical/model/library/01-concepts.md`, "Linking Form Fields", and unprefixed unknown
-   * attributes such as `saveIncomplete`).
+   * attributes such as `saveIncomplete` or `rows`).
    *
    * Not preserved here:
-   * - Modeled unprefixed attributes in [MODELED_UNPREFIXED_BIND_ATTRS] (`nodeset`, `type`,
-   *   `required`, ...), which are read into typed `FieldBinding` fields.
+   * - Modeled unprefixed attributes in [modeledUnprefixedAttrs], which are read into typed fields.
    * - Namespace declarations (`xmlns`, `xmlns:*`). The serializer re-declares the namespaces it
    *   needs on the root element.
    * - Attributes in [MODELED_XFORMS_NAMESPACES] (XForms, `jr`, `odk`, `orx`, `entities`, `h`, `ev`,
@@ -277,18 +330,20 @@ internal object XFormsModelParser {
    * other prefix without an in-scope declaration are preserved with an empty `namespace_uri` and
    * re-emitted as written, without a declaration.
    */
-  private fun extractForeignAttributes(
-    bindEl: XmlElement,
+  internal fun extractForeignAttributes(
+    element: XmlElement,
     namespaces: Map<String, String>,
+    modeledUnprefixedAttrs: Set<String> = MODELED_UNPREFIXED_BIND_ATTRS,
   ): List<ForeignAttribute> =
-    bindEl.attributes.entries.mapNotNull { (name, value) ->
-      toForeignAttribute(name, value, namespaces)
+    element.attributes.entries.mapNotNull { (name, value) ->
+      toForeignAttribute(name, value, namespaces, modeledUnprefixedAttrs)
     }
 
   private fun toForeignAttribute(
     name: String,
     value: String,
     namespaces: Map<String, String>,
+    modeledUnprefixedAttrs: Set<String>,
   ): ForeignAttribute? {
     if (name == "xmlns" || name.startsWith("xmlns:")) return null
     val prefix = name.substringBefore(':', missingDelimiterValue = "")
@@ -299,7 +354,7 @@ internal object XFormsModelParser {
         else -> namespaces[prefix] ?: CONVENTIONAL_XFORMS_PREFIXES[prefix] ?: ""
       }
     val isModeled =
-      (prefix.isEmpty() && name in MODELED_UNPREFIXED_BIND_ATTRS) ||
+      (prefix.isEmpty() && name in modeledUnprefixedAttrs) ||
         namespaceUri in MODELED_XFORMS_NAMESPACES
     return if (isModeled) {
       null

@@ -70,6 +70,23 @@ internal object FormDefXmlDeserializer {
     val primaryInstance =
       buildPrimaryInstance(header, title, bindingTypeMap, parsedBody.repeatPaths)
 
+    val rawXFormsVersion =
+      modelEl?.let { XFormsModelParser.parseModelXFormsVersion(it, modelNamespaces) }.orEmpty()
+    val xformsVersion =
+      if (rawXFormsVersion == XFormsModelBuilder.DEFAULT_XFORMS_VERSION) "" else rawXFormsVersion
+    val entitiesVersion =
+      modelEl?.let { XFormsModelParser.parseModelEntitiesVersion(it, modelNamespaces) }.orEmpty()
+    val modelForeignAttributes =
+      modelEl
+        ?.let {
+          XFormsModelParser.extractForeignAttributes(
+            element = it,
+            namespaces = modelNamespaces,
+            modeledUnprefixedAttrs = XFormsModelParser.MODELED_UNPREFIXED_MODEL_ATTRS,
+          )
+        }
+        .orEmpty()
+
     val modelDef =
       ModelDef(
         primary_instance = primaryInstance,
@@ -79,6 +96,9 @@ internal object FormDefXmlDeserializer {
         actions = modelActions,
         entities = entities,
         submission = submissionConfig,
+        xforms_version = xformsVersion,
+        entities_version = entitiesVersion,
+        foreign_attributes = modelForeignAttributes,
       )
 
     return FormDef(

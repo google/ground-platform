@@ -210,18 +210,7 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
             """+ /h:html/h:head/model/submission/@orx:auto-send="true"""",
             // The children of <model> are written in a fixed order; their order carries no meaning.
             """~ /h:html/h:head/model child order: [instance, bind[nodeset=/data/meta/instanceID], bind[nodeset=/data/tree_tag], bind[nodeset=/data/dbh_cm], bind[nodeset=/data/gps_point], submission, setvalue[ref=/data/dbh_cm], odk:setgeopoint[ref=/data/gps_point]] -> [instance, submission, bind[nodeset=/data/meta/instanceID], bind[nodeset=/data/tree_tag], bind[nodeset=/data/dbh_cm], bind[nodeset=/data/gps_point], setvalue[ref=/data/dbh_cm], odk:setgeopoint[ref=/data/gps_point]]""",
-          ),
-        knownLosses =
-          listOf(
-            // Requires a `.proto` field on `ModelDef` (e.g. `entities_version` or
-            // `foreign_attributes`). `ModelDef.custom_extensions` is `google.protobuf.Any`, which
-            // is excluded by client codecs and `ProtoFormsBoundaryTest`.
-            KnownLoss(
-              name = "model-entities-version",
-              differences =
-                listOf("""- /h:html/h:head/model/@entities:entities-version="2024.1.0""""),
-            )
-          ),
+          )
       ),
     "6. Compact SMS Survey Form" to
       AcceptedDifferences(
@@ -259,13 +248,6 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
           ),
         knownLosses =
           listOf(
-            // Requires a `.proto` field on `ModelDef` (e.g. `xforms_version`); `FormDef.version`
-            // holds `<data version>`, so the serializer currently emits `"1.0.0"`.
-            KnownLoss(
-              name = "model-xforms-version-overwritten",
-              differences =
-                listOf("""~ /h:html/h:head/model/@odk:xforms-version: "1.2.0" -> "1.0.0""""),
-            ),
             // Requires a `.proto` field on `LocalizedString` (e.g. `map<string, string>
             // extra_forms`); only the default form and `short`, `guidance`, `image`, `big-image`,
             // `audio`, and `video` are modeled in `translation.proto`.
@@ -284,21 +266,6 @@ private val FORM_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
                 listOf(
                   """~ /h:html/h:head/model/bind[nodeset=/data/asset_code]/@type: "barcode" -> "string""""
                 ),
-            ),
-            // Requires `repeated ForeignAttribute foreign_attributes` on `ControlDef` (and
-            // similarly `GroupDef` / `RepeatDef`) in `view_def.proto`. Only `FieldBinding` carries
-            // `foreign_attributes`; `ControlDef.custom_extensions` is `google.protobuf.Any`, which
-            // is excluded by client codecs and `ProtoFormsBoundaryTest`.
-            KnownLoss(
-              name = "control-unknown-attribute",
-              differences = listOf("""- /h:html/h:body/input[ref=/data/asset_code]/@rows="3""""),
-            ),
-            // Requires a `.proto` schema addition in `view_def.proto` (e.g. a raw XML variant on
-            // `ViewComponent.component` or `ControlType.CONTROL_SECRET`); unmodeled body elements
-            // are currently skipped with their subtree.
-            KnownLoss(
-              name = "body-unknown-element",
-              differences = listOf("""- /h:html/h:body/secret[ref=/data/access_pin]"""),
             ),
           ),
       ),
@@ -331,12 +298,13 @@ private val RECORD_ACCEPTED_DIFFERENCES: Map<String, AcceptedDifferences> =
   )
 
 /**
- * A form built from constructs ProtoForms does not model directly, so that any loss is recorded in
- * [FORM_ACCEPTED_DIFFERENCES] instead of going unseen: a declared `odk:xforms-version` other than
- * the one the serializer writes, an itext `<value>` with an unknown `form`, an unprefixed unknown
- * `<bind>` attribute (`saveIncomplete`, now preserved via `FieldBinding.foreign_attributes`), the
- * `barcode` bind type, an unknown control attribute, and a body element that is not a modeled
- * control (`<secret>`, a W3C XForms 1.0 form control).
+ * A form exercising constructs beyond core modeled ProtoForms types, so that preserved extensions
+ * are verified and any remaining loss is recorded in [FORM_ACCEPTED_DIFFERENCES] instead of going
+ * unseen: a non-default `odk:xforms-version` (preserved via `ModelDef.xforms_version`), an itext
+ * `<value>` with an unknown `form`, an unprefixed unknown `<bind>` attribute (`saveIncomplete`,
+ * preserved via `FieldBinding.foreign_attributes`), the `barcode` bind type, an unknown control
+ * attribute (`rows="3"`, preserved via `ControlDef.foreign_attributes`), and an unmodeled body
+ * element (`<secret>`, a W3C XForms 1.0 form control preserved via `ViewComponent.raw_element`).
  *
  * The translation is marked `default="true()"` on purpose. Without it the serializer adds the
  * attribute, and the second parse then differs from the first (`is_default`), which fails the

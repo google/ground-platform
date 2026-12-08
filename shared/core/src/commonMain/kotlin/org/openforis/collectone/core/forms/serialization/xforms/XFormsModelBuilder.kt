@@ -70,6 +70,15 @@ internal object XFormsModelBuilder {
       return "$assigned:$localName"
     }
 
+    /** Declares [prefix] -> [uri] on the root element when [prefix] is not already bound. */
+    fun declareNamespace(prefix: String, uri: String) {
+      if (uri.isEmpty() || !isDeclarablePrefix(prefix)) return
+      tryClaimPrefix(prefix, uri)
+    }
+
+    private fun isDeclarablePrefix(prefix: String): Boolean =
+      prefix.isNotEmpty() && prefix != "xml" && prefix != "xmlns"
+
     private fun assignPrefix(prefix: String, uri: String): String {
       val usable = prefix.isNotEmpty() && prefix != "xmlns"
       if (usable) {
@@ -151,12 +160,23 @@ internal object XFormsModelBuilder {
       }
     }
 
-    return XmlElement(
-      name = "model",
-      attributes = mapOf("odk:xforms-version" to "1.0.0"),
-      children = modelChildren,
-    )
+    val modelAttrs = buildMap {
+      put(
+        "odk:xforms-version",
+        model?.xforms_version?.ifEmpty { DEFAULT_XFORMS_VERSION } ?: DEFAULT_XFORMS_VERSION,
+      )
+      if (!model?.entities_version.isNullOrEmpty()) {
+        put("entities:entities-version", model.entities_version)
+      }
+      for (attr in model?.foreign_attributes.orEmpty()) {
+        put(foreignNamespaces.qualifiedName(attr), attr.value_)
+      }
+    }
+
+    return XmlElement(name = "model", attributes = modelAttrs, children = modelChildren)
   }
+
+  internal const val DEFAULT_XFORMS_VERSION = "1.0.0"
 
   private fun buildPrimaryInstanceElement(formDef: FormDef, rootName: String): XmlElement {
     val model = formDef.model

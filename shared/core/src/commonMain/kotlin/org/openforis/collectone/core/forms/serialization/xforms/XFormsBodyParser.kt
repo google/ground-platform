@@ -17,20 +17,26 @@ import openforis.collectone.v1.forms.ActionDef
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
+import openforis.collectone.v1.forms.ForeignAttribute
 import openforis.collectone.v1.forms.GeoConfig
 import openforis.collectone.v1.forms.GroupDef
 import openforis.collectone.v1.forms.IntentConfig
 import openforis.collectone.v1.forms.LabelDef
 import openforis.collectone.v1.forms.OutputFragment
 import openforis.collectone.v1.forms.RangeConfig
+import openforis.collectone.v1.forms.RawXmlElement
 import openforis.collectone.v1.forms.RepeatDef
 import openforis.collectone.v1.forms.ViewComponent
 import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.core.forms.serialization.CONVENTIONAL_XFORMS_PREFIXES
+import org.openforis.collectone.core.forms.serialization.JAVAROSA_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.OPENROSA_XFORMS_NAMESPACE
+import org.openforis.collectone.core.forms.serialization.XHTML_NAMESPACE
+import org.openforis.collectone.core.forms.serialization.XML_EVENTS_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
 import org.openforis.collectone.core.forms.serialization.xml.XmlText
+import org.openforis.collectone.core.forms.serialization.xml.XmlWriter
 
 /**
  * Parses the `<h:body>` of an XForms document into the view tree: groups, repeats, controls, their
@@ -78,17 +84,19 @@ internal object XFormsBodyParser {
       containerEl: XmlElement,
       enclosingPath: String,
       inheritedNamespaces: Map<String, String>,
+      modeledChildTags: Set<String> = emptySet(),
     ): List<ViewComponent> {
       val containerNamespaces =
         inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(containerEl))
       return containerEl.childElements.mapNotNull { child ->
         when (child.localName) {
+          in modeledChildTags -> null
           "group" -> parseGroupOrWrappedRepeat(child, enclosingPath, containerNamespaces)
           "repeat" ->
             ViewComponent(repeat = parseRepeatDef(child, enclosingPath, containerNamespaces))
           in CONTROL_TAGS ->
             ViewComponent(control = parseControlDef(child, enclosingPath, containerNamespaces))
-          else -> null
+          else -> ViewComponent(raw_element = parseRawXmlElement(child, containerNamespaces))
         }
       }
     }
@@ -98,14 +106,24 @@ internal object XFormsBodyParser {
       enclosingPath: String,
       inheritedNamespaces: Map<String, String>,
     ): ViewComponent {
+      val groupNamespaces =
+        inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(groupEl))
+      val groupForeignAttrs =
+        XFormsModelParser.extractForeignAttributes(
+          element = groupEl,
+          namespaces = groupNamespaces,
+          modeledUnprefixedAttrs = MODELED_UNPREFIXED_GROUP_ATTRS,
+        )
       // Check if this is a wrapper group around a single <repeat> (standard XForms repeat idiom).
       val directRepeat = groupEl.firstChildNamed("repeat")
-      if (directRepeat != null && isSingleRepeatWrapper(groupEl, directRepeat)) {
-        val groupNamespaces =
-          inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(groupEl))
+      val hasExtraGroupAttrs =
+        groupForeignAttrs.isNotEmpty() || !groupEl.attr("intent").isNullOrEmpty()
+      if (
+        directRepeat != null && !hasExtraGroupAttrs && isSingleRepeatWrapper(groupEl, directRepeat)
+      ) {
         val repeatDef =
           parseRepeatDef(
-            repeatEl = directRepeat,
+            rawRepeatEl = directRepeat,
             enclosingPath = enclosingPath,
             inheritedNamespaces = groupNamespaces,
             wrapperLabel = groupEl.firstChildNamed("label")?.let { parseLabelDef(it) },
@@ -124,10 +142,19 @@ internal object XFormsBodyParser {
     }
 
     private fun parseGroupDef(
-      groupEl: XmlElement,
+      rawGroupEl: XmlElement,
       enclosingPath: String,
       inheritedNamespaces: Map<String, String>,
     ): GroupDef {
+      val groupNamespaces =
+        inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(rawGroupEl))
+      val foreignAttributes =
+        XFormsModelParser.extractForeignAttributes(
+          element = rawGroupEl,
+          namespaces = groupNamespaces,
+          modeledUnprefixedAttrs = MODELED_UNPREFIXED_GROUP_ATTRS,
+        )
+      val groupEl = stripForeignAttributes(rawGroupEl, foreignAttributes)
       val fullPath =
         XFormsParseRules.resolveNodeFullPath(resolveRawRef(groupEl), rootName, enclosingPath)
       val nextEnclosingPath = fullPath.ifEmpty { enclosingPath }
@@ -136,18 +163,34 @@ internal object XFormsBodyParser {
         label = groupEl.firstChildNamed("label")?.let { parseLabelDef(it) },
         appearance = groupEl.attr("appearance").orEmpty(),
         intent = parseOptionalIntent(groupEl),
-        components = parseViewComponents(groupEl, nextEnclosingPath, inheritedNamespaces),
+        components =
+          parseViewComponents(
+            containerEl = rawGroupEl,
+            enclosingPath = nextEnclosingPath,
+            inheritedNamespaces = inheritedNamespaces,
+            modeledChildTags = GROUP_MODELED_CHILD_TAGS,
+          ),
+        foreign_attributes = foreignAttributes,
       )
     }
 
     private fun parseRepeatDef(
-      repeatEl: XmlElement,
+      rawRepeatEl: XmlElement,
       enclosingPath: String,
       inheritedNamespaces: Map<String, String>,
       wrapperLabel: LabelDef? = null,
       wrapperAppearance: String = "",
       wrapperRef: String = "",
     ): RepeatDef {
+      val repeatNamespaces =
+        inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(rawRepeatEl))
+      val foreignAttributes =
+        XFormsModelParser.extractForeignAttributes(
+          element = rawRepeatEl,
+          namespaces = repeatNamespaces,
+          modeledUnprefixedAttrs = MODELED_UNPREFIXED_REPEAT_ATTRS,
+        )
+      val repeatEl = stripForeignAttributes(rawRepeatEl, foreignAttributes)
       val rawNodeset = resolveRawRef(repeatEl, nodesetFirst = true, fallback = wrapperRef)
       val fullPath = XFormsParseRules.resolveNodeFullPath(rawNodeset, rootName, enclosingPath)
       if (fullPath.isNotEmpty()) {
@@ -163,16 +206,33 @@ internal object XFormsBodyParser {
           XFormsParseRules.parseBoolExpr(
             repeatEl.attr("noAddRemove") ?: repeatEl.attr("jr:noAddRemove")
           ),
-        components = parseViewComponents(repeatEl, nextEnclosingPath, inheritedNamespaces),
+        components =
+          parseViewComponents(
+            containerEl = rawRepeatEl,
+            enclosingPath = nextEnclosingPath,
+            inheritedNamespaces = inheritedNamespaces,
+            modeledChildTags = REPEAT_MODELED_CHILD_TAGS,
+          ),
         actions = parseNestedActions(repeatEl, nextEnclosingPath),
+        foreign_attributes = foreignAttributes,
       )
     }
 
     private fun parseControlDef(
-      controlEl: XmlElement,
+      rawControlEl: XmlElement,
       enclosingPath: String,
       inheritedNamespaces: Map<String, String>,
     ): ControlDef {
+      val controlNamespaces =
+        inheritedNamespaces + XFormsModelParser.inScopeNamespaces(listOf(rawControlEl))
+      val modeledAttrs = modeledControlAttrsFor(rawControlEl.localName)
+      val foreignAttributes =
+        XFormsModelParser.extractForeignAttributes(
+          element = rawControlEl,
+          namespaces = controlNamespaces,
+          modeledUnprefixedAttrs = modeledAttrs,
+        )
+      val controlEl = stripForeignAttributes(rawControlEl, foreignAttributes)
       val fullPath =
         XFormsParseRules.resolveNodeFullPath(resolveRawRef(controlEl), rootName, enclosingPath)
       val controlType = resolveControlType(controlEl.localName, fullPath)
@@ -181,7 +241,9 @@ internal object XFormsBodyParser {
           fullPath.isNotEmpty() &&
           fullPath !in uploadMaxPixels
       ) {
-        parseUploadMaxPixels(controlEl, inheritedNamespaces)?.let { uploadMaxPixels[fullPath] = it }
+        parseUploadMaxPixels(rawControlEl, inheritedNamespaces)?.let {
+          uploadMaxPixels[fullPath] = it
+        }
       }
       return ControlDef(
         field_ref = XFormsParseRules.relativizePath(fullPath, enclosingPath),
@@ -198,6 +260,7 @@ internal object XFormsBodyParser {
         intent = parseOptionalIntent(controlEl),
         actions = parseNestedActions(controlEl, enclosingPath),
         geo_config = parseGeoConfig(controlEl),
+        foreign_attributes = foreignAttributes,
       )
     }
 
@@ -252,6 +315,121 @@ internal object XFormsBodyParser {
 
   private val CONTROL_TAGS =
     setOf("input", "select1", "select", "rank", "range", "upload", "trigger")
+
+  private val GROUP_MODELED_CHILD_TAGS = setOf("label")
+
+  private val REPEAT_MODELED_CHILD_TAGS = setOf("label", "setvalue", "setgeopoint")
+
+  private val MODELED_UNPREFIXED_GROUP_ATTRS =
+    setOf("ref", "nodeset", "bind", "appearance", "intent")
+
+  private val MODELED_UNPREFIXED_REPEAT_ATTRS =
+    setOf("ref", "nodeset", "bind", "appearance", "count", "noAddRemove")
+
+  private val MODELED_UNPREFIXED_CONTROL_BASE_ATTRS =
+    setOf(
+      "ref",
+      "nodeset",
+      "bind",
+      "appearance",
+      "intent",
+      "accuracyThreshold",
+      "unacceptableAccuracyThreshold",
+      "allowMockAccuracy",
+    )
+
+  private val MODELED_UNPREFIXED_RANGE_ATTRS =
+    MODELED_UNPREFIXED_CONTROL_BASE_ATTRS + setOf("start", "end", "step", "tick-interval")
+
+  private val MODELED_UNPREFIXED_UPLOAD_ATTRS =
+    MODELED_UNPREFIXED_CONTROL_BASE_ATTRS + setOf("mediatype", "max-pixels")
+
+  private val STANDARD_DOC_PREFIXES =
+    mapOf(
+      "h" to XHTML_NAMESPACE,
+      "jr" to JAVAROSA_NAMESPACE,
+      "orx" to OPENROSA_XFORMS_NAMESPACE,
+      "odk" to ODK_XFORMS_NAMESPACE,
+      "ev" to XML_EVENTS_NAMESPACE,
+    )
+
+  private fun modeledControlAttrsFor(localName: String): Set<String> =
+    when (localName) {
+      "range" -> MODELED_UNPREFIXED_RANGE_ATTRS
+      "upload" -> MODELED_UNPREFIXED_UPLOAD_ATTRS
+      else -> MODELED_UNPREFIXED_CONTROL_BASE_ATTRS
+    }
+
+  private fun stripForeignAttributes(
+    element: XmlElement,
+    foreignAttributes: List<ForeignAttribute>,
+  ): XmlElement {
+    if (foreignAttributes.isEmpty()) return element
+    val foreignNames = foreignAttributes.map { it.qualified_name }.toSet()
+    return element.copy(attributes = element.attributes.filterKeys { it !in foreignNames })
+  }
+
+  private fun parseRawXmlElement(
+    element: XmlElement,
+    inheritedNamespaces: Map<String, String>,
+  ): RawXmlElement {
+    val normalized = normalizeElementOnlyWhitespace(element)
+    val rawXml = XmlWriter(prettyPrint = false, includeDeclaration = false).writeElement(normalized)
+    val usedNamespaces = collectInheritedNamespaces(normalized, inheritedNamespaces)
+    return RawXmlElement(
+      tag_name = normalized.name,
+      raw_xml = rawXml,
+      namespaces = usedNamespaces,
+    )
+  }
+
+  private fun normalizeElementOnlyWhitespace(element: XmlElement): XmlElement {
+    val hasNonBlankText = element.children.any { it is XmlText && it.text.isNotBlank() }
+    val hasElements = element.childElements.isNotEmpty()
+    val normalizedChildren =
+      element.children.mapNotNull { child ->
+        when (child) {
+          is XmlText -> if (hasNonBlankText || !hasElements) child else null
+          is XmlElement -> normalizeElementOnlyWhitespace(child)
+        }
+      }
+    return element.copy(children = normalizedChildren)
+  }
+
+  private fun collectInheritedNamespaces(
+    root: XmlElement,
+    inheritedNamespaces: Map<String, String>,
+  ): Map<String, String> = buildMap {
+    fun visit(el: XmlElement, localPrefixes: Set<String>) {
+      val declaredHere =
+        el.attributes.keys
+          .filter { it.startsWith("xmlns:") }
+          .map { it.removePrefix("xmlns:") }
+          .toSet()
+      val inSubtree = localPrefixes + declaredHere
+      fun recordPrefix(qualifiedName: String) {
+        val prefix = qualifiedName.substringBefore(':', missingDelimiterValue = "")
+        if (!isTrackablePrefix(prefix) || prefix in inSubtree) return
+        val uri = inheritedNamespaces[prefix] ?: return
+        if (STANDARD_DOC_PREFIXES[prefix] != uri) {
+          put(prefix, uri)
+        }
+      }
+      recordPrefix(el.name)
+      for (attrName in el.attributes.keys) {
+        if (attrName != "xmlns" && !attrName.startsWith("xmlns:")) {
+          recordPrefix(attrName)
+        }
+      }
+      for (child in el.childElements) {
+        visit(child, inSubtree)
+      }
+    }
+    visit(root, emptySet())
+  }
+
+  private fun isTrackablePrefix(prefix: String): Boolean =
+    prefix.isNotEmpty() && prefix != "xml" && prefix != "xmlns"
 
   /**
    * Reads a positive `max-pixels` attribute from an `<upload>` control when authored in the

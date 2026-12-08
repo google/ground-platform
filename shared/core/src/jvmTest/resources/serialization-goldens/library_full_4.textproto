@@ -232,11 +232,20 @@ form_templates {
         auto_delete: true
         client_editable: true
       }
+      xforms_version: "xforms_version-value"
+      entities_version: "entities_version-value"
+      foreign_attributes {
+        namespace_uri: "namespace_uri-value"
+        qualified_name: "qualified_name-value"
+        value: "value-value"
+        id: "id-value"
+      }
     }
     view {
       components {
-        group {
+        control {
           field_ref: "field_ref-value"
+          type: CONTROL_INPUT
           label {
             text: "text-value"
             text_id: "text_id-value"
@@ -246,7 +255,51 @@ form_templates {
               id: "id-value"
             }
           }
+          hint {
+            text: "text-value"
+            text_id: "text_id-value"
+            outputs {
+              placeholder_id: "placeholder_id-value"
+              value_expression: "value_expression-value"
+              id: "id-value"
+            }
+          }
           appearance: "appearance-value"
+          choices {
+            value: "value-value"
+            label {
+              text: "text-value"
+              text_id: "text_id-value"
+              outputs {
+                placeholder_id: "placeholder_id-value"
+                value_expression: "value_expression-value"
+                id: "id-value"
+              }
+            }
+            properties {
+              key: "properties-value"
+              value: "properties-value"
+            }
+            parent_value: "parent_value-value"
+            id: "id-value"
+            sort_order: 7
+          }
+          itemset {
+            instance_id: "instance_id-value"
+            nodeset_filter: "nodeset_filter-value"
+            value_ref: "value_ref-value"
+            label_ref: "label_ref-value"
+            randomize: true
+            random_seed_expression: "random_seed_expression-value"
+            nodeset_path: "nodeset_path-value"
+          }
+          range_config {
+            start: 2.25
+            end: 2.25
+            step: 2.25
+            tick_interval: 2.25
+          }
+          media_type: "media_type-value"
           intent {
             intent_uri: "intent_uri-value"
             parameters {
@@ -258,33 +311,25 @@ form_templates {
               value: "response_mappings-value"
             }
           }
-          components {
-            group {
-              field_ref: "field_ref-value"
-              label {
-                text: "text-value"
-                text_id: "text_id-value"
-                outputs {
-                  placeholder_id: "placeholder_id-value"
-                  value_expression: "value_expression-value"
-                  id: "id-value"
-                }
-              }
-              appearance: "appearance-value"
-              intent {
-                intent_uri: "intent_uri-value"
-                parameters {
-                  key: "parameters-value"
-                  value: "parameters-value"
-                }
-                response_mappings {
-                  key: "response_mappings-value"
-                  value: "response_mappings-value"
-                }
-              }
-            }
+          actions {
+            events: EVENT_INSTANCE_FIRST_LOAD
+            type: ACTION_SET_VALUE
+            target_field: "target_field-value"
+            value_expression: "value_expression-value"
             id: "id-value"
             sort_order: 7
+          }
+          geo_config {
+            accuracy_threshold_meters: 2.25
+            warning_threshold_meters: 2.25
+            allow_mock_accuracy: true
+          }
+          parent_question_key: "parent_question_key-value"
+          foreign_attributes {
+            namespace_uri: "namespace_uri-value"
+            qualified_name: "qualified_name-value"
+            value: "value-value"
+            id: "id-value"
           }
         }
         id: "id-value"

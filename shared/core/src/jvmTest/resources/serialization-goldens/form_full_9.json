@@ -170,14 +170,23 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
-    }
+    },
+    "xformsVersion": "xforms_version-value",
+    "entitiesVersion": "entities_version-value",
+    "foreignAttributes": [
+      {
+        "namespaceUri": "namespace_uri-value",
+        "qualifiedName": "qualified_name-value",
+        "value": "value-value",
+        "id": "id-value"
+      }
+    ]
   },
   "view": {
     "components": [
       {
-        "control": {
+        "group": {
           "fieldRef": "field_ref-value",
-          "type": "CONTROL_INPUT",
           "label": {
             "text": "text-value",
             "textId": "text_id-value",
@@ -189,56 +198,7 @@
               }
             ]
           },
-          "hint": {
-            "text": "text-value",
-            "textId": "text_id-value",
-            "outputs": [
-              {
-                "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
-              }
-            ]
-          },
           "appearance": "appearance-value",
-          "choices": [
-            {
-              "value": "value-value",
-              "label": {
-                "text": "text-value",
-                "textId": "text_id-value",
-                "outputs": [
-                  {
-                    "placeholderId": "placeholder_id-value",
-                    "valueExpression": "value_expression-value",
-                    "id": "id-value"
-                  }
-                ]
-              },
-              "properties": {
-                "properties-value": "properties-value"
-              },
-              "parentValue": "parent_value-value",
-              "id": "id-value",
-              "sortOrder": 7
-            }
-          ],
-          "itemset": {
-            "instanceId": "instance_id-value",
-            "nodesetFilter": "nodeset_filter-value",
-            "valueRef": "value_ref-value",
-            "labelRef": "label_ref-value",
-            "randomize": true,
-            "randomSeedExpression": "random_seed_expression-value",
-            "nodesetPath": "nodeset_path-value"
-          },
-          "rangeConfig": {
-            "start": 2.25,
-            "end": 2.25,
-            "step": 2.25,
-            "tickInterval": 2.25
-          },
-          "mediaType": "media_type-value",
           "intent": {
             "intentUri": "intent_uri-value",
             "parameters": {
@@ -248,26 +208,52 @@
               "response_mappings-value": "response_mappings-value"
             }
           },
-          "actions": [
+          "components": [
             {
-              "events": [
-                "EVENT_INSTANCE_FIRST_LOAD"
-              ],
-              "type": "ACTION_SET_VALUE",
-              "targetField": "target_field-value",
-              "literalValue": {
-                "base64": "YmluYXJ5X3ZhbHVlLWJ5dGVz"
+              "group": {
+                "fieldRef": "field_ref-value",
+                "label": {
+                  "text": "text-value",
+                  "textId": "text_id-value",
+                  "outputs": [
+                    {
+                      "placeholderId": "placeholder_id-value",
+                      "valueExpression": "value_expression-value",
+                      "id": "id-value"
+                    }
+                  ]
+                },
+                "appearance": "appearance-value",
+                "intent": {
+                  "intentUri": "intent_uri-value",
+                  "parameters": {
+                    "parameters-value": "parameters-value"
+                  },
+                  "responseMappings": {
+                    "response_mappings-value": "response_mappings-value"
+                  }
+                },
+                "foreignAttributes": [
+                  {
+                    "namespaceUri": "namespace_uri-value",
+                    "qualifiedName": "qualified_name-value",
+                    "value": "value-value",
+                    "id": "id-value"
+                  }
+                ]
               },
               "id": "id-value",
               "sortOrder": 7
             }
           ],
-          "geoConfig": {
-            "accuracyThresholdMeters": 2.25,
-            "warningThresholdMeters": 2.25,
-            "allowMockAccuracy": true
-          },
-          "parentQuestionKey": "parent_question_key-value"
+          "foreignAttributes": [
+            {
+              "namespaceUri": "namespace_uri-value",
+              "qualifiedName": "qualified_name-value",
+              "value": "value-value",
+              "id": "id-value"
+            }
+          ]
         },
         "id": "id-value",
         "sortOrder": 7

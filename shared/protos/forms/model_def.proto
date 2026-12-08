@@ -225,4 +225,16 @@ message ModelDef {
   // needs a type registry, so ProtoJSON and textproto drop them, and
   // `ProtoFieldCoverageTest` excludes them from field coverage.
   repeated google.protobuf.Any custom_extensions = 9;
+
+  // Non-default XForms specification version declared on
+  // `<model odk:xforms-version="...">`. Empty means the default `"1.0.0"`.
+  string xforms_version = 10;
+
+  // ODK Entities specification version declared on
+  // `<model entities:entities-version="...">`.
+  string entities_version = 11;
+
+  // Unmodeled attributes on `<model>`, preserved for XForms round-trip
+  // fidelity.
+  repeated ForeignAttribute foreign_attributes = 12;
 }

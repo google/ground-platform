@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.forms.serialization.xforms
 
 import openforis.collectone.v1.forms.FormDef
+import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.serialization.JAVAROSA_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_ENTITIES_NAMESPACE
 import org.openforis.collectone.core.forms.serialization.ODK_XFORMS_NAMESPACE
@@ -38,7 +39,8 @@ internal object FormDefXmlSerializer {
     val rootName = schema?.name?.takeIf { it.isNotEmpty() } ?: "data"
     val hasEntities =
       (model?.entities?.isNotEmpty() == true) ||
-        (model?.bindings?.any { it.entity_saveto.isNotEmpty() } == true)
+        (model?.bindings?.any { it.entity_saveto.isNotEmpty() } == true) ||
+        (model?.entities_version?.isNotEmpty() == true)
 
     val standardPrefixes = buildMap {
       put("h", XHTML_NAMESPACE)
@@ -51,10 +53,12 @@ internal object FormDefXmlSerializer {
       }
     }
     val foreignNamespaces = XFormsModelBuilder.ForeignNamespaceDeclarations(standardPrefixes)
-    // Assign prefixes up front so the root element can declare them before the binds are built.
+    // Assign prefixes up front so the root element can declare them before the head/body are built.
+    model?.foreign_attributes?.forEach { foreignNamespaces.qualifiedName(it) }
     model?.bindings?.forEach { binding ->
       binding.foreign_attributes.forEach { foreignNamespaces.qualifiedName(it) }
     }
+    collectViewForeignNamespaces(formDef.view?.components.orEmpty(), foreignNamespaces)
 
     val rootAttrs = buildMap {
       put("xmlns", XFORMS_NAMESPACE)
@@ -63,8 +67,28 @@ internal object FormDefXmlSerializer {
     }
 
     val headEl = XFormsModelBuilder.buildHeadElement(formDef, rootName, foreignNamespaces)
-    val bodyEl = XFormsBodyBuilder.buildBodyElement(formDef, rootName)
+    val bodyEl = XFormsBodyBuilder.buildBodyElement(formDef, rootName, foreignNamespaces)
 
     return XmlElement(name = "h:html", attributes = rootAttrs, children = listOf(headEl, bodyEl))
+  }
+
+  private fun collectViewForeignNamespaces(
+    components: List<ViewComponent>,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
+  ) {
+    for (component in components) {
+      component.control?.foreign_attributes?.forEach { foreignNamespaces.qualifiedName(it) }
+      component.group?.let { group ->
+        group.foreign_attributes.forEach { foreignNamespaces.qualifiedName(it) }
+        collectViewForeignNamespaces(group.components, foreignNamespaces)
+      }
+      component.repeat?.let { repeat ->
+        repeat.foreign_attributes.forEach { foreignNamespaces.qualifiedName(it) }
+        collectViewForeignNamespaces(repeat.components, foreignNamespaces)
+      }
+      component.raw_element?.namespaces?.forEach { (prefix, uri) ->
+        foreignNamespaces.declareNamespace(prefix, uri)
+      }
+    }
   }
 }

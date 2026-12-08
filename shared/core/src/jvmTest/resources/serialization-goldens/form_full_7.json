@@ -168,64 +168,27 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
-    }
+    },
+    "xformsVersion": "xforms_version-value",
+    "entitiesVersion": "entities_version-value",
+    "foreignAttributes": [
+      {
+        "namespaceUri": "namespace_uri-value",
+        "qualifiedName": "qualified_name-value",
+        "value": "value-value",
+        "id": "id-value"
+      }
+    ]
   },
   "view": {
     "components": [
       {
-        "group": {
-          "fieldRef": "field_ref-value",
-          "label": {
-            "text": "text-value",
-            "textId": "text_id-value",
-            "outputs": [
-              {
-                "placeholderId": "placeholder_id-value",
-                "valueExpression": "value_expression-value",
-                "id": "id-value"
-              }
-            ]
-          },
-          "appearance": "appearance-value",
-          "intent": {
-            "intentUri": "intent_uri-value",
-            "parameters": {
-              "parameters-value": "parameters-value"
-            },
-            "responseMappings": {
-              "response_mappings-value": "response_mappings-value"
-            }
-          },
-          "components": [
-            {
-              "group": {
-                "fieldRef": "field_ref-value",
-                "label": {
-                  "text": "text-value",
-                  "textId": "text_id-value",
-                  "outputs": [
-                    {
-                      "placeholderId": "placeholder_id-value",
-                      "valueExpression": "value_expression-value",
-                      "id": "id-value"
-                    }
-                  ]
-                },
-                "appearance": "appearance-value",
-                "intent": {
-                  "intentUri": "intent_uri-value",
-                  "parameters": {
-                    "parameters-value": "parameters-value"
-                  },
-                  "responseMappings": {
-                    "response_mappings-value": "response_mappings-value"
-                  }
-                }
-              },
-              "id": "id-value",
-              "sortOrder": 7
-            }
-          ]
+        "rawElement": {
+          "tagName": "tag_name-value",
+          "rawXml": "raw_xml-value",
+          "namespaces": {
+            "namespaces-value": "namespaces-value"
+          }
         },
         "id": "id-value",
         "sortOrder": 7

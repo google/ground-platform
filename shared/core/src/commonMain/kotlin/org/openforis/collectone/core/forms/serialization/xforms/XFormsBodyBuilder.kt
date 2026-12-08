@@ -20,9 +20,11 @@ import openforis.collectone.v1.forms.GroupDef
 import openforis.collectone.v1.forms.IntentConfig
 import openforis.collectone.v1.forms.ItemsetDef
 import openforis.collectone.v1.forms.LabelDef
+import openforis.collectone.v1.forms.RawXmlElement
 import openforis.collectone.v1.forms.RepeatDef
 import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.serialization.xml.XmlElement
+import org.openforis.collectone.core.forms.serialization.xml.XmlParser
 import org.openforis.collectone.core.forms.serialization.xml.XmlText
 
 /**
@@ -30,10 +32,14 @@ import org.openforis.collectone.core.forms.serialization.xml.XmlText
  * labels, and itemsets.
  */
 internal object XFormsBodyBuilder {
-  internal fun buildBodyElement(formDef: FormDef, rootName: String): XmlElement {
+  internal fun buildBodyElement(
+    formDef: FormDef,
+    rootName: String,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
+  ): XmlElement {
     val components = formDef.view?.components ?: emptyList()
     val bodyChildren = components.mapNotNull { comp ->
-      buildComponentElement(comp, rootName, enclosingPath = "")
+      buildComponentElement(comp, rootName, enclosingPath = "", foreignNamespaces)
     }
     return XmlElement(name = "h:body", children = bodyChildren)
   }
@@ -42,31 +48,49 @@ internal object XFormsBodyBuilder {
     component: ViewComponent,
     rootName: String,
     enclosingPath: String,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
   ): XmlElement? =
     when {
-      component.control != null -> buildControlElement(component.control, rootName, enclosingPath)
-      component.group != null -> buildGroupElement(component.group, rootName, enclosingPath)
-      component.repeat != null -> buildRepeatElement(component.repeat, rootName, enclosingPath)
+      component.control != null ->
+        buildControlElement(component.control, rootName, enclosingPath, foreignNamespaces)
+      component.group != null ->
+        buildGroupElement(component.group, rootName, enclosingPath, foreignNamespaces)
+      component.repeat != null ->
+        buildRepeatElement(component.repeat, rootName, enclosingPath, foreignNamespaces)
+      component.raw_element != null -> buildRawElement(component.raw_element)
       else -> null
+    }
+
+  private fun buildRawElement(raw: RawXmlElement): XmlElement =
+    if (raw.raw_xml.isNotBlank()) {
+      XmlParser.parse(raw.raw_xml)
+    } else {
+      XmlElement(name = raw.tag_name.ifEmpty { "unknown" })
     }
 
   private fun buildGroupElement(
     group: GroupDef,
     rootName: String,
     enclosingPath: String,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
   ): XmlElement {
     val fullPath = resolveFullPath(group.field_ref, enclosingPath)
     val attrs = buildMap {
       if (fullPath.isNotEmpty()) put("ref", "/$rootName/$fullPath")
       if (group.appearance.isNotEmpty()) put("appearance", group.appearance)
       group.intent?.let { intent -> put("intent", formatIntentString(intent)) }
+      for (attr in group.foreign_attributes) {
+        put(foreignNamespaces.qualifiedName(attr), attr.value_)
+      }
     }
 
     val nextEnclosing = if (fullPath.isNotEmpty()) fullPath else enclosingPath
     val children = buildList {
       group.label?.let { add(buildLabelElement("label", it)) }
       for (childComp in group.components) {
-        buildComponentElement(childComp, rootName, nextEnclosing)?.let { add(it) }
+        buildComponentElement(childComp, rootName, nextEnclosing, foreignNamespaces)?.let {
+          add(it)
+        }
       }
     }
 
@@ -77,6 +101,7 @@ internal object XFormsBodyBuilder {
     repeat: RepeatDef,
     rootName: String,
     enclosingPath: String,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
   ): XmlElement {
     val fullPath = resolveFullPath(repeat.field_ref, enclosingPath)
     val nodesetPath = "/$rootName/$fullPath"
@@ -88,6 +113,9 @@ internal object XFormsBodyBuilder {
       if (repeat.appearance.isNotEmpty() && repeat.label == null) {
         put("appearance", repeat.appearance)
       }
+      for (attr in repeat.foreign_attributes) {
+        put(foreignNamespaces.qualifiedName(attr), attr.value_)
+      }
     }
 
     val nextEnclosing = if (fullPath.isNotEmpty()) fullPath else enclosingPath
@@ -96,7 +124,9 @@ internal object XFormsBodyBuilder {
         add(XFormsModelBuilder.buildActionElement(action, rootName))
       }
       for (childComp in repeat.components) {
-        buildComponentElement(childComp, rootName, nextEnclosing)?.let { add(it) }
+        buildComponentElement(childComp, rootName, nextEnclosing, foreignNamespaces)?.let {
+          add(it)
+        }
       }
     }
 
@@ -124,6 +154,7 @@ internal object XFormsBodyBuilder {
     control: ControlDef,
     rootName: String,
     enclosingPath: String,
+    foreignNamespaces: XFormsModelBuilder.ForeignNamespaceDeclarations,
   ): XmlElement {
     val tagName =
       when (control.type) {
@@ -168,6 +199,9 @@ internal object XFormsBodyBuilder {
         }
       }
       control.intent?.let { intent -> put("intent", formatIntentString(intent)) }
+      for (attr in control.foreign_attributes) {
+        put(foreignNamespaces.qualifiedName(attr), attr.value_)
+      }
     }
 
     val children = buildList {

@@ -474,6 +474,7 @@ class XFormsDataDrivenRoundTripTest {
             """
               .trimIndent(),
           verify = { form ->
+            assertEquals("2024.1.0", form.model?.entities_version)
             assertEquals(1, form.model?.entities?.size)
             assertEquals("monitored_trees", form.model?.entities?.first()?.dataset)
             assertEquals(
@@ -532,14 +533,20 @@ class XFormsDataDrivenRoundTripTest {
           inputXml = UNMODELED_CONSTRUCTS_FORM_XML,
           verify = { form ->
             assertEquals("asset_check", form.form_id)
+            assertEquals("1.2.0", form.model?.xforms_version)
             assertEquals(3, form.model?.bindings?.size)
             val assetBind = form.model?.bindings?.first { it.field_path == "asset_code" }
             assertEquals(
               listOf("saveIncomplete" to "true()"),
               assetBind?.foreign_attributes?.map { it.qualified_name to it.value_ },
             )
-            // <secret> is not a modeled control, so only two of the three controls are read.
-            assertEquals(2, form.view?.components?.size)
+            val components = form.view?.components.orEmpty()
+            assertEquals(3, components.size)
+            assertEquals(
+              listOf("rows" to "3"),
+              components[0].control?.foreign_attributes?.map { it.qualified_name to it.value_ },
+            )
+            assertEquals("secret", components[1].raw_element?.tag_name)
           },
         ),
       )

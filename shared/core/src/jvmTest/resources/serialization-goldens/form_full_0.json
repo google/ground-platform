@@ -160,7 +160,17 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
-    }
+    },
+    "xformsVersion": "xforms_version-value",
+    "entitiesVersion": "entities_version-value",
+    "foreignAttributes": [
+      {
+        "namespaceUri": "namespace_uri-value",
+        "qualifiedName": "qualified_name-value",
+        "value": "value-value",
+        "id": "id-value"
+      }
+    ]
   },
   "view": {
     "components": [
@@ -255,7 +265,15 @@
             "warningThresholdMeters": 2.25,
             "allowMockAccuracy": true
           },
-          "parentQuestionKey": "parent_question_key-value"
+          "parentQuestionKey": "parent_question_key-value",
+          "foreignAttributes": [
+            {
+              "namespaceUri": "namespace_uri-value",
+              "qualifiedName": "qualified_name-value",
+              "value": "value-value",
+              "id": "id-value"
+            }
+          ]
         },
         "id": "id-value",
         "sortOrder": 7

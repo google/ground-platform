@@ -164,7 +164,17 @@
       "autoSend": true,
       "autoDelete": true,
       "clientEditable": true
-    }
+    },
+    "xformsVersion": "xforms_version-value",
+    "entitiesVersion": "entities_version-value",
+    "foreignAttributes": [
+      {
+        "namespaceUri": "namespace_uri-value",
+        "qualifiedName": "qualified_name-value",
+        "value": "value-value",
+        "id": "id-value"
+      }
+    ]
   },
   "view": {
     "components": [
@@ -216,10 +226,26 @@
                   "responseMappings": {
                     "response_mappings-value": "response_mappings-value"
                   }
-                }
+                },
+                "foreignAttributes": [
+                  {
+                    "namespaceUri": "namespace_uri-value",
+                    "qualifiedName": "qualified_name-value",
+                    "value": "value-value",
+                    "id": "id-value"
+                  }
+                ]
               },
               "id": "id-value",
               "sortOrder": 7
+            }
+          ],
+          "foreignAttributes": [
+            {
+              "namespaceUri": "namespace_uri-value",
+              "qualifiedName": "qualified_name-value",
+              "value": "value-value",
+              "id": "id-value"
             }
           ]
         },
