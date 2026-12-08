@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.app.domain.model
 
-import openforis.collectone.v1.data.Geometry as GeometryProto
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Geometry as GeometryProto
+import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.map.Geometry

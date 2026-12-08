@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/geometry.proto";
 
 // Geographic place or landmark returned by the backend place catalog.
 message PlaceRecord {
@@ -59,10 +59,10 @@ message PlaceRecord {
   reserved "source_label";
 
   // Position in WGS 84.
-  Position position = 18;
+  openforis.collectone.v1.common.Position position = 18;
 
   // The geocoder's bounding box of the place, when it has one.
-  BoundingBox bounds = 19;
+  openforis.collectone.v1.common.BoundingBox bounds = 19;
 
   // Where the place comes from. Clients name it in the user's language.
   PlaceSource source = 20;

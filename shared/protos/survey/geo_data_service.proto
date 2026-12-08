@@ -19,7 +19,7 @@ syntax = "proto3";
 package openforis.collectone.v1.survey;
 
 import "google/protobuf/duration.proto";
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/geometry.proto";
 
 // Provides geospatial data and dynamic imagery/overlay tile resolution in the
 // context of an authorized survey.
@@ -89,7 +89,7 @@ message PlotRef {
   // The plot's geometry as drawn by the client: a Point or a Polygon (its
   // exterior ring is analyzed). Required unless the stored map feature named
   // by `entity_id` has a point or polygon.
-  openforis.collectone.v1.data.Geometry geometry = 4;
+  openforis.collectone.v1.common.Geometry geometry = 4;
 }
 
 message GetPlotStatisticsRequest {

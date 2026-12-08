@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.app.domain.model.editor
 
+import openforis.collectone.v1.common.ConceptRef
 import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.ForeignAttribute
-import openforis.collectone.v1.library.ConceptRef
 import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.library.ConceptDataType

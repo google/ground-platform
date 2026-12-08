@@ -14,9 +14,9 @@
 package org.openforis.collectone.core.geo.io
 
 import kotlin.math.roundToInt
-import openforis.collectone.v1.data.Geometry
-import openforis.collectone.v1.data.GeometryType
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.GeometryType
+import openforis.collectone.v1.common.Position
 import org.openforis.collectone.core.geo.GeoCoord
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.sampling.DefaultSamplingEngine

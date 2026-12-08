@@ -13,14 +13,14 @@
  */
 package org.openforis.collectone.core.geo
 
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.GeometryType
+import openforis.collectone.v1.common.MultiLineStringCoordinates
+import openforis.collectone.v1.common.MultiPolygonCoordinates
+import openforis.collectone.v1.common.PolygonCoordinates
+import openforis.collectone.v1.common.Position
+import openforis.collectone.v1.common.PositionList
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
-import openforis.collectone.v1.data.GeometryType
-import openforis.collectone.v1.data.MultiLineStringCoordinates
-import openforis.collectone.v1.data.MultiPolygonCoordinates
-import openforis.collectone.v1.data.PolygonCoordinates
-import openforis.collectone.v1.data.Position
-import openforis.collectone.v1.data.PositionList
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.forms.GeoTrace

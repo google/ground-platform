@@ -13,12 +13,12 @@
  */
 package org.openforis.collectone.server.service
 
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.ConflictResolutionStatus
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.DataMutationResult
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.core.access.SurveyRole

@@ -14,9 +14,9 @@
 package org.openforis.collectone.core.geo.geoid
 
 import kotlin.math.max
-import openforis.collectone.v1.data.Geometry
-import openforis.collectone.v1.data.GeometryType
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.GeometryType
+import openforis.collectone.v1.common.Position
 import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.s2.ENTITY_S2_CELL_LEVEL

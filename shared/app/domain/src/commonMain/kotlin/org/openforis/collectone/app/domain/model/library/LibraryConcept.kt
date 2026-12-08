@@ -70,7 +70,7 @@ enum class ConceptDataType(val compatibleQuestionTypes: Set<EditorQuestionType>)
 
 /**
  * A link from a form question or entity property to a [LibraryConcept]
- * (`openforis.collectone.v1.library.ConceptRef`): the concept ID and the version it was linked
+ * (`openforis.collectone.v1.common.ConceptRef`): the concept ID and the version it was linked
  * against.
  */
 data class ConceptLink(val conceptId: String, val version: Int = 1) {

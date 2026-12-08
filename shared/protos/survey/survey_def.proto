@@ -20,8 +20,8 @@ package openforis.collectone.v1.survey;
 
 import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
-import "shared/protos/data/audit_record.proto";
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/audit_info.proto";
+import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/form_def.proto";
 import "shared/protos/forms/translation.proto";
 import "shared/protos/survey/acl.proto";
@@ -84,7 +84,7 @@ message SurveyDef {
   // Server-owned: the server stamps it on each write that creates or changes
   // the saved revision or working copy (who from the authenticated caller,
   // when from its clock) and ignores any value a mutation carries.
-  openforis.collectone.v1.data.AuditInfo audit_info = 15;
+  openforis.collectone.v1.common.AuditInfo audit_info = 15;
 
   // Typed extension payloads for custom, vendor, or experimental survey-level
   // metadata.
@@ -313,7 +313,7 @@ message SurveyOverview {
 // full survey is downloaded.
 message SurveyThumbnailFeature {
   string entity_id = 1;
-  openforis.collectone.v1.data.Geometry geometry = 2;
+  openforis.collectone.v1.common.Geometry geometry = 2;
   int64 color_hex = 3;
 }
 

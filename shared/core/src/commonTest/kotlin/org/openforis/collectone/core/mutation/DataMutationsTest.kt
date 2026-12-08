@@ -17,8 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.ByteString.Companion.encodeUtf8
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.data.SubmissionGeometryPolygonDef
 import openforis.collectone.v1.data.SubmissionRecord

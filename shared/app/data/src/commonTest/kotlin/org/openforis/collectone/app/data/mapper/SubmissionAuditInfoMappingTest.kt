@@ -16,7 +16,7 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.AuditInfo
+import openforis.collectone.v1.common.AuditInfo
 import openforis.collectone.v1.data.SubmissionRecord
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 

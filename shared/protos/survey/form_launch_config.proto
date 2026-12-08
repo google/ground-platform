@@ -18,8 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
+import "shared/protos/common/concept_ref.proto";
 import "shared/protos/forms/view_def.proto";
-import "shared/protos/library/concept.proto";
 
 // The library form template a survey form was first populated from.
 message FormTemplateOrigin {
@@ -38,7 +38,7 @@ message FormConceptLinks {
   string form_id = 1;
 
   // Field path (e.g., "/data/commodity") to concept.
-  map<string, openforis.collectone.v1.library.ConceptRef> field_concepts = 2;
+  map<string, openforis.collectone.v1.common.ConceptRef> field_concepts = 2;
 }
 
 // Platforms where collectors are permitted to open and submit a form. When

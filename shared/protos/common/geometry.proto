@@ -16,7 +16,7 @@
 
 syntax = "proto3";
 
-package openforis.collectone.v1.data;
+package openforis.collectone.v1.common;
 
 // The canonical vector geometry of Collect One data: a GeoJSON geometry
 // (RFC 7946 section 3.1) in WGS 84 longitude and latitude. Entities, imported

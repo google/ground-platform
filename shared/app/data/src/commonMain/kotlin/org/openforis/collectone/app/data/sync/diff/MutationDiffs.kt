@@ -15,8 +15,8 @@
  */
 package org.openforis.collectone.app.data.sync.diff
 
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.forms.TypedValue

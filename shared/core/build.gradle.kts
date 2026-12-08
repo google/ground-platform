@@ -73,14 +73,9 @@ val stageProtos by
   }
 
 wire {
-  @Suppress("UNCHECKED_CAST")
-  (javaClass.superclass
-      .getDeclaredField("permitPackageCycles")
-      .apply { isAccessible = true }
-      .get(this) as org.gradle.api.provider.Property<Boolean>)
-    .set(true)
   sourcePath {
     srcDir(layout.buildDirectory.dir("stagedProtos"))
+    include("shared/protos/common/*.proto")
     include("shared/protos/forms/*.proto")
     include("shared/protos/data/*.proto")
     include("shared/protos/survey/*.proto")

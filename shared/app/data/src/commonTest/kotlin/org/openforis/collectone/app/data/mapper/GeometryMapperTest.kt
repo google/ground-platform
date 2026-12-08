@@ -16,11 +16,11 @@ package org.openforis.collectone.app.data.mapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.Geometry as GeometryProto
-import openforis.collectone.v1.data.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.data.MultiPolygonCoordinates
-import openforis.collectone.v1.data.PolygonCoordinates
-import openforis.collectone.v1.data.PositionList
+import openforis.collectone.v1.common.Geometry as GeometryProto
+import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
+import openforis.collectone.v1.common.MultiPolygonCoordinates
+import openforis.collectone.v1.common.PolygonCoordinates
+import openforis.collectone.v1.common.PositionList
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType

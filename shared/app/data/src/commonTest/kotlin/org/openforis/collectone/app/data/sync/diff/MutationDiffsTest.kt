@@ -19,8 +19,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.PlotLock
 import openforis.collectone.v1.data.ReviewStatus
 import openforis.collectone.v1.data.SubmissionRecord

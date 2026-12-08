@@ -19,7 +19,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
-import openforis.collectone.v1.library.ConceptRef
+import openforis.collectone.v1.common.ConceptRef
 import openforis.collectone.v1.survey.FormConceptLinks
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.datasource.local.store.seededStore

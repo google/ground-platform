@@ -16,7 +16,7 @@ package org.openforis.collectone.core.mutation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import openforis.collectone.v1.data.Geometry
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.forms.ChoiceItem
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType

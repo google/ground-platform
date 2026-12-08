@@ -21,23 +21,6 @@ package openforis.collectone.v1.data;
 import "google/protobuf/timestamp.proto";
 import "shared/protos/survey/acl.proto";
 
-// Audit metadata recording creation and modification details for a resource.
-message AuditInfo {
-  // Unique user ID (e.g., Firebase Auth UID) of the user who created this
-  // resource.
-  string created_by = 1;
-
-  // Timestamp when this resource was originally created.
-  google.protobuf.Timestamp create_time = 2;
-
-  // Unique user ID (e.g., Firebase Auth UID) of the user who last modified
-  // this resource.
-  string last_modified_by = 3;
-
-  // Timestamp when this resource was last modified.
-  google.protobuf.Timestamp last_modify_time = 4;
-}
-
 // Before and after snapshot values for an audited attribute delta.
 message FieldDelta {
   // String representation of the value prior to modification.

@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.server.service
 
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.survey.DataTableRow
 import openforis.collectone.v1.survey.EntityDatasetDef

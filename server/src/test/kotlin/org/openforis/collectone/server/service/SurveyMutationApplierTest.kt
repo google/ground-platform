@@ -27,7 +27,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
-import openforis.collectone.v1.data.AuditInfo
+import openforis.collectone.v1.common.AuditInfo
 import openforis.collectone.v1.forms.DataType
 import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FormDef

@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.survey;
 
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/geometry.proto";
 import "shared/protos/survey/entity_dataset_def.proto";
 
 // Map visualization, default viewport, and layer stack configuration for the
@@ -46,7 +46,7 @@ message MapConfig {
 
   // Default initial map center in WGS 84. When unset, clients derive it from
   // the bounding box of `survey_area`; an explicit value overrides it.
-  openforis.collectone.v1.data.Position initial_center = 6;
+  openforis.collectone.v1.common.Position initial_center = 6;
 
   // IDs of platform ("All users") or organization imagery sources
   // (`ImagerySource.id`) made available for this survey. Collectors and
@@ -89,10 +89,10 @@ message SurveyArea {
 
   // The area's polygon parts in WGS 84: a MultiPolygon with one polygon per
   // part, each an exterior ring only.
-  openforis.collectone.v1.data.Geometry boundary = 6;
+  openforis.collectone.v1.common.Geometry boundary = 6;
 
   // Explicit center point of the survey area, in WGS 84.
-  openforis.collectone.v1.data.Position center = 7;
+  openforis.collectone.v1.common.Position center = 7;
 
   // How the area was defined. Clients name it in the user's language.
   SurveyAreaSource area_source = 8;
@@ -188,7 +188,7 @@ message LayerDef {
 
   // Type of the geometries this layer draws. Clients name it in the user's
   // language.
-  openforis.collectone.v1.data.GeometryType geometry_type = 13;
+  openforis.collectone.v1.common.GeometryType geometry_type = 13;
 }
 
 // Identifies a specific geometry question within a form to render as a map

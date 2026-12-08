@@ -13,11 +13,11 @@
  */
 package org.openforis.collectone.app.data.mapper
 
-import openforis.collectone.v1.data.BoundingBox
-import openforis.collectone.v1.data.Geometry as GeometryProto
-import openforis.collectone.v1.data.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.data.Position
-import openforis.collectone.v1.data.PositionList
+import openforis.collectone.v1.common.BoundingBox
+import openforis.collectone.v1.common.Geometry as GeometryProto
+import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
+import openforis.collectone.v1.common.Position
+import openforis.collectone.v1.common.PositionList
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.GeometryType

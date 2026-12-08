@@ -16,7 +16,7 @@ package org.openforis.collectone.server.service
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlinx.coroutines.runBlocking
-import openforis.collectone.v1.data.Geometry
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos

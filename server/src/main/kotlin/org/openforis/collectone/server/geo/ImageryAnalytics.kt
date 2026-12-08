@@ -33,8 +33,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.survey.DateWindow
 import openforis.collectone.v1.survey.DoubleSeries

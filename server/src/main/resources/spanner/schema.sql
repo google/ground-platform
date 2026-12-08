@@ -21,7 +21,7 @@
 -- Statements end with ";" on its own line end. Applied by SpannerSchema.
 
 CREATE PROTO BUNDLE (
-  openforis.collectone.v1.data.AuditInfo,
+  openforis.collectone.v1.common.AuditInfo,
   openforis.collectone.v1.data.AuditRecord,
   openforis.collectone.v1.data.EntityRecord,
   openforis.collectone.v1.data.ImpactEvent,

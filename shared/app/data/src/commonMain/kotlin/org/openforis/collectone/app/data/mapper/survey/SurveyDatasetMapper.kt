@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
+import openforis.collectone.v1.common.ConceptRef
 import openforis.collectone.v1.forms.DataType
-import openforis.collectone.v1.library.ConceptRef
 import openforis.collectone.v1.survey.DataTableRow
 import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.EntityPropertyDefinition

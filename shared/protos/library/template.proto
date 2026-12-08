@@ -18,7 +18,7 @@ syntax = "proto3";
 
 package openforis.collectone.v1.library;
 
-import "shared/protos/data/audit_record.proto";
+import "shared/protos/common/audit_info.proto";
 import "shared/protos/forms/form_def.proto";
 import "shared/protos/library/concept.proto";
 import "shared/protos/survey/entity_dataset_def.proto";
@@ -42,7 +42,7 @@ message FormTemplateDef {
   openforis.collectone.v1.survey.EntityDatasetDef default_dataset = 6;
 
   LibraryStatus status = 7;
-  openforis.collectone.v1.data.AuditInfo audit_info = 8;
+  openforis.collectone.v1.common.AuditInfo audit_info = 8;
 
   // Display order of this template within the library (0-based).
   int32 sort_order = 9;

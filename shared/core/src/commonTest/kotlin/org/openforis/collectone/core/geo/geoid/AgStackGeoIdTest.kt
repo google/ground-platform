@@ -20,7 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import openforis.collectone.v1.data.Geometry
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.geo.GeometryProtos
 

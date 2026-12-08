@@ -18,10 +18,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.DataMutation
 import openforis.collectone.v1.data.EntityMutation
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.data.GetEntityRequest
 import openforis.collectone.v1.data.ListEntitiesRequest
 import openforis.collectone.v1.data.MutateDataRequest

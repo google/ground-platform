@@ -39,7 +39,7 @@ message MapConfig {
   double initial_zoom = 2;
   repeated LayerDef layers = 3;
   SurveyArea survey_area = 4;
-  openforis.collectone.v1.data.Position initial_center = 6;
+  openforis.collectone.v1.common.Position initial_center = 6;
 }
 
 message LayerDef {
@@ -65,7 +65,7 @@ message LayerDef {
 
   // Type of the geometries the layer draws; clients name it in the user's
   // language (see ../data/05-geometry.md).
-  openforis.collectone.v1.data.GeometryType geometry_type = 13;
+  openforis.collectone.v1.common.GeometryType geometry_type = 13;
 }
 
 message FormGeometrySource {
@@ -89,7 +89,7 @@ message SurveyArea {
   reserved 3;  // was the English `source` text, e.g. "Drawn on map"
 
   // The polygon parts: a MultiPolygon, one polygon per part.
-  openforis.collectone.v1.data.Geometry boundary = 6;
+  openforis.collectone.v1.common.Geometry boundary = 6;
 
   // How the area was defined; clients name it in the user's language.
   SurveyAreaSource area_source = 8;

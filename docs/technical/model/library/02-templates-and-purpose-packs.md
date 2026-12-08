@@ -42,7 +42,7 @@ message FormTemplateDef {
   openforis.collectone.v1.survey.EntityDatasetDef default_dataset = 6;
 
   LibraryStatus status = 7;
-  openforis.collectone.v1.data.AuditInfo audit_info = 8;
+  openforis.collectone.v1.common.AuditInfo audit_info = 8;
   int32 sort_order = 9;
 }
 ```
@@ -115,7 +115,7 @@ message PurposePackDef {
   Pillar pillar = 10;
 
   LibraryStatus status = 11;
-  openforis.collectone.v1.data.AuditInfo audit_info = 12;
+  openforis.collectone.v1.common.AuditInfo audit_info = 12;
   int32 sort_order = 13;
 }
 ```

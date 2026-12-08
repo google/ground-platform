@@ -13,9 +13,9 @@
  */
 package org.openforis.collectone.app.data.mapper.survey
 
-import openforis.collectone.v1.data.Geometry
-import openforis.collectone.v1.data.GeometryType as GeometryTypeProto
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Geometry
+import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
+import openforis.collectone.v1.common.Position
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.survey.DataTableRow

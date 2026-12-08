@@ -14,8 +14,8 @@
 package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
+import openforis.collectone.v1.common.Geometry
 import openforis.collectone.v1.data.EntityRecord
-import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.survey.EntityType
 import openforis.collectone.v1.survey.PeerDataVisibility
 import openforis.collectone.v1.survey.Role

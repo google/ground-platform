@@ -52,6 +52,14 @@ distinction between stateful master tables and immutable encounter logs:
 
 ## Packages
 
+-   **[`common/`](common/)** (`openforis.collectone.v1.common`): Leaf value types
+    shared across `survey`, `data`, and `library` without package cycles:
+    -   `audit_info.proto`: Resource creation and modification metadata
+        (`AuditInfo`).
+    -   `concept_ref.proto`: Concept link reference (`ConceptRef`) attached to
+        form questions and entity properties.
+    -   `geometry.proto`: Canonical WGS 84 GeoJSON vector geometry (`Geometry`,
+        `GeometryType`, `Position`, `BoundingBox`, and coordinate lists).
 -   **[`forms/`](forms/)** (`openforis.collectone.v1.forms`):
     -   `form_def.proto`: `FormDef`, the root form definition.
     -   `field_binding.proto`: The data schema and its bindings (`RecordSchema`,
@@ -96,7 +104,7 @@ distinction between stateful master tables and immutable encounter logs:
     -   `submission_record.proto`: Finalized survey submission transactions
         (`SubmissionRecord`).
     -   `audit_record.proto`: Append-only resource mutation audit logs
-        (`AuditRecord`, `FieldDelta`, `AuditInfo`).
+        (`AuditRecord`, `FieldDelta`).
     -   `impact_event.proto`: Append-only "data was used" signals for impact
         measurement (`ImpactEvent`, `ImpactEventType`).
     -   `impact_aggregate.proto`: Privacy-safe rows produced by the impact

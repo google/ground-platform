@@ -19,9 +19,9 @@ syntax = "proto3";
 package openforis.collectone.v1.survey;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/concept_ref.proto";
+import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
-import "shared/protos/library/concept.proto";
 import "shared/protos/survey/sampling_design.proto";
 
 // Entity classification for preloaded and field-created Entity Datasets.
@@ -59,7 +59,7 @@ message DataTableRow {
 
   // Geometry of a Map layer row in WGS 84, of the dataset's geometry type;
   // unset for Data table rows.
-  openforis.collectone.v1.data.Geometry geometry = 5;
+  openforis.collectone.v1.common.Geometry geometry = 5;
 }
 
 // Definition of an Entity Dataset (tabular registry or geospatial entity
@@ -174,7 +174,7 @@ message EntityPropertyDefinition {
   // Dictionary concept of this property, copied from the linked question that
   // saves to it (`FieldBinding.entity_saveto`), so aggregation can read the
   // current state of map features.
-  openforis.collectone.v1.library.ConceptRef concept_ref = 5;
+  openforis.collectone.v1.common.ConceptRef concept_ref = 5;
 
   // Stable identifier for sparse mutation addressing (defaults to `name` when
   // unset).

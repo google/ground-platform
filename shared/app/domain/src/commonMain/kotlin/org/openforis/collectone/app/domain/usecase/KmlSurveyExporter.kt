@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.app.domain.usecase
 
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Position
 import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind

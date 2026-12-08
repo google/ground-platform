@@ -19,8 +19,8 @@ syntax = "proto3";
 package openforis.collectone.v1.data;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/data/audit_record.proto";
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/audit_info.proto";
+import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/types.proto";
 
 // Active 5-minute plot lease acquired by a desk interpreter in the Web Console.
@@ -83,7 +83,7 @@ message EntityRecord {
   // Server-owned: the server stamps it on each write that creates or changes
   // the entity (who from the authenticated caller, when from its clock) and
   // ignores any value a mutation carries.
-  AuditInfo audit_info = 9;
+  openforis.collectone.v1.common.AuditInfo audit_info = 9;
 
   // True if registered opportunistically by a field collector on mobile.
   bool is_field_created = 10;
@@ -162,5 +162,5 @@ message EntityRecord {
   // for records without geometry (rows of a Data table). Exposed to XForms /
   // ProtoForms XPath expressions and `entity_saveto` bindings under the
   // reserved system property name `"geometry"`.
-  Geometry geometry = 30;
+  openforis.collectone.v1.common.Geometry geometry = 30;
 }

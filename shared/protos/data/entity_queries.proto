@@ -18,8 +18,8 @@ syntax = "proto3";
 
 package openforis.collectone.v1.data;
 
+import "shared/protos/common/geometry.proto";
 import "shared/protos/data/entity_record.proto";
-import "shared/protos/data/geometry.proto";
 
 // Smart queue filter mode for CEO desk interpretation.
 enum QueueFilterMode {
@@ -90,7 +90,7 @@ message ListEntitiesRequest {
   string sync_token = 14;
 
   // Query only: optional bounding box.
-  BoundingBox bbox = 15;
+  openforis.collectone.v1.common.BoundingBox bbox = 15;
 
   // Query only: optional 0-based row offset for random-access virtual table
   // scrolling. Ignored when `entity_ids` is set.
@@ -140,7 +140,7 @@ message EntityCluster {
   int32 pending_count = 6;
 
   // Centroid of the cluster's features in WGS 84.
-  Position centroid = 7;
+  openforis.collectone.v1.common.Position centroid = 7;
 }
 
 message ListEntityClustersRequest {
@@ -150,7 +150,7 @@ message ListEntityClustersRequest {
   reserved 3;
 
   int32 s2_level = 4;
-  BoundingBox bbox = 5;
+  openforis.collectone.v1.common.BoundingBox bbox = 5;
 }
 
 message ListEntityClustersResponse {

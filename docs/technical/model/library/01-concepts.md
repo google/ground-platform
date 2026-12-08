@@ -85,7 +85,7 @@ message ConceptDef {
   // resolve to this concept.
   repeated string aliases = 16;
 
-  openforis.collectone.v1.data.AuditInfo audit_info = 17;
+  openforis.collectone.v1.common.AuditInfo audit_info = 17;
   int32 sort_order = 18;
 }
 
@@ -186,7 +186,7 @@ message ConceptRef {
 message FormConceptLinks {
   string form_id = 1;
   // Field path (e.g., "/data/commodity") to concept.
-  map<string, openforis.collectone.v1.library.ConceptRef> field_concepts = 2;
+  map<string, openforis.collectone.v1.common.ConceptRef> field_concepts = 2;
 }
 
 message SurveyDef {
@@ -196,7 +196,7 @@ message SurveyDef {
 
 message EntityPropertyDefinition {
   // ... fields 1–4 ...
-  openforis.collectone.v1.library.ConceptRef concept_ref = 5;
+  openforis.collectone.v1.common.ConceptRef concept_ref = 5;
 }
 
 // openforis.collectone.v1.forms (generic XForms round-trip fidelity)

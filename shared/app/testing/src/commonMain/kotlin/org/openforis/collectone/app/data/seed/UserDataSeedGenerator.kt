@@ -15,7 +15,7 @@ package org.openforis.collectone.app.data.seed
 
 import com.squareup.wire.Instant
 import com.squareup.wire.ofEpochSecond
-import openforis.collectone.v1.data.AuditInfo
+import openforis.collectone.v1.common.AuditInfo
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed

@@ -14,7 +14,7 @@
 package org.openforis.collectone.server.service
 
 import com.squareup.wire.Instant
-import openforis.collectone.v1.data.AuditInfo
+import openforis.collectone.v1.common.AuditInfo
 import openforis.collectone.v1.survey.SurveyDef
 
 /**

@@ -17,10 +17,10 @@ package org.openforis.collectone.app.data.sync.diff
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import openforis.collectone.v1.common.ConceptRef
 import openforis.collectone.v1.forms.LanguageTranslation
 import openforis.collectone.v1.forms.LocalizedString
 import openforis.collectone.v1.forms.TranslationCatalog
-import openforis.collectone.v1.library.ConceptRef
 import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.FormConceptLinks
 import openforis.collectone.v1.survey.FormLaunchConfig

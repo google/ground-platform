@@ -19,8 +19,8 @@ syntax = "proto3";
 package openforis.collectone.v1.data;
 
 import "google/protobuf/timestamp.proto";
-import "shared/protos/data/audit_record.proto";
-import "shared/protos/data/geometry.proto";
+import "shared/protos/common/audit_info.proto";
+import "shared/protos/common/geometry.proto";
 import "shared/protos/forms/record_instance.proto";
 import "shared/protos/forms/types.proto";
 
@@ -70,7 +70,7 @@ message SubmissionGeometryPolygonDef {
   int64 color_hex = 18;
 
   // The recorded geometry in WGS 84.
-  Geometry geometry = 19;
+  openforis.collectone.v1.common.Geometry geometry = 19;
 }
 
 // A finalized, versioned submission transaction record.
@@ -115,7 +115,7 @@ message SubmissionRecord {
   // Server-owned: the server stamps it on each write that creates or changes
   // the submission (who from the authenticated caller, when from its clock) and
   // ignores any value a mutation carries.
-  AuditInfo audit_info = 11;
+  openforis.collectone.v1.common.AuditInfo audit_info = 11;
 
   // Soft deletion status flag.
   bool is_deleted = 12;

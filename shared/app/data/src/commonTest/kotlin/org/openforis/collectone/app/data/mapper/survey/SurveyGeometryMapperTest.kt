@@ -18,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import okio.Buffer
-import openforis.collectone.v1.data.GeometryType as GeometryTypeProto
+import openforis.collectone.v1.common.GeometryType as GeometryTypeProto
 import openforis.collectone.v1.forms.GeoPoint
 import openforis.collectone.v1.forms.GeoShape
 import openforis.collectone.v1.survey.DataTableRow

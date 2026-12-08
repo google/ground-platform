@@ -15,7 +15,7 @@
 
 package org.openforis.collectone.core.geo.io
 
-import openforis.collectone.v1.data.Position
+import openforis.collectone.v1.common.Position
 
 internal fun StringBuilder.appendLookAt(indent: String, center: Position, range: Int) {
   appendLine("$indent<LookAt>")
