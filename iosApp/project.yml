@@ -62,6 +62,7 @@ targets:
         product: GoogleSignIn
       - framework: ../shared/mobile/build/binaries/iosSimulatorArm64/framework/AppMobile.framework
         implicit: true
+        embed: false
       - sdk: libsqlite3.tbd
     postBuildScripts:
       - name: Upload Crashlytics dSYMs
