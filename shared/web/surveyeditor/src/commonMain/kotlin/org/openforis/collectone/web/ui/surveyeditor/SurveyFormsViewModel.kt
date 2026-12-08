@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -81,7 +82,7 @@ class SurveyFormsViewModel(
   private val importFormIntoDraft: ImportFormIntoDraftUseCase = ImportFormIntoDraftUseCase(),
   private val suggestImportConceptMatches: SuggestImportConceptMatchesUseCase =
     SuggestImportConceptMatchesUseCase(SearchConceptsUseCase()),
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), FormCatalogActions, FormDatasetLinkActions {
 
   private val resolveLibraryUseCase = ResolveLibraryUseCase()
@@ -278,4 +279,7 @@ class SurveyFormsViewModel(
       }
     }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

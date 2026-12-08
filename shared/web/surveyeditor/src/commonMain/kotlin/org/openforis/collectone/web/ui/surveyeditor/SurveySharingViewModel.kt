@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -79,7 +80,7 @@ class SurveySharingViewModel(
   organizationRepository: OrganizationRepository,
   authRepository: AuthRepository,
   private val inviteCollaboratorUseCase: InviteCollaboratorUseCase = InviteCollaboratorUseCase(),
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), SharingActions {
 
   val uiState: StateFlow<SurveySharingUiState> =
@@ -126,4 +127,7 @@ class SurveySharingViewModel(
   }
 
   override fun removeCollaborator(email: String) = updateSharing { it.withoutCollaborator(email) }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

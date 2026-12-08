@@ -15,9 +15,9 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.job
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.AuthRepository
@@ -98,6 +98,15 @@ data class SurveyEditorViewModels(
   suspend fun regenerateSample(datasetKey: String): SampleGenerationOutcome =
     datasets.regenerateSample(datasetKey)
 
+  /** Cancels the coroutine scopes owned by every ViewModel in this bundle. */
+  fun dispose() {
+    editor.dispose()
+    details.close()
+    sharing.close()
+    datasets.close()
+    forms.close()
+  }
+
   companion object {
     /** Creates the full set of Survey editor ViewModels over one shared [draftEditing] holder. */
     fun create(
@@ -118,15 +127,15 @@ data class SurveyEditorViewModels(
       loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames =
         ::loadEditorDefaultNames,
       draftEditing: SurveyDraftEditingRepository,
+      coroutineScope: CoroutineScope = viewModelScopeOn(dispatcher),
       sampleGenerator: DraftSamplePlotGenerator =
         DraftSamplePlotGenerator(
           draftEditing,
           generateSamplePlots,
           organizationRepository,
-          CoroutineScope(SupervisorJob() + dispatcher),
+          viewModelScopeOn(dispatcher, parent = coroutineScope.coroutineContext.job),
         ),
     ): SurveyEditorViewModels {
-      val scope = viewModelScopeOn(dispatcher)
       return SurveyEditorViewModels(
         editor =
           SurveyEditorViewModel(
@@ -145,6 +154,7 @@ data class SurveyEditorViewModels(
             entityTableRepository = entityTableRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
+            scope = coroutineScope,
             sampleGenerator = sampleGenerator,
           ),
         details =
@@ -156,7 +166,7 @@ data class SurveyEditorViewModels(
             libraryRepository = libraryRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
+            coroutineScope = coroutineScope,
           ),
         sharing =
           SurveySharingViewModel(
@@ -164,7 +174,7 @@ data class SurveyEditorViewModels(
             organizationRepository = organizationRepository,
             authRepository = authRepository,
             inviteCollaboratorUseCase = inviteCollaboratorUseCase,
-            coroutineScope = scope,
+            coroutineScope = coroutineScope,
           ),
         datasets =
           SurveyDatasetsViewModel(
@@ -174,7 +184,7 @@ data class SurveyEditorViewModels(
             entityTableRepository = entityTableRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
+            coroutineScope = coroutineScope,
           ),
         forms =
           SurveyFormsViewModel(
@@ -184,7 +194,7 @@ data class SurveyEditorViewModels(
             libraryRepository = libraryRepository,
             settingsRepository = settingsRepository,
             loadDefaultNames = loadDefaultNames,
-            coroutineScope = scope,
+            coroutineScope = coroutineScope,
           ),
       )
     }

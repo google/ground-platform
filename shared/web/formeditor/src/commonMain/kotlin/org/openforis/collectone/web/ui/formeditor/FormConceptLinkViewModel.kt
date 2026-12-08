@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.formeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +74,7 @@ class FormConceptLinkViewModel(
   private val addOrganizationConcept: (LibraryConcept) -> String? = {
     "This survey has no organization dictionary."
   },
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), ConceptLinkActions {
 
   private val buildConceptFromQuestion = BuildConceptFromQuestionUseCase()
@@ -347,6 +348,9 @@ class FormConceptLinkViewModel(
   override fun dismissImportMatches() {
     draftEditing.updateFormEditing(formKey) { it.copy(importMatches = emptyList()) }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 
   private companion object {
     const val SUGGESTION_POOL = 25

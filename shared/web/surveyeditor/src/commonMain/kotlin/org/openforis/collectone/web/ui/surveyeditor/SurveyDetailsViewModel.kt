@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -140,7 +141,7 @@ class SurveyDetailsViewModel(
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
   canManageLibrary: Boolean = false,
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), SurveyDetailsActions, PurposeActions {
 
   private val resolveLibraryUseCase = ResolveLibraryUseCase()
@@ -269,4 +270,7 @@ class SurveyDetailsViewModel(
   override fun updateOtherPurpose(text: String) = updateDetails { it.copy(otherPurpose = text) }
 
   override fun toggleProgram(programId: String) = updateDetails { it.withProgramToggled(programId) }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

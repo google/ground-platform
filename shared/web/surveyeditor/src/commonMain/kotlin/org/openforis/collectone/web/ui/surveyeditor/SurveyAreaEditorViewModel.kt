@@ -15,6 +15,8 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -112,7 +114,8 @@ data class SurveyAreaEditorUiState(
 class SurveyAreaEditorViewModel(
   initial: SurveyArea? = null,
   dispatcher: CoroutineDispatcher = ViewModelDispatcher,
-) : ViewModel(viewModelScopeOn(dispatcher)) {
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(dispatcher),
+) : ViewModel(coroutineScope) {
   private val mutableUiState =
     MutableStateFlow(
       SurveyAreaEditorUiState(
@@ -219,6 +222,9 @@ class SurveyAreaEditorViewModel(
     }
     area.parts.forEach { addDrawnPart(it) }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 
   companion object {
     private const val PARTS_DATASET_KEY = "survey-area-parts"

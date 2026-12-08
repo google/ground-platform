@@ -15,6 +15,7 @@ package org.openforis.collectone.web.data.repository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -57,8 +58,8 @@ class InMemorySurveyDraftEditingRepository(
   surveyRepository: SurveyRepository,
   private val surveyEditorRepository: SurveyEditorRepository,
   impactEventRepository: ImpactEventRepository? = null,
-  scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
-) : SurveyDraftEditingRepository {
+  private val scope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+) : SurveyDraftEditingRepository, AutoCloseable {
   override val activeSurvey: StateFlow<ActiveSurveyDraft> =
     surveyRepository
       .observeActiveSurveyId()
@@ -227,5 +228,10 @@ class InMemorySurveyDraftEditingRepository(
         section = section ?: it.section,
       )
     }
+  }
+
+  /** Stops observing the active survey and autosaving edits. */
+  override fun close() {
+    scope.cancel()
   }
 }

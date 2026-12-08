@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -89,6 +90,7 @@ internal fun SurveyAreaEditorDialog(
   pickTextFile: TextFilePicker = ::openPlatformTextFilePicker,
 ) {
   val editor = remember(current) { SurveyAreaEditorViewModel(current) }
+  DisposableEffect(editor) { onDispose { editor.close() } }
   val uiState by editor.uiState.collectAsState()
   val activeArea = uiState.drawnArea() ?: uiState.uploadedArea() ?: current
   val surveyCenter = activeArea?.center ?: LatLng(-0.4198, 36.9512)

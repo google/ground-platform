@@ -19,7 +19,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -32,6 +35,7 @@ import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withDataset
 import org.openforis.collectone.app.domain.model.editor.withForm
+import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
@@ -304,5 +308,24 @@ class InMemorySurveyDraftEditingRepositoryTest {
     assertEquals(1, repository.session.value.forms[formKey]?.undoRedo?.undoStack?.size)
     repository.clearFormUndoRedo(formKey)
     assertTrue(repository.session.value.forms[formKey]?.undoRedo?.undoStack?.isEmpty() == true)
+  }
+
+  @Test
+  fun close_cancelsOwnedScopeAndStopsAutosaving() {
+    val ownedScope = CoroutineScope(SupervisorJob() + ViewModelDispatcher)
+    val repo =
+      InMemorySurveyDraftEditingRepository(
+        SurveyRepositoryImpl(InMemoryLocalStore()),
+        editorRepository,
+        scope = ownedScope,
+      )
+    repo.edit(retitle("Before close"))
+    assertEquals(listOf("Before close"), editorRepository.autosaved.map { it.second.details.title })
+
+    repo.close()
+    assertFalse(ownedScope.isActive)
+
+    repo.edit(retitle("After close"))
+    assertEquals(listOf("Before close"), editorRepository.autosaved.map { it.second.details.title })
   }
 }

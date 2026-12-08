@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.formeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.app.domain.model.editor.ChoiceSource
@@ -47,7 +48,7 @@ class FormChoicesViewModel(
   private val createDatasetForChoiceQuestionCallback:
     ((questionIndex: Int, kind: DatasetKind) -> Unit)? =
     null,
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), ChoiceActions {
 
   override fun setChoiceSource(key: String, source: ChoiceSource) =
@@ -192,4 +193,7 @@ class FormChoicesViewModel(
       }
     }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

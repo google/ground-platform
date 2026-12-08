@@ -16,6 +16,7 @@ package org.openforis.collectone.web.domain.usecase
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,8 +54,8 @@ class DraftSamplePlotGenerator(
   private val draftEditing: SurveyDraftEditingRepository,
   private val generateSamplePlots: GenerateSamplePlotsUseCase,
   organizationRepository: OrganizationRepository,
-  scope: CoroutineScope,
-) {
+  private val scope: CoroutineScope,
+) : AutoCloseable {
   private val organizations: StateFlow<List<Organization>> =
     organizationRepository
       .observeOrganizations()
@@ -254,6 +255,12 @@ class DraftSamplePlotGenerator(
   /** Stops the running generation, if any; its layer keeps the plots it had. */
   fun cancel() {
     generationJob?.cancel()
+  }
+
+  /** Cancels any running generation and the scope observing organizations. */
+  override fun close() {
+    cancel()
+    scope.cancel()
   }
 
   /** Forgets the cached design fingerprints, as when a new editing session starts. */

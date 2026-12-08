@@ -60,7 +60,7 @@ class FormEditorViewModel(
       "Templates can only be saved from a survey in an organization."
     },
   private val isTemplate: Boolean = false,
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) :
   ViewModel(coroutineScope),
   FormUndoRedoActions,
@@ -272,6 +272,9 @@ class FormEditorViewModel(
       )
     }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 
   companion object {
     /** Characters typed into a label before standard fields are suggested. */

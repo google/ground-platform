@@ -16,7 +16,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.DomainMessage
 import org.openforis.collectone.app.domain.model.Organization
@@ -88,14 +89,14 @@ class SurveyEditorViewModel(
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (languageCode: String) -> EditorDefaultNames = ::loadEditorDefaultNames,
   private val draftEditing: SurveyDraftEditingRepository,
+  private val scope: CoroutineScope = viewModelScopeOn(dispatcher),
   private val sampleGenerator: DraftSamplePlotGenerator =
     DraftSamplePlotGenerator(
       draftEditing,
       generateSamplePlots,
       organizationRepository,
-      CoroutineScope(SupervisorJob() + dispatcher),
+      viewModelScopeOn(dispatcher, parent = scope.coroutineContext.job),
     ),
-  private val scope: CoroutineScope = viewModelScopeOn(dispatcher),
   private val outcomeCard: SurveyOutcomeCardHolder =
     SurveyOutcomeCardHolder(surveyLifecycle = surveyLifecycle, scope = scope),
 ) :
@@ -244,6 +245,16 @@ class SurveyEditorViewModel(
         prevHasDraft = hasDraft
       }
     }
+  }
+
+  override fun onCleared() {
+    formEditors.clear()
+  }
+
+  /** Cancels this ViewModel's coroutine scope and closes all open per-Form editors. */
+  fun dispose() {
+    formEditors.clear()
+    scope.cancel()
   }
 
   /** Drops the editing session of the active survey without discarding its stored working copy. */

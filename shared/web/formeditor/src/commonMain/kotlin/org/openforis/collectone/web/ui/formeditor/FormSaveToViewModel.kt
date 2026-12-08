@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.formeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.EditorStatusRule
@@ -44,7 +45,7 @@ import org.openforis.collectone.web.domain.repository.SurveyDraftEditingReposito
 class FormSaveToViewModel(
   private val formKey: String,
   private val draftEditing: SurveyDraftEditingRepository,
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), SaveToActions, StatusRuleActions {
 
   private val currentForm
@@ -132,4 +133,7 @@ class FormSaveToViewModel(
     draftEditing.mutateForm(formKey) { form ->
       form.withStatus { it.withDefaultBadge(transform) }
     }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

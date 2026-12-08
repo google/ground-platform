@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.formeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
@@ -60,7 +61,7 @@ class FormQuestionsViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
   private val libraryFlow: StateFlow<FormLibraryContext>,
   private val defaultNames: () -> EditorDefaultNames = { EditorDefaultNames.ENGLISH },
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), QuestionActions, SectionActions {
 
   private val keys = QuestionKeyAllocator(nextId = draftEditing.form(formKey).questions.size + 1)
@@ -257,4 +258,7 @@ class FormQuestionsViewModel(
 
   override fun disableSectionRelevance(sectionId: String) =
     updateSection(sectionId) { it.copy(relevance = null) }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }

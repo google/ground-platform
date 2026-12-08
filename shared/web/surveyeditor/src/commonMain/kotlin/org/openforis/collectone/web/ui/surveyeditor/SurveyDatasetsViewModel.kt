@@ -15,6 +15,7 @@ package org.openforis.collectone.web.ui.surveyeditor
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -165,7 +166,7 @@ class SurveyDatasetsViewModel(
   private val entityTableRepository: EntityTableRepository? = null,
   settingsRepository: SettingsRepository? = null,
   loadDefaultNames: suspend (String) -> EditorDefaultNames = ::loadEditorDefaultNames,
-  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  internal val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), DatasetActions, SamplePlotActions, PlotReviewActions {
 
   private val defaultNames =
@@ -360,6 +361,9 @@ class SurveyDatasetsViewModel(
     }
   }
 }
+
+/** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+fun SurveyDatasetsViewModel.close() = coroutineScope.cancel()
 
 fun SurveyDatasetsViewModel.currentInputHash(dataset: EntityDataset): String? =
   sampleGenerator.currentInputHash(dataset)

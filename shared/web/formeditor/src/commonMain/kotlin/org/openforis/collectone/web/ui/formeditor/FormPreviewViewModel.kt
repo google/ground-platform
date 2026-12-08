@@ -16,6 +16,7 @@ package org.openforis.collectone.web.ui.formeditor
 import androidx.lifecycle.ViewModel
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,7 +53,7 @@ class FormPreviewViewModel(
   private val draftEditing: SurveyDraftEditingRepository,
   private val libraryFlow: StateFlow<FormLibraryContext>,
   private val clock: Clock = Clock.System,
-  coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
+  private val coroutineScope: CoroutineScope = viewModelScopeOn(ViewModelDispatcher),
 ) : ViewModel(coroutineScope), PreviewActions {
 
   private val mutableUiState = MutableStateFlow(FormPreviewUiState())
@@ -120,4 +121,7 @@ class FormPreviewViewModel(
     _previewController.value = null
     mutableUiState.update { FormPreviewUiState() }
   }
+
+  /** Cancels this ViewModel's coroutine scope when used outside a ViewModelStore. */
+  fun close() = coroutineScope.cancel()
 }
