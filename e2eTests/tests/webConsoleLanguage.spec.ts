@@ -23,7 +23,7 @@ test('the header language menu switches the page and its accessibility tree', as
   await page.goto('/');
   await tap(page, page.getByRole('button', { name: 'Sign in with Google' }));
   await acceptTermsOfService(page);
-  await expect(page.getByRole('button', { name: 'Create survey' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create survey', exact: true })).toBeVisible();
   // The first sync after sign-in resets the user settings when it's stored, so a language chosen
   // while it's still running would go back to English.
   await waitForServiceIdle(page);
@@ -32,7 +32,7 @@ test('the header language menu switches the page and its accessibility tree', as
   await tap(page, page.getByRole('button', { name: 'Français', exact: true }));
 
   // The page in French is found by role, and the closed menu's items are gone.
-  await expect(page.getByRole('button', { name: 'Créer une enquête' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Créer une enquête', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Langue : Français' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Español', exact: true })).toHaveCount(0);
 });

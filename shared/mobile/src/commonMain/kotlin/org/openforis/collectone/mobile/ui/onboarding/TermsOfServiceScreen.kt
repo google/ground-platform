@@ -246,19 +246,24 @@ private fun TermsOfServiceCard(scrollState: ScrollState, modifier: Modifier = Mo
       ),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
-      Column(
-        modifier =
-          Modifier.fillMaxSize()
-            .verticalScroll(scrollState)
-            .padding(start = 16.dp, top = 16.dp, end = 22.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-      ) {
-        termsOfServiceParagraphs().forEach { paragraph ->
-          Text(
-            text = paragraph,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
+      val paragraphs = termsOfServiceParagraphs()
+      // Defer attaching verticalScroll until the async string resource has loaded so ScrollState
+      // does not measure an empty column (maxValue == 0) and prematurely unlock agreement.
+      if (paragraphs.isNotEmpty()) {
+        Column(
+          modifier =
+            Modifier.fillMaxSize()
+              .verticalScroll(scrollState)
+              .padding(start = 16.dp, top = 16.dp, end = 22.dp, bottom = 16.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          paragraphs.forEach { paragraph ->
+            Text(
+              text = paragraph,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
         }
       }
       VerticalScrollBar(
