@@ -36,6 +36,11 @@ data class IsoLanguage(
  * Complete catalog of ISO 639-3 languages with fast index lookups and search.
  *
  * Data is generated at build time from `src/commonMain/data/iso_languages.tsv`.
+ *
+ * Attribution: Derived from the official ISO 639-3 Code Set table published by SIL International
+ * (the ISO 639-3 Registration Authority), available at
+ * https://iso639-3.sil.org/code_tables/download_tables under the SIL ISO 639-3 code table terms of
+ * use (see the download page for full terms).
  */
 object IsoLanguages {
   val all: List<IsoLanguage> by lazy {

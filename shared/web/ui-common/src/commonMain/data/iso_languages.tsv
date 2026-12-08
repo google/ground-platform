@@ -1,4 +1,10 @@
 # ISO 639-3 language catalog.
+# Source: SIL International, ISO 639-3 Registration Authority
+#   https://iso639-3.sil.org/code_tables/download_tables
+# Terms of use: https://iso639-3.sil.org/code_tables/download_tables
+#   Derived from the official ISO 639-3 Code Set table published by SIL International
+#   under the ISO 639-3 Registration Authority terms of use (free to download and use
+#   with attribution to SIL International).
 # Columns: id (3-letter ISO 639-3), part1 (optional 2-letter ISO 639-1), name
 id	part1	name
 aaa		Ghotuo
