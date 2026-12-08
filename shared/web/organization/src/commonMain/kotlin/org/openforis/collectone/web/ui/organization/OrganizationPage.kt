@@ -197,17 +197,23 @@ fun OrganizationPage(
           tab = tab,
           uiState = uiState,
           library = library,
-          isSaving = isSaving,
-          actions = actions,
-          membershipActions = membershipActions,
-          imageryActions = imageryActions,
-          libraryActions = libraryActions,
           organization = organization,
-          isManager = isManager,
-          onOpenSurvey = onOpenSurvey,
-          onOpenImpact = onOpenImpact,
-          isLoading = isLoading,
-          imageFilePicker = imageFilePicker,
+          tabActions =
+            OrganizationTabActions(
+              organization = actions,
+              membership = membershipActions,
+              imagery = imageryActions,
+              library = libraryActions,
+            ),
+          context =
+            OrganizationTabContext(
+              isManager = isManager,
+              isSaving = isSaving,
+              isLoading = isLoading,
+              onOpenSurvey = onOpenSurvey,
+              onOpenImpact = onOpenImpact,
+              imageFilePicker = imageFilePicker,
+            ),
         )
       }
     }
@@ -240,49 +246,64 @@ private fun OrganizationEmptyOrLoading(isLoading: Boolean, onBack: () -> Unit) {
   }
 }
 
+private data class OrganizationTabActions(
+  val organization: OrganizationActions,
+  val membership: OrganizationMembershipActions,
+  val imagery: OrganizationImageryActions,
+  val library: OrganizationLibraryActions,
+)
+
+private data class OrganizationTabContext(
+  val isManager: Boolean,
+  val isSaving: Boolean,
+  val isLoading: Boolean,
+  val onOpenSurvey: (surveyId: String) -> Unit,
+  val onOpenImpact: (organizationId: String) -> Unit,
+  val imageFilePicker: ImageFilePicker,
+)
+
 @Composable
 private fun OrganizationTabContent(
   tab: OrganizationTab,
   uiState: OrganizationUiState,
   library: OrganizationLibraryUiState,
-  isSaving: Boolean,
-  actions: OrganizationActions,
-  membershipActions: OrganizationMembershipActions,
-  imageryActions: OrganizationImageryActions,
-  libraryActions: OrganizationLibraryActions,
   organization: Organization,
-  isManager: Boolean,
-  onOpenSurvey: (surveyId: String) -> Unit,
-  onOpenImpact: (organizationId: String) -> Unit,
-  isLoading: Boolean,
-  imageFilePicker: ImageFilePicker,
+  tabActions: OrganizationTabActions,
+  context: OrganizationTabContext,
 ) {
   PaneScaffold(
     title = organizationTabTitle(tab, organization),
-    subtitle = organizationTabSubtitle(tab, organization, isManager),
+    subtitle = organizationTabSubtitle(tab, organization, context.isManager),
     titleTrailing =
       if (organizationTabShowsAdminBadge(tab, organization)) ({ AdminOnlyBadge() }) else null,
   ) {
-    NoticeSlot(uiState.notice, onDismiss = actions::dismissNotice)
+    NoticeSlot(uiState.notice, onDismiss = tabActions.organization::dismissNotice)
     when (tab) {
       OrganizationTab.DETAILS ->
         DetailsPane(
           uiState = uiState,
-          actions = actions,
+          actions = tabActions.organization,
           organization = organization,
-          isManager = isManager,
-          onOpenImpact = onOpenImpact,
-          imageFilePicker = imageFilePicker,
-          isSaving = isSaving,
+          isManager = context.isManager,
+          onOpenImpact = context.onOpenImpact,
+          imageFilePicker = context.imageFilePicker,
+          isSaving = context.isSaving,
         )
-      OrganizationTab.SURVEYS -> SurveysPane(uiState, organization, onOpenSurvey, isLoading)
-      OrganizationTab.MEMBERS -> MembersPane(uiState, membershipActions, organization, isManager)
-      OrganizationTab.IMAGERY_SOURCES -> ImagerySourcesPane(imageryActions, organization, isManager)
-      OrganizationTab.PURPOSES -> PurposesPane(library, libraryActions, organization, isLoading)
-      OrganizationTab.DICTIONARY -> DictionaryPane(library, libraryActions, organization, isLoading)
-      OrganizationTab.TEMPLATES -> TemplatesPane(library, libraryActions, organization, isLoading)
-      OrganizationTab.COST_CONTROLS -> CostControlsPane(organization, isManager, actions)
-      OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, isLoading)
+      OrganizationTab.SURVEYS ->
+        SurveysPane(uiState, organization, context.onOpenSurvey, context.isLoading)
+      OrganizationTab.MEMBERS ->
+        MembersPane(uiState, tabActions.membership, organization, context.isManager)
+      OrganizationTab.IMAGERY_SOURCES ->
+        ImagerySourcesPane(tabActions.imagery, organization, context.isManager)
+      OrganizationTab.PURPOSES ->
+        PurposesPane(library, tabActions.library, organization, context.isLoading)
+      OrganizationTab.DICTIONARY ->
+        DictionaryPane(library, tabActions.library, organization, context.isLoading)
+      OrganizationTab.TEMPLATES ->
+        TemplatesPane(library, tabActions.library, organization, context.isLoading)
+      OrganizationTab.COST_CONTROLS ->
+        CostControlsPane(organization, context.isManager, tabActions.organization)
+      OrganizationTab.COST_TRACKING -> CostTrackingPane(uiState, context.isLoading)
       OrganizationTab.MOBILE_APP -> MobileClientVersionPane(LocalClientVersionRepository.current)
     }
   }

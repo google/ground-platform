@@ -134,10 +134,13 @@ internal fun MapFeaturesStepContent(
       mapPreviewHeight = mapPreviewHeight,
       selectedPreviewRow = selectedPreviewRow,
       onSelectPreviewRow = { selectedPreviewRow = it },
-      importPreview = importPreview,
-      onImportPreviewChange = { importPreview = it },
-      importError = importError,
-      onImportErrorChange = { importError = it },
+      importState =
+        PrimaryLayerImportState(
+          importPreview = importPreview,
+          onImportPreviewChange = { importPreview = it },
+          importError = importError,
+          onImportErrorChange = { importError = it },
+        ),
     )
   }
 
@@ -146,6 +149,13 @@ internal fun MapFeaturesStepContent(
     OtherDatasetsNote(otherDatasetCount)
   }
 }
+
+private data class PrimaryLayerImportState(
+  val importPreview: MapLayerImportPreview?,
+  val onImportPreviewChange: (MapLayerImportPreview?) -> Unit,
+  val importError: UiText?,
+  val onImportErrorChange: (UiText?) -> Unit,
+)
 
 @Composable
 private fun PrimaryMapLayerEditorRow(
@@ -159,10 +169,7 @@ private fun PrimaryMapLayerEditorRow(
   mapPreviewHeight: Dp,
   selectedPreviewRow: String?,
   onSelectPreviewRow: (String?) -> Unit,
-  importPreview: MapLayerImportPreview?,
-  onImportPreviewChange: (MapLayerImportPreview?) -> Unit,
-  importError: UiText?,
-  onImportErrorChange: (UiText?) -> Unit,
+  importState: PrimaryLayerImportState,
 ) {
   val surveyArea = editorUiState.details.surveyArea
   val showingExampleFeatures =
@@ -218,10 +225,10 @@ private fun PrimaryMapLayerEditorRow(
       requiresEudrGuardrail = requiresEudrGuardrail,
       showingExampleFeatures = showingExampleFeatures,
       pickTextFile = pickTextFile,
-      importPreview = importPreview,
-      onImportPreviewChange = onImportPreviewChange,
-      importError = importError,
-      onImportErrorChange = onImportErrorChange,
+      importPreview = importState.importPreview,
+      onImportPreviewChange = importState.onImportPreviewChange,
+      importError = importState.importError,
+      onImportErrorChange = importState.onImportErrorChange,
     )
   }
 }

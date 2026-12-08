@@ -120,38 +120,52 @@ internal fun DashboardMapArea(
   DashboardMapStage(
     uiState = uiState,
     actions = actions,
-    entityDetailsCard = entityDetailsCard,
-    submissionDetailsCard = submissionDetailsCard,
-    dataCollectionCard = dataCollectionCard,
+    cards =
+      DashboardStageCards(
+        entityDetailsCard = entityDetailsCard,
+        submissionDetailsCard = submissionDetailsCard,
+        dataCollectionCard = dataCollectionCard,
+      ),
     mapCamera = mapCamera,
-    layerSummary = layerSummary,
-    summaryLayer = summaryLayer,
-    hasDetails = hasDetails,
-    hasTables = hasTables,
-    hasRightPanel = hasRightPanel,
-    isRightPanelExpanded = isRightPanelExpanded,
-    rightCardInset = rightCardInset,
+    panels =
+      DashboardStagePanels(
+        layerSummary = layerSummary,
+        summaryLayer = summaryLayer,
+        hasDetails = hasDetails,
+        hasTables = hasTables,
+        hasRightPanel = hasRightPanel,
+        isRightPanelExpanded = isRightPanelExpanded,
+        rightCardInset = rightCardInset,
+      ),
     lastFramedSelectionEpoch = lastFramedSelectionEpoch,
     onFramedSelectionEpochChange = { lastFramedSelectionEpoch = it },
     modifier = modifier,
   )
 }
 
+private data class DashboardStageCards(
+  val entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
+  val submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
+  val dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
+)
+
+private data class DashboardStagePanels(
+  val layerSummary: DashboardLayerSummary?,
+  val summaryLayer: MapLayerItem?,
+  val hasDetails: Boolean,
+  val hasTables: Boolean,
+  val hasRightPanel: Boolean,
+  val isRightPanelExpanded: Boolean,
+  val rightCardInset: Dp,
+)
+
 @Composable
 private fun DashboardMapStage(
   uiState: WebDashboardUiState,
   actions: WebDashboardActions,
-  entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
-  submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
-  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
+  cards: DashboardStageCards,
   mapCamera: SurveyMapCameraController,
-  layerSummary: DashboardLayerSummary?,
-  summaryLayer: MapLayerItem?,
-  hasDetails: Boolean,
-  hasTables: Boolean,
-  hasRightPanel: Boolean,
-  isRightPanelExpanded: Boolean,
-  rightCardInset: Dp,
+  panels: DashboardStagePanels,
   lastFramedSelectionEpoch: Long,
   onFramedSelectionEpochChange: (Long) -> Unit,
   modifier: Modifier = Modifier,
@@ -161,7 +175,7 @@ private fun DashboardMapStage(
     val expandedTableHeight = (maxHeight * 0.42f).coerceAtLeast(160.dp)
     val bottomPanelHeight =
       dashboardBottomPanelHeight(
-        hasTables = hasTables,
+        hasTables = panels.hasTables,
         isTableExpanded = layout.isDashboardTableExpanded,
         isTimeSeriesOpen = layout.isTimeSeriesOpen,
         isTimeSeriesExpanded = layout.isTimeSeriesExpanded,
@@ -174,7 +188,7 @@ private fun DashboardMapStage(
       mapCamera = mapCamera,
       maxHeight = maxHeight,
       bottomPanelHeight = bottomPanelHeight,
-      isRightPanelExpanded = isRightPanelExpanded,
+      isRightPanelExpanded = panels.isRightPanelExpanded,
       lastFramedSelectionEpoch = lastFramedSelectionEpoch,
       onFramedSelectionEpochChange = onFramedSelectionEpochChange,
     )
@@ -196,23 +210,23 @@ private fun DashboardMapStage(
     DashboardMapLeftOverlays(
       uiState = uiState,
       actions = actions,
-      layerSummary = layerSummary,
-      summaryLayer = summaryLayer,
-      hasTables = hasTables,
-      hasRightPanel = hasRightPanel,
-      rightCardInset = rightCardInset,
+      layerSummary = panels.layerSummary,
+      summaryLayer = panels.summaryLayer,
+      hasTables = panels.hasTables,
+      hasRightPanel = panels.hasRightPanel,
+      rightCardInset = panels.rightCardInset,
       expandedTableHeight = expandedTableHeight,
     )
 
     DashboardRightFloatingCards(
       uiState = uiState,
       actions = actions,
-      entityDetailsCard = entityDetailsCard,
-      submissionDetailsCard = submissionDetailsCard,
-      dataCollectionCard = dataCollectionCard,
-      layerSummary = layerSummary,
-      summaryLayer = summaryLayer,
-      hasDetails = hasDetails,
+      entityDetailsCard = cards.entityDetailsCard,
+      submissionDetailsCard = cards.submissionDetailsCard,
+      dataCollectionCard = cards.dataCollectionCard,
+      layerSummary = panels.layerSummary,
+      summaryLayer = panels.summaryLayer,
+      hasDetails = panels.hasDetails,
       cardMaxHeight = (maxHeight - DashboardOverlayMargin * 2).coerceAtLeast(160.dp),
       modifier = Modifier.align(Alignment.TopEnd),
     )

@@ -291,18 +291,9 @@ private fun ConceptDialogBody(
     ConceptMetadataFields(
       library = library,
       original = original,
+      draft = draft,
       readOnly = readOnly,
-      aggregation = draft.aggregation,
-      onAggregationChange = { draft.aggregation = it },
-      privacy = draft.privacy,
-      onPrivacyChange = { draft.privacy = it },
-      goals = draft.goals,
-      onGoalsChange = { draft.goals = it },
-      pillar = draft.pillar,
-      onPillarChange = { draft.pillar = it },
       none = none,
-      status = draft.status,
-      onStatusChange = { draft.status = it },
     )
     draft.error?.let {
       Text(
@@ -483,50 +474,41 @@ private fun ConceptCodeListSection(
 private fun ConceptMetadataFields(
   library: OrganizationLibraryUiState,
   original: LibraryConcept?,
+  draft: ConceptDraftState,
   readOnly: Boolean,
-  aggregation: ConceptAggregation,
-  onAggregationChange: (ConceptAggregation) -> Unit,
-  privacy: PrivacyClass,
-  onPrivacyChange: (PrivacyClass) -> Unit,
-  goals: String,
-  onGoalsChange: (String) -> Unit,
-  pillar: ImpactPillar?,
-  onPillarChange: (ImpactPillar?) -> Unit,
   none: String,
-  status: LibraryStatus,
-  onStatusChange: (LibraryStatus) -> Unit,
 ) {
   Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     Box(modifier = Modifier.weight(1f)) {
       DropdownSelectorOrText(
         label = stringResource(Res.string.org_concept_aggregation),
-        selectedText = stringResource(aggregation.labelRes),
+        selectedText = stringResource(draft.aggregation.labelRes),
         options = ConceptAggregation.entries,
         optionText = { stringResource(it.labelRes) },
         readOnly = readOnly,
-        onSelect = onAggregationChange,
+        onSelect = { draft.aggregation = it },
       )
     }
     Box(modifier = Modifier.weight(1f)) {
       DropdownSelectorOrText(
         label = stringResource(Res.string.org_concept_privacy),
-        selectedText = stringResource(privacy.labelRes),
+        selectedText = stringResource(draft.privacy.labelRes),
         options = PrivacyClass.entries,
         optionText = { stringResource(it.labelRes) },
         readOnly = readOnly,
-        onSelect = onPrivacyChange,
+        onSelect = { draft.privacy = it },
       )
     }
   }
   Text(
-    "${stringResource(aggregation.descriptionRes)} ${stringResource(privacy.descriptionRes)}",
+    "${stringResource(draft.aggregation.descriptionRes)} ${stringResource(draft.privacy.descriptionRes)}",
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
   )
   Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
     OutlinedTextField(
-      value = goals,
-      onValueChange = onGoalsChange,
+      value = draft.goals,
+      onValueChange = { draft.goals = it },
       label = {
         Text(
           if (library.isGlobalLibrary) stringResource(Res.string.org_concept_goals)
@@ -541,22 +523,22 @@ private fun ConceptMetadataFields(
     Box(modifier = Modifier.width(170.dp)) {
       DropdownSelectorOrText(
         label = stringResource(Res.string.org_concept_pillar),
-        selectedText = pillar?.labelRes?.let { stringResource(it) } ?: none,
+        selectedText = draft.pillar?.labelRes?.let { stringResource(it) } ?: none,
         options = listOf<ImpactPillar?>(null) + ImpactPillar.entries,
         optionText = { option -> option?.labelRes?.let { stringResource(it) } ?: none },
         readOnly = readOnly,
-        onSelect = onPillarChange,
+        onSelect = { draft.pillar = it },
       )
     }
   }
   Box(modifier = Modifier.widthIn(max = 220.dp)) {
     DropdownSelectorOrText(
       label = stringResource(Res.string.org_concept_status),
-      selectedText = stringResource(status.labelRes),
+      selectedText = stringResource(draft.status.labelRes),
       options = LibraryStatus.entries,
       optionText = { stringResource(it.labelRes) },
       readOnly = readOnly,
-      onSelect = onStatusChange,
+      onSelect = { draft.status = it },
     )
   }
   if (original?.references?.isNotEmpty() == true) {

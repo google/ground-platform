@@ -72,6 +72,11 @@ internal fun MobileClientVersionPane(clientVersionRepository: ClientVersionRepos
     )
     return
   }
+  MobileClientVersionEditor(clientVersionRepository)
+}
+
+@Composable
+private fun MobileClientVersionEditor(clientVersionRepository: ClientVersionRepository) {
   val storedPolicy by clientVersionRepository.policy.collectAsState()
   var latestVersion by remember(storedPolicy) { mutableStateOf(storedPolicy.latestVersion) }
   var minRequiredVersion by
@@ -85,82 +90,89 @@ internal fun MobileClientVersionPane(clientVersionRepository: ClientVersionRepos
 
   LaunchedEffect(clientVersionRepository) { clientVersionRepository.refreshPolicy() }
 
-  val draft =
-    MobileClientVersionPolicy(
-        latestVersion = latestVersion,
-        minRequiredVersion = minRequiredVersion,
-        updateUrl = updateUrl,
-      )
-      .normalized()
+  val draft = MobileClientVersionPolicy(latestVersion, minRequiredVersion, updateUrl).normalized()
   val validationError = draft.validationError()
   val isDirty = draft != storedPolicy.normalized()
 
   MobileClientVersionCard(
-    latestVersion = latestVersion,
-    onLatestVersionChange = {
-      latestVersion = it
-      statusMessage = null
-    },
-    minRequiredVersion = minRequiredVersion,
-    onMinRequiredVersionChange = {
-      minRequiredVersion = it
-      statusMessage = null
-    },
-    updateUrl = updateUrl,
-    onUpdateUrlChange = {
-      updateUrl = it
-      statusMessage = null
-    },
-    displayedMessage = validationError ?: statusMessage,
-    isError = validationError != null || isError,
-    isDirty = isDirty,
-    isSaving = isSaving,
-    canSave = isDirty && validationError == null && !isSaving,
-    onDiscard = {
-      latestVersion = storedPolicy.latestVersion
-      minRequiredVersion = storedPolicy.minRequiredVersion
-      updateUrl = storedPolicy.updateUrl
-      statusMessage = null
-      isError = false
-    },
-    onSave = {
-      isSaving = true
-      statusMessage = null
-      isError = false
-      scope.launch {
-        val result = clientVersionRepository.updatePolicy(draft)
-        isSaving = false
-        result.fold(
-          onSuccess = {
-            statusMessage = savedText
-            isError = false
-          },
-          onFailure = { error ->
-            statusMessage = error.message ?: "Failed to save mobile version policy"
-            isError = true
-          },
-        )
-      }
-    },
+    state =
+      MobileClientVersionCardState(
+        latestVersion = latestVersion,
+        minRequiredVersion = minRequiredVersion,
+        updateUrl = updateUrl,
+        displayedMessage = validationError ?: statusMessage,
+        isError = validationError != null || isError,
+        isDirty = isDirty,
+        isSaving = isSaving,
+        canSave = isDirty && validationError == null && !isSaving,
+      ),
+    actions =
+      MobileClientVersionCardActions(
+        onLatestVersionChange = {
+          latestVersion = it
+          statusMessage = null
+        },
+        onMinRequiredVersionChange = {
+          minRequiredVersion = it
+          statusMessage = null
+        },
+        onUpdateUrlChange = {
+          updateUrl = it
+          statusMessage = null
+        },
+        onDiscard = {
+          latestVersion = storedPolicy.latestVersion
+          minRequiredVersion = storedPolicy.minRequiredVersion
+          updateUrl = storedPolicy.updateUrl
+          statusMessage = null
+          isError = false
+        },
+        onSave = {
+          isSaving = true
+          statusMessage = null
+          isError = false
+          scope.launch {
+            val result = clientVersionRepository.updatePolicy(draft)
+            isSaving = false
+            result.fold(
+              onSuccess = {
+                statusMessage = savedText
+                isError = false
+              },
+              onFailure = { error ->
+                statusMessage = error.message ?: "Failed to save mobile version policy"
+                isError = true
+              },
+            )
+          }
+        },
+      ),
   )
 }
 
-@Suppress("LongParameterList")
+private data class MobileClientVersionCardState(
+  val latestVersion: String,
+  val minRequiredVersion: String,
+  val updateUrl: String,
+  val displayedMessage: String?,
+  val isError: Boolean,
+  val isDirty: Boolean,
+  val isSaving: Boolean,
+  val canSave: Boolean,
+)
+
+private data class MobileClientVersionCardActions(
+  val onLatestVersionChange: (String) -> Unit,
+  val onMinRequiredVersionChange: (String) -> Unit,
+  val onUpdateUrlChange: (String) -> Unit,
+  val onDiscard: () -> Unit,
+  val onSave: () -> Unit,
+)
+
 @Composable
 private fun MobileClientVersionCard(
-  latestVersion: String,
-  onLatestVersionChange: (String) -> Unit,
-  minRequiredVersion: String,
-  onMinRequiredVersionChange: (String) -> Unit,
-  updateUrl: String,
-  onUpdateUrlChange: (String) -> Unit,
-  displayedMessage: String?,
-  isError: Boolean,
-  isDirty: Boolean,
-  isSaving: Boolean,
-  canSave: Boolean,
-  onDiscard: () -> Unit,
-  onSave: () -> Unit,
+  state: MobileClientVersionCardState,
+  actions: MobileClientVersionCardActions,
 ) {
   ElevatedCard(modifier = Modifier.fillMaxWidth().widthIn(max = OrganizationPaneMaxWidth)) {
     Column(
@@ -168,27 +180,28 @@ private fun MobileClientVersionCard(
       verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
       MobileClientVersionFormFields(
-        latestVersion = latestVersion,
-        onLatestVersionChange = onLatestVersionChange,
-        minRequiredVersion = minRequiredVersion,
-        onMinRequiredVersionChange = onMinRequiredVersionChange,
-        updateUrl = updateUrl,
-        onUpdateUrlChange = onUpdateUrlChange,
+        latestVersion = state.latestVersion,
+        onLatestVersionChange = actions.onLatestVersionChange,
+        minRequiredVersion = state.minRequiredVersion,
+        onMinRequiredVersionChange = actions.onMinRequiredVersionChange,
+        updateUrl = state.updateUrl,
+        onUpdateUrlChange = actions.onUpdateUrlChange,
       )
-      if (displayedMessage != null) {
+      if (state.displayedMessage != null) {
         Text(
-          text = displayedMessage,
+          text = state.displayedMessage,
           style = MaterialTheme.typography.bodySmall,
           color =
-            if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            if (state.isError) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.primary,
         )
       }
       MobileClientVersionActionRow(
-        isDirty = isDirty,
-        isSaving = isSaving,
-        canSave = canSave,
-        onDiscard = onDiscard,
-        onSave = onSave,
+        isDirty = state.isDirty,
+        isSaving = state.isSaving,
+        canSave = state.canSave,
+        onDiscard = actions.onDiscard,
+        onSave = actions.onSave,
       )
     }
   }

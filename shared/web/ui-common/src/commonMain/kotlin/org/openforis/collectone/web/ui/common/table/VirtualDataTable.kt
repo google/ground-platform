@@ -34,7 +34,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -125,41 +127,45 @@ fun VirtualDataTable(
       onVisibleWindowChanged,
     )
 
-    val leadingSpacerWidth = computeLeadingSpacerWidth(visibleColumns, columnOffsetsPx, density)
-    val trailingSpacerWidth = computeTrailingSpacerWidth(visibleColumns, columnOffsetsPx, density)
-    val hasHorizontalOverflow = horizontalScroll.maxValue > 0
-    val hasVerticalOverflow = rowCount > 0 && listState.layoutInfo.visibleItemsInfo.size < rowCount
-
-    Box(modifier = Modifier.fillMaxSize()) {
-      VirtualTableScrollableGrid(
+    val gridLayout =
+      VirtualTableGridLayout(
         rowCount = rowCount,
         rowKey = rowKey,
         columnWidths = columnWidths,
         visibleColumns = visibleColumns,
-        leadingSpacerWidth = leadingSpacerWidth,
-        trailingSpacerWidth = trailingSpacerWidth,
+        leadingSpacerWidth = computeLeadingSpacerWidth(visibleColumns, columnOffsetsPx, density),
+        trailingSpacerWidth = computeTrailingSpacerWidth(visibleColumns, columnOffsetsPx, density),
         tableWidth = tableWidth,
-        listState = listState,
-        horizontalScroll = horizontalScroll,
-        hasHorizontalOverflow = hasHorizontalOverflow,
-        hasVerticalOverflow = hasVerticalOverflow,
         headerBackground = headerBackground,
         showHeaderDivider = showHeaderDivider,
-        emptyContent = emptyContent,
-        leadingHeader = leadingHeader,
-        headerCell = headerCell,
-        trailingHeader = trailingHeader,
-        rowModifier = rowModifier,
-        leadingCell = leadingCell,
-        cell = cell,
-        trailingCell = trailingCell,
       )
+    val gridScroll =
+      VirtualTableGridScroll(
+        listState = listState,
+        horizontalScroll = horizontalScroll,
+        hasHorizontalOverflow = horizontalScroll.maxValue > 0,
+        hasVerticalOverflow = rowCount > 0 && listState.layoutInfo.visibleItemsInfo.size < rowCount,
+      )
+    val gridSlots =
+      VirtualTableGridSlots(
+        emptyContent,
+        leadingHeader,
+        headerCell,
+        trailingHeader,
+        rowModifier,
+        leadingCell,
+        cell,
+        trailingCell,
+      )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+      VirtualTableScrollableGrid(layout = gridLayout, scroll = gridScroll, slots = gridSlots)
       VirtualTableScrollbars(
         horizontalScroll = horizontalScroll,
         listState = listState,
         rowCount = rowCount,
-        hasHorizontalOverflow = hasHorizontalOverflow,
-        hasVerticalOverflow = hasVerticalOverflow,
+        hasHorizontalOverflow = gridScroll.hasHorizontalOverflow,
+        hasVerticalOverflow = gridScroll.hasVerticalOverflow,
       )
     }
   }
@@ -203,66 +209,87 @@ private fun VirtualTableViewportEffect(
   }
 }
 
+@Immutable
+private data class VirtualTableGridLayout(
+  val rowCount: Int,
+  val rowKey: (Int) -> Any,
+  val columnWidths: List<Dp>,
+  val visibleColumns: IntRange,
+  val leadingSpacerWidth: Dp,
+  val trailingSpacerWidth: Dp,
+  val tableWidth: Dp,
+  val headerBackground: Color,
+  val showHeaderDivider: Boolean,
+)
+
+@Stable
+private data class VirtualTableGridScroll(
+  val listState: LazyListState,
+  val horizontalScroll: ScrollState,
+  val hasHorizontalOverflow: Boolean,
+  val hasVerticalOverflow: Boolean,
+)
+
+@Immutable
+private data class VirtualTableGridSlots(
+  val emptyContent: @Composable () -> Unit,
+  val leadingHeader: (@Composable () -> Unit)?,
+  val headerCell: @Composable (colIndex: Int, width: Dp) -> Unit,
+  val trailingHeader: (@Composable () -> Unit)?,
+  val rowModifier: @Composable (rowIndex: Int) -> Modifier,
+  val leadingCell: (@Composable (rowIndex: Int) -> Unit)?,
+  val cell: @Composable (rowIndex: Int, colIndex: Int, width: Dp) -> Unit,
+  val trailingCell: (@Composable (rowIndex: Int) -> Unit)?,
+)
+
 @Composable
 private fun VirtualTableScrollableGrid(
-  rowCount: Int,
-  rowKey: (Int) -> Any,
-  columnWidths: List<Dp>,
-  visibleColumns: IntRange,
-  leadingSpacerWidth: Dp,
-  trailingSpacerWidth: Dp,
-  tableWidth: Dp,
-  listState: LazyListState,
-  horizontalScroll: ScrollState,
-  hasHorizontalOverflow: Boolean,
-  hasVerticalOverflow: Boolean,
-  headerBackground: Color,
-  showHeaderDivider: Boolean,
-  emptyContent: @Composable () -> Unit,
-  leadingHeader: (@Composable () -> Unit)?,
-  headerCell: @Composable (colIndex: Int, width: Dp) -> Unit,
-  trailingHeader: (@Composable () -> Unit)?,
-  rowModifier: @Composable (rowIndex: Int) -> Modifier,
-  leadingCell: (@Composable (rowIndex: Int) -> Unit)?,
-  cell: @Composable (rowIndex: Int, colIndex: Int, width: Dp) -> Unit,
-  trailingCell: (@Composable (rowIndex: Int) -> Unit)?,
+  layout: VirtualTableGridLayout,
+  scroll: VirtualTableGridScroll,
+  slots: VirtualTableGridSlots,
 ) {
   val wheelStepPx = with(LocalDensity.current) { HorizontalWheelStep.toPx() }
   Box(
     modifier =
       Modifier.fillMaxSize()
         .padding(
-          end = if (hasVerticalOverflow) ScrollbarThickness else 0.dp,
-          bottom = if (hasHorizontalOverflow) ScrollbarThickness else 0.dp,
+          end = if (scroll.hasVerticalOverflow) ScrollbarThickness else 0.dp,
+          bottom = if (scroll.hasHorizontalOverflow) ScrollbarThickness else 0.dp,
         )
-        .horizontalWheelScroll(horizontalScroll, wheelStepPx)
-        .horizontalScroll(horizontalScroll)
+        .horizontalWheelScroll(scroll.horizontalScroll, wheelStepPx)
+        .horizontalScroll(scroll.horizontalScroll)
   ) {
-    Column(modifier = Modifier.width(tableWidth).fillMaxHeight()) {
+    Column(modifier = Modifier.width(layout.tableWidth).fillMaxHeight()) {
       Row(
-        modifier = Modifier.fillMaxWidth().background(headerBackground),
+        modifier = Modifier.fillMaxWidth().background(layout.headerBackground),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        leadingHeader?.invoke()
-        if (leadingSpacerWidth > 0.dp) Spacer(Modifier.width(leadingSpacerWidth))
-        for (col in visibleColumns) headerCell(col, columnWidths[col])
-        if (trailingSpacerWidth > 0.dp) Spacer(Modifier.width(trailingSpacerWidth))
-        trailingHeader?.invoke()
+        slots.leadingHeader?.invoke()
+        if (layout.leadingSpacerWidth > 0.dp) Spacer(Modifier.width(layout.leadingSpacerWidth))
+        for (col in layout.visibleColumns) slots.headerCell(col, layout.columnWidths[col])
+        if (layout.trailingSpacerWidth > 0.dp) Spacer(Modifier.width(layout.trailingSpacerWidth))
+        slots.trailingHeader?.invoke()
       }
-      if (showHeaderDivider) {
+      if (layout.showHeaderDivider) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
       }
-      if (rowCount == 0) {
-        emptyContent()
+      if (layout.rowCount == 0) {
+        slots.emptyContent()
       } else {
-        LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().weight(1f)) {
-          items(count = rowCount, key = rowKey) { rowIndex ->
-            Row(modifier = rowModifier(rowIndex), verticalAlignment = Alignment.CenterVertically) {
-              leadingCell?.invoke(rowIndex)
-              if (leadingSpacerWidth > 0.dp) Spacer(Modifier.width(leadingSpacerWidth))
-              for (col in visibleColumns) cell(rowIndex, col, columnWidths[col])
-              if (trailingSpacerWidth > 0.dp) Spacer(Modifier.width(trailingSpacerWidth))
-              trailingCell?.invoke(rowIndex)
+        LazyColumn(state = scroll.listState, modifier = Modifier.fillMaxWidth().weight(1f)) {
+          items(count = layout.rowCount, key = layout.rowKey) { rowIndex ->
+            Row(
+              modifier = slots.rowModifier(rowIndex),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              slots.leadingCell?.invoke(rowIndex)
+              if (layout.leadingSpacerWidth > 0.dp)
+                Spacer(Modifier.width(layout.leadingSpacerWidth))
+              for (col in layout.visibleColumns) slots.cell(rowIndex, col, layout.columnWidths[col])
+              if (layout.trailingSpacerWidth > 0.dp) {
+                Spacer(Modifier.width(layout.trailingSpacerWidth))
+              }
+              slots.trailingCell?.invoke(rowIndex)
             }
           }
         }
