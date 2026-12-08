@@ -39,7 +39,7 @@ class ComposableParameterCountGuardrailTest {
           .filter { it.isDirectory && it.name == "kotlin" }
           .filter { it.parentFile?.name?.endsWith("Main") == true }
           .filter { "build" !in it.relativeTo(root).path.split(File.separatorChar) }
-          .map { it.absolutePath }
+          .map { it.relativeTo(root).path }
           .toList()
       }
     }

@@ -53,7 +53,9 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.create_survey_hero
 import org.openforis.collectone.web.resources.web_create_survey
 
-/** Minimum height of the body below the hero when no survey card beside it sets the row's height. */
+/**
+ * Minimum height of the body below the hero when no survey card beside it sets the row's height.
+ */
 private val CreateSurveyCardBodyMinHeight = 120.dp
 
 /**

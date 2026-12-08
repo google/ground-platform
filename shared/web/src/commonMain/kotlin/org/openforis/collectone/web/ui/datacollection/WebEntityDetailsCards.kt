@@ -59,7 +59,6 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.RecordShareActions
 import org.openforis.collectone.app.ui.datacollection.SubmissionDetailsUiState
-import org.openforis.collectone.app.ui.datacollection.entity.DetailsMenuAction
 import org.openforis.collectone.app.ui.datacollection.entity.DetailsOverflowMenu
 import org.openforis.collectone.app.ui.datacollection.entity.EntityDetailsActionButton
 import org.openforis.collectone.app.ui.datacollection.entity.EntityDetailsHeader

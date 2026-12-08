@@ -71,8 +71,6 @@ data class FormEditorPageState(
   val editor: FormEditorUiState,
   val preview: FormPreviewUiState = FormPreviewUiState(),
   val conceptLinks: FormConceptLinkUiState = FormConceptLinkUiState(),
-  /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
-  val previewController: FormRunnerViewModel? = null,
 )
 
 /** Core Form editor shell actions (selection, settings, undo/redo, templates). */
@@ -144,7 +142,6 @@ fun FormEditorPage(
         editor = uiState,
         preview = previewUiState,
         conceptLinks = conceptLinkUiState,
-        previewController = previewController,
       ),
     shellActions =
       FormEditorShellActions(
@@ -168,6 +165,7 @@ fun FormEditorPage(
       ),
     isDarkTheme = isDarkTheme,
     modifier = modifier,
+    previewController = previewController,
     hostCallbacks =
       FormEditorHostCallbacks(
         onCreateDataset = onCreateDataset,
@@ -191,6 +189,8 @@ fun FormEditorPage(
   toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
+  /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
+  previewController: FormRunnerViewModel? = null,
   hostCallbacks: FormEditorHostCallbacks = FormEditorHostCallbacks(),
   /**
    * Template metadata fields (description, purposes) that the host of a template's Form editor
@@ -218,6 +218,7 @@ fun FormEditorPage(
       schemaActions = schemaActions,
       toolActions = toolActions,
       isDarkTheme = isDarkTheme,
+      previewController = previewController,
       createDatasetAction = createDatasetAction,
       hostCallbacks = hostCallbacks,
       templateDetails = templateDetails,
@@ -232,6 +233,7 @@ private fun FormEditorContent(
   schemaActions: FormEditorSchemaActions,
   toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
+  previewController: FormRunnerViewModel?,
   createDatasetAction: (() -> Unit)?,
   hostCallbacks: FormEditorHostCallbacks,
   templateDetails: (@Composable () -> Unit)?,
@@ -307,7 +309,7 @@ private fun FormEditorContent(
       state.preview,
       toolActions.preview,
       shellActions.selection,
-      state.previewController,
+      previewController,
       isDarkTheme,
     )
   }

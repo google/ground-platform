@@ -1326,8 +1326,8 @@ class FormEditorClickTest {
           editor = uiState.copy(datasets = datasets),
           preview = previewUiState,
           conceptLinks = conceptLinkUiState,
-          previewController = previewController,
         ),
+      previewController = previewController,
       shellActions =
         FormEditorShellActions(
           selection = state.editor,
