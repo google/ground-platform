@@ -30,13 +30,13 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.CompactFormRunner
-import org.openforis.collectone.core.forms.ui.CompactGeometryInput
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.CompactFormRunner
+import org.openforis.collectone.ui.CompactGeometryInput
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.mapDrawingVertices
 
 /**
  * Submitting the web form runner while a geometry is being drawn on the dashboard's map

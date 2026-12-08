@@ -15,8 +15,8 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
-import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
+import org.openforis.collectone.ui.MediaCaptureHandler
+import org.openforis.collectone.ui.SimulatedMediaCaptureHandler
 
 /** The JVM target backs unit tests only; capture falls back to mock media. */
 actual val isPlatformMediaPickerAvailable: Boolean = false

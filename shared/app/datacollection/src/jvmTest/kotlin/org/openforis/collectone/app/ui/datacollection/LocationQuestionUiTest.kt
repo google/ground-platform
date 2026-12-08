@@ -27,13 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormWizardStep
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
-import org.openforis.collectone.core.forms.ui.GeoLocationSource
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
-import org.openforis.collectone.core.forms.ui.QuestionControlCard
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
+import org.openforis.collectone.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationSource
+import org.openforis.collectone.ui.LocalGeoLocationSource
+import org.openforis.collectone.ui.QuestionControlCard
 
 /** Location questions record only real fixes from the host's [GeoLocationSource]. */
 @OptIn(ExperimentalTestApi::class)

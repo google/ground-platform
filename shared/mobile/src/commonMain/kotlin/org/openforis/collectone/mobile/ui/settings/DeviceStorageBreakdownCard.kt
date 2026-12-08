@@ -47,8 +47,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.DeviceStorageInfo
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Card
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_device_storage_data
 import org.openforis.collectone.mobile.resources.mobile_device_storage_downloaded_imagery
@@ -57,6 +55,8 @@ import org.openforis.collectone.mobile.resources.mobile_device_storage_free_of_t
 import org.openforis.collectone.mobile.resources.mobile_device_storage_other
 import org.openforis.collectone.mobile.resources.mobile_device_storage_safeguard_notice
 import org.openforis.collectone.mobile.resources.mobile_device_storage_title
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Card
 
 /**
  * Clear, user-friendly device storage card displaying:

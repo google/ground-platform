@@ -62,7 +62,7 @@ import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.saveInto
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.core.forms.model.EntityState
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormRunnerViewModel
 
 /**
  * ViewModel of data collection: the selected map feature and submission, and the form being filled

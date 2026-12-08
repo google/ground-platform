@@ -37,14 +37,14 @@ import androidx.navigation.compose.rememberNavController
 import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.ui.common.device.DevicePreviewFrame
 import org.openforis.collectone.app.ui.navigation.AppScreen
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileTouchFeedback
 import org.openforis.collectone.mobile.mobileSystemBarColors
 import org.openforis.collectone.mobile.ui.navigation.appScreen
 import org.openforis.collectone.mobile.ui.onboarding.MobileScreenHost
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.LocalGeoLocationSource
+import org.openforis.collectone.ui.controls.Surface
 
 private val CHROME_PARAM_REGEX =
   Regex("""(?:^|[?&])chrome=([^&]*)(?:&|$)""", RegexOption.IGNORE_CASE)

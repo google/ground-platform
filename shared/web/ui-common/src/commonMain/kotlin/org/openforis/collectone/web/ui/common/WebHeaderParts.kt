@@ -37,8 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.controls.OutlinedButton
 
 /**
  * Page context for the app header (`WebAppHeader`): a [title] (and optional [titleTrailing] badge)

@@ -57,9 +57,9 @@ import org.openforis.collectone.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.app.ui.common.currentAppEnvironment
 import org.openforis.collectone.app.ui.session.BackendErrorBanner
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.navigation.BrowserHistory
 import org.openforis.collectone.web.navigation.BrowserHistoryBinding
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory

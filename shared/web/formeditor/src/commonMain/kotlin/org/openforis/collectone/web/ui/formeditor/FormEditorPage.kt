@@ -54,8 +54,8 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.controls.FilledTonalButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_question
 import org.openforis.collectone.web.ui.formeditor.canvas.CanvasStatusOverlay

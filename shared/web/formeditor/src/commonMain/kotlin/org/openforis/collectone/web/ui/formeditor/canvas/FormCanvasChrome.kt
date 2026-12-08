@@ -69,8 +69,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
 import org.openforis.collectone.app.domain.validation.EditorIssue
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_duration_estimate
 import org.openforis.collectone.web.resources.formeditor_duration_fatigue_warning

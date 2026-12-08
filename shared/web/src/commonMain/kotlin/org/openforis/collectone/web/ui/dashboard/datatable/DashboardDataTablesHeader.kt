@@ -47,8 +47,8 @@ import org.openforis.collectone.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Tab
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Tab
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collapse_table
 import org.openforis.collectone.web.resources.web_expand_table

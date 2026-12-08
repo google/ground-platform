@@ -55,8 +55,8 @@ import org.openforis.collectone.app.resources.app_online_only_offline_disabled
 import org.openforis.collectone.app.resources.app_save_an_area
 import org.openforis.collectone.app.ui.common.displayLabel
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.controls.TextButton
 
 /** Small primary-colored section heading in the basemap selector (`Type`, ...). */
 @Composable

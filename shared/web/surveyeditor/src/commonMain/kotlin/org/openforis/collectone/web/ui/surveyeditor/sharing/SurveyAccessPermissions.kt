@@ -59,8 +59,8 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.editor.SharingSettings
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_anyone
 import org.openforis.collectone.web.resources.surveyeditor_access_anyone_in_organization

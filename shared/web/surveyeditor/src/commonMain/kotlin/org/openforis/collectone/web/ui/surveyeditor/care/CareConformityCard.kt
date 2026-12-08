@@ -65,10 +65,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.AppStaticColors
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.AppStaticColors
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_care_applied_body
 import org.openforis.collectone.web.resources.wizard_care_apply_defaults

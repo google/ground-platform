@@ -51,9 +51,9 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_always_shown
 import org.openforis.collectone.web.resources.formeditor_drag_to_reorder

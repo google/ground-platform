@@ -41,7 +41,7 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.editor.DataTableImportPlan
 import org.openforis.collectone.web.domain.model.editor.DataTableImportPreview
 import org.openforis.collectone.web.domain.model.editor.DateOrder

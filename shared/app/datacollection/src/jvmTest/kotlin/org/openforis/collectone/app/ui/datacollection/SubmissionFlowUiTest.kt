@@ -47,7 +47,7 @@ import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPan
 import org.openforis.collectone.app.ui.datacollection.entity.EntitySubmissionsPane
 import org.openforis.collectone.app.ui.datacollection.entity.FIELD_SYNC_STATUS_ICON_TAG
 import org.openforis.collectone.app.ui.datacollection.form.SubmissionSuccessScreen
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /** The success screen after a submission, and the upload status icons on the saved feature. */
 @OptIn(ExperimentalTestApi::class)

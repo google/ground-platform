@@ -43,8 +43,8 @@ import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
 import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.editor.StatusConditionSubject
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_at_least_submissions
 import org.openforis.collectone.web.resources.formeditor_choose

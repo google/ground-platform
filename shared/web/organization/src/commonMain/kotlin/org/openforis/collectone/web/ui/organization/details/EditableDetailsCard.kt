@@ -40,10 +40,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.Checkbox
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_details_description_help
 import org.openforis.collectone.web.resources.org_details_listed_help

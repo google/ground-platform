@@ -39,7 +39,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
 class EarthEngineBadgeTest {

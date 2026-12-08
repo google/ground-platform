@@ -24,9 +24,9 @@ import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase
 import org.openforis.collectone.app.domain.usecase.LaunchFormUseCase.Companion.ENTITY_REFERENCE_PATHS
 import org.openforis.collectone.app.domain.usecase.ResolveFormDefForLaunchUseCase
 import org.openforis.collectone.core.forms.engine.FormEnvironment
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormWizardStep
-import org.openforis.collectone.core.forms.ui.isEntityReferenceStep
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
+import org.openforis.collectone.ui.isEntityReferenceStep
 
 /**
  * Canonical XForms `entityref` nodeset path (`/data/target_entity`) representing the geospatial

@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.IconButton
 import org.openforis.collectone.web.domain.model.ImpactFormat
 import org.openforis.collectone.web.navigation.ImpactRoute
 import org.openforis.collectone.web.navigation.SurveysRoute

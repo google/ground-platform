@@ -35,11 +35,11 @@ import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.model.fallbackQuestionLabel
 import org.openforis.collectone.core.forms.model.formatSaveToValue
 import org.openforis.collectone.core.forms.model.isAnsweredQuestion
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormWizardStep
-import org.openforis.collectone.core.forms.ui.formatFieldValueForDisplay
-import org.openforis.collectone.core.forms.ui.isEntityReferenceStep
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
+import org.openforis.collectone.ui.formatFieldValueForDisplay
+import org.openforis.collectone.ui.isEntityReferenceStep
 
 /** Counts the visible questions in [formDef] (excluding map-feature entity reference steps). */
 fun visibleQuestionCount(formDef: FormDef): Int =

@@ -44,7 +44,7 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.EditorChoice
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_choices
 import org.openforis.collectone.web.resources.formeditor_import_choices_file

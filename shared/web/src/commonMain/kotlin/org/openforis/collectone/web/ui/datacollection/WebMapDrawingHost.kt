@@ -22,18 +22,18 @@ import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.core.forms.model.EntityState
-import org.openforis.collectone.core.forms.ui.CompactMapDrawingHost
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.addMapDrawingVertex
-import org.openforis.collectone.core.forms.ui.closesMapDrawingRing
-import org.openforis.collectone.core.forms.ui.distinctMapDrawingVertexCount
-import org.openforis.collectone.core.forms.ui.isMapDrawingComplete
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
-import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
-import org.openforis.collectone.core.forms.ui.undoMapDrawingVertex
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.ui.CompactMapDrawingHost
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.addMapDrawingVertex
+import org.openforis.collectone.ui.closesMapDrawingRing
+import org.openforis.collectone.ui.distinctMapDrawingVertexCount
+import org.openforis.collectone.ui.isMapDrawingComplete
+import org.openforis.collectone.ui.mapDrawingVertices
+import org.openforis.collectone.ui.setMapDrawingVertices
+import org.openforis.collectone.ui.undoMapDrawingVertex
 
 /**
  * A request to bring the question at [path] into view in the web form panel; [token] increases with

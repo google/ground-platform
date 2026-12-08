@@ -45,11 +45,11 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.FormAvailability
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.toggleable
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_availability_google_earth_needs_map_selection
 import org.openforis.collectone.web.resources.formeditor_availability_google_earth_off

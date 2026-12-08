@@ -41,8 +41,8 @@ import org.openforis.collectone.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.app.domain.model.editor.EditorStatusBadge
 import org.openforis.collectone.app.domain.model.editor.StatusMarkerSymbol
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_marker_color
 import org.openforis.collectone.web.resources.formeditor_status_label

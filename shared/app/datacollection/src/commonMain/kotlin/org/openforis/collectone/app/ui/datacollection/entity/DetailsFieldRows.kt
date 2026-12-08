@@ -43,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.clickable
 
 /** Section heading inside an entity's details surface. */
 @Composable

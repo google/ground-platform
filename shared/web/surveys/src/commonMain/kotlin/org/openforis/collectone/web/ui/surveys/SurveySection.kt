@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.OrganizationRole
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_organization_role_member
 import org.openforis.collectone.web.resources.web_organization_role_you_manage

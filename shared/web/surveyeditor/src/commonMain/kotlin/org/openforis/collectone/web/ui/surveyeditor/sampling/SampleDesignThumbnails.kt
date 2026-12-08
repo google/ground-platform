@@ -50,7 +50,7 @@ import org.openforis.collectone.app.domain.model.editor.PlotShapeOption
 import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SubPlotMode
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_center
 import org.openforis.collectone.web.resources.surveyeditor_thumbnail_cluster

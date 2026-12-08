@@ -39,11 +39,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.core.forms.ui.AppLightColorScheme
-import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.collectMainSurveyUiState
 import org.openforis.collectone.mobile.ui.uploads.UploadStatusCounts
+import org.openforis.collectone.ui.AppLightColorScheme
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
 class MainSurveySearchBarTest {

@@ -43,7 +43,7 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_add_form_adds_to_dataset
 import org.openforis.collectone.web.resources.surveyeditor_add_form_adds_to_new_data_table

@@ -48,10 +48,10 @@ import org.openforis.collectone.app.resources.app_sync_synced_description
 import org.openforis.collectone.app.resources.app_sync_upload_failed_retry
 import org.openforis.collectone.app.resources.app_sync_uploading_changes
 import org.openforis.collectone.app.resources.app_sync_uploading_description
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Material Design 3 status icon indicating whether a map feature (`GeospatialEntityItem`) or form

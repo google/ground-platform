@@ -57,8 +57,6 @@ import org.openforis.collectone.app.ui.common.UserProfileSidePanelOverlay
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.session.UserDataSyncErrorBanner
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_download_survey_clear_search
@@ -68,6 +66,8 @@ import org.openforis.collectone.mobile.resources.mobile_download_survey_subtitle
 import org.openforis.collectone.mobile.resources.mobile_download_survey_title
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationDialog
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.TextButton
 
 /**
  * Download survey: the surveys shared with the user, in one section per organization and then the

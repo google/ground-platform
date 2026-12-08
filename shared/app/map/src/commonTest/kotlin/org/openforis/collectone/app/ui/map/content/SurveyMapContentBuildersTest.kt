@@ -39,13 +39,13 @@ import org.openforis.collectone.app.ui.map.SurveyMap
 import org.openforis.collectone.app.ui.map.SurveyMapIds
 import org.openforis.collectone.app.ui.map.SurveyMarker
 import org.openforis.collectone.app.ui.map.framingInsets
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.map.RasterTileLayer
 import org.openforis.collectone.map.VectorLineOverlay
+import org.openforis.collectone.ui.MapDrawingKind
 
 /**
  * The pure map builders of the module: [SurveyMapContent], [SurveyMapIds], [SurveyBasemaps],

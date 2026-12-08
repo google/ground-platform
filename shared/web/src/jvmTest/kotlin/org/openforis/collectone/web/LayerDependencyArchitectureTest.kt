@@ -26,8 +26,8 @@ import kotlin.test.assertTrue
  * whose module graph [ModuleGraphTest] checks):
  * - Nothing here imports `app.data` (only `shared/app`'s own `data/` and `di/` may).
  * - `domain/` (the web-only domain models and use cases) imports no client, di, or UI package, no
- *   `shared/ui` form widgets (`core.forms.ui`), and no Compose (including Compose resources and the
- *   generated `Res` classes).
+ *   `shared/ui` form widgets (`org.openforis.collectone.ui`), and no Compose (including Compose
+ *   resources and the generated `Res` classes).
  * - Views (everything outside `client/`, `domain/`, `di/`, and `ui/viewmodel/`, except
  *   `*ViewModel.kt` files and the `*Handler.kt` files of their actions) never import `app.data` or
  *   `app.client`.
@@ -107,7 +107,7 @@ class LayerDependencyArchitectureTest {
             "$root.resources.",
             "androidx.compose.",
             "org.jetbrains.compose.",
-            "org.openforis.collectone.core.forms.ui.",
+            "org.openforis.collectone.ui.",
           )
         )
       }

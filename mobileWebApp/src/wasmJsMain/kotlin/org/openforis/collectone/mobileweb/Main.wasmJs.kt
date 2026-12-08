@@ -44,8 +44,6 @@ import org.openforis.collectone.app.di.platformModule
 import org.openforis.collectone.app.logging.BrowserCrashReporter
 import org.openforis.collectone.app.logging.configureAppLogging
 import org.openforis.collectone.app.ui.session.RequireUserDataService
-import org.openforis.collectone.core.forms.ui.BrowserGeoLocationSource
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
 import org.openforis.collectone.mobile.di.mobileModules
@@ -53,6 +51,8 @@ import org.openforis.collectone.mobile.resumesAtHistoryRoute
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.navigation.mobileRouteOfUrlFragment
+import org.openforis.collectone.ui.BrowserGeoLocationSource
+import org.openforis.collectone.ui.LocalGeoLocationSource
 import org.openforis.collectone.workbench.ui.MobileWorkbenchApp
 import org.openforis.collectone.workbench.ui.WorkbenchState
 import org.openforis.collectone.workbench.ui.shouldShowWorkbenchChrome

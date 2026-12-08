@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.ui.common.rememberProfileImageBitmap
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /** Prefix of the illustrated portrait URLs (`avatar:<n>`). */
 private const val AVATAR_SCHEME = "avatar:"

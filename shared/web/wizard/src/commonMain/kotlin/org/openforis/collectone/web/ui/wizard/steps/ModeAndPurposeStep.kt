@@ -36,7 +36,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_purpose_question

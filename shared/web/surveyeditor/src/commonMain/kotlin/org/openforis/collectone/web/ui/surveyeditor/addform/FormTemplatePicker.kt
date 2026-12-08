@@ -41,10 +41,10 @@ import org.openforis.collectone.app.domain.model.editor.DatasetKind
 import org.openforis.collectone.app.domain.model.editor.FormDatasetLinks
 import org.openforis.collectone.app.domain.model.library.FormTemplate
 import org.openforis.collectone.app.ui.text.pluralRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_add_form_adds_to_new_data_table
 import org.openforis.collectone.web.resources.surveyeditor_add_form_adds_to_new_map_layer

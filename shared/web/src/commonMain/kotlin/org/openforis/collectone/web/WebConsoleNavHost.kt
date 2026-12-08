@@ -44,7 +44,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.session.collectActiveSurveyAccess
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.destinations.CreateSurveyWizardDestination
 import org.openforis.collectone.web.destinations.ImpactDashboardDestination
 import org.openforis.collectone.web.destinations.OrganizationDestination

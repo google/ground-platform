@@ -35,8 +35,8 @@ import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
-import org.openforis.collectone.core.forms.ui.compact.CompactFormItem
-import org.openforis.collectone.core.forms.ui.compact.buildCompactFormItems
+import org.openforis.collectone.ui.compact.CompactFormItem
+import org.openforis.collectone.ui.compact.buildCompactFormItems
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 

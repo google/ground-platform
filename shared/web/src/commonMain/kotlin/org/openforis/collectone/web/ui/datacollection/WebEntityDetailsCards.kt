@@ -68,10 +68,10 @@ import org.openforis.collectone.app.ui.datacollection.entity.downloadPdfMenuActi
 import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFullDetailsCard
 import org.openforis.collectone.app.ui.datacollection.whisp.WhispRiskAnalysisPane
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.Tab
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Tab
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_back
 import org.openforis.collectone.web.resources.web_collapse_details

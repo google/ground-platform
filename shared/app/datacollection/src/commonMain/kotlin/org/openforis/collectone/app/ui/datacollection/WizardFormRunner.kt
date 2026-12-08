@@ -20,9 +20,9 @@ import org.openforis.collectone.app.domain.model.AnswerDisplay
 import org.openforis.collectone.app.domain.model.FormRunner
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.model.FormState
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormWizardStep
-import org.openforis.collectone.core.forms.ui.formatFieldValueForDisplay
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
+import org.openforis.collectone.ui.formatFieldValueForDisplay
 
 /** The [FormRunner] of the shared form wizard [controller]. */
 class WizardFormRunner(private val controller: FormRunnerViewModel) : FormRunner {

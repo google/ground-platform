@@ -33,9 +33,9 @@ import kotlinx.coroutines.launch
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.forms.RecordInstance
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormVariant
 import org.openforis.collectone.core.ids.RecordIds
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormVariant
 
 /**
  * ViewModel for the Google Earth KML balloon form runner ([BalloonFormScreen]).

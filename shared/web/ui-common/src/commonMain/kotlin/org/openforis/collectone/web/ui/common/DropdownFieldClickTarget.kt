@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import org.openforis.collectone.app.ui.common.dragSlopFor
-import org.openforis.collectone.core.forms.ui.controls.interactivePointerIcon
+import org.openforis.collectone.ui.controls.interactivePointerIcon
 
 /**
  * Click target laid over a read-only exposed dropdown field (an `OutlinedTextField` with `readOnly

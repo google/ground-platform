@@ -38,9 +38,9 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.core.forms.ui.controls.Card
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Card
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.domain.model.OrganizationRelation
 import org.openforis.collectone.web.domain.model.relationTo
 import org.openforis.collectone.web.resources.Res

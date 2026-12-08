@@ -43,9 +43,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collapse_side_panel
 import org.openforis.collectone.web.resources.web_expand_side_panel

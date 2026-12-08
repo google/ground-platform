@@ -28,9 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_cancel
 import org.openforis.collectone.mobile.resources.mobile_remove
@@ -39,6 +36,9 @@ import org.openforis.collectone.mobile.resources.mobile_remove_survey_dialog_tit
 import org.openforis.collectone.mobile.resources.mobile_sign_out
 import org.openforis.collectone.mobile.resources.mobile_sign_out_dialog_body
 import org.openforis.collectone.mobile.resources.mobile_sign_out_dialog_title
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedButton
 
 /** Confirmation prompt dialog shown before removing a downloaded survey from the device. */
 @Composable

@@ -38,11 +38,11 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.ui.common.FlatFilterChip
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_cancel
 import org.openforis.collectone.web.resources.surveyeditor_map_add_line

@@ -60,9 +60,9 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.map.MapFeatureNoun
 import org.openforis.collectone.app.ui.map.pluralText
-import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.SheetCircleIconButton
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Searchable List content embedded inside the unified persistent bottom sheet (

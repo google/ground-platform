@@ -40,10 +40,10 @@ import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.text.displayLabel
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_create_data_table_for_form
 import org.openforis.collectone.web.resources.formeditor_create_map_layer_for_form

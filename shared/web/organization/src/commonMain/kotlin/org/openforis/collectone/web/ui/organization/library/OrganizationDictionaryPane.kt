@@ -50,9 +50,9 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.library.LibraryConcept
 import org.openforis.collectone.app.domain.model.library.LibraryStatus
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_clear_search
 import org.openforis.collectone.web.resources.org_concept_add

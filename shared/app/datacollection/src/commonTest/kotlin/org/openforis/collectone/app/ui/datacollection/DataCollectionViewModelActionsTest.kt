@@ -40,9 +40,9 @@ import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
-import org.openforis.collectone.core.forms.ui.addMapDrawingVertex
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.addMapDrawingVertex
 
 /**
  * Multiplatform unit tests for [DataCollectionViewModel], [DataCollectionUiState], and the QR code

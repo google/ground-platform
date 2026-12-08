@@ -62,9 +62,9 @@ import org.openforis.collectone.app.resources.app_zoom_in
 import org.openforis.collectone.app.ui.common.horizontalScrollWithMouseDrag
 import org.openforis.collectone.app.ui.text.statusText
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /**
  * Renders the expanded callout card for the currently selected [MapFeatureCluster] balloon when a

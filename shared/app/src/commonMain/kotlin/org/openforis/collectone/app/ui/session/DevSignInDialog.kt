@@ -48,9 +48,9 @@ import org.openforis.collectone.app.resources.app_dev_sign_in_role_regular_user_
 import org.openforis.collectone.app.resources.app_dev_sign_in_sample_users_intro
 import org.openforis.collectone.app.resources.app_dev_sign_in_title
 import org.openforis.collectone.app.ui.onboarding.DevSignInUiState
-import org.openforis.collectone.core.forms.ui.controls.RadioButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.selectable
+import org.openforis.collectone.ui.controls.RadioButton
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.selectable
 
 /**
  * Development sign-in dialog, shown in development builds after signing in: explains how the dev

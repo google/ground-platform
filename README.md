@@ -81,7 +81,7 @@ for **Collect One**.
         translations, and XForms Entities.
 -   **[`shared/ui/`](shared/ui/)**: Compose Multiplatform UI library
     (`:shared:ui`, package
-    `org.openforis.collectone.core.forms.ui`) targeting Web (`js` / `wasmJs`),
+    `org.openforis.collectone.ui`) targeting Web (`js` / `wasmJs`),
     Android/JVM (`jvm`), and iOS (`iosArm64` / `iosSimulatorArm64`). Provides
     shared Material 3 theming (`AppTheme`) and the single-question-per-screen
     form experience (`MobileFormRunner`, `FormRunnerViewModel`,

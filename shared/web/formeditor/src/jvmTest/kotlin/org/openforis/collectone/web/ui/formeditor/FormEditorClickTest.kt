@@ -231,7 +231,7 @@ class FormEditorClickTest {
 
     val step =
       state.preview.previewController.value!!.currentStep
-        as org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep
+        as org.openforis.collectone.ui.FormWizardStep.QuestionStep
     val dateProto = step.control.fieldState.value?.scalar_value?.date_value
     assertEquals(expectedDate.year, dateProto?.year)
     assertEquals(expectedDate.monthValue, dateProto?.month)
@@ -241,7 +241,7 @@ class FormEditorClickTest {
     waitForIdle()
     val clearedStep =
       state.preview.previewController.value!!.currentStep
-        as org.openforis.collectone.core.forms.ui.FormWizardStep.QuestionStep
+        as org.openforis.collectone.ui.FormWizardStep.QuestionStep
     assertTrue(clearedStep.control.fieldState.isEmpty)
   }
 

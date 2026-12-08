@@ -22,14 +22,14 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.GeoPoint
 import org.openforis.collectone.app.ui.datacollection.formGeometryOverlays
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.UnfinishedMapDrawing
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
-import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
-import org.openforis.collectone.core.forms.ui.unfinishedMapDrawing
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.UnfinishedMapDrawing
+import org.openforis.collectone.ui.mapDrawingVertices
+import org.openforis.collectone.ui.setMapDrawingVertices
+import org.openforis.collectone.ui.unfinishedMapDrawing
 
 /** The web dashboard's draw-on-map host and the form geometry helpers around it. */
 class WebMapDrawingHostTest {

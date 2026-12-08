@@ -42,9 +42,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.ui.datacollection.entity.EntityGeometryIcon
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_close_details
 import org.openforis.collectone.web.resources.web_close_form

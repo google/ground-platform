@@ -47,9 +47,9 @@ import org.openforis.collectone.app.resources.app_retry
 import org.openforis.collectone.app.resources.app_user_data_service_cannot_start
 import org.openforis.collectone.app.resources.app_user_data_sync_error_title
 import org.openforis.collectone.app.ui.text.ErrorMessages
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /** Test tag of [UserDataSyncErrorBanner]. */
 const val USER_DATA_SYNC_ERROR_BANNER_TAG = "user-data-sync-error-banner"

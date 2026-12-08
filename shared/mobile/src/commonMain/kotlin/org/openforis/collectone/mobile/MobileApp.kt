@@ -46,11 +46,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.LocalInteractivePointerIcon
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.onboarding.MobileScreenHost
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.LocalInteractivePointerIcon
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Root of the Collect One mobile app, shared by every mobile host (`androidApp`, `iosApp`, and the

@@ -39,8 +39,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.ui.common.FlatFilterChip
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_customize_limits
 import org.openforis.collectone.web.resources.surveyeditor_details_cost_forms

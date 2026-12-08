@@ -47,8 +47,8 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_close_details
 import org.openforis.collectone.app.resources.app_collapse_details
-import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.ui.SheetCircleIconButton
+import org.openforis.collectone.ui.controls.IconButton
 
 /**
  * Header of an entity's details surface: label with an optional [statusAccessory] right after it,

@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.android
 
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationFix
 
 /**
  * A [fix] from one location provider, with when it was taken ([elapsedRealtimeMillis], on the

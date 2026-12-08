@@ -45,10 +45,10 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.geo.GeoPointMapViewportState
 
 /**
  * The main survey map (mobile map view and web dashboard): the visible map features, clusters,

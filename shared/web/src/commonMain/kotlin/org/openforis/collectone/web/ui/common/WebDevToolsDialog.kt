@@ -48,12 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.AppEnvironment
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
-import org.openforis.collectone.core.forms.ui.controls.toggleable
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.clickable
+import org.openforis.collectone.ui.controls.toggleable
 
 /** Title of the web Developer Tools dialog. */
 const val WEB_DEV_TOOLS_DIALOG_TITLE = "Developer tools"

@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource

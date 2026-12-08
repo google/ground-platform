@@ -38,8 +38,8 @@ import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.core.forms.ui.AppLightColorScheme
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppLightColorScheme
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.WebConsoleApp
 import org.openforis.collectone.web.destinations.OrganizationDestination
 import org.openforis.collectone.web.destinations.SurveyEditorDestination

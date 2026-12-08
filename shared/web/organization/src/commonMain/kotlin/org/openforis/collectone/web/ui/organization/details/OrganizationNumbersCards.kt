@@ -33,8 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_ask_manager_change
 import org.openforis.collectone.web.resources.org_platform_numbers_exclude

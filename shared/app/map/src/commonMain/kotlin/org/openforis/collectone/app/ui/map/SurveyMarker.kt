@@ -15,7 +15,7 @@ package org.openforis.collectone.app.ui.map
 
 import androidx.compose.ui.graphics.Color
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
+import org.openforis.collectone.ui.MapDrawingKind
 
 /** Compose-drawn map annotations; see `SurveyMapMarkers.kt` for their UI. */
 sealed interface SurveyMarker {

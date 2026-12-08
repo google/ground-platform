@@ -56,8 +56,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.dashboard.DashboardSurveysUiState
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_clear_search
 import org.openforis.collectone.web.resources.web_no_surveys_match_search

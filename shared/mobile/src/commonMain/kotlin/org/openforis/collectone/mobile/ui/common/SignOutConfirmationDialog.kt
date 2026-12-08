@@ -34,10 +34,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_cancel
 import org.openforis.collectone.mobile.resources.mobile_sign_out
@@ -48,6 +44,10 @@ import org.openforis.collectone.mobile.resources.mobile_sign_out_dialog_title
 import org.openforis.collectone.mobile.resources.mobile_sign_out_offline_confirm_body
 import org.openforis.collectone.mobile.resources.mobile_sign_out_offline_confirm_title
 import org.openforis.collectone.mobile.resources.mobile_sign_out_warning_body
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
 
 /** Test tag of the data loss warning in [SignOutConfirmationDialog]. */
 const val SIGN_OUT_DATA_LOSS_WARNING_TAG = "sign-out-data-loss-warning"

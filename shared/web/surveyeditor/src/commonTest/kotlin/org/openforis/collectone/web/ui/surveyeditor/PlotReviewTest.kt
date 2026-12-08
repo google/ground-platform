@@ -33,8 +33,8 @@ import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewOpt
 import org.openforis.collectone.app.domain.model.editor.plotreview.PlotReviewWorkflow
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.ui.FormRunnerViewModel
 
 /** Plot review from the sample design: the editor actions and what the review Forms do. */
 class PlotReviewTest {

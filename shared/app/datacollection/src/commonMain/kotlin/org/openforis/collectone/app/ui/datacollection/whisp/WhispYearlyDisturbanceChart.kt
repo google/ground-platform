@@ -40,7 +40,7 @@ import org.openforis.collectone.app.domain.model.whisp.WhispAnalysis
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_risk_yearly_chart_cutoff_label
 import org.openforis.collectone.app.resources.app_risk_yearly_chart_no_activity
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Multi-series overlaid annual disturbance, loss, and fire chart with a vertical 2020 EUDR cutoff

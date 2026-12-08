@@ -44,10 +44,10 @@ import org.openforis.collectone.app.ui.common.GeoIdText
 import org.openforis.collectone.app.ui.common.geoIdLabelAffixes
 import org.openforis.collectone.app.ui.datacollection.submissions.SyncStatusIndicatorBadge
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.clickable
 
 @Composable
 internal fun EntityRefCandidateOptionCard(

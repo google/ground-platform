@@ -42,9 +42,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.GeometryText
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.core.sync.EntityFieldMask
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.web.domain.model.TableCellLoadState

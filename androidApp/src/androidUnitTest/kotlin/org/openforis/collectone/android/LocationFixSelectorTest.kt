@@ -16,7 +16,7 @@ package org.openforis.collectone.android
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationFix
 
 class LocationFixSelectorTest {
   @Test

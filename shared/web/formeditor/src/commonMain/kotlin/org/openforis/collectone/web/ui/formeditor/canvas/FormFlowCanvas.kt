@@ -64,8 +64,8 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.ui.common.DragAxis
 import org.openforis.collectone.app.ui.common.awaitDragPastSlop
 import org.openforis.collectone.app.ui.common.dragSlopFor
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.backdropClickable
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.backdropClickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_review_and_submit
 import org.openforis.collectone.web.resources.formeditor_untitled_form

@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.repository.ClientVersionRepository
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_discard
 import org.openforis.collectone.web.resources.org_mobile_version_latest_help

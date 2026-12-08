@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * One-line row for an entity record in the searchable list: layer marker (the entity's [layer]

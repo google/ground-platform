@@ -58,10 +58,10 @@ import org.openforis.collectone.app.domain.usecase.DatasetExportOptions
 import org.openforis.collectone.app.domain.usecase.ExportFile
 import org.openforis.collectone.app.domain.usecase.ProfileExportPlan
 import org.openforis.collectone.app.ui.dashboard.DashboardExportActions
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_cancel
 import org.openforis.collectone.web.resources.web_download

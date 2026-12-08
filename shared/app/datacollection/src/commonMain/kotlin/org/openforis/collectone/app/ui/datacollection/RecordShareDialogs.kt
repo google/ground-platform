@@ -74,17 +74,17 @@ import org.openforis.collectone.app.resources.app_share_pdf
 import org.openforis.collectone.app.resources.app_view_pdf
 import org.openforis.collectone.app.ui.common.GeoIdPendingSyncIcon
 import org.openforis.collectone.app.ui.text.typeText
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.ModalBottomSheetOverlay
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /**
  * Base of the link a map feature's QR code opens, followed by its GeoID. TODO(#2722): Replace

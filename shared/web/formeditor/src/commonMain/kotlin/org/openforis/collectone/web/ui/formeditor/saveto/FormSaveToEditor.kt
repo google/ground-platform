@@ -49,11 +49,11 @@ import org.openforis.collectone.app.domain.model.editor.SaveToRules
 import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.RadioButton
-import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.selectable
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.RadioButton
+import org.openforis.collectone.ui.controls.SegmentedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.selectable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_choose
 import org.openforis.collectone.web.resources.formeditor_dataset_kind_data_table

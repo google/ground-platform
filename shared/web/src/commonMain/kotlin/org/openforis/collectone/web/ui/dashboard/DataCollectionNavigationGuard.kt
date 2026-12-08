@@ -26,7 +26,7 @@ import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.map.SurveyMapActions
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.navigation.WebPageNavigation
 import org.openforis.collectone.web.navigation.WebRoute
 import org.openforis.collectone.web.resources.Res

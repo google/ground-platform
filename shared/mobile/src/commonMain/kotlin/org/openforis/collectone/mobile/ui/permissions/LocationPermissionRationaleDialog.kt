@@ -20,14 +20,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.ProvideAppLocale
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_location_rationale_continue
 import org.openforis.collectone.mobile.resources.mobile_location_rationale_message
 import org.openforis.collectone.mobile.resources.mobile_location_rationale_not_now
 import org.openforis.collectone.mobile.resources.mobile_location_rationale_title
 import org.openforis.collectone.mobile.ui.MobileAppState
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.controls.TextButton
 
 /**
  * Explains why location questions need the device's location, before a host asks again for the

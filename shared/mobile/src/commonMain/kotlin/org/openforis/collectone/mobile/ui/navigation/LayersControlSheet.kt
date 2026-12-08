@@ -45,13 +45,13 @@ import org.openforis.collectone.app.ui.map.SurveyMapImageryActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapLayerActions
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
-import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
-import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlayDefaultMaxHeight
-import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_basemap_subtitle
 import org.openforis.collectone.mobile.resources.mobile_basemap_title
 import org.openforis.collectone.mobile.resources.mobile_close_layers
+import org.openforis.collectone.ui.ModalBottomSheetOverlay
+import org.openforis.collectone.ui.ModalBottomSheetOverlayDefaultMaxHeight
+import org.openforis.collectone.ui.SheetCircleIconButton
 
 /**
  * Maximum height of [LayersControlSheet]: 25% shorter than

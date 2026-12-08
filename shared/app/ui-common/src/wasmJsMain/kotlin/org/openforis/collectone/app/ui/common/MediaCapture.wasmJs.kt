@@ -15,8 +15,8 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
-import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
+import org.openforis.collectone.ui.MediaCaptureHandler
+import org.openforis.collectone.ui.SimulatedMediaCaptureHandler
 
 @JsFun("() => typeof window !== 'undefined' && !!window.AppMediaCaptureBridge")
 private external fun jsHasMediaCaptureBridge(): Boolean

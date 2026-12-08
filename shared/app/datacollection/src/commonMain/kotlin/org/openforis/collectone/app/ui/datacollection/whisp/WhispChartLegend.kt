@@ -36,9 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.whisp.WhispYearlyCategory
 import org.openforis.collectone.app.domain.model.whisp.WhispYearlySeries
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /** Distinct, colorblind-conscious palette for overlaid Whisp yearly series. */
 internal val WhispChartPalette =

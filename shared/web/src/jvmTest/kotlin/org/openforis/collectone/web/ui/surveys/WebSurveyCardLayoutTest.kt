@@ -51,7 +51,7 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.ui.common.SURVEY_VISIBILITY_ICON_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalTestApi::class)
 class WebSurveyCardLayoutTest {

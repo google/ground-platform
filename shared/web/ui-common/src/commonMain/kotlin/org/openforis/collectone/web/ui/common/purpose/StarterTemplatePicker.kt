@@ -35,8 +35,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.library.LibraryPrograms
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.RadioButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.RadioButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_starter_template_programs
 

@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_more_actions
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
 
 /** "More" ( ⋮ ) button opening a menu of secondary actions, e.g. QR code and Share PDF. */
 @Composable

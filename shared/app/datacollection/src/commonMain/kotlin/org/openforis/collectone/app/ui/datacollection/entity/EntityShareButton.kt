@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_navigate
 import org.openforis.collectone.app.resources.app_share
-import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
+import org.openforis.collectone.ui.SheetCircleIconButton
 
 /**
  * Mobile Share action of a map feature: a compact circular icon button placed to the left of the

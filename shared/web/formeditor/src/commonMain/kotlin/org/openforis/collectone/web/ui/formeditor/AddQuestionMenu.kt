@@ -30,8 +30,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorQuestionType
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.DropdownMenuItem
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_menu_section
 import org.openforis.collectone.web.resources.formeditor_repeated_section

@@ -52,7 +52,7 @@ if (config.devServer) {
       : [];
   staticList.push({
     directory: sharedUiComposeResources,
-    publicPath: '/composeResources/org.openforis.collectone.core.forms.ui.resources',
+    publicPath: '/composeResources/org.openforis.collectone.ui.resources',
   });
   config.devServer.static = staticList;
 

@@ -38,8 +38,8 @@ import org.openforis.collectone.app.resources.app_continue
 import org.openforis.collectone.app.resources.app_submission_saved_body
 import org.openforis.collectone.app.resources.app_submission_saved_title
 import org.openforis.collectone.app.resources.data_submitted
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Full-screen confirmation shown in place of the form once its submission is recorded: the data is

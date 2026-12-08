@@ -27,12 +27,12 @@ import org.openforis.collectone.app.ui.map.SurveyMapIds
 import org.openforis.collectone.app.ui.map.SurveyMarker
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
-import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapFeature
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.mapDrawingVertices
+import org.openforis.collectone.ui.setMapDrawingVertices
 
 /** Drawing a form's geometry answers on the web dashboard's main map. */
 class WebAppStateMapDrawingTest {
@@ -341,7 +341,7 @@ class WebAppStateMapDrawingTest {
   }
 
   private fun populateSampleFormGeometries(
-    controller: org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+    controller: org.openforis.collectone.ui.FormRunnerViewModel
   ) {
     controller.setMapDrawingVertices(
       "/data/plot_center_gps",

@@ -15,7 +15,7 @@ package org.openforis.collectone.workbench.ui
 
 import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 // XForms presets and parsing helpers for the XForms workbench panel. These are developer tooling
 // inputs, not survey data: survey forms live in the LocalStore.

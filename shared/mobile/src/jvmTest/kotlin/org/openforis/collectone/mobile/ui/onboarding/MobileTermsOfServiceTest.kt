@@ -42,8 +42,8 @@ import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.onboarding.TermsOfServiceBodyRes
 import org.openforis.collectone.app.ui.onboarding.splitTermsOfServiceParagraphs
-import org.openforis.collectone.core.forms.ui.AppLightColorScheme
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppLightColorScheme
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
 class MobileTermsOfServiceTest {

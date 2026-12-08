@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_public_data_banner
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Persistent reminder banner shown inside an open data collection form when the active survey uses

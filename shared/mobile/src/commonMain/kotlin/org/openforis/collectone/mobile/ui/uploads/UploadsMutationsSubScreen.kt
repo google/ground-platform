@@ -66,13 +66,6 @@ import org.openforis.collectone.app.ui.dashboard.UploadsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntityGeometryIcon
 import org.openforis.collectone.app.ui.text.ErrorMessages
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.InputChip
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_debug_inspect_database
@@ -94,6 +87,13 @@ import org.openforis.collectone.mobile.resources.mobile_uploads_show_all_feature
 import org.openforis.collectone.mobile.resources.mobile_uploads_sync_all
 import org.openforis.collectone.mobile.resources.mobile_uploads_sync_all_count
 import org.openforis.collectone.mobile.resources.mobile_uploads_title
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.InputChip
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Unified `Uploads` screen accessible from the Hamburger Navigation Drawer, merging pending,

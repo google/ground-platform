@@ -39,7 +39,7 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorForm
 import org.openforis.collectone.app.domain.model.editor.TextPattern
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.core.forms.media.ChoiceImages
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /** `EditorForm` → published XForms XML → [FormImport] → the same Form. */
 class FormImportRoundTripTest {

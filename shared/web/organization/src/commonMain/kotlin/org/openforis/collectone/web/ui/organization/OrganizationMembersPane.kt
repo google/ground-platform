@@ -44,11 +44,11 @@ import org.openforis.collectone.app.domain.model.OrganizationMember
 import org.openforis.collectone.app.domain.model.OrganizationRole
 import org.openforis.collectone.app.ui.text.descriptionRes
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.canChangeMember
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_approve

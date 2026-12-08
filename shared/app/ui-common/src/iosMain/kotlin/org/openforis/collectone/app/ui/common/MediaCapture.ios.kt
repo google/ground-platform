@@ -14,7 +14,7 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
+import org.openforis.collectone.ui.MediaCaptureHandler
 
 /** iOS captures and picks media with UIKit ([IosMediaCapture]). */
 actual val isPlatformMediaPickerAvailable: Boolean = true

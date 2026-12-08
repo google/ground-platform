@@ -42,10 +42,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorDataset
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.text.displayLabel
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_allow_add_new
 import org.openforis.collectone.web.resources.formeditor_cascading_filter

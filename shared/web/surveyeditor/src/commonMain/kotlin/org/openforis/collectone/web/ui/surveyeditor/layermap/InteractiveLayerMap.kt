@@ -41,7 +41,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
 import org.openforis.collectone.app.domain.model.editor.parseHexColor
 import org.openforis.collectone.app.ui.map.SurveyBasemaps
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
 import org.openforis.collectone.map.AppMap
 import org.openforis.collectone.map.Basemap
 import org.openforis.collectone.map.CameraPosition
@@ -54,6 +53,7 @@ import org.openforis.collectone.map.MapDrag
 import org.openforis.collectone.map.MapDragHandler
 import org.openforis.collectone.map.MapEvent
 import org.openforis.collectone.map.MapInsets
+import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.ui.surveyeditor.MapFeatureEditor
 
 private const val MIN_ZOOM = 1.0

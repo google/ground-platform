@@ -75,12 +75,12 @@ import org.openforis.collectone.app.domain.model.thumbnail.sanitizeThumbnailBoun
 import org.openforis.collectone.app.domain.repository.SurveyMapThumbnailRepository
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_downloaded
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.map.MapColors
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Where [SurveyMapThumbnail] loads Mapbox Static Images snapshots from. The app session provides

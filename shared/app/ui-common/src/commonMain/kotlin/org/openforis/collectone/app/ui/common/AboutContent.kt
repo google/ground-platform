@@ -33,7 +33,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_about_blurb
 import org.openforis.collectone.app.resources.app_about_product_name
 import org.openforis.collectone.app.resources.app_about_version
-import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.ui.LocalAppBrandFontFamily
 
 /** Test tag of [AboutContent]. */
 const val ABOUT_CONTENT_TAG = "about_content"

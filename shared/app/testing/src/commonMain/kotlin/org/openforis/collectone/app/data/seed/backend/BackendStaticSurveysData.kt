@@ -21,7 +21,7 @@ import org.openforis.collectone.app.domain.model.editor.PeerDataVisibility
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnailGenerator
 import org.openforis.collectone.core.forms.model.FormDefinition
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /** Hardcoded sample surveys, forms, and XForms presets for the sample data. */
 object BackendStaticSurveysData {

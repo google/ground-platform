@@ -35,8 +35,8 @@ import org.openforis.collectone.app.testing.takeReceivedItems
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Fixtures are built outside `runNow` on purpose: the view model's `Dispatchers.Unconfined` scope

@@ -44,7 +44,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_risk_after_2020
 import org.openforis.collectone.app.resources.app_risk_before_2020
 import org.openforis.collectone.app.resources.app_risk_no_nonzero_layers
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 @Composable
 internal fun WhispBeforeAfterSection(

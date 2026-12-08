@@ -38,7 +38,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
+import org.openforis.collectone.ui.SurfaceAlphas
 
 private const val DEFAULT_SCROLL_BOTTOM_TOLERANCE_PX = 2
 private const val MIN_THUMB_HEIGHT_FRACTION = 0.12f

@@ -26,11 +26,11 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.PlaceFraming
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
-import org.openforis.collectone.core.forms.ui.controls.interactivePointerIcon
 import org.openforis.collectone.map.AppMap
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.MapEvent
 import org.openforis.collectone.map.MapInsets
+import org.openforis.collectone.ui.controls.interactivePointerIcon
 
 /** Keeps a focused place clear of the floating search bar (top) and bottom sheet peek (bottom). */
 private val PlaceFocusPadding = MapInsets(left = 40.dp, top = 68.dp, right = 40.dp, bottom = 108.dp)

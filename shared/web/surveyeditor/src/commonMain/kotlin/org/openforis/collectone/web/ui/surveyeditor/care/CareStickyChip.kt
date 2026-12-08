@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.AppStaticColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.AppStaticColors
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_care_sticky_chip
 import org.openforis.collectone.web.resources.wizard_care_sticky_chip_a11y

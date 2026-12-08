@@ -54,13 +54,6 @@ import org.openforis.collectone.app.ui.common.rememberHasScrolledToBottom
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.onboarding.termsOfServiceParagraphs
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.toggleable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_terms_of_service_title
@@ -69,6 +62,13 @@ import org.openforis.collectone.mobile.resources.mobile_tos_continue
 import org.openforis.collectone.mobile.resources.mobile_tos_decline
 import org.openforis.collectone.mobile.resources.mobile_tos_intro
 import org.openforis.collectone.mobile.resources.mobile_tos_signed_in_as
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.Checkbox
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.toggleable
 
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 

@@ -76,13 +76,13 @@ import org.openforis.collectone.app.resources.app_close_account_menu
 import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.resources.app_sign_out
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.Card
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.backdropClickable
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.Card
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.backdropClickable
+import org.openforis.collectone.ui.controls.clickable
 
 /** Clickable circular user avatar button that triggers an account menu or side panel. */
 @Composable

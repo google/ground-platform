@@ -40,11 +40,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.toggleable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.toggleable
 
 /** One imagery layer that can be switched on or off in an [ImageryOptionList]. */
 @Immutable

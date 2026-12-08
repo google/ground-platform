@@ -59,13 +59,13 @@ import org.openforis.collectone.app.ui.datacollection.entity.downloadPdfMenuActi
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.choice.ChoiceColorPillsRow
-import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.choice.ChoiceColorPillsRow
+import org.openforis.collectone.ui.choice.ChoiceImageRegistry
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
 
 /**
  * Nudges a small leading icon down so that, top-aligned, it sits on the first line of the label

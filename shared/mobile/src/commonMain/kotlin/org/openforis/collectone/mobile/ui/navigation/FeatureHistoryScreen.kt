@@ -42,8 +42,8 @@ import org.openforis.collectone.app.resources.app_history
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntitySubmissionsPane
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * The history of the selected map feature as a screen of its own: the submissions collected for it

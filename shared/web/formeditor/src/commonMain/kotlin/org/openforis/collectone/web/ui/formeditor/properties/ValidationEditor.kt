@@ -40,9 +40,9 @@ import org.openforis.collectone.app.domain.model.editor.ValidationKind
 import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_allowed_dates
 import org.openforis.collectone.web.resources.formeditor_any_date

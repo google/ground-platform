@@ -75,15 +75,15 @@ import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.app.ui.text.gnssAccuracyText
-import org.openforis.collectone.core.forms.ui.CompactSheetDragHandle
-import org.openforis.collectone.core.forms.ui.CompactSheetDragHandleHeight
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
-import org.openforis.collectone.core.forms.ui.geo.MapStatusChip
-import org.openforis.collectone.core.forms.ui.geo.MapStatusChipSize
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_gps_status
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionActions
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionOverlay
+import org.openforis.collectone.ui.CompactSheetDragHandle
+import org.openforis.collectone.ui.CompactSheetDragHandleHeight
+import org.openforis.collectone.ui.LocalGeoLocationSource
+import org.openforis.collectone.ui.geo.MapStatusChip
+import org.openforis.collectone.ui.geo.MapStatusChipSize
 
 /**
  * Interactive Map View showing:

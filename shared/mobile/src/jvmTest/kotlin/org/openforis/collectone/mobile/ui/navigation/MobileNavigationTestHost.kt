@@ -26,13 +26,13 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import org.openforis.collectone.app.di.AppDataHolder
-import org.openforis.collectone.core.forms.ui.GeoLocationSource
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
-import org.openforis.collectone.core.forms.ui.NoGeoLocationSource
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
 import org.openforis.collectone.mobile.mobileSampleDataHolder
 import org.openforis.collectone.mobile.ui.MobileAppState
+import org.openforis.collectone.ui.GeoLocationSource
+import org.openforis.collectone.ui.LocalGeoLocationSource
+import org.openforis.collectone.ui.NoGeoLocationSource
 
 /**
  * Hosts the mobile app's navigation graph in a Compose UI test, with a stand-in for the system Back

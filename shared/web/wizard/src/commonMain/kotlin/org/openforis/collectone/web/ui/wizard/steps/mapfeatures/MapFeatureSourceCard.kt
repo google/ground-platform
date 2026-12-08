@@ -39,8 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.domain.model.editor.WizardMapFeatureSource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_change

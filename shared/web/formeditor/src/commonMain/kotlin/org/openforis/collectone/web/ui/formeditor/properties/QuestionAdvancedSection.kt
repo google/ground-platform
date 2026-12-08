@@ -31,7 +31,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.validation.FormEditorValidator
 import org.openforis.collectone.app.domain.validation.rules.ValidationRules
 import org.openforis.collectone.app.ui.common.displayMessage
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.appMonospaceFontFamily
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_name
 import org.openforis.collectone.web.resources.formeditor_name_supporting_text

@@ -68,10 +68,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.library.PurposePack
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.domain.model.editor.SurveyWizardRules
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_purpose_custom

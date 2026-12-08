@@ -41,10 +41,6 @@ import org.openforis.collectone.app.domain.model.DeviceStorageInfo
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.ui.common.AboutContent
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.resources.Res as UiRes
-import org.openforis.collectone.core.forms.ui.resources.help_title
-import org.openforis.collectone.core.forms.ui.resources.visit_website_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_debug_mode_on
@@ -53,6 +49,10 @@ import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.settings.DeviceStorageBreakdownCard
 import org.openforis.collectone.mobile.ui.settings.SettingsCategory
 import org.openforis.collectone.mobile.ui.settings.SettingsItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.resources.Res as UiRes
+import org.openforis.collectone.ui.resources.help_title
+import org.openforis.collectone.ui.resources.visit_website_title
 
 private const val WEBSITE_URL = "https://collectone.org"
 

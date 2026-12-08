@@ -47,9 +47,9 @@ import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.remote.SeedUserDataService
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_PANEL_BADGE_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.client.timeseries.PlotImageryRepository
 import org.openforis.collectone.web.domain.model.TimeSeriesSource
 

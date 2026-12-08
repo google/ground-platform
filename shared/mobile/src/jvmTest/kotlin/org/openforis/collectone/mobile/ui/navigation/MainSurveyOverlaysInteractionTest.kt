@@ -37,8 +37,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
-import org.openforis.collectone.core.forms.ui.GeoLocationSource
+import org.openforis.collectone.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationSource
 
 /**
  * What the Main Survey's overlays do when tapped: the forms button and its sheet, the layers sheet,

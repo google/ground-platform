@@ -52,9 +52,9 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.editor.CollaboratorRole
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_details_remove_item
 import org.openforis.collectone.web.resources.surveyeditor_nav_sharing

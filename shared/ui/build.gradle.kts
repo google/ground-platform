@@ -63,5 +63,5 @@ android { namespace = "org.openforis.collectone.ui" }
 compose.resources {
   generateResClass = always
   publicResClass = true
-  packageOfResClass = "org.openforis.collectone.core.forms.ui.resources"
+  packageOfResClass = "org.openforis.collectone.ui.resources"
 }

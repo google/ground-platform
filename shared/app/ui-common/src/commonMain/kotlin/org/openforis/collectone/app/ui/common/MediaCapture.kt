@@ -23,11 +23,11 @@ import org.openforis.collectone.core.forms.media.MediaAttachment
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaContent
-import org.openforis.collectone.core.forms.ui.FormUiText
-import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
-import org.openforis.collectone.core.forms.ui.MediaCaptureRequest
-import org.openforis.collectone.core.forms.ui.MediaCaptureResult
-import org.openforis.collectone.core.forms.ui.MediaCaptureSource
+import org.openforis.collectone.ui.FormUiText
+import org.openforis.collectone.ui.MediaCaptureHandler
+import org.openforis.collectone.ui.MediaCaptureRequest
+import org.openforis.collectone.ui.MediaCaptureResult
+import org.openforis.collectone.ui.MediaCaptureSource
 
 /**
  * Raw file returned by a platform picker / camera bridge.

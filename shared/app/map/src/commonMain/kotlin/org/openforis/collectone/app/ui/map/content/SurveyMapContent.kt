@@ -29,7 +29,6 @@ import org.openforis.collectone.app.ui.map.SurveyMapScene
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.SurveyMarker
 import org.openforis.collectone.app.ui.text.nameText
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.map.GeoJsonSource
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
@@ -37,6 +36,7 @@ import org.openforis.collectone.map.MapContent
 import org.openforis.collectone.map.MapFeature
 import org.openforis.collectone.map.MapMarker
 import org.openforis.collectone.map.MarkerAnchor
+import org.openforis.collectone.ui.MapDrawingKind
 
 /**
  * Builds [SurveyMap]s from app state. Pure functions of their inputs: the platform renderers and

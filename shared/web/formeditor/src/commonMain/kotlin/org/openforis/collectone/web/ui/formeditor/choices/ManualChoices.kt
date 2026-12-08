@@ -60,10 +60,10 @@ import org.openforis.collectone.app.domain.model.editor.ChoiceColors
 import org.openforis.collectone.app.domain.model.editor.EditorChoiceImage
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.common.FlatFilterChip
-import org.openforis.collectone.core.forms.ui.choice.ChoiceImageRegistry
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.choice.ChoiceImageRegistry
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_choice
 import org.openforis.collectone.web.resources.formeditor_any_unfiltered

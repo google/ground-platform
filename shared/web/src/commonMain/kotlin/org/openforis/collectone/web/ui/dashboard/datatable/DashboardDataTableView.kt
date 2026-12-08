@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.web.domain.model.GroupedTableColumn
 import org.openforis.collectone.web.domain.model.PagedEntityTableCache

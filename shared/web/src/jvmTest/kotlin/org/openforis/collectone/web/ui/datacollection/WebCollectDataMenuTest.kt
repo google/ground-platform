@@ -36,7 +36,7 @@ import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionSurveyState
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.WebConsoleApp
 import org.openforis.collectone.web.navigation.MemoryBrowserHistory
 import org.openforis.collectone.web.ui.WebAppState

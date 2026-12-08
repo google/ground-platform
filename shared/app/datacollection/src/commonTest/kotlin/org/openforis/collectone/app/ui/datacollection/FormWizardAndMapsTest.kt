@@ -32,11 +32,11 @@ import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.core.forms.engine.FormEnvironment
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.geo.GeoPointMapViewportState
 
 /**
  * Tests the form-wizard launch helpers ([FormWizardLaunch.kt]), runner and answer display adapters

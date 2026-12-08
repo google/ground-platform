@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.domain.model.ImpactAttributionLevel
 import org.openforis.collectone.web.domain.model.ImpactFormat
 import org.openforis.collectone.web.domain.model.ImpactIndicator

@@ -54,11 +54,6 @@ import org.openforis.collectone.app.domain.model.OfflineMapArea
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.mediumDateText
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_cancel
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_area_options
@@ -72,6 +67,11 @@ import org.openforis.collectone.mobile.resources.mobile_offline_maps_show_on_map
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_simulated_label
 import org.openforis.collectone.mobile.resources.mobile_resume
 import org.openforis.collectone.mobile.resources.mobile_try_again
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /** A saved area: its name, when it was saved, what it takes, and a row per layer. */
 @Composable

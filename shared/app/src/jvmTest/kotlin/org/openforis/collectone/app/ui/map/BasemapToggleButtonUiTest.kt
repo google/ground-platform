@@ -27,7 +27,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.openforis.collectone.app.domain.model.BasemapType
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /** The one-tap basemap toggle shown on the maps of a data collection form. */
 @OptIn(ExperimentalTestApi::class)

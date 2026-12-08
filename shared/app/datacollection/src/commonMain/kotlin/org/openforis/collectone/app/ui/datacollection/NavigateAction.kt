@@ -33,7 +33,7 @@ import org.openforis.collectone.app.domain.model.StraightLineVector
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_navigate
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
+import org.openforis.collectone.ui.controls.Button
 
 /**
  * Mobile wayfinding action of a map feature or place: the distance and heading to it ([wayfinding])

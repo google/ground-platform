@@ -33,12 +33,12 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.client.pdf.AndroidPdfViewer
 import org.openforis.collectone.app.ui.common.AndroidMediaCaptureHost
 import org.openforis.collectone.app.ui.session.RequireUserDataService
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.mobile.MobileApp
 import org.openforis.collectone.mobile.MobileAppSession
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.permissions.LocationPermissionRationaleDialog
+import org.openforis.collectone.ui.LocalGeoLocationSource
 
 /**
  * The Android app's only activity. Hosts the shared mobile app ([MobileAppSession] over the

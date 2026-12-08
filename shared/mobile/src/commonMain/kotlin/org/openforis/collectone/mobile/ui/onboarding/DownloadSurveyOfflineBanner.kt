@@ -33,9 +33,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_download_survey_offline_banner
+import org.openforis.collectone.ui.controls.Surface
 
 /** Test tag of [DownloadSurveyOfflineBanner]. */
 internal const val DOWNLOAD_SURVEY_OFFLINE_BANNER_TAG = "downloadSurveyOfflineBanner"

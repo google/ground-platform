@@ -50,8 +50,8 @@ import org.openforis.collectone.app.resources.app_device_frame_viewport
 import org.openforis.collectone.app.resources.app_device_orientation_landscape
 import org.openforis.collectone.app.resources.app_device_orientation_portrait
 import org.openforis.collectone.app.ui.common.DemoBadge
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.SegmentedButton
 
 /**
  * [DeviceFrame] with a side card showing [deviceTitle] and the current viewport, plus preview

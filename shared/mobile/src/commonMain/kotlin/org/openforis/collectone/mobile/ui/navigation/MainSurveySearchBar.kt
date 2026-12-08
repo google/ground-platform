@@ -63,13 +63,6 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.searchablelist.OfflineSearchBanner
 import org.openforis.collectone.app.ui.datacollection.searchablelist.SearchableListResultsBody
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_clear_search_content_description
@@ -88,6 +81,13 @@ import org.openforis.collectone.mobile.resources.mobile_upload_status_uploading
 import org.openforis.collectone.mobile.resources.mobile_view_uploads
 import org.openforis.collectone.mobile.ui.LocalClock
 import org.openforis.collectone.mobile.ui.uploads.UploadStatusCounts
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /** Test tag of the full-screen mobile search overlay. */
 internal const val FULL_SCREEN_SEARCH_TAG = "mobileFullScreenSearchOverlay"

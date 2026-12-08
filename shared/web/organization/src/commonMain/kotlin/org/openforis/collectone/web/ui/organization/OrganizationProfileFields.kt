@@ -33,7 +33,7 @@ import org.openforis.collectone.app.domain.model.Countries
 import org.openforis.collectone.app.domain.model.OrganizationType
 import org.openforis.collectone.app.ui.common.LocalAppLocale
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.DropdownMenuItem
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_country_no_matches
 import org.openforis.collectone.web.resources.org_country_search_placeholder

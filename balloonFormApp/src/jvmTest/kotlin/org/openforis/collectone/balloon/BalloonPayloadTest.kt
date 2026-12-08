@@ -41,12 +41,12 @@ import openforis.collectone.v1.forms.ViewComponent
 import openforis.collectone.v1.forms.ViewDef
 import org.openforis.collectone.core.forms.engine.FormSession
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.ui.AppContrast
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
-import org.openforis.collectone.core.forms.ui.earthColorScheme
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.mutation.DataMutations
 import org.openforis.collectone.core.sync.GrpcWebFraming
+import org.openforis.collectone.ui.AppContrast
+import org.openforis.collectone.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.earthColorScheme
 
 class BalloonPayloadTest {
   @Test

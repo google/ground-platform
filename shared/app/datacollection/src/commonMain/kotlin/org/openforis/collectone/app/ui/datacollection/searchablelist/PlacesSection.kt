@@ -53,12 +53,12 @@ import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.nameText
 import org.openforis.collectone.app.ui.text.regionText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalIconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.FilledTonalIconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.Surface
 
 /** The `PLACES` section: one card per matching place. */
 @Composable

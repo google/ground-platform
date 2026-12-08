@@ -26,7 +26,7 @@ import org.openforis.collectone.app.domain.model.UserDataSyncState
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.session.USER_DATA_SYNC_ERROR_BANNER_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /**
  * Characterizes Download survey's empty-state copy when no surveys are shared yet vs. when a

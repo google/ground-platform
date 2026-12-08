@@ -31,7 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.core.forms.ui.controls.Button
+import org.openforis.collectone.ui.controls.Button
 import org.openforis.collectone.web.ui.common.DropdownSelector
 
 /**

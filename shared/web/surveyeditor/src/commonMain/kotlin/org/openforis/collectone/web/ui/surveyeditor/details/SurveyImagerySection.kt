@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.ImagerySource
 import org.openforis.collectone.app.ui.map.CompactImageryRow
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.toggleable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.toggleable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_imagery_added_by
 import org.openforis.collectone.web.resources.wizard_imagery_built_in

@@ -39,7 +39,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_clear_search_title_case
 import org.openforis.collectone.app.resources.app_search
 import org.openforis.collectone.app.resources.app_search_placeholder
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.IconButton
 
 /** Vertical content padding of the compact search field in the web dashboard's left-hand panel. */
 private val SidePanelSearchFieldVerticalPadding = 8.dp

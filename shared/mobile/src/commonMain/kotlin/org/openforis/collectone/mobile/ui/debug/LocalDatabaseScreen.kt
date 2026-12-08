@@ -57,10 +57,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.debug.LocalCell
 import org.openforis.collectone.app.domain.model.debug.LocalTableContents
 import org.openforis.collectone.app.domain.model.debug.LocalTableSummary
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_debug_bytes_cell
@@ -71,6 +67,10 @@ import org.openforis.collectone.mobile.resources.mobile_debug_no_rows
 import org.openforis.collectone.mobile.resources.mobile_debug_row_count
 import org.openforis.collectone.mobile.resources.mobile_debug_rows_truncated
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.clickable
 
 /** Test tag of the stored message viewer of the local database inspector. */
 internal const val STORED_MESSAGE_VIEW_TAG = "stored-message-view"

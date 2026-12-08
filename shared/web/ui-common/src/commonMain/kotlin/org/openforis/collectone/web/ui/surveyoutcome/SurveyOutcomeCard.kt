@@ -38,9 +38,9 @@ import org.openforis.collectone.app.domain.model.EffortComparison
 import org.openforis.collectone.app.domain.model.SurveyOutcomeKind
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_outcome_effort_less
 import org.openforis.collectone.web.resources.wizard_outcome_effort_more

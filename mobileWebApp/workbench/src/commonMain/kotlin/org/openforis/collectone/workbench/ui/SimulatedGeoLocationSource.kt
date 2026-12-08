@@ -21,8 +21,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
-import org.openforis.collectone.core.forms.ui.GeoLocationSource
+import org.openforis.collectone.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationSource
 
 /**
  * The workbench's demo GPS: starts at [start] and, while [walk] runs, takes a short step every

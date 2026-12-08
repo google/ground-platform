@@ -33,9 +33,9 @@ import org.jetbrains.skia.Image
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.collectMainSurveyUiState
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
 class MainSurveyEarthEngineBadgeTest {

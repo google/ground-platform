@@ -68,16 +68,16 @@ import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
-import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.resources.Res as FormsRes
-import org.openforis.collectone.core.forms.ui.resources.forms_next
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.controls.SegmentedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.resources.Res as FormsRes
+import org.openforis.collectone.ui.resources.forms_next
 
 /**
  * Interactive **Map or List** selector presented at the `entityref` step (`/data/target_entity`) of

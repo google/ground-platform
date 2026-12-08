@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.domain.model.deviceFormEnvironment
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormRunnerViewModel
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_preview_load_error

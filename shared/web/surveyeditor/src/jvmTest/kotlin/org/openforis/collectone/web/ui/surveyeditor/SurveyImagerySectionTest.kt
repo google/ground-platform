@@ -29,7 +29,7 @@ import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.SurveyDetails
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.ui.surveyeditor.details.SurveyImageryOptionList
 
 /** UI tests for the per-survey imagery selector shared by Survey details and the wizard. */

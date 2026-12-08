@@ -37,7 +37,7 @@ import org.openforis.collectone.app.ui.session.TestAppSession
 import org.openforis.collectone.app.ui.session.collectSurveyRecordsUiStates
 import org.openforis.collectone.app.ui.session.searchableListUiState
 import org.openforis.collectone.app.ui.session.surveyBottomSheetUiState
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /**
  * Characterizes the status filter chips of the survey's persistent bottom sheet (mobile) and the

@@ -39,7 +39,7 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.submissions.FormGroupedSubmissionsSection
 import org.openforis.collectone.app.ui.text.typeText
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Entity submissions pane: the entity's `1:N` submissions grouped by form. Submissions open in a

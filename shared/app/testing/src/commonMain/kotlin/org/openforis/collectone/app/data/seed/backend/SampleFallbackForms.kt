@@ -40,7 +40,7 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.repository.FallbackFormProvider
 import org.openforis.collectone.core.forms.model.FormDefinition
 import org.openforis.collectone.core.forms.model.secondaryInstanceRow
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 /**
  * Form definitions of the sample forms, for sample data and tests: the workbench example forms for

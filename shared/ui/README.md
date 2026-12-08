@@ -17,7 +17,7 @@
 # ProtoForms Compose Multiplatform Form UI (`:shared:ui`)
 
 A reusable **Compose Multiplatform** UI library
-([`org.openforis.collectone.core.forms.ui`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/README.md))
+([`org.openforis.collectone.ui`](src/commonMain/kotlin/org/openforis/collectone/ui/README.md))
 for rendering and executing ProtoForms / XForms definitions one question at
 a time across **Android (`jvm`)**, **iOS (`iosArm64`, `iosSimulatorArm64`)**,
 and **Web (`js`, `wasmJs`)**.
@@ -29,26 +29,26 @@ and **Web (`js`, `wasmJs`)**.
 `FormSession` in `:shared:core`:
 
 -   **Single-Question-Per-Screen Mobile Navigation
-    ([`FormRunnerViewModel`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormRunnerViewModel.kt))**:
+    ([`FormRunnerViewModel`](src/commonMain/kotlin/org/openforis/collectone/ui/FormRunnerViewModel.kt))**:
     Automatically flattens hierarchical `FormState.rootComponents` into an
     ordered sequence of relevant mobile screens (`QuestionStep`,
     `FieldListGroupStep` for `appearance="field-list"`, `RepeatHubStep` for
     adding/removing repeat instances, and `SummaryStep` for final review and
     submission).
     The controller holds only the screen state; the step models live in
-    [`FormWizardStep.kt`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormWizardStep.kt),
+    [`FormWizardStep.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/FormWizardStep.kt),
     building them in
-    [`FormWizardSteps`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormWizardSteps.kt),
+    [`FormWizardSteps`](src/commonMain/kotlin/org/openforis/collectone/ui/FormWizardSteps.kt),
     cascading-select pruning in
-    [`CascadingSelects`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/choice/CascadingSelects.kt),
+    [`CascadingSelects`](src/commonMain/kotlin/org/openforis/collectone/ui/choice/CascadingSelects.kt),
     and question lookup by path in
-    [`FormQuestionLookup`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormQuestionLookup.kt).
+    [`FormQuestionLookup`](src/commonMain/kotlin/org/openforis/collectone/ui/FormQuestionLookup.kt).
 -   **Reactive Step Re-Evaluation**: Preserves the user's current question
     position (`stepKey`) whenever an answer dynamically alters downstream
     `relevant` expressions, `jr:count` repeat counts, cascading `itemset`
     options, or `<output>` label interpolations.
 -   **Reusable Multiplatform Control Widgets
-    ([`QuestionControlCard` & `ControlWidget`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/ControlWidgets.kt))**:
+    ([`QuestionControlCard` & `ControlWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/ControlWidgets.kt))**:
     Provides mobile-optimized Material 3 widgets for all ProtoForms control
     types (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, `CONTROL_SELECT_MULTIPLE`,
     `CONTROL_RANGE`, `CONTROL_RANK`, `CONTROL_UPLOAD`, `CONTROL_TRIGGER`) and
@@ -56,7 +56,7 @@ and **Web (`js`, `wasmJs`)**.
     `TYPE_BOOLEAN`, `TYPE_DATE`, `TYPE_TIME`, `TYPE_DATETIME`, `TYPE_GEOPOINT`,
     `TYPE_GEOTRACE`, `TYPE_GEOSHAPE`).
 -   **Compact Web Layout
-    ([`CompactFormRunner`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/CompactFormRunner.kt))**:
+    ([`CompactFormRunner`](src/commonMain/kotlin/org/openforis/collectone/ui/CompactFormRunner.kt))**:
     Renders the same `FormRunnerViewModel` session as a vertical stack of
     collapsible question cards (`CompactQuestionCard`) that fits a web side
     panel. Each card shows a status icon (answered ✓, skipped ⊘, pending numbered circle `1`…`n`, or
@@ -73,7 +73,7 @@ and **Web (`js`, `wasmJs`)**.
     form data. Geometry questions (`geopoint`, `geotrace`, `geoshape`) take
     their input through `CompactGeometryInput`: `Device` keeps the mobile GPS
     widgets, while `MapDrawing` renders a "draw on the map" request
-    ([`CompactMapDrawing.kt`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/CompactMapDrawing.kt))
+    ([`CompactMapDrawing.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/CompactMapDrawing.kt))
     with **Draw on map** / **Done** / **Undo** / **Clear** actions; the host
     implements `CompactMapDrawingHost` to route its map clicks into the
     question with `addMapDrawingVertex` (a point is placed by one click, lines
@@ -89,7 +89,7 @@ and **Web (`js`, `wasmJs`)**.
     new token re-fires the same path (the web dashboard uses this when one of
     the form's geometries is clicked on the map).
 -   **Form Density
-    ([`FormDensity` / `LocalFormDensity`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormDensity.kt))**:
+    ([`FormDensity` / `LocalFormDensity`](src/commonMain/kotlin/org/openforis/collectone/ui/FormDensity.kt))**:
     A composition local that tells the shared widgets which layout hosts them.
     The mobile runner uses the default `COMFORTABLE` density; `CompactFormRunner`
     provides `COMPACT` around its whole stack (interactive and read-only alike,
@@ -99,16 +99,16 @@ and **Web (`js`, `wasmJs`)**.
     `+ step` buttons) and keep just the text field or slider
     (`showNumericSteppers`), and free-text fields (string, integer,
     decimal, date, time) use the slightly shorter `FormOutlinedTextField`
-    ([`FormOutlinedTextField.kt`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/FormOutlinedTextField.kt):
+    ([`FormOutlinedTextField.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/FormOutlinedTextField.kt):
     `bodyMedium` text, ~48 dp minimum height instead of Material's 56 dp, a
     plain `OutlinedTextField` on mobile). Every other widget, card and chrome
     dimension is identical in both densities.
 -   **Media Capture Questions
-    ([`MediaCaptureWidget`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/media/MediaCaptureWidgets.kt))**:
+    ([`MediaCaptureWidget`](src/commonMain/kotlin/org/openforis/collectone/ui/media/MediaCaptureWidgets.kt))**:
     Photo, video, and audio questions (`<upload mediatype="image/*|video/*|audio/*">`)
     render one card on mobile and in the compact web layout. Capture is
     delegated to the host's `LocalMediaCaptureHandler`
-    ([`MediaCaptureHost.kt`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/MediaCaptureHost.kt));
+    ([`MediaCaptureHost.kt`](src/commonMain/kotlin/org/openforis/collectone/ui/MediaCaptureHost.kt));
     the default `SimulatedMediaCaptureHandler` answers with placeholder
     media so forms stay answerable in tests and previews. The organizer's
     source mode is explicit in the UI: a question with the ODK `new` /
@@ -124,7 +124,7 @@ and **Web (`js`, `wasmJs`)**.
     never silently served by a file picker.
 
 See the detailed package design and API reference in
-[`src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/README.md`](src/commonMain/kotlin/org/openforis/collectone/core/forms/ui/README.md).
+[`src/commonMain/kotlin/org/openforis/collectone/ui/README.md`](src/commonMain/kotlin/org/openforis/collectone/ui/README.md).
 
 
 ## Quick Start
@@ -134,8 +134,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RecordInstance
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MobileFormRunner
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.MobileFormRunner
 
 @Composable
 fun SurveyScreen(

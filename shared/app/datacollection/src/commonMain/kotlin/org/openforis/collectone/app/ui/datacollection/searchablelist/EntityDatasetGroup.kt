@@ -42,7 +42,7 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.entity.EntityListRow
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Start indent of map feature rows in the web dashboard's left-hand panel list, lining their

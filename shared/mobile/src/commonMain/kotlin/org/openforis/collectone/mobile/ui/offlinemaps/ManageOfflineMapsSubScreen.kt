@@ -50,9 +50,6 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_save_an_area
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ExtendedFloatingActionButton
-import org.openforis.collectone.core.forms.ui.controls.IconButton
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
@@ -61,6 +58,9 @@ import org.openforis.collectone.mobile.resources.mobile_offline_maps_empty_title
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_simulated_banner
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_title
 import org.openforis.collectone.mobile.ui.settings.DeviceStorageBreakdownCard
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ExtendedFloatingActionButton
+import org.openforis.collectone.ui.controls.IconButton
 
 /**
  * Offline maps, a drawer page: the map areas saved on this device for offline use, each with a row

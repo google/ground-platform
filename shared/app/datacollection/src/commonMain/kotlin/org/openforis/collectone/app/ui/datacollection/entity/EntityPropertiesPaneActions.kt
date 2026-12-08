@@ -58,8 +58,8 @@ import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsUiState
 import org.openforis.collectone.app.ui.datacollection.FormLauncher
 import org.openforis.collectone.app.ui.text.typeText
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.controls.clickable
 
 /** Bottom action row of the web entity details card (`Show in table` plus [trailingWebActions]). */
 @OptIn(ExperimentalLayoutApi::class)

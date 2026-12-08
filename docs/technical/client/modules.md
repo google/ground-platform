@@ -120,7 +120,7 @@ data layer implements and the app session provides (`LocalProfileImageLoader`).
 | `:shared:web:domain` | `org.openforis.collectone.web.domain.*`: the web console's own editor models, importers, use cases, and the `SurveyDraftEditingRepository` and `OpenOrganizationRepository` contracts | `:shared:app:domain` | No |
 | `:shared:app:testing` | Data-level test fixtures (sample stores, seeded user data service, sample data, editor samples, fakes) | `:shared:app:data`, `:shared:ui:testing` | — |
 | `:shared:app:ui-testing` | App-level test fixtures (`sampleDataHolder`, `TestAppSession`, ViewModel builders and fakes, the Koin graph assertions) | `:shared:app`, `:shared:app:testing` | — |
-| `:shared:ui:testing` | The example forms (`WorkbenchExampleForm`, package `org.openforis.collectone.core.forms.ui`), used by tests and by the workbench's XForms presets | — | — |
+| `:shared:ui:testing` | The example forms (`WorkbenchExampleForm`, package `org.openforis.collectone.ui`), used by tests and by the workbench's XForms presets | — | — |
 | `:balloonFormApp` | `org.openforis.collectone.balloon`: the form runner for KML placemark balloons (Kotlin/Wasm app, with a JVM target for its tests) | `:shared:core`, `:shared:ui` | Yes |
 
 Packages keep their names across modules: `di` and `client.pdf` are split

@@ -32,7 +32,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_PANEL_BADGE_TAG
 import org.openforis.collectone.app.ui.common.PoweredByEarthEngineBadge
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_time_series_error_busy
 import org.openforis.collectone.web.resources.web_time_series_error_denied

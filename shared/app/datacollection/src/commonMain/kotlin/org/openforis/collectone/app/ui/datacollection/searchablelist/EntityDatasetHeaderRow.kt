@@ -55,10 +55,10 @@ import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.map.LayerVisibilityToggle
 import org.openforis.collectone.app.ui.map.layerNameColor
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Height shared by entity dataset header rows and map feature rows in the web dashboard's left-hand

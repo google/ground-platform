@@ -31,8 +31,8 @@ import org.openforis.collectone.app.resources.app_risk_level_high
 import org.openforis.collectone.app.resources.app_risk_level_low
 import org.openforis.collectone.app.resources.app_risk_level_more_info
 import org.openforis.collectone.app.resources.app_risk_level_unknown
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Surface
 
 internal val RiskHighColor = AppAccentColors.CrimsonRed
 

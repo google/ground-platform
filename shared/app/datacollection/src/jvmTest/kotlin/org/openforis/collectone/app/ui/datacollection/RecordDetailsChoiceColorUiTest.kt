@@ -25,7 +25,7 @@ import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.ui.datacollection.entity.EntityPropertiesPane
 import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFullDetailsCard
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 class RecordDetailsChoiceColorUiTest {
 

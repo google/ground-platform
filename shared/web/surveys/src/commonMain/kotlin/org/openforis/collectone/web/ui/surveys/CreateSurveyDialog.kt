@@ -39,8 +39,8 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.library.LibraryPrograms
 import org.openforis.collectone.app.domain.model.library.LocalizedText
 import org.openforis.collectone.app.domain.usecase.ResolvedLibrary
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_back
 import org.openforis.collectone.web.resources.web_cancel

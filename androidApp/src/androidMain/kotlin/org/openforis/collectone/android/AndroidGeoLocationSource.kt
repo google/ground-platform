@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import org.openforis.collectone.core.forms.ui.GeoLocationFix
-import org.openforis.collectone.core.forms.ui.GeoLocationSource
+import org.openforis.collectone.ui.GeoLocationFix
+import org.openforis.collectone.ui.GeoLocationSource
 
 /**
  * [GeoLocationSource] backed by the platform's [LocationManager], without Google Play Services: the

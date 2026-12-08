@@ -32,7 +32,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EditorQuestion
-import org.openforis.collectone.core.forms.ui.controls.SegmentedButton
+import org.openforis.collectone.ui.controls.SegmentedButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_notes_cant_be_required
 import org.openforis.collectone.web.resources.formeditor_optional

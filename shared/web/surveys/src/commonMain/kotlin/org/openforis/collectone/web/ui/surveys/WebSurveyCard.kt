@@ -56,11 +56,11 @@ import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Card
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.Card
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_no_description_yet
 import org.openforis.collectone.web.resources.web_outcome_prompt_label

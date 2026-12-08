@@ -47,11 +47,6 @@ import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.domain.model.estimatedMinutes
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.core.forms.ui.ModalBottomSheetOverlay
-import org.openforis.collectone.core.forms.ui.SheetCircleIconButton
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.FloatingActionButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_available_forms_close
 import org.openforis.collectone.mobile.resources.mobile_available_forms_subtitle
@@ -59,6 +54,11 @@ import org.openforis.collectone.mobile.resources.mobile_available_forms_title
 import org.openforis.collectone.mobile.resources.mobile_collect_data
 import org.openforis.collectone.mobile.resources.mobile_form_estimated_minutes
 import org.openforis.collectone.mobile.resources.mobile_form_question_count
+import org.openforis.collectone.ui.ModalBottomSheetOverlay
+import org.openforis.collectone.ui.SheetCircleIconButton
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.FloatingActionButton
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Floating Action Button (`FloatingActionButton`) on the Main Survey screen that opens the

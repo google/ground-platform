@@ -26,7 +26,7 @@ import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.domain_pdf_summary
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.AppLightColorScheme
+import org.openforis.collectone.ui.AppLightColorScheme
 
 /** A generated PDF file, ready to save, preview, or share. */
 class GeneratedPdf(val fileName: String, val bytes: ByteArray, val pageCount: Int) {

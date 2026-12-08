@@ -61,11 +61,11 @@ import org.openforis.collectone.app.resources.app_manage_organizations
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.DemoBadge
 import org.openforis.collectone.app.ui.common.UserAvatarProfileMenu
-import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_more_options
 import org.openforis.collectone.web.ui.common.WebAboutDialog

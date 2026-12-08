@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_powered_by_google_earth_engine
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /** Test tag on the floating "Powered by Google Earth Engine" badge overlaid on the map. */
 const val EARTH_ENGINE_MAP_BADGE_TAG = "earth_engine_map_badge"

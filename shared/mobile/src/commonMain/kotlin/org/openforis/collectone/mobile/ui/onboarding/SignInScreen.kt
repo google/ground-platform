@@ -48,17 +48,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.GoogleLogoIcon
 import org.openforis.collectone.app.ui.common.missiongraphic.MissionGraphic
-import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
-import org.openforis.collectone.core.forms.ui.controls.Card
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.resources.Res as UiRes
-import org.openforis.collectone.core.forms.ui.resources.sign_in_with_google
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_sign_in_google_accounts_only
 import org.openforis.collectone.mobile.resources.mobile_sign_in_offline_error
 import org.openforis.collectone.mobile.resources.mobile_sign_in_prompt
 import org.openforis.collectone.mobile.resources.mobile_sign_in_signing_in
 import org.openforis.collectone.mobile.resources.mobile_sign_in_tagline
+import org.openforis.collectone.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.ui.controls.Card
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.resources.Res as UiRes
+import org.openforis.collectone.ui.resources.sign_in_with_google
 
 /**
  * Whether the app's floating sync error banner may show. Download survey reports a failed sync

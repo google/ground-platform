@@ -49,10 +49,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.LocalContainOverlaysInBounds
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.LocalContainOverlaysInBounds
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Top inset (status bar height) inside the mobile viewport when the status bar is overlaid

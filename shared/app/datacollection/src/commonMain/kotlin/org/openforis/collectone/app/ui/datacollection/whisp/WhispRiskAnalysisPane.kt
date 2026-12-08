@@ -65,8 +65,8 @@ import org.openforis.collectone.app.resources.app_risk_other_metrics_heading
 import org.openforis.collectone.app.resources.app_risk_treecover_heading
 import org.openforis.collectone.app.resources.app_risk_verdicts_heading
 import org.openforis.collectone.app.resources.app_risk_yearly_chart_heading
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Dedicated Risk analysis tab body for an entity enriched by Open Foris Whisp: risk verdicts, plot

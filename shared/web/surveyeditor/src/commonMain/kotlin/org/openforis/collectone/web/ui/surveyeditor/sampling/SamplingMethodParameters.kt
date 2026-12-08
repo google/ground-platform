@@ -28,7 +28,7 @@ import org.openforis.collectone.app.domain.model.editor.SampleDesignConfig
 import org.openforis.collectone.app.domain.model.editor.SampleMethod
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.domain.model.editor.SamplingAreaResult
 import org.openforis.collectone.web.domain.model.editor.SamplingAreas
 import org.openforis.collectone.web.domain.model.editor.SuggestedGridSpacing

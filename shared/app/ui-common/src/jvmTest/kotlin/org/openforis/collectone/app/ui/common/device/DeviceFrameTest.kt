@@ -23,8 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
-import org.openforis.collectone.core.forms.ui.AppTheme
-import org.openforis.collectone.core.forms.ui.LocalContainOverlaysInBounds
+import org.openforis.collectone.ui.AppTheme
+import org.openforis.collectone.ui.LocalContainOverlaysInBounds
 
 @OptIn(ExperimentalTestApi::class)
 class DeviceFrameTest {

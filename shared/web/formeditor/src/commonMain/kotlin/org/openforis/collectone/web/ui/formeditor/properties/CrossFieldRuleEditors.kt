@@ -34,7 +34,7 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.domain.model.editor.EditorValidation
 import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.ui.text.labelRes
-import org.openforis.collectone.core.forms.ui.controls.Switch
+import org.openforis.collectone.ui.controls.Switch
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_compare_to_question
 import org.openforis.collectone.web.resources.formeditor_comparison_operator

@@ -45,11 +45,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.formatFixed
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_map_fit_to_features
 import org.openforis.collectone.web.resources.surveyeditor_map_zoom_in

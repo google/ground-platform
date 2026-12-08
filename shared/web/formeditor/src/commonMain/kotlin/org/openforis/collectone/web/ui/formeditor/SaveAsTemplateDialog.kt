@@ -37,10 +37,10 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.SurveyFormTemplates
 import org.openforis.collectone.app.ui.common.AdminOnlyBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.RadioButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.selectable
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.RadioButton
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.selectable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_cancel
 import org.openforis.collectone.web.resources.formeditor_done

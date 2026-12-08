@@ -49,11 +49,11 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.ui.common.displayLabel
 import org.openforis.collectone.app.ui.map.CompactImageryList
 import org.openforis.collectone.app.ui.map.CompactImageryRow
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_cancel
 import org.openforis.collectone.web.resources.org_edit_item

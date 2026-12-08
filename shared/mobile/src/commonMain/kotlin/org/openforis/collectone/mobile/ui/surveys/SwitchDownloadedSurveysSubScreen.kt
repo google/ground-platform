@@ -50,12 +50,6 @@ import org.openforis.collectone.app.ui.common.ClosedSurveyThumbnailScrim
 import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_browse_more_surveys
@@ -66,6 +60,12 @@ import org.openforis.collectone.mobile.resources.mobile_survey_badge_private_sub
 import org.openforis.collectone.mobile.resources.mobile_survey_badge_public_data
 import org.openforis.collectone.mobile.resources.mobile_survey_location_entity_count
 import org.openforis.collectone.mobile.resources.mobile_unavailable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
 
 /**
  * Separate screen accessible from the `"Surveys"` navigation drawer option showing ONLY the surveys

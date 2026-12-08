@@ -17,9 +17,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.ComposeUIViewController
-import org.openforis.collectone.core.forms.ui.IosGeoLocationSource
-import org.openforis.collectone.core.forms.ui.LocalGeoLocationSource
 import org.openforis.collectone.mobile.services.MonitorDeviceConnectivity
+import org.openforis.collectone.ui.IosGeoLocationSource
+import org.openforis.collectone.ui.LocalGeoLocationSource
 import platform.UIKit.UIViewController
 
 /** Entry point invoked by the iOS SwiftUI host app (`iosApp`) to mount `MobileApp`. */

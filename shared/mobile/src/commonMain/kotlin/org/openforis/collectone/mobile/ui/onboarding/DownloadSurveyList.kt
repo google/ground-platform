@@ -66,9 +66,6 @@ import org.openforis.collectone.app.resources.app_user_data_sync_error_title
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.text.ErrorMessages
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_download_survey_directory_header
 import org.openforis.collectone.mobile.resources.mobile_download_survey_empty
@@ -76,6 +73,9 @@ import org.openforis.collectone.mobile.resources.mobile_download_survey_empty_hi
 import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match
 import org.openforis.collectone.mobile.resources.mobile_download_survey_no_match_hint
 import org.openforis.collectone.mobile.resources.mobile_download_survey_public_section
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.clickable
 
 /** Test tag of [DownloadSurveyLoadError]. */
 internal const val DOWNLOAD_SURVEY_LOAD_ERROR_TAG = "download-survey-load-error"

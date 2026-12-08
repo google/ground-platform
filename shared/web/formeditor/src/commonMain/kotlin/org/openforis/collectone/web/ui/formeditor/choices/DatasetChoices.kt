@@ -42,8 +42,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorQuestion
 import org.openforis.collectone.app.ui.text.displayLabel
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.untitledMapLayerLabel
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_choices_from_external_list
 import org.openforis.collectone.web.resources.formeditor_choose

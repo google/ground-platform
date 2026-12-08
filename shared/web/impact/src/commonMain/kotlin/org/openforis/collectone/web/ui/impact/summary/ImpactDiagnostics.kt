@@ -41,9 +41,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.domain.model.ImpactFormat
 import org.openforis.collectone.web.domain.model.ImpactSummary
 import org.openforis.collectone.web.resources.Res

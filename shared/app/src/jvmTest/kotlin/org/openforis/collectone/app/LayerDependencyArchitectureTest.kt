@@ -29,7 +29,7 @@ import kotlin.test.assertTrue
  * `Res` strings, and `:shared:app:data` from importing `ui/` or the strings: they aren't on those
  * modules' classpaths. [ModuleGraphTest] keeps it that way. What is left to check here:
  * - `domain/` and `data/` (and `client/`) import no Compose and no `shared/ui` form widgets
- *   (`core.forms.ui`), even where a dependency brings them along.
+ *   (`org.openforis.collectone.ui`), even where a dependency brings them along.
  * - `data/` imports nothing from `di/`.
  * - In the presentation modules, only `di/` imports `data/`; views (everything outside `client/`,
  *   `di/`, and `*ViewModel.kt` files) import neither `data/` nor `client/`.
@@ -78,7 +78,7 @@ class LayerDependencyArchitectureTest {
         listOf(
           "androidx.compose.",
           "org.jetbrains.compose.",
-          "org.openforis.collectone.core.forms.ui.",
+          "org.openforis.collectone.ui.",
         )
       )
     }

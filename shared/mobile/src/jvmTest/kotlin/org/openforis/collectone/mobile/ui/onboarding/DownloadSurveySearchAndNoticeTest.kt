@@ -36,9 +36,9 @@ import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.openforis.collectone.core.forms.ui.AppLightColorScheme
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.navigation.runMobileNavigationTest
+import org.openforis.collectone.ui.AppLightColorScheme
 
 /** The Download survey screen's search field and its transient notice. */
 @OptIn(ExperimentalTestApi::class)

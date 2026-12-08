@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_hide_layer
 import org.openforis.collectone.app.resources.app_show_layer
-import org.openforis.collectone.core.forms.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.IconButton
 
 /**
  * Eye / eye-with-slash button that shows or hides a map layer on the map. Shared by the web

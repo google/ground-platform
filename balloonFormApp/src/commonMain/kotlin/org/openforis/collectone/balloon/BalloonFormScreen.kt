@@ -46,12 +46,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.ui.CompactFormRunner
-import org.openforis.collectone.core.forms.ui.FormVariant
-import org.openforis.collectone.core.forms.ui.GoogleEarthTheme
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.isEntityReferenceStep
+import org.openforis.collectone.ui.CompactFormRunner
+import org.openforis.collectone.ui.FormVariant
+import org.openforis.collectone.ui.GoogleEarthTheme
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.isEntityReferenceStep
 
 /**
  * Convenience overload that binds a [BalloonFormViewModel] for callers passing callback lambdas

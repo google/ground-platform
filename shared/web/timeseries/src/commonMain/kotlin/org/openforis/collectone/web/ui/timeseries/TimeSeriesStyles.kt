@@ -37,7 +37,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.AppAccentColors
+import org.openforis.collectone.ui.AppAccentColors
 import org.openforis.collectone.web.domain.model.TimeSeriesSource
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_time_series_band_blue

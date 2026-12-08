@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /** The compact imagery list of the basemap selectors and the create-survey wizard. */
 @OptIn(ExperimentalTestApi::class)

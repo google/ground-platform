@@ -21,7 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.ui.common.SectionLabel
 
 /** The widest an organization pane's content gets. */

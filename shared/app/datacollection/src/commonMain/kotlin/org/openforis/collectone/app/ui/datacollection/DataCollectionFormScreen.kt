@@ -44,11 +44,11 @@ import org.openforis.collectone.app.ui.map.SurveyMapActions
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.MobileFormRunner
-import org.openforis.collectone.core.forms.ui.controls.TextButton
-import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
-import org.openforis.collectone.core.forms.ui.mobile.MobileFormTopBar
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.MobileFormRunner
+import org.openforis.collectone.ui.controls.TextButton
+import org.openforis.collectone.ui.geo.GeoPointMapViewportState
+import org.openforis.collectone.ui.mobile.MobileFormTopBar
 
 /**
  * Embedded Data Collection Form overlay rendered inside the mobile/tablet device frame when
@@ -198,11 +198,11 @@ private fun DataCollectionFormRunnerContent(
 ) {
   val mediaCaptureHandler = remember { PlatformMediaCaptureHandler() }
   androidx.compose.runtime.CompositionLocalProvider(
-    org.openforis.collectone.core.forms.ui.geo.LocalGeoPointMapViewport provides
+    org.openforis.collectone.ui.geo.LocalGeoPointMapViewport provides
       { viewportState ->
         geoPointMap(viewportState, Modifier.fillMaxSize())
       },
-    org.openforis.collectone.core.forms.ui.LocalMediaCaptureHandler provides mediaCaptureHandler,
+    org.openforis.collectone.ui.LocalMediaCaptureHandler provides mediaCaptureHandler,
   ) {
     Box(modifier = modifier) {
       MobileFormRunner(

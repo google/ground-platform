@@ -56,10 +56,10 @@ import org.openforis.collectone.app.ui.datacollection.entity.EntityStatusChip
 import org.openforis.collectone.app.ui.map.LayerIcons
 import org.openforis.collectone.app.ui.map.contentColorOnArgb
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_by_status
 import org.openforis.collectone.web.resources.web_close_details

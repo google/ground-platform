@@ -40,8 +40,8 @@ import org.openforis.collectone.app.domain.model.ImagerySourceType
 import org.openforis.collectone.app.domain.model.geometryType
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_PANEL_BADGE_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.web.ui.ProvideWebSession

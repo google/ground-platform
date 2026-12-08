@@ -17,12 +17,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.ui.map.AppPin
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.AppStaticColors
 import org.openforis.collectone.map.FeatureFilter
 import org.openforis.collectone.map.MapLayer
 import org.openforis.collectone.map.MarkerAnchor
 import org.openforis.collectone.map.StyleValue
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.AppStaticColors
 
 /** The style layers of a survey map, which draw the features of its sources by their properties. */
 internal object SurveyMapStyleLayers {

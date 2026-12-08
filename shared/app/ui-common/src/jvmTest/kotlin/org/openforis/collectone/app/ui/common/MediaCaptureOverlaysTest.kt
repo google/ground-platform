@@ -32,7 +32,7 @@ import okio.ByteString.Companion.encodeUtf8
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_media_recording_failed
 import org.openforis.collectone.core.forms.media.InMemoryMediaContent
-import org.openforis.collectone.core.forms.ui.FormUiText
+import org.openforis.collectone.ui.FormUiText
 
 /** The dialogs of native media capture ([PlatformMediaCaptureOverlays]). */
 @OptIn(ExperimentalTestApi::class)

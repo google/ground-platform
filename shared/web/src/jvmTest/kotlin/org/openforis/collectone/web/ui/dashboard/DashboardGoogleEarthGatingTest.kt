@@ -22,7 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 import org.openforis.collectone.web.destinations.WebDashboardDestination
 import org.openforis.collectone.web.navigation.RecordingPageNavigation
 import org.openforis.collectone.web.ui.ProvideWebSession

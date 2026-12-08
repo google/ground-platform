@@ -48,8 +48,6 @@ import org.openforis.collectone.app.domain.model.NavigationTargetKind
 import org.openforis.collectone.app.domain.model.StraightLineNavigationState
 import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_arrived
 import org.openforis.collectone.mobile.resources.mobile_bearing
@@ -58,6 +56,8 @@ import org.openforis.collectone.mobile.resources.mobile_stop
 import org.openforis.collectone.mobile.resources.mobile_stop_navigation_content_description
 import org.openforis.collectone.mobile.resources.mobile_walk_minutes
 import org.openforis.collectone.mobile.resources.mobile_wayfinding_subtitle
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Interactive Straight-Line Navigation HUD Banner shown below the top search bar on the Map View

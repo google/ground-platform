@@ -53,10 +53,10 @@ import org.openforis.collectone.app.domain.model.editor.EntityRow
 import org.openforis.collectone.app.domain.model.editor.GeometryText
 import org.openforis.collectone.app.domain.model.editor.PropertyType
 import org.openforis.collectone.app.domain.model.editor.SamplePlotProperties
-import org.openforis.collectone.core.forms.ui.appMonospaceFontFamily
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
-import org.openforis.collectone.core.forms.ui.controls.clickable
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.appMonospaceFontFamily
+import org.openforis.collectone.ui.controls.Checkbox
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_count
 import org.openforis.collectone.web.resources.surveyeditor_dataset_samples_none

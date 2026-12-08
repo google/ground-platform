@@ -33,8 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.GeospatialEntityItem
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Surface
 
 /** Readable content color (symbol and text) on top of a marker-color fill. */
 private fun contentColorOnMarker(markerColor: Color): Color =

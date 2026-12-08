@@ -71,12 +71,6 @@ import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.ui.common.FlatFilterChip
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.Card
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.map.MapCameraState
 import org.openforis.collectone.mobile.resources.Res
@@ -93,6 +87,12 @@ import org.openforis.collectone.mobile.resources.mobile_offline_area_saving_size
 import org.openforis.collectone.mobile.resources.mobile_offline_area_simulated_notice
 import org.openforis.collectone.mobile.resources.mobile_offline_area_title
 import org.openforis.collectone.mobile.resources.mobile_try_again
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.Card
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /** Test tag of the area selection mode's bottom card. */
 internal const val OFFLINE_AREA_CARD_TAG = "offline-area-card"

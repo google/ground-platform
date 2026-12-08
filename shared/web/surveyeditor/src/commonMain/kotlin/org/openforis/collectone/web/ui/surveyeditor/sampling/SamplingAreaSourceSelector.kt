@@ -39,8 +39,8 @@ import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.ui.text.UiText
 import org.openforis.collectone.app.ui.text.mapLayerDisplayName
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.map.GeometryType
+import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPlan
 import org.openforis.collectone.web.domain.model.editor.MapLayerImportPreview
 import org.openforis.collectone.web.domain.model.editor.SamplingAreas

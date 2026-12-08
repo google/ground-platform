@@ -41,10 +41,10 @@ import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.editor.SharingPolicy
 import org.openforis.collectone.app.ui.common.SURVEY_VISIBILITY_ICON_TAG
-import org.openforis.collectone.core.forms.ui.AppTheme
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
 import org.openforis.collectone.mobile.ui.navigation.runMobileNavigationTest
 import org.openforis.collectone.mobile.ui.surveys.SwitchDownloadedSurveysSubScreen
+import org.openforis.collectone.ui.AppTheme
 
 @OptIn(ExperimentalTestApi::class)
 class MobileSurveyCardLayoutTest {

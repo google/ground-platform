@@ -49,7 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.controls.clickable
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
 
 const val WEB_DASHBOARD_WIREFRAME_TAG = "web_dashboard_wireframe_backdrop"

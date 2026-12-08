@@ -23,9 +23,9 @@ import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
 import org.openforis.collectone.app.domain.model.editor.toLatLng
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.isMapDrawingComplete
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.isMapDrawingComplete
 
 /**
  * A geometry being drawn on the map for a form question (web dashboard): the [vertices] clicked so

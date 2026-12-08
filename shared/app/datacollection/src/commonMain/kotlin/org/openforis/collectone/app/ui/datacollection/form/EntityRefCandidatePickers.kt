@@ -42,7 +42,7 @@ import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.app.ui.text.wayfindingBadge
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 
 /** Test tag of the `entityref` step's map ([EntityRefMapPicker]). */
 const val ENTITY_REF_MAP_PICKER_TAG = "entity-ref-map-picker"

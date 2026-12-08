@@ -63,27 +63,27 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.UserSettings
 import org.openforis.collectone.app.ui.settings.SettingsActions
 import org.openforis.collectone.app.ui.settings.SettingsUiState
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.Switch
-import org.openforis.collectone.core.forms.ui.controls.clickable
-import org.openforis.collectone.core.forms.ui.controls.toggleable
-import org.openforis.collectone.core.forms.ui.resources.Res as UiRes
-import org.openforis.collectone.core.forms.ui.resources.general_title
-import org.openforis.collectone.core.forms.ui.resources.length_imperial
-import org.openforis.collectone.core.forms.ui.resources.length_metric
-import org.openforis.collectone.core.forms.ui.resources.over_wifi_summary
-import org.openforis.collectone.core.forms.ui.resources.select_language_title
-import org.openforis.collectone.core.forms.ui.resources.select_units_title
-import org.openforis.collectone.core.forms.ui.resources.settings_title
-import org.openforis.collectone.core.forms.ui.resources.upload_media_title
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_back
 import org.openforis.collectone.mobile.resources.mobile_settings_debug_mode_summary
 import org.openforis.collectone.mobile.resources.mobile_settings_debug_mode_title
 import org.openforis.collectone.mobile.resources.mobile_settings_debug_title
 import org.openforis.collectone.mobile.ui.onboarding.SignInScreen
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Switch
+import org.openforis.collectone.ui.controls.clickable
+import org.openforis.collectone.ui.controls.toggleable
+import org.openforis.collectone.ui.resources.Res as UiRes
+import org.openforis.collectone.ui.resources.general_title
+import org.openforis.collectone.ui.resources.length_imperial
+import org.openforis.collectone.ui.resources.length_metric
+import org.openforis.collectone.ui.resources.over_wifi_summary
+import org.openforis.collectone.ui.resources.select_language_title
+import org.openforis.collectone.ui.resources.select_units_title
+import org.openforis.collectone.ui.resources.settings_title
+import org.openforis.collectone.ui.resources.upload_media_title
 
 /**
  * Settings screen ported from `org.openforis.collectone.android.ui.settings.SettingsScreen` in

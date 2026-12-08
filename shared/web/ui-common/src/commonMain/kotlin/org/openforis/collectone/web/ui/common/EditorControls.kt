@@ -34,8 +34,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.DropdownMenuItem
 
 @Composable
 fun SectionLabel(text: String) {

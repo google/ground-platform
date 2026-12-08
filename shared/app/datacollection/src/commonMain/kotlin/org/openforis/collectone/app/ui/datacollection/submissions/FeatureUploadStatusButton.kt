@@ -54,12 +54,12 @@ import org.openforis.collectone.app.resources.app_upload_status_summary
 import org.openforis.collectone.app.resources.app_upload_status_syncing_now
 import org.openforis.collectone.app.resources.app_upload_status_uploading
 import org.openforis.collectone.app.resources.app_view_uploads
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.FilledTonalButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.FilledTonalButton
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /**
  * Upload status icon button for a map feature's header: mirrors the search bar's upload status

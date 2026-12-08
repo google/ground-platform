@@ -25,9 +25,9 @@ import kotlinx.coroutines.launch
 import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
+import org.openforis.collectone.ui.FormRunnerViewModel
 
 /**
  * Pure immutable requests between the web dashboard's main map and its open form panel: framing a

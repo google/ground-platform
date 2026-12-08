@@ -30,11 +30,11 @@ import org.openforis.collectone.core.forms.media.InMemoryMediaContent
 import org.openforis.collectone.core.forms.media.MediaCapture
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
 import org.openforis.collectone.core.forms.media.MediaCaptureSpec
-import org.openforis.collectone.core.forms.ui.FormUiText
-import org.openforis.collectone.core.forms.ui.MediaCaptureRequest
-import org.openforis.collectone.core.forms.ui.MediaCaptureResult
-import org.openforis.collectone.core.forms.ui.MediaCaptureSource
-import org.openforis.collectone.core.forms.ui.SimulatedMediaCaptureHandler
+import org.openforis.collectone.ui.FormUiText
+import org.openforis.collectone.ui.MediaCaptureRequest
+import org.openforis.collectone.ui.MediaCaptureResult
+import org.openforis.collectone.ui.MediaCaptureSource
+import org.openforis.collectone.ui.SimulatedMediaCaptureHandler
 
 class MediaCaptureTest {
 

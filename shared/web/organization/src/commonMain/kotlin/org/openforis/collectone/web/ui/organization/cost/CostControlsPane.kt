@@ -44,8 +44,8 @@ import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.QuotaLimitsConfig
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.ui.common.FlatFilterChip
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ElevatedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_cost_controls_save
 import org.openforis.collectone.web.resources.org_cost_controls_saved

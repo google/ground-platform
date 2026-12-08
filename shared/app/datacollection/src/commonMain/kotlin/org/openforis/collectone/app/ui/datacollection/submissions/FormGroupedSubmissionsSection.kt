@@ -59,11 +59,11 @@ import org.openforis.collectone.app.ui.datacollection.entity.DetailsOverflowMenu
 import org.openforis.collectone.app.ui.datacollection.entity.downloadPdfMenuAction
 import org.openforis.collectone.app.ui.text.coordinatesText
 import org.openforis.collectone.app.ui.text.targetTypeText
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.AssistChip
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.AssistChip
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
 
 /**
  * Shared component that renders chronological submissions grouped by form ([FormSubmissionsGroup])

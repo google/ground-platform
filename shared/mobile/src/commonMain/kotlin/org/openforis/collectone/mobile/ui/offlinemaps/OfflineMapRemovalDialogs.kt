@@ -27,9 +27,6 @@ import org.openforis.collectone.app.domain.model.DataSize
 import org.openforis.collectone.app.domain.model.OfflineImageryType
 import org.openforis.collectone.app.domain.model.OfflineMapArea
 import org.openforis.collectone.app.ui.text.toUiText
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_cancel
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_remove_area
@@ -40,6 +37,9 @@ import org.openforis.collectone.mobile.resources.mobile_offline_maps_remove_sate
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_remove_satellite_title
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_remove_terrain
 import org.openforis.collectone.mobile.resources.mobile_offline_maps_remove_terrain_title
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedButton
 
 /** "Remove satellite" or "Remove terrain". */
 internal val OfflineImageryType.removeLabelRes: StringResource

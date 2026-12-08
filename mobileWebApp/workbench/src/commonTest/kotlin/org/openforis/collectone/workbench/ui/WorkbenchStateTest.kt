@@ -23,10 +23,10 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.ui.FormWizardStep
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
 import org.openforis.collectone.mobile.ui.MobileAppState
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
+import org.openforis.collectone.ui.FormWizardStep
+import org.openforis.collectone.ui.WorkbenchExampleForm
 
 class WorkbenchStateTest {
 
@@ -314,7 +314,7 @@ class WorkbenchStateTest {
       )
     val state = workbench.mobile
     workbench.selectWorkbenchExampleForm(
-      org.openforis.collectone.core.forms.ui.WorkbenchExampleForm.SINGLE_POINT_LAND_USE,
+      org.openforis.collectone.ui.WorkbenchExampleForm.SINGLE_POINT_LAND_USE,
       launchImmediately = true,
     )
 

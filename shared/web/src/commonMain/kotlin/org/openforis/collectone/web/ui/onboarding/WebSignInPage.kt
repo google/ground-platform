@@ -45,10 +45,10 @@ import org.openforis.collectone.app.ui.common.missiongraphic.MissionGraphic
 import org.openforis.collectone.app.ui.onboarding.OnboardingActions
 import org.openforis.collectone.app.ui.onboarding.OnboardingUiState
 import org.openforis.collectone.app.ui.session.DevSignInDialog
-import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_sign_in_description
 import org.openforis.collectone.web.resources.web_sign_in_google_accounts_only

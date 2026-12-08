@@ -43,8 +43,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.FormPreviewItem
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.ExtendedFloatingActionButton
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.ExtendedFloatingActionButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collect_data
 import org.openforis.collectone.web.resources.web_form_menu_summary_new_record

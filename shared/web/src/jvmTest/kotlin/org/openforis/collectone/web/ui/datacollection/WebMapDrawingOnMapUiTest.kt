@@ -37,10 +37,10 @@ import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.app.ui.datacollection.SurveyMainMap
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.core.forms.serialization.XFormsXmlSerializer
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
-import org.openforis.collectone.core.forms.ui.setMapDrawingVertices
+import org.openforis.collectone.ui.MapDrawingKind
+import org.openforis.collectone.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.mapDrawingVertices
+import org.openforis.collectone.ui.setMapDrawingVertices
 import org.openforis.collectone.web.ui.WebAppState
 
 /**

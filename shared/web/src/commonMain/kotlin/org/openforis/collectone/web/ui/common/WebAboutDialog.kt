@@ -35,7 +35,7 @@ import org.openforis.collectone.app.resources.Res as AppRes
 import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.resources.app_close
 import org.openforis.collectone.app.ui.common.AboutContent
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_impact
 

@@ -69,9 +69,9 @@ import org.openforis.collectone.app.domain.model.editor.FlowEdge
 import org.openforis.collectone.app.domain.model.editor.FlowEdgeKind
 import org.openforis.collectone.app.domain.model.editor.FormFlowGraph
 import org.openforis.collectone.app.domain.model.editor.FormPreviewTarget
-import org.openforis.collectone.core.forms.ui.LocalInteractivePointerIcon
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.backdropClickable
+import org.openforis.collectone.ui.LocalInteractivePointerIcon
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.backdropClickable
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_question_here
 import org.openforis.collectone.web.resources.formeditor_collect_data

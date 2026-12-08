@@ -16,7 +16,7 @@ package org.openforis.collectone.balloon
 import openforis.collectone.v1.data.SubmissionFieldEntryDef
 import openforis.collectone.v1.forms.FormDef
 import org.openforis.collectone.core.forms.model.FinalizationResult
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormRunnerViewModel
 
 /** Outcome of submitting a form inside the KML balloon. */
 sealed interface BalloonSubmissionOutcome {

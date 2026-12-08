@@ -22,8 +22,8 @@ import org.openforis.collectone.app.domain.model.editor.EditorRelevance
 import org.openforis.collectone.app.domain.model.editor.GeometryCapture
 import org.openforis.collectone.app.domain.model.editor.MediaSource
 import org.openforis.collectone.app.domain.model.editor.RelevanceOperator
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.FormWizardStep
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormWizardStep
 
 internal fun q(key: String, conditional: Boolean = false) =
   EditorQuestion(

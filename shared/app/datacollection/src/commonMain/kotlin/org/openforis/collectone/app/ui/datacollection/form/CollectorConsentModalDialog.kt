@@ -45,11 +45,11 @@ import org.openforis.collectone.app.resources.app_consent_what_is_public_body
 import org.openforis.collectone.app.resources.app_consent_what_is_public_title
 import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlay
-import org.openforis.collectone.core.forms.ui.AlertDialogOverlayDefaultMaxWidth
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.AlertDialogOverlay
+import org.openforis.collectone.ui.AlertDialogOverlayDefaultMaxWidth
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Just-in-time informed consent dialog shown once per survey when a participant starts collecting

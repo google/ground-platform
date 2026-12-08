@@ -59,9 +59,9 @@ import org.openforis.collectone.app.resources.app_map_user_centered
 import org.openforis.collectone.app.resources.app_map_user_gps
 import org.openforis.collectone.app.resources.app_map_user_navigating
 import org.openforis.collectone.app.resources.app_place
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.map.MapColors
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.MapDrawingKind
 
 private const val CHIP_BACKGROUND_ALPHA = 0xEB / 255f
 private const val CLUSTER_BACKGROUND_ALPHA = 0xF5 / 255f

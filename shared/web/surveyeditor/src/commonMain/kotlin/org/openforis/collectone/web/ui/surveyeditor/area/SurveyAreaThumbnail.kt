@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.editor.SurveyAreaGeometry
 import org.openforis.collectone.app.ui.map.SurveyBasemaps
-import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.map.AppMap
 import org.openforis.collectone.map.CameraPosition
 import org.openforis.collectone.map.FeatureFilter
@@ -46,6 +45,7 @@ import org.openforis.collectone.map.MapFeature
 import org.openforis.collectone.map.MapInsets
 import org.openforis.collectone.map.MapLayer
 import org.openforis.collectone.map.StyleValue
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Small, static (not pan-able or zoom-able) map thumbnail showing a satellite basemap with the

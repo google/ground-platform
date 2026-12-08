@@ -62,12 +62,6 @@ import org.openforis.collectone.app.ui.common.ClosedSurveyThumbnailScrim
 import org.openforis.collectone.app.ui.common.SurveyVisibilityIcon
 import org.openforis.collectone.app.ui.common.grayscale
 import org.openforis.collectone.app.ui.map.SurveyMapThumbnail
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_available_offline
 import org.openforis.collectone.mobile.resources.mobile_download
@@ -79,6 +73,12 @@ import org.openforis.collectone.mobile.resources.mobile_survey_download_content_
 import org.openforis.collectone.mobile.resources.mobile_survey_more_options_content_description
 import org.openforis.collectone.mobile.resources.mobile_survey_open_content_description
 import org.openforis.collectone.mobile.resources.mobile_unavailable
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.OutlinedCard
 
 /**
  * Individual survey card showing:

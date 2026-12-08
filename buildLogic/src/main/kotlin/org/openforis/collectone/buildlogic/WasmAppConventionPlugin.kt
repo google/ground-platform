@@ -109,7 +109,7 @@ class WasmAppConventionPlugin : Plugin<Project> {
       tasks.withType<ProcessResources>().configureEach {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         from(repoRoot.resolve("shared/ui/src/commonMain/composeResources")) {
-          into("composeResources/org.openforis.collectone.core.forms.ui.resources")
+          into("composeResources/org.openforis.collectone.ui.resources")
         }
         // JS bridges loaded by index.html for the wasmJs actuals of shared/app/ui-common (media
         // capture)

@@ -60,7 +60,7 @@ class KoverConventionPlugin : Plugin<Project> {
         "org.openforis.collectone.app.resources.*",
         "org.openforis.collectone.web.resources.*",
         "org.openforis.collectone.mobile.resources.*",
-        "org.openforis.collectone.core.forms.ui.resources.*",
+        "org.openforis.collectone.ui.resources.*",
         "*.generated.resources.*",
         // Lambdas the Compose compiler hoists out of composables.
         "*.ComposableSingletons*",

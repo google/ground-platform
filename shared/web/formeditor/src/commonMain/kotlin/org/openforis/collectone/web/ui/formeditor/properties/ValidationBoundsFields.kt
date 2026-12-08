@@ -44,9 +44,9 @@ import org.openforis.collectone.app.domain.model.editor.isoDateToUtcMillis
 import org.openforis.collectone.app.domain.model.editor.utcMillisToIsoDate
 import org.openforis.collectone.app.domain.validation.rules.ValidationField
 import org.openforis.collectone.app.ui.text.isoDateText
-import org.openforis.collectone.core.forms.ui.controls.Checkbox
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.controls.Checkbox
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.TextButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_cancel
 import org.openforis.collectone.web.resources.formeditor_clear_field

@@ -42,7 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.OutlinedButton
 import org.openforis.collectone.web.domain.model.ImpactSummary
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.wizard_impact_adding_up

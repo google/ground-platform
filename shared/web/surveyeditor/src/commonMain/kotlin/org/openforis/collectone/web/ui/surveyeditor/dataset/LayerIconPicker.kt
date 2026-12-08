@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.map.LayerIcons
 import org.openforis.collectone.app.ui.map.contentColorOnArgb
-import org.openforis.collectone.core.forms.ui.controls.OutlinedIconToggleButton
+import org.openforis.collectone.ui.controls.OutlinedIconToggleButton
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_icon_no_icon
 import org.openforis.collectone.web.resources.surveyeditor_icon_none

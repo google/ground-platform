@@ -28,7 +28,7 @@ import org.openforis.collectone.app.domain.model.editor.EntityIdSource
 import org.openforis.collectone.app.domain.model.editor.SaveToMode
 import org.openforis.collectone.app.domain.model.message
 import org.openforis.collectone.app.domain.model.messageKey
-import org.openforis.collectone.core.forms.ui.FormUiText
+import org.openforis.collectone.ui.FormUiText
 import org.openforis.collectone.web.ui.surveyeditor.formEditorViewModel
 import org.openforis.collectone.web.ui.surveyeditor.ui
 

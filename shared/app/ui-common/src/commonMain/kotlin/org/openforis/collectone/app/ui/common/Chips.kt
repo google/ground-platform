@@ -35,8 +35,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.openforis.collectone.core.forms.ui.controls.FilterChip
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.FilterChip
+import org.openforis.collectone.ui.controls.Surface
 
 /**
  * Default maximum width of a [FlatFilterChip] before its label truncates with an ellipsis. Wide

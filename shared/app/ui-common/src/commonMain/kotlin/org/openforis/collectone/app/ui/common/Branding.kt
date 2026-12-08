@@ -60,9 +60,9 @@ import org.openforis.collectone.app.domain.model.AppBuildConfig
 import org.openforis.collectone.app.domain.model.AppEnvironment
 import org.openforis.collectone.app.resources.Res
 import org.openforis.collectone.app.resources.app_logo
-import org.openforis.collectone.core.forms.ui.AppAccentColors
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.clickable
+import org.openforis.collectone.ui.AppAccentColors
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.clickable
 
 /** Label displayed on the demo ribbon across all Mobile and Web pages. */
 const val DEMO_BADGE_TEXT = "DEMO"

@@ -62,9 +62,9 @@ import org.openforis.collectone.app.ui.common.PlatformPickResult
 import org.openforis.collectone.app.ui.common.isPlatformMediaPickerAvailable
 import org.openforis.collectone.app.ui.common.openPlatformMediaPicker
 import org.openforis.collectone.core.forms.media.MediaCapture
-import org.openforis.collectone.core.forms.ui.controls.DropdownMenuItem
-import org.openforis.collectone.core.forms.ui.controls.IconButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.DropdownMenuItem
+import org.openforis.collectone.ui.controls.IconButton
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.formeditor_add_choice_image
 import org.openforis.collectone.web.resources.formeditor_choice_color

@@ -14,7 +14,7 @@
 package org.openforis.collectone.app.ui.common
 
 import org.openforis.collectone.core.forms.media.MediaCaptureKind
-import org.openforis.collectone.core.forms.ui.MediaCaptureHandler
+import org.openforis.collectone.ui.MediaCaptureHandler
 
 /** Android captures and picks media once the app's activity attaches [AndroidMediaCaptureHost]. */
 actual val isPlatformMediaPickerAvailable: Boolean

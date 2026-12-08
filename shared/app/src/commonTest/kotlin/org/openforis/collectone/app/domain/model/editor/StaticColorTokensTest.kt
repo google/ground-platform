@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.openforis.collectone.core.forms.ui.AppStaticColors
+import org.openforis.collectone.ui.AppStaticColors
 
 /**
  * The domain stores colors as `#RRGGBB` strings, so it can't reference the Compose theme. These

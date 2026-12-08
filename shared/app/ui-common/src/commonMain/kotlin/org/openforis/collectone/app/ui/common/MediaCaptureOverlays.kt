@@ -50,8 +50,8 @@ import org.openforis.collectone.app.resources.app_media_rationale_not_now
 import org.openforis.collectone.app.resources.app_media_recording_failed
 import org.openforis.collectone.app.resources.app_media_recording_stop
 import org.openforis.collectone.app.resources.app_media_recording_title
-import org.openforis.collectone.core.forms.ui.FormUiText
-import org.openforis.collectone.core.forms.ui.controls.TextButton
+import org.openforis.collectone.ui.FormUiText
+import org.openforis.collectone.ui.controls.TextButton
 
 /** A device permission that capturing media needs. */
 enum class MediaCapturePermission {

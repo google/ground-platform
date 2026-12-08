@@ -14,10 +14,10 @@
 package org.openforis.collectone.app.ui.datacollection
 
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
-import org.openforis.collectone.core.forms.ui.mapDrawingKindOf
-import org.openforis.collectone.core.forms.ui.mapDrawingVertices
 import org.openforis.collectone.map.LatLng
+import org.openforis.collectone.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.mapDrawingKindOf
+import org.openforis.collectone.ui.mapDrawingVertices
 
 /**
  * The geometry answers held by [controller]'s form, in field order: every `geopoint` / `geotrace` /

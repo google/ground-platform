@@ -24,7 +24,7 @@ import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SubmissionViewer
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.ui.datacollection.submissions.SubmissionFullDetailsCard
-import org.openforis.collectone.core.forms.ui.AppTheme
+import org.openforis.collectone.ui.AppTheme
 
 /**
  * The cloud icon of a submission's mobile details: shown for this device's own uploads, not for

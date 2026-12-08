@@ -30,7 +30,7 @@ import org.openforis.collectone.app.domain.model.DeviceFormFactor
 import org.openforis.collectone.app.domain.model.DeviceOrientation
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.testing.takeReceivedItems
-import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
+import org.openforis.collectone.ui.WorkbenchExampleForm
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML
 import org.openforis.collectone.workbench.ui.state.WorkbenchEvent
 

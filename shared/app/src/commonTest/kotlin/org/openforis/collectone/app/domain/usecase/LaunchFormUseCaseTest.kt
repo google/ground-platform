@@ -29,7 +29,7 @@ import org.openforis.collectone.app.ui.datacollection.isEntityRefStep
 import org.openforis.collectone.app.ui.datacollection.isGeometryStep
 import org.openforis.collectone.app.ui.datacollection.prepopulateEntityReference
 import org.openforis.collectone.core.forms.engine.FormEnvironment
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
+import org.openforis.collectone.ui.FormRunnerViewModel
 
 class LaunchFormUseCaseTest {
   private val useCase = LaunchFormUseCase()

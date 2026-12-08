@@ -43,7 +43,7 @@ import org.openforis.collectone.app.ui.dashboard.DashboardExportActions
 import org.openforis.collectone.app.ui.dashboard.DashboardExportsUiState
 import org.openforis.collectone.app.ui.dashboard.DashboardTableActions
 import org.openforis.collectone.app.ui.dashboard.DashboardUiState
-import org.openforis.collectone.core.forms.ui.controls.Surface
+import org.openforis.collectone.ui.controls.Surface
 import org.openforis.collectone.web.domain.model.GroupedColumnsLayout
 import org.openforis.collectone.web.domain.model.PagedEntityTableCache
 import org.openforis.collectone.web.ui.common.table.VirtualDataTable

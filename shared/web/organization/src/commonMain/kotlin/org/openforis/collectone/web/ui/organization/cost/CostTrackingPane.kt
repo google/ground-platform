@@ -42,10 +42,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.CostTrackingCalculator
 import org.openforis.collectone.app.domain.model.QuotaTier
 import org.openforis.collectone.app.ui.common.FlatFilterChip
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedCard
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedCard
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.org_cost_budget_alerts
 import org.openforis.collectone.web.resources.org_cost_by_collector

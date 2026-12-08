@@ -67,13 +67,6 @@ import org.openforis.collectone.app.resources.app_about
 import org.openforis.collectone.app.ui.common.CloudAcaciaLogo
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
 import org.openforis.collectone.app.ui.text.nameRes
-import org.openforis.collectone.core.forms.ui.BadgeTone
-import org.openforis.collectone.core.forms.ui.LocalAppBrandFontFamily
-import org.openforis.collectone.core.forms.ui.SurfaceAlphas
-import org.openforis.collectone.core.forms.ui.TonalBadge
-import org.openforis.collectone.core.forms.ui.controls.NavigationDrawerItem
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.backdropClickable
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_brand_organization
 import org.openforis.collectone.mobile.resources.mobile_brand_product
@@ -88,6 +81,13 @@ import org.openforis.collectone.mobile.resources.mobile_drawer_tos_subtitle
 import org.openforis.collectone.mobile.resources.mobile_terms_of_service_title
 import org.openforis.collectone.mobile.resources.mobile_uploads_title
 import org.openforis.collectone.mobile.ui.navigation.MobileRoute
+import org.openforis.collectone.ui.BadgeTone
+import org.openforis.collectone.ui.LocalAppBrandFontFamily
+import org.openforis.collectone.ui.SurfaceAlphas
+import org.openforis.collectone.ui.TonalBadge
+import org.openforis.collectone.ui.controls.NavigationDrawerItem
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.backdropClickable
 
 /** Test tag of the navigation drawer's panel. */
 internal const val NAVIGATION_DRAWER_TAG = "navigation-drawer"

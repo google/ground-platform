@@ -39,11 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.ui.common.formatAppVersionBadge
-import org.openforis.collectone.core.forms.ui.controls.Button
-import org.openforis.collectone.core.forms.ui.controls.ElevatedCard
-import org.openforis.collectone.core.forms.ui.controls.OutlinedButton
-import org.openforis.collectone.core.forms.ui.controls.Surface
-import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.version.MobileUpdateStatus
 import org.openforis.collectone.mobile.resources.Res
 import org.openforis.collectone.mobile.resources.mobile_update_available_body
@@ -53,6 +48,11 @@ import org.openforis.collectone.mobile.resources.mobile_update_later
 import org.openforis.collectone.mobile.resources.mobile_update_now
 import org.openforis.collectone.mobile.resources.mobile_update_required_body
 import org.openforis.collectone.mobile.resources.mobile_update_required_title
+import org.openforis.collectone.ui.controls.Button
+import org.openforis.collectone.ui.controls.ElevatedCard
+import org.openforis.collectone.ui.controls.OutlinedButton
+import org.openforis.collectone.ui.controls.Surface
+import org.openforis.collectone.ui.controls.TextButton
 
 /** Dismissible Material 3 banner shown when the server advertises a newer mobile client version. */
 @Composable
