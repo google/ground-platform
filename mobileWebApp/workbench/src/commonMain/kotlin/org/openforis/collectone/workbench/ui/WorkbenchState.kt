@@ -123,6 +123,7 @@ private constructor(
           dataCollection.launchActiveOrDefaultFormForTesting(
             defaultEntityId = WORKBENCH_DEFAULT_ENTITY_ID
           )
+          dataCollection.acceptCollectorConsent()
         }
       }
       is WorkbenchEvent.DefaultSurveyRestored -> onboarding.openSurvey(event.surveyId)

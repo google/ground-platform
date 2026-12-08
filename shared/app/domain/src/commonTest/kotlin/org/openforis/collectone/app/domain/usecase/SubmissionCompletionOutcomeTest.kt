@@ -189,7 +189,7 @@ class SubmissionCompletionOutcomeTest {
   fun validStandaloneSubmission_returnsCompletedInSingleTransactionAndSavesMedia() {
     surveys.forms = listOf(form(targetDatasetId = ""))
 
-    val outcome = completeWithOutcome(activeFormId = "form-1", media = listOf(photo))
+    val outcome = completeWithOutcome(activeFormId = "plot-visit", media = listOf(photo))
 
     val completed = assertIs<SubmissionCompletionOutcome.Completed>(outcome)
     assertEquals(completed.result, outcome.resultOrNull())
@@ -210,7 +210,7 @@ class SubmissionCompletionOutcomeTest {
             entityStates = emptyList(),
             formRunner = null,
             customFormDef = formDef,
-            activeFormId = "form-1",
+            activeFormId = "plot-visit",
             activeEntityId = null,
             selectedEntityId = null,
             wasFormLaunchedWithoutEntity = true,

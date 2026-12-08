@@ -106,7 +106,7 @@ class SubmissionCollaboratorsTest {
 
     val resolution = runNow {
       resolver.resolve(
-        request(formRunner = runner, activeFormId = "f", launchedWithoutEntity = true)
+        request(formRunner = runner, activeFormId = "visit", launchedWithoutEntity = true)
       )
     }
 
