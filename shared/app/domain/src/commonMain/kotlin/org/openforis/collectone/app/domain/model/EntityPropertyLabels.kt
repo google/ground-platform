@@ -127,20 +127,21 @@ class EntityPropertyLabels private constructor(private val forms: List<FormQuest
       return FormQuestions(questions, questionByProperty(model))
     }
 
-    private fun questionByProperty(model: openforis.collectone.v1.forms.ModelDef?): Map<String, String> =
-      buildMap {
-        model
-          ?.entities
-          .orEmpty()
-          .flatMap { it.property_mappings }
-          .filter { it.entity_property.isNotBlank() && it.source_field_path.isNotBlank() }
-          .forEach { put(it.entity_property.trim().lowercase(), leafName(it.source_field_path)) }
-        model
-          ?.bindings
-          .orEmpty()
-          .filter { it.entity_saveto.isNotBlank() }
-          .forEach { put(it.entity_saveto.trim().lowercase(), leafName(it.field_path)) }
-      }
+    private fun questionByProperty(
+      model: openforis.collectone.v1.forms.ModelDef?
+    ): Map<String, String> = buildMap {
+      model
+        ?.entities
+        .orEmpty()
+        .flatMap { it.property_mappings }
+        .filter { it.entity_property.isNotBlank() && it.source_field_path.isNotBlank() }
+        .forEach { put(it.entity_property.trim().lowercase(), leafName(it.source_field_path)) }
+      model
+        ?.bindings
+        .orEmpty()
+        .filter { it.entity_saveto.isNotBlank() }
+        .forEach { put(it.entity_saveto.trim().lowercase(), leafName(it.field_path)) }
+    }
 
     private fun controls(components: List<ViewComponent>): List<ControlDef> =
       components.flatMap { component ->

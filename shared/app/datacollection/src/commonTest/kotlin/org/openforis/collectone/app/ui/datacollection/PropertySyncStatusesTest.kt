@@ -131,7 +131,8 @@ class PropertySyncStatusesTest {
       propertySyncStatuses(
         properties =
           mapOf("crop_type" to "coffee", "section_1/trees" to "12", "owner" to "Imported"),
-        submissions = listOf(submission("s1", SyncStatus.UPLOADING, "main_crop", "section_1/trees")),
+        submissions =
+          listOf(submission("s1", SyncStatus.UPLOADING, "main_crop", "section_1/trees")),
         formDefs = listOf(formDef),
       )
 
