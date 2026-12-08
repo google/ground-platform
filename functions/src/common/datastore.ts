@@ -274,12 +274,25 @@ export class Datastore {
     const bulkWriter = this.db_.bulkWriter();
     const collectionRef = this.db_.collection(lois(surveyId));
     let lastId: string | null = null;
+    const writes: Promise<unknown>[] = [];
     for (const loiDoc of loiDocs) {
       const docRef = collectionRef.doc();
-      bulkWriter.create(docRef, loiDoc);
+      writes.push(bulkWriter.create(docRef, loiDoc));
       lastId = docRef.id;
     }
+    // close() resolves even when writes fail, so check each one. Collect them
+    // before waiting so a failure isn't left as an unhandled rejection.
+    const results = Promise.allSettled(writes);
     await bulkWriter.close();
+    const failures = (await results).filter(
+      (result): result is PromiseRejectedResult => result.status === 'rejected'
+    );
+    if (failures.length > 0) {
+      throw new Error(
+        `Failed to store ${failures.length} of ${loiDocs.length} LOIs: ` +
+          (failures[0].reason as Error).message
+      );
+    }
     return lastId;
   }
 

@@ -82,3 +82,34 @@ describe('Datastore.updateSurveyAuditInfo()', () => {
     expect(update).not.toHaveBeenCalled();
   });
 });
+
+describe('Datastore.insertLocationsOfInterest()', () => {
+  /** A Firestore whose bulk writes succeed or fail in the given order. */
+  function firestoreWithWrites(outcomes: (Error | null)[]): Firestore {
+    let next = 0;
+    return {
+      settings: () => {},
+      collection: () => ({ doc: () => ({ id: `loi${next}` }) }),
+      bulkWriter: () => ({
+        create: () => {
+          const error = outcomes[next++];
+          return error ? Promise.reject(error) : Promise.resolve({});
+        },
+        close: () => Promise.resolve(),
+      }),
+    } as unknown as Firestore;
+  }
+
+  it('rejects, saying how many LOIs failed, when some cannot be stored', async () => {
+    const tooLarge = new Error('3 INVALID_ARGUMENT: Document too large');
+    const datastore = new Datastore(
+      firestoreWithWrites([null, tooLarge, tooLarge])
+    );
+
+    await expectAsync(
+      datastore.insertLocationsOfInterest('survey1', [{}, {}, {}])
+    ).toBeRejectedWithError(
+      'Failed to store 2 of 3 LOIs: 3 INVALID_ARGUMENT: Document too large'
+    );
+  });
+});
