@@ -48,7 +48,6 @@ internal class RecordSubmissionMutation(
         thumbnail =
           SurveyThumbnailGenerator.updateFeatures(
             existing = item.thumbnail,
-            surveyId = snapshot.surveyId,
             mapLayers = snapshot.mapLayers,
             entities = updatedEntities,
           ),

@@ -72,7 +72,7 @@ class CreateSurveyUseCase(
       thumbnailTheme =
         MapThumbnailTheme.entries[existingSurveys.size % MapThumbnailTheme.entries.size],
       entityCount = 0,
-      thumbnail = SurveyThumbnailGenerator.forNewSurvey(id),
+      thumbnail = SurveyThumbnailGenerator.forNewSurvey(),
       ownerEmail = ownerEmail,
       organizationId = organization?.id,
       state = SurveyLifecycleState.DRAFT,

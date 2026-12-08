@@ -235,17 +235,11 @@ object ProtoRecordMapper {
       geometry = GeometryMapper.toProto(poly.geometry),
     )
 
-  /**
-   * [proto], a geometry answer of a submission in [surveyId], or `null` when it has no readable
-   * geometry.
-   */
-  fun geometryPolygonFromProto(
-    proto: SubmissionGeometryPolygonDef,
-    surveyId: String,
-  ): SubmissionGeometryPolygon? {
+  /** [proto], a geometry answer of a submission, or `null` when it has no readable geometry. */
+  fun geometryPolygonFromProto(proto: SubmissionGeometryPolygonDef): SubmissionGeometryPolygon? {
     val geometry =
       proto.geometry?.let(GeometryMapper::fromProto)
-        ?: LegacySubmissionGeometry.geometryOf(proto, surveyId)
+        ?: LegacySubmissionGeometry.geometryOf(proto)
         ?: return null
     return SubmissionGeometryPolygon(
       id = proto.id,

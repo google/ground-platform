@@ -144,7 +144,9 @@ class SurveyMapViewModelIntentsTest {
       assertFalse(f.uiState.isLayersSheetOpen)
       assertTrue(f.uiState.camera.mapZoomDelta <= 3.2f)
       assertEquals(
-        selected.targetZoom - f.uiState.survey.anchor.zoom.toFloat(),
+        (selected.targetZoom - f.uiState.survey.anchor.zoom.toFloat()).coerceIn(
+          SurveyMapSession.PLACE_ZOOM_RANGE
+        ),
         f.uiState.camera.mapZoomDelta,
       )
     }

@@ -79,7 +79,7 @@ private fun applySubmissionDeltas(
     } else {
       allSubmissionsById[subProto.submission_id] = ProtoRecordMapper.submissionFromProto(subProto)
       subProto.geometry_polygons.forEach { polyProto ->
-        val poly = ProtoRecordMapper.geometryPolygonFromProto(polyProto, subProto.survey_id)
+        val poly = ProtoRecordMapper.geometryPolygonFromProto(polyProto)
         if (poly != null) allGeomsById[poly.id] = poly
       }
     }
@@ -119,7 +119,6 @@ private fun LocalStoreTransaction.refreshSurveyAfterEntityDeltas(
         if (existing.entityCount == 0 || existing.isDownloaded) geoCount else existing.entityCount,
       thumbnail =
         SurveyThumbnailGenerator.fromRuntime(
-          surveyId = surveyId,
           surveyArea = existing.surveyArea,
           mapLayers = currentLayers,
           entities = updatedEntities,

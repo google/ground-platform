@@ -45,6 +45,7 @@ import org.openforis.collectone.app.data.datasource.local.store.MutationTarget
 import org.openforis.collectone.app.data.datasource.local.store.runDirect
 import org.openforis.collectone.app.data.datasource.local.store.sampleSyncDataSource
 import org.openforis.collectone.app.data.seed.SampleDataSeeder
+import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.data.sync.OutboxRecorder
 import org.openforis.collectone.app.data.sync.Rebaser
 import org.openforis.collectone.core.geo.GeometryProtos
@@ -58,7 +59,7 @@ class GrpcSyncDataSourceTest {
   private val service = SeedUserDataService()
   private val sync = sampleSyncDataSource(service.client())
   private val store = InMemoryLocalStore()
-  private val kenyaId = SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID
+  private val kenyaId = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
 
   private fun seed() = runDirect {
     sync.seedStoreFromGrpc(

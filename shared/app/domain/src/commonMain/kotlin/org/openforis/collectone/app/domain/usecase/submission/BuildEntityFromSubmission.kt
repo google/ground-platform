@@ -20,6 +20,7 @@ import org.openforis.collectone.app.domain.model.GeospatialEntityItem
 import org.openforis.collectone.app.domain.model.MapLayerItem
 import org.openforis.collectone.app.domain.model.SubmissionFieldEntry
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
+import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.computeAgStackGeoId
 import org.openforis.collectone.app.domain.model.deriveEntitySyncStatus
@@ -92,7 +93,10 @@ internal class BuildEntityFromSubmission(
       resolveNewGeometry(
         geometryWkt = bindings.geometryWkt,
         extractedFields = extractedFields,
-        placeholderCenter = request.location.placeholderCenter(target.snapshot.surveyId),
+        placeholderCenter =
+          request.location.placeholderCenter(
+            SurveyMapAnchor.fromSurvey(survey = null, entities = target.snapshot.entities)
+          ),
       )
 
     // Workflow status (`status`, `marker-symbol`, `marker-color`) comes only from the form's

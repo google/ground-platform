@@ -55,10 +55,8 @@ internal data class SubmissionLocation(
   fun coordinatesWithoutAccuracySuffix(): String = rawCoordinates.substringBefore(" (").trim()
 
   /** Placeholder geometry center for newly created entities that did not save a geometry. */
-  fun placeholderCenter(surveyId: String): LatLng =
-    latLng
-      ?: SurveyMapAnchor.forSurvey(surveyId)
-        .toLatLng(normalizedX.toDouble(), normalizedY.toDouble())
+  fun placeholderCenter(anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT): LatLng =
+    latLng ?: anchor.toLatLng(normalizedX.toDouble(), normalizedY.toDouble())
 
   companion object {
     fun from(

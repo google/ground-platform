@@ -111,7 +111,7 @@ object SurveyEditorDerivation {
     collaborators: List<Collaborator> = emptyList(),
     ownerProfile: CachedProfile? = null,
   ): SurveyEditorDraft {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor = SurveyMapAnchor.fromSurvey(survey, entities)
     val datasets =
       mapLayers
         .map { layer -> deriveDataset(layer, entities.filter { it.layerId == layer.id }) }

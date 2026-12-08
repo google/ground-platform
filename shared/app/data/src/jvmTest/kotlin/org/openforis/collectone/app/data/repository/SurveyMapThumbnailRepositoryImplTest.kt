@@ -162,7 +162,6 @@ class SurveyMapThumbnailRepositoryImplTest {
 
     val thumb1 =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "s1",
         surveyArea = null,
         mapLayers = listOf(layer),
         entities = listOf(entity1),
@@ -179,7 +178,6 @@ class SurveyMapThumbnailRepositoryImplTest {
     // Adding a map feature produces a new image URL, invalidating the previous cache key.
     val thumb2 =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "s1",
         surveyArea = null,
         mapLayers = listOf(layer),
         entities = listOf(entity1, entity2),
@@ -233,7 +231,6 @@ class SurveyMapThumbnailRepositoryImplTest {
     }
     val thumb =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "s1",
         surveyArea = null,
         mapLayers = listOf(samplePlotsLayer()),
         entities = listOf(samplePlotEntity("p1", "Plot 1", "P-1", LatLng(-3.385, 36.682))),

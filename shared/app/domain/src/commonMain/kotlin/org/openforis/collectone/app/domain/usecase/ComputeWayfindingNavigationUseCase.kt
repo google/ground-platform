@@ -118,7 +118,7 @@ class ComputeWayfindingNavigationUseCase {
     targetNormalizedX: Float,
     targetNormalizedY: Float,
     unitSystem: MeasurementUnitSystem,
-    anchor: SurveyMapAnchor = SurveyMapAnchor.forSurvey(SurveyMapAnchor.DEFAULT_SURVEY_ID),
+    anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
   ): StraightLineVector =
     invoke(
       from = anchor.toLatLng(fromNormalizedX.toDouble(), fromNormalizedY.toDouble()),

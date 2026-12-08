@@ -33,7 +33,7 @@ import org.openforis.collectone.map.LatLng
  */
 class LegacySubmissionDecodingTest {
   private val surveyId = "00000033-6b50-51cd-ac94-baea2ea06d65"
-  private val anchor = SurveyMapAnchor.forSurvey(surveyId)
+  private val anchor = SurveyMapAnchor.DEFAULT
 
   private fun stringField(tag: Int, value: String): ByteString {
     val buffer = Buffer()
@@ -140,7 +140,7 @@ class LegacySubmissionDecodingTest {
     val polygon = SubmissionGeometryPolygonDef.ADAPTER.decode(stored)
 
     val ring =
-      (ProtoRecordMapper.geometryPolygonFromProto(polygon, surveyId)!!.geometry as Geometry.Polygon)
+      (ProtoRecordMapper.geometryPolygonFromProto(polygon)!!.geometry as Geometry.Polygon)
         .rings
         .single()
 
@@ -160,9 +160,7 @@ class LegacySubmissionDecodingTest {
 
   @Test
   fun polygonWithoutGeometry_isDropped() {
-    assertNull(
-      ProtoRecordMapper.geometryPolygonFromProto(SubmissionGeometryPolygonDef(id = "p"), surveyId)
-    )
+    assertNull(ProtoRecordMapper.geometryPolygonFromProto(SubmissionGeometryPolygonDef(id = "p")))
   }
 
   @Test

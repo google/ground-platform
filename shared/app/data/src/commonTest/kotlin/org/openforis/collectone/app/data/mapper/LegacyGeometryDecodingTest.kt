@@ -76,7 +76,7 @@ class LegacyGeometryDecodingTest {
 
   @Test
   fun labeledPolygon_keepsTheVerticesTheAppDrewAroundItsNormalizedPosition() {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor = SurveyMapAnchor.DEFAULT
     fun at(dx: Double, dy: Double) =
       anchor.toLatLng(0.28f.toDouble() + dx * 0.22, 0.32f.toDouble() + dy * 0.11)
 

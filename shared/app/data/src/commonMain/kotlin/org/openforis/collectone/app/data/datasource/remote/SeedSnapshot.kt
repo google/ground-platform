@@ -21,6 +21,7 @@ import openforis.collectone.v1.library.OrganizationLibraryRecord
 import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyOverview
+import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.app.data.datasource.local.store.LocalStoreTransaction
 import org.openforis.collectone.app.data.datasource.local.store.StoredPreferences
 import org.openforis.collectone.app.data.datasource.local.store.SurveyBase
@@ -109,7 +110,7 @@ internal fun LocalStoreTransaction.applySeedSnapshot(
   putPlaces(seed.placesResponse.places.map(ProtoRecordMapper::placeFromProto))
   putPreferences(
     StoredPreferences(
-      activeSurveyId = defaultActiveSurveyId,
+      activeSurveyId = resolveDefaultActiveSurveyId(seed, defaultActiveSurveyId),
       userSettings =
         UserSettings(
           language = "en",
@@ -121,6 +122,26 @@ internal fun LocalStoreTransaction.applySeedSnapshot(
       seedVersion = seedVersion,
     )
   )
+}
+
+private fun resolveDefaultActiveSurveyId(
+  seed: SeedSnapshot,
+  defaultActiveSurveyId: String,
+): String {
+  val liveIds =
+    seed.overviews.records.filter { it.state != SurveyState.DELETED }.map { it.survey_id }.toSet()
+  val seededIds = seed.fullSurveys.mapNotNull { it.saved.survey?.survey_id }.toSet()
+  if (defaultActiveSurveyId.isNotBlank() && defaultActiveSurveyId in (liveIds + seededIds)) {
+    return defaultActiveSurveyId
+  }
+  return seed.fullSurveys
+    .firstOrNull { it.saved.survey?.is_downloaded == true }
+    ?.saved
+    ?.survey
+    ?.survey_id
+    ?: seed.fullSurveys.firstOrNull()?.saved?.survey?.survey_id
+    ?: seed.overviews.records.firstOrNull { it.state != SurveyState.DELETED }?.survey_id
+    ?: defaultActiveSurveyId
 }
 
 /**
@@ -150,7 +171,7 @@ private fun LocalStoreTransaction.putSeededSurvey(
   val standaloneSubs = domainSubs.filter { it.entityId.isBlank() }
   val geometries = surveySubs.flatMap { sub ->
     sub.geometry_polygons.mapNotNull {
-      ProtoRecordMapper.geometryPolygonFromProto(it, sub.survey_id)
+      ProtoRecordMapper.geometryPolygonFromProto(it)
     }
   }
   val generatedDatasetIds = ProtoSurveyMapper.generatedDatasetIds(surveyDef)

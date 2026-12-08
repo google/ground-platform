@@ -239,13 +239,11 @@ object SurveyOverviewMapper {
     val thumbnail =
       if (entities.isEmpty() && overview.thumbnail_features.isNotEmpty()) {
         SurveyThumbnailGenerator.fromOverviewFeatures(
-          surveyId = overview.survey_id,
           surveyArea = surveyArea,
           features = thumbnailFeaturesFromOverviewProto(overview.thumbnail_features),
         )
       } else {
         SurveyThumbnailGenerator.fromRuntime(
-          surveyId = overview.survey_id,
           surveyArea = surveyArea,
           mapLayers = mapLayers,
           entities = entities,

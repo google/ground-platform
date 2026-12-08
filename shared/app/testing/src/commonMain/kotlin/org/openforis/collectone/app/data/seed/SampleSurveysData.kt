@@ -24,6 +24,7 @@ import org.openforis.collectone.core.forms.ui.WorkbenchExampleForm
  * into the Kotlin gRPC backend service).
  */
 object SampleSurveysData {
+  const val DEFAULT_ACTIVE_SURVEY_ID = BackendStaticSurveysData.DEFAULT_ACTIVE_SURVEY_ID
   const val CLOSED_SURVEY_ID = BackendStaticSurveysData.CLOSED_SURVEY_ID
   const val CLOSED_SURVEY_CLOSED_AT = BackendStaticSurveysData.CLOSED_SURVEY_CLOSED_AT
 

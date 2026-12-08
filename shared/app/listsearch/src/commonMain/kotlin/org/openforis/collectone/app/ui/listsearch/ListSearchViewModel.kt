@@ -110,7 +110,10 @@ class ListSearchViewModel(
 
     /** The longitude and latitude the active survey's map centers on. */
     val center: Pair<Double, Double>
-      get() = SurveyMapAnchor.forSurvey(activeSurveyId).center.let { it.longitude to it.latitude }
+      get() =
+        SurveyMapAnchor.fromSurvey(activeSurvey, content.entities).center.let {
+          it.longitude to it.latitude
+        }
   }
 
   /** Session (non-persisted, except the query and status filter) state. */

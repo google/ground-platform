@@ -82,7 +82,7 @@ class GeospatialEntityStatusTest {
           entity(emptyMap()).copy(id = "c"),
           entity(mapOf("status" to "")).copy(id = "d"),
         )
-        .toClusterFeatures(SurveyMapAnchor.forSurvey(""))
+        .toClusterFeatures(SurveyMapAnchor.DEFAULT)
     val cluster =
       MapFeatureCluster(
         id = "cluster",

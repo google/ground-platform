@@ -22,7 +22,7 @@ import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.map.LatLng
 
 class PlacesResponseMapperTest {
-  private val near = SurveyMapAnchor.forSurvey(SurveyMapAnchor.DEFAULT_SURVEY_ID)
+  private val near = SurveyMapAnchor.DEFAULT
 
   @Test
   fun map_readsMapboxGeocodingFeatures() {

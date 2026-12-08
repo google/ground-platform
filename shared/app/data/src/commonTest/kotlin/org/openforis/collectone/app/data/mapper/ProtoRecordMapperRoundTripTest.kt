@@ -229,7 +229,7 @@ class ProtoRecordMapperRoundTripTest {
 
     val proto = ProtoRecordMapper.geometryPolygonToProto(polygon)
 
-    assertEquals(polygon, ProtoRecordMapper.geometryPolygonFromProto(proto, surveyId = "survey-1"))
+    assertEquals(polygon, ProtoRecordMapper.geometryPolygonFromProto(proto))
   }
 
   @Test

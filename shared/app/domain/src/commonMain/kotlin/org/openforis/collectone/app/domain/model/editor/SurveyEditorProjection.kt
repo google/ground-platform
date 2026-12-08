@@ -56,7 +56,9 @@ object SurveyEditorProjection {
     mapLayers: List<MapLayerItem>,
     entities: List<GeospatialEntityItem>,
   ): ProjectedSurveyData {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor =
+      draft.details.surveyArea?.let(SurveyMapAnchor::fromSurveyArea)
+        ?: SurveyMapAnchor.fromSurvey(survey = null, entities = entities)
     val layersByKey = projectLayers(draft, mapLayers)
     return ProjectedSurveyData(
       forms = projectForms(draft, forms),

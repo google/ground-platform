@@ -40,7 +40,6 @@ class MapboxStaticImagesTest {
       )
     val aoiOnlyThumb =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "para-aoi-only",
         surveyArea = SurveyArea(name = "Pará Islands", parts = listOf(denseParaRing(), secondRing)),
         mapLayers = emptyList(),
         entities = emptyList(),
@@ -143,7 +142,6 @@ class MapboxStaticImagesTest {
         )
       }
     return SurveyThumbnailGenerator.fromOverviewFeatures(
-      surveyId = "para-features",
       surveyArea = SurveyArea(name = "Pará Reserve", parts = listOf(aoiRing)),
       features =
         listOf(
@@ -299,7 +297,6 @@ class MapboxStaticImagesTest {
     }
     val thumbnail =
       SurveyThumbnailGenerator.fromOverviewFeatures(
-        surveyId = "grid-survey",
         surveyArea = null,
         features = gridPlots,
       )

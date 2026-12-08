@@ -53,12 +53,6 @@ object ProtoSurveyMapper {
    */
   private const val PRIMARY_FORM_PROTO_ID = "__primary_form__"
 
-  private val LEGACY_SEED_SURVEY_IDS =
-    setOf(
-      "00000032-8d62-5717-8074-f4917e0cd76d",
-      "00000033-6b50-51cd-ac94-baea2ea06d65",
-    )
-
   /**
    * Builds the survey's definition and access list from its stored projections. When an
    * [editorDraft] is given, its details (area, languages, purposes, sharing, extra datasets) win
@@ -216,10 +210,6 @@ object ProtoSurveyMapper {
    */
   fun formsFromProto(surveyDef: SurveyDef): List<FormPreviewItem> {
     val formsById = surveyDef.forms.associateBy { it.form_id }
-    val unmigratedSeed =
-      surveyDef.record_version <= 5L &&
-        surveyDef.survey_id in LEGACY_SEED_SURVEY_IDS &&
-        surveyDef.form_launch_configs.none { it.open_in_google_earth }
     return surveyDef.form_launch_configs.map { lc ->
       val formDef = formsById[lc.form_id]
       val availability = SurveyLifecycleMapper.formAvailabilityFromProto(lc.availability)
@@ -227,8 +217,7 @@ object ProtoSurveyMapper {
         (formDef != null && hasEntitySelectQuestionInFormDef(formDef)) ||
           (lc.requires_entity && lc.target_entity_dataset_id.isNotBlank())
       val openInEarth =
-        (lc.open_in_google_earth ||
-          (unmigratedSeed && lc.requires_entity && lc.target_entity_dataset_id.isNotBlank())) &&
+        lc.open_in_google_earth &&
           availability.includesWeb &&
           lc.requires_entity &&
           lc.target_entity_dataset_id.isNotBlank()

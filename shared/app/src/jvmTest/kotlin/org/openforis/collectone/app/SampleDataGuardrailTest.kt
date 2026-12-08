@@ -18,25 +18,25 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.seed.SampleEntitiesData
+import org.openforis.collectone.app.data.seed.SampleMapLayersData
+import org.openforis.collectone.app.data.seed.SampleMutationsData
 import org.openforis.collectone.app.data.seed.SampleOrganizationsData
+import org.openforis.collectone.app.data.seed.SampleSubmissionsData
 import org.openforis.collectone.app.data.seed.SampleSurveysData
 
 /**
  * Guards the server as the single source of sample data: the sample datasets are test fixtures
  * (`shared/app/testing`), so production code must not reference fixture objects or hardcode sample
- * survey, form, organization, or entity IDs.
+ * survey, form, organization, entity, submission, mutation, or map layer IDs.
  *
  * Scans every production Kotlin source set (`src/main/kotlin` and `src/<platform>Main/kotlin`)
- * across the repository (including `shared/app`, `shared/web` and their submodules,
- * `shared/mobile`, `androidApp`, `webApp`, `mobileWebApp`, `balloonFormApp`, and
- * `server/src/main`), excluding `testing`, `ui-testing`, `buildLogic`, and `mobileWebApp/workbench`
- * sample fixtures. Comment lines are ignored.
+ * across the repository (including `shared/core`, `shared/ui`, `shared/map`, `shared/app`,
+ * `shared/web` and their submodules, `shared/mobile`, `androidApp`, `webApp`, `mobileWebApp`,
+ * `balloonFormApp`, and `server/src/main`), excluding `testing`, `ui-testing`, `buildLogic`, and
+ * `mobileWebApp/workbench` sample fixtures. Comment lines are ignored.
  *
  * The synthetic platform-wide `All users` organization (`isSynthetic == true`) is excluded because
  * it is a real runtime singleton rather than sample data.
- *
- * Existing production hits live in [sampleIdAllowlist], which is shrink-only: removing a hardcoded
- * sample ID must also remove its entry so it cannot quietly return.
  */
 class SampleDataGuardrailTest {
   private val projectRoot: File =
@@ -46,7 +46,9 @@ class SampleDataGuardrailTest {
   private val sampleSurveys = SampleSurveysData.defaultSampleSurveys()
 
   private val sampleSurveyIds: Set<String> =
-    sampleSurveys.map { it.id }.toSet() + SampleSurveysData.CLOSED_SURVEY_ID
+    sampleSurveys.map { it.id }.toSet() +
+      SampleSurveysData.CLOSED_SURVEY_ID +
+      SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
 
   private val sampleFormIds: Set<String> =
     (SampleSurveysData.defaultForms() +
@@ -60,14 +62,36 @@ class SampleDataGuardrailTest {
       .map { it.id }
       .toSet()
 
-  private val sampleEntityIds: Set<String> =
-    (SampleEntitiesData.defaultGeospatialEntities() +
-        sampleSurveys.flatMap { SampleEntitiesData.entitiesForSurvey(it.id) })
+  private val sampleEntities =
+    SampleEntitiesData.defaultGeospatialEntities() +
+      sampleSurveys.flatMap { SampleEntitiesData.entitiesForSurvey(it.id) }
+
+  private val sampleEntityIds: Set<String> = sampleEntities.map { it.id }.toSet()
+
+  private val sampleSubmissionIds: Set<String> =
+    (sampleEntities.flatMap { it.submissions } +
+        sampleSurveys.flatMap { SampleSubmissionsData.standaloneSubmissionsForSurvey(it.id) })
       .map { it.id }
       .toSet()
 
+  private val sampleMutationIds: Set<String> =
+    SampleMutationsData.defaultMutations().map { it.id }.toSet()
+
+  private val sampleMapLayerIds: Set<String> =
+    sampleSurveys
+      .flatMap { SampleMapLayersData.mapLayersForSurvey(it.id) }
+      .map { it.id }
+      .filter { UUID_PATTERN.matches(it) }
+      .toSet()
+
   private val allSampleIds: Set<String> =
-    sampleSurveyIds + sampleFormIds + sampleOrganizationIds + sampleEntityIds
+    sampleSurveyIds +
+      sampleFormIds +
+      sampleOrganizationIds +
+      sampleEntityIds +
+      sampleSubmissionIds +
+      sampleMutationIds +
+      sampleMapLayerIds
 
   private fun productionKotlinFiles(): List<File> =
     projectRoot
@@ -139,6 +163,14 @@ class SampleDataGuardrailTest {
       "Expected sample organizations in fixtures: $sampleOrganizationIds",
     )
     assertTrue(sampleEntityIds.size >= 2, "Expected sample entities in fixtures: $sampleEntityIds")
+    assertTrue(
+      sampleSubmissionIds.size >= 2,
+      "Expected sample submissions in fixtures: $sampleSubmissionIds",
+    )
+    assertTrue(
+      sampleMutationIds.size >= 2,
+      "Expected sample mutations in fixtures: $sampleMutationIds",
+    )
 
     val paths = productionKotlinFiles().map { it.relativeTo(projectRoot).invariantSeparatorsPath }
     EXPECTED_MODULE_PREFIXES.forEach { prefix ->
@@ -162,45 +194,15 @@ class SampleDataGuardrailTest {
 
   @Test
   fun mainCodeDoesNotHardcodeSampleIds() {
-    val unexpected = (hardcodedSampleIdHits() - sampleIdAllowlist).sorted()
+    val offenders = hardcodedSampleIdHits().sorted()
     assertEquals(
       emptyList(),
-      unexpected,
-      "Main code hardcodes sample survey/form/organization/entity IDs; read data from the store " +
-        "instead:\n" +
-        unexpected.joinToString("\n"),
+      offenders,
+      "Main code hardcodes sample survey/form/organization/entity/submission/mutation/layer IDs; " +
+        "read data from the store instead:\n" +
+        offenders.joinToString("\n"),
     )
   }
-
-  @Test
-  fun allowlistHasNoStaleEntries() {
-    val stale = (sampleIdAllowlist - hardcodedSampleIdHits()).sorted()
-    assertEquals(
-      emptyList(),
-      stale,
-      "Remove these entries from SampleDataGuardrailTest allowlist:\n" + stale.joinToString("\n"),
-    )
-  }
-
-  /** Existing production hardcoded sample IDs, keyed `path/to/File.kt: <id>`. Shrink-only. */
-  private val sampleIdAllowlist: Set<String> =
-    setOf(
-      // Legacy seed survey compatibility lists.
-      "server/src/main/kotlin/org/openforis/collectone/server/service/SurveyKmlExporter.kt: 00000032-8d62-5717-8074-f4917e0cd76d",
-      "server/src/main/kotlin/org/openforis/collectone/server/service/SurveyKmlExporter.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
-      "shared/app/data/src/commonMain/kotlin/org/openforis/collectone/app/data/mapper/survey/ProtoSurveyMapper.kt: 00000032-8d62-5717-8074-f4917e0cd76d",
-      "shared/app/data/src/commonMain/kotlin/org/openforis/collectone/app/data/mapper/survey/ProtoSurveyMapper.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
-      // Default active survey opened on initial seed pull.
-      "shared/app/data/src/commonMain/kotlin/org/openforis/collectone/app/data/seed/SampleDataSeeder.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
-      // Fallback normalized map anchors keyed by sample survey ID.
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000031-ffc6-5c8e-934c-d14ec07533ad",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000032-8d62-5717-8074-f4917e0cd76d",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000033-6b50-51cd-ac94-baea2ea06d65",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000034-c088-5ab9-8b98-e6bccb3dca71",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000035-caf4-571e-b907-f506f92666ab",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000036-1a1c-5c51-997f-28b67d813aa3",
-      "shared/app/domain/src/commonMain/kotlin/org/openforis/collectone/app/domain/model/SurveyMapAnchor.kt: 00000037-7e4a-5b2c-9d18-3f8a61c4e902",
-    )
 
   private companion object {
     val IGNORED_DIRS = setOf(".git", ".gradle", ".idea", ".kotlin", "build", "node_modules")
@@ -209,6 +211,9 @@ class SampleDataGuardrailTest {
 
     val EXPECTED_MODULE_PREFIXES =
       listOf(
+        "shared/core/",
+        "shared/ui/",
+        "shared/map/",
         "shared/app/",
         "shared/web/",
         "shared/mobile/",
@@ -221,9 +226,15 @@ class SampleDataGuardrailTest {
 
     val PRODUCTION_SOURCE_SET = Regex("""(^|/)src/(main|[A-Za-z]+Main)/kotlin/""")
 
+    val UUID_PATTERN =
+      Regex(
+        """[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}""",
+        RegexOption.IGNORE_CASE,
+      )
+
     val SAMPLE_FIXTURE_OBJECT =
       Regex(
-        """\b(Sample(Surveys|Organizations|Entities|Submissions|MapLayers|Library|Mutations|Places|SurveyEditor)Data|SurveyEditorSampleData|BackendStatic\w+Data)\b"""
+        """\b(Sample(Surveys|Organizations|Entities|Submissions|MapLayers|Library|Mutations|Places|SurveyEditor|DataFixtures|FallbackForms|FormChoiceQuestions)(Data)?|SurveyEditorSampleData|MekongDeltaSampleData|GlobalLibrarySeedData|UserDataSeedGenerator|BackendStatic\w+Data)\b"""
       )
 
     fun stripComments(source: String): String {

@@ -34,6 +34,9 @@ object BackendStaticSurveysData {
    * XForms definition) plus a remote undownloaded survey for offline download testing. Each is
    * owned by a person and optionally belongs to an organization ([SampleOrganizationsData]).
    */
+  /** The default sample survey opened by sample fixtures (Kenya Coffee showcase). */
+  const val DEFAULT_ACTIVE_SURVEY_ID = "00000033-6b50-51cd-ac94-baea2ea06d65"
+
   /** The sample survey that's already closed (its outcome question is due). */
   const val CLOSED_SURVEY_ID = "00000032-8d62-5717-8074-f4917e0cd76d"
 
@@ -141,7 +144,6 @@ object BackendStaticSurveysData {
           imagerySourceIds = imageryIds,
           thumbnail =
             SurveyThumbnailGenerator.fromRuntime(
-              surveyId = survey.id,
               surveyArea = survey.surveyArea,
               mapLayers = BackendStaticMapLayersData.mapLayersForSurvey(survey.id),
               entities = BackendStaticEntitiesData.entitiesForSurvey(survey.id),

@@ -35,7 +35,6 @@ class MapboxPlacesDataSource(
   private var inFlight: Job? = null
 
   fun searchPlaces(
-    surveyId: String,
     query: String,
     defaultRegionSubtitle: String,
     centerLongitude: Double,
@@ -47,8 +46,12 @@ class MapboxPlacesDataSource(
       onResults(emptyList())
       return
     }
-    val base = SurveyMapAnchor.forSurvey(surveyId)
-    val near = base.copy(center = LatLng(centerLatitude, centerLongitude))
+    val near =
+      SurveyMapAnchor(
+        center = LatLng(centerLatitude, centerLongitude),
+        zoom = SurveyMapAnchor.DEFAULT_ZOOM,
+        label = "",
+      )
     inFlight = scope.launch { onResults(geocoder.search(query, near, defaultRegionSubtitle)) }
   }
 }

@@ -182,7 +182,7 @@ internal fun GeospatialEntityItem.lngLatOr(anchor: SurveyMapAnchor): Pair<Double
 data class SurveyMapDataState(
   val activeSurveyId: String = "",
   /** Where the active survey sits on the map, for the map content builders. */
-  val anchor: SurveyMapAnchor = SurveyMapAnchor.forSurvey(""),
+  val anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
   /** The active survey's location label (e.g. `"Nyeri County, Kenya"`), for place search. */
   val surveyLocationLabel: String = "",
   /** Name of the active survey's organization (never the synthetic `"All users"` one). */

@@ -290,15 +290,11 @@ internal class SurveyKmlExporter(private val store: UserDataStore) {
         )
       }
     }
-    val unmigratedSeed =
-      surveyDef.record_version <= 5L &&
-        surveyDef.survey_id in LEGACY_SEED_SURVEY_IDS &&
-        configs.none { it.open_in_google_earth }
     val chosen = configs.filter { lc ->
       lc.includesWeb() &&
         lc.requires_entity &&
         lc.target_entity_dataset_id == datasetId &&
-        (lc.open_in_google_earth || unmigratedSeed)
+        lc.open_in_google_earth
     }
     return chosen.mapNotNull { lc ->
       val formDef =
@@ -390,10 +386,5 @@ internal class SurveyKmlExporter(private val store: UserDataStore) {
 
   private companion object {
     const val PRIMARY_FORM_PROTO_ID = "__primary_form__"
-    val LEGACY_SEED_SURVEY_IDS =
-      setOf(
-        "00000032-8d62-5717-8074-f4917e0cd76d",
-        "00000033-6b50-51cd-ac94-baea2ea06d65",
-      )
   }
 }

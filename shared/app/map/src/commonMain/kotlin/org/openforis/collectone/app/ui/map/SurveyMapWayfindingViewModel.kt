@@ -38,6 +38,7 @@ import org.openforis.collectone.app.domain.model.SubmissionGeometryPolygon
 import org.openforis.collectone.app.domain.model.SubmissionPreviewItem
 import org.openforis.collectone.app.domain.model.SurveyMapAnchor
 import org.openforis.collectone.app.domain.model.SurveyPlaceItem
+import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.showingLayerOf
 import org.openforis.collectone.app.domain.repository.LocationRepository
 import org.openforis.collectone.app.domain.repository.NavigationRepository
@@ -62,12 +63,16 @@ import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
 import org.openforis.collectone.map.LatLng as MapLatLng
 
 private data class WayfindingData(
+  val surveys: List<SurveyPreviewItem> = emptyList(),
   val activeSurveyId: String = "",
   val content: SurveyContent = SurveyContent(),
   val unitSystem: MeasurementUnitSystem = MeasurementUnitSystem.METRIC,
 ) {
+  val activeSurvey: SurveyPreviewItem?
+    get() = surveys.firstOrNull { it.id == activeSurveyId } ?: surveys.firstOrNull()
+
   val anchor: SurveyMapAnchor
-    get() = SurveyMapAnchor.forSurvey(activeSurveyId)
+    get() = SurveyMapAnchor.fromSurvey(activeSurvey, content.entities)
 
   val allSubmissions: List<SubmissionPreviewItem>
     get() = content.entities.flatMap { it.submissions } + content.standaloneSubmissions
@@ -90,14 +95,16 @@ class SurveyMapWayfindingViewModel(
 
   private val data: StateFlow<WayfindingData> =
     combine(
+        surveyRepository.observeSurveys(),
         surveyRepository.observeActiveSurveyId().flatMapLatest { id ->
           surveyRepository.observeSurveyContent(id).flatMapLatest { content ->
             flowOf(id to content)
           }
         },
         settingsRepository.observeUserSettings(),
-      ) { (activeId, content), settings ->
+      ) { surveys, (activeId, content), settings ->
         WayfindingData(
+          surveys = surveys,
           activeSurveyId = activeId,
           content = content,
           unitSystem = settings.measurementUnits,

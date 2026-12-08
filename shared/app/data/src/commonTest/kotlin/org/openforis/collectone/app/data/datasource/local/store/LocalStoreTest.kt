@@ -81,11 +81,11 @@ abstract class LocalStoreContractTest {
           )
           assertNotNull(surveyConfig(survey.id)!!.primaryForm)
         }
-        assertEquals(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID, preferences().activeSurveyId)
+        assertEquals(surveys.first { it.isDownloaded }.id, preferences().activeSurveyId)
         assertEquals(SampleDataSeeder.SEED_VERSION, preferences().seedVersion)
-        val kenyaDraft = surveyEditorDraft(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID)!!
+        val kenyaDraft = surveyEditorDraft(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID)!!
         assertEquals(
-          forms(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID).map { it.id },
+          forms(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID).map { it.id },
           kenyaDraft.forms.map { it.form.formId },
         )
         assertEquals(SampleSurveyEditorData.kenyaSharing(), kenyaDraft.sharing)
@@ -165,7 +165,7 @@ abstract class LocalStoreContractTest {
   @Test
   fun entities_storeSubmissionsSeparatelyAndJoinOnRead() {
     val store = seededStore()
-    val surveyId = SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID
+    val surveyId = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
     runNow {
       store.transaction {
         val entity = entities(surveyId).first { it.submissions.isNotEmpty() }
@@ -210,7 +210,7 @@ abstract class LocalStoreContractTest {
   @Test
   fun surveyEdits_surviveSwitchingActiveSurvey() {
     val store = seededStore()
-    val kenya = SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID
+    val kenya = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
     runNow {
       store.transaction {
         deleteEntity(kenya, entities(kenya).first().id)
@@ -229,7 +229,7 @@ abstract class LocalStoreContractTest {
     runNow {
       store.transaction {
         assertTrue(surveys().isEmpty())
-        assertNull(surveyConfig(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID))
+        assertNull(surveyConfig(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID))
       }
     }
   }
@@ -257,7 +257,7 @@ abstract class LocalStoreContractTest {
     assertEquals(draft, runNow { store.observeSurveyEditorDraft(forest).first() })
     val kenyaDraft =
       runNow {
-        store.transaction { surveyEditorDraft(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID) }
+        store.transaction { surveyEditorDraft(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID) }
       }!!
     assertTrue(
       kenyaDraft.datasets.any { it.id == SampleSurveyEditorData.farmers().id },
@@ -406,7 +406,7 @@ class LocalStoreTest : LocalStoreContractTest() {
             combine(store.observeEntities(id), store.observeForms(id)) { e, _ -> e.size }
           }
           .stateIn(scope, SharingStarted.Eagerly, -1)
-      val kenya = SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID
+      val kenya = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID
       assertEquals(SampleEntitiesData.entitiesForSurvey(kenya).size, activeEntityCount.value)
 
       runNow { store.transaction { deleteEntity(kenya, entities(kenya).first().id) } }

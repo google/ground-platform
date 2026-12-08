@@ -56,7 +56,7 @@ internal data class SurveyMapData(
   val savedImagery: SavedImagery = SavedImagery(),
 ) {
   val anchor: SurveyMapAnchor
-    get() = SurveyMapAnchor.forSurvey(activeSurveyId)
+    get() = SurveyMapAnchor.fromSurvey(activeSurvey, entities)
 
   /** The active survey, or the first one while the active ID is unknown or stale. */
   val activeSurvey: SurveyPreviewItem?

@@ -48,11 +48,14 @@ internal object LegacySubmissionGeometry {
    * Where a legacy [record] was recorded: its normalized position in its survey's map frame, else
    * the coordinates its label starts with, else `null`.
    */
-  fun locationOf(record: SubmissionRecord): LatLng? {
+  fun locationOf(
+    record: SubmissionRecord,
+    anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
+  ): LatLng? {
     val x = ReservedFields.float(record.unknownFields, SUBMISSION_NORMALIZED_X)
     val y = ReservedFields.float(record.unknownFields, SUBMISSION_NORMALIZED_Y)
     if (x != null && y != null) {
-      return SurveyMapAnchor.forSurvey(record.survey_id).toLatLng(x.toDouble(), y.toDouble())
+      return anchor.toLatLng(x.toDouble(), y.toDouble())
     }
     return parseCoordinates(
       ReservedFields.string(record.unknownFields, SUBMISSION_COORDINATES_LABEL)
@@ -63,13 +66,15 @@ internal object LegacySubmissionGeometry {
    * The rectangle a legacy [polygon] of a submission in [surveyId] covered on the survey's map, or
    * `null` when it has none.
    */
-  fun geometryOf(polygon: SubmissionGeometryPolygonDef, surveyId: String): Geometry? {
+  fun geometryOf(
+    polygon: SubmissionGeometryPolygonDef,
+    anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
+  ): Geometry? {
     val fields = polygon.unknownFields
     val width = ReservedFields.float(fields, POLYGON_WIDTH_FRACTION) ?: return null
     val height = ReservedFields.float(fields, POLYGON_HEIGHT_FRACTION) ?: return null
     val centerX = (ReservedFields.float(fields, POLYGON_NORMALIZED_X) ?: 0f).toDouble()
     val centerY = (ReservedFields.float(fields, POLYGON_NORMALIZED_Y) ?: 0f).toDouble()
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
     val left = centerX - width / 2.0
     val right = centerX + width / 2.0
     val top = centerY - height / 2.0

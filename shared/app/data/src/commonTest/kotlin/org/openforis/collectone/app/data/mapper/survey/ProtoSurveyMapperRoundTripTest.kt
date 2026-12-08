@@ -120,7 +120,6 @@ class ProtoSurveyMapperRoundTripTest {
       // Thumbnails are derived on read from the survey's area, layers, and entities.
       thumbnail =
         SurveyThumbnailGenerator.fromRuntime(
-          surveyId = "survey-1",
           surveyArea = surveyArea,
           mapLayers = mapLayers,
           entities = emptyList(),

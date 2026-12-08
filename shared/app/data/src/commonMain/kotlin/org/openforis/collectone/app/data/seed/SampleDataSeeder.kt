@@ -30,6 +30,7 @@ import org.openforis.collectone.app.data.datasource.remote.GrpcSyncDataSource
 class SampleDataSeeder(
   private val store: LocalStore,
   private val syncDataSource: GrpcSyncDataSource?,
+  private val defaultActiveSurveyId: String = "",
 ) {
   private val seedMutex = Mutex()
 
@@ -41,7 +42,7 @@ class SampleDataSeeder(
       if (currentVersion != SEED_VERSION) {
         syncDataSource.seedStoreFromGrpc(
           store = store,
-          defaultActiveSurveyId = DEFAULT_ACTIVE_SURVEY_ID,
+          defaultActiveSurveyId = defaultActiveSurveyId,
           seedVersion = SEED_VERSION,
         )
       }
@@ -51,12 +52,13 @@ class SampleDataSeeder(
   /** Deletes everything in the store, then pulls the initial state again if a service is set. */
   suspend fun reset() {
     seedMutex.withLock {
+      val previousActiveSurveyId = store.transaction { preferences().activeSurveyId }
       store.clear()
       val syncDataSource = syncDataSource ?: return
       syncDataSource.resetSyncTokens()
       syncDataSource.seedStoreFromGrpc(
         store = store,
-        defaultActiveSurveyId = DEFAULT_ACTIVE_SURVEY_ID,
+        defaultActiveSurveyId = defaultActiveSurveyId.ifBlank { previousActiveSurveyId },
         seedVersion = SEED_VERSION,
       )
     }
@@ -65,8 +67,5 @@ class SampleDataSeeder(
   companion object {
     /** Bump when the seed data changes shape, so existing stores are reseeded. */
     const val SEED_VERSION: Int = 23
-
-    /** Survey opened by default on first launch. */
-    const val DEFAULT_ACTIVE_SURVEY_ID: String = "00000033-6b50-51cd-ac94-baea2ea06d65"
   }
 }

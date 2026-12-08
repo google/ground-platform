@@ -14,14 +14,16 @@
 package org.openforis.collectone.app.domain.model
 
 import kotlin.math.round
+import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.map.LatLng
 
 /**
- * Where a sample survey sits on the real map: the frame of the map session's normalized survey
- * coordinates (`nx`, `ny` in `[0, 1]`, `y` down), in which the camera, the simulated GPS position,
- * clustering, and wayfinding work. Map features are stored in WGS 84 and projected into it.
+ * Where a survey sits on the real map: the frame of the map session's normalized survey coordinates
+ * (`nx`, `ny` in `[0, 1]`, `y` down), in which the camera, the simulated GPS position, clustering,
+ * and wayfinding work. Map features are stored in WGS 84 and projected into it.
  *
- * This table is the single source of survey positions.
+ * Derived at runtime from the survey's [SurveyArea] or its feature geometries, falling back to
+ * [DEFAULT] when neither is available.
  */
 data class SurveyMapAnchor(val center: LatLng, val zoom: Double, val label: String) {
   /** Geographic position of normalized survey coordinates. */
@@ -49,31 +51,47 @@ data class SurveyMapAnchor(val center: LatLng, val zoom: Double, val label: Stri
     /** Degrees of latitude covered by the normalized `[0, 1]` survey height. */
     const val SPAN_LATITUDE = 0.018
 
-    const val DEFAULT_SURVEY_ID = "00000033-6b50-51cd-ac94-baea2ea06d65"
+    /** Default zoom level matching the [SPAN_LONGITUDE] × [SPAN_LATITUDE] normalized map frame. */
+    const val DEFAULT_ZOOM = 15.3
 
-    private val anchors: Map<String, SurveyMapAnchor> =
-      mapOf(
-        "00000036-1a1c-5c51-997f-28b67d813aa3" to
-          anchor(-0.4188, 36.9498, 15.3, "Nyeri Land Use 0.42°S, 36.95°E"),
-        "00000034-c088-5ab9-8b98-e6bccb3dca71" to
-          anchor(-0.4192, 36.9506, 15.4, "Aberdare Sample Plots 0.42°S, 36.95°E"),
-        "00000031-ffc6-5c8e-934c-d14ec07533ad" to
-          anchor(-0.4195, 36.9510, 15.3, "Mt. Kenya EUDR Plots 0.42°S, 36.95°E"),
-        "00000032-8d62-5717-8074-f4917e0cd76d" to
-          anchor(-0.4190, 36.9502, 15.3, "Nyeri Household Panel 0.42°S, 36.95°E"),
-        DEFAULT_SURVEY_ID to anchor(-0.4198, 36.9512, 15.3, "Nyeri 0.42°S, 36.95°E"),
-        "00000037-7e4a-5b2c-9d18-3f8a61c4e902" to
-          anchor(-2.2136, 113.9213, 15.1, "Sebangau Peatland 2.21°S, 113.92°E"),
-        "00000035-caf4-571e-b907-f506f92666ab" to
-          anchor(-2.3333, 34.8328, 14.8, "Serengeti 2.33°S, 34.83°E"),
-      )
+    /** Neutral fallback anchor when a survey has neither a [SurveyArea] nor feature geometry. */
+    val DEFAULT: SurveyMapAnchor =
+      SurveyMapAnchor(center = LatLng(0.0, 0.0), zoom = DEFAULT_ZOOM, label = "")
 
-    /** Anchor for [surveyId], falling back to the default survey's. */
-    fun forSurvey(surveyId: String): SurveyMapAnchor =
-      anchors[surveyId] ?: anchors.getValue(DEFAULT_SURVEY_ID)
+    /** Derives an anchor from [surveyArea], falling back to [DEFAULT] when absent. */
+    fun fromSurveyArea(surveyArea: SurveyArea?, label: String = ""): SurveyMapAnchor =
+      if (surveyArea != null) {
+        SurveyMapAnchor(
+          center = surveyArea.center,
+          zoom = DEFAULT_ZOOM,
+          label = label.ifBlank { surveyArea.name },
+        )
+      } else {
+        if (label.isNotBlank()) DEFAULT.copy(label = label) else DEFAULT
+      }
 
-    private fun anchor(lat: Double, lng: Double, zoom: Double, label: String) =
-      SurveyMapAnchor(LatLng(lat, lng), zoom, label)
+    /**
+     * Derives an anchor from [survey]'s [SurveyArea], else the centroid of [entities]' WGS 84
+     * geometries, else [DEFAULT].
+     */
+    fun fromSurvey(
+      survey: SurveyPreviewItem?,
+      entities: List<GeospatialEntityItem> = emptyList(),
+    ): SurveyMapAnchor {
+      survey?.surveyArea?.let {
+        return fromSurveyArea(it, label = survey.location)
+      }
+      val points = entities.mapNotNull { it.position }
+      if (points.isNotEmpty()) {
+        return SurveyMapAnchor(
+          center =
+            LatLng(points.map { it.latitude }.average(), points.map { it.longitude }.average()),
+          zoom = DEFAULT_ZOOM,
+          label = survey?.location.orEmpty(),
+        )
+      }
+      return fromSurveyArea(surveyArea = null, label = survey?.location.orEmpty())
+    }
   }
 }
 

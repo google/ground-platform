@@ -97,7 +97,7 @@ object UserDataSeedGenerator {
         // area, data tables); they ship with a working copy.
         val customDraft =
           when (surveyId) {
-            SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID ->
+            BackendStaticSurveysData.DEFAULT_ACTIVE_SURVEY_ID ->
               BackendStaticSurveyEditorData.kenyaCoffeeDraft(baseDerivedDraft)
             BackendStaticSurveyEditorData.ORGANIZATION_SHARED_SURVEY_ID ->
               BackendStaticSurveyEditorData.organizationSharedDraft(baseDerivedDraft)

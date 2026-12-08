@@ -394,14 +394,15 @@ class ClusterMapFeaturesUseCase {
       baseClusterRadius = BASE_CLUSTER_RADIUS_NORMALIZED * densityRadiusMultiplier(featureCount),
     )
 
-  fun computeScaleBarSpec(activeSurveyId: String, mapZoomDelta: Float): MapScaleBarSpec {
-    val anchor = SurveyMapAnchor.forSurvey(activeSurveyId)
-    return computeScaleBarSpec(
+  fun computeScaleBarSpec(
+    anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT,
+    mapZoomDelta: Float,
+  ): MapScaleBarSpec =
+    computeScaleBarSpec(
       baseZoom = anchor.zoom,
       latitudeDeg = anchor.center.latitude,
       mapZoomDelta = mapZoomDelta,
     )
-  }
 
   fun computeScaleBarSpec(
     baseZoom: Double,

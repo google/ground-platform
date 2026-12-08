@@ -190,11 +190,10 @@ class ClusterMapFeaturesUseCaseTest {
 
   @Test
   fun computeScaleBarSpec_formatsMetricDistanceForSurvey() {
-    val scaleBar = useCase.computeScaleBarSpec("00000033-6b50-51cd-ac94-baea2ea06d65", 0f)
+    val scaleBar = useCase.computeScaleBarSpec(mapZoomDelta = 0f)
     assertEquals(MeasurementUnit.METER, scaleBar.length.unit)
 
-    val regionalScaleBar =
-      useCase.computeScaleBarSpec("00000033-6b50-51cd-ac94-baea2ea06d65", -6.0f)
+    val regionalScaleBar = useCase.computeScaleBarSpec(mapZoomDelta = -6.0f)
     assertEquals(MeasurementUnit.KILOMETER, regionalScaleBar.length.unit)
     assertTrue(regionalScaleBar.distanceMeters > scaleBar.distanceMeters)
   }
@@ -300,8 +299,10 @@ class ClusterMapFeaturesUseCaseTest {
 
   @Test
   fun scaleBar_namesItsDistanceInMetersOrWholeKilometers() {
-    val streetLevel = useCase.computeScaleBarSpec("survey-1", mapZoomDelta = 0f)
-    val regionLevel = useCase.computeScaleBarSpec("survey-1", mapZoomDelta = -6f)
+    val streetLevel =
+      useCase.computeScaleBarSpec(baseZoom = 15.3, latitudeDeg = 0.0, mapZoomDelta = 0f)
+    val regionLevel =
+      useCase.computeScaleBarSpec(baseZoom = 15.3, latitudeDeg = 0.0, mapZoomDelta = -6f)
 
     assertEquals(Measurement(100.0, MeasurementUnit.METER, decimals = 0), streetLevel.length)
     assertEquals(100, streetLevel.distanceMeters)

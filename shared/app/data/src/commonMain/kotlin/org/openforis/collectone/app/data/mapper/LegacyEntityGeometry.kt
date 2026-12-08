@@ -43,10 +43,9 @@ internal object LegacyEntityGeometry {
    * The shape the app drew for a legacy [record]: its labeled kind at its normalized position in
    * its survey. `null` when the record names no kind (a row without geometry).
    */
-  fun of(record: EntityRecord): Geometry? {
+  fun of(record: EntityRecord, anchor: SurveyMapAnchor = SurveyMapAnchor.DEFAULT): Geometry? {
     val label = ReservedFields.string(record.unknownFields, ENTITY_GEOMETRY_TYPE_LABEL)
     val type = typeNamed(label) ?: return null
-    val anchor = SurveyMapAnchor.forSurvey(record.survey_id)
     return EntityShape.placeholder(
       type = type,
       center =

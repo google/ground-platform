@@ -49,11 +49,9 @@ object SurveyThumbnailGenerator {
    * or map features have been added.
    */
   fun forNewSurvey(
-    surveyId: String,
-    tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL,
+    tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL
   ): SurveyThumbnail =
     fromRuntime(
-      surveyId = surveyId,
       surveyArea = null,
       mapLayers = emptyList(),
       entities = emptyList(),
@@ -65,11 +63,10 @@ object SurveyThumbnailGenerator {
    * from the Survey Creation Wizard or Survey Editor).
    */
   fun fromDraft(
-    surveyId: String,
     draft: SurveyEditorDraft,
     tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL,
   ): SurveyThumbnail {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor = SurveyMapAnchor.fromSurveyArea(draft.details.surveyArea)
     val features = ThumbnailFeatureExtraction.extractFeaturesFromDraft(draft)
     return buildThumbnail(
       anchor = anchor,
@@ -90,7 +87,9 @@ object SurveyThumbnailGenerator {
     entities: List<GeospatialEntityItem>,
     tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL,
   ): SurveyThumbnail {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor =
+      draft.details.surveyArea?.let(SurveyMapAnchor::fromSurveyArea)
+        ?: SurveyMapAnchor.fromSurvey(survey = null, entities = entities)
     val draftRowGeometriesById = mutableMapOf<String, List<LatLng>>()
     draft.datasets
       .filter { it.kind == DatasetKind.MAP_LAYER }
@@ -128,13 +127,14 @@ object SurveyThumbnailGenerator {
    * [entities]).
    */
   fun fromRuntime(
-    surveyId: String,
     surveyArea: SurveyArea?,
     mapLayers: List<MapLayerItem>,
     entities: List<GeospatialEntityItem>,
     tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL,
   ): SurveyThumbnail {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor =
+      surveyArea?.let(SurveyMapAnchor::fromSurveyArea)
+        ?: SurveyMapAnchor.fromSurvey(survey = null, entities = entities)
     val features =
       ThumbnailFeatureExtraction.extractFeaturesFromRuntime(
         mapLayers = mapLayers,
@@ -154,12 +154,11 @@ object SurveyThumbnailGenerator {
    * [features] before full entity datasets are downloaded.
    */
   fun fromOverviewFeatures(
-    surveyId: String,
     surveyArea: SurveyArea?,
     features: List<SurveyThumbnailFeature>,
     tileUrlTemplate: String = SurveyThumbnail.DEFAULT_SATELLITE_TILE_URL,
   ): SurveyThumbnail {
-    val anchor = SurveyMapAnchor.forSurvey(surveyId)
+    val anchor = SurveyMapAnchor.fromSurveyArea(surveyArea)
     return buildThumbnail(
       anchor = anchor,
       surveyArea = surveyArea,
@@ -175,7 +174,6 @@ object SurveyThumbnailGenerator {
    */
   fun updateFeatures(
     existing: SurveyThumbnail,
-    surveyId: String,
     mapLayers: List<MapLayerItem>,
     entities: List<GeospatialEntityItem>,
   ): SurveyThumbnail {
@@ -191,7 +189,6 @@ object SurveyThumbnailGenerator {
         null
       }
     return fromRuntime(
-      surveyId = surveyId,
       surveyArea = preservedArea,
       mapLayers = mapLayers,
       entities = entities,

@@ -60,7 +60,12 @@ object BackendStaticEntitiesData {
   }
 
   private fun googleEarthInterpretationPlots(): List<GeospatialEntityItem> {
-    val anchor = SurveyMapAnchor.forSurvey(GOOGLE_EARTH_SURVEY_ID)
+    val anchor =
+      SurveyMapAnchor(
+        center = LatLng(-2.2136, 113.9213),
+        zoom = 15.1,
+        label = "Sebangau Peatland 2.21°S, 113.92°E",
+      )
     fun plotCenter(nx: Double, ny: Double): LatLng = anchor.toLatLng(nx, ny)
     fun plotPolygon(nx: Double, ny: Double) =
       EntityShape.placeholder(GeometryType.POLYGON, plotCenter(nx, ny))

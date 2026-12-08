@@ -221,7 +221,7 @@ object WizardDraftEdits {
       collectorConsentText = savedDraft.sharing.collectorConsentText,
       entityCount =
         savedDraft.datasets.filter { it.kind == DatasetKind.MAP_LAYER }.sumOf { it.rows.size },
-      thumbnail = SurveyThumbnailGenerator.fromDraft(surveyId, savedDraft),
+      thumbnail = SurveyThumbnailGenerator.fromDraft(savedDraft),
     )
 
   /**

@@ -122,13 +122,13 @@ class ComputeWayfindingNavigationUseCaseTest {
         allSubmissions = emptyList(),
         submissionGeometries = surveyRepo.getSubmissionGeometries(),
         findPlaceById = { null },
-        anchor = SurveyMapAnchor.forSurvey(SurveyMapAnchor.DEFAULT_SURVEY_ID),
+        anchor = anchor,
       )
     assertNotNull(navState)
     assertEquals(NavigationTargetKind.ENTITY, navState.targetKind)
   }
 
-  private val anchor = SurveyMapAnchor.forSurvey(SurveyMapAnchor.DEFAULT_SURVEY_ID)
+  private val anchor = SurveyMapAnchor.DEFAULT
 
   private fun origin(hasLocation: Boolean = true, latLng: LatLng? = null) =
     WayfindingOrigin(

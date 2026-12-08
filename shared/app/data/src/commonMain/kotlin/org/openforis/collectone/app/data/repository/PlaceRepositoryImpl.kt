@@ -48,7 +48,6 @@ class PlaceRepositoryImpl(
     onResults: (List<SurveyPlaceItem>) -> Unit,
   ) {
     remoteDataSource.searchPlaces(
-      surveyId = surveyId,
       query = query,
       defaultRegionSubtitle = defaultRegionSubtitle,
       centerLongitude = centerLongitude,

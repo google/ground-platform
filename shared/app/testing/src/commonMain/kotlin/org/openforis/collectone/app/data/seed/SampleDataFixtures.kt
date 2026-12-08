@@ -57,9 +57,9 @@ fun LocalStoreTransaction.writeSampleData() {
   // Survey editor drafts are derived from the survey data above; only the two surveys with extras
   // that cannot be derived (sharing people, survey area, Data tables) store one.
   putSurveyEditorDraft(
-    SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID,
+    SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID,
     SampleSurveyEditorData.kenyaCoffeeDraft(
-      deriveEditorDraft(SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID)
+      deriveEditorDraft(SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID)
     ),
   )
   putSurveyEditorDraft(
@@ -72,7 +72,7 @@ fun LocalStoreTransaction.writeSampleData() {
   putPlaces(SamplePlacesData.defaultSurveyPlaces())
   putPreferences(
     StoredPreferences(
-      activeSurveyId = SampleDataSeeder.DEFAULT_ACTIVE_SURVEY_ID,
+      activeSurveyId = SampleSurveysData.DEFAULT_ACTIVE_SURVEY_ID,
       userSettings =
         UserSettings(
           language = "en",

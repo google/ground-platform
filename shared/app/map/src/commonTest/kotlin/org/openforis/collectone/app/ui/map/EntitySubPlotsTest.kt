@@ -109,7 +109,7 @@ class EntitySubPlotsTest {
     basemapType: BasemapType = BasemapType.NORMAL,
   ) =
     SurveyMapScene(
-      anchor = SurveyMapAnchor.forSurvey("test"),
+      anchor = SurveyMapAnchor.DEFAULT,
       basemapType = basemapType,
       entities = entities,
       selectedEntityId = selectedEntityId,

@@ -164,7 +164,6 @@ class SurveyThumbnailTest {
 
     val thumbnail =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "survey-center-only",
         surveyArea = centerOnlyArea,
         mapLayers = emptyList(),
         entities = listOf(inBoundsEntity, outOfBoundsEntity),
@@ -183,7 +182,6 @@ class SurveyThumbnailTest {
 
     val emptyAreaThumb =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "survey-center-only-empty",
         surveyArea = centerOnlyArea,
         mapLayers = emptyList(),
         entities = listOf(outOfBoundsEntity),
@@ -213,7 +211,6 @@ class SurveyThumbnailTest {
       )
     val featureFramed =
       SurveyThumbnailGenerator.fromRuntime(
-        surveyId = "survey-no-area",
         surveyArea = null,
         mapLayers = emptyList(),
         entities = listOf(customEntity),
@@ -227,11 +224,11 @@ class SurveyThumbnailTest {
         SurveyThumbnailGenerator.MIN_FEATURE_FRAME_SPAN_DEG
     )
 
-    val anchorFramed = SurveyThumbnailGenerator.forNewSurvey("00000037-7e4a-5b2c-9d18-3f8a61c4e902")
+    val anchorFramed = SurveyThumbnailGenerator.forNewSurvey()
     assertTrue(anchorFramed.areaParts.isEmpty())
     assertTrue(anchorFramed.features.isEmpty())
-    assertTrue(abs(anchorFramed.center.latitude - (-2.2136)) < 0.02)
-    assertTrue(abs(anchorFramed.center.longitude - 113.9213) < 0.02)
+    assertTrue(abs(anchorFramed.center.latitude - SurveyMapAnchor.DEFAULT.center.latitude) < 0.02)
+    assertTrue(abs(anchorFramed.center.longitude - SurveyMapAnchor.DEFAULT.center.longitude) < 0.02)
   }
 
   @Test
