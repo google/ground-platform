@@ -461,8 +461,16 @@ open class AuthorizationTest {
           AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = inviteToken)
         )
       }
-    val acceptedEntry =
-      acceptResp.acl?.entries.orEmpty().first { it.email == "newinvitee@example.org" }
+    // The invitee is a collector, so the response leaves out the survey's collaborators.
+    assertEquals(KENYA, acceptResp.survey?.survey_id)
+    assertTrue(acceptResp.acl?.entries.orEmpty().isEmpty())
+    suspend fun storedEntry() =
+      asCaller(FIELD_LEAD) { backend.GetSurveyAcl(GetSurveyAclRequest(survey_id = KENYA)) }
+        .acl
+        ?.entries
+        .orEmpty()
+        .first { it.email == "newinvitee@example.org" }
+    val acceptedEntry = storedEntry()
     assertEquals(AclEntry.InvitationStatus.ACCEPTED, acceptedEntry.invitation_status)
     assertEquals("", acceptedEntry.invite_token)
     assertEquals("uid-new-invitee", acceptedEntry.user_id)
@@ -473,13 +481,7 @@ open class AuthorizationTest {
         AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = inviteToken)
       )
     }
-    val afterReplay =
-      asCaller(FIELD_LEAD) { backend.GetSurveyAcl(GetSurveyAclRequest(survey_id = KENYA)) }
-        .acl
-        ?.entries
-        .orEmpty()
-        .first { it.email == "newinvitee@example.org" }
-    assertEquals("uid-new-invitee", afterReplay.user_id)
+    assertEquals("uid-new-invitee", storedEntry().user_id)
   }
 
   @Test

@@ -29,6 +29,7 @@ import openforis.collectone.v1.survey.OrganizationRole
 import openforis.collectone.v1.survey.OrganizationServiceServer
 import openforis.collectone.v1.survey.SearchOrganizationsRequest
 import openforis.collectone.v1.survey.SearchOrganizationsResponse
+import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
@@ -119,11 +120,23 @@ internal class OrganizationServiceImpl(
   override suspend fun MutateOrganization(
     request: MutateOrganizationRequest
   ): MutateOrganizationResponse {
-    val orgId = request.organization_id
+    // The organization the request names, or, for a request that names none, the one its first
+    // upsert creates. Every mutation applies to this organization, whatever ID its upsert carries.
+    val orgId =
+      request.organization_id.ifBlank {
+        request.mutations.firstNotNullOfOrNull { m ->
+          m.upsert?.organization_id?.takeIf { it.isNotBlank() }
+        } ?: throw invalidArgument("organization_id must not be blank")
+      }
     val caller = currentCaller()
     val committed = store.write { tx ->
       val stored = tx.organization(orgId)
-      if (stored != null && !Access(tx, caller).manages(stored)) {
+      val callerAccess = Access(tx, caller)
+      if (stored != null && !callerAccess.manages(stored)) {
+        throw Access.denied("organization $orgId")
+      }
+      // Managers of the "All users" organization are administrators, so only one can create it.
+      if (stored == null && orgId == ALL_USERS_ORGANIZATION_ID && !callerAccess.isAdmin) {
         throw Access.denied("organization $orgId")
       }
       // Replays are recognized in the transaction that records new mutations as applied, so
@@ -179,12 +192,10 @@ internal class OrganizationServiceImpl(
       current =
         if (up != null && isWholeRecordUpsert(mutation)) {
           // The server owns the version; it's bumped once for the whole request below.
-          up.copy(
-            organization_id = orgId.ifBlank { up.organization_id },
-            version = current.version,
-          )
+          up.copy(organization_id = orgId, version = current.version)
         } else {
-          OrganizationMutations.apply(current, mutation.delete, up)
+          // A patch can't move the record: the merge copies the upsert's ID, so it's set back.
+          OrganizationMutations.apply(current, mutation.delete, up).copy(organization_id = orgId)
         }
     }
     return current

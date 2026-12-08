@@ -41,7 +41,7 @@ internal fun DataMutationApplier.checkMayChange(mutation: DataMutation) {
  * entities when submitting a form), and delete only their own.
  */
 internal fun DataMutationApplier.existingEntityCreator(em: EntityMutation): String? {
-  val stored = storedEntity(em.entity_id) ?: return null
+  val stored = storedEntity(targetIdOf(em)) ?: return null
   if (!isOrganizer) {
     if (!stored.is_field_created) {
       if (!isPropertiesOnlyPatch(em)) {
@@ -74,7 +74,7 @@ internal fun DataMutationApplier.isPropertiesOnlyPatch(em: EntityMutation): Bool
 
 /** Below organizer, collectors change only their own submissions. */
 internal fun DataMutationApplier.existingSubmissionCreator(sm: SubmissionMutation): String? {
-  val stored = storedSubmission(sm.submission_id) ?: return null
+  val stored = storedSubmission(targetIdOf(sm)) ?: return null
   if (!isOrganizer) {
     val subCreator = stored.audit_info?.created_by.orEmpty()
     if (subCreator.isNotBlank() && subCreator != access.userId) {

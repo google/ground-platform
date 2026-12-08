@@ -179,7 +179,10 @@ internal class SurveyMutationApplier(
     ) {
       target = upSurveyWithoutTrash.copy(survey_id = surveyId, trash_time = saved.trash_time)
     } else if (delSurveyWithoutTrash != null || upSurveyWithoutTrash != null) {
-      target = SurveyMutations.apply(target, delSurveyWithoutTrash, upSurveyWithoutTrash)
+      // A patch can't move the record: the merge copies the upsert's ID, so it's set back.
+      target =
+        SurveyMutations.apply(target, delSurveyWithoutTrash, upSurveyWithoutTrash)
+          .copy(survey_id = surveyId)
     }
   }
 
@@ -190,7 +193,7 @@ internal class SurveyMutationApplier(
     if (upAcl != null && upAcl.survey_id.isNotEmpty() && delAcl == null) {
       acl = upAcl.copy(survey_id = surveyId)
     } else if (delAcl != null || upAcl != null) {
-      acl = SurveyMutations.applyAcl(acl, delAcl, upAcl)
+      acl = SurveyMutations.applyAcl(acl, delAcl, upAcl).copy(survey_id = surveyId)
     }
   }
 

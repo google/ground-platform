@@ -257,7 +257,10 @@ internal class SurveyServiceImpl(
       val written =
         tx.putAclWithRecordVersion(request.survey_id, acl.copy(entries = updatedEntries), access)
       tx.applyAccessChanges(access)
-      written
+      // As in GetSurvey: collaborators and their invite tokens are for organizers only.
+      val callerAccess = Access(tx, caller)
+      val role = callerAccess.surveyRole(written.first ?: targetSurvey, written.second)
+      written.first to callerAccess.viewOf(written.second, role)
     }
     val ts = committed.commitTimestamp
     topicNotifier.notifySurveyDefChanged(request.survey_id, committed.value.second.record_version)

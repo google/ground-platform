@@ -195,7 +195,8 @@ internal class LibraryServiceImpl(
           // The server owns the version; it's bumped once for the whole request below.
           current = upLib.copy(organization_id = orgId, version = current.version)
         } else {
-          current = LibraryMutations.apply(current, delLib, upLib)
+          // A patch can't move the record: the merge copies the upsert's ID, so it's set back.
+          current = LibraryMutations.apply(current, delLib, upLib).copy(organization_id = orgId)
         }
       }
       // Every write bumps the version by exactly one, however many mutations the request has.

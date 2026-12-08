@@ -57,10 +57,21 @@ internal class DataMutationApplier(
   internal fun storedSubmission(submissionId: String): SubmissionRecord? =
     submissions[submissionId] ?: tx.submission(surveyId, submissionId)
 
+  /**
+   * The ID of the entity [em] changes: the one it names, or its upsert's when it names none. The
+   * permission checks and the write both use it, so they always agree on the record.
+   */
+  internal fun targetIdOf(em: EntityMutation): String =
+    em.entity_id.ifBlank { em.upsert?.entity_id.orEmpty() }
+
+  /** The ID of the submission [sm] changes, as [targetIdOf] an entity mutation. */
+  internal fun targetIdOf(sm: SubmissionMutation): String =
+    sm.submission_id.ifBlank { sm.upsert?.submission_id.orEmpty() }
+
   /** Result for a replayed mutation: the target record's current state, unchanged. */
   fun duplicate(mutation: DataMutation): DataMutationResult {
-    val entity = mutation.entity_mutation?.let { storedEntity(it.entity_id) }
-    val submission = mutation.submission_mutation?.let { storedSubmission(it.submission_id) }
+    val entity = mutation.entity_mutation?.let { storedEntity(targetIdOf(it)) }
+    val submission = mutation.submission_mutation?.let { storedSubmission(targetIdOf(it)) }
     return DataMutationResult(
       entity = entity,
       submission = if (entity == null) submission else null,
@@ -81,11 +92,11 @@ internal class DataMutationApplier(
     val sm = mutation.submission_mutation
     return when {
       em != null -> {
-        val prior = storedEntity(em.entity_id)
+        val prior = storedEntity(targetIdOf(em))
         stampEntity(prior, applyEntity(em))
       }
       sm != null -> {
-        val prior = storedSubmission(sm.submission_id)
+        val prior = storedSubmission(targetIdOf(sm))
         stampSubmission(prior, applySubmission(sm))
       }
       else ->
@@ -146,7 +157,7 @@ internal class DataMutationApplier(
     }
 
   private fun applyEntity(em: EntityMutation): DataMutationResult {
-    val targetId = em.entity_id.ifBlank { em.upsert?.entity_id.orEmpty() }
+    val targetId = targetIdOf(em)
     if (targetId !in initialEntities) {
       initialEntities[targetId] = tx.entity(surveyId, targetId)
     }
@@ -154,7 +165,7 @@ internal class DataMutationApplier(
     val existing =
       stored
         ?: EntityRecord(
-          entity_id = em.entity_id,
+          entity_id = targetId,
           dataset_id = em.dataset_id,
           survey_id = surveyId,
           revision = 0L,
@@ -174,7 +185,7 @@ internal class DataMutationApplier(
         !emUpsert.is_deleted &&
         emDelete == null
     if (isEntityWholeUpsert) {
-      checkBaseVersion(em.base_revision, stored?.revision, "entity ${em.entity_id}")
+      checkBaseVersion(em.base_revision, stored?.revision, "entity $targetId")
       if (existing.revision == 0L) checkNewEntityQuotas(em, emUpsert)
     }
     val mutated: EntityRecord =
@@ -191,15 +202,21 @@ internal class DataMutationApplier(
           )
         isEntityWholeUpsert ->
           emUpsert.copy(
-            entity_id = em.entity_id.ifBlank { emUpsert.entity_id },
+            entity_id = targetId,
             dataset_id = em.dataset_id.ifBlank { emUpsert.dataset_id },
             survey_id = surveyId,
             revision = existing.revision + 1L,
             sync_status_key = "SYNCED",
           )
         else ->
+          // A patch can't move the record: the merge copies the upsert's IDs, so they're set back.
           DataMutations.applyEntity(existing, emDelete, emUpsert)
-            .copy(revision = existing.revision + 1L, sync_status_key = "SYNCED")
+            .copy(
+              entity_id = targetId,
+              survey_id = surveyId,
+              revision = existing.revision + 1L,
+              sync_status_key = "SYNCED",
+            )
       }
     val updated = withValidatedSpatialIdentity(mutated, stored)
     entities[updated.entity_id] = updated
@@ -275,11 +292,12 @@ internal class DataMutationApplier(
   }
 
   private fun applySubmission(sm: SubmissionMutation): DataMutationResult {
-    val stored = storedSubmission(sm.submission_id)
+    val targetId = targetIdOf(sm)
+    val stored = storedSubmission(targetId)
     val existing =
       stored
         ?: SubmissionRecord(
-          submission_id = sm.submission_id,
+          submission_id = targetId,
           form_id = sm.form_id,
           survey_id = surveyId,
           revision = 0L,
@@ -292,7 +310,7 @@ internal class DataMutationApplier(
         !smUpsert.is_deleted &&
         smDelete == null
     if (isSubmissionWholeUpsert) {
-      checkBaseVersion(sm.base_revision, stored?.revision, "submission ${sm.submission_id}")
+      checkBaseVersion(sm.base_revision, stored?.revision, "submission $targetId")
       if (existing.revision == 0L) checkNewSubmissionQuota(smUpsert)
     }
     val updated: SubmissionRecord =
@@ -310,15 +328,21 @@ internal class DataMutationApplier(
           )
         isSubmissionWholeUpsert ->
           smUpsert.copy(
-            submission_id = sm.submission_id.ifBlank { smUpsert.submission_id },
+            submission_id = targetId,
             form_id = sm.form_id.ifBlank { smUpsert.form_id },
             survey_id = surveyId,
             revision = existing.revision + 1L,
             sync_status_key = "SYNCED",
           )
         else ->
+          // A patch can't move the record: the merge copies the upsert's IDs, so they're set back.
           DataMutations.applySubmission(existing, smDelete, smUpsert)
-            .copy(revision = existing.revision + 1L, sync_status_key = "SYNCED")
+            .copy(
+              submission_id = targetId,
+              survey_id = surveyId,
+              revision = existing.revision + 1L,
+              sync_status_key = "SYNCED",
+            )
       }.copy(server_updated_at = tx.now)
     submissions[updated.submission_id] = updated
     return DataMutationResult(
