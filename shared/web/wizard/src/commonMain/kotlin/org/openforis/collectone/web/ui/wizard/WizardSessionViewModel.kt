@@ -112,7 +112,7 @@ internal constructor(
 
   val uiState = wizardSession.uiState
 
-  override fun startWizard(defaultOrganizationId: String?) {
+  override fun startWizard(defaultOrganizationId: String?, personal: Boolean) {
     viewModelScope.launch {
       val previousActiveId = surveyRepository.getActiveSurveyId()
       val existingSurveys = surveyRepository.getSurveys()
@@ -146,6 +146,7 @@ internal constructor(
             it.copy(
               isPromptingUnsavedDraft = true,
               pendingOrganizationId = defaultOrganizationId,
+              pendingPersonal = personal,
             )
           }
           return@launch
@@ -178,6 +179,7 @@ internal constructor(
                 previousActiveSurveyId = previousActiveId.takeIf { it != unfinishedId }.orEmpty(),
                 copySourceSurveyId = existingSurveys.firstOrNull { it.id != unfinishedId }?.id,
                 pendingOrganizationId = defaultOrganizationId,
+                pendingPersonal = personal,
               )
             }
             return@launch
@@ -187,6 +189,7 @@ internal constructor(
 
       createFreshWizardSession(
         defaultOrganizationId = defaultOrganizationId,
+        personal = personal,
         previousActiveId = previousActiveId.takeIf { it != discardedId }.orEmpty(),
       )
     }
@@ -194,7 +197,13 @@ internal constructor(
 
   override fun continueUnsavedDraft() {
     wizardSession.draftEditing.update { it.copy(isPromptingWorkingCopy = false) }
-    wizardSession.update { it.copy(isPromptingUnsavedDraft = false, pendingOrganizationId = null) }
+    wizardSession.update {
+      it.copy(
+        isPromptingUnsavedDraft = false,
+        pendingOrganizationId = null,
+        pendingPersonal = false,
+      )
+    }
   }
 
   override fun discardUnsavedDraft() {
@@ -203,12 +212,14 @@ internal constructor(
       val workingId = currentSession.workingSurveyId
       val previousId = currentSession.previousActiveSurveyId
       val pendingOrgId = currentSession.pendingOrganizationId
+      val pendingPersonal = currentSession.pendingPersonal
       discardDraftAndWorkingCopy()
       if (workingId.isNotBlank()) {
         deleteSurvey.deleteUnfinished(workingId)
       }
       createFreshWizardSession(
         defaultOrganizationId = pendingOrgId,
+        personal = pendingPersonal,
         previousActiveId = previousId,
       )
     }
@@ -216,9 +227,10 @@ internal constructor(
 
   private suspend fun createFreshWizardSession(
     defaultOrganizationId: String?,
+    personal: Boolean,
     previousActiveId: String,
   ) {
-    val blank = startWizardSurvey.createBlankSurvey(defaultOrganizationId)
+    val blank = startWizardSurvey.createBlankSurvey(defaultOrganizationId, personal = personal)
     val surveyId = blank.survey.id
     // Open the draft right away so later data emissions can't race with the wizard's first edits.
     draftSession.open(surveyId, blank.draft)
@@ -228,9 +240,10 @@ internal constructor(
         workingSurveyId = surveyId,
         previousActiveSurveyId = previousActiveId,
         copySourceSurveyId = blank.existingSurveys.firstOrNull()?.id,
+        isOrganizationChosen = personal,
       )
     }
-    if (blank.organization == null) {
+    if (!personal && blank.organization == null) {
       applyDefaultOrganizationWhenLoaded(surveyId, defaultOrganizationId)
     }
   }

@@ -331,7 +331,7 @@ private fun SyncWizardWithRoute(navigator: WebNavigator, route: CreateSurveyRout
   val wizard = sessionCreateSurveyWizardViewModel()
   val currentRoute by rememberUpdatedState(route)
   LaunchedEffect(Unit) {
-    wizard.startWizard(route.organizationId)
+    wizard.startWizard(route.organizationId, personal = route.personal)
     wizard.uiState
       .map { it.currentStep }
       .distinctUntilChanged()

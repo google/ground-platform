@@ -47,16 +47,23 @@ class StartWizardSurveyUseCase(
    * Creates and stores a blank, untitled draft survey owned by the signed-in user, in organization
    * [defaultOrganizationId] or else the first one the user is a member of (see
    * [SurveyWizardRules.defaultOrganization]), with that organization's survey area and sharing
-   * defaults.
+   * defaults. When [personal] is `true`, starts as a personal survey with no organization.
    */
-  suspend fun createBlankSurvey(defaultOrganizationId: String?): BlankSurvey {
+  suspend fun createBlankSurvey(
+    defaultOrganizationId: String?,
+    personal: Boolean = false,
+  ): BlankSurvey {
     val existingSurveys = surveyRepository.getSurveys()
     val organizations = organizationRepository.observeOrganizations().first()
     val auth = authRepository.observeSession().first()
     val ownerEmail = auth.profile.email
     val ownerName = auth.profile.displayName.ifBlank { ownerEmail }
     val organization =
-      SurveyWizardRules.defaultOrganization(defaultOrganizationId, organizations, ownerEmail)
+      if (personal) {
+        null
+      } else {
+        SurveyWizardRules.defaultOrganization(defaultOrganizationId, organizations, ownerEmail)
+      }
     val survey =
       createSurveyUseCase.newSurvey(
         title = "",

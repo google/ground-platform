@@ -23,6 +23,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -125,7 +126,7 @@ class WebConsoleTermsOfServiceTest {
       scrollTermsAndContinue()
 
       onNodeWithText(continueButton).assertDoesNotExist()
-      onNodeWithText("Create survey").assertIsDisplayed()
+      onAllNodesWithText("Create survey").onFirst().assertIsDisplayed()
       assertEquals("/surveys", history.path)
       assertTrue(state.hasAcceptedTerms)
     }

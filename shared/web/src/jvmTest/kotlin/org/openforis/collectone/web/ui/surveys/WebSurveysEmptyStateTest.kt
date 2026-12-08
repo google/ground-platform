@@ -41,7 +41,7 @@ class WebSurveysEmptyStateTest {
             onOpenSurvey = {},
             onCreateSurvey = {},
             header = {},
-            onOpenCreateSurveyWizard = { createWizardOpened = true },
+            onOpenCreateSurveyWizard = { _, _ -> createWizardOpened = true },
             isLoading = false,
           )
         }

@@ -21,9 +21,11 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import kotlin.test.Test
@@ -120,7 +122,7 @@ class WebConsoleNavigationTest {
       history.back()
       waitForIdle()
       assertEquals("/surveys", history.path)
-      onNodeWithText("Create survey").assertIsDisplayed()
+      onAllNodesWithText("Create survey").onFirst().assertIsDisplayed()
 
       history.forward()
       waitForIdle()
@@ -252,9 +254,14 @@ class WebConsoleNavigationTest {
       val history = MemoryBrowserHistory("/surveys")
       showConsole(state, history)
 
-      onNodeWithText("Create survey").performClick()
+      val kfsId = SampleOrganizationsData.KENYA_FOREST_SERVICE
+      onNodeWithContentDescription("Create survey in Kenya Forest Service").performClick()
       waitForIdle()
-      assertEquals(listOf("/surveys", "/surveys/new"), history.paths)
+      assertEquals(
+        listOf("/surveys", "/organizations/$kfsId/surveys/new"),
+        history.paths,
+      )
+      assertEquals(kfsId, state.createSurveyWizard.uiState.value.organizationId)
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
 
       onNode(hasSetTextAction() and hasText("Survey title *")).performTextInput("Forest Inventory")
@@ -263,7 +270,10 @@ class WebConsoleNavigationTest {
       onNodeWithText("Next").performClick()
       waitForIdle()
 
-      assertEquals(listOf("/surveys", "/surveys/new/mode-and-purpose"), history.paths)
+      assertEquals(
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
+        history.paths,
+      )
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
@@ -273,14 +283,20 @@ class WebConsoleNavigationTest {
       onNodeWithText("Next").performClick()
       waitForIdle()
 
-      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
+      assertEquals(
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
+        history.paths,
+      )
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
 
       // Stepping back in the wizard updates the URL in place without prompting.
       onNodeWithText("Back").performClick()
       waitForIdle()
-      assertEquals(listOf("/surveys", "/surveys/new/mode-and-purpose"), history.paths)
+      assertEquals(
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/mode-and-purpose"),
+        history.paths,
+      )
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
 
       // Leaving the wizard to Surveys and reopening it prompts once; continuing and clicking Next
@@ -289,7 +305,7 @@ class WebConsoleNavigationTest {
       waitForIdle()
       assertEquals("/surveys", history.path)
 
-      onNodeWithText("Create survey").performClick()
+      onNodeWithContentDescription("Create survey in Kenya Forest Service").performClick()
       waitForIdle()
       onNodeWithText("Continue editing unsaved draft?").assertIsDisplayed()
       onNodeWithText("Continue editing").performClick()
@@ -297,7 +313,10 @@ class WebConsoleNavigationTest {
 
       onNodeWithText("Next").performClick()
       waitForIdle()
-      assertEquals(listOf("/surveys", "/surveys/new/survey-area"), history.paths)
+      assertEquals(
+        listOf("/surveys", "/organizations/$kfsId/surveys/new/survey-area"),
+        history.paths,
+      )
       assertFalse(state.createSurveyWizard.uiState.value.isPromptingUnsavedDraft)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
     }
@@ -320,5 +339,35 @@ class WebConsoleNavigationTest {
       assertEquals(listOf("/surveys/$surveyId/editor/sharing"), history.paths)
       assertFalse(state.surveyEditor.uiState.value.isPromptingWorkingCopy)
       onAllNodesWithText("Continue editing unsaved draft?").assertCountEquals(0)
+    }
+
+  @Test
+  fun clickingCreateSurveyCardInOrganizationOrPersonalSection_preselectsThatOrgInWizard() =
+    runDesktopComposeUiTest(width = 1440, height = 900) {
+      val state = signedInState()
+      val history = MemoryBrowserHistory("/surveys")
+      showConsole(state, history)
+
+      onNodeWithContentDescription("Create survey in Mekong Delta Mangrove Alliance")
+        .performScrollTo()
+        .performClick()
+      waitForIdle()
+      assertEquals(
+        "/organizations/${SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE}/surveys/new",
+        history.path,
+      )
+      assertEquals(
+        SampleOrganizationsData.MEKONG_MANGROVE_ALLIANCE,
+        state.createSurveyWizard.uiState.value.organizationId,
+      )
+
+      history.back()
+      waitForIdle()
+      assertEquals("/surveys", history.path)
+
+      onNodeWithContentDescription("Create survey").performScrollTo().performClick()
+      waitForIdle()
+      assertEquals("/surveys/new", history.path)
+      assertNull(state.createSurveyWizard.uiState.value.organizationId)
     }
 }

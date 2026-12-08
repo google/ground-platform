@@ -104,6 +104,8 @@ internal data class CreateSurveyWizardSession(
   val isPromptingUnsavedDraft: Boolean = false,
   /** Organization to start a fresh survey in if the organizer discards the unfinished one. */
   val pendingOrganizationId: String? = null,
+  /** Whether a fresh survey after discarding an unfinished one should be personal (no org). */
+  val pendingPersonal: Boolean = false,
   /** Whether the organizer picked the organization (or none) themselves in Step 1. */
   val isOrganizationChosen: Boolean = false,
   /** Whether finishing is saving the survey and waiting for the server to accept it. */
@@ -139,6 +141,7 @@ internal fun resumedWizardSession(
   previousActiveSurveyId: String,
   copySourceSurveyId: String?,
   pendingOrganizationId: String?,
+  pendingPersonal: Boolean = false,
 ): CreateSurveyWizardSession {
   val purposeIds = workingCopy.details.purposeIds
   val primaryLayer = workingCopy.datasets.firstOrNull { it.kind == DatasetKind.MAP_LAYER }
@@ -197,6 +200,7 @@ internal fun resumedWizardSession(
     isOrganizationChosen = true,
     isPromptingUnsavedDraft = true,
     pendingOrganizationId = pendingOrganizationId,
+    pendingPersonal = pendingPersonal,
   )
 }
 

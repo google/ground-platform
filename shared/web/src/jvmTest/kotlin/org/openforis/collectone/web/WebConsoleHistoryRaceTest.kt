@@ -56,7 +56,9 @@ class WebConsoleHistoryRaceTest {
   /** How many copies of the Live Metrics page and of the surveys list are composed. */
   private fun ComposeUiTest.copies(): Pair<Int, Int> =
     onAllNodesWithText("Live Metrics").fetchSemanticsNodes().size to
-      onAllNodesWithText("Create survey").fetchSemanticsNodes().size
+      onAllNodesWithText("Search surveys by name, location, or organization")
+        .fetchSemanticsNodes()
+        .size
 
   private fun ComposeUiTest.settle() {
     mainClock.autoAdvance = true

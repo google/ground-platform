@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -52,30 +53,40 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.create_survey_hero
 import org.openforis.collectone.web.resources.web_create_survey
+import org.openforis.collectone.web.resources.web_create_survey_in_organization
 
 /**
- * Minimum height of the body below the hero when no survey card beside it sets the row's height.
+ * Minimum height of the body below the hero when no survey card beside it sets the row's height,
+ * matching a typical [WebSurveyCard] body so the card keeps a consistent height when alone on a
+ * row.
  */
-private val CreateSurveyCardBodyMinHeight = 120.dp
+private val CreateSurveyCardBodyMinHeight = 152.dp
 
 /**
  * Placeholder card of the web surveys page that starts a new survey: as wide as a [WebSurveyCard],
- * with an illustrated hero matching [WebSurveyCard]'s thumbnail slot and a "Create survey" action
- * below.
+ * with an illustrated hero matching [WebSurveyCard]'s thumbnail slot and a vertically centered
+ * "Create survey" action below.
  */
 @Composable
 internal fun CreateSurveyCard(
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  organizationName: String? = null,
   traversalIndex: Float = 0f,
 ) {
   val label = stringResource(Res.string.web_create_survey)
+  val description =
+    if (organizationName != null) {
+      stringResource(Res.string.web_create_survey_in_organization, organizationName)
+    } else {
+      label
+    }
   Card(
     onClick = onClick,
     modifier =
       modifier.width(SurveyCardWidth).semantics(mergeDescendants = true) {
         role = Role.Button
-        contentDescription = label
+        contentDescription = description
         this.traversalIndex = traversalIndex
       },
     shape = MaterialTheme.shapes.large,
@@ -102,7 +113,7 @@ internal fun CreateSurveyCard(
       ) {
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(12.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         ) {
           Surface(
             shape = CircleShape,
@@ -120,6 +131,7 @@ internal fun CreateSurveyCard(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
           )
         }
       }

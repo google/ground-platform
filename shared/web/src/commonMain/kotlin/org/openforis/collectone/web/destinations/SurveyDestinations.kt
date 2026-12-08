@@ -72,7 +72,9 @@ internal fun WebSurveysDestination(
     uiState = uiState,
     onOpenSurvey = { surveyId -> navigation.open(SurveyDashboardRoute(surveyId)) },
     onCreateSurvey = { request -> navigation.open(SurveyEditorRoute(web.createSurvey(request))) },
-    onOpenCreateSurveyWizard = { navigation.open(CreateSurveyRoute()) },
+    onOpenCreateSurveyWizard = { organizationId, personal ->
+      navigation.open(CreateSurveyRoute(organizationId = organizationId, personal = personal))
+    },
     outcomePrompt = outcomePrompt,
     outcomeActions = outcomePromptViewModel,
     isLoading = !hasCompletedInitialSync && uiState.surveys.isEmpty(),

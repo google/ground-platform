@@ -216,7 +216,10 @@ private fun WebRoute.isSamePageAs(other: WebRoute): Boolean =
     SurveysRoute -> other is SurveysRoute
     is SurveyDashboardRoute -> other is SurveyDashboardRoute && other.surveyId == surveyId
     is SurveyEditorRoute -> other is SurveyEditorRoute && other.surveyId == surveyId
-    is CreateSurveyRoute -> other is CreateSurveyRoute && other.organizationId == organizationId
+    is CreateSurveyRoute ->
+      other is CreateSurveyRoute &&
+        other.organizationId == organizationId &&
+        other.personal == personal
     OrganizationsRoute -> other is OrganizationsRoute
     is OrganizationRoute -> other is OrganizationRoute && other.organizationId == organizationId
     is ImpactRoute -> other is ImpactRoute

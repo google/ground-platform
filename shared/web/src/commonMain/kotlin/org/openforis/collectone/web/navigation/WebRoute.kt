@@ -40,11 +40,15 @@ data class SurveyEditorRoute(val surveyId: String, val section: String? = null) 
 
 /**
  * The 6-step Survey Creation Wizard, pre-selecting [organizationId] when it was opened from an
- * organization, on [step] (`null` for the first step).
+ * organization (or no organization when [personal] is `true`), on [step] (`null` for the first
+ * step).
  */
 @Serializable
-data class CreateSurveyRoute(val organizationId: String? = null, val step: String? = null) :
-  WebRoute
+data class CreateSurveyRoute(
+  val organizationId: String? = null,
+  val step: String? = null,
+  val personal: Boolean = false,
+) : WebRoute
 
 /** The organizations the signed-in user belongs to, and listed ones they can ask to join. */
 @Serializable data object OrganizationsRoute : WebRoute

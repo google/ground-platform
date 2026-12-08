@@ -37,12 +37,13 @@ interface CreateSurveyWizardActions :
 /** Starting, moving through, and leaving the wizard. */
 interface WizardSessionActions {
   /**
-   * Starts a wizard session in [defaultOrganizationId] (the organization being browsed, if any).
-   * Offers to continue an unfinished survey from an earlier session instead (see
+   * Starts a wizard session in [defaultOrganizationId] (the organization being browsed, if any), or
+   * as a personal survey with no organization when [personal] is `true`. Offers to continue an
+   * unfinished survey from an earlier session instead (see
    * [CreateSurveyWizardUiState.isPromptingUnsavedDraft]); otherwise creates a blank survey right
    * away, which the wizard then edits through the Survey editor.
    */
-  fun startWizard(defaultOrganizationId: String? = null)
+  fun startWizard(defaultOrganizationId: String? = null, personal: Boolean = false)
 
   /** Goes to [step]; moving forward is refused (and the step's errors shown) while it's invalid. */
   fun selectStep(step: CreateSurveyWizardStep)
