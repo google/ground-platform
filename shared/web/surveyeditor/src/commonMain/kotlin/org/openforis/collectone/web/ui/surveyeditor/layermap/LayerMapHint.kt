@@ -13,13 +13,12 @@
  */
 package org.openforis.collectone.web.ui.surveyeditor.layermap
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import org.jetbrains.compose.resources.StringResource
-import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_continue_line
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_continue_polygon
+import org.openforis.collectone.web.resources.surveyeditor_map_hint_example
+import org.openforis.collectone.web.resources.surveyeditor_map_hint_locked
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_move_point
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_place_point
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_reshape
@@ -27,22 +26,16 @@ import org.openforis.collectone.web.resources.surveyeditor_map_hint_select
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_start_line
 import org.openforis.collectone.web.resources.surveyeditor_map_hint_start_polygon
 
-internal fun hintFor(
-  tool: MapTool,
-  kind: GeometryType,
-  hasSelection: Boolean,
-  draftSize: Int,
-): StringResource =
-  when {
-    tool == MapTool.DRAW && kind == GeometryType.POINT ->
-      Res.string.surveyeditor_map_hint_place_point
-    tool == MapTool.DRAW && kind == GeometryType.LINE_STRING ->
-      if (draftSize == 0) Res.string.surveyeditor_map_hint_start_line
-      else Res.string.surveyeditor_map_hint_continue_line
-    tool == MapTool.DRAW ->
-      if (draftSize == 0) Res.string.surveyeditor_map_hint_start_polygon
-      else Res.string.surveyeditor_map_hint_continue_polygon
-    hasSelection && kind == GeometryType.POINT -> Res.string.surveyeditor_map_hint_move_point
-    hasSelection -> Res.string.surveyeditor_map_hint_reshape
-    else -> Res.string.surveyeditor_map_hint_select
+internal fun LayerMapHint.toStringResource(): StringResource =
+  when (this) {
+    LayerMapHint.EXAMPLE_PREVIEW -> Res.string.surveyeditor_map_hint_example
+    LayerMapHint.LOCKED -> Res.string.surveyeditor_map_hint_locked
+    LayerMapHint.PLACE_POINT -> Res.string.surveyeditor_map_hint_place_point
+    LayerMapHint.START_LINE -> Res.string.surveyeditor_map_hint_start_line
+    LayerMapHint.CONTINUE_LINE -> Res.string.surveyeditor_map_hint_continue_line
+    LayerMapHint.START_POLYGON -> Res.string.surveyeditor_map_hint_start_polygon
+    LayerMapHint.CONTINUE_POLYGON -> Res.string.surveyeditor_map_hint_continue_polygon
+    LayerMapHint.MOVE_POINT -> Res.string.surveyeditor_map_hint_move_point
+    LayerMapHint.RESHAPE -> Res.string.surveyeditor_map_hint_reshape
+    LayerMapHint.SELECT -> Res.string.surveyeditor_map_hint_select
   }

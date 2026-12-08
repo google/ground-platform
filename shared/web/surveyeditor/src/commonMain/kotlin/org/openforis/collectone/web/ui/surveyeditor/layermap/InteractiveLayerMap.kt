@@ -16,14 +16,12 @@ package org.openforis.collectone.web.ui.surveyeditor.layermap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,8 +36,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.editor.EntityDataset
@@ -53,19 +49,12 @@ import org.openforis.collectone.map.GeometryType
 import org.openforis.collectone.map.LatLng
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.map.MapCameraState
+import org.openforis.collectone.map.MapContent
 import org.openforis.collectone.map.MapDrag
 import org.openforis.collectone.map.MapDragHandler
 import org.openforis.collectone.map.MapEvent
 import org.openforis.collectone.map.MapInsets
-import org.openforis.collectone.web.resources.Res
-import org.openforis.collectone.web.resources.surveyeditor_map_hint_example
-import org.openforis.collectone.web.resources.surveyeditor_map_hint_locked
-import org.openforis.collectone.web.ui.formeditor.canvas.moved
 import org.openforis.collectone.web.ui.surveyeditor.MapFeatureEditor
-
-private const val VERTEX_HIT_PX = 12.0
-
-private const val MIDPOINT_HIT_PX = 10.0
 
 private const val MIN_ZOOM = 1.0
 
@@ -111,7 +100,7 @@ fun InteractiveLayerMapCard(
   isExamplePreview: Boolean = false,
 ) {
   val cameraState = remember(dataset.key) { MapCameraState(emptyCamera) }
-  val drawState = remember(dataset.key) { LayerMapDrawState(startInDrawMode) }
+  var persistedBasemap by remember { mutableStateOf(EditorBasemap.TERRAIN) }
 
   val currentDataset by rememberUpdatedState(dataset)
   val currentSelected by rememberUpdatedState(selectedRow)
@@ -119,25 +108,30 @@ fun InteractiveLayerMapCard(
   val currentEditable by rememberUpdatedState(geometryEditable)
   val currentOnDrawStateChange by rememberUpdatedState(onDrawStateChange)
 
-  val interaction =
-    remember(editor, cameraState, drawState) {
-      LayerMapInteraction(
+  val stateMachine =
+    remember(dataset.key, editor, cameraState) {
+      LayerMapStateMachine(
         editor = editor,
-        cameraState = cameraState,
-        drawState = drawState,
+        projection = MapCameraProjection(cameraState),
         dataset = { currentDataset },
         selectedRow = { currentSelected },
         editable = { currentEditable },
         onSelect = { currentOnSelect(it) },
+        startInDrawMode = startInDrawMode,
+        initialBasemap = persistedBasemap,
       )
     }
 
+  val interactionState by stateMachine.state.collectAsState()
+
   LayerMapDrawModeEffects(
     isEmpty = dataset.rows.isEmpty(),
+    geometryType = dataset.geometryType,
+    geometryEditable = geometryEditable,
     startInDrawMode = startInDrawMode,
     drawRequestToken = drawRequestToken,
-    drawState = drawState,
-    onClearSelection = { currentOnSelect(null) },
+    stateMachine = stateMachine,
+    interactionState = interactionState,
     onDrawStateChange = { isDrawing, count -> currentOnDrawStateChange?.invoke(isDrawing, count) },
   )
   LayerMapCameraEffects(
@@ -159,9 +153,12 @@ fun InteractiveLayerMapCard(
     backdropPolygons = backdropPolygons,
     isExamplePreview = isExamplePreview,
     cameraState = cameraState,
-    drawState = drawState,
-    interaction = interaction,
-    onClearSelection = { currentOnSelect(null) },
+    stateMachine = stateMachine,
+    interactionState = interactionState,
+    onBasemapChange = { basemap ->
+      persistedBasemap = basemap
+      stateMachine.setBasemap(basemap)
+    },
     modifier = modifier,
   )
 }
@@ -178,15 +175,13 @@ private fun InteractiveLayerMapCardContent(
   backdropPolygons: List<List<LatLng>>,
   isExamplePreview: Boolean,
   cameraState: MapCameraState,
-  drawState: LayerMapDrawState,
-  interaction: LayerMapInteraction,
-  onClearSelection: () -> Unit,
+  stateMachine: LayerMapStateMachine,
+  interactionState: LayerMapInteractionState,
+  onBasemapChange: (EditorBasemap) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val colors = MaterialTheme.colorScheme
   val scope = rememberCoroutineScope()
-  var basemap by remember { mutableStateOf(EditorBasemap.TERRAIN) }
-  var hover by remember { mutableStateOf<ScreenPoint?>(null) }
   val currentDataset by rememberUpdatedState(dataset)
   val currentSelected by rememberUpdatedState(selectedRow)
   val layerColor = parseHexColor(dataset.style.colorHex)?.let { Color(it) } ?: colors.primary
@@ -195,7 +190,7 @@ private fun InteractiveLayerMapCardContent(
       dataset = dataset,
       selectedRow = selectedRow,
       layerColor = layerColor,
-      basemap = basemap,
+      basemap = interactionState.basemap,
       backdropPolygons = backdropPolygons,
       isExamplePreview = isExamplePreview,
     )
@@ -211,15 +206,12 @@ private fun InteractiveLayerMapCardContent(
         isExamplePreview = isExamplePreview,
         featureNoun = featureNoun,
         showAddButtonInHeader = showAddButtonInHeader,
-        tool = drawState.tool,
-        draftSize = drawState.draft.size,
-        onStartDrawing = {
-          drawState.startDrawing()
-          onClearSelection()
-        },
-        onUndo = drawState::undoVertex,
-        onFinish = { interaction.finishDraft(drawState.draft) },
-        onCancel = drawState::cancelDrawing,
+        tool = interactionState.tool,
+        draftSize = interactionState.draftVertexCount,
+        onStartDrawing = stateMachine::startDrawing,
+        onUndo = stateMachine::undoVertex,
+        onFinish = { stateMachine.finishDraft() },
+        onCancel = stateMachine::cancelDrawing,
       )
       LayerMapViewport(
         content = content,
@@ -229,14 +221,10 @@ private fun InteractiveLayerMapCardContent(
         geometryEditable = geometryEditable,
         showLabels = showLabels,
         layerColor = layerColor,
-        basemap = basemap,
-        onBasemap = { basemap = it },
-        tool = drawState.tool,
-        draft = drawState.draft,
-        hover = hover,
-        onHoverChange = { hover = it },
+        interactionState = interactionState,
+        onBasemap = onBasemapChange,
         isExamplePreview = isExamplePreview,
-        interaction = interaction,
+        stateMachine = stateMachine,
         onZoomIn = {
           scope.launch {
             val focus =
@@ -255,48 +243,31 @@ private fun InteractiveLayerMapCardContent(
   }
 }
 
-private class LayerMapDrawState(startInDrawMode: Boolean) {
-  var tool by mutableStateOf(if (startInDrawMode) MapTool.DRAW else MapTool.SELECT)
-  var draft by mutableStateOf(emptyList<LatLng>())
-
-  fun startDrawing() {
-    tool = MapTool.DRAW
-    draft = emptyList()
-  }
-
-  fun cancelDrawing() {
-    tool = MapTool.SELECT
-    draft = emptyList()
-  }
-
-  fun undoVertex() {
-    draft = draft.dropLast(1)
-  }
-}
-
 @Composable
 private fun LayerMapDrawModeEffects(
   isEmpty: Boolean,
+  geometryType: GeometryType,
+  geometryEditable: Boolean,
   startInDrawMode: Boolean,
   drawRequestToken: Int,
-  drawState: LayerMapDrawState,
-  onClearSelection: () -> Unit,
+  stateMachine: LayerMapStateMachine,
+  interactionState: LayerMapInteractionState,
   onDrawStateChange: (Boolean, Int) -> Unit,
 ) {
   LaunchedEffect(drawRequestToken) {
     if (drawRequestToken > 0) {
-      drawState.startDrawing()
-      onClearSelection()
+      stateMachine.startDrawing()
     }
   }
   LaunchedEffect(startInDrawMode, isEmpty) {
-    if (startInDrawMode && isEmpty && drawState.tool != MapTool.DRAW) {
-      drawState.startDrawing()
-      onClearSelection()
+    if (startInDrawMode && isEmpty && !interactionState.isDrawing) {
+      stateMachine.startDrawing()
     }
   }
-  LaunchedEffect(drawState.tool, drawState.draft.size) {
-    onDrawStateChange(drawState.tool == MapTool.DRAW, drawState.draft.size)
+  LaunchedEffect(geometryEditable) { stateMachine.onEditableChanged(geometryEditable) }
+  LaunchedEffect(geometryType) { stateMachine.onGeometryTypeChanged() }
+  LaunchedEffect(interactionState.isDrawing, interactionState.draftVertexCount) {
+    onDrawStateChange(interactionState.isDrawing, interactionState.draftVertexCount)
   }
 }
 
@@ -353,7 +324,7 @@ private fun rememberLayerMapContent(
   basemap: EditorBasemap,
   backdropPolygons: List<List<LatLng>>,
   isExamplePreview: Boolean,
-): org.openforis.collectone.map.MapContent {
+): MapContent {
   val colors = MaterialTheme.colorScheme
   val mapBasemap =
     when (basemap) {
@@ -385,44 +356,47 @@ private fun rememberLayerMapContent(
 
 @Composable
 private fun LayerMapViewport(
-  content: org.openforis.collectone.map.MapContent,
+  content: MapContent,
   cameraState: MapCameraState,
   dataset: EntityDataset,
   selectedRow: String?,
   geometryEditable: Boolean,
   showLabels: Boolean,
   layerColor: Color,
-  basemap: EditorBasemap,
+  interactionState: LayerMapInteractionState,
   onBasemap: (EditorBasemap) -> Unit,
-  tool: MapTool,
-  draft: List<LatLng>,
-  hover: ScreenPoint?,
-  onHoverChange: (ScreenPoint?) -> Unit,
   isExamplePreview: Boolean,
-  interaction: LayerMapInteraction,
+  stateMachine: LayerMapStateMachine,
   onZoomIn: () -> Unit,
   onZoomOut: () -> Unit,
   onFit: () -> Unit,
 ) {
   val density = LocalDensity.current.density
+  val hint =
+    interactionState.deriveHint(
+      geometryType = dataset.geometryType,
+      hasSelection = selectedRow != null,
+      geometryEditable = geometryEditable,
+      isExamplePreview = isExamplePreview,
+    )
   Box(
     modifier =
       Modifier.fillMaxSize()
         .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
         .clip(MaterialTheme.shapes.medium)
         // Observed here rather than on the map so hover never interferes with map gestures.
-        .pointerInput(density) {
+        .pointerInput(density, stateMachine) {
           awaitPointerEventScope {
             while (true) {
               val event = awaitPointerEvent()
               when (event.type) {
                 PointerEventType.Move ->
-                  onHoverChange(
+                  stateMachine.updateHover(
                     event.changes.firstOrNull()?.position?.let {
                       ScreenPoint(it.x / density.toDouble(), it.y / density.toDouble())
                     }
                   )
-                PointerEventType.Exit -> onHoverChange(null)
+                PointerEventType.Exit -> stateMachine.updateHover(null)
                 else -> Unit
               }
             }
@@ -434,15 +408,24 @@ private fun LayerMapViewport(
       cameraState = cameraState,
       onEvent = { event ->
         when (event) {
-          is MapEvent.FeatureTapped -> interaction.handleTap(interaction.project(event.at))
-          is MapEvent.BackgroundTapped -> interaction.handleTap(interaction.project(event.at))
+          is MapEvent.FeatureTapped -> stateMachine.handleTapAt(event.at)
+          is MapEvent.BackgroundTapped -> stateMachine.handleTapAt(event.at)
           else -> Unit
         }
       },
       modifier = Modifier.fillMaxSize(),
       // Quick clicks place vertices while drawing, so they mustn't zoom.
-      doubleTapZoomEnabled = tool != MapTool.DRAW,
-      dragHandler = MapDragHandler { interaction.pickDrag(it.toScreenPoint()) },
+      doubleTapZoomEnabled = !interactionState.isDrawing,
+      dragHandler =
+        MapDragHandler { start ->
+          stateMachine.pickDrag(start.toScreenPoint())?.let { session ->
+            object : MapDrag {
+              override fun onDrag(position: DpOffset) {
+                session.onDrag(position.toScreenPoint())
+              }
+            }
+          }
+        },
     )
     LayerMapEditingChrome(
       cameraState = cameraState,
@@ -451,24 +434,17 @@ private fun LayerMapViewport(
       geometryEditable = geometryEditable,
       showLabels = showLabels,
       layerColor = layerColor,
-      tool = tool,
-      draft = draft,
-      hover = hover,
+      tool = interactionState.tool,
+      draft = interactionState.draft,
+      hover = interactionState.hover,
       isExamplePreview = isExamplePreview,
     )
     MapOverlays(
       camera = cameraState.position,
-      basemap = basemap,
+      basemap = interactionState.basemap,
       onBasemap = onBasemap,
-      hoverLatLng = hover?.let(interaction::unproject),
-      hint =
-        stringResource(
-          when {
-            isExamplePreview -> Res.string.surveyeditor_map_hint_example
-            geometryEditable -> hintFor(tool, dataset.geometryType, selectedRow != null, draft.size)
-            else -> Res.string.surveyeditor_map_hint_locked
-          }
-        ),
+      hoverLatLng = stateMachine.hoverLatLng(),
+      hint = stringResource(hint.toStringResource()),
       onZoomIn = onZoomIn,
       onZoomOut = onZoomOut,
       onFit = onFit,
@@ -476,134 +452,11 @@ private fun LayerMapViewport(
   }
 }
 
-/** Handles tap, draft drawing, vertex dragging, midpoint insertion, and feature translation. */
-private class LayerMapInteraction(
-  private val editor: MapFeatureEditor,
-  private val cameraState: MapCameraState,
-  private val drawState: LayerMapDrawState,
-  private val dataset: () -> EntityDataset,
-  private val selectedRow: () -> String?,
-  private val editable: () -> Boolean,
-  private val onSelect: (String?) -> Unit,
-) {
-  fun project(p: LatLng): ScreenPoint = cameraState.project(p).toScreenPoint()
+private class MapCameraProjection(private val cameraState: MapCameraState) : MapProjection {
+  override fun project(latLng: LatLng): ScreenPoint = cameraState.project(latLng).toScreenPoint()
 
-  fun unproject(p: ScreenPoint): LatLng =
-    cameraState.unproject(DpOffset(p.x.toFloat().dp, p.y.toFloat().dp))
-
-  fun finishDraft(points: List<LatLng>) {
-    val ds = dataset()
-    if (points.size < ds.geometryType.minVertices) return
-    onSelect(editor.addRow(ds.key, geometry = points))
-    drawState.cancelDrawing()
-  }
-
-  fun handleTap(p: ScreenPoint) {
-    val ds = dataset()
-    when (drawState.tool) {
-      MapTool.DRAW -> handleDrawTap(ds.geometryType, p)
-      MapTool.SELECT -> {
-        if (tryInsertMidpointOnSelected(ds, p)) return
-        onSelect(hitTestFeature(ds, ::project, p))
-      }
-    }
-  }
-
-  private fun handleDrawTap(kind: GeometryType, p: ScreenPoint) {
-    val currentDraft = drawState.draft
-    val canFinish = currentDraft.size >= kind.minVertices
-    when {
-      kind == GeometryType.POINT -> finishDraft(listOf(unproject(p)))
-      canFinish && project(currentDraft.last()).isNear(p, VERTEX_HIT_PX) ->
-        finishDraft(currentDraft)
-      canFinish &&
-        kind == GeometryType.POLYGON &&
-        project(currentDraft.first()).isNear(p, VERTEX_HIT_PX) -> finishDraft(currentDraft)
-      else -> drawState.draft = currentDraft + unproject(p)
-    }
-  }
-
-  /** Claims drags on the selected feature's handles or body; anything else pans the map. */
-  fun pickDrag(p: ScreenPoint): MapDrag? {
-    val ds = dataset()
-    val sel =
-      selectedRow()?.takeIf { editable() && drawState.tool == MapTool.SELECT } ?: return null
-    val row =
-      ds.rows.firstOrNull { it.key == sel }?.takeIf { it.geometry.isNotEmpty() } ?: return null
-    val pts = row.geometry.map(::project)
-    val vertex = pts.indexOfFirst { it.isNear(p, VERTEX_HIT_PX) }
-    return if (vertex >= 0) {
-      vertexDrag(sel, vertex, row.geometry)
-    } else {
-      insertMidpointIfHit(ds, sel, row.geometry, pts, p)?.let { (index, inserted) ->
-        vertexDrag(sel, index, inserted)
-      }
-        ?: if (hitTestFeature(ds, ::project, p) == sel) {
-          featureDrag(sel, unproject(p), row.geometry)
-        } else {
-          null
-        }
-    }
-  }
-
-  private fun insertMidpointIfHit(
-    ds: EntityDataset,
-    rowKey: String,
-    geometry: List<LatLng>,
-    pts: List<ScreenPoint>,
-    p: ScreenPoint,
-  ): Pair<Int, List<LatLng>>? {
-    if (ds.geometryType == GeometryType.POINT) return null
-    val mids = midpoints(pts, closed = ds.geometryType == GeometryType.POLYGON)
-    val mid = mids.indexOfFirst { it.isNear(p, MIDPOINT_HIT_PX) }
-    if (mid < 0) return null
-    val inserted = geometry.toMutableList().apply { add(mid + 1, unproject(mids[mid])) }
-    editor.updateGeometry(ds.key, rowKey, inserted)
-    return (mid + 1) to inserted
-  }
-
-  private fun tryInsertMidpointOnSelected(ds: EntityDataset, p: ScreenPoint): Boolean {
-    val sel = selectedRow()?.takeIf { editable() } ?: return false
-    val row =
-      ds.rows.firstOrNull { it.key == sel }?.takeIf { it.geometry.isNotEmpty() } ?: return false
-    val pts = row.geometry.map(::project)
-    return pts.none { it.isNear(p, VERTEX_HIT_PX) } &&
-      insertMidpointIfHit(ds, sel, row.geometry, pts, p) != null
-  }
-
-  private fun vertexDrag(
-    rowKey: String,
-    index: Int,
-    initialGeometry: List<LatLng>? = null,
-  ): MapDrag =
-    object : MapDrag {
-      private var latestGeometry: List<LatLng>? = initialGeometry
-
-      override fun onDrag(position: DpOffset) {
-        val ds = dataset()
-        val baseGeometry =
-          latestGeometry ?: ds.rows.firstOrNull { it.key == rowKey }?.geometry ?: return
-        if (index !in baseGeometry.indices) return
-        val moved = baseGeometry.toMutableList()
-        moved[index] = unproject(position.toScreenPoint())
-        latestGeometry = moved
-        editor.updateGeometry(ds.key, rowKey, moved)
-      }
-    }
-
-  private fun featureDrag(rowKey: String, start: LatLng, original: List<LatLng>): MapDrag =
-    object : MapDrag {
-      override fun onDrag(position: DpOffset) {
-        val now = unproject(position.toScreenPoint())
-        val dLat = now.latitude - start.latitude
-        val dLng = now.longitude - start.longitude
-        editor.updateGeometry(
-          dataset().key,
-          rowKey,
-          original.map { LatLng.coerced(it.latitude + dLat, it.longitude + dLng) },
-        )
-      }
-    }
+  override fun unproject(point: ScreenPoint): LatLng =
+    cameraState.unproject(DpOffset(point.x.toFloat().dp, point.y.toFloat().dp))
 }
 
 private suspend fun MapCameraState.fitLayerFeatures(
@@ -627,29 +480,6 @@ private suspend fun MapCameraState.fitLayerFeatures(
   }
 }
 
-private fun zoomInFocusPoint(
-  dataset: EntityDataset,
-  selectedRow: String?,
-  cameraCenter: LatLng,
-): LatLng? {
-  val selectedCenter = selectedRow?.let { sel ->
-    dataset.rows.firstOrNull { it.key == sel }?.geometry?.centroidOrNull()
-  }
-  return when {
-    selectedCenter != null -> selectedCenter
-    dataset.isGenerated && dataset.rows.isNotEmpty() ->
-      dataset.rows
-        .mapNotNull { it.geometry.centroidOrNull() }
-        .minByOrNull { c ->
-          val dLat = c.latitude - cameraCenter.latitude
-          val dLng =
-            (c.longitude - cameraCenter.longitude) * cos(cameraCenter.latitude * PI / 180.0)
-          dLat * dLat + dLng * dLng
-        }
-    else -> null
-  }
-}
-
 private suspend fun MapCameraState.zoomBy(delta: Double, focus: LatLng? = null) {
   animateTo(
     position.copy(
@@ -661,9 +491,3 @@ private suspend fun MapCameraState.zoomBy(delta: Double, focus: LatLng? = null) 
 }
 
 internal fun DpOffset.toScreenPoint() = ScreenPoint(x.value.toDouble(), y.value.toDouble())
-
-private fun ScreenPoint.isNear(o: ScreenPoint, tolerance: Double): Boolean {
-  val dx = x - o.x
-  val dy = y - o.y
-  return dx * dx + dy * dy <= tolerance * tolerance
-}

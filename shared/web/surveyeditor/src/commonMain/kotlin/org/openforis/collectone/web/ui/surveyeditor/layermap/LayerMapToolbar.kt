@@ -60,17 +60,6 @@ import org.openforis.collectone.web.resources.surveyeditor_map_generated_locked
 import org.openforis.collectone.web.resources.surveyeditor_map_title
 import org.openforis.collectone.web.resources.surveyeditor_map_undo
 
-internal enum class MapTool {
-  SELECT,
-  DRAW,
-}
-
-/** A noun the map toolbar uses for new features instead of the geometry type. */
-enum class MapFeatureNoun {
-  /** A part of a multi-part survey area. */
-  PART
-}
-
 @Composable
 internal fun MapToolbar(
   dataset: EntityDataset,
