@@ -14,16 +14,22 @@
 package org.openforis.collectone.web.ui.surveys
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -128,5 +134,97 @@ class WebSurveysCreateCardTest {
         ),
         opened,
       )
+    }
+
+  @Test
+  fun createSurveyCard_hoverDoesNotDrawInnerShadowRingAlongBorder() =
+    runDesktopComposeUiTest(width = 1200, height = 800) {
+      val state = WebAppState(dataHolder = sampleDataHolder())
+      val uiState = state.viewModels.dashboardSurveys.uiState.value
+      val kfsSection = WebSurveysList.sections(uiState.surveys, uiState.organizations).first()
+
+      setContent {
+        MaterialTheme {
+          WebSurveysPage(
+            uiState = uiState,
+            onOpenSurvey = {},
+            onCreateSurvey = {},
+            header = {},
+          )
+        }
+      }
+      waitForIdle()
+
+      val cardNode =
+        onNodeWithContentDescription("Create survey in ${kfsSection.organization!!.name}")
+      cardNode.performScrollTo()
+      waitForIdle()
+
+      val rootBounds = onRoot().getUnclippedBoundsInRoot()
+      val cardBounds = cardNode.getUnclippedBoundsInRoot()
+      val bodyMidY = cardBounds.top.value + 200f
+
+      val unhoveredBitmap = onRoot().captureToImage().asSkiaBitmap()
+      val scale = unhoveredBitmap.width / rootBounds.width.value
+      val unhoveredInterior =
+        unhoveredBitmap.getColor(
+          ((cardBounds.left.value + 40f) * scale).roundToInt(),
+          (bodyMidY * scale).roundToInt(),
+        )
+
+      cardNode.performMouseInput {
+        enter(center)
+        moveTo(center)
+      }
+      mainClock.advanceTimeBy(500)
+      waitForIdle()
+
+      val bitmap = onRoot().captureToImage().asSkiaBitmap()
+
+      fun pixelAt(xDp: Float, yDp: Float): Int =
+        bitmap.getColor((xDp * scale).roundToInt(), (yDp * scale).roundToInt())
+
+      // Sample inside the lower transparent body (below the 140dp hero image) near the left,
+      // right, and bottom borders and just outside the left/right/bottom edges. Non-zero hover
+      // shadow elevation draws a drop shadow around the border (and on Skia/WebGL bleeds a dark
+      // inner ring through a transparent card container).
+      val interiorPixel = pixelAt(cardBounds.left.value + 40f, bodyMidY)
+      assertTrue(
+        interiorPixel != unhoveredInterior,
+        "Expected hovering the card to apply its hover state layer " +
+          "(unhovered=0x${unhoveredInterior.toUInt().toString(16)}, " +
+          "hovered=0x${interiorPixel.toUInt().toString(16)})",
+      )
+
+      val outsideSamples =
+        listOf(
+          "left" to pixelAt(cardBounds.left.value - 1f, bodyMidY),
+          "right" to pixelAt(cardBounds.right.value + 1f, bodyMidY),
+          "bottom" to pixelAt(cardBounds.left.value + 40f, cardBounds.bottom.value + 1f),
+        )
+      for ((edge, actual) in outsideSamples) {
+        assertEquals(
+          unhoveredInterior,
+          actual,
+          "Expected no hover shadow outside $edge border " +
+            "(expected=0x${unhoveredInterior.toUInt().toString(16)}, " +
+            "actual=0x${actual.toUInt().toString(16)})",
+        )
+      }
+
+      val insideSamples =
+        listOf(
+          "left" to pixelAt(cardBounds.left.value + 6f, bodyMidY),
+          "right" to pixelAt(cardBounds.right.value - 6f, bodyMidY),
+          "bottom" to pixelAt(cardBounds.left.value + 40f, cardBounds.bottom.value - 6f),
+        )
+      for ((edge, actual) in insideSamples) {
+        assertEquals(
+          interiorPixel,
+          actual,
+          "Expected hovered card $edge inner edge (0x${actual.toUInt().toString(16)}) " +
+            "to match body background (0x${interiorPixel.toUInt().toString(16)})",
+        )
+      }
     }
 }

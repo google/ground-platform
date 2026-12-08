@@ -91,6 +91,17 @@ internal fun CreateSurveyCard(
       },
     shape = MaterialTheme.shapes.large,
     colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+    // Keep shadow elevation at 0dp in all states: Skia draws an opaque-occluder shadow ring that
+    // bleeds through a transparent card container as a dark inner border on hover.
+    elevation =
+      CardDefaults.cardElevation(
+        defaultElevation = 0.dp,
+        pressedElevation = 0.dp,
+        focusedElevation = 0.dp,
+        hoveredElevation = 0.dp,
+        draggedElevation = 0.dp,
+        disabledElevation = 0.dp,
+      ),
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
