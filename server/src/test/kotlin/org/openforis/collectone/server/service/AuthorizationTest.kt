@@ -467,15 +467,18 @@ open class AuthorizationTest {
     assertEquals("", acceptedEntry.invite_token)
     assertEquals("uid-new-invitee", acceptedEntry.user_id)
 
-    // Reusing the consumed invite token by an outsider cannot hijack the accepted ACL entry.
-    val replayResp =
-      asCaller(OUTSIDER) {
-        backend.AcceptSurveyInvite(
-          AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = inviteToken)
-        )
-      }
+    // Reusing the consumed invite token by an outsider is denied and cannot hijack the ACL entry.
+    assertDenied(OUTSIDER) {
+      backend.AcceptSurveyInvite(
+        AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = inviteToken)
+      )
+    }
     val afterReplay =
-      replayResp.acl?.entries.orEmpty().first { it.email == "newinvitee@example.org" }
+      asCaller(FIELD_LEAD) { backend.GetSurveyAcl(GetSurveyAclRequest(survey_id = KENYA)) }
+        .acl
+        ?.entries
+        .orEmpty()
+        .first { it.email == "newinvitee@example.org" }
     assertEquals("uid-new-invitee", afterReplay.user_id)
   }
 

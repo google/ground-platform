@@ -1,0 +1,832 @@
+/*
+ * Copyright 2026 The Collect One Authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package org.openforis.collectone.server.service
+
+import com.linecorp.armeria.server.Server
+import com.linecorp.armeria.server.grpc.GrpcService
+import io.grpc.Metadata
+import io.grpc.Status
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.ByteBuffer
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import openforis.collectone.v1.data.AcquirePlotLockRequest
+import openforis.collectone.v1.data.GetAppliedMutationsRequest
+import openforis.collectone.v1.data.GetEntityRequest
+import openforis.collectone.v1.data.GetImpactAggregatesRequest
+import openforis.collectone.v1.data.GetImpactAggregatesResponse
+import openforis.collectone.v1.data.GetMediaDownloadUrlRequest
+import openforis.collectone.v1.data.GetSubmissionRequest
+import openforis.collectone.v1.data.ImpactEvent
+import openforis.collectone.v1.data.ListAuditRecordsRequest
+import openforis.collectone.v1.data.ListAuditRecordsResponse
+import openforis.collectone.v1.data.ListEntitiesRequest
+import openforis.collectone.v1.data.ListEntityClustersRequest
+import openforis.collectone.v1.data.ListImpactEventsRequest
+import openforis.collectone.v1.data.ListImpactEventsResponse
+import openforis.collectone.v1.data.ListMutationLogsRequest
+import openforis.collectone.v1.data.ListPlacesRequest
+import openforis.collectone.v1.data.ListSubmissionsRequest
+import openforis.collectone.v1.data.MutateDataRequest
+import openforis.collectone.v1.data.PrepareMediaUploadRequest
+import openforis.collectone.v1.data.RecordImpactEventsRequest
+import openforis.collectone.v1.data.ReleasePlotLockRequest
+import openforis.collectone.v1.library.GetLibraryRequest
+import openforis.collectone.v1.library.GetResolvedLibraryRequest
+import openforis.collectone.v1.library.ListLibrariesRequest
+import openforis.collectone.v1.library.ListLibrariesResponse
+import openforis.collectone.v1.library.MutateLibraryRequest
+import openforis.collectone.v1.library.SearchConceptsRequest
+import openforis.collectone.v1.survey.AcceptSurveyInviteRequest
+import openforis.collectone.v1.survey.BatchGetSurveyOverviewsRequest
+import openforis.collectone.v1.survey.BatchGetSurveyOverviewsResponse
+import openforis.collectone.v1.survey.GetOrganizationRequest
+import openforis.collectone.v1.survey.GetOverlayTileUrlRequest
+import openforis.collectone.v1.survey.GetPlotStatisticsRequest
+import openforis.collectone.v1.survey.GetPlotTimeSeriesRequest
+import openforis.collectone.v1.survey.GetSceneTileUrlRequest
+import openforis.collectone.v1.survey.GetSurveyAclRequest
+import openforis.collectone.v1.survey.GetSurveyRequest
+import openforis.collectone.v1.survey.JoinOrganizationRequest
+import openforis.collectone.v1.survey.ListOrganizationsRequest
+import openforis.collectone.v1.survey.ListOrganizationsResponse
+import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
+import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
+import openforis.collectone.v1.survey.MutateOrganizationRequest
+import openforis.collectone.v1.survey.MutateSurveyRequest
+import openforis.collectone.v1.survey.Organization
+import openforis.collectone.v1.survey.OrganizationMutation
+import openforis.collectone.v1.survey.PlotRef
+import openforis.collectone.v1.survey.SearchOrganizationsRequest
+import openforis.collectone.v1.survey.SearchOrganizationsResponse
+import openforis.collectone.v1.survey.SearchPublicSurveysRequest
+import openforis.collectone.v1.survey.SearchPublicSurveysResponse
+import openforis.collectone.v1.survey.SurveyDef
+import openforis.collectone.v1.survey.SurveyMutation
+import openforis.collectone.v1.survey.TimeSeriesSource
+import openforis.collectone.v1.sync.ScopeCursor
+import openforis.collectone.v1.sync.SyncChangesRequest
+import openforis.collectone.v1.sync.SyncChangesResponse
+import openforis.collectone.v1.sync.SyncScope
+import openforis.collectone.v1.userdata.ClientVersionPolicy
+import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
+import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
+import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.auth.Authenticator
+import org.openforis.collectone.server.media.LocalMediaStore
+import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
+import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA_FOREST_SERVICE
+import org.openforis.collectone.server.service.AuthorizationTest.Companion.OUTSIDER
+import org.openforis.collectone.server.service.AuthorizationTest.Companion.entityCreationMutation
+import org.openforis.collectone.server.web.unauthenticated
+
+/**
+ * Authorization table of record for every gRPC RPC and HTTP route registered on [UserDataServer].
+ *
+ * Programmatically enumerates all gRPC methods and HTTP routes from the running Armeria [Server] so
+ * adding any new RPC or HTTP endpoint fails loudly until it is classified and verified against both
+ * unauthenticated callers and an authenticated non-member outsider.
+ */
+class RouteAuthorizationCoverageTest {
+  private lateinit var mediaDir: Path
+  private lateinit var backend: UserDataBackend
+  private lateinit var server: Server
+  private val httpClient = HttpClient.newHttpClient()
+  private val baseUrl
+    get() = "http://127.0.0.1:${server.activeLocalPort()}"
+
+  @BeforeTest
+  fun start() {
+    mediaDir = Files.createTempDirectory("route-authz-media")
+    backend = sampleBackend()
+    runBlocking {
+      backend.MutateOrganization(
+        MutateOrganizationRequest(
+          organization_id = UNLISTED_ORG,
+          mutations =
+            listOf(
+              OrganizationMutation(
+                upsert =
+                  Organization(
+                    organization_id = UNLISTED_ORG,
+                    name = "Private Unlisted Org",
+                    listed = false,
+                  )
+              )
+            ),
+        )
+      )
+    }
+    val strictAuthenticator = Authenticator { headers ->
+      val auth = headers.get(AUTH_HEADER_KEY)?.trim().orEmpty()
+      when (auth) {
+        "Bearer $OUTSIDER_TOKEN" -> OUTSIDER
+        else -> throw unauthenticated("Sign in required")
+      }
+    }
+    server =
+      UserDataServer.create(
+        backend = backend,
+        port = 0,
+        authenticator = strictAuthenticator,
+        localMediaStore = LocalMediaStore(mediaDir, serverUrl = "http://127.0.0.1"),
+      )
+    server.start().join()
+  }
+
+  @AfterTest
+  fun stop() {
+    server.stop().join()
+    mediaDir.toFile().deleteRecursively()
+  }
+
+  @Test
+  fun everyRegisteredRpcMethodIsClassifiedAndHasNoStaleEntries() {
+    val discovered = discoveredRpcMethods()
+    assertTrue(discovered.isNotEmpty(), "Expected registered gRPC methods on UserDataServer")
+
+    val overlap = SCOPED_DENY_OUTSIDER_RPCS.keys intersect AUTHENTICATED_USER_RPCS.keys
+    assertEquals(emptySet(), overlap, "RPCs must belong to exactly one authorization bucket")
+
+    val accounted = SCOPED_DENY_OUTSIDER_RPCS.keys + AUTHENTICATED_USER_RPCS.keys
+    val unclassified = (discovered - accounted).sorted()
+    val stale = (accounted - discovered).sorted()
+    assertEquals(
+      emptyList(),
+      unclassified,
+      "New gRPC methods must be classified and tested in RouteAuthorizationCoverageTest:\n" +
+        unclassified.joinToString("\n"),
+    )
+    assertEquals(
+      emptyList(),
+      stale,
+      "Remove deleted gRPC methods from RouteAuthorizationCoverageTest:\n" +
+        stale.joinToString("\n"),
+    )
+  }
+
+  @Test
+  fun everyRegisteredHttpRouteIsClassifiedAndDebugRoutesAreDisabledByDefault() {
+    val discovered = discoveredHttpRoutes()
+    assertTrue(discovered.isNotEmpty(), "Expected registered HTTP routes on UserDataServer")
+    assertTrue(
+      discovered.none { it.contains("/debug") },
+      "Debug routes must not be registered by default: $discovered",
+    )
+
+    val allBuckets = listOf(PUBLIC_HTTP_ROUTES, AUTHENTICATED_USER_HTTP_ROUTES, SCOPED_HTTP_ROUTES)
+    val accounted = allBuckets.flatten().toSet()
+    assertEquals(
+      allBuckets.sumOf { it.size },
+      accounted.size,
+      "HTTP routes must belong to exactly one authorization bucket",
+    )
+
+    val unclassified = (discovered - accounted).sorted()
+    val stale = (accounted - discovered).sorted()
+    assertEquals(
+      emptyList(),
+      unclassified,
+      "New HTTP routes must be classified and tested in RouteAuthorizationCoverageTest:\n" +
+        unclassified.joinToString("\n"),
+    )
+    assertEquals(
+      emptyList(),
+      stale,
+      "Remove deleted HTTP routes from RouteAuthorizationCoverageTest:\n" +
+        stale.joinToString("\n"),
+    )
+  }
+
+  @Test
+  fun everyRegisteredRpcMethodDeniesUnauthenticatedCallers() {
+    val allPayloads = SCOPED_DENY_OUTSIDER_RPCS + AUTHENTICATED_USER_RPCS
+    for (method in discoveredRpcMethods().sorted()) {
+      val payload = checkNotNull(allPayloads[method]) { "Missing payload for $method" }
+      val response = grpcWeb("/$method", payload.encodeRequest())
+      assertEquals(
+        Status.Code.UNAUTHENTICATED.value(),
+        response.status,
+        "Unauthenticated caller must be denied with UNAUTHENTICATED on $method",
+      )
+    }
+  }
+
+  @Test
+  fun everyScopedRpcMethodDeniesAuthenticatedOutsider() {
+    val headers = mapOf("authorization" to "Bearer $OUTSIDER_TOKEN")
+    for ((method, probe) in SCOPED_DENY_OUTSIDER_RPCS.entries.sortedBy { it.key }) {
+      val response = grpcWeb("/$method", probe.encodeRequest(), headers)
+      probe.verifyOutsiderDenied(method, response)
+    }
+  }
+
+  @Test
+  fun everyAuthenticatedUserRpcMethodProtectsPrivateDataFromOutsider() {
+    val headers = mapOf("authorization" to "Bearer $OUTSIDER_TOKEN")
+    for ((method, probe) in AUTHENTICATED_USER_RPCS.entries.sortedBy { it.key }) {
+      val response = grpcWeb("/$method", probe.encodeRequest(), headers)
+      assertEquals(
+        Status.Code.OK.value(),
+        response.status,
+        "Authenticated user RPC $method should succeed for signed-in user",
+      )
+      probe.verifyOutsiderResponse(method, response)
+    }
+  }
+
+  @Test
+  fun everyHttpRouteEnforcesDocumentedAuthorizationPolicy() {
+    // Public health probes.
+    assertEquals(200, sendHttp("GET", "/health").statusCode())
+    assertEquals(200, sendHttp("GET", "/healthz").statusCode())
+
+    // Public pre-auth client crash reporter (rate-limited, secret-redacted).
+    val errorReport =
+      sendHttp(
+        method = "POST",
+        path = "/client-errors",
+        body = """{"client":"web","message":"test"}""",
+        headers = mapOf("content-type" to "application/json"),
+      )
+    assertEquals(202, errorReport.statusCode())
+
+    // Public zero-credential KML document for Google Earth Web.
+    assertEquals(200, sendHttp("GET", "/kml/surveys/$KENYA.kml").statusCode())
+
+    // Public PKCE balloon auth claim (never returns credentials without matching verifier).
+    val claim =
+      sendHttp(
+        method = "POST",
+        path = "/balloon/auth/claim",
+        body = """{"sessionId":"unknown-session","codeVerifier":"wrong-verifier"}""",
+        headers = mapOf("content-type" to "application/json"),
+      )
+    assertTrue(
+      claim.statusCode() in setOf(202, 403),
+      "Expected 202 pending or 403 invalid_verifier on /balloon/auth/claim, got ${claim.statusCode()}",
+    )
+
+    // Public KML balloon state helper.
+    assertEquals(200, sendHttp("GET", "/balloon/state/$KENYA/entity-1").statusCode())
+
+    // Authenticated-user HTTP route: /balloon/auth/complete must reject unauthenticated callers.
+    val unauthComplete =
+      sendHttp(
+        method = "POST",
+        path = "/balloon/auth/complete",
+        body = """{"sessionId":"s1","codeChallenge":"c1"}""",
+        headers = mapOf("content-type" to "application/json"),
+      )
+    assertEquals(
+      401,
+      unauthComplete.statusCode(),
+      "Unauthenticated caller must receive 401 on /balloon/auth/complete",
+    )
+
+    // Signed-URL media object route: unsigned GET and PUT must be denied with 403.
+    assertEquals(403, sendHttp("GET", "/media/objects/private/photo.jpg").statusCode())
+    assertEquals(
+      403,
+      sendHttp("PUT", "/media/objects/private/photo.jpg", body = "bytes").statusCode(),
+    )
+  }
+
+  private fun discoveredRpcMethods(): Set<String> =
+    server
+      .config()
+      .serviceConfigs()
+      .mapNotNull { it.service().`as`(GrpcService::class.java) }
+      .distinct()
+      .flatMap { it.services() }
+      .flatMap { it.methods }
+      .map { it.methodDescriptor.fullMethodName }
+      .toSet()
+
+  private fun discoveredHttpRoutes(): Set<String> =
+    server
+      .config()
+      .serviceConfigs()
+      .filter { it.service().`as`(GrpcService::class.java) == null }
+      .map { it.route().patternString() }
+      .toSet()
+
+  private fun sendHttp(
+    method: String,
+    path: String,
+    body: String? = null,
+    headers: Map<String, String> = emptyMap(),
+  ): HttpResponse<String> {
+    val publisher =
+      if (body == null) HttpRequest.BodyPublishers.noBody()
+      else HttpRequest.BodyPublishers.ofString(body)
+    val builder = HttpRequest.newBuilder(URI(baseUrl + path)).method(method, publisher)
+    headers.forEach { (k, v) -> builder.header(k, v) }
+    return httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+  }
+
+  private fun grpcWeb(
+    path: String,
+    request: ByteArray,
+    headers: Map<String, String> = emptyMap(),
+  ): GrpcWebResult {
+    val framed =
+      ByteBuffer.allocate(5 + request.size).put(0).putInt(request.size).put(request).array()
+    val response =
+      httpClient.send(
+        HttpRequest.newBuilder(URI(baseUrl + path))
+          .header("content-type", "application/grpc-web+proto")
+          .header("x-grpc-web", "1")
+          .apply { headers.forEach { (name, value) -> header(name, value) } }
+          .POST(HttpRequest.BodyPublishers.ofByteArray(framed))
+          .build(),
+        HttpResponse.BodyHandlers.ofByteArray(),
+      )
+    assertEquals(200, response.statusCode(), "Expected HTTP 200 for gRPC-Web call to $path")
+    response.headers().firstValue("grpc-status").orElse(null)?.let { status ->
+      return GrpcWebResult(emptyList(), status.toInt())
+    }
+    val buffer = ByteBuffer.wrap(response.body())
+    val messages = mutableListOf<ByteArray>()
+    var status: Int? = null
+    while (buffer.hasRemaining()) {
+      val flags = buffer.get().toInt()
+      val payload = ByteArray(buffer.getInt()).also { buffer.get(it) }
+      if (flags and 0x80 != 0) {
+        status =
+          payload
+            .decodeToString()
+            .lines()
+            .firstOrNull { it.startsWith("grpc-status:") }
+            ?.substringAfter(':')
+            ?.trim()
+            ?.toInt()
+      } else {
+        messages += payload
+      }
+    }
+    return GrpcWebResult(messages, status)
+  }
+
+  private companion object {
+    const val OUTSIDER_TOKEN = "outsider-token"
+    const val UNLISTED_ORG = "00000019-9999-5000-8000-000000000001"
+    val AUTH_HEADER_KEY: Metadata.Key<String> =
+      Metadata.Key.of("authorization", Metadata.ASCII_STRING_MARSHALLER)
+
+    /**
+     * HTTP routes intentionally accessible without a Bearer token.
+     *
+     * Every entry requires a documented security rationale:
+     * - `/health`, `/healthz`: Load-balancer liveness/readiness probes.
+     * - `/client-errors`: Pre-auth web crash reporting (IP rate-limited and secret-redacted).
+     * - `/kml/surveys/:surveyId`: Zero-credential OGC KML 2.2 export for Google Earth Web (contains
+     *   only map geometries and form schemas; authentication is enforced on form submission).
+     * - `/balloon/auth/claim`: Single-use PKCE auth relay poll from the Google Earth KML balloon
+     *   iframe (protected by SHA-256 PKCE `codeVerifier`).
+     * - `/balloon/state/:surveyId/:entityId`: Live entity status and in-progress form draft helper
+     *   for Google Earth KML balloon iframes.
+     */
+    val PUBLIC_HTTP_ROUTES: Set<String> =
+      setOf(
+        "/health",
+        "/healthz",
+        "/client-errors",
+        "/kml/surveys/:surveyId",
+        "/balloon/auth/claim",
+        "/balloon/state/:surveyId/:entityId",
+      )
+
+    /**
+     * HTTP routes requiring caller authentication (operate on the caller's own session rather than
+     * a specific survey or organization).
+     */
+    val AUTHENTICATED_USER_HTTP_ROUTES: Set<String> = setOf("/balloon/auth/complete")
+
+    /** HTTP routes scoped to a signed URL or specific resource that must deny outsiders. */
+    val SCOPED_HTTP_ROUTES: Set<String> = setOf("/media/objects/*")
+
+    /**
+     * gRPC methods scoped to a survey, organization, library, entity, submission, or admin policy
+     * that must deny an authenticated non-member outsider.
+     */
+    val SCOPED_DENY_OUTSIDER_RPCS: Map<String, ScopedRpcProbe> = buildScopedRpcProbes()
+
+    /**
+     * gRPC methods that intentionally operate on the caller's own memberships/catalog/client state
+     * (still requiring authentication and filtering out private resources the caller cannot see).
+     */
+    val AUTHENTICATED_USER_RPCS: Map<String, AuthenticatedUserRpcProbe> =
+      buildAuthenticatedUserRpcProbes()
+  }
+}
+
+private data class GrpcWebResult(val messages: List<ByteArray>, val status: Int?)
+
+private interface RpcPayload {
+  fun encodeRequest(): ByteArray
+}
+
+private class ScopedRpcProbe(
+  private val encoder: () -> ByteArray,
+  val verifyOutsiderDenied: (method: String, result: GrpcWebResult) -> Unit =
+    ::assertPermissionDenied,
+) : RpcPayload {
+  override fun encodeRequest(): ByteArray = encoder()
+}
+
+private class AuthenticatedUserRpcProbe(
+  private val encoder: () -> ByteArray,
+  val verifyOutsiderResponse: (method: String, result: GrpcWebResult) -> Unit,
+) : RpcPayload {
+  override fun encodeRequest(): ByteArray = encoder()
+}
+
+private fun assertPermissionDenied(method: String, result: GrpcWebResult) {
+  assertTrue(
+    result.status in setOf(Status.Code.PERMISSION_DENIED.value(), Status.Code.NOT_FOUND.value()),
+    "Outsider must be denied (PERMISSION_DENIED or NOT_FOUND) on $method, got ${result.status}",
+  )
+}
+
+private fun buildScopedRpcProbes(): Map<String, ScopedRpcProbe> =
+  surveyAndOrgScopedProbes() +
+    libraryScopedProbes() +
+    dataScopedProbes() +
+    geoSyncAndVersionScopedProbes()
+
+private fun surveyAndOrgScopedProbes(): Map<String, ScopedRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.survey.SurveyService/GetSurvey" to
+      ScopedRpcProbe({ GetSurveyRequest.ADAPTER.encode(GetSurveyRequest(survey_id = KENYA)) }),
+    "openforis.collectone.v1.survey.SurveyService/GetSurveyAcl" to
+      ScopedRpcProbe({
+        GetSurveyAclRequest.ADAPTER.encode(GetSurveyAclRequest(survey_id = KENYA))
+      }),
+    "openforis.collectone.v1.survey.SurveyService/MutateSurvey" to
+      ScopedRpcProbe({
+        MutateSurveyRequest.ADAPTER.encode(
+          MutateSurveyRequest(
+            survey_id = KENYA,
+            mutations = listOf(SurveyMutation(upsert = SurveyDef(title = "Hijacked"))),
+          )
+        )
+      }),
+    "openforis.collectone.v1.survey.SurveyService/AcceptSurveyInvite" to
+      ScopedRpcProbe({
+        AcceptSurveyInviteRequest.ADAPTER.encode(
+          AcceptSurveyInviteRequest(survey_id = KENYA, invite_token = "invalid-token")
+        )
+      }),
+    "openforis.collectone.v1.survey.SurveyService/BatchGetSurveyOverviews" to
+      ScopedRpcProbe(
+        encoder = {
+          BatchGetSurveyOverviewsRequest.ADAPTER.encode(
+            BatchGetSurveyOverviewsRequest(survey_ids = listOf(KENYA))
+          )
+        },
+        verifyOutsiderDenied = { method, result ->
+          assertEquals(Status.Code.OK.value(), result.status, method)
+          val decoded = BatchGetSurveyOverviewsResponse.ADAPTER.decode(result.messages.single())
+          val item = decoded.results.single()
+          assertEquals(Status.Code.PERMISSION_DENIED.value(), item.error_code, method)
+          assertNull(item.overview, "$method must not return overview for denied survey")
+        },
+      ),
+    "openforis.collectone.v1.survey.OrganizationService/GetOrganization" to
+      ScopedRpcProbe({
+        GetOrganizationRequest.ADAPTER.encode(
+          GetOrganizationRequest(organization_id = "00000019-9999-5000-8000-000000000001")
+        )
+      }),
+    "openforis.collectone.v1.survey.OrganizationService/MutateOrganization" to
+      ScopedRpcProbe({
+        MutateOrganizationRequest.ADAPTER.encode(
+          MutateOrganizationRequest(
+            organization_id = KENYA_FOREST_SERVICE,
+            mutations = listOf(OrganizationMutation(upsert = Organization(name = "Hijacked"))),
+          )
+        )
+      }),
+    "openforis.collectone.v1.survey.OrganizationService/JoinOrganization" to
+      ScopedRpcProbe({
+        JoinOrganizationRequest.ADAPTER.encode(
+          JoinOrganizationRequest(
+            organization_id = KENYA_FOREST_SERVICE,
+            user_id = OUTSIDER.userId,
+            email = OUTSIDER.email,
+            invite_token = "invalid-invite-token",
+          )
+        )
+      }),
+  )
+
+private fun libraryScopedProbes(): Map<String, ScopedRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.library.LibraryService/GetLibrary" to
+      ScopedRpcProbe({
+        GetLibraryRequest.ADAPTER.encode(GetLibraryRequest(organization_id = KENYA_FOREST_SERVICE))
+      }),
+    "openforis.collectone.v1.library.LibraryService/GetResolvedLibrary" to
+      ScopedRpcProbe({
+        GetResolvedLibraryRequest.ADAPTER.encode(
+          GetResolvedLibraryRequest(organization_id = KENYA_FOREST_SERVICE)
+        )
+      }),
+    "openforis.collectone.v1.library.LibraryService/SearchConcepts" to
+      ScopedRpcProbe({
+        SearchConceptsRequest.ADAPTER.encode(
+          SearchConceptsRequest(organization_id = KENYA_FOREST_SERVICE, query = "tree")
+        )
+      }),
+    "openforis.collectone.v1.library.LibraryService/MutateLibrary" to
+      ScopedRpcProbe({
+        MutateLibraryRequest.ADAPTER.encode(
+          MutateLibraryRequest(organization_id = KENYA_FOREST_SERVICE)
+        )
+      }),
+  )
+
+private fun dataScopedProbes(): Map<String, ScopedRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.data.DataService/GetEntity" to
+      ScopedRpcProbe({
+        GetEntityRequest.ADAPTER.encode(
+          GetEntityRequest(survey_id = KENYA, entity_id = "any-entity")
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/ListEntities" to
+      ScopedRpcProbe({
+        ListEntitiesRequest.ADAPTER.encode(ListEntitiesRequest(survey_id = KENYA))
+      }),
+    "openforis.collectone.v1.data.DataService/ListEntityClusters" to
+      ScopedRpcProbe({
+        ListEntityClustersRequest.ADAPTER.encode(ListEntityClustersRequest(survey_id = KENYA))
+      }),
+    "openforis.collectone.v1.data.DataService/GetSubmission" to
+      ScopedRpcProbe({
+        GetSubmissionRequest.ADAPTER.encode(
+          GetSubmissionRequest(survey_id = KENYA, submission_id = "any-sub")
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/ListSubmissions" to
+      ScopedRpcProbe({
+        ListSubmissionsRequest.ADAPTER.encode(ListSubmissionsRequest(survey_id = KENYA))
+      }),
+    "openforis.collectone.v1.data.DataService/MutateData" to
+      ScopedRpcProbe({
+        MutateDataRequest.ADAPTER.encode(
+          MutateDataRequest(survey_id = KENYA, mutations = listOf(entityCreationMutation("e-out")))
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/AcquirePlotLock" to
+      ScopedRpcProbe({
+        AcquirePlotLockRequest.ADAPTER.encode(
+          AcquirePlotLockRequest(survey_id = KENYA, entity_id = "any-entity")
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/ReleasePlotLock" to
+      ScopedRpcProbe({
+        ReleasePlotLockRequest.ADAPTER.encode(
+          ReleasePlotLockRequest(survey_id = KENYA, entity_id = "any-entity")
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/PrepareMediaUpload" to
+      ScopedRpcProbe({
+        PrepareMediaUploadRequest.ADAPTER.encode(
+          PrepareMediaUploadRequest(
+            survey_id = KENYA,
+            sha256_hash = "0".repeat(64),
+            mime_type = "image/jpeg",
+            byte_size = 10L,
+          )
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/GetMediaDownloadUrl" to
+      ScopedRpcProbe({
+        GetMediaDownloadUrlRequest.ADAPTER.encode(
+          GetMediaDownloadUrlRequest(
+            survey_id = KENYA,
+            media_uri = "local-media://surveys/$KENYA/${"0".repeat(64)}",
+          )
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/RecordImpactEvents" to
+      ScopedRpcProbe({
+        RecordImpactEventsRequest.ADAPTER.encode(
+          RecordImpactEventsRequest(
+            events = listOf(ImpactEvent(event_id = "ev-out", survey_id = KENYA))
+          )
+        )
+      }),
+    "openforis.collectone.v1.data.DataService/ListMutationLogs" to
+      ScopedRpcProbe({
+        ListMutationLogsRequest.ADAPTER.encode(ListMutationLogsRequest(survey_id = KENYA))
+      }),
+  )
+
+private fun geoSyncAndVersionScopedProbes(): Map<String, ScopedRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.survey.GeoDataService/GetOverlayTileUrl" to
+      ScopedRpcProbe({
+        GetOverlayTileUrlRequest.ADAPTER.encode(
+          GetOverlayTileUrlRequest(survey_id = KENYA, imagery_source_id = "any-source")
+        )
+      }),
+    "openforis.collectone.v1.survey.GeoDataService/GetPlotStatistics" to
+      ScopedRpcProbe({
+        GetPlotStatisticsRequest.ADAPTER.encode(
+          GetPlotStatisticsRequest(survey_id = KENYA, plot = PlotRef(entity_id = "any-entity"))
+        )
+      }),
+    "openforis.collectone.v1.survey.GeoDataService/GetPlotTimeSeries" to
+      ScopedRpcProbe({
+        GetPlotTimeSeriesRequest.ADAPTER.encode(
+          GetPlotTimeSeriesRequest(
+            survey_id = KENYA,
+            plot = PlotRef(entity_id = "any-entity"),
+            source = TimeSeriesSource.SENTINEL_2,
+          )
+        )
+      }),
+    "openforis.collectone.v1.survey.GeoDataService/GetSceneTileUrl" to
+      ScopedRpcProbe({
+        GetSceneTileUrlRequest.ADAPTER.encode(
+          GetSceneTileUrlRequest(
+            survey_id = KENYA,
+            scene_id = "LANDSAT/LC08/C02/T1_TOA/LC08_168060_20230814",
+          )
+        )
+      }),
+    "openforis.collectone.v1.sync.SyncService/SyncChanges" to
+      ScopedRpcProbe(
+        encoder = {
+          SyncChangesRequest.ADAPTER.encode(
+            SyncChangesRequest(
+              cursors = listOf(ScopeCursor(scope = SyncScope(survey_entities = KENYA)))
+            )
+          )
+        },
+        verifyOutsiderDenied = { method, result ->
+          assertEquals(Status.Code.OK.value(), result.status, method)
+          val decoded = SyncChangesResponse.ADAPTER.decode(result.messages.single())
+          assertEquals(
+            Status.Code.PERMISSION_DENIED.value(),
+            decoded.scopes.single().error_code,
+            method,
+          )
+        },
+      ),
+    "openforis.collectone.v1.userdata.ClientVersionService/UpdateClientVersionPolicy" to
+      ScopedRpcProbe({
+        UpdateClientVersionPolicyRequest.ADAPTER.encode(
+          UpdateClientVersionPolicyRequest(policy = ClientVersionPolicy())
+        )
+      }),
+  )
+
+private fun buildAuthenticatedUserRpcProbes(): Map<String, AuthenticatedUserRpcProbe> =
+  catalogAuthenticatedUserProbes() + reportingAndClientAuthenticatedUserProbes()
+
+private fun catalogAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.survey.SurveyService/ListSurveyOverviews" to
+      AuthenticatedUserRpcProbe(
+        encoder = { ListSurveyOverviewsRequest.ADAPTER.encode(ListSurveyOverviewsRequest()) },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListSurveyOverviewsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(decoded.overviews.isEmpty(), "$method leaked private surveys to outsider")
+        },
+      ),
+    "openforis.collectone.v1.survey.SurveyService/SearchPublicSurveys" to
+      AuthenticatedUserRpcProbe(
+        encoder = { SearchPublicSurveysRequest.ADAPTER.encode(SearchPublicSurveysRequest()) },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = SearchPublicSurveysResponse.ADAPTER.decode(result.messages.single())
+          assertFalse(
+            decoded.overviews.any { it.survey_id == KENYA },
+            "$method leaked restricted survey to outsider",
+          )
+        },
+      ),
+    "openforis.collectone.v1.survey.OrganizationService/ListOrganizations" to
+      AuthenticatedUserRpcProbe(
+        encoder = { ListOrganizationsRequest.ADAPTER.encode(ListOrganizationsRequest()) },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListOrganizationsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(
+            decoded.organizations.isEmpty(),
+            "$method leaked organizations to outsider",
+          )
+        },
+      ),
+    "openforis.collectone.v1.survey.OrganizationService/SearchOrganizations" to
+      AuthenticatedUserRpcProbe(
+        encoder = { SearchOrganizationsRequest.ADAPTER.encode(SearchOrganizationsRequest()) },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = SearchOrganizationsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(
+            decoded.organizations.none {
+              it.organization_id == "00000019-9999-5000-8000-000000000001"
+            },
+            "$method leaked unlisted organization to outsider",
+          )
+          assertTrue(
+            decoded.organizations.all { it.members.isEmpty() },
+            "$method leaked organization members to outsider",
+          )
+        },
+      ),
+    "openforis.collectone.v1.library.LibraryService/ListLibraries" to
+      AuthenticatedUserRpcProbe(
+        encoder = { ListLibrariesRequest.ADAPTER.encode(ListLibrariesRequest()) },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListLibrariesResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(
+            decoded.libraries.none { it.organization_id == KENYA_FOREST_SERVICE },
+            "$method leaked private organization library to outsider",
+          )
+        },
+      ),
+  )
+
+private fun reportingAndClientAuthenticatedUserProbes(): Map<String, AuthenticatedUserRpcProbe> =
+  mapOf(
+    "openforis.collectone.v1.data.DataService/ListImpactEvents" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          ListImpactEventsRequest.ADAPTER.encode(ListImpactEventsRequest(survey_id = KENYA))
+        },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListImpactEventsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(decoded.events.isEmpty(), "$method leaked impact events to outsider")
+        },
+      ),
+    "openforis.collectone.v1.data.DataService/GetImpactAggregates" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          GetImpactAggregatesRequest.ADAPTER.encode(GetImpactAggregatesRequest(survey_id = KENYA))
+        },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = GetImpactAggregatesResponse.ADAPTER.decode(result.messages.single())
+          assertEquals(
+            0L,
+            decoded.aggregates.single().feature_count,
+            "$method leaked survey feature count to outsider",
+          )
+        },
+      ),
+    "openforis.collectone.v1.data.DataService/ListAuditRecords" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          ListAuditRecordsRequest.ADAPTER.encode(ListAuditRecordsRequest(survey_id = KENYA))
+        },
+        verifyOutsiderResponse = { method, result ->
+          val decoded = ListAuditRecordsResponse.ADAPTER.decode(result.messages.single())
+          assertTrue(decoded.audit_records.isEmpty(), "$method leaked audit records to outsider")
+        },
+      ),
+    "openforis.collectone.v1.data.DataService/ListPlaces" to
+      AuthenticatedUserRpcProbe(
+        encoder = { ListPlacesRequest.ADAPTER.encode(ListPlacesRequest()) },
+        verifyOutsiderResponse = { _, _ -> },
+      ),
+    "openforis.collectone.v1.data.DataService/GetAppliedMutations" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          GetAppliedMutationsRequest.ADAPTER.encode(
+            GetAppliedMutationsRequest(client_id = "outsider-client")
+          )
+        },
+        verifyOutsiderResponse = { _, _ -> },
+      ),
+    "openforis.collectone.v1.userdata.ClientVersionService/GetClientVersionPolicy" to
+      AuthenticatedUserRpcProbe(
+        encoder = {
+          GetClientVersionPolicyRequest.ADAPTER.encode(GetClientVersionPolicyRequest())
+        },
+        verifyOutsiderResponse = { _, _ -> },
+      ),
+  )

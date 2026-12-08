@@ -215,7 +215,8 @@ internal class SurveyServiceImpl(
     if (request.invite_token.isBlank()) {
       throw invalidArgument("invite_token must not be blank")
     }
-    val caller = currentCaller()?.takeUnless { it.isDefault }
+    val authenticated = currentCaller()
+    val caller = authenticated?.takeUnless { it.isDefault }
     val userId = callerUserId(request.user_id)
     val committed = store.write { tx ->
       val targetSurvey = tx.survey(request.survey_id)
@@ -225,6 +226,9 @@ internal class SurveyServiceImpl(
         acl.entries.firstOrNull {
           it.invite_token.isNotBlank() && it.invite_token == request.invite_token
         }
+      if (matchedEntry == null && !Access(tx, authenticated).isAdmin) {
+        throw Access.denied("invite to survey ${request.survey_id}")
+      }
       if (
         matchedEntry != null && matchedEntry.invitation_status != AclEntry.InvitationStatus.ACCEPTED
       ) {

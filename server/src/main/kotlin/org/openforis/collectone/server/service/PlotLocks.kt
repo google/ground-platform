@@ -36,9 +36,10 @@ internal class PlotLocks(
   private val topicNotifier: SurveyTopicNotifier,
 ) {
   suspend fun acquire(request: AcquirePlotLockRequest): AcquirePlotLockResponse {
-    store.requireSurveyRole(request.survey_id, SurveyRole.DATA_COLLECTOR)
+    val caller = currentCaller()
     val userId = callerUserId(request.user_id)
     val committed = store.write { tx ->
+      Access(tx, caller).requireSurvey(request.survey_id, SurveyRole.DATA_COLLECTOR)
       checkNotClosed(tx.survey(request.survey_id), ClosedSurveyRefusal.PLOT_LOCKS)
       val existing = tx.plotLock(request.survey_id, request.entity_id)
       val nowSec = tx.now.epochSecond

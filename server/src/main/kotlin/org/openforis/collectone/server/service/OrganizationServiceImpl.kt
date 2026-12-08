@@ -68,9 +68,10 @@ internal class OrganizationServiceImpl(
     request: SearchOrganizationsRequest
   ): SearchOrganizationsResponse {
     val q = request.query.trim().lowercase()
-    val matches =
-      store
-        .read { it.searchOrganizations(q) }
+    val caller = currentCaller()
+    val matches = store.read { r ->
+      val access = Access(r, caller)
+      r.searchOrganizations(q)
         .filter { org ->
           org.listed &&
             !org.is_deleted &&
@@ -79,6 +80,8 @@ internal class OrganizationServiceImpl(
               org.description.lowercase().contains(q))
         }
         .sortedBy { it.name.lowercase() }
+        .map(access::viewOf)
+    }
     val (items, next) = page(matches, request.page_size, request.page_token)
     return SearchOrganizationsResponse(organizations = items, next_page_token = next)
   }
