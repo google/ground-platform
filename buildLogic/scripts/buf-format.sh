@@ -18,23 +18,42 @@
 # shared/protos/, using a pinned, checksum-verified buf release.
 #
 # Usage:
-#   buildLogic/scripts/buf-format.sh           # Check only; prints a diff and exits non-zero if any file would change.
-#   buildLogic/scripts/buf-format.sh --check   # Same as above.
-#   buildLogic/scripts/buf-format.sh --fix     # Rewrite files in place.
+#   buildLogic/scripts/buf-format.sh                              # Check only; prints a diff and exits non-zero if any file would change.
+#   buildLogic/scripts/buf-format.sh --check                      # Same as above.
+#   buildLogic/scripts/buf-format.sh --check --require-protos     # Fail if shared/protos/ or its .proto files are missing.
+#   buildLogic/scripts/buf-format.sh --fix                        # Rewrite files in place.
 
 set -euo pipefail
 
 BUF_VERSION="1.73.0"
 
 mode="check"
-case "${1:-}" in
-  "" | --check) mode="check" ;;
-  --fix) mode="fix" ;;
-  *)
-    echo "Usage: $0 [--check|--fix]" >&2
-    exit 2
-    ;;
-esac
+require_protos="false"
+for arg in "$@"; do
+  case "${arg}" in
+    --check) mode="check" ;;
+    --fix) mode="fix" ;;
+    --require-protos) require_protos="true" ;;
+    *)
+      echo "Usage: $0 [--check|--fix] [--require-protos]" >&2
+      exit 2
+      ;;
+  esac
+done
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [[ ! -d "${repo_root}/shared/protos" ]]; then
+  if [[ "${require_protos}" == "true" ]]; then
+    echo "error: expected directory shared/protos does not exist." >&2
+    exit 1
+  fi
+  echo "Directory shared/protos does not exist. Skipping buf format." >&2
+  exit 0
+fi
+if [[ "${require_protos}" == "true" ]] && ! find "${repo_root}/shared/protos" -type f -name '*.proto' -print -quit | grep -q .; then
+  echo "error: expected .proto files under shared/protos, found none." >&2
+  exit 1
+fi
 
 os="$(uname -s)"
 arch="$(uname -m)"
@@ -75,11 +94,6 @@ if [[ ! -x "${buf}" ]] || [[ "$(sha256 "${buf}")" != "${sha}" ]]; then
   mv "${tmp}" "${buf}"
 fi
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [[ ! -d "${repo_root}/shared/protos" ]]; then
-  echo "Directory shared/protos does not exist. Skipping buf format." >&2
-  exit 0
-fi
 cd "${repo_root}/shared/protos"
 
 if [[ "${mode}" == "fix" ]]; then

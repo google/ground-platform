@@ -59,12 +59,30 @@ val serverOnly =
         .orNull)
     ?.trim() == "true"
 
+// `-Pcollectone.requireAllModules=true` fails configuration when any declared module is missing on
+// disk (passed by CI on `wip/baobab`, where the full module tree is committed). Left false by
+// default so incremental `c1` review slices build cleanly before later modules land.
+val requireAllModules =
+  providers.gradleProperty("collectone.requireAllModules").orNull?.trim() == "true"
+
 // Include a Gradle module only when its build script is present on disk so incremental review
-// slices (e.g. Wave 0–5 on `c1`) build cleanly before later modules land.
+// slices (e.g. Wave 0–5 on `c1`) build cleanly before later modules land. Fail loudly if a
+// module's `src/` directory is present without its `build.gradle.kts`, or when
+// `-Pcollectone.requireAllModules=true` is set.
 fun includeIfPresent(path: String) {
   val dir = path.removePrefix(":").replace(':', '/')
-  if (file("$dir/build.gradle.kts").exists()) {
-    include(path)
+  val buildScript = file("$dir/build.gradle.kts")
+  when {
+    buildScript.exists() -> include(path)
+    file("$dir/src").isDirectory ->
+      throw GradleException(
+        "Module $path has sources under $dir/src but is missing $dir/build.gradle.kts."
+      )
+    requireAllModules ->
+      throw GradleException(
+        "Expected module $path ($dir/build.gradle.kts) is missing " +
+          "(collectone.requireAllModules=true)."
+      )
   }
 }
 
