@@ -24,9 +24,9 @@ import openforis.collectone.v1.forms.RecordNodeList
 import org.openforis.collectone.core.geo.GeometryProtos
 
 /** Applies sparse `EntityRecord` and `SubmissionRecord` `delete` and `upsert` masks. */
-object DataMutations {
+public object DataMutations {
   /** Applies [delete] then merges [upsert] onto [record]. */
-  fun applyEntity(
+  public fun applyEntity(
     record: EntityRecord,
     delete: EntityRecord? = null,
     upsert: EntityRecord? = null,
@@ -42,7 +42,7 @@ object DataMutations {
    */
   // Flat field-by-field delete mask mirroring EntityRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun applyEntityDelete(record: EntityRecord, delete: EntityRecord): EntityRecord {
+  public fun applyEntityDelete(record: EntityRecord, delete: EntityRecord): EntityRecord {
     var r = record
     if (delete.label.isNotEmpty()) r = r.copy(label = "")
     if (GeometryProtos.hasGeometry(delete)) {
@@ -69,7 +69,7 @@ object DataMutations {
   /** Merges the fields [upsert] sets onto [base]; properties merge by key. */
   // Flat field-by-field upsert merge mirroring EntityRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun mergeEntity(base: EntityRecord, upsert: EntityRecord): EntityRecord {
+  public fun mergeEntity(base: EntityRecord, upsert: EntityRecord): EntityRecord {
     var r = base
     if (upsert.entity_id.isNotEmpty()) r = r.copy(entity_id = upsert.entity_id)
     if (upsert.dataset_id.isNotEmpty()) r = r.copy(dataset_id = upsert.dataset_id)
@@ -108,7 +108,7 @@ object DataMutations {
   }
 
   /** Applies [delete] then merges [upsert] onto [record]. */
-  fun applySubmission(
+  public fun applySubmission(
     record: SubmissionRecord,
     delete: SubmissionRecord? = null,
     upsert: SubmissionRecord? = null,
@@ -123,7 +123,10 @@ object DataMutations {
    */
   // Flat field-by-field delete mask mirroring SubmissionRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun applySubmissionDelete(record: SubmissionRecord, delete: SubmissionRecord): SubmissionRecord {
+  public fun applySubmissionDelete(
+    record: SubmissionRecord,
+    delete: SubmissionRecord,
+  ): SubmissionRecord {
     var r = record
     if (delete.entity_id.isNotEmpty()) r = r.copy(entity_id = "")
     if (delete.form_version.isNotEmpty()) r = r.copy(form_version = "")
@@ -212,7 +215,7 @@ object DataMutations {
   /** Merges the fields [upsert] sets onto [base]; see [mergeRecordNode] for the answers. */
   // Flat field-by-field upsert merge mirroring SubmissionRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun mergeSubmission(base: SubmissionRecord, upsert: SubmissionRecord): SubmissionRecord {
+  public fun mergeSubmission(base: SubmissionRecord, upsert: SubmissionRecord): SubmissionRecord {
     var r = base
     if (upsert.submission_id.isNotEmpty()) r = r.copy(submission_id = upsert.submission_id)
     if (upsert.form_id.isNotEmpty()) r = r.copy(form_id = upsert.form_id)

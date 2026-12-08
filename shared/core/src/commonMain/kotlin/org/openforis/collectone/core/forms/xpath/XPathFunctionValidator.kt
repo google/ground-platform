@@ -18,19 +18,19 @@ import org.openforis.collectone.core.forms.xpath.ast.XPathExpr
 import org.openforis.collectone.core.forms.xpath.functions.XPathFunctionRegistry
 
 /** Static function-call issue found when validating a compiled XPath expression AST. */
-sealed interface XPathFunctionIssue {
+public sealed interface XPathFunctionIssue {
   /** Called function name. */
-  val name: String
+  public val name: String
 
   /** Number of arguments passed at the call site. */
-  val argCount: Int
+  public val argCount: Int
 
   /** Function name is not registered in the XPath 1.0 / ODK XForms library. */
-  data class UnknownFunction(override val name: String, override val argCount: Int) :
+  public data class UnknownFunction(override val name: String, override val argCount: Int) :
     XPathFunctionIssue
 
   /** Function is registered, but [argCount] does not satisfy [expected]. */
-  data class InvalidArity(
+  public data class InvalidArity(
     override val name: String,
     override val argCount: Int,
     val expected: String,
@@ -44,14 +44,14 @@ sealed interface XPathFunctionIssue {
  * Kept opt-in (separate from [XPathEngine.compile]) so imported forms using custom or unknown
  * extension functions still parse and defer unknown-function failures to runtime evaluation.
  */
-object XPathFunctionValidator {
+public object XPathFunctionValidator {
 
   /** Returns all unknown-function and invalid-arity issues in [expression], in traversal order. */
-  fun validate(expression: CompiledXPathExpression): List<XPathFunctionIssue> =
+  public fun validate(expression: CompiledXPathExpression): List<XPathFunctionIssue> =
     validate(expression.ast)
 
   /** Returns all unknown-function and invalid-arity issues in [expr], in traversal order. */
-  fun validate(expr: XPathExpr): List<XPathFunctionIssue> {
+  public fun validate(expr: XPathExpr): List<XPathFunctionIssue> {
     val issues = mutableListOf<XPathFunctionIssue>()
     visit(expr, issues)
     return issues

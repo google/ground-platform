@@ -20,14 +20,14 @@ import com.google.type.Date
  * A proleptic Gregorian calendar date with no time zone, converted to and from days since
  * 1970-01-01 with Howard Hinnant's `days_from_civil` and `civil_from_days` algorithms.
  */
-data class CivilDate(val year: Int, val month: Int, val day: Int) {
+public data class CivilDate(val year: Int, val month: Int, val day: Int) {
 
   /**
    * Days since 1970-01-01. Out-of-range months and days are not rejected: they roll over
    * arithmetically (month 13 is January of the next year, January 32 is February 1), which the
    * lenient XML parsers rely on.
    */
-  fun toEpochDays(): Long {
+  public fun toEpochDays(): Long {
     val y = if (month <= 2) year.toLong() - 1L else year.toLong()
     val era = y.floorDiv(YEARS_PER_ERA)
     val yearOfEra = y - era * YEARS_PER_ERA
@@ -38,13 +38,13 @@ data class CivilDate(val year: Int, val month: Int, val day: Int) {
   }
 
   /** `YYYY-MM-DD`, zero-padding each field. A negative year's sign is padded like a digit. */
-  fun toIsoString(): String =
+  public fun toIsoString(): String =
     "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-" +
       day.toString().padStart(2, '0')
 
-  companion object {
+  public companion object {
     /** The calendar date [epochDays] days after 1970-01-01. */
-    fun fromEpochDays(epochDays: Long): CivilDate {
+    public fun fromEpochDays(epochDays: Long): CivilDate {
       val z = epochDays + EPOCH_SHIFT_DAYS
       val era = z.floorDiv(DAYS_PER_ERA)
       val dayOfEra = z - era * DAYS_PER_ERA

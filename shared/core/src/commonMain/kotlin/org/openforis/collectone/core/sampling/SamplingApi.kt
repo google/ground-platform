@@ -27,57 +27,57 @@ import org.openforis.collectone.core.geo.GeoCoord
  */
 
 /** Version of the generation algorithms. Bump whenever output for a given seed would change. */
-const val SAMPLING_ENGINE_VERSION: Int = 1
+public const val SAMPLING_ENGINE_VERSION: Int = 1
 
 /**
  * A closed polygon ring. The first and last coordinates may or may not repeat; both are accepted.
  */
-typealias Ring = List<GeoCoord>
+public typealias Ring = List<GeoCoord>
 
 /**
  * A named part of the sampling area. A stratum with several disjoint parts is expressed as several
  * [Stratum] entries sharing the same [id] (mirroring several map features sharing a `stratum`
  * value).
  */
-data class Stratum(val id: String, val ring: Ring)
+public data class Stratum(val id: String, val ring: Ring)
 
 /**
  * The area plots are drawn from: either the survey area (all parts form one implicit stratum) or a
  * set of strata from a polygon map layer. Holes are not supported.
  */
-data class SamplingArea(val strata: List<Stratum>) {
-  companion object {
+public data class SamplingArea(val strata: List<Stratum>) {
+  public companion object {
     /** The survey area's parts as a single unnamed stratum. */
-    fun fromSurveyArea(parts: List<Ring>): SamplingArea =
+    public fun fromSurveyArea(parts: List<Ring>): SamplingArea =
       SamplingArea(parts.map { Stratum(id = "", ring = it) })
   }
 }
 
 /** How plots are distributed across strata in a stratified design. */
-sealed interface Allocation {
+public sealed interface Allocation {
   /** The same number of plots in every stratum. */
-  data object Equal : Allocation
+  public data object Equal : Allocation
 
   /** Plot counts proportional to each stratum's area. */
-  data object Proportional : Allocation
+  public data object Proportional : Allocation
 
   /** Explicit plot counts per stratum ID; strata not listed get zero plots. */
-  data class Custom(val countsByStratum: Map<String, Int>) : Allocation
+  public data class Custom(val countsByStratum: Map<String, Int>) : Allocation
 }
 
 /** Method used to place plots. */
-sealed interface PlotLayout {
+public sealed interface PlotLayout {
   /** Regular grid with [spacingM] meters between plot centers and a seeded random origin offset. */
-  data class SystematicGrid(val spacingM: Double) : PlotLayout
+  public data class SystematicGrid(val spacingM: Double) : PlotLayout
 
   /** [count] plots placed uniformly at random, at least [minDistanceM] meters apart. */
-  data class SimpleRandom(val count: Int, val minDistanceM: Double = 0.0) : PlotLayout
+  public data class SimpleRandom(val count: Int, val minDistanceM: Double = 0.0) : PlotLayout
 
   /**
    * [totalCount] plots split across strata according to [allocation] (ignored for
    * [Allocation.Custom]), then placed at random within each stratum.
    */
-  data class StratifiedRandom(
+  public data class StratifiedRandom(
     val totalCount: Int,
     val allocation: Allocation = Allocation.Proportional,
     val minDistanceM: Double = 0.0,
@@ -87,7 +87,7 @@ sealed interface PlotLayout {
    * [clusterCount] primary units placed at random; each holds a [plotsPerSide] × [plotsPerSide]
    * square pattern of plots spaced [plotSpacingM] meters apart. Plots outside the area are dropped.
    */
-  data class Cluster(
+  public data class Cluster(
     val clusterCount: Int,
     val plotsPerSide: Int,
     val plotSpacingM: Double,
@@ -96,7 +96,7 @@ sealed interface PlotLayout {
 }
 
 /** Geometry of each plot. */
-enum class PlotShape {
+public enum class PlotShape {
   /** Axis-aligned square of side `plotSizeM`, stored as a 5-vertex closed ring. */
   SQUARE,
   /** Circle of diameter `plotSizeM`, stored as a 24-vertex closed ring. */
@@ -106,21 +106,21 @@ enum class PlotShape {
 }
 
 /** Placement of sample points inside each plot. */
-sealed interface SubPlotLayout {
-  data object None : SubPlotLayout
+public sealed interface SubPlotLayout {
+  public data object None : SubPlotLayout
 
   /** A single sample at the plot center. */
-  data object Center : SubPlotLayout
+  public data object Center : SubPlotLayout
 
   /** An [n] × [n] grid centered in the plot, [spacingM] meters apart. */
-  data class Grid(val n: Int, val spacingM: Double) : SubPlotLayout
+  public data class Grid(val n: Int, val spacingM: Double) : SubPlotLayout
 
   /** [count] points at random inside the plot boundary, seeded per plot. */
-  data class Random(val count: Int) : SubPlotLayout
+  public data class Random(val count: Int) : SubPlotLayout
 }
 
 /** Complete, reproducible description of a sample design. */
-data class SampleDesign(
+public data class SampleDesign(
   val layout: PlotLayout,
   val plotShape: PlotShape = PlotShape.SQUARE,
   val plotSizeM: Double = 100.0,
@@ -131,7 +131,7 @@ data class SampleDesign(
 )
 
 /** One generated plot, ready to be written as a map feature. */
-data class GeneratedPlot(
+public data class GeneratedPlot(
   /** Stable ID, unique within the design (e.g. `"P000123"`). */
   val plotId: String,
   val center: GeoCoord,
@@ -150,7 +150,7 @@ data class GeneratedPlot(
 )
 
 /** Pre-generation summary used for live feedback in the UI. */
-data class SampleEstimate(
+public data class SampleEstimate(
   /** Total area of the sampling area in hectares. */
   val areaHa: Double,
   /** Approximate number of plots the design would produce. */
@@ -158,25 +158,25 @@ data class SampleEstimate(
 )
 
 /** Outcome of [SamplingEngine.generate]. */
-sealed interface SamplingResult {
-  data class Success(val plots: List<GeneratedPlot>) : SamplingResult
+public sealed interface SamplingResult {
+  public data class Success(val plots: List<GeneratedPlot>) : SamplingResult
 
   /** Generation could not satisfy the design (e.g. cannot fit N plots at D m apart). */
-  data class Failure(val message: String) : SamplingResult
+  public data class Failure(val message: String) : SamplingResult
 
-  data object Cancelled : SamplingResult
+  public data object Cancelled : SamplingResult
 }
 
 /** Entry point of the sampling engine. Implementations must be deterministic. */
-interface SamplingEngine {
+public interface SamplingEngine {
   /** Fast estimate (no plot placement) for live UI feedback. */
-  fun estimate(area: SamplingArea, design: SampleDesign): SampleEstimate
+  public fun estimate(area: SamplingArea, design: SampleDesign): SampleEstimate
 
   /**
    * Generates all plots. [onProgress] receives the fraction done (0.0–1.0); generation stops and
    * returns [SamplingResult.Cancelled] as soon as [isCancelled] returns true.
    */
-  fun generate(
+  public fun generate(
     area: SamplingArea,
     design: SampleDesign,
     onProgress: (Double) -> Unit = {},
@@ -189,15 +189,15 @@ interface SamplingEngine {
    * Plot placement runs when the first chunk is requested; later chunks only materialize plots.
    * Iteration throws [SamplingException] where [generate] would return [SamplingResult.Failure].
    */
-  fun generateChunks(
+  public fun generateChunks(
     area: SamplingArea,
     design: SampleDesign,
     chunkSize: Int = 2000,
   ): Sequence<List<GeneratedPlot>>
 
-  companion object {
+  public companion object {
     /** The default engine implementation. */
-    val Default: SamplingEngine
+    public val Default: SamplingEngine
       get() = DefaultSamplingEngine
   }
 }

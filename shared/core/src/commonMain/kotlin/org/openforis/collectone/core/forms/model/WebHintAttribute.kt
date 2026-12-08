@@ -31,19 +31,19 @@ import org.openforis.collectone.core.forms.serialization.COLLECT_ONE_XFORMS_PREF
  * The value is plain text in the form's default language. It has no translations and no `<output>`
  * interpolation.
  */
-object WebHintAttribute {
+public object WebHintAttribute {
   /** Local name of the attribute. */
-  const val LOCAL_NAME: String = "webHint"
+  public const val LOCAL_NAME: String = "webHint"
 
   /** Qualified name under the conventional prefix. */
-  const val QUALIFIED_NAME: String = "$COLLECT_ONE_XFORMS_PREFIX:$LOCAL_NAME"
+  public const val QUALIFIED_NAME: String = "$COLLECT_ONE_XFORMS_PREFIX:$LOCAL_NAME"
 
   /** Whether [namespaceUri] / [qualifiedName] name a `collectone:webHint` attribute, any prefix. */
-  fun matches(namespaceUri: String, qualifiedName: String): Boolean =
+  public fun matches(namespaceUri: String, qualifiedName: String): Boolean =
     namespaceUri == COLLECT_ONE_XFORMS_NAMESPACE && qualifiedName.substringAfter(':') == LOCAL_NAME
 
   /** The web hint of [binding], or null when it has none (or a blank one). */
-  fun textOf(binding: FieldBinding?): String? =
+  public fun textOf(binding: FieldBinding?): String? =
     binding
       ?.foreign_attributes
       .orEmpty()
@@ -52,7 +52,7 @@ object WebHintAttribute {
       ?.takeIf { it.isNotBlank() }
 
   /** A `collectone:webHint` attribute holding [text]. */
-  fun attribute(text: String): ForeignAttribute =
+  public fun attribute(text: String): ForeignAttribute =
     ForeignAttribute(
       namespace_uri = COLLECT_ONE_XFORMS_NAMESPACE,
       qualified_name = QUALIFIED_NAME,

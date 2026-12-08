@@ -14,28 +14,28 @@
 package org.openforis.collectone.core.forms.serialization
 
 /** W3C XForms namespace, the default namespace of an XForms document's model and body. */
-const val XFORMS_NAMESPACE = "http://www.w3.org/2002/xforms"
+public const val XFORMS_NAMESPACE: String = "http://www.w3.org/2002/xforms"
 
 /** XHTML namespace (conventional prefix `h`), used for the `<h:html>` document wrapper. */
-const val XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
+public const val XHTML_NAMESPACE: String = "http://www.w3.org/1999/xhtml"
 
 /** JavaRosa namespace (conventional prefix `jr`), e.g. `jr:constraintMsg`, `jr:preload`. */
-const val JAVAROSA_NAMESPACE = "http://openrosa.org/javarosa"
+public const val JAVAROSA_NAMESPACE: String = "http://openrosa.org/javarosa"
 
 /** OpenRosa XForms namespace (conventional prefix `orx`), e.g. `orx:max-pixels`, `orx:meta`. */
-const val OPENROSA_XFORMS_NAMESPACE = "http://openrosa.org/xforms"
+public const val OPENROSA_XFORMS_NAMESPACE: String = "http://openrosa.org/xforms"
 
 /** ODK XForms namespace (conventional prefix `odk`), e.g. `odk:xforms-version`. */
-const val ODK_XFORMS_NAMESPACE = "http://www.opendatakit.org/xforms"
+public const val ODK_XFORMS_NAMESPACE: String = "http://www.opendatakit.org/xforms"
 
 /** ODK Entities namespace (conventional prefix `entities`), e.g. `entities:saveto`. */
-const val ODK_ENTITIES_NAMESPACE = "http://www.opendatakit.org/xforms/entities"
+public const val ODK_ENTITIES_NAMESPACE: String = "http://www.opendatakit.org/xforms/entities"
 
 /** XML Events namespace (conventional prefix `ev`). */
-const val XML_EVENTS_NAMESPACE = "http://www.w3.org/2001/xml-events"
+public const val XML_EVENTS_NAMESPACE: String = "http://www.w3.org/2001/xml-events"
 
 /** XML Schema namespace (conventional prefix `xsd`). */
-const val XML_SCHEMA_NAMESPACE = "http://www.w3.org/2001/XMLSchema"
+public const val XML_SCHEMA_NAMESPACE: String = "http://www.w3.org/2001/XMLSchema"
 
 /**
  * Collect One XForms extension namespace (conventional prefix [COLLECT_ONE_XFORMS_PREFIX]), e.g.
@@ -45,17 +45,17 @@ const val XML_SCHEMA_NAMESPACE = "http://www.w3.org/2001/XMLSchema"
  * `FieldBinding.foreign_attributes` like any other tool's extension (see
  * `docs/technical/model/library/01-concepts.md`, "XForms and XLSForm Serialization").
  */
-const val COLLECT_ONE_XFORMS_NAMESPACE = "http://openforis.org/collect-one/xforms"
+public const val COLLECT_ONE_XFORMS_NAMESPACE: String = "http://openforis.org/collect-one/xforms"
 
 /** Conventional prefix for [COLLECT_ONE_XFORMS_NAMESPACE]. */
-const val COLLECT_ONE_XFORMS_PREFIX = "collectone"
+public const val COLLECT_ONE_XFORMS_PREFIX: String = "collectone"
 
 /**
  * XForms extension namespace of Ground, the platform Collect One replaces. Forms written before the
  * rename carry their extensions (e.g. `ground:concept`) in it: readers accept it like
  * [COLLECT_ONE_XFORMS_NAMESPACE], writers never use it.
  */
-const val LEGACY_GROUND_XFORMS_NAMESPACE = "http://groundplatform.org/xforms"
+public const val LEGACY_GROUND_XFORMS_NAMESPACE: String = "http://groundplatform.org/xforms"
 
 /**
  * Namespace bound to the reserved `xml` prefix. Namespaces in XML 1.0 (Third Edition), section 3:

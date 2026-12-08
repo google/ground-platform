@@ -22,20 +22,20 @@ package org.openforis.collectone.core.sampling
  * is exact on JVM, JS (emulated `Long`), WasmJS and native. Changing anything here changes
  * generated designs and requires bumping [SAMPLING_ENGINE_VERSION].
  */
-class SplitMix64(seed: Long) {
+public class SplitMix64(seed: Long) {
   private var state: Long = seed
 
   /** Returns the next 64 random bits. */
-  fun nextLong(): Long {
+  public fun nextLong(): Long {
     state += GOLDEN_GAMMA
     return mix64(state)
   }
 
   /** Returns a uniformly distributed double in [0, 1), using the top 53 bits. */
-  fun nextDouble(): Double = (nextLong() ushr 11).toDouble() * DOUBLE_UNIT
+  public fun nextDouble(): Double = (nextLong() ushr 11).toDouble() * DOUBLE_UNIT
 
   /** Returns a uniformly distributed int in [0, bound), without modulo bias. */
-  fun nextInt(bound: Int): Int {
+  public fun nextInt(bound: Int): Int {
     require(bound > 0) { "bound must be positive" }
     val b = bound.toLong()
     while (true) {
@@ -46,7 +46,7 @@ class SplitMix64(seed: Long) {
     }
   }
 
-  companion object {
+  public companion object {
     /** 2^64 / φ, the SplitMix64 increment (0x9E3779B97F4A7C15). */
     private const val GOLDEN_GAMMA: Long = -0x61c8864680b583ebL
     private const val MIX_1: Long = -0x40a7b892e31b1a47L // 0xBF58476D1CE4E5B9
@@ -54,7 +54,7 @@ class SplitMix64(seed: Long) {
     private const val DOUBLE_UNIT: Double = 1.0 / (1L shl 53)
 
     /** SplitMix64 finalizer: a bijective 64-bit avalanche mix. */
-    fun mix64(value: Long): Long {
+    public fun mix64(value: Long): Long {
       var z = value
       z = (z xor (z ushr 30)) * MIX_1
       z = (z xor (z ushr 27)) * MIX_2
@@ -62,13 +62,14 @@ class SplitMix64(seed: Long) {
     }
 
     /** Derives an independent stream seed from a design seed and a stream label. */
-    fun derive(seed: Long, stream: Long): Long = mix64(mix64(seed) xor mix64(stream + GOLDEN_GAMMA))
+    public fun derive(seed: Long, stream: Long): Long =
+      mix64(mix64(seed) xor mix64(stream + GOLDEN_GAMMA))
 
     /** Derives a stream seed from a design seed and a string key (e.g. a plot ID). */
-    fun derive(seed: Long, key: String): Long = derive(seed, fnv1a64(key))
+    public fun derive(seed: Long, key: String): Long = derive(seed, fnv1a64(key))
 
     /** 64-bit FNV-1a over the UTF-16 code units of [s]; stable on every platform. */
-    fun fnv1a64(s: String): Long {
+    public fun fnv1a64(s: String): Long {
       var h = -0x340d631b7bdddcdbL // 0xCBF29CE484222325
       for (c in s) {
         h = h xor (c.code.toLong() and 0xFF)

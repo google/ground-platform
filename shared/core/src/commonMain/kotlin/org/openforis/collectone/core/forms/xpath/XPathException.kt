@@ -14,13 +14,13 @@
 package org.openforis.collectone.core.forms.xpath
 
 /** Base exception for all XPath parsing and evaluation errors. */
-open class XPathException(message: String, cause: Throwable? = null) :
+public open class XPathException(message: String, cause: Throwable? = null) :
   RuntimeException(message, cause)
 
 /** Thrown when an XPath expression has invalid lexical or grammatical syntax. */
-class XPathSyntaxException(message: String, val position: Int? = null) :
+public class XPathSyntaxException(message: String, public val position: Int? = null) :
   XPathException(if (position != null) "$message (at position $position)" else message)
 
 /** Thrown when an error occurs during runtime evaluation of a compiled XPath expression. */
-class XPathEvaluationException(message: String, cause: Throwable? = null) :
+public class XPathEvaluationException(message: String, cause: Throwable? = null) :
   XPathException(message, cause)

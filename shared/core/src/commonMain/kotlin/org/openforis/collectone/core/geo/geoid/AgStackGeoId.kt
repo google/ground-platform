@@ -44,25 +44,25 @@ import org.openforis.collectone.core.geo.s2.s2CellToken as computeS2CellToken
  * Values computed here are therefore *candidate* GeoIDs. They are exactly what the registry would
  * assign at each level, but only the registry can say which candidate a field actually receives.
  */
-object AgStackGeoId {
+public object AgStackGeoId {
   /** S2 level whose hash is a field's GeoID when no registered field shares it. */
-  const val FIELD_LEVEL = 13
+  public const val FIELD_LEVEL: Int = 13
 
   /** S2 level whose hash is a field's GeoID when its [FIELD_LEVEL] hash is already taken. */
-  const val FIELD_FALLBACK_LEVEL = 20
+  public const val FIELD_FALLBACK_LEVEL: Int = 20
 
   /** S2 level whose hash is a point's GeoID. */
-  const val POINT_LEVEL = 30
+  public const val POINT_LEVEL: Int = 30
 
   /**
    * Default level-20 cell overlap fraction at or above which the AgStack Asset Registry treats two
    * polygons sharing a [FIELD_LEVEL] hash as duplicates rather than promoting the new polygon to
    * [FIELD_FALLBACK_LEVEL].
    */
-  const val DUPLICATE_OVERLAP_THRESHOLD = 0.95
+  public const val DUPLICATE_OVERLAP_THRESHOLD: Double = 0.95
 
   /** Required character length of a hexadecimal SHA-256 GeoID. */
-  const val GEO_ID_HEX_LENGTH = 64
+  public const val GEO_ID_HEX_LENGTH: Int = 64
 
   /**
    * S2 cell tokens covering the bounding box of [vertices] at [level], in the registry's order.
@@ -70,7 +70,7 @@ object AgStackGeoId {
    * These are the values the registry stores as `s2_index__L<level>_list` and uses for overlap
    * checks. For a polygon pass its exterior ring; for a point pass the single point.
    */
-  fun cellTokens(vertices: List<GeoPoint>, level: Int): List<String> {
+  public fun cellTokens(vertices: List<GeoPoint>, level: Int): List<String> {
     require(vertices.isNotEmpty()) { "vertices must not be empty" }
     require(level in 0..S2.MAX_LEVEL) { "level must be in 0..${S2.MAX_LEVEL}: $level" }
     for (vertex in vertices) {
@@ -88,27 +88,28 @@ object AgStackGeoId {
   }
 
   /** GeoID for an ordered list of cell tokens (`Utils.generate_geo_id`). */
-  fun hashTokens(tokens: List<String>): String {
+  public fun hashTokens(tokens: List<String>): String {
     val sha = Sha256()
     for (token in tokens) sha.update(token.encodeToByteArray())
     return sha.hexDigest()
   }
 
   /** Candidate GeoID of the bounding box of [vertices] at [level]. */
-  fun geoId(vertices: List<GeoPoint>, level: Int): String = hashTokens(cellTokens(vertices, level))
+  public fun geoId(vertices: List<GeoPoint>, level: Int): String =
+    hashTokens(cellTokens(vertices, level))
 
   /**
    * Candidate GeoIDs for a field boundary given its exterior ring. The ring may be open or closed;
    * only its bounding box matters.
    */
-  fun forField(exteriorRing: List<GeoPoint>): FieldGeoIdCandidates =
+  public fun forField(exteriorRing: List<GeoPoint>): FieldGeoIdCandidates =
     FieldGeoIdCandidates(
       primary = geoId(exteriorRing, FIELD_LEVEL),
       fallback = geoId(exteriorRing, FIELD_FALLBACK_LEVEL),
     )
 
   /** GeoID the registry assigns to a newly registered [point]. */
-  fun forPoint(point: GeoPoint): String = geoId(listOf(point), POINT_LEVEL)
+  public fun forPoint(point: GeoPoint): String = geoId(listOf(point), POINT_LEVEL)
 
   /**
    * Candidate GeoIDs for a canonical [geometry], or `null` if [geometry] has no valid coordinates.
@@ -119,7 +120,7 @@ object AgStackGeoId {
    * - LineStrings and Multi* geometries use their overall coordinate bounding box at [FIELD_LEVEL]
    *   and [FIELD_FALLBACK_LEVEL] (or [POINT_LEVEL] if degenerate to a single point).
    */
-  fun forGeometry(geometry: Geometry): FieldGeoIdCandidates? {
+  public fun forGeometry(geometry: Geometry): FieldGeoIdCandidates? {
     val vertices = extractBoundingVertices(geometry) ?: return null
     val distinctCoords = vertices.distinctBy { it.latitude to it.longitude }
     if (
@@ -136,17 +137,17 @@ object AgStackGeoId {
    * Computes the offline primary candidate GeoID for [geometry], or `""` when [geometry] has no
    * valid coordinates.
    */
-  fun computeCandidate(geometry: Geometry): String = forGeometry(geometry)?.primary.orEmpty()
+  public fun computeCandidate(geometry: Geometry): String = forGeometry(geometry)?.primary.orEmpty()
 
   /** Whether [geoId] is a well-formed 64-character lowercase hexadecimal SHA-256 string. */
-  fun isValidFormat(geoId: String): Boolean =
+  public fun isValidFormat(geoId: String): Boolean =
     geoId.length == GEO_ID_HEX_LENGTH && geoId.all { it in '0'..'9' || it in 'a'..'f' }
 
   /**
    * Whether [geoId] is a valid AgStack GeoID matching either the [FieldGeoIdCandidates.primary] or
    * [FieldGeoIdCandidates.fallback] candidate of [geometry].
    */
-  fun matchesGeometry(geoId: String, geometry: Geometry): Boolean {
+  public fun matchesGeometry(geoId: String, geometry: Geometry): Boolean {
     if (!isValidFormat(geoId)) return false
     val candidates = forGeometry(geometry) ?: return false
     return geoId == candidates.primary || geoId == candidates.fallback
@@ -156,7 +157,7 @@ object AgStackGeoId {
    * Level-20 S2 cell tokens covering the bounding box of [geometry], used by the AgStack registry
    * to test polygon overlap when two fields share a level-13 primary hash.
    */
-  fun level20CellTokens(geometry: Geometry): Set<String> {
+  public fun level20CellTokens(geometry: Geometry): Set<String> {
     val vertices = extractBoundingVertices(geometry) ?: return emptySet()
     return cellTokens(vertices, FIELD_FALLBACK_LEVEL).toSet()
   }
@@ -165,7 +166,7 @@ object AgStackGeoId {
    * Fraction of level-20 S2 bounding-box cells shared between [a] and [b] (`|C_a ∩ C_b| /
    * max(|C_a|, |C_b|)`), in `0.0..1.0`.
    */
-  fun level20OverlapFraction(a: Geometry, b: Geometry): Double {
+  public fun level20OverlapFraction(a: Geometry, b: Geometry): Double {
     val tokensA = level20CellTokens(a)
     val tokensB = level20CellTokens(b)
     val denom = max(tokensA.size, tokensB.size)
@@ -178,7 +179,7 @@ object AgStackGeoId {
    * Computes the `EntityRecord.s2_cell_token` at [level] (default [ENTITY_S2_CELL_LEVEL]) for the
    * representative point of [geometry], or `""` if [geometry] has no valid representative point.
    */
-  fun s2CellToken(geometry: Geometry, level: Int = ENTITY_S2_CELL_LEVEL): String {
+  public fun s2CellToken(geometry: Geometry, level: Int = ENTITY_S2_CELL_LEVEL): String {
     val rep =
       GeometryProtos.representativePosition(geometry)?.takeIf(::isValidPosition) ?: return ""
     return computeS2CellToken(rep.latitude, rep.longitude, level)
@@ -218,4 +219,4 @@ object AgStackGeoId {
  * @property fallback SHA-256 of the level-20 tokens; assigned when [primary] is already taken and
  *   the field does not overlap an existing one beyond the registry's threshold.
  */
-data class FieldGeoIdCandidates(val primary: String, val fallback: String)
+public data class FieldGeoIdCandidates(val primary: String, val fallback: String)

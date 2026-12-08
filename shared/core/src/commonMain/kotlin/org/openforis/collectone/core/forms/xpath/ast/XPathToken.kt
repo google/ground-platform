@@ -14,7 +14,7 @@
 package org.openforis.collectone.core.forms.xpath.ast
 
 /** Lexical token types for XPath 1.0 and XForms expressions. */
-enum class TokenType {
+public enum class TokenType {
   SLASH, // /
   DOUBLE_SLASH, // //
   DOT, // .
@@ -47,4 +47,4 @@ enum class TokenType {
 }
 
 /** A single lexical token produced by [XPathLexer]. */
-data class XPathToken(val type: TokenType, val text: String, val position: Int)
+public data class XPathToken(val type: TokenType, val text: String, val position: Int)

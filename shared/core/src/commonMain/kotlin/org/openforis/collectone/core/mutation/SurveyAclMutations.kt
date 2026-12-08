@@ -22,14 +22,14 @@ import openforis.collectone.v1.survey.SharingPolicy
 import openforis.collectone.v1.survey.SurveyAcl
 
 /** Applies the deletes and merges of a survey's access control list. */
-object SurveyAclMutations {
+public object SurveyAclMutations {
   /**
    * Clears what [delete] marks on [acl]. An entry mask with only its key removes the person; one
    * that also sets a role, invite token, or profile clears just those.
    */
   // Flat field-by-field delete mask mirroring SurveyAcl; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl {
+  public fun applyAclDelete(acl: SurveyAcl, delete: SurveyAcl): SurveyAcl {
     var a = acl
     if (delete.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED) {
       a = a.copy(sharing_policy = SharingPolicy.SHARING_POLICY_UNSPECIFIED)
@@ -79,7 +79,7 @@ object SurveyAclMutations {
    */
   // Flat field-by-field upsert merge mirroring SurveyAcl; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl {
+  public fun mergeAcl(base: SurveyAcl, upsert: SurveyAcl): SurveyAcl {
     var a = base
     if (upsert.survey_id.isNotEmpty()) a = a.copy(survey_id = upsert.survey_id)
     if (upsert.sharing_policy != SharingPolicy.SHARING_POLICY_UNSPECIFIED) {

@@ -17,31 +17,31 @@ package org.openforis.collectone.core.version
  * HTTP / gRPC metadata headers shared between mobile clients and the server to communicate client
  * versions and server-side update policies.
  */
-object ClientVersionHeaders {
+public object ClientVersionHeaders {
   /** Request header identifying the client platform (`"mobile"` for mobile hosts). */
-  const val CLIENT_PLATFORM = "x-client-platform"
+  public const val CLIENT_PLATFORM: String = "x-client-platform"
 
   /** Request header carrying the client's SemVer string (e.g., `"2.0.0-SNAPSHOT"`). */
-  const val CLIENT_VERSION = "x-client-version"
+  public const val CLIENT_VERSION: String = "x-client-version"
 
   /** Value of [CLIENT_PLATFORM] sent by mobile clients (Android, iOS, and mobile web). */
-  const val PLATFORM_MOBILE = "mobile"
+  public const val PLATFORM_MOBILE: String = "mobile"
 
   /**
    * Response header/trailer set to `"1"` whenever the server has evaluated the mobile client
    * version policy, so clients can distinguish an empty policy from a server that does not support
    * version headers.
    */
-  const val POLICY_CHECKED = "x-client-version-checked"
+  public const val POLICY_CHECKED: String = "x-client-version-checked"
 
   /** Response header/trailer carrying the latest available mobile client version, when set. */
-  const val LATEST_MOBILE_VERSION = "x-latest-mobile-version"
+  public const val LATEST_MOBILE_VERSION: String = "x-latest-mobile-version"
 
   /** Response header/trailer carrying the minimum required mobile client version, when set. */
-  const val MIN_REQUIRED_MOBILE_VERSION = "x-min-required-mobile-version"
+  public const val MIN_REQUIRED_MOBILE_VERSION: String = "x-min-required-mobile-version"
 
   /** Response header/trailer carrying the optional store or download URL for mobile updates. */
-  const val MOBILE_UPDATE_URL = "x-mobile-update-url"
+  public const val MOBILE_UPDATE_URL: String = "x-mobile-update-url"
 }
 
 /**
@@ -49,7 +49,7 @@ object ClientVersionHeaders {
  * defaults (`2.1` → `2.1.0`), optional pre-release suffix (`-SNAPSHOT`, `-beta.1`), and ignored
  * `+build` metadata.
  */
-data class AppVersion(
+public data class AppVersion(
   val major: Int,
   val minor: Int = 0,
   val patch: Int = 0,
@@ -69,12 +69,12 @@ data class AppVersion(
     if (!preRelease.isNullOrEmpty()) append('-').append(preRelease)
   }
 
-  companion object {
+  public companion object {
     private val CORE_SEGMENT = Regex("^[0-9]+$")
     private val PRERELEASE_PART = Regex("^[0-9A-Za-z-]+$")
 
     /** Parses [raw] into an [AppVersion], or returns null if [raw] is blank or malformed. */
-    fun parseOrNull(raw: String?): AppVersion? {
+    public fun parseOrNull(raw: String?): AppVersion? {
       val withoutBuild =
         raw?.trim().orEmpty().removePrefix("v").removePrefix("V").substringBefore('+')
       if (withoutBuild.isEmpty()) return null
@@ -144,12 +144,12 @@ data class AppVersion(
  *   the server and prompted to update. Empty disables enforcement.
  * @property updateUrl Optional store or download URL opened when the user chooses to update.
  */
-data class MobileClientVersionPolicy(
+public data class MobileClientVersionPolicy(
   val latestVersion: String = "",
   val minRequiredVersion: String = "",
   val updateUrl: String = "",
 ) {
-  fun normalized(): MobileClientVersionPolicy =
+  public fun normalized(): MobileClientVersionPolicy =
     MobileClientVersionPolicy(
       latestVersion = latestVersion.trim(),
       minRequiredVersion = minRequiredVersion.trim(),
@@ -160,7 +160,7 @@ data class MobileClientVersionPolicy(
    * Validates the policy fields, returning a human-readable error message or null when valid. Blank
    * fields are always valid (they disable the corresponding behavior).
    */
-  fun validationError(): String? {
+  public fun validationError(): String? {
     val norm = normalized()
     val hasValidUrl =
       norm.updateUrl.isEmpty() ||
@@ -182,7 +182,7 @@ data class MobileClientVersionPolicy(
    * Converts this policy to response metadata headers (always includes
    * [ClientVersionHeaders.POLICY_CHECKED]).
    */
-  fun toResponseHeaders(): Map<String, String> = buildMap {
+  public fun toResponseHeaders(): Map<String, String> = buildMap {
     val norm = normalized()
     put(ClientVersionHeaders.POLICY_CHECKED, "1")
     if (norm.latestVersion.isNotEmpty()) {
@@ -196,15 +196,15 @@ data class MobileClientVersionPolicy(
     }
   }
 
-  companion object {
-    val EMPTY = MobileClientVersionPolicy()
+  public companion object {
+    public val EMPTY: MobileClientVersionPolicy = MobileClientVersionPolicy()
 
     /**
      * Extracts a [MobileClientVersionPolicy] from lowercased response headers/trailers, or returns
      * null if the server did not include [ClientVersionHeaders.POLICY_CHECKED] or any policy
      * header.
      */
-    fun fromResponseHeaders(headers: Map<String, String>): MobileClientVersionPolicy? {
+    public fun fromResponseHeaders(headers: Map<String, String>): MobileClientVersionPolicy? {
       val hasMarker = headers[ClientVersionHeaders.POLICY_CHECKED] == "1"
       val latest = headers[ClientVersionHeaders.LATEST_MOBILE_VERSION].orEmpty().trim()
       val minRequired = headers[ClientVersionHeaders.MIN_REQUIRED_MOBILE_VERSION].orEmpty().trim()
@@ -224,19 +224,19 @@ data class MobileClientVersionPolicy(
 }
 
 /** Result of evaluating a mobile client's version against a [MobileClientVersionPolicy]. */
-sealed interface MobileUpdateStatus {
+public sealed interface MobileUpdateStatus {
   /** Client meets the minimum requirement and is at or above the latest known version. */
-  data object UpToDate : MobileUpdateStatus
+  public data object UpToDate : MobileUpdateStatus
 
   /** A newer mobile version is available, but the client is still allowed to run. */
-  data class Suggested(
+  public data class Suggested(
     val currentVersion: String,
     val latestVersion: String,
     val updateUrl: String = "",
   ) : MobileUpdateStatus
 
   /** The client is below the server's minimum required version and must update to continue. */
-  data class Required(
+  public data class Required(
     val currentVersion: String,
     val minRequiredVersion: String,
     val latestVersion: String = "",
@@ -251,7 +251,7 @@ sealed interface MobileUpdateStatus {
  * older, [MobileUpdateStatus.Suggested] when `latestVersion` is set and [clientVersion] is older,
  * and [MobileUpdateStatus.UpToDate] otherwise (or when [clientVersion] is blank/unparseable).
  */
-fun evaluateMobileClientVersion(
+public fun evaluateMobileClientVersion(
   clientVersion: String,
   policy: MobileClientVersionPolicy,
 ): MobileUpdateStatus {

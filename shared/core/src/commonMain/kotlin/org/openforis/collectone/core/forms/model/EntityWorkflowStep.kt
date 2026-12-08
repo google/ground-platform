@@ -18,7 +18,7 @@ package org.openforis.collectone.core.forms.model
  * The workflow state a map feature moves to when a form is submitted against it: the values of its
  * `marker-symbol`, `marker-color`, and `status` properties.
  */
-data class EntityWorkflowStep(
+public data class EntityWorkflowStep(
   /** The `marker-symbol` property (`"◐"` or `"✓"`). */
   val markerSymbol: String,
   /** The `marker-color` property, as a `#RRGGBB` color. */
@@ -26,12 +26,12 @@ data class EntityWorkflowStep(
   /** The `status` property, stored in English. */
   val status: String,
 ) {
-  companion object {
+  public companion object {
     /** A first submission was made; more are expected. */
-    val IN_PROGRESS = EntityWorkflowStep("◐", "#F9AB00", "In progress")
+    public val IN_PROGRESS: EntityWorkflowStep = EntityWorkflowStep("◐", "#F9AB00", "In progress")
 
     /** Data collection for the map feature is complete. */
-    val COMPLETED = EntityWorkflowStep("✓", "#1E8E3E", "Completed")
+    public val COMPLETED: EntityWorkflowStep = EntityWorkflowStep("✓", "#1E8E3E", "Completed")
 
     private const val PENDING_MARKER_SYMBOL = "○"
 
@@ -40,7 +40,7 @@ data class EntityWorkflowStep(
      * columns don't set one: a pending (`"○"`) map feature becomes [IN_PROGRESS], and one in any
      * other state becomes [COMPLETED].
      */
-    fun after(previousMarkerSymbol: String): EntityWorkflowStep =
+    public fun after(previousMarkerSymbol: String): EntityWorkflowStep =
       if (previousMarkerSymbol == PENDING_MARKER_SYMBOL) IN_PROGRESS else COMPLETED
   }
 }

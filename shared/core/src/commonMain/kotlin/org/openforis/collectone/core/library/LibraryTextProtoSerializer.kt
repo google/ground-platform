@@ -33,21 +33,21 @@ import org.openforis.collectone.core.proto.schema.ProtoCodecRules
  * and purpose packs, which seed files don't use; they are dropped on serialization and left unset
  * on parsing.
  */
-object LibraryTextProtoSerializer {
+public object LibraryTextProtoSerializer {
   /** Formats a [LibraryBundle] into a pretty-printed `textproto` string. */
-  fun serializeBundle(bundle: LibraryBundle): String =
+  public fun serializeBundle(bundle: LibraryBundle): String =
     TextProtoWriter().writeMessage(codec.write(LibraryBundle.ADAPTER, bundle))
 
   /** Parses a `textproto` string (comments allowed) into a [LibraryBundle]. */
-  fun deserializeBundle(textproto: String): LibraryBundle =
+  public fun deserializeBundle(textproto: String): LibraryBundle =
     codec.read(LibraryBundle.ADAPTER, TextProtoParser.parse(textproto))
 
   /** Formats [OrganizationLibrarySettings] into a pretty-printed `textproto` string. */
-  fun serializeSettings(settings: OrganizationLibrarySettings): String =
+  public fun serializeSettings(settings: OrganizationLibrarySettings): String =
     TextProtoWriter().writeMessage(codec.write(OrganizationLibrarySettings.ADAPTER, settings))
 
   /** Parses a `textproto` string into [OrganizationLibrarySettings]. */
-  fun deserializeSettings(textproto: String): OrganizationLibrarySettings =
+  public fun deserializeSettings(textproto: String): OrganizationLibrarySettings =
     codec.read(OrganizationLibrarySettings.ADAPTER, TextProtoParser.parse(textproto))
 
   private val codec =

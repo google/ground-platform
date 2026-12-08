@@ -28,12 +28,12 @@ import org.openforis.collectone.core.geo.GeoCoord
  * Reserved ID of the synthetic `"All users"` organization, which owns the global library. Like
  * every record ID it's a UUID; this one is fixed so every deployment and client agrees on it.
  */
-const val ALL_USERS_ORGANIZATION_ID = "00000000-0000-4000-8000-000000000001"
+public const val ALL_USERS_ORGANIZATION_ID: String = "00000000-0000-4000-8000-000000000001"
 
 /**
  * How a concept's values are aggregated (`openforis.collectone.v1.library.Concept.Aggregation`).
  */
-enum class ImpactAggregation {
+public enum class ImpactAggregation {
   /** Deduplicated features with a non-empty value. */
   COUNT_DISTINCT_FEATURES,
   /** Deduplicated features per code-list value. */
@@ -49,7 +49,7 @@ enum class ImpactAggregation {
 }
 
 /** Privacy class of a concept (`openforis.collectone.v1.library.Concept.PrivacyClass`). */
-enum class ImpactPrivacy {
+public enum class ImpactPrivacy {
   AGGREGATE_PUBLIC,
   ORG_ONLY,
   /** Never leaves the organization, not even in aggregates. */
@@ -57,7 +57,7 @@ enum class ImpactPrivacy {
 }
 
 /** Scope of an aggregate row (`openforis.collectone.v1.data.ImpactAggregate.ScopeType`). */
-enum class ImpactScopeType {
+public enum class ImpactScopeType {
   SURVEY,
   ORGANIZATION,
   COUNTRY,
@@ -66,7 +66,7 @@ enum class ImpactScopeType {
 }
 
 /** "Data was used" event types (`openforis.collectone.v1.data.ImpactEventType`). */
-enum class ImpactEventKind {
+public enum class ImpactEventKind {
   EXPORT,
   PARTNER_PUSH,
   RECEIPT_GENERATED,
@@ -76,7 +76,7 @@ enum class ImpactEventKind {
 }
 
 /** Uses of a survey's data (`openforis.collectone.v1.survey.SurveyOutcome.Outcome`). */
-enum class ImpactOutcomeKind {
+public enum class ImpactOutcomeKind {
   SUBMITTED_EUDR_DDS,
   REPORTED_FERM,
   LAND_TITLING,
@@ -87,7 +87,7 @@ enum class ImpactOutcomeKind {
 }
 
 /** A library concept, as far as aggregation is concerned. */
-data class ImpactConcept(
+public data class ImpactConcept(
   /** Concept ID, e.g. `eudr.commodity` or `org.<organization>.shade_tree_count`. */
   val id: String,
   /** Owning organization; [ALL_USERS_ORGANIZATION_ID] for global concepts. */
@@ -108,19 +108,19 @@ data class ImpactConcept(
 }
 
 /** Geometry of a map feature, used for area and grid cells. */
-sealed interface ImpactGeometry {
-  data class Point(val position: GeoCoord) : ImpactGeometry
+public sealed interface ImpactGeometry {
+  public data class Point(val position: GeoCoord) : ImpactGeometry
 
-  data class LineString(val positions: List<GeoCoord>) : ImpactGeometry
+  public data class LineString(val positions: List<GeoCoord>) : ImpactGeometry
 
   /** A polygon: the first ring is the exterior, the rest are holes (open or closed rings). */
-  data class Polygon(val rings: List<List<GeoCoord>>) : ImpactGeometry
+  public data class Polygon(val rings: List<List<GeoCoord>>) : ImpactGeometry
 }
 
 /**
  * A value of a linked field: text as captured, with an optional unit that overrides the concept's.
  */
-data class ImpactValue(
+public data class ImpactValue(
   /**
    * The value as text: a number, a code, or several codes separated by spaces (select multiple).
    */
@@ -130,7 +130,7 @@ data class ImpactValue(
 )
 
 /** One map feature (or table row) of a survey. */
-data class ImpactFeature(
+public data class ImpactFeature(
   val entityId: String,
   /** AgStack-style GeoID, or `null`/blank when the feature has none (counted individually). */
   val geoId: String? = null,
@@ -147,7 +147,7 @@ data class ImpactFeature(
 )
 
 /** A Purpose Pack selected by a survey. */
-data class ImpactPurpose(
+public data class ImpactPurpose(
   val id: String,
   /** Whether the pack is in the global library (only those count platform-wide). */
   val isGlobal: Boolean,
@@ -156,7 +156,7 @@ data class ImpactPurpose(
 )
 
 /** One recorded impact event (already GeoID-deduplicated when recorded). */
-data class ImpactEventRecord(
+public data class ImpactEventRecord(
   val kind: ImpactEventKind,
   val featureCount: Long = 0,
   val areaHa: Double = 0.0,
@@ -164,7 +164,7 @@ data class ImpactEventRecord(
 )
 
 /** One survey's snapshot. */
-data class ImpactSurvey(
+public data class ImpactSurvey(
   val id: String,
   /** Organization of the survey, or `null` for a personal survey. */
   val organizationId: String?,
@@ -182,7 +182,7 @@ data class ImpactSurvey(
 )
 
 /** An organization's settings that affect aggregation. */
-data class ImpactOrganization(
+public data class ImpactOrganization(
   val id: String,
   /** ISO 3166-1 alpha-2 country code, or `null` when not specified. */
   val countryCode: String? = null,
@@ -191,7 +191,7 @@ data class ImpactOrganization(
 )
 
 /** Everything one aggregation run reads. */
-data class ImpactInput(
+public data class ImpactInput(
   val surveys: List<ImpactSurvey>,
   /** Every concept of every library the surveys may resolve against. */
   val concepts: List<ImpactConcept>,
@@ -199,7 +199,7 @@ data class ImpactInput(
 )
 
 /** Thresholds and parameters of a run. */
-data class ImpactConfig(
+public data class ImpactConfig(
   /** Minimum features for a cell to be published. */
   val cellMinFeatures: Int = 10,
   /** Minimum distinct organizations for a cell to be published. */
@@ -228,7 +228,7 @@ data class ImpactConfig(
 )
 
 /** What a row measures. */
-enum class ImpactMetric {
+public enum class ImpactMetric {
   /** All deduplicated features of the scope ([ImpactAggregateRow.conceptId] is empty). */
   FEATURES,
   /** A linked concept, per its aggregation rule. */
@@ -244,10 +244,10 @@ enum class ImpactMetric {
 }
 
 /** Outcome kind reported for closed surveys nobody answered (distinct from "Not yet"). */
-const val OUTCOME_UNANSWERED = "UNANSWERED"
+public const val OUTCOME_UNANSWERED: String = "UNANSWERED"
 
 /** One aggregate (`openforis.collectone.v1.data.ImpactAggregate`). */
-data class ImpactAggregateRow(
+public data class ImpactAggregateRow(
   val scopeType: ImpactScopeType,
   /** Survey ID, organization ID, ISO country code, S2 token, or empty for global. */
   val scopeId: String,
@@ -276,7 +276,7 @@ data class ImpactAggregateRow(
 )
 
 /** Why a linked concept was skipped. */
-enum class SkippedLinkReason {
+public enum class SkippedLinkReason {
   /** No concept with that ID. */
   UNKNOWN,
   DEPRECATED,
@@ -284,17 +284,21 @@ enum class SkippedLinkReason {
   NOT_IN_LIBRARY,
 }
 
-data class SkippedLink(val surveyId: String, val conceptId: String, val reason: SkippedLinkReason)
+public data class SkippedLink(
+  val surveyId: String,
+  val conceptId: String,
+  val reason: SkippedLinkReason,
+)
 
 /** Why a value couldn't be aggregated. */
-enum class UnnormalizableReason {
+public enum class UnnormalizableReason {
   /** Not a number, for SUM and MEAN. */
   NOT_A_NUMBER,
   /** A unit that isn't supported or can't be converted to the concept's unit. */
   UNSUPPORTED_UNIT,
 }
 
-data class UnnormalizableValue(
+public data class UnnormalizableValue(
   val surveyId: String,
   val conceptId: String,
   val entityId: String,
@@ -304,7 +308,7 @@ data class UnnormalizableValue(
 )
 
 /** What a run couldn't count, for discreet "why?" explanations. */
-data class ImpactDiagnostics(
+public data class ImpactDiagnostics(
   val skippedLinks: List<SkippedLink> = emptyList(),
   val unnormalizableValues: List<UnnormalizableValue> = emptyList(),
   /** Cells below the threshold even after merging into their parent. */
@@ -314,7 +318,7 @@ data class ImpactDiagnostics(
   /** Countries below the threshold. */
   val suppressedCountryCount: Int = 0,
 ) {
-  fun forSurvey(surveyId: String): ImpactDiagnostics =
+  public fun forSurvey(surveyId: String): ImpactDiagnostics =
     ImpactDiagnostics(
       skippedLinks = skippedLinks.filter { it.surveyId == surveyId },
       unnormalizableValues = unnormalizableValues.filter { it.surveyId == surveyId },
@@ -322,7 +326,7 @@ data class ImpactDiagnostics(
 }
 
 /** Which condition set a survey's attribution score. */
-enum class AttributionBasis(val score: Int) {
+public enum class AttributionBasis(public val score: Int) {
   /** Official or regulatory submission (EUDR DDS, FERM report, protected area management). */
   OFFICIAL_SUBMISSION(5),
   /** Sent to a partner, or used by buyers, for land titling, or to check a map or model. */
@@ -335,19 +339,19 @@ enum class AttributionBasis(val score: Int) {
   EXPLORATORY(1),
 }
 
-data class ImpactAttribution(val surveyId: String, val basis: AttributionBasis) {
+public data class ImpactAttribution(val surveyId: String, val basis: AttributionBasis) {
   val score: Int
     get() = basis.score
 }
 
 /** The result of one run. */
-data class ImpactRunResult(
+public data class ImpactRunResult(
   val rows: List<ImpactAggregateRow>,
   val diagnostics: ImpactDiagnostics,
   /** Attribution per survey ID. */
   val attributions: Map<String, ImpactAttribution>,
 ) {
-  fun rows(scopeType: ImpactScopeType, scopeId: String = ""): List<ImpactAggregateRow> =
+  public fun rows(scopeType: ImpactScopeType, scopeId: String = ""): List<ImpactAggregateRow> =
     rows.filter {
       it.scopeType == scopeType && it.scopeId == scopeId
     }

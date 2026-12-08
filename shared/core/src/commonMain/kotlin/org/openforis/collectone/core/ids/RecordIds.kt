@@ -24,22 +24,22 @@ import org.openforis.collectone.core.geo.geoid.Sha256
  * (`docs/technical/backend/spanner-schema.md`, "Client-Generated UUID Keys").
  */
 @OptIn(ExperimentalUuidApi::class)
-object RecordIds {
+public object RecordIds {
   private val CANONICAL_UUID_REGEX =
     Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
   /** A new random record ID in canonical lowercase form. */
-  fun newId(): String = Uuid.random().toString()
+  public fun newId(): String = Uuid.random().toString()
 
   /** Whether [value] is a canonical 36-character hyphenated UUID (`8-4-4-4-12`). */
-  fun isUuid(value: String): Boolean = CANONICAL_UUID_REGEX.matches(value.trim())
+  public fun isUuid(value: String): Boolean = CANONICAL_UUID_REGEX.matches(value.trim())
 
   /**
    * Deterministic RFC 4122 version-5-shaped UUID derived from [namespace] and [name] via SHA-256,
    * identical across JVM, WasmJS, Android, and iOS. Used when projecting human-readable editor keys
    * (such as generated sample plot IDs like `P001` or imported row keys) into Spanner entity IDs.
    */
-  fun deterministicId(namespace: String, name: String): String {
+  public fun deterministicId(namespace: String, name: String): String {
     val digest = Sha256().update("$namespace\u0000$name".encodeToByteArray()).digest()
     val bytes = digest.copyOf(16)
     bytes[6] = ((bytes[6].toInt() and 0x0f) or 0x50).toByte()
@@ -51,11 +51,11 @@ object RecordIds {
    * Returns [candidate] trimmed when it is already a canonical UUID, or a [deterministicId] under
    * [namespace] otherwise.
    */
-  fun uuidOrDeterministic(candidate: String, namespace: String): String {
+  public fun uuidOrDeterministic(candidate: String, namespace: String): String {
     val trimmed = candidate.trim()
     return if (isUuid(trimmed)) trimmed else deterministicId(namespace, trimmed)
   }
 
   /** Computes the 32-byte SHA-256 digest of [bytes] across all Kotlin Multiplatform targets. */
-  fun sha256(bytes: ByteArray): ByteArray = Sha256().update(bytes).digest()
+  public fun sha256(bytes: ByteArray): ByteArray = Sha256().update(bytes).digest()
 }

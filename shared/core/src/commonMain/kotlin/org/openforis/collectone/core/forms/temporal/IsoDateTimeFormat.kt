@@ -23,7 +23,7 @@ private const val SECONDS_PER_MINUTE = 60L
 private const val NANOS_PER_MILLI = 1_000_000
 
 /** `HH:MM:SS`, plus `.mmm` (truncated to milliseconds) when [time] has a fractional second. */
-fun formatIsoTime(time: TimeOfDay): String {
+public fun formatIsoTime(time: TimeOfDay): String {
   val base = "${pad2(time.hours)}:${pad2(time.minutes)}:${pad2(time.seconds)}"
   return if (time.nanos > 0) "$base.${millisOf(time.nanos)}" else base
 }
@@ -32,7 +32,7 @@ fun formatIsoTime(time: TimeOfDay): String {
  * UTC `YYYY-MM-DDTHH:MM:SSZ`, plus `.mmm` (truncated to milliseconds) when [instant] has a
  * fractional second. Use it rather than `Instant.toString()`, which is ISO 8601 only on the JVM.
  */
-fun formatIsoInstant(instant: Instant): String {
+public fun formatIsoInstant(instant: Instant): String {
   val nanos = instant.getNano()
   val fraction = if (nanos > 0) ".${millisOf(nanos)}" else ""
   return "${formatIsoDateTimeWithoutZone(instant)}${fraction}Z"

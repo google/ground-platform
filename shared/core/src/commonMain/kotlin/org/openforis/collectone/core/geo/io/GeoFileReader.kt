@@ -14,8 +14,8 @@
 package org.openforis.collectone.core.geo.io
 
 /** Reads a GeoJSON or KML file, choosing the reader with [GeoFileFormat.detect]. */
-object GeoFileReader {
-  fun read(fileName: String, text: String): GeoReadResult =
+public object GeoFileReader {
+  public fun read(fileName: String, text: String): GeoReadResult =
     when (GeoFileFormat.detect(fileName, text)) {
       GeoFileFormat.GEOJSON -> GeoJsonReader.read(text)
       GeoFileFormat.KML -> KmlReader.read(text)

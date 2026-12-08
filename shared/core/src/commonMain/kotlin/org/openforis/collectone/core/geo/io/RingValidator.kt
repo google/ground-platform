@@ -28,10 +28,10 @@ import org.openforis.collectone.core.sampling.Ring
  * are closed, and self-intersections and possible antimeridian crossings are reported but **not**
  * fixed, since any automatic fix could change the area being surveyed.
  */
-object RingValidator {
+public object RingValidator {
 
   /** Result of [normalize]: the open ring (or `null` if unusable) plus any issues found. */
-  data class Normalized(val ring: Ring?, val issues: List<GeoIssue>)
+  public data class Normalized(val ring: Ring?, val issues: List<GeoIssue>)
 
   /**
    * Validates [raw] (as read from the file, closed or not) and returns it as an open ring with
@@ -39,7 +39,7 @@ object RingValidator {
    *
    * @param featureIndex 0-based index of the polygon's feature in the file, for its issues.
    */
-  fun normalize(raw: List<GeoCoord>, featureIndex: Int): Normalized {
+  public fun normalize(raw: List<GeoCoord>, featureIndex: Int): Normalized {
     if (raw.any { !isValidCoord(it) }) {
       return Normalized(null, listOf(GeoIssue.CoordinatesOutOfRange(featureIndex)))
     }
@@ -67,14 +67,14 @@ object RingValidator {
     return Normalized(deduped, issues)
   }
 
-  fun isValidCoord(c: GeoCoord): Boolean =
+  public fun isValidCoord(c: GeoCoord): Boolean =
     !c.lat.isNaN() && !c.lng.isNaN() && c.lat in -90.0..90.0 && c.lng in -180.0..180.0
 
   /**
    * Whether the open [ring] is wound counter-clockwise (positive signed area in lng/lat space), as
    * GeoJSON (RFC 7946 section 3.1.6) recommends for exterior rings.
    */
-  fun isCounterClockwise(ring: Ring): Boolean = signedArea(ring) > 0
+  public fun isCounterClockwise(ring: Ring): Boolean = signedArea(ring) > 0
 
   private fun signedArea(ring: Ring): Double {
     var sum = 0.0
@@ -93,7 +93,7 @@ object RingValidator {
    * Edges are bucketed into a uniform grid so large rings (tens of thousands of vertices) are
    * checked in roughly linear time.
    */
-  fun findSelfIntersection(ring: Ring): Pair<Int, Int>? =
+  public fun findSelfIntersection(ring: Ring): Pair<Int, Int>? =
     when {
       ring.size < 4 -> null
       ring.size <= 64 -> findSelfIntersectionDirect(ring)

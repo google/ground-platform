@@ -18,7 +18,7 @@ import kotlin.math.min
 import org.openforis.collectone.core.geo.Wgs84
 
 /** Thrown by [SamplingEngine.generateChunks] when the design cannot be satisfied. */
-class SamplingException(message: String) : RuntimeException(message)
+public class SamplingException(message: String) : RuntimeException(message)
 
 /**
  * Default [SamplingEngine] (engine version [SAMPLING_ENGINE_VERSION]).
@@ -36,25 +36,25 @@ class SamplingException(message: String) : RuntimeException(message)
  * sub-plot points keyed by plot ID), so changing one part of a design doesn't reshuffle the rest.
  * Containment is decided for the plot center; boundaries of edge plots may extend past the area.
  */
-object DefaultSamplingEngine : SamplingEngine {
+public object DefaultSamplingEngine : SamplingEngine {
   /** Upper bound on plots per design, to fail fast on accidental country-wide 1 m grids. */
-  const val MAX_PLOTS: Int = 1_000_000
+  public const val MAX_PLOTS: Int = 1_000_000
 
   /** Max sub-plot samples per plot (larger designs should use a separate point layer). */
-  const val MAX_SAMPLES_PER_PLOT: Int = 100
+  public const val MAX_SAMPLES_PER_PLOT: Int = 100
 
   /** Rejection sampling gives up after this many attempts per requested plot. */
-  const val MAX_ATTEMPTS_PER_PLOT: Int = 200
+  public const val MAX_ATTEMPTS_PER_PLOT: Int = 200
 
   /** Number of vertices of a circular plot boundary (plus the repeated closing vertex). */
-  const val CIRCLE_VERTICES: Int = 24
+  public const val CIRCLE_VERTICES: Int = 24
 
   internal const val STREAM_SUBPLOT = 6L
 
   internal const val CHECK_INTERVAL = 256
 
   /** Deterministic per-plot RNG seed used by [PlotGeometry.subPlotSamples] for [plotId]. */
-  fun subPlotSeed(designSeed: Long, plotId: String): Long =
+  public fun subPlotSeed(designSeed: Long, plotId: String): Long =
     SplitMix64.derive(SplitMix64.derive(designSeed, STREAM_SUBPLOT), plotId)
 
   override fun estimate(area: SamplingArea, design: SampleDesign): SampleEstimate {

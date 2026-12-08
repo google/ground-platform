@@ -26,13 +26,13 @@ import kotlin.math.min
  * queries near O(√n) for country-scale rings with tens of thousands of vertices. Rings crossing the
  * antimeridian are not supported.
  */
-class IndexedRing(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size) {
+public class IndexedRing(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size) {
   /** Vertex latitudes, without a repeated closing vertex. */
-  val lats: DoubleArray
+  public val lats: DoubleArray
   /** Vertex longitudes, without a repeated closing vertex. */
-  val lngs: DoubleArray
-  val size: Int
-  val bounds: BoundingBox
+  public val lngs: DoubleArray
+  public val size: Int
+  public val bounds: BoundingBox
 
   private val bandCount: Int
   private val bandHeight: Double
@@ -73,7 +73,7 @@ class IndexedRing(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size) 
     floor((lat - bounds.minLat) / bandHeight).toInt().coerceIn(0, bandCount - 1)
 
   /** Whether ([lat], [lng]) lies inside the ring (even–odd rule). */
-  fun contains(lat: Double, lng: Double): Boolean {
+  public fun contains(lat: Double, lng: Double): Boolean {
     if (size < 3 || !bounds.contains(lat, lng)) return false
     val band = bandOf(lat)
     var inside = false
@@ -91,7 +91,7 @@ class IndexedRing(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size) 
   }
 
   /** Geodesic area of the ring in hectares (see [Wgs84.ringAreaHa]). */
-  fun areaHa(): Double = Wgs84.ringAreaHa(lats, lngs, size)
+  public fun areaHa(): Double = Wgs84.ringAreaHa(lats, lngs, size)
 
   private companion object {
     const val MAX_BANDS = 4096
@@ -103,8 +103,8 @@ class IndexedRing(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size) 
  * roughly constant time. Each grid cell lists the rings whose bounding box overlaps it, in ring
  * order, so the first containing ring wins when rings overlap.
  */
-class RingSetIndex(val rings: List<IndexedRing>) {
-  val bounds: BoundingBox = rings.fold(BoundingBox.EMPTY) { acc, r -> acc.union(r.bounds) }
+public class RingSetIndex(public val rings: List<IndexedRing>) {
+  public val bounds: BoundingBox = rings.fold(BoundingBox.EMPTY) { acc, r -> acc.union(r.bounds) }
   private val side: Int = min(256, max(1, (kotlin.math.sqrt(rings.size.toDouble()) * 2).toInt()))
   private val cellH: Double = cellSize(bounds.maxLat - bounds.minLat)
   private val cellW: Double = cellSize(bounds.maxLng - bounds.minLng)
@@ -132,7 +132,7 @@ class RingSetIndex(val rings: List<IndexedRing>) {
     floor((lng - bounds.minLng) / cellW).toInt().coerceIn(0, side - 1)
 
   /** Index of the first ring containing the point, or -1. */
-  fun find(lat: Double, lng: Double): Int {
+  public fun find(lat: Double, lng: Double): Int {
     if (bounds.isEmpty || !bounds.contains(lat, lng)) return -1
     for (index in cells[row(lat) * side + col(lng)]) {
       if (rings[index].contains(lat, lng)) return index
@@ -146,7 +146,7 @@ class RingSetIndex(val rings: List<IndexedRing>) {
  * meters" checks. Cell sizes are chosen so that every point within [minDistanceM] of a query lies
  * in the 3 × 3 cells around it, anywhere inside [bounds].
  */
-class PointSpatialHash(private val bounds: BoundingBox, private val minDistanceM: Double) {
+public class PointSpatialHash(private val bounds: BoundingBox, private val minDistanceM: Double) {
   private val cellLat: Double
   private val cellLng: Double
   private val cells = HashMap<Long, MutableList<Int>>()
@@ -174,7 +174,7 @@ class PointSpatialHash(private val bounds: BoundingBox, private val minDistanceM
   private fun colOf(lng: Double): Long = floor((lng - bounds.minLng) / cellLng).toLong()
 
   /** Whether some inserted point lies strictly closer than [minDistanceM] to ([lat], [lng]). */
-  fun hasNeighborWithin(lat: Double, lng: Double): Boolean {
+  public fun hasNeighborWithin(lat: Double, lng: Double): Boolean {
     if (minDistanceM <= 0) return false
     val r = rowOf(lat)
     val c = colOf(lng)
@@ -187,7 +187,7 @@ class PointSpatialHash(private val bounds: BoundingBox, private val minDistanceM
     return false
   }
 
-  fun insert(lat: Double, lng: Double) {
+  public fun insert(lat: Double, lng: Double) {
     if (minDistanceM <= 0) return
     val index = lats.size
     lats.add(lat)

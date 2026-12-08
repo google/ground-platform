@@ -18,18 +18,18 @@ package org.openforis.collectone.core.sync
  * Wire-format helpers of the gRPC-Web protocol (binary `application/grpc-web+proto`) that every
  * client calls the user data service over.
  */
-object GrpcWebFraming {
+public object GrpcWebFraming {
   /** Size of the header before each message: 1 flags byte and a 4-byte big-endian length. */
-  const val FRAME_HEADER_SIZE = 5
+  public const val FRAME_HEADER_SIZE: Int = 5
 
   /** Flag bit of a frame that carries the trailers instead of a message. */
-  const val TRAILER_FLAG = 0x80
+  public const val TRAILER_FLAG: Int = 0x80
 
   private const val HEX_RADIX = 16
   private const val PERCENT_ESCAPE_LENGTH = 3
 
   /** Prefixes [message] with the 5-byte gRPC frame header (uncompressed, big-endian length). */
-  fun frame(message: ByteArray, flags: Int = 0): ByteArray {
+  public fun frame(message: ByteArray, flags: Int = 0): ByteArray {
     val framed = ByteArray(FRAME_HEADER_SIZE + message.size)
     framed[0] = flags.toByte()
     framed[1] = (message.size ushr 24).toByte()
@@ -45,7 +45,7 @@ object GrpcWebFraming {
    * specifies. Only `%XX` escapes are decoded: a `+` stays a `+` (it means a space only in
    * `application/x-www-form-urlencoded` text), and a malformed escape is kept as written.
    */
-  fun percentDecode(value: String): String {
+  public fun percentDecode(value: String): String {
     if ('%' !in value) return value
     val bytes = ArrayList<Byte>(value.length)
     var i = 0

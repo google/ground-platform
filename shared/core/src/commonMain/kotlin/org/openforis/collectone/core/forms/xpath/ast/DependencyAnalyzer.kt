@@ -14,31 +14,31 @@
 package org.openforis.collectone.core.forms.xpath.ast
 
 /** Represents a static dependency discovered in an XPath expression for reactive DAG scheduling. */
-sealed interface XPathDependency {
+public sealed interface XPathDependency {
   /**
    * Dependency on a field path within the primary instance record.
    *
    * @property path Canonical slash-separated path (e.g., `/household/member/age` or `../age`).
    * @property isAbsolute True if rooted at the document top-level (`/data/...`), false if relative.
    */
-  data class FieldDependency(val path: String, val isAbsolute: Boolean) : XPathDependency
+  public data class FieldDependency(val path: String, val isAbsolute: Boolean) : XPathDependency
 
   /** Dependency on a secondary lookup dataset (`instance('id')` or `pulldata('id', ...)`). */
-  data class SecondaryInstanceDependency(val instanceId: String) : XPathDependency
+  public data class SecondaryInstanceDependency(val instanceId: String) : XPathDependency
 
   /**
    * Dependency on repeat context position (`position()`, `last()`, `current()`, `indexed-repeat`).
    */
-  data object RepeatContextDependency : XPathDependency
+  public data object RepeatContextDependency : XPathDependency
 }
 
 /**
  * Statically analyzes an [XPathExpr] AST to extract all field, secondary instance, and repeat
  * context dependencies. Used by reactive form engines to construct recalculation DAGs.
  */
-object DependencyAnalyzer {
+public object DependencyAnalyzer {
 
-  fun extractDependencies(expr: XPathExpr): Set<XPathDependency> {
+  public fun extractDependencies(expr: XPathExpr): Set<XPathDependency> {
     val dependencies = mutableSetOf<XPathDependency>()
     visit(expr, dependencies)
     return dependencies

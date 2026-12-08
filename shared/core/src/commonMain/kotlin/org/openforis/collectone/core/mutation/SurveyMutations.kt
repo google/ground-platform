@@ -31,15 +31,15 @@ import openforis.collectone.v1.survey.SurveyState
  * optimistic local edit and the server's result agree. Forms and datasets are delegated to
  * [FormDefMutations] and [EntityDatasetMutations].
  */
-object SurveyMutations {
+public object SurveyMutations {
   /**
    * Roles allowed in `SurveyAcl.default_role`. Others leave it unchanged; the server rejects
    * `SURVEY_ORGANIZER` because organizers must be named on the ACL.
    */
-  val SHARING_ROLES: Set<Role> = setOf(Role.VIEWER, Role.DATA_COLLECTOR)
+  public val SHARING_ROLES: Set<Role> = setOf(Role.VIEWER, Role.DATA_COLLECTOR)
 
   /** Applies [delete] then merges [upsert] onto [survey]. */
-  fun apply(
+  public fun apply(
     survey: SurveyDef,
     delete: SurveyDef? = null,
     upsert: SurveyDef? = null,
@@ -49,7 +49,7 @@ object SurveyMutations {
   }
 
   /** Applies [delete] then merges [upsert] onto [acl]. */
-  fun applyAcl(
+  public fun applyAcl(
     acl: SurveyAcl,
     delete: SurveyAcl? = null,
     upsert: SurveyAcl? = null,
@@ -64,7 +64,7 @@ object SurveyMutations {
    */
   // Flat field-by-field delete mask mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
-  fun applyDelete(survey: SurveyDef, delete: SurveyDef): SurveyDef {
+  public fun applyDelete(survey: SurveyDef, delete: SurveyDef): SurveyDef {
     var s = survey
     if (delete.title.isNotEmpty()) s = s.copy(title = "")
     if (delete.description.isNotEmpty()) s = s.copy(description = "")
@@ -183,7 +183,7 @@ object SurveyMutations {
    */
   // Flat field-by-field upsert merge mirroring SurveyDef; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
-  fun merge(base: SurveyDef, upsert: SurveyDef): SurveyDef {
+  public fun merge(base: SurveyDef, upsert: SurveyDef): SurveyDef {
     var s = base
     if (upsert.survey_id.isNotEmpty()) s = s.copy(survey_id = upsert.survey_id)
     if (upsert.title.isNotEmpty()) s = s.copy(title = upsert.title)

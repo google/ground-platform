@@ -29,13 +29,13 @@ import org.openforis.collectone.core.geo.GeoCoord
  * Numbers are written with at most 7 decimals and no exponent, using integer arithmetic so the
  * output is byte-identical on every platform (`Double.toString` differs between JVM and JS).
  */
-object SampleEncoding {
+public object SampleEncoding {
   /** Encodes [points] as a geotrace string, e.g. `"-1.0001 37.0002 0 0;-1.0003 37.0004 0 0"`. */
-  fun encodeSamples(points: List<GeoCoord>): String =
+  public fun encodeSamples(points: List<GeoCoord>): String =
     points.joinToString(";") { "${formatDegrees(it.lat)} ${formatDegrees(it.lng)} 0 0" }
 
   /** Space-separated sample IDs; defaults to `"1 2 … n"`. IDs must not contain whitespace. */
-  fun encodeSampleIds(ids: List<String>): String {
+  public fun encodeSampleIds(ids: List<String>): String {
     require(ids.none { id -> id.isEmpty() || id.any { it.isWhitespace() } }) {
       "Sample IDs must be non-empty and must not contain whitespace"
     }
@@ -43,13 +43,13 @@ object SampleEncoding {
   }
 
   /** Default sample IDs for [count] samples: `"1"`, `"2"`, …. */
-  fun defaultSampleIds(count: Int): List<String> = List(count) { (it + 1).toString() }
+  public fun defaultSampleIds(count: Int): List<String> = List(count) { (it + 1).toString() }
 
   /**
    * Decodes a geotrace string into points, ignoring altitude and accuracy. Accepts `;` separators
    * with optional surrounding whitespace and points with 2–4 numbers. Returns null if malformed.
    */
-  fun decodeSamples(value: String): List<GeoCoord>? {
+  public fun decodeSamples(value: String): List<GeoCoord>? {
     if (value.isBlank()) return emptyList()
     return value.split(';').map { point -> decodeSamplePoint(point) ?: return null }
   }
@@ -63,11 +63,11 @@ object SampleEncoding {
   }
 
   /** Decodes space-separated sample IDs. */
-  fun decodeSampleIds(value: String): List<String> =
+  public fun decodeSampleIds(value: String): List<String> =
     value.trim().split(WHITESPACE).filter { it.isNotEmpty() }
 
   /** Formats degrees with up to 7 decimals, trailing zeros trimmed, never in exponent notation. */
-  fun formatDegrees(deg: Double): String {
+  public fun formatDegrees(deg: Double): String {
     val scaled = (deg * 1e7).roundToLong()
     val magnitude = abs(scaled)
     val whole = magnitude / 10_000_000

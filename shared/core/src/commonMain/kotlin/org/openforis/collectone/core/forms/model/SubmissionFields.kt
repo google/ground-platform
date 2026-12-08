@@ -25,7 +25,7 @@ private const val INTERNAL_FIELD_PREFIX = "__"
  * container node (`TYPE_MESSAGE`), form metadata (`meta/...`), nor an internal (`__...`) field.
  * Callers also leave out the fields that reference the map feature the form is collected against.
  */
-val FieldState.isAnsweredQuestion: Boolean
+public val FieldState.isAnsweredQuestion: Boolean
   get() =
     isRelevant &&
       !isEmpty &&
@@ -38,5 +38,5 @@ val FieldState.isAnsweredQuestion: Boolean
  * The label a submission shows for this field when its question has none: the last segment of its
  * path with underscores as spaces (`"/data/tree_height"` → `"tree height"`).
  */
-val FieldState.fallbackQuestionLabel: String
+public val FieldState.fallbackQuestionLabel: String
   get() = canonicalPath.substringAfterLast('/').replace('_', ' ')

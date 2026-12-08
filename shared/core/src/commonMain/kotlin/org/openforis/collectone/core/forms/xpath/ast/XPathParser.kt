@@ -29,11 +29,11 @@ import org.openforis.collectone.core.forms.xpath.XPathSyntaxException
  * 8. Union `|`
  * 9. Path / Filter expressions (`/`, `//`, `[predicate]`)
  */
-class XPathParser(private val tokens: List<XPathToken>) {
+public class XPathParser(private val tokens: List<XPathToken>) {
   private var pos = 0
 
-  companion object {
-    fun parse(expression: String): XPathExpr {
+  public companion object {
+    public fun parse(expression: String): XPathExpr {
       val trimmed = expression.trim()
       if (trimmed.isEmpty()) {
         throw XPathSyntaxException("XPath expression cannot be empty", 0)
@@ -81,7 +81,7 @@ class XPathParser(private val tokens: List<XPathToken>) {
     return advance()
   }
 
-  fun parseExpr(): XPathExpr = parseOrExpr()
+  public fun parseExpr(): XPathExpr = parseOrExpr()
 
   private fun parseOrExpr(): XPathExpr {
     var left = parseAndExpr()

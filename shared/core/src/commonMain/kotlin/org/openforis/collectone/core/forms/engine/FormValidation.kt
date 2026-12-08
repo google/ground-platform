@@ -19,25 +19,26 @@ package org.openforis.collectone.core.forms.engine
  * Reported as data rather than thrown, so form-authoring tools can list every problem alongside the
  * fields responsible instead of surfacing a stack trace.
  */
-sealed interface FormValidationProblem {
+public sealed interface FormValidationProblem {
   /** Human-readable description, suitable for display in authoring tools. */
-  val message: String
+  public val message: String
 
   /** Relative field paths this problem concerns, or empty if it is not field-specific. */
-  val fieldPaths: List<String>
+  public val fieldPaths: List<String>
 
   /**
    * The form's `calculate` / `relevant` expressions form a dependency cycle (e.g. `a = b + 1`
    * alongside `b = a + 1`), so no valid evaluation order exists.
    */
-  data class CircularDependency(override val fieldPaths: List<String>) : FormValidationProblem {
+  public data class CircularDependency(override val fieldPaths: List<String>) :
+    FormValidationProblem {
     override val message: String =
       "Circular dependency between form bindings: ${fieldPaths.joinToString(", ")}. " +
         "Check the calculate and relevant expressions on these fields."
   }
 
   /** An XPath expression in the form definition could not be parsed. */
-  data class InvalidExpression(override val message: String) : FormValidationProblem {
+  public data class InvalidExpression(override val message: String) : FormValidationProblem {
     // The parser reports a position within a single expression, not the owning binding, so there
     // is no field path to attribute this to yet.
     override val fieldPaths: List<String> = emptyList()
@@ -49,12 +50,12 @@ sealed interface FormValidationProblem {
  *
  * @property problems every problem found, empty if the form compiles cleanly.
  */
-data class FormValidationResult(val problems: List<FormValidationProblem>) {
+public data class FormValidationResult(val problems: List<FormValidationProblem>) {
   /** True when the form compiles cleanly and can be opened by the runtime. */
   val isValid: Boolean
     get() = problems.isEmpty()
 
-  companion object {
-    val VALID: FormValidationResult = FormValidationResult(emptyList())
+  public companion object {
+    public val VALID: FormValidationResult = FormValidationResult(emptyList())
   }
 }

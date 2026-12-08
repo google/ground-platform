@@ -23,6 +23,8 @@ plugins {
 }
 
 kotlin {
+  explicitApi()
+
   if (!isServerOnly()) {
     iosArm64()
     iosSimulatorArm64()

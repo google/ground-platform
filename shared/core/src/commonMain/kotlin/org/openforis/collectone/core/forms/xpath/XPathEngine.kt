@@ -24,7 +24,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * Protocol Buffer records (`openforis.collectone.v1.forms.RecordInstance` and
  * `openforis.collectone.v1.forms.FormDef`).
  */
-object XPathEngine {
+public object XPathEngine {
 
   /**
    * Compiles an XPath expression string into an immutable [CompiledXPathExpression] AST with static
@@ -32,32 +32,32 @@ object XPathEngine {
    *
    * @throws XPathSyntaxException if [expression] contains syntax errors.
    */
-  fun compile(expression: String): CompiledXPathExpression {
+  public fun compile(expression: String): CompiledXPathExpression {
     val ast = XPathParser.parse(expression)
     return CompiledXPathExpression(expression, ast)
   }
 
   /** Evaluates [expression] against [context] and returns the rich [XPathValue] result. */
-  fun evaluate(expression: String, context: EvaluationContext): XPathValue =
+  public fun evaluate(expression: String, context: EvaluationContext): XPathValue =
     compile(expression).evaluate(context)
 
   /** Evaluates [expression] against [context] and coerces the result to a boolean. */
-  fun evaluateBoolean(expression: String, context: EvaluationContext): Boolean =
+  public fun evaluateBoolean(expression: String, context: EvaluationContext): Boolean =
     compile(expression).evaluateBoolean(context)
 
   /** Evaluates [expression] against [context] and coerces the result to a number. */
-  fun evaluateNumber(expression: String, context: EvaluationContext): Double =
+  public fun evaluateNumber(expression: String, context: EvaluationContext): Double =
     compile(expression).evaluateNumber(context)
 
   /** Evaluates [expression] against [context] and formats the result as a string. */
-  fun evaluateString(expression: String, context: EvaluationContext): String =
+  public fun evaluateString(expression: String, context: EvaluationContext): String =
     compile(expression).evaluateString(context)
 
   /**
    * Evaluates [expression] against [context] and converts the result into a protobuf [TypedValue]
    * matching [targetType].
    */
-  fun evaluateTypedValue(
+  public fun evaluateTypedValue(
     expression: String,
     context: EvaluationContext,
     targetType: DataType? = null,
@@ -67,7 +67,7 @@ object XPathEngine {
    * Evaluates [expression] against [context] and converts the result into a protobuf [FieldValue]
    * matching [targetType].
    */
-  fun evaluateFieldValue(
+  public fun evaluateFieldValue(
     expression: String,
     context: EvaluationContext,
     targetType: DataType? = null,

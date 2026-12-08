@@ -19,7 +19,7 @@ package org.openforis.collectone.core.impact
  * UCUM unit normalization for the units seed concepts use (The Unified Code for Units of Measure,
  * case-sensitive codes, https://ucum.org/ucum).
  */
-object ImpactUnits {
+public object ImpactUnits {
   /**
    * Size of each supported case-sensitive UCUM code in its dimension's smallest supported unit.
    * Factors are whole numbers so conversions multiply and divide exact values.
@@ -53,7 +53,7 @@ object ImpactUnits {
    * with other units, such as `%`, accept values stated in their own unit). Blank units are
    * unitless and only convert to blank.
    */
-  fun convert(value: Double, from: String, to: String): Double? {
+  public fun convert(value: Double, from: String, to: String): Double? {
     if (from.isBlank() || to.isBlank()) return if (from.isBlank() && to.isBlank()) value else null
     if (from == to) return value
     val source = UNITS[from] ?: return null

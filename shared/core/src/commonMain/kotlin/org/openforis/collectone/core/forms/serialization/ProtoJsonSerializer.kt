@@ -66,7 +66,7 @@ import org.openforis.collectone.core.proto.schema.CoreProtoSchema
  * Every other message maps field by field through [ProtoJsonCodec], from the schema generated out
  * of the `.proto` files; [FormCodecRules] lists where the format departs from the plain mapping.
  */
-object ProtoJsonSerializer {
+public object ProtoJsonSerializer {
   @OptIn(ExperimentalSerializationApi::class)
   private val prettyJson = Json {
     prettyPrint = true
@@ -76,18 +76,18 @@ object ProtoJsonSerializer {
   private val compactJson = Json { prettyPrint = false }
 
   /** Formats a [FormDef] protobuf message into a JSON string. */
-  fun serializeFormDef(
+  public fun serializeFormDef(
     formDef: FormDef,
     prettyPrint: Boolean = true,
     preserveProtoFieldNames: Boolean = false,
   ): String = format(codec.write(FormDef.ADAPTER, formDef, preserveProtoFieldNames), prettyPrint)
 
   /** Parses a JSON string into a [FormDef] protobuf message. */
-  fun deserializeFormDef(json: String): FormDef =
+  public fun deserializeFormDef(json: String): FormDef =
     codec.read(FormDef.ADAPTER, parseObject(json, "FormDef"), formFieldReaders)
 
   /** Formats a [RecordInstance] protobuf message into a JSON string. */
-  fun serializeRecordInstance(
+  public fun serializeRecordInstance(
     record: RecordInstance,
     prettyPrint: Boolean = true,
     preserveProtoFieldNames: Boolean = false,
@@ -100,7 +100,7 @@ object ProtoJsonSerializer {
    * Optionally accepts [formDef] or [schema] to guide exact field type disambiguation when
    * deserializing flattened JSON values.
    */
-  fun deserializeRecordInstance(
+  public fun deserializeRecordInstance(
     json: String,
     formDef: FormDef? = null,
     schema: RecordSchema? = formDef?.model?.primary_instance?.record_schema,

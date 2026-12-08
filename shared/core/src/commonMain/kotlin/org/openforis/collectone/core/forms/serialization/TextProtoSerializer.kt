@@ -32,22 +32,22 @@ import org.openforis.collectone.core.proto.schema.ProtoCodecRules
  * Fields are mapped by [TextProtoCodec] from the schema generated out of the `.proto` files, so new
  * fields need no code here; [FormCodecRules] lists where the format departs from the plain mapping.
  */
-object TextProtoSerializer {
+public object TextProtoSerializer {
 
   /** Formats a [FormDef] protobuf message into a pretty-printed `textproto` string. */
-  fun serializeFormDef(formDef: FormDef): String =
+  public fun serializeFormDef(formDef: FormDef): String =
     TextProtoWriter().writeMessage(codec.write(FormDef.ADAPTER, formDef))
 
   /** Parses a `textproto` string into a [FormDef] protobuf message. */
-  fun deserializeFormDef(textproto: String): FormDef =
+  public fun deserializeFormDef(textproto: String): FormDef =
     codec.read(FormDef.ADAPTER, TextProtoParser.parse(textproto))
 
   /** Formats a [RecordInstance] protobuf message into a pretty-printed `textproto` string. */
-  fun serializeRecordInstance(record: RecordInstance): String =
+  public fun serializeRecordInstance(record: RecordInstance): String =
     TextProtoWriter().writeMessage(codec.write(RecordInstance.ADAPTER, record))
 
   /** Parses a `textproto` string into a [RecordInstance] protobuf message. */
-  fun deserializeRecordInstance(textproto: String): RecordInstance =
+  public fun deserializeRecordInstance(textproto: String): RecordInstance =
     codec.read(RecordInstance.ADAPTER, TextProtoParser.parse(textproto))
 
   /** A codec with the [FormCodecRules] plus [extraRules], for messages that embed forms. */

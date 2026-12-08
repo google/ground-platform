@@ -21,12 +21,12 @@ import openforis.collectone.v1.library.LibraryStatus
  * Keeps `FormTemplateDef.version` increasing: a template whose title, description, form, or default
  * dataset changed gets the next version, and an unchanged one never goes back to an older version.
  */
-object TemplateVersioning {
+public object TemplateVersioning {
   /**
    * The version template [next] should have, given the stored [previous] version of it (`null` for
    * a new template). Versions start at 1.
    */
-  fun nextVersion(previous: FormTemplateDef?, next: FormTemplateDef): Int {
+  public fun nextVersion(previous: FormTemplateDef?, next: FormTemplateDef): Int {
     val proposed = next.version.coerceAtLeast(1)
     if (previous == null) return proposed
     val stored = previous.version.coerceAtLeast(1)
@@ -35,7 +35,7 @@ object TemplateVersioning {
   }
 
   /** [next] with each template's version set by [nextVersion] against [previous]. */
-  fun withVersions(previous: LibraryBundle?, next: LibraryBundle): LibraryBundle {
+  public fun withVersions(previous: LibraryBundle?, next: LibraryBundle): LibraryBundle {
     val before = previous?.form_templates.orEmpty().associateBy { it.id }
     return next.copy(
       form_templates = next.form_templates.map { it.copy(version = nextVersion(before[it.id], it)) }

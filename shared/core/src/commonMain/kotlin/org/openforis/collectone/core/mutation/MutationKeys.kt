@@ -35,34 +35,35 @@ import openforis.collectone.v1.survey.OrganizationMember
  * keyed by ID, else email, else user ID, trimmed and lowercased because addresses are
  * case-insensitive.
  */
-object MutationKeys {
-  fun aclEntryKey(e: AclEntry): String =
+public object MutationKeys {
+  public fun aclEntryKey(e: AclEntry): String =
     e.id.ifBlank { e.email.ifBlank { e.user_id } }.trim().lowercase()
 
-  fun memberKey(m: OrganizationMember): String =
+  public fun memberKey(m: OrganizationMember): String =
     m.id.ifBlank { m.email.ifBlank { m.user_id } }.trim().lowercase()
 
-  fun fieldDefKey(f: FieldDefinition): String = f.id.ifBlank { f.name }
+  public fun fieldDefKey(f: FieldDefinition): String = f.id.ifBlank { f.name }
 
-  fun bindingKey(b: FieldBinding): String = b.id.ifBlank { b.field_path }
+  public fun bindingKey(b: FieldBinding): String = b.id.ifBlank { b.field_path }
 
-  fun foreignAttrKey(a: ForeignAttribute): String = a.id.ifBlank { a.qualified_name }
+  public fun foreignAttrKey(a: ForeignAttribute): String = a.id.ifBlank { a.qualified_name }
 
-  fun actionKey(a: ActionDef): String = a.id.ifBlank { "${a.type}:${a.target_field}" }
+  public fun actionKey(a: ActionDef): String = a.id.ifBlank { "${a.type}:${a.target_field}" }
 
-  fun entityDeclKey(e: EntityDeclaration): String = e.id.ifBlank { e.dataset }
+  public fun entityDeclKey(e: EntityDeclaration): String = e.id.ifBlank { e.dataset }
 
-  fun entityPropMapKey(m: EntityPropertyMapping): String = m.id.ifBlank { m.entity_property }
+  public fun entityPropMapKey(m: EntityPropertyMapping): String = m.id.ifBlank { m.entity_property }
 
-  fun choiceKey(c: ChoiceItem): String = c.id.ifBlank { c.value_ }
+  public fun choiceKey(c: ChoiceItem): String = c.id.ifBlank { c.value_ }
 
-  fun componentKey(c: ViewComponent): String =
+  public fun componentKey(c: ViewComponent): String =
     c.id.ifBlank {
       c.control?.field_ref ?: c.group?.field_ref ?: c.repeat?.field_ref ?: ""
     }
 
-  fun propDefKey(p: EntityPropertyDefinition): String = p.id.ifBlank { p.name }
+  public fun propDefKey(p: EntityPropertyDefinition): String = p.id.ifBlank { p.name }
 
   /** Unidentified record nodes fall back to their position, so only same-position nodes match. */
-  fun recordNodeKey(n: RecordNode, index: Int = 0): String = n.id.ifBlank { index.toString() }
+  public fun recordNodeKey(n: RecordNode, index: Int = 0): String =
+    n.id.ifBlank { index.toString() }
 }

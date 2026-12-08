@@ -25,7 +25,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * Runtime environment hooks supplied to [FormEngine] for preload evaluation, secondary dataset
  * resolution, deterministic clocks, and UUID/PRNG generation.
  */
-data class FormEnvironment(
+public data class FormEnvironment(
   /**
    * Supplier for current UTC epoch milliseconds (`today()`, `now()`, `PRELOAD_TIMESTAMP`). Defaults
    * to a fixed instant (2026-09-17T00:00:00Z) for deterministic tests, so apps collecting data must
@@ -76,10 +76,10 @@ data class FormEnvironment(
   val skippedFieldPaths: Set<String> = emptySet(),
 ) {
   /** The local wall-clock time now: [clockEpochMillis] shifted by [utcOffsetMillis]. */
-  fun localClockEpochMillis(): Long = clockEpochMillis().let { it + utcOffsetMillis(it) }
+  public fun localClockEpochMillis(): Long = clockEpochMillis().let { it + utcOffsetMillis(it) }
 
   /** Resolves a device property case-insensitively (supporting aliases like `device_id`). */
-  fun getDeviceProperty(param: String): String? {
+  public fun getDeviceProperty(param: String): String? {
     val normalized = param.trim().lowercase().replace("_", "")
     for ((k, v) in deviceProperties) {
       if (k.trim().lowercase().replace("_", "") == normalized) {
@@ -89,9 +89,9 @@ data class FormEnvironment(
     return null
   }
 
-  companion object {
+  public companion object {
     /** Default pure-KMP deterministic environment. */
-    val DEFAULT = FormEnvironment()
+    public val DEFAULT: FormEnvironment = FormEnvironment()
 
     private val HEX_CHARS = "0123456789abcdef".toCharArray()
 

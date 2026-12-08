@@ -33,25 +33,25 @@ import org.openforis.collectone.core.sampling.SampleDesign
  * `<Style>` whose `<BalloonStyle>` (`<gx:displayMode>panel</gx:displayMode>`) embeds Collect One's
  * standalone Kotlin/Wasm web form runner (`balloon-form.html`).
  */
-object KmlBalloonWriter {
-  const val KML_MIME = "application/vnd.google-earth.kml+xml;charset=utf-8"
+public object KmlBalloonWriter {
+  public const val KML_MIME: String = "application/vnd.google-earth.kml+xml;charset=utf-8"
 
-  const val DEFAULT_BALLOON_PATH = "/balloon/balloon-form.html"
+  public const val DEFAULT_BALLOON_PATH: String = "/balloon/balloon-form.html"
 
-  const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
+  public const val DEFAULT_LAYER_COLOR_HEX: Long = 0xFF2E7D32L
 
-  const val STATUS_IN_PROGRESS_COLOR_HEX: Long = 0xFFF9AB00L
+  public const val STATUS_IN_PROGRESS_COLOR_HEX: Long = 0xFFF9AB00L
 
-  const val STATUS_COMPLETED_COLOR_HEX: Long = 0xFF00C853L
+  public const val STATUS_COMPLETED_COLOR_HEX: Long = 0xFF00C853L
 
-  const val STATUS_NEEDS_REVIEW_COLOR_HEX: Long = 0xFFF37C22L
+  public const val STATUS_NEEDS_REVIEW_COLOR_HEX: Long = 0xFFF37C22L
 
-  const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
+  public const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
 
-  const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
+  public const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
 
   /** A web-enabled [FormDef] embedded in a KML layer's `<BalloonStyle>`. */
-  data class EmbeddedForm(
+  public data class EmbeddedForm(
     val id: String,
     val title: String,
     val version: String,
@@ -59,7 +59,7 @@ object KmlBalloonWriter {
   )
 
   /** Host and session credentials passed to the embedded `balloon-form.html` runner. */
-  data class SessionConfig(
+  public data class SessionConfig(
     val balloonAppUrl: String = "",
     val serviceUrl: String = "",
     val authToken: String? = null,
@@ -69,7 +69,7 @@ object KmlBalloonWriter {
   )
 
   /** One placemark inside a map-layer `<Folder>`. */
-  data class PlacemarkSpec(
+  public data class PlacemarkSpec(
     val id: String,
     val title: String,
     val geoId: String = "",
@@ -81,7 +81,7 @@ object KmlBalloonWriter {
   )
 
   /** One map-layer `<Folder>` in a survey KML `<Document>`. */
-  data class LayerFolderSpec(
+  public data class LayerFolderSpec(
     val layerId: String,
     val datasetId: String,
     val name: String,
@@ -100,7 +100,7 @@ object KmlBalloonWriter {
    * emitted directly inside `<Document>` (named after that layer) instead of wrapping them in a
    * redundant nested `<Folder>`.
    */
-  fun writeDocument(
+  public fun writeDocument(
     surveyId: String,
     surveyTitle: String,
     documentName: String,
@@ -197,7 +197,7 @@ object KmlBalloonWriter {
    * (`<flyToView>0</flyToView>`) or user folder visibility
    * (`<refreshVisibility>0</refreshVisibility>`).
    */
-  fun writeNetworkLinkDocument(
+  public fun writeNetworkLinkDocument(
     surveyId: String,
     documentName: String,
     documentDescription: String = "",
@@ -290,7 +290,7 @@ object KmlBalloonWriter {
   }
 
   /** KML 32-bit hex color in `aabbggrr` order from `0xAARRGGBB` [argb]. */
-  fun kmlColor(argb: Long, alpha: Int): String {
+  public fun kmlColor(argb: Long, alpha: Int): String {
     val a = (alpha and 0xFF).toString(16).padStart(2, '0')
     val r = ((argb ushr 16) and 0xFFL).toString(16).padStart(2, '0')
     val g = ((argb ushr 8) and 0xFFL).toString(16).padStart(2, '0')
@@ -299,14 +299,14 @@ object KmlBalloonWriter {
   }
 
   /** Parses `#RRGGBB` or `#AARRGGBB` CSS hex color into an ARGB `Long`. */
-  fun parseCssHexColor(raw: String?, fallback: Long = DEFAULT_LAYER_COLOR_HEX): Long {
+  public fun parseCssHexColor(raw: String?, fallback: Long = DEFAULT_LAYER_COLOR_HEX): Long {
     val hex = raw?.trim()?.removePrefix("#")?.takeIf { it.length == 6 || it.length == 8 }
     val parsed = hex?.toLongOrNull(16) ?: return fallback
     return 0xFF000000L or (parsed and 0xFFFFFFL)
   }
 
   /** [value] with exactly [decimals] decimal places, without locale-dependent formatting. */
-  fun formatDecimal(value: Double, decimals: Int): String {
+  public fun formatDecimal(value: Double, decimals: Int): String {
     var scale = 1L
     repeat(decimals) { scale *= 10 }
     val scaled = (abs(value) * scale).roundToLong()
@@ -317,7 +317,7 @@ object KmlBalloonWriter {
   }
 
   /** [text] as a JSON string literal. */
-  fun jsonString(text: String): String {
+  public fun jsonString(text: String): String {
     val builder = StringBuilder("\"")
     text.forEach { c ->
       when {
@@ -333,7 +333,7 @@ object KmlBalloonWriter {
     return builder.append('"').toString()
   }
 
-  fun escapeXml(text: String): String =
+  public fun escapeXml(text: String): String =
     buildString(text.length) {
       text.forEach { ch ->
         when (ch) {

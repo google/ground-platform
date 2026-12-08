@@ -34,9 +34,9 @@ import org.openforis.collectone.core.forms.xpath.XPathException
  * repeats, cascading `itemset` queries, localized `<output>` interpolations, preloads, lifecycle
  * events/actions, and XForms Entities) in pure Kotlin Multiplatform.
  */
-object FormEngine {
+public object FormEngine {
   /** Pre-compiles a [FormDef] into a [CompiledForm] with cached ASTs and dependency ordering. */
-  fun compile(formDef: FormDef): CompiledForm = CompiledForm(formDef)
+  public fun compile(formDef: FormDef): CompiledForm = CompiledForm(formDef)
 
   /**
    * Checks whether [formDef] can be compiled, returning any problems as data instead of throwing.
@@ -48,7 +48,7 @@ object FormEngine {
    * authoring and import tooling can detect the problem, name the fields responsible, and decide
    * its own policy.
    */
-  fun validate(formDef: FormDef): FormValidationResult {
+  public fun validate(formDef: FormDef): FormValidationResult {
     return try {
       compile(formDef)
       FormValidationResult.VALID
@@ -68,7 +68,7 @@ object FormEngine {
    * `EVENT_INSTANCE_FIRST_LOAD` (when [isFirstLoad] is true), and `EVENT_INSTANCE_LOAD` actions
    * before evaluating the full [FormState].
    */
-  fun initialize(
+  public fun initialize(
     formDef: FormDef,
     existingRecord: RecordInstance? = null,
     isFirstLoad: Boolean = existingRecord == null,
@@ -154,7 +154,7 @@ object FormEngine {
   /**
    * Purely evaluates the complete [FormState] for a given [FormDef] and [RecordInstance] snapshot.
    */
-  fun evaluate(
+  public fun evaluate(
     formDef: FormDef,
     recordInstance: RecordInstance,
     activeLanguage: String? = null,
@@ -178,7 +178,7 @@ object FormEngine {
    * Updates the value of the field at [canonicalPath], triggers any bound `EVENT_VALUE_CHANGED`
    * actions, and recalculates the resulting [FormState].
    */
-  fun updateFieldValue(
+  public fun updateFieldValue(
     state: FormState,
     canonicalPath: String,
     newValue: FieldValue?,
@@ -248,7 +248,7 @@ object FormEngine {
    * Appends a new repeat instance to the repeat group at [repeatPath], initializes its schema
    * defaults, fires `EVENT_REPEAT_INSERT` (`odk-new-repeat`) actions, and recalculates [FormState].
    */
-  fun addRepeatInstance(
+  public fun addRepeatInstance(
     state: FormState,
     repeatPath: String,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
@@ -293,7 +293,7 @@ object FormEngine {
    * Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath] and
    * recalculates [FormState].
    */
-  fun removeRepeatInstance(
+  public fun removeRepeatInstance(
     state: FormState,
     repeatPath: String,
     repeatIndex: Int,
@@ -348,7 +348,7 @@ object FormEngine {
    * Applies key-value results returned by an external platform intent (`IntentConfig`) to the
    * mapped fields in the record and recalculates [FormState].
    */
-  fun applyIntentResponse(
+  public fun applyIntentResponse(
     state: FormState,
     contextCanonicalPath: String,
     responseMappings: Map<String, String>,
@@ -387,7 +387,7 @@ object FormEngine {
   }
 
   /** Switches the active translation language and re-resolves all localized labels and choices. */
-  fun setLanguage(
+  public fun setLanguage(
     state: FormState,
     language: String,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
@@ -413,7 +413,7 @@ object FormEngine {
    * re-evaluates the form state, and returns [FinalizationResult.Success] if all relevant required
    * and constraint validations pass, or [FinalizationResult.ValidationFailure] otherwise.
    */
-  fun finalize(
+  public fun finalize(
     state: FormState,
     environment: FormEnvironment = FormEnvironment.DEFAULT,
   ): FinalizationResult = finalize(compile(state.formDef), state, environment)

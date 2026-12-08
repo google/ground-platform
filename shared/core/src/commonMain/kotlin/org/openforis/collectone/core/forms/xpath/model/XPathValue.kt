@@ -36,25 +36,25 @@ import openforis.collectone.v1.forms.TypedValueList
  * `GeoTrace`, `GeoShape`, `ValueList`) to prevent string-casting bugs and preserve rich types
  * across functions like `if()`, `once()`, `coalesce()`, and `calculate_expression` bindings.
  */
-sealed interface XPathValue {
+public sealed interface XPathValue {
 
   /** Coerces this value to a boolean according to XPath 1.0 + ProtoForms truthiness rules. */
-  fun toBoolean(): Boolean
+  public fun toBoolean(): Boolean
 
   /** Coerces this value to a double-precision number (dates/timestamps convert to epoch days). */
-  fun toNumber(): Double
+  public fun toNumber(): Double
 
   /** Formats this value to its canonical XPath string representation. */
-  fun toXPathString(): String
+  public fun toXPathString(): String
 
   /** Returns true if this value represents an empty / unpopulated field answer. */
-  fun isEmptyValue(): Boolean
+  public fun isEmptyValue(): Boolean
 
   /**
    * Unwraps a singleton [NodeSet] to its underlying scalar/composite value, or returns `this` if
    * already a non-NodeSet value. Empty NodeSets unwrap to `Str("")`.
    */
-  fun unwrapNodeSet(): XPathValue =
+  public fun unwrapNodeSet(): XPathValue =
     when (this) {
       is NodeSet -> if (nodes.isEmpty()) Str("") else nodes.first().extractValue()
       else -> this
@@ -66,7 +66,7 @@ sealed interface XPathValue {
    */
   // Exhaustive when table converting sealed XPathValue variants to TypedValue by DataType.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
-  fun toTypedValue(targetType: DataType? = null): TypedValue? {
+  public fun toTypedValue(targetType: DataType? = null): TypedValue? {
     val unwrapped = unwrapNodeSet()
     if (unwrapped.isEmptyValue() && targetType != DataType.TYPE_STRING) {
       return null
@@ -183,7 +183,7 @@ sealed interface XPathValue {
   /**
    * Converts this evaluated value into a [FieldValue] (supporting multi-select lists and scalars).
    */
-  fun toFieldValue(targetType: DataType? = null): FieldValue? {
+  public fun toFieldValue(targetType: DataType? = null): FieldValue? {
     val unwrapped = unwrapNodeSet()
     if (targetType == DataType.TYPE_SELECT_MULTIPLE || unwrapped is ValueList) {
       val items =
@@ -204,7 +204,7 @@ sealed interface XPathValue {
   }
 
   /** Ordered set of virtual tree nodes selected by a path or filter expression. */
-  data class NodeSet(val nodes: List<XPathNode>) : XPathValue {
+  public data class NodeSet(val nodes: List<XPathNode>) : XPathValue {
     override fun toBoolean(): Boolean {
       if (nodes.isEmpty()) return false
       if (nodes.size == 1) {
@@ -226,7 +226,7 @@ sealed interface XPathValue {
   }
 
   /** Boolean value (`true` or `false`). */
-  data class Bool(val value: Boolean) : XPathValue {
+  public data class Bool(val value: Boolean) : XPathValue {
     override fun toBoolean(): Boolean = value
 
     override fun toNumber(): Double = if (value) 1.0 else 0.0
@@ -237,7 +237,7 @@ sealed interface XPathValue {
   }
 
   /** Numeric IEEE 754 floating-point value. */
-  data class Number(val value: Double) : XPathValue {
+  public data class Number(val value: Double) : XPathValue {
     override fun toBoolean(): Boolean = value != 0.0 && !value.isNaN()
 
     override fun toNumber(): Double = value
@@ -248,7 +248,7 @@ sealed interface XPathValue {
   }
 
   /** UTF-8 string value. */
-  data class Str(val value: String) : XPathValue {
+  public data class Str(val value: String) : XPathValue {
     override fun toBoolean(): Boolean = value.isNotEmpty()
 
     override fun toNumber(): Double {
@@ -263,7 +263,7 @@ sealed interface XPathValue {
   }
 
   /** Calendar date value (`google.type.Date`). */
-  data class DateVal(val value: Date) : XPathValue {
+  public data class DateVal(val value: Date) : XPathValue {
     override fun toBoolean(): Boolean = true
 
     override fun toNumber(): Double = XPathTemporal.dateToEpochDays(value)
@@ -274,7 +274,7 @@ sealed interface XPathValue {
   }
 
   /** Time of day value (`google.type.TimeOfDay`). */
-  data class TimeVal(val value: TimeOfDay) : XPathValue {
+  public data class TimeVal(val value: TimeOfDay) : XPathValue {
     override fun toBoolean(): Boolean = true
 
     override fun toNumber(): Double = XPathTemporal.timeOfDayToDecimal(value)
@@ -285,7 +285,7 @@ sealed interface XPathValue {
   }
 
   /** UTC Timestamp point-in-time (`google.protobuf.Timestamp`). */
-  data class TimestampVal(val value: Instant) : XPathValue {
+  public data class TimestampVal(val value: Instant) : XPathValue {
     override fun toBoolean(): Boolean = true
 
     override fun toNumber(): Double = XPathTemporal.timestampToEpochDays(value)
@@ -296,7 +296,7 @@ sealed interface XPathValue {
   }
 
   /** Geographic coordinate point (`openforis.collectone.v1.forms.GeoPoint`). */
-  data class GeoPointVal(val value: GeoPoint) : XPathValue {
+  public data class GeoPointVal(val value: GeoPoint) : XPathValue {
     override fun toBoolean(): Boolean = true
 
     override fun toNumber(): Double = Double.NaN
@@ -307,7 +307,7 @@ sealed interface XPathValue {
   }
 
   /** Geographic polyline path (`openforis.collectone.v1.forms.GeoTrace`). */
-  data class GeoTraceVal(val value: GeoTrace) : XPathValue {
+  public data class GeoTraceVal(val value: GeoTrace) : XPathValue {
     override fun toBoolean(): Boolean = value.points.isNotEmpty()
 
     override fun toNumber(): Double = Double.NaN
@@ -318,7 +318,7 @@ sealed interface XPathValue {
   }
 
   /** Geographic closed polygon (`openforis.collectone.v1.forms.GeoShape`). */
-  data class GeoShapeVal(val value: GeoShape) : XPathValue {
+  public data class GeoShapeVal(val value: GeoShape) : XPathValue {
     override fun toBoolean(): Boolean = value.points.isNotEmpty()
 
     override fun toNumber(): Double = Double.NaN
@@ -332,7 +332,7 @@ sealed interface XPathValue {
    * Multi-select choice list or repeated primitive values
    * (`openforis.collectone.v1.forms.TypedValueList`).
    */
-  data class ValueList(val values: List<XPathValue>) : XPathValue {
+  public data class ValueList(val values: List<XPathValue>) : XPathValue {
     override fun toBoolean(): Boolean = values.isNotEmpty()
 
     override fun toNumber(): Double = values.firstOrNull()?.toNumber() ?: Double.NaN
@@ -343,7 +343,7 @@ sealed interface XPathValue {
   }
 
   /** Binary payload (`bytes`). */
-  data class BinaryVal(val value: ByteString) : XPathValue {
+  public data class BinaryVal(val value: ByteString) : XPathValue {
     override fun toBoolean(): Boolean = value.size > 0
 
     override fun toNumber(): Double = Double.NaN
@@ -353,9 +353,9 @@ sealed interface XPathValue {
     override fun isEmptyValue(): Boolean = value.size == 0
   }
 
-  companion object {
+  public companion object {
     /** Converts a protobuf [TypedValue] into its corresponding [XPathValue]. */
-    fun fromTypedValue(tv: TypedValue?): XPathValue {
+    public fun fromTypedValue(tv: TypedValue?): XPathValue {
       if (tv == null) return Str("")
       return when {
         tv.string_value != null -> Str(tv.string_value)
@@ -375,7 +375,7 @@ sealed interface XPathValue {
     }
 
     /** Converts a protobuf [FieldValue] into its corresponding [XPathValue]. */
-    fun fromFieldValue(fv: FieldValue?): XPathValue {
+    public fun fromFieldValue(fv: FieldValue?): XPathValue {
       if (fv == null) return Str("")
       return when {
         fv.scalar_value != null -> fromTypedValue(fv.scalar_value)
@@ -384,7 +384,7 @@ sealed interface XPathValue {
       }
     }
 
-    fun formatXPathNumber(value: Double): String {
+    public fun formatXPathNumber(value: Double): String {
       if (value.isNaN()) return "NaN"
       if (value == Double.POSITIVE_INFINITY) return "Infinity"
       if (value == Double.NEGATIVE_INFINITY) return "-Infinity"
@@ -403,10 +403,10 @@ sealed interface XPathValue {
       return value.toString()
     }
 
-    fun formatGeoPoint(pt: GeoPoint): String =
+    public fun formatGeoPoint(pt: GeoPoint): String =
       "${formatXPathNumber(pt.latitude)} ${formatXPathNumber(pt.longitude)} ${formatXPathNumber(pt.altitude_meters ?: 0.0)} ${formatXPathNumber(pt.accuracy_meters ?: 0.0)}"
 
-    fun parseGeoPointString(str: String): GeoPoint? {
+    public fun parseGeoPointString(str: String): GeoPoint? {
       val tokens = str.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
       val lat = tokens.getOrNull(0)?.toDoubleOrNull()
       val lon = tokens.getOrNull(1)?.toDoubleOrNull()
@@ -419,12 +419,12 @@ sealed interface XPathValue {
       }
     }
 
-    fun parseGeoTraceString(str: String): GeoTrace? {
+    public fun parseGeoTraceString(str: String): GeoTrace? {
       val points = str.split(';').mapNotNull { parseGeoPointString(it) }
       return if (points.isNotEmpty()) GeoTrace(points = points) else null
     }
 
-    fun parseGeoShapeString(str: String): GeoShape? {
+    public fun parseGeoShapeString(str: String): GeoShape? {
       val points = str.split(';').mapNotNull { parseGeoPointString(it) }
       return if (points.isNotEmpty()) GeoShape(points = points) else null
     }

@@ -31,37 +31,37 @@ import openforis.collectone.v1.forms.TypedValueList
  * Ergonomic Kotlin Multiplatform DSL builders for constructing ProtoForms Protocol Buffer instances
  * ([RecordInstance], [RecordNode], [FieldValue], [TypedValue]).
  */
-class RecordNodeBuilder {
+public class RecordNodeBuilder {
   private val fields = linkedMapOf<String, FieldValue>()
 
-  fun string(name: String, value: String) {
+  public fun string(name: String, value: String) {
     fields[name] = FieldValue(scalar_value = TypedValue(string_value = value))
   }
 
-  fun int32(name: String, value: Int) {
+  public fun int32(name: String, value: Int) {
     fields[name] = FieldValue(scalar_value = TypedValue(int32_value = value))
   }
 
-  fun int64(name: String, value: Long) {
+  public fun int64(name: String, value: Long) {
     fields[name] = FieldValue(scalar_value = TypedValue(int64_value = value))
   }
 
-  fun double(name: String, value: Double) {
+  public fun double(name: String, value: Double) {
     fields[name] = FieldValue(scalar_value = TypedValue(double_value = value))
   }
 
-  fun bool(name: String, value: Boolean) {
+  public fun bool(name: String, value: Boolean) {
     fields[name] = FieldValue(scalar_value = TypedValue(bool_value = value))
   }
 
-  fun date(name: String, year: Int, month: Int, day: Int) {
+  public fun date(name: String, year: Int, month: Int, day: Int) {
     fields[name] =
       FieldValue(
         scalar_value = TypedValue(date_value = Date(year = year, month = month, day = day))
       )
   }
 
-  fun time(name: String, hours: Int, minutes: Int, seconds: Int = 0, nanos: Int = 0) {
+  public fun time(name: String, hours: Int, minutes: Int, seconds: Int = 0, nanos: Int = 0) {
     fields[name] =
       FieldValue(
         scalar_value =
@@ -72,12 +72,18 @@ class RecordNodeBuilder {
       )
   }
 
-  fun timestamp(name: String, epochSeconds: Long, nanos: Long = 0L) {
+  public fun timestamp(name: String, epochSeconds: Long, nanos: Long = 0L) {
     fields[name] =
       FieldValue(scalar_value = TypedValue(timestamp_value = ofEpochSecond(epochSeconds, nanos)))
   }
 
-  fun geopoint(name: String, lat: Double, lon: Double, alt: Double = 0.0, acc: Double = 0.0) {
+  public fun geopoint(
+    name: String,
+    lat: Double,
+    lon: Double,
+    alt: Double = 0.0,
+    acc: Double = 0.0,
+  ) {
     fields[name] =
       FieldValue(
         scalar_value =
@@ -93,61 +99,61 @@ class RecordNodeBuilder {
       )
   }
 
-  fun geotrace(name: String, vararg points: GeoPoint) {
+  public fun geotrace(name: String, vararg points: GeoPoint) {
     fields[name] =
       FieldValue(scalar_value = TypedValue(geotrace_value = GeoTrace(points = points.toList())))
   }
 
-  fun geoshape(name: String, vararg points: GeoPoint) {
+  public fun geoshape(name: String, vararg points: GeoPoint) {
     fields[name] =
       FieldValue(scalar_value = TypedValue(geoshape_value = GeoShape(points = points.toList())))
   }
 
-  fun multiSelect(name: String, vararg choices: String) {
+  public fun multiSelect(name: String, vararg choices: String) {
     fields[name] =
       FieldValue(
         list_value = TypedValueList(values = choices.map { TypedValue(string_value = it) })
       )
   }
 
-  fun emptyField(name: String) {
+  public fun emptyField(name: String) {
     fields[name] = FieldValue()
   }
 
-  fun group(name: String, block: RecordNodeBuilder.() -> Unit) {
+  public fun group(name: String, block: RecordNodeBuilder.() -> Unit) {
     val builder = RecordNodeBuilder()
     builder.block()
     fields[name] = FieldValue(node_value = builder.build())
   }
 
-  fun repeat(name: String, block: RepeatListBuilder.() -> Unit) {
+  public fun repeat(name: String, block: RepeatListBuilder.() -> Unit) {
     val builder = RepeatListBuilder()
     builder.block()
     fields[name] = FieldValue(repeat_value = RecordNodeList(nodes = builder.build()))
   }
 
-  fun build(): RecordNode = RecordNode(fields = fields)
+  public fun build(): RecordNode = RecordNode(fields = fields)
 }
 
-class RepeatListBuilder {
+public class RepeatListBuilder {
   private val items = mutableListOf<RecordNode>()
 
-  fun item(block: RecordNodeBuilder.() -> Unit) {
+  public fun item(block: RecordNodeBuilder.() -> Unit) {
     val builder = RecordNodeBuilder()
     builder.block()
     items.add(builder.build())
   }
 
-  fun build(): List<RecordNode> = items
+  public fun build(): List<RecordNode> = items
 }
 
-fun buildRecordNode(block: RecordNodeBuilder.() -> Unit): RecordNode {
+public fun buildRecordNode(block: RecordNodeBuilder.() -> Unit): RecordNode {
   val builder = RecordNodeBuilder()
   builder.block()
   return builder.build()
 }
 
-fun buildRecordInstance(
+public fun buildRecordInstance(
   formId: String = "household",
   version: String = "1",
   instanceId: String = "uuid:test-1234",

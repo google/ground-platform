@@ -30,7 +30,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * @param contextPath Optional slash-separated path to set as the initial context node (`.`).
  * @param secondaryInstanceProvider Optional custom secondary instance provider.
  */
-fun EvaluationContext.Companion.fromRecordInstance(
+public fun EvaluationContext.Companion.fromRecordInstance(
   recordInstance: RecordInstance,
   formDef: FormDef? = null,
   schema: RecordSchema? = formDef?.model?.primary_instance?.record_schema,

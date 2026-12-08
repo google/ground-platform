@@ -36,11 +36,11 @@ import org.openforis.collectone.core.geo.GeoCoord
  * Coordinates are `[longitude, latitude, (altitude)]` in WGS 84 (RFC 7946 section 4); altitude is
  * ignored.
  */
-object GeoJsonReader {
+public object GeoJsonReader {
 
   private val json = Json { isLenient = false }
 
-  fun read(text: String): GeoReadResult {
+  public fun read(text: String): GeoReadResult {
     val root =
       try {
         json.parseToJsonElement(text)

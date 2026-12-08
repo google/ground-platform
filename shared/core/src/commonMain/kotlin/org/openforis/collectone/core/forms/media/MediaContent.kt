@@ -29,26 +29,26 @@ import okio.use
  * it; only small media that must be decoded whole, such as a photo to preview, is read with
  * [readByteString].
  */
-interface MediaContent {
+public interface MediaContent {
   /** The size of the content in bytes. */
-  val sizeBytes: Long
+  public val sizeBytes: Long
 
   /** Opens the content for reading from its start. The caller closes the source. */
-  fun source(): Source
+  public fun source(): Source
 
   /** Reads the whole content into memory. */
-  fun readByteString(): ByteString = source().buffer().use { it.readByteString() }
+  public fun readByteString(): ByteString = source().buffer().use { it.readByteString() }
 
   /**
    * Releases the storage this content owns, once nothing needs the content any more: a file that
    * holds a capture is deleted. Content that owns no storage (bytes in memory, a file someone else
    * manages) ignores it. The content must not be read afterwards.
    */
-  fun discard() {}
+  public fun discard() {}
 }
 
 /** Media held in memory: what a browser hands over, and what tests and previews make up. */
-data class InMemoryMediaContent(val bytes: ByteString) : MediaContent {
+public data class InMemoryMediaContent(val bytes: ByteString) : MediaContent {
   override val sizeBytes: Long
     get() = bytes.size.toLong()
 
@@ -67,17 +67,17 @@ data class InMemoryMediaContent(val bytes: ByteString) : MediaContent {
  * [moveTo]; the content then reads from there and no longer owns the file, so the store alone
  * decides when to delete it.
  */
-class FileMediaContent(
+public class FileMediaContent(
   private val fileSystem: FileSystem,
   path: Path,
   ownsFile: Boolean = false,
 ) : MediaContent {
   /** Where the content is now. */
-  var path: Path = path
+  public var path: Path = path
     private set
 
   /** Whether [discard] deletes the file. */
-  var ownsFile: Boolean = ownsFile
+  public var ownsFile: Boolean = ownsFile
     private set
 
   // Read once: a capture's file doesn't change after it is written.
@@ -92,13 +92,13 @@ class FileMediaContent(
   }
 
   /** Whether the file is on [fileSystem], so that it can be moved within it. */
-  fun isOn(fileSystem: FileSystem): Boolean = this.fileSystem === fileSystem
+  public fun isOn(fileSystem: FileSystem): Boolean = this.fileSystem === fileSystem
 
   /**
    * Moves the file to [target] on the same file system, handing it to whoever manages [target]:
    * this content reads from there from now on and [discard] no longer deletes it.
    */
-  fun moveTo(target: Path) {
+  public fun moveTo(target: Path) {
     fileSystem.atomicMove(path, target)
     path = target
     ownsFile = false

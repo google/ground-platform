@@ -21,12 +21,12 @@ import openforis.collectone.v1.survey.SubPlotDesign
  * (`EntityDatasetDef.sampling`). Provenance fields (`generated_at`, `input_hash`, `feature_count`)
  * are set by the caller.
  */
-object SamplingDesignProtos {
+public object SamplingDesignProtos {
   /**
    * Builds the proto for [design]. Plots are drawn from the survey area unless [strataLayer] is
    * given. [SAMPLING_ENGINE_VERSION] is recorded as `engine_version`.
    */
-  fun toProto(
+  public fun toProto(
     design: SampleDesign,
     strataLayer: SamplingDesign.StrataLayerRef? = null,
   ): SamplingDesign {
@@ -85,7 +85,7 @@ object SamplingDesignProtos {
    * `USER_DRAWN` sub-plot mode maps to [SubPlotLayout.None], since the engine generates no samples
    * for it.
    */
-  fun fromProto(proto: SamplingDesign): SampleDesign? {
+  public fun fromProto(proto: SamplingDesign): SampleDesign? {
     val layout =
       when (proto.method) {
         SamplingDesign.Method.SYSTEMATIC_GRID -> PlotLayout.SystematicGrid(proto.spacing_m)

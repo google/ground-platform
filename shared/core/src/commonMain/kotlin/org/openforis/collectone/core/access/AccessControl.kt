@@ -28,7 +28,7 @@ import org.openforis.collectone.core.mutation.SurveyMutations
 /**
  * Caller identity used for evaluating access control across backend services and frontend clients.
  */
-data class AccessCaller(
+public data class AccessCaller(
   val userId: String = "",
   val email: String = "",
   val emailVerified: Boolean = true,
@@ -40,7 +40,7 @@ data class AccessCaller(
    * Whether [targetUserId] or [targetEmail] identify this caller. Email matches are only honored
    * when [emailVerified] is true.
    */
-  fun matches(targetUserId: String?, targetEmail: String?): Boolean {
+  public fun matches(targetUserId: String?, targetEmail: String?): Boolean {
     if (!targetUserId.isNullOrBlank() && userId.isNotBlank() && targetUserId == userId) {
       return true
     }
@@ -52,34 +52,34 @@ data class AccessCaller(
 }
 
 /** Survey access capability level from least permissive to owner. */
-enum class SurveyRole {
+public enum class SurveyRole {
   NONE,
   VIEWER,
   DATA_COLLECTOR,
   SURVEY_ORGANIZER,
   OWNER;
 
-  fun atLeast(other: SurveyRole): Boolean = ordinal >= other.ordinal
+  public fun atLeast(other: SurveyRole): Boolean = ordinal >= other.ordinal
 
-  val canView: Boolean
+  public val canView: Boolean
     get() = atLeast(VIEWER)
 
-  val canCollectData: Boolean
+  public val canCollectData: Boolean
     get() = atLeast(DATA_COLLECTOR)
 
-  val canManage: Boolean
+  public val canManage: Boolean
     get() = atLeast(SURVEY_ORGANIZER)
 }
 
 /**
  * Shared, cross-platform access control evaluation logic for surveys, organizations, and datasets.
  */
-object AccessControl {
+public object AccessControl {
 
-  const val ALL_USERS_ORGANIZATION_ID: String =
+  public const val ALL_USERS_ORGANIZATION_ID: String =
     org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 
-  fun Role.toSurveyRole(): SurveyRole =
+  public fun Role.toSurveyRole(): SurveyRole =
     when (this) {
       Role.VIEWER -> SurveyRole.VIEWER
       Role.DATA_COLLECTOR -> SurveyRole.DATA_COLLECTOR
@@ -91,23 +91,23 @@ object AccessControl {
    * Resolves the effective sharing role from [defaultRole], defaulting to [Role.DATA_COLLECTOR] if
    * unspecified or invalid.
    */
-  fun effectiveSharingRole(defaultRole: Role?): Role =
+  public fun effectiveSharingRole(defaultRole: Role?): Role =
     defaultRole?.takeIf { it in SurveyMutations.SHARING_ROLES } ?: Role.DATA_COLLECTOR
 
   /** Resolves the effective sharing role as a [SurveyRole]. */
-  fun effectiveSharingSurveyRole(defaultRole: Role?): SurveyRole =
+  public fun effectiveSharingSurveyRole(defaultRole: Role?): SurveyRole =
     effectiveSharingRole(defaultRole).toSurveyRole()
 
   /** The caller's membership in [organization], if any. */
-  fun membership(organization: Organization?, caller: AccessCaller): OrganizationMember? =
+  public fun membership(organization: Organization?, caller: AccessCaller): OrganizationMember? =
     organization?.members.orEmpty().firstOrNull { caller.matches(it.user_id, it.email) }
 
   /** Whether the caller is an active member or manager of [organization]. */
-  fun isActiveMember(organization: Organization?, caller: AccessCaller): Boolean =
+  public fun isActiveMember(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin || membership(organization, caller)?.status == MembershipStatus.ACTIVE
 
   /** Whether the caller is an active manager of [organization], or a platform administrator. */
-  fun managesOrganization(organization: Organization?, caller: AccessCaller): Boolean =
+  public fun managesOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin ||
       membership(organization, caller)?.let {
         it.status == MembershipStatus.ACTIVE && it.role == OrganizationRole.MANAGER
@@ -117,15 +117,15 @@ object AccessControl {
    * Whether the caller belongs to [organization] (active, invited, or requested), or is an
    * administrator.
    */
-  fun belongsToOrganization(organization: Organization?, caller: AccessCaller): Boolean =
+  public fun belongsToOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin || membership(organization, caller) != null
 
   /** Whether the caller can view the public or private details of [organization]. */
-  fun readsOrganization(organization: Organization?, caller: AccessCaller): Boolean =
+  public fun readsOrganization(organization: Organization?, caller: AccessCaller): Boolean =
     caller.isAdmin || organization?.listed == true || belongsToOrganization(organization, caller)
 
   /** Whether the caller can read the library of organization [organizationId]. */
-  fun readsLibrary(
+  public fun readsLibrary(
     organization: Organization?,
     organizationId: String,
     caller: AccessCaller,
@@ -139,7 +139,7 @@ object AccessControl {
   /**
    * Evaluates the caller's [SurveyRole] on [survey] governed by [acl] and optional [organization].
    */
-  fun surveyRole(
+  public fun surveyRole(
     survey: SurveyDef?,
     acl: SurveyAcl?,
     caller: AccessCaller,
@@ -180,7 +180,7 @@ object AccessControl {
    * Whether survey [survey] belongs in the caller's survey list: owned, on the ACL, or shared with
    * the caller's organization. Link and public surveys are not listed in the personal library.
    */
-  fun listsSurvey(
+  public fun listsSurvey(
     survey: SurveyDef,
     acl: SurveyAcl?,
     caller: AccessCaller,
@@ -208,6 +208,9 @@ object AccessControl {
   }
 
   /** Whether the caller sees only records they created in the survey. */
-  fun seesOwnRecordsOnly(peerDataVisibility: PeerDataVisibility?, role: SurveyRole): Boolean =
+  public fun seesOwnRecordsOnly(
+    peerDataVisibility: PeerDataVisibility?,
+    role: SurveyRole,
+  ): Boolean =
     !role.atLeast(SurveyRole.SURVEY_ORGANIZER) && peerDataVisibility == PeerDataVisibility.OWN_ONLY
 }

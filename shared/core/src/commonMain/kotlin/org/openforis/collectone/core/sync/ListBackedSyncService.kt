@@ -48,7 +48,7 @@ import openforis.collectone.v1.sync.SyncServiceServer
  * A failure that [scopeErrorCode] maps to a `google.rpc.Code` is reported on that cursor's
  * [ScopeChanges]; any other failure fails the whole call.
  */
-class ListBackedSyncService(
+public class ListBackedSyncService(
   private val surveyService: SurveyServiceServer,
   private val organizationService: OrganizationServiceServer,
   private val libraryService: LibraryServiceServer,
@@ -253,8 +253,8 @@ class ListBackedSyncService(
     }
   }
 
-  companion object {
+  public companion object {
     /** `google.rpc.Code.INVALID_ARGUMENT`. */
-    const val INVALID_ARGUMENT = 3
+    public const val INVALID_ARGUMENT: Int = 3
   }
 }

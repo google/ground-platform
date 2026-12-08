@@ -29,13 +29,13 @@ import openforis.collectone.v1.forms.GeoTrace
  * Builds, reads, and converts the canonical vector geometry, `data.Geometry`: a GeoJSON geometry in
  * WGS 84 longitude and latitude (`docs/technical/model/data/05-geometry.md`).
  */
-object GeometryProtos {
+public object GeometryProtos {
   /** A Point at [latitude], [longitude]. */
-  fun point(latitude: Double, longitude: Double): Geometry =
+  public fun point(latitude: Double, longitude: Double): Geometry =
     Geometry(type = GeometryType.GEOMETRY_TYPE_POINT, point = position(latitude, longitude))
 
   /** A LineString through [vertices]. */
-  fun lineString(vertices: List<Position>): Geometry =
+  public fun lineString(vertices: List<Position>): Geometry =
     Geometry(
       type = GeometryType.GEOMETRY_TYPE_LINE_STRING,
       line_string = PositionList(positions = vertices),
@@ -45,21 +45,21 @@ object GeometryProtos {
    * A Polygon with the exterior ring first, then holes. Rings may be open or closed; they are
    * stored closed (RFC 7946 section 3.1.6).
    */
-  fun polygon(rings: List<List<Position>>): Geometry =
+  public fun polygon(rings: List<List<Position>>): Geometry =
     Geometry(
       type = GeometryType.GEOMETRY_TYPE_POLYGON,
       polygon = PolygonCoordinates(rings = rings.map { PositionList(positions = closed(it)) }),
     )
 
   /** A MultiPoint of [positions]. */
-  fun multiPoint(positions: List<Position>): Geometry =
+  public fun multiPoint(positions: List<Position>): Geometry =
     Geometry(
       type = GeometryType.GEOMETRY_TYPE_MULTI_POINT,
       multi_point = PositionList(positions = positions),
     )
 
   /** A MultiLineString of [lines], each a list of vertices. */
-  fun multiLineString(lines: List<List<Position>>): Geometry =
+  public fun multiLineString(lines: List<List<Position>>): Geometry =
     Geometry(
       type = GeometryType.GEOMETRY_TYPE_MULTI_LINE_STRING,
       multi_line_string =
@@ -67,7 +67,7 @@ object GeometryProtos {
     )
 
   /** A MultiPolygon of [polygons], each a list of rings stored closed like [polygon]'s. */
-  fun multiPolygon(polygons: List<List<List<Position>>>): Geometry =
+  public fun multiPolygon(polygons: List<List<List<Position>>>): Geometry =
     Geometry(
       type = GeometryType.GEOMETRY_TYPE_MULTI_POLYGON,
       multi_polygon =
@@ -79,14 +79,14 @@ object GeometryProtos {
         ),
     )
 
-  fun position(latitude: Double, longitude: Double): Position =
+  public fun position(latitude: Double, longitude: Double): Position =
     Position(longitude = longitude, latitude = latitude)
 
   /**
    * The type of [geometry]: the `coordinates` case that is set, or `null` when none is set or
    * `type` names another one.
    */
-  fun typeOf(geometry: Geometry): GeometryType? {
+  public fun typeOf(geometry: Geometry): GeometryType? {
     val byCoordinates =
       when {
         geometry.point != null -> GeometryType.GEOMETRY_TYPE_POINT
@@ -106,19 +106,19 @@ object GeometryProtos {
    * The geometry of [record]: its canonical `geometry`, else the `point`, `trace`, or `shape` that
    * rows written before it carry, or `null` for a record without geometry.
    */
-  fun of(record: EntityRecord): Geometry? =
+  public fun of(record: EntityRecord): Geometry? =
     record.geometry?.takeIf { typeOf(it) != null }
       ?: fromLegacy(record.point, record.trace, record.shape)
 
   /** Whether [record] sets a geometry, in the canonical or a legacy form. */
-  fun hasGeometry(record: EntityRecord): Boolean =
+  public fun hasGeometry(record: EntityRecord): Boolean =
     listOfNotNull(record.geometry, record.point, record.trace, record.shape).isNotEmpty()
 
   /**
    * The canonical form of a legacy `forms.GeoPoint`, `GeoTrace`, or `GeoShape`, keeping the stored
    * vertices as they are (a `GeoShape` ring is already closed).
    */
-  fun fromLegacy(point: GeoPoint?, trace: GeoTrace?, shape: GeoShape?): Geometry? =
+  public fun fromLegacy(point: GeoPoint?, trace: GeoTrace?, shape: GeoShape?): Geometry? =
     when {
       point != null -> Geometry(type = GeometryType.GEOMETRY_TYPE_POINT, point = point.toPosition())
       trace != null -> lineString(trace.points.map { it.toPosition() })
@@ -138,7 +138,7 @@ object GeometryProtos {
    * vertex of a line, or the average of a polygon's exterior ring without its closing vertex. Multi
    * geometries use their first part. `null` when [geometry] has no positions.
    */
-  fun representativePosition(geometry: Geometry): Position? =
+  public fun representativePosition(geometry: Geometry): Position? =
     when (typeOf(geometry)) {
       GeometryType.GEOMETRY_TYPE_POINT -> geometry.point
       GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions?.firstOrNull()
@@ -155,7 +155,7 @@ object GeometryProtos {
   /**
    * Positions in the polygon rings of [geometry], closing vertices included; 0 for non-polygons.
    */
-  fun polygonVertexCount(geometry: Geometry): Int =
+  public fun polygonVertexCount(geometry: Geometry): Int =
     when (typeOf(geometry)) {
       GeometryType.GEOMETRY_TYPE_POLYGON -> geometry.polygon.vertexCount()
       GeometryType.GEOMETRY_TYPE_MULTI_POLYGON ->
@@ -167,7 +167,7 @@ object GeometryProtos {
    * Distinct vertices of [geometry]: every position, without the closing vertex of each polygon
    * ring. 0 for an empty or invalid geometry.
    */
-  fun vertexCount(geometry: Geometry): Int =
+  public fun vertexCount(geometry: Geometry): Int =
     when (typeOf(geometry)) {
       GeometryType.GEOMETRY_TYPE_POINT -> 1
       GeometryType.GEOMETRY_TYPE_LINE_STRING -> geometry.line_string?.positions.orEmpty().size
@@ -182,7 +182,7 @@ object GeometryProtos {
     }
 
   /** [position] as a `forms.GeoPoint`, for code that still works on XForms geo values. */
-  fun toGeoPoint(position: Position): GeoPoint =
+  public fun toGeoPoint(position: Position): GeoPoint =
     GeoPoint(
       latitude = position.latitude,
       longitude = position.longitude,
@@ -205,7 +205,7 @@ object GeometryProtos {
     latitude == other.latitude && longitude == other.longitude
 
   /** [ring] without its closing vertex. */
-  fun open(ring: List<Position>): List<Position> =
+  public fun open(ring: List<Position>): List<Position> =
     if (ring.size > 1 && ring.first().sameCoordinates(ring.last())) ring.dropLast(1) else ring
 
   private fun ringAverage(ring: PositionList?): Position? {

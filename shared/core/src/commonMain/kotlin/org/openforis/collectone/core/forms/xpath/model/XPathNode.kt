@@ -30,34 +30,34 @@ import openforis.collectone.v1.forms.TypedValue
  * traversal, and schema-aware empty node resolution without requiring reflection or modifying
  * Wire-generated classes.
  */
-sealed interface XPathNode {
+public sealed interface XPathNode {
   /** Field or element name (e.g., `"household"`, `"member"`, `"age"`). */
-  val name: String
+  public val name: String
 
   /** Enclosing parent node, or `null` if this is the virtual document root. */
-  val parent: XPathNode?
+  public val parent: XPathNode?
 
   /** 1-based repeat index among identically named siblings (`1` for non-repeat fields). */
-  val repeatIndex: Int
+  public val repeatIndex: Int
 
   /**
    * Total number of identically named siblings in the enclosing repeat/group (`1` for non-repeats).
    */
-  val siblingRepeatCount: Int
+  public val siblingRepeatCount: Int
 
   /** Declared schema data type for this field, if known. */
-  val schemaType: DataType?
+  public val schemaType: DataType?
 
   /** Returns direct child nodes, optionally filtered by [nameFilter]. */
-  fun children(nameFilter: String? = null): List<XPathNode>
+  public fun children(nameFilter: String? = null): List<XPathNode>
 
   /** Extracts the typed value stored at this node. */
-  fun extractValue(): XPathValue
+  public fun extractValue(): XPathValue
 
   /**
    * Returns the canonical absolute path from root to this node (e.g. `/household/member[2]/age`).
    */
-  fun canonicalPath(): String {
+  public fun canonicalPath(): String {
     val segments = mutableListOf<String>()
     var curr: XPathNode? = this
     while (curr != null && curr !is DocumentRootNode) {
@@ -82,7 +82,7 @@ sealed interface XPathNode {
    * lexically, so `member[10]` would order before `member[2]`. Comparing integer indices
    * positionally gives true document order.
    */
-  fun documentOrderKey(): DocumentOrderKey {
+  public fun documentOrderKey(): DocumentOrderKey {
     val reversedIndices = mutableListOf<Int>()
     var curr: XPathNode = this
     while (true) {
@@ -113,7 +113,7 @@ sealed interface XPathNode {
    * reliable discriminator. XPath leaves the relative order of nodes from different documents
    * implementation-defined, so grouping by this marker is sufficient.
    */
-  data class DocumentOrderKey(val rootMarker: Int, val indices: List<Int>) :
+  public data class DocumentOrderKey(val rootMarker: Int, val indices: List<Int>) :
     Comparable<DocumentOrderKey> {
     override fun compareTo(other: DocumentOrderKey): Int {
       if (rootMarker != other.rootMarker) return rootMarker.compareTo(other.rootMarker)
@@ -130,15 +130,17 @@ sealed interface XPathNode {
   /**
    * Virtual document root `/` above the top-level instance element (e.g. `/data` or `/household`).
    */
-  class DocumentRootNode(val recordInstance: RecordInstance, val schema: RecordSchema? = null) :
-    XPathNode {
+  public class DocumentRootNode(
+    public val recordInstance: RecordInstance,
+    public val schema: RecordSchema? = null,
+  ) : XPathNode {
     override val name: String = ""
     override val parent: XPathNode? = null
     override val repeatIndex: Int = 1
     override val siblingRepeatCount: Int = 1
     override val schemaType: DataType? = null
 
-    val instanceElementNode: InstanceRootElementNode by lazy {
+    public val instanceElementNode: InstanceRootElementNode by lazy {
       val rootName =
         schema?.name?.takeIf { it.isNotEmpty() }
           ?: recordInstance.form_id.takeIf { it.isNotEmpty() }
@@ -168,19 +170,20 @@ sealed interface XPathNode {
    * Top-level primary instance element node (e.g. `<data>` or `<household>`). Matches any of its
    * [aliases] so expressions using `/data/field` or `/household/field` both work.
    */
-  class InstanceRootElementNode(
+  public class InstanceRootElementNode(
     override val name: String,
     override val parent: XPathNode,
-    val recordNode: RecordNode,
-    val metadata: RecordMetadata?,
-    val schemaFields: List<FieldDefinition>,
-    val aliases: Set<String>,
+    public val recordNode: RecordNode,
+    public val metadata: RecordMetadata?,
+    public val schemaFields: List<FieldDefinition>,
+    public val aliases: Set<String>,
   ) : XPathNode {
     override val repeatIndex: Int = 1
     override val siblingRepeatCount: Int = 1
     override val schemaType: DataType = DataType.TYPE_MESSAGE
 
-    fun matchesName(candidate: String): Boolean = candidate == name || aliases.contains(candidate)
+    public fun matchesName(candidate: String): Boolean =
+      candidate == name || aliases.contains(candidate)
 
     private val schemaMap: Map<String, FieldDefinition> by lazy {
       schemaFields.associateBy { it.name }
@@ -217,11 +220,11 @@ sealed interface XPathNode {
   }
 
   /** Structured group or repeat item container node wrapping a [RecordNode]. */
-  class GroupOrRepeatNode(
+  public class GroupOrRepeatNode(
     override val name: String,
     override val parent: XPathNode,
-    val recordNode: RecordNode,
-    val schemaFields: List<FieldDefinition> = emptyList(),
+    public val recordNode: RecordNode,
+    public val schemaFields: List<FieldDefinition> = emptyList(),
     override val repeatIndex: Int = 1,
     override val siblingRepeatCount: Int = 1,
   ) : XPathNode {
@@ -254,10 +257,10 @@ sealed interface XPathNode {
   }
 
   /** Leaf field node wrapping a populated or default empty scalar/list [FieldValue]. */
-  class LeafFieldNode(
+  public class LeafFieldNode(
     override val name: String,
     override val parent: XPathNode,
-    val fieldValue: FieldValue?,
+    public val fieldValue: FieldValue?,
     override val schemaType: DataType? = null,
     override val repeatIndex: Int = 1,
     override val siblingRepeatCount: Int = 1,
@@ -270,8 +273,10 @@ sealed interface XPathNode {
   /**
    * Virtual `<meta>` container node exposing [RecordMetadata] fields as standard XPath children.
    */
-  class MetadataGroupNode(override val parent: XPathNode, val metadata: RecordMetadata) :
-    XPathNode {
+  public class MetadataGroupNode(
+    override val parent: XPathNode,
+    public val metadata: RecordMetadata,
+  ) : XPathNode {
     override val name: String = "meta"
     override val repeatIndex: Int = 1
     override val siblingRepeatCount: Int = 1
@@ -311,14 +316,14 @@ sealed interface XPathNode {
    * Virtual node representing the root or item rows of a Secondary Instance lookup dataset
    * (`instance('id')/root/item[...]`).
    */
-  class SecondaryInstanceNode(
+  public class SecondaryInstanceNode(
     override val name: String,
     override val parent: XPathNode?,
-    val childrenProvider: (XPathNode, String?) -> List<XPathNode>,
-    val value: XPathValue = XPathValue.Str(""),
+    public val childrenProvider: (XPathNode, String?) -> List<XPathNode>,
+    public val value: XPathValue = XPathValue.Str(""),
     override val repeatIndex: Int = 1,
     override val siblingRepeatCount: Int = 1,
-    val rowAttributes: Map<String, TypedValue> = emptyMap(),
+    public val rowAttributes: Map<String, TypedValue> = emptyMap(),
   ) : XPathNode {
     override val schemaType: DataType? = null
 
@@ -327,9 +332,9 @@ sealed interface XPathNode {
     override fun extractValue(): XPathValue = value
   }
 
-  companion object {
+  public companion object {
     /** Wraps a [RecordInstance] in a virtual document tree ready for XPath evaluation. */
-    fun fromRecordInstance(
+    public fun fromRecordInstance(
       recordInstance: RecordInstance,
       schema: RecordSchema? = null,
     ): DocumentRootNode = DocumentRootNode(recordInstance, schema)

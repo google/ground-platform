@@ -33,13 +33,13 @@ import kotlin.math.tan
  * sphere, which maps ellipsoidal area exactly; for densely sampled rings the result agrees with
  * ellipsoidal geodesic-polygon tools to well under 0.5%.
  */
-object Wgs84 {
+public object Wgs84 {
   /** Semi-major axis in meters. */
-  const val A: Double = 6_378_137.0
+  public const val A: Double = 6_378_137.0
   /** Flattening. */
-  const val F: Double = 1.0 / 298.257223563
+  public const val F: Double = 1.0 / 298.257223563
   /** First eccentricity squared. */
-  const val E2: Double = F * (2 - F)
+  public const val E2: Double = F * (2 - F)
 
   private val E: Double = sqrt(E2)
 
@@ -47,7 +47,7 @@ object Wgs84 {
   private val QP: Double = q(1.0)
 
   /** Radius of the sphere with the same surface area as the ellipsoid (≈ 6,371,007 m). */
-  val AUTHALIC_RADIUS: Double = A * sqrt(QP / 2)
+  public val AUTHALIC_RADIUS: Double = A * sqrt(QP / 2)
 
   private const val DEG = PI / 180
 
@@ -63,24 +63,24 @@ object Wgs84 {
   }
 
   /** Authalic latitude β (radians) for geodetic latitude φ (radians), Snyder eq. 3-11. */
-  fun authalicLatitude(phiRad: Double): Double {
+  public fun authalicLatitude(phiRad: Double): Double {
     val ratio = (q(sin(phiRad)) / QP).coerceIn(-1.0, 1.0)
     return asin(ratio)
   }
 
   /** Geodetic latitude φ (radians) for authalic latitude β (radians), Snyder eq. 3-18. */
-  fun geodeticLatitude(betaRad: Double): Double =
+  public fun geodeticLatitude(betaRad: Double): Double =
     betaRad + C2 * sin(2 * betaRad) + C4 * sin(4 * betaRad) + C6 * sin(6 * betaRad)
 
   /** Meridional radius of curvature M(φ) in meters. */
-  fun meridionalRadius(latDeg: Double): Double {
+  public fun meridionalRadius(latDeg: Double): Double {
     val s = sin(latDeg * DEG)
     val w = 1 - E2 * s * s
     return A * (1 - E2) / (w * sqrt(w))
   }
 
   /** Prime-vertical radius of curvature N(φ) in meters. */
-  fun primeVerticalRadius(latDeg: Double): Double {
+  public fun primeVerticalRadius(latDeg: Double): Double {
     val s = sin(latDeg * DEG)
     return A / sqrt(1 - E2 * s * s)
   }
@@ -93,7 +93,7 @@ object Wgs84 {
    * ·tan(β₂/2))` per edge on the authalic sphere. Rings crossing the antimeridian are not
    * supported.
    */
-  fun ringAreaM2(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): Double {
+  public fun ringAreaM2(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): Double {
     if (count < 3) return 0.0
     var sum = 0.0
     var prevT = tan(authalicLatitude(lats[count - 1] * DEG) / 2)
@@ -111,7 +111,7 @@ object Wgs84 {
   }
 
   /** [ringAreaM2] in hectares. */
-  fun ringAreaHa(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): Double =
+  public fun ringAreaHa(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): Double =
     ringAreaM2(lats, lngs, count) / 10_000.0
 
   /**
@@ -119,7 +119,7 @@ object Wgs84 {
    * their mean latitude. Accurate to ~0.1% for separations up to tens of kilometers, which is what
    * minimum-distance checks need.
    */
-  fun localDistanceM(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
+  public fun localDistanceM(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Double {
     val midLat = (lat1 + lat2) / 2
     val dy = (lat2 - lat1) * DEG * meridionalRadius(midLat)
     val dx = (lng2 - lng1) * DEG * primeVerticalRadius(midLat) * cos(midLat * DEG)
@@ -128,10 +128,10 @@ object Wgs84 {
 }
 
 /** Rounds [deg] to the 1e-7° grid (≈ 1.1 cm) used for cross-platform reproducibility. */
-fun quantizeDegrees(deg: Double): Double = round(deg * 1e7) / 1e7
+public fun quantizeDegrees(deg: Double): Double = round(deg * 1e7) / 1e7
 
 /** Axis-aligned bounding box in degrees. Empty when [minLat] > [maxLat]. */
-data class BoundingBox(
+public data class BoundingBox(
   val minLat: Double,
   val minLng: Double,
   val maxLat: Double,
@@ -140,10 +140,10 @@ data class BoundingBox(
   val isEmpty: Boolean
     get() = minLat > maxLat || minLng > maxLng
 
-  fun contains(lat: Double, lng: Double): Boolean =
+  public fun contains(lat: Double, lng: Double): Boolean =
     lat >= minLat && lat <= maxLat && lng >= minLng && lng <= maxLng
 
-  fun intersects(other: BoundingBox): Boolean =
+  public fun intersects(other: BoundingBox): Boolean =
     !isEmpty &&
       !other.isEmpty &&
       other.minLat <= maxLat &&
@@ -151,7 +151,7 @@ data class BoundingBox(
       other.minLng <= maxLng &&
       other.maxLng >= minLng
 
-  fun union(other: BoundingBox): BoundingBox =
+  public fun union(other: BoundingBox): BoundingBox =
     when {
       isEmpty -> other
       other.isEmpty -> this
@@ -164,10 +164,10 @@ data class BoundingBox(
         )
     }
 
-  companion object {
-    val EMPTY = BoundingBox(1.0, 1.0, -1.0, -1.0)
+  public companion object {
+    public val EMPTY: BoundingBox = BoundingBox(1.0, 1.0, -1.0, -1.0)
 
-    fun of(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): BoundingBox {
+    public fun of(lats: DoubleArray, lngs: DoubleArray, count: Int = lats.size): BoundingBox {
       if (count == 0) return EMPTY
       var minLat = lats[0]
       var maxLat = lats[0]
@@ -189,14 +189,14 @@ data class BoundingBox(
  * Used to build plot boundaries and sub-plot patterns, which are small enough (≤ a few km) for the
  * tangent-plane approximation to be exact at centimeter level.
  */
-class LocalMetricFrame(val centerLat: Double, val centerLng: Double) {
+public class LocalMetricFrame(public val centerLat: Double, public val centerLng: Double) {
   private val degPerMeterLat: Double = 1 / (Wgs84.meridionalRadius(centerLat) * PI / 180)
   private val degPerMeterLng: Double =
     1 / (Wgs84.primeVerticalRadius(centerLat) * cos(centerLat * PI / 180) * PI / 180)
 
-  fun lat(northM: Double): Double = centerLat + northM * degPerMeterLat
+  public fun lat(northM: Double): Double = centerLat + northM * degPerMeterLat
 
-  fun lng(eastM: Double): Double = centerLng + eastM * degPerMeterLng
+  public fun lng(eastM: Double): Double = centerLng + eastM * degPerMeterLng
 }
 
 /**
@@ -209,7 +209,7 @@ class LocalMetricFrame(val centerLat: Double, val centerLng: Double) {
  * Snyder's `D` factor makes the scale true in every direction at the center; distances away from
  * the center are only approximately preserved (≈ 0.1% at 200 km, ≈ 1% at 600 km).
  */
-class LambertAzimuthalEqualArea(val centerLat: Double, val centerLng: Double) {
+public class LambertAzimuthalEqualArea(public val centerLat: Double, public val centerLng: Double) {
   private val r = Wgs84.AUTHALIC_RADIUS
   private val lng0 = centerLng * DEG
   private val beta0 = Wgs84.authalicLatitude(centerLat * DEG)
@@ -224,7 +224,7 @@ class LambertAzimuthalEqualArea(val centerLat: Double, val centerLng: Double) {
     }
 
   /** Projects ([lat], [lng]) in degrees to (x, y) meters, written into [out] (size ≥ 2). */
-  fun forward(lat: Double, lng: Double, out: DoubleArray) {
+  public fun forward(lat: Double, lng: Double, out: DoubleArray) {
     val beta = Wgs84.authalicLatitude(lat * DEG)
     val sinB = sin(beta)
     val cosB = cos(beta)
@@ -237,7 +237,7 @@ class LambertAzimuthalEqualArea(val centerLat: Double, val centerLng: Double) {
   }
 
   /** Inverse-projects (x, y) meters to (lat, lng) degrees, written into [out] (size ≥ 2). */
-  fun inverse(x: Double, y: Double, out: DoubleArray) {
+  public fun inverse(x: Double, y: Double, out: DoubleArray) {
     // Undo the D scaling, then invert the spherical projection on the authalic sphere.
     val xs = x / d
     val ys = y * d

@@ -40,16 +40,16 @@ import org.openforis.collectone.core.forms.model.FormState
  * The form is compiled once, when the session is created, and the same [CompiledForm] is reused for
  * every edit, so XPath expressions are not re-parsed on each keystroke.
  */
-class FormSession
+public class FormSession
 internal constructor(
-  val compiledForm: CompiledForm,
+  public val compiledForm: CompiledForm,
   existingRecord: RecordInstance? = null,
   isFirstLoad: Boolean = existingRecord == null,
   activeLanguage: String? = null,
-  var environment: FormEnvironment = FormEnvironment.DEFAULT,
+  public var environment: FormEnvironment = FormEnvironment.DEFAULT,
   existingAttachments: Collection<MediaAttachment> = emptyList(),
 ) {
-  constructor(
+  public constructor(
     formDef: FormDef,
     existingRecord: RecordInstance? = null,
     isFirstLoad: Boolean = existingRecord == null,
@@ -65,13 +65,13 @@ internal constructor(
     existingAttachments = existingAttachments,
   )
 
-  val formDef: FormDef
+  public val formDef: FormDef
     get() = compiledForm.formDef
 
   private val listeners = mutableListOf<(FormState) -> Unit>()
 
   /** The latest evaluated [FormState] snapshot. */
-  var state: FormState =
+  public var state: FormState =
     FormEngine.initialize(
       compiled = compiledForm,
       existingRecord = existingRecord,
@@ -82,40 +82,40 @@ internal constructor(
     private set
 
   /** Registers a listener invoked whenever [state] transitions to a new snapshot. */
-  fun addStateListener(listener: (FormState) -> Unit): () -> Unit {
+  public fun addStateListener(listener: (FormState) -> Unit): () -> Unit {
     listeners.add(listener)
     return { listeners.remove(listener) }
   }
 
   /** Updates a field at [path] with a raw [FieldValue] (or `null` to clear). */
-  fun updateField(path: String, value: FieldValue?): FormState {
+  public fun updateField(path: String, value: FieldValue?): FormState {
     val next = FormEngine.updateFieldValue(compiledForm, state, path, value, environment)
     publish(next)
     return next
   }
 
   /** Updates a field at [path] with a string answer. */
-  fun updateString(path: String, value: String): FormState =
+  public fun updateString(path: String, value: String): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(string_value = value)))
 
   /** Updates a field at [path] with an integer answer. */
-  fun updateInt(path: String, value: Int): FormState =
+  public fun updateInt(path: String, value: Int): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(int32_value = value)))
 
   /** Updates a field at [path] with a 64-bit integer answer. */
-  fun updateLong(path: String, value: Long): FormState =
+  public fun updateLong(path: String, value: Long): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(int64_value = value)))
 
   /** Updates a field at [path] with a floating-point answer. */
-  fun updateDouble(path: String, value: Double): FormState =
+  public fun updateDouble(path: String, value: Double): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(double_value = value)))
 
   /** Updates a field at [path] with a boolean answer. */
-  fun updateBoolean(path: String, value: Boolean): FormState =
+  public fun updateBoolean(path: String, value: Boolean): FormState =
     updateField(path, FieldValue(scalar_value = TypedValue(bool_value = value)))
 
   /** Updates a multi-select (`CONTROL_SELECT_MULTIPLE` or `CONTROL_RANK`) field at [path]. */
-  fun updateMultiSelect(path: String, choices: List<String>): FormState =
+  public fun updateMultiSelect(path: String, choices: List<String>): FormState =
     updateField(
       path,
       FieldValue(
@@ -124,7 +124,7 @@ internal constructor(
     )
 
   /** Updates a geospatial point (`TYPE_GEOPOINT`) field at [path]. */
-  fun updateGeoPoint(
+  public fun updateGeoPoint(
     path: String,
     latitude: Double,
     longitude: Double,
@@ -148,7 +148,7 @@ internal constructor(
     )
 
   /** Clears the answer of the field at [path]. */
-  fun clearField(path: String): FormState = updateField(path, null)
+  public fun clearField(path: String): FormState = updateField(path, null)
 
   // ---------------------------------------------------------------------------
   // Photo / video / audio attachments
@@ -163,11 +163,11 @@ internal constructor(
    * All media attachments held by this session, keyed by file name. May include attachments whose
    * question is currently non-relevant; use [referencedAttachments] for the submission set.
    */
-  val attachments: Map<String, MediaAttachment>
+  public val attachments: Map<String, MediaAttachment>
     get() = attachmentStore.toMap()
 
   /** Returns the attachment currently answering the media question at [path], if loaded. */
-  fun attachmentFor(path: String): MediaAttachment? {
+  public fun attachmentFor(path: String): MediaAttachment? {
     val fileName = MediaCapture.attachmentFileName(state.findFieldState(path)?.value) ?: return null
     return attachmentStore[fileName]
   }
@@ -182,7 +182,7 @@ internal constructor(
    * @throws MediaAttachmentRejectedException if [path] is not a media question, or the attachment's
    *   MIME type is not accepted by the question's `mediatype`.
    */
-  fun attachMedia(path: String, attachment: MediaAttachment): FormState {
+  public fun attachMedia(path: String, attachment: MediaAttachment): FormState {
     val control =
       MediaCapture.findMediaControl(state, path)
         ?: throw MediaAttachmentRejectedException("No photo, video, or audio question at $path")
@@ -213,7 +213,7 @@ internal constructor(
   }
 
   /** Clears the media question at [path] and discards its attachment if no longer referenced. */
-  fun removeMedia(path: String): FormState {
+  public fun removeMedia(path: String): FormState {
     val previous = MediaCapture.attachmentFileName(state.findFieldState(path)?.rawValue)
     val next = clearField(path)
     if (previous != null) dropIfUnreferenced(previous)
@@ -225,11 +225,11 @@ internal constructor(
    * that must be sent with a submission. File names with no loaded bytes (e.g. a draft restored
    * without its media) are omitted; see [missingAttachmentFileNames].
    */
-  fun referencedAttachments(): List<MediaAttachment> =
+  public fun referencedAttachments(): List<MediaAttachment> =
     MediaCapture.referencedFileNames(state).mapNotNull { attachmentStore[it] }
 
   /** File names referenced by relevant media questions whose bytes are not loaded. */
-  fun missingAttachmentFileNames(): Set<String> =
+  public fun missingAttachmentFileNames(): Set<String> =
     MediaCapture.referencedFileNames(state).filterTo(linkedSetOf()) { it !in attachmentStore }
 
   /**
@@ -237,7 +237,7 @@ internal constructor(
    * files of captures). Call when the form is closed for good, submitted or not: attachments an
    * attachment store took over at submission no longer own their files and are left alone.
    */
-  fun discardAttachments() {
+  public fun discardAttachments() {
     attachmentStore.values.forEach { it.content.discard() }
     attachmentStore.clear()
   }
@@ -249,14 +249,14 @@ internal constructor(
   }
 
   /** Appends a new repeat instance to the repeat group at [repeatPath]. */
-  fun addRepeatInstance(repeatPath: String): FormState {
+  public fun addRepeatInstance(repeatPath: String): FormState {
     val next = FormEngine.addRepeatInstance(compiledForm, state, repeatPath, environment)
     publish(next)
     return next
   }
 
   /** Removes the 1-based [repeatIndex] instance from the repeat group at [repeatPath]. */
-  fun removeRepeatInstance(repeatPath: String, repeatIndex: Int): FormState {
+  public fun removeRepeatInstance(repeatPath: String, repeatIndex: Int): FormState {
     val next =
       FormEngine.removeRepeatInstance(compiledForm, state, repeatPath, repeatIndex, environment)
     publish(next)
@@ -264,14 +264,14 @@ internal constructor(
   }
 
   /** Switches the active translation language and re-evaluates all labels and choice options. */
-  fun setLanguage(language: String): FormState {
+  public fun setLanguage(language: String): FormState {
     val next = FormEngine.setLanguage(compiledForm, state, language, environment)
     publish(next)
     return next
   }
 
   /** Replaces [environment] and re-evaluates [state] against the updated environment. */
-  fun updateEnvironment(newEnvironment: FormEnvironment): FormState {
+  public fun updateEnvironment(newEnvironment: FormEnvironment): FormState {
     if (environment == newEnvironment) return state
     environment = newEnvironment
     val next = FormEngine.setLanguage(compiledForm, state, state.activeLanguage, environment)
@@ -280,7 +280,7 @@ internal constructor(
   }
 
   /** Finalizes and validates the current record, updating `end` timestamp preloads. */
-  fun finalize(): FinalizationResult {
+  public fun finalize(): FinalizationResult {
     val res = FormEngine.finalize(compiledForm, state, environment)
     when (res) {
       is FinalizationResult.Success -> publish(res.state)

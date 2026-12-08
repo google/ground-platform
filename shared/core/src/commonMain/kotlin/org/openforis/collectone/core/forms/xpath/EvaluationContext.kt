@@ -25,7 +25,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * (`current()`), repeat position/size, secondary lookup dataset provider, translations, and
  * deterministic clock/PRNG hooks for testing.
  */
-data class EvaluationContext(
+public data class EvaluationContext(
   /** Virtual document root node of the primary instance (`/`). */
   val rootNode: XPathNode,
   /** Current context node (`.`). Defaults to the primary instance element node (`/data`). */
@@ -71,14 +71,14 @@ data class EvaluationContext(
 ) {
 
   /** Creates a child context for evaluating a step or predicate on [newNode]. */
-  fun withContextNode(
+  public fun withContextNode(
     newNode: XPathNode,
     position: Int = newNode.repeatIndex,
     size: Int = newNode.siblingRepeatCount,
   ): EvaluationContext = copy(contextNode = newNode, contextPosition = position, contextSize = size)
 
-  companion object {
+  public companion object {
     // Default epoch millis: 2026-09-17T00:00:00Z (can be overridden by platform clock)
-    const val DEFAULT_EPOCH_MILLIS: Long = 1789603200000L
+    public const val DEFAULT_EPOCH_MILLIS: Long = 1789603200000L
   }
 }

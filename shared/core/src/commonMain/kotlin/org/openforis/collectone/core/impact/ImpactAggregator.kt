@@ -53,7 +53,7 @@ package org.openforis.collectone.core.impact
  *
  * Runs in O(n log n) in the number of features, so clients can recompute on every change.
  */
-object ImpactAggregator {
+public object ImpactAggregator {
   private data class OrganizationAggregates(
     val rows: List<ImpactAggregateRow>,
     val winners: Map<String, List<FeatureRef>>,
@@ -65,7 +65,7 @@ object ImpactAggregator {
     val suppressedCount: Int,
   )
 
-  fun run(input: ImpactInput, config: ImpactConfig = ImpactConfig()): ImpactRunResult {
+  public fun run(input: ImpactInput, config: ImpactConfig = ImpactConfig()): ImpactRunResult {
     val conceptsById = firstById(input.concepts) { it.id }
     val organizationsById = firstById(input.organizations) { it.id }
     val skippedLinks = mutableListOf<SkippedLink>()

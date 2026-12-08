@@ -26,9 +26,9 @@ import org.openforis.collectone.core.geo.quantizeDegrees
  * Plot boundaries and sub-plot sample layouts, built in a local metric frame around each plot
  * center. Rings are counter-clockwise (RFC 7946 section 3.1.6) and closed (first == last).
  */
-object PlotGeometry {
+public object PlotGeometry {
   /** Default ground side length in meters of a hollow square sub-plot box (Collect Earth 2 m). */
-  const val DEFAULT_SUBPLOT_SIZE_M = 2.0
+  public const val DEFAULT_SUBPLOT_SIZE_M: Double = 2.0
 
   private const val MIN_SUBPLOT_SIZE_M = 0.5
   private const val MAX_SUBPLOT_SIZE_M = 4.0
@@ -45,7 +45,7 @@ object PlotGeometry {
    * [center]: 5 coordinates for [PlotShape.SQUARE], 25 for [PlotShape.CIRCLE] (24 vertices plus the
    * closing one), and none for [PlotShape.POINT].
    */
-  fun boundary(center: GeoCoord, shape: PlotShape, sizeM: Double): Ring {
+  public fun boundary(center: GeoCoord, shape: PlotShape, sizeM: Double): Ring {
     if (shape == PlotShape.POINT) return emptyList()
     val frame = LocalMetricFrame(center.lat, center.lng)
     val h = sizeM / 2
@@ -81,7 +81,7 @@ object PlotGeometry {
    * reading order (north to south, west to east); random samples are drawn uniformly inside
    * [boundary] (or inside a [sizeM] square for point plots) from a stream seeded with [plotSeed].
    */
-  fun subPlotSamples(
+  public fun subPlotSamples(
     center: GeoCoord,
     boundary: Ring,
     shape: PlotShape,
@@ -114,7 +114,7 @@ object PlotGeometry {
    * to Collect Earth's 2 m × 2 m box when [design] is absent or non-finite). When [design] is
    * absent and [samples] has at least two points, also caps at half the smallest pairwise spacing.
    */
-  fun subPlotSizeM(design: SampleDesign?, samples: List<GeoCoord> = emptyList()): Double {
+  public fun subPlotSizeM(design: SampleDesign?, samples: List<GeoCoord> = emptyList()): Double {
     if (design != null) {
       val fromPlot = design.plotSizeM * 0.10
       val spaced =
@@ -140,7 +140,8 @@ object PlotGeometry {
    * Closed 5-vertex ground-scaled square frame ([PlotShape.SQUARE]) of side [sizeM] meters centered
    * on [center]. Used consistently across Collect One maps and Google Earth KML export.
    */
-  fun subPlotBox(center: GeoCoord, sizeM: Double): Ring = boundary(center, PlotShape.SQUARE, sizeM)
+  public fun subPlotBox(center: GeoCoord, sizeM: Double): Ring =
+    boundary(center, PlotShape.SQUARE, sizeM)
 
   private fun minSampleSpacingM(samples: List<GeoCoord>): Double? {
     if (samples.size < 2) return null

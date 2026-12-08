@@ -26,7 +26,7 @@ import openforis.collectone.v1.forms.TypedValue
  * Provides strongly typed access to form metadata, schema, bindings, secondary instances, and UI
  * view hierarchy without exposing raw interchange strings (such as XML or JSON) internally.
  */
-data class FormDefinition(val proto: FormDef) {
+public data class FormDefinition(val proto: FormDef) {
   val id: String
     get() = proto.form_id
 
@@ -45,7 +45,7 @@ data class FormDefinition(val proto: FormDef) {
  *
  * Represents a populated form record instance in memory and local storage.
  */
-data class FormRecordInstance(val proto: RecordInstance) {
+public data class FormRecordInstance(val proto: RecordInstance) {
   val formId: String
     get() = proto.form_id
 
@@ -57,14 +57,14 @@ data class FormRecordInstance(val proto: RecordInstance) {
 }
 
 /** Constructs a [RecordNode] row for a [SecondaryInstance] from string column key-value pairs. */
-fun secondaryInstanceRow(vararg columns: Pair<String, String>): RecordNode =
+public fun secondaryInstanceRow(vararg columns: Pair<String, String>): RecordNode =
   RecordNode(
     fields =
       columns.associate { (k, v) -> k to FieldValue(scalar_value = TypedValue(string_value = v)) }
   )
 
 /** Constructs a [RecordNode] row for a [SecondaryInstance] from a string column map. */
-fun secondaryInstanceRow(columns: Map<String, String>): RecordNode =
+public fun secondaryInstanceRow(columns: Map<String, String>): RecordNode =
   RecordNode(
     fields = columns.mapValues { (_, v) -> FieldValue(scalar_value = TypedValue(string_value = v)) }
   )

@@ -27,9 +27,9 @@ import org.openforis.collectone.core.geo.GeoCoord
  * namespaces prefixes, and everything else that doesn't carry geometry or properties. KMZ (zipped
  * KML) isn't supported.
  */
-object KmlReader {
+public object KmlReader {
 
-  fun read(text: String): GeoReadResult {
+  public fun read(text: String): GeoReadResult {
     val doc = stripComments(text)
     if (
       !Regex("<(?:\\w+:)?kml\\b", RegexOption.IGNORE_CASE).containsMatchIn(doc) &&

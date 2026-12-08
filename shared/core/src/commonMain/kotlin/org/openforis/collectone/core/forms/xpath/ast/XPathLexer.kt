@@ -25,9 +25,9 @@ import org.openforis.collectone.core.forms.xpath.XPathSyntaxException
  * - Otherwise, `*` is treated as a node wildcard test and `and`, `or`, `div`, `mod` are treated as
  *   identifiers (element names).
  */
-class XPathLexer(private val input: String) {
+public class XPathLexer(private val input: String) {
 
-  fun tokenize(): List<XPathToken> = Scanner(input).tokenize()
+  public fun tokenize(): List<XPathToken> = Scanner(input).tokenize()
 
   private class Scanner(private val input: String) {
     private val len = input.length

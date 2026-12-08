@@ -23,9 +23,9 @@ import openforis.collectone.v1.survey.OrganizationType
 import openforis.collectone.v1.survey.QuotaLimits
 
 /** Applies sparse `Organization` `delete` and `upsert` masks. */
-object OrganizationMutations {
+public object OrganizationMutations {
   /** Applies [delete] then merges [upsert]. */
-  fun apply(
+  public fun apply(
     org: Organization,
     delete: Organization? = null,
     upsert: Organization? = null,
@@ -36,7 +36,7 @@ object OrganizationMutations {
 
   // Flat field-by-field delete mask mirroring Organization; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun applyDelete(org: Organization, delete: Organization): Organization {
+  public fun applyDelete(org: Organization, delete: Organization): Organization {
     var o = org
     if (delete.name.isNotEmpty()) o = o.copy(name = "")
     if (delete.description.isNotEmpty()) o = o.copy(description = "")
@@ -112,7 +112,7 @@ object OrganizationMutations {
 
   // Flat field-by-field upsert merge mirroring Organization; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod")
-  fun merge(base: Organization, upsert: Organization): Organization {
+  public fun merge(base: Organization, upsert: Organization): Organization {
     var o = base
     if (upsert.organization_id.isNotEmpty()) o = o.copy(organization_id = upsert.organization_id)
     if (upsert.name.isNotEmpty()) o = o.copy(name = upsert.name)

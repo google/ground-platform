@@ -26,7 +26,7 @@ import org.openforis.collectone.core.proto.schema.StoredRecordsProtoSchema
  * `roots` of `StoredRecordsProtoSchema` in this module's `build.gradle.kts`), written as they are
  * stored, without the exceptions the form serializers make.
  */
-object ProtoDebugText {
+public object ProtoDebugText {
   private val codec = TextProtoCodec(StoredRecordsProtoSchema, ProtoCodecRules())
 
   /**
@@ -34,6 +34,6 @@ object ProtoDebugText {
    *
    * @throws IllegalArgumentException when the message's type isn't in the generated schema.
    */
-  fun <M : Any> format(adapter: ProtoAdapter<M>, message: M): String =
+  public fun <M : Any> format(adapter: ProtoAdapter<M>, message: M): String =
     TextProtoWriter().writeMessage(codec.write(adapter, message))
 }

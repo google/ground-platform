@@ -27,9 +27,9 @@ import openforis.collectone.v1.library.OrganizationLibrarySettings
 import openforis.collectone.v1.library.PurposePackDef
 
 /** Applies sparse `OrganizationLibraryRecord` `delete` and `upsert` masks. */
-object LibraryMutations {
+public object LibraryMutations {
   /** Applies [delete] then merges [upsert]. */
-  fun apply(
+  public fun apply(
     record: OrganizationLibraryRecord,
     delete: OrganizationLibraryRecord? = null,
     upsert: OrganizationLibraryRecord? = null,
@@ -40,7 +40,7 @@ object LibraryMutations {
 
   // Flat delete mask mirroring OrganizationLibraryRecord; guarded by ProtoFieldCoverageTest.
   @Suppress("CyclomaticComplexMethod", "LongMethod")
-  fun applyDelete(
+  public fun applyDelete(
     record: OrganizationLibraryRecord,
     delete: OrganizationLibraryRecord,
   ): OrganizationLibraryRecord {
@@ -143,7 +143,7 @@ object LibraryMutations {
     return if (remaining.isEmpty()) null else LocalizedText(values = remaining)
   }
 
-  fun merge(
+  public fun merge(
     base: OrganizationLibraryRecord,
     upsert: OrganizationLibraryRecord,
   ): OrganizationLibraryRecord {

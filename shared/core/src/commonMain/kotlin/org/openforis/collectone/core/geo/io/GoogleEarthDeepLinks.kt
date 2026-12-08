@@ -27,8 +27,8 @@ import kotlin.io.encoding.Base64
  * - `Command.open_kml_document` (field 12, length-delimited): `OpenKmlDocument`
  * - `OpenKmlDocument.uri` (field 1, length-delimited): UTF-8 HTTPS KML URL
  */
-object GoogleEarthDeepLinks {
-  const val EARTH_WEB_COMMAND_URL_PREFIX = "https://earth.google.com/web/c/"
+public object GoogleEarthDeepLinks {
+  public const val EARTH_WEB_COMMAND_URL_PREFIX: String = "https://earth.google.com/web/c/"
 
   private const val COMMANDS_FIELD_1_TAG: Byte = 0x0A
   private const val OPEN_KML_DOCUMENT_FIELD_12_TAG: Byte = 0x62
@@ -38,7 +38,7 @@ object GoogleEarthDeepLinks {
    * Returns a `https://earth.google.com/web/c/<payload>` URL that instructs Google Earth Web to
    * fetch and open [kmlUrl] via `OpenKmlDocument`.
    */
-  fun openKmlUrl(kmlUrl: String): String {
+  public fun openKmlUrl(kmlUrl: String): String {
     val trimmed = kmlUrl.trim()
     require(trimmed.isNotEmpty()) { "kmlUrl must not be blank" }
     val protoBytes = encodeOpenKmlCommandsProto(trimmed)
@@ -57,7 +57,7 @@ object GoogleEarthDeepLinks {
   }
 
   /** RFC 3986 percent-encoding of a URI query parameter or path segment. */
-  fun encodeUriComponent(value: String): String {
+  public fun encodeUriComponent(value: String): String {
     val bytes = value.encodeToByteArray()
     val sb = StringBuilder(bytes.size * 2)
     for (b in bytes) {

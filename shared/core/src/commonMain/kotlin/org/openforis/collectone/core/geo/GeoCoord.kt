@@ -24,4 +24,4 @@ package org.openforis.collectone.core.geo
  * Code that has a `LatLng` converts it at the boundary (see
  * `docs/technical/model/data/05-geometry.md`).
  */
-data class GeoCoord(val lat: Double, val lng: Double)
+public data class GeoCoord(val lat: Double, val lng: Double)

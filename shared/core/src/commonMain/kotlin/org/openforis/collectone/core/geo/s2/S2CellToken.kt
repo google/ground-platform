@@ -14,13 +14,13 @@
 package org.openforis.collectone.core.geo.s2
 
 /** S2 level used for `EntityRecord.s2_cell_token` (cells of about 1 km²). */
-const val ENTITY_S2_CELL_LEVEL: Int = 13
+public const val ENTITY_S2_CELL_LEVEL: Int = 13
 
 /**
  * Token (`S2CellId::ToToken`) of the S2 cell at [level] containing the WGS 84 point ([latDeg],
  * [lngDeg]). Used to fill `EntityRecord.s2_cell_token` for bounding-box queries.
  */
-fun s2CellToken(latDeg: Double, lngDeg: Double, level: Int = ENTITY_S2_CELL_LEVEL): String {
+public fun s2CellToken(latDeg: Double, lngDeg: Double, level: Int = ENTITY_S2_CELL_LEVEL): String {
   require(level in 0..S2.MAX_LEVEL) { "level must be in 0..${S2.MAX_LEVEL}" }
   val point = S2.latLngToPoint(S2.degreesToRadians(latDeg), S2.degreesToRadians(lngDeg))
   return S2CellId.fromPoint(point).parent(level).toToken()

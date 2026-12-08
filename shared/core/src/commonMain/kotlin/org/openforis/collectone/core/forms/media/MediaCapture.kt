@@ -32,11 +32,11 @@ import org.openforis.collectone.core.forms.model.FormState
  * else (for example `application/pdf` or the all-types wildcard) is treated as a generic file.
  * (Wildcard MIME patterns are spelled out in prose here because Kotlin nests block comments.)
  */
-enum class MediaCaptureKind(
+public enum class MediaCaptureKind(
   /** Default MIME wildcard used when a control omits `mediatype`. */
-  val defaultMediaType: String,
+  public val defaultMediaType: String,
   /** Short human-readable noun for UI copy (e.g. `"photo"`). */
-  val noun: String,
+  public val noun: String,
 ) {
   PHOTO(defaultMediaType = "image/*", noun = "photo"),
   VIDEO(defaultMediaType = "video/*", noun = "video"),
@@ -51,7 +51,7 @@ enum class MediaCaptureKind(
  * XLSForm (`image`, `video`, `audio`, `file` question types) behave the same way they do in ODK
  * Collect and Enketo.
  */
-data class MediaCaptureSpec(
+public data class MediaCaptureSpec(
   /** The kind of media collected by this question. */
   val kind: MediaCaptureKind,
   /** Accepted MIME type pattern(s) from `mediatype` (e.g. any image type), never blank. */
@@ -77,7 +77,7 @@ data class MediaCaptureSpec(
   val appearanceTokens: Set<String> = emptySet(),
 ) {
   /** Whether a file of [mimeType] may be attached to this question. */
-  fun accepts(mimeType: String): Boolean =
+  public fun accepts(mimeType: String): Boolean =
     MediaCapture.mediaTypeMatches(acceptedMediaType, mimeType)
 
   /** Whether the host may offer a "choose existing file" option in addition to live capture. */
@@ -96,7 +96,7 @@ data class MediaCaptureSpec(
  * The bytes are the attachment's [content], which may be a file rather than memory: the Android and
  * iOS apps capture into files, so that a long video never has to fit in memory.
  */
-data class MediaAttachment(
+public data class MediaAttachment(
   /** File name stored as the field's answer. Must be unique within a record. */
   val fileName: String,
   /** Concrete MIME type of the payload (e.g. `"image/jpeg"`). */
@@ -113,7 +113,7 @@ data class MediaAttachment(
   val heightPx: Int? = null,
 ) {
   /** An attachment whose [bytes] are held in memory. */
-  constructor(
+  public constructor(
     fileName: String,
     mimeType: String,
     bytes: ByteString,
@@ -147,18 +147,18 @@ data class MediaAttachment(
     get() = MediaCapture.kindForMediaType(mimeType)
 
   /** The whole payload as a [ByteArray], read into memory, for platform image decoders. */
-  fun toByteArray(): ByteArray = bytes.toByteArray()
+  public fun toByteArray(): ByteArray = bytes.toByteArray()
 
   override fun toString(): String =
     "MediaAttachment(fileName=$fileName, mimeType=$mimeType, sizeBytes=$sizeBytes, " +
       "durationMillis=$durationMillis, widthPx=$widthPx, heightPx=$heightPx)"
 
-  companion object {
+  public companion object {
     /**
      * Builds an attachment from a base64 payload, as produced by browser `FileReader` bridges.
      * Returns `null` if [base64] is not valid base64.
      */
-    fun fromBase64(
+    public fun fromBase64(
       fileName: String,
       mimeType: String,
       base64: String,
@@ -180,7 +180,7 @@ data class MediaAttachment(
     }
 
     /** Builds an attachment from raw [bytes]. */
-    fun fromBytes(
+    public fun fromBytes(
       fileName: String,
       mimeType: String,
       bytes: ByteArray,
@@ -202,17 +202,17 @@ data class MediaAttachment(
 }
 
 /** Thrown when an attachment is rejected for a media question. */
-class MediaAttachmentRejectedException(message: String) : IllegalArgumentException(message)
+public class MediaAttachmentRejectedException(message: String) : IllegalArgumentException(message)
 
 /** Pure helpers for resolving and validating photo, video, and audio capture questions. */
-object MediaCapture {
+public object MediaCapture {
 
   /**
    * Resolves the [MediaCaptureSpec] for [control], or `null` if it is not a media question.
    *
    * Only `CONTROL_UPLOAD` controls are media questions. [binding] supplies `orx:max-pixels`.
    */
-  fun resolveSpec(control: ControlDef, binding: FieldBinding?): MediaCaptureSpec? {
+  public fun resolveSpec(control: ControlDef, binding: FieldBinding?): MediaCaptureSpec? {
     if (control.type != ControlType.CONTROL_UPLOAD) return null
     val tokens = control.appearance.split(' ', '\t', '\n').filter { it.isNotBlank() }.toSet()
     val declaredType = control.media_type.trim()
@@ -234,7 +234,7 @@ object MediaCapture {
   }
 
   /** Resolves the [MediaCaptureKind] implied by a MIME type or MIME pattern. */
-  fun kindForMediaType(mediaType: String): MediaCaptureKind {
+  public fun kindForMediaType(mediaType: String): MediaCaptureKind {
     val first = mediaType.split(',').firstOrNull()?.trim()?.lowercase().orEmpty()
     return when {
       first.startsWith("image/") -> MediaCaptureKind.PHOTO
@@ -250,7 +250,7 @@ object MediaCapture {
    * an asterisk, or the all-types wildcard) or a comma-separated list of patterns. Parameters such
    * as `;codecs=opus` are ignored. Comparison is case-insensitive (RFC 2045 section 5.1).
    */
-  fun mediaTypeMatches(accepted: String, actual: String): Boolean {
+  public fun mediaTypeMatches(accepted: String, actual: String): Boolean {
     val normalizedActual = actual.substringBefore(';').trim().lowercase()
     if (normalizedActual.isEmpty()) return false
     val patterns =
@@ -302,7 +302,7 @@ object MediaCapture {
   }
 
   /** Best-effort file extension (without dot) for [mimeType]. */
-  fun extensionForMimeType(mimeType: String): String {
+  public fun extensionForMimeType(mimeType: String): String {
     val normalized = mimeType.substringBefore(';').trim().lowercase()
     EXTENSIONS_BY_MIME[normalized]?.let {
       return it
@@ -316,7 +316,7 @@ object MediaCapture {
   }
 
   /** Best-effort MIME type for [fileName] based on its extension, or `null` if unknown. */
-  fun mimeTypeForFileName(fileName: String): String? {
+  public fun mimeTypeForFileName(fileName: String): String? {
     val ext = fileName.substringAfterLast('.', "").lowercase()
     return MIME_BY_EXTENSION[ext]
   }
@@ -328,7 +328,7 @@ object MediaCapture {
    * when several questions are answered within the same millisecond and makes exported media
    * folders self-describing. Only `[A-Za-z0-9_-]` survive in the field-name part.
    */
-  fun generateFileName(fieldPath: String, mimeType: String, epochMillis: Long): String {
+  public fun generateFileName(fieldPath: String, mimeType: String, epochMillis: Long): String {
     val fieldName =
       fieldPath
         .substringAfterLast('/')
@@ -345,15 +345,17 @@ object MediaCapture {
    * Values may arrive as `binary_value` (UTF-8 file name, as produced by the XForms instance parser
    * and by coercion of string input to `TYPE_BINARY`) or as a plain `string_value`.
    */
-  fun attachmentFileName(value: FieldValue?): String? {
+  public fun attachmentFileName(value: FieldValue?): String? {
     val scalar = value?.scalar_value ?: return null
     val name = scalar.string_value ?: scalar.binary_value?.utf8()
     return name?.trim()?.takeIf { it.isNotEmpty() }
   }
 
   /** Finds the materialized media question at [canonicalPath] in [state], if any. */
-  fun findMediaControl(state: FormState, canonicalPath: String): ComponentState.ControlState? =
-    findMediaControlIn(state.rootComponents, canonicalPath)
+  public fun findMediaControl(
+    state: FormState,
+    canonicalPath: String,
+  ): ComponentState.ControlState? = findMediaControlIn(state.rootComponents, canonicalPath)
 
   private fun findMediaControlIn(
     components: List<ComponentState>,
@@ -374,7 +376,7 @@ object MediaCapture {
    * Returns the file names referenced by relevant, non-empty media questions in [state]: the set of
    * attachments that must accompany a submission of the current record.
    */
-  fun referencedFileNames(state: FormState): Set<String> {
+  public fun referencedFileNames(state: FormState): Set<String> {
     val names = linkedSetOf<String>()
     fun visit(components: List<ComponentState>) {
       for (component in components) {

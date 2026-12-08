@@ -23,16 +23,16 @@ import org.openforis.collectone.core.sampling.Ring
  * Multi-part geometries are split into one [GeoFeature] per part, and polygon holes are dropped
  * (with a warning), so every polygon is a single exterior ring.
  */
-sealed interface GeoGeometry {
-  data class Point(val coord: GeoCoord) : GeoGeometry
+public sealed interface GeoGeometry {
+  public data class Point(val coord: GeoCoord) : GeoGeometry
 
-  data class LineString(val coords: List<GeoCoord>) : GeoGeometry
+  public data class LineString(val coords: List<GeoCoord>) : GeoGeometry
 
   /**
    * A polygon's exterior ring, **open**: the closing vertex that repeats the first one is removed.
    * [droppedHoles] counts the interior rings that were discarded.
    */
-  data class Polygon(val ring: Ring, val droppedHoles: Int = 0) : GeoGeometry
+  public data class Polygon(val ring: Ring, val droppedHoles: Int = 0) : GeoGeometry
 }
 
 /**
@@ -42,14 +42,14 @@ sealed interface GeoGeometry {
  *   parts of a multi-part feature.
  * @property properties Feature properties as text. Nested JSON values are kept as their JSON text.
  */
-data class GeoFeature(
+public data class GeoFeature(
   val geometry: GeoGeometry,
   val properties: Map<String, String> = emptyMap(),
   val sourceIndex: Int = 0,
 )
 
 /** How serious a [GeoIssue] is. */
-enum class GeoIssueSeverity {
+public enum class GeoIssueSeverity {
   /** The file was read, but something was changed or may need attention. */
   WARNING,
 
@@ -61,115 +61,118 @@ enum class GeoIssueSeverity {
  * A problem found while reading or validating geometry, as a semantic value: the UI words each kind
  * for organizers (see `docs/ux/content-guidelines.md`), saying what happened and how to fix it.
  */
-sealed interface GeoIssue {
-  val severity: GeoIssueSeverity
+public sealed interface GeoIssue {
+  public val severity: GeoIssueSeverity
 
   /** [GeoFeature.sourceIndex] of the feature the issue is about, or `null` for the whole file. */
-  val featureIndex: Int?
+  public val featureIndex: Int?
     get() = null
 
   /** A problem with the whole file. */
-  sealed interface FileIssue : GeoIssue
+  public sealed interface FileIssue : GeoIssue
 
   /** A problem with one feature (or KML placemark) of the file. */
-  sealed interface FeatureIssue : GeoIssue {
+  public sealed interface FeatureIssue : GeoIssue {
     override val featureIndex: Int
   }
 
   /** The file is neither GeoJSON nor KML. */
-  data object UnsupportedFileType : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object UnsupportedFileType : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** The file couldn't be parsed as JSON. */
-  data object UnreadableGeoJson : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object UnreadableGeoJson : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** The JSON file's root isn't an object. */
-  data object GeoJsonNotAnObject : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object GeoJsonNotAnObject : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** The JSON object has no GeoJSON `type`. */
-  data object GeoJsonWithoutType : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object GeoJsonWithoutType : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** The XML file isn't KML. */
-  data object InvalidKml : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object InvalidKml : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** The file was read but holds no usable geometry. */
-  data object NoGeometry : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object NoGeometry : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A `FeatureCollection` without a `features` array. */
-  data object FeatureCollectionWithoutFeatures : FileIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data object FeatureCollectionWithoutFeatures : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** [count] polygon holes were dropped: polygons keep their outer boundary only. */
-  data class HolesRemoved(val count: Int) : FileIssue {
-    override val severity = GeoIssueSeverity.WARNING
+  public data class HolesRemoved(val count: Int) : FileIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.WARNING
   }
 
   /** An entry of a `FeatureCollection` isn't a GeoJSON `Feature`. */
-  data class InvalidFeature(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data class InvalidFeature(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A feature without geometry, skipped. */
-  data class FeatureWithoutGeometry(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.WARNING
+  public data class FeatureWithoutGeometry(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.WARNING
   }
 
   /** A feature whose `geometry` isn't an object. */
-  data class InvalidGeometry(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data class InvalidGeometry(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A geometry of a GeoJSON [type] Collect One doesn't read (`null` when it has none). */
-  data class UnsupportedGeometryType(override val featureIndex: Int, val type: String?) :
+  public data class UnsupportedGeometryType(override val featureIndex: Int, val type: String?) :
     FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A geometry with missing or unparseable coordinates, skipped. */
-  data class InvalidCoordinates(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data class InvalidCoordinates(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A polygon with coordinates outside WGS 84 degrees, skipped. */
-  data class CoordinatesOutOfRange(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data class CoordinatesOutOfRange(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A polygon with fewer than 3 distinct corners, skipped. */
-  data class TooFewCorners(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.ERROR
+  public data class TooFewCorners(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.ERROR
   }
 
   /** A polygon whose outline wasn't closed, closed automatically. */
-  data class OutlineClosed(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.WARNING
+  public data class OutlineClosed(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.WARNING
   }
 
   /** A polygon whose outline crosses itself (kept as is). */
-  data class SelfIntersection(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.WARNING
+  public data class SelfIntersection(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.WARNING
   }
 
   /** A polygon that may cross the 180° meridian, which isn't supported (kept as is). */
-  data class MayCrossAntimeridian(override val featureIndex: Int) : FeatureIssue {
-    override val severity = GeoIssueSeverity.WARNING
+  public data class MayCrossAntimeridian(override val featureIndex: Int) : FeatureIssue {
+    override val severity: GeoIssueSeverity = GeoIssueSeverity.WARNING
   }
 }
 
 /** Everything read from one file: the usable features plus warnings and errors. */
-data class GeoReadResult(val features: List<GeoFeature>, val issues: List<GeoIssue> = emptyList()) {
+public data class GeoReadResult(
+  val features: List<GeoFeature>,
+  val issues: List<GeoIssue> = emptyList(),
+) {
   val errors: List<GeoIssue>
     get() = issues.filter { it.severity == GeoIssueSeverity.ERROR }
 
@@ -188,23 +191,23 @@ data class GeoReadResult(val features: List<GeoFeature>, val issues: List<GeoIss
   val droppedHoleCount: Int
     get() = features.sumOf { (it.geometry as? GeoGeometry.Polygon)?.droppedHoles ?: 0 }
 
-  companion object {
-    fun failure(issue: GeoIssue.FileIssue): GeoReadResult =
+  public companion object {
+    public fun failure(issue: GeoIssue.FileIssue): GeoReadResult =
       GeoReadResult(emptyList(), listOf(issue))
   }
 }
 
 /** Supported geometry file formats. */
-enum class GeoFileFormat(val label: String, val extensions: List<String>) {
+public enum class GeoFileFormat(public val label: String, public val extensions: List<String>) {
   GEOJSON("GeoJSON", listOf("geojson", "json")),
   KML("KML", listOf("kml"));
 
-  companion object {
+  public companion object {
     /**
      * Picks the format from [fileName]'s extension, falling back to sniffing [text] (XML starts
      * with `<`, JSON with `{`). Returns `null` if neither works.
      */
-    fun detect(fileName: String, text: String): GeoFileFormat? {
+    public fun detect(fileName: String, text: String): GeoFileFormat? {
       val ext = fileName.substringAfterLast('.', "").lowercase()
       entries
         .firstOrNull { ext in it.extensions }

@@ -36,7 +36,7 @@ import org.openforis.collectone.core.forms.xpath.model.XPathValue
  * 2. **Virtual Tree Traversal (`resolveRoot`)**: Provides a fallback virtual [XPathNode] tree for
  *    arbitrary XPath axes and complex non-equality filter expressions.
  */
-interface SecondaryInstanceProvider {
+public interface SecondaryInstanceProvider {
 
   /**
    * Performs an indexed equality lookup for rows where `row[keyField] == keyValue`.
@@ -45,7 +45,7 @@ interface SecondaryInstanceProvider {
    *   provider does not support equality pushdown for this instance/column (falling back to
    *   [resolveRoot]).
    */
-  fun lookupByEquality(
+  public fun lookupByEquality(
     instanceId: String,
     keyField: String,
     keyValue: String,
@@ -55,10 +55,10 @@ interface SecondaryInstanceProvider {
    * Resolves the virtual root node for `instance(instanceId)`. Standard XForms secondary instances
    * expose `root/item` (or direct `item`) children under this node.
    */
-  fun resolveRoot(instanceId: String): XPathNode?
+  public fun resolveRoot(instanceId: String): XPathNode?
 
-  companion object {
-    val EMPTY =
+  public companion object {
+    public val EMPTY: SecondaryInstanceProvider =
       object : SecondaryInstanceProvider {
         override fun resolveRoot(instanceId: String): XPathNode? = null
       }
@@ -69,7 +69,7 @@ interface SecondaryInstanceProvider {
  * In-memory implementation of [SecondaryInstanceProvider] backed by pre-indexed tables or parsed
  * inline CSV/key-value datasets from [FormDef].
  */
-class InMemorySecondaryInstanceProvider(
+public class InMemorySecondaryInstanceProvider(
   private val tables: Map<String, List<Map<String, TypedValue>>> = emptyMap()
 ) : SecondaryInstanceProvider {
 
@@ -99,14 +99,14 @@ class InMemorySecondaryInstanceProvider(
     return createSecondaryInstanceRootNode(instanceId, rows)
   }
 
-  companion object {
+  public companion object {
     private val lenientJson = Json {
       ignoreUnknownKeys = true
       isLenient = true
     }
 
     /** Builds an [InMemorySecondaryInstanceProvider] from string key-value row maps. */
-    fun fromStringTables(
+    public fun fromStringTables(
       tables: Map<String, List<Map<String, String>>>
     ): InMemorySecondaryInstanceProvider {
       val typedTables = tables.mapValues { (_, rows) ->
@@ -116,13 +116,13 @@ class InMemorySecondaryInstanceProvider(
     }
 
     /** Builds an [InMemorySecondaryInstanceProvider] from RFC 7946 GeoJSON datasets by ID. */
-    fun fromGeoJson(datasets: Map<String, String>): InMemorySecondaryInstanceProvider {
+    public fun fromGeoJson(datasets: Map<String, String>): InMemorySecondaryInstanceProvider {
       val typedTables = datasets.mapValues { (_, jsonText) -> parseGeoJsonData(jsonText) }
       return InMemorySecondaryInstanceProvider(typedTables)
     }
 
     /** Extracts structured inline rows from `FormDef.model.secondary_instances`. */
-    fun fromFormDef(formDef: FormDef): InMemorySecondaryInstanceProvider {
+    public fun fromFormDef(formDef: FormDef): InMemorySecondaryInstanceProvider {
       val secondaryInstances = formDef.model?.secondary_instances ?: emptyList()
       val parsed = mutableMapOf<String, List<Map<String, TypedValue>>>()
       for (sec in secondaryInstances) {

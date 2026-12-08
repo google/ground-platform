@@ -25,23 +25,23 @@ import org.openforis.collectone.core.forms.serialization.xforms.RecordInstanceXm
  * Primary Kotlin Multiplatform serializer and deserializer for XForms XML documents to and from
  * ProtoForms protocol buffer models ([FormDef] and [RecordInstance]).
  */
-object XFormsXmlSerializer {
+public object XFormsXmlSerializer {
 
   /**
    * Deserializes an XForms XML form definition (`<h:html>...</h:html>`) into a [FormDef] protobuf
    * model.
    */
-  fun deserializeFormDef(xml: String): FormDef = FormDefXmlDeserializer.deserialize(xml)
+  public fun deserializeFormDef(xml: String): FormDef = FormDefXmlDeserializer.deserialize(xml)
 
   /**
    * Serializes a [FormDef] protobuf model into an XForms XML form definition string
    * (`<h:html>...</h:html>`).
    */
-  fun serialize(formDef: FormDef, prettyPrint: Boolean = true): String =
+  public fun serialize(formDef: FormDef, prettyPrint: Boolean = true): String =
     FormDefXmlSerializer.serialize(formDef, prettyPrint = prettyPrint)
 
   /** Explicit alias for [serialize] on a [FormDef] protobuf model. */
-  fun serializeFormDef(formDef: FormDef, prettyPrint: Boolean = true): String =
+  public fun serializeFormDef(formDef: FormDef, prettyPrint: Boolean = true): String =
     FormDefXmlSerializer.serialize(formDef, prettyPrint = prettyPrint)
 
   /**
@@ -52,7 +52,7 @@ object XFormsXmlSerializer {
    * @param schema Optional [RecordSchema] to guide field type resolution.
    * @param formDef Optional [FormDef] from which schema and bindings can be resolved.
    */
-  fun deserializeRecordInstance(
+  public fun deserializeRecordInstance(
     xml: String,
     schema: RecordSchema? = null,
     formDef: FormDef? = null,
@@ -63,7 +63,7 @@ object XFormsXmlSerializer {
    * Serializes a [RecordInstance] protobuf model into an XForms submission instance XML string
    * (`<data id="...">...</data>`).
    */
-  fun serialize(
+  public fun serialize(
     record: RecordInstance,
     rootElementName: String = "data",
     prettyPrint: Boolean = true,
@@ -75,7 +75,7 @@ object XFormsXmlSerializer {
     )
 
   /** Explicit alias for [serialize] on a [RecordInstance] protobuf model. */
-  fun serializeRecordInstance(
+  public fun serializeRecordInstance(
     record: RecordInstance,
     rootElementName: String = "data",
     prettyPrint: Boolean = true,
@@ -87,18 +87,18 @@ object XFormsXmlSerializer {
     )
 
   /** Formats a [FormDef] protobuf model into a `textproto` string. */
-  fun serializeFormDefToTextProto(formDef: FormDef): String =
+  public fun serializeFormDefToTextProto(formDef: FormDef): String =
     TextProtoSerializer.serializeFormDef(formDef)
 
   /** Parses a `textproto` string into a [FormDef] protobuf model. */
-  fun deserializeFormDefFromTextProto(textproto: String): FormDef =
+  public fun deserializeFormDefFromTextProto(textproto: String): FormDef =
     TextProtoSerializer.deserializeFormDef(textproto)
 
   /** Formats a [RecordInstance] protobuf model into a `textproto` string. */
-  fun serializeRecordInstanceToTextProto(record: RecordInstance): String =
+  public fun serializeRecordInstanceToTextProto(record: RecordInstance): String =
     TextProtoSerializer.serializeRecordInstance(record)
 
   /** Parses a `textproto` string into a [RecordInstance] protobuf model. */
-  fun deserializeRecordInstanceFromTextProto(textproto: String): RecordInstance =
+  public fun deserializeRecordInstanceFromTextProto(textproto: String): RecordInstance =
     TextProtoSerializer.deserializeRecordInstance(textproto)
 }

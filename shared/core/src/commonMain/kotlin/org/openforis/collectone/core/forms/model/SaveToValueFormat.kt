@@ -28,7 +28,7 @@ private const val MONTH_AND_DAY_DIGITS = 2
  * 8601 for temporal values and `latitude longitude` (joined with `; `) for geometries. A value with
  * nothing set, or a date without a year, formats as `""`.
  */
-fun formatSaveToValue(value: TypedValue): String =
+public fun formatSaveToValue(value: TypedValue): String =
   value.string_value
     ?: value.double_value?.toString()
     ?: value.int64_value?.toString()

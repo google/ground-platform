@@ -34,7 +34,7 @@ import org.openforis.collectone.core.forms.media.MediaCaptureSpec
  * actions, reconciling dynamic repeat counts, evaluating topological calculations, masking
  * non-relevant branches, validating constraints, and materializing localized UI components.
  */
-data class FormState(
+public data class FormState(
   /** The underlying form definition schema, bindings, translations, and view specification. */
   val formDef: FormDef,
   /**
@@ -80,7 +80,7 @@ data class FormState(
     get() = validationErrors.isEmpty()
 
   /** Looks up a [FieldState] by either canonical path (`/data/foo`) or relative path (`foo`). */
-  fun findFieldState(path: String): FieldState? {
+  public fun findFieldState(path: String): FieldState? {
     val trimmed = path.trimStart('/')
     val rootName =
       formDef.model?.primary_instance?.record_schema?.name?.takeIf { it.isNotEmpty() }
@@ -101,7 +101,7 @@ data class FormState(
 }
 
 /** Evaluated runtime state of a single concrete field instance in the primary record. */
-data class FieldState(
+public data class FieldState(
   /** Canonical path to this field instance (e.g., `"/household/person[1]/age"`). */
   val canonicalPath: String,
   /** Relative schema path without repeat indices (e.g., `"person/age"`). */
@@ -132,16 +132,16 @@ data class FieldState(
 )
 
 /** Validation status of a single field instance. */
-sealed interface ValidationStatus {
+public sealed interface ValidationStatus {
   /** Field satisfies all required, constraint, and range rules (or is currently non-relevant). */
-  data object Valid : ValidationStatus
+  public data object Valid : ValidationStatus
 
   /** Field violates one or more validation rules. */
-  data class Invalid(val errors: List<ValidationError>) : ValidationStatus
+  public data class Invalid(val errors: List<ValidationError>) : ValidationStatus
 }
 
 /** Category of validation failure on a form field. */
-enum class ValidationErrorKind {
+public enum class ValidationErrorKind {
   /** A relevant field with `isRequired == true` has an empty answer. */
   REQUIRED_MISSING,
 
@@ -156,7 +156,7 @@ enum class ValidationErrorKind {
 }
 
 /** A single validation error attached to a concrete field instance. */
-data class ValidationError(
+public data class ValidationError(
   /** Canonical path of the invalid field (e.g., `"/household/person[1]/age"`). */
   val fieldPath: String,
   /** Kind of validation rule violated. */
@@ -173,21 +173,21 @@ data class ValidationError(
  * evaluated relevancy, localized/interpolated labels, dynamic itemset choices, and bound
  * [FieldState]s.
  */
-sealed interface ComponentState {
+public sealed interface ComponentState {
   /** Canonical instance path associated with this component (or synthetic path if unbound). */
-  val canonicalPath: String
+  public val canonicalPath: String
 
   /** True if this component and all of its enclosing ancestors are relevant (visible). */
-  val isRelevant: Boolean
+  public val isRelevant: Boolean
 
   /** Resolved, localized, and output-interpolated primary label. */
-  val label: ResolvedLabel?
+  public val label: ResolvedLabel?
 
   /** Space-separated appearance tokens (e.g., `"minimal"`, `"field-list"`, `"quick"`). */
-  val appearance: String
+  public val appearance: String
 
   /** Materialized interactive control widget (`CONTROL_INPUT`, `CONTROL_SELECT_ONE`, etc.). */
-  data class ControlState(
+  public data class ControlState(
     override val canonicalPath: String,
     val controlDef: ControlDef,
     val fieldState: FieldState,
@@ -215,7 +215,7 @@ sealed interface ComponentState {
   ) : ComponentState
 
   /** Materialized visual or logical group container (`GroupDef`). */
-  data class GroupState(
+  public data class GroupState(
     override val canonicalPath: String,
     val groupDef: GroupDef,
     override val isRelevant: Boolean,
@@ -226,7 +226,7 @@ sealed interface ComponentState {
   ) : ComponentState
 
   /** Materialized repeat group container (`RepeatDef`) holding $0..N$ repeat instances. */
-  data class RepeatGroupState(
+  public data class RepeatGroupState(
     override val canonicalPath: String,
     val repeatDef: RepeatDef,
     override val isRelevant: Boolean,
@@ -247,7 +247,7 @@ sealed interface ComponentState {
 }
 
 /** A single materialized iteration (`1`-based index) of a [ComponentState.RepeatGroupState]. */
-data class RepeatInstanceState(
+public data class RepeatInstanceState(
   /** Canonical path to this repeat item instance (e.g., `"/household/person[2]"`). */
   val canonicalPath: String,
   /** 1-based repeat position index (`1..N`). */
@@ -264,7 +264,7 @@ data class RepeatInstanceState(
  * Localized and `<output>`-interpolated text and multi-modal media for a prompt label, hint, or
  * choice option.
  */
-data class ResolvedLabel(
+public data class ResolvedLabel(
   /** Primary localized and interpolated display text. */
   val text: String,
   /** Optional abbreviated phrasing (`short` form) for compact views or summary tables. */
@@ -276,7 +276,7 @@ data class ResolvedLabel(
 )
 
 /** A resolved selectable option for `SELECT_ONE`, `SELECT_MULTIPLE`, or `RANK` controls. */
-data class ResolvedChoiceOption(
+public data class ResolvedChoiceOption(
   /** Underlying machine-readable choice code stored in the record when selected. */
   val value: String,
   /** Localized and interpolated display label and media for this option. */
@@ -288,7 +288,7 @@ data class ResolvedChoiceOption(
 )
 
 /** Evaluated external Android/iOS/Web intent configuration with XPath parameters resolved. */
-data class ResolvedIntent(
+public data class ResolvedIntent(
   /** Platform intent URI or action string. */
   val intentUri: String,
   /** Key-value extras with XPath expressions evaluated in the component's context. */
@@ -301,7 +301,7 @@ data class ResolvedIntent(
  * Evaluated XForms Entity creation or update operation derived from `ModelDef.entities` and
  * `FieldBinding.entity_saveto` mappings for the current record state.
  */
-data class EntityState(
+public data class EntityState(
   /** Target Entity Dataset name (e.g., `"trees"`, `"households"`). */
   val dataset: String,
   /** Underlying protobuf declaration. */
@@ -332,21 +332,21 @@ data class EntityState(
 }
 
 /** Hardware or platform side-effect requested by a declarative form action. */
-sealed interface PlatformEffectRequest {
+public sealed interface PlatformEffectRequest {
   /**
    * Requests an asynchronous GPS coordinate fix from the client hardware (`ACTION_SET_GEOPOINT`) to
    * be written to [targetFieldPath].
    */
-  data class SetGeopointRequest(val targetFieldPath: String) : PlatformEffectRequest
+  public data class SetGeopointRequest(val targetFieldPath: String) : PlatformEffectRequest
 }
 
 /** Outcome of attempting to finalize and validate a form session via `FormEngine.finalize`. */
-sealed interface FinalizationResult {
+public sealed interface FinalizationResult {
   /**
    * All relevant required and constraint rules passed. Provides the pruned [recordInstance] (with
    * `end_time` metadata populated) and active [entityStates].
    */
-  data class Success(
+  public data class Success(
     val recordInstance: RecordInstance,
     val entityStates: List<EntityState>,
     val state: FormState,
@@ -356,6 +356,6 @@ sealed interface FinalizationResult {
    * One or more relevant fields failed validation. Provides the list of [errors] and the updated
    * [state] containing all highlighted field errors.
    */
-  data class ValidationFailure(val errors: List<ValidationError>, val state: FormState) :
+  public data class ValidationFailure(val errors: List<ValidationError>, val state: FormState) :
     FinalizationResult
 }

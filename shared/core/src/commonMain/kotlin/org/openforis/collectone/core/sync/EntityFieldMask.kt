@@ -23,16 +23,16 @@ import openforis.collectone.v1.data.EntityRecord
  * `is_deleted`) plus only the named fields. Property entries are selected either as `"properties"`
  * (every property) or individually as `"properties.<key>"`.
  */
-object EntityFieldMask {
-  const val PROPERTIES_FIELD = "properties"
-  const val PROPERTIES_PREFIX = "properties."
+public object EntityFieldMask {
+  public const val PROPERTIES_FIELD: String = "properties"
+  public const val PROPERTIES_PREFIX: String = "properties."
 
   /**
    * Core map, workflow, and sample-plot property keys kept on lightweight entity syncs so the web
    * console can render the map, status chips, and plot identity without loading hundreds of tabular
    * or enrichment columns for every row into memory.
    */
-  val CORE_PROPERTY_KEYS: List<String> =
+  public val CORE_PROPERTY_KEYS: List<String> =
     listOf(
       "status",
       "marker-color",
@@ -51,7 +51,7 @@ object EntityFieldMask {
    * Top-level metadata and geometry fields kept by lightweight web syncs (everything except
    * unrequested entries of `properties`).
    */
-  val METADATA_FIELDS: List<String> =
+  public val METADATA_FIELDS: List<String> =
     listOf(
       "entity_id",
       "dataset_id",
@@ -84,7 +84,7 @@ object EntityFieldMask {
    * Lightweight mask for web console syncs, with optional extra [propertyKeys] (e.g. linked
    * concepts).
    */
-  fun forLightweightSync(extraPropertyKeys: Collection<String> = emptyList()): List<String> =
+  public fun forLightweightSync(extraPropertyKeys: Collection<String> = emptyList()): List<String> =
     buildList {
       addAll(METADATA_FIELDS)
       val seen = HashSet<String>()
@@ -100,7 +100,7 @@ object EntityFieldMask {
    * Compact mask for fetching one lazy table tile: identity, label, GeoID, optional geometry, and
    * only the requested [propertyKeys] (or all properties when [propertyKeys] is empty).
    */
-  fun forTableTile(
+  public fun forTableTile(
     propertyKeys: Collection<String>,
     includeGeometry: Boolean = false,
   ): List<String> = buildList {
@@ -123,7 +123,7 @@ object EntityFieldMask {
   }
 
   /** Minimal mask used when only counting entities or discovering dataset property keys. */
-  val SCHEMA_ONLY_MASK: List<String> = listOf("entity_id")
+  public val SCHEMA_ONLY_MASK: List<String> = listOf("entity_id")
 
   private data class ParsedMask(
     val fields: Set<String>,
@@ -166,7 +166,7 @@ object EntityFieldMask {
     if (has(field)) value else default
 
   /** Returns [record] trimmed to the fields named in [fieldMask], or unchanged when empty. */
-  fun apply(record: EntityRecord, fieldMask: List<String>): EntityRecord {
+  public fun apply(record: EntityRecord, fieldMask: List<String>): EntityRecord {
     if (fieldMask.isEmpty()) return record
     val mask = parseMask(fieldMask)
     val keepGeometry = mask.has("geometry")
