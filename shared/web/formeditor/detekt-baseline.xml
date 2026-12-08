@@ -1,9 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>LargeClass:FormEditorClickTest.kt$FormEditorClickTest</ID>
-    <ID>LargeClass:FormEditorViewModelTest.kt$FormEditorViewModelTest</ID>
-    <ID>LongMethod:FormSaveToTest.kt$FormSaveToTest$@Test fun statusMarker_conditionalRules_evaluateQuestionPropertyAndSubmissionCountInOrder()</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

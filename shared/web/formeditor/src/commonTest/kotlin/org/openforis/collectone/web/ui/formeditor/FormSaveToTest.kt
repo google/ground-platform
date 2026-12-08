@@ -398,6 +398,25 @@ class FormSaveToTest {
     assertEquals("#3C8D40", entityState.properties["marker-color"]?.string_value)
   }
 
+  private fun assertStatusMarker(
+    xml: String,
+    targetEntity: String,
+    canopyPct: Int,
+    expectedStatus: String,
+    expectedSymbol: String,
+    expectedColor: String,
+  ) {
+    val result =
+      finalize(xml) {
+        it.updateString("/data/target_entity", targetEntity)
+        it.updateInt("/data/canopy_pct", canopyPct)
+      }
+    val state = assertIs<FinalizationResult.Success>(result).entityStates.single()
+    assertEquals(expectedStatus, state.properties["status"]?.string_value)
+    assertEquals(expectedSymbol, state.properties["marker-symbol"]?.string_value)
+    assertEquals(expectedColor, state.properties["marker-color"]?.string_value)
+  }
+
   @Test
   fun statusMarker_conditionalRules_evaluateQuestionPropertyAndSubmissionCountInOrder() {
     val plotsWithVersion =
@@ -466,49 +485,13 @@ class FormSaveToTest {
     val xml = EditorXFormsGenerator.toXml(form, plotsWithVersion, inlineRows = true)
 
     // 1. Question condition matches (canopy_pct < 15) -> Needs review (!)
-    val r1 =
-      finalize(xml) {
-        it.updateString("/data/target_entity", "P-1")
-        it.updateInt("/data/canopy_pct", 10)
-      }
-    val s1 = assertIs<FinalizationResult.Success>(r1).entityStates.single()
-    assertEquals("Needs review", s1.properties["status"]?.string_value)
-    assertEquals("!", s1.properties["marker-symbol"]?.string_value)
-    assertEquals("#F37C22", s1.properties["marker-color"]?.string_value)
-
+    assertStatusMarker(xml, "P-1", 10, "Needs review", "!", "#F37C22")
     // 2. Entity property matches (notes = 'flagged' on P-2) -> Flagged (✕)
-    val r2 =
-      finalize(xml) {
-        it.updateString("/data/target_entity", "P-2")
-        it.updateInt("/data/canopy_pct", 40)
-      }
-    val s2 = assertIs<FinalizationResult.Success>(r2).entityStates.single()
-    assertEquals("Flagged", s2.properties["status"]?.string_value)
-    assertEquals("✕", s2.properties["marker-symbol"]?.string_value)
-    assertEquals("#D13135", s2.properties["marker-color"]?.string_value)
-
+    assertStatusMarker(xml, "P-2", 40, "Flagged", "✕", "#D13135")
     // 3. Submission count matches (__version >= 2 on P-3) -> Surveyed (✓)
-    val r3 =
-      finalize(xml) {
-        it.updateString("/data/target_entity", "P-3")
-        it.updateInt("/data/canopy_pct", 40)
-      }
-    val s3 = assertIs<FinalizationResult.Success>(r3).entityStates.single()
-    assertEquals("Surveyed", s3.properties["status"]?.string_value)
-    assertEquals("✓", s3.properties["marker-symbol"]?.string_value)
-    assertEquals("#3C8D40", s3.properties["marker-color"]?.string_value)
-
-    // 4. Fallback ("Otherwise") when no rule matches (P-1 with canopy_pct = 40, __version = 1) ->
-    // In progress (◐)
-    val r4 =
-      finalize(xml) {
-        it.updateString("/data/target_entity", "P-1")
-        it.updateInt("/data/canopy_pct", 40)
-      }
-    val s4 = assertIs<FinalizationResult.Success>(r4).entityStates.single()
-    assertEquals("In progress", s4.properties["status"]?.string_value)
-    assertEquals("◐", s4.properties["marker-symbol"]?.string_value)
-    assertEquals("#F9BF40", s4.properties["marker-color"]?.string_value)
+    assertStatusMarker(xml, "P-3", 40, "Surveyed", "✓", "#3C8D40")
+    // 4. Fallback ("Otherwise") when no rule matches -> In progress (◐)
+    assertStatusMarker(xml, "P-1", 40, "In progress", "◐", "#F9BF40")
   }
 
   @Test
