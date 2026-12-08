@@ -179,9 +179,10 @@ CONFIG_LOWER="$(printf '%s' "${CONFIGURATION}" | tr '[:upper:]' '[:lower:]')"
 
 mkdir -p "${OUTPUT_DIR}"
 
-echo "==> Building Kotlin iOS device framework (${CONFIGURATION})..."
+echo "==> Building Kotlin iOS device framework and Compose resources (${CONFIGURATION})..."
 GRADLE_LINK_TASK=":shared:mobile:link${CONFIGURATION}FrameworkIosArm64"
-(cd "${REPO_DIR}" && ./gradlew -Pcollectone.ios=true "${GRADLE_LINK_TASK}" --no-daemon --console=plain)
+GRADLE_RESOURCES_TASK=":shared:mobile:iosArm64AggregateResources"
+(cd "${REPO_DIR}" && ./gradlew -Pcollectone.ios=true "${GRADLE_LINK_TASK}" "${GRADLE_RESOURCES_TASK}" --no-daemon --console=plain)
 
 if command -v xcodegen >/dev/null 2>&1; then
   echo "==> Regenerating iosApp.xcodeproj with XcodeGen..."

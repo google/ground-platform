@@ -59,6 +59,8 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Collect One uses your location to show your position on the map and record field observations.</string>
 	<key>NSCameraUsageDescription</key>

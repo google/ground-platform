@@ -65,6 +65,22 @@ targets:
         embed: false
       - sdk: libsqlite3.tbd
     postBuildScripts:
+      - name: Bundle Compose Multiplatform Resources
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "${PLATFORM_NAME}" = "iphonesimulator" ]; then
+            KMP_TARGET="iosSimulatorArm64"
+          else
+            KMP_TARGET="iosArm64"
+          fi
+          RES_SRC="${SRCROOT}/../shared/mobile/build/kotlin-multiplatform-resources/aggregated-resources/${KMP_TARGET}/composeResources"
+          if [ ! -d "${RES_SRC}" ]; then
+            (cd "${SRCROOT}/.." && ./gradlew -Pcollectone.ios=true ":shared:mobile:${KMP_TARGET}AggregateResources" --no-daemon --console=plain -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvmargs="-Xmx6g")
+          fi
+          RES_DEST="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/compose-resources/composeResources"
+          rm -rf "${RES_DEST}"
+          mkdir -p "$(dirname "${RES_DEST}")"
+          cp -R "${RES_SRC}" "${RES_DEST}"
       - name: Upload Crashlytics dSYMs
         basedOnDependencyAnalysis: false
         script: |
