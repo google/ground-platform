@@ -20,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.media.MediaStoreSelfCheck
 import org.openforis.collectone.server.service.CollectOneBackend
@@ -73,7 +74,19 @@ constructor(
       rpcParallelism = config.rpcParallelism,
       publicWebUrl = config.email.publicWebUrl,
       localMediaStore = collaborators.mediaStore as? LocalMediaStore,
+      debugAdministrator = ::isDebugAdministrator,
+      firebaseWebConfig = config.firebaseWebConfig,
     )
+
+  /**
+   * Whether [caller] may use the debug UIs: the sample user of a local development server, an
+   * administrator the deployment names (`ADMIN_EMAILS`), or one the data names. In `dev` mode every
+   * signed-in user is an administrator for RPCs; that isn't enough here.
+   */
+  private suspend fun isDebugAdministrator(caller: Caller): Boolean =
+    caller.isDefault ||
+      (caller.emailVerified && caller.normalizedEmail in config.adminEmails) ||
+      backend.isStoredAdministrator(caller)
 
   /** The port the server listens on, once [start]ed. */
   val port: Int

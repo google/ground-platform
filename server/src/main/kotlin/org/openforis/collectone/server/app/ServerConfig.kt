@@ -51,6 +51,11 @@ internal data class ServerConfig(
   val earthEngine: EarthEngineSettings = EarthEngineSettings(),
   val mobileClientVersion: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
   val media: MediaConfig = MediaConfig(),
+  /**
+   * `FIREBASE_WEB_CONFIG`: the Firebase web app settings (JSON, public by design) the debug UIs'
+   * sign-in page uses, or empty when it can't sign anyone in.
+   */
+  val firebaseWebConfig: String = "",
 ) {
   companion object {
     /**
@@ -133,6 +138,7 @@ internal data class ServerConfig(
             localDirectory = env("MEDIA_LOCAL_DIR")?.trim().orEmpty(),
             publicServerUrl = env("PUBLIC_SERVER_URL")?.trim()?.trimEnd('/').orEmpty(),
           ),
+        firebaseWebConfig = env("FIREBASE_WEB_CONFIG")?.trim().orEmpty(),
       )
     }
 

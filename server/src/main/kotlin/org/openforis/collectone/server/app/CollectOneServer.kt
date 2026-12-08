@@ -34,7 +34,9 @@ import openforis.collectone.v1.sync.SyncServiceServer
 import openforis.collectone.v1.userdata.ClientVersionServiceServer
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.server.auth.Authenticator
+import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.interceptor
+import org.openforis.collectone.server.debug.DebugAccess
 import org.openforis.collectone.server.debug.DebugWebService
 import org.openforis.collectone.server.debug.MessagesDebugWebService
 import org.openforis.collectone.server.debug.RpcCallRecorder
@@ -67,12 +69,12 @@ private const val LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS = 10 * 60 * 1000L
  * Run's front end answers some paths ending in `z` itself, so checks from outside use `/health`).
  * CORS is open so the Web Console can call the service from another origin.
  *
- * With [debugUiEnabled] (development only: the debug UIs aren't authenticated and show every RPC,
- * email, and database row), it also serves the RPC debug web UI at `GET /` and `GET /debug`
- * ([DebugWebService]), the Message Inspector UI at `GET /debug/messages`
- * ([MessagesDebugWebService]), and the Spanner debug web UI at `GET /debug/spanner`
- * ([SpannerDebugWebService]), and records RPCs in [rpcRecorder]. Without it, those paths aren't
- * served and RPCs aren't recorded.
+ * With [debugUiEnabled] (the debug UIs show every RPC, email, and database row, so only callers
+ * `debugAdministrator` accepts reach them, after signing in at `/debug/login`: see [DebugAccess]),
+ * it also serves the RPC debug web UI at `GET /` and `GET /debug` ([DebugWebService]), the Message
+ * Inspector UI at `GET /debug/messages` ([MessagesDebugWebService]), and the Spanner debug web UI
+ * at `GET /debug/spanner` ([SpannerDebugWebService]), and records RPCs in [rpcRecorder]. Without
+ * it, those paths aren't served and RPCs aren't recorded.
  *
  * With [dataResetEnabled] (development only, independent of [debugUiEnabled]), `POST /debug/reset`
  * also restores the store's initial data, as tests that change data need between runs.
@@ -96,6 +98,8 @@ object CollectOneServer {
     rpcParallelism: Int = DEFAULT_RPC_PARALLELISM,
     publicWebUrl: String = "",
     localMediaStore: LocalMediaStore? = null,
+    debugAdministrator: suspend (Caller) -> Boolean = { it.isDefault },
+    firebaseWebConfig: String = "",
   ): Server {
     require(rpcParallelism in 1..MAX_RPC_PARALLELISM) {
       "rpcParallelism must be from 1 to $MAX_RPC_PARALLELISM, not $rpcParallelism"
@@ -168,7 +172,9 @@ object CollectOneServer {
     registerBalloonServices(server, backend, authenticator, scope, publicWebUrl)
     localMediaStore?.let { registerLocalMediaStore(server, it) }
     if (debugUiEnabled) {
-      registerDebugUiServices(server, rpcRecorder, messageLogRecorder, spannerDebug)
+      val debugAccess = DebugAccess(authenticator, debugAdministrator, firebaseWebConfig)
+      debugAccess.register(server)
+      registerDebugUiServices(server, rpcRecorder, messageLogRecorder, spannerDebug, debugAccess)
     }
     if (dataResetEnabled) {
       server.service(
@@ -195,16 +201,17 @@ object CollectOneServer {
     rpcRecorder: RpcCallRecorder,
     messageLogRecorder: MessageLogRecorder,
     spannerDebug: SpannerDebug?,
+    access: DebugAccess,
   ) {
     server
-      .service("/", DebugWebService.indexService())
-      .service("/debug", DebugWebService.indexService())
-      .service("/debug/", DebugWebService.indexService())
-      .service("/debug/rpcs", DebugWebService.listRpcsService(rpcRecorder))
-      .service("/debug/rpcs/stream", DebugWebService.streamRpcsService(rpcRecorder))
-      .service("/debug/rpcs/clear", DebugWebService.clearRpcsService(rpcRecorder))
-    MessagesDebugWebService.register(server, messageLogRecorder)
-    SpannerDebugWebService.register(server, spannerDebug)
+      .service("/", access.gate(DebugWebService.indexService()))
+      .service("/debug", access.gate(DebugWebService.indexService()))
+      .service("/debug/", access.gate(DebugWebService.indexService()))
+      .service("/debug/rpcs", access.gate(DebugWebService.listRpcsService(rpcRecorder)))
+      .service("/debug/rpcs/stream", access.gate(DebugWebService.streamRpcsService(rpcRecorder)))
+      .service("/debug/rpcs/clear", access.gate(DebugWebService.clearRpcsService(rpcRecorder)))
+    MessagesDebugWebService.register(server, messageLogRecorder, access::gate)
+    SpannerDebugWebService.register(server, spannerDebug, access::gate)
   }
 
   private fun registerBalloonServices(

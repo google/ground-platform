@@ -67,18 +67,25 @@ object SpannerDebugWebService {
       .use { it.readBytes() }
   }
 
-  /** Adds the Spanner debug routes to [server]. */
-  fun register(server: ServerBuilder, debug: SpannerDebug?) {
-    server.service("/debug/spanner", pageService())
-    server.service("/debug/spanner/", pageService())
-    server.service("/debug/spanner/api/status", statusService(debug))
-    server.service(
+  /** Adds the Spanner debug routes to [server], each behind [gate]. */
+  fun register(
+    server: ServerBuilder,
+    debug: SpannerDebug?,
+    gate: (HttpService) -> HttpService = { it },
+  ) {
+    fun route(path: String, service: HttpService) {
+      server.service(path, gate(service))
+    }
+    route("/debug/spanner", pageService())
+    route("/debug/spanner/", pageService())
+    route("/debug/spanner/api/status", statusService(debug))
+    route(
       "/debug/spanner/api/tables",
       api(debug) { d, _, _ ->
         mapOf("tables" to d.inspector.tables().map { it.toMap() })
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/tables/{table}/rows",
       api(debug) { d, ctx, _ ->
         val params = ctx.queryParams()
@@ -91,41 +98,44 @@ object SpannerDebugWebService {
           .toMap()
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/tables/{table}/count",
       api(debug) { d, ctx, _ ->
         mapOf("count" to d.inspector.rowCount(ctx.pathParam("table").orEmpty()))
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/ddl",
       api(debug) { d, _, _ ->
         mapOf("statements" to d.inspector.ddl())
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/query",
       api(debug, HttpMethod.POST) { d, _, body ->
         val sql = requestAdapter.fromJson(body)?.get("sql") as? String ?: ""
         d.inspector.runQuery(sql).toMap()
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/operations",
       api(debug) { d, _, _ ->
         mapOf("operations" to d.recorder.snapshot().map { it.toMap() })
       },
     )
-    server.service(
+    route(
       "/debug/spanner/api/operations/clear",
       api(debug, HttpMethod.POST) { d, _, _ ->
         d.recorder.clear()
         mapOf("cleared" to true)
       },
     )
-    server.service("/debug/spanner/api/operations/stream") { _, _ ->
-      debug?.recorder?.openEventStream() ?: json(HttpStatus.OK, mapOf("configured" to false))
-    }
+    route(
+      "/debug/spanner/api/operations/stream",
+      HttpService { _, _ ->
+        debug?.recorder?.openEventStream() ?: json(HttpStatus.OK, mapOf("configured" to false))
+      },
+    )
   }
 
   private fun pageService(): HttpService = HttpService { _, _ ->

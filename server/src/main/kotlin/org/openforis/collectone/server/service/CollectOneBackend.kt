@@ -209,6 +209,14 @@ private constructor(
       r.entity(surveyId, entityId)?.takeUnless { it.is_deleted }
     }
 
+  /**
+   * Whether the stored data makes [caller] an administrator (an active manager of the "All users"
+   * organization), whatever the authenticator said about it.
+   */
+  suspend fun isStoredAdministrator(caller: Caller): Boolean = store.read { r ->
+    Access(r, caller.copy(isAdmin = false, isDefault = false)).isAdmin
+  }
+
   /** Resets all state to the store's initial data and starts a new data epoch. */
   suspend fun reset() {
     store.reset()

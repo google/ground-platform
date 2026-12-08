@@ -41,9 +41,12 @@ import org.openforis.collectone.server.service.CollectOneBackend
  * - `ADMIN_EMAILS`: comma-separated verified emails of administrators, added to those compiled into
  *   the server build (`ADMIN_EMAILS` in `local.properties`, a Gradle property, or the environment
  *   when building). Administrators can always sign in, whatever the passlist says.
- * - `DEBUG_UI_ENABLED`: when `true` (default in `dev` mode only), serves the unauthenticated debug
- *   web UIs (`/`, `/debug`, `/debug/rpcs`, `/debug/messages`, `/debug/spanner`) and records RPCs
- *   and Spanner operations for them. Never enable it on a service that stores real data.
+ * - `DEBUG_UI_ENABLED`: when `true` (default in `dev` mode only), serves the debug web UIs (`/`,
+ *   `/debug`, `/debug/rpcs`, `/debug/messages`, `/debug/spanner`) and records RPCs and Spanner
+ *   operations for them. Only administrators reach them: those in `ADMIN_EMAILS`, active managers
+ *   of the "All users" organization, and the sample user of a local server without a passlist.
+ * - `FIREBASE_WEB_CONFIG`: the Firebase web app settings (JSON) the debug UIs' sign-in page at
+ *   `/debug/login` uses. The server's domain must be an authorized domain of the Firebase project.
  * - `DEBUG_RESET_ENABLED`: when `true`, serves the unauthenticated `POST /debug/reset`, which
  *   replaces all data with the seed ([debugResetEnabled]). Defaults to `true` only for local `dev`
  *   runs: `false` in `firebase` mode and on Cloud Run (where `K_SERVICE` is set).

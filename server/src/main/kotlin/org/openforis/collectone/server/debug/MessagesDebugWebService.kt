@@ -41,13 +41,20 @@ object MessagesDebugWebService {
       .use { it.readBytes() }
   }
 
-  /** Registers the Message Inspector routes on [server]. */
-  fun register(server: ServerBuilder, recorder: MessageLogRecorder) {
-    server.service("/debug/messages", pageService())
-    server.service("/debug/messages/", pageService())
-    server.service("/debug/messages/api/messages", listMessagesService(recorder))
-    server.service("/debug/messages/api/stream", streamMessagesService(recorder))
-    server.service("/debug/messages/api/clear", clearMessagesService(recorder))
+  /** Registers the Message Inspector routes on [server], each behind [gate]. */
+  fun register(
+    server: ServerBuilder,
+    recorder: MessageLogRecorder,
+    gate: (HttpService) -> HttpService = { it },
+  ) {
+    fun route(path: String, service: HttpService) {
+      server.service(path, gate(service))
+    }
+    route("/debug/messages", pageService())
+    route("/debug/messages/", pageService())
+    route("/debug/messages/api/messages", listMessagesService(recorder))
+    route("/debug/messages/api/stream", streamMessagesService(recorder))
+    route("/debug/messages/api/clear", clearMessagesService(recorder))
   }
 
   private fun pageService(): HttpService = HttpService { _, _ ->

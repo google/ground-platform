@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 The Collect One Authors.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Collect One — Debug sign-in</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      font-family: 'Google Sans', Roboto, system-ui, -apple-system, sans-serif;
+    }
+    main { width: min(420px, calc(100vw - 32px)); padding: 28px 24px; border: 1px solid #8884; border-radius: 16px; }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; }
+    button { border: 0; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer; background: #36693E; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    #status { font-size: 13px; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Debug tools</h1>
+    <p>These pages show server data and are for administrators only.</p>
+    <p><button id="signIn" type="button" hidden>Sign in with Google</button></p>
+    <p id="status" role="status"></p>
+  </main>
+  <script type="module">
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('next') || '/debug';
+    // Only ever go back to one of this server's debug pages.
+    const next =
+      requested === '/' || /^\/debug(\/[A-Za-z0-9_\/-]*)?$/.test(requested) ? requested : '/debug';
+    const statusEl = document.getElementById('status');
+    const button = document.getElementById('signIn');
+    const show = (text) => { statusEl.textContent = text; };
+
+    if (params.get('denied')) show('That account is not an administrator. Try another account.');
+
+    async function startSession(idToken) {
+      const response = await fetch('/debug/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      if (response.ok) {
+        window.location.replace(next);
+      } else if (response.status === 403) {
+        show('That account is not an administrator. Try another account.');
+      } else {
+        show('Sign-in was not accepted. Try again.');
+      }
+    }
+
+    try {
+      const config = await (await fetch('/debug/login/config', { cache: 'no-store' })).json();
+      if (!config.apiKey) {
+        show('Sign-in is not set up on this server: FIREBASE_WEB_CONFIG is missing.');
+      } else {
+        const sdk = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        const { initializeApp } = await import(sdk + 'firebase-app.js');
+        const { getAuth, GoogleAuthProvider, signInWithPopup } = await import(sdk + 'firebase-auth.js');
+        const auth = getAuth(initializeApp(config));
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          show('');
+          try {
+            const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+            await startSession(await credential.user.getIdToken());
+          } catch (e) {
+            show(e && e.message ? e.message : String(e));
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+    } catch (e) {
+      show('Could not load sign-in: ' + (e && e.message ? e.message : String(e)));
+    }
+  </script>
+</body>
+</html>
