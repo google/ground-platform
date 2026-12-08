@@ -48,6 +48,8 @@ public object KmlBalloonWriter {
 
   public const val STATUS_FLAGGED_COLOR_HEX: Long = 0xFFD13135L
 
+  public const val DEFAULT_DOCUMENT_NAME: String = "Collect One"
+
   public const val DEFAULT_REFRESH_INTERVAL_SECONDS: Int = 15
 
   /** A web-enabled [FormDef] embedded in a KML layer's `<BalloonStyle>`. */
@@ -134,7 +136,7 @@ public object KmlBalloonWriter {
           flattenedLayer.layerId.ifBlank { flattenedLayer.datasetId.ifBlank { styleIds[0] } }
         val resolvedName =
           flattenedLayer.name.ifBlank {
-            flattenedLayer.datasetId.ifBlank { documentName.ifBlank { "Collect One Survey" } }
+            flattenedLayer.datasetId.ifBlank { documentName.ifBlank { DEFAULT_DOCUMENT_NAME } }
           }
         val resolvedDescription = flattenedLayer.description.ifBlank { documentDescription }
         appendLine("""  <Document id="${escapeXml(docId)}">""")
@@ -146,7 +148,7 @@ public object KmlBalloonWriter {
         }
       } else {
         appendLine("  <Document>")
-        appendLine("    <name>${escapeXml(documentName.ifBlank { "Collect One Survey" })}</name>")
+        appendLine("    <name>${escapeXml(documentName.ifBlank { DEFAULT_DOCUMENT_NAME })}</name>")
         appendLine("    <open>1</open>")
         if (documentDescription.isNotBlank()) {
           appendLine("    <description>${escapeXml(documentDescription)}</description>")
@@ -214,7 +216,7 @@ public object KmlBalloonWriter {
         """<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">"""
       )
       appendLine("  <Document>")
-      appendLine("    <name>${escapeXml(documentName.ifBlank { "Collect One Survey" })}</name>")
+      appendLine("    <name>${escapeXml(documentName.ifBlank { DEFAULT_DOCUMENT_NAME })}</name>")
       appendLine("    <open>1</open>")
       if (documentDescription.isNotBlank()) {
         appendLine("    <description>${escapeXml(documentDescription)}</description>")

@@ -74,14 +74,18 @@ internal object KmlSurveyExporter {
     session: KmlBalloonSession = KmlBalloonSession(),
     defaultColorHex: Long = 0xFF2E7D32L,
   ): ExportFile {
-    val documentName =
-      if (surveyTitle.isNotBlank()) "$surveyTitle — ${dataset.displayName}" else dataset.displayName
+    val title = surveyTitle.ifBlank { "Collect One Survey" }
+    val layerName = dataset.displayName.ifBlank { dataset.id }
+    val prefix = "Exported map layer $layerName for $title from Collect One."
+    val trimmedDescription = dataset.description.trim()
+    val documentDescription =
+      if (trimmedDescription.isNotEmpty()) "$prefix $trimmedDescription" else prefix
     val kml =
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = surveyTitle,
-        documentName = documentName,
-        documentDescription = dataset.description,
+        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentDescription = documentDescription,
         layers =
           listOf(
             toFolderSpec(
@@ -110,12 +114,16 @@ internal object KmlSurveyExporter {
   ): ExportFile {
     val mapLayers = layers.filter { it.dataset.kind == DatasetKind.MAP_LAYER }
     val title = surveyTitle.ifBlank { "Collect One Survey" }
+    val prefix = "Exported map layers for $title from Collect One."
+    val trimmedDescription = surveyDescription.trim()
+    val documentDescription =
+      if (trimmedDescription.isNotEmpty()) "$prefix $trimmedDescription" else prefix
     val kml =
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = title,
-        documentName = title,
-        documentDescription = surveyDescription,
+        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentDescription = documentDescription,
         layers =
           mapLayers.map { item ->
             toFolderSpec(

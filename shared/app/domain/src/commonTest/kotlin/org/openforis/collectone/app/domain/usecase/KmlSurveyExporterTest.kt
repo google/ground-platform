@@ -76,6 +76,12 @@ class KmlSurveyExporterTest {
 
     assertEquals("Smallholder Coffee Parcels.kml", file.fileName)
     assertEquals("application/vnd.google-earth.kml+xml;charset=utf-8", file.mimeType)
+    assertTrue("    <name>Collect One</name>" in file.content, file.content)
+    assertTrue(
+      "    <description>Exported map layer Smallholder Coffee Parcels for Costa Rica Coffee Survey from Collect One. Polygon boundaries &amp; field verification</description>" in
+        file.content,
+      file.content,
+    )
     assertTrue("<gx:displayMode>panel</gx:displayMode>" in file.content)
     assertTrue("https://example.org/balloon/balloon-form.html" in file.content)
     assertTrue("#earth-balloon-content, #balloon-content" in file.content)
@@ -196,6 +202,12 @@ class KmlSurveyExporterTest {
       )
 
     assertEquals("Costa Rica Coffee Survey.kml", file.fileName)
+    assertTrue("    <name>Collect One</name>" in file.content, file.content)
+    assertTrue(
+      "    <description>Exported map layers for Costa Rica Coffee Survey from Collect One.</description>" in
+        file.content,
+      file.content,
+    )
     assertTrue("<Folder id=\"layer_plots\">" in file.content)
     assertTrue("<Folder id=\"layer_stations\">" in file.content)
     assertTrue("<Style id=\"collectone-layer-1\">" in file.content)

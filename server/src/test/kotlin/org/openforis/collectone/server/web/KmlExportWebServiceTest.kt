@@ -230,6 +230,12 @@ class KmlExportWebServiceTest {
       get("/kml/surveys/$KENYA.kml?mode=networklink&refreshInterval=15&$balloonParam")
     assertEquals(200, networkLinkResp.statusCode())
     val nlBody = networkLinkResp.body()
+    assertTrue("    <name>Collect One</name>" in nlBody, nlBody)
+    assertTrue(
+      "    <description>Live map layers for All Form Field Types Showcase (Kenya Coffee) from Collect One." in
+        nlBody,
+      nlBody,
+    )
     assertTrue("<NetworkLink id=\"collectone-networklink-$KENYA\">" in nlBody, nlBody)
     assertTrue("<name>Live Layers</name>" in nlBody, nlBody)
     assertFalse("— Live Layers" in nlBody, nlBody)
@@ -244,6 +250,11 @@ class KmlExportWebServiceTest {
     assertEquals(200, networkLinkTargetPoll.statusCode())
     val nlTargetBody = networkLinkTargetPoll.body()
     assertTrue("    <name>Map Layers</name>" in nlTargetBody, nlTargetBody)
+    assertTrue(
+      "    <description>Map layers for All Form Field Types Showcase (Kenya Coffee). Refreshes automatically from Collect One.</description>" in
+        nlTargetBody,
+      nlTargetBody,
+    )
     assertTrue("<Folder id=" in nlTargetBody, nlTargetBody)
     assertFalse("All Form Field Types Showcase (Kenya Coffee)</name>" in nlTargetBody, nlTargetBody)
 
@@ -253,6 +264,12 @@ class KmlExportWebServiceTest {
     assertTrue(etag.startsWith("\"") && etag.endsWith("\""), "Expected strong ETag, got: $etag")
 
     val kmlBody = firstPoll.body()
+    assertTrue("    <name>Collect One</name>" in kmlBody, kmlBody)
+    assertTrue(
+      "    <description>Exported map layers for All Form Field Types Showcase (Kenya Coffee) from Collect One." in
+        kmlBody,
+      kmlBody,
+    )
     assertTrue("<Style id=\"collectone-layer-1-in-progress\">" in kmlBody)
     assertTrue("<Style id=\"collectone-layer-1-completed\">" in kmlBody)
     assertTrue("<name>✓ Plot NYR-104 • Kamau Family Parcel</name>" in kmlBody, kmlBody)

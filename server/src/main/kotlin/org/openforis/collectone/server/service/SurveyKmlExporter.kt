@@ -64,8 +64,13 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
       KmlBalloonWriter.writeDocument(
         surveyId = surveyId,
         surveyTitle = surveyTitle,
-        documentName = if (forNetworkLink) "Map Layers" else surveyTitle,
-        documentDescription = if (forNetworkLink) "" else surveyDef.description,
+        documentName = if (forNetworkLink) "Map Layers" else KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentDescription =
+          if (forNetworkLink) {
+            mapLayersDescription(surveyTitle, layers.size)
+          } else {
+            rootDocumentDescription(surveyTitle, surveyDef.description, isLive = false)
+          },
         layers = layers,
         session =
           KmlBalloonWriter.SessionConfig(
@@ -103,8 +108,9 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
     val content =
       KmlBalloonWriter.writeNetworkLinkDocument(
         surveyId = surveyId,
-        documentName = surveyTitle,
-        documentDescription = surveyDef.description,
+        documentName = KmlBalloonWriter.DEFAULT_DOCUMENT_NAME,
+        documentDescription =
+          rootDocumentDescription(surveyTitle, surveyDef.description, isLive = true),
         targetKmlUrl = targetKmlUrl,
         refreshIntervalSeconds = refreshIntervalSeconds,
         networkLinkName = "Live Layers",
@@ -376,6 +382,27 @@ internal class SurveyKmlExporter(private val store: CollectOneStore) {
         GeometryProtos.lineString(parsed.coords.map { GeometryProtos.position(it.lat, it.lng) })
       is GeoGeometry.Polygon ->
         GeometryProtos.polygon(listOf(parsed.ring.map { GeometryProtos.position(it.lat, it.lng) }))
+    }
+
+  private fun rootDocumentDescription(
+    surveyTitle: String,
+    surveyDescription: String,
+    isLive: Boolean,
+  ): String {
+    val prefix =
+      if (isLive) {
+        "Live map layers for $surveyTitle from Collect One."
+      } else {
+        "Exported map layers for $surveyTitle from Collect One."
+      }
+    val trimmed = surveyDescription.trim()
+    return if (trimmed.isNotEmpty()) "$prefix $trimmed" else prefix
+  }
+
+  private fun mapLayersDescription(surveyTitle: String, layerCount: Int): String =
+    when (layerCount) {
+      1 -> "Map layer for $surveyTitle. Refreshes automatically from Collect One."
+      else -> "Map layers for $surveyTitle. Refreshes automatically from Collect One."
     }
 
   private fun safeFileName(title: String): String {
