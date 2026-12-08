@@ -173,8 +173,19 @@ final class AppMapboxView: NSObject, MapboxIosView {
     guard !button.isHidden, button.window != nil else { return false }
     let target = button.convert(button.bounds, to: mapView).insetBy(dx: -8, dy: -8)
     guard target.contains(CGPoint(x: x, y: y)) else { return false }
-    button.sendActions(for: .touchUpInside)
-    return true
+    if let control = firstControl(in: button) {
+      control.sendActions(for: .touchUpInside)
+      return true
+    }
+    return false
+  }
+
+  private func firstControl(in view: UIView) -> UIControl? {
+    if let control = view as? UIControl { return control }
+    for subview in view.subviews {
+      if let control = firstControl(in: subview) { return control }
+    }
+    return nil
   }
 
   func destroy() {
