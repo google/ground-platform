@@ -37,13 +37,13 @@ import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.server.service.recordApplied
 
 /**
- * Behavior every [UserDataStore] must have (see its KDoc). Subclasses provide an empty store.
+ * Behavior every [CollectOneStore] must have (see its KDoc). Subclasses provide an empty store.
  *
  * Survey-scoped records are written under an existing survey, as Spanner's interleaved tables
  * require.
  */
-abstract class UserDataStoreContractTest {
-  abstract fun newStore(): UserDataStore
+abstract class CollectOneStoreContractTest {
+  abstract fun newStore(): CollectOneStore
 
   private val store by lazy { newStore() }
 
@@ -440,6 +440,6 @@ abstract class UserDataStoreContractTest {
   }
 }
 
-class InMemoryUserDataStoreTest : UserDataStoreContractTest() {
-  override fun newStore(): UserDataStore = InMemoryUserDataStore()
+class InMemoryUserDataStoreTest : CollectOneStoreContractTest() {
+  override fun newStore(): CollectOneStore = InMemoryDataStore()
 }

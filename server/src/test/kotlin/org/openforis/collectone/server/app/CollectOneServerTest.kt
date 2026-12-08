@@ -46,21 +46,21 @@ import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
 import openforis.collectone.v1.survey.SurveyServiceServer
 import org.openforis.collectone.server.auth.Authenticator
-import org.openforis.collectone.server.data.InMemoryUserDataStore
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataStore
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreReader
+import org.openforis.collectone.server.data.InMemoryDataStore
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
 /** Calls a running server over gRPC-Web (as browsers and the app do) and over native gRPC. */
-class UserDataServerTest {
+class CollectOneServerTest {
   private lateinit var server: Server
   private val baseUrl
     get() = "http://127.0.0.1:${server.activeLocalPort()}"
 
   @BeforeTest
   fun start() {
-    server = UserDataServer.create(sampleBackend(), port = 0)
+    server = CollectOneServer.create(sampleBackend(), port = 0)
     server.start().join()
   }
 
@@ -170,7 +170,7 @@ class UserDataServerTest {
   @Test
   fun firebaseMode_rejectsCallsWithoutAToken() {
     val firebaseServer =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         authenticator = Authenticator.firebase("test-project"),
@@ -192,7 +192,7 @@ class UserDataServerTest {
   @Test
   fun devMode_registersTheUserNamedByHeaders() = runTest {
     val backend = sampleBackend()
-    val devServer = UserDataServer.create(backend, port = 0)
+    val devServer = CollectOneServer.create(backend, port = 0)
     devServer.start().join()
     try {
       val response =
@@ -256,8 +256,8 @@ class UserDataServerTest {
     val reading = CompletableDeferred<Unit>()
     val cancelled = CompletableDeferred<Unit>()
     val stuckStore =
-      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
-        override suspend fun <T> read(block: (UserDataReader) -> T): T {
+      object : CollectOneStore by InMemoryDataStore(loadSeed(null)) {
+        override suspend fun <T> read(block: (CollectOneStoreReader) -> T): T {
           reading.complete(Unit)
           try {
             awaitCancellation()
@@ -266,7 +266,7 @@ class UserDataServerTest {
           }
         }
       }
-    val stuckServer = UserDataServer.create(UserDataBackend(stuckStore), port = 0)
+    val stuckServer = CollectOneServer.create(CollectOneBackend(stuckStore), port = 0)
     stuckServer.start().join()
     val request = GetSurveyRequest.ADAPTER.encode(GetSurveyRequest(survey_id = KENYA))
     HttpClient.newHttpClient()

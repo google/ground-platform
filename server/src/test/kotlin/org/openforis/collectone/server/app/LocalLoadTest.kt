@@ -45,7 +45,7 @@ import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.survey.SurveyServiceServer
 import org.junit.jupiter.api.Tag
 import org.openforis.collectone.server.data.SpannerTestDatabase
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * Local load test: concurrent clients fire mixed reads and mutations at a real server (native gRPC)
@@ -79,8 +79,8 @@ class LocalLoadTest {
 
   /** One run at [parallelism] on a freshly seeded database; returns its summary. */
   private fun run(parallelism: Int): String {
-    val backend = UserDataBackend(SpannerTestDatabase.store(loadSeed(null)))
-    val server = UserDataServer.create(backend, port = 0, rpcParallelism = parallelism)
+    val backend = CollectOneBackend(SpannerTestDatabase.store(loadSeed(null)))
+    val server = CollectOneServer.create(backend, port = 0, rpcParallelism = parallelism)
     server.start().join()
     val channel =
       ManagedChannelBuilder.forAddress("127.0.0.1", server.activeLocalPort()).usePlaintext().build()
@@ -184,7 +184,7 @@ class LocalLoadTest {
   )
 
   /** Native gRPC calls to the server, with Wire's method descriptors. */
-  private class Rpcs(backend: UserDataBackend, private val channel: ManagedChannel) {
+  private class Rpcs(backend: CollectOneBackend, private val channel: ManagedChannel) {
     private val surveys =
       WireGrpcBindings.bind(
         SurveyServiceServer::class.java,

@@ -25,7 +25,7 @@ import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
 import org.openforis.collectone.core.mutation.DataMutations
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 
 /**
  * Applies the mutations of one `MutateData` request to survey [surveyId] in its write transaction
@@ -37,7 +37,7 @@ import org.openforis.collectone.server.data.UserDataWriter
  * this request changed are kept here, and [writeChanges] writes them once at the end.
  */
 internal class DataMutationApplier(
-  internal val tx: UserDataWriter,
+  internal val tx: CollectOneStoreWriter,
   internal val surveyId: String,
   internal val access: Access,
   private val role: SurveyRole,

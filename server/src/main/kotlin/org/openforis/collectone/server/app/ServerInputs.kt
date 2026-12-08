@@ -20,7 +20,7 @@ import org.openforis.collectone.server.auth.EmailPasslist
 import org.openforis.collectone.server.data.SpannerSettings
 import org.openforis.collectone.server.data.userDataSeedJsonAdapter
 import org.openforis.collectone.server.geo.ServerBuildConfig
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * What the server is started with: its settings, the seed, the sign-in passlist, and the database
@@ -78,7 +78,7 @@ fun loadSeed(path: String?): UserDataSeed {
     if (!path.isNullOrBlank()) {
       File(path).readText()
     } else {
-      UserDataBackend::class.java.getResourceAsStream(SAMPLE_SEED_RESOURCE)?.use {
+      CollectOneBackend::class.java.getResourceAsStream(SAMPLE_SEED_RESOURCE)?.use {
         it.readBytes().decodeToString()
       } ?: return UserDataSeed()
     }

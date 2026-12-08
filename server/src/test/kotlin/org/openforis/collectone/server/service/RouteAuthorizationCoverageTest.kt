@@ -93,7 +93,7 @@ import openforis.collectone.v1.sync.SyncScope
 import openforis.collectone.v1.userdata.ClientVersionPolicy
 import openforis.collectone.v1.userdata.GetClientVersionPolicyRequest
 import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.service.AuthorizationTest.Companion.KENYA
@@ -103,7 +103,7 @@ import org.openforis.collectone.server.service.AuthorizationTest.Companion.entit
 import org.openforis.collectone.server.web.unauthenticated
 
 /**
- * Authorization table of record for every gRPC RPC and HTTP route registered on [UserDataServer].
+ * Authorization table of record for every gRPC RPC and HTTP route registered on [CollectOneServer].
  *
  * Programmatically enumerates all gRPC methods and HTTP routes from the running Armeria [Server] so
  * adding any new RPC or HTTP endpoint fails loudly until it is classified and verified against both
@@ -111,7 +111,7 @@ import org.openforis.collectone.server.web.unauthenticated
  */
 class RouteAuthorizationCoverageTest {
   private lateinit var mediaDir: Path
-  private lateinit var backend: UserDataBackend
+  private lateinit var backend: CollectOneBackend
   private lateinit var server: Server
   private val httpClient = HttpClient.newHttpClient()
   private val baseUrl
@@ -147,7 +147,7 @@ class RouteAuthorizationCoverageTest {
       }
     }
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         backend = backend,
         port = 0,
         authenticator = strictAuthenticator,
@@ -165,7 +165,7 @@ class RouteAuthorizationCoverageTest {
   @Test
   fun everyRegisteredRpcMethodIsClassifiedAndHasNoStaleEntries() {
     val discovered = discoveredRpcMethods()
-    assertTrue(discovered.isNotEmpty(), "Expected registered gRPC methods on UserDataServer")
+    assertTrue(discovered.isNotEmpty(), "Expected registered gRPC methods on CollectOneServer")
 
     val overlap = SCOPED_DENY_OUTSIDER_RPCS.keys intersect AUTHENTICATED_USER_RPCS.keys
     assertEquals(emptySet(), overlap, "RPCs must belong to exactly one authorization bucket")
@@ -190,7 +190,7 @@ class RouteAuthorizationCoverageTest {
   @Test
   fun everyRegisteredHttpRouteIsClassifiedAndDebugRoutesAreDisabledByDefault() {
     val discovered = discoveredHttpRoutes()
-    assertTrue(discovered.isNotEmpty(), "Expected registered HTTP routes on UserDataServer")
+    assertTrue(discovered.isNotEmpty(), "Expected registered HTTP routes on CollectOneServer")
     assertTrue(
       discovered.none { it.contains("/debug") },
       "Debug routes must not be registered by default: $discovered",

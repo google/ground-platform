@@ -33,10 +33,10 @@ import openforis.collectone.v1.userdata.GetClientVersionPolicyResponse
 import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
 import org.openforis.collectone.core.version.ClientVersionHeaders
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 
 class ClientVersionServiceTest {
 
@@ -49,8 +49,8 @@ class ClientVersionServiceTest {
         updateUrl = "https://example.com/app",
       )
     val backend =
-      UserDataBackend(
-        store = InMemoryUserDataStore(),
+      CollectOneBackend(
+        store = InMemoryDataStore(),
         defaultMobileClientVersionPolicy = defaultPolicy,
       )
 
@@ -97,7 +97,7 @@ class ClientVersionServiceTest {
 
   @Test
   fun updatePolicyRejectsNonAdminsAndInvalidInputs() = runTest {
-    val backend = UserDataBackend(store = InMemoryUserDataStore())
+    val backend = CollectOneBackend(store = InMemoryDataStore())
     val regularUser =
       Caller(
         userId = "user-1",
@@ -237,11 +237,11 @@ class ClientVersionServiceTest {
 
   private fun withTestServer(policy: MobileClientVersionPolicy, block: (baseUrl: String) -> Unit) {
     val backend =
-      UserDataBackend(
-        store = InMemoryUserDataStore(),
+      CollectOneBackend(
+        store = InMemoryDataStore(),
         defaultMobileClientVersionPolicy = policy,
       )
-    val server = UserDataServer.create(backend, port = 0)
+    val server = CollectOneServer.create(backend, port = 0)
     server.start().join()
     try {
       block("http://127.0.0.1:${server.activeLocalPort()}")

@@ -32,7 +32,7 @@ import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.OrganizationInviteNotification
 import org.openforis.collectone.server.messaging.SurveyInviteNotification
@@ -65,7 +65,7 @@ class InviteNotificationTest {
         )
     )
 
-  private suspend fun UserDataBackend.mutateInviteSurvey(
+  private suspend fun CollectOneBackend.mutateInviteSurvey(
     clientSeq: Long,
     upsert: SurveyDef? = null,
     aclUpsert: SurveyAcl? = null,
@@ -88,9 +88,9 @@ class InviteNotificationTest {
 
   @Test
   fun mutateSurvey_notifiesOnlyNewlyAddedOrRotatedPendingInvites() = runTest {
-    val store = InMemoryUserDataStore(UserDataSeed())
+    val store = InMemoryDataStore(UserDataSeed())
     val notifier = RecordingInviteNotifier()
-    val backend = UserDataBackend(store = store, inviteNotifier = notifier)
+    val backend = CollectOneBackend(store = store, inviteNotifier = notifier)
     val caller =
       Caller(
         userId = "uid-owner",
@@ -131,9 +131,9 @@ class InviteNotificationTest {
 
   @Test
   fun mutateOrganization_notifiesOnlyNewlyAddedOrRotatedPendingMemberInvites() = runTest {
-    val store = InMemoryUserDataStore(UserDataSeed())
+    val store = InMemoryDataStore(UserDataSeed())
     val notifier = RecordingInviteNotifier()
-    val backend = UserDataBackend(store = store, inviteNotifier = notifier)
+    val backend = CollectOneBackend(store = store, inviteNotifier = notifier)
     val caller =
       Caller(
         userId = "uid-admin",

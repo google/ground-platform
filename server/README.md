@@ -38,19 +38,19 @@ console and the mobile apps sync from it as described in
     `OrganizationServiceImpl`, `LibraryServiceImpl`, `DataServiceImpl`,
     `GeoDataServiceImpl`; `DataServiceImpl` hands plot locks to `PlotLocks` and
     the reporting RPCs to `DataReports`), composed by
-    [`UserDataBackend`](src/main/kotlin/org/openforis/collectone/server/service/UserDataBackend.kt),
+    [`CollectOneBackend`](src/main/kotlin/org/openforis/collectone/server/service/CollectOneBackend.kt),
     implements the RPCs' rules on top of a
-    [`UserDataStore`](src/main/kotlin/org/openforis/collectone/server/data/UserDataStore.kt),
+    [`CollectOneStore`](src/main/kotlin/org/openforis/collectone/server/data/CollectOneStore.kt),
     which reads and writes records in atomic transactions with
     store-assigned commit timestamps: a
-    [`SpannerUserDataStore`](src/main/kotlin/org/openforis/collectone/server/data/SpannerUserDataStore.kt)
-    on Cloud Spanner (its reads in `SpannerUserDataReader`, buffered writes in
-    `SpannerUserDataWriter`, and row encoding in `SpannerRows.kt`), or the
+    [`SpannerDataStore`](src/main/kotlin/org/openforis/collectone/server/data/SpannerDataStore.kt)
+    on Cloud Spanner (its reads in `SpannerDataReader`, buffered writes in
+    `SpannerDataWriter`, and row encoding in `SpannerRows.kt`), or the
     Spanner emulator in development and tests (see
     [Spanner](#spanner-and-the-spanner-debug-web-ui)). An empty database is
     loaded with a `UserDataSeed` (`shared/protos/userdata/user_data_seed.proto`).
-    Unit tests use an in-memory fake store (`InMemoryUserDataStore`, under
-    `src/test`); `UserDataStoreContractTest` checks that it behaves like the
+    Unit tests use an in-memory fake store (`InMemoryDataStore`, under
+    `src/test`); `CollectOneStoreContractTest` checks that it behaves like the
     Spanner store, and the backend tests also run on Spanner.
 -   **Concurrency.** Store calls suspend while the Spanner client's blocking
     I/O runs on `Dispatchers.IO`, so RPC handlers interleave while they wait
@@ -91,7 +91,7 @@ console and the mobile apps sync from it as described in
     database, so a database loaded before the sample surveys had survey areas
     keeps surveys without one. At startup the service sets the seed's survey
     area on each stored sample survey that has none in its saved revision or
-    working copy (`UserDataBackend.backfillSeedSurveyAreas`). It never
+    working copy (`CollectOneBackend.backfillSeedSurveyAreas`). It never
     replaces an area, skips surveys that aren't stored, and changes nothing on
     later starts; each survey it updates gets a new `record_version`, so
     downloaded copies refresh.

@@ -15,7 +15,7 @@ package org.openforis.collectone.server.app
 
 import org.openforis.collectone.server.data.SpannerSettings
 import org.openforis.collectone.server.geo.EarthEngineSettings
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * Starts the Collect One backend server.
@@ -27,7 +27,7 @@ import org.openforis.collectone.server.service.UserDataBackend
  *   (required: `SPANNER_EMULATOR_HOST` or `SPANNER_INSTANCE_ID`): the Cloud Spanner database that
  *   stores the data ([SpannerSettings.fromEnv]). The service applies the schema at startup and
  *   loads the seed into an empty database; on a loaded one, it sets the seed's survey areas on
- *   stored sample surveys that have none ([UserDataBackend.backfillSeedSurveyAreas]). With the
+ *   stored sample surveys that have none ([CollectOneBackend.backfillSeedSurveyAreas]). With the
  *   debug UI, the Spanner debug web UI at `/debug/spanner` browses it and records its operations.
  * - `SEED_AREA_BACKFILL_ENABLED`: `false` skips the startup survey-area backfill (default `true`).
  *   Staged revisions set it so they don't write to the shared live database before release.
@@ -85,7 +85,7 @@ import org.openforis.collectone.server.service.UserDataBackend
  * - `RPC_PARALLELISM`: how many RPC handlers run at once in this instance ([rpcParallelism]).
  *
  * With `DEBUG_RESET_ENABLED`, `POST /debug/reset` restores the initial data (see
- * [UserDataServer.create]).
+ * [CollectOneServer.create]).
  *
  * This function only strings the startup together: [ServerInputs.load] reads the settings,
  * [ServerDatabase.openSpanner] opens the database, and [ServerApplication] assembles, starts, and

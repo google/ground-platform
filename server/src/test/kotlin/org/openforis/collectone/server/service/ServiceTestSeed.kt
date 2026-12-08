@@ -25,7 +25,7 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 
 /**
  * A small, explicit seed for the service tests, so they assert on records they can see rather than
@@ -150,5 +150,5 @@ object ServiceTestSeed {
 }
 
 /** A backend over an in-memory store loaded with [seed]. */
-fun inMemoryBackend(seed: UserDataSeed = ServiceTestSeed.seed): UserDataBackend =
-  UserDataBackend(InMemoryUserDataStore(seed))
+fun inMemoryBackend(seed: UserDataSeed = ServiceTestSeed.seed): CollectOneBackend =
+  CollectOneBackend(InMemoryDataStore(seed))

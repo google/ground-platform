@@ -26,14 +26,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.ids.RecordIds
-import org.openforis.collectone.server.app.UserDataServer
-import org.openforis.collectone.server.app.UserDataServerTest.Companion.KENYA
+import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.app.CollectOneServerTest.Companion.KENYA
 import org.openforis.collectone.server.auth.Authenticator
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
 class KmlExportWebServiceTest {
-  private lateinit var backend: UserDataBackend
+  private lateinit var backend: CollectOneBackend
   private lateinit var server: Server
   private val client = HttpClient.newHttpClient()
   private val baseUrl
@@ -42,7 +42,7 @@ class KmlExportWebServiceTest {
   @BeforeTest
   fun start() {
     backend = sampleBackend()
-    server = UserDataServer.create(backend, port = 0)
+    server = CollectOneServer.create(backend, port = 0)
     server.start().join()
   }
 
@@ -113,7 +113,7 @@ class KmlExportWebServiceTest {
   @Test
   fun firebaseModeServesSurveyKmlWithoutCredentialsAndDefaultsBalloonUrl() {
     val fbServer =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         authenticator = Authenticator.firebase("test-project"),

@@ -35,14 +35,14 @@ import openforis.collectone.v1.library.SearchConceptsResponse
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.core.mutation.LibraryMutations
 import org.openforis.collectone.server.auth.currentCaller
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
-import org.openforis.collectone.server.data.UserDataStore
 
 /** `LibraryService`: organization libraries, merged over the global library shared by all users. */
 internal class LibraryServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val syncLists: SyncLists,
 ) : LibraryServiceServer {
 

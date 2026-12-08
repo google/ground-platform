@@ -13,8 +13,8 @@
  */
 package org.openforis.collectone.server.service
 
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStoreReader
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 
 /** Identity of one client mutation, used for replay detection and `client_seq` tracking. */
 internal data class MutationIdentity(val clientId: String, val clientSeq: Long)
@@ -23,7 +23,7 @@ internal data class MutationIdentity(val clientId: String, val clientSeq: Long)
  * Recognizes replays in [scope]: a mutation is one when its `client_seq` is at or below its
  * client's watermark, or below a mutation earlier in the same request.
  */
-internal class ReplayFilter(private val reader: UserDataReader, private val scope: String) {
+internal class ReplayFilter(private val reader: CollectOneStoreReader, private val scope: String) {
   private val highest = HashMap<String, Long>()
 
   /** Whether [identity] is a replay. If it isn't, it raises its client's watermark here. */
@@ -41,7 +41,7 @@ internal class ReplayFilter(private val reader: UserDataReader, private val scop
 }
 
 /** The [mutations] that aren't replays in [scope]. */
-internal fun <T> UserDataReader.newMutations(
+internal fun <T> CollectOneStoreReader.newMutations(
   scope: String,
   mutations: List<T>,
   identityOf: (T) -> MutationIdentity,
@@ -54,7 +54,10 @@ internal fun <T> UserDataReader.newMutations(
  * Records [identities] as applied in [scope], in the same transaction as the changes they made, so
  * a failed request can be retried.
  */
-internal fun UserDataWriter.recordApplied(scope: String, identities: List<MutationIdentity>) {
+internal fun CollectOneStoreWriter.recordApplied(
+  scope: String,
+  identities: List<MutationIdentity>,
+) {
   identities
     .filter { it.clientId.isNotBlank() && it.clientSeq > 0L }
     .groupBy { it.clientId }

@@ -27,7 +27,7 @@ import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.geo.AgStackRegistrationResult
 import org.openforis.collectone.server.geo.AgStackRegistryClient
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
@@ -97,8 +97,8 @@ class AgStackEntityRegistrationTest {
   @Test
   fun mutateData_validatesGeoId_replacesInvalidClientGeoId_andResolvesLevel13Collisions() =
     runTest {
-      val store = InMemoryUserDataStore(ServiceTestSeed.seed)
-      val backend = UserDataBackend(store = store)
+      val store = InMemoryDataStore(ServiceTestSeed.seed)
+      val backend = CollectOneBackend(store = store)
       val idA = testId("plot-a")
       val idB = testId("plot-b")
       val idDup = testId("plot-dup")
@@ -163,7 +163,7 @@ class AgStackEntityRegistrationTest {
   @Test
   fun mutateData_registersWithAgStackRegistry_reconcilesFallbackGeoId_andReRegistersOnGeometryEdit() =
     runTest {
-      val store = InMemoryUserDataStore(ServiceTestSeed.seed)
+      val store = InMemoryDataStore(ServiceTestSeed.seed)
       val topicNotifier = RecordingTopicNotifier()
       val registeredGeometries = mutableListOf<Geometry>()
       val candidatesC = AgStackGeoId.forGeometry(distantPlotC)!!
@@ -187,7 +187,7 @@ class AgStackEntityRegistrationTest {
           async = false,
         )
       val backend =
-        UserDataBackend(
+        CollectOneBackend(
           store = store,
           topicNotifier = topicNotifier,
           geoIdRegistrar = registrar,
@@ -245,7 +245,7 @@ class AgStackEntityRegistrationTest {
     }
 
   private suspend fun upsertEntity(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     mutationId: String,
     entityId: String,
     upsert: EntityRecord,

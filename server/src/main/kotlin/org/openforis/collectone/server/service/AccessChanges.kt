@@ -17,9 +17,9 @@ import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
+import org.openforis.collectone.server.data.CollectOneStoreReader
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.data.UserAccount
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataWriter
 
 /** Users whose ACL entries or memberships a transaction changes, by user ID or email. */
 internal class AccessChanges {
@@ -50,7 +50,11 @@ internal class AccessChanges {
 }
 
 /** Sets [userId] on unbound ACL entries and organization invites addressed to [email]. */
-internal fun UserDataWriter.bindInvites(userId: String, email: String, access: AccessChanges) {
+internal fun CollectOneStoreWriter.bindInvites(
+  userId: String,
+  email: String,
+  access: AccessChanges,
+) {
   for (surveyId in surveyIdsWithAclEmail(email)) {
     bindSurveyAclInvites(surveyId, userId, email, access)
   }
@@ -62,7 +66,7 @@ internal fun UserDataWriter.bindInvites(userId: String, email: String, access: A
 private fun isUnboundInvite(entryEmail: String, entryUserId: String, targetEmail: String): Boolean =
   entryUserId.isBlank() && entryEmail.trim().lowercase() == targetEmail
 
-private fun UserDataWriter.bindSurveyAclInvites(
+private fun CollectOneStoreWriter.bindSurveyAclInvites(
   surveyId: String,
   userId: String,
   email: String,
@@ -77,7 +81,7 @@ private fun UserDataWriter.bindSurveyAclInvites(
   putAclWithRecordVersion(surveyId, acl.copy(entries = entries), access)
 }
 
-private fun UserDataWriter.bindOrganizationMemberInvites(
+private fun CollectOneStoreWriter.bindOrganizationMemberInvites(
   organizationId: String,
   userId: String,
   email: String,
@@ -96,7 +100,7 @@ private fun UserDataWriter.bindOrganizationMemberInvites(
  * Increases the access epoch of every user [changes] names, and writes [pending] (a user being
  * registered in the same transaction).
  */
-internal fun UserDataWriter.applyAccessChanges(
+internal fun CollectOneStoreWriter.applyAccessChanges(
   changes: AccessChanges,
   pending: UserAccount? = null,
 ) {
@@ -115,7 +119,7 @@ internal fun UserDataWriter.applyAccessChanges(
 }
 
 /** The single verified user with normalized email [email], if known. */
-internal fun UserDataReader.verifiedUserByEmail(email: String): UserAccount? =
+internal fun CollectOneStoreReader.verifiedUserByEmail(email: String): UserAccount? =
   email
     .trim()
     .lowercase()
@@ -126,7 +130,7 @@ internal fun UserDataReader.verifiedUserByEmail(email: String): UserAccount? =
  * Writes [updated], binding invites for known verified users and recording membership changes in
  * [access]. Returns the written organization.
  */
-internal fun UserDataWriter.putOrganizationTracked(
+internal fun CollectOneStoreWriter.putOrganizationTracked(
   updated: Organization,
   access: AccessChanges,
 ): Organization {
@@ -149,7 +153,10 @@ internal fun UserDataWriter.putOrganizationTracked(
 }
 
 /** Like [putOrganizationTracked], for a survey's ACL entries. */
-internal fun UserDataWriter.putAclTracked(updated: SurveyAcl, access: AccessChanges): SurveyAcl {
+internal fun CollectOneStoreWriter.putAclTracked(
+  updated: SurveyAcl,
+  access: AccessChanges,
+): SurveyAcl {
   val bound =
     updated.copy(
       entries =
@@ -172,7 +179,7 @@ internal fun UserDataWriter.putAclTracked(updated: SurveyAcl, access: AccessChan
  * Writes [acl] for survey [surveyId] with the survey's next shared record version, restamping its
  * saved revision and working copy. Returns the written saved revision and ACL.
  */
-internal fun UserDataWriter.putAclWithRecordVersion(
+internal fun CollectOneStoreWriter.putAclWithRecordVersion(
   surveyId: String,
   acl: SurveyAcl,
   access: AccessChanges,
@@ -192,7 +199,7 @@ internal fun UserDataWriter.putAclWithRecordVersion(
  * and whether the authenticator made it an administrator (so signing in or switching a dev role
  * resyncs); empty without a caller.
  */
-internal fun UserDataReader.accessEpochOf(caller: Caller?): String {
+internal fun CollectOneStoreReader.accessEpochOf(caller: Caller?): String {
   caller ?: return ""
   val epoch = user(caller.userId)?.accessEpoch?.toString().orEmpty()
   val role = if (caller.isAdmin || caller.isDefault) "+admin" else ""

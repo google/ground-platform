@@ -32,11 +32,11 @@ import openforis.collectone.v1.data.RecordImpactEventsResponse
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.currentCaller
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataStore
 
 /**
  * The reporting RPCs of `DataService`: impact events, impact aggregates, audit records, mutation
@@ -44,13 +44,16 @@ import org.openforis.collectone.server.data.UserDataStore
  * organizers, and its organization's managers ([ReportAccess]); unlike entities and submissions,
  * they are listed from the full record set and filtered in memory.
  */
-internal class DataReports(private val store: UserDataStore, private val syncLists: SyncLists) {
+internal class DataReports(private val store: CollectOneStore, private val syncLists: SyncLists) {
   /**
    * Whether the caller may see reports (impact events, audit records) about survey [surveyId] or
    * organization [organizationId]: as an administrator, a survey organizer, or an organization
    * manager. Memoized per ID for one request.
    */
-  private class ReportAccess(private val reader: UserDataReader, private val access: Access) {
+  private class ReportAccess(
+    private val reader: CollectOneStoreReader,
+    private val access: Access,
+  ) {
     private val surveys = HashMap<String, Boolean>()
     private val organizations = HashMap<String, Boolean>()
 

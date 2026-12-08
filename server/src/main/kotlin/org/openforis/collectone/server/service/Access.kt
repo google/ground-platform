@@ -27,7 +27,7 @@ import org.openforis.collectone.core.access.AccessControl
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.auth.Caller
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.permissionDenied
 
 typealias SurveyRole = org.openforis.collectone.core.access.SurveyRole
@@ -38,7 +38,7 @@ typealias SurveyRole = org.openforis.collectone.core.access.SurveyRole
  *
  * Delegates role evaluation, membership, and policy checks to [AccessControl].
  */
-internal class Access(private val reader: UserDataReader, private val caller: Caller?) {
+internal class Access(private val reader: CollectOneStoreReader, private val caller: Caller?) {
 
   private fun matchesCaller(userId: String, email: String): Boolean {
     val c = caller ?: return false

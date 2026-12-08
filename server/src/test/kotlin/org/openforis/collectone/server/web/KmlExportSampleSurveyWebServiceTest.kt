@@ -50,12 +50,12 @@ import org.openforis.collectone.core.sampling.PlotGeometry
 import org.openforis.collectone.core.sampling.PlotShape
 import org.openforis.collectone.core.sampling.SampleEncoding
 import org.openforis.collectone.core.sampling.SubPlotLayout
-import org.openforis.collectone.server.app.UserDataServer
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.app.CollectOneServer
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
 class KmlExportSampleSurveyWebServiceTest {
-  private lateinit var backend: UserDataBackend
+  private lateinit var backend: CollectOneBackend
   private lateinit var server: Server
   private val client = HttpClient.newHttpClient()
   private val baseUrl
@@ -64,7 +64,7 @@ class KmlExportSampleSurveyWebServiceTest {
   @BeforeTest
   fun start() {
     backend = sampleBackend()
-    server = UserDataServer.create(backend, port = 0)
+    server = CollectOneServer.create(backend, port = 0)
     server.start().join()
   }
 

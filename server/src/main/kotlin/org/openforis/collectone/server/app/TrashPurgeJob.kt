@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.runBlocking
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.slf4j.LoggerFactory
 
 /** How long a trashed survey stays restorable before the daily purge job removes its data. */
@@ -33,7 +33,7 @@ const val SURVEY_TRASH_RETENTION_DAYS = 30L
  * (which logs it by default) and retried the next day.
  */
 internal class TrashPurgeJob(
-  private val backend: UserDataBackend,
+  private val backend: CollectOneBackend,
   private val retention: Duration = SURVEY_TRASH_RETENTION_DAYS.days,
   private val onFailure: (Throwable) -> Unit = ::logPurgeFailure,
 ) : AutoCloseable {

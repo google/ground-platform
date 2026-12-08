@@ -36,8 +36,8 @@ import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 
 // The Spanner rows of each record type, and the encoding they share with the reads in
-// SpannerUserDataReader. SpannerUserDataStore.reset passes the seed's commit timestamps;
-// SpannerUserDataWriter passes null, for Spanner's commit timestamp. Records are stored without
+// SpannerDataReader. SpannerDataStore.reset passes the seed's commit timestamps;
+// SpannerDataWriter passes null, for Spanner's commit timestamp. Records are stored without
 // their commit_timestamp (reads take it from CommitTs), organizations without their members and
 // ACLs without their entries (each has its own table).
 

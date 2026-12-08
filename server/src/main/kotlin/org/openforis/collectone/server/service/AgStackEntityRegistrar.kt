@@ -20,8 +20,8 @@ import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.geoid.AgStackGeoId
-import org.openforis.collectone.server.data.UserDataStore
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.geo.AgStackRegistrationResult
 import org.openforis.collectone.server.geo.AgStackRegistryClient
 import org.openforis.collectone.server.geo.NoopAgStackRegistryClient
@@ -67,7 +67,7 @@ object NoopGeoIdRegistrar : GeoIdRegistrar {
  * authoritative registered GeoID differs from the provisional candidate.
  */
 class AgStackEntityRegistrar(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val registryClient: AgStackRegistryClient = NoopAgStackRegistryClient,
   private val topicNotifier: SurveyTopicNotifier = NoopSurveyTopicNotifier,
   private val async: Boolean = true,
@@ -137,7 +137,7 @@ class AgStackEntityRegistrar(
   }
 
   private fun applyRegistrationInTx(
-    tx: UserDataWriter,
+    tx: CollectOneStoreWriter,
     candidate: GeoIdRegistrationCandidate,
     registration: AgStackRegistrationResult,
   ): Boolean {

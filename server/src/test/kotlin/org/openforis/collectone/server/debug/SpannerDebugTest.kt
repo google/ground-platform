@@ -30,7 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Tag
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.data.SpannerConnection
 import org.openforis.collectone.server.data.SpannerOperationRecorder
 import org.openforis.collectone.server.data.SpannerSettings
@@ -102,7 +102,7 @@ class SpannerDebugTest {
         }
     )
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         debugUiEnabled = true,

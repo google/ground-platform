@@ -23,10 +23,10 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.resourceExhausted
 
-internal fun UserDataReader.resolveEffectiveQuota(
+internal fun CollectOneStoreReader.resolveEffectiveQuota(
   survey: SurveyDef?,
   organizationId: String?,
 ): QuotaLimits {
@@ -173,7 +173,7 @@ internal fun quotaExceeded(message: String): StatusException = resourceExhausted
  * on [acl], dataset features, and polygon vertices. [ownerEmail] is the owner's normalized email,
  * or empty if unknown.
  */
-internal fun UserDataReader.checkSurveyDesignQuotas(
+internal fun CollectOneStoreReader.checkSurveyDesignQuotas(
   surveyId: String,
   design: SurveyDef,
   owner: String,
@@ -201,7 +201,7 @@ internal fun UserDataReader.checkSurveyDesignQuotas(
  * Fails when [owner] (a user ID or email, also known by [ownerEmail]) already owns
  * `max_surveys_per_owner` surveys. Surveys in Trash or deleted don't count.
  */
-private fun UserDataReader.checkSurveysPerOwner(
+private fun CollectOneStoreReader.checkSurveysPerOwner(
   surveyId: String,
   owner: String,
   ownerEmail: String,

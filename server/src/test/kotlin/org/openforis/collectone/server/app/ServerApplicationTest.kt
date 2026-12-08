@@ -41,8 +41,8 @@ import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.server.auth.EmailPasslist
-import org.openforis.collectone.server.data.InMemoryUserDataStore
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.server.service.EntityEnricher
@@ -74,7 +74,7 @@ class ServerApplicationTest {
 
   private fun application(
     inputs: ServerInputs,
-    store: UserDataStore = InMemoryUserDataStore(inputs.seed),
+    store: CollectOneStore = InMemoryDataStore(inputs.seed),
   ): ServerApplication =
     ServerApplication.create(inputs, ServerDatabase(store, "in memory")).also { application = it }
 
@@ -118,7 +118,7 @@ class ServerApplicationTest {
     val application =
       application(
         inputs(seed = seedWithArea(OTHER_SURVEY)),
-        store = InMemoryUserDataStore(ServiceTestSeed.seed),
+        store = InMemoryDataStore(ServiceTestSeed.seed),
       )
 
     application.start()
@@ -131,7 +131,7 @@ class ServerApplicationTest {
     val application =
       application(
         inputs("SEED_AREA_BACKFILL_ENABLED" to "false", seed = seedWithArea(OTHER_SURVEY)),
-        store = InMemoryUserDataStore(ServiceTestSeed.seed),
+        store = InMemoryDataStore(ServiceTestSeed.seed),
       )
 
     application.start()
@@ -161,7 +161,7 @@ class ServerApplicationTest {
   @Test
   fun close_releasesTheCollaborators_thenStopsTheServer_thenClosesTheDatabase() {
     val inputs = inputs()
-    val store = InMemoryUserDataStore(inputs.seed)
+    val store = InMemoryDataStore(inputs.seed)
     val selected = ServerCollaborators.from(inputs, store)
     var port = 0
     val database =
@@ -221,7 +221,7 @@ class ServerApplicationTest {
   @Test
   fun close_cancelsTheImageryComputations() {
     val inputs = inputs()
-    val store = InMemoryUserDataStore(inputs.seed)
+    val store = InMemoryDataStore(inputs.seed)
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val collaborators = ServerCollaborators.from(inputs, store, scope = appScope)
     val application =
@@ -250,7 +250,7 @@ class ServerApplicationTest {
     val application =
       ServerApplication.create(
         inputs,
-        ServerDatabase(InMemoryUserDataStore(inputs.seed), "in memory") { closed += "database" },
+        ServerDatabase(InMemoryDataStore(inputs.seed), "in memory") { closed += "database" },
       )
 
     application.close()

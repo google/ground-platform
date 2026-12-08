@@ -32,8 +32,8 @@ import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
 import org.openforis.collectone.server.geo.PlotGeometry
@@ -43,7 +43,7 @@ import org.openforis.collectone.server.web.notFound
 
 /** `GeoDataService`: imagery tile URLs and Earth Engine plot analytics for a survey's viewers. */
 internal class GeoDataServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val earthEngineTileClient: EarthEngineTileClient,
   private val imageryAnalytics: ImageryAnalytics,
 ) : GeoDataServiceServer {
@@ -151,7 +151,11 @@ internal class GeoDataServiceImpl(
   private fun analyticsCallerKey(caller: Caller?): String = caller?.userId ?: "anonymous"
 
   /** The live survey [surveyId], if [caller] has at least `VIEWER` access to it. */
-  private fun requireSurveyViewer(r: UserDataReader, surveyId: String, caller: Caller?): SurveyDef {
+  private fun requireSurveyViewer(
+    r: CollectOneStoreReader,
+    surveyId: String,
+    caller: Caller?,
+  ): SurveyDef {
     val survey = r.survey(surveyId)
     if (survey == null || survey.trash_time != null || survey.state == SurveyState.DELETED) {
       throw notFound("Survey not found: $surveyId")

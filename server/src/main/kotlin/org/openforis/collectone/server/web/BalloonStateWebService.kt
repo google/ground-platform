@@ -25,7 +25,7 @@ import com.squareup.moshi.Types
 import java.util.concurrent.CompletionException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * HTTP JSON endpoint (`/balloon/state/:surveyId/:entityId`) serving live entity status and
@@ -43,7 +43,7 @@ object BalloonStateWebService {
     )
 
   fun service(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     draftStore: BalloonDraftStore,
     scope: CoroutineScope,
   ): HttpService = HttpService { ctx, req ->

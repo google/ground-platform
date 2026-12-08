@@ -15,11 +15,11 @@ package org.openforis.collectone.server.app
 
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.userdata.UserDataSeed
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.SpannerConnection
 import org.openforis.collectone.server.data.SpannerOperationRecorder
 import org.openforis.collectone.server.data.SpannerSchema
 import org.openforis.collectone.server.data.SpannerSettings
-import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.debug.SpannerDebug
 
 /**
@@ -27,7 +27,7 @@ import org.openforis.collectone.server.debug.SpannerDebug
  * debug UI's access to it ([spannerDebug]) when there is one. Closing it runs [onClose].
  */
 internal class ServerDatabase(
-  val store: UserDataStore,
+  val store: CollectOneStore,
   /** What the database is, for the startup log (see [SpannerSettings.description]). */
   val description: String,
   val spannerDebug: SpannerDebug? = null,

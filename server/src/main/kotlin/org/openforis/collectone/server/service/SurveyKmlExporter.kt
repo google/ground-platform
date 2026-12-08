@@ -26,7 +26,7 @@ import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.sampling.SamplingDesignProtos
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.web.notFound
 
 /** Rendered KML document for a survey, served by `GET /kml/surveys/{surveyId}.kml`. */
@@ -41,7 +41,7 @@ data class ExportedSurveyKml(
  * (never user credentials); write access is authenticated when a collector submits a form inside
  * the balloon.
  */
-internal class SurveyKmlExporter(private val store: UserDataStore) {
+internal class SurveyKmlExporter(private val store: CollectOneStore) {
 
   suspend fun export(
     surveyId: String,

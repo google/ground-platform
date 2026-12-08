@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Tag
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.service.AccessEpochTest
 import org.openforis.collectone.server.service.AuthorizationTest
+import org.openforis.collectone.server.service.CollectOneBackendTest
 import org.openforis.collectone.server.service.ConcurrentMutationTest
 import org.openforis.collectone.server.service.DataAuthorizationTest
 import org.openforis.collectone.server.service.DataServiceImplTest
@@ -39,13 +40,12 @@ import org.openforis.collectone.server.service.ServerOwnedFieldsTest
 import org.openforis.collectone.server.service.SurveyLifecycleTest
 import org.openforis.collectone.server.service.SurveyServiceImplTest
 import org.openforis.collectone.server.service.SurveyTrashAndSharingTest
-import org.openforis.collectone.server.service.UserDataBackendTest
 import org.openforis.collectone.server.service.sampleBackend
 
-/** Runs the [UserDataStoreContractTest] against [SpannerUserDataStore] on the Spanner emulator. */
+/** Runs the [CollectOneStoreContractTest] against [SpannerDataStore] on the Spanner emulator. */
 @Tag(SPANNER_TAG)
-class SpannerUserDataStoreTest : UserDataStoreContractTest() {
-  override fun newStore(): UserDataStore = SpannerTestDatabase.store()
+class SpannerDataStoreTest : CollectOneStoreContractTest() {
+  override fun newStore(): CollectOneStore = SpannerTestDatabase.store()
 
   @Test
   fun nonUuidRecordIds_areNotFound_andCannotBeWritten() = runTest {
@@ -94,7 +94,7 @@ class SpannerUserDataStoreTest : UserDataStoreContractTest() {
 }
 
 @Tag(SPANNER_TAG)
-class SpannerUserDataBackendTest : UserDataBackendTest() {
+class SpannerUserDataBackendTest : CollectOneBackendTest() {
   override fun newBackend(seed: UserDataSeed) = SpannerTestDatabase.backend(seed)
 }
 

@@ -61,7 +61,7 @@ const val WEB_DEV_TOOLS_DIALOG_TITLE = "Developer tools"
 /** Test tag on the Dark mode toggle row in [WebDevToolsDialog]. */
 const val WEB_DEV_TOOLS_DARK_MODE_TOGGLE_TAG = "web_dev_tools_dark_mode_toggle"
 
-/** Active debug console or diagnostic route served by `server/` (`UserDataServer`). */
+/** Active debug console or diagnostic route served by `server/` (`CollectOneServer`). */
 data class BackendDebugConsoleRoute(
   val title: String,
   val path: String,

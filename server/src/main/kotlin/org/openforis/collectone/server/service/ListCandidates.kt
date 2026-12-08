@@ -16,7 +16,7 @@ package org.openforis.collectone.server.service
 import openforis.collectone.v1.survey.Organization
 import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.server.auth.Caller
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 
 /**
  * Surveys that may belong in [caller]'s survey list, read through the per-user indexes: owned, on
@@ -29,7 +29,10 @@ import org.openforis.collectone.server.data.UserDataReader
  * invalidates the caller's list tokens (`docs/technical/backend/spanner-schema.md`, "Access
  * Changes").
  */
-internal fun UserDataReader.listCandidates(access: Access, caller: Caller?): List<SurveyDef> {
+internal fun CollectOneStoreReader.listCandidates(
+  access: Access,
+  caller: Caller?,
+): List<SurveyDef> {
   if (caller == null || access.isAdmin) return surveys()
   val email = if (caller.emailVerified) caller.normalizedEmail else ""
   val candidates = LinkedHashMap<String, SurveyDef>()
@@ -47,7 +50,7 @@ internal fun UserDataReader.listCandidates(access: Access, caller: Caller?): Lis
 }
 
 /** Organizations that may belong in [caller]'s organization list (all for administrators). */
-internal fun UserDataReader.organizationCandidates(
+internal fun CollectOneStoreReader.organizationCandidates(
   access: Access,
   caller: Caller?,
 ): List<Organization> {
@@ -57,7 +60,10 @@ internal fun UserDataReader.organizationCandidates(
 }
 
 /** Organizations with a membership (or invitation) for [caller]'s user ID or verified [email]. */
-internal fun UserDataReader.memberOrganizationIds(caller: Caller, email: String): List<String> =
+internal fun CollectOneStoreReader.memberOrganizationIds(
+  caller: Caller,
+  email: String,
+): List<String> =
   (organizationIdsWithMemberUser(caller.userId) +
       (if (email.isBlank()) emptyList() else organizationIdsWithMemberEmail(email)))
     .distinct()

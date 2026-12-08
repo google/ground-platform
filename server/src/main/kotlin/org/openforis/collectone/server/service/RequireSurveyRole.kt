@@ -15,10 +15,10 @@ package org.openforis.collectone.server.service
 
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.currentCaller
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
 
 /** Fails with `PERMISSION_DENIED` unless the caller has at least [role] on [surveyId]. */
-internal suspend fun UserDataStore.requireSurveyRole(surveyId: String, role: SurveyRole) {
+internal suspend fun CollectOneStore.requireSurveyRole(surveyId: String, role: SurveyRole) {
   val caller = currentCaller()
   read { r -> Access(r, caller).requireSurvey(surveyId, role) }
 }

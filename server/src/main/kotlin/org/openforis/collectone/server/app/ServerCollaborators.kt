@@ -21,12 +21,12 @@ import kotlinx.coroutines.SupervisorJob
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Authenticator
 import org.openforis.collectone.server.auth.EmailPasslist
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.data.SpannerConnection
+import org.openforis.collectone.server.data.SpannerDataStore
 import org.openforis.collectone.server.data.SpannerSchema
-import org.openforis.collectone.server.data.SpannerUserDataStore
-import org.openforis.collectone.server.data.StagedSeedOverlayUserDataStore
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.StagedOverlayDataStore
 import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.EarthEngineValueClient
 import org.openforis.collectone.server.geo.HttpAgStackRegistryClient
@@ -74,7 +74,7 @@ internal class ServerCollaborators(
     /** The collaborators [inputs] select, working on [store] under [scope]. */
     fun from(
       inputs: ServerInputs,
-      store: UserDataStore,
+      store: CollectOneStore,
       scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     ): ServerCollaborators {
       val config = inputs.config
@@ -123,7 +123,7 @@ internal fun mediaStore(media: MediaConfig, port: Int): MediaStore? =
   }
 
 internal fun entityEnricher(
-  store: UserDataStore,
+  store: CollectOneStore,
   whisp: WhispConfig,
   topicNotifier: SurveyTopicNotifier,
 ): EntityEnricher =
@@ -158,7 +158,7 @@ internal fun topicNotifier(config: ServerConfig): SurveyTopicNotifier {
  * configured, or [NoopGeoIdRegistrar] when unset.
  */
 internal fun geoIdRegistrar(
-  store: UserDataStore,
+  store: CollectOneStore,
   agStack: AgStackConfig,
   topicNotifier: SurveyTopicNotifier,
 ): GeoIdRegistrar =
@@ -222,20 +222,19 @@ internal fun authenticator(config: ServerConfig, passlist: EmailPasslist): Authe
  * A store on the database in [connection] (whose schema [SpannerSchema.apply] already applied),
  * loading [seed] if the database was never loaded when [syncSeedMutations] is `true`. When
  * [syncSeedMutations] is `false` (staged `--no-traffic` revisions sharing a live database), no
- * startup Spanner writes run and missing seed surveys are served via
- * [StagedSeedOverlayUserDataStore].
+ * startup Spanner writes run and missing seed surveys are served via [StagedOverlayDataStore].
  */
 suspend fun spannerStore(
   connection: SpannerConnection,
   seed: UserDataSeed,
   syncSeedMutations: Boolean = true,
-): UserDataStore {
-  val store = SpannerUserDataStore(connection.databaseClient, seed)
-  if (store.dataEpoch == SpannerUserDataStore.NO_EPOCH) {
+): CollectOneStore {
+  val store = SpannerDataStore(connection.databaseClient, seed)
+  if (store.dataEpoch == SpannerDataStore.NO_EPOCH) {
     if (syncSeedMutations) {
       store.reset()
     } else {
-      return InMemoryUserDataStore(seed)
+      return InMemoryDataStore(seed)
     }
   } else if (syncSeedMutations) {
     store.syncGlobalLibraryFromSeed()
@@ -245,6 +244,6 @@ suspend fun spannerStore(
   return if (syncSeedMutations) {
     store
   } else {
-    StagedSeedOverlayUserDataStore.create(primary = store, seed = seed)
+    StagedOverlayDataStore.create(primary = store, seed = seed)
   }
 }

@@ -25,11 +25,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.GetSurveyRequest
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.service.sampleBackend
 
 /**
- * Verifies that [UserDataServer] without the debug UI serves no debug routes and records no RPCs.
+ * Verifies that [CollectOneServer] without the debug UI serves no debug routes and records no RPCs.
  */
 class DebugUiDisabledTest {
   private val httpClient = HttpClient.newHttpClient()
@@ -41,7 +41,7 @@ class DebugUiDisabledTest {
   @BeforeTest
   fun start() {
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         debugUiEnabled = false,

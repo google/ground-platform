@@ -48,7 +48,7 @@ import org.openforis.collectone.core.impact.ALL_USERS_ORGANIZATION_ID
 import org.openforis.collectone.server.app.loadSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
 
@@ -72,11 +72,11 @@ class GeoDataServiceTest {
       },
     )
 
-  private val store = InMemoryUserDataStore(loadSeed(null))
+  private val store = InMemoryDataStore(loadSeed(null))
   private val computedTags = mutableListOf<String>()
   private val computedExpressions = mutableListOf<Expression>()
   private val backend =
-    UserDataBackend(
+    CollectOneBackend(
       store = store,
       earthEngineTileClient = testTileClient,
       imageryAnalytics =

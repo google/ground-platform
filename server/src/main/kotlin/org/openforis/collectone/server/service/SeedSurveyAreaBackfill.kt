@@ -22,8 +22,8 @@ import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.server.data.UserDataStore
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
@@ -40,7 +40,7 @@ import org.openforis.collectone.server.messaging.SurveyTopicNotifier
  * so downloaded copies refresh, as after any other survey write.
  */
 internal class SeedSurveyAreaBackfill(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val topicNotifier: SurveyTopicNotifier,
 ) {
   /** Backfills the survey areas of [seed]'s surveys; returns the IDs of the surveys it changed. */
@@ -71,7 +71,7 @@ internal class SeedSurveyAreaBackfill(
    * Sets `survey_area` (and relocates pre-relocation seed features) on [surveySeed]'s survey if
    * needed; returns its new record version if it changed anything.
    */
-  private fun UserDataWriter.backfill(surveySeed: SurveySeed): Pair<String, Long>? {
+  private fun CollectOneStoreWriter.backfill(surveySeed: SurveySeed): Pair<String, Long>? {
     val candidate = resolveBackfillCandidate(surveySeed) ?: return null
     val relocatedEntities =
       relocateSeedEntities(candidate.surveyId, surveySeed.entities, candidate.area)
@@ -83,7 +83,9 @@ internal class SeedSurveyAreaBackfill(
     }
   }
 
-  private fun UserDataWriter.resolveBackfillCandidate(surveySeed: SurveySeed): BackfillCandidate? {
+  private fun CollectOneStoreWriter.resolveBackfillCandidate(
+    surveySeed: SurveySeed
+  ): BackfillCandidate? {
     val seedSurvey = surveySeed.survey
     val area = seedSurvey?.map_config?.survey_area
     val saved =
@@ -103,7 +105,7 @@ internal class SeedSurveyAreaBackfill(
     }
   }
 
-  private fun UserDataWriter.relocateSeedEntities(
+  private fun CollectOneStoreWriter.relocateSeedEntities(
     surveyId: String,
     seedEntities: List<EntityRecord>,
     area: SurveyArea,
@@ -128,7 +130,7 @@ internal class SeedSurveyAreaBackfill(
     return !isInsideArea(storedEntity, area) && isInsideArea(seedEntity, area)
   }
 
-  private fun UserDataWriter.relocateSeedSubmissions(
+  private fun CollectOneStoreWriter.relocateSeedSubmissions(
     surveyId: String,
     seedSubmissions: List<SubmissionRecord>,
   ): Boolean {
@@ -149,7 +151,7 @@ internal class SeedSurveyAreaBackfill(
   ): Boolean =
     !storedSub.is_deleted && seedSub.location != null && storedSub.location != seedSub.location
 
-  private fun UserDataWriter.applySurveyAreaBackfill(
+  private fun CollectOneStoreWriter.applySurveyAreaBackfill(
     candidate: BackfillCandidate
   ): Pair<String, Long> {
     val recordVersion = nextSurveyRecordVersion(candidate.surveyId)

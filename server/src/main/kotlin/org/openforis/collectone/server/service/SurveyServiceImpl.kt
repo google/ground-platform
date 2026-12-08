@@ -39,11 +39,11 @@ import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
-import org.openforis.collectone.server.data.UserDataReader
-import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.server.web.invalidArgument
@@ -53,7 +53,7 @@ import org.openforis.collectone.server.web.invalidArgument
  * (including working copies, sharing, lifecycle, and quotas), and survey invitations.
  */
 internal class SurveyServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val syncLists: SyncLists,
   private val topicNotifier: SurveyTopicNotifier,
   private val inviteNotifier: InviteNotifier,
@@ -112,7 +112,7 @@ internal class SurveyServiceImpl(
     return store.read { r -> r.getSurvey(request, Access(r, caller)) }
   }
 
-  private fun UserDataReader.getSurvey(
+  private fun CollectOneStoreReader.getSurvey(
     request: GetSurveyRequest,
     access: Access,
   ): GetSurveyResponse {
@@ -156,7 +156,7 @@ internal class SurveyServiceImpl(
     val surveyId = request.survey_id
     val caller = currentCaller()
     // Anyone signed in may create a survey; changing one takes an organizer.
-    fun UserDataReader.requireOrganizerIfExists() {
+    fun CollectOneStoreReader.requireOrganizerIfExists() {
       if (survey(surveyId) != null) {
         Access(this, caller).requireSurvey(surveyId, SurveyRole.SURVEY_ORGANIZER)
       }
@@ -268,7 +268,7 @@ internal class SurveyServiceImpl(
     )
   }
 
-  private fun UserDataReader.checkSurveyMembershipQuota(
+  private fun CollectOneStoreReader.checkSurveyMembershipQuota(
     targetSurveyId: String,
     targetSurvey: SurveyDef?,
     matchedEntry: AclEntry,
@@ -295,7 +295,7 @@ internal class SurveyServiceImpl(
     }
   }
 
-  private fun UserDataReader.hasAcceptedMembership(
+  private fun CollectOneStoreReader.hasAcceptedMembership(
     surveyId: String,
     resolvedUserId: String,
     resolvedEmail: String,

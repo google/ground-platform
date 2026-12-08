@@ -16,12 +16,12 @@ package org.openforis.collectone.server.service
 import io.grpc.StatusException
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyState
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.checkPrecondition
 import org.openforis.collectone.server.web.failedPrecondition
 
 /** Fails with `FAILED_PRECONDITION` when survey [surveyId] is in Trash or was purged. */
-internal fun UserDataReader.checkNotTrashed(surveyId: String) {
+internal fun CollectOneStoreReader.checkNotTrashed(surveyId: String) {
   val s = survey(surveyId)
   checkPrecondition(s?.trash_time == null && s?.state != SurveyState.DELETED) {
     "Survey $surveyId is in Trash"

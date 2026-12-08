@@ -859,7 +859,7 @@ CREATE TABLE ClientMutationWatermarks (
   feeding BigQuery export, the impact aggregation job, and async counters.
 
 - **Emulator (current target):** Run the Spanner emulator behind a
-  `UserDataStore` interface, with the in-memory store kept as a test fake.
+  `CollectOneStore` interface, with the in-memory store kept as a test fake.
   Things to know:
 
   - The emulator keeps data in memory, so a restart wipes it. Rotate `DataEpoch`
@@ -899,8 +899,8 @@ CREATE TABLE ClientMutationWatermarks (
 
 ## Implementation Plan
 
-- **Storage seam:** Split `UserDataBackend` into RPC handling plus a
-  `UserDataStore` interface, keeping `InMemoryUserDataStore` (today's maps) as
+- **Storage seam:** Split `CollectOneBackend` into RPC handling plus a
+  `CollectOneStore` interface, keeping `InMemoryDataStore` (today's maps) as
   the default.
 - **Proto changes:** `upsert.trash_time` and `delete.trash_time` move surveys to
   Trash and restore them; add `trash_time` on `SurveyDef`/`SurveyOverview`;
@@ -923,7 +923,7 @@ CREATE TABLE ClientMutationWatermarks (
   migrations (proto bundle first), an emulator-backed test base, and seed
   loading from `UserDataSeed`.
 - **Spanner sync primitives:** Port `SyncLists` to Spanner (read-timestamp
-  tokens, pinned-snapshot query pages, epochs). Run `UserDataServerTest`,
+  tokens, pinned-snapshot query pages, epochs). Run `CollectOneServerTest`,
   `MutationIdempotencyTest`, and `RecordVersionTest` against both stores.
 - **Data plane:** `Entities`, `Submissions`, `MutateData` with create-vs-update
   authorization, plot locks, watermarks, and audit.
@@ -940,7 +940,7 @@ CREATE TABLE ClientMutationWatermarks (
 ### Status
 
 The storage seam, proto changes, and ID hygiene are done.
-`SpannerUserDataStore`, the service's only store (the in-memory store is now a
+`SpannerDataStore`, the service's only store (the in-memory store is now a
 test fake), implements the store interface on a subset of this schema
 (`server/src/main/resources/spanner/schema.sql`), and the
 backend tests run against it on the emulator. It differs from the design above

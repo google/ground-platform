@@ -40,7 +40,7 @@ import org.openforis.collectone.server.service.ServiceTestSeed.UNLISTED_ORGANIZA
 /** Behavior of the library RPCs ([LibraryServiceImpl]) on [ServiceTestSeed]. */
 open class LibraryServiceImplTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
-  protected open fun newBackend(seed: UserDataSeed): UserDataBackend = inMemoryBackend(seed)
+  protected open fun newBackend(seed: UserDataSeed): CollectOneBackend = inMemoryBackend(seed)
 
   private val backend by lazy { newBackend(ServiceTestSeed.seed) }
 

@@ -42,9 +42,9 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.server.app.DEFAULT_RPC_PARALLELISM
 import org.openforis.collectone.server.app.loadSeed
-import org.openforis.collectone.server.data.InMemoryUserDataStore
-import org.openforis.collectone.server.data.RendezvousUserDataStore
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.InMemoryDataStore
+import org.openforis.collectone.server.data.RendezvousDataStore
 
 /**
  * A client that retries a `Mutate*` request before the first attempt's response arrives sends the
@@ -55,21 +55,21 @@ import org.openforis.collectone.server.data.UserDataStore
  */
 open class ConcurrentMutationTest {
   /** A store loaded with the bundled sample seed; overridden to test other stores. */
-  protected open fun newStore(): UserDataStore = InMemoryUserDataStore(loadSeed(null))
+  protected open fun newStore(): CollectOneStore = InMemoryDataStore(loadSeed(null))
 
   private val store by lazy { newStore() }
 
   /** A backend over the store, for reading state before and after the concurrent requests. */
-  private val backend by lazy { UserDataBackend(store) }
+  private val backend by lazy { CollectOneBackend(store) }
 
   /**
    * Runs [ATTEMPTS] attempts of [request] at once, overlapping their store calls. Each attempt gets
    * its own thread, since the rendezvous blocks until all of them reach the store.
    */
   @OptIn(ExperimentalCoroutinesApi::class)
-  private suspend fun <R> concurrentAttempts(request: suspend UserDataBackend.() -> R): List<R> =
+  private suspend fun <R> concurrentAttempts(request: suspend CollectOneBackend.() -> R): List<R> =
     coroutineScope {
-      val racing = UserDataBackend(RendezvousUserDataStore(store, parties = ATTEMPTS))
+      val racing = CollectOneBackend(RendezvousDataStore(store, parties = ATTEMPTS))
       val lanes = Dispatchers.IO.limitedParallelism(ATTEMPTS)
       List(ATTEMPTS) { async(lanes) { racing.request() } }.awaitAll()
     }

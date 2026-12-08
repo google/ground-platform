@@ -29,20 +29,20 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.userdata.UserDataSeed
 
 /**
- * [UserDataWriter] that buffers Spanner mutations in a read-write transaction of
- * [SpannerUserDataStore]. Spanner applies buffered mutations only at commit, so reads in the same
- * block see the snapshot from before the block's writes.
+ * [CollectOneStoreWriter] that buffers Spanner mutations in a read-write transaction of
+ * [SpannerDataStore]. Spanner applies buffered mutations only at commit, so reads in the same block
+ * see the snapshot from before the block's writes.
  *
  * Writes of a survey and of its ACL are held back until [flush], which the store calls when the
  * block returns: both live in one `Surveys` row, and a new row must be inserted with its
  * definition, so they are merged into one mutation. Spanner may run the block again when the
  * transaction aborts, so each attempt gets a new writer.
  */
-internal class SpannerUserDataWriter(
+internal class SpannerDataWriter(
   private val tx: TransactionContext,
   override val now: Instant,
   seed: UserDataSeed,
-) : SpannerUserDataReader(tx, now, seed), UserDataWriter {
+) : SpannerDataReader(tx, now, seed), CollectOneStoreWriter {
 
   override fun putOrganization(organization: Organization) {
     val id = uuid(organization.organization_id)

@@ -42,7 +42,7 @@ import org.openforis.collectone.server.debug.SpannerDebug
 import org.openforis.collectone.server.debug.SpannerDebugWebService
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.messaging.MessageLogRecorder
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.web.BalloonAuthStore
 import org.openforis.collectone.server.web.BalloonAuthWebService
 import org.openforis.collectone.server.web.BalloonDraftStore
@@ -83,9 +83,9 @@ private const val LOCAL_MEDIA_REQUEST_TIMEOUT_MILLIS = 10 * 60 * 1000L
  * Up to `rpcParallelism` RPC handlers run at once in this instance (`RPC_PARALLELISM`). Stopping
  * the server cancels the handlers that are still running.
  */
-object UserDataServer {
+object CollectOneServer {
   fun create(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     port: Int,
     debugUiEnabled: Boolean = false,
     rpcRecorder: RpcCallRecorder = RpcCallRecorder(),
@@ -209,7 +209,7 @@ object UserDataServer {
 
   private fun registerBalloonServices(
     server: ServerBuilder,
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     authenticator: Authenticator,
     scope: CoroutineScope,
     publicWebUrl: String,

@@ -28,7 +28,7 @@ import org.openforis.collectone.core.geo.GeometryProtos
 import org.openforis.collectone.core.geo.io.GeoGeometry
 import org.openforis.collectone.core.geo.io.GeoJsonReader
 import org.openforis.collectone.core.mutation.SurveyMutations
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 
 private val instantComparator =
   Comparator<Instant?> { a, b ->
@@ -46,7 +46,7 @@ private val instantComparator =
  * and [acl]'s, so access changes also reach `ListSurveyOverviews` delta polls. A trashed survey's
  * overview is a tombstone (`state == DELETED`) carrying `trash_time`, so lists drop it.
  */
-internal fun UserDataReader.overviewOf(surveyDef: SurveyDef): SurveyOverview {
+internal fun CollectOneStoreReader.overviewOf(surveyDef: SurveyDef): SurveyOverview {
   val acl = acl(surveyDef.survey_id)
   val workingDef = workingCopy(surveyDef.survey_id)
   val effectiveFeatureDef =

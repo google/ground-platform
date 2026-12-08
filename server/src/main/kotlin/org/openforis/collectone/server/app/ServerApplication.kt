@@ -22,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.media.MediaStoreSelfCheck
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.slf4j.LoggerFactory
 
 private val logger = LoggerFactory.getLogger(ServerApplication::class.java)
@@ -47,7 +47,7 @@ constructor(
 
   /** The services behind the RPCs, over the database's store. */
   val backend =
-    UserDataBackend(
+    CollectOneBackend(
       database.store,
       topicNotifier = collaborators.topicNotifier,
       inviteNotifier = collaborators.inviteNotifier,
@@ -62,7 +62,7 @@ constructor(
   private val trashPurge = TrashPurgeJob(backend)
 
   private val server: Server =
-    UserDataServer.create(
+    CollectOneServer.create(
       backend,
       config.port,
       debugUiEnabled = config.debugUiEnabled,

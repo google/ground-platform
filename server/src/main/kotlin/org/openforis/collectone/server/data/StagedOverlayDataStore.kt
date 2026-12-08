@@ -31,33 +31,33 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 
 /**
- * [UserDataStore] wrapper for staged (`--no-traffic`) server revisions sharing a live Spanner
+ * [CollectOneStore] wrapper for staged (`--no-traffic`) server revisions sharing a live Spanner
  * database (`SEED_AREA_BACKFILL_ENABLED=false`).
  *
  * Any sample survey in [seed] not yet present in [primary] is served from an in-memory [overlay],
  * and writes targeting those staged seed surveys commit strictly in memory without mutating live
  * Spanner. When every seed survey already exists in [primary], [create] returns [primary] directly.
  */
-internal class StagedSeedOverlayUserDataStore
+internal class StagedOverlayDataStore
 private constructor(
-  private val primary: UserDataStore,
-  private val overlay: InMemoryUserDataStore,
+  private val primary: CollectOneStore,
+  private val overlay: InMemoryDataStore,
   private val overlayOrganizationIds: Set<String>,
   private val overlaySurveyIds: Set<String>,
   private val seedLaunchConfigsBySurveyId:
     Map<String, List<openforis.collectone.v1.survey.FormLaunchConfig>>,
-) : UserDataStore {
+) : CollectOneStore {
 
   override val dataEpoch: String
     get() = primary.dataEpoch
 
   override suspend fun watermark(): Instant = maxInstant(primary.watermark(), overlay.watermark())
 
-  override suspend fun <T> read(block: (UserDataReader) -> T): T = primary.read { p ->
+  override suspend fun <T> read(block: (CollectOneStoreReader) -> T): T = primary.read { p ->
     overlay.readSync { o -> block(MergedReader(p, o)) }
   }
 
-  override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> {
+  override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> {
     val primaryWatermark = primary.watermark()
     overlay.advanceClockAtLeast(primaryWatermark.epochSecond + 1L)
 
@@ -136,9 +136,9 @@ private constructor(
   }
 
   private abstract inner class BaseMergedReader(
-    protected val p: UserDataReader,
-    protected val o: UserDataReader,
-  ) : UserDataReader {
+    protected val p: CollectOneStoreReader,
+    protected val o: CollectOneStoreReader,
+  ) : CollectOneStoreReader {
     override val snapshotTimestamp: Instant = maxInstant(p.snapshotTimestamp, o.snapshotTimestamp)
 
     override fun organization(organizationId: String): Organization? =
@@ -208,8 +208,8 @@ private constructor(
   }
 
   private open inner class MergedReader(
-    p: UserDataReader,
-    o: UserDataReader,
+    p: CollectOneStoreReader,
+    o: CollectOneStoreReader,
   ) : BaseMergedReader(p, o) {
     override fun survey(surveyId: String): SurveyDef? =
       if (surveyId in overlaySurveyIds) o.survey(surveyId)
@@ -300,18 +300,18 @@ private constructor(
       }
 
   private class WriteStrategy(
-    val overlay: (UserDataWriter.() -> Unit) -> Unit,
-    val primary: (UserDataWriter.() -> Unit) -> Unit,
-    val user: (UserDataWriter.() -> Unit) -> Unit,
+    val overlay: (CollectOneStoreWriter.() -> Unit) -> Unit,
+    val primary: (CollectOneStoreWriter.() -> Unit) -> Unit,
+    val user: (CollectOneStoreWriter.() -> Unit) -> Unit,
   )
 
   private inner class OverlayRoutingWriter(
-    p: UserDataReader,
-    o: UserDataReader,
+    p: CollectOneStoreReader,
+    o: CollectOneStoreReader,
     override val now: Instant,
     private val strategy: WriteStrategy,
-  ) : MergedReader(p, o), UserDataWriter {
-    private fun route(toOverlay: Boolean, write: UserDataWriter.() -> Unit) {
+  ) : MergedReader(p, o), CollectOneStoreWriter {
+    private fun route(toOverlay: Boolean, write: CollectOneStoreWriter.() -> Unit) {
       if (toOverlay) strategy.overlay(write) else strategy.primary(write)
     }
 
@@ -356,7 +356,7 @@ private constructor(
   }
 
   companion object {
-    suspend fun create(primary: UserDataStore, seed: UserDataSeed): UserDataStore {
+    suspend fun create(primary: CollectOneStore, seed: UserDataSeed): CollectOneStore {
       val (missingOrgs, missingSeeds) =
         primary.read { r ->
           val orgs =
@@ -379,7 +379,7 @@ private constructor(
       }
       val primaryWatermark = primary.watermark()
       val overlay =
-        InMemoryUserDataStore(
+        InMemoryDataStore(
             UserDataSeed(
               organizations = seed.organizations,
               libraries = seed.libraries,
@@ -387,7 +387,7 @@ private constructor(
             )
           )
           .also { it.advanceClockAtLeast(primaryWatermark.epochSecond) }
-      return StagedSeedOverlayUserDataStore(
+      return StagedOverlayDataStore(
         primary = primary,
         overlay = overlay,
         overlayOrganizationIds = missingOrgs.map { it.organization_id }.toSet(),

@@ -24,7 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import org.openforis.collectone.server.debug.RpcCallRecorder.Companion.toJsonArrayString
 import org.openforis.collectone.server.messaging.MessageLogRecorder
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * HTTP endpoints for the Collect One RPC Debug Web UI:
@@ -33,7 +33,7 @@ import org.openforis.collectone.server.service.UserDataBackend
  * - `GET /debug/rpcs/stream`: Server-Sent Events stream of live RPC completions.
  * - `POST /debug/rpcs/clear`: Clears the in-memory RPC log.
  * - `POST /debug/reset`: Restores the store's initial data and clears the RPC log (development
- *   only; see `UserDataServer.create`).
+ *   only; see `CollectOneServer.create`).
  */
 object DebugWebService {
   private const val INDEX_RESOURCE = "/debug/index.html"
@@ -92,7 +92,7 @@ object DebugWebService {
    * in [scope], the dispatcher RPCs run on.
    */
   fun resetService(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     recorder: RpcCallRecorder,
     scope: CoroutineScope,
     messageLogRecorder: MessageLogRecorder? = null,

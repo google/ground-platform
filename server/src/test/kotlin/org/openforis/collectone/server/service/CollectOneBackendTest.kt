@@ -36,14 +36,14 @@ import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
 import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY_TITLE
 
 /**
- * Behavior of [UserDataBackend] itself on [ServiceTestSeed]: resetting to the seed, refusing sync
+ * Behavior of [CollectOneBackend] itself on [ServiceTestSeed]: resetting to the seed, refusing sync
  * tokens from another data epoch, and backfilling the seed's survey areas. The RPCs it delegates
  * are covered by the per-service tests ([SurveyServiceImplTest], [OrganizationServiceImplTest],
  * [LibraryServiceImplTest], [DataServiceImplTest]).
  */
-open class UserDataBackendTest {
+open class CollectOneBackendTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
-  protected open fun newBackend(seed: UserDataSeed): UserDataBackend = inMemoryBackend(seed)
+  protected open fun newBackend(seed: UserDataSeed): CollectOneBackend = inMemoryBackend(seed)
 
   private val backend by lazy { newBackend(ServiceTestSeed.seed) }
 

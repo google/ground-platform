@@ -24,7 +24,7 @@ import com.google.cloud.spanner.Statement
  * Rows of a survey's [table] filtered on the generated columns: [keyColumn] equal to [key] when it
  * isn't blank, and `IsDeleted` false unless [includeDeleted].
  */
-internal fun <T> SpannerUserDataReader.narrowed(
+internal fun <T> SpannerDataReader.narrowed(
   table: String,
   keyColumn: String,
   surveyId: String,
@@ -46,7 +46,7 @@ internal fun <T> SpannerUserDataReader.narrowed(
  * on `(SurveyId, CommitTs, <idColumn>)`. A UUID's string form orders like the UUID, so the
  * position's ID compares as a string.
  */
-internal fun <T> SpannerUserDataReader.changedAfter(
+internal fun <T> SpannerDataReader.changedAfter(
   table: String,
   idColumn: String,
   index: String,
@@ -68,14 +68,14 @@ internal fun <T> SpannerUserDataReader.changedAfter(
   return statement?.let { query(it, decode) }.orEmpty()
 }
 
-internal fun <T> SpannerUserDataReader.query(
+internal fun <T> SpannerDataReader.query(
   statement: Statement,
   decode: (ResultSet) -> T,
 ): List<T> =
   ctx.executeQuery(statement).use { rs -> buildList { while (rs.next()) add(decode(rs)) } }
 
 /** The single row matching [sql] with `@id` / `@id2` bound to UUID [ids], decoded. */
-internal fun <T> SpannerUserDataReader.one(
+internal fun <T> SpannerDataReader.one(
   sql: String,
   vararg ids: String,
   decode: (ResultSet) -> T,
@@ -84,7 +84,7 @@ internal fun <T> SpannerUserDataReader.one(
   return ctx.executeQuery(statement).use { if (it.next()) decode(it) else null }
 }
 
-internal fun <T> SpannerUserDataReader.all(
+internal fun <T> SpannerDataReader.all(
   sql: String,
   vararg ids: String,
   decode: (ResultSet) -> T,
@@ -96,7 +96,7 @@ internal fun <T> SpannerUserDataReader.all(
 }
 
 /** [sql] with its ID parameters bound, or null when an ID isn't a UUID (so nothing matches). */
-internal fun SpannerUserDataReader.bindIds(
+internal fun SpannerDataReader.bindIds(
   sql: String,
   ids: Array<out String>,
   bindOthers: Statement.Builder.() -> Unit = {},

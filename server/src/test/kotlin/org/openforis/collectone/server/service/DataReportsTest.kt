@@ -46,7 +46,7 @@ import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.media.LocalMediaStore
 import org.openforis.collectone.server.web.StatusMapper
 
@@ -57,7 +57,7 @@ import org.openforis.collectone.server.web.StatusMapper
  * administrator access.
  */
 class DataReportsTest {
-  private val backend = UserDataBackend(InMemoryUserDataStore(seed))
+  private val backend = CollectOneBackend(InMemoryDataStore(seed))
 
   private suspend fun <T> asCaller(caller: Caller, block: suspend () -> T): T =
     withContext(CallerElement(caller)) {
@@ -174,7 +174,7 @@ class DataReportsTest {
     val directory = Files.createTempDirectory("collect-one-media-rpcs")
     try {
       val media = LocalMediaStore(directory, "http://localhost:1")
-      val backend = UserDataBackend(InMemoryUserDataStore(seed), mediaStore = media)
+      val backend = CollectOneBackend(InMemoryDataStore(seed), mediaStore = media)
       val sha = "ab".repeat(32)
       val upload =
         PrepareMediaUploadRequest(

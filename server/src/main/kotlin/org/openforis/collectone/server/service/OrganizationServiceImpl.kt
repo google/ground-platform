@@ -32,10 +32,10 @@ import openforis.collectone.v1.survey.SearchOrganizationsResponse
 import org.openforis.collectone.core.mutation.OrganizationMutations
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
-import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.messaging.InviteNotifier
 import org.openforis.collectone.server.messaging.OrganizationInviteNotification
 import org.openforis.collectone.server.web.invalidArgument
@@ -43,7 +43,7 @@ import org.openforis.collectone.server.web.permissionDenied
 
 /** `OrganizationService`: the organization directory, memberships, and organization invitations. */
 internal class OrganizationServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val syncLists: SyncLists,
   private val inviteNotifier: InviteNotifier,
 ) : OrganizationServiceServer {

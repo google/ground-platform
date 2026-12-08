@@ -14,7 +14,7 @@
 package org.openforis.collectone.server.service
 
 import org.openforis.collectone.server.app.loadSeed
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.data.TestSpannerEmulator
 
 /**
@@ -24,7 +24,7 @@ import org.openforis.collectone.server.data.TestSpannerEmulator
 const val SPANNER_TAG = "spanner"
 
 /**
- * A backend over an [InMemoryUserDataStore] loaded with the bundled sample seed, for unit tests
- * that don't need Spanner.
+ * A backend over an [InMemoryDataStore] loaded with the bundled sample seed, for unit tests that
+ * don't need Spanner.
  */
-fun sampleBackend(): UserDataBackend = UserDataBackend(InMemoryUserDataStore(loadSeed(null)))
+fun sampleBackend(): CollectOneBackend = CollectOneBackend(InMemoryDataStore(loadSeed(null)))

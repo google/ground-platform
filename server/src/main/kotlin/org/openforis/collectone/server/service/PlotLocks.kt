@@ -21,7 +21,7 @@ import openforis.collectone.v1.data.ReleasePlotLockRequest
 import openforis.collectone.v1.data.ReleasePlotLockResponse
 import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.server.auth.currentCaller
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 
 /**
@@ -32,7 +32,7 @@ import org.openforis.collectone.server.messaging.SurveyTopicNotifier
  * change tickles the survey's entities topic so clients sync it promptly.
  */
 internal class PlotLocks(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val topicNotifier: SurveyTopicNotifier,
 ) {
   suspend fun acquire(request: AcquirePlotLockRequest): AcquirePlotLockResponse {

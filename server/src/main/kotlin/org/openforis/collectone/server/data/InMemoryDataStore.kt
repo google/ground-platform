@@ -32,15 +32,15 @@ import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 
 /**
- * In-memory [UserDataStore] initialized from [seed], used by unit tests (without Spanner) and by
- * [StagedSeedOverlayUserDataStore] for non-mutating staged previews. `UserDataStoreContractTest`
- * checks that it behaves like [SpannerUserDataStore], the service's persistent store.
+ * In-memory [CollectOneStore] initialized from [seed], used by unit tests (without Spanner) and by
+ * [StagedOverlayDataStore] for non-mutating staged previews. `CollectOneStoreContractTest` checks
+ * that it behaves like [SpannerDataStore], the service's persistent store.
  *
  * Commit timestamps come from a logical clock that advances one second per write, starting after
  * the latest timestamp in [seed]. Reads, writes, and resets run one at a time (like Spanner's
  * serializable transactions), so concurrent requests see each other's writes whole or not at all.
  */
-class InMemoryUserDataStore(private val seed: UserDataSeed = UserDataSeed()) : UserDataStore {
+class InMemoryDataStore(private val seed: UserDataSeed = UserDataSeed()) : CollectOneStore {
   private var epochSecond: Long = INITIAL_EPOCH_SECOND
 
   override var dataEpoch: String = newDataEpoch()
@@ -79,14 +79,15 @@ class InMemoryUserDataStore(private val seed: UserDataSeed = UserDataSeed()) : U
 
   private fun latestCommit(): Instant = Instant.ofEpochSecond(epochSecond, 0L)
 
-  override suspend fun <T> read(block: (UserDataReader) -> T): T = readSync(block)
+  override suspend fun <T> read(block: (CollectOneStoreReader) -> T): T = readSync(block)
 
-  internal fun <T> readSync(block: (UserDataReader) -> T): T =
+  internal fun <T> readSync(block: (CollectOneStoreReader) -> T): T =
     synchronized(this) { block(Reader()) }
 
-  override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> = writeSync(block)
+  override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> =
+    writeSync(block)
 
-  internal fun <T> writeSync(block: (UserDataWriter) -> T): Committed<T> =
+  internal fun <T> writeSync(block: (CollectOneStoreWriter) -> T): Committed<T> =
     synchronized(this) {
       val commitTimestamp = Instant.ofEpochSecond(epochSecond + 1L, 0L)
       val writer = Writer(commitTimestamp)
@@ -157,7 +158,7 @@ class InMemoryUserDataStore(private val seed: UserDataSeed = UserDataSeed()) : U
       maxOf(INITIAL_EPOCH_SECOND, timestamps.maxOfOrNull { it?.epochSecond ?: 0L } ?: 0L)
   }
 
-  private abstract inner class BaseReader : UserDataReader {
+  private abstract inner class BaseReader : CollectOneStoreReader {
     override val snapshotTimestamp: Instant = latestCommit()
 
     override fun organization(organizationId: String) = organizations[organizationId]
@@ -285,7 +286,7 @@ class InMemoryUserDataStore(private val seed: UserDataSeed = UserDataSeed()) : U
   }
 
   /** Reads committed data and buffers writes, applied in order once the block returns. */
-  private inner class Writer(override val now: Instant) : Reader(), UserDataWriter {
+  private inner class Writer(override val now: Instant) : Reader(), CollectOneStoreWriter {
     val writes = mutableListOf<(Instant) -> Unit>()
 
     override fun putOrganization(organization: Organization) {

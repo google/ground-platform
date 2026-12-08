@@ -63,7 +63,7 @@ import org.openforis.collectone.server.service.ServiceTestSeed.SURVEY
  */
 open class DataServiceImplTest {
   /** A backend loaded with [seed]; overridden to test other stores. */
-  protected open fun newBackend(seed: UserDataSeed): UserDataBackend = inMemoryBackend(seed)
+  protected open fun newBackend(seed: UserDataSeed): CollectOneBackend = inMemoryBackend(seed)
 
   private val backend by lazy { newBackend(ServiceTestSeed.seed) }
 

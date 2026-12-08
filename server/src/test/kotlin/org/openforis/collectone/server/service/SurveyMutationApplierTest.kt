@@ -49,7 +49,7 @@ import openforis.collectone.v1.survey.SurveyState
 import openforis.collectone.v1.userdata.SurveySeed
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.auth.Caller
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.data.UserAccount
 import org.openforis.collectone.server.web.FailedPreconditionException
 
@@ -76,9 +76,9 @@ private val DEFAULT_CALLER =
 private fun newStore(
   surveys: List<SurveySeed> = emptyList(),
   organizations: List<Organization> = emptyList(),
-) = InMemoryUserDataStore(UserDataSeed(surveys = surveys, organizations = organizations))
+) = InMemoryDataStore(UserDataSeed(surveys = surveys, organizations = organizations))
 
-private suspend fun InMemoryUserDataStore.applyMutations(
+private suspend fun InMemoryDataStore.applyMutations(
   vararg mutations: SurveyMutation,
   id: String = SURVEY_ID,
   workingCopy: Boolean = false,
@@ -157,7 +157,7 @@ private fun pendingInvite(email: String, role: Role = Role.DATA_COLLECTOR, token
     invite_token = token,
   )
 
-/** Direct unit tests for [SurveyMutationApplier] against [InMemoryUserDataStore]. */
+/** Direct unit tests for [SurveyMutationApplier] against [InMemoryDataStore]. */
 class SurveyMutationApplierTest {
 
   @Test

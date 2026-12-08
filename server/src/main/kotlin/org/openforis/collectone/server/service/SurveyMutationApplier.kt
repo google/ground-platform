@@ -22,7 +22,7 @@ import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.mutation.SurveyMutations
 import org.openforis.collectone.server.auth.Caller
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.messaging.SurveyInviteNotification
 
 /** What one `MutateSurvey` request wrote, and what to tell others about it. */
@@ -49,7 +49,7 @@ internal data class AppliedSurveyMutations(
  * Field and snapshot mutations apply to the revision selected by `request.working_copy`.
  */
 internal class SurveyMutationApplier(
-  private val tx: UserDataWriter,
+  private val tx: CollectOneStoreWriter,
   private val request: MutateSurveyRequest,
   private val caller: Caller?,
   private val toApply: List<SurveyMutation>,

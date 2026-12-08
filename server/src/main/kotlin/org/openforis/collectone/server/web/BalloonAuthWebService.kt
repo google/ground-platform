@@ -29,7 +29,7 @@ import java.util.concurrent.CompletionException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import org.openforis.collectone.server.auth.Authenticator
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * HTTP JSON endpoints backing zero-credential KML balloons:
@@ -46,7 +46,7 @@ object BalloonAuthWebService {
     )
 
   fun completeService(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     authenticator: Authenticator,
     authStore: BalloonAuthStore,
     scope: CoroutineScope,

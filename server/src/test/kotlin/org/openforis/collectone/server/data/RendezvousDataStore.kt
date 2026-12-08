@@ -25,8 +25,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * It exposes check-then-act races that a serialized server hides: a request that decides what to
  * write from a read outside its write transaction acts on data another request is about to change.
  */
-class RendezvousUserDataStore(private val delegate: UserDataStore, private val parties: Int) :
-  UserDataStore by delegate {
+class RendezvousDataStore(private val delegate: CollectOneStore, private val parties: Int) :
+  CollectOneStore by delegate {
   private val calls = AtomicInteger()
   private val arrivals = CountDownLatch(parties)
 
@@ -38,12 +38,12 @@ class RendezvousUserDataStore(private val delegate: UserDataStore, private val p
     }
   }
 
-  override suspend fun <T> read(block: (UserDataReader) -> T): T {
+  override suspend fun <T> read(block: (CollectOneStoreReader) -> T): T {
     rendezvous()
     return delegate.read(block)
   }
 
-  override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> {
+  override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> {
     rendezvous()
     return delegate.write(block)
   }

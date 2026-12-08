@@ -175,8 +175,8 @@ script needs Bash, and Docker on platforms other than Linux x86_64. Backend-only
 developers can pass `-Pcollectone.serverOnly=true` to run the server's tests
 without an Android SDK.
 
-Unit tests use an in-memory fake store (`InMemoryUserDataStore`);
-`UserDataStoreContractTest` checks that it behaves like the Spanner store, and
+Unit tests use an in-memory fake store (`InMemoryDataStore`);
+`CollectOneStoreContractTest` checks that it behaves like the Spanner store, and
 the backend tests also run on Spanner.
 
 `./gradlew :server:loadTest` runs `LocalLoadTest` against the local Spanner

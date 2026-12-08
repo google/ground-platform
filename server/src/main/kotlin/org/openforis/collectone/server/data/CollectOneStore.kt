@@ -31,7 +31,7 @@ import openforis.collectone.v1.survey.SurveyDef
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 
 /**
- * Storage behind the user data RPCs (`UserDataBackend`). The backend owns the business rules
+ * Storage behind the user data RPCs (`CollectOneBackend`). The backend owns the business rules
  * (validation, patches, versions, sync paging); a store only reads and writes records atomically.
  *
  * The contract is shaped for Cloud Spanner (`docs/technical/backend/spanner-schema.md`):
@@ -46,7 +46,7 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
  * the threads that serve RPCs. Blocks themselves don't suspend: they run inside the transaction,
  * which may run them more than once.
  */
-interface UserDataStore {
+interface CollectOneStore {
   /**
    * Random identifier of the current data. Sync tokens carry it, so tokens issued before the data
    * was reset are rejected and clients run a full sync.
@@ -57,14 +57,14 @@ interface UserDataStore {
   suspend fun watermark(): Instant
 
   /** Runs [block] on a consistent snapshot. */
-  suspend fun <T> read(block: (UserDataReader) -> T): T
+  suspend fun <T> read(block: (CollectOneStoreReader) -> T): T
 
   /**
    * Runs [block] in one atomic transaction and commits its writes, or none of them if it throws.
    * Implementations may run [block] more than once (for example when Spanner aborts a transaction),
    * so it must not have side effects outside the transaction.
    */
-  suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T>
+  suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T>
 
   /** Replaces all data with the initial data and starts a new [dataEpoch]. */
   suspend fun reset()
@@ -93,11 +93,11 @@ data class UserAccount(
   val createTime: Instant? = null,
 )
 
-/** The value a [UserDataStore.write] block returned, and the transaction's commit timestamp. */
+/** The value a [CollectOneStore.write] block returned, and the transaction's commit timestamp. */
 data class Committed<T>(val value: T, val commitTimestamp: Instant)
 
 /** Reads records. Lists are in insertion order unless noted. */
-interface UserDataReader {
+interface CollectOneStoreReader {
   /**
    * When this snapshot was taken: every write committed at or before it is visible, and every later
    * write commits after it. Query-mode sync tokens start here, so no change is skipped.
@@ -237,7 +237,7 @@ interface UserDataReader {
  * Reads (as of the transaction start) and buffers writes. Written records get the transaction's
  * commit timestamp; a `put` replaces the whole record.
  */
-interface UserDataWriter : UserDataReader {
+interface CollectOneStoreWriter : CollectOneStoreReader {
   /**
    * The time of this write, for time-based rules such as plot lock leases. It isn't the commit
    * timestamp, which only exists once the transaction commits ([Committed.commitTimestamp]).

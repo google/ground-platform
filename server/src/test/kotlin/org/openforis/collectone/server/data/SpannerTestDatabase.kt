@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.app.loadSeed
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * The Spanner emulator the `spanner`-tagged tests (`./gradlew spannerTest`) run against: the one at
@@ -113,14 +113,14 @@ object SpannerTestDatabase {
     )
 
   /** A store on the shared database, reset to [seed]. */
-  fun store(seed: UserDataSeed = UserDataSeed()): SpannerUserDataStore =
-    SpannerUserDataStore(connection.databaseClient, seed).also { runBlocking { it.reset() } }
+  fun store(seed: UserDataSeed = UserDataSeed()): SpannerDataStore =
+    SpannerDataStore(connection.databaseClient, seed).also { runBlocking { it.reset() } }
 
   /** A backend over [store] loaded with the bundled sample seed. */
-  fun sampleBackend(): UserDataBackend = UserDataBackend(store(loadSeed(null)))
+  fun sampleBackend(): CollectOneBackend = CollectOneBackend(store(loadSeed(null)))
 
   /** A backend over [store] loaded with [seed]. */
-  fun backend(seed: UserDataSeed): UserDataBackend = UserDataBackend(store(seed))
+  fun backend(seed: UserDataSeed): CollectOneBackend = CollectOneBackend(store(seed))
 
   private fun openDatabase(): SpannerConnection {
     val settings =

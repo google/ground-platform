@@ -48,7 +48,7 @@ class RpcParallelismSettingTest {
   @Test
   fun server_rejectsAParallelismOutOfRange() {
     assertFailsWith<IllegalArgumentException> {
-      UserDataServer.create(sampleBackend(), port = 0, rpcParallelism = 0)
+      CollectOneServer.create(sampleBackend(), port = 0, rpcParallelism = 0)
     }
   }
 }

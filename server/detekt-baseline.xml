@@ -6,7 +6,7 @@
     <ID>TooGenericExceptionCaught:EarthEngineValueClient.kt$GoogleEarthEngineValueFetcher$e: Exception</ID>
     <ID>TooGenericExceptionCaught:EmailSender.kt$BrevoHttpEmailSender$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WireGrpcBindings.kt$WireGrpcBindings$e: Throwable</ID>
-    <ID>TooManyFunctions:SpannerUserDataReader.kt$SpannerUserDataReader : UserDataReader</ID>
-    <ID>TooManyFunctions:UserDataStore.kt$UserDataReader</ID>
+    <ID>TooManyFunctions:SpannerDataReader.kt$SpannerDataReader : CollectOneStoreReader</ID>
+    <ID>TooManyFunctions:CollectOneStore.kt$CollectOneStoreReader</ID>
   </CurrentIssues>
 </SmellBaseline>

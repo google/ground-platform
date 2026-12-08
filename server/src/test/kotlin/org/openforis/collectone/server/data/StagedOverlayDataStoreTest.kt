@@ -27,9 +27,9 @@ import openforis.collectone.v1.data.SubmissionMutation
 import openforis.collectone.v1.data.SubmissionRecord
 import openforis.collectone.v1.userdata.UserDataSeed
 import org.openforis.collectone.server.app.loadSeed
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
-class StagedSeedOverlayUserDataStoreTest {
+class StagedOverlayDataStoreTest {
   private val fullSeed: UserDataSeed = loadSeed(null)
   private val earthSurveyId = "00000037-7e4a-5b2c-9d18-3f8a61c4e902"
 
@@ -38,17 +38,17 @@ class StagedSeedOverlayUserDataStoreTest {
     val primarySeed =
       fullSeed.copy(surveys = fullSeed.surveys.filterNot { it.survey?.survey_id == earthSurveyId })
     var primaryWriteCalls = 0
-    val basePrimary = InMemoryUserDataStore(primarySeed)
+    val basePrimary = InMemoryDataStore(primarySeed)
     val countingPrimary =
-      object : UserDataStore by basePrimary {
-        override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> {
+      object : CollectOneStore by basePrimary {
+        override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> {
           primaryWriteCalls++
           return basePrimary.write(block)
         }
       }
 
-    val store = StagedSeedOverlayUserDataStore.create(primary = countingPrimary, seed = fullSeed)
-    val backend = UserDataBackend(store)
+    val store = StagedOverlayDataStore.create(primary = countingPrimary, seed = fullSeed)
+    val backend = CollectOneBackend(store)
 
     // Missing seed survey is visible through the overlay while absent from primary.
     assertNull(basePrimary.read { it.survey(earthSurveyId) })
@@ -120,8 +120,8 @@ class StagedSeedOverlayUserDataStoreTest {
         organizations = fullSeed.organizations.filterNot { it.organization_id == templateOrgId },
         surveys = fullSeed.surveys.filterNot { it.survey?.organization_id == templateOrgId },
       )
-    val basePrimary = InMemoryUserDataStore(primarySeed)
-    val store = StagedSeedOverlayUserDataStore.create(primary = basePrimary, seed = fullSeed)
+    val basePrimary = InMemoryDataStore(primarySeed)
+    val store = StagedOverlayDataStore.create(primary = basePrimary, seed = fullSeed)
 
     assertNull(basePrimary.read { it.organization(templateOrgId) })
     val overlaidOrg = assertNotNull(store.read { it.organization(templateOrgId) })
@@ -144,16 +144,16 @@ class StagedSeedOverlayUserDataStoreTest {
       fullSeed.copy(surveys = fullSeed.surveys.filterNot { it.survey?.survey_id == earthSurveyId })
     val primarySurveyId = assertNotNull(primarySeed.surveys.first().survey?.survey_id)
     var primaryWriteCalls = 0
-    val basePrimary = InMemoryUserDataStore(primarySeed)
+    val basePrimary = InMemoryDataStore(primarySeed)
     val countingPrimary =
-      object : UserDataStore by basePrimary {
-        override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> {
+      object : CollectOneStore by basePrimary {
+        override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> {
           primaryWriteCalls++
           return basePrimary.write(block)
         }
       }
 
-    val store = StagedSeedOverlayUserDataStore.create(primary = countingPrimary, seed = fullSeed)
+    val store = StagedOverlayDataStore.create(primary = countingPrimary, seed = fullSeed)
     val original = assertNotNull(basePrimary.read { it.survey(primarySurveyId) })
 
     store.write { tx -> tx.putSurvey(original.copy(title = "Updated Primary Title")) }

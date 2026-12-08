@@ -20,8 +20,8 @@ import openforis.collectone.v1.data.Geometry
 import openforis.collectone.v1.forms.TypedValue
 import openforis.collectone.v1.survey.SurveyState
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.server.data.UserDataStore
-import org.openforis.collectone.server.data.UserDataWriter
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.CollectOneStoreWriter
 import org.openforis.collectone.server.geo.NoopWhispClient
 import org.openforis.collectone.server.geo.WhispClient
 import org.openforis.collectone.server.messaging.NoopSurveyTopicNotifier
@@ -64,7 +64,7 @@ object NoopEntityEnricher : EntityEnricher {
  * and include the Whisp properties in CSV, GeoJSON, and KML exports.
  */
 class WhispEntityEnricher(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val whispClient: WhispClient = NoopWhispClient,
   private val topicNotifier: SurveyTopicNotifier = NoopSurveyTopicNotifier,
   private val prefix: String = DEFAULT_PREFIX,
@@ -124,7 +124,7 @@ class WhispEntityEnricher(
   }
 
   private fun applyEnrichmentInTx(
-    tx: UserDataWriter,
+    tx: CollectOneStoreWriter,
     candidate: EntityEnrichmentCandidate,
     rawProps: Map<String, String>,
   ): Boolean {

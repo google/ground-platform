@@ -17,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import org.openforis.collectone.server.auth.EmailPasslist
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.messaging.BrevoHttpEmailSender
 import org.openforis.collectone.server.messaging.LoggingEmailSender
 import org.openforis.collectone.server.messaging.NoopSurveyTopicNotifier
@@ -28,7 +28,7 @@ import org.openforis.collectone.server.service.WhispEntityEnricher
 
 /** Which collaborators the configuration selects. */
 class ServerCollaboratorsTest {
-  private val store = InMemoryUserDataStore()
+  private val store = InMemoryDataStore()
 
   private fun config(vararg env: Pair<String, String>) = ServerConfig.from(mapOf(*env)::get)
 

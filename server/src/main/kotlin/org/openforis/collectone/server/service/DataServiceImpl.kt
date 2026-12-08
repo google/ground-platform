@@ -48,10 +48,10 @@ import org.openforis.collectone.core.access.SurveyRole
 import org.openforis.collectone.core.sync.EntityFieldMask
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.currentCaller
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.data.ListParams
 import org.openforis.collectone.server.data.SyncListSpec
 import org.openforis.collectone.server.data.SyncLists
-import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.data.changedAfter
 import org.openforis.collectone.server.media.MediaStore
 import org.openforis.collectone.server.media.MediaTransfers
@@ -63,7 +63,7 @@ import org.openforis.collectone.server.messaging.SurveyTopicNotifier
  * are in [PlotLocks] and the reporting RPCs in [DataReports].
  */
 internal class DataServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val syncLists: SyncLists,
   private val topicNotifier: SurveyTopicNotifier,
   private val entityEnricher: EntityEnricher = NoopEntityEnricher,

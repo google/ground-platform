@@ -23,16 +23,16 @@ import kotlinx.coroutines.test.runTest
 import openforis.collectone.v1.survey.MutateSurveyRequest
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
-import org.openforis.collectone.server.data.InMemoryUserDataStore
-import org.openforis.collectone.server.data.UserDataStore
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.InMemoryDataStore
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.sampleBackend
 
 /** The purge of trashed surveys once their retention has passed. */
 class TrashPurgeJobTest {
   private val backend = sampleBackend()
 
-  private suspend fun UserDataBackend.trash(surveyId: String) {
+  private suspend fun CollectOneBackend.trash(surveyId: String) {
     MutateSurvey(
       MutateSurveyRequest(
         survey_id = surveyId,
@@ -71,12 +71,12 @@ class TrashPurgeJobTest {
   fun aScheduledRun_thatFails_reportsTheFailure_andDoesNotThrow() {
     val failure = IllegalStateException("The store is unavailable")
     val failingStore =
-      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
+      object : CollectOneStore by InMemoryDataStore(loadSeed(null)) {
         override suspend fun watermark(): Instant = throw failure
       }
     val reported = mutableListOf<Throwable>()
 
-    TrashPurgeJob(UserDataBackend(failingStore), onFailure = { reported += it }).use {
+    TrashPurgeJob(CollectOneBackend(failingStore), onFailure = { reported += it }).use {
       it.runScheduledPurge()
     }
 
@@ -86,21 +86,21 @@ class TrashPurgeJobTest {
   @Test
   fun aScheduledRun_thatFails_withDefaultHandler_logsAndDoesNotThrow() {
     val failingStore =
-      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
+      object : CollectOneStore by InMemoryDataStore(loadSeed(null)) {
         override suspend fun watermark(): Instant = error("The store is unavailable")
       }
 
-    TrashPurgeJob(UserDataBackend(failingStore)).use { it.runScheduledPurge() }
+    TrashPurgeJob(CollectOneBackend(failingStore)).use { it.runScheduledPurge() }
   }
 
   @Test
   fun aScheduledRun_thatFailsAfterClose_isNotReported() {
     val failingStore =
-      object : UserDataStore by InMemoryUserDataStore(loadSeed(null)) {
+      object : CollectOneStore by InMemoryDataStore(loadSeed(null)) {
         override suspend fun watermark(): Instant = error("Interrupted during shutdown")
       }
     val reported = mutableListOf<Throwable>()
-    val job = TrashPurgeJob(UserDataBackend(failingStore), onFailure = { reported += it })
+    val job = TrashPurgeJob(CollectOneBackend(failingStore), onFailure = { reported += it })
     job.close()
 
     job.runScheduledPurge()

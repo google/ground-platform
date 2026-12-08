@@ -30,10 +30,10 @@ import org.openforis.collectone.core.geo.io.KmlBalloonWriter
 import org.openforis.collectone.core.sync.ListBackedSyncService
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.server.auth.Caller
-import org.openforis.collectone.server.data.SpannerUserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
+import org.openforis.collectone.server.data.SpannerDataStore
 import org.openforis.collectone.server.data.SyncLists
 import org.openforis.collectone.server.data.UserAccount
-import org.openforis.collectone.server.data.UserDataStore
 import org.openforis.collectone.server.geo.EarthEngineTileClient
 import org.openforis.collectone.server.geo.EarthEngineValueClient
 import org.openforis.collectone.server.geo.ImageryAnalytics
@@ -45,12 +45,12 @@ import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.server.web.StatusMapper
 
 /**
- * The Collect One RPC services over a [UserDataStore]: one implementation per gRPC service
+ * The Collect One RPC services over a [CollectOneStore]: one implementation per gRPC service
  * ([SurveyServiceImpl], [OrganizationServiceImpl], [LibraryServiceImpl], [DataServiceImpl], and
  * [GeoDataServiceImpl]) plus `SyncChanges` ([ListBackedSyncService]) over them, and the operations
  * that span services (caller registration, reset, the Trash purge, and the seed survey area
- * backfill). The services own the business rules; the store ([SpannerUserDataStore]) reads and
- * writes records atomically.
+ * backfill). The services own the business rules; the store ([SpannerDataStore]) reads and writes
+ * records atomically.
  *
  * Implements the server-side contract defined in `docs/technical/sync-engine.md`:
  * - Monotonically increasing authoritative `commit_timestamp` assigned to every initial record and
@@ -63,7 +63,7 @@ import org.openforis.collectone.server.web.StatusMapper
  *   ([SyncLists]). Delta mode returns every record in scope committed after the token, ordered by
  *   `(commit_timestamp, id)` and including tombstones; query mode filters, sorts, and pages a
  *   snapshot and ends with a `next_sync_token` for the scope. Tokens are bound to the store's data
- *   epoch ([UserDataStore.dataEpoch]), so tokens from before a reset fail with
+ *   epoch ([CollectOneStore.dataEpoch]), so tokens from before a reset fail with
  *   `FAILED_PRECONDITION` and clients run a full sync.
  * - `SyncChanges`, which answers several sync scopes in one call with the same handlers and tokens
  *   as the `List*` RPCs ([ListBackedSyncService]).
@@ -80,9 +80,9 @@ import org.openforis.collectone.server.web.StatusMapper
  * - Atomic `Mutate*` requests: a request that fails leaves no partial changes.
  * - 5-minute cooperative plot locks.
  */
-class UserDataBackend
+class CollectOneBackend
 private constructor(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val collaborators: Collaborators,
   surveys: SurveyServiceImpl,
   organizations: OrganizationServiceImpl,
@@ -114,7 +114,7 @@ private constructor(
   )
 
   constructor(
-    store: UserDataStore,
+    store: CollectOneStore,
     topicNotifier: SurveyTopicNotifier = NoopSurveyTopicNotifier,
     inviteNotifier: InviteNotifier = NoopInviteNotifier,
     earthEngineTileClient: EarthEngineTileClient = EarthEngineTileClient.fake(),
@@ -135,7 +135,7 @@ private constructor(
   )
 
   private constructor(
-    store: UserDataStore,
+    store: CollectOneStore,
     collaborators: Collaborators,
     earthEngineTileClient: EarthEngineTileClient,
     imageryAnalytics: ImageryAnalytics,

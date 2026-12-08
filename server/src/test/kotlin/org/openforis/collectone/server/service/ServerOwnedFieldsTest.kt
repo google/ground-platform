@@ -41,11 +41,11 @@ import org.openforis.collectone.server.auth.CallerElement
  */
 open class ServerOwnedFieldsTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
-  protected open fun newBackend(): UserDataBackend = sampleBackend()
+  protected open fun newBackend(): CollectOneBackend = sampleBackend()
 
   private val backend by lazy { newBackend() }
 
-  private suspend fun <T> asCaller(caller: Caller, block: suspend UserDataBackend.() -> T): T =
+  private suspend fun <T> asCaller(caller: Caller, block: suspend CollectOneBackend.() -> T): T =
     withContext(CallerElement(caller)) {
       backend.registerCaller(caller)
       backend.block()
@@ -231,7 +231,9 @@ open class ServerOwnedFieldsTest {
   private suspend fun mutateSubmission(upsert: SubmissionRecord): SubmissionRecord =
     asCaller(COLLECTOR) { mutateSubmission(upsert) }
 
-  private suspend fun UserDataBackend.mutateSubmission(upsert: SubmissionRecord): SubmissionRecord =
+  private suspend fun CollectOneBackend.mutateSubmission(
+    upsert: SubmissionRecord
+  ): SubmissionRecord =
     MutateData(
         MutateDataRequest(
           survey_id = KENYA,

@@ -30,7 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import org.openforis.collectone.core.geo.io.GoogleEarthDeepLinks
 import org.openforis.collectone.core.geo.io.KmlBalloonWriter
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 /**
  * Serves live OGC KML 2.2 documents (`GET /kml/surveys/:surveyId`) so Google Earth Web can open a
@@ -43,7 +43,7 @@ object KmlExportWebService {
   private val KML_MEDIA_TYPE: MediaType = MediaType.parse(KmlBalloonWriter.KML_MIME)
 
   fun service(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     scope: CoroutineScope,
     defaultBalloonUrl: String = "",
   ): HttpService = HttpService { ctx, req ->

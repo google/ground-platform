@@ -39,20 +39,20 @@ import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.userdata.UserDataSeed
 
 /**
- * [UserDataReader] over one Spanner read context of [SpannerUserDataStore]: a strong read-only
- * transaction for reads, or the read-write transaction itself for writes ([SpannerUserDataWriter]),
- * so the reads of a write block run in (and lock rows for) that transaction.
+ * [CollectOneStoreReader] over one Spanner read context of [SpannerDataStore]: a strong read-only
+ * transaction for reads, or the read-write transaction itself for writes ([SpannerDataWriter]), so
+ * the reads of a write block run in (and lock rows for) that transaction.
  *
  * Records are `PROTO` columns decoded with Wire, with `commit_timestamp` taken from the row's
  * `CommitTs` column rather than the stored message. Lookups by an ID that isn't a UUID find nothing
  * instead of failing, since every key column is a UUID. Places and mutation log examples come from
  * [seed], not Spanner.
  */
-internal open class SpannerUserDataReader(
+internal open class SpannerDataReader(
   internal val ctx: ReadContext,
   override val snapshotTimestamp: Instant,
   private val seed: UserDataSeed,
-) : UserDataReader {
+) : CollectOneStoreReader {
   override fun organization(organizationId: String) =
     one("SELECT Record, CommitTs FROM Organizations WHERE OrganizationId = @id", organizationId) {
       decode(Organization.ADAPTER, it)

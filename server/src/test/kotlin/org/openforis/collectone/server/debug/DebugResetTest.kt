@@ -25,10 +25,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.service.sampleBackend
 
-/** Verifies `POST /debug/reset` on [UserDataServer]. */
+/** Verifies `POST /debug/reset` on [CollectOneServer]. */
 class DebugResetTest {
   private val httpClient = HttpClient.newHttpClient()
   private val recorder = RpcCallRecorder()
@@ -38,7 +38,7 @@ class DebugResetTest {
 
   private fun start(dataResetEnabled: Boolean) {
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         debugUiEnabled = true,

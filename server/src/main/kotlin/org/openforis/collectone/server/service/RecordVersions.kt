@@ -13,7 +13,7 @@
  */
 package org.openforis.collectone.server.service
 
-import org.openforis.collectone.server.data.UserDataReader
+import org.openforis.collectone.server.data.CollectOneStoreReader
 import org.openforis.collectone.server.web.FailedPreconditionException
 import org.openforis.collectone.server.web.checkPrecondition
 
@@ -40,7 +40,7 @@ internal fun checkBaseVersion(baseVersion: String, currentVersion: String?, what
  * The next shared record version of survey [surveyId]: one more than the highest version on its
  * saved revision, working copy, and ACL (`SurveyDef.record_version`).
  */
-internal fun UserDataReader.nextSurveyRecordVersion(surveyId: String): Long =
+internal fun CollectOneStoreReader.nextSurveyRecordVersion(surveyId: String): Long =
   maxOf(
     survey(surveyId)?.record_version ?: 0L,
     workingCopy(surveyId)?.record_version ?: 0L,

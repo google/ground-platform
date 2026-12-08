@@ -35,7 +35,7 @@ import org.openforis.collectone.core.library.TemplateVersioning
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 
 /**
- * [UserDataStore] backed by Cloud Spanner (the emulator in development), with the schema in
+ * [CollectOneStore] backed by Cloud Spanner (the emulator in development), with the schema in
  * `src/main/resources/spanner/schema.sql` (apply it with [SpannerSchema.apply]).
  *
  * Records are stored as `PROTO` columns encoded with Wire; their `commit_timestamp` comes from the
@@ -52,11 +52,11 @@ import org.openforis.collectone.core.version.MobileClientVersionPolicy
  * The Spanner client blocks, so every call runs on [ioDispatcher] (by default [Dispatchers.IO]),
  * keeping it off the threads that serve RPCs.
  */
-class SpannerUserDataStore(
+class SpannerDataStore(
   private val client: DatabaseClient,
   private val seed: UserDataSeed = UserDataSeed(),
   private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : UserDataStore {
+) : CollectOneStore {
 
   override val dataEpoch: String
     get() =
@@ -73,23 +73,23 @@ class SpannerUserDataStore(
       }
     }
 
-  override suspend fun <T> read(block: (UserDataReader) -> T): T =
+  override suspend fun <T> read(block: (CollectOneStoreReader) -> T): T =
     withContext(ioDispatcher) {
       client.readOnlyTransaction().use { tx ->
         tx.executeQuery(Statement.of("SELECT 1")).use { it.next() }
-        block(SpannerUserDataReader(tx, tx.readTimestamp.toInstant(), seed))
+        block(SpannerDataReader(tx, tx.readTimestamp.toInstant(), seed))
       }
     }
 
-  override suspend fun <T> write(block: (UserDataWriter) -> T): Committed<T> =
+  override suspend fun <T> write(block: (CollectOneStoreWriter) -> T): Committed<T> =
     withContext(ioDispatcher) { writeBlocking(block) }
 
-  private fun <T> writeBlocking(block: (UserDataWriter) -> T): Committed<T> {
+  private fun <T> writeBlocking(block: (CollectOneStoreWriter) -> T): Committed<T> {
     val runner = client.readWriteTransaction()
     val value =
       try {
         runner.run { tx ->
-          val writer = SpannerUserDataWriter(tx, Timestamp.now().toInstant(), seed)
+          val writer = SpannerDataWriter(tx, Timestamp.now().toInstant(), seed)
           block(writer).also { writer.flush() }
         }
       } catch (e: SpannerException) {

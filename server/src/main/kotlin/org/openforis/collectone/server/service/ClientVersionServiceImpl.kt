@@ -21,7 +21,7 @@ import openforis.collectone.v1.userdata.UpdateClientVersionPolicyRequest
 import openforis.collectone.v1.userdata.UpdateClientVersionPolicyResponse
 import org.openforis.collectone.core.version.MobileClientVersionPolicy
 import org.openforis.collectone.server.auth.currentCaller
-import org.openforis.collectone.server.data.UserDataStore
+import org.openforis.collectone.server.data.CollectOneStore
 import org.openforis.collectone.server.web.invalidArgument
 import org.openforis.collectone.server.web.permissionDenied
 
@@ -31,7 +31,7 @@ import org.openforis.collectone.server.web.permissionDenied
  * extra database round-trips per RPC.
  */
 internal class ClientVersionServiceImpl(
-  private val store: UserDataStore,
+  private val store: CollectOneStore,
   private val defaultPolicy: MobileClientVersionPolicy = MobileClientVersionPolicy.EMPTY,
 ) : ClientVersionServiceServer {
 

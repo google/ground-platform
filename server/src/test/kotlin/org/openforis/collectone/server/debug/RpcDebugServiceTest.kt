@@ -29,10 +29,10 @@ import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.GetSurveyRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsRequest
 import openforis.collectone.v1.survey.ListSurveyOverviewsResponse
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.service.sampleBackend
 
-/** Verifies the RPC Debug Web UI and `/debug/rpcs*` endpoints on [UserDataServer]. */
+/** Verifies the RPC Debug Web UI and `/debug/rpcs*` endpoints on [CollectOneServer]. */
 class RpcDebugServiceTest {
   private lateinit var recorder: RpcCallRecorder
   private lateinit var server: Server
@@ -44,7 +44,7 @@ class RpcDebugServiceTest {
   fun start() {
     recorder = RpcCallRecorder()
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         sampleBackend(),
         port = 0,
         debugUiEnabled = true,

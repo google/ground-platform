@@ -31,9 +31,9 @@ import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import org.openforis.collectone.server.app.loadSeed
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
+import org.openforis.collectone.server.service.CollectOneBackend
 import org.openforis.collectone.server.service.RecordVersionTest
-import org.openforis.collectone.server.service.UserDataBackend
 
 /**
  * Verifies that `survey_<survey_id>_def` and `survey_<survey_id>_entities` FCM topic tickles are
@@ -53,7 +53,7 @@ class SurveyTopicNotifierTest {
       sender = { topic, collapseKey, data -> sent += SentMessage(topic, collapseKey, data) },
       entityDebounceMs = 0L,
     )
-  private val backend = UserDataBackend(InMemoryUserDataStore(loadSeed(null)), notifier)
+  private val backend = CollectOneBackend(InMemoryDataStore(loadSeed(null)), notifier)
 
   @Test
   fun surveyMutations_publishDefTopicOnlyForSavedOrAclChanges() = runTest {

@@ -32,18 +32,18 @@ import openforis.collectone.v1.survey.SurveyAcl
 import openforis.collectone.v1.survey.SurveyDef
 import openforis.collectone.v1.survey.SurveyMutation
 import openforis.collectone.v1.userdata.UserDataSeed
-import org.openforis.collectone.server.app.UserDataServer
+import org.openforis.collectone.server.app.CollectOneServer
 import org.openforis.collectone.server.auth.Caller
 import org.openforis.collectone.server.auth.CallerElement
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.messaging.EmailInviteNotifier
 import org.openforis.collectone.server.messaging.LoggingEmailSender
 import org.openforis.collectone.server.messaging.MessageLogRecorder
-import org.openforis.collectone.server.service.UserDataBackend
+import org.openforis.collectone.server.service.CollectOneBackend
 
 class MessagesDebugWebServiceTest {
   private lateinit var server: Server
-  private lateinit var backend: UserDataBackend
+  private lateinit var backend: CollectOneBackend
   private lateinit var messageLogRecorder: MessageLogRecorder
   private lateinit var inviteNotifier: EmailInviteNotifier
 
@@ -57,10 +57,9 @@ class MessagesDebugWebServiceTest {
         publicWebUrl = "https://collectone.example.org",
         async = false,
       )
-    backend =
-      UserDataBackend(InMemoryUserDataStore(UserDataSeed()), inviteNotifier = inviteNotifier)
+    backend = CollectOneBackend(InMemoryDataStore(UserDataSeed()), inviteNotifier = inviteNotifier)
     server =
-      UserDataServer.create(
+      CollectOneServer.create(
         backend = backend,
         port = 0,
         debugUiEnabled = true,

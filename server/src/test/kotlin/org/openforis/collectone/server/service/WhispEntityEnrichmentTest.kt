@@ -27,7 +27,7 @@ import openforis.collectone.v1.data.ListEntitiesRequest
 import openforis.collectone.v1.data.MutateDataRequest
 import openforis.collectone.v1.forms.TypedValue
 import org.openforis.collectone.core.geo.GeometryProtos
-import org.openforis.collectone.server.data.InMemoryUserDataStore
+import org.openforis.collectone.server.data.InMemoryDataStore
 import org.openforis.collectone.server.geo.WhispClient
 import org.openforis.collectone.server.messaging.SurveyTopicNotifier
 import org.openforis.collectone.server.service.ServiceTestSeed.DATASET
@@ -71,8 +71,8 @@ class WhispEntityEnrichmentTest {
 
   private fun testFixture(
     calledGeometries: MutableList<Geometry>
-  ): Pair<UserDataBackend, RecordingTopicNotifier> {
-    val store = InMemoryUserDataStore(ServiceTestSeed.seed)
+  ): Pair<CollectOneBackend, RecordingTopicNotifier> {
+    val store = InMemoryDataStore(ServiceTestSeed.seed)
     val topicNotifier = RecordingTopicNotifier()
     val whispClient = WhispClient { geometry ->
       calledGeometries += geometry
@@ -91,7 +91,7 @@ class WhispEntityEnrichmentTest {
         async = false,
       )
     val backend =
-      UserDataBackend(store = store, topicNotifier = topicNotifier, entityEnricher = enricher)
+      CollectOneBackend(store = store, topicNotifier = topicNotifier, entityEnricher = enricher)
     return backend to topicNotifier
   }
 
@@ -210,7 +210,7 @@ class WhispEntityEnrichmentTest {
   }
 
   private suspend fun mutateEntity(
-    backend: UserDataBackend,
+    backend: CollectOneBackend,
     mutationId: String,
     entityId: String,
     upsert: EntityRecord,
@@ -232,14 +232,14 @@ class WhispEntityEnrichmentTest {
 
   @Test
   fun deliverEnrichments_skipsStaleGeometryOrResetEpoch() = runTest {
-    val store = InMemoryUserDataStore(ServiceTestSeed.seed)
+    val store = InMemoryDataStore(ServiceTestSeed.seed)
     val enricher =
       WhispEntityEnricher(
         store = store,
         whispClient = { mapOf("Ind_01_treecover" to "low") },
         async = false,
       )
-    val backend = UserDataBackend(store = store)
+    val backend = CollectOneBackend(store = store)
     val entityId = testId("whisp-stale")
 
     backend.MutateData(

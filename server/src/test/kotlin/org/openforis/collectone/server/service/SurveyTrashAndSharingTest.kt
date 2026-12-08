@@ -48,7 +48,7 @@ import org.openforis.collectone.server.web.FailedPreconditionException
  */
 open class SurveyTrashAndSharingTest {
   /** A backend loaded with the bundled sample seed; overridden to test other stores. */
-  protected open fun newBackend(): UserDataBackend = sampleBackend()
+  protected open fun newBackend(): CollectOneBackend = sampleBackend()
 
   private val backend by lazy { newBackend() }
 
