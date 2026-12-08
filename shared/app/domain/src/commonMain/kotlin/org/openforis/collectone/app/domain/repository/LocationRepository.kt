@@ -27,7 +27,7 @@ data class DeviceLocationSnapshot(
   val altitudeMeters: Double? = null,
   val isKnown: Boolean = false,
 ) {
-  /** True once a real GNSS fix or explicit simulated GPS position has been recorded. */
+  /** True once a real GNSS fix or explicit demo GPS position has been recorded. */
   val hasLocation: Boolean
     get() = isKnown || (latitude != null && longitude != null)
 

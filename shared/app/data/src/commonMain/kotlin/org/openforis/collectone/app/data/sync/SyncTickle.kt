@@ -40,8 +40,9 @@ fun parseSyncTickle(data: Map<String, String?>): SyncTickle? {
 }
 
 /**
- * Runs the scoped sync [tickle] asks for now and returns whether it succeeded. A sync that ends
- * with [SyncActivity.lastError] set counts as failed, so background schedulers retry it later.
+ * Immediately runs the scoped sync requested by [tickle] and returns whether it succeeded. A sync
+ * that ends with [SyncActivity.lastError] set counts as failed, so background schedulers retry it
+ * later.
  */
 suspend fun SyncCoordinator.syncTickleNow(tickle: SyncTickle): Boolean {
   syncScopedNow(

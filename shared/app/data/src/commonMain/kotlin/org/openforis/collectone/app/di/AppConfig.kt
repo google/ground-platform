@@ -48,7 +48,7 @@ class AppConfig(
   /**
    * Whether local edits are queued in the outbox and synced continuously (drain, then pull). On by
    * default when connected to a real service ([userDataServiceUrl]); tests that pass an in-memory
-   * [userDataClient] keep the simulated uploads unless they turn it on.
+   * [userDataClient] keep mock uploads unless they turn it on.
    */
   val enableSyncEngine: Boolean = userDataServiceUrl != null,
   /**

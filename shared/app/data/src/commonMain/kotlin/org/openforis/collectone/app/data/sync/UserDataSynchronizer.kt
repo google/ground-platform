@@ -186,7 +186,7 @@ class UserDataSynchronizer(
       mutableHasLoadedLocalData.value = true
     }
     authClient.currentUser
-      // Another account or simulated role; not a refreshed profile of the same account (for example
+      // Another account or dev role; not a refreshed profile of the same account (for example
       // the auth service confirming the account restored offline), which would discard its data.
       .distinctUntilChangedBy { it?.email to it?.devRole }
       .onEach { user ->
@@ -371,7 +371,7 @@ class UserDataSynchronizer(
     if (stopSyncLifecycle.value != null) return
     val placeholder: () -> Unit = {}
     if (!stopSyncLifecycle.compareAndSet(null, placeholder)) return
-    // Signing in or switching the simulated development role changes what the server returns.
+    // Signing in or switching the development role changes what the server returns.
     authClient.currentUser
       .drop(1)
       .distinctUntilChanged()

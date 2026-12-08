@@ -298,7 +298,7 @@ private fun VirtualTableScrollableGrid(
   }
 }
 
-/** Subtle Material 3 placeholder shown in a cell while its lazy-loaded page tile is in flight. */
+/** Subtle Material 3 shimmer cell shown while its lazy-loaded page tile is in flight. */
 @Composable
 fun VirtualTableLoadingCell(
   width: Dp,

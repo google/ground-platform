@@ -133,7 +133,7 @@ class OnboardingViewModel(
     val isSigningIn: Boolean = false,
     /**
      * Holds [OnboardingUiState.isSignedIn] `false` while a development build has authenticated the
-     * underlying [AuthSession] but hasn't finished opening (or signing out from) the simulated-role
+     * underlying [AuthSession] but hasn't finished opening (or signing out from) the dev-role
      * picker dialog, preventing premature shell navigation.
      */
     val isAwaitingDevRole: Boolean = false,

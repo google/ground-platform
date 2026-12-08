@@ -38,7 +38,7 @@ internal object ThumbnailFraming {
    * Frames the thumbnail around in-area map [features] (with [FEATURE_BOUNDS_PADDING_FRACTION] and
    * [SurveyThumbnailGenerator.MIN_FEATURE_FRAME_SPAN_DEG]) when present so plots, lines, and points
    * render at a legible neighborhood zoom. Filters [features] against [surveyArea] bounds first so
-   * cross-region placeholder entities never distort another survey's viewport, and falls back to
+   * cross-region sample entities never distort another survey's viewport, and falls back to
    * [surveyArea] bounds or [anchor] when no in-area features exist.
    */
   internal data class FramedViewport(

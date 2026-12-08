@@ -31,7 +31,7 @@ import org.openforis.collectone.map.LngLatBounds
  * closes, but stop with the app; layers left saving are PAUSED on the next launch.
  */
 interface OfflineMapRepository {
-  /** How this device saves map areas: natively, simulated, or not at all. */
+  /** How this device saves map areas: natively, mocked, or not at all. */
   val regionMode: OfflineRegionMode
 
   /** The saved areas, newest first, with the live progress of the layers saving now. */

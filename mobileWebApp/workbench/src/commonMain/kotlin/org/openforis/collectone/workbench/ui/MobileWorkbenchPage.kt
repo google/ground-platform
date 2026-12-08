@@ -91,13 +91,13 @@ fun shouldShowWorkbenchChrome(
 
 /**
  * Root of the Wasm mobile build (`mobileWebApp`). With [showChrome], the mobile app runs inside the
- * workbench's simulated device ([MobileWorkbenchPage]); without it (on a mobile browser or with
- * `?chrome=0`), the mobile app fills the browser window like a native app. Inside the simulated
+ * workbench's preview device ([MobileWorkbenchPage]); without it (on a mobile browser or with
+ * `?chrome=0`), the mobile app fills the browser window like a native app. Inside the preview
  * device, location questions get the workbench's [SimulatedGeoLocationSource]; without the chrome,
  * they get the host's `LocalGeoLocationSource` (the device's real location).
  *
  * Without the chrome, [navController] drives the mobile app's navigation, so the host can bind it
- * to the browser history; the simulated device keeps its own, unbound from the browser.
+ * to the browser history; the preview device keeps its own, unbound from the browser.
  */
 @Composable
 fun MobileWorkbenchApp(
@@ -188,9 +188,7 @@ internal fun iosDownloadUrl(hostOrigin: String, isIosIpaAvailable: Boolean = tru
     ""
   }
 
-/**
- * Mobile and tablet device preview stage: the workbench's simulated device around the mobile app.
- */
+/** Mobile and tablet device preview stage: the workbench's preview device around the mobile app. */
 @Composable
 fun MobileWorkbenchPage(
   workbench: WorkbenchState,
@@ -250,7 +248,7 @@ fun MobileWorkbenchPage(
           { clipboardManager.setText(AnnotatedString(iosUrl)) }
         } else null,
     ) {
-      // The screens are touch screens here too, although a mouse drives the simulated device.
+      // The screens are touch screens here too, although a mouse drives the preview device.
       MobileTouchFeedback { MobileScreenHost(mobile) }
     }
   }

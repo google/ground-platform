@@ -248,7 +248,7 @@ private fun CustomExpressionFields(
 /**
  * The error message a custom rule shows, right under the pattern or XPath rule it belongs to
  * ([label] names which). Predefined rules have no such field: they show a standard message
- * ([ShownErrorMessage]). [standardMessage], shown when the field is left blank, is its placeholder
+ * ([ShownErrorMessage]). [standardMessage], shown when the field is left blank, is its hint text
  * and is named under it, so the organizer knows what their message replaces.
  */
 @Composable

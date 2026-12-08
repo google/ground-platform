@@ -127,7 +127,7 @@ class UnavailableOfflineRegionClient : OfflineRegionClient {
 }
 
 /**
- * This platform's [OfflineRegionClient]: simulated in the browser, unavailable elsewhere until the
- * native clients land. [isOnline] tells a simulated client whether the device is online.
+ * This platform's [OfflineRegionClient]: mocked in the browser, unavailable elsewhere until the
+ * native clients land. [isOnline] tells a mock client whether the device is online.
  */
 expect fun defaultOfflineRegionClient(isOnline: () -> Boolean): OfflineRegionClient

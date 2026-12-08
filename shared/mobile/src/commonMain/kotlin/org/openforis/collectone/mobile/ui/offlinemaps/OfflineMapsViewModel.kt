@@ -67,7 +67,10 @@ data class OfflineMapsUiState(
   val canSaveAreas: Boolean
     get() = regionMode != OfflineRegionMode.UNAVAILABLE
 
-  /** Whether downloads are only simulated here, which the screen and each area say. */
+  /**
+   * Whether downloads are mocked here ([OfflineRegionMode.SIMULATED]), which the screen and each
+   * area say.
+   */
   val isSimulated: Boolean
     get() = regionMode == OfflineRegionMode.SIMULATED
 

@@ -25,7 +25,7 @@ import org.openforis.collectone.core.forms.ui.GeoLocationFix
 import org.openforis.collectone.core.forms.ui.GeoLocationSource
 
 /**
- * The workbench's simulated GPS: starts at [start] and, while [walk] runs, takes a short step every
+ * The workbench's demo GPS: starts at [start] and, while [walk] runs, takes a short step every
  * [stepMillis], turning 45° each time, so location questions (including walked GeoTrace / GeoShape
  * capture) can be demoed without a real receiver.
  */
@@ -39,13 +39,13 @@ class SimulatedGeoLocationSource(
 
   override val currentFix: StateFlow<GeoLocationFix?> = fix.asStateFlow()
 
-  /** Moves the simulated collector to [latitude], [longitude] and restarts the walk there. */
+  /** Moves the demo collector to [latitude], [longitude] and restarts the walk there. */
   fun recenter(latitude: Double, longitude: Double) {
     stepCount = 0
     fix.value = fix.value.copy(latitude = roundTo6(latitude), longitude = roundTo6(longitude))
   }
 
-  /** Moves the simulated collector one step along their walk. */
+  /** Moves the demo collector one step along their walk. */
   fun step() {
     stepCount += 1
     fix.value = simulatedWalkStep(fix.value, stepCount)
@@ -60,7 +60,7 @@ class SimulatedGeoLocationSource(
   }
 
   companion object {
-    /** A plausible field fix used as the simulated starting point. */
+    /** A plausible field fix used as the demo starting point. */
     val DEFAULT_START =
       GeoLocationFix(
         latitude = -1.292066,
@@ -71,10 +71,10 @@ class SimulatedGeoLocationSource(
   }
 }
 
-/** Step size of the simulated walk, in degrees (about 9 m at the equator). */
+/** Step size of the demo walk, in degrees (about 9 m at the equator). */
 private const val WALK_STEP_DEGREES = 0.00008
 
-/** Where the simulated collector is after walking step number [step] from [from]. */
+/** Where the demo collector is after walking step number [step] from [from]. */
 internal fun simulatedWalkStep(from: GeoLocationFix, step: Int): GeoLocationFix {
   val headingRad = (step * 45.0) * (PI / 180.0)
   return from.copy(

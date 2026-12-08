@@ -53,7 +53,7 @@ interface AuthRepository {
   /** How this build signs in: whether it simulates roles, and with which kind of account. */
   fun signInMode(): SignInMode
 
-  /** Sets the simulated [role] in development builds ([SignInMode.simulatesRoles]). */
+  /** Sets the dev [role] in development builds ([SignInMode.simulatesRoles]). */
   fun setSimulatedRole(role: SimulatedRole) {}
 
   /**

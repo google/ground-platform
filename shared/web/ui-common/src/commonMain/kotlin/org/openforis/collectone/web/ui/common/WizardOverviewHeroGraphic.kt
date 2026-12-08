@@ -264,7 +264,7 @@ private fun DrawScope.drawOverviewFormCard(w: Float, h: Float, s: Float) {
     size = Size(cardW - 16f * s, 10f * s),
     cornerRadius = CornerRadius(3f * s, 3f * s),
   )
-  // Simulated form rows with check badges
+  // Stylized form rows with check badges
   for (row in 0..2) {
     val rowY = cardTop + 26f * s + row * 15f * s
     drawCircle(

@@ -120,6 +120,6 @@ internal actual fun openPlatformLiveCapture(
   }
 }
 
-/** A page without the bridge script (a workbench) answers media questions with simulated media. */
+/** A page without the bridge script (a workbench) answers media questions with mock media. */
 internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? =
   SimulatedMediaCaptureHandler()

@@ -16,7 +16,7 @@ package org.openforis.collectone.app.domain.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Where the simulated device location may be, and how it walks to a navigation target. */
+/** Where the mock device location may be, and how it walks to a navigation target. */
 class SimulatedGpsLocationTest {
   private fun vector(toX: Float, toY: Float, distanceMeters: Int) =
     StraightLineVector(

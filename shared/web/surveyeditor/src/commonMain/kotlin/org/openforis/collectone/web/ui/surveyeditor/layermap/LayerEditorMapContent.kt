@@ -60,9 +60,9 @@ private const val EXAMPLE_CENTROID_ALPHA = 0.55f
  * What [InteractiveLayerMapCard] draws with the map's style layers: every row of [dataset] as a
  * feature styled like the layer, with the [selectedRow] haloed and on top.
  *
- * When [isExamplePreview] is true, features are rendered in a softer placeholder style (dashed
- * lines, lighter fills, and dashed translucent pins) so they are unmistakably illustrative examples
- * rather than saved survey features.
+ * When [isExamplePreview] is true, features are rendered in a softer preview style (dashed lines,
+ * lighter fills, and dashed translucent pins) so they are unmistakably illustrative examples rather
+ * than saved survey features.
  *
  * Non-point features also emit a centroid point in [LAYER_EDITOR_CENTROIDS_SOURCE] rendered with a
  * [MapLayer.Circle] so small polygons (such as 30 m × 30 m sample plots spaced across a region or

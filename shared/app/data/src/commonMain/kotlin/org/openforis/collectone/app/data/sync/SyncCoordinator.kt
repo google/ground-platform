@@ -160,7 +160,7 @@ class SyncCoordinator(
   }
 
   private fun stopJobs(): List<Job> {
-    // An upload in flight is the previous account's; its file stays on the device for now.
+    // An upload in flight belongs to the previous account; leave its file on the device.
     val stopping =
       activeJobs.getAndUpdate { emptyList() } + listOfNotNull(mediaUploads.getAndUpdate { null })
     stopping.forEach { it.cancel() }

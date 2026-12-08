@@ -42,5 +42,5 @@ internal actual fun openPlatformLiveCapture(
   onResult(MediaCaptureFailures.unavailable("iOS captures through openPlatformMediaPicker."))
 }
 
-/** The app never attaches simulated media to a record. */
+/** The app never attaches mock media to a record. */
 internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? = null

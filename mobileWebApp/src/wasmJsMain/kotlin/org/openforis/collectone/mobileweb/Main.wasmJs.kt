@@ -59,7 +59,7 @@ import org.openforis.collectone.workbench.ui.shouldShowWorkbenchChrome
 
 /**
  * Mounts the mobile app. On desktop browsers (or with `?chrome=1` in the URL) it runs inside the
- * workbench's simulated device; on mobile browsers (or with `?chrome=0` in the URL) the workbench
+ * workbench's preview device; on mobile browsers (or with `?chrome=0` in the URL) the workbench
  * chrome is hidden and the mobile app fills the window. Waits for the auth client to restore the
  * signed-in session first.
  *
@@ -102,7 +102,7 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
               authClient = { authClient },
               // Offline edits and the last synced data survive reloads, as on a device.
               localDatabase = ::BrowserSqlDriverFactory,
-              // Mapbox GL JS v1 has no offline storage: saving map areas is simulated (and the app
+              // Mapbox GL JS v1 has no offline storage: saving map areas is mocked (and the app
               // says so), following the browser's or the workbench's connectivity.
               offlineRegionClient = ::SimulatedOfflineRegionClient,
             )
@@ -117,7 +117,7 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
             val restoredSession = dataHolder.authRepository.observeRestoredSession().value
             restoredSession != null && resumesAtHistoryRoute(restoredSession)
           }
-        // Without the workbench chrome (and its simulated airplane mode and GPS), the app runs on a
+        // Without the workbench chrome (and its mock airplane mode and GPS), the app runs on a
         // real device, so it follows the browser's connectivity and location without workbench
         // simulation hooks.
         if (showChrome) {
@@ -157,7 +157,7 @@ private fun mount(container: org.w3c.dom.Element, authClient: AuthClient) {
  * is still signed in, with the terms accepted) and the route may be shown again (the Main Survey's
  * routes only with the survey the user had open reopened, see `MobileNavigator.mayRestore`);
  * otherwise the app starts at its launch route: the survey the user had open, the surveys on the
- * device, or Download survey. Inside the workbench's simulated device the history stays unbound, as
+ * device, or Download survey. Inside the workbench's preview device the history stays unbound, as
  * on a real device.
  */
 @OptIn(ExperimentalBrowserHistoryApi::class)

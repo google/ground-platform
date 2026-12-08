@@ -97,7 +97,7 @@ class MediaCaptureTest {
 
   @Test
   fun handler_withoutAPlatformBridgeOrFallback_failsRatherThanSimulating() {
-    // The Android and iOS apps: placeholder bytes must never be attached to a real record.
+    // The Android and iOS apps: synthetic bytes must never be attached to a real record.
     val handler =
       PlatformMediaCaptureHandler(fallback = null, pickerAvailable = false, liveAvailable = false)
     for (kind in MediaCaptureKind.entries) {

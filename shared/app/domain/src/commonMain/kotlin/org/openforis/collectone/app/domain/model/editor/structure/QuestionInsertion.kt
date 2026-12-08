@@ -126,7 +126,7 @@ fun EditorForm.insertingSection(
 
 /**
  * A new question of [type] labeled [label] for this Form, with the next key from [keys], a name
- * unique in the Form made from the type's default prefix, the two placeholder choices for a select
+ * unique in the Form made from the type's default prefix, the two starter choices for a select
  * question, and the default decimal places for a number. It belongs to [sectionId], or when that is
  * `null` to the section a question inserted at [atIndex] joins (see [sectionIdForInsertAt]). The
  * key is allocated before the name is chosen.

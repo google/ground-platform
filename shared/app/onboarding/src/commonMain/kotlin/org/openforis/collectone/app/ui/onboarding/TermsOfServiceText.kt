@@ -15,7 +15,7 @@ package org.openforis.collectone.app.ui.onboarding
 
 /**
  * The paragraphs of the Terms of Service that the mobile app and the web console show after signing
- * in. TODO(#2722): Replace placeholder Terms of Service text with the final legal copy.
+ * in. TODO(#2722): Replace draft Terms of Service text with the final legal copy.
  */
 val TermsOfServiceParagraphs: List<String> =
   listOf(

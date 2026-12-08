@@ -244,7 +244,7 @@ internal class BuildEntityFromSubmission(
           type = if (isPolygonGeom) GeometryType.POLYGON else GeometryType.POINT,
           center = placeholderCenter,
         )
-    // Measured from the geometry the form saved. A placeholder shape wasn't surveyed, so it has no
+    // Measured from the geometry the form saved. A fallback shape wasn't surveyed, so it has no
     // area or perimeter to record.
     val measures = savedGeometry?.measures() ?: GeometryMeasures.NONE
     return ResolvedNewGeometry(

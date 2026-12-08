@@ -44,7 +44,7 @@ import org.openforis.collectone.web.ui.surveys.CreateSurveyRequest
  * them (see [sessionViewModel]); which page shows is up to the console's `NavHost` (see
  * `navigation/WebNavigator`).
  *
- * The web app is always online: airplane mode is only simulated for the mobile app.
+ * The web app is always online: airplane mode is only emulated for the mobile app.
  */
 class WebAppState(
   val dataHolder: AppDataHolder = AppDataHolder(),

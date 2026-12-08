@@ -38,8 +38,8 @@ class ActiveSurveyAccess(
   private val isSignedIn: Boolean,
 ) {
   /**
-   * The active survey: the first survey when none is active, or a blank placeholder while there are
-   * no surveys yet (e.g. before the first sync).
+   * The active survey: the first survey when none is active, or a blank fallback while there are no
+   * surveys yet (e.g. before the first sync).
    */
   val activeSurvey: SurveyPreviewItem =
     data.surveys.firstOrNull { it.id == data.activeSurveyId }

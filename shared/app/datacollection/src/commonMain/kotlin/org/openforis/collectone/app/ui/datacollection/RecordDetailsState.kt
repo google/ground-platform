@@ -185,10 +185,10 @@ interface EntityDetailsActions {
 
   fun launchFormForEntity(entityId: String, formId: String)
 
-  /** Cycles the simulated upload status of a map feature (workbench only; no-op elsewhere). */
+  /** Cycles the mock upload status of a map feature (workbench only; no-op elsewhere). */
   fun cycleEntitySyncStatus(entityId: String)
 
-  /** Cycles the simulated upload status of a submission (workbench only; no-op elsewhere). */
+  /** Cycles the mock upload status of a submission (workbench only; no-op elsewhere). */
   fun cycleSubmissionSyncStatus(submissionId: String)
 
   fun openEntityQrCode(entityId: String)

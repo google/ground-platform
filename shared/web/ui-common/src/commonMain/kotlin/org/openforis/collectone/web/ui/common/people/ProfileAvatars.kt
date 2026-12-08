@@ -41,7 +41,7 @@ import org.openforis.collectone.app.domain.model.InviteLinks
 import org.openforis.collectone.app.ui.common.rememberProfileImageBitmap
 import org.openforis.collectone.core.forms.ui.controls.Surface
 
-/** Prefix of the placeholder photo URLs drawn as illustrated portraits. */
+/** Prefix of the illustrated portrait URLs (`avatar:<n>`). */
 private const val AVATAR_SCHEME = "avatar:"
 
 private data class PortraitPalette(
@@ -78,7 +78,7 @@ private val InitialsColors =
 
 /**
  * Normalizes an organization's [logoUrl] for display and editing: trims whitespace, returns `null`
- * for blank strings, and ignores legacy `avatar:<n>` placeholder portrait keys so organizations
+ * for blank strings, and ignores legacy `avatar:<n>` illustrated portrait keys so organizations
  * without an uploaded logo fall back to their letter badge.
  */
 fun effectiveOrganizationLogoUrl(logoUrl: String?): String? =
@@ -87,7 +87,7 @@ fun effectiveOrganizationLogoUrl(logoUrl: String?): String? =
 /**
  * An organization's avatar: its uploaded or linked logo when set, otherwise a circular letter badge
  * derived from [name] matching the fallback badge used for users without avatars. Legacy
- * `avatar:<n>` placeholder portraits are ignored.
+ * `avatar:<n>` illustrated portraits are ignored.
  */
 @Composable
 fun OrganizationAvatar(
@@ -186,8 +186,8 @@ fun ProfileAvatar(
 }
 
 /**
- * Placeholder "photo": a simple head-and-shoulders portrait (used until profile photos are loaded
- * from the network).
+ * Fallback "photo": a simple head-and-shoulders portrait (used until profile photos are loaded from
+ * the network).
  */
 @Composable
 private fun IllustratedPortrait(p: PortraitPalette) {

@@ -126,8 +126,8 @@ internal fun FormProperties(
 /**
  * The Form's title and button label, in the language picked in the toolbar
  * ([FormEditorUiState.activeLanguage]) like a question's label and hint: for another language than
- * the survey's default one, the fields edit the translation, with the default-language text as
- * placeholder.
+ * the survey's default one, the fields edit the translation, with the default-language text as hint
+ * text.
  */
 @Composable
 private fun FormTitleFields(uiState: FormEditorUiState, settingsActions: FormSettingsActions) {

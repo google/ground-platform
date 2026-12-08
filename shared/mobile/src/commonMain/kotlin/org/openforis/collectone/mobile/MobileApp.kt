@@ -147,7 +147,7 @@ fun MobileApp(
 /**
  * Turns hover feedback (the pointing-hand cursor and the hover highlight around controls) off for
  * [content]. [MobileApp] does this itself; hosts that show the mobile app's screens in their own
- * frame (a simulated device in a browser) wrap the screens in this, so they behave as on a phone.
+ * frame (a preview device in a browser) wrap the screens in this, so they behave as on a phone.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

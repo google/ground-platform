@@ -132,7 +132,7 @@ internal fun currentSystemBarBackdrops(
 
 /**
  * The colors behind the two system bars for the screen [state] shows now, for hosts that draw the
- * bars themselves (a simulated device frame). [Color.Transparent] means the screen's own content
+ * bars themselves (a preview device frame). [Color.Transparent] means the screen's own content
  * shows behind the bar.
  */
 data class MobileSystemBarColors(val top: Color, val bottom: Color)

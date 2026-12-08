@@ -87,7 +87,7 @@ actual fun platformAuthClient(): AuthClient? =
  * [AuthClient] backed by the Firebase JS SDK through `firebase-auth-bridge.js`: signs in with a
  * Google account in a popup, restores the session the SDK persists in the browser, and returns the
  * user's Firebase ID token, which the user data service verifies. In development builds calls also
- * send the simulated [DevRole], remembered in the browser.
+ * send the selected [DevRole], remembered in the browser.
  *
  * When Firebase can't be loaded (offline at startup), the user stays signed out unless the app
  * [restoreSession]s the account last signed in on this device. The next [idToken] call loads

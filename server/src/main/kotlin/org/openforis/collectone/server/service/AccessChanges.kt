@@ -189,8 +189,8 @@ internal fun UserDataWriter.putAclWithRecordVersion(
 
 /**
  * The caller's access epoch, carried by caller-dependent list tokens, plus the caller's identity
- * and whether the authenticator made it an administrator (so signing in or switching a simulated
- * role resyncs); empty without a caller.
+ * and whether the authenticator made it an administrator (so signing in or switching a dev role
+ * resyncs); empty without a caller.
  */
 internal fun UserDataReader.accessEpochOf(caller: Caller?): String {
   caller ?: return ""

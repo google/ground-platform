@@ -57,7 +57,7 @@ internal fun rememberDatasetRowEntityIds(dataset: EntityDataset, surveyId: Strin
     }
   }
 
-// Placeholder slots map to "" so PagedEntityTableCache skips fetching collapsed group columns.
+// Collapsed group slots map to "" so PagedEntityTableCache skips fetching collapsed group columns.
 internal fun datasetSlotRuntimeKeys(
   displaySlots: List<GroupedTableColumn<DatasetTableColumn>>
 ): List<String> = displaySlots.map { slot ->

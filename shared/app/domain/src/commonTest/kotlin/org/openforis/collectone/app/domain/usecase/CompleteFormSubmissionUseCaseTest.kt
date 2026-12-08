@@ -426,7 +426,7 @@ class CompleteFormSubmissionUseCaseTest {
     assertEquals("layer-tree-plots", entity.layerId)
     // Without `save_to` bindings the answers stay on the feature.
     assertEquals(mapOf("notes" to "windy"), entity.properties)
-    // No geometry was saved: a placeholder point at the collector's position.
+    // No geometry was saved: a fallback point at the collector's position.
     assertEquals(GeometryType.POINT, entity.geometry?.type)
     assertEquals(0.0, entity.areaHectares)
     assertEquals(0, entity.perimeterMeters)
@@ -475,7 +475,7 @@ class CompleteFormSubmissionUseCaseTest {
 
   @Test
   fun newFeature_placeholderPolygon_storesNoMeasures() {
-    // The saved value reads as a shape but has no valid point, so the feature gets the placeholder
+    // The saved value reads as a shape but has no valid point, so the feature gets the fallback
     // polygon, which wasn't surveyed.
     val entity = createdFeature("not a point;nor this")
 
@@ -667,7 +667,7 @@ class CompleteFormSubmissionUseCaseTest {
     assertEquals(1795.5, withFix.locationAltitudeMeters)
     assertEquals(4.2, withFix.locationAccuracyMeters)
 
-    // Without lat/lon (e.g. web or simulated GPS), altitude and accuracy stay null too.
+    // Without lat/lon (e.g. web or mock GPS), altitude and accuracy stay null too.
     runNow {
       useCase.submit(
         submission(record("/data/land_use" to "Cropland"), formRunner = null),

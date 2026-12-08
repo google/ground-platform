@@ -57,7 +57,7 @@ import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.web_collapse_column_group
 import org.openforis.collectone.web.resources.web_expand_column_group
 
-/** Width of an inline collapsed [ColumnPrefixGroup] placeholder column inside a table. */
+/** Width of an inline collapsed [ColumnPrefixGroup] summary column inside a table. */
 val CollapsedColumnGroupWidth: Dp = 156.dp
 
 /** Test tag prefix for clickable toolbar column-group toggle chips (`column_group_chip:<id>`). */

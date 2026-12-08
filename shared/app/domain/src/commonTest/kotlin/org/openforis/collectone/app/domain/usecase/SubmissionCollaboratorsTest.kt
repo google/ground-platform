@@ -352,7 +352,7 @@ class SubmissionCollaboratorsTest {
     assertEquals("layer-form-commodity-perimeter", draft.entity.layerId)
     assertEquals(0xFF445566, draft.entity.colorHex)
     assertEquals(GeometryType.POLYGON, draft.entity.geometry?.type)
-    // Placeholder polygon was not surveyed -> zero measures.
+    // Fallback polygon was not surveyed -> zero measures.
     assertEquals(0.0, draft.entity.areaHectares)
     assertEquals(0, draft.entity.perimeterMeters)
     // Under imperial display units, persisted location altitude & accuracy remain raw meters.

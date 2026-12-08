@@ -63,7 +63,7 @@ class OfflineMapRepositoryImplTest {
   private var online = true
   private var nextId = 0
 
-  /** Longer than any simulated download. */
+  /** Longer than any mock download. */
   private val downloadTime = SimulatedOfflineRegionClient.MAX_DURATION + 1.seconds
 
   private fun TestScope.repository(
@@ -305,7 +305,10 @@ class OfflineMapRepositoryImplTest {
     )
   }
 
-  /** A NATIVE client over the simulated one, starting with [initialRegionIds] on the device. */
+  /**
+   * A NATIVE client over [SimulatedOfflineRegionClient], starting with [initialRegionIds] on the
+   * device.
+   */
   private class FakeNativeRegionClient(initialRegionIds: Set<String> = emptySet()) :
     OfflineRegionClient {
     private val simulated = SimulatedOfflineRegionClient()

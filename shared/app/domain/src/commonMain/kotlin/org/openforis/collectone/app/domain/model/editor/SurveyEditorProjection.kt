@@ -306,7 +306,7 @@ object SurveyEditorProjection {
 
   /**
    * The geometry of a projected [row]: the [existing] feature's when its shape is unchanged, else
-   * the row's vertices, else (a row without vertices) a placeholder shape at the existing feature's
+   * the row's vertices, else (a row without vertices) a fallback shape at the existing feature's
    * position or the survey's center.
    */
   private fun projectedGeometry(

@@ -28,7 +28,7 @@ import org.openforis.collectone.app.resources.app_untitled_map_layer
 /**
  * Display name of a map layer: [name] when non-blank, otherwise the localized "Untitled map layer"
  * fallback. Never pass this as the editable `value` of a text field — pass the raw `displayName`
- * with [untitledMapLayerLabel] as the placeholder instead.
+ * with [untitledMapLayerLabel] as the hint text instead.
  */
 @Composable fun mapLayerDisplayName(name: String): String = name.ifBlank { untitledMapLayerLabel() }
 

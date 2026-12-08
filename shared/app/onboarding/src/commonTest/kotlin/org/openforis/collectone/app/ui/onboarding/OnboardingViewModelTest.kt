@@ -399,7 +399,7 @@ class OnboardingViewModelTest {
     f.viewModel.signInWithGoogle()
     f.viewModel.acceptTermsOfService()
 
-    // A simulated role switch signs in as another account without signing out.
+    // A dev role switch signs in as another account without signing out.
     authClient.signInAs(displayName = "Robin Okafor", email = "robin.okafor@example.org")
 
     assertTrue(f.uiState.isSignedIn)

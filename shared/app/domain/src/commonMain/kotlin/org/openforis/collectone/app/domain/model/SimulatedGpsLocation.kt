@@ -18,10 +18,10 @@ package org.openforis.collectone.app.domain.model
  * survey's viewport and can be walked toward a navigation target one step at a time.
  */
 object SimulatedGpsLocation {
-  /** Lowest normalized coordinate the simulated location takes on either axis. */
+  /** Lowest normalized coordinate the mock location takes on either axis. */
   const val MIN = 0.10f
 
-  /** Highest normalized coordinate the simulated location takes on either axis. */
+  /** Highest normalized coordinate the mock location takes on either axis. */
   const val MAX = 0.90f
 
   /** Distance from the target under which a step lands on it. */

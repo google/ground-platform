@@ -424,8 +424,8 @@ private fun ActionRow(content: @Composable () -> Unit) {
 }
 
 /**
- * A calm, non-blocking info row saying downloads are only simulated here (the mobile app in a
- * browser), with [text] (the selection card's notice by default).
+ * A calm, non-blocking info row saying downloads are mocked here (the mobile app in a browser),
+ * with [text] (the selection card's notice by default).
  */
 @Composable
 internal fun SimulatedNotice(

@@ -54,19 +54,19 @@ import org.openforis.collectone.workbench.ui.state.WorkbenchUiState
  * debug / simulation tools). Implemented by [WorkbenchViewModel].
  */
 interface WorkbenchActions {
-  /** Selects the simulated device preview form factor (`Mobile` vs `Tablet`). */
+  /** Selects the preview device form factor (`Mobile` vs `Tablet`). */
   fun selectDeviceFormFactor(formFactor: DeviceFormFactor)
 
   /** Switches between `Mobile` and `Tablet`, resetting the orientation to the new one's default. */
   fun toggleDeviceFormFactor()
 
-  /** Rotates the simulated device between `Portrait` and `Landscape` orientation (`90°` swap). */
+  /** Rotates the preview device between `Portrait` and `Landscape` orientation (`90°` swap). */
   fun rotateDevice()
 
   /** Alias for [rotateDevice]: toggles between `Portrait` and `Landscape` orientation. */
   fun toggleDeviceOrientation()
 
-  /** Explicitly sets the simulated device orientation (`Portrait` or `Landscape`). */
+  /** Explicitly sets the preview device orientation (`Portrait` or `Landscape`). */
   fun selectDeviceOrientation(orientation: DeviceOrientation)
 
   /**
@@ -134,8 +134,7 @@ interface WorkbenchActions {
 
 /**
  * ViewModel for the workbench chrome (the device bezel in `MobileWorkbenchPage`):
- * - Simulated device form factor (`Mobile` vs `Tablet`) and orientation (`Portrait` vs
- *   `Landscape`).
+ * - Preview device form factor (`Mobile` vs `Tablet`) and orientation (`Portrait` vs `Landscape`).
  * - XForms `<h:html>` parse validation and swappable example survey presets.
  * - Simulation helpers (cycling entity/submission sync status, toggling survey downloaded state,
  *   and resetting to the sample data via [SampleDataRepository]).

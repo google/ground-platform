@@ -61,7 +61,7 @@ sealed interface GroupedTableColumn<out T> {
       get() = "col:$key"
   }
 
-  /** A single placeholder slot representing a collapsed [ColumnPrefixGroup]. */
+  /** A single summary slot representing a collapsed [ColumnPrefixGroup]. */
   data class CollapsedGroup<T>(val group: ColumnPrefixGroup<T>) : GroupedTableColumn<T> {
     override val slotKey: String
       get() = "group:${group.id}"
@@ -80,7 +80,7 @@ data class GroupedColumnsLayout<T>(
     it is GroupedTableColumn.Single && it.groupId == groupId
   }
 
-  /** Returns the index in [displaySlots] of the collapsed placeholder for [groupId], or `-1`. */
+  /** Returns the index in [displaySlots] of the collapsed slot for [groupId], or `-1`. */
   fun collapsedSlotIndex(groupId: String): Int = displaySlots.indexOfFirst {
     it is GroupedTableColumn.CollapsedGroup && it.group.id == groupId
   }

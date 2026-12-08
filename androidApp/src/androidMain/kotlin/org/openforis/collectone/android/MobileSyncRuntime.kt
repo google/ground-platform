@@ -170,7 +170,7 @@ object MobileSyncRuntime {
 
   /**
    * Google sign-in through Firebase Authentication when the build configures it
-   * ([firebaseAndroidAuthClientOrNull]); otherwise sign-in is simulated as a sample user, which a
+   * ([firebaseAndroidAuthClientOrNull]); otherwise sign-in falls back to a sample user, which a
    * user data service that requires accounts rejects as unauthenticated.
    */
   private fun authClient(appContext: Context): AuthClient =

@@ -55,7 +55,7 @@ fun platformModule(
   localDatabase: (() -> SqlDriverFactory)? = null,
   /**
    * Saves map tile regions for offline use, given whether the device is online (from the graph's
-   * [ConnectivityRepository]): simulated in the browser, unavailable on Android and iOS until their
+   * [ConnectivityRepository]): mocked in the browser, unavailable on Android and iOS until their
    * native clients land.
    */
   offlineRegionClient: (isOnline: () -> Boolean) -> OfflineRegionClient =

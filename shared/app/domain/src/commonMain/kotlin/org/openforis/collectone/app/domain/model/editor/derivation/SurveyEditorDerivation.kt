@@ -94,7 +94,7 @@ object SurveyEditorDerivation {
 
   /**
    * Derives the editor draft of [surveyId] from its runtime data. [formDefinition] returns the
-   * [FormDefinition] of a Form (or `null` when it has none, in which case a placeholder Form is
+   * [FormDefinition] of a Form (or `null` when it has none, in which case an empty starter Form is
    * created so the Form is never dropped).
    */
   fun derive(

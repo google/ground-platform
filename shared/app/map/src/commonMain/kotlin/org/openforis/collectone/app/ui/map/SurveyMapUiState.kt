@@ -224,7 +224,7 @@ data class SurveyMapCameraState(
   val userGpsNormalizedY: Float = 0.50f,
   /** Real device coordinates when reported by a live location source, or null. */
   val userLatLng: org.openforis.collectone.map.LatLng? = null,
-  /** True once a real GNSS fix or explicit simulated GPS position has been recorded. */
+  /** True once a real GNSS fix or explicit demo GPS position has been recorded. */
   val hasKnownLocation: Boolean = false,
   /** Formatted GPS coordinates & accuracy badge for the user's current field position. */
   val userGpsCoordinatesLabel: String = "",

@@ -16,5 +16,5 @@ package org.openforis.collectone.app.client.auth
 /** Firebase isn't wired up on this platform yet, so it uses [FakeAuthClient]. */
 actual fun platformAuthClient(): AuthClient? = null
 
-/** Development sign-in with simulated roles is offered in the web apps only for now. */
+/** Development sign-in with dev roles is currently offered in the web apps only. */
 actual fun platformDevSignIn(): Boolean = false

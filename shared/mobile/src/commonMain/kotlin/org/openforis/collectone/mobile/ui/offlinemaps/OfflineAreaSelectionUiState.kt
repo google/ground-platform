@@ -72,7 +72,7 @@ data class OfflineAreaSelectionUiState(
         bounds != null &&
         estimate?.verdict == OfflineAreaVerdict.Ready
 
-  /** Whether downloads are only simulated here, which the card says. */
+  /** Whether downloads are mocked here ([OfflineRegionMode.SIMULATED]), which the card says. */
   val isSimulated: Boolean
     get() = regionMode == OfflineRegionMode.SIMULATED
 

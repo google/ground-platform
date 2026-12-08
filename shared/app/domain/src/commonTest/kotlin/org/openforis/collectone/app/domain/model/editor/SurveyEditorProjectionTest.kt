@@ -324,7 +324,7 @@ class SurveyEditorProjectionTest {
     val measured = initial.entities.first { it.label == "p1" }
     assertEquals(1.0, measured.areaHectares, 0.01)
     assertEquals(400, measured.perimeterMeters)
-    // A row without vertices receives a placeholder shape, so measures stay 0 / 0.
+    // A row without vertices receives a fallback shape, so measures stay 0 / 0.
     val placeholder = initial.entities.first { it.label == "p2" }
     assertEquals(0.0, placeholder.areaHectares)
     assertEquals(0, placeholder.perimeterMeters)

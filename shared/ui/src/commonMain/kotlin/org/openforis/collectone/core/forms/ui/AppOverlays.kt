@@ -56,9 +56,9 @@ import org.openforis.collectone.core.forms.ui.controls.clickable
  * [BasicAlertDialog].
  *
  * Defaults to `false` so real mobile and web apps use native Material 3 dialogs and modal bottom
- * sheets (with platform back/escape handling, focus traversal, and window scrims). Simulated device
+ * sheets (with platform back/escape handling, focus traversal, and window scrims). Preview device
  * hosts such as `DeviceFrame` and the mobile workbench provide `true` so overlays stay visually
- * clipped inside the simulated device bezel.
+ * clipped inside the preview device bezel.
  */
 val LocalContainOverlaysInBounds = compositionLocalOf { false }
 
@@ -118,8 +118,8 @@ fun SheetCircleIconButton(
  * Material 3 Modal Bottom Sheet.
  *
  * Uses Material 3's [ModalBottomSheet] by default ([LocalContainOverlaysInBounds] is `false`).
- * Inside simulated device frames (where [LocalContainOverlaysInBounds] is `true`), renders within
- * its parent container bounds instead so sheets stay visually clipped inside the device bezel.
+ * Inside preview device frames (where [LocalContainOverlaysInBounds] is `true`), renders within its
+ * parent container bounds instead so sheets stay visually clipped inside the device bezel.
  *
  * @param maxHeight the tallest the sheet gets; callers whose content should leave more of the
  *   underlying screen visible can pass a lower cap.
@@ -221,8 +221,8 @@ val AlertDialogOverlayDefaultMaxWidth = 340.dp
  * Material 3 AlertDialog.
  *
  * Uses Material 3's [BasicAlertDialog] by default ([LocalContainOverlaysInBounds] is `false`).
- * Inside simulated device frames (where [LocalContainOverlaysInBounds] is `true`), renders within
- * its parent container bounds instead so dialogs stay centered inside the device bezel.
+ * Inside preview device frames (where [LocalContainOverlaysInBounds] is `true`), renders within its
+ * parent container bounds instead so dialogs stay centered inside the device bezel.
  *
  * @param maxWidth the widest the dialog gets; it is narrower in a narrower parent. Material 3
  *   allows up to 560 dp, for dialogs whose text or buttons need the room on wide screens.

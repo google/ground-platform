@@ -56,7 +56,7 @@ import org.openforis.collectone.mobile.ui.state.MobileWorkbenchHooks
  * Shell of the Collect One mobile app: where the user is (a back stack of [MobileRoute]s in
  * [navigator]), the Main Survey's map or list [mainViewMode], the navigation drawer and the user
  * profile panel, the session's notice, and reactions to device connectivity (reported by the host's
- * [org.openforis.collectone.mobile.services.ConnectivityMonitor], or simulated by the workbench's
+ * [org.openforis.collectone.mobile.services.ConnectivityMonitor], or mocked by the workbench's
  * airplane mode).
  *
  * The feature ViewModels ([viewModels]) own the app's state, and the screens read it from them; a
@@ -128,9 +128,9 @@ class MobileAppState(
     get() = shellViewModel.uiState.value.isUserProfileOpen
 
   /**
-   * The workbench's hooks (survey activation and simulated uploads), or `null` when the app runs
-   * outside the workbench: the sync status badges are then inert and Retry uploads for real. Set
-   * once by `WorkbenchState` right after construction, before the app is composed.
+   * The workbench's hooks (survey activation and mock uploads), or `null` when the app runs outside
+   * the workbench: the sync status badges are then inert and Retry uploads for real. Set once by
+   * `WorkbenchState` right after construction, before the app is composed.
    */
   var workbenchHooks: MobileWorkbenchHooks? = null
 

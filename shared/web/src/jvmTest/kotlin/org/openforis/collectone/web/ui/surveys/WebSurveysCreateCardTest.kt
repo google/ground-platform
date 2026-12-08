@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 import org.openforis.collectone.app.data.datasource.local.store.sampleDataHolder
 import org.openforis.collectone.web.ui.WebAppState
 
-/** The "Create survey" placeholder cards of the web surveys page. */
+/** The "Create survey" action cards of the web surveys page. */
 @OptIn(ExperimentalTestApi::class)
 class WebSurveysCreateCardTest {
 

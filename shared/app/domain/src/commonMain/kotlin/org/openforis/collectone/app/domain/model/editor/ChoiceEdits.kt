@@ -38,9 +38,9 @@ private val EditorDataset.acceptsFeaturesFromChoices: Boolean
 /**
  * This question taking its choices from [source].
  *
- * A manual list drops the dataset and starts with the two placeholder options when it has none. A
- * Map layer or Data table source keeps the current dataset when it is of that kind, otherwise picks
- * the first of [datasets] of that kind that this Form doesn't add features to (or, when there is no
+ * A manual list drops the dataset and starts with the two starter options when it has none. A Map
+ * layer or Data table source keeps the current dataset when it is of that kind, otherwise picks the
+ * first of [datasets] of that kind that this Form doesn't add features to (or, when there is no
  * other, the first of that kind at all), and leaves the dataset unset when there is none. Adding
  * features from the question stays on only when the chosen dataset accepts them.
  */
@@ -137,8 +137,8 @@ fun EditorQuestion.addingChoice(): EditorQuestion {
 
 /**
  * This question with [imported] choices. They replace its choices, unless [append] is set and the
- * question has choices of its own (more than the two placeholder options): then those not already
- * there by value are added after them. An empty [imported] list changes nothing.
+ * question has choices of its own (more than the two starter options): then those not already there
+ * by value are added after them. An empty [imported] list changes nothing.
  */
 fun EditorQuestion.withImportedChoices(
   imported: List<EditorChoice>,

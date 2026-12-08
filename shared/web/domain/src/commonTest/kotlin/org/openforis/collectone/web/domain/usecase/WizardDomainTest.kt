@@ -323,7 +323,7 @@ class WizardDomainTest {
     // A titled draft with unsaved Survey editor edits wasn't made by the wizard.
     assertNull(useCase(surveysRepo.getSurveys(), owner))
 
-    // The wizard's survey keeps the placeholder title until the wizard finishes.
+    // The wizard's survey keeps the default title until the wizard finishes.
     surveysRepo.updateSurvey(draftSurvey.id) { it.copy(title = CreateSurveyUseCase.DEFAULT_TITLE) }
     val found = useCase(surveysRepo.getSurveys(), owner)
     assertNotNull(found)

@@ -70,8 +70,7 @@ data class OnboardingUiState(
 }
 
 /**
- * The development sign-in dialog: explains simulated sign-in and picks the [SimulatedRole] to sign
- * in as.
+ * The development sign-in dialog: explains dev sign-in and picks the [SimulatedRole] to sign in as.
  */
 data class DevSignInUiState(
   val selectedRole: SimulatedRole,

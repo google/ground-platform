@@ -81,8 +81,8 @@ private val PageContentWidth =
 /**
  * Landing page of the Collect One web app: every survey the signed-in user can open, grouped by
  * organization, with search and filter chips (`All`, `My surveys`, one per organization). Selecting
- * a card opens the survey in the dashboard; the "Create survey" placeholder card opens a new survey
- * in the Survey editor.
+ * a card opens the survey in the dashboard; the "Create survey" action card opens a new survey in
+ * the Survey editor.
  *
  * The page shows the survey cards grouped by organization from [uiState], with search and filter
  * chips and the "Create survey" dialog. Each organization section (where the user is a member) and

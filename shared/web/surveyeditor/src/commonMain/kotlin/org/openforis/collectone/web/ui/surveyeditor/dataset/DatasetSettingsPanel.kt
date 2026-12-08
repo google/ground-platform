@@ -273,7 +273,7 @@ private fun LazyListScope.datasetStyleItems(
   val key = dataset.key
   item(key = "key-label-properties") {
     val choose = stringResource(Res.string.surveyeditor_dataset_choose)
-    // A UUID key can't label; while it's still the placeholder label, none is shown as picked.
+    // A UUID key can't label; while it's still the fallback label, none is shown as picked.
     val linkedForm = dataset.linkedFormKey?.let { uiState.form(it)?.form }
     val labelOptions = dataset.labelPropertyOptions(extraRemoteProperties, linkedForm)
     val currentLabel = labelOptions.firstOrNull { it.name == dataset.labelProperty }

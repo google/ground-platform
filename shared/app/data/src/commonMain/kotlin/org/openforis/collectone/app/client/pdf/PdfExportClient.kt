@@ -65,8 +65,8 @@ interface PdfExportClient {
  *   Web Share API (`navigator.share` with files), which opens the OS share sheet on Android, iOS,
  *   and other supporting browsers (`pdf-export-bridge.js`).
  * - **Android**: previews in the device's PDF viewer, through the [AndroidPdfViewer] the app
- *   installs; saving and sharing write to the cache directory for now.
- * - **iOS**: writes to the temporary directory for now.
+ *   installs; saving and sharing currently write to the cache directory.
+ * - **iOS**: currently writes to the temporary directory.
  * - **JVM** (unit tests): writes to the temp directory.
  */
 class PlatformPdfExportClient : PdfExportClient {

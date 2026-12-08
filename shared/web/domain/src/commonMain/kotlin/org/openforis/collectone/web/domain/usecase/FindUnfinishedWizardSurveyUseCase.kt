@@ -24,13 +24,13 @@ import org.openforis.collectone.app.domain.usecase.CreateSurveyUseCase
  * session can offer to continue it instead of leaving an orphaned blank survey behind (for example
  * after a page reload, or on another browser once the survey has synced).
  *
- * The wizard stores its survey right away, under the placeholder title, and keeps edits in a
- * working copy until it finishes, when it saves them and gives the survey its real title. So an
- * unfinished one is a draft the user owns that still has the placeholder title and a working copy,
- * and whose saved draft has no purpose yet (the purpose is required to finish the wizard, while the
- * survey area can't tell: new surveys already start with their organization's default area).
- * Requiring the placeholder title keeps drafts made outside the wizard, which have unsaved Survey
- * editor edits but no purpose, from being taken for unfinished wizard surveys.
+ * The wizard stores its survey right away, under the default title, and keeps edits in a working
+ * copy until it finishes, when it saves them and gives the survey its real title. So an unfinished
+ * one is a draft the user owns that still has the default title and a working copy, and whose saved
+ * draft has no purpose yet (the purpose is required to finish the wizard, while the survey area
+ * can't tell: new surveys already start with their organization's default area). Requiring the
+ * default title keeps drafts made outside the wizard, which have unsaved Survey editor edits but no
+ * purpose, from being taken for unfinished wizard surveys.
  */
 class FindUnfinishedWizardSurveyUseCase(
   private val surveyEditorRepository: SurveyEditorRepository

@@ -124,7 +124,7 @@ class FormEditorPropertiesPanelTest {
   fun customMessageFieldsNameTheStandardMessage() = withEditor { state ->
     val pattern = EditorValidation(pattern = TextPattern.CUSTOM, customPattern = "a+")
     editValidation(state, "q7", pattern)
-    // Left blank, the field names the message collectors see, and shows it as its placeholder.
+    // Left blank, the field names the message collectors see, and shows it as its hint text.
     onNodeWithText("Standard message: Must match the pattern.").assertExists()
     // Only there: the read-only field would repeat the same text. The one other match is the
     // summary of the rules in the editor's language, above it.

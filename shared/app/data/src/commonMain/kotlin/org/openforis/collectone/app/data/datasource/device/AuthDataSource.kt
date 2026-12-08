@@ -47,15 +47,15 @@ class AuthDataSource(
       .stateIn(scope, SharingStarted.Eagerly, sessionOf(client.currentUser.value))
 
   /**
-   * Signs in, first setting the simulated [role] when the client supports development roles; throws
-   * the client's [org.openforis.collectone.app.client.auth.AuthException] if sign-in fails.
+   * Signs in, first setting the dev [role] when the client supports development roles; throws the
+   * client's [org.openforis.collectone.app.client.auth.AuthException] if sign-in fails.
    */
   suspend fun signInWithGoogle(role: SimulatedRole? = null): AuthProfile {
     if (role != null && client.supportsDevRoles) client.setDevRole(role.toDevRole())
     return client.signInWithGoogle().toDomain()
   }
 
-  /** Sets the simulated [role] when the client supports development roles. */
+  /** Sets the dev [role] when the client supports development roles. */
   fun setSimulatedRole(role: SimulatedRole) {
     if (client.supportsDevRoles) client.setDevRole(role.toDevRole())
   }

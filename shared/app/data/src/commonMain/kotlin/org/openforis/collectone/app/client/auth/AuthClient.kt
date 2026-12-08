@@ -99,7 +99,7 @@ class AuthException(message: String, val cancelled: Boolean = false) : Exception
 /** The platform's auth client when one is configured (Firebase in browsers), otherwise null. */
 expect fun platformAuthClient(): AuthClient?
 
-/** Whether this build offers development sign-in with a simulated [DevRole]. */
+/** Whether this build offers development sign-in with a [DevRole]. */
 expect fun platformDevSignIn(): Boolean
 
 /** [platformAuthClient], or a [FakeAuthClient] when the platform has none. */

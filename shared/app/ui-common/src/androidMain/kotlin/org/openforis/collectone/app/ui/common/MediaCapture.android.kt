@@ -43,5 +43,5 @@ internal actual fun openPlatformLiveCapture(
   onResult(MediaCaptureFailures.unavailable("Android captures through openPlatformMediaPicker."))
 }
 
-/** The app never attaches simulated media to a record; without a host, capture fails. */
+/** The app never attaches mock media to a record; without a host, capture fails. */
 internal actual fun defaultMediaCaptureFallback(): MediaCaptureHandler? = null

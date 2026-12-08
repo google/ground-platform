@@ -52,8 +52,8 @@ enum class OfflineAreaLayerStatus {
 /**
  * How this device saves map areas for offline use, so the UI can say what to expect:
  * - [NATIVE]: the map SDK downloads imagery to the device (Android and iOS).
- * - [SIMULATED]: downloads are only simulated and area names are placeholders (the mobile app in
- *   the browser, whose map has no offline storage); the UI says so.
+ * - [SIMULATED]: downloads are mocked and area names are synthetic (the mobile app in the browser,
+ *   whose map has no offline storage); the UI says so.
  * - [UNAVAILABLE]: this build can't save map areas, so the UI hides the entry points.
  */
 enum class OfflineRegionMode {
@@ -64,7 +64,7 @@ enum class OfflineRegionMode {
 
 /** The name of a saved map area: a place name, or a position the UI names ("Area near …"). */
 sealed interface OfflineAreaName {
-  /** A place name from a geocoder (or a placeholder name), e.g. `Othaya, Nyeri`. */
+  /** A place name from a geocoder (or a synthetic fallback name), e.g. `Othaya, Nyeri`. */
   data class Named(val text: String) : OfflineAreaName
 
   /** No place name was found; the UI names the area after [position], its center. */

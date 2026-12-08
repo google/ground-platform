@@ -25,11 +25,11 @@ import org.openforis.collectone.core.forms.ui.AppFixedColors
 internal object GeoMapColors {
   /** Map canvas background. */
   val Background = AppAccentColors.MapCanvasBackground
-  /** Field parcels painted on the placeholder basemap. */
+  /** Field parcels painted on the fallback basemap. */
   val FieldParcelLight = AppAccentColors.MapParcelLight
   val FieldParcelLighter = AppAccentColors.MapParcelLighter
   val FieldParcelDark = AppAccentColors.MapParcelDark
-  /** Stream drawn across the placeholder basemap. */
+  /** Stream drawn across the fallback basemap. */
   val Stream = AppAccentColors.MapStreamCyan
 
   /** Map frame and overlay chip borders. */

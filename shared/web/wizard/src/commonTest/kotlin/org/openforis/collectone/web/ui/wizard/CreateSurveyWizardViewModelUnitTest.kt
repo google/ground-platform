@@ -297,7 +297,7 @@ class CreateSurveyWizardViewModelUnitTest {
       assertFalse(wizard.uiState.value.isPromptingUnsavedDraft)
       wizard.cancelWizard()
 
-      // The wizard's own surveys keep the placeholder title until it finishes.
+      // The wizard's own surveys keep the default title until it finishes.
       f.surveys.updateSurvey(orphan.id) { it.copy(title = CreateSurveyUseCase.DEFAULT_TITLE) }
       wizard.startWizard(kfs)
       assertTrue(wizard.uiState.value.isPromptingUnsavedDraft)

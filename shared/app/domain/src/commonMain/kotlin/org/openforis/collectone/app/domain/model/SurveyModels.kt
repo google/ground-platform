@@ -23,7 +23,7 @@ import org.openforis.collectone.app.domain.model.editor.SurveyArea
 import org.openforis.collectone.app.domain.model.thumbnail.SurveyThumbnail
 import org.openforis.collectone.core.forms.model.FormDefinition
 
-/** Visual color/feature theme for a survey's placeholder map thumbnail. */
+/** Visual color/feature theme for a survey's fallback map thumbnail. */
 enum class MapThumbnailTheme(
   val primaryTerrainHex: Long,
   val secondaryWaterHex: Long,

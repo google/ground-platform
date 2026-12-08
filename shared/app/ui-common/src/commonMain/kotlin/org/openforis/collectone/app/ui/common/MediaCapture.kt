@@ -117,9 +117,9 @@ internal expect fun openPlatformLiveCapture(
 
 /**
  * What [PlatformMediaCaptureHandler] answers with when the platform has no capture bridge at all:
- * simulated media on the JVM (unit tests, previews) and in browsers without the bridge script
+ * mock media on the JVM (unit tests, previews) and in browsers without the bridge script
  * (workbenches), and `null` on Android and iOS, where a missing bridge is reported as a failure
- * rather than attaching placeholder bytes to a real record.
+ * rather than attaching synthetic bytes to a real record.
  */
 internal expect fun defaultMediaCaptureFallback(): MediaCaptureHandler?
 
@@ -178,8 +178,8 @@ fun chooseCapturePath(
  * capture requests open the system camera or the in-app audio recorder, and existing-file requests
  * the system photo or document picker.
  *
- * Without any platform bridge it answers with [fallback] if there is one (simulated media, in tests
- * and workbenches only; see [defaultMediaCaptureFallback]) and otherwise fails every request.
+ * Without any platform bridge it answers with [fallback] if there is one (mock media, in tests and
+ * workbenches only; see [defaultMediaCaptureFallback]) and otherwise fails every request.
  */
 class PlatformMediaCaptureHandler(
   private val fallback: MediaCaptureHandler? = defaultMediaCaptureFallback(),

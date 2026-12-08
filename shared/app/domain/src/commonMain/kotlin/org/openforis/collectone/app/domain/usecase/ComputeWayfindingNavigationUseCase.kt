@@ -52,7 +52,7 @@ data class WayfindingOrigin(
 /**
  * Straight-line wayfinding toward a map feature, submission, or place: geodesic great-circle
  * distance, initial spherical bearing, and walking time, resolving submission geometries to a
- * target, and simulated GPS stepping toward it.
+ * target, and demo GPS stepping toward it.
  */
 class ComputeWayfindingNavigationUseCase {
   /**

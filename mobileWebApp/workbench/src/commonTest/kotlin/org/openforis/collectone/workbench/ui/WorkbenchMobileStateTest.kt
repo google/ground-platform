@@ -211,7 +211,7 @@ class WorkbenchMobileStateTest {
 
     // Live Places search results merge into filteredListPlaces. The query also starts a real
     // geocoder search in the background; wait for it so its (empty) results don't replace the
-    // simulated ones below.
+    // fake ones below.
     state.searchableListActions.updateListSearchQuery("Aberdare National Park")
     state.viewModels.listSearch.awaitPlacesSearchIdle()
     state.viewModels.listSearch.onPlacesSearchResults(

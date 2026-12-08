@@ -23,8 +23,8 @@ import org.openforis.collectone.mobile.resources.mobile_download_survey_search_c
 import org.openforis.collectone.mobile.resources.mobile_download_survey_search_placeholder
 
 /**
- * Compact search field of the Download survey screen: a search icon, the [query] (or a
- * placeholder), and a clear button on the right while there is a query.
+ * Compact search field of the Download survey screen: a search icon, the [query] (or hint text),
+ * and a clear button on the right while there is a query.
  */
 @Composable
 internal fun DownloadSurveySearchField(

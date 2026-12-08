@@ -152,9 +152,9 @@ object OfflineAreaNameResponseMapper {
 }
 
 /**
- * Names areas with invented place names, for simulated saves (the mobile app in the browser) and
- * tests, which make no geocoding requests. The same center (to about 0.05°, 5 km) always gets the
- * same name.
+ * Names areas with invented place names, for mock saves (the mobile app in the browser) and tests,
+ * which make no geocoding requests. The same center (to about 0.05°, 5 km) always gets the same
+ * name.
  */
 class PlaceholderOfflineAreaNameClient : OfflineAreaNameClient {
   override suspend fun name(bounds: LngLatBounds, zoom: Double): String = nameAt(bounds.center)
@@ -184,7 +184,7 @@ class PlaceholderOfflineAreaNameClient : OfflineAreaNameClient {
     private const val GRID_DEGREES = 0.05
     private const val ROW_MULTIPLIER = 31
 
-    /** The placeholder name of the area centered at [center]. */
+    /** The synthetic name of the area centered at [center]. */
     fun nameAt(center: LatLng): String {
       val row = (center.latitude / GRID_DEGREES).roundToLong()
       val column = (center.longitude / GRID_DEGREES).roundToLong()

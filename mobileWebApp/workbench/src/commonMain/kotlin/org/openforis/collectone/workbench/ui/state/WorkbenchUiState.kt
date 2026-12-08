@@ -25,7 +25,7 @@ import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_FORM_DEF
 import org.openforis.collectone.workbench.ui.DEFAULT_WORKBENCH_XFORMS_XML
 
 /**
- * Immutable UI state for the workbench chrome: the simulated device frame (`Mobile` vs `Tablet`,
+ * Immutable UI state for the workbench chrome: the preview device frame (`Mobile` vs `Tablet`,
  * `Portrait` vs `Landscape`), XForms preset state, and debug/reset state.
  */
 data class WorkbenchUiState(
@@ -108,7 +108,7 @@ sealed interface WorkbenchEvent {
   /** The store was reset to sample data; reset all feature ViewModels and shell state. */
   data object SampleDataReset : WorkbenchEvent
 
-  /** Simulated connectivity changed via the workbench airplane mode toggle. */
+  /** Virtual connectivity changed via the workbench airplane mode toggle. */
   data class ConnectivityChanged(val isOnline: Boolean) : WorkbenchEvent
 
   /** A transient notice message to surface on the active survey screen. */

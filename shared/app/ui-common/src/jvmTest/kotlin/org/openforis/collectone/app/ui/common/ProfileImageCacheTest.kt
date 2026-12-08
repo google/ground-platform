@@ -238,7 +238,7 @@ class ProfileImageCacheTest {
         out.toByteArray()
       }
 
-    /** A placeholder that each test expects to be replaced by `null`. */
+    /** A sentinel bitmap that each test expects to be replaced by `null`. */
     fun placeholderImage(): ImageBitmap = ImageBitmap(1, 1)
   }
 }

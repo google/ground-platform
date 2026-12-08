@@ -62,8 +62,7 @@ internal fun SurveySection(
   onOutcomePromptClick: (String) -> Unit,
   traversalIndex: Float = 0f,
   /**
-   * Starts a new survey from a placeholder card at the end of the section's surveys; `null` hides
-   * it.
+   * Starts a new survey from an action card at the end of the section's surveys; `null` hides it.
    */
   onCreateSurvey: (() -> Unit)? = null,
 ) {

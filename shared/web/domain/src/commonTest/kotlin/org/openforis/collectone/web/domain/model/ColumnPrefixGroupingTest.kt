@@ -64,7 +64,7 @@ class ColumnPrefixGroupingTest {
     assertEquals("whisp_", group.id)
     assertEquals("whisp_metric_*", group.wildcardLabel)
     assertEquals(230, group.size)
-    // 4 regular columns + 1 collapsed placeholder slot = 5 slots total.
+    // 4 regular columns + 1 collapsed summary slot = 5 slots total.
     assertEquals(5, collapsed.displaySlots.size)
     val placeholder = assertIs<GroupedTableColumn.CollapsedGroup<String>>(collapsed.displaySlots[4])
     assertEquals(230, placeholder.group.size)

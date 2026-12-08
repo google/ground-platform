@@ -90,7 +90,7 @@ open class MutationIdempotencyTest {
         ),
     )
 
-  /** The stored entity, or `null` if it was never written (`GetEntity` returns a placeholder). */
+  /** The stored entity, or `null` if it was never written (`GetEntity` returns an empty stub). */
   private suspend fun entity(id: String): EntityRecord? =
     backend.GetEntity(GetEntityRequest(survey_id = KENYA, entity_id = id)).entity?.takeIf {
       it.revision > 0L

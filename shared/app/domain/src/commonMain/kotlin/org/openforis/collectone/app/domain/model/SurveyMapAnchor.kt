@@ -19,8 +19,8 @@ import org.openforis.collectone.map.LatLng
 
 /**
  * Where a survey sits on the real map: the frame of the map session's normalized survey coordinates
- * (`nx`, `ny` in `[0, 1]`, `y` down), in which the camera, the simulated GPS position, clustering,
- * and wayfinding work. Map features are stored in WGS 84 and projected into it.
+ * (`nx`, `ny` in `[0, 1]`, `y` down), in which the camera, the mock GPS position, clustering, and
+ * wayfinding work. Map features are stored in WGS 84 and projected into it.
  *
  * Derived at runtime from the survey's [SurveyArea] or its feature geometries, falling back to
  * [DEFAULT] when neither is available.

@@ -230,7 +230,7 @@ data class CreateSurveyWizardUiState(
         CreateSurveyWizardStep.SHARING -> true
       }
 
-  /** Whether Step 3 (`Survey area`) shows a **Skip for now** secondary action. */
+  /** Whether Step 3 (`Survey area`) shows the secondary skip action. */
   val canSkipCurrentStep: Boolean
     get() = currentStep == CreateSurveyWizardStep.SURVEY_AREA && !collectionMode.surveyAreaRequired
 }

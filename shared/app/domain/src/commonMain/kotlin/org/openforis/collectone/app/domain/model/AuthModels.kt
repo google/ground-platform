@@ -58,6 +58,6 @@ data class SignInMode(
   val simulatesRoles: Boolean,
   /** True when signing in uses a real Google account rather than a sample user. */
   val usesRealAccounts: Boolean,
-  /** The role the last development sign-in simulated (preselected next time). */
+  /** The dev role chosen in the last development sign-in (preselected next time). */
   val lastRole: SimulatedRole,
 )

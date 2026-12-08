@@ -208,7 +208,7 @@ private fun LayerStatus(layer: OfflineAreaLayer) {
   if (layer.status == OfflineAreaLayerStatus.READY) Spacer(modifier = Modifier.width(4.dp))
 }
 
-/** The "Simulated" label of areas saved in the browser, where downloads are only simulated. */
+/** The demo badge of areas saved in the browser, where offline downloads are mocked. */
 @Composable
 private fun SimulatedLabel() {
   Surface(

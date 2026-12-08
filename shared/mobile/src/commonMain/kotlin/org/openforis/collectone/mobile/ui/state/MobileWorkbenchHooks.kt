@@ -24,12 +24,12 @@ interface MobileWorkbenchHooks {
   /** The app made survey [surveyId] active (the workbench loads its primary form). */
   fun onSurveyActivated(surveyId: String)
 
-  /** Cycles the simulated sync status of map feature [entityId] from its sync status badge. */
+  /** Cycles the mock sync status of map feature [entityId] from its sync status badge. */
   fun cycleEntitySyncStatus(entityId: String)
 
-  /** Cycles the simulated sync status of submission [submissionId] from its sync status badge. */
+  /** Cycles the mock sync status of submission [submissionId] from its sync status badge. */
   fun cycleSubmissionSyncStatus(submissionId: String)
 
-  /** Retries the failed uploads by cycling the simulated status of the failed records. */
+  /** Retries the failed uploads by cycling the mock status of the failed records. */
   fun retryFailedUploads()
 }

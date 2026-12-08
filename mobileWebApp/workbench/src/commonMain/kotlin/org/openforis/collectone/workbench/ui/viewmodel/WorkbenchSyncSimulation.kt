@@ -20,7 +20,7 @@ import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.SyncStatus
 import org.openforis.collectone.app.domain.model.deriveEntitySyncStatus
 
-// The workbench's upload and download simulators: how a simulated sync status or download changes
+// The workbench's upload and download simulators: how a mock sync status or download changes
 // the records and surveys in the local store. Pure functions, so `WorkbenchViewModel` only writes
 // their results to the store and words the notices.
 

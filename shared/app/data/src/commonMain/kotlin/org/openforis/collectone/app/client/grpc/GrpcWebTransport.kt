@@ -53,7 +53,7 @@ class GrpcWebException(
  * ([UNAVAILABLE]); a call that couldn't reach the service at all also throws [UNAVAILABLE].
  *
  * Calls carry the signed-in user's ID token from [authToken] as `Authorization: Bearer <token>`
- * when there is one, plus any [headers] (for example a simulated development role). A call rejected
+ * when there is one, plus any [headers] (for example an override development role). A call rejected
  * as [UNAUTHENTICATED] is retried once with a refreshed token.
  */
 class GrpcWebTransport(

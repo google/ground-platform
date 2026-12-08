@@ -31,7 +31,7 @@ class FinishWizardSurveyUseCase(
   private val surveyRepository: SurveyRepository,
   private val outboxSyncRepository: OutboxSyncRepository?,
 ) {
-  /** The title [draft]'s survey is saved with: its own, trimmed, or the placeholder title. */
+  /** The title [draft]'s survey is saved with: its own, trimmed, or the default title. */
   fun finalTitle(draft: SurveyEditorDraft): String =
     draft.details.title.trim().ifBlank { CreateSurveyUseCase.DEFAULT_TITLE }
 

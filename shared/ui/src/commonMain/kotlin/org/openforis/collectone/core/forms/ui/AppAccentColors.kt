@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.toArgb
  * `Red`, `Purple`, `Blue`, `Green`, `Yellow`), use [AppStaticColors] directly.
  */
 object AppAccentColors {
-  // Built-in dark geo map canvas & placeholder basemap surfaces
+  // Built-in dark geo map canvas & fallback basemap surfaces
   val MapCanvasBackground = Color(0xFF10261C)
   val MapParcelLight = Color(0xFF173828)
   val MapParcelLighter = Color(0xFF1C422F)

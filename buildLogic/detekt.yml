@@ -80,7 +80,13 @@ style:
       - reason: 'TODO comments must link to a GitHub issue, e.g. TODO(#1234): ...'
         value: '\bTODO(?:\s*\((?!#\d+\))[^)]*\))?\s*:'
       - reason: 'Unfinished work needs a tracked issue, not a comment.'
-        value: '(?i)not implemented yet'
+        value: '(?i)\bnot implemented yet\b'
+      - reason: 'Avoid "simulated" in comments; use a tracked TODO(#1234) for unfinished work or clearer domain terminology.'
+        value: '(?i)(?<![.\[`])\bsimulated\b(?![\]`])'
+      - reason: 'Avoid "placeholder" in comments; use a tracked TODO(#1234) for unfinished work or clearer domain terminology.'
+        value: '(?i)(?<![.\[`])\bplaceholder\b(?![\]`])'
+      - reason: 'Temporary workarounds need a tracked issue (e.g. TODO(#1234): ...), not a "for now" comment.'
+        value: '(?i)\bfor now\b'
   # Note: detekt 1.23.x marks ForbiddenMethodCall @RequiresTypeResolution, so it runs under
   # type-resolved tasks (e.g. `detektMain`, `detektJvmMain`) and IDE inspections rather than
   # syntax-only `./gradlew detekt`. Companion JVM guardrail tests enforce these rules in CI today:

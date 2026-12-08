@@ -154,7 +154,7 @@ fun DeviceFrame(
 }
 
 /**
- * The simulated status bar: clock, camera, and signal. [color] replaces its own color, which is a
+ * The preview status bar: clock, camera, and signal. [color] replaces its own color, which is a
  * scrim when it is [isOverContent] (laid over the screen) and opaque otherwise.
  */
 @Composable
@@ -215,7 +215,7 @@ private fun DeviceStatusBar(
   }
 }
 
-/** The simulated gesture navigation bar. [color] replaces its own color. */
+/** The preview gesture navigation bar. [color] replaces its own color. */
 @Composable
 private fun DeviceGestureBar(
   formFactor: DeviceFormFactor,

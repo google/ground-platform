@@ -24,7 +24,7 @@ import org.openforis.collectone.workbench.ui.viewmodel.WorkbenchActions
 import org.openforis.collectone.workbench.ui.viewmodel.WorkbenchViewModel
 
 /**
- * The workbench around the [mobile] app preview: its chrome's [viewModel] (the simulated device's
+ * The workbench around the [mobile] app preview: its chrome's [viewModel] (the preview device's
  * form factor, orientation, and airplane mode, the live XForms editor and example survey switcher,
  * and the simulation and reset tools), whose views observe [WorkbenchViewModel.uiState] directly.
  *

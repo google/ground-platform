@@ -77,9 +77,8 @@ internal val MetadataIconTopInset = 2.dp
  * Full Submission Details Card shown when a submission in a 1:N list or List view is clicked.
  * - [onViewPdf]: opens the submission's PDF in the device's PDF viewer on mobile (`View PDF`);
  *   downloads it from the web side panel's overflow menu.
- * - [onCycleSyncStatus]: tapping the mobile sync status badge (simulated uploads in the workbench).
- *   The badge shows only for this device's own uploads
- *   ([SubmissionDetailsUiState.showsSyncStatus]).
+ * - [onCycleSyncStatus]: tapping the mobile sync status badge (mock uploads in the workbench). The
+ *   badge shows only for this device's own uploads ([SubmissionDetailsUiState.showsSyncStatus]).
  * - [isSidePanel]: the web layout, with an overflow menu instead of the mobile sync status and View
  *   PDF chips, and distance and bearing badges on geometry answers.
  */

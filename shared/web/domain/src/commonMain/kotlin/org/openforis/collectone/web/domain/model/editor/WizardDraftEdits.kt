@@ -72,7 +72,7 @@ object WizardDraftEdits {
 
   /**
    * The draft a fresh wizard session stores for [created]: a blank title and description (so Step 1
-   * prompts cleanly for a title even though the survey has a placeholder one), English as the only
+   * prompts cleanly for a title even though the survey has a default one), English as the only
    * language, and, with an [organization], its default survey area and sharing. Applying it in the
    * same transaction that creates the survey means no half-configured draft is ever synced.
    */

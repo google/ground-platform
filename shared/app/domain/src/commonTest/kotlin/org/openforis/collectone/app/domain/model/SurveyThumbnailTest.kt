@@ -81,7 +81,7 @@ class SurveyThumbnailTest {
         abs(thumbnail.center.longitude - expectedCenter.longitude) < 0.01,
         "Expected ${survey.id} longitude near ${expectedCenter.longitude}, got ${thumbnail.center.longitude}",
       )
-      // Bounds stay tightly around the AOI (< 0.25°), never spanning continents to placeholder
+      // Bounds stay tightly around the AOI (< 0.25°), never spanning continents to fallback
       // Nyeri entities.
       assertTrue(thumbnail.bounds.east - thumbnail.bounds.west in 0.01..0.25)
       assertTrue(thumbnail.bounds.north - thumbnail.bounds.south in 0.01..0.25)

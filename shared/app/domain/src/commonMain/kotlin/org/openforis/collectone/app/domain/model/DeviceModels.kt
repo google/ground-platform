@@ -14,7 +14,7 @@
 package org.openforis.collectone.app.domain.model
 
 /**
- * Screen orientation of the simulated device in the workbench (`Portrait` vs `Landscape`).
+ * Screen orientation of the preview device in the workbench (`Portrait` vs `Landscape`).
  *
  * [label] stays English: the workbench is developer tooling that isn't shipped to users, so its
  * device presets aren't localized (`DomainTextGuardrailTest` allows them).

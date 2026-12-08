@@ -78,13 +78,13 @@ class SimulatedOfflineRegionClient(private val isOnline: () -> Boolean = { true 
     /** The error margin estimates report: the size per tile is rough. */
     const val ERROR_MARGIN: Double = 0.2
 
-    /** The shortest a simulated download takes. */
+    /** The shortest a mock download takes. */
     val MIN_DURATION: Duration = 6.seconds
 
-    /** The longest a simulated download takes. */
+    /** The longest a mock download takes. */
     val MAX_DURATION: Duration = 10.seconds
 
-    /** The extra time a simulated download takes per MB, up to [MAX_DURATION]. */
+    /** The extra time a mock download takes per MB, up to [MAX_DURATION]. */
     private val DURATION_PER_MEGABYTE: Duration = 100.milliseconds
 
     private const val BYTES_PER_MEGABYTE = 1_000_000L
@@ -99,7 +99,7 @@ class SimulatedOfflineRegionClient(private val isOnline: () -> Boolean = { true 
         OfflineImageryType.TERRAIN -> 40_000
       }
 
-    /** How long a simulated download of [bytes] takes. */
+    /** How long a mock download of [bytes] takes. */
     fun duration(bytes: Long): Duration =
       (MIN_DURATION + DURATION_PER_MEGABYTE * (bytes / BYTES_PER_MEGABYTE).toInt()).coerceAtMost(
         MAX_DURATION

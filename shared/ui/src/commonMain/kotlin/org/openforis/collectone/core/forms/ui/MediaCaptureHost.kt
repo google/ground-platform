@@ -85,8 +85,8 @@ interface MediaCaptureHandler {
 /**
  * Deterministic stand-in used when the host provides no real camera or microphone (unit tests, JVM
  * previews, workbenches); never in the Android and iOS apps, which capture real media. Produces a
- * small placeholder payload with plausible metadata so the full answer → review → submit flow can
- * be exercised end to end.
+ * small synthetic payload with plausible metadata so the full answer → review → submit flow can be
+ * exercised end to end.
  */
 class SimulatedMediaCaptureHandler : MediaCaptureHandler {
   override val displayName: String = "Simulated capture (no camera available)"

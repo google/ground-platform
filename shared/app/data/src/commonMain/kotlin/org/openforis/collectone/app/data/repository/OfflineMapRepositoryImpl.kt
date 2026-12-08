@@ -67,8 +67,8 @@ private val log = Logger.withTag("OfflineMapRepository")
  * - **On first use** the stored areas are loaded: layers left SAVING (the app stopped mid-download)
  *   become PAUSED, and in [OfflineRegionMode.NATIVE] the areas are reconciled with the client's
  *   regions (READY layers whose region is gone become PAUSED; regions of no layer are removed).
- * - **Names** come from [nameClient], or from [placeholderNameClient] when downloads are simulated,
- *   falling back to the frame's center.
+ * - **Names** come from [nameClient], or from [placeholderNameClient] when downloads are in
+ *   [OfflineRegionMode.SIMULATED], falling back to the frame's center.
  */
 class OfflineMapRepositoryImpl(
   private val store: OfflineMapAreaStore,

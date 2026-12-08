@@ -63,9 +63,9 @@ import org.openforis.collectone.web.resources.web_create_survey_in_organization
 private val CreateSurveyCardBodyMinHeight = 152.dp
 
 /**
- * Placeholder card of the web surveys page that starts a new survey: as wide as a [WebSurveyCard],
- * with an illustrated hero matching [WebSurveyCard]'s thumbnail slot and a vertically centered
- * "Create survey" action below.
+ * Action card of the web surveys page that starts a new survey: as wide as a [WebSurveyCard], with
+ * an illustrated hero matching [WebSurveyCard]'s thumbnail slot and a vertically centered "Create
+ * survey" action below.
  */
 @Composable
 internal fun CreateSurveyCard(

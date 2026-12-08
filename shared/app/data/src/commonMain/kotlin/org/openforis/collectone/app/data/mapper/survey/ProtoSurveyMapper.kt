@@ -292,8 +292,8 @@ object ProtoSurveyMapper {
 
   /**
    * The survey's form definitions and settings. The primary form is the one stored under
-   * [PRIMARY_FORM_PROTO_ID], renamed back to `primary_form_id` (or kept under the placeholder when
-   * that's blank); without a placeholder form, the first form is the primary one. Other forms are
+   * [PRIMARY_FORM_PROTO_ID], renamed back to `primary_form_id` (or kept under the sentinel ID when
+   * that's blank); without a sentinel form, the first form is the primary one. Other forms are
    * keyed by the launch config that names them; forms no launch config names are left out.
    */
   fun surveyConfigFromProto(surveyDef: SurveyDef, acl: SurveyAcl? = null): SurveyConfig {

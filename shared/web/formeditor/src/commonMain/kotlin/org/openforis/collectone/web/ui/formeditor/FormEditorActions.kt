@@ -253,7 +253,7 @@ interface ChoiceActions {
 
   /**
    * Reads the choices of question [key] from the CSV, TSV, or plain text file [fileName] with
-   * contents [text]. A question with no choices, or only the two placeholder options a new select
+   * contents [text]. A question with no choices, or only the two starter options a new select
    * question starts with, gets them right away; otherwise the user decides how to apply them with
    * [importQuestionChoices].
    */

@@ -69,7 +69,7 @@ interface SurveyMapLayerActions {
 
 /** The device's location on the map. */
 interface SurveyMapGpsActions {
-  /** Moves the simulated GPS location; the camera follows it unless the map was panned. */
+  /** Moves the mock GPS location; the camera follows it unless the map was panned. */
   fun updateUserGpsLocation(
     newNormalizedX: Float,
     newNormalizedY: Float,
@@ -127,7 +127,7 @@ interface SurveyMapNavigationActions {
 
   fun stopNavigation()
 
-  /** Advances the simulated GPS location along the navigation line by [stepFraction]. */
+  /** Advances the mock GPS location along the navigation line by [stepFraction]. */
   fun stepUserTowardNavigationTarget(stepFraction: Float = 0.40f)
 }
 

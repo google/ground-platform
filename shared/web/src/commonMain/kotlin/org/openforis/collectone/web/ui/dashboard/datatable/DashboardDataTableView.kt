@@ -71,7 +71,7 @@ internal fun DashboardDataTableView(
   val cacheRevision by (tableCache?.revision?.collectAsState() ?: remember { mutableStateOf(0) })
   val propSlots = groupedProperties.displaySlots
   val entityIds = remember(tab.entities) { tab.entities.map { it.id } }
-  // Collapsed placeholder slots map to "" so PagedEntityTableCache skips fetching collapsed fields.
+  // Collapsed group slots map to "" so PagedEntityTableCache skips fetching collapsed fields.
   val slotPropertyKeys = remember(propSlots) { dashboardSlotPropertyKeys(propSlots) }
   val (columnWidths, onResizeColumn) = rememberDashboardColumnWidths(tab, propSlots)
   val listState = remember(tab.id) { LazyListState() }

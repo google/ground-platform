@@ -154,8 +154,8 @@ class ThemeScreenshotTest {
     )
 
   /**
-   * A sample holder whose device saves map areas in simulated mode, from a fake repository that
-   * holds, when [savedAreas], a saved area and one still saving.
+   * A sample holder whose device saves map areas in [OfflineRegionMode.SIMULATED], from a fake
+   * repository that holds, when [savedAreas], a saved area and one still saving.
    */
   private fun offlineMapsHolder(savedAreas: Boolean): AppDataHolder {
     val repository = FakeOfflineMapRepository(regionMode = OfflineRegionMode.SIMULATED)

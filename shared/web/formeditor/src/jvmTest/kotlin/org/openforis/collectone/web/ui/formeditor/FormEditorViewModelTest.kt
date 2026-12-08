@@ -453,7 +453,7 @@ class FormEditorViewModelTest {
           org.openforis.collectone.app.domain.model.editor.EditorChoice("apple", "Apple"),
           org.openforis.collectone.app.domain.model.editor.EditorChoice("banana", "Banana"),
         )
-      // Even with append = true, placeholder choices option_1 and option_2 are replaced cleanly
+      // Even with append = true, starter choices option_1 and option_2 are replaced cleanly
       vm.choices.importQuestionChoices("q_select", imported, append = true)
       val updatedChoices = vm.editor.uiState.value.form.questions.first().choices
       assertEquals(2, updatedChoices.size)

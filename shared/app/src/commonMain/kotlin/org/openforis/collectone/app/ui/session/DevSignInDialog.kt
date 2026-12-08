@@ -53,9 +53,9 @@ import org.openforis.collectone.core.forms.ui.controls.TextButton
 import org.openforis.collectone.core.forms.ui.controls.selectable
 
 /**
- * Development sign-in dialog, shown in development builds after signing in: explains how the
- * simulated sign-in works and picks the app role to simulate. The user data service only honors the
- * role in development mode (`AUTH_MODE=dev`).
+ * Development sign-in dialog, shown in development builds after signing in: explains how the dev
+ * sign-in works and picks the app role to emulate. The user data service only honors the role in
+ * development mode (`AUTH_MODE=dev`).
  */
 @Composable
 fun DevSignInDialog(

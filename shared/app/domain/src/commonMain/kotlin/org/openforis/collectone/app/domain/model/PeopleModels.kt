@@ -37,7 +37,7 @@ data class CachedProfile(
   val cachedOn: String = "",
 )
 
-/** Invite links and the name suggested on the (simulated) acceptance screen. */
+/** Invite links and the name suggested on the demo acceptance screen. */
 object InviteLinks {
   const val BASE_URL = "https://collect-one.example.org/join/"
 

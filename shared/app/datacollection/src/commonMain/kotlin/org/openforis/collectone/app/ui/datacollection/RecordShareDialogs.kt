@@ -87,8 +87,8 @@ import org.openforis.collectone.core.forms.ui.controls.Surface
 import org.openforis.collectone.core.forms.ui.controls.TextButton
 
 /**
- * Base of the link a map feature's QR code opens, followed by its GeoID. Placeholder: Collect One
- * has no public link resolver for GeoIDs yet, so this points at the placeholder web host.
+ * Base of the link a map feature's QR code opens, followed by its GeoID. TODO(#2722): Replace
+ * example.org host once Collect One has a public GeoID link resolver.
  */
 internal const val ENTITY_QR_LINK_BASE_URL = "https://collect-one.example.org/features?geoId="
 

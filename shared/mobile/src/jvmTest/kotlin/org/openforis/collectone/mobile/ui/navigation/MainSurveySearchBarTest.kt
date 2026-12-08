@@ -109,7 +109,7 @@ class MainSurveySearchBarTest {
   fun selectingEntityInFullScreenSearch_selectsItAndClosesOverlay() = runMobileNavigationTest {
     val state = show()
 
-    // Open full-screen search by tapping the search placeholder.
+    // Open full-screen search by tapping the search hint.
     it.onNodeWithText("Search...").performClick()
     it.waitForIdle()
     it.onNodeWithTag(FULL_SCREEN_SEARCH_TAG).assertExists()

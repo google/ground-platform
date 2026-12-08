@@ -82,8 +82,8 @@ import org.openforis.collectone.mobile.resources.mobile_unavailable
 
 /**
  * Individual survey card showing:
- * - Map thumbnail placeholder (`SurveyMapThumbnail`), with an overflow menu on downloaded surveys
- *   (`Remove from device`, [onRemoveClick])
+ * - Map thumbnail (`SurveyMapThumbnail`), with an overflow menu on downloaded surveys (`Remove from
+ *   device`, [onRemoveClick])
  * - Survey title and visibility icon
  * - Survey location & coordinates
  * - Organization the survey belongs to, if any
