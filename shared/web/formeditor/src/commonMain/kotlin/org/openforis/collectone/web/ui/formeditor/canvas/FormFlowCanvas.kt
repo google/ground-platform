@@ -415,6 +415,23 @@ private fun FlowCanvasQuestionCards(
     )
   }
 
+  val dragContext =
+    FlowCardDragContext(
+      drag = drag,
+      hoveredSectionId = hoveredSectionId,
+      horizontalScroll = horizontalScroll,
+      pitchPx = pitchPx,
+      cardWidthPx = cardWidthPx,
+      edgeZonePx = edgeZonePx,
+    )
+  val cardActions =
+    FlowCardActions(
+      selection = selectionActions,
+      question = questionActions,
+      onAddSection = handleAddSection,
+      onAddRepeatedSection = handleAddRepeatedSection,
+    )
+
   form.questions.forEachIndexed { index, question ->
     val slot = FormFlowGraph.questionSlot(index)
     key(question.key) {
@@ -424,16 +441,8 @@ private fun FlowCanvasQuestionCards(
         question = question,
         uiState = uiState,
         layout = layout,
-        drag = drag,
-        hoveredSectionId = hoveredSectionId,
-        horizontalScroll = horizontalScroll,
-        pitchPx = pitchPx,
-        cardWidthPx = cardWidthPx,
-        edgeZonePx = edgeZonePx,
-        selectionActions = selectionActions,
-        questionActions = questionActions,
-        handleAddSection = handleAddSection,
-        handleAddRepeatedSection = handleAddRepeatedSection,
+        dragContext = dragContext,
+        actions = cardActions,
       )
     }
   }
@@ -442,6 +451,22 @@ private fun FlowCanvasQuestionCards(
   }
 }
 
+private data class FlowCardDragContext(
+  val drag: DragReorderState,
+  val hoveredSectionId: String?,
+  val horizontalScroll: androidx.compose.foundation.ScrollState,
+  val pitchPx: Float,
+  val cardWidthPx: Float,
+  val edgeZonePx: Float,
+)
+
+private data class FlowCardActions(
+  val selection: FormSelectionActions,
+  val question: QuestionActions,
+  val onAddSection: (Int?) -> Unit,
+  val onAddRepeatedSection: (Int?) -> Unit,
+)
+
 @Composable
 private fun FlowCanvasQuestionCardItem(
   index: Int,
@@ -449,23 +474,67 @@ private fun FlowCanvasQuestionCardItem(
   question: org.openforis.collectone.app.domain.model.editor.EditorQuestion,
   uiState: FormEditorUiState,
   layout: FlowLayout,
-  drag: DragReorderState,
-  hoveredSectionId: String?,
-  horizontalScroll: androidx.compose.foundation.ScrollState,
-  pitchPx: Float,
-  cardWidthPx: Float,
-  edgeZonePx: Float,
-  selectionActions: FormSelectionActions,
-  questionActions: QuestionActions,
-  handleAddSection: (Int?) -> Unit,
-  handleAddRepeatedSection: (Int?) -> Unit,
+  dragContext: FlowCardDragContext,
+  actions: FlowCardActions,
 ) {
   val form = uiState.form
+  val isDragged = dragContext.drag.draggingKey == question.key
+  val cardModifier =
+    flowCanvasQuestionCardModifier(
+      index = index,
+      slot = slot,
+      question = question,
+      uiState = uiState,
+      layout = layout,
+      dragContext = dragContext,
+      actions = actions,
+    )
+  ScreenPreviewCard(
+    index = index,
+    question = question,
+    form = form,
+    datasets = uiState.datasets,
+    isSelected = question.key == uiState.selectedKey,
+    hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
+    isLinked = question.conceptLink != null,
+    isDragged = isDragged,
+    showDragHandle = !uiState.isReadOnly,
+    activeLanguage = uiState.activeLanguage,
+    defaultLanguage = uiState.defaultLanguage,
+    onClick = { actions.selection.select(question.key) },
+    modifier = cardModifier,
+  )
+  if (!uiState.isReadOnly) {
+    AddQuestionAffordance(
+      centerX = layout.x(slot) + layout.width(slot) + SlotGap / 2,
+      centerY = layout.top(slot) + layout.height(slot) / 2,
+      atIndex = index + 1,
+      onAdd = { type, idx ->
+        actions.question.addQuestion(type, idx, sectionId = question.sectionId)
+      },
+      onAddSection = actions.onAddSection,
+      onAddRepeatedSection = actions.onAddRepeatedSection,
+      alwaysVisible = false,
+    )
+  }
+}
+
+@Composable
+private fun flowCanvasQuestionCardModifier(
+  index: Int,
+  slot: Int,
+  question: org.openforis.collectone.app.domain.model.editor.EditorQuestion,
+  uiState: FormEditorUiState,
+  layout: FlowLayout,
+  dragContext: FlowCardDragContext,
+  actions: FlowCardActions,
+): Modifier {
   val density = LocalDensity.current
+  val drag = dragContext.drag
   val isDragged = drag.draggingKey == question.key
   val shift by
     animateFloatAsState(
-      targetValue = drag.shiftFor(index) * pitchPx,
+      targetValue = drag.shiftFor(index) * dragContext.pitchPx,
       animationSpec = if (drag.isDragging) spring() else snap(),
     )
   val slotLeftPx = with(density) { layout.x(slot).toPx() }
@@ -479,60 +548,28 @@ private fun FlowCanvasQuestionCardItem(
         scaleY = lift
         shadowElevation = if (isDragged) 12.dp.toPx() else 0f
       }
-  val cardModifier =
-    if (uiState.isReadOnly) {
-      baseCardModifier
-    } else {
-      baseCardModifier.dragToReorder(
-        state = drag,
-        key = question.key,
-        index = index,
-        count = form.questions.size,
-        pitchPx = pitchPx,
-        axis = DragAxis.HORIZONTAL,
-        onMove = { key, to ->
-          questionActions.moveQuestionTo(key, to, targetSectionId = hoveredSectionId ?: "")
-          selectionActions.select(key)
-        },
-        autoScroll = {
-          dispatchHorizontalAutoScroll(
-            slotLeftPx = slotLeftPx,
-            dragOffset = drag.offset,
-            cardWidthPx = cardWidthPx,
-            edgeZonePx = edgeZonePx,
-            horizontalScroll = horizontalScroll,
-          )
-        },
-      )
-    }
-  ScreenPreviewCard(
+  if (uiState.isReadOnly) return baseCardModifier
+  return baseCardModifier.dragToReorder(
+    state = drag,
+    key = question.key,
     index = index,
-    question = question,
-    form = form,
-    datasets = uiState.datasets,
-    isSelected = question.key == uiState.selectedKey,
-    hasIssues = uiState.issuesFor(question.key).isNotEmpty(),
-    isLinked = question.conceptLink != null,
-    isDragged = isDragged,
-    showDragHandle = !uiState.isReadOnly,
-    activeLanguage = uiState.activeLanguage,
-    defaultLanguage = uiState.defaultLanguage,
-    onClick = { selectionActions.select(question.key) },
-    modifier = cardModifier,
+    count = uiState.form.questions.size,
+    pitchPx = dragContext.pitchPx,
+    axis = DragAxis.HORIZONTAL,
+    onMove = { key, to ->
+      actions.question.moveQuestionTo(key, to, targetSectionId = dragContext.hoveredSectionId ?: "")
+      actions.selection.select(key)
+    },
+    autoScroll = {
+      dispatchHorizontalAutoScroll(
+        slotLeftPx = slotLeftPx,
+        dragOffset = drag.offset,
+        cardWidthPx = dragContext.cardWidthPx,
+        edgeZonePx = dragContext.edgeZonePx,
+        horizontalScroll = dragContext.horizontalScroll,
+      )
+    },
   )
-  if (!uiState.isReadOnly) {
-    AddQuestionAffordance(
-      centerX = layout.x(slot) + layout.width(slot) + SlotGap / 2,
-      centerY = layout.top(slot) + layout.height(slot) / 2,
-      atIndex = index + 1,
-      onAdd = { type, idx ->
-        questionActions.addQuestion(type, idx, sectionId = question.sectionId)
-      },
-      onAddSection = handleAddSection,
-      onAddRepeatedSection = handleAddRepeatedSection,
-      alwaysVisible = false,
-    )
-  }
 }
 
 private fun dispatchHorizontalAutoScroll(

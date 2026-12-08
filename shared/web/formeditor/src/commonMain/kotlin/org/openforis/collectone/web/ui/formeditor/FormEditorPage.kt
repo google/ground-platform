@@ -66,6 +66,50 @@ import org.openforis.collectone.web.ui.formeditor.concepts.TemplateUpdateReviewC
 import org.openforis.collectone.web.ui.formeditor.properties.QuestionPropertiesPanel
 import org.openforis.collectone.web.ui.formeditor.webpreview.WebLayoutCanvasPanel
 
+/** Aggregated UI state collected from the split Form editor ViewModels. */
+data class FormEditorPageState(
+  val editor: FormEditorUiState,
+  val preview: FormPreviewUiState = FormPreviewUiState(),
+  val conceptLinks: FormConceptLinkUiState = FormConceptLinkUiState(),
+  /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
+  val previewController: FormRunnerViewModel? = null,
+)
+
+/** Core Form editor shell actions (selection, settings, undo/redo, templates). */
+data class FormEditorShellActions(
+  val selection: FormSelectionActions,
+  val settings: FormSettingsActions,
+  val undoRedo: FormUndoRedoActions,
+  val template: TemplateActions,
+)
+
+/** Actions for editing questions, sections, choices, and save-to / status rules. */
+data class FormEditorSchemaActions(
+  val question: QuestionActions,
+  val section: SectionActions,
+  val choice: ChoiceActions,
+  val saveTo: SaveToActions,
+  val statusRule: StatusRuleActions,
+)
+
+/** Actions for previewing the form and linking vocabulary concepts. */
+data class FormEditorToolActions(
+  val preview: PreviewActions,
+  val conceptLink: ConceptLinkActions,
+)
+
+/** Host-provided callbacks bridging the Form editor to the enclosing survey or library. */
+data class FormEditorHostCallbacks(
+  val onCreateDataset: (() -> Unit)? = null,
+  val onDelete: (() -> Unit)? = null,
+  val onSaveToModeChange: ((SaveToMode) -> Unit)? = null,
+  val onOpenDataset: ((String) -> Unit)? = null,
+  val onUnlinkDataset: ((String) -> Unit)? = null,
+  val onCreateFormForDataset: ((String) -> Unit)? = null,
+  val onOpenForm: ((String) -> Unit)? = null,
+  val onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
+)
+
 /**
  * Visual Form editor page: a flow canvas previewing every screen of the Form, connected by arrows
  * for each potential transition implied by display logic, plus a properties panel for the selected
@@ -95,63 +139,59 @@ fun FormEditorPage(
   val conceptLinkUiState by viewModels.conceptLinks.uiState.collectAsState()
   val previewController by viewModels.preview.previewController.collectAsState()
   FormEditorPage(
-    uiState,
-    previewUiState,
-    conceptLinkUiState,
-    viewModels.editor,
-    viewModels.editor,
-    viewModels.editor,
-    viewModels.questions,
-    viewModels.questions,
-    viewModels.choices,
-    viewModels.saveTo,
-    viewModels.saveTo,
-    viewModels.preview,
-    viewModels.conceptLinks,
-    viewModels.editor,
-    previewController,
-    isDarkTheme,
-    modifier,
-    onCreateDataset,
-    onDelete,
-    onSaveToModeChange,
-    onOpenDataset,
-    onUnlinkDataset,
-    onCreateFormForDataset,
-    onOpenForm,
-    onCreateChoiceDataset,
-    templateDetails,
+    state =
+      FormEditorPageState(
+        editor = uiState,
+        preview = previewUiState,
+        conceptLinks = conceptLinkUiState,
+        previewController = previewController,
+      ),
+    shellActions =
+      FormEditorShellActions(
+        selection = viewModels.editor,
+        settings = viewModels.editor,
+        undoRedo = viewModels.editor,
+        template = viewModels.editor,
+      ),
+    schemaActions =
+      FormEditorSchemaActions(
+        question = viewModels.questions,
+        section = viewModels.questions,
+        choice = viewModels.choices,
+        saveTo = viewModels.saveTo,
+        statusRule = viewModels.saveTo,
+      ),
+    toolActions =
+      FormEditorToolActions(
+        preview = viewModels.preview,
+        conceptLink = viewModels.conceptLinks,
+      ),
+    isDarkTheme = isDarkTheme,
+    modifier = modifier,
+    hostCallbacks =
+      FormEditorHostCallbacks(
+        onCreateDataset = onCreateDataset,
+        onDelete = onDelete,
+        onSaveToModeChange = onSaveToModeChange,
+        onOpenDataset = onOpenDataset,
+        onUnlinkDataset = onUnlinkDataset,
+        onCreateFormForDataset = onCreateFormForDataset,
+        onOpenForm = onOpenForm,
+        onCreateChoiceDataset = onCreateChoiceDataset,
+      ),
+    templateDetails = templateDetails,
   )
 }
 
 @Composable
 fun FormEditorPage(
-  uiState: FormEditorUiState,
-  previewUiState: FormPreviewUiState = FormPreviewUiState(),
-  conceptLinkUiState: FormConceptLinkUiState = FormConceptLinkUiState(),
-  selectionActions: FormSelectionActions,
-  settingsActions: FormSettingsActions,
-  undoRedoActions: FormUndoRedoActions,
-  questionActions: QuestionActions,
-  sectionActions: SectionActions,
-  choiceActions: ChoiceActions,
-  saveToActions: SaveToActions,
-  statusRuleActions: StatusRuleActions,
-  previewActions: PreviewActions,
-  conceptLinkActions: ConceptLinkActions,
-  templateActions: TemplateActions,
-  /** Runner of the open preview ([FormPreviewViewModel.previewController]). */
-  previewController: FormRunnerViewModel?,
+  state: FormEditorPageState,
+  shellActions: FormEditorShellActions,
+  schemaActions: FormEditorSchemaActions,
+  toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
   modifier: Modifier = Modifier,
-  onCreateDataset: (() -> Unit)? = null,
-  onDelete: (() -> Unit)? = null,
-  onSaveToModeChange: ((SaveToMode) -> Unit)? = null,
-  onOpenDataset: ((String) -> Unit)? = null,
-  onUnlinkDataset: ((String) -> Unit)? = null,
-  onCreateFormForDataset: ((String) -> Unit)? = null,
-  onOpenForm: ((String) -> Unit)? = null,
-  onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)? = null,
+  hostCallbacks: FormEditorHostCallbacks = FormEditorHostCallbacks(),
   /**
    * Template metadata fields (description, purposes) that the host of a template's Form editor
    * ([FormEditorUiState.isTemplate]) shows in Form properties, in place of the survey's submission
@@ -159,94 +199,63 @@ fun FormEditorPage(
    */
   templateDetails: (@Composable () -> Unit)? = null,
 ) {
+  val uiState = state.editor
   val linkedDataset = uiState.datasets.firstOrNull { it.isLinkedToThisForm }
-  val createDatasetAction = onCreateDataset.takeIf {
-    !uiState.isReadOnly && uiState.form.saveTo.mode == SaveToMode.CREATE && linkedDataset == null
-  }
+  val createDatasetAction =
+    hostCallbacks.onCreateDataset.takeIf {
+      !uiState.isReadOnly && uiState.form.saveTo.mode == SaveToMode.CREATE && linkedDataset == null
+    }
   Box(
     modifier =
       modifier
         .fillMaxSize()
         .background(MaterialTheme.colorScheme.surface)
-        .undoRedoShortcuts(uiState, undoRedoActions)
+        .undoRedoShortcuts(uiState, shellActions.undoRedo)
   ) {
     FormEditorContent(
-      uiState,
-      previewUiState,
-      conceptLinkUiState,
-      selectionActions,
-      settingsActions,
-      undoRedoActions,
-      questionActions,
-      sectionActions,
-      choiceActions,
-      saveToActions,
-      statusRuleActions,
-      previewActions,
-      conceptLinkActions,
-      templateActions,
-      previewController,
-      isDarkTheme,
-      createDatasetAction,
-      onDelete,
-      onSaveToModeChange,
-      onOpenDataset,
-      onUnlinkDataset,
-      onCreateFormForDataset,
-      onOpenForm,
-      onCreateChoiceDataset,
-      templateDetails,
+      state = state,
+      shellActions = shellActions,
+      schemaActions = schemaActions,
+      toolActions = toolActions,
+      isDarkTheme = isDarkTheme,
+      createDatasetAction = createDatasetAction,
+      hostCallbacks = hostCallbacks,
+      templateDetails = templateDetails,
     )
   }
 }
 
 @Composable
 private fun FormEditorContent(
-  uiState: FormEditorUiState,
-  previewUiState: FormPreviewUiState,
-  conceptLinkUiState: FormConceptLinkUiState,
-  selectionActions: FormSelectionActions,
-  settingsActions: FormSettingsActions,
-  undoRedoActions: FormUndoRedoActions,
-  questionActions: QuestionActions,
-  sectionActions: SectionActions,
-  choiceActions: ChoiceActions,
-  saveToActions: SaveToActions,
-  statusRuleActions: StatusRuleActions,
-  previewActions: PreviewActions,
-  conceptLinkActions: ConceptLinkActions,
-  templateActions: TemplateActions,
-  previewController: FormRunnerViewModel?,
+  state: FormEditorPageState,
+  shellActions: FormEditorShellActions,
+  schemaActions: FormEditorSchemaActions,
+  toolActions: FormEditorToolActions,
   isDarkTheme: Boolean,
   createDatasetAction: (() -> Unit)?,
-  onDelete: (() -> Unit)?,
-  onSaveToModeChange: ((SaveToMode) -> Unit)?,
-  onOpenDataset: ((String) -> Unit)?,
-  onUnlinkDataset: ((String) -> Unit)?,
-  onCreateFormForDataset: ((String) -> Unit)?,
-  onOpenForm: ((String) -> Unit)?,
-  onCreateChoiceDataset: ((kind: DatasetKind, questionKey: String) -> Unit)?,
+  hostCallbacks: FormEditorHostCallbacks,
   templateDetails: (@Composable () -> Unit)?,
 ) {
+  val uiState = state.editor
   Column(modifier = Modifier.fillMaxSize()) {
     FormEditorToolbar(
       uiState,
-      selectionActions,
-      undoRedoActions,
-      previewActions,
-      templateActions,
+      shellActions.selection,
+      shellActions.undoRedo,
+      toolActions.preview,
+      shellActions.template,
       createDatasetAction,
-      onDelete.takeIf { !uiState.isReadOnly },
+      hostCallbacks.onDelete.takeIf { !uiState.isReadOnly },
     )
     ImportMatchesCard(
       uiState,
-      conceptLinkUiState,
-      conceptLinkActions,
+      state.conceptLinks,
+      toolActions.conceptLink,
       Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
     )
     TemplateUpdateReviewCard(
       uiState,
-      templateActions,
+      shellActions.template,
       Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -255,54 +264,54 @@ private fun FormEditorContent(
     Row(modifier = Modifier.fillMaxSize()) {
       FormCanvasBox(
         uiState,
-        selectionActions,
-        settingsActions,
-        questionActions,
-        sectionActions,
+        shellActions.selection,
+        shellActions.settings,
+        schemaActions.question,
+        schemaActions.section,
         Modifier.weight(1f)
           .fillMaxHeight()
           .background(MaterialTheme.colorScheme.surfaceContainerLowest),
       )
       FormEditorPanelSeparator(
         widthDp = uiState.sidePanelWidthDp,
-        onWidthChange = selectionActions::updateSidePanelWidth,
+        onWidthChange = shellActions.selection::updateSidePanelWidth,
         modifier = Modifier.fillMaxHeight(),
       )
       QuestionPropertiesPanel(
         uiState,
-        conceptLinkUiState,
-        selectionActions,
-        settingsActions,
-        questionActions,
-        sectionActions,
-        choiceActions,
-        saveToActions,
-        statusRuleActions,
-        conceptLinkActions,
-        onSaveToModeChange ?: saveToActions::setSaveToMode,
-        onOpenDataset,
+        state.conceptLinks,
+        shellActions.selection,
+        shellActions.settings,
+        schemaActions.question,
+        schemaActions.section,
+        schemaActions.choice,
+        schemaActions.saveTo,
+        schemaActions.statusRule,
+        toolActions.conceptLink,
+        hostCallbacks.onSaveToModeChange ?: schemaActions.saveTo::setSaveToMode,
+        hostCallbacks.onOpenDataset,
         createDatasetAction,
-        onUnlinkDataset.takeIf { !uiState.isReadOnly },
-        onCreateFormForDataset.takeIf { !uiState.isReadOnly },
-        onOpenForm,
-        onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
+        hostCallbacks.onUnlinkDataset.takeIf { !uiState.isReadOnly },
+        hostCallbacks.onCreateFormForDataset.takeIf { !uiState.isReadOnly },
+        hostCallbacks.onOpenForm,
+        hostCallbacks.onCreateChoiceDataset.takeIf { !uiState.isReadOnly },
         templateDetails,
         Modifier.width(uiState.sidePanelWidthDp.dp).fillMaxHeight(),
       )
     }
   }
 
-  if (previewUiState.isPreviewOpen) {
+  if (state.preview.isPreviewOpen) {
     FormPreviewOverlay(
       uiState,
-      previewUiState,
-      previewActions,
-      selectionActions,
-      previewController,
+      state.preview,
+      toolActions.preview,
+      shellActions.selection,
+      state.previewController,
       isDarkTheme,
     )
   }
-  ConceptSearchDialog(uiState, conceptLinkUiState, conceptLinkActions)
+  ConceptSearchDialog(uiState, state.conceptLinks, toolActions.conceptLink)
 }
 
 private fun Modifier.undoRedoShortcuts(

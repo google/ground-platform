@@ -14,6 +14,7 @@
 package org.openforis.collectone.web.ui.formeditor
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Offset
@@ -484,39 +485,23 @@ class FormEditorClickTest {
         formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = datasetsFlow.value)
       setContent {
         MaterialTheme {
-          val uiState by state.editor.uiState.collectAsState()
-          val previewUiState by state.preview.uiState.collectAsState()
-          val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
-          val previewController by state.preview.previewController.collectAsState()
-          val datasets by datasetsFlow.collectAsState()
-          FormEditorPage(
-            uiState = uiState.copy(datasets = datasets),
-            previewUiState = previewUiState,
-            conceptLinkUiState = conceptLinkUiState,
-            selectionActions = state.editor,
-            settingsActions = state.editor,
-            undoRedoActions = state.editor,
-            questionActions = state.questions,
-            sectionActions = state.questions,
-            choiceActions = state.choices,
-            saveToActions = state.saveTo,
-            statusRuleActions = state.saveTo,
-            previewActions = state.preview,
-            conceptLinkActions = state.conceptLinks,
-            templateActions = state.editor,
-            previewController = previewController,
-            isDarkTheme = false,
-            onCreateFormForDataset = { dsKey ->
-              createdDatasetKey = dsKey
-              datasetsFlow.value =
-                datasetsFlow.value.map {
-                  if (it.key == dsKey) {
-                    it.copy(linkedFormKey = "f_species", linkedFormTitle = "Tree species form")
-                  } else {
-                    it
-                  }
+          FormEditorPageWithDatasets(
+            state = state,
+            datasetsFlow = datasetsFlow,
+            hostCallbacks =
+              FormEditorHostCallbacks(
+                onCreateFormForDataset = { dsKey ->
+                  createdDatasetKey = dsKey
+                  datasetsFlow.value =
+                    datasetsFlow.value.map {
+                      if (it.key == dsKey) {
+                        it.copy(linkedFormKey = "f_species", linkedFormTitle = "Tree species form")
+                      } else {
+                        it
+                      }
+                    }
                 }
-            },
+              ),
           )
         }
       }
@@ -562,38 +547,22 @@ class FormEditorClickTest {
         formEditorViewModel(FormEditorSamples.shadeTreeVisit(), datasets = datasetsFlow.value)
       setContent {
         MaterialTheme {
-          val uiState by state.editor.uiState.collectAsState()
-          val previewUiState by state.preview.uiState.collectAsState()
-          val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
-          val previewController by state.preview.previewController.collectAsState()
-          val datasets by datasetsFlow.collectAsState()
-          FormEditorPage(
-            uiState = uiState.copy(datasets = datasets),
-            previewUiState = previewUiState,
-            conceptLinkUiState = conceptLinkUiState,
-            selectionActions = state.editor,
-            settingsActions = state.editor,
-            undoRedoActions = state.editor,
-            questionActions = state.questions,
-            sectionActions = state.questions,
-            choiceActions = state.choices,
-            saveToActions = state.saveTo,
-            statusRuleActions = state.saveTo,
-            previewActions = state.preview,
-            conceptLinkActions = state.conceptLinks,
-            templateActions = state.editor,
-            previewController = previewController,
-            isDarkTheme = false,
-            onCreateDataset = {},
-            onOpenDataset = { id -> openedDatasetId = id },
-            onUnlinkDataset = { dsKey ->
-              unlinkedDatasetKey = dsKey
-              datasetsFlow.value =
-                datasetsFlow.value.map {
-                  if (it.key == dsKey) it.copy(isLinkedToThisForm = false, linkedFormKey = null)
-                  else it
-                }
-            },
+          FormEditorPageWithDatasets(
+            state = state,
+            datasetsFlow = datasetsFlow,
+            hostCallbacks =
+              FormEditorHostCallbacks(
+                onCreateDataset = {},
+                onOpenDataset = { id -> openedDatasetId = id },
+                onUnlinkDataset = { dsKey ->
+                  unlinkedDatasetKey = dsKey
+                  datasetsFlow.value =
+                    datasetsFlow.value.map {
+                      if (it.key == dsKey) it.copy(isLinkedToThisForm = false, linkedFormKey = null)
+                      else it
+                    }
+                },
+              ),
           )
         }
       }
@@ -1339,4 +1308,45 @@ class FormEditorClickTest {
       assertEquals(2, state.ui.form.questions.size)
       assertEquals(EditorQuestionType.DATE, state.ui.form.questions.last().type)
     }
+
+  @Composable
+  private fun FormEditorPageWithDatasets(
+    state: FormEditorViewModels,
+    datasetsFlow: kotlinx.coroutines.flow.StateFlow<List<EditorDataset>>,
+    hostCallbacks: FormEditorHostCallbacks,
+  ) {
+    val uiState by state.editor.uiState.collectAsState()
+    val previewUiState by state.preview.uiState.collectAsState()
+    val conceptLinkUiState by state.conceptLinks.uiState.collectAsState()
+    val previewController by state.preview.previewController.collectAsState()
+    val datasets by datasetsFlow.collectAsState()
+    FormEditorPage(
+      state =
+        FormEditorPageState(
+          editor = uiState.copy(datasets = datasets),
+          preview = previewUiState,
+          conceptLinks = conceptLinkUiState,
+          previewController = previewController,
+        ),
+      shellActions =
+        FormEditorShellActions(
+          selection = state.editor,
+          settings = state.editor,
+          undoRedo = state.editor,
+          template = state.editor,
+        ),
+      schemaActions =
+        FormEditorSchemaActions(
+          question = state.questions,
+          section = state.questions,
+          choice = state.choices,
+          saveTo = state.saveTo,
+          statusRule = state.saveTo,
+        ),
+      toolActions =
+        FormEditorToolActions(preview = state.preview, conceptLink = state.conceptLinks),
+      isDarkTheme = false,
+      hostCallbacks = hostCallbacks,
+    )
+  }
 }
