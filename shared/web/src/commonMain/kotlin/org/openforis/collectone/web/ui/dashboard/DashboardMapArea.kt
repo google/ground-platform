@@ -61,7 +61,6 @@ import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
 import org.openforis.collectone.web.ui.common.WebFormPanelWidth
 import org.openforis.collectone.web.ui.datacollection.WebCollectDataMenuButton
-import org.openforis.collectone.web.ui.datacollection.WebDataCollectionCard
 import org.openforis.collectone.web.ui.datacollection.webDataCollectionFormTitle
 import org.openforis.collectone.web.ui.timeseries.PinnedSceneBanner
 
@@ -88,6 +87,7 @@ internal fun DashboardMapArea(
   actions: WebDashboardActions,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
+  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val dashboard = uiState.dashboard
@@ -122,6 +122,7 @@ internal fun DashboardMapArea(
     actions = actions,
     entityDetailsCard = entityDetailsCard,
     submissionDetailsCard = submissionDetailsCard,
+    dataCollectionCard = dataCollectionCard,
     mapCamera = mapCamera,
     layerSummary = layerSummary,
     summaryLayer = summaryLayer,
@@ -142,6 +143,7 @@ private fun DashboardMapStage(
   actions: WebDashboardActions,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
+  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   mapCamera: SurveyMapCameraController,
   layerSummary: DashboardLayerSummary?,
   summaryLayer: MapLayerItem?,
@@ -207,6 +209,7 @@ private fun DashboardMapStage(
       actions = actions,
       entityDetailsCard = entityDetailsCard,
       submissionDetailsCard = submissionDetailsCard,
+      dataCollectionCard = dataCollectionCard,
       layerSummary = layerSummary,
       summaryLayer = summaryLayer,
       hasDetails = hasDetails,
@@ -514,6 +517,7 @@ private fun DashboardRightFloatingCards(
   actions: WebDashboardActions,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
+  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   layerSummary: DashboardLayerSummary?,
   summaryLayer: MapLayerItem?,
   hasDetails: Boolean,
@@ -538,17 +542,12 @@ private fun DashboardRightFloatingCards(
     exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(),
     modifier = modifier,
   ) {
-    WebDataCollectionCard(
-      uiState = dataCollectionUiState,
-      actions = actions.dataCollection,
-      userGpsCoordinatesLabel = uiState.map.camera.userGpsCoordinatesLabel,
-      onCollapse = { actions.dashboard.collapseDetailsPanel() },
-      onRequestClose = actions.requestCloseForm,
-      modifier =
-        Modifier.padding(DashboardOverlayMargin)
-          .width(WebFormPanelWidth)
-          .heightIn(max = cardMaxHeight)
-          .testTag(DASHBOARD_RIGHT_CARD_TAG),
+    dataCollectionCard(
+      { actions.dashboard.collapseDetailsPanel() },
+      Modifier.padding(DashboardOverlayMargin)
+        .width(WebFormPanelWidth)
+        .heightIn(max = cardMaxHeight)
+        .testTag(DASHBOARD_RIGHT_CARD_TAG),
     )
   }
   AnimatedVisibility(

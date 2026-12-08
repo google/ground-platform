@@ -123,10 +123,7 @@ class WorkbenchStateTest {
     )
     assertEquals(
       "Shade Tree & Baobab Biometrics",
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-        ?.formState
-        ?.formDef
-        ?.title,
+      state.viewModels.dataCollection.activeFormRunner.value?.formState?.formDef?.title,
     )
 
     // 2. Update with invalid XML -> populates xformsXmlError and clears customFormDef
@@ -148,10 +145,7 @@ class WorkbenchStateTest {
     assertEquals(null, state.viewModels.dataCollection.uiState.value.openForm.customFormDef)
     assertEquals(
       "Seasonal Shade Tree & Canopy Audit",
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-        ?.formState
-        ?.formDef
-        ?.title,
+      state.viewModels.dataCollection.activeFormRunner.value?.formState?.formDef?.title,
     )
     state.viewModels.dataCollection.closeActiveFormRunner()
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
@@ -306,7 +300,7 @@ class WorkbenchStateTest {
   }
 
   private fun MobileAppState.questionControl(canonicalPath: String) =
-    assertNotNull(viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel)
+    assertNotNull(viewModels.dataCollection.activeFormRunner.value)
       .steps
       .filterIsInstance<FormWizardStep.QuestionStep>()
       .map { it.control }
@@ -325,10 +319,7 @@ class WorkbenchStateTest {
     )
 
     assertTrue(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
-    val ctrl =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val ctrl = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
     assertEquals(0, ctrl.currentStepIndex)
     assertTrue(state.viewModels.dataCollection.uiState.value.isCurrentFormStepGeoPoint)
 
@@ -348,7 +339,7 @@ class WorkbenchStateTest {
       launchImmediately = true,
     )
     val kinds =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
+      state.viewModels.dataCollection.activeFormRunner.value!!
         .steps
         .filterIsInstance<FormWizardStep.QuestionStep>()
         .mapNotNull { it.control.mediaCapture?.kind }

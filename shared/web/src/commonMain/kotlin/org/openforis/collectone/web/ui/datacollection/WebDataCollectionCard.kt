@@ -26,10 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
@@ -44,6 +41,7 @@ import org.openforis.collectone.app.ui.text.targetTypeText
 import org.openforis.collectone.core.forms.model.FinalizationResult
 import org.openforis.collectone.core.forms.ui.CompactFormRunner
 import org.openforis.collectone.core.forms.ui.CompactGeometryInput
+import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 import org.openforis.collectone.core.forms.ui.LocalMediaCaptureHandler
 import org.openforis.collectone.core.forms.ui.compact.CompactFocusRequest
 import org.openforis.collectone.core.forms.ui.controls.IconButton
@@ -55,9 +53,9 @@ import org.openforis.collectone.web.resources.web_select_target_to_begin
 import org.openforis.collectone.web.ui.common.WebFormPanelChrome
 
 /**
- * Web dashboard's data collection panel: the floating right-hand card that hosts the active form (
- * [DataCollectionUiState.activeFormRunnerViewModel]) in the compact stacked layout
- * ([CompactFormRunner]) instead of mobile's one-question-per-screen runner.
+ * Web dashboard's data collection panel: the floating right-hand card that hosts the active form
+ * ([FormRunnerViewModel]) in the compact stacked layout ([CompactFormRunner]) instead of mobile's
+ * one-question-per-screen runner.
  *
  * Web adaptation of the mobile entry points:
  * - Forms opened from the bottom-right **Collect data** `+` FAB ([WebCollectDataMenuButton], the
@@ -84,23 +82,22 @@ import org.openforis.collectone.web.ui.common.WebFormPanelChrome
  * Display title of the active web data collection form, shared by the card and its collapsed pill.
  */
 @Composable
-internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String {
-  val runnerUiState = uiState.openForm.activeFormRunnerViewModel?.uiState?.collectAsState()?.value
-  return runnerUiState?.formState?.formDef?.title?.takeIf { it.isNotBlank() }
+internal fun webDataCollectionFormTitle(uiState: DataCollectionUiState): String =
+  uiState.openForm.formTitle.takeIf { it.isNotBlank() }
     ?: uiState.activeDataCollectionForm?.title
     ?: stringResource(Res.string.web_collect_data)
-}
 
 @Composable
 internal fun WebDataCollectionCard(
   uiState: DataCollectionUiState,
+  formRunner: FormRunnerViewModel,
   actions: DataCollectionActions,
   userGpsCoordinatesLabel: String,
   modifier: Modifier = Modifier,
   onCollapse: (() -> Unit)? = null,
   onRequestClose: () -> Unit = { actions.closeActiveFormRunner() },
 ) {
-  val controller = uiState.openForm.activeFormRunnerViewModel ?: return
+  val controller = formRunner
   val form = uiState.activeDataCollectionForm
   val entity = uiState.activeDataCollectionEntity
   val needsEntity = form != null && form.requiresEntity && entity == null

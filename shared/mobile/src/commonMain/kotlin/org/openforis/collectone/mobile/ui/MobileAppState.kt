@@ -227,7 +227,7 @@ class MobileAppState(
     dataHolder.setSurveyListOpen(initialRoute == MobileRoute.DownloadSurvey)
     scope.launch {
       viewModels.dataCollection.uiState
-        .map { it.isDataCollectionFormOpen && it.openForm.activeFormRunnerViewModel != null }
+        .map { it.isDataCollectionFormOpen }
         .distinctUntilChanged()
         .collect(::onFormShownChanged)
     }

@@ -98,11 +98,11 @@ fun formGeometryBounds(vertices: List<GeoPoint>): LngLatBounds? =
  * for the map overlay. **Zoom to fit** ([frameGeometry]) asks the main map to frame a question's
  * geometry through [onFrame].
  *
- * Like [FormRunnerViewModel], this is UI infrastructure from `shared/ui` held in the data
- * collection UI state: its drawing fields are Compose snapshot state so the shared runner's cards
- * and the map overlay recompose as drawing starts, stops, and a ring closes. The vertices
- * themselves live in the form, whose changes the map follows through the form runner's state (see
- * `observeOpenFormAnswers`). `DataCollectionViewModel` owns one instance for the open form.
+ * This is UI infrastructure from `shared/ui` held in the data collection UI state: its drawing
+ * fields are Compose snapshot state so the shared runner's cards and the map overlay recompose as
+ * drawing starts, stops, and a ring closes. The vertices themselves live in the form, whose changes
+ * `DataCollectionViewModel` projects into `OpenFormState.formGeometryOverlays`.
+ * `DataCollectionViewModel` owns one instance for the open form.
  */
 class WebMapDrawingHost(
   private val controller: () -> FormRunnerViewModel?,

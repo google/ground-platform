@@ -117,7 +117,7 @@ class DataCollectionViewModelTest {
   fun selectEntityRefForActiveForm_fillsForm_selectsAndFramesFeature() = runTest {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-eudr-baseline")
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
     assertFalse(controller.nextStep())
     val epochBefore = f.uiState.openForm.entityRefFramingEpoch
     f.viewModel.events.test {
@@ -214,7 +214,7 @@ class DataCollectionViewModelTest {
       assertEquals("00000009-1699-51bb-b7a3-f90a60bedd4d", f.uiState.selection.selectedEntityId)
       assertEquals("form-eudr-baseline", f.uiState.openForm.activeDataCollectionFormId)
       assertFalse(f.uiState.isCurrentFormStepEntityRef)
-      val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+      val controller = assertNotNull(f.viewModel.activeFormRunner.value)
       if (LaunchFormUseCase.ENTITY_REF_FIELD_PATH in controller.formState.fieldStates) {
         assertEquals(
           "00000009-1699-51bb-b7a3-f90a60bedd4d",
@@ -308,7 +308,7 @@ class DataCollectionViewModelTest {
         .size
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
     f.viewModel.events.test {
       f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
 
@@ -334,7 +334,7 @@ class DataCollectionViewModelTest {
     f.submissionClock.current = Instant.parse("2026-10-01T09:30:00Z")
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
 
     f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
 
@@ -359,13 +359,13 @@ class DataCollectionViewModelTest {
     }
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
     f.viewModel.completeActiveFormSubmission(controller.formState.recordInstance)
     assertFalse(f.uiState.isDataCollectionFormOpen)
 
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val controller2 = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller2 = assertNotNull(f.viewModel.activeFormRunner.value)
     f.viewModel.events.test {
       f.viewModel.completeActiveFormSubmission(controller2.formState.recordInstance)
       val notice = takeReceivedItems().filterIsInstance<DataCollectionEvent.Notice>().firstOrNull()
@@ -385,7 +385,7 @@ class DataCollectionViewModelTest {
     val before = f.uiState.survey.entities.map { it.id }.toSet()
     f.viewModel.launchFormFromFab("form-single-point-land-use")
     f.viewModel.acceptCollectorConsent()
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
     controller.updateGeoPoint("/data/sample_point", -1.292066, 36.821946, accuracyMeters = 4.0)
     controller.updateString("/data/land_use", "primary_forest")
     controller.updateString("/data/observer_note", "Closed canopy.")
@@ -458,11 +458,11 @@ class DataCollectionViewModelTest {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-eudr-baseline")
     f.viewModel.selectEntityRefForActiveForm("00000008-15d0-51f2-84eb-a72dfea5a747")
-    val before = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val before = assertNotNull(f.viewModel.activeFormRunner.value)
 
     f.viewModel.updateCustomFormDef(null, isPreset = false)
 
-    val after = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val after = assertNotNull(f.viewModel.activeFormRunner.value)
     assertTrue(before !== after)
     assertNull(f.uiState.openForm.customFormDef)
     assertEquals(
@@ -473,7 +473,7 @@ class DataCollectionViewModelTest {
 
     // While the workbench XML is invalid the open form is left alone.
     f.viewModel.updateCustomFormDef(null, isPreset = false, relaunchOpenForm = false)
-    assertTrue(after === f.uiState.openForm.activeFormRunnerViewModel)
+    assertTrue(after === f.viewModel.activeFormRunner.value)
   }
 
   @Test
@@ -501,7 +501,7 @@ class DataCollectionViewModelTest {
   fun closingTheForm_stopsWebMapDrawing_andDropsFocusRequest() {
     val f = DataCollectionFixture()
     f.viewModel.launchFormFromFab("form-pest-disease-sighting")
-    val controller = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(f.viewModel.activeFormRunner.value)
     val geometryField =
       controller.formState.fieldStates.values.firstOrNull { field ->
         field.dataType == DataType.TYPE_GEOPOINT ||

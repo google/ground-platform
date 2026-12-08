@@ -86,6 +86,7 @@ internal fun WebDashboardPage(
   featureList: @Composable (Modifier) -> Unit,
   entityDetailsCard: DashboardRecordCard<GeospatialEntityItem>,
   submissionDetailsCard: DashboardRecordCard<SubmissionPreviewItem>,
+  dataCollectionCard: @Composable (onCollapse: () -> Unit, modifier: Modifier) -> Unit,
   onOpenInGoogleEarth: (() -> Unit)? = null,
 ) {
   val dashboard = uiState.dashboard
@@ -131,6 +132,7 @@ internal fun WebDashboardPage(
             actions = actions,
             entityDetailsCard = entityDetailsCard,
             submissionDetailsCard = submissionDetailsCard,
+            dataCollectionCard = dataCollectionCard,
             modifier = Modifier.weight(1f).fillMaxHeight(),
           )
         }

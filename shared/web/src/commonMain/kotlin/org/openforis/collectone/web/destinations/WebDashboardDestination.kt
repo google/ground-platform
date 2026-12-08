@@ -47,6 +47,7 @@ import org.openforis.collectone.web.ui.dashboard.WebDashboardActions
 import org.openforis.collectone.web.ui.dashboard.WebDashboardPage
 import org.openforis.collectone.web.ui.dashboard.WebDashboardUiState
 import org.openforis.collectone.web.ui.dashboard.isActivelyFillingForm
+import org.openforis.collectone.web.ui.datacollection.WebDataCollectionCard
 import org.openforis.collectone.web.ui.datacollection.WebEntityDetailsCard
 import org.openforis.collectone.web.ui.datacollection.WebSubmissionDetailsCard
 import org.openforis.collectone.web.ui.header.WebSurveyToolbarUiState
@@ -140,6 +141,9 @@ internal fun WebDashboardDestination(
         modifier = modifier,
       )
     },
+    dataCollectionCard = { onCollapse, modifier ->
+      DashboardDataCollectionCard(web, uiState, guarded.actions, onCollapse, modifier)
+    },
   )
   DiscardDataCollectionFormDialog(guard = guarded.exitGuard)
 }
@@ -170,6 +174,28 @@ private fun collectWebDashboardUiState(
     impactMessage = impactUiState.message,
     hasCompletedInitialSync = hasCompletedInitialSync,
     canCollectData = canCollectData,
+  )
+}
+
+/** The dashboard's open form card, wired to [web]'s active form runner. */
+@Composable
+private fun DashboardDataCollectionCard(
+  web: WebAppState,
+  uiState: WebDashboardUiState,
+  actions: WebDashboardActions,
+  onCollapse: () -> Unit,
+  modifier: Modifier,
+) {
+  val runner by web.viewModels.dataCollection.activeFormRunner.collectAsState()
+  val activeRunner = runner ?: return
+  WebDataCollectionCard(
+    uiState = uiState.dataCollection,
+    formRunner = activeRunner,
+    actions = actions.dataCollection,
+    userGpsCoordinatesLabel = uiState.map.camera.userGpsCoordinatesLabel,
+    onCollapse = onCollapse,
+    onRequestClose = actions.requestCloseForm,
+    modifier = modifier,
   )
 }
 

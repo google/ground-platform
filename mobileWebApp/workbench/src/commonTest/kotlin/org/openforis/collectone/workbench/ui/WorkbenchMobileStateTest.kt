@@ -283,7 +283,7 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     assertEquals(
       null,
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel,
+      state.viewModels.dataCollection.activeFormRunner.value,
     )
 
     // Launch form on 1:N entity `0000000a-56d7-5c1d-9457-7457267120a3`
@@ -301,8 +301,7 @@ class WorkbenchMobileStateTest {
       "form-shade-canopy-audit",
       state.viewModels.dataCollection.uiState.value.openForm.activeDataCollectionFormId,
     )
-    val controller =
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel!!
+    val controller = state.viewModels.dataCollection.activeFormRunner.value!!
     assertEquals("EUDR & Shade-Tree Field Survey", controller.formState.formDef.title)
 
     // Modify an answer via FormRunnerViewModel before finalizing
@@ -318,7 +317,7 @@ class WorkbenchMobileStateTest {
     assertFalse(state.viewModels.dataCollection.uiState.value.isDataCollectionFormOpen)
     assertEquals(
       null,
-      state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel,
+      state.viewModels.dataCollection.activeFormRunner.value,
     )
     val updatedEntity =
       state.viewModels.dataCollection.uiState.value.survey.entities.first {
@@ -529,10 +528,7 @@ class WorkbenchMobileStateTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    val controller =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
 
     // Edit Repeat #1 answers and add Repeat #2
     controller.updateString("/data/sampled_trees[1]/tree_tag", "TREE-101")

@@ -73,7 +73,11 @@ internal fun buildDataCollectionUiState(
       ),
     openForm =
       OpenFormState(
-        activeFormRunnerViewModel = session.controller,
+        isFormOpen = session.runnerSnapshot != null,
+        formTitle = session.runnerSnapshot?.formTitle.orEmpty(),
+        isCurrentStepEntityRef = session.runnerSnapshot?.isCurrentStepEntityRef == true,
+        isCurrentStepGeometry = session.runnerSnapshot?.isCurrentStepGeometry == true,
+        formGeometryOverlays = session.runnerSnapshot?.formGeometryOverlays.orEmpty(),
         activeDataCollectionEntityId = session.activeEntityId,
         activeDataCollectionFormId = session.activeFormId,
         wasFormLaunchedWithoutEntity = session.wasFormLaunchedWithoutEntity,

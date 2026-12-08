@@ -26,7 +26,6 @@ import org.openforis.collectone.app.ui.map.DraftGeometry
 import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
 import org.openforis.collectone.app.ui.text.UiText
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 
 /**
  * Outcomes of data collection actions that reach beyond the slice, applied by the app shell to the
@@ -72,14 +71,13 @@ sealed interface DataCollectionEvent {
 
 /**
  * Screen state of data collection: the selected record (map feature and / or submission) shown in
- * the entity bottom sheet and the dashboard's details card, the open form (its wizard controller,
- * target feature, and `entityref` picker), and the web dashboard's draw-on-map session.
+ * the entity bottom sheet and the dashboard's details card, the open form (its step flags, geometry
+ * overlays, target feature, and `entityref` picker), and the web dashboard's draw-on-map session.
  *
- * [OpenFormState.activeFormRunnerViewModel] and [WebFormMapState.webMapDrawing] are UI
- * infrastructure from `shared/ui`, the only non-domain values in the state: the controller drives
- * the shared form runner and holds the form's answers as Compose snapshot state, and the drawing
- * host writes map clicks into it. Properties that read them ([isCurrentFormStepEntityRef],
- * [webFormGeometries], ...) are computed on access so composables see the latest answers.
+ * [WebFormMapState.webMapDrawing] is UI infrastructure from `shared/ui`: the drawing host writes
+ * map clicks into the active form runner owned by [DataCollectionViewModel]. The form's geometry
+ * overlays and step flags are projected as immutable values on [OpenFormState] whenever the active
+ * form runner emits a new state.
  */
 data class DataCollectionUiState(
   /**
@@ -120,7 +118,7 @@ data class DataCollectionUiState(
 
   /** True when a form is open (the embedded runner or the web form panel). */
   val isDataCollectionFormOpen: Boolean
-    get() = openForm.activeFormRunnerViewModel != null
+    get() = openForm.isFormOpen
 
   val activeDataCollectionEntity: GeospatialEntityItem?
     get() =
@@ -193,11 +191,11 @@ data class DataCollectionUiState(
 
   /** True when the open form's current step is an `entityref` step (pick the target feature). */
   val isCurrentFormStepEntityRef: Boolean
-    get() = isEntityRefStep(openForm.activeFormRunnerViewModel?.currentStep)
+    get() = openForm.isCurrentStepEntityRef
 
   /** True when the open form's current step holds a geometry question. */
   val isCurrentFormStepGeoPoint: Boolean
-    get() = isGeometryStep(openForm.activeFormRunnerViewModel?.currentStep)
+    get() = openForm.isCurrentStepGeometry
 
   /** True while the dashboard's main map is turning clicks into a geometry answer. */
   val isWebMapDrawing: Boolean
@@ -214,8 +212,12 @@ data class DataCollectionUiState(
    */
   val webFormGeometries: List<FormGeometryOverlay>
     get() {
-      val controller = openForm.activeFormRunnerViewModel ?: return emptyList()
-      return formGeometryOverlays(controller, excludePath = webMap.webMapDrawing?.activeDrawingPath)
+      val activePath = webMap.webMapDrawing?.activeDrawingPath
+      return if (activePath == null) {
+        openForm.formGeometryOverlays
+      } else {
+        openForm.formGeometryOverlays.filter { it.path != activePath }
+      }
     }
 }
 
@@ -256,11 +258,19 @@ data class RecordSelectionState(
 
 /** The Form being filled in, and how it was opened. */
 data class OpenFormState(
+  /** True when an active form runner is open (embedded runner on mobile or form panel on web). */
+  val isFormOpen: Boolean = false,
+  /** Title from the open form's definition, or empty when no form is open or it has no title. */
+  val formTitle: String = "",
+  /** True when the open form's current step is an `entityref` step (pick the target feature). */
+  val isCurrentStepEntityRef: Boolean = false,
+  /** True when the open form's current step holds a geometry question. */
+  val isCurrentStepGeometry: Boolean = false,
   /**
-   * Active [FormRunnerViewModel] driving the embedded form runner (mobile) or the compact form
-   * panel (web), or `null` when no form is open.
+   * All geometry answers held by the open form (unfiltered by active map drawing), projected from
+   * the active form runner whenever its answers change.
    */
-  val activeFormRunnerViewModel: FormRunnerViewModel? = null,
+  val formGeometryOverlays: List<FormGeometryOverlay> = emptyList(),
   /** Target map feature of the open form, or `null` (not picked yet, or a standalone form). */
   val activeDataCollectionEntityId: String? = null,
   /** The Form that is open, or `null`. */

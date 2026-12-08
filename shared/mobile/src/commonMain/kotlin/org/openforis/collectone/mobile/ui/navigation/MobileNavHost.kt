@@ -287,18 +287,15 @@ private fun DataCollectionDestination(state: MobileAppState) {
   val wayfinding = koinSessionViewModel<SurveyMapWayfindingViewModel>()
   val surveyMapImagery = koinSessionViewModel<SurveyMapImageryViewModel>()
   val uiState by dataCollection.uiState.collectAsState()
-  if (!uiState.isDataCollectionFormOpen || uiState.openForm.activeFormRunnerViewModel == null) {
+  val activeFormRunner by dataCollection.activeFormRunner.collectAsState()
+  val controller = activeFormRunner
+  if (!uiState.isDataCollectionFormOpen || controller == null) {
     LaunchedEffect(Unit) { state.navigator.back() }
     return
   }
   MobileBackHandler(
     onBack = {
-      val controller = uiState.openForm.activeFormRunnerViewModel
-      if (
-        controller != null &&
-          controller.hasUnsavedChanges() &&
-          !uiState.openForm.isSubmissionConfirmationShown
-      ) {
+      if (controller.hasUnsavedChanges() && !uiState.openForm.isSubmissionConfirmationShown) {
         dataCollection.setConfirmingDiscard(true)
       } else {
         dataCollection.closeActiveFormRunner()
@@ -310,6 +307,7 @@ private fun DataCollectionDestination(state: MobileAppState) {
   val uploadsUiState by koinSessionViewModel<UploadsViewModel>().uiState.collectAsState()
   DataCollectionFormScreen(
     uiState = uiState,
+    formRunner = controller,
     actions = dataCollection,
     mapUiState = mapUiState,
     mapImagery = mapImageryUiState,

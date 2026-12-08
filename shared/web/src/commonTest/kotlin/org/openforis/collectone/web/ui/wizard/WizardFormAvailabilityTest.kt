@@ -70,7 +70,7 @@ class WizardFormAvailabilityTest {
     assertEquals(FormAvailability.BOTH, webForm.availability)
 
     state.viewModels.dataCollection.launchFormFromFab(webForm.id)
-    assertNotNull(state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel)
+    assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
   }
 
   @Test

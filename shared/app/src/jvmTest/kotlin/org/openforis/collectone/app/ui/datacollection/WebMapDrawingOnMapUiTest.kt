@@ -119,10 +119,7 @@ class WebMapDrawingOnMapUiTest {
     runDesktopComposeUiTest(width = MAP_SIZE, height = MAP_SIZE) {
       val state = sessionWithOpenForm()
       val host = state.viewModels.dataCollection.webMapDrawing
-      val controller =
-        assertNotNull(
-          state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-        )
+      val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
       fun vertices() =
         mapDrawingVertices(
           controller.formState.fieldStates.getValue(polygonPath),

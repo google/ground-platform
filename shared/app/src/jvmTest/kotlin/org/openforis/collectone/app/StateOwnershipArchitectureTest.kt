@@ -227,11 +227,7 @@ class StateOwnershipArchitectureTest {
   private val stateTypeAllowlist: Set<String> = emptySet()
 
   /** UI state classes (or embedded `*State` data classes) that still hold a `*ViewModel`. */
-  private val uiStateViewModelAllowlist: Set<String> =
-    setOf(
-      // Embedded form runner controller inside DataCollectionUiState.openForm; tracked for removal.
-      "OpenFormState.activeFormRunnerViewModel: FormRunnerViewModel"
-    )
+  private val uiStateViewModelAllowlist: Set<String> = emptySet()
 
   /** Mutable flows that another class can reach, keyed `File.kt: property`. */
   private val exposedMutableFlowAllowlist: Set<String> = emptySet()

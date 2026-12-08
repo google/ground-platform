@@ -270,7 +270,8 @@ class FormWizardAndMapsTest {
         survey = DataCollectionSurveyState(forms = listOf(form), entities = listOf(p1, t1)),
         openForm =
           OpenFormState(
-            activeFormRunnerViewModel = controller,
+            isFormOpen = true,
+            formGeometryOverlays = formGeometryOverlays(controller),
             activeDataCollectionEntityId = "p1",
             activeDataCollectionFormId = form.id,
           ),

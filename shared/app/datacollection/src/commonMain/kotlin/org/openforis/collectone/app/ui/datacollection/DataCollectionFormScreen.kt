@@ -68,6 +68,7 @@ import org.openforis.collectone.core.forms.ui.mobile.MobileFormTopBar
 @Composable
 fun DataCollectionFormScreen(
   uiState: DataCollectionUiState,
+  formRunner: FormRunnerViewModel,
   actions: DataCollectionActions,
   mapUiState: SurveyMapUiState,
   mapImagery: SurveyMapImageryUiState,
@@ -78,6 +79,7 @@ fun DataCollectionFormScreen(
 ) {
   DataCollectionFormScreen(
     uiState = uiState,
+    formRunner = formRunner,
     actions = actions,
     distanceAndBearingToEntity = distanceAndBearingToEntity,
     geoPointMap = { viewportState, modifier ->
@@ -115,12 +117,13 @@ fun DataCollectionFormScreen(
 @Composable
 fun DataCollectionFormScreen(
   uiState: DataCollectionUiState,
+  formRunner: FormRunnerViewModel,
   actions: DataCollectionActions,
   distanceAndBearingToEntity: (entityId: String) -> StraightLineVector?,
   geoPointMap: @Composable (viewportState: GeoPointMapViewportState, modifier: Modifier) -> Unit,
   entityRefMap: @Composable (form: FormPreviewItem, modifier: Modifier) -> Unit,
 ) {
-  val controller = uiState.openForm.activeFormRunnerViewModel ?: return
+  val controller = formRunner
   val runnerUiState by controller.uiState.collectAsState()
   if (uiState.openForm.isSubmissionConfirmationShown) {
     SubmissionSuccessScreen(onContinue = { actions.dismissSubmissionConfirmation() })

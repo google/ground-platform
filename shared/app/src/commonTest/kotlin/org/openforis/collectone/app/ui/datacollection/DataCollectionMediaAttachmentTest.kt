@@ -119,7 +119,7 @@ class DataCollectionMediaAttachmentTest {
   private fun DataCollectionFixture.openLeafPhotoForm(content: MediaContent): FormRunnerViewModel {
     viewModel.updateCustomFormDef(leafPhotoFormDef, isPreset = true)
     viewModel.launchFormForEntity(photoEntityId, "form-eudr-baseline")
-    val controller = assertNotNull(uiState.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(viewModel.activeFormRunner.value)
     assertNull(
       controller.attachMedia("/data/leaf_photo", MediaAttachment("leaf.jpg", "image/jpeg", content))
     )
@@ -192,9 +192,7 @@ class DataCollectionMediaAttachmentTest {
     f.viewModel.updateCustomFormDef(leafPhotoFormDef, isPreset = true)
 
     assertEquals(1, content.discards)
-    assertNull(
-      assertNotNull(f.uiState.openForm.activeFormRunnerViewModel).attachmentFor("/data/leaf_photo")
-    )
+    assertNull(assertNotNull(f.viewModel.activeFormRunner.value).attachmentFor("/data/leaf_photo"))
   }
 
   @Test

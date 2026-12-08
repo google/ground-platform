@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +45,6 @@ import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.content.SurveyMapContent
 import org.openforis.collectone.app.ui.map.framingInsets
 import org.openforis.collectone.app.ui.map.rememberSurveyMapCamera
-import org.openforis.collectone.core.forms.model.FormState
 import org.openforis.collectone.core.forms.ui.MapDrawingKind
 import org.openforis.collectone.core.forms.ui.geo.GeoPointMapViewportState
 import org.openforis.collectone.map.CameraPosition
@@ -84,7 +82,6 @@ fun SurveyMainMap(
   followsMousePointer: Boolean = false,
 ) {
   var hoveredEntityId by remember { mutableStateOf<String?>(null) }
-  observeOpenFormAnswers(dataCollection)
   SurveyMainMap(
     uiState = uiState,
     actions = actions,
@@ -121,23 +118,6 @@ fun SurveyMainMap(
         { hoveredEntityId = it }
       } else null,
   )
-}
-
-/**
- * Subscribes the calling composable to the answers of the form open in [dataCollection], and
- * returns them.
- *
- * The geometry being drawn and the form's geometry answers are read from the open form's runner,
- * whose state is a `StateFlow` that [DataCollectionUiState] holds but doesn't re-emit, so a
- * composable that only reads the UI state isn't recomposed when a vertex is added, undone, or
- * cleared. Calling this first makes each such change recompose the caller, so the map draws every
- * vertex as it is placed.
- */
-@Composable
-internal fun observeOpenFormAnswers(dataCollection: DataCollectionUiState): FormState? {
-  val runner = dataCollection.openForm.activeFormRunnerViewModel ?: return null
-  val runnerState by runner.uiState.collectAsState()
-  return runnerState.formState
 }
 
 /**

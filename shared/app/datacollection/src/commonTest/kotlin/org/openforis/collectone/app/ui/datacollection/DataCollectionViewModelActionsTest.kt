@@ -284,7 +284,7 @@ class DataCollectionViewModelActionsTest {
       }
     f.viewModel.launchFormFromFab(entityForm.id)
     f.viewModel.selectEntityRefForActiveForm(target.id)
-    val ctrl = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val ctrl = assertNotNull(f.viewModel.activeFormRunner.value)
     f.viewModel.completeActiveFormSubmission(ctrl.formState.recordInstance)
     assertFalse(f.uiState.isDataCollectionFormOpen)
     assertEquals(1, f.uiState.survey.entities.first { it.id == target.id }.submissions.size)
@@ -439,7 +439,7 @@ class DataCollectionViewModelActionsTest {
     assertEquals(customDef, f.uiState.openForm.customFormDef)
     assertEquals(target.id, f.uiState.openForm.activeDataCollectionEntityId)
 
-    val ctrl = assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
+    val ctrl = assertNotNull(f.viewModel.activeFormRunner.value)
     val geoPath =
       ctrl.formState.fieldStates.values
         .first { it.dataType == DataType.TYPE_GEOPOINT }

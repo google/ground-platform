@@ -72,11 +72,7 @@ class DataCollectionFormLaunchTest {
   }
 
   private fun startTimeOfActiveForm(f: DataCollectionFixture) =
-    assertNotNull(f.uiState.openForm.activeFormRunnerViewModel)
-      .formState
-      .recordInstance
-      .metadata
-      ?.start_time
+    assertNotNull(f.viewModel.activeFormRunner.value).formState.recordInstance.metadata?.start_time
 
   @Test
   fun selectEntityRefForActiveForm_ignoresFeaturesOfOtherDataTables() {

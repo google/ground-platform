@@ -19,6 +19,7 @@ import androidx.lifecycle.viewModelScope
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,7 +27,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -113,6 +116,17 @@ class DataCollectionViewModel(
 
   private val session = MutableStateFlow(DataCollectionSession())
 
+  private val mutableActiveFormRunner = MutableStateFlow<FormRunnerViewModel?>(null)
+
+  /**
+   * Active [FormRunnerViewModel] driving the embedded form runner (mobile) or the compact form
+   * panel (web), or `null` when no form is open. Exposed directly on the ViewModel so
+   * [DataCollectionUiState] holds only plain immutable data.
+   */
+  val activeFormRunner: StateFlow<FormRunnerViewModel?> = mutableActiveFormRunner.asStateFlow()
+
+  private var runnerObserverJob: Job? = null
+
   private val mutableEvents =
     MutableSharedFlow<DataCollectionEvent>(
       extraBufferCapacity = 64,
@@ -129,7 +143,7 @@ class DataCollectionViewModel(
    */
   val webMapDrawing =
     WebMapDrawingHost(
-      controller = { session.value.controller },
+      controller = { mutableActiveFormRunner.value },
       onFrame = { bounds, maxZoom -> requestWebMapFraming(bounds, maxZoom) },
     )
 
@@ -176,12 +190,33 @@ class DataCollectionViewModel(
    * media it captured but didn't submit.
    */
   private fun setController(controller: FormRunnerViewModel?) {
-    val previous = session.value.controller
+    val previous = mutableActiveFormRunner.value
     if (controller !== previous) {
+      runnerObserverJob?.cancel()
+      runnerObserverJob = null
       previous?.discardAttachments()
       webMapDrawing.stopDrawing()
-      session.update { it.copy(controller = controller, webFormFocusRequest = null) }
+      mutableActiveFormRunner.value = controller
+      val initialSnapshot = controller?.let(::snapshotOf)
+      session.update { it.copy(runnerSnapshot = initialSnapshot, webFormFocusRequest = null) }
+      if (controller != null) {
+        runnerObserverJob = viewModelScope.launch {
+          controller.uiState.drop(1).collect {
+            session.update { current -> current.copy(runnerSnapshot = snapshotOf(controller)) }
+          }
+        }
+      }
     }
+  }
+
+  private fun snapshotOf(runner: FormRunnerViewModel): OpenFormRunnerSnapshot {
+    val runnerState = runner.uiState.value
+    return OpenFormRunnerSnapshot(
+      formTitle = runnerState.formState.formDef.title.orEmpty(),
+      isCurrentStepEntityRef = isEntityRefStep(runnerState.currentStep),
+      isCurrentStepGeometry = isGeometryStep(runnerState.currentStep),
+      formGeometryOverlays = formGeometryOverlays(runner),
+    )
   }
 
   /**
@@ -471,7 +506,7 @@ class DataCollectionViewModel(
     // A shape still being drawn on the web map isn't an answer yet: the form runner holds back
     // Submit until it is finished or cancelled, and nothing else may record the submission either.
     if (webMapDrawing.isDrawingUnfinished) return
-    val controller = current.openForm.activeFormRunnerViewModel
+    val controller = mutableActiveFormRunner.value
     val location = locationRepository.getLocationSnapshot()
     val profile = data.value.profile
     val unitSystem = data.value.unitSystem
@@ -551,7 +586,7 @@ class DataCollectionViewModel(
   ) {
     session.update { it.copy(customFormDef = formDef) }
     val current = ui
-    if (!relaunchOpenForm || current.openForm.activeFormRunnerViewModel == null) return
+    if (!relaunchOpenForm || !current.isDataCollectionFormOpen) return
     val form = current.activeDataCollectionForm ?: current.survey.forms.firstOrNull() ?: return
     setController(
       formWizardFor(
@@ -594,7 +629,7 @@ class DataCollectionViewModel(
       )
     }
     if (entity.hasGeometry) emit(DataCollectionEvent.MapRecenteredOnEntity(entity))
-    current.openForm.activeFormRunnerViewModel?.let { ctrl ->
+    mutableActiveFormRunner.value?.let { ctrl ->
       ctrl.updateString(LaunchFormUseCase.ENTITY_REF_FIELD_PATH, entity.id)
       prepopulateEntityReference(ctrl, entity.id)
     }

@@ -19,8 +19,8 @@ import org.openforis.collectone.app.domain.model.MeasurementUnitSystem
 import org.openforis.collectone.app.domain.model.Organization
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.repository.SurveyContent
+import org.openforis.collectone.app.ui.map.FormGeometryOverlay
 import org.openforis.collectone.app.ui.navigation.MainSurveyViewMode
-import org.openforis.collectone.core.forms.ui.FormRunnerViewModel
 
 /**
  * What a data collection ViewModel reads from the local data store, combined into one snapshot so
@@ -50,12 +50,24 @@ internal sealed interface PendingFormLaunch {
 }
 
 /**
- * The session (in-memory) state of data collection: the open form, its controller, and the dialogs.
- * Shared record selection lives in `SelectionRepository` and outlives Android process death through
- * `DataCollectionViewModel`'s `SavedStateHandle`.
+ * Pure immutable snapshot of the active form runner's state projected into [OpenFormState]. Derived
+ * in [DataCollectionViewModel] whenever the active runner's `uiState` emits.
+ */
+internal data class OpenFormRunnerSnapshot(
+  val formTitle: String = "",
+  val isCurrentStepEntityRef: Boolean = false,
+  val isCurrentStepGeometry: Boolean = false,
+  val formGeometryOverlays: List<FormGeometryOverlay> = emptyList(),
+)
+
+/**
+ * The session (in-memory) state of data collection: the open form metadata and the dialogs. The
+ * active form runner ViewModel is owned separately by `DataCollectionViewModel`, and shared record
+ * selection lives in `SelectionRepository` (outliving Android process death through
+ * `DataCollectionViewModel`'s `SavedStateHandle`).
  */
 internal data class DataCollectionSession(
-  val controller: FormRunnerViewModel? = null,
+  val runnerSnapshot: OpenFormRunnerSnapshot? = null,
   val activeEntityId: String? = null,
   val activeFormId: String? = null,
   val wasFormLaunchedWithoutEntity: Boolean = false,

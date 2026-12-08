@@ -63,10 +63,7 @@ class WebAppStateMapDrawingTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    val controller =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
     val path = "/data/plot_center_gps"
     assertTrue(controller.formState.fieldStates.containsKey(path))
 
@@ -148,7 +145,7 @@ class WebAppStateMapDrawingTest {
       )
     }
 
-    val controller = assertNotNull(dataCollection.uiState.value.openForm.activeFormRunnerViewModel)
+    val controller = assertNotNull(dataCollection.activeFormRunner.value)
 
     /** The answer stored before drawing started. */
     val before = answer()
@@ -286,10 +283,7 @@ class WebAppStateMapDrawingTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    val controller =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
     assertTrue(state.viewModels.dataCollection.uiState.value.webFormGeometries.isEmpty())
 
     // Populate a point, a line, and a polygon.
@@ -407,10 +401,7 @@ class WebAppStateMapDrawingTest {
       entityId = "0000000a-56d7-5c1d-9457-7457267120a3",
       formId = "form-shade-canopy-audit",
     )
-    val controller =
-      assertNotNull(
-        state.viewModels.dataCollection.uiState.value.openForm.activeFormRunnerViewModel
-      )
+    val controller = assertNotNull(state.viewModels.dataCollection.activeFormRunner.value)
     controller.setMapDrawingVertices(
       "/data/plot_center_gps",
       MapDrawingKind.POINT,
