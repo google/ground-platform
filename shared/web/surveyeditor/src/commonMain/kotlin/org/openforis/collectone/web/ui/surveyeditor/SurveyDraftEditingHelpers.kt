@@ -30,12 +30,10 @@ import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.text.labelRes
 import org.openforis.collectone.app.ui.text.toUiText
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
-import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.SampleGenerationFailure
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
-import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 import org.openforis.collectone.web.resources.Res
 import org.openforis.collectone.web.resources.surveyeditor_access_changed_no_organization
@@ -72,34 +70,7 @@ internal fun SurveyDraftEditingRepository.editForFormWith(
   formKey: String,
   defaultNames: EditorDefaultNames,
   block: SurveyDraftEdits.() -> Unit,
-) {
-  val before = draft
-  editWith(defaultNames, block)
-  val after = draft
-  if (after == before || after.forms.none { it.key == formKey }) return
-  val formBefore = before.forms.firstOrNull { it.key == formKey }?.form
-  val formAfter = after.forms.firstOrNull { it.key == formKey }?.form
-  val editing = session.value.forms[formKey] ?: FormEditingState()
-  val selectedBefore = editing.selectedKey?.takeIf { formBefore?.indexOf(it) ?: -1 >= 0 }
-  val selectedAfter = editing.selectedKey?.takeIf { formAfter?.indexOf(it) ?: -1 >= 0 }
-  val mutation =
-    SurveyEditorMutation.between(
-      before = before,
-      after = after,
-      formKey = formKey,
-      selectedQuestionKeyBefore = selectedBefore,
-      selectedQuestionKeyAfter = selectedAfter,
-    ) ?: return
-  update { s ->
-    val current = s.forms[formKey] ?: FormEditingState()
-    s.copy(
-      forms =
-        s.forms +
-          (formKey to
-            current.copy(selectedKey = selectedAfter, undoRedo = current.undoRedo.record(mutation)))
-    )
-  }
-}
+) = editForForm(formKey, transform = applyEdit(defaultNames, block))
 
 internal fun observeDefaultNames(
   settingsRepository: SettingsRepository?,

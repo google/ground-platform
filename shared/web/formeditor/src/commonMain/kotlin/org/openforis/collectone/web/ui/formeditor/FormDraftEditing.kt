@@ -25,7 +25,6 @@ import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.app.domain.model.editor.withModificationFrom
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
-import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 
 private val emptyForm = EditorForm(formId = "", title = "", questions = emptyList())
@@ -61,18 +60,8 @@ internal fun SurveyDraftEditingRepository.activeLanguage(
 internal fun SurveyDraftEditingRepository.defaultLanguage(library: FormLibraryContext): String =
   library.language.ifBlank { "en" }
 
-internal fun SurveyDraftEditingRepository.updateFormEditing(
-  formKey: String,
-  transform: (FormEditingState) -> FormEditingState,
-) {
-  update { s ->
-    val current = s.forms[formKey] ?: FormEditingState()
-    s.copy(forms = s.forms + (formKey to transform(current)))
-  }
-}
-
 /**
- * Applies [transform] to Form [formKey] and records the resulting [SurveyEditorMutation] on that
+ * Applies [transform] to Form [formKey] and atomically records the resulting mutation on that
  * Form's undo history, selecting the question returned by [selectAfter]. Ignored while read-only or
  * when [transform] changes nothing.
  */
@@ -81,56 +70,25 @@ internal fun SurveyDraftEditingRepository.mutateForm(
   selectAfter: (EditorForm) -> String? = { formEditing(formKey).selectedKey },
   transform: (EditorForm) -> EditorForm,
 ) {
-  if (isReadOnly) return
-  val selectedBefore = formEditing(formKey).selectedKey
-  val beforeDraft = draft
-  val beforeForm = beforeDraft.forms.firstOrNull { it.key == formKey }?.form ?: return
-  val updatedForm = transform(beforeForm).withModificationFrom(beforeForm)
-  if (updatedForm == beforeForm) return
-  edit { it.copy(draft = it.draft.withForm(formKey) { updatedForm }) }
-  val afterDraft = draft
-  val afterForm = afterDraft.forms.firstOrNull { it.key == formKey }?.form ?: updatedForm
-  val resolvedSelectedAfter = selectAfter(afterForm)?.takeIf { afterForm.indexOf(it) >= 0 }
-  val mutation =
-    SurveyEditorMutation.between(
-      before = beforeDraft,
-      after = afterDraft,
-      formKey = formKey,
-      selectedQuestionKeyBefore = selectedBefore,
-      selectedQuestionKeyAfter = resolvedSelectedAfter,
-    )
-  updateFormEditing(formKey) { s ->
-    s.copy(
-      selectedKey = resolvedSelectedAfter,
-      undoRedo = if (mutation != null) s.undoRedo.record(mutation) else s.undoRedo,
-    )
+  editForForm(formKey, selectAfter = selectAfter) { edit ->
+    val beforeForm =
+      edit.draft.forms.firstOrNull { it.key == formKey }?.form ?: return@editForForm edit
+    val updatedForm = transform(beforeForm).withModificationFrom(beforeForm)
+    if (updatedForm == beforeForm) edit
+    else edit.copy(draft = edit.draft.withForm(formKey) { updatedForm })
   }
 }
 
 /**
  * Applies [transform] to the survey draft on behalf of Form [formKey], for Form settings stored
- * outside the Form itself (such as the label of the dataset it adds to), and records the resulting
- * [SurveyEditorMutation] on that Form's undo history. Ignored while read-only or when [transform]
+ * outside the Form itself (such as the label of the dataset it adds to), and atomically records the
+ * resulting mutation on that Form's undo history. Ignored while read-only or when [transform]
  * changes nothing.
  */
 internal fun SurveyDraftEditingRepository.mutateDraftForForm(
   formKey: String,
   transform: (SurveyEditorDraft) -> SurveyEditorDraft,
-) {
-  if (isReadOnly) return
-  val selectedKey = formEditing(formKey).selectedKey
-  val beforeDraft = draft
-  edit { it.copy(draft = transform(it.draft)) }
-  val mutation =
-    SurveyEditorMutation.between(
-      before = beforeDraft,
-      after = draft,
-      formKey = formKey,
-      selectedQuestionKeyBefore = selectedKey,
-      selectedQuestionKeyAfter = selectedKey,
-    ) ?: return
-  updateFormEditing(formKey) { s -> s.copy(undoRedo = s.undoRedo.record(mutation)) }
-}
+) = editForForm(formKey) { it.copy(draft = transform(it.draft)) }
 
 /** Replaces question [key] in Form [formKey] with [transform] of it. */
 internal fun SurveyDraftEditingRepository.updateFormQuestion(
@@ -152,31 +110,3 @@ internal fun SurveyDraftEditingRepository.updateFormChoiceAt(
   updateFormQuestion(formKey, key) { q ->
     q.copy(choices = q.choices.mapIndexed { i, c -> if (i == index) transform(c) else c })
   }
-
-/**
- * Records a mutation of the enclosing [SurveyEditorDraft] that was initiated outside the Form
- * editor (for example switching save-to mode or creating/unlinking a linked dataset).
- */
-internal fun SurveyDraftEditingRepository.recordExternalFormMutation(
-  formKey: String,
-  before: SurveyEditorDraft,
-  after: SurveyEditorDraft,
-) {
-  if (isReadOnly) return
-  val formBefore = before.forms.firstOrNull { it.key == formKey }?.form ?: form(formKey)
-  val formAfter = after.forms.firstOrNull { it.key == formKey }?.form ?: form(formKey)
-  val selected = formEditing(formKey).selectedKey
-  val selectedBefore = selected?.takeIf { formBefore.indexOf(it) >= 0 }
-  val selectedAfter = selected?.takeIf { formAfter.indexOf(it) >= 0 }
-  val mutation =
-    SurveyEditorMutation.between(
-      before = before,
-      after = after,
-      formKey = formKey,
-      selectedQuestionKeyBefore = selectedBefore,
-      selectedQuestionKeyAfter = selectedAfter,
-    ) ?: return
-  updateFormEditing(formKey) {
-    it.copy(selectedKey = selectedAfter, undoRedo = it.undoRedo.record(mutation))
-  }
-}

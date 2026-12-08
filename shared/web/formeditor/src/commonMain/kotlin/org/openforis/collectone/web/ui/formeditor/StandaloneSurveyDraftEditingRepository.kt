@@ -27,6 +27,7 @@ import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
+import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingTransitions
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 
@@ -83,21 +84,82 @@ class StandaloneSurveyDraftEditingRepository(
     mutableSession.update(transform)
 
   override fun edit(transform: (SurveyDraftEdit) -> SurveyDraftEdit) {
-    val current = mutableSession.value
-    val before = draft
-    val edit = transform(SurveyDraftEdit(before, current.section, current.notice))
-    if (edit.draft == before && edit.section == current.section && edit.notice == current.notice) {
-      return
-    }
-    mutableSession.update {
-      it.copy(draft = edit.draft, section = edit.section, notice = edit.notice)
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitEdit(
+        session = current,
+        active = mutableActiveSurvey.value,
+        applySuggestedGridSpacing = false,
+        transform = transform,
+      )
     }
   }
 
-  override fun editForDataset(datasetKey: String, transform: (SurveyDraftEdit) -> SurveyDraftEdit) =
-    edit(transform)
+  override fun editForDataset(datasetKey: String, transform: (SurveyDraftEdit) -> SurveyDraftEdit) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitDatasetEdit(
+        session = current,
+        active = mutableActiveSurvey.value,
+        datasetKey = datasetKey,
+        applySuggestedGridSpacing = false,
+        transform = transform,
+      )
+    }
+  }
 
-  override fun rewindDataset(datasetKey: String, toUndo: Boolean) = Unit
+  override fun rewindDataset(datasetKey: String, toUndo: Boolean) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.rewindDataset(
+        session = current,
+        active = mutableActiveSurvey.value,
+        datasetKey = datasetKey,
+        toUndo = toUndo,
+      )
+    }
+  }
+
+  override fun editForForm(
+    formKey: String,
+    selectAfter: ((EditorForm) -> String?)?,
+    transform: (SurveyDraftEdit) -> SurveyDraftEdit,
+  ) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitFormEdit(
+        session = current,
+        active = mutableActiveSurvey.value,
+        formKey = formKey,
+        applySuggestedGridSpacing = false,
+        selectAfter = selectAfter,
+        transform = transform,
+      )
+    }
+  }
+
+  override fun rewindForm(formKey: String, toUndo: Boolean) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.rewindForm(
+        session = current,
+        active = mutableActiveSurvey.value,
+        formKey = formKey,
+        toUndo = toUndo,
+      )
+    }
+  }
+
+  override fun recordFormMutation(
+    formKey: String,
+    before: SurveyEditorDraft,
+    after: SurveyEditorDraft,
+  ) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.recordFormMutation(
+        session = current,
+        active = mutableActiveSurvey.value,
+        formKey = formKey,
+        before = before,
+        after = after,
+      )
+    }
+  }
 
   override fun restoreDraft(draft: SurveyEditorDraft) {
     mutableSession.update { it.copy(draft = draft) }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.repository.ImpactEventRepository
 import org.openforis.collectone.app.domain.repository.SurveyEditorRepository
@@ -37,9 +38,8 @@ import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
 import org.openforis.collectone.web.domain.model.editor.SuggestedGridSpacing
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
-import org.openforis.collectone.web.domain.model.editor.SurveyEditorMutation
+import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingTransitions
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
-import org.openforis.collectone.web.domain.model.editor.SurveyUndoRedoStack
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
 
 /**
@@ -118,55 +118,79 @@ class InMemorySurveyDraftEditingRepository(
     mutableSession.update(transform)
 
   override fun edit(transform: (SurveyDraftEdit) -> SurveyDraftEdit) {
-    if (isReadOnly) return
-    val current = session.value
-    val before = draft
-    val openedBefore = opened
-    val edit = transform(SurveyDraftEdit(before, current.section, current.notice))
-    val after =
-      if (edit.draft == before) edit.draft else SuggestedGridSpacing.applyTo(before, edit.draft)
-    if (after == before && edit.section == current.section && edit.notice == current.notice) {
-      return
-    }
-    val editedSurveyId = surveyId
-    mutableSession.update {
-      it.copy(
-        surveyId = editedSurveyId,
-        opened = openedBefore,
-        draft = after,
-        isPromptingWorkingCopy = false,
-        section = edit.section,
-        notice = edit.notice,
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitEdit(
+        session = current,
+        active = activeSurvey.value,
+        applySuggestedGridSpacing = true,
+        transform = transform,
       )
     }
   }
 
   override fun editForDataset(datasetKey: String, transform: (SurveyDraftEdit) -> SurveyDraftEdit) {
-    val before = draft
-    edit(transform)
-    val after = draft
-    val mutation = SurveyEditorMutation.between(before, after) ?: return
-    if (after.datasets.none { it.key == datasetKey }) return
-    mutableSession.update { s ->
-      val stack = s.datasetUndoRedo[datasetKey] ?: SurveyUndoRedoStack()
-      s.copy(datasetUndoRedo = s.datasetUndoRedo + (datasetKey to stack.record(mutation)))
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitDatasetEdit(
+        session = current,
+        active = activeSurvey.value,
+        datasetKey = datasetKey,
+        applySuggestedGridSpacing = true,
+        transform = transform,
+      )
     }
   }
 
   override fun rewindDataset(datasetKey: String, toUndo: Boolean) {
-    if (isReadOnly) return
-    val currentDraft = draft
-    val stack = session.value.datasetUndoRedo[datasetKey] ?: return
-    val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
-    val openedBefore = opened
-    val editedSurveyId = surveyId
-    mutableSession.update { s ->
-      s.copy(
-        surveyId = editedSurveyId,
-        opened = openedBefore,
-        draft = transition.draft,
-        isPromptingWorkingCopy = false,
-        datasetUndoRedo = s.datasetUndoRedo + (datasetKey to transition.stack),
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.rewindDataset(
+        session = current,
+        active = activeSurvey.value,
+        datasetKey = datasetKey,
+        toUndo = toUndo,
+      )
+    }
+  }
+
+  override fun editForForm(
+    formKey: String,
+    selectAfter: ((EditorForm) -> String?)?,
+    transform: (SurveyDraftEdit) -> SurveyDraftEdit,
+  ) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.commitFormEdit(
+        session = current,
+        active = activeSurvey.value,
+        formKey = formKey,
+        applySuggestedGridSpacing = true,
+        selectAfter = selectAfter,
+        transform = transform,
+      )
+    }
+  }
+
+  override fun rewindForm(formKey: String, toUndo: Boolean) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.rewindForm(
+        session = current,
+        active = activeSurvey.value,
+        formKey = formKey,
+        toUndo = toUndo,
+      )
+    }
+  }
+
+  override fun recordFormMutation(
+    formKey: String,
+    before: SurveyEditorDraft,
+    after: SurveyEditorDraft,
+  ) {
+    mutableSession.update { current ->
+      SurveyDraftEditingTransitions.recordFormMutation(
+        session = current,
+        active = activeSurvey.value,
+        formKey = formKey,
+        before = before,
+        after = after,
       )
     }
   }

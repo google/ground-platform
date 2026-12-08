@@ -237,39 +237,19 @@ class FormEditorViewModel(
 
   // --- Undo / Redo ---
 
-  override fun undo() = rewind(toUndo = true)
+  override fun undo() = draftEditing.rewindForm(formKey, toUndo = true)
 
-  override fun redo() = rewind(toUndo = false)
-
-  private fun rewind(toUndo: Boolean) {
-    if (draftEditing.isReadOnly) return
-    val currentDraft = draftEditing.draft
-    val stack = draftEditing.formEditing(formKey).undoRedo
-    val transition = (if (toUndo) stack.undo(currentDraft) else stack.redo(currentDraft)) ?: return
-    draftEditing.restoreDraft(transition.draft)
-    val formAfter =
-      transition.draft.forms.firstOrNull { it.key == formKey }?.form ?: draftEditing.form(formKey)
-    val selection =
-      if (toUndo) transition.mutation.selectedQuestionKeyBefore
-      else transition.mutation.selectedQuestionKeyAfter
-    draftEditing.updateFormEditing(formKey) {
-      it.copy(
-        selectedKey = selection?.takeIf { key -> formAfter.indexOf(key) >= 0 },
-        undoRedo = transition.stack,
-      )
-    }
-  }
+  override fun redo() = draftEditing.rewindForm(formKey, toUndo = false)
 
   /**
    * Records a mutation of the enclosing [SurveyEditorDraft] that was initiated outside the Form
    * editor (for example switching save-to mode or creating/unlinking a linked dataset).
    */
   fun recordExternalSurveyMutation(before: SurveyEditorDraft, after: SurveyEditorDraft) =
-    draftEditing.recordExternalFormMutation(formKey, before, after)
+    draftEditing.recordFormMutation(formKey, before, after)
 
   /** Clears the undo and redo stacks (used when draft changes are published or discarded). */
-  fun clearUndoRedo() =
-    draftEditing.updateFormEditing(formKey) { it.copy(undoRedo = it.undoRedo.clear()) }
+  fun clearUndoRedo() = draftEditing.clearFormUndoRedo(formKey)
 
   // --- Templates ---
 

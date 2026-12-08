@@ -80,7 +80,7 @@ class SurveyDraftSessionUseCase(
   suspend fun saveNow(): SurveyEditorDraft? {
     val surveyId = draftEditing.surveyId
     if (surveyId.isBlank()) return null
-    draftEditing.update { it.copy(isSaving = true) }
+    draftEditing.setSaving(true)
     return save(surveyId, previous = draftEditing.opened, snapshot = draftEditing.draft)
   }
 

@@ -244,7 +244,7 @@ class SurveyDetailsViewModel(
     }
 
   override fun dismissOrganizationNotice() {
-    draftEditing.update { it.copy(notice = null) }
+    draftEditing.setNotice(null)
   }
 
   override fun searchPlaces(

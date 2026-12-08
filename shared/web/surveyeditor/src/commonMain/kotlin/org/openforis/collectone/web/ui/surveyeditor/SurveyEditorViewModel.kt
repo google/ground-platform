@@ -49,7 +49,6 @@ import org.openforis.collectone.app.domain.repository.SurveyRepository
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.repository.SurveyDraftEditingRepository
@@ -207,16 +206,14 @@ class SurveyEditorViewModel(
           val current = draftEditing.session.value
           if (current.surveyId != surveyId) {
             if (getRestorableWorkingCopy.isRestorable(workingCopy, saved)) {
-              draftEditing.update {
-                SurveyDraftEditingSession(
-                  surveyId = surveyId,
-                  opened = saved,
-                  draft = workingCopy,
-                  isPromptingWorkingCopy = true,
-                )
-              }
+              draftSession.start(
+                surveyId = surveyId,
+                opened = saved,
+                draft = workingCopy,
+                isPromptingWorkingCopy = true,
+              )
             } else {
-              draftEditing.update { SurveyDraftEditingSession(surveyId = surveyId) }
+              draftSession.start(surveyId = surveyId)
             }
             outcomeCard.dismiss()
             formEditors.clear()
@@ -291,7 +288,7 @@ class SurveyEditorViewModel(
     draftEditing.editForFormWith(formKey, defaultNames.value) { syncDatasetsLinkedToForm(formKey) }
 
   override fun select(section: SurveyEditorSection) {
-    draftEditing.update { s -> s.copy(section = section) }
+    draftEditing.selectSection(section)
   }
 
   override fun updateSidePanelWidth(widthDp: Float) {
@@ -324,13 +321,14 @@ class SurveyEditorViewModel(
   ) {
     val check = saveSurveyDraft.checkQuota(currentDraft, organizations)
     if (check is QuotaCheckResult.Exceeded) {
-      draftEditing.update { s ->
-        s.copy(notice = SurveyDraftNotice.QuotaExceeded(check.message), isSaving = false)
-      }
+      draftEditing.setNotice(
+        SurveyDraftNotice.QuotaExceeded(check.message),
+        clearSaving = true,
+      )
       return
     }
     val surveyId = draftEditing.surveyId
-    draftEditing.update { s -> s.copy(isSaving = true) }
+    draftEditing.setSaving(true)
     scope.launch {
       draftSession.save(surveyId, previous = previous, snapshot = currentDraft)
       _events.tryEmit(SurveyEditorEvent.Published)
@@ -369,7 +367,7 @@ class SurveyEditorViewModel(
     if (current.isReadOnly || session.isSaving) return
     if (session.draft != null) {
       if (current.hasUnpublishedChanges) {
-        draftEditing.update { s -> s.copy(isPromptingWorkingCopy = true) }
+        draftEditing.promptWorkingCopy()
       }
       return
     }
@@ -379,19 +377,16 @@ class SurveyEditorViewModel(
       val latest = draftEditing.session.value
       val latestActiveId = draftEditing.activeSurvey.value.surveyId
       if (latest.isSaving || latest.draft != null || latestActiveId != surveyId) return@launch
-      draftEditing.update { s ->
-        s.copy(
-          surveyId = surveyId,
-          opened = restorable.saved,
-          draft = restorable.workingCopy,
-          isPromptingWorkingCopy = true,
-        )
-      }
+      draftEditing.restoreWorkingCopyPrompt(
+        surveyId = surveyId,
+        opened = restorable.saved,
+        workingCopy = restorable.workingCopy,
+      )
     }
   }
 
   override fun continueWorkingCopy() {
-    draftEditing.update { s -> s.copy(isPromptingWorkingCopy = false) }
+    draftEditing.dismissWorkingCopyPrompt()
   }
 
   override fun setLifecycleState(state: SurveyLifecycleState) {

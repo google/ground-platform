@@ -19,6 +19,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.openforis.collectone.app.data.datasource.local.store.InMemoryLocalStore
 import org.openforis.collectone.app.data.datasource.local.store.runNow
 import org.openforis.collectone.app.data.repository.SurveyEditorRepositoryImpl
@@ -27,7 +31,9 @@ import org.openforis.collectone.app.data.seed.SampleSurveysData
 import org.openforis.collectone.app.data.seed.SurveyEditorSamples
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.app.domain.model.editor.withDataset
+import org.openforis.collectone.app.domain.model.editor.withForm
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
+import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 import org.openforis.collectone.web.domain.usecase.SurveyLifecycleFixture
@@ -200,5 +206,103 @@ class InMemorySurveyDraftEditingRepositoryTest {
     assertFalse(closed.isReadOnly)
     assertEquals("new-survey", closed.surveyId)
     assertEquals("Renamed", closed.draft.details.title)
+  }
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  @Test
+  fun editForDataset_emitsSingleAtomicSessionUpdateWithUndoHistory() = runTest {
+    val key = saved.datasets.first().key
+    val emissions = mutableListOf<SurveyDraftEditingSession>()
+    val collector =
+      launch(UnconfinedTestDispatcher(testScheduler)) {
+        repository.session.collect { emissions.add(it) }
+      }
+    emissions.clear()
+
+    repository.editForDataset(key) {
+      it.copy(draft = it.draft.withDataset(key) { ds -> ds.copy(description = "Atomic") })
+    }
+    collector.cancel()
+
+    assertEquals(1, emissions.size)
+    assertEquals("Atomic", emissions.single().draft?.datasets?.first()?.description)
+    assertEquals(1, emissions.single().datasetUndoRedo[key]?.undoStack?.size)
+  }
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  @Test
+  fun editForForm_andRewindForm_emitSingleAtomicSessionUpdates() = runTest {
+    val formKey = saved.forms.first().key
+    val originalTitle = saved.forms.first().form.title
+    val emissions = mutableListOf<SurveyDraftEditingSession>()
+    val collector =
+      launch(UnconfinedTestDispatcher(testScheduler)) {
+        repository.session.collect { emissions.add(it) }
+      }
+    emissions.clear()
+
+    repository.editForForm(formKey) {
+      it.copy(draft = it.draft.withForm(formKey) { f -> f.copy(title = "Updated Form") })
+    }
+    assertEquals(1, emissions.size)
+    assertEquals("Updated Form", repository.draft.forms.first().form.title)
+    assertEquals(1, repository.session.value.forms[formKey]?.undoRedo?.undoStack?.size)
+
+    emissions.clear()
+    repository.rewindForm(formKey, toUndo = true)
+    assertEquals(1, emissions.size)
+    assertEquals(originalTitle, repository.draft.forms.first().form.title)
+    assertEquals(1, repository.session.value.forms[formKey]?.undoRedo?.redoStack?.size)
+
+    emissions.clear()
+    repository.rewindForm(formKey, toUndo = false)
+    collector.cancel()
+
+    assertEquals(1, emissions.size)
+    assertEquals("Updated Form", repository.draft.forms.first().form.title)
+  }
+
+  @Test
+  fun namedSessionIntents_updateBookkeepingWithoutRawUpdate() {
+    val formKey = saved.forms.first().key
+
+    repository.selectSection(SurveyEditorSection.Sharing)
+    assertEquals(SurveyEditorSection.Sharing, repository.session.value.section)
+
+    repository.setSaving(true)
+    assertTrue(repository.session.value.isSaving)
+
+    repository.setNotice(SurveyDraftNotice.AccessRestrictedWithoutOrganization, clearSaving = true)
+    assertFalse(repository.session.value.isSaving)
+    assertEquals(
+      SurveyDraftNotice.AccessRestrictedWithoutOrganization,
+      repository.session.value.notice,
+    )
+
+    repository.setNotice(null)
+    assertNull(repository.session.value.notice)
+
+    repository.promptWorkingCopy()
+    assertTrue(repository.session.value.isPromptingWorkingCopy)
+
+    repository.dismissWorkingCopyPrompt()
+    assertFalse(repository.session.value.isPromptingWorkingCopy)
+
+    val restored = saved.titled("Restored Copy")
+    repository.restoreWorkingCopyPrompt(
+      surveyId = "s-restored",
+      opened = saved,
+      workingCopy = restored,
+    )
+    assertEquals("s-restored", repository.session.value.surveyId)
+    assertEquals(restored, repository.session.value.draft)
+    assertTrue(repository.session.value.isPromptingWorkingCopy)
+
+    repository.editForForm(formKey) {
+      it.copy(draft = it.draft.withForm(formKey) { f -> f.copy(title = "Edited") })
+    }
+    assertEquals(1, repository.session.value.forms[formKey]?.undoRedo?.undoStack?.size)
+    repository.clearFormUndoRedo(formKey)
+    assertTrue(repository.session.value.forms[formKey]?.undoRedo?.undoStack?.isEmpty() == true)
   }
 }

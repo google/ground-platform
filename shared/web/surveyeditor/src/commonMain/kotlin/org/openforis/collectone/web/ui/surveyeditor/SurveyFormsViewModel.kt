@@ -36,7 +36,6 @@ import org.openforis.collectone.app.domain.repository.SettingsRepository
 import org.openforis.collectone.app.domain.usecase.ResolveLibraryUseCase
 import org.openforis.collectone.app.ui.viewmodel.ViewModelDispatcher
 import org.openforis.collectone.app.ui.viewmodel.viewModelScopeOn
-import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.ImportMatchState
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftForms
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
@@ -197,10 +196,7 @@ class SurveyFormsViewModel(
           }
           .orEmpty()
       if (matches.isNotEmpty()) {
-        draftEditing.update { session ->
-          val current = session.forms[formKey] ?: FormEditingState()
-          session.copy(forms = session.forms + (formKey to current.copy(importMatches = matches)))
-        }
+        draftEditing.updateFormEditing(formKey) { it.copy(importMatches = matches) }
       }
     }
     return formKey

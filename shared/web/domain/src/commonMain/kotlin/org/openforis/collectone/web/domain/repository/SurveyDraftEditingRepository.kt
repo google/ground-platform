@@ -14,10 +14,13 @@
 package org.openforis.collectone.web.domain.repository
 
 import kotlinx.coroutines.flow.StateFlow
+import org.openforis.collectone.app.domain.model.editor.EditorForm
 import org.openforis.collectone.app.domain.model.editor.SurveyEditorDraft
 import org.openforis.collectone.web.domain.model.editor.ActiveSurveyDraft
+import org.openforis.collectone.web.domain.model.editor.FormEditingState
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEdit
 import org.openforis.collectone.web.domain.model.editor.SurveyDraftEditingSession
+import org.openforis.collectone.web.domain.model.editor.SurveyDraftNotice
 import org.openforis.collectone.web.domain.model.editor.SurveyEditorSection
 
 /**
@@ -68,13 +71,86 @@ interface SurveyDraftEditingRepository {
   fun edit(transform: (SurveyDraftEdit) -> SurveyDraftEdit)
 
   /**
-   * Runs [edit] and records the resulting change of the draft on dataset [datasetKey]'s undo
-   * history, so schema, table, and map edits can be undone and redone.
+   * Runs [edit] and atomically records the resulting change of the draft on dataset [datasetKey]'s
+   * undo history, so schema, table, and map edits can be undone and redone.
    */
   fun editForDataset(datasetKey: String, transform: (SurveyDraftEdit) -> SurveyDraftEdit)
 
   /** Undoes ([toUndo]) or redoes the last recorded edit of dataset [datasetKey], if any. */
   fun rewindDataset(datasetKey: String, toUndo: Boolean)
+
+  /**
+   * Runs [edit] and atomically records the resulting change of the draft on Form [formKey]'s undo
+   * history, updating its selected question via [selectAfter] when given.
+   */
+  fun editForForm(
+    formKey: String,
+    selectAfter: ((EditorForm) -> String?)? = null,
+    transform: (SurveyDraftEdit) -> SurveyDraftEdit,
+  )
+
+  /** Undoes ([toUndo]) or redoes the last recorded edit of Form [formKey], if any. */
+  fun rewindForm(formKey: String, toUndo: Boolean)
+
+  /**
+   * Records a mutation of the draft from [before] to [after] on Form [formKey]'s undo history (for
+   * mutations initiated outside the Form editor).
+   */
+  fun recordFormMutation(formKey: String, before: SurveyEditorDraft, after: SurveyEditorDraft)
+
+  /** Clears the undo and redo stacks of Form [formKey]. */
+  fun clearFormUndoRedo(formKey: String) {
+    updateFormEditing(formKey) { it.copy(undoRedo = it.undoRedo.clear()) }
+  }
+
+  /** Navigates the editor to [section]. */
+  fun selectSection(section: SurveyEditorSection) {
+    update { it.copy(section = section) }
+  }
+
+  /** Sets or clears ([notice] = `null`) the editor notice, optionally clearing [isSaving]. */
+  fun setNotice(notice: SurveyDraftNotice?, clearSaving: Boolean = false) {
+    update { s -> s.copy(notice = notice, isSaving = if (clearSaving) false else s.isSaving) }
+  }
+
+  /** Marks whether the session is currently saving. */
+  fun setSaving(saving: Boolean) {
+    update { it.copy(isSaving = saving) }
+  }
+
+  /** Prompts the organizer to continue or discard the session's current working copy. */
+  fun promptWorkingCopy() {
+    update { it.copy(isPromptingWorkingCopy = true) }
+  }
+
+  /** Restores [workingCopy] (started from [opened]) for [surveyId] and prompts to continue it. */
+  fun restoreWorkingCopyPrompt(
+    surveyId: String,
+    opened: SurveyEditorDraft,
+    workingCopy: SurveyEditorDraft,
+  ) {
+    update { s ->
+      s.copy(
+        surveyId = surveyId,
+        opened = opened,
+        draft = workingCopy,
+        isPromptingWorkingCopy = true,
+      )
+    }
+  }
+
+  /** Dismisses the prompt to continue editing a restored working copy. */
+  fun dismissWorkingCopyPrompt() {
+    update { it.copy(isPromptingWorkingCopy = false) }
+  }
+
+  /** Updates Form [formKey]'s per-Form editing state with [transform]. */
+  fun updateFormEditing(formKey: String, transform: (FormEditingState) -> FormEditingState) {
+    update { s ->
+      val current = s.forms[formKey] ?: FormEditingState()
+      s.copy(forms = s.forms + (formKey to transform(current)))
+    }
+  }
 
   /**
    * Stores [draft], a whole draft recorded earlier in this session (by an undo history), as the
