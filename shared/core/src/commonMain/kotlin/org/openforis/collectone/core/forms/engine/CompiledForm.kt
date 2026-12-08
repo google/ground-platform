@@ -22,7 +22,8 @@ import openforis.collectone.v1.forms.FieldBinding
 import openforis.collectone.v1.forms.FieldDefinition
 import openforis.collectone.v1.forms.FormDef
 import openforis.collectone.v1.forms.RepeatDef
-import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.core.forms.model.walkComponents
+import org.openforis.collectone.core.forms.model.walkComponentsWithContext
 import org.openforis.collectone.core.forms.xpath.CompiledXPathExpression
 import org.openforis.collectone.core.forms.xpath.InMemorySecondaryInstanceProvider
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceProvider
@@ -37,16 +38,16 @@ import org.openforis.collectone.core.forms.xpath.ast.XPathDependency
  * isn't synchronized, so use one instance from one thread at a time (a [FormSession] compiles its
  * own).
  */
-class CompiledForm internal constructor(val formDef: FormDef) {
+public class CompiledForm internal constructor(public val formDef: FormDef) {
 
   /** Canonical primary instance root element name (e.g., `"household"` or `"data"`). */
-  val rootName: String = RecordPaths.resolveRootName(formDef)
+  public val rootName: String = RecordPaths.resolveRootName(formDef)
 
   /** All accepted root element aliases (`rootName`, `"data"`, `form_id`). */
-  val rootAliases: Set<String> = RecordPaths.resolveRootAliases(formDef)
+  public val rootAliases: Set<String> = RecordPaths.resolveRootAliases(formDef)
 
   /** Default inline secondary dataset provider parsed from `FormDef.model.secondary_instances`. */
-  val inlineSecondaryInstanceProvider: SecondaryInstanceProvider by lazy {
+  public val inlineSecondaryInstanceProvider: SecondaryInstanceProvider by lazy {
     InMemorySecondaryInstanceProvider.fromFormDef(formDef)
   }
 
@@ -54,7 +55,7 @@ class CompiledForm internal constructor(val formDef: FormDef) {
   private val expressionCache = mutableMapOf<String, CompiledXPathExpression>()
 
   /** Compiles [expr] or returns the cached [CompiledXPathExpression] (`null` if blank). */
-  fun compileExpression(expr: String?): CompiledXPathExpression? {
+  public fun compileExpression(expr: String?): CompiledXPathExpression? {
     val trimmed = expr?.trim() ?: return null
     if (trimmed.isEmpty()) return null
     return expressionCache.getOrPut(trimmed) { XPathEngine.compile(trimmed) }
@@ -65,36 +66,38 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     get() = expressionCache.size
 
   /** Schema [FieldDefinition]s indexed by normalized relative path (e.g., `"person/age"`). */
-  val schemaByRelativePath: Map<String, FieldDefinition> = buildSchemaIndex()
+  public val schemaByRelativePath: Map<String, FieldDefinition> = buildSchemaIndex()
 
   /** Pre-compiled [CompiledFieldBinding]s indexed by normalized relative path. */
-  val bindingsByRelativePath: Map<String, CompiledFieldBinding> = buildBindingsIndex()
+  public val bindingsByRelativePath: Map<String, CompiledFieldBinding> = buildBindingsIndex()
 
   /**
    * All [CompiledFieldBinding]s sorted in topological dependency order so upstream calculations and
    * parent group relevancy rules evaluate before downstream dependent fields.
    */
-  val topologicalBindings: List<CompiledFieldBinding> = computeTopologicalOrder()
+  public val topologicalBindings: List<CompiledFieldBinding> = computeTopologicalOrder()
 
   /** Repeat definitions discovered in the view hierarchy, paired with their relative path. */
-  val repeatDefsByRelativePath: Map<String, RepeatDef> = buildRepeatIndex()
+  public val repeatDefsByRelativePath: Map<String, RepeatDef> = buildRepeatIndex()
 
   /** Actions triggered on `EVENT_VALUE_CHANGED`, keyed by watched source field relative path. */
-  val valueChangedActionsBySourcePath: Map<String, List<ActionDef>> = buildValueChangedActionIndex()
+  public val valueChangedActionsBySourcePath: Map<String, List<ActionDef>> =
+    buildValueChangedActionIndex()
 
   /**
    * Actions triggered on `EVENT_REPEAT_INSERT`, keyed by the target repeat group's relative path.
    */
-  val repeatInsertActionsByRepeatPath: Map<String, List<ActionDef>> = buildRepeatInsertActionIndex()
+  public val repeatInsertActionsByRepeatPath: Map<String, List<ActionDef>> =
+    buildRepeatInsertActionIndex()
 
   /**
    * Actions triggered on `EVENT_INSTANCE_FIRST_LOAD` or `EVENT_INSTANCE_LOAD`, collected from model
    * and view definitions.
    */
-  val startupActions: List<ActionDef> = buildStartupActionIndex()
+  public val startupActions: List<ActionDef> = buildStartupActionIndex()
 
   /** Resolves the [DataType] for a relative path from its binding or schema definition. */
-  fun resolveDataType(relativePath: String): DataType {
+  public fun resolveDataType(relativePath: String): DataType {
     val bindingType = bindingsByRelativePath[relativePath]?.binding?.type
     if (bindingType != null && bindingType != DataType.DATA_TYPE_UNSPECIFIED) {
       return bindingType
@@ -252,66 +255,42 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     return RecordPaths.normalizeSchemaPath(resolvedCanonical, rootAliases)
   }
 
-  private fun buildRepeatIndex(): Map<String, RepeatDef> {
-    val map = linkedMapOf<String, RepeatDef>()
-    fun visit(components: List<ViewComponent>, parentPath: String) {
-      for (comp in components) {
-        when {
-          comp.group != null -> {
-            val g = comp.group
-            val gPath = resolveComponentRelativePath(g.field_ref, parentPath)
-            visit(g.components, gPath)
-          }
-          comp.repeat != null -> {
-            val r = comp.repeat
-            val rPath = resolveComponentRelativePath(r.field_ref, parentPath)
-            if (rPath.isNotEmpty()) {
-              map[rPath] = r
-            }
-            visit(r.components, rPath)
-          }
+  private fun buildRepeatIndex(): Map<String, RepeatDef> = buildMap {
+    formDef.walkComponentsWithContext(
+      initialContext = "",
+      onGroup = { g, parentPath -> resolveComponentRelativePath(g.field_ref, parentPath) },
+      onRepeat = { r, parentPath ->
+        resolveComponentRelativePath(r.field_ref, parentPath).also { rPath ->
+          if (rPath.isNotEmpty()) put(rPath, r)
         }
-      }
-    }
-    visit(formDef.view?.components ?: emptyList(), "")
-    return map
+      },
+    )
   }
 
   private fun buildValueChangedActionIndex(): Map<String, List<ActionDef>> {
     val map = linkedMapOf<String, MutableList<ActionDef>>()
-    fun visit(components: List<ViewComponent>, parentPath: String) {
-      for (comp in components) {
-        when {
-          comp.control != null -> {
-            val c = comp.control
-            val cPath = resolveComponentRelativePath(c.field_ref, parentPath)
-            for (action in c.actions) {
-              if (EventType.EVENT_VALUE_CHANGED in action.events && cPath.isNotEmpty()) {
-                map.getOrPut(cPath) { mutableListOf() }.add(action)
-              }
+    formDef.walkComponentsWithContext(
+      initialContext = "",
+      onControl = { c, parentPath ->
+        val cPath = resolveComponentRelativePath(c.field_ref, parentPath)
+        if (cPath.isNotEmpty()) {
+          for (action in c.actions) {
+            if (EventType.EVENT_VALUE_CHANGED in action.events) {
+              map.getOrPut(cPath) { mutableListOf() }.add(action)
             }
           }
-          comp.group != null -> {
-            val g = comp.group
-            val gPath = resolveComponentRelativePath(g.field_ref, parentPath)
-            visit(g.components, gPath)
-          }
-          comp.repeat != null -> {
-            val r = comp.repeat
-            val rPath = resolveComponentRelativePath(r.field_ref, parentPath)
-            visit(r.components, rPath)
-          }
         }
-      }
-    }
-    visit(formDef.view?.components ?: emptyList(), "")
+      },
+      onGroup = { g, parentPath -> resolveComponentRelativePath(g.field_ref, parentPath) },
+      onRepeat = { r, parentPath -> resolveComponentRelativePath(r.field_ref, parentPath) },
+    )
     return map
   }
 
   private fun buildRepeatInsertActionIndex(): Map<String, List<ActionDef>> {
     val map = linkedMapOf<String, MutableList<ActionDef>>()
     collectModelRepeatInsertActions(map)
-    collectViewRepeatInsertActions(formDef.view?.components ?: emptyList(), "", null, map)
+    collectViewRepeatInsertActions(map)
     return map
   }
 
@@ -328,36 +307,31 @@ class CompiledForm internal constructor(val formDef: FormDef) {
     }
   }
 
-  private fun collectViewRepeatInsertActions(
-    components: List<ViewComponent>,
-    parentPath: String,
-    enclosingRepeatPath: String?,
-    map: MutableMap<String, MutableList<ActionDef>>,
-  ) {
-    for (comp in components) {
-      when {
-        comp.control != null && enclosingRepeatPath != null -> {
-          val matching = comp.control.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+  private fun collectViewRepeatInsertActions(map: MutableMap<String, MutableList<ActionDef>>) {
+    formDef.walkComponentsWithContext(
+      initialContext = "" to (null as String?),
+      onControl = { c, (_, enclosingRepeatPath) ->
+        if (enclosingRepeatPath != null) {
+          val matching = c.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
           if (matching.isNotEmpty()) {
             map.getOrPut(enclosingRepeatPath) { mutableListOf() }.addAll(matching)
           }
         }
-        comp.group != null -> {
-          val gPath = resolveComponentRelativePath(comp.group.field_ref, parentPath)
-          collectViewRepeatInsertActions(comp.group.components, gPath, enclosingRepeatPath, map)
-        }
-        comp.repeat != null -> {
-          val rPath = resolveComponentRelativePath(comp.repeat.field_ref, parentPath)
-          if (rPath.isNotEmpty()) {
-            val matching = comp.repeat.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
-            if (matching.isNotEmpty()) {
-              map.getOrPut(rPath) { mutableListOf() }.addAll(matching)
-            }
+      },
+      onGroup = { g, (parentPath, enclosingRepeatPath) ->
+        resolveComponentRelativePath(g.field_ref, parentPath) to enclosingRepeatPath
+      },
+      onRepeat = { r, (parentPath, _) ->
+        val rPath = resolveComponentRelativePath(r.field_ref, parentPath)
+        if (rPath.isNotEmpty()) {
+          val matching = r.actions.filter { EventType.EVENT_REPEAT_INSERT in it.events }
+          if (matching.isNotEmpty()) {
+            map.getOrPut(rPath) { mutableListOf() }.addAll(matching)
           }
-          collectViewRepeatInsertActions(comp.repeat.components, rPath, rPath, map)
         }
-      }
-    }
+        rPath to rPath
+      },
+    )
   }
 
   /**
@@ -367,35 +341,22 @@ class CompiledForm internal constructor(val formDef: FormDef) {
    */
   private fun buildStartupActionIndex(): List<ActionDef> = buildList {
     addAll((formDef.model?.actions ?: emptyList()).filter(::isStartupAction))
-    collectViewStartupActions(formDef.view?.components ?: emptyList(), this)
+    formDef.walkComponents(
+      onControl = { addAll(it.actions.filter(::isStartupAction)) },
+      onRepeat = { addAll(it.actions.filter(::isStartupAction)) },
+    )
   }
 
   private fun isStartupAction(action: ActionDef): Boolean =
     EventType.EVENT_INSTANCE_FIRST_LOAD in action.events ||
       EventType.EVENT_INSTANCE_LOAD in action.events
 
-  private fun collectViewStartupActions(
-    components: List<ViewComponent>,
-    result: MutableList<ActionDef>,
-  ) {
-    for (comp in components) {
-      when {
-        comp.control != null -> result.addAll(comp.control.actions.filter(::isStartupAction))
-        comp.group != null -> collectViewStartupActions(comp.group.components, result)
-        comp.repeat != null -> {
-          result.addAll(comp.repeat.actions.filter(::isStartupAction))
-          collectViewStartupActions(comp.repeat.components, result)
-        }
-      }
-    }
-  }
-
   /**
    * Resolves a view component's `ref` against its enclosing group's path. Absolute refs (and refs
    * at the top level) are normalized as is; a relative ref that already starts with the parent path
    * is not prefixed twice, since forms write nested refs both ways.
    */
-  fun resolveComponentRelativePath(fieldRef: String, parentRelativePath: String): String {
+  public fun resolveComponentRelativePath(fieldRef: String, parentRelativePath: String): String {
     val trimmed = fieldRef.trim()
     if (trimmed.isEmpty()) return parentRelativePath
     val normalized = RecordPaths.normalizeSchemaPath(trimmed, rootAliases)
@@ -409,14 +370,14 @@ class CompiledForm internal constructor(val formDef: FormDef) {
 }
 
 /** A [FieldBinding] paired with its pre-compiled XPath expressions. */
-class CompiledFieldBinding(
-  val relativePath: String,
-  val binding: FieldBinding,
-  val relevantExpr: CompiledXPathExpression?,
-  val calculateExpr: CompiledXPathExpression?,
-  val constraintExpr: CompiledXPathExpression?,
-  val requiredExpr: CompiledXPathExpression?,
-  val readOnlyExpr: CompiledXPathExpression? = null,
+public class CompiledFieldBinding(
+  public val relativePath: String,
+  public val binding: FieldBinding,
+  public val relevantExpr: CompiledXPathExpression?,
+  public val calculateExpr: CompiledXPathExpression?,
+  public val constraintExpr: CompiledXPathExpression?,
+  public val requiredExpr: CompiledXPathExpression?,
+  public val readOnlyExpr: CompiledXPathExpression? = null,
 )
 
 /**
@@ -426,7 +387,7 @@ class CompiledFieldBinding(
  * @property paths relative paths of the bindings participating in the cycle, sorted for stable
  *   error messages.
  */
-class CyclicDependencyException(val paths: List<String>) :
+public class CyclicDependencyException(public val paths: List<String>) :
   IllegalArgumentException(
     "Circular dependency between form bindings: ${paths.joinToString(", ")}. " +
       "Check the calculate and relevant expressions on these fields."

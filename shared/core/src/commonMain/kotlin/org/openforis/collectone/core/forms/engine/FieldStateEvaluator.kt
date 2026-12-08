@@ -17,11 +17,11 @@ import openforis.collectone.v1.forms.FieldValue
 import openforis.collectone.v1.forms.RangeConfig
 import openforis.collectone.v1.forms.RecordInstance
 import openforis.collectone.v1.forms.RecordNode
-import openforis.collectone.v1.forms.ViewComponent
 import org.openforis.collectone.core.forms.model.FieldState
 import org.openforis.collectone.core.forms.model.ValidationError
 import org.openforis.collectone.core.forms.model.ValidationErrorKind
 import org.openforis.collectone.core.forms.model.ValidationStatus
+import org.openforis.collectone.core.forms.model.walkComponentsWithContext
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
 
@@ -243,31 +243,20 @@ internal class FieldStateEvaluator(
     }
   }
 
-  private fun collectRangeConfigs(): Map<String, RangeConfig> {
-    val map = mutableMapOf<String, RangeConfig>()
-    fun visit(components: List<ViewComponent>, parentPath: String) {
-      for (comp in components) {
-        when {
-          comp.control != null -> {
-            val c = comp.control
-            val rel = compiled.resolveComponentRelativePath(c.field_ref, parentPath)
-            if (c.range_config != null && rel.isNotEmpty()) {
-              map[rel] = c.range_config
-            }
-          }
-          comp.group != null -> {
-            val g = comp.group
-            visit(g.components, compiled.resolveComponentRelativePath(g.field_ref, parentPath))
-          }
-          comp.repeat != null -> {
-            val r = comp.repeat
-            visit(r.components, compiled.resolveComponentRelativePath(r.field_ref, parentPath))
-          }
+  private fun collectRangeConfigs(): Map<String, RangeConfig> = buildMap {
+    compiled.formDef.walkComponentsWithContext(
+      initialContext = "",
+      onControl = { c, parentPath ->
+        val rel = compiled.resolveComponentRelativePath(c.field_ref, parentPath)
+        if (c.range_config != null && rel.isNotEmpty()) {
+          put(rel, c.range_config)
         }
-      }
-    }
-    visit(compiled.formDef.view?.components ?: emptyList(), "")
-    return map
+      },
+      onGroup = { g, parentPath -> compiled.resolveComponentRelativePath(g.field_ref, parentPath) },
+      onRepeat = { r, parentPath ->
+        compiled.resolveComponentRelativePath(r.field_ref, parentPath)
+      },
+    )
   }
 }
 

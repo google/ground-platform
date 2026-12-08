@@ -16,7 +16,7 @@ package org.openforis.collectone.core.forms.xpath.functions
 
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ItemsetDef
-import openforis.collectone.v1.forms.ViewComponent
+import org.openforis.collectone.core.forms.model.allControls
 import org.openforis.collectone.core.forms.xpath.EvaluationContext
 import org.openforis.collectone.core.forms.xpath.SecondaryInstanceItems
 import org.openforis.collectone.core.forms.xpath.model.XPathValue
@@ -84,7 +84,7 @@ internal object LookupFunctions {
   ): XPathValue {
     // ODK XForms §6.8 / JavaRosa divergence: accepts both jr:choice-name(choice_val, 'field_path')
     // and reversed (node_target, choice_val), and falls back to choiceVal instead of "".
-    val controls = collectControls(context.formDef?.view?.components.orEmpty())
+    val controls = context.formDef?.allControls().orEmpty()
     val (choiceVal, fieldPath) = resolveChoiceNameArgs(arg0, arg1, controls)
     val targetFieldName = fieldPath.substringAfterLast('/')
     val matchingControl = controls.find {
@@ -95,17 +95,6 @@ internal object LookupFunctions {
         ?: control.itemset?.let { resolveItemsetChoiceLabel(it, choiceVal, context) }
     }
     return XPathValue.Str(resolved ?: choiceVal)
-  }
-
-  private fun collectControls(components: List<ViewComponent>): List<ControlDef> = buildList {
-    fun visit(items: List<ViewComponent>) {
-      for (comp in items) {
-        comp.control?.let { add(it) }
-        comp.group?.let { visit(it.components) }
-        comp.repeat?.let { visit(it.components) }
-      }
-    }
-    visit(components)
   }
 
   private fun resolveChoiceNameArgs(
