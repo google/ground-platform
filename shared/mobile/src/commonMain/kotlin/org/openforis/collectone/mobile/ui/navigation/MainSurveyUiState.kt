@@ -15,14 +15,24 @@
 package org.openforis.collectone.mobile.ui.navigation
 
 import kotlin.time.Instant
+import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
 import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
+import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
+import org.openforis.collectone.app.ui.datacollection.RecordShareActions
+import org.openforis.collectone.app.ui.datacollection.RecordSharingUiState
+import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListUiState
 import org.openforis.collectone.app.ui.datacollection.SurveyBottomSheetUiState
+import org.openforis.collectone.app.ui.map.SurveyMapActions
+import org.openforis.collectone.app.ui.map.SurveyMapImageryActions
+import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
+import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.app.ui.navigation.EntityDetailsPane
 import org.openforis.collectone.map.LngLatBounds
 import org.openforis.collectone.mobile.ui.drawer.MobileDrawerActions
 import org.openforis.collectone.mobile.ui.drawer.MobileDrawerUiState
+import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionActions
 import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionUiState
 import org.openforis.collectone.mobile.ui.uploads.UploadStatusCounts
 
@@ -100,3 +110,33 @@ interface MainSurveyActions : MobileDrawerActions {
   /** Leaves the area selection mode (a save in progress continues). */
   fun closeOfflineAreaSelection()
 }
+
+/**
+ * All feature UI states rendered by [MainSurveyScreen]: the mobile shell state ([main]), the map
+ * and imagery states ([map], [mapImagery]), data collection ([dataCollection]), and record sharing
+ * ([recordSharing]).
+ */
+data class MainSurveyScreenUiState(
+  val main: MainSurveyUiState,
+  val map: SurveyMapUiState,
+  val mapImagery: SurveyMapImageryUiState,
+  val dataCollection: DataCollectionUiState,
+  val recordSharing: RecordSharingUiState,
+)
+
+/**
+ * All user intent handlers wired into [MainSurveyScreen] across the mobile shell, map, wayfinding,
+ * imagery, data collection, record sharing, searchable list, entity details, and offline area
+ * selection features.
+ */
+data class MainSurveyScreenActions(
+  val main: MainSurveyActions,
+  val map: SurveyMapActions,
+  val wayfinding: SurveyMapWayfindingActions,
+  val mapImagery: SurveyMapImageryActions,
+  val dataCollection: DataCollectionActions,
+  val recordShare: RecordShareActions,
+  val list: SearchableListActions,
+  val details: EntityDetailsActions,
+  val offlineArea: OfflineAreaSelectionActions,
+)

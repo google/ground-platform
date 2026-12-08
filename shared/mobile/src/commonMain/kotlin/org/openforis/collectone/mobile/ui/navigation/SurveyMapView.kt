@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SatelliteAlt
 import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.BottomSheetScaffoldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetState
@@ -49,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.openforis.collectone.app.domain.model.BasemapType
@@ -56,8 +58,6 @@ import org.openforis.collectone.app.domain.model.hasGeometry
 import org.openforis.collectone.app.ui.common.EARTH_ENGINE_MAP_BADGE_TAG
 import org.openforis.collectone.app.ui.common.PoweredByEarthEngineBadge
 import org.openforis.collectone.app.ui.common.device.LocalMobileTopInset
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
-import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
 import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SurveyBottomSheetUiState
@@ -68,6 +68,7 @@ import org.openforis.collectone.app.ui.map.BasemapPreviewCard
 import org.openforis.collectone.app.ui.map.GoogleMapsScaleBarWidget
 import org.openforis.collectone.app.ui.map.MapClusterBalloonsOverlay
 import org.openforis.collectone.app.ui.map.SurveyMapActions
+import org.openforis.collectone.app.ui.map.SurveyMapCameraController
 import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
 import org.openforis.collectone.app.ui.map.SurveyMapUiState
 import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
@@ -103,19 +104,13 @@ import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionOverla
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SurveyMapView(
-  uiState: MainSurveyUiState,
-  mapUiState: SurveyMapUiState,
-  mapImageryUiState: SurveyMapImageryUiState,
-  dataCollectionUiState: DataCollectionUiState,
-  actions: MainSurveyActions,
-  mapActions: SurveyMapActions,
-  wayfindingActions: SurveyMapWayfindingActions,
-  dataCollectionActions: DataCollectionActions,
-  listActions: SearchableListActions,
-  detailsActions: EntityDetailsActions,
-  offlineAreaActions: OfflineAreaSelectionActions,
+  uiState: MainSurveyScreenUiState,
+  actions: MainSurveyScreenActions,
 ) {
-  val isSelectingArea = uiState.offlineAreaSelection.isActive
+  val mainUiState = uiState.main
+  val mapUiState = uiState.map
+  val dataCollectionUiState = uiState.dataCollection
+  val isSelectingArea = mainUiState.offlineAreaSelection.isActive
   val selectedEntity = mapUiState.selectedEntity
   val selectedSubmission = dataCollectionUiState.selectedSubmission
   val listDocking = rememberSaveable(saver = ListSheetDockingSaver) { ListSheetDocking() }
@@ -124,11 +119,11 @@ internal fun SurveyMapView(
       mapUiState = mapUiState,
       selectedRecordId = selectedEntity?.id ?: selectedSubmission?.id,
       listDocking = listDocking,
-      mapActions = mapActions,
+      mapActions = actions.map,
     )
   val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
-  val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = mapActions)
-  ObserveLiveDeviceLocation(wayfindingActions)
+  val mapCamera = rememberSurveyMapCamera(uiState = mapUiState, actions = actions.map)
+  ObserveLiveDeviceLocation(actions.wayfinding)
 
   val topInset = LocalMobileTopInset.current
   val topSearchBarReservedHeight = 66.dp + topInset
@@ -142,54 +137,61 @@ internal fun SurveyMapView(
         sheetState.targetValue == SheetValue.Expanded
     FrameSelectedEntity(
       selectedEntity = selectedEntity,
-      uiState = uiState,
+      uiState = mainUiState,
       mapUiState = mapUiState,
-      mapActions = mapActions,
+      mapActions = actions.map,
       mapCamera = mapCamera,
       maxHeight = maxHeight,
       halfDockedPeekHeight = layout.halfDockedPeekHeight,
     )
 
+    val chromeState =
+      SurveyMapChromeState(
+        isSelectingArea = isSelectingArea,
+        isSheetExpanded = isSheetExpanded,
+        isSearchScreenOpen = isSearchScreenOpen,
+        topInset = topInset,
+        topSearchBarReservedHeight = topSearchBarReservedHeight,
+        peekHeight = layout.peekHeight,
+        expandedContentHeight = layout.expandedContentHeight,
+      )
+
     SurveyMapBottomSheetScaffold(
       scaffoldState = scaffoldState,
       uiState = uiState,
-      mapUiState = mapUiState,
-      mapImageryUiState = mapImageryUiState,
-      dataCollectionUiState = dataCollectionUiState,
       actions = actions,
-      mapActions = mapActions,
-      wayfindingActions = wayfindingActions,
-      dataCollectionActions = dataCollectionActions,
-      listActions = listActions,
-      detailsActions = detailsActions,
       mapCamera = mapCamera,
-      isSelectingArea = isSelectingArea,
-      isSheetExpanded = isSheetExpanded,
-      isSearchScreenOpen = isSearchScreenOpen,
-      topInset = topInset,
-      topSearchBarReservedHeight = topSearchBarReservedHeight,
-      peekHeight = layout.peekHeight,
-      expandedContentHeight = layout.expandedContentHeight,
+      chromeState = chromeState,
       onOpenSearch = { isSearchScreenOpen = true },
     )
 
     SurveyMapFullscreenOverlays(
-      uiState = uiState,
+      uiState = mainUiState,
       isSelectingArea = isSelectingArea,
       isSearchScreenOpen = isSearchScreenOpen,
       mapCamera = mapCamera,
-      actions = actions,
-      listActions = listActions,
-      detailsActions = detailsActions,
-      offlineAreaActions = offlineAreaActions,
+      actions = actions.main,
+      listActions = actions.list,
+      detailsActions = actions.details,
+      offlineAreaActions = actions.offlineArea,
       topInset = topInset,
       onCloseSearch = {
-        listActions.clearListSearchQuery()
+        actions.list.clearListSearchQuery()
         isSearchScreenOpen = false
       },
     )
   }
 }
+
+private data class SurveyMapChromeState(
+  val isSelectingArea: Boolean,
+  val isSheetExpanded: Boolean,
+  val isSearchScreenOpen: Boolean,
+  val topInset: Dp,
+  val topSearchBarReservedHeight: Dp,
+  val peekHeight: Dp,
+  val expandedContentHeight: Dp,
+)
 
 private data class SurveyMapLayoutMetrics(
   val peekHeight: androidx.compose.ui.unit.Dp,
@@ -223,49 +225,35 @@ private fun rememberSurveyMapLayoutMetrics(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SurveyMapBottomSheetScaffold(
-  scaffoldState: androidx.compose.material3.BottomSheetScaffoldState,
-  uiState: MainSurveyUiState,
-  mapUiState: SurveyMapUiState,
-  mapImageryUiState: SurveyMapImageryUiState,
-  dataCollectionUiState: DataCollectionUiState,
-  actions: MainSurveyActions,
-  mapActions: SurveyMapActions,
-  wayfindingActions: SurveyMapWayfindingActions,
-  dataCollectionActions: DataCollectionActions,
-  listActions: SearchableListActions,
-  detailsActions: EntityDetailsActions,
-  mapCamera: org.openforis.collectone.app.ui.map.SurveyMapCameraController,
-  isSelectingArea: Boolean,
-  isSheetExpanded: Boolean,
-  isSearchScreenOpen: Boolean,
-  topInset: androidx.compose.ui.unit.Dp,
-  topSearchBarReservedHeight: androidx.compose.ui.unit.Dp,
-  peekHeight: androidx.compose.ui.unit.Dp,
-  expandedContentHeight: androidx.compose.ui.unit.Dp,
+  scaffoldState: BottomSheetScaffoldState,
+  uiState: MainSurveyScreenUiState,
+  actions: MainSurveyScreenActions,
+  mapCamera: SurveyMapCameraController,
+  chromeState: SurveyMapChromeState,
   onOpenSearch: () -> Unit,
 ) {
   BottomSheetScaffold(
     scaffoldState = scaffoldState,
-    sheetPeekHeight = peekHeight,
+    sheetPeekHeight = chromeState.peekHeight,
     sheetShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     sheetContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     sheetTonalElevation = 0.dp,
     sheetShadowElevation = 8.dp,
-    sheetSwipeEnabled = !isSelectingArea,
+    sheetSwipeEnabled = !chromeState.isSelectingArea,
     sheetDragHandle = {
-      if (!isSelectingArea) {
+      if (!chromeState.isSelectingArea) {
         CompactSheetDragHandle(modifier = Modifier.testTag(SHEET_DRAG_HANDLE_TAG))
       }
     },
     containerColor = Color.Transparent,
     sheetContent = {
-      if (!isSelectingArea) {
+      if (!chromeState.isSelectingArea) {
         SurveyPersistentBottomSheetContent(
-          uiState = uiState.bottomSheet,
-          listActions = listActions,
-          detailsActions = detailsActions,
-          onReturnToList = dataCollectionActions::returnToBottomSheetList,
-          modifier = Modifier.fillMaxWidth().height(expandedContentHeight),
+          uiState = uiState.main.bottomSheet,
+          listActions = actions.list,
+          detailsActions = actions.details,
+          onReturnToList = actions.dataCollection::returnToBottomSheetList,
+          modifier = Modifier.fillMaxWidth().height(chromeState.expandedContentHeight),
           showsRecordClose = true,
           onCollapseList = null,
         )
@@ -274,21 +262,9 @@ private fun SurveyMapBottomSheetScaffold(
   ) {
     SurveyMapScaffoldBody(
       uiState = uiState,
-      mapUiState = mapUiState,
-      mapImageryUiState = mapImageryUiState,
-      dataCollectionUiState = dataCollectionUiState,
       actions = actions,
-      mapActions = mapActions,
-      wayfindingActions = wayfindingActions,
-      dataCollectionActions = dataCollectionActions,
-      listActions = listActions,
       mapCamera = mapCamera,
-      isSelectingArea = isSelectingArea,
-      isSheetExpanded = isSheetExpanded,
-      isSearchScreenOpen = isSearchScreenOpen,
-      topInset = topInset,
-      topSearchBarReservedHeight = topSearchBarReservedHeight,
-      peekHeight = peekHeight,
+      chromeState = chromeState,
       onOpenSearch = onOpenSearch,
     )
   }
@@ -481,80 +457,70 @@ private fun FrameSelectedEntity(
 
 @Composable
 private fun SurveyMapScaffoldBody(
-  uiState: MainSurveyUiState,
-  mapUiState: SurveyMapUiState,
-  mapImageryUiState: SurveyMapImageryUiState,
-  dataCollectionUiState: DataCollectionUiState,
-  actions: MainSurveyActions,
-  mapActions: SurveyMapActions,
-  wayfindingActions: SurveyMapWayfindingActions,
-  dataCollectionActions: DataCollectionActions,
-  listActions: SearchableListActions,
-  mapCamera: org.openforis.collectone.app.ui.map.SurveyMapCameraController,
-  isSelectingArea: Boolean,
-  isSheetExpanded: Boolean,
-  isSearchScreenOpen: Boolean,
-  topInset: androidx.compose.ui.unit.Dp,
-  topSearchBarReservedHeight: androidx.compose.ui.unit.Dp,
-  peekHeight: androidx.compose.ui.unit.Dp,
+  uiState: MainSurveyScreenUiState,
+  actions: MainSurveyScreenActions,
+  mapCamera: SurveyMapCameraController,
+  chromeState: SurveyMapChromeState,
   onOpenSearch: () -> Unit,
 ) {
   BoxWithConstraints(modifier = Modifier.fillMaxSize().background(Color.Transparent)) {
     SurveyMainMap(
-      uiState = mapUiState,
-      imagery = mapImageryUiState,
-      actions = mapActions,
-      dataCollection = dataCollectionUiState,
-      formMap = dataCollectionActions,
-      pendingIds = uiState.pendingUploadEntityIds,
+      uiState = uiState.map,
+      imagery = uiState.mapImagery,
+      actions = actions.map,
+      dataCollection = uiState.dataCollection,
+      formMap = actions.dataCollection,
+      pendingIds = uiState.main.pendingUploadEntityIds,
       camera = mapCamera,
       modifier = Modifier.fillMaxSize(),
     )
-    if (isSelectingArea) return@BoxWithConstraints
+    if (chromeState.isSelectingArea) return@BoxWithConstraints
 
     SurveyMapTopOverlays(
-      uiState = uiState,
-      mapUiState = mapUiState,
-      mapImageryUiState = mapImageryUiState,
-      mapActions = mapActions,
-      wayfindingActions = wayfindingActions,
+      uiState = uiState.main,
+      mapUiState = uiState.map,
+      mapImageryUiState = uiState.mapImagery,
+      mapActions = actions.map,
+      wayfindingActions = actions.wayfinding,
       modifier =
         Modifier.align(Alignment.TopCenter)
           .fillMaxWidth()
-          .padding(top = topSearchBarReservedHeight),
+          .padding(top = chromeState.topSearchBarReservedHeight),
     )
 
     Box(
       modifier =
-        Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = peekHeight + 10.dp)
+        Modifier.align(Alignment.BottomStart)
+          .padding(start = 14.dp, bottom = chromeState.peekHeight + 10.dp)
     ) {
       GoogleMapsScaleBarWidget(
-        scaleSpec = mapUiState.camera.mapScaleBarSpec,
-        isSatellite = mapImageryUiState.selectedBasemapType == BasemapType.SATELLITE,
+        scaleSpec = uiState.map.camera.mapScaleBarSpec,
+        isSatellite = uiState.mapImagery.selectedBasemapType == BasemapType.SATELLITE,
       )
     }
 
-    if (!isSheetExpanded && uiState.canCollectData) {
+    if (!chromeState.isSheetExpanded && uiState.main.canCollectData) {
       Box(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = peekHeight + 10.dp),
+        modifier =
+          Modifier.align(Alignment.BottomCenter).padding(bottom = chromeState.peekHeight + 10.dp),
         contentAlignment = Alignment.Center,
       ) {
         DataCollectionFormsFab(
-          actions = dataCollectionActions,
-          isDarkTheme = uiState.isDarkTheme,
+          actions = actions.dataCollection,
+          isDarkTheme = uiState.main.isDarkTheme,
         )
       }
     }
 
-    if (!isSearchScreenOpen) {
+    if (!chromeState.isSearchScreenOpen) {
       MobileMapSearchBar(
-        uiState = uiState,
-        actions = actions,
-        listActions = listActions,
+        uiState = uiState.main,
+        actions = actions.main,
+        listActions = actions.list,
         onOpenSearch = onOpenSearch,
         modifier =
           Modifier.align(Alignment.TopCenter)
-            .padding(start = 12.dp, top = topInset + 10.dp, end = 12.dp),
+            .padding(start = 12.dp, top = chromeState.topInset + 10.dp, end = 12.dp),
       )
     }
   }

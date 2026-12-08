@@ -259,20 +259,26 @@ private fun MainSurveyDestination(state: MobileAppState) {
     }
   }
   MainSurveyScreen(
-    uiState = state.collectMainSurveyUiState(),
-    mapUiState = mapUiState,
-    mapImageryUiState = mapImageryUiState,
-    dataCollectionUiState = dataCollectionUiState,
-    recordSharingUiState = recordSharingUiState,
-    actions = state,
-    mapActions = surveyMap,
-    wayfindingActions = wayfinding,
-    mapImageryActions = surveyMapImagery,
-    dataCollectionActions = dataCollection,
-    recordShareActions = recordSharing,
-    listActions = state.searchableListActions,
-    detailsActions = state.entityDetailsActions,
-    offlineAreaActions = state.offlineAreaSelection,
+    uiState =
+      MainSurveyScreenUiState(
+        main = state.collectMainSurveyUiState(),
+        map = mapUiState,
+        mapImagery = mapImageryUiState,
+        dataCollection = dataCollectionUiState,
+        recordSharing = recordSharingUiState,
+      ),
+    actions =
+      MainSurveyScreenActions(
+        main = state,
+        map = surveyMap,
+        wayfinding = wayfinding,
+        mapImagery = surveyMapImagery,
+        dataCollection = dataCollection,
+        recordShare = recordSharing,
+        list = state.searchableListActions,
+        details = state.entityDetailsActions,
+        offlineArea = state.offlineAreaSelection,
+      ),
   )
 }
 

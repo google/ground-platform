@@ -90,58 +90,64 @@ private fun MainSurveyScreenOf(state: MobileAppState) {
   val dataCollectionUiState by state.viewModels.dataCollection.uiState.collectAsState()
   val recordSharingUiState by state.viewModels.recordSharing.uiState.collectAsState()
   MainSurveyScreen(
-    uiState = state.collectMainSurveyUiState(),
-    mapUiState = mapUiState,
-    mapImageryUiState = mapImageryUiState,
-    dataCollectionUiState = dataCollectionUiState,
-    recordSharingUiState = recordSharingUiState,
-    actions = state,
-    wayfindingActions =
-      object : org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions {
-        override fun updateUserGpsLocation(
-          newNormalizedX: Float,
-          newNormalizedY: Float,
-          coordinatesLabel: String?,
-        ) {
-          // No-op in test stub.
-        }
+    uiState =
+      MainSurveyScreenUiState(
+        main = state.collectMainSurveyUiState(),
+        map = mapUiState,
+        mapImagery = mapImageryUiState,
+        dataCollection = dataCollectionUiState,
+        recordSharing = recordSharingUiState,
+      ),
+    actions =
+      MainSurveyScreenActions(
+        main = state,
+        map = state.viewModels.surveyMap,
+        wayfinding =
+          object : org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions {
+            override fun updateUserGpsLocation(
+              newNormalizedX: Float,
+              newNormalizedY: Float,
+              coordinatesLabel: String?,
+            ) {
+              // No-op in test stub.
+            }
 
-        override fun startNavigationToEntity(entityId: String) {
-          // No-op in test stub.
-        }
+            override fun startNavigationToEntity(entityId: String) {
+              // No-op in test stub.
+            }
 
-        override fun startNavigationToSubmission(submissionId: String) {
-          // No-op in test stub.
-        }
+            override fun startNavigationToSubmission(submissionId: String) {
+              // No-op in test stub.
+            }
 
-        override fun startNavigationToPlace(
-          place: org.openforis.collectone.app.domain.model.SurveyPlaceItem
-        ) {
-          // No-op in test stub.
-        }
+            override fun startNavigationToPlace(
+              place: org.openforis.collectone.app.domain.model.SurveyPlaceItem
+            ) {
+              // No-op in test stub.
+            }
 
-        override fun toggleNavigationToEntity(entityId: String) {
-          // No-op in test stub.
-        }
+            override fun toggleNavigationToEntity(entityId: String) {
+              // No-op in test stub.
+            }
 
-        override fun toggleNavigationToSubmission(submissionId: String) {
-          // No-op in test stub.
-        }
+            override fun toggleNavigationToSubmission(submissionId: String) {
+              // No-op in test stub.
+            }
 
-        override fun stopNavigation() {
-          // No-op in test stub.
-        }
+            override fun stopNavigation() {
+              // No-op in test stub.
+            }
 
-        override fun stepUserTowardNavigationTarget(stepFraction: Float) {
-          // No-op in test stub.
-        }
-      },
-    mapActions = state.viewModels.surveyMap,
-    mapImageryActions = state.viewModels.surveyMapImagery,
-    dataCollectionActions = state.viewModels.dataCollection,
-    recordShareActions = state.viewModels.recordSharing,
-    listActions = state.searchableListActions,
-    detailsActions = state.entityDetailsActions,
-    offlineAreaActions = state.offlineAreaSelection,
+            override fun stepUserTowardNavigationTarget(stepFraction: Float) {
+              // No-op in test stub.
+            }
+          },
+        mapImagery = state.viewModels.surveyMapImagery,
+        dataCollection = state.viewModels.dataCollection,
+        recordShare = state.viewModels.recordSharing,
+        list = state.searchableListActions,
+        details = state.entityDetailsActions,
+        offlineArea = state.offlineAreaSelection,
+      ),
   )
 }

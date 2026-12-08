@@ -27,25 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.openforis.collectone.app.ui.common.UserProfileSidePanelOverlay
-import org.openforis.collectone.app.ui.datacollection.DataCollectionActions
-import org.openforis.collectone.app.ui.datacollection.DataCollectionUiState
-import org.openforis.collectone.app.ui.datacollection.EntityDetailsActions
 import org.openforis.collectone.app.ui.datacollection.EntityQrCodeModalDialog
 import org.openforis.collectone.app.ui.datacollection.PdfExportMessageSnackbar
-import org.openforis.collectone.app.ui.datacollection.RecordShareActions
-import org.openforis.collectone.app.ui.datacollection.RecordSharingUiState
-import org.openforis.collectone.app.ui.datacollection.SearchableListActions
 import org.openforis.collectone.app.ui.datacollection.SharePdfToAppModalDialog
 import org.openforis.collectone.app.ui.datacollection.form.CollectorConsentModalDialog
-import org.openforis.collectone.app.ui.map.SurveyMapActions
-import org.openforis.collectone.app.ui.map.SurveyMapImageryActions
-import org.openforis.collectone.app.ui.map.SurveyMapImageryUiState
-import org.openforis.collectone.app.ui.map.SurveyMapUiState
-import org.openforis.collectone.app.ui.map.SurveyMapWayfindingActions
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationDialog
 import org.openforis.collectone.mobile.ui.common.SignOutConfirmationStep
 import org.openforis.collectone.mobile.ui.drawer.MainSurveyNavigationDrawerOverlay
-import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionActions
 
 /**
  * The Main Survey (`AppScreen.MAIN_SURVEY`), the app's home once a survey is open: the survey map
@@ -55,28 +43,21 @@ import org.openforis.collectone.mobile.ui.offlinemaps.OfflineAreaSelectionAction
  * sharing, collector consent).
  *
  * Stateless: whether each overlay shows comes from [uiState] and the feature ViewModels' states, so
- * the screen restores with them, and taps go to the action interfaces. On the web, the map renders
- * behind the Compose canvas, so the background is transparent while the map shows.
+ * the screen restores with them, and taps go to [actions]. On the web, the map renders behind the
+ * Compose canvas, so the background is transparent while the map shows.
  */
 @Composable
 fun MainSurveyScreen(
-  uiState: MainSurveyUiState,
-  mapUiState: SurveyMapUiState,
-  mapImageryUiState: SurveyMapImageryUiState,
-  dataCollectionUiState: DataCollectionUiState,
-  recordSharingUiState: RecordSharingUiState,
-  actions: MainSurveyActions,
-  mapActions: SurveyMapActions,
-  wayfindingActions: SurveyMapWayfindingActions,
-  mapImageryActions: SurveyMapImageryActions,
-  dataCollectionActions: DataCollectionActions,
-  recordShareActions: RecordShareActions,
-  listActions: SearchableListActions,
-  detailsActions: EntityDetailsActions,
-  offlineAreaActions: OfflineAreaSelectionActions,
+  uiState: MainSurveyScreenUiState,
+  actions: MainSurveyScreenActions,
 ) {
+  val mainUiState = uiState.main
+  val mapUiState = uiState.map
+  val mapImageryUiState = uiState.mapImagery
+  val dataCollectionUiState = uiState.dataCollection
+  val recordSharingUiState = uiState.recordSharing
   val surfaceColor =
-    if (uiState.isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surface
+    if (mainUiState.isMapShowing) Color.Transparent else MaterialTheme.colorScheme.surface
   val activeQrEntity = recordSharingUiState.activeQrCodeEntity
   val activePdfSheet = recordSharingUiState.activeSharedPdfSheet
   var signOutStep by remember { mutableStateOf(SignOutConfirmationStep.NONE) }
@@ -85,70 +66,61 @@ fun MainSurveyScreen(
     // Main Body: the unified Map + Top Search Bar + Persistent Bottom Sheet View
     SurveyMapView(
       uiState = uiState,
-      mapUiState = mapUiState,
-      mapImageryUiState = mapImageryUiState,
-      dataCollectionUiState = dataCollectionUiState,
       actions = actions,
-      mapActions = mapActions,
-      wayfindingActions = wayfindingActions,
-      dataCollectionActions = dataCollectionActions,
-      listActions = listActions,
-      detailsActions = detailsActions,
-      offlineAreaActions = offlineAreaActions,
     )
 
     // Layers Modal Bottom Sheet (confined inside the mobile device frame)
-    if (mapUiState.isLayersSheetOpen && !uiState.offlineAreaSelection.isActive) {
+    if (mapUiState.isLayersSheetOpen && !mainUiState.offlineAreaSelection.isActive) {
       LayersControlSheet(
         uiState = mapUiState,
         imagery = mapImageryUiState,
-        actions = mapActions,
-        imageryActions = mapImageryActions,
-        onSaveArea = actions::startOfflineAreaSelection,
+        actions = actions.map,
+        imageryActions = actions.mapImagery,
+        onSaveArea = actions.main::startOfflineAreaSelection,
       )
     }
 
     // Available Forms Modal Bottom Sheet (triggered by the bottom-centered FAB)
     if (dataCollectionUiState.openForm.isAvailableFormsSheetOpen) {
-      AvailableFormsModalSheet(uiState = dataCollectionUiState, actions = dataCollectionActions)
+      AvailableFormsModalSheet(uiState = dataCollectionUiState, actions = actions.dataCollection)
     }
 
     // Slide-over Hamburger Navigation Drawer Overlay
-    if (uiState.isDrawerOpen) {
-      MainSurveyNavigationDrawerOverlay(uiState = uiState.drawer, actions = actions)
+    if (mainUiState.isDrawerOpen) {
+      MainSurveyNavigationDrawerOverlay(uiState = mainUiState.drawer, actions = actions.main)
     }
 
     // Slide-over Right-Hand User Account Panel Overlay
-    if (uiState.isUserProfileOpen) {
-      val user = uiState.userProfile
+    if (mainUiState.isUserProfileOpen) {
+      val user = mainUiState.userProfile
       UserProfileSidePanelOverlay(
         userName = user.name,
         userEmail = user.email,
         userInitials = user.initials,
         organization = user.organization,
         userPhotoUrl = user.photoUrl,
-        onDismissRequest = { actions.updateUserProfileOpen(false) },
+        onDismissRequest = { actions.main.updateUserProfileOpen(false) },
         onSignOut = { signOutStep = SignOutConfirmationStep.WARNING },
       )
     }
 
     SignOutConfirmationDialog(
       step = signOutStep,
-      isOnline = uiState.isOnline,
+      isOnline = mainUiState.isOnline,
       onStepChange = { signOutStep = it },
-      onConfirmSignOut = actions::signOut,
+      onConfirmSignOut = actions.main::signOut,
     )
 
     // Scannable Entity GeoID QR Code Modal Overlay
     if (activeQrEntity != null) {
-      EntityQrCodeModalDialog(actions = recordShareActions, entity = activeQrEntity)
+      EntityQrCodeModalDialog(actions = actions.recordShare, entity = activeQrEntity)
     }
 
     // Share PDF to Preferred App Modal Overlay (for both Entities and Submissions)
     if (activePdfSheet != null) {
       SharePdfToAppModalDialog(
         uiState = recordSharingUiState,
-        actions = recordShareActions,
+        actions = actions.recordShare,
         sheet = activePdfSheet,
       )
     }
@@ -157,7 +129,7 @@ fun MainSurveyScreen(
     if (dataCollectionUiState.survey.pendingCollectorConsent != null) {
       CollectorConsentModalDialog(
         uiState = dataCollectionUiState,
-        actions = dataCollectionActions,
+        actions = actions.dataCollection,
         // As wide as Material 3 lets a dialog be: on a phone, the screen less its margins.
         maxWidth = ConsentDialogMaxWidth,
       )
@@ -165,7 +137,7 @@ fun MainSurveyScreen(
 
     PdfExportMessageSnackbar(
       uiState = recordSharingUiState,
-      actions = recordShareActions,
+      actions = actions.recordShare,
       modifier = Modifier.align(Alignment.BottomCenter),
     )
   }
