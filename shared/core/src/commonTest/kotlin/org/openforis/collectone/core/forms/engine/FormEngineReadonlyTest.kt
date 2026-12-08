@@ -16,7 +16,7 @@
 package org.openforis.collectone.core.forms.engine
 
 import kotlin.test.Test
-import kotlin.test.assertFalse
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
@@ -39,14 +39,14 @@ class FormEngineReadonlyTest {
   fun readonly_expressionFalse_leavesFieldEditable() {
     val session = FormSession(readonlyForm)
 
-    assertFalse(session.state.findFieldState("dynamic_field")?.isReadOnly == true)
+    assertEquals(false, session.state.findFieldState("dynamic_field")?.isReadOnly)
   }
 
   @Test
   fun readonly_onGroup_isInheritedByChildren() {
     val session = FormSession(readonlyForm)
 
-    assertTrue(session.state.findFieldState("locked_group/child_input")?.isReadOnly == true)
+    assertEquals(true, session.state.findFieldState("locked_group/child_input")?.isReadOnly)
     val groupState = session.state.rootComponents[2] as ComponentState.GroupState
     val childControl = groupState.children.first() as ComponentState.ControlState
     assertTrue(childControl.fieldState.isReadOnly)
@@ -58,7 +58,7 @@ class FormEngineReadonlyTest {
 
     session.updateString("lock_mode", "locked")
 
-    assertTrue(session.state.findFieldState("dynamic_field")?.isReadOnly == true)
+    assertEquals(true, session.state.findFieldState("dynamic_field")?.isReadOnly)
   }
 
   private val readonlyForm: FormDef =

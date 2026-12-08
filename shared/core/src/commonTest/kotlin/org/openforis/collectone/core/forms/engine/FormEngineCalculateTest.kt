@@ -16,6 +16,7 @@
 package org.openforis.collectone.core.forms.engine
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -167,7 +168,7 @@ class FormEngineCalculateTest {
 
     val failure = assertFailsWith<CyclicDependencyException> { FormEngine.compile(formDef) }
     assertEquals(listOf("a", "b"), failure.paths)
-    assertTrue(failure.message!!.contains("Circular dependency"), failure.message!!)
+    assertContains(failure.message!!, "Circular dependency")
   }
 
   @Test
@@ -206,8 +207,9 @@ class FormEngineCalculateTest {
     // otherwise `bonus` would stay hidden and never receive its calculated value.
     val session = FormSession(bonusThresholdForm)
 
-    assertTrue(
-      session.state.findFieldState("bonus")?.isRelevant == true,
+    assertEquals(
+      true,
+      session.state.findFieldState("bonus")?.isRelevant,
       "bonus should become relevant once total is calculated",
     )
   }
@@ -301,7 +303,7 @@ class FormEngineCalculateTest {
     assertFalse(result.isValid)
     val problem = assertIs<FormValidationProblem.CircularDependency>(result.problems.single())
     assertEquals(listOf("a", "b"), problem.fieldPaths)
-    assertTrue(problem.message.contains("Circular dependency"), problem.message)
+    assertContains(problem.message, "Circular dependency")
   }
 
   @Test

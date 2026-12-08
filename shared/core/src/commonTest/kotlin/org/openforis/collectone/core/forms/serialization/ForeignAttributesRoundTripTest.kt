@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.forms.serialization
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -353,10 +354,10 @@ class ForeignAttributesRoundTripTest {
   @Test
   fun testForeignAttributesTextProtoRoundTrip() {
     val textproto = TextProtoSerializer.serializeFormDef(conceptForm)
-    assertTrue(textproto.contains("foreign_attributes {"), textproto)
-    assertTrue(textproto.contains("namespace_uri: \"$COLLECT_ONE_XFORMS_NAMESPACE\""), textproto)
-    assertTrue(textproto.contains("qualified_name: \"collectone:concept\""), textproto)
-    assertTrue(textproto.contains("value: \"eudr.commodity@1\""), textproto)
+    assertContains(textproto, "foreign_attributes {")
+    assertContains(textproto, "namespace_uri: \"$COLLECT_ONE_XFORMS_NAMESPACE\"")
+    assertContains(textproto, "qualified_name: \"collectone:concept\"")
+    assertContains(textproto, "value: \"eudr.commodity@1\"")
     assertEquals(conceptForm, TextProtoSerializer.deserializeFormDef(textproto))
   }
 
@@ -365,20 +366,20 @@ class ForeignAttributesRoundTripTest {
     val bundle =
       LibraryBundle(form_templates = listOf(FormTemplateDef(id = "template", form = conceptForm)))
     val textproto = LibraryTextProtoSerializer.serializeBundle(bundle)
-    assertTrue(textproto.contains("qualified_name: \"collectone:concept\""), textproto)
+    assertContains(textproto, "qualified_name: \"collectone:concept\"")
     assertEquals(bundle, LibraryTextProtoSerializer.deserializeBundle(textproto))
   }
 
   @Test
   fun testForeignAttributesJsonRoundTrip() {
     val camel = ProtoJsonSerializer.serializeFormDef(conceptForm)
-    assertTrue(camel.contains("\"foreignAttributes\""), camel)
-    assertTrue(camel.contains("\"qualifiedName\": \"collectone:concept\""), camel)
+    assertContains(camel, "\"foreignAttributes\"")
+    assertContains(camel, "\"qualifiedName\": \"collectone:concept\"")
     assertEquals(conceptForm, ProtoJsonSerializer.deserializeFormDef(camel))
 
     val snake = ProtoJsonSerializer.serializeFormDef(conceptForm, preserveProtoFieldNames = true)
-    assertTrue(snake.contains("\"foreign_attributes\""), snake)
-    assertTrue(snake.contains("\"namespace_uri\": \"$COLLECT_ONE_XFORMS_NAMESPACE\""), snake)
+    assertContains(snake, "\"foreign_attributes\"")
+    assertContains(snake, "\"namespace_uri\": \"$COLLECT_ONE_XFORMS_NAMESPACE\"")
     assertEquals(conceptForm, ProtoJsonSerializer.deserializeFormDef(snake))
   }
 

@@ -19,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import openforis.collectone.v1.forms.ControlDef
 import openforis.collectone.v1.forms.ControlType
 import openforis.collectone.v1.forms.DataType
@@ -40,7 +39,7 @@ class FormEngineRelevanceTest {
   fun relevance_true_keepsGroupValues() {
     val session = FormSession(farmRelevanceForm)
 
-    assertTrue(session.state.findFieldState("farm_details/acres")?.isRelevant == true)
+    assertEquals(true, session.state.findFieldState("farm_details/acres")?.isRelevant)
     assertEquals(
       12.5,
       session.state.findFieldState("farm_details/acres")?.value?.scalar_value?.double_value,
@@ -74,7 +73,7 @@ class FormEngineRelevanceTest {
     session.updateString("has_farm", "no")
     session.updateString("has_farm", "yes")
 
-    assertTrue(session.state.findFieldState("farm_details/acres")?.isRelevant == true)
+    assertEquals(true, session.state.findFieldState("farm_details/acres")?.isRelevant)
     assertEquals(
       12.5,
       session.state.findFieldState("farm_details/acres")?.value?.scalar_value?.double_value,

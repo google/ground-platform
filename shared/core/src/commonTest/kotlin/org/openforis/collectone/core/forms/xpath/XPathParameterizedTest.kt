@@ -15,6 +15,7 @@ package org.openforis.collectone.core.forms.xpath
 
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
@@ -903,24 +904,29 @@ class XPathParameterizedTest {
       )
     val deps = expr.dependencies
 
-    assertTrue(
-      deps.contains(XPathDependency.FieldDependency("has_shade", isAbsolute = false)),
+    assertContains(
+      deps,
+      XPathDependency.FieldDependency("has_shade", isAbsolute = false),
       "Should extract XLSForm variable dependency",
     )
-    assertTrue(
-      deps.contains(XPathDependency.SecondaryInstanceDependency("trees")),
+    assertContains(
+      deps,
+      XPathDependency.SecondaryInstanceDependency("trees"),
       "Should extract secondary instance dependency from pulldata()",
     )
-    assertTrue(
-      deps.contains(XPathDependency.FieldDependency("../species", isAbsolute = false)),
+    assertContains(
+      deps,
+      XPathDependency.FieldDependency("../species", isAbsolute = false),
       "Should extract relative field dependency",
     )
-    assertTrue(
-      deps.contains(XPathDependency.FieldDependency("/household/parcel/area", isAbsolute = true)),
+    assertContains(
+      deps,
+      XPathDependency.FieldDependency("/household/parcel/area", isAbsolute = true),
       "Should extract absolute field dependency",
     )
-    assertTrue(
-      deps.contains(XPathDependency.RepeatContextDependency),
+    assertContains(
+      deps,
+      XPathDependency.RepeatContextDependency,
       "Should detect upward parent '../' repeat context dependency",
     )
   }

@@ -16,7 +16,6 @@ package org.openforis.collectone.core.sampling
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import openforis.collectone.v1.survey.EntityDatasetDef
 import openforis.collectone.v1.survey.MapConfig
 import openforis.collectone.v1.survey.SamplingDesign
@@ -104,6 +103,6 @@ class SamplingDesignProtosTest {
     val decoded = EntityDatasetDef.ADAPTER.decode(EntityDatasetDef.ADAPTER.encode(dataset))
     assertEquals(dataset, decoded)
     assertNull(decoded.imported)
-    assertTrue(decoded.sampling?.feature_count == 1234L)
+    assertEquals(1234L, decoded.sampling?.feature_count)
   }
 }

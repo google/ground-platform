@@ -18,7 +18,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import org.openforis.collectone.app.domain.model.SurveyLifecycleState
 import org.openforis.collectone.app.domain.model.SurveyPreviewItem
 import org.openforis.collectone.app.domain.model.editor.DatasetKind
@@ -90,7 +89,7 @@ class SurveyDraftEditingTransitionsTest {
     assertEquals("Renamed Form", edited.draft(active).forms.single().form.title)
     assertEquals("q2", edited.forms["f1"]?.selectedKey)
     assertEquals(1, edited.forms["f1"]?.undoRedo?.undoStack?.size)
-    assertTrue(edited.forms["f1"]?.undoRedo?.redoStack?.isEmpty() == true)
+    assertEquals(true, edited.forms["f1"]?.undoRedo?.redoStack?.isEmpty())
 
     val undone =
       SurveyDraftEditingTransitions.rewindForm(
@@ -101,7 +100,7 @@ class SurveyDraftEditingTransitionsTest {
       )
     assertEquals("Form 1", undone.draft(active).forms.single().form.title)
     assertEquals("q1", undone.forms["f1"]?.selectedKey)
-    assertTrue(undone.forms["f1"]?.undoRedo?.undoStack?.isEmpty() == true)
+    assertEquals(true, undone.forms["f1"]?.undoRedo?.undoStack?.isEmpty())
     assertEquals(1, undone.forms["f1"]?.undoRedo?.redoStack?.size)
 
     val redone =

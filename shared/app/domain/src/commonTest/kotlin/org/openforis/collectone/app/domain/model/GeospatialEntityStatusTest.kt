@@ -16,6 +16,7 @@ package org.openforis.collectone.app.domain.model
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.map.Geometry
 import org.openforis.collectone.map.LatLng
@@ -162,7 +163,7 @@ class GeospatialEntityStatusTest {
   fun statusLabelKey_ignoresCaseAndSurroundingAndRepeatedWhitespace() {
     assertEquals("completed", statusLabelKey(" Completed  "))
     assertEquals(statusLabelKey("In progress"), statusLabelKey("  in   PROGRESS"))
-    assertFalse(statusLabelKey("In progress") == statusLabelKey("Inprogress"))
+    assertNotEquals(statusLabelKey("In progress"), statusLabelKey("Inprogress"))
     assertEquals("", statusLabelKey("   "))
   }
 
@@ -239,7 +240,7 @@ class GeospatialEntityStatusTest {
           datasetId = "trees",
         )
     val entities = listOf(greenCompletedPlot, blueCompletedTree, pendingTree)
-    assertFalse(greenCompletedPlot.markerColorHex == blueCompletedTree.markerColorHex)
+    assertNotEquals(greenCompletedPlot.markerColorHex, blueCompletedTree.markerColorHex)
 
     val chips = entities.surveyStatusFilterChips()
 

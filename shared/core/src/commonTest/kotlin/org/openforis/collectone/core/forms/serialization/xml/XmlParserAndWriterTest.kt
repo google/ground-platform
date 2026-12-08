@@ -14,11 +14,11 @@
 package org.openforis.collectone.core.forms.serialization.xml
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class XmlParserAndWriterTest {
 
@@ -154,7 +154,7 @@ class XmlParserAndWriterTest {
       )
     for (xml in truncated) {
       val error = assertFailsWith<IllegalArgumentException>(xml) { XmlParser.parse(xml) }
-      assertTrue(error.message.orEmpty().contains("is not closed"), "$xml: ${error.message}")
+      assertContains(error.message.orEmpty(), "is not closed", message = "$xml: ${error.message}")
     }
   }
 
@@ -178,7 +178,7 @@ class XmlParserAndWriterTest {
       )
     for ((xml, expected) in truncated) {
       val error = assertFailsWith<IllegalArgumentException>(xml) { XmlParser.parse(xml) }
-      assertTrue(error.message.orEmpty().contains(expected), "$xml: ${error.message}")
+      assertContains(error.message.orEmpty(), expected, message = "$xml: ${error.message}")
     }
   }
 

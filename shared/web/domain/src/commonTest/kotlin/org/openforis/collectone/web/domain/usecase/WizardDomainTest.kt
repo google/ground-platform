@@ -14,6 +14,7 @@
 package org.openforis.collectone.web.domain.usecase
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -670,10 +671,9 @@ class WizardDomainTest {
     assertEquals(1, readiness.totalQuestionCount)
     assertTrue(readiness.careSovereigntyApplied)
     assertTrue(readiness.excludeFromPlatformAggregates)
-    assertTrue(
-      readiness.selectedPackTitles.contains(
-        ImpactText.of(ImpactMessage.OTHER_PURPOSE_NAMED, "Community watershed")
-      )
+    assertContains(
+      readiness.selectedPackTitles,
+      ImpactText.of(ImpactMessage.OTHER_PURPOSE_NAMED, "Community watershed"),
     )
     assertTrue(readiness.readyExportProfileCount >= 0)
   }

@@ -14,6 +14,7 @@
 package org.openforis.collectone.core.forms.serialization
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -80,7 +81,7 @@ class RecordInstanceBlankValueTest {
 
       val xml = XFormsXmlSerializer.serialize(record)
 
-      assertTrue(xml.contains("<answer/>"), "$type: $xml")
+      assertContains(xml, "<answer/>", message = "$type: $xml")
       assertEquals(
         expected = record,
         actual = XFormsXmlSerializer.deserializeRecordInstance(xml, schemaOf(type)),
@@ -167,7 +168,7 @@ class RecordInstanceBlankValueTest {
     assertEquals(FieldValue(scalar_value = TypedValue(string_value = "")), fields["name"])
     val xml = XFormsXmlSerializer.serialize(record)
     for (name in listOf("age", "visit_date", "location", "name")) {
-      assertTrue(xml.contains("<$name/>"), "$name: $xml")
+      assertContains(xml, "<$name/>", message = "$name: $xml")
     }
   }
 

@@ -15,6 +15,7 @@
 package org.openforis.collectone.core.forms.media
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -351,7 +352,7 @@ class MediaCaptureUnitTest {
     session.attachMedia("/data/leaf_photo", jpeg("leaf_photo_1.jpg"))
 
     val xml = XFormsXmlSerializer.serializeRecordInstance(session.state.recordInstance)
-    assertTrue(xml.contains("<leaf_photo>leaf_photo_1.jpg</leaf_photo>"), xml)
+    assertContains(xml, "<leaf_photo>leaf_photo_1.jpg</leaf_photo>")
     assertFalse(xml.contains("jpeg-bytes"))
   }
 

@@ -20,6 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import org.openforis.collectone.core.ids.RecordIds
 
@@ -76,6 +77,6 @@ class GoogleEarthDeepLinksTest {
     val idOtherPlot = RecordIds.uuidOrDeterministic("P002", "survey-1:sample_plots")
     assertTrue(RecordIds.isUuid(id1), id1)
     assertEquals(id1, id2)
-    assertFalse(id1 == idOtherPlot)
+    assertNotEquals(id1, idOtherPlot)
   }
 }

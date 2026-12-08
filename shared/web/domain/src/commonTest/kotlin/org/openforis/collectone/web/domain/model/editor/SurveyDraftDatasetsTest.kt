@@ -15,7 +15,7 @@ package org.openforis.collectone.web.domain.model.editor
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -209,7 +209,7 @@ class SurveyDraftDatasetsTest {
     assertEquals("d103", tableKey)
     assertEquals(DatasetKind.DATA_TABLE, table.kind)
     assertEquals("Parcels 2", table.displayName)
-    assertFalse(table.id == layer.id)
+    assertNotEquals(table.id, layer.id)
     assertEquals(listOf("r104"), table.rows.map { it.key })
     assertTrue(table.rows.single().geometry.isEmpty())
   }

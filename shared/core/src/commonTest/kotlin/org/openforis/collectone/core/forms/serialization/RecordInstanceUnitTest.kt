@@ -17,9 +17,9 @@ import com.google.type.Date
 import com.google.type.TimeOfDay
 import com.squareup.wire.ofEpochSecond
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import openforis.collectone.v1.forms.DataType
@@ -304,7 +304,7 @@ class RecordInstanceUnitTest {
     // bytes travel as a separate multipart/form-data part.
     val xml = XFormsXmlSerializer.serialize(photoRecord)
 
-    assertTrue(xml.contains("<photo>capture_001.jpg</photo>"), "Actual XML: $xml")
+    assertContains(xml, "<photo>capture_001.jpg</photo>", message = "Actual XML: $xml")
   }
 
   @Test

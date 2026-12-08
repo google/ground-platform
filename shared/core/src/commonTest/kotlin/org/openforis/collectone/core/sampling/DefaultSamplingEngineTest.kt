@@ -16,6 +16,7 @@ package org.openforis.collectone.core.sampling
 import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
@@ -577,7 +578,7 @@ class DefaultSamplingEngineTest {
     )
     val tooMany = engine.generate(area, SampleDesign(PlotLayout.SystematicGrid(1.0)))
     assertIs<SamplingResult.Failure>(tooMany)
-    assertTrue(tooMany.message.contains("maximum"), tooMany.message)
+    assertContains(tooMany.message, "maximum")
   }
 
   /**
