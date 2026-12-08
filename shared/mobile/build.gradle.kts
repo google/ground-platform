@@ -34,9 +34,11 @@ kotlin {
         baseName = "AppMobile"
         isStatic = true
         // iosApp implements AppMap's Mapbox view (MapboxIosView) and AppMobileSyncIos's
-        // push topic bridge (IosPushTopicBridge) in Swift.
+        // Swift bridges (IosAuthBridge, IosCrashReporterBridge, IosOfflineRegionBridge,
+        // IosPushTopicBridge).
         export(projects.shared.map)
         export(projects.shared.app)
+        export(projects.shared.app.data)
       }
     }
   }
@@ -60,7 +62,10 @@ kotlin {
       }
     }
     if (iosEnabled) {
-      iosMain.dependencies { api(projects.shared.map) }
+      iosMain.dependencies {
+        api(projects.shared.map)
+        api(projects.shared.app.data)
+      }
     }
     val commonTest by getting {
       dependencies {
