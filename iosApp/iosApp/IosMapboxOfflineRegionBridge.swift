@@ -142,6 +142,7 @@ final class IosMapboxOfflineRegionBridge: NSObject, IosOfflineRegionBridge {
     let descriptorOptions = TilesetDescriptorOptions(
       styleURI: uri,
       zoomRange: minZ...maxZ,
+      tilesets: nil,
       stylePackOptions: stylePackOptions
     )
     let descriptor = offlineManager.createTilesetDescriptor(for: descriptorOptions)
