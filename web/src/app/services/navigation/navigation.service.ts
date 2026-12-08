@@ -242,8 +242,12 @@ export class NavigationService implements OnDestroy {
     return accessDeniedMessage?.link;
   }
 
-  async navigateToSubscriptionForm() {
-    const accessDeniedLink = await this.getAccessDeniedLink();
+  /**
+   * Sends the browser to the access denied link. Pass `link` if it was already
+   * loaded, to skip reading it again.
+   */
+  async navigateToSubscriptionForm(link?: string) {
+    const accessDeniedLink = link ?? (await this.getAccessDeniedLink());
 
     if (accessDeniedLink) window.location.href = accessDeniedLink;
   }
